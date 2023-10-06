@@ -85,7 +85,7 @@ deploy-master:
     - aws s3 cp dist/ s3://admissionnext --recursive --profile development
     - aws cloudfront create-invalidation --distribution-id=E2PG75FMY4DXAG --paths "/*" --profile development
   only:
-    - master
+    - development
 
 deploy-pre-production:
   tags:
