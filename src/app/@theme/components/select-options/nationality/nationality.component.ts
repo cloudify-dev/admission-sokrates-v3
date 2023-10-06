@@ -1,0 +1,164 @@
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnInit,
+  Output,
+  ViewChild,
+} from '@angular/core';
+import {NbSelectComponent, NbToastrService} from '@nebular/theme';
+import {GeneralService} from '../../../../@core/api/general.service';
+import {code} from '../../../../@core/data/code';
+import {ConfigService} from '../../../../@core/utils/config.service';
+
+@Component({
+  selector: 'skr-select-nationality',
+  templateUrl: './nationality.component.html',
+  styleUrls: ['./nationality.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class NationalityComponent implements OnInit, OnChanges {
+
+  @ViewChild('selectNationality') selectNationality: NbSelectComponent;
+
+  localStorageName = 'client.select_nationality';
+  loading = false;
+
+  @Input()
+  all = false;
+
+  @Input()
+  placeholder = 'Select Nationality';
+
+  @Input()
+  shape = 'Rectangle';
+
+  @Input()
+  size = 'medium';
+
+  @Input()
+  multiple = false;
+
+  @Input()
+  isDisabled = false;
+
+  @Input()
+  nationality_id = null;
+
+  @Output()
+  nationalityChanged = new EventEmitter();
+
+  selectedItem = null;
+  items = [];
+  subscriber: any;
+  text = false;
+
+  constructor(
+    private generalService: GeneralService,
+    private toastr: NbToastrService,
+    private ref: ChangeDetectorRef,
+    private config: ConfigService,
+  ) {
+  }
+
+  ngOnInit(): void {
+    this.getNationality();
+  }
+
+  onChangeSelected() {
+    if (!this.selectedItem) {
+      this.selectedItem = null;
+      this.nationalityChanged.emit(null);
+      return;
+    }
+
+    this.nationalityChanged.emit(this.selectedItem);
+    this.onSaveLocalStorage();
+  }
+
+  getNationality() {
+    this.selectedItem = null;
+    this.items = [];
+
+    if (this.isDisabled) {
+      return;
+    }
+    this.loading = true;
+
+    if (this.subscriber) {
+      this.subscriber.unsubscribe();
+    }
+
+    this.subscriber = this.generalService.getNationalities()
+      .subscribe(res => {
+        if (res.status) {
+          this.items = res.data.slice();
+
+          if (this.nationality_id) {
+            this.selectedItem = this.items.find(t => +t.nationality_id === +this.nationality_id);
+            this.nationalityChanged.emit(this.selectedItem);
+            this.ref.detectChanges();
+          } else {
+            this.onCheckLocalStorage();
+          }
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.loading = false;
+        this.ref.detectChanges();
+      }, err => {
+        this.toastr.danger(code.error.internal_server_error);
+        this.loading = false;
+        this.ref.detectChanges();
+      });
+  }
+
+  onCheckLocalStorage() {
+    const val = this.config.getConfig(this.localStorageName);
+
+    if (!val) {
+      return;
+    }
+
+    const val_json = JSON.parse(val);
+
+    this.selectedItem = this.items
+      .find(nationality => +nationality.nationality_id === +val_json.nationality_id);
+
+    if (!this.selectedItem) {
+      this.loading = false;
+      this.ref.detectChanges();
+    }
+
+    this.onChangeSelected();
+    this.loading = false;
+    this.ref.detectChanges();
+  }
+
+  onSaveLocalStorage() {
+    if (!this.selectedItem) {
+      return;
+    }
+
+    this.config.setConfig(this.localStorageName, JSON.stringify({
+      nationality_id: this.selectedItem.nationality_id,
+    }));
+  }
+
+  ngOnChanges(changes): void {
+    if (changes.nationality_id && this.nationality_id) {
+      if (this.items.length > 0) {
+        this.selectedItem = this.items.find(i => +i.nationality_id === +this.nationality_id);
+        this.nationalityChanged.emit(this.selectedItem);
+      } else {
+        this.getNationality();
+      }
+      return;
+    }
+    this.nationalityChanged.emit(null);
+  }
+
+}

@@ -1,0 +1,176 @@
+import {
+  Component,
+  OnInit,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  ViewChild,
+  Input,
+  Output,
+  OnChanges, SimpleChanges, EventEmitter,
+} from '@angular/core';
+import {code} from '../../data/code';
+import {AdmissionService} from '../../api/admission.service';
+import {NbToastrService} from '@nebular/theme';
+import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+
+@Component({
+  selector: 'skr-admission-candidate-payment-detail',
+  templateUrl: './admission-candidate-payment-detail.component.html',
+  styleUrls: ['./admission-candidate-payment-detail.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChanges {
+
+  @ViewChild('modalPayment') modalPayment;
+
+  @Input() candidateId = null;
+  @Input() open = false;
+  @Input() isFinalPayment = false;
+  @Input() confirmation = false;
+  @Input() registrationOnly = false;
+
+  @Output() close = new EventEmitter();
+  @Output() confirmed = new EventEmitter();
+
+  subscription = {
+    confirmation: null,
+    payment: null,
+  };
+
+  items = {
+    hide: false,
+    fee_relation: [],
+    final_payment: [],
+    registration_payment: [],
+    total_final_payment: 0,
+    total_remaining: 0,
+  };
+
+  loading = {
+    confirmation: false,
+    payment: false,
+  };
+
+  modalRef;
+
+  constructor(
+    private admissionService: AdmissionService,
+    private toastr: NbToastrService,
+    private ref: ChangeDetectorRef,
+    private modal: NgbModal,
+  ) { }
+
+  ngOnInit(): void {
+
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.open || changes.candidateId) {
+
+      if (!this.candidateId) {
+        return;
+      }
+
+      this.items.final_payment = [];
+      this.items.registration_payment = [];
+      this.items.total_final_payment = 0;
+      this.items.total_remaining = 0;
+      this.items.fee_relation = [];
+
+      this.getPaymentDetail(this.candidateId);
+
+      this.initModal();
+    }
+  }
+
+  closeModal(): void {
+    this.modal.dismissAll();
+    this.close.emit(true);
+  }
+
+  initModal(): void {
+    this.modalRef = this.modal.open(this.modalPayment, {
+      size: 'xl',
+      centered: true,
+      backdrop: 'static',
+      keyboard: false,
+    });
+  }
+
+  getPaymentDetail(candidateId: number): void {
+    if (this.subscription.payment) {
+      this.subscription.payment.unsubscribe();
+    }
+
+    this.loading.payment = true;
+    this.subscription.payment =
+      this
+        .admissionService
+        .candidatePaymentDetail(candidateId)
+        .subscribe(res => {
+          if (res.status) {
+
+            this.items.registration_payment = res.data?.registration_payment ? [res.data?.registration_payment] : [];
+            this.items.final_payment = res.data?.final_payments || [];
+            this.items.fee_relation = res.data?.fees || [];
+            this.items.total_final_payment = res.data?.total_final_payment || 0;
+            this.items.total_remaining = res.data?.total_remaining || 0;
+
+            if (res.data.last_final_payment) {
+              this.items.hide = res.data.last_final_payment.confirmed !== null && res.data.last_final_payment.rejected !== null;
+            }
+
+            if (this.items.fee_relation.length > 0) {
+              this.items.fee_relation.forEach(item => {
+                item.payment = item.fee_amount - item.remaining;
+              });
+            }
+
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.payment = false;
+          this.ref.detectChanges();
+        }, err => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.payment = false;
+          this.ref.detectChanges();
+        });
+  }
+
+  confirmPayment(confirm: boolean): void {
+    if (this.subscription.confirmation) {
+      this.subscription.confirmation.unsubscribe();
+    }
+
+    this.loading.confirmation = true;
+    this.subscription.confirmation =
+      this
+        .admissionService
+        .confirmPayment(
+          this.candidateId, {
+            is_final_payment: this.isFinalPayment,
+            confirmation: confirm,
+          })
+        .subscribe(res => {
+          if (res.status) {
+            this.confirmed.emit({
+              candidate_id: this.candidateId,
+              is_final_payment: this.isFinalPayment,
+              confirmation: confirm,
+            });
+            this.toastr.success(code.success.data_saved, code.success.success);
+            this.modal.dismissAll();
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.confirmation = false;
+          this.ref.detectChanges();
+        }, err => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.confirmation = false;
+          this.ref.detectChanges();
+        });
+  }
+
+}

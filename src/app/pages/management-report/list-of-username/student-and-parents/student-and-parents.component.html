@@ -1,0 +1,238 @@
+<nb-card>
+  <nb-card-body>
+    <div class="row">
+      <div class="col-md-9">
+        <button (click)="onExportExcel()"
+                [disabled]="!form.controls['year_level_id'].value || loading.export_excel"
+                [nbSpinner]="loading.export_excel"
+                nbButton
+                status="success">
+          {{ 'main.export_excel' | translate }}
+        </button>
+      </div>
+      <div *ngIf="form.controls['year_level_id'].value" class="col-md-3 align-self-lg-end">
+        <nb-form-field class="align-self-lg-end">
+          <input
+            [formControl]="search"
+            fullWidth
+            nbInput
+            placeholder="{{'other.menu_admission.batch.list.search' | translate}}"
+            type="text">
+          <button ghost nbButton nbSuffix>
+            <nb-icon [attr.aria-label]="'search data  '"
+                     [icon]="'search-outline'"
+                     pack="eva">
+            </nb-icon>
+          </button>
+        </nb-form-field>
+      </div>
+    </div>
+    <div class="row mt-3">
+      <div class="col-md-3">
+        <skr-select-academic-year
+          [usingLocalStorage]="false"
+          (academicYearChanged)="onChangeAcademicYear($event)">
+
+        </skr-select-academic-year>
+      </div>
+      <div class="col-md-3">
+        <skr-select-school-level-and-location-filtered
+          [usingLocalStorage]="false"
+          (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+          [isDisabled]="!form.controls['academic_year'].value"
+          [academicYear]="form.controls['academic_year'].value"
+          [periodId]="form.controls['period_id'].value">
+
+        </skr-select-school-level-and-location-filtered>
+      </div>
+      <div class="col-md-3">
+        <skr-select-year-level-filtered
+          [usingLocalStorage]="false"
+          (yearLevelChanged)="onChangeYearLevel($event)"
+          [isDisabled]="!form.controls['school_level_id'].value"
+          [academicYear]="form.controls['academic_year'].value"
+          [periodId]="form.controls['period_id'].value"
+          [schoolLevelId]="form.controls['school_level_id'].value"
+          [schoolLocationId]="form.controls['school_location_id'].value">
+
+        </skr-select-year-level-filtered>
+      </div>
+      <div class="col-md-3">
+        <skr-select-class
+          (classChanged)="onChangeClass($event)"
+          [usingLocalStorage]="false"
+          [isDisabled]="!form.controls['year_level_id'].value"
+          [academicYear]="form.controls['academic_year'].value"
+          [pathwayId]="form.controls['pathway_id'].value"
+          [periodId]="form.controls['period_id'].value"
+          [schoolLevelId]="form.controls['school_level_id'].value"
+          [schoolLocationId]="form.controls['school_location_id'].value"
+          [yearLevelId]="form.controls['year_level_id'].value">
+
+        </skr-select-class>
+      </div>
+    </div>
+    <nb-alert *ngIf="!form.controls['year_level_id'].value" class="mt-3" status="warning">
+      <div>
+        <nb-icon icon="alert-triangle" pack="eva" style="font-size: 1em;"></nb-icon>
+        <span>&nbsp; Please select year level!</span>
+      </div>
+    </nb-alert>
+    <ng-container *ngIf="form.controls['year_level_id'].value">
+      <div class="row mt-3">
+        <div class="col-md-12">
+          <button (click)="resetPassword('STUDENT')"
+                  [disabled]="selected.length === 0"
+                  [nbSpinner]="loading.reset_student_password"
+                  class="mr-3"
+                  nbButton
+                  status="success">
+            {{ 'Reset Student Password' | translate }}
+          </button>
+          <button (click)="resetPassword('PARENT')"
+                  [disabled]="selected.length === 0"
+                  [nbSpinner]="loading.reset_parent_password"
+                  nbButton
+                  status="success">
+            {{ 'Reset Parent Password' | translate }}
+          </button>
+        </div>
+      </div>
+      <div class="row mt-3">
+        <div class="col-md-12">
+          <ngx-datatable
+            #tableUsernameStudentAndParent
+            (page)="setPage($event)"
+            (sort)="setPageSort($event)"
+            [count]="pageParam.total_elements"
+            [externalPaging]="true"
+            [externalSorting]="true"
+            [footerHeight]="30"
+            [headerHeight]="40"
+            [loadingIndicator]="loading.table"
+            [rowHeight]="100"
+            [rows]="rows"
+            [scrollbarH]="true"
+            [scrollbarV]="true"
+            [selectAllRowsOnPage]="false"
+            [selected]="selected"
+            [selectionType]="'checkbox'"
+            [sortType]="sortType.multi"
+            [sorts]="this.pageParam.sorts"
+            class="material expandable mt-3"
+            columnMode="force">
+
+            Column Templates
+            <ngx-datatable-column
+              *skrColumnHideDesktop
+              [canAutoResize]="false"
+              [draggable]="false"
+              [resizeable]="false" [sortable]="false">
+              <ng-template let-expanded="expanded" let-row="row" ngx-datatable-cell-template>
+                <a
+                  (click)="toggleExpandRow(row)"
+                  [class.datatable-icon-down]="expanded"
+                  [class.datatable-icon-right]="!expanded"
+                  class="desktop-hidden cursor-pointer"
+                  title="Expand/Collapse Row">
+                </a>
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column
+              [canAutoResize]="false"
+              [draggable]="false"
+              [resizeable]="false"
+              [sortable]="false"
+              [width]="30"
+            >
+              <ng-template
+                let-allRowsSelected="allRowsSelected"
+                let-selectFn="selectFn"
+                let-value="value"
+                ngx-datatable-header-template
+              >
+                <input (change)="selectFn(!allRowsSelected)" [checked]="allRowsSelected" type="checkbox"/>
+              </ng-template>
+              <ng-template
+                let-isSelected="isSelected"
+                let-onCheckboxChangeFn="onCheckboxChangeFn"
+                let-value="value"
+                ngx-datatable-cell-template
+              >
+                <input (change)="onCheckboxChangeFn($event)" [checked]="isSelected" type="checkbox"/>
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column [flexGrow]="1"
+                                  canAutoResize="true"
+                                  name="{{'School Name' | translate}}"
+                                  prop="school_location_name"
+                                  sortable="true"
+                                  width="200">
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{ value }}
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column [flexGrow]="1"
+                                  canAutoResize="true"
+                                  name="Class Name"
+                                  prop="class_name"
+                                  sortable="true"
+                                  width="150">
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{ value }}
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column [flexGrow]="1"
+                                  canAutoResize="true"
+                                  name="{{'Student ID' | translate}}"
+                                  prop="nis"
+                                  sortable="true"
+                                  width="250">
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{ value }}
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column [flexGrow]="1"
+                                  canAutoResize="true"
+                                  name="{{'Student Name' | translate}}"
+                                  prop="student_name"
+                                  sortable="true"
+                                  width="250">
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{ value }}
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column [flexGrow]="1"
+                                  canAutoResize="true"
+                                  name="{{'Username' | translate}}"
+                                  prop="username"
+                                  sortable="true"
+                                  width="250">
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{ value }}
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column [flexGrow]="1"
+                                  canAutoResize="true"
+                                  name="Parent's Username"
+                                  prop="username_parent"
+                                  sortable="true"
+                                  width="250">
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{ value }}
+              </ng-template>
+            </ngx-datatable-column>
+
+          </ngx-datatable>
+        </div>
+      </div>
+    </ng-container>
+  </nb-card-body>
+</nb-card>

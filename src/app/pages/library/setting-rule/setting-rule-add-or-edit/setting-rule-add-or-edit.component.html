@@ -1,0 +1,132 @@
+<nb-card>
+  <nb-card-body>
+    <form [formGroup]="settingRuleForm" class="row">
+      <div class="col-md-12">
+        <table class="table table-bordered">
+          <thead class="thead-dark">
+          <tr>
+            <th class="text-center">{{ 'other.library_data.library_setting_rule.list.role_name' | translate }}</th>
+            <th class="text-center">{{ 'other.library_data.library_setting_rule.list.max_days' | translate }}</th>
+            <th class="text-center">{{ 'other.library_data.library_setting_rule.list.max_book' | translate }}</th>
+            <th class="text-center">{{ 'other.library_data.library_setting_rule.list.fine_per_day' | translate }}</th>
+            <th class="text-center">{{ 'other.library_data.library_setting_rule.list.max_fee' | translate }}</th>
+          </tr>
+          </thead>
+          <ng-container formArrayName="rules">
+            <ng-container *ngFor="let setting of onGetRules().controls; let settingIndex = index">
+              <ng-container [formGroupName]="settingIndex">
+                <tr>
+                  <td>
+                    <div *ngIf="!setting.value.is_new">
+                      <input
+                        [(ngModel)]="setting.value.role_name"
+                        [disabled]="setting.value.role_name"
+                        [ngModelOptions]="{standalone: true}"
+                        fullWidth
+                        nbInput
+                        type="text">
+                    </div>
+
+                    <div *ngIf="setting.value.is_new">
+                      <skr-select-library-role
+                        (libraryRoleChange)="onChangeRoleName($event, settingIndex)">
+                      </skr-select-library-role>
+                    </div>
+                  </td>
+
+                  <td>
+                    <input
+                      [min]="0"
+                      formControlName="max_day_borrowed"
+                      fullWidth
+                      nbInput
+                      placeholder="{{ 'other.library_data.library_setting_rule.add_or_edit.input_here' | translate }}"
+                      type="number">
+                  </td>
+
+                  <td>
+                    <input
+                      [min]="0"
+                      formControlName="max_book_borrowed"
+                      fullWidth
+                      nbInput
+                      placeholder="{{ 'other.library_data.library_setting_rule.add_or_edit.input_here' | translate }}"
+                      type="number">
+                  </td>
+
+                  <td>
+                    <input
+                      [min]="0"
+                      formControlName="fine_perday"
+                      fullWidth
+                      nbInput
+                      placeholder="{{ 'other.library_data.library_setting_rule.add_or_edit.input_here' | translate }}"
+                      type="number">
+                  </td>
+
+                  <td>
+                    <input
+                      [min]="0"
+                      formControlName="max_fee"
+                      fullWidth
+                      nbInput
+                      placeholder="{{ 'other.library_data.library_setting_rule.add_or_edit.input_here' | translate }}"
+                      type="number">
+                  </td>
+                </tr>
+              </ng-container>
+            </ng-container>
+          </ng-container>
+          <tr>
+            <th [colSpan]="5" scope="row">
+              <div class="d-flex flex-row justify-content-between">
+                <div>
+                    <span
+                      class="font-weight-bold font-italic">{{ 'other.library_data.library_setting_rule.add_or_edit.add_new_rules' | translate }}</span>
+                </div>
+                <div class="float-right">
+                  <button (click)="onClickRemoveRules(onGetRules().length - 1)"
+                          *ngIf="onGetRules().length > this.totalSettingIndex"
+                          class="mr-1"
+                          nbButton
+                          status="danger"
+                          type="button">-
+                  </button>
+                  <button (click)="onClickAddRules()"
+                          nbButton
+                          status="success"
+                          type="button">+
+                  </button>
+                </div>
+              </div>
+            </th>
+          </tr>
+        </table>
+      </div>
+    </form>
+
+    <div class="form-group mt-4">
+      <button
+        (confirm)="onCancel()"
+        [disabled]="loading.save || loading.get_detail" [swal]="{
+                    title: 'main.confirmation' | translate,
+                    text: 'main.your_change_will_not_be_saved' | translate,
+                    showCloseButton: true,
+                    showCancelButton: true,
+                    icon: 'warning',
+                    confirmButtonText: 'main.yes' | translate,
+                    cancelButtonText: 'main.cancel' | translate
+                  }"
+        class="mr-2"
+        nbButton
+        size="small"
+        status="warning"
+      >
+        {{ 'main.cancel' | translate }}
+      </button>
+      <button (click)="onSubmit()" [disabled]="settingRuleForm.invalid || loading.save || loading.get_detail" [nbSpinner]="loading.save"
+              nbButton size="small"
+              status="success">{{ 'main.save' | translate }}</button>
+    </div>
+  </nb-card-body>
+</nb-card>

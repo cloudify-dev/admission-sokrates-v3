@@ -1,0 +1,313 @@
+<nb-card>
+  <nb-card-body [formGroup]="form">
+    <div class="row">
+      <div class="col-md-6">
+        <div class="form-group">
+          <label class="label">{{'other.special_subject.academic_year' | translate}}<span class="text-danger">*</span></label>
+          <skr-select-academic-year
+            [academicYearOnly]="true"
+            [usingLocalStorage]="false"
+            (academicYearChanged)="onChangeAcademicYear($event)">
+          </skr-select-academic-year>
+          <ng-container *ngIf="form.controls['academic_year'].touched && form.controls['academic_year'].invalid">
+            <small class="form-text text-danger"
+                   *ngIf="form.controls['academic_year'].errors['required']">
+              {{'other.special_subject.academic_year' | translate}} {{'main.is_required' | translate}}
+            </small>
+          </ng-container>
+        </div>
+        <div [nbSpinner]="loading.period" class="form-group row">
+          <div class="col-md-9">
+            <label class="label">{{ 'other.menu_class_allocation.add.period' | translate }}<span class="text-danger">*</span></label>
+            <div class="row ml-1">
+              <div class="col-md-12">
+                <nb-checkbox (checkedChange)="onCheckAllPeriods($event)"
+                             [checked]="allPeriodsChecked"
+                             [disabled]="periods.length === 0 || !form.get('academic_year').value"
+                             status="basic">
+                  {{ 'main.all' | translate }} Period
+                </nb-checkbox>
+              </div>
+            </div>
+            <ng-container *ngIf="form.get('academic_year').value">
+              <div class="row ml-3">
+                <div *ngFor="let period of periods" class="col-md-3 mt-2">
+                  <nb-checkbox (checkedChange)="onCheckPeriod($event, period.period_id)" [checked]="period.checked" status="basic">{{ period.period_name }}</nb-checkbox>
+                </div>
+              </div>
+              <ng-container *ngIf="form.get('periods').invalid && form.get('periods').touched">
+                <small *ngIf="form.get('periods').errors['required']" class="form-text invalid-feedback d-block">
+                  {{ 'other.menu_class_allocation.add.period' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+                </small>
+              </ng-container>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6">
+        <div class="form-group">
+          <label class="label">{{'other.special_subject.school_level' | translate}}<span class="text-danger">*</span></label>
+          <skr-select-school-level-and-location-filtered
+            [academicYear]="form.value.academic_year"
+            [periodIds]="form.value.period_ids"
+            [isMultiplePeriod]="true"
+            [isDisabled]="!validation.period"
+            [usingLocalStorage]="false"
+            (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)">
+          </skr-select-school-level-and-location-filtered>
+          <ng-container *ngIf="form.controls['school_level_id'].touched && form.controls['school_level_id'].invalid">
+            <small class="form-text text-danger"
+                   *ngIf="form.controls['school_level_id'].errors['required']">
+              {{'other.special_subject.school_level' | translate}} {{'main.is_required' | translate}}
+            </small>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6">
+        <div class="form-group">
+          <label class="label">{{'other.special_subject.year_level' | translate}}<span class="text-danger">*</span></label>
+          <skr-select-year-level-filtered
+            [isAllPeriod]="form.value.periods.length === periods.length"
+            [isDisabled]="!form.value.school_level_id ||
+                          !form.value.school_location_id"
+            [schoolLevelId]="form.value.school_level_id"
+            [schoolLocationId]="form.value.school_location_id"
+            [academicYear]="form.value.academic_year"
+            [isMultiplePeriod]="true"
+            [groupByPathway]="false"
+            [periodIds]="form.value.period_ids"
+            [usingLocalStorage]="false"
+            (yearLevelChanged)="onChangeYearLevel($event)">
+          </skr-select-year-level-filtered>
+          <ng-container *ngIf="form.controls['year_level_id'].touched && form.controls['year_level_id'].invalid">
+            <small class="form-text text-danger"
+                   *ngIf="form.controls['year_level_id'].errors['required']">
+              {{'other.special_subject.year_level' | translate}} {{'main.is_required' | translate}}
+            </small>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6">
+        <div class="form-group">
+          <label class="label">{{'other.special_subject.special_subject' | translate}}<span class="text-danger">*</span></label>
+          <skr-select-special-subject-allocation
+            [academicYear]="form.value.academic_year"
+            [isAllPeriod]="form.value.periods.length === periods.length"
+            [periodId]="form.value.periods.length > 0 ? form.value.periods[0].period_id : []"
+            [periodIds]="form.value.period_ids"
+            [schoolLevelId]="form.value.school_level_id"
+            [schoolLocationId]="form.value.school_location_id"
+            [yearLevelId]="form.value.year_level_id"
+            [multiple]="true"
+            [isDisabled]="!form.value.year_level_id"
+            (specialSubjectChanged)="onChangeSpecialSubject($event)">
+          </skr-select-special-subject-allocation>
+          <ng-container *ngIf="form.controls['subjects'].touched && form.controls['subjects'].invalid">
+            <small class="form-text text-danger"
+                   *ngIf="form.controls['subjects'].errors['required']">
+              {{'other.special_subject.special_subject' | translate}} {{'main.is_required' | translate}}
+            </small>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6">
+        <label class="label">{{'other.special_subject.number_of_class' | translate}}<span class="text-danger">*</span></label>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-4">
+        <input type="number"
+               nbInput
+               fullWidth
+               min="1"
+               formControlName="number_of_class"
+               class="bg-white border-gray"
+               placeholder="{{'other.special_subject.number_of_class' | translate}}">
+        <ng-container *ngIf="form.controls['number_of_class'].touched && form.controls['number_of_class'].invalid">
+          <small class="form-text text-danger"
+                 *ngIf="form.controls['number_of_class'].errors['required']">
+            {{'other.special_subject.number_of_class' | translate}} {{'main.is_required' | translate}}
+          </small>
+        </ng-container>
+      </div>
+      <div class="col-md-2">
+        <button nbButton
+                status="primary"
+                [disabled]="!form.value.number_of_class"
+                (click)="onGenerateClasses()">
+          {{'other.special_subject.generate' | translate}}
+        </button>
+      </div>
+    </div>
+    <ng-container *ngIf="form.value.classes.length !== 0">
+      <ng-container *ngFor="let classData of onGetClassForm().controls; let classIndex = index;" formArrayName="classes">
+        <ng-container [formGroupName]="classIndex">
+          <div class="p-3 border border-gray mt-3">
+            <div class="row">
+              <div class="col-md-6 text-left">
+                <h5>Class {{classIndex + 1}} - {{ onGetClassForm().at(classIndex).get('subject_name').value }}</h5>
+              </div>
+              <div class="col-md-6 text-right">
+                <button (click)="onPopClass(classIndex)"
+                        nbButton
+                        status="danger">
+                  {{'main.remove' | translate}}
+                </button>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-3">
+                <div class="form-group">
+                  <label class="label">{{'other.special_subject.class_name' | translate}}<span class="text-danger">*</span></label>
+                  <input class="bg-white border-gray"
+                         formControlName="class_name"
+                         fullWidth
+                         nbInput
+                         placeholder="{{'other.special_subject.class_name' | translate}}"
+                         type="text">
+                </div>
+              </div>
+              <div class="offset-md-1 col-md-3">
+                <div class="form-group">
+                  <label class="label">{{'other.special_subject.room' | translate}}</label>
+                  <skr-select-room
+                    (roomChanged)="onChangeRoom($event, classIndex)"
+                    [schoolLevelId]="form.value.school_level_id">
+                  </skr-select-room>
+                </div>
+              </div>
+              <div class="offset-md-1 col-md-3">
+                <div class="form-group">
+                  <label class="label">{{'other.special_subject.teacher' | translate}}<span class="text-danger">*</span></label>
+                  <skr-select-staff
+                    (staffChanged)="onChangeTeacher($event, classIndex)"
+                    [schoolLocationId]="form.value.school_location_id">
+                  </skr-select-staff>
+                </div>
+              </div>
+              <div class="col-md-3">
+                <div class="form-group">
+                  <label class="label">{{'other.special_subject.allocate_student' | translate}}<span class="text-danger">*</span></label>
+                  <skr-select-class (classChanged)="onChangeClass($event, classIndex)"
+                                    [academicYear]="form.value.academic_year"
+                                    [isMultiplePeriod]="true"
+                                    [periodIds]="form.value.period_ids"
+                                    [multiple]="true"
+                                    [pathwayId]="form.value.pathway_id"
+                                    [schoolLevelId]="form.value.school_level_id"
+                                    [schoolLocationId]="form.value.school_location_id"
+                                    [yearLevelId]="form.value.year_level_id">
+                  </skr-select-class>
+                </div>
+              </div>
+            </div>
+            <ng-container *ngIf=" onGetClassForm().at(classIndex).get('students').value">
+              <div class="row">
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <p>{{'other.special_subject.total_student_selected' | translate}}: {{ onGetClassForm().at(classIndex).get('selected').value }}</p>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <p>{{'other.special_subject.total_student_unselected' | translate}}: {{ onGetClassForm().at(classIndex).get('unselected').value }}</p>
+                  </div>
+                </div>
+              </div>
+              <div [nbSpinner]="loading.students" class="w-100 table-wrapper-scroll-y">
+                <table class="table table-responsive table-bordered">
+                  <thead>
+                  <tr>
+                    <th class="mw-100px text-center">
+                      <nb-checkbox
+                        (checkedChange)="onCheckAllStudent($event, classIndex)"
+                        formControlName="is_checked_all">
+                      </nb-checkbox>
+                    </th>
+                    <th class="mw-200px">{{'other.special_subject.student_id' | translate}}</th>
+                    <th class="mw-600px">{{'other.special_subject.student_name' | translate}}</th>
+                    <th class="mw-200px">{{'other.special_subject.gender' | translate}}</th>
+                    <th class="mw-300px">{{'other.special_subject.religion' | translate}}</th>
+                    <th class="w-100">{{'other.special_subject.class' | translate}}</th>
+                  </tr>
+                  </thead>
+                  <tbody>
+                  <ng-container *ngFor="let studentData of onGetClassForm().at(classIndex).get('students').value; let studentIndex = index;">
+                    <tr *ngIf="studentIndex % 2 === 0" class="bg-gray">
+                      <td class="text-center">
+                        <nb-checkbox
+                          (checkedChange)="onCheckStudent($event, classIndex, studentIndex)"
+                          [checked]="studentData.is_checked">
+                        </nb-checkbox>
+                      </td>
+                      <td>{{studentData.student_id}}</td>
+                      <td>{{studentData.student_name}}</td>
+                      <td>{{studentData.gender === 'M' ? 'MALE' : 'FEMALE'}}</td>
+                      <td>{{studentData.religion_name}}</td>
+                      <td>{{studentData.class_name}}</td>
+                    </tr>
+                    <tr *ngIf="studentIndex % 2 === 1">
+                      <td class="text-center">
+                        <nb-checkbox
+                          (checkedChange)="onCheckStudent($event, classIndex, studentIndex)"
+                          [(checked)]="studentData.is_checked">
+                        </nb-checkbox>
+                      </td>
+                      <td>{{studentData.student_id}}</td>
+                      <td>{{studentData.student_name}}</td>
+                      <td>{{studentData.gender === 'M' ? 'MALE' : 'FEMALE'}}</td>
+                      <td>{{studentData.religion_name}}</td>
+                      <td>{{studentData.class_name}}</td>
+                    </tr>
+                  </ng-container>
+                  </tbody>
+                </table>
+              </div>
+            </ng-container>
+          </div>
+        </ng-container>
+      </ng-container>
+      <div class="p-3 mt-3">
+        <div class="row">
+          <button nbButton
+                  status="warning"
+                  [disabled]="loading.save"
+                  [swal]="{
+                              title: 'main.confirmation' | translate,
+                              text: 'main.your_change_will_not_be_saved' | translate,
+                              showCloseButton: true,
+                              showCancelButton: true,
+                              icon: 'warning',
+                              confirmButtonText: 'OK' | translate,
+                              cancelButtonText: 'main.cancel' | translate
+                            }"
+                  (confirm)="onClickCancel()">{{'main.cancel' | translate}}</button>
+          <button nbButton
+                  status="primary"
+                  [disabled]="form.invalid || loading.save"
+                  [nbSpinner]="loading.save"
+                  [swal]="{
+                              title: 'main.confirmation' | translate,
+                              text: 'other.special_subject.are_you_sure_to_add_this_special_subject' | translate,
+                              showCloseButton: true,
+                              showCancelButton: true,
+                              icon: 'warning',
+                              confirmButtonText: 'OK' | translate,
+                              cancelButtonText: 'main.cancel' | translate
+                            }"
+                  (confirm)="onClickSave()"
+                  class="ml-3">{{'main.save' | translate}}</button>
+        </div>
+      </div>
+    </ng-container>
+
+  </nb-card-body>
+</nb-card>

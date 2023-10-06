@@ -1,0 +1,8 @@
+ngx-datatable {
+  min-height: 10rem;
+  height: calc(75vh - 4 * 4.5rem);
+}
+
+.ngx-datatable.scroll-vertical .datatable-body {
+  overflow-x: hidden;
+}

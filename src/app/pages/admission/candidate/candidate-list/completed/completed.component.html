@@ -1,0 +1,224 @@
+<div class="row">
+  <div class="col-12">
+    <p>{{'other.menu_admission.candidate.list.completed.show_all_candidate_list' | translate}}</p>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-9">
+    <button nbButton status="success"
+            *ngIf="auth.userPermission[permissions.export]"
+            (click)="openModal('export_excel')">{{ 'main.export_excel' | translate }}</button>
+    <button (click)="openModal('generate_nis')"
+            *ngIf="(paramForm.controls['other_status'].value !== 'nis_complete') && auth.userPermission[permissions.generate_nis]"
+            class="ml-2"
+            nbButton
+            status="success">{{ 'Generate NIS' | translate }}</button>
+  </div>
+  <div class="col-3">
+    <nb-form-field class="align-self-lg-end">
+      <input
+        type="text"
+        fullWidth
+        nbInput
+        [formControl]="search"
+        placeholder="{{'other.menu_admission.batch.list.search' | translate}}">
+      <button nbSuffix nbButton ghost>
+        <nb-icon [icon]="'search-outline'"
+                 pack="eva"
+                 [attr.aria-label]="'search data  '">
+        </nb-icon>
+      </button>
+    </nb-form-field>
+  </div>
+</div>
+<div class="row my-3">
+  <div class="col-md-4">
+    <ng-select id="select-status"
+               placeholder="{{'other.menu_admission.candidate.list.completed.select_status' | translate}}"
+               bindLabel="label"
+               bindValue="value"
+               (change)="onChangeStatus($event)"
+               [items]="completedStatus">
+    </ng-select>
+  </div>
+</div>
+
+<ngx-datatable
+  #tabletable
+  [count]="pageParam.total_elements"
+  [rows]="rows"
+  columnMode="force"
+  [loadingIndicator]="loading.table"
+  [headerHeight]="40"
+  [scrollbarV]="true"
+  [scrollbarH]="true"
+  [footerHeight]="30"
+  [rowHeight]="40"
+  [externalPaging]="true"
+  [externalSorting]="true"
+  [sortType]="sortType.multi"
+  class="material expandable mt-3"
+  [offset]="pageParam.page_number"
+  (sort)="setPageSort($event)"
+  [sorts]="this.pageParam.sorts"
+  (page)="setPage($event)">
+
+  Column Templates
+  <ngx-datatable-column
+    [resizeable]="false"
+    [sortable]="false"
+    [draggable]="false"
+    [canAutoResize]="false" *skrColumnHideDesktop>
+    <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>
+      <a
+        [class.datatable-icon-right]="!expanded"
+        [class.datatable-icon-down]="expanded"
+        title="Expand/Collapse Row"
+        (click)="toggleExpandRow(row)"
+        class="desktop-hidden cursor-pointer">
+      </a>
+    </ng-template>
+  </ngx-datatable-column>
+
+  <ngx-datatable-column name="{{'other.menu_admission.test_score.school_level' | translate}}"
+                        prop="school_location_name"
+                        [flexGrow]="1"
+                        width="200"
+                        sortable="true"
+                        canAutoResize="true">
+    <ng-template let-value="value" ngx-datatable-cell-template>
+      {{ value }}
+    </ng-template>
+  </ngx-datatable-column>
+
+  <ngx-datatable-column name="Username"
+                        prop="username"
+                        [flexGrow]="1"
+                        width="150"
+                        sortable="true"
+                        canAutoResize="true">
+    <ng-template let-value="value" ngx-datatable-cell-template>
+      {{ value }}
+    </ng-template>
+  </ngx-datatable-column>
+
+  <ngx-datatable-column name="{{'other.menu_admission.candidate.list.registration.candidate_name' | translate}}"
+                        prop="candidate_id"
+                        [flexGrow]="1"
+                        width="200"
+                        sortable="true"
+                        canAutoResize="true">
+    <ng-template let-index="rowIndex" let-row="row" ngx-datatable-cell-template>
+     <span (click)="onDetailCandidate(row)"
+           class="font-weight-bold cursor-pointer">
+        {{ rows[index].candidate_name }}
+      </span>
+    </ng-template>
+  </ngx-datatable-column>
+
+  <ngx-datatable-column name="{{'other.menu_admission.test_attendance.gender' | translate}}"
+                        prop="gender"
+                        [flexGrow]="1"
+                        width="100"
+                        sortable="true"
+                        canAutoResize="true">
+    <ng-template let-value="value" ngx-datatable-cell-template>
+      <span>{{ value }}</span>
+    </ng-template>
+  </ngx-datatable-column>
+
+  <ngx-datatable-column name="{{'other.menu_admission.test_attendance.dob' | translate}}"
+                        prop="date_of_birth"
+                        [flexGrow]="1"
+                        width="150"
+                        sortable="true"
+                        canAutoResize="true">
+    <ng-template let-value="value" ngx-datatable-cell-template>
+      <span>{{ value | date:'dd LLLL yyyy' }}</span>
+    </ng-template>
+  </ngx-datatable-column>
+
+  <ngx-datatable-column name="{{'other.menu_admission.candidate.list.all_candidate.current_status' | translate}}"
+                        prop="current_status_label"
+                        [flexGrow]="1"
+                        width="250"
+                        sortable="true"
+                        canAutoResize="true">
+    <ng-template let-value="value" ngx-datatable-cell-template>
+      <span>{{ value }}</span>
+    </ng-template>
+  </ngx-datatable-column>
+
+  <ngx-datatable-column name="{{'other.menu_admission.candidate.list.registration.participant_category' | translate}}"
+                        prop="participant_category"
+                        [flexGrow]="1"
+                        width="180"
+                        sortable="true"
+                        canAutoResize="true">
+    <ng-template let-value="value" ngx-datatable-cell-template>
+      <span>{{ value }}</span>
+    </ng-template>
+  </ngx-datatable-column>
+
+  <ngx-datatable-column name="{{'main.action' | translate}}"
+                        prop="candidate_id"
+                        [flexGrow]="1"
+                        width="150"
+                        [sortable]="false"
+                        canAutoResize="true">
+    <ng-template let-row="row" ngx-datatable-cell-template>
+      <div>
+        <button
+          (click)="openModal('payment_detail', row.candidate_id);"
+          *ngIf="row !== null"
+          nbButton
+          size="small"
+          status="info">
+          {{'other.menu_admission.candidate.list.registration_payment.payment_detail' | translate}}
+        </button>
+        <button
+          (click)="onDownLoad(row.candidate_id)"
+          *ngIf="row.current_status === 'completed'"
+          [nbSpinner]="!!loading.download[row.candidate_id]"
+          class="ml-2"
+          nbButton
+          size="small"
+          status="success">
+          {{'Download Profile' | translate}}
+        </button>
+      </div>
+    </ng-template>
+  </ngx-datatable-column>
+</ngx-datatable>
+
+<skr-admission-candidate-export-excel
+  (close)="closeModal('export_excel', $event)"
+  [academicYear]="academic_year"
+  [batchId]="batch_id"
+  [batchName]="batchName"
+  [open]="open.export_excel"
+  [schoolLevelId]="school_level_id"
+  [schoolLevelName]="schoolLevelName"
+  [schoolLocationId]="school_location_id"
+  [schoolLocationName]="schoolLocationName"
+  step="Completed">
+
+</skr-admission-candidate-export-excel>
+
+<skr-admission-candidate-generate-nis
+  (close)="closeModal('generate_nis', $event)"
+  [academicYear]="academic_year"
+  [batchId]="batch_id"
+  [open]="open.generate_nis"
+  [schoolLevelId]="school_level_id"
+  [schoolLocationId]="school_location_id">
+
+</skr-admission-candidate-generate-nis>
+
+<skr-admission-candidate-payment-detail
+  (close)="closeModal('payment_detail', $event)"
+  [candidateId]="candidateId"
+  [open]="open.payment_detail">
+
+</skr-admission-candidate-payment-detail>

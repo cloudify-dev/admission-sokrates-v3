@@ -1,0 +1,10 @@
+<ng-select
+  (change)="onChangeLocation($event)"
+  [(ngModel)]="location"
+  [disabled]="isDisabled"
+  [items]="locations"
+  [loading]="loading.get_locations"
+  bindLabel="location_name"
+  groupBy="school_location_name"
+  placeholder="{{ 'other.library_data.library_format.select_library_location' | translate }}">
+</ng-select>

@@ -1,0 +1,30 @@
+@import './themes';
+
+@mixin nb-overrides() {
+  nb-select.size-medium button {
+    padding: 0.4375rem 2.2rem 0.4375rem 1.125rem !important;
+
+    nb-icon {
+      right: 0.41rem !important;
+    }
+  }
+
+  @each $status in nb-get-statuses() {
+    nb-toast {
+      .icon-container {
+        background: transparent !important;
+        color: nb-theme(toastr-icon-#{$status}-background-color) !important;
+      }
+    }
+  }
+
+  nb-menu .menu-item a.active, nb-menu .menu-item > .menu-items > .menu-item a.active {
+    font-weight: bold;
+  }
+
+  .layout nb-layout-header {
+    nav {
+      border-bottom: 1px solid nb-theme(color-basic-300);
+    }
+  }
+}

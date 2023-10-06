@@ -1,0 +1,69 @@
+import {Component, OnInit, ChangeDetectionStrategy, Input, OnChanges, SimpleChanges} from '@angular/core';
+import {ActivatedRoute, Router} from '@angular/router';
+import {NbTabsetComponent} from '@nebular/theme';
+import {dynamicSortMultiple} from '../../../../@core/utils/sort';
+
+@Component({
+  selector: 'skr-information-registration',
+  templateUrl: './information-registration.component.html',
+  styleUrls: ['./information-registration.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class InformationRegistrationComponent implements OnInit, OnChanges {
+
+  @Input() tabset: NbTabsetComponent;
+  @Input() candidate = null;
+  @Input() currentStep = null;
+  subscription = {
+    profile: null,
+  };
+
+  loading = {
+    profile: false,
+  };
+
+  maxStep = 1;
+  nextStep = null;
+
+  error = null;
+
+  constructor(
+    private router: Router,
+    private route: ActivatedRoute,
+  ) { }
+
+  ngOnInit(): void {
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (
+      changes.candidate
+      && this.candidate
+    ) {
+      this.processNextStep();
+    }
+  }
+
+  processNextStep(): void {
+    this.maxStep = this.candidate.steps.length || 1;
+
+    const index = this
+      .candidate
+      .steps
+      .sort(dynamicSortMultiple('step_order'))
+      .findIndex(i => i.step_name === 'Registration');
+
+    this.nextStep = this.candidate.steps[index + 1] !== undefined ? this.candidate.steps[index + 1] : null;
+
+    if (this.candidate.steps[index] && this.candidate.steps[index].disable) {
+      this.tabset.selectTab(this.tabset.tabs.get(0));
+      // window.location.reload();
+    }
+  }
+
+  onClickNextStep(): void {
+    const tab = this.tabset.tabs.find(i => i.tabTitle === this.nextStep.step_name);
+    this.tabset.selectTab(tab);
+  }
+
+}

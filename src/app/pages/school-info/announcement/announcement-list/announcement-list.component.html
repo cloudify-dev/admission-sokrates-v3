@@ -1,0 +1,147 @@
+<nb-card *ngIf="authService.userPermission[permission.view]">
+  <nb-card-body>
+    <div class="row">
+      <div class="col-md-12 sokrates-buttons">
+        <ng-container *ngIf="authService.userPermission[permission.add]">
+          <button nbButton status="success" routerLink="./add">{{ "other.announcement.list.new_announcement" | translate }}</button>
+        </ng-container>
+      </div>
+    </div>
+    <div class="row mt-3 sokrates-selects">
+      <div class="col-md-3">
+        <skr-select-tag (tagChanged)="onChangeTag($event)">
+        </skr-select-tag>
+      </div>
+      <div class="col-md-3">
+        <skr-select-role (rolesChanged)="onChangeRoles($event)">
+        </skr-select-role>
+      </div>
+      <div class="col-md-3">
+        <skr-select-information-type (informationTypeChanged)="onChangeInformationType($event)">
+        </skr-select-information-type>
+      </div>
+    </div>
+    <div class="row mt-3">
+      <div class="col-md-12">
+        <ngx-datatable
+        #tableAnnouncementList
+        class="material expandable border-bottom  "
+        [rows]="rows"
+        columnMode="force"
+        [loadingIndicator]="loading.loadData > 0"
+        [headerHeight]="50"
+        [footerHeight]="50"
+        [rowHeight]="'auto'"
+        [scrollbarV]="true"
+        virtualization
+        [count]="pageParam.total_elements"
+        [externalPaging]="true"
+        [externalSorting]="true"
+        (page)="setPage($event)">
+
+        <ngx-datatable-column name="{{ 'other.announcement.list.announcement_list' | translate }}"
+                              [sortable]="false"
+                              [flexGrow]="1"
+                              canAutoResize
+                              headerClass="text-center">
+          <ng-template let-row="row" ngx-datatable-cell-template>
+            <div class="row">
+              <div class="col-md-8">
+                <p class="font-weight-bold">{{row.title}} - {{row.information_name}}</p>
+                <div [innerHtml]="row.content"></div>
+                <p>{{row.created_at}} - {{row.author}}</p>
+              </div>
+              <div class="col-md-4">
+                <div class="row">
+                  <div class="col-md-12 text-center">
+                    <img [src]="row.attachments[0] ? row.attachments[0].thumbnail : null"
+                         [alt]="row.attachments[0] ? row.attachments[0].thumbnail : ''"
+                         *ngIf="row.attachments[0]"
+                         class="thumbnail"
+                         (click)="open(photoDialog, row.attachments)">
+                  </div>
+                </div>
+                <div class="row mt-2">
+                  <div class="col-md-12 text-center">
+                    <ng-container *ngIf="row.attachments.length > 0">
+                      <button nbButton
+                              *ngIf="row.attachments[0].attachment_id"
+                              size="small"
+                              status="success"
+                              (click)="open(downloadDialog, row.attachments)">Download Files</button>
+                    </ng-container>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column name="{{ 'main.action' | translate }}" prop="information_id"
+                              [sortable]="false"
+                              [flexGrow]="2"
+                              canAutoResize
+                              headerClass="text-center"
+                              maxWidth="200">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <button
+              *ngIf="authService.userPermission[permission.edit]"
+              nbButton status="warning" size="small" class="mr-2"
+              (click)="onClickEdit(value)">{{ 'main.edit' | translate }}</button>
+            <button nbButton status="danger" size="small"
+                    *ngIf="authService.userPermission[permission.delete]"
+                    [nbSpinner]="!!loading.delete[value]"
+                    [swal]="{
+                  title: 'main.confirmation' | translate,
+                  text: 'other.announcement.list.you_wont_be_able_to_revert_this' | translate,
+                  showCloseButton: true,
+                  showCancelButton: true,
+                  icon: 'warning',
+                  confirmButtonText: 'OK',
+                  cancelButtonText: 'main.cancel' | translate
+                }"
+                    (confirm)="onDelete(value)">{{ 'main.delete' | translate }}</button>
+          </ng-template>
+        </ngx-datatable-column>
+        </ngx-datatable>
+      </div>
+    </div>
+
+  </nb-card-body>
+</nb-card>
+
+<ng-template #downloadDialog let-data let-ref="dialogRef">
+  <nb-card>
+    <nb-card-header>{{ 'other.announcement.list.download_attachments' | translate }}</nb-card-header>
+    <nb-card-body>
+      <ng-container *ngFor="let item of data">
+        <div class="d-flex justify-content-between align-items-center download-item mb-3">
+          <p class="mr-3 centered my-auto">{{item.attachment_name}}</p>
+          <button nbButton status="primary" (click)="download(item.attachment_url, item.attachment_name)">
+            <nb-icon icon="download-outline"></nb-icon>
+          </button>
+        </div>
+      </ng-container>
+    </nb-card-body>
+    <nb-card-footer class="d-flex justify-content-end">
+      <button nbButton status="warning" (click)="ref.close()">{{ 'other.announcement.list.close' | translate }}</button>
+    </nb-card-footer>
+  </nb-card>
+</ng-template>
+
+<ng-template #photoDialog let-data let-ref="dialogRef">
+  <nb-card>
+    <nb-card-header>{{ 'other.announcement.list.preview_photo_files' | translate }}</nb-card-header>
+    <nb-card-body>
+      <div class="scrollable">
+        <ng-container *ngFor="let item of data">
+          <img [src]="item.attachment_url" alt="" class="preview-photo mb-3">
+        </ng-container>
+      </div>
+    </nb-card-body>
+    <nb-card-footer class="d-flex justify-content-end">
+      <button nbButton status="warning" (click)="ref.close()">{{ 'other.announcement.list.close' | translate }}</button>
+    </nb-card-footer>
+  </nb-card>
+</ng-template>
+

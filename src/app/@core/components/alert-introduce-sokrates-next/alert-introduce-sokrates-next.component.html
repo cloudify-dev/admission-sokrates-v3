@@ -1,0 +1,16 @@
+<nb-alert status="info" closable *ngIf="false" (close)="closed = true">
+  <div>
+    <span class="font-weight-bold">
+      {{ 'other.introduce_sokrates_next.introducing' | translate }} - {{ menu }} {{ 'other.introduce_sokrates_next.experience' | translate }}.
+    </span>
+    <p class="text-white">
+      {{ 'other.introduce_sokrates_next.redesign' | translate }} {{ menu }}
+      {{ 'other.introduce_sokrates_next.redesign_1' | translate }}
+    </p>
+    <div>
+      <a href="" class="link alert-link">{{ 'other.introduce_sokrates_next.let_us_know' | translate }}</a>
+      <span> {{ 'other.introduce_sokrates_next.or_you_can' | translate }} </span>
+      <a href="" class="link alert-link">{{ 'other.introduce_sokrates_next.use_old_system' | translate }}</a>
+    </div>
+  </div>
+</nb-alert>

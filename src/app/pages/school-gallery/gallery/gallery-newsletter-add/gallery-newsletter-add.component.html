@@ -1,0 +1,154 @@
+<nb-card>
+  <nb-card-body>
+    <form [formGroup]="form">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="label" for="school-level">{{ 'menu.school_gallery.add_newsletter.school_level' | translate }} <span class="text-danger">*</span></label>
+            <skr-select-school-level-and-location-filtered
+              (schoolLevelAndLocationChanged)="onChangeSchoolLevel($event)"
+              id="school-level">
+            </skr-select-school-level-and-location-filtered>
+            <ng-container *ngIf="form.controls['school_level_id'].touched && form.controls['school_level_id'].invalid">
+              <small *ngIf="form.controls['school_level_id'].errors['required']" class="form-text text-danger">
+                {{ 'menu.school_gallery.add_album.school_level_required' | translate }}
+              </small>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+<!--          <div class="form-group">-->
+<!--            <label class="label" for="year-level">{{ 'menu.school_gallery.add_newsletter.year_level' | translate }} <span class="text-danger">*</span></label>-->
+<!--            <skr-select-year-level-filtered-->
+<!--              (yearLevelChanged)="onChangeYearLevel($event)"-->
+<!--              [schoolLevelId]="form.get('school_level_id').value"-->
+<!--              [schoolLocationId]="form.get('school_location_id').value"-->
+<!--              [isDisabled]="!form.get('school_level_id').value && !form.get('school_location_id').value"-->
+<!--              [usingLocalStorage]="false"-->
+<!--              id="year-level">-->
+<!--            </skr-select-year-level-filtered>-->
+<!--            <ng-container *ngIf="form.controls['year_level_ids'].touched && form.controls['year_level_ids'].invalid">-->
+<!--              <small *ngIf="form.controls['year_level_ids'].errors['required']" class="form-text text-danger">-->
+<!--                {{ 'menu.school_gallery.add_album.year_level_required' | translate }}-->
+<!--              </small>-->
+<!--            </ng-container>-->
+<!--          </div>-->
+
+          <div class="form-group" [nbSpinner]="loading.year_levels">
+            <label class="label">{{'other.event_calendar.add.year_level' | translate}} <span class="font-weight-bold text-danger">*</span></label>
+            <div class="row">
+              <div class="col-md-12">
+                <nb-checkbox
+                  [disabled]="!form.value.school_level_id || !form.value.school_location_id"
+                  [checked]="allYearLevelsChecked"
+                  (checkedChange)="onCheckAllYearLevel($event)">{{'other.event_calendar.add.all_year_level' | translate}}
+                </nb-checkbox>
+              </div>
+            </div>
+            <div class="row">
+              <div *ngFor="let yearLevel of yearLevels; let index = index;" class="col-md-4">
+                <nb-checkbox class="ml-2"
+                             (checkedChange)="onCheckYearLevel($event, index)"
+                             [(checked)]="yearLevel.is_checked">
+                  {{yearLevel.pathway_name !== 'NONE' ? yearLevel.pathway_name : null}} {{yearLevel.year_level_name}}
+                </nb-checkbox>
+              </div>
+              <div class="col-md-12">
+                <ng-container *ngIf="form.controls['year_level_ids'].touched && form.controls['year_level_ids'].invalid">
+                  <small class="form-text text-danger">
+                    {{'other.event_calendar.add.year_level' | translate}} {{'main.is_required' | translate}}
+                  </small>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="label" for="newsletter-title">{{ 'menu.school_gallery.add_newsletter.newsletter_title' | translate }} <span class="text-danger">*</span></label>
+            <input
+              formControlName="newsletters_title"
+              fullWidth
+              id="newsletter-title"
+              nbInput
+              placeholder="{{ 'menu.school_gallery.add_newsletter.input_newsletter_title' | translate }}" type="text">
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="label" for="publish-date">{{ 'menu.school_gallery.add_newsletter.publish_date' | translate }}</label>
+            <input (keydown)="false"
+                   [nbDatepicker]="startDatePicker"
+                   autocomplete="off"
+                   fullWidth
+                   id="publish-date"
+                   nbInput
+                   formControlName="publish_date"
+                   placeholder="{{ 'menu.school_gallery.add_newsletter.input_publish_date' | translate }}">
+            <nb-datepicker #startDatePicker (dateChange)="onChangeStartDate($event)" format="MMM dd, yyyy"></nb-datepicker>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="label" for="end-date">{{ 'menu.school_gallery.add_newsletter.end_date' | translate }}</label>
+            <input (keydown)="false"
+                   [nbDatepicker]="endDatePicker"
+                   autocomplete="off"
+                   fullWidth
+                   id="end-date"
+                   nbInput
+                   formControlName="end_date"
+                   placeholder="{{ 'menu.school_gallery.add_newsletter.input_end_date' | translate }}">
+            <nb-datepicker #endDatePicker (dateChange)="onChangeEndDate($event)" [min]="this.form.controls['publish_date'].value" format="MMM dd, yyyy"></nb-datepicker>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <input (change)="onFileChange($event)" accept="application/pdf" fullWidth nbInput type="file">
+            <br>
+            <span class="font-weight-bold">*Maximum File Size: 5MB</span>
+            <br>
+            <span class="font-weight-bold">*Format File: .PDF</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <button (click)="onCancel()"
+                    [disabled]="loading.save"
+                    class="mr-3"
+                    nbButton
+                    size="medium"
+                    status="warning">
+              {{ 'menu.school_gallery.add_album.cancel' | translate}}</button>
+            <button (click)="onSave()"
+                    [disabled]="loading.save || form.invalid"
+                    class="mr-3"
+                    nbButton
+                    size="medium"
+                    status="primary">
+              {{ 'menu.school_gallery.add_album.save' | translate}}</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </nb-card-body>
+</nb-card>

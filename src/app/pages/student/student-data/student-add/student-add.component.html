@@ -1,0 +1,77 @@
+<skr-alert-introduce-sokrates-next menu="Student Data"></skr-alert-introduce-sokrates-next>
+
+<nb-alert *ngIf="error"
+          [closable]="false"
+          [textContent]="error"
+          status="danger">
+</nb-alert>
+
+<ng-container *ngIf="!error">
+  <nb-card>
+    <nb-card-body>
+      <nb-stepper
+        #stepper
+        disableStepNavigation
+        class="stepper-medium"
+        [linear]="linearMode">
+        <nb-step [stepControl]="studentAddForm"
+                 label="{{'menu.student.student' | translate}}">
+          <skr-student-form
+            (onNext)="onClickNext($event, 'student_profile')"
+            (saveStudentImage)="onSaveStudentImage($event)"
+            [(studentDataFormGroup)]="studentAddForm">
+          </skr-student-form>
+        </nb-step>
+
+        <nb-step [stepControl]="siblingAddForm"
+                 label="{{'student_data.student_add.sibling' | translate}}">
+          <skr-sibling-form
+            [enrollSchoolLevelId]="schoolLevelId"
+            [enrollSchoolLocationId]="schoolLocationId"
+            [enrollYearLevelId]="yearLevelId"
+            (onNext)="onClickNext($event, 'student_sibling')"
+            (onPrev)="onClickPrev()"
+            [(studentSiblingFormGroup)]="siblingAddForm">
+          </skr-sibling-form>
+        </nb-step>
+
+        <nb-step [stepControl]="parentAddForm"
+                 label="{{'student_data.student_add.parent' | translate}}">
+          <skr-parent-form
+            (onNext)="onClickNext($event, 'student_parent')"
+            (onPrev)="onClickPrev()"
+            [(studentParentFormGroup)]="parentAddForm">
+          </skr-parent-form>
+        </nb-step>
+
+        <nb-step [stepControl]="schoolHistoryAddForm"
+                 label="{{'student_data.student_add.school_history' | translate}}">
+          <skr-school-history-form
+            (onNext)="onClickNext($event, 'student_school_history')"
+            (onPrev)="onClickPrev()"
+            [(schoolHistoryFormGroup)]="schoolHistoryAddForm">
+          </skr-school-history-form>
+        </nb-step>
+
+        <nb-step [stepControl]="achievementAddForm"
+                 label="{{'student_data.student_add.achievement' | translate}}">
+          <skr-achievement-form
+            (onNext)="onClickNext($event, 'student_achievement')"
+            (onPrev)="onClickPrev()"
+            [(achievementFormGroup)]="achievementAddForm">
+          </skr-achievement-form>
+        </nb-step>
+
+        <nb-step [stepControl]="medicalRecordAddForm"
+                 label="{{'student_data.student_add.medical_record' | translate}}">
+          <skr-medical-record-form
+            (onNext)="onGenerateNis()"
+            (onPrev)="onClickPrev()"
+            [(medicalRecordFormGroup)]="medicalRecordAddForm">>
+          </skr-medical-record-form>
+        </nb-step>
+      </nb-stepper>
+    </nb-card-body>
+
+  </nb-card>
+</ng-container>

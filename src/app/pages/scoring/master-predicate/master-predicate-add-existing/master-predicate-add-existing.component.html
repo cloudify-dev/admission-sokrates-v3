@@ -1,0 +1,93 @@
+<nb-card>
+  <nb-card-body>
+    <div class="row">
+      <div class="col-md-12" [formGroup]="form">
+        <div class="row mb-3 sokrates-selects">
+          <p class="col-md-12 font-weight-bold">{{ 'other.menu_scoring_master_predicate.add_existing.from' | translate }}</p>
+          <skr-select-academic-year (academicYearChanged)="onChangeFromAcademicYear($event)"
+          class="col-md-6">
+          </skr-select-academic-year>
+          <p class="col-md-6">{{ 'other.menu_scoring_master_predicate.add_existing.choose_the_academic_year_for_copying_master_predicates' | translate }}</p>
+          <skr-select-school-level-and-location-filtered (schoolLevelAndLocationChanged)="onChangeFromSchoolLevelAndLocation($event)"
+            [academicYear]="getFromForm().get('academic_year').value"
+            [isDisabled]="!getFromForm().get('academic_year').value"
+            [periodId]="getFromForm().get('period_id').value"
+            class="col-md-6 mt-3">
+          </skr-select-school-level-and-location-filtered>
+          <p class="col-md-6 mt-3">{{ 'other.menu_scoring_master_predicate.add_existing.choose_the_school_level_for_copying_master_predicates' | translate }}</p>
+          <skr-select-year-level-filtered (yearLevelChanged)="onChangeFromYearLevel($event)"
+          [academicYear]="getFromForm().get('academic_year').value"
+          [isDisabled]="!getFromForm().get('school_level_id').value"
+          [periodId]="getFromForm().get('period_id').value"
+          [schoolLevelId]="getFromForm().get('school_level_id').value"
+          [schoolLocationId]="getFromForm().get('school_location_id').value"
+          class="col-md-6 mt-3">
+          </skr-select-year-level-filtered>
+          <p class="col-md-6 mt-3">{{ 'other.menu_scoring_master_predicate.add_existing.choose_the_year_level_for_copying_master_predicates' | translate }}</p>
+          <skr-select-subject (subjectChanged)="onChangeFromSubject($event)"
+          [academicYear]="getFromForm().get('academic_year').value"
+          [isDisabled]="!getFromForm().get('year_level_id').value"
+          [pathwayId]="getFromForm().get('pathway_id').value"
+          [periodId]="getFromForm().get('period_id').value"
+          [schoolLevelId]="getFromForm().get('school_level_id').value"
+          [schoolLocationId]="getFromForm().get('school_location_id').value"
+          [yearLevelId]="getFromForm().get('year_level_id').value"
+          class="col-md-6 mt-3">
+          </skr-select-subject>
+          <p class="col-md-6 mt-3">{{ 'other.menu_scoring_master_predicate.add_existing.choose_the_subject_for_copying_master_predicates' | translate }}</p>
+          <p class="col-md-12 mt-3 font-weight-bold">{{ 'other.menu_scoring_master_predicate.add_existing.to' | translate }}</p>
+          <skr-select-academic-year (academicYearChanged)="onChangeToAcademicYear($event)"
+          class="col-md-6">
+          </skr-select-academic-year>
+          <p class="col-md-6">{{ 'other.menu_scoring_master_predicate.add_existing.choose_the_academic_year_for_creating_new_master_predicates' | translate }}</p>
+          <skr-select-school-level-and-location-filtered (schoolLevelAndLocationChanged)="onChangeToSchoolLevelAndLocation($event)"
+          [academicYear]="getToForm().get('academic_year').value"
+          [isDisabled]="!getToForm().get('academic_year').value"
+          [periodId]="getToForm().get('period_id').value"
+          class="col-md-6 mt-3">
+          </skr-select-school-level-and-location-filtered>
+          <p class="col-md-6 mt-3">{{ 'other.menu_scoring_master_predicate.add_existing.choose_the_school_level_for_creating_new_master_predicates' | translate }}</p>
+          <skr-select-year-level-filtered (yearLevelChanged)="onChangeToYearLevel($event)"
+          [academicYear]="getToForm().get('academic_year').value"
+          [isDisabled]="!getToForm().get('school_level_id').value"
+          [periodId]="getToForm().get('period_id').value"
+          [schoolLevelId]="getToForm().get('school_level_id').value"
+          [schoolLocationId]="getToForm().get('school_location_id').value"
+          class="col-md-6 mt-3">
+          </skr-select-year-level-filtered>
+          <p class="col-md-6 mt-3">{{ 'other.menu_scoring_master_predicate.add_existing.choose_the_year_level_for_creating_new_master_predicates' | translate }}</p>
+          <skr-select-subject (subjectChanged)="onChangeToSubject($event)"
+          [academicYear]="getToForm().get('academic_year').value"
+          [all]="true"
+          [multiple]="true"
+          [isDisabled]="!getToForm().get('year_level_id').value"
+          [pathwayId]="getToForm().get('pathway_id').value"
+          [periodId]="getToForm().get('period_id').value"
+          [schoolLevelId]="getToForm().get('school_level_id').value"
+          [schoolLocationId]="getToForm().get('school_location_id').value"
+          [yearLevelId]="getToForm().get('year_level_id').value"
+          class="col-md-6 mt-3">
+          </skr-select-subject>
+          <p class="col-md-6 mt-3">{{ 'other.menu_scoring_master_predicate.add_existing.choose_the_subject_for_creating_new_master_predicates' | translate }}</p>
+        </div>
+      </div>
+      <div class="col-md-12">
+        <button [disabled]="loading.save" class="mr-3" nbButton routerLink="../" status="warning">{{ 'main.cancel' | translate }}</button>
+        <button nbButton
+                status="primary"
+                [disabled]="form.invalid"
+                [nbSpinner]="loading.save"
+                [swal]="{
+                  title: 'main.confirmation' | translate,
+                  text: 'other.menu_scoring_master_predicate.add_existing.are_you_sure_to_add_this_from_existing' | translate,
+                  showCloseButton: true,
+                  showCancelButton: true,
+                  icon: 'warning',
+                  confirmButtonText: 'main.yes' | translate,
+                  cancelButtonText: 'main.cancel' | translate
+                }"
+                (confirm)="onSubmit()">{{ 'main.save' | translate }}</button>
+      </div>
+    </div>
+  </nb-card-body>
+</nb-card>

@@ -1,0 +1,1442 @@
+<div #contentAddForm>
+  <div>
+    <div class="col-md-6">
+      <label class="label">{{ 'other.survey.add.survey_form' | translate }}</label>
+    </div>
+
+    <div class="row col-md-12">
+      <div class="col-md-10">
+        <ng-select (change)="onChangeSurveyForm($event)"
+                   [items]="surveyFormType"
+                   bindLabel="label"
+                   bindValue="value"
+                   placeholder="Select Survey Type"
+        >
+        </ng-select>
+      </div>
+
+      <button (click)="onGenerateFormType()"
+              class="ml-2"
+              nbButton
+              status="success"
+      >
+        {{ 'other.survey.add.generate' | translate }}
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="getForm === true" [formGroup]="contentForm" class="mt-3">
+    <div *ngFor="let form of surveyFormList().controls; let idx = index;" formArrayName="survey_form">
+      <div [formGroupName]="idx">
+        <!--            LINEAR SCALE-->
+        <div *ngIf="surveyFormList().at(idx).get('survey_form_type_id').value === 1" class="mt-3 border">
+          <div class="mt-4">
+            <div class="row col-md-12">
+              <div class="col-md-10">
+                <h6><span>{{ (idx + 1) }}.&nbsp;</span> {{ surveyFormList().at(idx).get('survey_form_type_name').value }}</h6>
+              </div>
+
+              <div class="col-md-2 row">
+                <button (click)="onViewFormExample(1)"
+                        class="float-right"
+                        nbButton
+                        size="tiny"
+                        status="success"
+                >
+                  {{ 'other.survey.add.example' | translate }}
+                </button>
+
+                <button (click)="onRemoveSurveyForm(idx)"
+                        class="ml-4"
+                        nbButton
+                        size="tiny"
+                        status="danger"
+                >
+                  {{ 'other.survey.add.remove' | translate }}
+                </button>
+              </div>
+            </div>
+
+            <div class="col-md-6 mt-3">
+              <label class="label">{{ 'other.survey.add.title_form' | translate }}<span class="text-danger">*</span></label>
+            </div>
+            <div class="row col-md-12">
+              <div class="col-md-6">
+                <input formControlName="survey_form_title_first_language"
+                       fullWidth
+                       nbInput
+                       [ngModel]="surveyFormList().at(idx).get('survey_form_title_first_language').value"
+                       placeholder="Input Survey Form Title (first language)">
+              </div>
+
+              <div class="col-md-6">
+                <input formControlName="survey_form_title_second_language"
+                       fullWidth
+                       nbInput
+                       [ngModel]="surveyFormList().at(idx).get('survey_form_title_second_language').value"
+                       placeholder="Input Survey Form Title (second language)">
+              </div>
+            </div>
+
+            <div class="col-md-6 mt-3">
+              <label class="label">{{ 'other.survey.add.description' | translate }}<span class="text-danger">*</span></label>
+            </div>
+            <div class="row col-md-12">
+              <div class="col-md-6">
+                <ckeditor (ready)="ckeditorService.onReady($event)"
+                          [config]="ckeditorService.config"
+                          [editor]="ckeditorService.editor"
+                          formControlName="survey_form_description_first_language"
+                          [ngModel]="surveyFormList().at(idx).get('survey_form_description_first_language').value">
+                </ckeditor>
+              </div>
+
+              <div class="col-md-6">
+                <ckeditor (ready)="ckeditorService.onReady($event)"
+                          [config]="ckeditorService.config"
+                          [editor]="ckeditorService.editor"
+                          formControlName="survey_form_description_second_language"
+                          [ngModel]="surveyFormList().at(idx).get('survey_form_description_second_language').value">
+                </ckeditor>
+              </div>
+            </div>
+
+            <ng-container>
+              <table class="table mt-4">
+                <thead class="thead-dark">
+                <tr class="text-center">
+                  <th colspan="2" scope="colgroup">{{ "other.survey.add.scale_range" | translate }}</th>
+                </tr>
+                </thead>
+
+                <tr>
+                  <td>
+                    <input fullWidth
+                           formControlName="scale_range_minimal_score"
+                           min="0"
+                           nbInput
+                           [ngModel]="surveyFormList().at(idx).get('scale_range_minimal_score').value"
+                           placeholder="Input Scale Range Minimal Score"
+                           type="number">
+                  </td>
+
+                  <td>
+                    <input fullWidth
+                           formControlName="scale_range_maximal_score"
+                           max="10"
+                           nbInput
+                           [ngModel]="surveyFormList().at(idx).get('scale_range_maximal_score').value"
+                           placeholder="Input Scale Range Maximal Score"
+                           type="number">
+                  </td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <input fullWidth
+                           formControlName="scale_range_minimal_score_description"
+                           nbInput
+                           [ngModel]="surveyFormList().at(idx).get('scale_range_minimal_score_description').value"
+                           placeholder="Input First Language Scale Range Minimal Score Description"
+                           type="text">
+                  </td>
+
+                  <td>
+                    <input fullWidth
+                           formControlName="scale_range_maximal_score_description"
+                           nbInput
+                           [ngModel]="surveyFormList().at(idx).get('scale_range_maximal_score_description').value"
+                           placeholder="Input First Language Scale Range Maximal Score Description"
+                           type="text">
+                  </td>
+                </tr>
+
+                <tr>
+                  <td>
+                    <input fullWidth
+                           formControlName="scale_range_minimal_score_description_second"
+                           nbInput
+                           [ngModel]="surveyFormList().at(idx).get('scale_range_minimal_score_description_second').value"
+                           placeholder="Input Second Language Scale Range Minimal Score Description"
+                           type="text">
+                  </td>
+
+                  <td>
+                    <input fullWidth
+                           formControlName="scale_range_maximal_score_description_second"
+                           nbInput
+                           [ngModel]="surveyFormList().at(idx).get('scale_range_maximal_score_description_second').value"
+                           placeholder="Input Second Language Scale Range Maximal Score Description"
+                           type="text">
+                  </td>
+                </tr>
+              </table>
+            </ng-container>
+
+            <ng-container>
+              <table class="table mt-4">
+                <thead class="thead-dark">
+                <tr class="text-center">
+                  <th>No</th>
+                  <th colspan="2" scope="colgroup">{{ "other.survey.add.question" | translate }}</th>
+                </tr>
+                </thead>
+
+                <tr *ngFor="let question of linearQuestionLists().controls; let index = index;" formArrayName = "form_question">
+                  <ng-container [formGroupName]="index">
+                    <td>
+                      <p class="text-center">{{ index+1 }}</p>
+                    </td>
+
+                    <td>
+                      <input fullWidth
+                             formControlName="survey_form_question_first_language"
+                             nbInput
+                             [ngModel]="linearQuestionLists().at(index).get('survey_form_question_first_language').value"
+                             placeholder="Fill in Survey Question in First Language"
+                             type="text">
+                    </td>
+
+                    <td>
+                      <input fullWidth
+                             formControlName="survey_form_question_second_language"
+                             nbInput
+                             [ngModel]="linearQuestionLists().at(index).get('survey_form_question_second_language').value"
+                             placeholder="Fill in Survey Question in Second Language"
+                             type="text">
+                    </td>
+                  </ng-container>
+                </tr>
+              </table>
+              <table class="table">
+                <div class="float-right">
+                  <button (click)="onRemoveLinearQuestion()"
+                          *ngIf="linearQuestionLists().length > 1"
+                          class="mr-3"
+                          nbButton
+                          status="danger"
+                          type="button"
+                  >-</button>
+                  <button (click)="onClickNewLinearQuestion()"
+                          nbButton
+                          status="success"
+                          type="button"
+                  >+</button>
+                </div>
+              </table>
+            </ng-container>
+          </div>
+        </div>
+
+        <!--            MULTIPLE CHOICE-->
+        <div *ngIf="surveyFormList().at(idx).get('survey_form_type_id').value === 2" class="mt-3 border">
+          <div [formGroup]="multipleChoice">
+            <div class="mt-4">
+              <div class="row col-md-12">
+                <div class="col-md-10">
+                  <h6><span>{{ (idx + 1) }}.&nbsp;</span> {{ surveyFormList().at(idx).get('survey_form_type_name').value }}</h6>
+                </div>
+
+                <div class="col-md-2 row">
+                  <button (click)="onViewFormExample(2)"
+                          class="float-right"
+                          nbButton
+                          size="tiny"
+                          status="success"
+                  >
+                    {{ 'other.survey.add.example' | translate }}
+                  </button>
+
+                  <button (click)="onRemoveSurveyForm(idx)"
+                          class="ml-4"
+                          nbButton
+                          size="tiny"
+                          status="danger"
+                  >
+                    {{ 'other.survey.add.remove' | translate }}
+                  </button>
+                </div>
+              </div>
+
+              <div class="col-md-6 mt-3">
+                <label class="label">{{ 'other.survey.add.title_form' | translate }}<span class="text-danger">*</span></label>
+              </div>
+              <div class="row col-md-12">
+                <div class="col-md-6">
+                  <input formControlName="survey_form_title_first_language"
+                         fullWidth
+                         nbInput
+                         [ngModel]="surveyFormList().at(idx).get('survey_form_title_first_language').value"
+                         placeholder="Input Survey Form Title (first language)">
+                </div>
+
+                <div class="col-md-6">
+                  <input formControlName="survey_form_title_second_language"
+                         fullWidth
+                         nbInput
+                         [ngModel]="surveyFormList().at(idx).get('survey_form_title_second_language').value"
+                         placeholder="Input Survey Form Title (second language)">
+                </div>
+              </div>
+
+              <div class="col-md-6 mt-3">
+                <label class="label">{{ 'other.survey.add.description' | translate }}<span class="text-danger">*</span></label>
+              </div>
+              <div class="row col-md-12">
+                <div class="col-md-6">
+                  <ckeditor (ready)="ckeditorService.onReady($event)"
+                            [config]="ckeditorService.config"
+                            [editor]="ckeditorService.editor"
+                            formControlName="survey_form_description_first_language"
+                            [ngModel]="surveyFormList().at(idx).get('survey_form_description_first_language').value"
+                  >
+                  </ckeditor>
+                </div>
+
+                <div class="col-md-6">
+                  <ckeditor (ready)="ckeditorService.onReady($event)"
+                            [config]="ckeditorService.config"
+                            [editor]="ckeditorService.editor"
+                            formControlName="survey_form_description_second_language"
+                            [ngModel]="surveyFormList().at(idx).get('survey_form_description_second_language').value"
+                  >
+                  </ckeditor>
+                </div>
+              </div>
+
+              <ng-container>
+                <table class="table mt-4">
+                  <thead class="thead-dark">
+                  <tr class="text-center">
+                    <th width="10%">No</th>
+                    <th colspan="1" scope="colgroup" width="45%">{{ 'other.survey.add.question' | translate }}</th>
+                    <th width="45%">{{ 'other.survey.add.option' | translate }}</th>
+                  </tr>
+                  </thead>
+                  <tbody>
+                  <tr *ngFor="let question of multipleQuestionLists().controls; let indexQuestion = index;" formArrayName="form_question">
+                    <td align="center" class="align-middle text-center">{{ (indexQuestion + 1) }}</td>
+                    <td [formGroupName]="indexQuestion" class="align-middle">
+                      <table class="table table-list">
+                        <tbody>
+                        <tr>
+                          <td>
+                            <input class="form-control"
+                                   formControlName="survey_form_question_first_language"
+                                   fullWidth
+                                   nbInput
+                                   [ngModel]="multipleQuestionLists().at(indexQuestion).get('survey_form_question_first_language').value"
+                                   placeholder="Fill in Survey Question in First Language"
+                                   type="text">
+                            <ng-container
+                              *ngIf="!question.get('survey_form_question_first_language').valid && question.get('survey_form_question_first_language').touched">
+                              <div *ngIf="question.get('survey_form_question_first_language').errors['required']" class="invalid-feedback d-block">
+                                Question first language field is required
+                              </div>
+                            </ng-container>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>
+                            <input class="form-control"
+                                   formControlName="survey_form_question_second_language"
+                                   fullWidth
+                                   nbInput
+                                   [ngModel]="multipleQuestionLists().at(indexQuestion).get('survey_form_question_second_language').value"
+                                   placeholder="Fill in Survey Question in Second Language"
+                                   type="text">
+                          </td>
+                        </tr>
+                        </tbody>
+                      </table>
+                    </td>
+                    <td [formGroupName]="indexQuestion" class="align-middle">
+                      <table class="table table-list">
+                        <tbody>
+                        <tr *ngFor="let option of multipleOptionLists(indexQuestion).controls; let optIdx = index;" formArrayName="form_option">
+                          <td [formGroupName]="optIdx">
+                            <table class="table table-list">
+                              <tbody>
+                              <tr>
+                                <td>
+                                  <input class="mt-2 form-control"
+                                         formControlName="survey_form_option_first_language"
+                                         fullWidth
+                                         nbInput
+                                         [ngModel]="multipleOptionLists(indexQuestion).at(optIdx).get('survey_form_option_first_language').value"
+                                         placeholder="Fill in Survey Option in First Language"
+                                         type="text">
+                                </td>
+                              </tr>
+                              <tr>
+                                <td>
+                                  <input class="mt-1 form-control"
+                                         formControlName="survey_form_option_second_language"
+                                         fullWidth
+                                         nbInput
+                                         placeholder="Fill in Survey Option in Second Language"
+                                         type="text">
+
+                                </td>
+                              </tr>
+                              </tbody>
+                            </table>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td colspan="3">
+                            <div class="float-right">
+                              <button (click)="onRemoveMultipleOption(indexQuestion)"
+                                      *ngIf="multipleOptionLists(indexQuestion).length > 1"
+                                      class="mr-3"
+                                      nbButton
+                                      status="danger"
+                                      type="button"
+                              >-</button>
+                              <button (click)="onClickNewMultipleOption(indexQuestion)"
+                                      nbButton
+                                      status="success"
+                                      type="button"
+                              >+</button>
+                            </div>
+                          </td>
+                        </tr>
+                        </tbody>
+                      </table>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td colspan="3">
+                      <div class="float-right">
+                        <button (click)="onRemoveMultipleQuestion()"
+                                *ngIf="multipleQuestionLists().length > 1"
+                                class="mr-3"
+                                nbButton
+                                status="danger"
+                                type="button"
+                        >-</button>
+                        <button (click)="onClickNewMultipleQuestion()"
+                                nbButton
+                                status="success"
+                                type="button"
+                        >+</button>
+                      </div>
+                    </td>
+                  </tr>
+                  </tbody>
+                </table>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+
+        <!--            MULTIPLE CHOICE GRID-->
+        <div *ngIf="surveyFormList().at(idx).get('survey_form_type_id').value === 3" class="mt-3 border">
+          <div [formGroup]="multipleChoiceGrid">
+            <div class="mt-4">
+              <div class="row col-md-12">
+                <div class="col-md-10">
+                  <h6><span>{{ (idx + 1) }}.&nbsp;</span> {{ surveyFormList().at(idx).get('survey_form_type_name').value }}</h6>
+                </div>
+
+                <div class="col-md-2 row">
+                  <button (click)="onViewFormExample(3)"
+                          class="float-right"
+                          nbButton
+                          size="tiny"
+                          status="success"
+                  >
+                    {{ 'other.survey.add.example' | translate }}
+                  </button>
+
+                  <button (click)="onRemoveSurveyForm(idx)"
+                          class="ml-4"
+                          nbButton
+                          size="tiny"
+                          status="danger"
+                  >
+                    {{ 'other.survey.add.remove' | translate }}
+                  </button>
+                </div>
+              </div>
+
+              <div class="col-md-6 mt-3">
+                <label class="label">{{ 'other.survey.add.title_form' | translate }}<span class="text-danger">*</span></label>
+              </div>
+              <div class="row col-md-12">
+                <div class="col-md-6">
+                  <input formControlName="survey_form_title_first_language"
+                         fullWidth
+                         nbInput
+                         [ngModel]="surveyFormList().at(idx).get('survey_form_title_first_language').value"
+                         placeholder="Input Survey Form Title (first language)">
+                </div>
+
+                <div class="col-md-6">
+                  <input formControlName="survey_form_title_second_language"
+                         fullWidth
+                         nbInput
+                         [ngModel]="surveyFormList().at(idx).get('survey_form_title_second_language').value"
+                         placeholder="Input Survey Form Title (second language)">
+                </div>
+              </div>
+
+              <div class="col-md-6 mt-3">
+                <label class="label">{{ 'other.survey.add.description' | translate }}<span class="text-danger">*</span></label>
+              </div>
+              <div class="row col-md-12">
+                <div class="col-md-6">
+                  <ckeditor (ready)="ckeditorService.onReady($event)"
+                            [config]="ckeditorService.config"
+                            [editor]="ckeditorService.editor"
+                            [ngModel]="surveyFormList().at(idx).get('survey_form_description_first_language').value"
+                            formControlName="survey_form_description_first_language"
+                  >
+                  </ckeditor>
+                </div>
+
+                <div class="col-md-6">
+                  <ckeditor (ready)="ckeditorService.onReady($event)"
+                            [config]="ckeditorService.config"
+                            [editor]="ckeditorService.editor"
+                            [ngModel]="surveyFormList().at(idx).get('survey_form_description_second_language').value"
+                            formControlName="survey_form_description_second_language"
+                  >
+                  </ckeditor>
+                </div>
+              </div>
+
+              <!--                TABLE QUESTION-->
+              <ng-container>
+                <table class="table mt-4">
+                  <thead class="thead-dark">
+                  <tr class="text-center">
+                    <th>No</th>
+                    <th colspan="2" scope="colgroup">{{ "other.survey.add.question" | translate }}</th>
+                  </tr>
+                  </thead>
+
+                  <tr *ngFor="let question of multipleGridQuestionLists().controls; let index = index;" formArrayName = "form_question">
+                    <ng-container [formGroupName]="index">
+                      <td>
+                        <p class="text-center">{{ index + 1 }}</p>
+                      </td>
+
+                      <td>
+                        <input formControlName="survey_form_question_first_language"
+                               fullWidth
+                               nbInput
+                               [ngModel]="multipleGridQuestionLists().at(index).get('survey_form_question_first_language').value"
+                               placeholder="Fill in Survey Question in First Language">
+                      </td>
+
+                      <td>
+                        <input formControlName="survey_form_question_second_language"
+                               fullWidth
+                               nbInput
+                               [ngModel]="multipleGridQuestionLists().at(index).get('survey_form_question_second_language').value"
+                               placeholder="Fill in Survey Question in Second Language">
+                      </td>
+                    </ng-container>
+                  </tr>
+                </table>
+                <table class="table">
+                  <div class="float-right">
+                    <button (click)="onRemoveMultipleGridQuestion()"
+                            *ngIf="multipleGridQuestionLists().length > 1"
+                            class="mr-3"
+                            nbButton
+                            status="danger"
+                            type="button"
+                    >-</button>
+                    <button (click)="onClickNewMultipleGridQuestion()"
+                            nbButton
+                            status="success"
+                            type="button"
+                    >+</button>
+                  </div>
+                </table>
+              </ng-container>
+
+              <!--                TABLE OPTION-->
+              <ng-container>
+                <table class="table mt-4">
+                  <thead class="thead-dark">
+                  <tr class="text-center">
+                    <th>No</th>
+                    <th colspan="2" scope="colgroup">{{ "other.survey.add.option" | translate }}</th>
+                  </tr>
+                  </thead>
+
+                  <tr *ngFor="let question of multipleGridOptionLists().controls; let index = index;" formArrayName = "form_option">
+                    <ng-container [formGroupName]="index">
+                      <td>
+                        <p class="text-center">{{ index + 1 }}</p>
+                      </td>
+
+                      <td>
+                        <input formControlName="survey_form_option_first_language"
+                               fullWidth
+                               nbInput
+                               [ngModel]="multipleGridOptionLists().at(index).get('survey_form_option_first_language').value"
+                               placeholder="Fill in Survey Question in First Language">
+                      </td>
+
+                      <td>
+                        <input formControlName="survey_form_option_second_language"
+                               fullWidth
+                               nbInput
+                               [ngModel]="multipleGridOptionLists().at(index).get('survey_form_option_second_language').value"
+                               placeholder="Fill in Survey Question in Second Language">
+                      </td>
+                    </ng-container>
+                  </tr>
+                </table>
+                <table class="table">
+                  <div class="float-right">
+                    <button (click)="onRemoveMultipleGridOption()"
+                            *ngIf="multipleGridOptionLists().length > 1"
+                            class="mr-3"
+                            nbButton
+                            status="danger"
+                            type="button"
+                    >-</button>
+                    <button (click)="onClickNewMultipleGridOption()"
+                            nbButton
+                            status="success"
+                            type="button"
+                    >+</button>
+                  </div>
+                </table>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+
+        <!--            CHECKBOX CHOICE-->
+        <div *ngIf="surveyFormList().at(idx).get('survey_form_type_id').value === 4" class="mt-3 border">
+          <div [formGroup]="checkboxChoice">
+            <div class="mt-4">
+              <div class="row col-md-12">
+                <div class="col-md-10">
+                  <h6><span>{{ (idx + 1) }}.&nbsp;</span> {{ surveyFormList().at(idx).get('survey_form_type_name').value }}</h6>
+                </div>
+
+                <div class="col-md-2 row">
+                  <button (click)="onViewFormExample(4)"
+                          class="float-right"
+                          nbButton
+                          size="tiny"
+                          status="success"
+                  >
+                    {{ 'other.survey.add.example' | translate }}
+                  </button>
+
+                  <button (click)="onRemoveSurveyForm(idx)"
+                          class="ml-4"
+                          nbButton
+                          size="tiny"
+                          status="danger"
+                  >
+                    {{ 'other.survey.add.remove' | translate }}
+                  </button>
+                </div>
+              </div>
+
+              <div class="col-md-6 mt-3">
+                <label class="label">{{ 'other.survey.add.title_form' | translate }}<span class="text-danger">*</span></label>
+              </div>
+              <div class="row col-md-12">
+                <div class="col-md-6">
+                  <input formControlName="survey_form_title_first_language"
+                         fullWidth
+                         nbInput
+                         [ngModel]="surveyFormList().at(idx).get('survey_form_title_first_language').value"
+                         placeholder="Input Survey Form Title (first language)">
+                </div>
+
+                <div class="col-md-6">
+                  <input formControlName="survey_form_title_second_language"
+                         fullWidth
+                         nbInput
+                         [ngModel]="surveyFormList().at(idx).get('survey_form_title_second_language').value"
+                         placeholder="Input Survey Form Title (second language)">
+                </div>
+              </div>
+
+              <div class="col-md-6 mt-3">
+                <label class="label">{{ 'other.survey.add.description' | translate }}<span class="text-danger">*</span></label>
+              </div>
+              <div class="row col-md-12">
+                <div class="col-md-6">
+                  <ckeditor (ready)="ckeditorService.onReady($event)"
+                            [config]="ckeditorService.config"
+                            [editor]="ckeditorService.editor"
+                            [ngModel]="surveyFormList().at(idx).get('survey_form_description_first_language').value"
+                            formControlName="survey_form_description_first_language"
+                  >
+                  </ckeditor>
+                </div>
+
+                <div class="col-md-6">
+                  <ckeditor (ready)="ckeditorService.onReady($event)"
+                            [config]="ckeditorService.config"
+                            [editor]="ckeditorService.editor"
+                            [ngModel]="surveyFormList().at(idx).get('survey_form_description_second_language').value"
+                            formControlName="survey_form_description_second_language"
+                  >
+                  </ckeditor>
+                </div>
+              </div>
+
+              <ng-container>
+                <table class="table mt-4">
+                  <thead class="thead-dark">
+                  <tr class="text-center">
+                    <th width="10%">No</th>
+                    <th colspan="1" scope="colgroup" width="45%">{{ 'other.survey.add.question' | translate }}</th>
+                    <th width="45%">{{ 'other.survey.add.option' | translate }}</th>
+                  </tr>
+                  </thead>
+                  <tbody>
+                  <tr *ngFor="let question of checkboxQuestionLists().controls; let indexQuestion = index;" formArrayName="form_question">
+                    <td align="center" class="align-middle text-center">{{ (indexQuestion + 1) }}</td>
+                    <td [formGroupName]="indexQuestion" class="align-middle">
+                      <table class="table table-list">
+                        <tbody>
+                        <tr>
+                          <td>
+                            <input class="form-control"
+                                   formControlName="survey_form_question_first_language"
+                                   fullWidth
+                                   nbInput
+                                   [ngModel]="checkboxQuestionLists().at(indexQuestion).get('survey_form_question_first_language').value"
+                                   placeholder="Fill in Survey Question in First Language"
+                                   type="text">
+                            <ng-container
+                              *ngIf="!question.get('survey_form_question_first_language').valid && question.get('survey_form_question_first_language').touched">
+                              <div *ngIf="question.get('survey_form_question_first_language').errors['required']" class="invalid-feedback d-block">
+                                Question first language field is required
+                              </div>
+                            </ng-container>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td>
+                            <input class="form-control"
+                                   formControlName="survey_form_question_second_language"
+                                   fullWidth
+                                   nbInput
+                                   [ngModel]="checkboxQuestionLists().at(indexQuestion).get('survey_form_question_second_language').value"
+                                   placeholder="Fill in Survey Question in Second Language"
+                                   type="text">
+                          </td>
+                        </tr>
+                        </tbody>
+                      </table>
+                    </td>
+                    <td [formGroupName]="indexQuestion" class="align-middle">
+                      <table class="table table-list">
+                        <tbody>
+                        <tr *ngFor="let option of checkboxOptionLists(indexQuestion).controls; let optIdx = index;" formArrayName="form_option">
+                          <td [formGroupName]="optIdx">
+                            <table class="table table-list">
+                              <tbody>
+                              <tr>
+                                <td>
+                                  <input class="mt-2 form-control"
+                                         formControlName="survey_form_option_first_language"
+                                         fullWidth
+                                         nbInput
+                                         [ngModel]="checkboxOptionLists(indexQuestion).at(optIdx).get('survey_form_option_first_language').value"
+                                         placeholder="Fill in Survey Option in First Language"
+                                         type="text">
+                                </td>
+                              </tr>
+                              <tr>
+                                <td>
+                                  <input class="mt-1 form-control"
+                                         formControlName="survey_form_option_second_language"
+                                         fullWidth
+                                         nbInput
+                                         [ngModel]="checkboxOptionLists(indexQuestion).at(optIdx).get('survey_form_option_second_language').value"
+                                         placeholder="Fill in Survey Option in Second Language"
+                                         type="text">
+
+                                </td>
+                              </tr>
+                              </tbody>
+                            </table>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td colspan="3">
+                            <div class="float-right">
+                              <button (click)="onRemoveCheckboxOption(indexQuestion)"
+                                      *ngIf="checkboxOptionLists(indexQuestion).length > 1"
+                                      class="mr-3"
+                                      nbButton
+                                      status="danger"
+                                      type="button"
+                              >-</button>
+                              <button (click)="onClickNewCheckboxOption(indexQuestion)"
+                                      nbButton
+                                      status="success"
+                                      type="button"
+                              >+</button>
+                            </div>
+                          </td>
+                        </tr>
+                        </tbody>
+                      </table>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td colspan="3">
+                      <div class="float-right">
+                        <button (click)="onRemoveCheckboxQuestion()"
+                                *ngIf="checkboxQuestionLists().length > 1"
+                                class="mr-3"
+                                nbButton
+                                status="danger"
+                                type="button"
+                        >-</button>
+                        <button (click)="onClickNewCheckboxQuestion()"
+                                nbButton
+                                status="success"
+                                type="button"
+                        >+</button>
+                      </div>
+                    </td>
+                  </tr>
+                  </tbody>
+                </table>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+
+        <!--            CHECKBOX CHOICE GRID-->
+        <div *ngIf="surveyFormList().at(idx).get('survey_form_type_id').value === 5" class="mt-3 border">
+          <div [formGroup]="checkboxChoiceGrid">
+            <div class="mt-4">
+              <div class="row col-md-12">
+                <div class="col-md-10">
+                  <h6><span>{{ (idx + 1) }}.&nbsp;</span> {{ surveyFormList().at(idx).get('survey_form_type_name').value }}</h6>
+                </div>
+
+                <div class="col-md-2 row">
+                  <button (click)="onViewFormExample(5)"
+                          class="float-right"
+                          nbButton
+                          size="tiny"
+                          status="success"
+                  >
+                    {{ 'other.survey.add.example' | translate }}
+                  </button>
+
+                  <button (click)="onRemoveSurveyForm(idx)"
+                          class="ml-4"
+                          nbButton
+                          size="tiny"
+                          status="danger"
+                  >
+                    {{ 'other.survey.add.remove' | translate }}
+                  </button>
+                </div>
+              </div>
+
+              <div class="col-md-6 mt-3">
+                <label class="label">{{ 'other.survey.add.title_form' | translate }}<span class="text-danger">*</span></label>
+              </div>
+              <div class="row col-md-12">
+                <div class="col-md-6">
+                  <input formControlName="survey_form_title_first_language"
+                         fullWidth
+                         nbInput
+                         [ngModel]="surveyFormList().at(idx).get('survey_form_title_first_language').value"
+                         placeholder="Input Survey Form Title (first language)">
+                </div>
+
+                <div class="col-md-6">
+                  <input formControlName="survey_form_title_second_language"
+                         fullWidth
+                         nbInput
+                         [ngModel]="surveyFormList().at(idx).get('survey_form_title_second_language').value"
+                         placeholder="Input Survey Form Title (second language)">
+                </div>
+              </div>
+
+              <div class="col-md-6 mt-3">
+                <label class="label">{{ 'other.survey.add.description' | translate }}<span class="text-danger">*</span></label>
+              </div>
+              <div class="row col-md-12">
+                <div class="col-md-6">
+                  <ckeditor (ready)="ckeditorService.onReady($event)"
+                            [config]="ckeditorService.config"
+                            [editor]="ckeditorService.editor"
+                            [ngModel]="surveyFormList().at(idx).get('survey_form_description_first_language').value"
+                            formControlName="survey_form_description_first_language"
+                  >
+                  </ckeditor>
+                </div>
+
+                <div class="col-md-6">
+                  <ckeditor (ready)="ckeditorService.onReady($event)"
+                            [config]="ckeditorService.config"
+                            [editor]="ckeditorService.editor"
+                            [ngModel]="surveyFormList().at(idx).get('survey_form_description_second_language').value"
+                            formControlName="survey_form_description_second_language"
+                  >
+                  </ckeditor>
+                </div>
+              </div>
+
+              <!--                TABLE QUESTION-->
+              <ng-container>
+                <table class="table mt-4">
+                  <thead class="thead-dark">
+                  <tr class="text-center">
+                    <th>No</th>
+                    <th colspan="2" scope="colgroup">{{ "other.survey.add.question" | translate }}</th>
+                  </tr>
+                  </thead>
+
+                  <tr *ngFor="let question of checkboxGridQuestionLists().controls; let index = index;" formArrayName = "form_question">
+                    <ng-container [formGroupName]="index">
+                      <td>
+                        <p class="text-center">{{ index + 1 }}</p>
+                      </td>
+
+                      <td>
+                        <input formControlName="survey_form_question_first_language"
+                               fullWidth
+                               nbInput
+                               [ngModel]="checkboxGridQuestionLists().at(index).get('survey_form_question_first_language').value"
+                               placeholder="Fill in Survey Question in First Language">
+                      </td>
+
+                      <td>
+                        <input formControlName="survey_form_question_second_language"
+                               fullWidth
+                               nbInput
+                               [ngModel]="checkboxGridQuestionLists().at(index).get('survey_form_question_second_language').value"
+                               placeholder="Fill in Survey Question in Second Language">
+                      </td>
+                    </ng-container>
+                  </tr>
+                </table>
+                <table class="table">
+                  <div class="float-right">
+                    <button (click)="onRemoveCheckboxGridQuestion()"
+                            *ngIf="checkboxGridQuestionLists().length > 1"
+                            class="mr-3"
+                            nbButton
+                            status="danger"
+                            type="button"
+                    >-</button>
+                    <button (click)="onClickNewCheckboxGridQuestion()"
+                            nbButton
+                            status="success"
+                            type="button"
+                    >+</button>
+                  </div>
+                </table>
+              </ng-container>
+
+              <!--                TABLE OPTION-->
+              <ng-container>
+                <table class="table mt-4">
+                  <thead class="thead-dark">
+                  <tr class="text-center">
+                    <th>No</th>
+                    <th colspan="2" scope="colgroup">{{ "other.survey.add.option" | translate }}</th>
+                  </tr>
+                  </thead>
+
+                  <tr *ngFor="let question of checkboxGridOptionLists().controls; let index = index;" formArrayName = "form_option">
+                    <ng-container [formGroupName]="index">
+                      <td>
+                        <p class="text-center">{{ index + 1 }}</p>
+                      </td>
+
+                      <td>
+                        <input formControlName="survey_form_option_first_language"
+                               fullWidth
+                               nbInput
+                               [ngModel]="checkboxGridOptionLists().at(index).get('survey_form_option_first_language').value"
+                               placeholder="Fill in Survey Question in First Language">
+                      </td>
+
+                      <td>
+                        <input formControlName="survey_form_option_second_language"
+                               fullWidth
+                               nbInput
+                               [ngModel]="checkboxGridOptionLists().at(index).get('survey_form_option_second_language').value"
+                               placeholder="Fill in Survey Question in Second Language">
+                      </td>
+                    </ng-container>
+                  </tr>
+                </table>
+                <table class="table">
+                  <div class="float-right">
+                    <button (click)="onRemoveCheckboxGridOption()"
+                            *ngIf="checkboxGridOptionLists().length > 1"
+                            class="mr-3"
+                            nbButton
+                            status="danger"
+                            type="button"
+                    >-</button>
+                    <button (click)="onClickNewCheckboxGridOption()"
+                            nbButton
+                            status="success"
+                            type="button"
+                    >+</button>
+                  </div>
+                </table>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+
+        <!--            PARAGRAPH ANSWER TEXT-->
+        <div *ngIf="surveyFormList().at(idx).get('survey_form_type_id').value === 6" class="mt-3 border">
+          <div [formGroup]="paragraphAnswerText">
+            <div class="mt-4">
+              <div class="row col-md-12">
+                <div class="col-md-10">
+                  <h6><span>{{ (idx + 1) }}.&nbsp;</span> {{ surveyFormList().at(idx).get('survey_form_type_name').value }}</h6>
+                </div>
+
+                <div class="col-md-2 row">
+                  <button (click)="onViewFormExample(6)"
+                          class="float-right"
+                          nbButton
+                          size="tiny"
+                          status="success"
+                  >
+                    {{ 'other.survey.add.example' | translate }}
+                  </button>
+
+                  <button (click)="onRemoveSurveyForm(idx)"
+                          class="ml-4"
+                          nbButton
+                          size="tiny"
+                          status="danger"
+                  >
+                    {{ 'other.survey.add.remove' | translate }}
+                  </button>
+                </div>
+              </div>
+
+              <div class="col-md-6 mt-3">
+                <label class="label">{{ 'other.survey.add.title_form' | translate }}<span class="text-danger">*</span></label>
+              </div>
+              <div class="row col-md-12">
+                <div class="col-md-6">
+                  <input formControlName="survey_form_title_first_language"
+                         fullWidth
+                         nbInput
+                         [ngModel]="surveyFormList().at(idx).get('survey_form_title_first_language').value"
+                         placeholder="Input Survey Form Title (first language)">
+                </div>
+
+                <div class="col-md-6">
+                  <input formControlName="survey_form_title_second_language"
+                         fullWidth
+                         nbInput
+                         [ngModel]="surveyFormList().at(idx).get('survey_form_title_second_language').value"
+                         placeholder="Input Survey Form Title (second language)">
+                </div>
+              </div>
+
+              <div class="col-md-6 mt-3">
+                <label class="label">{{ 'other.survey.add.description' | translate }}<span class="text-danger">*</span></label>
+              </div>
+              <div class="row col-md-12">
+                <div class="col-md-6">
+                  <ckeditor (ready)="ckeditorService.onReady($event)"
+                            [config]="ckeditorService.config"
+                            [editor]="ckeditorService.editor"
+                            [ngModel]="surveyFormList().at(idx).get('survey_form_description_first_language').value"
+                            formControlName="survey_form_description_first_language"
+                  >
+                  </ckeditor>
+                </div>
+
+                <div class="col-md-6">
+                  <ckeditor (ready)="ckeditorService.onReady($event)"
+                            [config]="ckeditorService.config"
+                            [editor]="ckeditorService.editor"
+                            [ngModel]="surveyFormList().at(idx).get('survey_form_description_second_language').value"
+                            formControlName="survey_form_description_second_language"
+                  >
+                  </ckeditor>
+                </div>
+              </div>
+
+              <ng-container>
+                <table class="table mt-4">
+                  <thead class="thead-dark">
+                  <tr class="text-center">
+                    <th>No</th>
+                    <th colspan="2" scope="colgroup">{{ "other.survey.add.question" | translate }}</th>
+                  </tr>
+                  </thead>
+
+                  <tr *ngFor="let question of paragraphQuestionLists().controls; let index = index;" formArrayName = "form_question">
+                    <ng-container [formGroupName]="index">
+                      <td>
+                        <p class="text-center">{{ index+1 }}</p>
+                      </td>
+
+                      <td>
+                        <input formControlName="survey_form_question_first_language"
+                               fullWidth
+                               nbInput
+                               [ngModel]="paragraphQuestionLists().at(index).get('survey_form_question_first_language').value"
+                               placeholder="Fill in Survey Question in First Language"
+                               type="text">
+                      </td>
+
+                      <td>
+                        <input formControlName="survey_form_question_second_language"
+                               fullWidth
+                               nbInput
+                               [ngModel]="paragraphQuestionLists().at(index).get('survey_form_question_second_language').value"
+                               placeholder="Fill in Survey Question in Second Language"
+                               type="text">
+                      </td>
+                    </ng-container>
+                  </tr>
+                </table>
+                <table class="table">
+                  <div class="float-right">
+                    <button (click)="onRemoveParagraphQuestion()"
+                            *ngIf="paragraphQuestionLists().length > 1"
+                            class="mr-3"
+                            nbButton
+                            status="danger"
+                            type="button"
+                    >-</button>
+                    <button (click)="onClickNewParagraphQuestion()"
+                            nbButton
+                            status="success"
+                            type="button"
+                    >+</button>
+                  </div>
+                </table>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+
+        <!--            CHECKBOX AND SHORT ANSWER TEXT-->
+        <div *ngIf="surveyFormList().at(idx).get('survey_form_type_id').value === 7" class="mt-3 border">
+          <div [formGroup]="checkboxShort">
+            <div class="mt-4">
+              <div class="row col-md-12">
+                <div class="col-md-10">
+                  <h6><span>{{ (idx + 1) }}.&nbsp;</span> {{ surveyFormList().at(idx).get('survey_form_type_name').value }}</h6>
+                </div>
+
+                <div class="col-md-2 row">
+                  <button (click)="onViewFormExample(7)"
+                          class="float-right"
+                          nbButton
+                          size="tiny"
+                          status="success"
+                  >
+                    {{ 'other.survey.add.example' | translate }}
+                  </button>
+
+                  <button (click)="onRemoveSurveyForm(idx)"
+                          class="ml-4"
+                          nbButton
+                          size="tiny"
+                          status="danger"
+                  >
+                    {{ 'other.survey.add.remove' | translate }}
+                  </button>
+                </div>
+              </div>
+
+              <div class="col-md-6 mt-3">
+                <label class="label">{{ 'other.survey.add.title_form' | translate }}<span class="text-danger">*</span></label>
+              </div>
+              <div class="row col-md-12">
+                <div class="col-md-6">
+                  <input formControlName="survey_form_title_first_language"
+                         fullWidth
+                         nbInput
+                         [ngModel]="surveyFormList().at(idx).get('survey_form_title_first_language').value"
+                         placeholder="Input Survey Form Title (first language)">
+                </div>
+
+                <div class="col-md-6">
+                  <input formControlName="survey_form_title_second_language"
+                         fullWidth
+                         nbInput
+                         [ngModel]="surveyFormList().at(idx).get('survey_form_title_second_language').value"
+                         placeholder="Input Survey Form Title (second language)">
+                </div>
+              </div>
+
+              <div class="col-md-6 mt-3">
+                <label class="label">{{ 'other.survey.add.description' | translate }}<span class="text-danger">*</span></label>
+              </div>
+              <div class="row col-md-12">
+                <div class="col-md-6">
+                  <ckeditor (ready)="ckeditorService.onReady($event)"
+                            [config]="ckeditorService.config"
+                            [editor]="ckeditorService.editor"
+                            [ngModel]="surveyFormList().at(idx).get('survey_form_description_first_language').value"
+                            formControlName="survey_form_description_first_language"
+                  >
+                  </ckeditor>
+                </div>
+
+                <div class="col-md-6">
+                  <ckeditor (ready)="ckeditorService.onReady($event)"
+                            [config]="ckeditorService.config"
+                            [editor]="ckeditorService.editor"
+                            [ngModel]="surveyFormList().at(idx).get('survey_form_description_second_language').value"
+                            formControlName="survey_form_description_second_language"
+                  >
+                  </ckeditor>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="label">{{ 'other.survey.add.maximum_answer' | translate }}<span class="text-danger">*</span></label>
+              </div>
+              <div class="col-md-12">
+                <input formControlName="survey_form_maximum_answer"
+                       fullWidth
+                       nbInput
+                       [ngModel]="surveyFormList().at(idx).get('survey_form_maximum_answer').value"
+                       placeholder="Fill in Maximum Selected Answer">
+              </div>
+
+              <ng-container>
+                <table class="table mt-4">
+                  <thead class="thead-dark">
+                  <tr class="text-center">
+                    <th>No</th>
+                    <th colspan="2" scope="colgroup">{{ "other.survey.add.question" | translate }}</th>
+                  </tr>
+                  </thead>
+
+                  <tr *ngFor="let question of checkboxShortQuestionLists().controls; let index = index;" formArrayName = "form_question">
+                    <ng-container [formGroupName]="index">
+                      <td>
+                        <p class="text-center">{{ index+1 }}</p>
+                      </td>
+
+                      <td>
+                        <input formControlName="survey_form_question_first_language"
+                               fullWidth
+                               nbInput
+                               [ngModel]="checkboxShortQuestionLists().at(index).get('survey_form_question_first_language').value"
+                               placeholder="Fill in Survey Question in First Language"
+                               type="text">
+                      </td>
+
+                      <td>
+                        <input formControlName="survey_form_question_second_language"
+                               fullWidth
+                               nbInput
+                               [ngModel]="checkboxShortQuestionLists().at(index).get('survey_form_question_second_language').value"
+                               placeholder="Fill in Survey Question in Second Language"
+                               type="text">
+                      </td>
+                    </ng-container>
+                  </tr>
+                </table>
+                <table class="table">
+                  <div class="float-right">
+                    <button (click)="onRemoveCheckboxShortQuestion()"
+                            *ngIf="checkboxShortQuestionLists().length > 1"
+                            class="mr-3"
+                            nbButton
+                            status="danger"
+                            type="button"
+                    >-</button>
+                    <button (click)="onClickNewCheckboxShortQuestion()"
+                            nbButton
+                            status="success"
+                            type="button"
+                    >+</button>
+                  </div>
+                </table>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+
+        <!--            RATING SCALE-->
+        <div *ngIf="surveyFormList().at(idx).get('survey_form_type_id').value === 8" class="mt-3 border">
+          <div [formGroup]="ratingScale">
+            <div class="mt-4">
+              <div class="row col-md-12">
+                <div class="col-md-10">
+                  <h6><span>{{ (idx + 1) }}.&nbsp;</span> {{ surveyFormList().at(idx).get('survey_form_type_name').value }}</h6>
+                </div>
+
+                <div class="col-md-2 row">
+                  <button (click)="onViewFormExample(8)"
+                          class="float-right"
+                          nbButton
+                          size="tiny"
+                          status="success"
+                  >
+                    {{ 'other.survey.add.example' | translate }}
+                  </button>
+
+                  <button (click)="onRemoveSurveyForm(idx)"
+                          class="ml-4"
+                          nbButton
+                          size="tiny"
+                          status="danger"
+                  >
+                    {{ 'other.survey.add.remove' | translate }}
+                  </button>
+                </div>
+              </div>
+
+              <div class="col-md-6 mt-3">
+                <label class="label">{{ 'other.survey.add.title_form' | translate }}<span class="text-danger">*</span></label>
+              </div>
+              <div class="row col-md-12">
+                <div class="col-md-6">
+                  <input formControlName="survey_form_title_first_language"
+                         fullWidth
+                         nbInput
+                         [ngModel]="surveyFormList().at(idx).get('survey_form_title_first_language').value"
+                         placeholder="Input Survey Form Title (first language)">
+                </div>
+
+                <div class="col-md-6">
+                  <input formControlName="survey_form_title_second_language"
+                         fullWidth
+                         nbInput
+                         [ngModel]="surveyFormList().at(idx).get('survey_form_title_second_language').value"
+                         placeholder="Input Survey Form Title (second language)">
+                </div>
+              </div>
+
+              <div class="col-md-6 mt-3">
+                <label class="label">{{ 'other.survey.add.description' | translate }}<span class="text-danger">*</span></label>
+              </div>
+              <div class="row col-md-12">
+                <div class="col-md-6">
+                  <ckeditor (ready)="ckeditorService.onReady($event)"
+                            [config]="ckeditorService.config"
+                            [editor]="ckeditorService.editor"
+                            [ngModel]="surveyFormList().at(idx).get('survey_form_description_first_language').value"
+                            formControlName="survey_form_description_first_language"
+                  >
+                  </ckeditor>
+                </div>
+
+                <div class="col-md-6">
+                  <ckeditor (ready)="ckeditorService.onReady($event)"
+                            [config]="ckeditorService.config"
+                            [editor]="ckeditorService.editor"
+                            [ngModel]="surveyFormList().at(idx).get('survey_form_description_second_language').value"
+                            formControlName="survey_form_description_second_language"
+                  >
+                  </ckeditor>
+                </div>
+              </div>
+
+              <ng-container>
+                <table class="table mt-4">
+                  <thead class="thead-dark">
+                  <tr class="text-center">
+                    <th>No</th>
+                    <th colspan="2" scope="colgroup">{{ "other.survey.add.question" | translate }}</th>
+                  </tr>
+                  </thead>
+
+                  <tr *ngFor="let question of ratingQuestionLists().controls; let index = index;" formArrayName = "form_question">
+                    <ng-container [formGroupName]="index">
+                      <td>
+                        <p class="text-center">{{ index+1 }}</p>
+                      </td>
+
+                      <td>
+                        <input formControlName="survey_form_question_first_language"
+                               fullWidth
+                               nbInput
+                               [ngModel]="ratingQuestionLists().at(index).get('survey_form_question_first_language').value"
+                               placeholder="Fill in Survey Question in First Language"
+                               type="text">
+                      </td>
+
+                      <td>
+                        <input formControlName="survey_form_question_second_language"
+                               fullWidth
+                               nbInput
+                               [ngModel]="ratingQuestionLists().at(index).get('survey_form_question_second_language').value"
+                               placeholder="Fill in Survey Question in Second Language"
+                               type="text">
+                      </td>
+                    </ng-container>
+                  </tr>
+                </table>
+                <table class="table">
+                  <div class="float-right">
+                    <button (click)="onRemoveRatingQuestion()"
+                            *ngIf="ratingQuestionLists().length > 1"
+                            class="mr-3"
+                            nbButton
+                            status="danger"
+                            type="button"
+                    >-</button>
+                    <button (click)="onClickNewRatingQuestion()"
+                            nbButton
+                            status="success"
+                            type="button"
+                    >+</button>
+                  </div>
+                </table>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-12 mt-3">
+    <button (click)="onClickPrev()"
+            nbButton
+            status="warning"
+    >
+      {{ 'other.survey.add.back' | translate }}
+    </button>
+
+    <button (click)="onClickPreview()"
+            [disabled]="surveyFormList().length === 0 || surveyFormList().invalid"
+            class="ml-3"
+            nbButton
+            status="primary"
+    >
+      {{ 'other.survey.add.preview' | translate }}
+    </button>
+
+    <button (click)="onClickNext()"
+            class="ml-3"
+            nbButton
+            status="success"
+            [disabled]="surveyFormList().invalid">
+      {{ 'other.survey.add.save' | translate }}
+    </button>
+  </div>
+</div>
+
+<!--GENERATE SURVEY MODAL-->
+<ng-template #surveyPreview let-modal>
+  <skr-survey-preview [surveyData]="contentForm.value"></skr-survey-preview>
+</ng-template>

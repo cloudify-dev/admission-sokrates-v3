@@ -1,0 +1,142 @@
+<nb-card>
+  <nb-card-body>
+    <div class="row">
+      <div class="col-md-12">
+        <button class="mr-1"
+                nbButton
+                outline
+                size="small">
+          <nb-icon [icon]="'refresh-outline'"
+                   pack="eva">
+          </nb-icon>
+        </button>
+        <button [nbPopoverPlacement]="'bottom-end'" [nbPopover]="templateRef"
+                nbButton
+                outline
+                size="small">
+          More
+          <nb-icon [icon]="'arrow-ios-downward-outline'"
+                   pack="eva">
+          </nb-icon>
+        </button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-12">
+        <ngx-datatable
+          #tableInboxList
+          (page)="setPage($event)"
+          (sort)="setPageSort($event)"
+          [count]="pageParam.total_elements"
+          [externalPaging]="true"
+          [externalSorting]="true"
+          [footerHeight]="40"
+          [headerHeight]="40"
+          [loadingIndicator]="loading.table"
+          [offset]="pageParam.page_number"
+          [rowHeight]="40"
+          [rows]="rows"
+          [scrollbarV]="true"
+          [selectAllRowsOnPage]="false"
+          [selected]="selected"
+          [selectionType]="'checkbox'"
+          [sortType]="sortType.multi"
+          [sorts]="this.pageParam.sorts"
+          class="material expandable"
+          columnMode="flex">
+
+          <ngx-datatable-column
+            [canAutoResize]="false"
+            [draggable]="false"
+            [resizeable]="false"
+            [sortable]="false"
+            [width]="30"
+          >
+            <ng-template
+              let-allRowsSelected="allRowsSelected"
+              let-selectFn="selectFn"
+              let-value="value"
+              ngx-datatable-header-template
+            >
+              <input (change)="selectFn(!allRowsSelected)" [checked]="allRowsSelected" type="checkbox"/>
+            </ng-template>
+            <ng-template
+              let-isSelected="isSelected"
+              let-onCheckboxChangeFn="onCheckboxChangeFn"
+              let-value="value"
+              ngx-datatable-cell-template
+            >
+              <input (change)="onCheckboxChangeFn($event)" [checked]="isSelected" type="checkbox"/>
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1"
+                                [sortable]="false"
+                                canAutoResize="true"
+                                name=""
+                                prop="location_name">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1"
+                                [sortable]="false"
+                                canAutoResize="true"
+                                name=""
+                                prop="category_name">
+            <ng-template let-value="value" ngx-datatable-cell-template>{{value}}</ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1"
+                                [sortable]="false"
+                                name=""
+                                prop="category_id">
+            <ng-template let-value="value" ngx-datatable-cell-template>{{value}}</ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1"
+                                [sortable]="false"
+                                name=""
+                                prop="category_description">
+            <ng-template let-value="value" ngx-datatable-cell-template>{{value}}</ng-template>
+          </ngx-datatable-column>
+
+        </ngx-datatable>
+      </div>
+    </div>
+  </nb-card-body>
+</nb-card>
+
+<ng-template #templateRef>
+  <div class="row p-md-1">
+    <div class="col-md-12">
+      <nb-icon [icon]="'edit-outline'"
+               pack="eva">
+      </nb-icon>
+      <span
+        (click)="markAsRead()"
+        class="cursor-pointer">Mark as read</span>
+    </div>
+  </div>
+  <div class="row mt-1 p-md-1">
+    <div class="col-md-12">
+      <nb-icon [icon]="'edit-outline'"
+               pack="eva">
+      </nb-icon>
+      <span
+        (click)="markAsUnread()"
+        class="cursor-pointer">Mark as unread</span>
+    </div>
+  </div>
+  <div class="row mt-1 p-md-1">
+    <div class="col-md-12">
+      <nb-icon [icon]="'trash-2-outline'"
+               pack="eva">
+      </nb-icon>
+      <span
+        (click)="moveToTrash()"
+        class="cursor-pointer">Move to trash</span>
+    </div>
+  </div>
+</ng-template>

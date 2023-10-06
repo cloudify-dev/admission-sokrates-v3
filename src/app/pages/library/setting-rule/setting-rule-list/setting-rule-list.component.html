@@ -1,0 +1,134 @@
+<nb-card>
+  <nb-card-body>
+    <div class="row">
+      <div class="col-md-6">
+        <button
+          (click)="onClickAddOrEdit()" class="mr-2"
+          nbButton
+          size="small"
+          status="success"
+        >
+          {{ 'main.add' | translate }}/{{ 'main.edit' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <br>
+
+<!--    ntar tambahin (page)="setPage($event)", (sort)="setPageSort($event)" di ngx-datatable klo udh ada sorting-->
+    <div class="row mt-3">
+      <div class="col-12">
+        <ngx-datatable
+          #tableSettingRuleList
+          [count]="rows.length"
+          [externalPaging]="true"
+          [externalSorting]="true"
+          [footerHeight]="40"
+          [headerHeight]="40"
+          [loadingIndicator]="loading.table > 0"
+          [rowHeight]="40"
+          [rows]="rows"
+          [scrollbarV]="true"
+          [selectAllRowsOnPage]="false"
+          [sortType]="sortType.single"
+          [sorts]="this.pageParam.sorts"
+          class="material expandable"
+          columnMode="force"
+        >
+          <ngx-datatable-column
+            *skrColumnHideDesktop
+            [canAutoResize]="true"
+            [draggable]="false"
+            [resizeable]="false" [sortable]="false">
+            <ng-template let-expanded="expanded" let-row="row" ngx-datatable-cell-template>
+              <a
+                [class.datatable-icon-down]="expanded"
+                [class.datatable-icon-right]="!expanded"
+                class="desktop-hidden cursor-pointer"
+                title="Expand/Collapse Row">
+              </a>
+            </ng-template>
+          </ngx-datatable-column>
+          <ngx-datatable-column
+            [canAutoResize]="false"
+            [draggable]="false"
+            [resizeable]="false"
+            [sortable]="false"
+            [width]="30"
+          >
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1"
+                                [sortable]="true"
+                                canAutoResize="true"
+                                name="{{'other.library_data.library_setting_rule.list.role_name' | translate}}" prop="role_name">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value || '-' }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1"
+                                [sortable]="true"
+                                canAutoResize="true"
+                                name="{{'other.library_data.library_setting_rule.list.max_days' | translate}}" prop="max_day_borrowed">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value || '-' }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1"
+                                [sortable]="true"
+                                canAutoResize="true"
+                                name="{{'other.library_data.library_setting_rule.list.max_book' | translate}}" prop="max_book_borrowed">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value || '-' }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1"
+                                [sortable]="true" canAutoResize="true"
+                                name="{{'other.library_data.library_setting_rule.list.fine_per_day' | translate}}" prop="fine_perday">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value || '-' }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1"
+                                [sortable]="true" canAutoResize="true"
+                                name="{{'other.library_data.library_setting_rule.list.max_fee' | translate}}" prop="max_fee">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value || '-' }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column *skrColumnHideMobile [flexGrow]="1" [name]="('main.action' | translate)"
+                                [sortable]="false"
+                                prop="">
+            <ng-template let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
+              <div>
+                <button
+                  (confirm)="onClickDelete(value.setting_id)"
+                  [nbSpinner]="loading.delete[value.setting_id]"
+                  [swal]="{
+                    title: 'main.confirmation' | translate,
+                    text: 'main.are_you_sure' | translate,
+                    showCloseButton: true,
+                    showCancelButton: true,
+                    icon: 'warning',
+                    confirmButtonText: 'main.yes' | translate,
+                    cancelButtonText: 'main.cancel' | translate
+                  }"
+                  nbButton
+                  size="tiny"
+                  status="danger"
+                >
+                  {{ 'main.delete' | translate }}
+                </button>
+              </div>
+            </ng-template>
+          </ngx-datatable-column>
+        </ngx-datatable>
+      </div>
+    </div>
+  </nb-card-body>
+</nb-card>

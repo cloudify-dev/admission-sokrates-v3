@@ -1,0 +1,408 @@
+<ng-container class="ng-container" *ngIf="authService.userPermission[permission.view]">
+  <nb-card>
+    <nb-card-header class="example-items-col">
+      <div class="row mb-3 sokrates-buttons">
+        <div class="col-md-12 mr-2">
+          <button
+            nbButton
+            status="success"
+            [disabled]="loading.uploadButton || schoolDates.length === 0"
+            [nbSpinner]="loading.uploadButton"
+            size="small"
+            (click)="onClickUploadModal()"
+            disabled
+          >
+            UPLOAD ATTENDANCE
+          </button>
+        </div>
+      </div>
+      <div class="row mb-3 sokrates-selects" [formGroup]="paramForm">
+        <div class="col-md-3">
+          <skr-select-academic-year (academicYearChanged)="onChangeAcademicYear($event)"> </skr-select-academic-year>
+        </div>
+
+        <div class="col-md-3">
+          <skr-select-school-level-and-location-filtered
+            (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+            [isDisabled]="!paramForm.get('academic_year').value"
+            [academicYear]="paramForm.get('academic_year').value"
+            [periodId]="paramForm.get('period_id').value"
+            [angkatan]="paramForm.get('angkatan').value"
+          >
+          </skr-select-school-level-and-location-filtered>
+        </div>
+
+        <div class="col-md-3">
+          <skr-select-year-level-filtered
+            (yearLevelChanged)="onChangeYearLevel($event)"
+            [isDisabled]="!paramForm.get('school_level_id').value"
+            [academicYear]="paramForm.get('academic_year').value"
+            [periodId]="paramForm.get('period_id').value"
+            [angkatan]="paramForm.get('angkatan').value"
+            [schoolLevelId]="paramForm.get('school_level_id').value"
+            [schoolLocationId]="paramForm.get('school_location_id').value"
+          >
+          </skr-select-year-level-filtered>
+        </div>
+
+        <div class="col-md-2">
+<!--          <skr-select-class [usingLocalStorage]="false" (classChanged)="onChangeClass($event)"></skr-select-class>-->
+          <ng-select
+            placeholder="Select Class"
+            formControlName="class_id"
+            bindValue="class_id"
+            bindLabel="class_name"
+            [items]="classes"
+            [loading]="loading.class"
+            (change)="onChangeClass($event)"
+          >
+          </ng-select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-3">
+          <skr-month-select-options
+            (monthChanged)="onChangeMonth($event)"
+            [isDisabled]="!paramForm.get('class_id').value"
+            [academicYear]="paramForm.get('academic_year').value"
+            [periodId]="paramForm.get('period_id').value"
+            [schoolLevelId]="paramForm.get('school_level_id').value"
+            [schoolLocationId]="paramForm.get('school_location_id').value"
+            [size]="'small'"
+            [status]="'basic'"
+          >
+          </skr-month-select-options>
+        </div>
+      </div>
+    </nb-card-header>
+
+    <nb-alert *ngIf="!paramForm.get('class_id').value || !paramForm.get('academic_year').value || !paramForm.get('period_id').value || !paramForm.get('school_level_id').value || !paramForm.get('school_location_id').value || !paramForm.get('month').value " class="mr-3 ml-3" status="warning">
+      <div>
+        <nb-icon icon="alert-triangle" pack="eva" style="font-size: 1em;"></nb-icon>
+        <span>&nbsp; <i> No Data to Display </i></span>
+      </div>
+    </nb-alert>
+
+    <nb-card-body *ngIf="paramForm.get('month').value !== null && paramForm.get('class_id').value !== null">
+      <div *ngIf="selectedMonth">
+        <div>
+          <p class="ml-1 mt-2 overview h6">Total Number of School Days : {{ totalDays ? totalDays : '-' }}</p>
+        </div>
+
+        <div class="row mb-3 ml-1">
+          <div style="display: flex" class="col-md-3">
+            <nb-icon style="font-size: 50px" icon="eye-outline" pack="eva"> </nb-icon>
+            <div class="ml-2">
+              <h6>Present</h6>
+              <h6>{{percentageData?.present || 0}}%</h6>
+            </div>
+          </div>
+          <div style="display: flex" class="col-md-3">
+            <nb-icon style="font-size: 50px" icon="plus-square-outline" pack="eva"> </nb-icon>
+            <div class="ml-2">
+              <h6>Sick</h6>
+              <h6>{{percentageData?.sick || 0}}%</h6>
+            </div>
+          </div>
+          <div style="display: flex" class="col-md-3">
+            <nb-icon style="font-size: 50px" icon="arrow-circle-left-outline" pack="eva"> </nb-icon>
+            <div class="ml-2">
+              <h6>Leave</h6>
+              <h6>{{percentageData?.leave || 0}}%</h6>
+            </div>
+          </div>
+          <div style="display: flex" class="col-md-3">
+            <nb-icon style="font-size: 50px" icon="question-mark-outline" pack="eva"> </nb-icon>
+            <div class="ml-2">
+              <h6>Absent</h6>
+              <h6>{{percentageData?.absent || 0}}%</h6>
+            </div>
+          </div>
+        </div>
+
+        <div class="row mb-3 ml-1">
+          <div style="display: flex" class="col-md-3">
+            <nb-icon style="font-size: 50px" icon="checkmark-outline" pack="eva"> </nb-icon>
+            <div class="ml-2">
+              <h6>Punctuality</h6>
+              <h6>{{percentageData?.on_time || 0}}%</h6>
+            </div>
+          </div>
+          <div style="display: flex" class="col-md-3">
+            <nb-icon style="font-size: 50px" icon="alert-circle-outline" pack="eva"> </nb-icon>
+            <div class="ml-2">
+              <h6>Late</h6>
+              <h6>{{percentageData?.late || 0}}%</h6>
+            </div>
+          </div>
+          <div style="display: flex" class="col-md-3">
+            <nb-icon style="font-size: 50px" icon="clock-outline" pack="eva"> </nb-icon>
+            <div class="ml-2">
+              <h6>Unsubmitted</h6>
+              <h6>{{percentageData?.unsubmitted || 0}}%</h6>
+            </div>
+          </div>
+        </div>
+      </div>
+
+<!--      <div id="chart">-->
+<!--        <apx-chart-->
+<!--          [series]="chartOptions.series"-->
+<!--          [chart]="chartOptions.chart"-->
+<!--          [dataLabels]="chartOptions.dataLabels"-->
+<!--          [plotOptions]="chartOptions.plotOptions"-->
+<!--          [yaxis]="chartOptions.yaxis"-->
+<!--          [legend]="chartOptions.legend"-->
+<!--          [fill]="chartOptions.fill"-->
+<!--          [stroke]="chartOptions.stroke"-->
+<!--          [tooltip]="chartOptions.tooltip"-->
+<!--          [xaxis]="chartOptions.xaxis"-->
+<!--        ></apx-chart>-->
+<!--      </div>-->
+      <div>
+        <p class="ml-1 mt-2 overview h6">Attendance Date</p>
+      </div>
+      <div class="row mb-3 ml-1">
+        <div class="pr-2">
+          <button (click)="homeLearning()" [disabled]="schoolDates.length === 0 || noneChecked || isEnableDate === true || isResetHomeLearning === true" nbButton size="small" status="success">
+            Home Learning
+          </button>
+        </div>
+        <div class="pr-2">
+          <button (click)="allPresent()" [disabled]="schoolDates.length === 0 || noneChecked || isEnableDate === true" nbButton size="small" status="info">
+            All Present
+          </button>
+        </div>
+
+
+        <div class="pr-2">
+          <button [disabled]="schoolDates.length === 0 || noneChecked || isEnableDate === false" (click)="enableDate()" nbButton size="small" status="success">
+            ENABLE DATE
+          </button>
+        </div>
+        <div class="pr-2">
+          <button (click)="disableDate()" [disabled]="schoolDates.length === 0 || noneChecked || isDisableDate === false" nbButton size="small" status="danger">
+            DISABLE DATE
+          </button>
+        </div>
+
+
+
+        <div class="pr-2">
+          <button
+            nbButton
+            status="danger"
+            size="small"
+            [disabled]="schoolDates.length === 0 || noneChecked || isEnableDate === true || isHomeLearning === true"
+            (click)="resetHomeLearning()"
+          >
+            Reset Home Learning
+          </button>
+        </div>
+        <div class="pr-2">
+          <button
+            nbButton
+            status="danger"
+            size="small"
+            [disabled]="schoolDates.length === 0 || noneChecked || isEnableDate === true || isResetAllPresent === true"
+            (click)="resetAllPresent()"
+          >
+            Reset All Present
+          </button>
+        </div>
+      </div>
+      <div>
+        <ngx-datatable
+          class="material"
+          columnMode="force"
+          [headerHeight]="40"
+          [footerHeight]="0"
+          [rowHeight]="40"
+          [scrollbarV]="true"
+          [scrollbarH]="true"
+          style="height: 300px"
+          [loadingIndicator]="loading.getAcademicCalendar || loading.save"
+          [rows]="schoolDates"
+        >
+          <ngx-datatable-column [width]="1">
+            <ng-template ngx-datatable-header-template>
+              <input type="checkbox" [checked]="allRowsSelected" (change)="selectFn($event)" />
+            </ng-template>
+            <ng-template ngx-datatable-cell-template let-row="row">
+              <input type="checkbox" [checked]="listSelected[row.idx]" (change)="onCheckboxChangeFn($event, row.idx)" />
+            </ng-template>
+          </ngx-datatable-column>
+
+
+          <ngx-datatable-column name="Date" [width]="100" prop="full_date">
+
+            <ng-template let-value="value" ngx-datatable-cell-template   let-row="row">
+              <span *ngIf="row.disable_date" class="text-danger">
+                {{value}}
+              </span>
+              <span *ngIf="row.home_learning_date" class="text-warning">
+                {{value}}
+              </span>
+              <span *ngIf="!row.disable_date && !row.home_learning_date">
+                {{value}}
+              </span>
+            </ng-template>
+
+          </ngx-datatable-column>
+
+
+          <ngx-datatable-column name="Present" [width]="10" prop="present"></ngx-datatable-column>
+          <ngx-datatable-column name="Sick" [width]="10" prop="sick"></ngx-datatable-column>
+          <ngx-datatable-column name="Leave" [width]="10" prop="leave"></ngx-datatable-column>
+          <ngx-datatable-column name="Absent" [width]="10" prop="absent"></ngx-datatable-column>
+          <ngx-datatable-column name="Action" [width]="100">
+            <ng-template ngx-datatable-cell-template let-value="value" let-row="row">
+              <div>
+                <button nbButton status="success" size="small" class="mr-2" (click)="moreDetails(row)">
+                  More Details
+                </button>
+              </div>
+            </ng-template>
+          </ngx-datatable-column>
+        </ngx-datatable>
+      </div>
+    </nb-card-body>
+
+  </nb-card>
+</ng-container>
+
+<!-- Tambahan eko buat uji coba konsep load slider page -->
+<div id="attendanceContainer">
+  <ng-container *ngIf="showContainer">
+  <!-- <ng-container *ngIf="showContainer"> -->
+    <nb-card>
+      <nb-card-body>
+        <div class="row">
+          <div class="col-md-6">
+            <div class="card border-0 bg-transparent">
+              <div class="card-body">
+                <table width="100%" class="table-header">
+                  <tbody>
+                    <tr>
+                      <td width="40%">Academic Year & Period</td>
+                      <td class="txt-bold">{{ rows.academic_year + ' - ' + rows.period_name }}</td>
+                    </tr>
+                    <tr>
+                      <td>School Location</td>
+                      <td class="txt-bold">{{ rows.school_location_name }}</td>
+                    </tr>
+                    <tr>
+                      <td>Attendance Date</td>
+                      <td class="txt-bold">{{ date }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card border-0 bg-transparent">
+              <div class="card-body">
+                <table width="100%" class="table-header">
+                  <tbody>
+                    <tr>
+                      <td>School & Year Level</td>
+                      <td class="txt-bold">{{ rows.school_level_name + ' - ' + rows.year_level_name }}</td>
+                    </tr>
+                    <tr>
+                      <td width="30%">Class</td>
+                      <td class="txt-bold">{{ rows.class_name }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <ngx-datatable
+            class="material expandable"
+            columnMode="force"
+            [headerHeight]="40"
+            [footerHeight]="0"
+            [rowHeight]="50"
+            [scrollbarV]="true"
+            [scrollbarH]="true"
+            [loadingIndicator]="loading.getData || loading.save"
+            [rows]="rows.class_members"
+          >
+            <ngx-datatable-column name="#" [width]="1">
+              <ng-template ngx-datatable-cell-template let-row="row">
+                {{ row.idx + 1 }}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column class="text-center" name="Student ID" prop="nis" [width]="50"></ngx-datatable-column>
+            <ngx-datatable-column name="Student Name" prop="student_name" [width]="170"></ngx-datatable-column>
+            <ngx-datatable-column [width]="150" name="Attendance Status">
+              <ng-template ngx-datatable-cell-template let-row="row">
+                <div class="row">
+                  <skr-master-attendance-select-options
+                    (attendanceChanged)="changeStatus($event, row.idx)"
+                    [selectedItem]="row.attendance_id ? +row.attendance_id : null"
+                  >
+                  </skr-master-attendance-select-options>
+                  <nb-checkbox
+                    *ngIf="+row.attendance_id === 1"
+                    [checked]="late[row.idx]"
+                    (change)="toggle($event, row.idx)"
+                    class="ml-2"
+                    >Late</nb-checkbox
+                  >
+                </div>
+              </ng-template>
+            </ngx-datatable-column>
+  
+            <ngx-datatable-column name="Note" [width]="150">
+              <ng-template ngx-datatable-cell-template let-row="row">
+                <input
+                  *ngIf="!!!late[row.idx]"
+                  type="text"
+                  nbInput
+                  (input)="changeReason($event, row.idx, 'attendance')"
+                  placeholder="Insert Attendance Reason"
+                  fieldSize="small"
+                  value="{{ row.attendance_reason }}"
+                />
+                <input
+                  *ngIf="!!late[row.idx]"
+                  type="text"
+                  nbInput
+                  (input)="changeReason($event, row.idx, 'late')"
+                  placeholder="Insert Late Reason"
+                  fieldSize="small"
+                  value="{{ row.late_reason }}"
+                />
+              </ng-template>
+            </ngx-datatable-column>
+          </ngx-datatable>
+        </div>
+        <br />
+        <div class="text-right">
+          <button (click)="onCancel()" nbButton size="small" status="warning">CANCEL</button>
+          <button (click)="onClickSubmit()" class="ml-3" nbButton size="small" status="success">SUBMIT</button>
+        </div>
+      </nb-card-body>
+    </nb-card>
+  </ng-container>
+</div>
+
+<ng-template #modalLoading let-c="close" let-d="dismiss">
+    <div [nbSpinner]="loading" nbSpinnerSize="giant" style="height: 100px;"></div>
+</ng-template>
+
+<!-- Upload Student Data Modal -->
+<!-- Tes Eko Trigger -->
+<ng-template #uploadAttendanceModal let-d="dismiss">
+  <skr-upload-daily-by-admin-attendance-data
+    (uploaded)="isUploaded($event)"
+    [studentIds]="studentIds"
+    [studentList]="studentList"
+  >
+  </skr-upload-daily-by-admin-attendance-data>
+</ng-template>

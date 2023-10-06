@@ -1,0 +1,57 @@
+<nb-card>
+  <nb-card-header>
+    Period
+  </nb-card-header>
+  <nb-card-body>
+    <button nbButton status="success" routerLink="./add">ADD PERIOD</button>
+  </nb-card-body>
+</nb-card>
+
+<nb-card>
+  <nb-card-body>
+    <ngx-datatable
+      #talePeriodList
+      class="material expandable"
+      [rows]="rows"
+      [count]="rows.length"
+      columnMode="flex"
+      [loadingIndicator]="isLoading"
+      [headerHeight]="40"
+      [scrollbarV]="true"
+      [footerHeight]="40"
+      [rowHeight]="40"
+      [externalPaging]="true"
+      [externalSorting]="true">
+
+      <ngx-datatable-column name="Id" prop="period_id" [flexGrow]="1" sortable="true" canAutoResize="true">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          {{ value }}
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column name="Period Name" prop="name" [flexGrow]="1" sortable="true"
+                            canAutoResize="true">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          {{ value }}
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column name="Period Shortname" prop="shortname" [flexGrow]="1" sortable="true">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          <span>{{ value }}</span>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column name="Action" prop="period_id" [flexGrow]="1" width="50" [sortable]="false">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          <div>
+            <button nbButton status="warning" size="small" class="mr-2"
+                    (click)="onClickEdit(value)">EDIT</button>
+            <button nbButton status="danger" size="small"
+                    (click)="onClickDelete(value)">DELETE</button>
+          </div>
+        </ng-template>
+      </ngx-datatable-column>
+    </ngx-datatable>
+  </nb-card-body>
+</nb-card>

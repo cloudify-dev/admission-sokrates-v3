@@ -1,0 +1,104 @@
+<ng-container *ngIf="authService.userPermission[permission.view]">
+
+<nb-card>
+  <nb-card-body>
+
+    <div class="col-md-12 d-flex justify-content-end">
+      <nb-form-field>
+        <input nbInput type="text" fieldSize="small"
+               [placeholder]="('main.search' | translate)"
+               [formControl]="search">
+        <button nbSuffix nbButton ghost size="small">
+          <nb-icon icon="search-outline" pack="eva">
+          </nb-icon>
+        </button>
+      </nb-form-field>
+    </div>
+
+
+    <br>
+    <ngx-datatable
+      #taleMasterSchoolLevelList
+      class="material expandable"
+      [rows]="rows"
+      columnMode="force"
+      [loadingIndicator]="loading.page"
+      [headerHeight]="40"
+      [scrollbarV]="true"
+      [footerHeight]="40"
+      [rowHeight]="40"
+      [externalPaging]="true"
+      [externalSorting]="true"
+      [sortType]="sortType.single"
+      [count]="pageParam.total_elements"
+      (sort)="setPageSort($event)"
+      [sorts]="this.pageParam.sorts"
+      (page)="setPage($event)">
+
+      <ngx-datatable-column
+        [resizeable]="false"
+        [sortable]="false"
+        [draggable]="false"
+        [canAutoResize]="false" *skrColumnHideDesktop>
+        <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>
+          <a
+            [class.datatable-icon-right]="!expanded"
+            [class.datatable-icon-down]="expanded"
+            title="Expand/Collapse Row"
+            (click)="toggleExpandRow(row)"
+            class="desktop-hidden cursor-pointer">
+          </a>
+        </ng-template>
+      </ngx-datatable-column>
+
+    <ngx-datatable-column [flexGrow]="1" name="{{'other.menu_school.master.list.school_level.order_number' | translate}}" prop="order_number">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          {{ value }}
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column [flexGrow]="1" name="{{'other.menu_school.master.list.school_level.school_level_abbreviation' | translate}}" prop="school_level_name">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          {{ value }}
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column [flexGrow]="1" name="{{'other.menu_school.master.list.school_level.school_level_name' | translate}}" prop="school_level_description">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          {{ value }}
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column [flexGrow]="1" [sortable]="false" name="{{'main.action' | translate}}" prop="school_level_id">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          <div>
+            <button nbButton status="warning" size="small" class="mr-2" (click)="onClickEdit(value)" *ngIf="authService.userPermission[permission.edit]">
+              {{ 'main.edit' | translate }}
+            </button>
+            <button nbButton
+                    status="danger"
+                    size="small"
+                    class="mr-2"
+                    *ngIf="authService.userPermission[permission.remove]"
+                    [nbSpinner]="!!loading.buttonDelete[value]"
+                    [swal]="{
+                            title: 'main.confirmation' | translate,
+                            text: 'other.menu_school.master.list.confirmation_delete' | translate,
+                            showCloseButton: true,
+                            showCancelButton: true,
+                            icon: 'warning',
+                            cancelButtonText: 'main.cancel' | translate,
+                            confirmButtonText: 'main.yes' | translate
+                          }"
+                    (confirm)="onClickDelete($event, value)">
+              {{ 'main.delete' | translate }}
+            </button>
+          </div>
+        </ng-template>
+      </ngx-datatable-column>
+    </ngx-datatable>
+
+  </nb-card-body>
+</nb-card>
+
+</ng-container>

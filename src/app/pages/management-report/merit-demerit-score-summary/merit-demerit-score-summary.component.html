@@ -1,0 +1,144 @@
+<nb-card>
+  <nb-card-body>
+    <div class="row mt-3">
+      <div class="col-md-3">
+        <skr-select-academic-year
+          (academicYearChanged)="onChangeAcademicYear($event)"
+          [usingLocalStorage]="false">
+
+        </skr-select-academic-year>
+      </div>
+      <div class="col-md-3">
+        <skr-select-school-level-and-location-filtered
+          (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+          [academicYear]="form.controls['academic_year'].value"
+          [isDisabled]="!form.controls['academic_year'].value"
+          [periodId]="form.controls['period_id'].value"
+          [usingLocalStorage]="false">
+
+        </skr-select-school-level-and-location-filtered>
+      </div>
+      <div class="col-md-3">
+        <skr-select-year-level-filtered
+          (yearLevelChanged)="onChangeYearLevel($event)"
+          [academicYear]="form.controls['academic_year'].value"
+          [isDisabled]="!form.controls['school_level_id'].value"
+          [periodId]="form.controls['period_id'].value"
+          [schoolLevelId]="form.controls['school_level_id'].value"
+          [schoolLocationId]="form.controls['school_location_id'].value"
+          [usingLocalStorage]="false">
+
+        </skr-select-year-level-filtered>
+      </div>
+      <div class="col-md-3">
+        <skr-select-class
+          (classChanged)="onChangeClass($event)"
+          [academicYear]="form.controls['academic_year'].value"
+          [isDisabled]="!form.controls['year_level_id'].value"
+          [pathwayId]="form.controls['pathway_id'].value"
+          [periodId]="form.controls['period_id'].value"
+          [schoolLevelId]="form.controls['school_level_id'].value"
+          [schoolLocationId]="form.controls['school_location_id'].value"
+          [usingLocalStorage]="false"
+          [yearLevelId]="form.controls['year_level_id'].value">
+        </skr-select-class>
+      </div>
+    </div>
+
+    <div class="row mt-3">
+      <div class="col-md-12">
+        <ngx-datatable
+          #tableMeritDemeritScoreSummary
+          (page)="setPage($event)"
+          (sort)="setPageSort($event)"
+          [count]="pageParam.total_elements"
+          [externalPaging]="true"
+          [externalSorting]="true"
+          [footerHeight]="30"
+          [headerHeight]="40"
+          [rowHeight]="100"
+          [rows]="rows"
+          [scrollbarH]="true"
+          [scrollbarV]="true"
+          [sortType]="sortType.multi"
+          [sorts]="pageParam.sorts"
+          class="material expandable mt-3"
+          columnMode="force"
+          >
+
+          <ngx-datatable-column
+            [flexGrow]="1"
+            canAutoResize="true"
+            name="{{ 'School Location Name' | translate }}"
+            prop="school_location_name"
+            sortable="true"
+          >
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column
+            [flexGrow]="1"
+            canAutoResize="true"
+            name="{{ 'NIS' | translate }}"
+            prop="nis"
+            sortable="true"
+          >
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column
+            [flexGrow]="1"
+            canAutoResize="true"
+            name="{{ 'Student Name' | translate }}"
+            prop="student_name"
+            sortable="true"
+          >
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column
+            [flexGrow]="1"
+            canAutoResize="true"
+            name="{{ 'Merit Score' | translate }}"
+            prop="merit_score"
+            sortable="true"
+          >
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column
+            [flexGrow]="1"
+            canAutoResize="true"
+            name="{{ 'Demerit Score' | translate }}"
+            prop="demerit_score"
+            sortable="true"
+          >
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+        </ngx-datatable>
+
+        <ngx-datatable-column
+          [flexGrow]="1"
+          canAutoResize="true"
+          name="{{ 'Total Score' | translate }}"
+          prop="total_score"
+          sortable="true"
+        >
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{ value }}
+          </ng-template>
+        </ngx-datatable-column>
+      </div>
+    </div>
+  </nb-card-body>
+</nb-card>

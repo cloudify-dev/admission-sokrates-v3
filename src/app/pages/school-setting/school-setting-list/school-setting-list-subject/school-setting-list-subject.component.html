@@ -1,0 +1,184 @@
+<nb-card>
+  <nb-card-body>
+
+    <div class="row mb-3">
+      <div class="col-md-9">
+        <button size="medium" class="mr-1" nbButton routerLink="./../../subject-add" status="success">{{'other.school_setting_subjects.list.add_subject' | translate}}</button>
+        <button size="medium" class="mr-1" nbButton routerLink="./../../subject-add-from-existing" status="success">{{'other.school_setting_subjects.list.add_from_existing' | translate}}</button>
+        <button size="medium" class="mr-1" nbButton (click)="onExportExcel()" [nbSpinner]="loading.export_excel" status="success">{{'other.school_setting_subjects.list.export_to_excel' | translate}}</button>
+        <button size="medium" class="mr-1" nbButton
+                [disabled]="!paramForm.controls['year_level_id'].value"
+                (click)="onEditSubjectData()" status="success">{{'other.school_setting_subjects.list.edit_subject_data' | translate}}</button>
+      </div>
+
+      <div class="col-3 d-flex justify-content-end">
+        <nb-form-field>
+          <input nbInput type="text" fieldSize="small"
+                 [placeholder]="('main.search_data_here' | translate)"
+                 [formControl]="search">
+          <button nbSuffix nbButton ghost>
+            <nb-icon icon="search-outline" pack="eva">
+            </nb-icon>
+          </button>
+        </nb-form-field>
+      </div>
+    </div>
+
+    <!--    <div select-class="row mb-2">-->
+    <!--      <skr-select-academic-year select-class="mr-2"></skr-select-academic-year>-->
+    <!--      <skr-select-school-level-relation select-class="mr-2"></skr-select-school-level-relation>-->
+    <!--      <skr-select-year-level-filtered></skr-select-year-level-filtered>-->
+    <!--    </div>-->
+
+    <div class="col-md-12 mt-3">
+      <div class="row">
+        <div class="col-md-3 mb-3 pl-0">
+          <skr-select-academic-year
+            (academicYearChanged)="onChangeAcademicYear($event)">
+          </skr-select-academic-year>
+        </div>
+
+        <div class="col-md-3 mb-3 pl-0">
+          <skr-select-school-level-and-location-filtered
+            [isDisabled]="!paramForm.get('academic_year').value"
+            [academicYear]="paramForm.value.academic_year"
+            [periodId]="paramForm.value.period_id"
+            (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)">
+          </skr-select-school-level-and-location-filtered>
+        </div>
+
+        <div class="col-md-3 mb-3 pl-0">
+          <skr-select-year-level-filtered
+            [isDisabled]="!paramForm.get('school_level_id').value"
+            [academicYear]="paramForm.value.academic_year"
+            [periodId]="paramForm.value.period_id"
+            [groupByPathway]="true"
+            [schoolLevelId]="paramForm.value.school_level_id"
+            [schoolLocationId]="paramForm.value.school_location_id"
+            [isMultiplePeriod]="false"
+            (yearLevelChanged)="onChangeYearLevel($event)">
+          </skr-select-year-level-filtered>
+        </div>
+      </div>
+    </div>
+
+    <ngx-datatable
+      #tableSubjects
+      class="material expandable"
+      columnMode="fixed"
+      [rows]="rows"
+      [loadingIndicator]="loading.page"
+      [headerHeight]="60"
+      [scrollbarV]="true"
+      [footerHeight]="40"
+      [rowHeight]="50"
+      [externalPaging]="true"
+      [externalSorting]="true"
+      [sortType]="sortType.single"
+      [count]="pageParam.total_elements"
+      (sort)="setPageSort($event)"
+      [sorts]="this.pageParam.sorts"
+      (page)="setPage($event)">
+
+
+      Column Templates
+      <ngx-datatable-column
+        [resizeable]="false"
+        [sortable]="false"
+        [draggable]="false"
+        [canAutoResize]="false" *skrColumnHideDesktop>
+        <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>
+          <a
+            [class.datatable-icon-right]="!expanded"
+            [class.datatable-icon-down]="expanded"
+            title="Expand/Collapse Row"
+            (click)="toggleExpandRow(row)"
+            class="desktop-hidden cursor-pointer">
+          </a>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column name="{{'other.school_setting_subjects.list.school_name' | translate}}" prop="school_location_name" [flexGrow]="1.5" sortable="false" canAutoResize="true">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          <span>{{ value }}</span>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column name="{{'other.school_setting_subjects.list.subject_code' | translate}}" prop="subject_code" [flexGrow]="0.3" sortable="true" canAutoResize="true">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          <span>{{ value }}</span>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column name="{{'other.school_setting_subjects.list.subject_name' | translate}}" prop="subject_name" [flexGrow]="0.8" sortable="true" canAutoResize="true">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          <span>{{ value }}</span>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column name="{{'other.school_setting_subjects.list.academic_year' | translate}}" prop="academic_year" [flexGrow]="0.75" sortable="true" canAutoResize="true">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          <span>{{ value }}</span>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column name="{{'other.school_setting_subjects.list.year_level' | translate}}" prop="year_level_name" [flexGrow]="0.5" sortable="true" canAutoResize="true">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          <span>{{ value }}</span>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column name="{{'other.school_setting_subjects.list.pathway' | translate}}" prop="pathway_name" [flexGrow]="0.8" sortable="true" canAutoResize="true">
+        <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+          <span>{{ row.subject_category === 'SPECIAL' ? row.subject_category : value }}</span>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column name="{{'other.school_setting_subjects.list.period' | translate}}" prop="period_name" [flexGrow]="0.6" sortable="true" canAutoResize="true">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          <span>{{ value }}</span>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column name="{{'other.school_setting_subjects.list.subject_min_score' | translate}}" prop="subject_min_score" [flexGrow]="0.8" sortable="true" canAutoResize="true">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          <span>{{ value }}</span>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column name="{{'other.school_setting_subjects.list.subject_on' | translate}}<br>{{'other.school_setting_subjects.list.report_card' | translate}}" [flexGrow]="2" canAutoResize="true">
+        <ng-template let-index="rowIndex" ngx-datatable-cell-template>
+          <span>Mid: {{rows[index].subject_report_card_mid}} ({{rows[index].subject_order_mid}})<br> Sem: {{rows[index].subject_report_card_sem}} ({{rows[index].subject_order_sem}})</span>
+        </ng-template>
+      </ngx-datatable-column>
+
+<!--      <ngx-datatable-column name="{{'other.school_setting_subjects.list.subject_on_report_card_sem' | translate}}" prop="subject_report_card_sem" [flexGrow]="0.8">-->
+<!--        <ng-template let-value="value" ngx-datatable-cell-template>-->
+<!--          <span>{{ value }}</span>-->
+<!--        </ng-template>-->
+<!--      </ngx-datatable-column>-->
+
+      <ngx-datatable-column name="{{'other.school_setting_subjects.list.action' | translate}}" prop="subject_id" [flexGrow]="1.5">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          <div>
+            <button nbButton status="warning" size="small" class="mr-2"
+                    (click)="onEdit(value)">{{ 'main.edit' | translate }}</button>
+            <button nbButton status="danger" size="small" [nbSpinner]="!!loading.delete[value]"
+                    [swal]="{
+                               title: 'main.confirmation' | translate,
+                               text: 'other.menu_extracurricular.list.you_wont_be_able_to_revert_this' | translate,
+                               showCloseButton: true,
+                               showCancelButton: true,
+                               icon: 'warning',
+                               confirmButtonText: 'OK' | translate,
+                               cancelButtonText: 'main.cancel' | translate
+                              }"
+                    (confirm)="onDelete(value)">{{ 'main.delete' | translate }}</button>
+          </div>
+        </ng-template>
+      </ngx-datatable-column>
+
+    </ngx-datatable>
+
+  </nb-card-body>
+</nb-card>

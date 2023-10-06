@@ -1,0 +1,108 @@
+<nb-card>
+  <nb-card-body>
+    <div class="row">
+      <div class="col-md-12">
+
+        <div class="row">
+          <div class="col-md-4">
+            <form #f="ngForm" [formGroup]="paramForm" class="row">
+              <div class="col-md-12 pt-1 pb-1">
+                <skr-select-academic-year (academicYearChanged)="onChangeAcademicYear($event)">
+                </skr-select-academic-year>
+              </div>
+              <div class="col-md-12 pt-1">
+                <skr-select-school-level-and-location-filtered (schoolLevelAndLocationChanged)="onChangeSchoolLevelRelation($event)"
+                                                               [isDisabled]="!paramForm.get('academic_year').value"
+                                                               [academicYear]="paramForm.get('academic_year').value"
+                                                               [all]="true"
+                                                               [multiple]="false">
+                </skr-select-school-level-and-location-filtered>
+              </div>
+              <div class="col-md-12 pt-1 pb-1">
+                <skr-select-year-level-filtered
+                  [academicYear]="paramForm.get('academic_year').value"
+                  (yearLevelChanged)="onChangeYearLevelRelation($event)"
+                  [all]="true"
+                  [angkatan]="paramForm.get('angkatan').value"
+                  [isDisabled]="!paramForm.get('school_level_id').value"
+                  [multiple]="false"
+                  [periodId]="paramForm.get('period_id').value"
+                  [schoolLevelId]="paramForm.get('school_level_id').value"
+                  [schoolLocationId]="paramForm.get('school_location_id').value"
+                  [usingLocalStorage]="false"
+                  id="year-level"
+                >
+                </skr-select-year-level-filtered>
+              </div>
+              <div class="col-md-12 pt-1 pb-1">
+                <skr-select-class
+                  (classChanged)="onChangeClass($event)"
+                  [academicYear]="paramForm.get('academic_year').value"
+                  [schoolLevelId]="paramForm.get('school_level_id').value"
+                  [isDisabled]="!paramForm.get('school_level_relation_id').value"
+                  [pathwayId]="paramForm.get('pathway_id').value"
+                  [periodId]="paramForm.get('period_id').value"
+                  [usingLocalStorage]="false"
+                  [yearLevelId]="paramForm.get('year_level_id').value"
+                  [schoolLocationId]="paramForm.get('school_location_id').value"
+                  [angkatan]="paramForm.get('angkatan').value"
+                  [multiple]="false">
+                </skr-select-class>
+<!--                <app-select-class (classChanged)="onChangeClass($event)"-->
+<!--                                  [academic_year]="paramForm.get('academic_year').value"-->
+<!--                                  [all]="true"-->
+<!--                                  [isDisabled]="!paramForm.get('school_level_relation_id').value"-->
+<!--                                  [pathway_id]="paramForm.get('pathway_id').value"-->
+<!--                                  [period_id]="paramForm.get('period_id').value"-->
+<!--                                  [school_level_relation_id]="paramForm.get('school_level_relation_id').value"-->
+<!--                                  [year_level_id]="paramForm.get('year_level_id').value"-->
+<!--                                  [school_level_id]="paramForm.get('school_level_id').value"-->
+<!--                                  [school_location_id]="paramForm.get('school_location_id').value"-->
+<!--                                  [angkatan]="paramForm.get('angkatan').value">-->
+<!--                </app-select-class>-->
+              </div>
+            </form>
+          </div>
+          <div class="col-md-8 border-left">
+            <div class="row">
+              <ng-container *ngFor="let item of triggers">
+                <div class="col-md-12">
+                  <button nbButton status="success" size="small" (click)="runTrigger(item)" [disabled]="item.loading || !paramForm.get('school_level_relation_id').value" [nbSpinner]="item.loading">
+<!--                    <ng-container *ngIf="item.loading"><i class='fa fa-circle-o-notch fa-spin'></i>&nbsp;Loading...</ng-container>-->
+<!--                    <ng-container *ngIf="!item.loading">RUN</ng-container>-->
+                    RUN
+                  </button>
+                  &nbsp;<span class="text-muted">{{ item.description }}</span>
+                  <hr>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </nb-card-body>
+</nb-card>
+
+<ng-template #inputQuizIdModal let-modal>
+  <div class="modal-header">
+    Input Quiz ID
+  </div>
+  <div class="modal-body">
+    <div class="col-md-12">
+      <span class="font-weight-bold">Quiz ID</span>
+    </div>
+    <div class="col-md-12 mt-2">
+      <input class="form-control" type="number" min="1" [(ngModel)]="quizId">
+    </div>
+    <div class="col-md-12 mt-2" *ngIf="!quizId">
+      <span class="text-danger">Please fill quiz id</span>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <div class="col-md-12">
+      <button nbButton status="success" size="small" (click)="runTriggerSaveQuizResultToAcademicScore()">RUN</button>
+    </div>
+  </div>
+</ng-template>

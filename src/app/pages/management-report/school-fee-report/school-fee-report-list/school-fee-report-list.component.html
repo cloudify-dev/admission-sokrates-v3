@@ -1,0 +1,243 @@
+<ng-container>
+  <nb-card>
+    <nb-card-body>
+      <div class="m-3">
+        <button (click)="onSaveExcel()" [disabled]="!academic_year || !school_level_id" class="ml-1" nbButton size="medium" status="success">{{ 'menu.school_fee_transaction.export_excel' | translate }}</button>
+      </div>
+
+      <div class="row mb-3 ml-1" >
+        <div class="col-md-3">
+          <skr-select-academic-year
+            (academicYearChanged)="onChangeAcademicYear($event)"
+            [academicYearOnly] = "true"
+            [usingLocalStorage]="false"
+          ></skr-select-academic-year>
+        </div>
+        <div class="col-md-3">
+          <skr-select-school-level-and-location-filtered
+            (schoolLevelAndLocationChanged)="onChangeSchoolLevel($event)"
+            [academicYear]="academic_year"
+            [usingLocalStorage]="false"
+          ></skr-select-school-level-and-location-filtered>
+        </div>
+      </div>
+
+
+      <ngx-datatable
+        [rowHeight]="40"
+        [rows]="reportList"
+        [scrollbarV]="true"
+        class="m-3"
+        rowHeight="40"
+      >
+
+        <ngx-datatable-column [flexGrow]="1" name="{{ 'menu.setting_school_fee.name_of_payment' | translate }}" prop="school_fee_name">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{value}}
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [flexGrow]="1" name="{{ 'menu.setting_school_fee.start_date' | translate }}" prop="start_date">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{value}}
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [flexGrow]="1" name="{{ 'menu.setting_school_fee.end_date' | translate }}" prop="due_date">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{value}}
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [flexGrow]="1" name="{{ 'menu.setting_school_fee.action' | translate }}" prop="school_fee_name">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <button (click)="onChangeSchoolFeeName(value)"
+                    class="mr-3"
+                    nbButton
+                    size="small"
+
+                    status="primary"
+            >{{ 'main.view' | translate }}</button>
+          </ng-template>
+        </ngx-datatable-column>
+      </ngx-datatable>
+    </nb-card-body>
+  </nb-card>
+</ng-container>
+
+
+<ng-template #view>
+  <div class="modal-header">
+    <h3>{{ 'menu.school_fee_transaction.school_fee_detail' | translate }}</h3>
+    <button  (click)="onCloseModal()" ghost nbButton nbSuffix>
+      <nb-icon icon="close-outline" pack="eva">
+      </nb-icon>
+    </button>
+  </div>
+
+  <div>
+    <div class="m-2" style="display: flex">
+      <div class="col-md-3">
+        <skr-select-year-level-filtered
+          (yearLevelChanged)="onChangeYearLevel($event)"
+          [academicYear]="academic_year"
+          [isDisabled] = "!school_level_id"
+          [schoolLevelId]="school_level_id"
+          [usingLocalStorage]="false"
+        ></skr-select-year-level-filtered>
+      </div>
+      <div class="col-md-3">
+        <skr-select-class
+          (classChanged)="onChangeClass($event)"
+          [academicYear]="academic_year"
+          [isDisabled]="!year_level_id"
+          [pathwayId]="pathway"
+          [schoolLevelId]="school_level_id"
+          [usingLocalStorage]="false"
+          [yearLevelId]="year_level_id"></skr-select-class>
+      </div>
+      <div>
+        <ng-select (change)="onChangeStatus($event)" [items]="statusName" bindLabel="status" bindValue="status" placeholder="Select Status"></ng-select>
+      </div>
+    </div>
+
+
+    <div class="row">
+    <div class="col-md-6">
+      <apx-chart
+        [chart]="chartOptions.chart"
+        [labels]="chartOptions.labels"
+        [legend]="chartOptions.legend"
+        [responsive]="chartOptions.responsive"
+        [series]="chartOptions.series"
+      ></apx-chart>
+    </div>
+
+    <div class="col-md-6">
+      <div>
+        <table class="ml-3 table table bordered table-responsive">
+          <thead class="thead-dark">
+          <tr>
+            <th>{{ 'menu.setting_school_fee.status' | translate }}</th>
+            <th>{{ 'menu.school_fee_report.percentage' | translate }}</th>
+            <th>{{ 'menu.school_fee_report.total_student' | translate }}</th>
+          </tr>
+          </thead>
+          <tbody>
+          <tr>
+            <td>{{ 'menu.school_fee_report.paid' | translate }}</td>
+            <td>{{countPaid}}</td>
+            <td>{{percentagePaid}}%</td>
+          </tr>
+          <tr>
+            <td>{{ 'menu.school_fee_report.partially' | translate }}</td>
+            <td>{{countPartiallyPaid}}</td>
+            <td>{{percentagePartiallyPaid}}%</td>
+          </tr>
+          <tr>
+            <td>{{ 'menu.school_fee_report.unpaid' | translate }}</td>
+            <td>{{countUnpaid}}</td>
+            <td>{{percentageUnpaid}}%</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+
+        <div>
+          <table class="ml-3 table table bordered table-responsive">
+            <thead class="thead-dark">
+            <tr>
+              <th>{{ 'menu.school_fee_report.total_paid_school_fee' | translate }}</th>
+              <td>{{totalPaid}}</td>
+
+            </tr>
+
+            <tr>
+              <th>{{ 'menu.school_fee_report.total_unpaid_school_fee' | translate }}</th>
+              <td>{{totalUnpaid}}</td>
+            </tr>
+            </thead>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <table class="ml-3 table table bordered" style="width: 90%">
+        <thead class="thead-dark">
+        <tr>
+          <th>{{ 'menu.setting_school_fee.class' | translate }}</th>
+          <th>{{ 'menu.setting_school_fee.student_name' | translate }}</th>
+          <th>{{ 'menu.setting_school_fee.school_fee_name' | translate }}</th>
+          <th>{{ 'menu.setting_school_fee.amount' | translate }}</th>
+          <th>{{ 'menu.setting_school_fee.total_payment' | translate }}</th>
+          <th>{{ 'menu.school_fee_report.last_payment_date' | translate }}</th>
+          <th>{{ 'menu.setting_school_fee.status' | translate }}</th>
+        </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of fee_list; let index = index;">
+            <td>
+              <input
+                [disabled]="true"
+                class="form-control"
+                type="text"
+                value="{{ row.class_name }}"
+              />
+            </td>
+            <td>
+              <input
+                [disabled]="true"
+                class="form-control"
+                type="text"
+                value="{{ row.student_name }}"
+              />
+            </td>
+            <td>
+              <input
+                [disabled]="true"
+                class="form-control"
+                type="text"
+                value="{{ row.school_fee_name }}"
+              />
+            </td>
+            <td>
+              <input
+                [disabled]="true"
+                class="form-control"
+                type="number"
+                value="{{ row.total_fee }}"
+              />
+            </td>
+            <td>
+              <input
+                [disabled]="true"
+                class="form-control"
+                type="number"
+                value="{{ row.total_payment }}"
+              />
+            </td>
+            <td>
+              <input
+                [disabled]="true"
+                class="form-control"
+                type="string"
+                value="{{ row.lastPaymentDate }}"
+              />
+            </td>
+            <td>
+              <input
+                [disabled]="true"
+                class="form-control"
+                type="text"
+                value="{{ row.school_fee_status }}"
+              />
+            </td>
+          </tr>
+
+        </tbody>
+        </table>
+    </div>
+  </div>
+
+</ng-template>

@@ -1,0 +1,9 @@
+<ng-select (change)="onChangeEquipment($event)"
+           [(ngModel)]="item"
+           [disabled]="isDisabled"
+           [items]="items"
+           [loading]="loading"
+           [placeholder]="placeholder"
+           bindLabel="equipment_name">
+
+</ng-select>

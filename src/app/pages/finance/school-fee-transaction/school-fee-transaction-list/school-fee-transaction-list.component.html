@@ -1,0 +1,485 @@
+<ng-container>
+  <nb-card>
+    <nb-card-body>
+      <div class="row mb-3 ml-3" style="display: flex; justify-content: space-between">
+       <div>
+         <button (click)="onSaveExcel()" [disabled]="!school_level_id" class="mr-3" nbButton size="medium" status="success">{{ 'menu.school_fee_transaction.export_excel' | translate }}</button>
+         <button (click)="openUploadSheet()" class="mr-3" nbButton size="medium" status="success">{{ 'menu.school_fee_transaction.update_payments_multiple' | translate }}</button>
+       </div>
+        <div class="mr-3">
+          <nb-form-field>
+            <input (keyup)="changeSearchQuery($event)" nbInput placeholder="{{ 'menu.setting_school_fee.search_data' | translate }}" type="text">
+            <button  (click)="search()" ghost nbButton nbSuffix>
+              <nb-icon icon="search-outline" pack="eva">
+              </nb-icon>
+            </button>
+          </nb-form-field>
+        </div>
+      </div>
+
+      <div class="row mb-3 ml-1" >
+        <div class="col-md-3">
+          <skr-select-academic-year
+            (academicYearChanged)="onChangeAcademicYear($event)"
+            [academicYearOnly] = "true"
+          ></skr-select-academic-year>
+        </div>
+        <div class="col-md-3">
+          <skr-select-school-level-and-location-filtered
+            (schoolLevelAndLocationChanged)="onChangeSchoolLevel($event)"
+            [academicYear]="academic_year"
+            [usingLocalStorage]="false"
+          ></skr-select-school-level-and-location-filtered>
+        </div>
+        <div class="col-md-3">
+          <skr-select-year-level-filtered
+            (yearLevelChanged)="onChangeYearLevel($event)"
+            [academicYear]="academic_year"
+            [isDisabled] = "!school_level_id"
+            [schoolLevelId]="school_level_id"
+            [usingLocalStorage]="false"
+          ></skr-select-year-level-filtered>
+        </div>
+        <div class="col-md-3">
+          <skr-select-class
+            (classChanged)="onChangeClass($event)"
+            [academicYear]="academic_year"
+            [isDisabled]="!year_level_id"
+            [pathwayId]="pathway"
+            [isAllPeriod]="true"
+            [schoolLevelId]="school_level_id"
+            [usingLocalStorage]="false"
+            [yearLevelId]="year_level_id"></skr-select-class>
+        </div>
+      </div>
+
+      <div class="row mb-3 ml-1">
+        <div class="col-md-3">
+          <skr-select-student
+            (studentChanged)="onStudentFilterChange($event)"
+            [isDisabled]="!class_id"
+          >
+          </skr-select-student>
+        </div>
+
+        <div class="col-md-3">
+          <skr-finance-category
+            (categoryChanged)="onChangeCategory($event)"
+            [isDisabled]="!class_id">
+          </skr-finance-category>
+        </div>
+
+        <div class="col-md-3">
+          <skr-finance-status
+            (statusChanged)="onChangeStatus($event)"
+            [isDisabled]="!class_id">
+          </skr-finance-status>
+        </div>
+
+
+      </div>
+
+      <div class="m-3" style="display: flex">
+        <button [disabled]="selectedRowArray.size === 0" class="mr-3" nbButton size="medium" status="success">{{ 'menu.school_fee_transaction.auto_debit' | translate }}</button>
+        <button [disabled]="selectedRowArray.size === 0 || loading.virtual_account_sync" class="mr-3" nbButton size="medium" status="success" (click)="virtualAccountSync()">
+          {{ 'menu.school_fee_transaction.va_sync' | translate }}
+        </button>
+      </div>
+
+      <ngx-datatable
+        [rowHeight]="100"
+        [rows]="fee_list"
+        [scrollbarV]="true"
+        class="m-3"
+        rowHeight="100"
+      >
+        <ngx-datatable-column
+          [canAutoResize]="false"
+          [draggable]="false"
+          [resizeable]="false"
+          [sortable]="false"
+          [width]="40"
+          prop="school_fee_student_relation_id"
+        >
+          <ng-template
+            let-value="value"
+            ngx-datatable-header-template
+          >
+            <nb-checkbox (change)="handleSelectAll($event)" [checked]="allRowsSelected || ((fee_list.length === selectedRowArray.size) && fee_list.length>0)"></nb-checkbox>
+          </ng-template>
+          <ng-template
+            let-row="row"
+            let-value="value"
+            ngx-datatable-cell-template
+            prop="school_fee_status"
+          >
+            <nb-checkbox (change)="select($event, value)" [checked]="selectedRowArray.has(value)" [disabled]="row.school_fee_status === 'PAID'"></nb-checkbox>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [flexGrow]="1" name="{{ 'menu.setting_school_fee.class' | translate }}" prop="class_name">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{value}}
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [flexGrow]="1" name="{{ 'menu.school_fee_transaction.nis' | translate }}" prop="nis">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{value}}
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [flexGrow]="1" name="{{ 'menu.setting_school_fee.student_name' | translate }}" prop="student_name"
+            [canAutoResize]="true" [resizeable]="true">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{value}}
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [flexGrow]="1" name="{{ 'menu.setting_school_fee.name_of_payment' | translate }}" prop="school_fee_name">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{value}}
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [flexGrow]="1" name="{{ 'menu.setting_school_fee.amount' | translate }}" prop="total_fee">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{value}}
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [flexGrow]="1" name="{{ 'menu.setting_school_fee.total_payment' | translate }}" prop="total_payment">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{value}}
+          </ng-template>
+        </ngx-datatable-column>
+
+
+        <ngx-datatable-column [flexGrow]="1" name="{{ 'menu.setting_school_fee.status' | translate }}" prop="school_fee_student_relation_id">
+          <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+            <button (click)="addTransaction(value)"
+                    [disabled]="row.school_fee_status === 'PAID'"
+                    class="mr-3"
+                    nbButton
+                    size="tiny"
+                    status="success"
+            > {{row.school_fee_status}}
+            </button>
+            <ng-container *ngIf="row.va">
+              <div>Bank : 
+                <span>{{ row.va?.bank_code }}</span>
+                <span class="text-info"> (VA)</span>
+              </div>
+              <div>No. VA :
+                <span>{{ row.va?.va_number }}</span>
+              </div>
+            </ng-container>
+
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [flexGrow]="1" [width]="300" name="{{ 'menu.setting_school_fee.action' | translate }}" prop="school_fee_student_relation_id">
+          <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+            <div>
+              <button (click)="getData(value)"
+                      class="mr-3"
+                      nbButton
+                      size="small"
+
+                      status="primary"
+              >{{ 'main.view' | translate }}</button>
+
+              <button (click)="editTransaction(value)"
+                      class="mr-3"
+                      nbButton
+                      size="small"
+
+                      status="warning"
+              >{{ 'main.edit' | translate }}</button>
+
+              <button (click)="onExportPDFDetail(value)"
+                      *ngIf="row.school_fee_status === 'PAID'"
+                      class="mr-3"
+                      nbButton
+                      size="small"
+
+
+                      status="warning"
+              >receipt</button>
+
+            </div>
+          </ng-template>
+        </ngx-datatable-column>
+
+      </ngx-datatable>
+    </nb-card-body>
+  </nb-card>
+</ng-container>
+
+<ng-template #view>
+  <div class="modal-header">
+    <h3>{{ 'menu.school_fee_transaction.school_fee_detail' | translate }}</h3>
+    <button  (click)="onCloseModal()" ghost nbButton nbSuffix>
+      <nb-icon icon="close-outline" pack="eva">
+      </nb-icon>
+    </button>
+  </div>
+
+  <div class="col form-group">
+    <div class="col-md-6 form-group">
+      <label class="label">{{ 'menu.setting_school_fee.fee_name' | translate }}</label>
+      <input [value]="data.school_fee_name" class="form-control" disabled="true" fullWidth nbInput />
+    </div>
+    <div class="col-md-6 form-group">
+      <label class="label">{{ 'menu.setting_school_fee.total_fee' | translate }}</label>
+      <input [value]="data.total_fee" class="form-control" disabled="true" fullWidth nbInput />
+    </div>
+    <div class="col-md-6 form-group">
+      <label class="label">{{ 'menu.school_fee_transaction.total_payment' | translate }}</label>
+      <input [value]="data.total_payment" class="form-control" disabled="true" fullWidth nbInput />
+    </div>
+
+    <div>
+      <table class="ml-3 table table bordered" style="width: 80%">
+        <thead class="thead-dark">
+        <tr>
+          <th>{{ 'menu.school_fee_transaction.payment_date' | translate }}</th>
+          <th>{{ 'menu.school_fee_transaction.total_payment' | translate }}</th>
+          <th>{{ 'menu.school_fee_transaction.channel' | translate }}</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr *ngFor="let row of data.transaction; let index = index;">
+          <td>
+            <input
+              [disabled]="true"
+              class="form-control"
+              placeholder="{{ 'menu.school_fee_transaction.payment_date' | translate }}"
+              type="text"
+              value="{{ row.payment_date }}"
+            />
+          </td>
+          <td>
+            <input
+              [disabled]="true"
+              class="form-control"
+              placeholder="{{ 'menu.school_fee_transaction.total_payment' | translate }}"
+              type="number"
+              value="{{ row.total_payment }}"
+            />
+          </td>
+          <td>
+            <input
+              [disabled]="true"
+              class="form-control"
+              placeholder="{{ 'menu.school_fee_transaction.channel' | translate }}"
+              type="text"
+              value="{{ row.channel }}"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <div class="modal-footer">
+    <div>
+      <button (click)="onCloseModal()" class="mr-3" nbButton status="warning">{{ 'main.cancel' | translate }}</button>
+    </div>
+  </div>
+
+</ng-template>
+
+
+
+
+<ng-template #addPayment>
+  <div class="modal-header">
+    <h3>{{ 'menu.school_fee_transaction.payment' | translate }}</h3>
+    <button  (click)="onCloseModal()" ghost nbButton nbSuffix>
+      <nb-icon icon="close-outline" pack="eva">
+      </nb-icon>
+    </button>
+  </div>
+
+
+  <div class="col form-group">
+    <div class="col-md-6 form-group">
+      <label class="label">{{ 'menu.setting_school_fee.fee_name' | translate }}</label>
+      <input [value]="data.school_fee_name" class="form-control" disabled="true" fullWidth nbInput />
+    </div>
+    <div class="col-md-6 form-group">
+      <label class="label">{{ 'menu.setting_school_fee.school_fee' | translate }}</label>
+      <input [value]="data.total_fee" class="form-control" disabled="true" fullWidth nbInput />
+    </div>
+
+    <div class="col-md-6 form-group">
+      <label class="label">{{ 'menu.setting_school_fee.discount' | translate }}</label>
+      <input [value]="data.totalDiscount" class="form-control" disabled="true" fullWidth nbInput />
+      <label class="label">{{ 'menu.setting_school_fee.fine' | translate }}</label>
+      <input [value]="data.fine" class="form-control" disabled="true" fullWidth nbInput />
+    </div>
+
+    <div class="col-md-6 form-group">
+      <label class="label">{{ 'menu.setting_school_fee.total_fee' | translate }}</label>
+      <input [value]="data.total" class="form-control" disabled="true" fullWidth nbInput />
+    </div>
+    <div class="col-md-6 form-group">
+      <label class="label"> {{ 'menu.school_fee_transaction.remaining_payment' | translate }}</label>
+      <input [value]="data.remaining_payment" class="form-control" disabled="true" fullWidth nbInput />
+    </div>
+
+    <div class="col-md-6 form-group">
+      <label class="label">{{ 'menu.school_fee_transaction.total_payment' | translate }}</label>
+      <input (keyup)="onChangeTotalPayment($event, data.school_fee_student_relation_id)" class="form-control" fullWidth nbInput/>
+    </div>
+    <div class="col-md-6 form-group">
+      <label class="label">{{ 'menu.school_fee_transaction.payment_date' | translate }}</label>
+
+      <input
+        (change)="onChangePaymentDate($event, data.school_fee_student_relation_id)"
+        (keydown)="false"
+        [nbDatepicker]="startTimePicker"
+        autocomplete="off"
+        class="form-control"
+        nbInput
+        type="text"/>
+      <nb-datepicker
+        #startTimePicker
+        (dateChange)="onChangePaymentDate($event, data.school_fee_student_relation_id)"
+        format="MMM, dd yyyy">
+      </nb-datepicker>
+
+
+    </div>
+    <div class="col-md-6 form-group">
+      <label class="label">{{ 'menu.school_fee_transaction.notes' | translate }}</label>
+      <input (keyup)="onChangeNotes($event, data.school_fee_student_relation_id)" class="form-control" fullWidth nbInput/>
+    </div>
+  </div>
+
+
+  <div class="modal-footer">
+    <div>
+      <button (click)="onSave()" class="mr-3" nbButton status="warning">{{ 'main.save' | translate }}</button>
+      <button (click)="onCloseModal()" class="mr-3" nbButton status="warning">{{ 'main.cancel' | translate }}</button>
+    </div>
+  </div>
+</ng-template>
+
+
+<ng-template #editPayment>
+  <div class="modal-header">
+    <h3>{{ 'menu.school_fee_transaction.payment' | translate }}</h3>
+    <button  (click)="onCloseModal()" ghost nbButton nbSuffix>
+      <nb-icon icon="close-outline" pack="eva">
+      </nb-icon>
+    </button>
+  </div>
+
+  <div class="form-group" style="display: flex">
+    <div class="col-md-6 form-group">
+      <label class="label">{{ 'menu.setting_school_fee.total_fee' | translate }}</label>
+      <input [value]="data.total_fee" class="form-control" disabled="true" fullWidth nbInput />
+    </div>
+    <div class="col-md-6 form-group">
+      <label class="label">{{ 'menu.school_fee_transaction.remaining_payment' | translate }}</label>
+      <input [value]="data.remaining_payment" class="form-control" disabled="true" fullWidth nbInput />
+    </div>
+  </div>
+
+  <div class="ml-3">
+    <text style="font-weight: bold">{{ 'menu.school_fee_transaction.payment_history' | translate }}</text>
+  </div>
+
+  <div>
+    <table class="ml-3 table table bordered" style="width: 97%">
+      <thead class="thead-dark">
+
+      <tr>
+        <th><input (change)="handleEditAll($event)" [checked]="allRowsEdit || this.data.transaction.length === editArray.size" type="checkbox"></th>
+        <th>{{ 'menu.school_fee_transaction.payment_date' | translate }}</th>
+        <th>{{ 'menu.school_fee_transaction.total_payment' | translate }}</th>
+        <th>{{ 'menu.school_fee_transaction.new_payment_date' | translate }}</th>
+        <th>{{ 'menu.school_fee_transaction.new_total_payment' | translate }}</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let row of data.transaction; let index = index;">
+        <td>
+          <input (change)="selectEdit($event, row.school_fee_history_id)" type="checkbox">
+        </td>
+        <td>
+          <input
+            [disabled]="true"
+            class="form-control"
+            placeholder="{{ 'menu.school_fee_transaction.payment_date' | translate }}"
+            type="text"
+            value="{{ row.payment_date }}"
+          />
+        </td>
+        <td>
+          <input
+            [disabled]="true"
+            class="form-control"
+            placeholder="{{ 'menu.school_fee_transaction.total_payment' | translate }}"
+            type="number"
+            value="{{ row.total_payment }}"
+          />
+        </td>
+        <td>
+            <input
+              (change)="onChangeNewPaymentDate($event, row.school_fee_history_id)"
+              (keydown)="false"
+              [nbDatepicker]="startTimePicker"
+              autocomplete="off"
+              class="form-control"
+              nbInput
+              type="text"/>
+            <nb-datepicker
+              #startTimePicker
+              (dateChange)="onChangeNewPaymentDate($event, row.school_fee_history_id)"
+              format="MMM, dd yyyy">
+            </nb-datepicker>
+
+<!--          <input-->
+<!--            type="text"-->
+<!--            value="{{ row.revised_payment_date }}"-->
+<!--            class="form-control"-->
+<!--            placeholder="{{ 'menu.setting_school_fee.input_new_payment_date' | translate }}"-->
+<!--          />-->
+        </td>
+        <td>
+          <input
+            (change)="onChangeNewTotalPayment($event, row.school_fee_history_id)"
+            class="form-control"
+            placeholder="{{ 'menu.setting_school_fee.input_new_total_payment' | translate }}"
+            type="number"
+            value="{{ row.revised_payment }}"
+          />
+        </td>
+      </tr>
+      <tr>
+        <td></td>
+        <td></td>
+        <td></td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="modal-footer">
+    <div>
+      <button (click)="onSaveEditTransaction()" class="mr-3" nbButton status="warning">{{ 'main.save' | translate }}</button>
+      <button (click)="onCloseModal()" class="mr-3" nbButton status="warning">{{ 'main.cancel' | translate }}</button>
+    </div>
+  </div>
+</ng-template>
+

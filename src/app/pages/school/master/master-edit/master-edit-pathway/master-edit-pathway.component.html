@@ -1,0 +1,73 @@
+<nb-card>
+  <nb-card-body>
+    <form [formGroup]="pathwayForm" class="row">
+      <div class="col-6">
+        <div class="form-group">
+          <label for="pathway-name" class="label">{{'other.menu_school.master.add.pathway.pathway_name' | translate}} <span
+            class="text-danger">*</span></label>
+          <input type="text" nbInput fullWidth fieldSize="medium"
+                 [placeholder]="('other.menu_school.master.add.pathway.input_pathway_name' | translate)"
+                 name="pathway-name"
+                 id="pathway-name"
+                 formControlName="pathway_name">
+          <ng-container *ngIf="pathwayForm.get('pathway_name').invalid && pathwayForm.get('pathway_name').touched">
+            <small *ngIf="pathwayForm.get('pathway_name').errors['required']" class="form-text invalid-feedback d-block">
+              {{'other.menu_school.master.add.pathway.required_pathway_name' | translate}}
+            </small>
+          </ng-container>
+        </div>
+        <div class="form-group">
+          <label for="pathway-description"
+                 class="label">{{'other.menu_school.master.add.pathway.pathway_description' | translate}} <span
+            class="text-danger">*</span></label>
+          <input type="text" nbInput fullWidth fieldSize="medium"
+                 [placeholder]="('other.menu_school.master.add.pathway.input_pathway_description' | translate)"
+                 name="pathway-description"
+                 id="pathway-description"
+                 formControlName="pathway_description">
+          <ng-container
+            *ngIf="pathwayForm.get('pathway_description').invalid && pathwayForm.get('pathway_description').touched">
+            <small *ngIf="pathwayForm.get('pathway_description').errors['required']"
+                   class="form-text invalid-feedback d-block">
+              {{'other.menu_school.master.add.pathway.required_pathway_description' | translate}}
+            </small>
+          </ng-container>
+        </div>
+
+      </div>
+
+      <div class="col-md-12">
+        <div class="row">
+          <div class="ml-3">
+            <button nbButton
+                    [disabled]="loading.get_pathway"
+                    class="mr-3"
+                    type="button"
+                    (click)="onCancel()"
+                    status="warning">
+              {{ 'main.cancel' | translate }}
+            </button>
+            <button nbButton
+                    status="primary"
+                    type="submit"
+                    [disabled]="pathwayForm.invalid || loading.save"
+                    [nbSpinner]="loading.save"
+                    [swal]="{
+                            title: 'main.confirmation' | translate,
+                            text: 'Are you Sure want to save?',
+                            showCloseButton: true,
+                            showCancelButton: true,
+                            icon: 'warning',
+                            cancelButtonText: 'main.cancel' | translate,
+                            confirmButtonText: 'main.yes' | translate
+                          }"
+                    (confirm)="onSubmitPathway($event)">
+              {{'other.menu_school.master.add.save' | translate}}
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </form>
+  </nb-card-body>
+</nb-card>

@@ -1,0 +1,151 @@
+<nb-alert
+  *ngIf="error"
+  status="danger"
+  [closable]="false"
+  [textContent]="error"
+>
+</nb-alert>
+
+<ng-container *ngIf="!error">
+  <nb-card>
+    <nb-card-body>
+      <ng-container [formGroup]="inventoryForm">
+        <div class="row">
+          <div class="col-md-6 form-group">
+            <label class="font-weight-bold">{{'menu.inventory_transaction.INVENTORY'| translate}} <span class="text-danger">*</span></label>
+            <ng-select
+              formControlName="inventory_id"
+              (change)="onChangeInventory($event)"
+              [loading]="loading.get_inventory_list"
+              placeholder="Select Inventory">
+              <ng-option *ngFor="let inventory of inventoryList" [value]="inventory.inventory_id">
+                {{ inventory.inventory_name }}
+              </ng-option>
+            </ng-select>
+
+            <ng-container *ngIf="inventoryForm.get('inventory_id').invalid && inventoryForm.get('inventory_id').touched">
+              <small *ngIf="inventoryForm.get('inventory_id').errors['required']" class="form-text invalid-feedback d-block">
+                {{'Inventory required' | translate}}
+              </small>
+            </ng-container>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6 form-group">
+            <label class="font-weight-bold">{{'menu.inventory_transaction.TRANSACTION_TYPE'| translate}} <span class="text-danger">*</span></label>
+            <ng-select formControlName="transaction_type"
+                       [items]="transactionType"
+                       (change)="onChangeTransactionType($event)"
+                       placeholder="Select Transaction Type">
+            </ng-select>
+
+            <ng-container *ngIf="inventoryForm.get('transaction_type').invalid && inventoryForm.get('transaction_type').touched">
+              <small *ngIf="inventoryForm.get('transaction_type').errors['required']" class="form-text invalid-feedback d-block">
+                {{'Transaction Type required' | translate}}
+              </small>
+            </ng-container>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-2 form-group">
+            <label class="font-weight-bold">{{'menu.inventory_transaction.QTY'| translate}} <span class="text-danger">*</span></label>
+            <input nbInput
+                   fullWidth
+                   fieldSize="medium"
+                   formControlName="qty_input"
+                   type="number"
+                   [min]="1"
+                   class="form-control"
+                   placeholder="Input Quantity">
+
+            <ng-container *ngIf="inventoryForm.get('qty_input').invalid && inventoryForm.get('qty_input').touched">
+              <small *ngIf="inventoryForm.get('qty_input').errors['required']" class="form-text invalid-feedback d-block">
+                {{'Quantity required' | translate}}
+              </small>
+            </ng-container>
+          </div>
+
+          <div class="col-md-2 form-group">
+            <label class="font-weight-bold">UOM</label>
+            <input nbInput
+                   fullWidth fieldSize="medium"
+                   formControlName="uom"
+                   class="form-control"
+                   readonly
+                   style="background-color: #e4e7ed;"
+                   placeholder="Input UOM">
+          </div>
+
+          <div class="col-md-2 form-group">
+            <label class="font-weight-bold">{{'menu.master_inventory.ONHAND'| translate}}</label>
+            <input nbInput
+                   type="number"
+                   fullWidth
+                   fieldSize="medium"
+                   formControlName="onhand"
+                   class="form-control"
+                   readonly
+                   style="background-color: #e4e7ed;"
+                   placeholder="Input Onhand">
+
+            <!--          <ng-container *ngIf="inventoryForm.get('onhand').invalid && inventoryForm.get('onhand').touched">-->
+            <!--            <small *ngIf="inventoryForm.get('onhand').errors['required']" class="form-text invalid-feedback d-block">-->
+            <!--              {{'OnHand required' | translate}}-->
+            <!--            </small>-->
+            <!--          </ng-container>-->
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6 form-group">
+            <label class="font-weight-bold">{{'menu.inventory_transaction.PRICE'| translate}} <span class="text-danger">*</span></label>
+            <input nbInput
+                   fullWidth fieldSize="medium"
+                   formControlName="price"
+                   class="form-control"
+                   placeholder="Input Price">
+
+            <ng-container *ngIf="inventoryForm.get('price').invalid && inventoryForm.get('price').touched">
+              <small *ngIf="inventoryForm.get('price').errors['required']" class="form-text invalid-feedback d-block">
+                {{'Price required' | translate}}
+              </small>
+            </ng-container>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-md-6 form-group">
+            <label class="font-weight-bold">{{'menu.inventory_transaction.DESCRIPTION'| translate}}</label>
+            <input nbInput
+                   fullWidth fieldSize="medium"
+                   formControlName="description"
+                   class="form-control"
+                   placeholder="Input Description">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <button (click)="onCancel()"
+                  nbButton
+                  status="warning"
+                  size="small"
+                  class="mr-2"
+                  [disabled]="loading.save">
+            {{'menu.master_inventory.CANCEL_2'| translate}}
+          </button>
+
+          <button (click)="onSubmit()"
+                  nbButton
+                  [disabled]="inventoryForm.invalid || loading.save"
+                  status="success"
+                  size="small"
+                  [nbSpinner]="loading.save">
+            {{'menu.master_inventory.SAVE_2'| translate}}
+          </button>
+        </div>
+      </ng-container>
+    </nb-card-body>
+  </nb-card>
+</ng-container>

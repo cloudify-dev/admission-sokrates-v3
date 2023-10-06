@@ -1,0 +1,179 @@
+<ng-container>
+    <nb-card>
+      <nb-card-body>
+        
+        <div class="form-group"> 
+          <div class="row">
+            <div class="col-md-3">
+            <label for="academic-year" class="font-weight-bold">Academic Year</label>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-3">
+              <skr-select-academic-year
+                (academicYearChanged)="onChangeAcademicYear($event)">
+              </skr-select-academic-year>
+            </div>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <div class="row">
+            <div class="col-md-3">
+            <label for="school-level" class="font-weight-bold">School Level</label>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-3">
+              <skr-select-school-level-and-location-filtered
+                (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+                [isDisabled]="!input.academic_year"
+                [academicYear]="input.academic_year"
+                [periodId]="input.period_id"
+                [angkatan]="input.angkatan">
+              </skr-select-school-level-and-location-filtered>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="row">
+            <div class="col-md-3">
+            <label for="year-level" class="font-weight-bold">Year Level</label>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-3">
+              <skr-select-year-level-filtered
+                (yearLevelChanged)="onChangeYearLevel($event)"
+                [isDisabled]="!input.school_level_id"
+                [academicYear]="input.academic_year"
+                [periodId]="input.period_id"
+                [angkatan]="input.angkatan"
+                [schoolLevelId]="input.school_level_id"
+                [schoolLocationId]="input.school_location_id">
+              </skr-select-year-level-filtered>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="row">
+            <div class="col-md-3">
+              <label for="year-level" class="font-weight-bold">Mandatory Subject</label>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-3">
+              <ng-select (change)="onChangeSubject($event)"
+                [items]="subjectList"
+                [multiple]="false"
+                [(ngModel)]="input.subject_code"
+                [selectableGroup]="false"
+                placeholder="Select Subject"
+                bindValue="subject_code"
+                bindLabel="subject_code">
+              </ng-select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="row">
+            <div class="col-md-2 font-weight-bold">
+              {{ this.input.statusName }}
+            </div>
+            <div class="col-md-3">
+              <nb-toggle status="primary" size="small" (checkedChange)="onChangeToggle($event)">
+              </nb-toggle>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" *ngIf="input.statusName === 'Per Period'">
+          <div class="row">
+            <div class="col-md-3">
+              <ng-select (change)="onChangePeriod($event)"
+                [items]="periodList"
+                [multiple]="false"
+                [(ngModel)]="input.period_name"
+                [selectableGroup]="false"
+                placeholder="Select Period"
+                bindValue="period_name"
+                bindLabel="period_name">
+              </ng-select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" *ngIf="input.statusName === 'Per Year'"> 
+          <div class="row">
+            <div class="col-md-3">
+              <nb-checkbox (checkedChange)="onCheck($event)">Average Score</nb-checkbox>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" *ngIf="input.is_component_exist">
+          <div class="row">
+            <div class="col-md-5">
+              <table class="table table-bordered">
+                <thead>
+                  <tr>
+                    <th class="text-center">Component</th>
+                    <th class="text-center">Maximum Failed</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let component of componentList">
+                    <td>{{ component.competency_name}}</td>
+                    <td class="text-center">
+                      <input style="width: 200px;" type="number" [(ngModel)]="component.total_maximum_component" placeholder="Input Maximum Component">
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group"> 
+          <div class="row">
+            <div class="col-md-3">
+              <nb-checkbox (checkedChange)="onCheckAttendance($event)">Attendance Must be</nb-checkbox>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" *ngIf="input.status_attendance">
+          <div class="row"> 
+            <div class="col-md-4"> 
+              <input style="width: 200px;" type="number" placeholder="Input Attendance Maximum" [(ngModel)]="input.attendance_percentage"> % of Total Attendance
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="row">
+            <div class="col-md-1">
+              <button nbButton
+                  status="warning"
+                  size="small"
+                  (click)="btnCancel()">
+                  CANCEL
+              </button>
+            </div>
+            <div class="col-md-1">
+              <button nbButton
+                  status="success"
+                  size="small"
+                  (click)="btnSubmit()">
+                  SUBMIT
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </nb-card-body>
+    </nb-card>
+</ng-container>

@@ -1,0 +1,150 @@
+<div class="form-group row mb-3">
+  <div class="col-md-6">
+    <input class="form-control" disabled="true" max="6" min="1" type="number"
+           value="{{lengthOfEducationForm}}">
+  </div>
+  <div class="col-md-6">
+    <button (click)="popData(lengthOfEducationForm)" [disabled]="disabledMinus" class="btn btn-danger" nbButton
+            status="danger"
+            type="button">
+      <nb-icon icon="minus-outline"></nb-icon>
+    </button>&nbsp;
+    <button (click)="pushData()" [disabled]="disabled" class="btn btn-danger" nbButton
+            status="success"
+            type="button">
+      <nb-icon icon="plus-outline"></nb-icon>
+    </button>
+  </div>
+</div>
+
+<form #addEducationForm="ngForm" [formGroup]="personnelEducationFormGroup"  class="row">
+  <div class="col-md-6">
+    <fieldset [disabled]="isLoading">
+      <ng-container formArrayName="education">
+        <div *ngFor="let item of educationArray().controls; let i=index">
+          <div [formGroupName]="i">
+            <div class="form-group">
+              {{'menu.personnel.education_level' | translate}} - {{i+1}}
+            </div>
+
+            <div class="form-group">
+              <label for="institution-name" class="label">{{'menu.personnel.institution' | translate}}</label>
+              <input
+                fieldSize="medium" fullWidth nbInput placeholder="{{'menu.personnel.input_institution' | translate}}" type="text"
+                name="institution-name"
+                id="institution-name"
+                required
+                formControlName="institution_name">
+
+              <ng-container *ngIf="item.get('institution_name').invalid && item.get('institution_name').touched">
+                <small *ngIf="item.get('institution_name').errors['required']" class="form-text invalid-feedback d-block">
+                  {{'menu.personnel.institution_name_required' | translate}}
+                </small>
+              </ng-container>
+            </div>
+            <div class="form-group">
+              <label for="degree" class="label">{{'menu.personnel.degree' | translate}}</label>
+              <input nbInput
+                     fieldSize="medium" fullWidth nbInput placeholder="{{'menu.personnel.input_degree' | translate}}" type="text"
+                     name="degree"
+                     id="degree"
+                     required
+                     formControlName="degree">
+            </div>
+            <div class="form-group">
+              <label class="label">{{'menu.personnel.field_of_study' | translate}}</label>
+              <input  nbInput
+                      type="text" nbInput fullWidth fieldSize="medium" placeholder="{{'menu.personnel.input_field_study' | translate}}"
+                      name="field-of-study"
+                      id="input-study"
+                      required
+                      formControlName="field_of_study">
+            </div>
+
+            <div class="form-group">
+              <label for="grade" class="label">{{'menu.personnel.grade' | translate}}</label>
+              <nb-select formControlName="grade"
+                         fullWidth
+                         id="grade" placeholder="{{'menu.personnel.input_grade' | translate}}">
+
+                <nb-option value="SD">{{'menu.personnel.sd' | translate}}</nb-option>
+                <nb-option value="SMP">{{'menu.personnel.smp' | translate}}</nb-option>
+                <nb-option value="SMA">{{'menu.personnel.sma' | translate}}</nb-option>
+                <nb-option value="SMK">{{'menu.personnel.smk' | translate}}</nb-option>
+                <nb-option value="D1">{{'menu.personnel.d1' | translate}}</nb-option>
+                <nb-option value="D2">{{'menu.personnel.d2' | translate}}</nb-option>
+                <nb-option value="D3">{{'menu.personnel.d3' | translate}}</nb-option>
+                <nb-option value="S1">{{'menu.personnel.s1' | translate}}</nb-option>
+                <nb-option value="S2">{{'menu.personnel.s2' | translate}}</nb-option>
+                <nb-option value="S3">{{'menu.personnel.s3' | translate}}</nb-option>
+              </nb-select>
+            </div>
+
+            <div class="form-group">
+              <label for="enrollment-from" class="label">{{'menu.personnel.enrollment_period' | translate}}</label>
+            </div>
+
+            <div class="d-flex justify-content-between">
+              <div class="col-md-5 p-0">
+                <div class="form-group">
+                  <input  nbInput
+                          fullWidth
+                          placeholder="{{'menu.personnel.enrollment_from' | translate}}"
+                          [nbDatepicker]="enrollmentFrom"
+                          id="enrollment-from"
+                          autocomplete="off"
+                          (keydown)="false"
+                          fieldSize="medium"
+                          formControlName="enrolled_from">
+                  <nb-datepicker #enrollmentFrom format="MMM dd, yyyy" (change)="onChangeEnrolledFrom($event)"></nb-datepicker>
+                </div>
+              </div>
+
+              <div class="col-md-auto">
+                <div class="form-group">
+                  <label for="enrollment-to" class="label">{{'menu.personnel.until' | translate}}</label>
+                </div>
+              </div>
+
+              <div class="col-md-6 p-0 ml-3">
+                <div class="form-group">
+                  <input  nbInput
+                          fullWidth
+                          placeholder="{{'menu.personnel.enrollment_to' | translate}}"
+                          [nbDatepicker]="enrollmentTo"
+                          id="enrollment-to"
+                          autocomplete="off"
+                          (keydown)="false"
+                          fieldSize="medium"
+                          formControlName="enrolled_to">
+                  <nb-datepicker #enrollmentTo [min]="item.get('enrolled_from').value" format="MMM dd, yyyy" (change)="onChangeEnrolledTo($event)"></nb-datepicker>
+                </div>
+              </div>
+            </div>
+
+          <div class="form-group">
+              <nb-checkbox (checkedChange)="onGraduatedPersonnel($event, i)">
+                {{'menu.personnel.graduated' | translate}}
+              </nb-checkbox>
+            </div>
+
+          </div>
+        </div>
+        <button nbButton
+                class="mr-3"
+                type="button"
+                [nbSpinner]="isLoading"
+                (click)="onClickPrev()"
+                nbSpinnerStatus="danger"
+                status="warning">{{'menu.personnel.cancel' | translate}}
+        </button>
+        <button nbButton
+                nbSpinnerStatus="primary"
+                [disabled]="isLoading || personnelEducationFormGroup.invalid"
+                status="primary"
+                (click)="onClickNext(addEducationForm)">{{'menu.personnel.next' | translate}}
+        </button>
+      </ng-container>
+    </fieldset>
+  </div>
+</form>

@@ -1,0 +1,191 @@
+
+<nb-alert
+  *ngIf="error"
+  status="danger"
+  [closable]="false"
+  [textContent]="error"
+>
+</nb-alert>
+
+
+<ng-container *ngIf="!error">
+  <nb-card [nbSpinner]="loading.get_detail"
+           nbSpinnerSize="giant"
+  >
+    <nb-card-body>
+
+      <div [formGroup]="transportationForm">
+        <div class="col-md-6 form-group">
+          <label class="label" for="building-name">{{'menu.master_asset.BUILDING_NAME'| translate}}<span class="text-danger">*</span></label>
+          <ng-select (change)="onChangeBuilding($event)"
+                     [items]="buildings"
+                     [readonly]="true"
+                     bindLabel="building_name"
+                     bindValue="building_id"
+                     formControlName="building_id"
+                     id="building-name"
+                     placeholder="{{'menu.master_asset.ALL_BUILDING'| translate}}"
+          >
+          </ng-select>
+          <ng-container *ngIf="transportationForm.get('building_id').invalid && transportationForm.get('building_id').touched">
+            <small *ngIf="transportationForm.get('building_id').errors['required']" class="form-text invalid-feedback d-block">
+              {{'menu.master_asset.BUILDING_NAME_IS_REQ' | translate}}
+            </small>
+          </ng-container>
+        </div>
+
+        <div class="col-md-6 form-group">
+          <label class="label" for="transportation-name">{{'menu.master_asset.TRANSPORTATION_NAME'| translate}}<span class="text-danger">*</span></label>
+          <input class="form-control"
+                 formControlName="transportation_name"
+                 fullWidth
+                 id="transportation-name"
+                 nbInput
+                 placeholder="{{'menu.master_asset.input_transportation_name'| translate}}"
+                 readonly
+                 style="background-color: #E4E9F2"
+          >
+            <ng-container *ngIf="transportationForm.get('transportation_name').invalid && transportationForm.get('transportation_name').touched">
+              <small *ngIf="transportationForm.get('transportation_name').errors['required']" class="form-text invalid-feedback d-block">
+                {{'menu.master_asset.TRANSPORTATION_NAME_IS_REQ' | translate}}
+              </small>
+            </ng-container>
+        </div>
+
+        <div class="col-md-6 form-group">
+          <label class="label" for="police-number">{{'menu.master_asset.POLICE_NUMBER'| translate}}</label>
+          <input class="form-control"
+                 formControlName="police_number"
+                 fullWidth
+                 id="police-number"
+                 nbInput
+                 placeholder="{{'menu.master_asset.input_police_number' | translate}}"
+          >
+        </div>
+
+        <div class="col-md-6 form-group">
+          <label class="label" for="purchase-date">{{'menu.master_asset.PURCHASE_DATE'| translate}}</label>
+          <input [nbDatepicker]="datepickerJoin"
+                 [value]="transportationForm.get('purchase_date').value"
+                 fieldSize="medium"
+                 fullWidth
+                 id="purchase-date"
+                 nbInput
+                 placeholder="{{'menu.master_asset.PURCHASE_DATE' | translate}}"
+                 readonly
+          >
+           <nb-datepicker #datepickerJoin
+                          (dateChange)="onChangePurchaseDate($event)"
+                          format="MMM dd,yyyy"
+           >
+
+           </nb-datepicker>
+        </div>
+
+
+        <div class="col-md-6 form-group">
+          <label class="label" for="expired-date">{{'menu.master_asset.EXPIRED_DATE'| translate}}</label>
+          <input [nbDatepicker]="datepickerJoin"
+                 [value]="transportationForm.get('expired_date').value"
+                 fieldSize="medium"
+                 fullWidth
+                 id="expired-date"
+                 nbInput
+                 placeholder="{{'menu.master_asset.EXPIRED_DATE' | translate}}"
+                 readonly
+          >
+     <nb-datepicker #datepickerJoin
+                    (dateChange)="onChangeExpiredDate($event)"
+                    format="MMM dd,yyyy"
+     >
+
+     </nb-datepicker>
+        </div>
+
+        <div class="col-md-6 form-group">
+          <label class="label" for="price">{{'menu.master_asset.PRICE'| translate}}</label>
+          <input class="form-control"
+                 formControlName="price"
+                 fullWidth
+                 id="price"
+                 nbInput
+                 placeholder="{{'menu.master_asset.input_transportation_price' | translate}}"
+          >
+        </div>
+
+        <div class="col-md-6 form-group">
+          <label class="label" for="description">{{'menu.master_asset.DESCRIPTION'| translate}}</label>
+          <input class="form-control"
+                 formControlName="description"
+                 fullWidth
+                 id="description"
+                 nbInput
+                 placeholder="{{'menu.master_asset.input_transportation_desc' | translate}}"
+          >
+        </div>
+
+        <div class="col-md-6 form-group" >
+          <label class="label" for="status">{{'menu.master_asset.STATUS'| translate}}<span class="text-danger">*</span></label>
+          <ng-select [items]="status"
+                     (change)="onChangeStatus($event)"
+                     bindLabel="label"
+                     bindValue="value"
+                     formControlName="status"
+                     id="status"
+                     placeholder="{{'student_data.student_list.choose_status' | translate}}"
+          >
+
+          </ng-select>
+
+          <ng-container *ngIf="transportationForm.get('status').invalid && transportationForm.get('status').touched">
+            <small *ngIf="transportationForm.get('status').errors['required']" class="form-text invalid-feedback d-block">
+              {{'menu.master_asset.STATUS_IS_REQ' | translate}}
+            </small>
+          </ng-container>
+        </div>
+
+        <div class="col-md-6 form-group">
+          <label class="label" for="borrow">{{'menu.master_asset.AVAILABLE_TO_BORROW'| translate}}<span class="text-danger">*</span></label>
+          <ng-select (change)="onChangeStatusBorrow($event)"
+                     [items]="available_borrow"
+                     bindLabel="label"
+                     bindValue="value"
+                     formControlName="available_borrow"
+                     id="borrow"
+                     placeholder="{{'menu.master_asset.borrow_validation' | translate}}"
+          >
+
+          </ng-select>
+          <ng-container *ngIf="transportationForm.get('available_borrow').invalid && transportationForm.get('available_borrow').touched">
+            <small *ngIf="transportationForm.get('available_borrow').errors['required']" class="form-text invalid-feedback d-block">
+              {{'menu.master_asset.AVAILABLE_TO_BORROW_IS_REQ' | translate}}
+            </small>
+          </ng-container>
+        </div>
+
+        <div class="col-md-12 form-group">
+          <button (click)="onCancel()"
+                  [disabled]="loading.save"
+                  nbButton
+                  size="small"
+                  status="warning"
+          >
+            {{'menu.master_asset.CANCEL'| translate}}
+          </button>
+          <button (click)="onSubmitTransportation()"
+                  [disabled]="transportationForm.invalid || loading.save"
+                  class="ml-2"
+                  nbButton
+                  size="small"
+                  status="primary"
+          >
+            {{'menu.master_asset.SAVE'| translate}}
+          </button>
+        </div>
+
+
+      </div>
+
+    </nb-card-body>
+  </nb-card>
+</ng-container>

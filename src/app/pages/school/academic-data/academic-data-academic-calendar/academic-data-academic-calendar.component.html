@@ -1,0 +1,171 @@
+<h5>{{ 'menu.calendar.academic_calendar' | translate }}</h5>
+
+<div class="ml-3 mt-4">
+  <div class="form-group row">
+    <div class="col-md-9">
+      <label class="font-weight-bold">{{ 'other.menu_academic_data.school_day' | translate }}</label>
+      <div class="row">
+        <div class="col-md-12">
+          <nb-checkbox status="basic" [checked]="allSchoolDaysChecked" (checkedChange)="onCheckAllSchoolDays($event)">{{ 'main.all' | translate }}</nb-checkbox>
+        </div>
+      </div>
+      <div class="row ml-1">
+        <div class="col-md-3 mt-2" *ngFor="let schoolDay of schoolDays">
+          <nb-checkbox status="basic" [checked]="schoolDay.checked" (checkedChange)="onCheckSchoolDay($event, schoolDay.schoolday_id)">{{ schoolDay.description }}</nb-checkbox>
+        </div>
+      </div>
+      <ng-container *ngIf="academicCalendarForm.get('school_days').invalid && this.academicCalendarForm.get('school_days').touched">
+        <small *ngIf="academicCalendarForm.get('school_days').errors['required']" class="form-text invalid-feedback d-block">
+          {{ 'other.menu_academic_data.school_day' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+        </small>
+      </ng-container>
+    </div>
+  </div>
+
+  <div class="form-group row" *ngIf="periodGroup !== null">
+    <div class="col-md-12">
+      <label class="font-weight-bold">{{ 'menu.calendar.period' | translate }}</label>
+      <div class="row mt-1">
+        <ng-container *ngFor="let period of periodForm; let i = index">
+          <div class="col-md-6">
+            <div class="ml-3 mt-2">
+              <div class="row mb-4">
+                <div class="col-md-12">
+                  <label>{{ period.period_name }}</label>
+                </div>
+                <div class="col-md-6 small mt-1">
+                  <label for="academic_start_date">{{ 'other.menu_academic_data.academic_start_date' | translate }}</label>
+                  <nb-form-field class="w-100">
+                    <input nbInput fieldSize="small" fullWidth
+                           id="academic_start_date"
+                           [(ngModel)]="period.academic_start_date.value"
+                           (change)="onChangePeriodDate(i, 'academic_start_date')"
+                           type="date">
+                  </nb-form-field>
+                  <ng-container *ngIf="period.academic_start_date.touched">
+                    <small *ngIf="!period.academic_start_date.value"
+                           class="form-text invalid-feedback d-block">
+                      {{ 'other.menu_academic_data.academic_start_date' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+                    </small>
+                    <small *ngIf="period.academic_start_date.value &&
+                                  period.academic_end_date.value &&
+                                  !period.academic_dates_are_valid"
+                           class="form-text invalid-feedback d-block">
+                      {{ 'other.menu_academic_data.invalid_date' | translate }}
+                    </small>
+                  </ng-container>
+                </div>
+                <div class="col-md-6 small mt-1">
+                  <label for="academic_end_date">{{ 'other.menu_academic_data.academic_end_date' | translate }}</label>
+                  <nb-form-field class="w-100">
+                    <input nbInput fieldSize="small" fullWidth
+                           id="academic_end_date"
+                           [(ngModel)]="period.academic_end_date.value"
+                           (change)="onChangePeriodDate(i, 'academic_end_date')"
+                           type="date">
+                  </nb-form-field>
+                  <ng-container *ngIf="period.academic_end_date.touched">
+                    <small *ngIf="!period.academic_end_date.value"
+                           class="form-text invalid-feedback d-block">
+                      {{ 'other.menu_academic_data.academic_end_date' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+                    </small>
+                    <small *ngIf="period.academic_start_date.value &&
+                                  period.academic_end_date.value &&
+                                  !period.academic_dates_are_valid"
+                           class="form-text invalid-feedback d-block">
+                      {{ 'other.menu_academic_data.invalid_date' | translate }}
+                    </small>
+                  </ng-container>
+                </div>
+                <div class="col-md-6 small mt-1">
+                  <label for="attendance_start_date">{{ 'other.menu_academic_data.attendance_start_date' | translate }}</label>
+                  <nb-form-field class="w-100">
+                    <input nbInput fieldSize="small" fullWidth
+                           id="attendance_start_date"
+                           [(ngModel)]="period.attendance_start_date.value"
+                           (change)="onChangePeriodDate(i, 'attendance_start_date')"
+                           type="date">
+                  </nb-form-field>
+                  <ng-container *ngIf="period.attendance_start_date.touched">
+                    <small *ngIf="!period.attendance_start_date.value"
+                           class="form-text invalid-feedback d-block">
+                      {{ 'other.menu_academic_data.attendance_start_date' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+                    </small>
+                    <small *ngIf="period.attendance_start_date.value &&
+                                  period.attendance_end_date.value &&
+                                  !period.attendance_dates_are_valid"
+                           class="form-text invalid-feedback d-block">
+                      {{ 'other.menu_academic_data.invalid_date' | translate }}
+                    </small>
+                  </ng-container>
+                </div>
+                <div class="col-md-6 small mt-1">
+                  <label for="attendance_end_date">{{ 'other.menu_academic_data.attendance_end_date' | translate }}</label>
+                  <nb-form-field class="w-100">
+                    <input nbInput fieldSize="small" fullWidth
+                           id="attendance_end_date"
+                           [(ngModel)]="period.attendance_end_date.value"
+                           (change)="onChangePeriodDate(i, 'attendance_end_date')"
+                           type="date">
+                  </nb-form-field>
+                  <ng-container *ngIf="period.attendance_end_date.touched">
+                    <small *ngIf="!period.attendance_end_date.value"
+                           class="form-text invalid-feedback d-block">
+                      {{ 'other.menu_academic_data.attendance_end_date' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+                    </small>
+                    <small *ngIf="period.attendance_start_date.value &&
+                                  period.attendance_end_date.value &&
+                                  !period.attendance_dates_are_valid"
+                           class="form-text invalid-feedback d-block">
+                      {{ 'other.menu_academic_data.invalid_date' | translate }}
+                    </small>
+                  </ng-container>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+
+  <form class="form-group row" ngForm [formGroup]="academicCalendarForm">
+    <div class="col-md-8">
+      <label class="font-weight-bold">{{ 'other.menu_academic_data.other_settings' | translate }}</label>
+      <div class="row">
+        <div class="col-md-6 mt-1">
+          <nb-checkbox status="basic" formControlName="generate_public_holiday">{{ 'other.menu_academic_data.generate_public_holiday' | translate }}</nb-checkbox>
+        </div>
+        <div class="col-md-6 mt-1">
+          <nb-checkbox status="basic" formControlName="copy_latest_competencies">{{ 'other.menu_academic_data.copy_latest_competencies' | translate }}</nb-checkbox>
+        </div>
+        <div class="col-md-6 mt-1">
+          <nb-checkbox status="basic" formControlName="copy_latest_subject_data">{{ 'other.menu_academic_data.copy_latest_subject_data' | translate }}</nb-checkbox>
+        </div>
+        <div class="col-md-6 mt-1">
+          <nb-checkbox status="basic" formControlName="copy_latest_master_predicate">{{ 'other.menu_academic_data.copy_latest_master_predicate' | translate }}</nb-checkbox>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="row mt-3">
+  <div class="col-md-12">
+    <button nbButton
+            class="float-left"
+            (click)="onClickPrev()"
+            [nbSpinner]="loading"
+            nbSpinnerStatus="danger"
+            status="danger">PREV
+    </button>
+    <button nbButton
+            class="float-right"
+            [disabled]="academicCalendarForm.invalid || periodFormInvalid || loading"
+            (click)="onClickNext()"
+            [nbSpinner]="loading"
+            nbSpinnerStatus="primary"
+            status="primary">NEXT
+    </button>
+  </div>
+</div>

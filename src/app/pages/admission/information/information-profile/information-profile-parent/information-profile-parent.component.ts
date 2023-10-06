@@ -1,0 +1,33 @@
+import {Component, OnInit, ChangeDetectionStrategy, Input} from '@angular/core';
+import {PERMISSION_ADMISSION_PROFILE_EDIT} from '../../../../../@core/data/permissions';
+import {AuthService} from '../../../../../@core/api/auth.service';
+
+@Component({
+  selector: 'skr-information-profile-parent',
+  templateUrl: './information-profile-parent.component.html',
+  styleUrls: ['./information-profile-parent.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class InformationProfileParentComponent implements OnInit {
+
+  @Input()
+  candidate = null;
+
+  @Input()
+  parents = {
+    father: null,
+    mother: null,
+    guardian: null,
+  };
+
+  permissions = {
+    edit: PERMISSION_ADMISSION_PROFILE_EDIT,
+  };
+
+  constructor(
+    public authService: AuthService,
+  ) { }
+
+  ngOnInit(): void {
+  }
+}

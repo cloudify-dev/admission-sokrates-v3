@@ -1,0 +1,100 @@
+<nb-card>
+  <nb-card-body>
+    <div class="row">
+      <div class="col-md">
+        <ngx-datatable
+          #tableRequestAssetEquipmentList
+          (page)="setPageEquipment($event)"
+          (sort)="setPageSortEquipment($event)"
+          [count]="equipmentRows.length"
+          [externalPaging]="true"
+          [externalSorting]="true"
+          [footerHeight]="40"
+          [headerHeight]="40"
+          [loadingIndicator]="loading.table_equipment > 0"
+          [rowHeight]="40"
+          [rows]="equipmentRows"
+          [scrollbarH]="true"
+          [scrollbarV]="true"
+          [sortType]="sortType.single"
+          [sorts]="this.pageParamEquipment.sorts"
+          class="material expandable"
+          columnMode="force"
+          selectAllRowsOnPage="false"
+        >
+          <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.BUILDING_NAME' | translate}}" prop="building_name">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.EQUIPMENT_NAME' | translate}}" prop="equipment_name">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.ROOM_NAME' | translate}}" prop="room_name">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.EQUIPMENT_TYPE' | translate}}" prop="equipment_type">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.EQUIPMENT_CODE' | translate}}" prop="equipment_code">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.DESCRIPTION' | translate}}" prop="description">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.PRICE1' | translate}}" prop="price">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.PURCHASE_DATE' | translate}}" prop="purchase_date">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1" [sortable]="false" name="{{'menu.master_asset.STATUS' | translate}}" prop="status">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1" [sortable]="false" name="{{'menu.master_asset.AVAILABLE_BORROW' | translate}}" prop="available_borrow">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1" [sortable]="false" [width]="200" name="{{'menu.master_asset.ACTION' | translate}}" prop="equipment_id">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              <button (click)="onClickEdit(value)"
+                      nbButton
+                      size="small"
+                      status="warning"
+              >
+                {{ 'menu.master_asset.EDIT' | translate }}
+              </button>
+            </ng-template>
+          </ngx-datatable-column>
+        </ngx-datatable>
+      </div>
+    </div>
+  </nb-card-body>
+</nb-card>

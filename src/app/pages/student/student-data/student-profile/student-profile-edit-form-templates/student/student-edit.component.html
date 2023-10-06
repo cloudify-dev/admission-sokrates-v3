@@ -1,0 +1,939 @@
+<skr-alert-introduce-sokrates-next menu="Student Edit"></skr-alert-introduce-sokrates-next>
+
+<nb-alert *ngIf="error"
+          [closable]="false"
+          [textContent]="error"
+          status="danger">
+</nb-alert>
+
+<nb-card [nbSpinner]="loading.init">
+  <nb-card-body>
+    <ng-container *ngIf="!error && !loading.init && hasData">
+      <form class="row" [formGroup]="studentDataFormGroup" class="row">
+        <fieldset [disabled]="loading.save" class="w-100">
+          <div class="col-md-12">
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group" id="student-photo">
+                  <label class="label">{{'student_data.student_add.student_photo' | translate}}</label>
+                </div>
+
+                <div class="student-image m-3">
+                  <div class="avatar">
+                    <ng-container *ngIf="studentImage else defaultAvatar">
+                      <img (error)="studentImage = null" [src]="studentImage" alt="" title="profile picture">
+                    </ng-container>
+                    <ng-template #defaultAvatar>
+                      <div class="text-uppercase">No Photo</div>
+                    </ng-template>
+                  </div>
+                  <div (click)="openDialog(dialogUploadStudentPhoto)"
+                       [nbTooltipPlacement]="nbPosition.BOTTOM" class="icon-wrapper"
+                       nbTooltip="Upload Collection Photo">
+                    <nb-icon icon="edit-outline"></nb-icon>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <nb-accordion class="my-3" multi>
+              <nb-accordion-item expanded>
+                <nb-accordion-item-header>
+                  <label
+                    class="label">{{'student_data.student_add.student_admission_information' | translate}}</label>
+                </nb-accordion-item-header>
+                <nb-accordion-item-body>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label class="label" for="status">{{'student_data.student_add.status' | translate}}</label>
+                      <div>
+                        <nb-select formControlName="active_status" fullWidth
+                                   id="status"
+                                   placeholder="{{'student_data.student_add.choose_status' | translate}}"
+                                   size="medium">
+                          <nb-option value="ACTIVE">ACTIVE</nb-option>
+                          <nb-option value="WITHDRAW">WITHDRAW</nb-option>
+                          <nb-option value="DROPOUT">DROPOUT</nb-option>
+                          <nb-option value="PASS AWAY">PASS AWAY</nb-option>
+                          <nb-option value="TRANSFER">TRANSFER</nb-option>
+                          <nb-option value="MISSING">MISSING</nb-option>
+                        </nb-select>
+                      </div>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label" for="date">{{'student_data.student_add.date' | translate}}</label>
+                      <input [nbDatepicker]="datepickerDate" fieldSize="medium" formControlName="non_active_datetime"
+                             fullWidth
+                             id="date"
+                             name="date"
+                             nbInput
+                             autocomplete="off"
+                             (keydown)="false"
+                             placeholder="{{'student_data.student_add.pick_date' | translate}}"
+                             type="text">
+                      <nb-datepicker
+                        #datepickerDate
+                        [max]="max"
+                        [min]="min" format="MMM, dd yyyy"></nb-datepicker>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label" for="reason">{{'student_data.student_add.reason' | translate}}</label>
+                      <input fieldSize="medium" formControlName="reason" fullWidth id="reason"
+                             name="reason"
+                             nbInput
+                             placeholder="{{'student_data.student_add.input_reason' | translate}}"
+                             type="text">
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label"
+                             for="admission-form-id">{{'student_data.student_add.admission_form_id' | translate}}</label>
+                      <input fieldSize="medium" formControlName="admission_form_id" fullWidth id="admission-form-id"
+                             name="admission-form-id"
+                             nbInput
+                             placeholder="{{'student_data.student_add.input_admission_form_id' | translate}}"
+                             type="text">
+                    </div>
+
+
+                    <div class="form-group">
+                      <label class="label"
+                             for="join-date-school">{{'student_data.student_add.join_date_school' | translate}}
+                        <span class="text-danger">*</span></label>
+
+                      <input [nbDatepicker]="datepickerJoin" fieldSize="medium" formControlName="join_date_school"
+                             fullWidth
+                             id="join-date-school"
+                             name="join-date-school"
+                             nbInput
+                             autocomplete="off"
+                             (keydown)="false"
+                             placeholder="{{'student_data.student_add.pick_join_date_school' | translate}}"
+                             required type="text">
+                      <nb-datepicker
+                        #datepickerJoin
+                        [max]="max"
+                        [min]="min" format="MMM, dd yyyy"></nb-datepicker>
+                      <ng-container
+                        *ngIf="studentDataFormGroup.get('join_date_school').invalid && studentDataFormGroup.get('join_date_school').touched">
+                        <small *ngIf="studentDataFormGroup.get('join_date_school').errors['required']"
+                               class="form-text invalid-feedback d-block">
+                          {{'student_data.student_add.join_date_school_required' | translate}}
+                        </small>
+                      </ng-container>
+                    </div>
+
+                    <div *ngIf="studentDataFormGroup.get('student_name').value" class="form-group">
+                      <label class="label" for="join-date-school">{{'student_data.student_add.enroll_at' | translate}}
+                        <span class="text-danger">*</span></label>
+                      <skr-select-school-level-relation
+                        [schoolLevelId]="studentDataFormGroup.get('enroll_school_level_id').value"
+                        (schoolLevelRelationChanged)="onChangeSchoolLevelRelation($event)"
+                        [schoolLocationId]="studentDataFormGroup.get('enroll_school_location_id').value">
+
+                      </skr-select-school-level-relation>
+                      <!-- Eko 22 May 23, select-year-level diganti menjadi select-year-level-relations
+                      untuk mengubah selector year-level yang querynya tidak memerlukan
+                      relasi ke academic calendar Trigger Eko -->
+                      <div class="mt-3">
+                        <skr-select-year-level-relations-filtered
+                          (yearLevelChanged)="onChangeYearLevelRelation($event)"
+                          [schoolLevelId]="studentDataFormGroup.get('enroll_school_level_id').value"
+                          [schoolLocationId]="studentDataFormGroup.get('enroll_school_location_id').value"
+                          [yearLevelId]="studentDataFormGroup.get('enroll_year_level_id').value">
+                        </skr-select-year-level-relations-filtered>
+                      </div>
+                      <!-- Eko 22 May 23, select-year-level diganti menjadi select-year-level-relations
+                      untuk mengubah selector year-level yang querynya tidak memerlukan
+                      relasi ke academic calendar -->
+                    </div>
+                  </div>
+                </nb-accordion-item-body>
+              </nb-accordion-item>
+
+              <nb-accordion-item expanded>
+                <nb-accordion-item-header>
+                  <label class="label">{{'student_data.student_add.student_personal_information' | translate}}</label>
+                </nb-accordion-item-header>
+                <nb-accordion-item-body>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label class="label" for="student-name">{{'student_data.student_add.student_name' | translate}}
+                        <span class="text-danger">*</span></label>
+                      <input fieldSize="medium" formControlName="student_name" fullWidth id="student-name"
+                             name="student-name"
+                             nbInput
+                             placeholder="{{'student_data.student_add.input_student_name' | translate}}"
+                             required
+                             type="text">
+                      <ng-container
+                        *ngIf="studentDataFormGroup.get('student_name').invalid && studentDataFormGroup.get('student_name').touched">
+                        <small *ngIf="studentDataFormGroup.get('student_name').errors['required']"
+                               class="form-text invalid-feedback d-block">
+                          {{'student_data.student_add.student_name_required' | translate}}
+                        </small>
+                      </ng-container>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label"
+                             for="student-nickname">{{'student_data.student_add.student_nickname' | translate}}
+                        <span class="text-danger">*</span></label>
+                      <input fieldSize="medium" formControlName="student_nickname" fullWidth id="student-nickname"
+                             name="student-nickname"
+                             nbInput
+                             placeholder="{{'student_data.student_add.input_student_nickname' | translate}}"
+                             required
+                             type="text">
+                      <ng-container
+                        *ngIf="studentDataFormGroup.get('student_nickname').invalid && studentDataFormGroup.get('student_nickname').touched">
+                        <small *ngIf="studentDataFormGroup.get('student_nickname').errors['required']"
+                               class="form-text invalid-feedback d-block">
+                          {{'student_data.student_add.student_nickname_required' | translate}}
+                        </small>
+                      </ng-container>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label" for="nisn">{{'student_data.student_add.nisn' | translate}}  <span class="text-danger">*</span></label>
+                      <input fieldSize="medium" formControlName="nisn" fullWidth id="nisn"
+                             name="nisn"
+                             nbInput
+                             placeholder="{{'student_data.student_add.input_nisn' | translate}}"
+                             required
+                             type="text">
+                      <ng-container
+                        *ngIf="studentDataFormGroup.get('nisn').invalid && studentDataFormGroup.get('nisn').touched">
+                        <small *ngIf="studentDataFormGroup.get('nisn').errors['required']"
+                               class="form-text invalid-feedback d-block">
+                          {{'student_data.student_add.nisn_required' | translate}}
+                        </small>
+                      </ng-container>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label" for="nis">{{'student_data.student_add.nis' | translate}}  <span class="text-danger">*</span></label>
+                      <input fieldSize="medium" formControlName="nis" fullWidth id="nis"
+                             name="nis"
+                             nbInput
+                             placeholder="{{'student_data.student_add.input_nis' | translate}}"
+                             required
+                             type="text">
+                      <ng-container
+                        *ngIf="studentDataFormGroup.get('nis').invalid && studentDataFormGroup.get('nis').touched">
+                        <small *ngIf="studentDataFormGroup.get('nis').errors['required']"
+                               class="form-text invalid-feedback d-block">
+                          {{'student_data.student_add.nis_required' | translate}}
+                        </small>
+                      </ng-container>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label" for="gender">{{'student_data.student_add.gender' | translate}}  <span class="text-danger">*</span></label>
+                      <div>
+                        <nb-select
+                          formControlName="gender"
+                          fullWidth
+                          id="gender" placeholder="{{'student_data.student_add.select_gender' | translate}}">
+                          <nb-option value="M">Male</nb-option>
+                          <nb-option value="F">Female</nb-option>
+                        </nb-select>
+                      </div>
+
+                      <ng-container
+                        *ngIf="studentDataFormGroup.get('gender').invalid && studentDataFormGroup.get('gender').touched">
+                        <small *ngIf="studentDataFormGroup.get('gender').errors['required']"
+                               class="form-text invalid-feedback d-block">
+                          {{'student_data.student_add.gender_required' | translate}}
+                        </small>
+                      </ng-container>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label" for="gender">{{'student_data.student_add.child_status' | translate}}</label>
+                      <div>
+                        <nb-select formControlName="child_status" fullWidth
+                                   placeholder="{{'student_data.student_add.select_child_status' | translate}}">
+                          <nb-option value="Biological Child">Biological Child</nb-option>
+                          <nb-option value="Foster Child">Foster Child</nb-option>
+                          <nb-option value="Step Child">Step Child</nb-option>
+                        </nb-select>
+                      </div>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label" for="religion">{{'student_data.student_add.religion' | translate}}  <span class="text-danger">*</span></label>
+
+                      <div>
+                        <skr-select-religion
+                          id="religion"
+                          (religionChanged)="onChangeReligion($event)"
+                          [all]="false"
+                          [religion_id]="studentDataFormGroup.get('religion_id').value">
+                        </skr-select-religion>
+                      </div>
+
+                      <ng-container
+                        *ngIf="studentDataFormGroup.get('religion_id').invalid && studentDataFormGroup.get('religion_id').touched">
+                        <small *ngIf="studentDataFormGroup.get('religion_id').errors['required']"
+                               class="form-text invalid-feedback d-block">
+                          {{'student_data.student_add.religion_required' | translate}}
+                        </small>
+                      </ng-container>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label"
+                             for="place-of-birth">{{'student_data.student_add.place_date_of_birth' | translate}}
+                        <span class="text-danger">*</span></label>
+                      <div class="d-flex justify-content-between">
+                        <div class="col-md-6 p-0">
+                          <input fieldSize="medium" formControlName="place_of_birth" fullWidth id="place-of-birth"
+                                 name="place-of-birth"
+                                 nbInput
+                                 placeholder="{{'student_data.student_add.input_place_of_birth' | translate}}"
+                                 required
+                                 type="text">
+                          <ng-container
+                            *ngIf="studentDataFormGroup.get('place_of_birth').invalid && studentDataFormGroup.get('place_of_birth').touched">
+                            <small *ngIf="studentDataFormGroup.get('place_of_birth').errors['required']"
+                                   class="form-text invalid-feedback d-block">
+                              {{'student_data.student_add.place_of_birth_required' | translate}}
+                            </small>
+                          </ng-container>
+                        </div>
+                        <div class="col-md-5 p-0 ml-3">
+                          <input [nbDatepicker]="datepickerBirth" fieldSize="medium" formControlName="date_of_birth"
+                                 fullWidth
+                                 id="date-of-birth"
+                                 name="date-of-birth"
+                                 nbInput
+                                 autocomplete="off"
+                                 (keydown)="false"
+                                 placeholder="{{'student_data.student_add.input_date_of_birth' | translate}}"
+                                 required type="text">
+                          <nb-datepicker
+                            #datepickerBirth
+                            [max]="max"
+                            [min]="min" format="MMM, dd yyyy"></nb-datepicker>
+                          <ng-container
+                            *ngIf="studentDataFormGroup.get('date_of_birth').invalid && studentDataFormGroup.get('date_of_birth').touched">
+                            <small *ngIf="studentDataFormGroup.get('date_of_birth').errors['required']"
+                                   class="form-text invalid-feedback d-block">
+                              {{'student_data.student_add.date_of_birth_required' | translate}}
+                            </small>
+                          </ng-container>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label"
+                             for="nationality-id">{{'student_data.student_add.nationality_id' | translate}}
+                        <span class="text-danger">*</span></label>
+
+                      <div>
+                        <skr-select-nationality
+                          id="nationality-id"
+                          (nationalityChanged)="onChangeNationality($event)"
+                          [all]="false"
+                          [nationality_id]="studentDataFormGroup.get('nationality_id').value">
+                        </skr-select-nationality>
+                      </div>
+
+                      <ng-container
+                        *ngIf="studentDataFormGroup.get('nationality_id').invalid && studentDataFormGroup.get('nationality_id').touched">
+                        <small *ngIf="studentDataFormGroup.get('nationality_id').errors['required']"
+                               class="form-text invalid-feedback d-block">
+                          {{'student_data.student_add.nationality_id_required' | translate}}
+                        </small>
+                      </ng-container>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label"
+                             for="identification_number">{{'student_data.student_add.identification_number' | translate}} </label>
+                      <input fieldSize="medium" formControlName="identification_number" fullWidth
+                             id="identification_number"
+                             name="identification_number"
+                             nbInput
+                             placeholder="{{'student_data.student_add.input_identification_number' | translate}}"
+                             type="text">
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label"
+                             for="passport-no">{{'student_data.student_add.passport_number_expiry_date' | translate}} </label>
+                      <div class="d-flex justify-content-between">
+                        <div class="col-md-6 p-0">
+                          <input fieldSize="medium" formControlName="passport_no" fullWidth id="passport-no"
+                                 name="passport-no"
+                                 nbInput
+                                 placeholder="{{'student_data.student_add.input_passport_no' | translate}}"
+                                 type="text">
+                        </div>
+                        <div class="col-md-5 p-0 ml-3">
+                          <input [nbDatepicker]="datepickerPassport" fieldSize="medium"
+                                 formControlName="passport_expired_date"
+                                 fullWidth
+                                 id="passport-expired-date"
+                                 name="passport-expired-date"
+                                 nbInput
+                                 autocomplete="off"
+                                 (keydown)="false"
+                                 placeholder="{{'student_data.student_add.input_passport_expired_date' | translate}}"
+                                 type="text">
+                          <nb-datepicker
+                            #datepickerPassport
+                            [max]="max"
+                            [min]="min" format="MMM, dd yyyy"></nb-datepicker>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label"
+                             for="kitas-no">{{'student_data.student_add.kitas_number_expiry_date' | translate}} </label>
+                      <div class="d-flex justify-content-between">
+                        <div class="col-md-6 p-0">
+                          <input fieldSize="medium" formControlName="kitas_no" fullWidth id="kitas-no"
+                                 name="kitas-no"
+                                 nbInput
+                                 placeholder="{{'student_data.student_add.input_kitas_no' | translate}}"
+                                 type="text">
+                        </div>
+                        <div class="col-md-5 p-0 ml-3">
+                          <input [nbDatepicker]="datepickerKitas" fieldSize="medium"
+                                 formControlName="kitas_expired_date"
+                                 fullWidth
+                                 id="kitas-expired-date"
+                                 name="kitas-expired-date"
+                                 nbInput
+                                 autocomplete="off"
+                                 (keydown)="false"
+                                 placeholder="{{'student_data.student_add.input_kitas_expired_date' | translate}}"
+                                 type="text">
+                          <nb-datepicker
+                            #datepickerKitas
+                            [max]="max"
+                            [min]="min" format="MMM, dd yyyy"></nb-datepicker>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label"
+                             for="phone-number">{{'student_data.student_add.phone_number' | translate}} </label>
+                      <input fieldSize="medium" formControlName="phone_number" fullWidth id="phone-number"
+                             name="phone-number"
+                             nbInput
+                             placeholder="{{'student_data.student_add.input_phone_number' | translate}}"
+                             type="text">
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label"
+                             for="cellular-number">{{'student_data.student_add.cellular_number' | translate}} </label>
+                      <input fieldSize="medium" formControlName="cellular_number" fullWidth id="cellular-number"
+                             name="cellular-number"
+                             nbInput
+                             placeholder="{{'student_data.student_add.input_cellular_number' | translate}}"
+                             type="text">
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label"
+                             for="email-address">{{'student_data.student_add.email_address' | translate}} <span class="text-danger">*</span></label>
+                      <input fieldSize="medium" formControlName="email_address" fullWidth id="email-address"
+                             name="email-address"
+                             nbInput
+                             placeholder="{{'student_data.student_add.input_email_address' | translate}}"
+                             type="text">
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label"
+                             for="alternative-email-address">{{'student_data.student_add.alternative_email_address' | translate}} </label>
+                      <input fieldSize="medium" formControlName="alternative_email_address" fullWidth
+                             id="alternative-email-address"
+                             name="alternative-email-address"
+                             nbInput
+                             placeholder="{{'student_data.student_add.input_alternative_email_address' | translate}}"
+                             type="text">
+                    </div>
+                  </div>
+                </nb-accordion-item-body>
+              </nb-accordion-item>
+
+              <nb-accordion-item expanded>
+                <nb-accordion-item-header>
+                  <label class="label">{{'student_data.student_add.student_address_information' | translate}}</label>
+                </nb-accordion-item-header>
+                <nb-accordion-item-body>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label class="label" for="country">{{'student_data.student_add.country' | translate}} </label>
+                      <div>
+                        <skr-select-country
+                          id="country"
+                          (countryChanged)="onChangeCountry($event, 'default')"
+                          [all]="false"
+                          [country_id]="studentDataFormGroup.get('country_id').value">
+                        </skr-select-country>
+                      </div>
+                    </div>
+
+                    <div class="form-group" *ngIf="studentDataFormGroup.get('country_id').value === 109">
+                      <label class="label" for="province">{{'student_data.student_add.province' | translate}} </label>
+                      <div>
+                        <skr-select-province
+                          id="province"
+                          (provinceChanged)="onChangeProvince($event, 'default')"
+                          [all]="false"
+                          [province_id]="studentDataFormGroup.get('province_id').value">
+                        </skr-select-province>
+                      </div>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label" for="city">{{'student_data.student_add.city' | translate}} </label>
+                      <input fieldSize="medium" formControlName="city" fullWidth id="city"
+                             name="city"
+                             nbInput
+                             placeholder="{{'student_data.student_add.input_city' | translate}}"
+                             type="text">
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label" for="districts">{{'student_data.student_add.districts' | translate}} </label>
+                      <input fieldSize="medium" formControlName="districts" fullWidth id="districts"
+                             name="districts"
+                             nbInput
+                             placeholder="{{'student_data.student_add.input_districts' | translate}}"
+                             type="text">
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label"
+                             for="sub-district">{{'student_data.student_add.sub_district' | translate}} </label>
+                      <input fieldSize="medium" formControlName="sub_district" fullWidth id="sub-district"
+                             name="sub-district"
+                             nbInput
+                             placeholder="{{'student_data.student_add.input_sub_district' | translate}}"
+                             type="text">
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label" for="village">{{'student_data.student_add.village' | translate}} </label>
+                      <input fieldSize="medium" formControlName="village" fullWidth id="village"
+                             name="village"
+                             nbInput
+                             placeholder="{{'student_data.student_add.input_village' | translate}}"
+                             type="text">
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label" for="address-line1">{{'student_data.student_add.address_line1' | translate}}
+                        <span class="text-danger">*</span></label>
+                      <textarea fieldSize="medium" formControlName="address_line1" fullWidth id="address-line1"
+                                name="address-line1"
+                                nbInput
+                                placeholder="{{'student_data.student_add.input_address_line1' | translate}}"
+                                type="text"></textarea>
+                      <ng-container
+                        *ngIf="studentDataFormGroup.get('address_line1').invalid && studentDataFormGroup.get('address_line1').touched">
+                        <small *ngIf="studentDataFormGroup.get('address_line1').errors['required']"
+                               class="form-text invalid-feedback d-block">
+                          {{'student_data.student_add.address_line1_required' | translate}}
+                        </small>
+                      </ng-container>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label"
+                             for="postal-code">{{'student_data.student_add.postal_code' | translate}} </label>
+                      <input fieldSize="medium" formControlName="postal_code" fullWidth id="postal-code"
+                             name="postal-code"
+                             nbInput
+                             placeholder="{{'student_data.student_add.input_postal_code' | translate}}"
+                             type="text">
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label"
+                             for="living-with">{{'student_data.student_add.living_with' | translate}} </label>
+                      <div>
+                        <nb-select
+                          formControlName="living_with"
+                          fullWidth
+                          id="living-with" placeholder="{{'student_data.student_add.select_living_with' | translate}}">
+                          <nb-option value="Both Parent">Both Parent</nb-option>
+                          <nb-option value="Guardian">Guardian</nb-option>
+                        </nb-select>
+                      </div>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label"
+                             for="distance-to-school">{{'student_data.student_add.distance_to_school' | translate}} </label>
+                      <input fieldSize="medium" formControlName="distance_to_school" fullWidth id="distance-to-school"
+                             name="distance-to-school"
+                             nbInput
+                             placeholder="{{'student_data.student_add.input_distance_to_school' | translate}}"
+                             type="text">
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label"
+                             for="transport-to-school">{{'student_data.student_add.transport_to_school' | translate}} </label>
+                      <div>
+                        <nb-select
+                          formControlName="transport_to_school"
+                          fullWidth
+                          id="transport-to-school"
+                          placeholder="{{'student_data.student_add.select_transport_to_school' | translate}}">
+                          <nb-option value="Bicycle">Bicycle</nb-option>
+                          <nb-option value="Motorcycle">Motorcycle</nb-option>
+                        </nb-select>
+                      </div>
+                    </div>
+                  </div>
+                </nb-accordion-item-body>
+              </nb-accordion-item>
+
+              <nb-accordion-item>
+                <nb-accordion-item-header>
+                  <div>
+                    <div>
+                      <label
+                        class="label">{{'student_data.student_add.student_current_address_information' | translate}}</label>
+                    </div>
+                    <div class="col-md-12">
+                      <nb-checkbox (checkedChange)="onChangeSetCurrentAddress($event)"
+                                   (click)="$event.stopPropagation();">{{'student_data.student_add.current_address_same_as_address' | translate}}</nb-checkbox>
+                    </div>
+                  </div>
+                </nb-accordion-item-header>
+                <nb-accordion-item-body>
+                  <div class="col-md-6">
+
+                    <div class="form-group">
+                      <label class="label"
+                             for="current-country">{{'student_data.student_add.country' | translate}} </label>
+                      <div>
+                        <skr-select-country
+                          id="current-country"
+                          (countryChanged)="onChangeCountry($event, 'current')"
+                          [all]="false"
+                          [country_id]="studentDataFormGroup.get('current_country_id').value"
+                          [isDisabled]="disabled_current">
+                        </skr-select-country>
+                      </div>
+                    </div>
+
+                    <div class="form-group" *ngIf="studentDataFormGroup.get('current_country_id').value === 109">
+                      <label class="label"
+                             for="current-province">{{'student_data.student_add.province' | translate}} </label>
+                      <div>
+                        <skr-select-province
+                          id="current-province"
+                          (provinceChanged)="onChangeProvince($event, 'current')"
+                          [all]="false"
+                          [province_id]="studentDataFormGroup.get('current_province_id').value"
+                          [isDisabled]="disabled_current">
+                        </skr-select-province>
+                      </div>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label" for="current-city">{{'student_data.student_add.city' | translate}} </label>
+                      <input fieldSize="medium" formControlName="current_city" fullWidth id="current-city"
+                             name="current-city"
+                             nbInput
+                             placeholder="{{'student_data.student_add.input_city' | translate}}"
+                             type="text">
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label"
+                             for="current-districts">{{'student_data.student_add.districts' | translate}} </label>
+                      <input fieldSize="medium" formControlName="current_districts" fullWidth id="current-districts"
+                             name="current-districts"
+                             nbInput
+                             placeholder="{{'student_data.student_add.input_districts' | translate}}"
+                             type="text">
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label"
+                             for="current-sub-district">{{'student_data.student_add.sub_district' | translate}} </label>
+                      <input fieldSize="medium" formControlName="current_sub_district" fullWidth
+                             id="current-sub-district"
+                             name="current-sub-district"
+                             nbInput
+                             placeholder="{{'student_data.student_add.input_sub_district' | translate}}"
+                             type="text">
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label"
+                             for="current-village">{{'student_data.student_add.village' | translate}} </label>
+                      <input fieldSize="medium" formControlName="current_village" fullWidth id="current-village"
+                             name="current-village"
+                             nbInput
+                             placeholder="{{'student_data.student_add.input_village' | translate}}"
+                             type="text">
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label"
+                             for="current-address-line1">{{'student_data.student_add.address_line1' | translate}}</label>
+                      <textarea fieldSize="medium" formControlName="current_address_line1" fullWidth
+                                id="current-address-line1"
+                                name="current-address-line1"
+                                nbInput
+                                placeholder="{{'student_data.student_add.input_address_line1' | translate}}"
+                                type="text"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label"
+                             for="current-postal-code">{{'student_data.student_add.postal_code' | translate}} </label>
+                      <input fieldSize="medium" formControlName="current_postal_code" fullWidth id="current-postal-code"
+                             name="current-postal-code"
+                             nbInput
+                             placeholder="{{'student_data.student_add.input_postal_code' | translate}}"
+                             type="text">
+                    </div>
+                  </div>
+                </nb-accordion-item-body>
+              </nb-accordion-item>
+
+              <nb-accordion-item>
+                <nb-accordion-item-header>
+                  <div>
+                    <div>
+                      <label
+                        class="label">{{'student_data.student_add.student_mailing_address_information' | translate}}</label>
+                    </div>
+                    <div class="col-md-12">
+                      <nb-checkbox (checkedChange)="onChangeMailingAddress($event)"
+                                   (click)="$event.stopPropagation();">{{'student_data.student_add.set_mailing_address' | translate}}</nb-checkbox>
+                    </div>
+                  </div>
+                </nb-accordion-item-header>
+                <nb-accordion-item-body>
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label class="label"
+                             for="mailing-country">{{'student_data.student_add.country' | translate}} </label>
+                      <div>
+                        <skr-select-country
+                          id="mailing-country"
+                          (countryChanged)="onChangeCountry($event, 'mailing')"
+                          [all]="false"
+                          [country_id]="studentDataFormGroup.get('mailing_country_id').value"
+                          [isDisabled]="disabled_mailing">
+                        </skr-select-country>
+                      </div>
+                    </div>
+
+                    <div class="form-group" *ngIf="studentDataFormGroup.get('mailing_country_id').value === 109">
+                      <label class="label"
+                             for="mailing-province">{{'student_data.student_add.province' | translate}} </label>
+                      <div>
+                        <skr-select-province
+                          id="mailing-province"
+                          (provinceChanged)="onChangeProvince($event, 'address')"
+                          [all]="false"
+                          [province_id]="studentDataFormGroup.get('mailing_province_id').value"
+                          [isDisabled]="disabled_mailing">
+                        </skr-select-province>
+                      </div>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label" for="mailing-city">{{'student_data.student_add.city' | translate}} </label>
+                      <input fieldSize="medium" formControlName="mailing_city" fullWidth id="mailing-city"
+                             name="mailing-city"
+                             nbInput
+                             placeholder="{{'student_data.student_add.input_mailing_city' | translate}}"
+                             type="text">
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label"
+                             for="mailing-districts">{{'student_data.student_add.districts' | translate}} </label>
+                      <input fieldSize="medium" formControlName="mailing_districts" fullWidth id="mailing-districts"
+                             name="mailing-districts"
+                             nbInput
+                             placeholder="{{'student_data.student_add.input_mailing_districts' | translate}}"
+                             type="text">
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label"
+                             for="mailing-sub-district">{{'student_data.student_add.sub_district' | translate}} </label>
+                      <input fieldSize="medium" formControlName="mailing_sub_district" fullWidth
+                             id="mailing-sub-district"
+                             name="mailing-sub-district"
+                             nbInput
+                             placeholder="{{'student_data.student_add.input_mailing_sub_district' | translate}}"
+                             type="text">
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label"
+                             for="mailing-village">{{'student_data.student_add.village' | translate}} </label>
+                      <input fieldSize="medium" formControlName="mailing_village" fullWidth id="mailing-village"
+                             name="mailing-village"
+                             nbInput
+                             placeholder="{{'student_data.student_add.input_mailing_village' | translate}}"
+                             type="text">
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label"
+                             for="mailing-address-line1">{{'student_data.student_add.address_line1' | translate}}</label>
+                      <textarea fieldSize="medium" formControlName="mailing_address_line1" fullWidth
+                                id="mailing-address-line1"
+                                name="mailing-address-line1"
+                                nbInput
+                                placeholder="{{'student_data.student_add.input_mailing_address_line1' | translate}}"
+                                type="text"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="label"
+                             for="mailing-postal-code">{{'student_data.student_add.postal_code' | translate}} </label>
+                      <input fieldSize="medium" formControlName="mailing_postal_code" fullWidth id="mailing-postal-code"
+                             name="mailing-postal-code"
+                             nbInput
+                             placeholder="{{'student_data.student_add.input_mailing_postal_code' | translate}}"
+                             type="text">
+                    </div>
+                  </div>
+                </nb-accordion-item-body>
+              </nb-accordion-item>
+
+            </nb-accordion>
+
+            <div class="form-group">
+              <button nbButton
+                      status="warning"
+                      size="small"
+                      class="mr-3"
+                      type="button"
+                      [disabled]="loading.init || loading.save"
+                      [swal]="{
+                        title: 'main.confirmation' | translate,
+                        text: 'main.your_change_will_not_be_saved' | translate,
+                        showCloseButton: true,
+                        showCancelButton: true,
+                        icon: 'warning',
+                        confirmButtonText: 'OK' | translate,
+                        cancelButtonText: 'main.cancel' | translate
+                      }"
+                      (confirm)="onClickBack()">
+                {{'student_data.student_add.back' | translate}}
+              </button>
+              <button nbButton
+                      size="small"
+                      status="primary"
+                      [disabled]="studentDataFormGroup.invalid || loading.init || loading.save"
+                      [nbSpinner]="loading.save"
+                      [swal]="{
+                        title: 'main.confirmation' | translate,
+                        text: 'student_data.student_edit.are_you_sure_to_edit_this_student' | translate,
+                        showCloseButton: true,
+                        showCancelButton: true,
+                        icon: 'warning',
+                        confirmButtonText: 'OK' | translate,
+                        cancelButtonText: 'main.cancel' | translate
+                      }"
+                      (confirm)="onSubmit()">
+                {{'student_data.button.submit' | translate}}
+              </button>
+            </div>
+          </div>
+
+        </fieldset>
+      </form>
+    </ng-container>
+  </nb-card-body>
+</nb-card>
+
+
+<ng-template #dialogUploadStudentPhoto let-data let-ref="dialogRef">
+  <nb-card class="modal-container">
+    <nb-card-body>
+      <div class="row">
+        <div class="col-md-12">
+          <input (change)="fileChangeEvent($event)" accept="image/png, image/jpeg, image/jpg" fullWidth
+                 #inputStudentPhoto
+                 id="input-personnel-photo"
+                 nbInput
+                 status="primary"
+                 type="file">
+
+        </div>
+        <div class="col-12 mt-3">
+          <div class="row">
+            <div class="col-md-7 text-center">
+              <label class="col-form-label">Crop Image</label>
+              <div class="row">
+                <div class="col-12">
+                  <image-cropper
+                    (imageCropped)="imageCropped($event)"
+                    [alignImage]="'center'"
+                    [aspectRatio]="1"
+                    [imageChangedEvent]="imageChangedEvent"
+                    [maintainAspectRatio]="false"
+                    format="png"
+                    resizeToHeight="280"
+                    resizeToWidth="250"
+                  ></image-cropper>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-5 text-center border-left">
+              <label class="col-form-label">Preview</label>
+              <div class="row h-100">
+                <div class="col-12 d-flex justify-content-center align-items-start">
+                  <img [src]="croppedImage" height="280" width="250" style="object-fit: contain;"/>
+                </div>
+                <div
+                  *ngIf="imageChangedEvent !== ''"
+                  class="col-12 d-flex justify-content-center align-items-start">
+                  <button nbButton size="tiny" status="danger" (click)="imageReset()">Remove File</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nb-card-body>
+    <nb-card-footer>
+      <div class="row">
+        <div class="col-12 d-flex justify-content-between">
+          <button (click)="ref.close()"
+                  class="mr-3"
+                  nbButton
+                  status="warning"
+                  type="button">
+            {{'student_data.student_add.cancel' | translate}}
+          </button>
+          <button (click)="ref.close(true)"
+                  nbButton
+                  status="primary"
+                  type="button">
+            {{'student_data.student_add.change' | translate}}
+          </button>
+        </div>
+      </div>
+    </nb-card-footer>
+  </nb-card>
+</ng-template>

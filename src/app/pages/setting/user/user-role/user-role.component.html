@@ -1,0 +1,141 @@
+<nb-alert *ngIf="error"
+          status="danger"
+          [closable]="false"
+          [textContent]="error | translate">
+</nb-alert>
+
+
+<nb-card [nbSpinner]="loading.init || loading.save" *ngIf="!error" nbSpinnerSize="giant">
+  <nb-card-body>
+    <form class="row" [formGroup]="form" (ngSubmit)="onSubmit()">
+
+      <div class="col-md-6">
+        <fieldset [disabled]="loading.save">
+          <div class="form-group">
+            <label for="username" class="label">Username</label>
+            <input type="text" nbInput fullWidth fieldSize="small"
+                   name="username"
+                   id="username"
+                   disabled
+                   [value]="user?.username">
+          </div>
+
+          <div class="form-group">
+            <label for="name" class="label">Name</label>
+            <input type="text" nbInput fullWidth fieldSize="small"
+                   name="name"
+                   id="name"
+                   disabled
+                   [value]="user?.name">
+          </div>
+
+          <div class="form-group">
+            <label class="label">Roles</label>
+            <table class="table table-bordered">
+              <tr>
+                <th>School</th>
+                <th>Role</th>
+              </tr>
+              <ng-container formArrayName="school_locations">
+                <ng-container
+                  *ngFor="let schoolLocation of formGetSchoolLocations().controls; let schoolLocationIdx = index">
+                  <ng-container [formGroupName]="schoolLocationIdx">
+                    <tr>
+                      <td style="width: 40%"
+                          class="text-center align-middle"
+                          [rowSpan]="formGetSchoolLocationRoles(schoolLocationIdx).length + 1">
+                        <ng-select placeholder="Select School Location"
+                                   bindLabel="school_short_name"
+                                   groupBy="school_name"
+                                   bindValue="id"
+                                   formControlName="id"
+                                   (change)="onChangeSchoolLocation(schoolLocationIdx, $event)"
+                                   [items]="schoolLocations"
+                                   [loading]="loading.school_locations">
+                        </ng-select>
+                      </td>
+                      <ng-container *ngIf="formGetSchoolLocationRoles(schoolLocationIdx).length >= 1">
+                        <ng-container formArrayName="roles">
+                          <ng-container [formGroupName]="0">
+                            <td style="width: 40%">
+                              <ng-select placeholder="Select Role"
+                                         bindLabel="role_name"
+                                         bindValue="role_id"
+                                         formControlName="role_id"
+                                         [items]="roles"
+                                         [loading]="loading.roles">
+                              </ng-select>
+                            </td>
+                          </ng-container>
+                        </ng-container>
+                      </ng-container>
+                    </tr>
+                    <ng-container *ngIf="formGetSchoolLocationRoles(schoolLocationIdx).length > 1"
+                                  formArrayName="roles">
+                      <ng-container
+                        *ngFor="let role of formGetSchoolLocationRoles(schoolLocationIdx).controls; let roleIdx = index">
+                        <ng-container *ngIf="roleIdx > 0" [formGroupName]="roleIdx">
+                          <tr>
+                            <td style="width: 40%">
+                              <ng-select placeholder="Select Role"
+                                         bindLabel="role_name"
+                                         bindValue="role_id"
+                                         formControlName="role_id"
+                                         [items]="roles"
+                                         [loading]="loading.roles">
+                              </ng-select>
+                            </td>
+                          </tr>
+                        </ng-container>
+                      </ng-container>
+                    </ng-container>
+                    <tr>
+                      <td colspan="1" class="text-right">
+                        <button nbButton size="small" class="mr-2" status="warning" type="button"
+                                (click)="onRemoveSchoolLocationRole(schoolLocationIdx, formGetSchoolLocationRoles(schoolLocationIdx).length - 1)">
+                          -
+                        </button>
+                        <button nbButton size="small" status="primary" type="button"
+                                (click)="onPushSchoolLocationRole(schoolLocationIdx)">+
+                        </button>
+                      </td>
+                    </tr>
+                  </ng-container>
+                </ng-container>
+              </ng-container>
+              <tr>
+                <td colspan="2" class="text-right">
+                  <button nbButton size="small" status="warning" type="button" class="font-weight-bold mr-2"
+                          (click)="onRemoveSchoolLocation(formGetSchoolLocations().length - 1)">-
+                  </button>
+                  <button nbButton size="small" status="primary" type="button" class="font-weight-bold"
+                          (click)="onPushSchoolLocation()">+
+                  </button>
+                </td>
+              </tr>
+            </table>
+          </div>
+
+          <div class="form-group">
+            <button nbButton
+                    [disabled]="loading.save"
+                    class="mr-3"
+                    size="small"
+                    type="button"
+                    (click)="onCancel()"
+                    status="warning">CANCEL
+            </button>
+            <button nbButton
+                    [nbSpinner]="loading.save"
+                    [disabled]="form.invalid || loading.save"
+                    nbSpinnerStatus="primary"
+                    size="small"
+                    type="submit"
+                    status="primary">SAVE
+            </button>
+          </div>
+        </fieldset>
+      </div>
+    </form>
+  </nb-card-body>
+</nb-card>

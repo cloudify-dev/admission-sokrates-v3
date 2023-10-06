@@ -1,0 +1,13 @@
+<ng-select [items]="items"
+           placeholder="{{all ? 'All' : 'Select' | translate}} {{ text == true ? 'Year Level' : 'Year Level' | translate }}"
+           [multiple]="multiple"
+           [(ngModel)]="selectedItem"
+           [loading]="loading"
+           (change)="onChangeSelected($event)"
+           [disabled]="isDisabled"
+           bindLabel="year_level_name">
+  <ng-template let-item="item">
+    {{item.year_level_name || 'Unnamed group'}}
+  </ng-template>
+</ng-select>
+

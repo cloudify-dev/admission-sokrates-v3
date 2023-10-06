@@ -1,0 +1,163 @@
+<nb-card>
+  <nb-card-body>
+    <div [formGroup]="paramForm">
+      <div class="row mt-3 sokrates-selects">
+        <div class="col-md-3">
+          <skr-select-academic-year
+            (academicYearChanged)="onChangeAcademicYear($event)">
+          </skr-select-academic-year>
+        </div>
+        <div class="col-md-3">
+          <skr-select-school-level-and-location-filtered
+            [academicYear]="paramForm.value.academic_year"
+            (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+            [isDisabled]="!paramForm.value.academic_year"
+            [periodId]="paramForm.value.period_id"
+            [usingLocalStorage]="false">
+          </skr-select-school-level-and-location-filtered>
+        </div>
+        <div class="col-md-3">
+          <skr-select-year-level-filtered
+            [academicYear]="paramForm.value.academic_year"
+            (yearLevelChanged)="onChangeYearLevel($event)"
+            [isDisabled]="!paramForm.value.school_level_id"
+            [periodId]="paramForm.value.period_id"
+            [schoolLevelId]="paramForm.value.school_level_id"
+            [schoolLocationId]="paramForm.value.school_location_id"
+            [usingLocalStorage]="false">
+          </skr-select-year-level-filtered>
+        </div>
+        <div class="col-md-3">
+          <skr-select-class
+            [academicYear]="paramForm.value.academic_year"
+            (classChanged)="onChangeClass($event)"
+            [isDisabled]="!paramForm.value.year_level_id"
+            [periodId]="paramForm.value.period_id"
+            [schoolLevelId]="paramForm.value.school_level_id"
+            [schoolLocationId]="paramForm.value.school_location_id"
+            [usingLocalStorage]="false"
+            [yearLevelId]="paramForm.value.year_level_id">
+          </skr-select-class>
+        </div>
+      </div>
+      <div class="row mt-3 flex-row justify-content-between">
+        <div [formGroup]="paramForm" class="col-md-3">
+          <ng-select (change)="onChangeGraduate($event)"
+                     [items]="graduateStatusList"
+                     formControlName="status"
+                     placeholder="{{'other.menu_progress_report.select_status' | translate}}">
+          </ng-select>
+        </div>
+
+        <div *ngIf="paramForm.get('status').value === 'Submitted'">
+          <button (click)="submit(true)"
+                  [disabled]="selected.length === 0"
+                  nbButton
+                  status="success">{{'other.menu_progress_report.approve' | translate}}</button>
+          <button (click)="submit(false)"
+                  [disabled]="selected.length === 0"
+                  class="ml-3 mr-3"
+                  nbButton
+                  status="danger">{{'other.menu_progress_report.reject' | translate}}</button>
+        </div>
+      </div>
+    </div>
+
+    <nb-alert *ngIf="!paramForm.controls['class_name'].value" class="d-flex flex-row mt-3" status="warning">
+      <div>
+        <nb-icon icon="alert-triangle" pack="eva" style="font-size: 1em;"></nb-icon>
+        <span>&nbsp; Please Select Class!</span>
+      </div>
+    </nb-alert>
+
+    <ng-container *ngIf="paramForm.controls['class_name'].value">
+      <div class="row mt-3">
+        <div class="col-md-12">
+          <label class="label">{{ 'Graduate Approval List' | translate }}</label>
+        </div>
+      </div>
+      <div class="row mt-5">
+        <div class="col-md-12">
+          <ngx-datatable
+            #tableGraduateList
+            (select)="onSelect($event)"
+            (page)="setPage($event)"
+            (sort)="setPageSort($event)"
+            [count]="pageParam.total_elements"
+            [externalPaging]="true"
+            [externalSorting]="true"
+            [loadingIndicator]="loading.table"
+            [offset]="pageParam.page_number"
+            [footerHeight]="40"
+            [headerHeight]="40"
+            [rowHeight]="50"
+            [rows]="rows"
+            [selectAllRowsOnPage]="false"
+            [selected]="selected"
+            [selectionType]="'checkbox'"
+            [sorts]="this.pageParam.sorts"
+            [scrollbarH]="true"
+            [scrollbarV]="true"
+            columnMode="force">
+
+            <ngx-datatable-column
+              [canAutoResize]="false"
+              [draggable]="false"
+              [resizeable]="false"
+              [sortable]="false"
+              [width]="30"
+            >
+              <ng-template
+                let-allRowsSelected="allRowsSelected"
+                let-selectFn="selectFn"
+                let-value="value"
+                ngx-datatable-header-template
+              >
+                <input (change)="selectFn(!allRowsSelected)" [checked]="allRowsSelected" type="checkbox"/>
+              </ng-template>
+              <ng-template
+                let-isSelected="isSelected"
+                let-onCheckboxChangeFn="onCheckboxChangeFn"
+                let-value="value"
+                ngx-datatable-cell-template
+              >
+                <input (change)="onCheckboxChangeFn($event)" [checked]="isSelected" type="checkbox"/>
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column [canAutoResize]="true" [flexGrow]="1" name="{{'other.menu_progress_report.requester' | translate}}" prop="requested_by"></ngx-datatable-column>
+            <ngx-datatable-column [canAutoResize]="true" [flexGrow]="1" name="{{'other.menu_progress_report.student_detail' | translate}}" prop="student_name"></ngx-datatable-column>
+            <ngx-datatable-column [canAutoResize]="true" [flexGrow]="1" name="{{'other.menu_progress_report.request_date' | translate}}" prop="request_date">
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{ value | date:'dd LLLL yyyy HH:mm:ss' }}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column [canAutoResize]="true" [flexGrow]="1" name="{{'other.menu_progress_report.latest_status' | translate}}" prop="student_graduate_status_graduate_status_name">
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                <span class="font-weight-bold {{value === 'Not Pass' ? 'text-danger' : 'text-success'}}">{{ value }}</span>
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column [canAutoResize]="true" [flexGrow]="1" name="{{'other.menu_progress_report.new_status' | translate}}" prop="student_graduate_approval_graduate_status_name">
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                <span class="font-weight-bold {{value === 'Not Pass' ? 'text-danger' : 'text-success'}}">{{ value }}</span>
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column name="{{'other.menu_progress_report.reason' | translate}}" [width]="50" prop="change_reason"></ngx-datatable-column>
+            <ngx-datatable-column [canAutoResize]="true" [flexGrow]="1" name="{{'other.menu_progress_report.confirmation_date' | translate}}" prop="confirmation_date">
+              <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+                <div class="text-center">
+                  <span *ngIf="row.is_approved === true" class="font-weight-bold">APPROVED</span>
+                  <span *ngIf="row.is_approved === false" class="font-weight-bold">REJECTED</span>
+                  <p>{{ value | date:'dd LLLL yyyy HH:mm:ss' }}</p>
+                </div>
+
+              </ng-template>
+            </ngx-datatable-column>
+
+          </ngx-datatable>
+        </div>
+      </div>
+    </ng-container>
+
+  </nb-card-body>
+</nb-card>

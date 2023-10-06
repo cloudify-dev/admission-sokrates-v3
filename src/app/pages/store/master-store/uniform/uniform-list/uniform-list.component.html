@@ -1,0 +1,421 @@
+<nb-card>
+  <nb-card-body>
+    <form [formGroup]="storeForm">
+      <div class="row">
+        <div class="col-md-9">
+          <button
+            nbButton
+            status="success"
+            size="medium"
+            class="mr-3"
+            type="button"
+            routerLink="./uniform-add"
+          >
+            {{ 'other.store.master_store.uniform.add_data' | translate }}
+          </button>
+
+          <button
+            nbButton
+            status="success"
+            size="medium"
+            class="mr-3"
+            type="button"
+            [nbSpinner]="loading.export_excel"
+            (click)="onExportExcel()"
+          >
+            {{ 'main.export_excel' | translate }}
+          </button>
+        </div>
+
+        <div class="col-md-3">
+          <nb-form-field class="align-self-lg-end">
+            <input
+              type="text"
+              fullWidth
+              nbInput
+              [formControl]="search"
+              placeholder="{{'other.library_data.library_category.search_data' | translate}}"
+            >
+            <button nbSuffix nbButton ghost>
+              <nb-icon [icon]="'search-outline'"
+                       pack="eva"
+                       [attr.aria-label]="'search data  '">
+              </nb-icon>
+            </button>
+          </nb-form-field>
+        </div>
+      </div>
+
+      <div class="row mt-2">
+        <div class="col-md-3">
+          <skr-select-school-level-and-location-filtered
+            id="school-level"
+            (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+            [usingLocalStorage]="false"
+            [multiple]="true"
+            [all]="true"
+          >
+          </skr-select-school-level-and-location-filtered>
+        </div>
+
+        <div class="col-md-3">
+          <ng-select
+            id="select-status-from"
+            bindValue="status"
+            bindLabel="status"
+            formControlName="status"
+            [loading]="false"
+            [items]="status_uniform"
+            [multiple]="false"
+            placeholder="{{ 'other.store.master_store.all_status' | translate }}"
+            (change)="onChangeStatus($event)"
+          >
+          </ng-select>
+        </div>
+      </div>
+
+      <div class="row mt-2">
+        <div class="col-md-3">
+          <button
+            (click)="onClickSendToApproval()"
+            nbButton
+            status="success"
+            size="medium"
+            class="mr-3"
+            type="button"
+            [disabled]="this.uniformList.length === 0">
+            {{ 'other.store.master_store.book.send_to_approval' | translate }}
+          </button>
+        </div>
+      </div>
+
+      <div class="row mt-3">
+        <div class="col-12">
+          <ngx-datatable
+            #tableUniformList
+            (page)="setPage($event)"
+            (sort)="setPageSort($event)"
+            [count]="rows.length"
+            [externalPaging]="true"
+            [externalSorting]="true"
+            [footerHeight]="50"
+            [headerHeight]="50"
+            [loadingIndicator]="loading.table > 0"
+            [rowHeight]="40"
+            [rows]="rows"
+            [scrollbarV]="true"
+            [selectAllRowsOnPage]="false"
+            [selectionType]="'checkbox'"
+            [sortType]="sortType.single"
+            [sorts]="this.pageParam.sorts"
+            class="material expandable"
+            columnMode="force"
+          >
+            <ngx-datatable-column
+              *skrColumnHideDesktop
+              [canAutoResize]="false"
+              [draggable]="false"
+              [resizeable]="false" [sortable]="false">
+              <ng-template let-expanded="expanded" let-row="row" ngx-datatable-cell-template>
+                <a
+                  [class.datatable-icon-down]="expanded"
+                  [class.datatable-icon-right]="!expanded"
+                  class="desktop-hidden cursor-pointer"
+                  title="Expand/Collapse Row">
+                </a>
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column
+              [canAutoResize]="false"
+              [draggable]="false"
+              [resizeable]="false"
+              [sortable]="false"
+              [width]="30"
+            >
+              <ng-template
+                let-allRowsSelected="allRowsSelected"
+                let-selectFn="selectFn"
+                let-value="value"
+                ngx-datatable-header-template
+              >
+                <input (change)="selectFn(!allRowsSelected)" [checked]="allRowsSelected" type="checkbox"/>
+              </ng-template>
+              <ng-template
+                let-isSelected="isSelected"
+                let-onCheckboxChangeFn="onCheckboxChangeFn"
+                let-value="value"
+                ngx-datatable-cell-template
+              >
+                <input (change)="onCheckboxChangeFn($event)" [checked]="isSelected" type="checkbox"/>
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column [flexGrow]="1"
+                                  [sortable]="true"
+                                  canAutoResize="true"
+                                  name="{{'other.report_additional_category.list.school_location' | translate}}" prop="school_location_name">
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{ value || '-' }}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column [flexGrow]="1"
+                                  [sortable]="true" canAutoResize="true"
+                                  name="{{'other.special_subject.school_level' | translate}}" prop="school_level_name">
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{ value || '-' }}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column [flexGrow]="2"
+                                  [sortable]="true" canAutoResize="true"
+                                  name="{{'other.special_subject.gender' | translate}}" prop="gender">
+              <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+                {{ value || '-' }}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column [flexGrow]="1"
+                                  [sortable]="false"
+                                  canAutoResize="true"
+                                  name="{{'other.store.master_store.uniform.uniform_type' | translate}}" prop="uniform_type">
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{ value || '-' }}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column [flexGrow]="1"
+                                  [sortable]="true" canAutoResize="true"
+                                  name="{{'other.store.master_store.uniform.product_name' | translate}}" prop="product_name">
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{ value || '-' }}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column [flexGrow]="1"
+                                  [sortable]="false"
+                                  canAutoResize="true"
+                                  name="{{'Status' | translate}}" prop="status">
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{ value || '-' }}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column *skrColumnHideMobile [flexGrow]="1" [name]="('main.action' | translate)"
+                                  [sortable]="false"
+                                  prop="">
+              <ng-template let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
+                <div>
+                  <button
+                    (click)="onClickView(value.uniform_id)" [nbSpinner]="loading.get_detail[value.uniform_id]"
+                    class="mr-2"
+                    nbButton
+                    size="tiny"
+                    status="primary"
+                  >
+                    {{ 'main.view' | translate }}
+                  </button>
+
+                  <button
+                    (click)="onClickEdit(value.uniform_id)" class="mr-2"
+                    nbButton
+                    size="tiny"
+                    status="warning"
+                  >
+                    {{ 'main.edit' | translate }}
+                  </button>
+
+                  <button
+                    (confirm)="onClickDelete(value.uniform_id)"
+                    [nbSpinner]="loading.delete[value.uniform_id]"
+                    [swal]="{
+                      title: 'main.confirmation' | translate,
+                      text: 'main.you_wont_be_able_to_revert_this' | translate,
+                      showCloseButton: true,
+                      showCancelButton: true,
+                      icon: 'warning',
+                      confirmButtonText: 'main.yes' | translate,
+                      cancelButtonText: 'main.cancel' | translate
+                    }"
+                    nbButton
+                    size="tiny"
+                    status="danger"
+                  >
+                    {{ 'main.delete' | translate }}
+                  </button>
+                </div>
+              </ng-template>
+            </ngx-datatable-column>
+          </ngx-datatable>
+        </div>
+      </div>
+
+    </form>
+  </nb-card-body>
+</nb-card>
+
+<ng-template #modalViewUniform>
+  <div [nbSpinner]="loading.modals" class="modal-full" nbSpinnerSize="giant">
+    <div class="modal-header">
+      <div class="modal-title">
+        <span class="text" style="font-size: 14pt;">{{'other.store.master_store.uniform.uniform_detail' | translate}}</span>
+      </div>
+    </div>
+
+    <div class="modal-body">
+      <form [formGroup]="storeForm" class="row">
+        <div class="col-md-4">
+          <div *ngIf="!uniform.attachment" class="text-center" style="color: #979797; font-size: 14pt;">
+            {{'other.store.master_store.book.no_image' | translate}}
+          </div>
+
+          <div *ngIf="uniform.attachment !== null">
+            <img [src]="uniform.attachment" alt="Sokrates" style="object-fit: cover; width: 220px;">
+          </div>
+        </div>
+        <div class="col-md-8">
+          <div class="row">
+            <div class="form-group">
+              <div class="col-md" style="font-size: 18pt;">
+                <span class="text">{{ uniform.uniform_type_product_name ? uniform.uniform_type_product_name : '-' }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <div class="form-row">
+                  <div
+                    class="col-md-6 font-weight-bold">{{ 'other.store.master_store.book.school_location_level' | translate }}</div>
+                </div>
+                <div class="form-row mb-3">
+                  <div class="col-md-6"><span class="text">{{ uniform.school_location_level ? uniform.school_location_level : '-' }}</span>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div
+                    class="col-md-6 font-weight-bold">{{'other.store.master_store.uniform.min_sell_uniform' | translate}}
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="col-md-6">
+                    <span class="text">{{ uniform.min_sell ? uniform.min_sell : '-' }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group">
+                <div class="form-row">
+                  <div
+                    class="col-md-6 font-weight-bold">{{'other.store.master_store.uniform.gender' | translate}}
+                  </div>
+                </div>
+                <div class="form-row mb-3">
+                  <div class="col-md-6">
+                    <span class="text">{{ uniform.gender ? uniform.gender : '-' }}</span>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div
+                    class="col-md-6 font-weight-bold">{{'other.store.master_store.uniform.max_sell_uniform' | translate}}
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="col-md-6">
+                    <span class="text">{{ uniform.max_sell ? uniform.max_sell : '-' }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <table class="table table-bordered">
+            <thead class="thead-dark">
+            <tr>
+              <th
+                class="text-center">{{'other.store.master_store.uniform.uniform_size_price_measurement' | translate}}
+              </th>
+            </tr>
+            </thead>
+            <table class="table p-0 m-0">
+              <tr>
+                <th class="text-center first_col" scope="col">
+                  <label class="font-weight-bold">{{ 'other.store.master_store.uniform.size' | translate }}:</label>
+                </th>
+                <ng-container *ngFor="let uniformSize of this.storeForm.get('uniform_sizes').value">
+                  <th class="text-center" scope="col">
+                    <ng-container *ngIf="uniformSize">
+                      <label class="font-weight-bold">{{ uniformSize.size }}</label>
+                      <br>
+                      <span class="text font-weight-normal">{{ uniformSize.size_in_number ? uniformSize.size_in_number : '-' }}</span>
+                    </ng-container>
+                  </th>
+                </ng-container>
+              </tr>
+              <ng-container formArrayName="measurement_categories">
+                <ng-container
+                  *ngFor="let measurementCategory of onGetMeasurementCategories().controls; let measurementCategoryIndex = index">
+                  <ng-container [formGroupName]="measurementCategoryIndex">
+                    <tr>
+                      <th class="text-center font-weight-normal first_col" scope="col">
+                        <span class="text text-center" style="font-size: 10pt;">{{ measurementCategory.value.measurement_category }}</span>
+                      </th>
+                      <th class="text-center font-weight-normal" scope="col">
+                        <span class="text text-center" style="font-size: 10pt;">{{ measurementCategory.value.measure_size_XS ? measurementCategory.value.measure_size_XS : '-' }}</span>
+                      </th>
+                      <th class="text-center font-weight-normal" scope="col">
+                        <span class="text text-center" style="font-size: 10pt;">{{ measurementCategory.value.measure_size_S ? measurementCategory.value.measure_size_S : '-' }}</span>
+                      </th>
+                      <th class="text-center font-weight-normal" scope="col">
+                        <span class="text text-center" style="font-size: 10pt;">{{ measurementCategory.value.measure_size_M ? measurementCategory.value.measure_size_M : '-' }}</span>
+                      </th>
+                      <th class="text-center font-weight-normal" scope="col">
+                        <span class="text text-center" style="font-size: 10pt;">{{ measurementCategory.value.measure_size_L ? measurementCategory.value.measure_size_L : '-' }}</span>
+                      </th>
+                      <th class="text-center font-weight-normal" scope="col">
+                        <span class="text text-center" style="font-size: 10pt;">{{ measurementCategory.value.measure_size_XL ? measurementCategory.value.measure_size_XL : '-' }}</span>
+                      </th>
+                      <th class="text-center font-weight-normal" scope="col">
+                        <span class="text text-center" style="font-size: 10pt;">{{ measurementCategory.value.measure_size_2XL ? measurementCategory.value.measure_size_2XL : '-' }}</span>
+                      </th>
+                      <th class="text-center font-weight-normal" scope="col">
+                        <span class="text text-center" style="font-size: 10pt;">{{ measurementCategory.value.measure_size_3XL ? measurementCategory.value.measure_size_3XL : '-' }}</span>
+                      </th>
+                      <th class="text-center font-weight-normal" scope="col">
+                        <span class="text text-center" style="font-size: 10pt;">{{ measurementCategory.value.measure_size_4XL ? measurementCategory.value.measure_size_4XL : '-' }}</span>
+                      </th>
+                      <th class="text-center font-weight-normal" scope="col">
+                        <span class="text text-center" style="font-size: 10pt;">{{ measurementCategory.value.measure_size_5XL ? measurementCategory.value.measure_size_5XL : '-' }}</span>
+                      </th>
+                    </tr>
+                  </ng-container>
+                </ng-container>
+              </ng-container>
+              <tr>
+                <th class="text-center first_col" scope="col">
+                  <label class="font-weight-bold">{{ 'other.store.master_store.uniform.price' | translate }}</label>
+                </th>
+                <ng-container *ngFor="let uniformSize of this.storeForm.get('uniform_sizes').value">
+                  <th class="text-center  font-weight-normal" scope="col">
+                    <ng-container *ngIf="uniformSize">
+                      <span class="text" style="font-size: 10pt;">{{ uniformSize.price ? (uniformSize.price | currency: 'Rp. ':'symbol':'1.0-0':'id') : '-' }}</span>
+                    </ng-container>
+                  </th>
+                </ng-container>
+              </tr>
+            </table>
+          </table>
+
+          <div>
+            <small class="text-danger">
+              *{{'other.store.master_store.uniform.measurement_size_notes' | translate}}
+            </small>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="modal-footer">
+      <button (click)="onCloseModal()" nbButton
+              status="primary">{{ 'main.close' | translate }}</button>
+    </div>
+  </div>
+</ng-template>

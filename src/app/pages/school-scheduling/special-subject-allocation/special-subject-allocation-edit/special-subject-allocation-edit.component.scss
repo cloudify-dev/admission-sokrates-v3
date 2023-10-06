@@ -1,0 +1,14 @@
+.bg-gray {
+  background-color: #f2f2f2;
+}
+
+.border-gray {
+  border-color: #ccc !important;
+}
+
+.table-wrapper-scroll-y {
+  display: block;
+  max-height: 200px;
+  overflow-y: auto;
+  -ms-overflow-style: -ms-autohiding-scrollbar;
+}

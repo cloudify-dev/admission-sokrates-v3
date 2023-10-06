@@ -1,0 +1,9 @@
+<ng-select [items]="items"
+           (change)="onChangeSelected()"
+           [loading]="loading"
+           [(ngModel)]="selectedItem"
+           [disabled]="isDisabled"
+           [multiple]="multiple"
+           placeholder="Select Class"
+           bindLabel="class_name">
+</ng-select>

@@ -1,0 +1,350 @@
+import {
+  Component,
+  OnInit,
+  ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, AfterContentInit, AfterViewInit,
+} from '@angular/core';
+import {NbMenuService, NbTabComponent, NbTabsetComponent, NbToastrService} from '@nebular/theme';
+import {ActivatedRoute, Router} from '@angular/router';
+import Swal from 'sweetalert2';
+import {AdmissionService} from '../../../@core/api/admission.service';
+import {code} from '../../../@core/data/code';
+import {AuthService} from '../../../@core/api/auth.service';
+import {filter} from 'rxjs/operators';
+import {map} from 'rxjs/internal/operators';
+import {
+  PERMISSION_ADMISSION_INFORMATION,
+  PERMISSION_ADMISSION_PROFILE_VIEW,
+} from '../../../@core/data/permissions';
+import {LocalStorageService} from '../../../@core/utils/local-storage.service';
+
+@Component({
+  selector: 'skr-information',
+  templateUrl: './information.component.html',
+  styleUrls: ['./information.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class InformationComponent implements OnInit {
+
+  @ViewChild('tabset') singleProfile: NbTabsetComponent;
+  @ViewChild('childrenTab') doubleProfile: NbTabsetComponent;
+
+  localStorageName = 'client.admission_candidate_profile';
+
+  permissions = {
+    information: PERMISSION_ADMISSION_INFORMATION,
+    profile: PERMISSION_ADMISSION_PROFILE_VIEW,
+  };
+
+  menuItems = [
+    {title: 'Internal'},
+    {title: 'External'},
+  ];
+
+  tabs: any[] = [
+    {
+      title: 'Profile',
+      route: './profile',
+      icon: 'person-outline',
+      responsive: true,
+      disabled: false,
+    },
+    {
+      title: 'Registration',
+      route: './registration',
+      icon: 'person-done-outline',
+      responsive: true,
+      disabled: true,
+    },
+    {
+      title: 'Registration Payment',
+      route: './registration-payment',
+      icon: 'credit-card-outline',
+      responsive: true,
+      disabled: true,
+    },
+    {
+      title: 'Test Schedule',
+      route: './test-schedule',
+      icon: 'calendar-outline',
+      responsive: true,
+      disabled: true,
+    },
+    {
+      title: 'Test Result',
+      route: './test-result',
+      icon: 'file-text-outline',
+      responsive: true,
+      disabled: true,
+    },
+    {
+      title: 'Final Payment',
+      route: './final-payment',
+      icon: 'credit-card-outline',
+      responsive: true,
+      disabled: true,
+    },
+    {
+      title: 'Files',
+      route: './file',
+      icon: 'upload-outline',
+      responsive: true,
+      disabled: false,
+    },
+  ];
+
+  steps = {
+    registration: false,
+    registration_payment: false,
+    test_schedule: false,
+    test_result: false,
+    final_payment: false,
+  };
+
+  subscription = {
+    step: null,
+    siblings: null,
+    me: null,
+  };
+
+  loading = {
+    step: false,
+    siblings: false,
+    me: false,
+  };
+
+  roles = null;
+  siblings = [];
+  candidateId = null;
+  candidate = null;
+  notes = null;
+  currentStep = null;
+
+  isParent = false;
+
+  constructor(
+    private router: Router,
+    private route: ActivatedRoute,
+    private nbMenuService: NbMenuService,
+    private toastr: NbToastrService,
+    public authService: AuthService,
+    private admissionService: AdmissionService,
+    private ref: ChangeDetectorRef,
+    private localStorageService: LocalStorageService,
+  ) {
+  }
+
+  ngOnInit(): void {
+    this.check();
+    this.initContextMenu();
+    this.getParams();
+  }
+
+  check(): void {
+    this.authService.check()
+      .subscribe(res => {
+        if (res.status) {
+          this.isParent = res.data.roles.includes('ORANGTUA');
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.ref.detectChanges();
+      }, err => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.ref.detectChanges();
+      });
+  }
+
+  initContextMenu(): void {
+    this.nbMenuService.onItemClick()
+      .pipe(
+        filter(({ tag }) => tag === 'menu'),
+        map(({ item: { title } }) => title),
+      )
+      .subscribe(res => {
+        if (res === 'Internal') {
+          this.router.navigate(['/pages/admission/internal-parent'], {relativeTo: this.route});
+        } else {
+          this.router.navigate(['/pages/admission/registration'], {relativeTo: this.route});
+        }
+      });
+  }
+
+  getParams(): void {
+    this.route.params.subscribe(params => {
+      this.candidateId = +params.candidate_id;
+      if (this.candidateId) {
+        this.checkSiblings();
+        this.getCandidateProfileByCandidateId();
+      } else {
+        this.getCandidateProfileByUserUuid();
+      }
+    });
+  }
+
+  getCandidateProfileByUserUuid(): void {
+    if (this.subscription.step) {
+      this.subscription.step.unsubscribe();
+    }
+
+    this.loading.step = true;
+    this.subscription.step =
+      this
+        .admissionService
+        .candidateMe()
+        .subscribe(res => {
+          if (res.status) {
+            this.candidate = res.data;
+            this.candidateId = this.candidate.candidate.candidate_id;
+            this.localStorageService.setItem(this.localStorageName, this.candidateId);
+            // check siblings
+            this.checkSiblings();
+            const steps = res.data.steps;
+            this.notes = res.data.notes;
+            if (res.data.status.current_status === 'registration_unfilled') {
+              setTimeout(() => {
+                this.router.navigate(['/pages/admission/registration'], {relativeTo: this.route});
+              });
+            } else {
+              // filter steps by batch
+              this.filterStepsByBatch(steps);
+              // disable step by candidate current status
+              this.disableStepsByCurrentCandidateStatus(steps);
+              // handle notes
+              this.batchNotesNotification();
+            }
+          } else {
+            this.tabs.forEach(item => {
+              item.disabled = true;
+            });
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.step = false;
+          this.ref.detectChanges();
+        }, err => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.step = false;
+          this.ref.detectChanges();
+        });
+  }
+
+  getCandidateProfileByCandidateId(): void {
+    if (this.subscription.step) {
+      this.subscription.step.unsubscribe();
+    }
+
+    this.loading.step = true;
+    this.subscription.step =
+      this
+        .admissionService
+        .candidateDetail(this.candidateId)
+        .subscribe(res => {
+          if (res.status) {
+            this.candidate = res.data;
+            this.localStorageService.setItem(this.localStorageName, this.candidateId);
+            const steps = res.data.steps;
+            this.notes = res.data.notes;
+            if (res.data.status.current_status === 'registration_unfilled') {
+              setTimeout(() => {
+                this.router.navigate(['../../../registration'], {relativeTo: this.route});
+              });
+            } else {
+              // filter steps by batch
+              this.filterStepsByBatch(steps);
+              // disable step by candidate current status
+              this.disableStepsByCurrentCandidateStatus(steps);
+              // handle notes
+              this.batchNotesNotification();
+            }
+          } else {
+            this.tabs.forEach(item => {
+              item.disabled = true;
+            });
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.step = false;
+          this.ref.detectChanges();
+        }, err => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.step = false;
+          this.ref.detectChanges();
+        });
+  }
+
+  checkSiblings(): void {
+    if (this.subscription.siblings) {
+      this.subscription.siblings.unsubscribe();
+    }
+
+    this.loading.siblings = true;
+    this.subscription.siblings =
+      this
+        .admissionService
+        .candidateCheckSiblings(this.candidateId)
+        .subscribe(res => {
+          if (res.status) {
+            this.siblings = res.data || [];
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.siblings = false;
+          this.ref.detectChanges();
+        }, err => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.siblings = false;
+          this.ref.detectChanges();
+        });
+  }
+
+  filterStepsByBatch(steps): void {
+    for (const step of steps) {
+      const index = this.tabs
+        .filter(tab => tab.title !== 'Profile' && tab.title !== 'Files')
+        .findIndex(tab => tab.title === step.step_name);
+      if (index !== -1) {
+        continue;
+      }
+      this.tabs.splice(index, 1);
+    }
+  }
+
+  disableStepsByCurrentCandidateStatus(steps): void {
+    this.tabs.forEach(tab => {
+      const index = steps.findIndex(step => step.step_name === tab.title);
+      if (index !== -1) {
+        tab.disabled = steps[index].disable;
+      }
+    });
+  }
+
+  batchNotesNotification(): void {
+    if (!this.notes) {
+      return;
+    }
+
+    Swal.fire({
+      icon: 'info',
+      title: 'Notes',
+      html: this.notes,
+      confirmButtonColor: '#3085d6',
+      confirmButtonText: 'OK',
+      allowOutsideClick: false,
+      allowEscapeKey: false,
+      allowEnterKey: false,
+    });
+  }
+
+  onChangeParentTab(tab): void {
+    // tabId -> candidate_id
+    const index = this.siblings.findIndex(i => +i.candidate_id === +tab.tabId);
+    this.candidateId = +tab.tabId;
+    if (!tab || index === -1) {
+      return;
+    }
+    this.getCandidateProfileByCandidateId();
+  }
+
+  onChangeChildrenTab(tab): void {
+    this.currentStep = tab.tabTitle;
+  }
+
+}

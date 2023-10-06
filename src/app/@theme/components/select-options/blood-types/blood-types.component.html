@@ -1,0 +1,9 @@
+<ng-select #selectBloodTypes
+           [items]="items"
+           [placeholder]="placeholder | translate"
+           [multiple]="multiple"
+           [(ngModel)]="selectedItem"
+           (change)="onChangeSelected()"
+           [disabled]="isDisabled"
+           bindLabel="blood_type_name">
+</ng-select>

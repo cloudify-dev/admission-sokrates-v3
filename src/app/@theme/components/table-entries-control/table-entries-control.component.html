@@ -1,0 +1,15 @@
+<label class="table-entries-control-label" for="table-entries-control">
+  Show
+  <nb-select (change)="onChangePage($event)" [(ngModel)]="itemsPerPage"
+          size="tiny"
+          id="table-entries-control"
+          name="table-entries-control">
+    <nb-option value="5">5</nb-option>
+    <nb-option value="10">10</nb-option>
+    <nb-option value="15">15</nb-option>
+    <nb-option value="50">50</nb-option>
+    <nb-option value="100">100</nb-option>
+    <nb-option [value]="total">All</nb-option>
+  </nb-select>
+  Entries
+</label>

@@ -1,0 +1,544 @@
+import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef} from '@angular/core';
+import {FormArray, FormControl, FormGroup, Validators} from '@angular/forms';
+import {NbToastrService} from '@nebular/theme';
+import {ActivatedRoute, Router} from '@angular/router';
+import {CkeditorService} from '../../../../@core/utils/ckeditor.service';
+import {AdmissionService} from '../../../../@core/api/admission.service';
+import {code} from '../../../../@core/data/code';
+import {AcademicService} from '../../../../@core/api/academic.service';
+import * as moment from 'moment';
+import swal from 'sweetalert2';
+import {PaymentCategoryService} from '../../../../@core/api/payment-category.service';
+
+@Component({
+  selector: 'skr-batch-edit',
+  templateUrl: './batch-edit.component.html',
+  styleUrls: ['./batch-edit.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class BatchEditComponent implements OnInit {
+
+  categories = ['Internal', 'External'];
+  steps = ['Registration', 'Registration Payment', 'Test Schedule', 'Test Result', 'Final Payment'];
+  error = null;
+
+  batchForm: FormGroup;
+
+  loading = {
+    category: false,
+    save: false,
+    init: false,
+  };
+
+  subscription = {
+    save: null,
+    init: null,
+    category: null,
+  };
+
+  validation = {
+    date: false,
+  };
+
+  allRegistrationStep = false;
+  removedFinalPayment = [];
+
+  feeCategories = [];
+
+
+  constructor(
+    private router: Router,
+    private route: ActivatedRoute,
+    private toastr: NbToastrService,
+    private admissionService: AdmissionService,
+    private academicService: AcademicService,
+    private ref: ChangeDetectorRef,
+    public ckeditorService: CkeditorService,
+    private paymentCategoryService: PaymentCategoryService,
+  ) { }
+
+  ngOnInit(): void {
+    this.initBatchForm();
+    this.getDataPaymentCategorySetting();
+    this.route.params
+      .subscribe(params => {
+        this.batchForm.controls['batch_id'].setValue(+params.batch_id);
+        this.checkParticipant(this.batchForm.controls['batch_id'].value);
+      });
+  }
+
+  checkParticipant(batchId: number) {
+    let participants = null;
+    this.admissionService.checkParticipant(batchId)
+      .subscribe(response => {
+        if (response.status) {
+          participants = response.data;
+          if (participants.length !== 0) {
+            this.error = 'Sorry you can not do this action, participants are exists!';
+          } else {
+            this.getBatch();
+          }
+          this.ref.detectChanges();
+        } else {
+          this.error = code.error.internal_server_error;
+          this.toastr.danger(code.error.internal_server_error);
+          this.ref.detectChanges();
+        }
+      });
+  }
+
+  initBatchForm() {
+    this.batchForm = new FormGroup({
+      academic_year: new FormControl({value: null, disabled: true}, Validators.required),
+
+      school_location_id: new FormControl(null, Validators.required),
+      school_location_name: new FormControl({value: null, disabled: true}, Validators.required),
+
+      batch_id: new FormControl(null, Validators.required),
+      batch_name: new FormControl(null, Validators.required),
+
+      start_datetime: new FormControl(null, Validators.required),
+      start_datetime_label: new FormControl(null, Validators.required),
+      end_datetime: new FormControl(null, Validators.required),
+      end_datetime_label: new FormControl(null, Validators.required),
+
+      start_time: new FormControl(null, Validators.required),
+      start_time_label: new FormControl(null, Validators.required),
+      end_time: new FormControl(null, Validators.required),
+      end_time_label: new FormControl(null, Validators.required),
+
+      registration_steps: new FormArray([]),
+
+      registration_payment_date_label: new FormControl(null),
+      registration_payment_date: new FormControl(null),
+      registration_payment_amount: new FormControl(null),
+
+      is_online: new FormControl(false, Validators.required),
+      is_offline: new FormControl(false, Validators.required),
+      participant_category: new FormControl(null, Validators.required),
+
+      batch_notes: new FormControl(null, Validators.required),
+
+      form_code: new FormControl(null, Validators.required),
+
+      payment_first: new FormControl(false),
+
+      final_payments: new FormArray([]),
+      accumulation: new FormControl(false),
+      total_fee: new FormControl(0),
+    });
+    this.initRegistrationStep();
+  }
+
+  initRegistrationStep(): void {
+    for (let i = 0; i < this.steps.length; i++) {
+      this.onGetRegistrationStep().push(new FormGroup({
+        checked: new FormControl(this.steps[i] === 'Registration'),
+        batch_step_id: new FormControl(null),
+        step_name: new FormControl(this.steps[i]),
+        step_order: new FormControl({value: null, disabled: this.steps[i] !== 'Registration'}, Validators.required),
+        step_notes: new FormControl({value: null, disabled: this.steps[i] !== 'Registration'}),
+      }));
+    }
+  }
+
+  onGetRegistrationStep(): FormArray {
+    return this.batchForm.controls['registration_steps'] as FormArray;
+  }
+
+  getFinalPayments(): FormArray {
+    return this.batchForm.controls['final_payments'] as FormArray;
+  }
+
+  addFinalPayment(steps: any = null): void {
+    if (steps) {
+      for (const step of steps) {
+        this.getFinalPayments().push(this.newFinalPayment(step));
+      }
+    } else {
+      this.getFinalPayments().push(this.newFinalPayment());
+    }
+  }
+
+  newFinalPayment(step: any = null): FormGroup {
+    return new FormGroup({
+      fee_relation_id: new FormControl(step ? step.fee_relation_id : null),
+      fee: new FormControl(step ? step.fee_amount : null, Validators.required),
+      name: new FormControl(step ? step.fee_name : null, Validators.required),
+      due_date: new FormControl(step ? new Date(step.due_date) : null, Validators.required),
+    });
+  }
+
+  getBatch(): void {
+    if (this.subscription.init) {
+      this.subscription.init.unsubscribe();
+    }
+    this.loading.init = true;
+    this.subscription.init =
+      this
+        .admissionService
+        .batchDetail(this.batchForm.controls['batch_id'].value)
+        .subscribe(response => {
+          if (response.status) {
+            const batch = response.data;
+            this.patchValue(batch);
+          } else {
+            this.error = response.message;
+            this.toastr.danger(response.message);
+          }
+          this.loading.init = false;
+          this.ref.detectChanges();
+        }, error => {
+          this.loading.init = false;
+          this.error = code.error.internal_server_error;
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.ref.detectChanges();
+        });
+  }
+
+  patchValue(data): void {
+    this.batchForm.patchValue({
+      academic_year: data ? data.academic_year : null,
+
+      school_location_id: data ? data.school_location_id : null,
+      school_location_name: data ? data.school_location_name : null,
+
+      batch_name: data ? data.batch_name : null,
+      batch_notes: data ? data.batch_notes : null,
+
+      participant_category: data ? data.participant_category : null,
+      form_code: data ? data.form_code : null,
+
+      is_online: data ? data.is_online : false,
+      is_offline: data ? data.is_offline : false,
+
+      start_datetime_label: data ? moment(new Date(data.start_datetime)).format('MMM, DD YYYY') : null,
+      start_datetime: data ? new Date(data.start_datetime) : null,
+      end_datetime_label: data ? moment(new Date(data.end_datetime)).format('MMM, DD YYYY') : null,
+      end_datetime: data ? new Date(data.end_datetime) : null,
+
+      start_time_label: data ? moment(new Date(data.start_datetime)).format('HH:mm') : null,
+      start_time: data ? new Date(data.start_datetime) : null,
+      end_time_label: data ? moment(new Date(data.end_datetime)).format('HH:mm') : null,
+      end_time: data ? new Date(data.end_datetime) : null,
+
+      registration_payment_amount: data ? data.registration_payment_amount : 0,
+      registration_payment_date: data.registration_payment_date,
+      registration_payment_date_label: data ? moment(new Date(data.registration_payment_date)).format('MMM, DD YYYY') : null,
+    });
+
+    if (data) {
+      this.pushRegistrationStep(data.registration_steps);
+
+      this.addFinalPayment(data.final_payments);
+      this.calculateTotalFee();
+    }
+
+    this.validateDatetime();
+  }
+
+  isFinalPayment(): boolean {
+    const steps = this.getRegistrationStep().value;
+    const index = steps.findIndex(i => i.step_name === 'Final Payment' && i.checked === true);
+    return index !== -1;
+  }
+
+  onChangeDate(tag: string, date): void {
+    if (tag === 'start_datetime') {
+      this.batchForm.controls['start_datetime'].setValue(date);
+      this.batchForm.controls['start_datetime_label'].setValue(moment(new Date(date)).format('MMM, DD YYYY'));
+    } else {
+      this.batchForm.controls['end_datetime'].setValue(date);
+      this.batchForm.controls['end_datetime_label'].setValue(moment(new Date(date)).format('MMM, DD YYYY'));
+    }
+    this.validateDatetime();
+  }
+
+  onChangeTime(tag: string, {time}): void {
+    if (tag === 'start_time') {
+      this.batchForm.controls['start_time'].setValue(new Date(time));
+      this.batchForm.controls['start_time_label'].setValue(moment(new Date(time)).format('HH:mm'));
+      this.validateDatetime();
+      return;
+    }
+
+    this.batchForm.controls['end_time'].setValue(new Date(time));
+    this.batchForm.controls['end_time_label'].setValue(moment(new Date(time)).format('HH:mm'));
+    this.validateDatetime();
+  }
+
+  validateDatetime(): void {
+    const startDate = new Date(this.batchForm.controls['start_datetime'].value);
+    const endDate = new Date(this.batchForm.controls['end_datetime'].value);
+
+    const startTime = new Date(this.batchForm.controls['start_time'].value);
+    const endTime = new Date(this.batchForm.controls['end_time'].value);
+
+    if (
+      this.batchForm.controls['start_datetime'].value
+      && this.batchForm.controls['start_time'].value
+    ) {
+      startDate.setHours(startTime.getHours());
+      startDate.setMinutes(startTime.getMinutes());
+    }
+
+    if (
+      this.batchForm.controls['end_datetime'].value
+      && this.batchForm.controls['end_time'].value
+    ) {
+      endDate.setHours(endTime.getHours());
+      endDate.setMinutes(endTime.getMinutes());
+    }
+
+    if (
+      this.batchForm.controls['start_datetime'].value
+      && this.batchForm.controls['start_time'].value
+    ) {
+      this.validation.date = !(startDate.getTime() > endDate.getTime() || endDate.getTime() < startDate.getTime());
+    }
+  }
+
+  validateStepOrder(index: number): void {
+    const currentStep = this.getRegistrationStep().at(index).value;
+    const steps = this.getRegistrationStep().value;
+
+    const currentStepOrder = currentStep.step_order;
+
+    if (currentStepOrder) {
+      const isDuplicate = steps.filter(i => i.step_order === currentStepOrder).length > 1;
+      if (isDuplicate) {
+        swal.fire({
+          title: 'Warning!',
+          text: `Step with order ${currentStepOrder}, already exists!`,
+          icon: 'warning',
+          confirmButtonColor: '#3085d6',
+          cancelButtonColor: '#cc8800',
+          confirmButtonText: 'OK',
+        }).then(button => {
+          if (button.isConfirmed) {
+            this.getRegistrationStep().at(index).get('step_order').setValue(null);
+            this.ref.detectChanges();
+          }
+        });
+        return;
+      }
+    }
+
+  }
+
+  onCancel(): void {
+    this.router.navigate([`../../`], {relativeTo: this.route});
+  }
+
+  calculateTotalFee(): void {
+    const fees = this.getFinalPayments().value;
+    const totalFee = fees.map(i => +i.fee).reduce((partialSum, a) => partialSum + a, 0);
+    this.batchForm.controls['total_fee'].setValue(totalFee);
+  }
+
+  processData(): void {
+    const startTime = new Date(this.batchForm.controls['start_time'].value);
+    const endTime = new Date(this.batchForm.controls['end_time'].value);
+
+    const startDate = new Date(this.batchForm.controls['start_datetime'].value);
+    startDate.setHours(startTime.getHours());
+    startDate.setMinutes(startTime.getMinutes());
+
+    const endDate = new Date(this.batchForm.controls['end_datetime'].value);
+    endDate.setHours(endTime.getHours());
+    endDate.setMinutes(endTime.getMinutes());
+
+    this.batchForm.controls['start_datetime'].setValue(startDate);
+    this.batchForm.controls['end_datetime'].setValue(endDate);
+  }
+
+  onSubmit(): void {
+    if (this.subscription.save) {
+      this.subscription.save.unsubscribe();
+    }
+
+    this.processData();
+    this.loading.save = true;
+    this.subscription.save =
+      this
+        .admissionService
+        .batchUpdate(
+          this.batchForm.controls['batch_id'].value, {
+            ...this.batchForm.value,
+            registration_steps: this.batchForm.controls['registration_steps'].value.filter(i => i.checked === true),
+            added_final_payments: this.batchForm.controls['final_payments'].value.filter(i => i.fee_relation_id === null),
+            updated_final_payments: this.batchForm.controls['final_payments'].value.filter(i => i.fee_relation_id !== null),
+            deleted_final_payments: this.removedFinalPayment.filter(i => i.fee_relation_id !== null),
+          })
+        .subscribe(res => {
+          if (res.status) {
+            this.onCancel();
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.save = false;
+          this.ref.detectChanges();
+        }, err => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.save = false;
+          this.ref.detectChanges();
+        });
+  }
+
+  getRegistrationStep(): FormArray {
+    return this.batchForm.controls['registration_steps'] as FormArray;
+  }
+
+  pushRegistrationStep(steps: any = null): void {
+    if (steps) {
+      this.getRegistrationStep().controls.forEach((control) => {
+        const index = steps.findIndex(step => step.step_name === control.get('step_name').value);
+        if (index !== -1) {
+          control.get('step_order').enable();
+          control.get('step_notes').enable();
+          control.patchValue({
+            checked: true,
+            batch_step_id: steps[index].batch_step_id,
+            step_name: steps[index].step_name,
+            step_order: steps[index].step_order,
+            step_notes: steps[index].step_notes,
+          });
+        }
+      });
+    } else {
+      this.getRegistrationStep().push(this.newRegistrationStep(null));
+    }
+  }
+
+  newRegistrationStep(data: any): FormGroup {
+    return new FormGroup({
+      checked: new FormControl({value: !!data.step_order}),
+      batch_step_id: new FormControl(data ? data.batch_step_id : null),
+      step_name: new FormControl(data ? data.step_name : null),
+      step_order: new FormControl({value: data.step_order}, Validators.required),
+      step_notes: new FormControl(data.step_notes),
+    });
+  }
+
+  removeFinalPayment(index: number): void {
+    this.removedFinalPayment.push(this.getFinalPayments().at(index).value);
+    this.getFinalPayments().removeAt(index);
+    this.calculateTotalFee();
+  }
+
+  onChangeRegistrationDate(item: any): void {
+    this.batchForm.controls['registration_payment_date'].setValue(item);
+    this.batchForm.controls['registration_payment_date'].setValue(moment(new Date(item)).format('MMM, DD YYYY'));
+  }
+
+  onCheckStep(item: any, step): void {
+    if (step.value.step_name === 'Registration Payment') {
+      if (item) {
+        this.batchForm.controls['registration_payment_date'].setValidators(Validators.required);
+        this.batchForm.controls['registration_payment_date'].updateValueAndValidity();
+
+        this.batchForm.controls['registration_payment_amount'].setValidators(Validators.required);
+        this.batchForm.controls['registration_payment_amount'].updateValueAndValidity();
+      } else {
+        this.batchForm.controls['registration_payment_date'].setValue(null);
+        this.batchForm.controls['registration_payment_date'].clearValidators();
+        this.batchForm.controls['registration_payment_date'].updateValueAndValidity();
+
+        this.batchForm.controls['registration_payment_amount'].setValue(null);
+        this.batchForm.controls['registration_payment_amount'].clearValidators();
+        this.batchForm.controls['registration_payment_amount'].updateValueAndValidity();
+      }
+    }
+    if (item) {
+      step.controls['step_order'].enable();
+      step.controls['step_notes'].enable();
+      if (step.controls['step_name'].value === 'Final Payment') {
+        this.addFinalPayment();
+      }
+    } else {
+      step.controls['step_order'].setValue(null);
+      step.controls['step_notes'].setValue(null);
+
+      step.controls['step_order'].disable();
+      step.controls['step_notes'].disable();
+
+      if (step.controls['step_name'].value === 'Final Payment') {
+        for (let i = 0; i < this.getFinalPayments().length; i++) {
+          this.getFinalPayments().removeAt(i);
+        }
+      }
+    }
+    this.allRegistrationStep = this.onGetRegistrationStep().value.filter(i => i.checked === true).length === this.onGetRegistrationStep().length;
+  }
+
+
+  onCheckAllStep(item): void {
+    if (item) {
+      this.batchForm.controls['registration_payment_date'].setValidators(Validators.required);
+      this.batchForm.controls['registration_payment_date'].updateValueAndValidity();
+
+      this.batchForm.controls['registration_payment_amount'].setValidators(Validators.required);
+      this.batchForm.controls['registration_payment_amount'].updateValueAndValidity();
+    } else {
+      this.batchForm.controls['registration_payment_date'].setValue(null);
+      this.batchForm.controls['registration_payment_date'].clearValidators();
+      this.batchForm.controls['registration_payment_date'].updateValueAndValidity();
+
+      this.batchForm.controls['registration_payment_amount'].setValue(null);
+      this.batchForm.controls['registration_payment_amount'].clearValidators();
+      this.batchForm.controls['registration_payment_amount'].updateValueAndValidity();
+    }
+    for (const step of this.onGetRegistrationStep().controls) {
+      if (item) {
+        if (step.get('step_name').value !== 'Registration') {
+          step.get('step_order').enable();
+          step.get('step_notes').enable();
+        }
+        if (step.get('step_name').value === 'Final Payment') {
+          this.addFinalPayment();
+        }
+      } else {
+        if (step.get('step_name').value !== 'Registration') {
+          step.get('step_order').setValue(null);
+          step.get('step_notes').setValue(null);
+
+          step.get('step_order').disable();
+          step.get('step_notes').disable();
+        }
+        if (step.get('step_name').value === 'Final Payment') {
+          for (let i = 0; i < this.getFinalPayments().length; i++) {
+            this.getFinalPayments().removeAt(i);
+          }
+        }
+      }
+      if (step.get('step_name').value !== 'Registration') {
+        step.get('checked').setValue(item);
+      }
+    }
+  }
+
+  getDataPaymentCategorySetting(): void {
+    if (this.subscription.category) {
+      this.subscription.category.unsubscribe();
+    }
+    this.loading.category = true;
+    this.subscription.category =
+      this
+        .paymentCategoryService
+      .getAdmissionPaymentCategorySetting()
+      .subscribe(res => {
+        if (res.status) {
+          this.feeCategories = res.data;
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.loading.category = false;
+        this.ref.detectChanges();
+      }, err => {
+        this.loading.category = false;
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.ref.detectChanges();
+      });
+  }
+
+}

@@ -1,0 +1,250 @@
+<nb-card [nbSpinner]="loading.students || loading.comments || loading.save">
+  <nb-card-body>
+
+    <form class="row">
+      <div class="col-12">
+        <div class="row mb-3 sokrates-selects">
+          <skr-select-academic-year (academicYearChanged)="onChangeAcademicYear($event)"
+                                    class="col-md-3">
+          </skr-select-academic-year>
+
+          <div [formGroup]="form" class="col-md-3">
+            <ng-select (change)="onChangeCommentBy($event)"
+                       formControlName="comment_by"
+                       placeholder="Comment By">
+              <ng-option value="competency">By Competency</ng-option>
+              <ng-option value="subject">By Subject</ng-option>
+              <ng-option value="student">By Student</ng-option>
+            </ng-select>
+          </div>
+
+          <div [formGroup]="form" class="col-md-3">
+            <skr-select-class
+              (classChanged)="onChangeClass($event)"
+              [academicYear]="form.controls['academic_year'].value"
+              [commentBy]="form.controls['comment_by'].value"
+              [periodId]="form.controls['period_id'].value"
+              [usingLocalStorage]="false"
+              groupBy="group_by_school_location_name">
+
+            </skr-select-class>
+          </div>
+
+          <ng-container *ngIf="form.controls['class_id'].value">
+            <ng-container
+              *ngIf="form.controls['comment_by'].value === 'subject' || form.controls['comment_by'].value === 'competency'">
+              <div class="col-md-3">
+                <ng-select
+                  (change)="onChangeSubject($event)"
+                  [items]="items.subjects"
+                  bindLabel="subject_name"
+                  bindValue="subject_id"
+                  groupBy="subject_category"
+                  placeholder="Select Subject">
+
+                </ng-select>
+              </div>
+            </ng-container>
+
+            <ng-container
+              *ngIf="form.controls['comment_by'].value === 'competency'">
+              <div class="col-md-3">
+                <skr-select-competency
+                  (competencyChange)="onChangeCompetency($event)"
+                  [competencyLevel]="1"
+                  [subjectIds]="form.controls['subject_ids'].value || []"
+                  [subjectId]="form.controls['subject_id'].value">
+                </skr-select-competency>
+              </div>
+            </ng-container>
+
+            <div [formGroup]="form" class="col-md-3">
+              <ng-select (change)="onChangeCommentType($event)"
+                         formControlName="comment_type"
+                         placeholder="Comment Type">
+                <ng-option value="mid">Mid Comment</ng-option>
+                <ng-option value="sem">Semester Comment</ng-option>
+              </ng-select>
+            </div>
+
+          </ng-container>
+        </div>
+
+        <ng-container *ngIf="form.invalid; else templateInputTeacherComment">
+          <div class="row">
+            <div class="col-md-12">
+              <nb-alert status="warning">{{ 'Please complete parameters!' | translate }}</nb-alert>
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-template #templateInputTeacherComment>
+          <div class="row mb-3">
+            <div class="col-md-12 sokrates-buttons">
+              <button (click)="form.get('comment_by').value === 'competency' ? generateTeacherComment() : open(generateCommentDialog)" class="mr-3" nbButton size="small" status="success">Generate Comment</button>
+              <button class="mr-3" nbButton size="small" status="success" (click)="onClickExport()">Export Excel</button>
+              <button class="mr-3" nbButton size="small" status="success" (click)="open(limitCharacterDialog)">Limit Character</button>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-12">
+
+              <table class="table table-bordered table-hover">
+                <thead>
+                <tr>
+                  <th>Student Detail</th>
+                  <th>Score</th>
+                  <th>Predicate</th>
+                  <th>Comment</th>
+                  <th>Status</th>
+                  <ng-container *ngIf="formStudent.controls['is_update'].value">
+                    <th>Update Comment</th>
+                    <th>Reason</th>
+                  </ng-container>
+                </tr>
+                </thead>
+                <tbody>
+                <ng-container [formGroup]="formStudent">
+                  <ng-container formArrayName="students">
+                    <ng-container *ngFor="let item of formStudents().controls; let studentIdx = index">
+                      <ng-container [formGroupName]="studentIdx">
+                        <tr>
+                          <td class="align-middle">
+                            <label>{{ formStudents().at(studentIdx).get('nis').value }}</label>
+                            <br>
+                            <label>{{ formStudents().at(studentIdx).get('student_name').value }}</label>
+                          </td>
+                          <td class="align-middle">
+                            <label>{{ formStudents().at(studentIdx).get('score').value || '-' }}</label>
+                          </td>
+                          <td class="align-middle">
+                            <label>{{ formStudents().at(studentIdx).get('predicate').value || '-' }}</label>
+                          </td>
+                          <td class="d-flex align-items-end flex-column">
+                          <textarea cols="30"
+                                    formControlName="comment"
+                                    fullWidth
+                                    nbInput
+                                    rows="4"
+                                    [disabled]="loading.generate"
+                                    [nbSpinner]="loading.generate"
+                                    class="mb-3"
+                                    [maxLength]="formStudent.get('limit').value"></textarea>
+                          <label>
+                            {{
+                              formStudents().at(studentIdx).get('comment').value
+                              ? formStudents().at(studentIdx).get('comment').value.length
+                              : 0
+                            }}
+                            /
+                            {{ formStudent.get('limit').value }}
+                          </label>
+                          </td>
+                          <td class="align-middle text-center">-</td>
+                          <ng-container *ngIf="formStudent.controls['is_update'].value">
+                            <td class="d-flex align-items-end flex-column">
+                               <textarea cols="30"
+                                         formControlName="comment_update"
+                                         fullWidth
+                                         nbInput
+                                         rows="4"
+                                         class="mb-3"
+                                         [maxLength]="formStudent.get('limit').value"></textarea>
+                                <label>
+                                  {{
+                                    formStudents().at(studentIdx).get('comment').value
+                                    ? formStudents().at(studentIdx).get('comment').value.length
+                                    : 0
+                                  }}
+                                  /
+                                  {{ formStudent.get('limit').value }}
+                                </label>
+                            </td>
+                            <td>
+                               <textarea cols="30"
+                                         formControlName="reason"
+                                         fullWidth
+                                         nbInput
+                                         rows="4"></textarea>
+                            </td>
+                          </ng-container>
+                        </tr>
+                      </ng-container>
+                    </ng-container>
+                  </ng-container>
+                </ng-container>
+                </tbody>
+              </table>
+
+            </div>
+          </div>
+
+          <div *ngIf="items.students.length > 0" class="row">
+            <div class="col-md-12 text-right">
+              <button
+                (click)="onSubmit()"
+                [disabled]="formStudent.invalid || loading.save"
+                [nbSpinner]="loading.save"
+                nbButton
+                size="small"
+                status="info">
+                {{ 'main.save' | translate }}
+              </button>
+            </div>
+          </div>
+        </ng-template>
+
+        <ng-template #generateCommentDialog let-ref="dialogRef">
+          <nb-card>
+            <nb-card-header>Generate Comment</nb-card-header>
+            <nb-card-body>
+              <div class="form-group">
+                <label for="default-comment-input" class="label">Input Default Comment</label>
+                <textarea #comment
+                          cols="30"
+                          fullWidth
+                          nbInput
+                          rows="4"
+                          name="default-comment-input"
+                          [maxLength]="formStudent.get('limit').value"></textarea>
+              </div>
+            </nb-card-body>
+            <nb-card-footer class="d-flex justify-content-end">
+              <button nbButton class="mr-3" (click)="ref.close()" status="warning">Cancel</button>
+              <button nbButton status="primary" (click)="generateComment(comment.value, ref)">Submit</button>
+            </nb-card-footer>
+          </nb-card>
+        </ng-template>
+
+        <ng-template #limitCharacterDialog let-ref="dialogRef">
+          <nb-card>
+            <nb-card-header>Limit Character</nb-card-header>
+            <nb-card-body class="d-flex align-items-end flex-column">
+              <input #limit nbInput class="mb-3" type="number" placeholder="Input character limit" min="0" fullWidth>
+              <ng-container *ngIf="formStudent.get('limit').value !== 3500">
+                <button nbButton
+                status="warning"
+                [swal]="{
+                  title: 'Are you sure to change the limit to unlimited ?',
+                  text: 'You wont be able to revert this!',
+                  showCloseButton: true,
+                  showCancelButton: true,
+                  icon: 'warning',
+                  confirmButtonText: 'OK',
+                  cancelButtonText: 'main.cancel' | translate
+                }"
+                (confirm)="setDefaultLimitCharacter(ref)">Set to Default</button>
+              </ng-container>
+            </nb-card-body>
+            <nb-card-footer class="d-flex justify-content-end">
+              <button nbButton class="mr-3" (click)="ref.close()" status="warning">Cancel</button>
+              <button nbButton status="primary" (click)="limitCharacter(limit.value, ref)">Submit</button>
+            </nb-card-footer>
+          </nb-card>
+        </ng-template>
+      </div>
+    </form>
+
+  </nb-card-body>
+</nb-card>

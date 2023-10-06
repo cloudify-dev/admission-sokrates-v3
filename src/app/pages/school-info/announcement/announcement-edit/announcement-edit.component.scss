@@ -1,0 +1,17 @@
+#select-role {
+  height: 140px;
+  overflow-y: scroll;
+}
+
+:host ::ng-deep .ck-editor__editable_inline {
+  height: 150px !important;
+  overflow-y: scroll;
+}
+
+nb-tag {
+    text-transform: none;
+}
+
+.tag-button {
+  text-transform: none !important;
+}

@@ -1,0 +1,13 @@
+<ng-select (change)="onChangeSelected()"
+       [(ngModel)]="selectedItem"
+       [disabled]="isDisabled"
+       [items]="monthList"
+       [loading]="loading"
+       bindLabel="name"
+       [multiple]="multiple"
+       bindValue="id"
+       placeholder="Select Month">
+<ng-template let-item="item">
+  {{item.name}}
+</ng-template>
+</ng-select>

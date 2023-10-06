@@ -1,0 +1,25 @@
+<div class="row">
+  <div class="col-md-12">
+    <div class="table-list-wrapper">
+      <table class="table table-list table-bordered" style="width: 100%;">
+        <thead class="thead-dark text-center text-nowrap">
+          <tr>
+            <th>{{'student_data.student_achievement.achievement_year'| translate}}</th>
+            <th>{{'student_data.student_achievement.achievement_category_name'| translate}}</th>
+            <th>{{'student_data.student_achievement.achievement_event_name'| translate}}</th>
+            <th>{{'student_data.student_achievement.description'| translate}}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let data of studentAchievement">
+            <td>{{data.achievement_year}}</td>
+            <td>{{data.achievement_name}}</td>
+            <td>{{data.achievement_event_name}}</td>
+            <td>{{data.description}}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+

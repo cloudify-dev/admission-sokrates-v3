@@ -1,0 +1,203 @@
+<nb-card [formGroup]="form">
+  <nb-card-body>
+    <div class="row">
+      <p class="font-weight-bold col-md-12">
+        {{'other.menu_teacher_subject.add_existing.from' | translate}}
+      </p>
+    </div>
+    <div class="row mb-3">
+      <skr-select-academic-year
+        class="col-md-5"
+        [usingLocalStorage]="false"
+        (academicYearChanged)="onChangeAcademicYear('from', $event)"
+        [academicYearOnly]="true">
+      </skr-select-academic-year>
+    </div>
+    <div class="row mb-3">
+      <div class="col-md-9">
+        <label class="label">{{ 'other.menu_class_allocation.add.period' | translate }} <span class="text-danger">*</span></label>
+        <div class="row ml-1">
+          <div class="col-md-12">
+            <nb-checkbox (checkedChange)="onCheckPeriod('from', $event); validateDisablePeriod($event);"
+                         *ngIf="periods.from.items.length > 0"
+                         [checked]="validateCheckAllPeriod('from')"
+                         status="basic">{{ 'main.all' | translate }}</nb-checkbox>
+          </div>
+        </div>
+        <div class="row ml-3">
+          <div *ngFor="let period of periods.from.items; let index = index;" class="col-md-3 mt-2">
+            <nb-checkbox (checkedChange)="onCheckPeriod('from', $event, index); validateDisablePeriod($event, index);"
+                         [checked]="period.checked"
+                         status="basic">{{ period.period_name }}</nb-checkbox>
+          </div>
+        </div>
+        <ng-container *ngIf="form.get('from').get('period_ids').invalid && form.get('from').get('period_ids').touched">
+          <small *ngIf="form.get('from').get('period_ids').errors['required']" class="form-text invalid-feedback d-block">
+            {{ 'other.menu_class_allocation.add.period' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+          </small>
+        </ng-container>
+      </div>
+    </div>
+    <div class="row mb-3">
+      <skr-select-school-level-and-location-filtered
+        class="col-md-5"
+        (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation('from', $event)"
+        [academicYear]="form.get('from').get('academic_year').value"
+        [isDisabled]="form.get('from').get('academic_year').invalid"
+        [isMultiplePeriod]="true"
+        [periodIds]="periods.from.period_ids"
+        [usingLocalStorage]="false">
+      </skr-select-school-level-and-location-filtered>
+    </div>
+    <div class="row mb-3">
+      <skr-select-year-level-filtered
+        class="col-md-5"
+        (yearLevelChanged)="onChangeYearLevel('from', $event)"
+        [isMultiplePeriod]="true"
+        [periodIds]="periods.from.period_ids"
+        [isDisabled]="!form.get('from').get('school_level_id').value"
+        [usingLocalStorage]="false"
+        [academicYear]="form.get('from').get('academic_year').value"
+        [all]="true"
+        [schoolLevelId]="form.get('from').get('school_level_id').value"
+        [schoolLocationId]="form.get('from').get('school_location_id').value">
+      </skr-select-year-level-filtered>
+    </div>
+    <div class="row mb-3">
+      <skr-select-class
+        class="col-md-5"
+        (classChanged)="onChangeClass('from', $event)"
+        [isMultiplePeriod]="true"
+        [periodIds]="periods.from.period_ids"
+        [isDisabled]="!form.get('from').get('year_level_id').value"
+        [usingLocalStorage]="false"
+        [academicYear]="form.get('from').get('academic_year').value"
+        [all]="true"
+        [pathwayId]="form.get('from').get('pathway_id').value"
+        [schoolLevelId]="form.get('from').get('school_level_id').value"
+        [schoolLocationId]="form.get('from').get('school_location_id').value"
+        [yearLevelId]="form.get('from').get('year_level_id').value">
+      </skr-select-class>
+    </div>
+
+    <div class="row">
+      <p class="font-weight-bold col-md-12">
+        {{'other.menu_teacher_subject.add_existing.to' | translate}}
+      </p>
+    </div>
+    <div class="row mb-3">
+      <skr-select-academic-year
+        class="col-md-5"
+        [usingLocalStorage]="false"
+        (academicYearChanged)="onChangeAcademicYear('to', $event)"
+        [academicYearOnly]="true">
+      </skr-select-academic-year>
+    </div>
+    <div class="row mb-3">
+      <div class="col-md-9">
+        <label class="label">{{ 'other.menu_class_allocation.add.period' | translate }} <span class="text-danger">*</span></label>
+        <div class="row ml-1">
+          <div class="col-md-12">
+            <nb-checkbox (checkedChange)="onCheckPeriod('to', $event)"
+                         *ngIf="periods.to.items.length > 0"
+                         [checked]="validateCheckAllPeriod('to')"
+                         status="basic" >{{ 'main.all' | translate }}</nb-checkbox>
+          </div>
+        </div>
+        <div class="row ml-3">
+          <div *ngFor="let period of periods.to.items; let index = index;" class="col-md-3 mt-2">
+            <nb-checkbox (checkedChange)="onCheckPeriod('to', $event, index)"
+                         [checked]="period.checked"
+                         status="basic">{{ period.period_name }}</nb-checkbox>
+          </div>
+        </div>
+        <ng-container *ngIf="form.get('to').get('period_ids').invalid && form.get('to').get('period_ids').touched">
+          <small *ngIf="form.get('to').get('period_ids').errors['required']" class="form-text invalid-feedback d-block">
+            {{ 'other.menu_class_allocation.add.period' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+          </small>
+        </ng-container>
+      </div>
+    </div>
+    <div class="row mb-3">
+      <skr-select-school-level-and-location-filtered
+        class="col-md-5"
+        (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation('to', $event)"
+        [isDisabled]="!form.get('to').get('academic_year').value || !form.get('from').get('school_level_id').value"
+        [isMultiplePeriod]="true"
+        [usingLocalStorage]="false"
+        [academicYear]="form.get('to').get('academic_year').value"
+        [periodIds]="periods.to.period_ids">
+      </skr-select-school-level-and-location-filtered>
+    </div>
+    <div class="row mb-3">
+      <skr-select-year-level-filtered
+        class="col-md-5"
+        (yearLevelChanged)="onChangeYearLevel('to', $event)"
+        [isDisabled]="!form.get('to').get('school_level_id').value || !form.get('from').get('year_level_id').value"
+        [usingLocalStorage]="false"
+        [isMultiplePeriod]="true"
+        [periodIds]="periods.to.period_ids"
+        [academicYear]="form.get('to').get('academic_year').value"
+        [all]="true"
+        [schoolLevelId]="form.get('to').get('school_level_id').value"
+        [schoolLocationId]="form.get('to').get('school_location_id').value">
+      </skr-select-year-level-filtered>
+    </div>
+    <div class="row mb-5">
+      <skr-select-class
+        class="col-md-5"
+        [isDisabled]="!form.get('to').get('year_level_id').value || !form.get('from').get('class_id').value"
+        [isMultiplePeriod]="true"
+        (classChanged)="onChangeClass('to', $event)"
+        [periodIds]="periods.to.period_ids"
+        [usingLocalStorage]="false"
+        [academicYear]="form.get('to').get('academic_year').value"
+        [all]="true"
+        [pathwayId]="form.get('to').get('pathway_id').value"
+        [schoolLevelId]="form.get('to').get('school_level_id').value"
+        [schoolLocationId]="form.get('to').get('school_location_id').value"
+        [yearLevelId]="form.get('to').get('year_level_id').value">
+      </skr-select-class>
+
+    </div>
+    <div class="row">
+      <div class="col-md-12">
+        <button nbButton
+                status="warning"
+                size="small"
+                class="mr-3"
+                type="button"
+                [swal]="{
+                  title: 'main.confirmation' | translate,
+                  text: 'other.menu_teacher_subject.add_existing.your_change_will_not_be_saved' | translate,
+                  showCloseButton: true,
+                  showCancelButton: true,
+                  icon: 'warning',
+                  confirmButtonText: 'other.menu_teacher_subject.add_existing.yes' | translate,
+                  cancelButtonText: 'main.cancel' | translate
+                }"
+                (confirm)="onCancel()">
+          {{'other.menu_teacher_subject.add_existing.cancel' | translate}}
+        </button>
+
+        <button nbButton
+                status="primary"
+                size="small"
+                (confirm)="onSubmit()"
+                [disabled]="form.invalid || loading.save"
+                [swal]="{
+                  title: 'main.confirmation' | translate,
+                  text: 'other.menu_teacher_subject.add_existing.are_you_sure_to_add_this_teacher_subject' | translate,
+                  showCloseButton: true,
+                  showCancelButton: true,
+                  icon: 'warning',
+                  confirmButtonText: 'OK' | translate,
+                  cancelButtonText: 'main.cancel' | translate
+                }"
+                [nbSpinner]="loading.save">
+          {{'other.menu_teacher_subject.add_existing.save' | translate}}
+        </button>
+      </div>
+    </div>
+  </nb-card-body>
+</nb-card>

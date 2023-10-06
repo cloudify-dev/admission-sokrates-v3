@@ -1,0 +1,129 @@
+<ng-container>
+  <nb-card [nbSpinner]="loading.init" nbSpinnerSize="giant">
+    <form [formGroup]="form">
+      <nb-card-body>
+        <div class="form-group">
+          <div class="col-md-6 form-group">
+            <label class="label">{{ 'School Name' | translate }}</label>
+            <input  class="form-control" formControlName="school_name" fullWidth nbInput />
+          </div>
+
+          <div class="col-md-6 form-group">
+            <label class="label">{{ 'School Location' | translate }}</label>
+            <input  class="form-control" formControlName="school_location_name" fullWidth nbInput />
+          </div>
+
+          <div class="col-md-6 form-group">
+            <label class="label">{{ 'Academic Year' | translate }}</label>
+            <input  class="form-control" formControlName="academic_year" fullWidth nbInput />
+          </div>
+
+          <div class="col-md-6 form-group">
+            <label class="label">{{ 'Period Name' | translate }}</label>
+            <input  class="form-control" formControlName="period_name" fullWidth nbInput />
+          </div>
+
+          <div class="col-md-6 form-group">
+            <label class="label">{{ 'Module Name' | translate }}</label>
+            <input  class="form-control" formControlName="module_name" fullWidth nbInput />
+          </div>
+
+          <div class="col-md-6 form-group">
+            <label class="label">{{ 'School Level Name' | translate }}</label>
+            <input  class="form-control" formControlName="school_level_name" fullWidth nbInput />
+          </div>
+
+          <div class="col-md-6 form-group">
+            <label class="label">{{ 'Year Level Name' | translate }}</label>
+            <input  class="form-control" formControlName="year_level_name" fullWidth nbInput />
+          </div>
+
+
+          <div class="col-md-6 form-group">
+            <label class="label">{{ 'menu.setting_school_fee.start_date' | translate }}</label>
+            <input
+              nbInput
+              type="text"
+              (keydown)="false"
+              class="form-control"
+              [value]="form.value.date_start_label"
+              autocomplete="off"
+              fullWidth
+              placeholder="{{ 'menu.setting_school_fee.start_date' | translate }}"
+              [nbDatepicker]="startTimePicker"/>
+            <nb-datepicker
+              #startTimePicker
+              (dateChange)="onChangeStartDate($event)"
+              format=" MMM, dd yyyy">
+            </nb-datepicker>
+          </div>
+
+          <div class="col-md-6 form-group">
+            <label class="label">{{ 'menu.setting_school_fee.start_date' | translate }}</label>
+            <input
+              nbInput
+              type="text"
+              (keydown)="false"
+              [value]="form.value.date_end_label"
+              autocomplete="off"
+              fullWidth
+              class="form-control"
+              placeholder="{{ 'menu.setting_school_fee.start_date' | translate }}"
+              [nbDatepicker]="endTimePicker"/>
+            <nb-datepicker
+              #endTimePicker
+              (dateChange)="onChangeEndDate($event)"
+              format=" MMM, dd yyyy">
+            </nb-datepicker>
+          </div>
+
+          <div class="col-md-6  form-group">
+            <label class="label">Start Time <span class="text-danger">*</span></label>
+            <input nbInput
+                   type="text"
+                   fullWidth
+                   [value]="form.value.start_time_label"
+                   placeholder="Pick Start Time"
+                   autocomplete="off"
+                   (keydown)="false"
+                   [nbTimepicker]="startPicker">
+            <nb-timepicker
+              #startPicker
+              (onSelectTime)="onChangeStartTime($event)"
+              timeFormat="HH:mm"></nb-timepicker>
+          </div>
+
+          <div class="col-md-6  form-group">
+            <label class="label">End Time <span class="text-danger">*</span></label>
+            <input nbInput
+                   type="text"
+                   fullWidth
+                   [value]="form.value.end_time_label"
+                   placeholder="Pick End Time"
+                   autocomplete="off"
+                   (keydown)="false"
+                   [nbTimepicker]="endPicker">
+            <nb-timepicker
+              #endPicker
+              (onSelectTime)="onChangeEndTime($event)"
+              timeFormat="HH:mm"></nb-timepicker>
+          </div>
+
+          <div class="col-md-6  form-group">
+            <button [disabled]="loading.save"
+                    class="mr-3"
+                    nbButton
+                    routerLink="../../"
+                    status="warning">{{ 'main.cancel' | translate }}</button>
+            <button (click)="onClickEdit()" [disabled]="loading.init || loading.save || form.invalid"
+                    [nbSpinner]="loading.init || loading.save"
+                    nbButton
+                    status="success">{{ 'main.save' | translate }}</button>
+          </div>
+
+        </div>
+
+      </nb-card-body>
+    </form>
+  </nb-card>
+</ng-container>

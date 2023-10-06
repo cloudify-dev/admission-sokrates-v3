@@ -1,0 +1,155 @@
+<div class="w-100 d-flex justify-content-between mb-2">
+  <div>
+    <label class="font-weight-bold">{{ title }}</label>
+  </div>
+  <div>
+    <ng-container *ngIf="!loading.competency_update; else competencyUpdateTemplate">
+      <button (click)="changeMode('edit',true)" *ngIf="!mode.edit" nbButton
+              size="small" status="warning">
+        EDIT
+      </button>
+      <button (click)="changeMode('edit', false)" *ngIf="mode.edit" class="mr-2" nbButton
+              size="small" status="warning">
+        CANCEL
+      </button>
+      <button (click)="onSave()" *ngIf="mode.edit" nbButton
+              size="small" status="primary">
+        SAVE
+      </button>
+    </ng-container>
+    <ng-template #competencyUpdateTemplate>
+      <button [disabled]="true"
+              [nbSpinner]="loading.competency_update"
+              nbButton
+              nbSpinnerStatus="primary"
+              size="small"
+              status="primary">
+        SAVING
+      </button>
+    </ng-template>
+  </div>
+</div>
+<div class="table-responsive w-100 d-block border border-dark">
+  <table [ngClass]="{'mode-edit-table': mode.edit}" class="table table-bordered table-sm text-center">
+    <tbody>
+    <ng-container *ngFor="let item of competency | keyvalue">
+      <tr>
+        <ng-container *ngFor="let competency of item.value; trackBy:trackByCompetencyId">
+          <td
+            (click)="showPopUpEdit(competency)"
+            [colSpan]="competency.colspan"
+            [ngClass]="{'competency-lowest': competency.has_child === false, 'mode-edit-td': competencyIdObject[competency.competency_id]?.mode_edit}"
+            [rowSpan]="competency.rowspan">
+            <ng-container
+              [ngTemplateOutletContext]="{'competency': competency}"
+              [ngTemplateOutlet]="!competencyIdObject[competency.competency_id]?.mode_edit ? modeShowTemplate : modeEditTemplate">
+            </ng-container>
+          </td>
+        </ng-container>
+      </tr>
+    </ng-container>
+    </tbody>
+  </table>
+</div>
+
+<ng-template #modeShowTemplate let-competency="competency">
+  <div class="ellipsis">
+    <span>{{ competency.competency_name }}</span>
+    <hr>
+    <small>Description: {{ competency.competency_description }}</small><br>
+    <small>Weight: {{ competency.competency_weight }}</small><br>
+    <ng-container *ngIf="competency.has_child !== false">
+      <small>Calculation: {{ competency.competency_calculation }}</small><br>
+    </ng-container>
+    <small>Min Score: {{ competency.competency_min_score }}</small><br>
+    <small>Max Score: {{ competency.competency_max_score }}</small><br>
+  </div>
+</ng-template>
+
+<ng-template #modeEditTemplate let-competency="competency">
+  <div class="col-12 d-flex justify-content-center align-items-center flex-column">
+    <div class="p-2 m-4 text-left" style="max-width: 18em">
+      <button (click)="competencyAdd(competency, 'top')" class="competency-add-top" nbButton
+              nbTooltip="Add new competency (upper level)"
+              size="small">+
+      </button>
+      <button (click)="competencyAdd(competency, 'right')" class="competency-add-right" nbButton
+              nbTooltip="Add new competency (same level)"
+              size="small">+
+      </button>
+      <button (click)="competencyAdd(competency, 'bottom')" class="competency-add-bottom" nbButton
+              nbTooltip="Add new competency (lower level)"
+              size="small">+
+      </button>
+      <button (click)="competencyRemove(competency.competency_id)" class="competency-remove" nbButton
+              nbTooltip="Remove competency" size="small"
+              status="danger">x
+      </button>
+      <ng-container *ngIf="competencyIdObject[competency?.competency_id]?.form">
+        <ng-container [formGroup]="competencyIdObject[competency?.competency_id]?.form">
+          <div class="form-group mb-0">
+            <label class="label small">Name</label>
+            <input [status]="competencyIdObject[competency.competency_id]?.form.controls['competency_name'].valid ? 'basic' : 'danger'" class="form-control"
+                   formControlName="competency_name"
+                   fullWidth
+                   nbInput
+                   placeholder="Name"
+                   size="small"
+                   type="text">
+          </div>
+          <div class="form-group mb-0">
+            <label class="label small">Description</label>
+            <textarea class="form-control" formControlName="competency_description"
+                      fullWidth
+                      nbInput
+                      placeholder="Description"
+                      size="small">
+        </textarea>
+          </div>
+          <div class="form-group mb-0">
+            <label class="label small">Calculation</label>
+            <ng-select [items]="list.competency_calculations"
+                       formControlName="competency_calculation"
+                       placeholder="Calculation">
+            </ng-select>
+          </div>
+          <div class="form-group mb-0">
+            <label class="label small">Weight</label>
+            <input [status]="competencyIdObject[competency.competency_id]?.form.controls['competency_weight'].valid ? 'basic' : 'danger'" class="form-control" formControlName="competency_weight"
+                   fullWidth
+                   nbInput
+                   placeholder="Weight"
+                   step="0.1"
+                   type="number">
+          </div>
+          <div class="form-group mb-0">
+            <label class="label small">Min Score</label>
+            <input [status]="competencyIdObject[competency.competency_id]?.form.controls['competency_min_score'].valid ? 'basic' : 'danger'" class="form-control" formControlName="competency_min_score"
+                   fullWidth
+                   nbInput
+                   placeholder="Min Score"
+                   type="number">
+          </div>
+          <div class="form-group mb-0">
+            <label class="label small">Max Score</label>
+            <input [status]="competencyIdObject[competency.competency_id]?.form.controls['competency_max_score'].valid ? 'basic' : 'danger'" class="form-control" formControlName="competency_max_score"
+                   fullWidth
+                   nbInput
+                   placeholder="Max Score"
+                   type="number">
+          </div>
+          <div class="d-flex justify-content-between mt-2">
+            <button (click)="$event.stopPropagation();cancelEditCompetency(competency)" nbButton size="small"
+                    status="basic">CANCEL
+            </button>
+            <button (click)="$event.stopPropagation();saveEditCompetency(competency)" [disabled]="competencyIdObject[competency?.competency_id]?.form.invalid" nbButton
+                    size="small"
+                    status="primary">
+              SAVE
+            </button>
+          </div>
+        </ng-container>
+      </ng-container>
+    </div>
+  </div>
+</ng-template>

@@ -1,0 +1,127 @@
+<nb-card>
+  <nb-card-body>
+    <button nbButton routerLink="../product" status="warning" style="margin-bottom: '1%'">Back</button>
+
+    <div class="row">
+      <div class="col-12 col-md-8">
+        <h3><b>{{ 'menu.store.school_store.uniform' | translate }}</b></h3>
+      </div>
+      <div class="col-12 col-md-4">
+        <nb-form-field>
+          <input
+            fullWidth
+            nbInput
+            type="text"
+            fieldSize="medium"
+            [placeholder]="'main.search' | translate"
+          />
+          <button nbSuffix nbButton ghost>
+            <nb-icon icon="search-outline" pack="eva"></nb-icon>
+          </button>
+        </nb-form-field>
+      </div>
+    </div>
+
+    <div style="overflow-y: scroll;">
+      <div style="max-height: 40rem">
+        <ng-container *ngFor="let uniform of rows; let i = index">
+
+          <div class="row" style="position: relative">
+
+            <div class="col-12 col-md-3" *ngIf="!!uniform.attachment && uniform.attachment">
+              <img class="w-100 cursor-pointer" [src]="uniform.attachment">
+            </div>
+            <div class="col-12 col-md-3 form-group" *ngIf="!uniform.attachment">
+              <div class="text-center mt-5" style="color: grey;">
+                <div style="font-size: 1.5vw">{{ 'NO_IMAGE' | translate }}</div>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6 form-group">
+              <div class="product-title">
+                <b>{{ uniform.product_name }}</b>
+              </div>
+              <div class="table-list-wrapper">
+                <table class="table table-list table-uniform">
+                  <thead>
+                  <tr>
+                    <th [colSpan]="uniform.uniform_sizes !== null ? (uniform.uniform_sizes.length + 1) : 1">Uniform Measurement & Price List</th>
+                  </tr>
+                  </thead>
+                  <tbody>
+                  <tr>
+                    <td class="text-center font-weight-bold">Size</td>
+                    <ng-container *ngFor="let sizePrice of uniform.uniform_sizes; let i = index">
+                      <td class="text-center">
+                        <div><b>{{ sizePrice.size.toUpperCase() }}</b></div>
+                        <div>{{ sizePrice.size_in_number }}</div>
+                      </td>
+                    </ng-container>
+                  </tr>
+                  <ng-container *ngFor="let sizeMeasurement of uniform.measurement_categories; let i = index">
+                    <tr>
+                      <td class="text-center">{{ sizeMeasurement.measurement_category }}</td>
+                      <ng-container *ngFor="let size of sizeMeasurement.sizes; let j = index">
+                        <td class="text-center">{{ size.measurement_in_number }}</td>
+                      </ng-container>
+                    </tr>
+                  </ng-container>
+                  <tr>
+                    <td class="text-center font-weight-bold">Price</td>
+                    <ng-container *ngFor="let sizePrice of uniform.uniform_sizes; let i = index">
+                      <td class="text-center">
+                        <div class="font-weight-bold" style="color: #be0000;">{{ sizePrice.price | currency:'Rp. ':true:'1.0': 'id-ID' }}</div>
+                      </td>
+                    </ng-container>
+                  </tr>
+                  </tbody>
+                </table>
+                <div class="text-danger">
+                  <small>*All measurement sizes are in centimetre (cm)</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-3 form-group">
+              <div class="row">
+                <div class="col-12">
+                  <div class="row">
+                    <div class="col-12 text-center">{{ 'CHOOSE_SIZE' | translate }}</div>
+
+                    <ng-container *ngFor="let sizePrice of uniform.uniform_sizes; let j = index">
+                      <div class="col-6 col-md-4 mt-3 text-center">
+                        <button nbButton class="btn button-sokrates btn-size"
+                                [disabled]="uniform.size_chosen || uniform.loading"
+                                (click)="onClickUniformSize(i, j)"
+                                [style]="sizePrice.chosen ? 'background-color: black; color: white;' : 'background-color: #eaeaea; color: black;'">
+                          {{ sizePrice.size.toUpperCase() }}
+                        </button>
+                      </div>
+                    </ng-container>
+                  </div>
+
+                  <div class="row text-right">
+                    <div class="col-12 mt-3">
+                      <span for="quantity" class="quantity"><b>Qty</b></span>
+                      <input class="input-quantity" nbInput [(ngModel)]="rows[i].quantity" style="margin-right: 1%">
+                      <button nbButton status="success" (click)="addToCart(i)">
+                        {{ 'ADD_TO_CART' | translate }}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="row">
+                    <div class="col mt-3  text-center">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+          <hr>
+        </ng-container>
+      </div>
+    </div>
+  </nb-card-body>
+</nb-card>

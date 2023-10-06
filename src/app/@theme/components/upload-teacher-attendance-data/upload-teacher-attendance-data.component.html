@@ -1,0 +1,82 @@
+<div class="modal-content">
+    <div class="modal-header">
+        <button (click)="close()" aria-label="Close" class="close" type="button">
+          <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <div class="row">
+          <div class="col-md-3">
+            <skr-select-academic-year
+              (academicYearChanged)="onChangeAcademicYear($event)"
+              [all]="true">
+            </skr-select-academic-year>
+          </div>
+          <div class="col-md-3">
+            <skr-select-school-level-and-location-filtered
+              (schoolLevelAndLocationChanged)="onChangeSchoolLevelRelation($event)"
+              [isDisabled]="!academicYear"
+              [academicYear]="academicYear"
+              [all]="false">
+            </skr-select-school-level-and-location-filtered>
+          </div>
+        </div>
+        <br>
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                      <label class="font-weight-bold font-italic text-danger">
+                        (*)&nbsp;required
+                      </label>
+                      <br>
+                      <label class="font-weight-bold font-italic text-success">
+                        (*)&nbsp;not required
+                      </label>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="float-right">
+                            <button
+                              type="button"
+                              class="btn btn-sokrates btn-success ml-1"
+                              (click)="onAddRow()">
+                              Add Row
+                            </button>
+                            <button
+                              *ngIf="teacherAttendanceDataTable.length > 1"
+                              type="button"
+                              class="btn btn-sokrates btn-danger ml-1"
+                              (click)="onRemoveRow()">
+                              Remove Row
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="row" style="padding-top: 10px;">
+                    <div class="col-md-12">
+<!--                        <hot-table [data]="teacherAttendanceDataTable"-->
+<!--                                   [colHeaders]="teacherAttendanceTableColHeaders"-->
+<!--                                   [columns]="teacherAttendanceTableColumns"-->
+<!--                                   [options]="teacherAttendanceTableOptions"-->
+<!--                                   (afterChange)="afterChangeTeacherAttendance($event)">-->
+<!--                        </hot-table>-->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <div class="mt-3">
+          <button
+            type="button"
+            class="float-right btn btn-sokrates btn-success ml-1"
+            (click)="onSubmit()"
+            [disabled]="loading">
+            <ng-container *ngIf="loading">
+              <i class='fa fa-circle-o-notch fa-spin'></i>
+            </ng-container>
+            &nbsp;Upload Data
+          </button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,409 @@
+<ng-container *ngIf="authService.userPermission[permissions.view]">
+  <nb-card>
+    <nb-card-body>
+      <div class="row">
+        <div class="col">
+          <ng-container *ngIf="authService.userPermission[permissions.add]">
+            <button nbButton
+                    class="mr-3"
+                    routerLink="./add"
+                    status="success">{{'main.add' | translate}} Data</button>
+          </ng-container>
+<!--          <button nbButton-->
+<!--                  class="mr-3"-->
+<!--                  (click)="exportPdf()"-->
+<!--                  status="success">-->
+<!--            {{'other.event_calendar.list.export_to_pdf' | translate}}-->
+<!--          </button>-->
+          <ng-container *ngIf="authService.userPermission[permissions.edit]">
+            <button (click)="onUploadData()" [disabled]="!form.get('school_level_id').value"
+                    nbButton
+                    status="success">
+              {{'other.event_calendar.list.edit_event_calendar' | translate}}
+            </button>
+          </ng-container>
+        </div>
+      </div>
+      <div class="row mt-3">
+        <div class="col-md-3">
+          <skr-select-academic-year
+            [placeholder]="'All Academic Year'"
+            (academicYearChanged)="onChangeAcademicYear($event)"
+            [all]="true">
+          </skr-select-academic-year>
+        </div>
+        <div class="col-md-3">
+          <skr-select-school-level-and-location-filtered
+            [placeholder]="'All School Level'"
+            [academicYear]="form.value.academic_year"
+            [periodId]="form.value.period_id"
+            [usingLocalStorage]="false"
+            [isDisabled]="!form.value.academic_year || !form.value.period_id"
+            (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+            [all]="true">
+          </skr-select-school-level-and-location-filtered>
+        </div>
+        <div class="col-md-3">
+          <skr-select-year-level-filtered
+            [placeholder]="'All Year Level'"
+            [academicYear]="form.value.academic_year"
+            [periodId]="form.value.period_id"
+            [usingLocalStorage]="false"
+            [schoolLevelId]="form.value.school_level_id"
+            [schoolLocationId]="form.value.school_location_id"
+            [isDisabled]="!form.value.school_location_id || !form.value.school_level_id || !form.value.academic_year"
+            (yearLevelChanged)="onChangeYearLevel($event)"
+            [all]="true">
+          </skr-select-year-level-filtered>
+        </div>
+      </div>
+      <div class="row mt-3">
+        <div class="col">
+          <ngx-datatable
+            #tableEventCalendarList
+            class="material expandable"
+            [rows]="rows"
+            [footerHeight]="40"
+            [loadingIndicator]="loading.table > 0"
+            [headerHeight]="40"
+            [scrollbarV]="true"
+            columnMode="force"
+            [rowHeight]="40"
+            [externalPaging]="true"
+            [externalSorting]="true"
+            (page)="setPage($event)"
+            [sorts]="pageParam.sorts"
+            (sort)="setPageSort($event)"
+            [sortType]="sortType.multi"
+            [count]="pageParam.total_elements">
+
+            <ngx-datatable-column name="{{'other.event_calendar.list.school' | translate}}"
+                                  prop="school_name"
+                                  [flexGrow]="1"
+                                  [sortable]="true"
+                                  canAutoResize="true">
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{ value }}
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column name="{{'other.event_calendar.list.location' | translate}}"
+                                  prop="school_location_name"
+                                  [flexGrow]="1"
+                                  [sortable]="true"
+                                  canAutoResize="true">
+
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{value}}
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column name="{{'other.event_calendar.list.year_level' | translate}}"
+                                  prop="year_level_name"
+                                  [flexGrow]="1"
+                                  [sortable]="true"
+                                  canAutoResize="true">
+
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{value}}
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column name="{{'other.event_calendar.list.event_calendar' | translate}}"
+                                  prop=""
+                                  [flexGrow]="1"
+                                  [sortable]="true"
+                                  canAutoResize="true">
+
+              <ng-template let-row="row" ngx-datatable-cell-template>
+                <ng-container *ngIf="row.event_start_date === row.event_end_date">
+                  {{ row.event_start_date }}
+                </ng-container>
+                <ng-container *ngIf="row.event_start_date !== row.event_end_date">
+                  {{ row.event_start_date }} - {{ row.event_end_date }}
+                </ng-container>
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column name="{{'other.event_calendar.list.event_name' | translate}}"
+                                  prop="event_name"
+                                  [flexGrow]="1"
+                                  [sortable]="true"
+                                  canAutoResize="true">
+
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{value}}
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column name="{{'other.event_calendar.list.participant' | translate}}"
+                                  prop="participant"
+                                  [flexGrow]="1"
+                                  [sortable]="false"
+                                  canAutoResize="true">
+
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{value}}
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column name="{{'other.event_calendar.list.description' | translate}}"
+                                  prop="event_description"
+                                  [flexGrow]="1"
+                                  [sortable]="true"
+                                  canAutoResize="true">
+
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{value}}
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column name="{{'other.event_calendar.list.school_attendance' | translate}}"
+                                  prop="is_school_attendance"
+                                  [flexGrow]="1"
+                                  [sortable]="false"
+                                  canAutoResize="true">
+
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{ value === true ? 'Required' : 'Not Required'}}
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column name="{{'other.event_calendar.list.excul_attendance' | translate}}"
+                                  prop="is_excul_attendance"
+                                  [flexGrow]="1"
+                                  [sortable]="false"
+                                  canAutoResize="true">
+
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{ value === true ? 'Required' : 'Not Required'}}
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column name="{{'main.action' | translate}}"
+                                  [flexGrow]="1"
+                                  prop="sk"
+                                  width="50"
+                                  [sortable]="false">
+              <ng-template let-index="rowIndex" let-value="value" ngx-datatable-cell-template>
+                <div>
+                  <ng-container *ngIf="authService.userPermission[permissions.edit]">
+                    <button nbButton
+                            status="warning"
+                            size="small"
+                            class="mr-2"
+                            (click)="onClickEdit(index)">
+                      {{'main.edit' | translate}}
+                    </button>
+                  </ng-container>
+                  <ng-container *ngIf="authService.userPermission[permissions.delete]">
+                    <button nbButton
+                            status="danger"
+                            size="small"
+                            (confirm)="onClickDelete(index)"
+                            [swal]="{
+                              title: 'main.confirmation' | translate,
+                              text: 'main.you_wont_be_able_to_revert_this' | translate,
+                              showCloseButton: true,
+                              showCancelButton: true,
+                              icon: 'warning',
+                              confirmButtonText: 'OK' | translate,
+                              cancelButtonText: 'main.cancel' | translate
+                            }"
+                            [nbSpinner]="!!loading.delete[index]">
+                      {{'main.delete' | translate}}
+                    </button>
+                  </ng-container>
+                </div>
+              </ng-template>
+            </ngx-datatable-column>
+          </ngx-datatable>
+        </div>
+      </div>
+
+      <div class="row mt-5">
+        <div class="col-md-6" [nbSpinner]="loading.calendar" nbSpinnerSize="giant">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="btn-group">
+                <button nbButton
+                        mwlCalendarPreviousView
+                        size="small"
+                        [view]="view"
+                        [(viewDate)]="viewDate"
+                        (viewDateChange)="closeOpenMonthViewDay()"
+                        status="primary">
+                  {{'main.prev' | translate}}
+                </button>
+                <button nbButton
+                        mwlCalendarToday
+                        size="small"
+                        [(viewDate)]="viewDate"
+                        status="success">
+                  {{'other.event_calendar.list.today' | translate}}
+                </button>
+                <button nbButton
+                        mwlCalendarNextView
+                        status="primary"
+                        [view]="view"
+                        [(viewDate)]="viewDate"
+                        (viewDateChange)="closeOpenMonthViewDay()"
+                        size="small">
+                  {{'main.next' | translate}}
+                </button>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <h3>{{viewDate | calendarDate:(view + 'ViewTitle'):'en'}}</h3>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col">
+              <mwl-calendar-month-view
+                [viewDate]="viewDate"
+                [events]="events"
+                (dayClicked)="onClickDay($event.day)"
+                (eventClicked)="handleEvent('Clicked', $event.event)"
+                (eventTimesChanged)="eventTimesChanged($event)"
+                [refresh]="refresh">
+
+              </mwl-calendar-month-view>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <ng-container *ngIf="!hide.detail">
+            <div class="table-responsive">
+              <table class="table table-bordered table-hover">
+                <thead>
+                <tr class="text-center bg-dark text-white font-weight-bold">
+                  <th>{{'other.event_calendar.list.start' | translate}}</th>
+                  <th>{{'other.event_calendar.list.end' | translate}}</th>
+                  <th>{{'other.event_calendar.list.name' | translate}}</th>
+                  <th>{{'other.event_calendar.list.category' | translate}}</th>
+                  <th>{{'other.event_calendar.list.year_level' | translate}}</th>
+                </tr>
+                </thead>
+                <tbody *ngFor="let data of dayEvents; let index = index">
+                <tr (click)="onClickDetailRow(index)" class="cursor-pointer">
+                  <td>{{data.event_start_date}}</td>
+                  <td>{{data.event_end_date}}</td>
+                  <td>{{data.event_name}}</td>
+                  <td>{{data.event_category_name}}</td>
+                  <td>{{data.year_level_name}}</td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+            <ng-container *ngIf="hide.selected">
+              <div>
+                <table class="table table-bordered">
+                  <thead>
+                  <tr>
+                    <th class="bg-dark text-center text-white font-weight-bold">{{'other.event_calendar.list.event_selected' | translate}}</th>
+                  </tr>
+                  </thead>
+                  <tbody>
+                  <tr>
+                    <td>
+                      <div class="row">
+                        <div class="col-md-3">
+                          <span>{{'other.event_calendar.list.name' | translate}}</span>
+                        </div>
+                        <div class="col-md-9">
+                          <span class="font-weight-bold">{{selectedData.event_name}}</span>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="col-md-3">
+                          <span>{{'other.event_calendar.list.date' | translate}}</span>
+                        </div>
+                        <div class="col-md-9">
+                          <span class="font-weight-bold">{{selectedData.event_calendar}}</span>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="col-md-3">
+                          <span>{{'other.event_calendar.list.category' | translate}}</span>
+                        </div>
+                        <div class="col-md-9">
+                          <span class="font-weight-bold">{{selectedData.event_category_name}}</span>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="col-md-3">
+                          <span>{{'Detail' | translate}}</span>
+                        </div>
+                        <div class="col-md-9">
+                          <span class="font-weight-bold">{{selectedData.event_description}}</span>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="col-md-3">
+                          <span>{{'other.event_calendar.list.school_level' | translate}}</span>
+                        </div>
+                        <div class="col-md-9">
+                          <span class="font-weight-bold">{{selectedData.school_level_name}}</span>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="col-md-3">
+                          <span>{{'other.event_calendar.list.year_level' | translate}}</span>
+                        </div>
+                        <div class="col-md-9">
+                          <span class="font-weight-bold">{{selectedData.year_level_name}}</span>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="col-md-3">
+                          <span>{{'other.event_calendar.list.school_name' | translate}}</span>
+                        </div>
+                        <div class="col-md-9">
+                          <span class="font-weight-bold">{{selectedData.school_name}}</span>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="col-md-3">
+                          <span>{{'other.event_calendar.list.location' | translate}}</span>
+                        </div>
+                        <div class="col-md-9">
+                          <span class="font-weight-bold">{{selectedData.school_location_name}}</span>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="col-md-3">
+                          <span>{{'other.event_calendar.list.participant' | translate}}</span>
+                        </div>
+                        <div class="col-md-9">
+                          <span class="font-weight-bold">{{selectedData.participant}}</span>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="col-md-3">
+                          <span>{{'other.event_calendar.list.school_attendance' | translate}}</span>
+                        </div>
+                        <div class="col-md-9">
+                          <span class="font-weight-bold">{{selectedData.is_school_attendance}}</span>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="col-md-3">
+                          <span>{{'other.event_calendar.list.excul_attendance' | translate}}</span>
+                        </div>
+                        <div class="col-md-9">
+                          <span class="font-weight-bold">{{selectedData.is_excul_attendance}}</span>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                  </tbody>
+                </table>
+              </div>
+            </ng-container>
+          </ng-container>
+        </div>
+      </div>
+    </nb-card-body>
+  </nb-card>
+</ng-container>
+

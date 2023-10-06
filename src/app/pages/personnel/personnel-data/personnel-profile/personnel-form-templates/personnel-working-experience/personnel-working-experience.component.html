@@ -1,0 +1,60 @@
+<nb-alert *ngIf="error"
+          status="danger"
+          [closable]="false"
+          [textContent]="error">
+</nb-alert>
+
+
+
+<nb-card>
+  <nb-card-body>
+    <div class="col-md-9 pl-0 pr-0 justify-content-between">
+      <button nbButton status="success"
+              size="small" class="mr-2 mb-3" (click)="add()">
+        {{ "menu.personnel.add" | translate }}
+      </button>
+
+      <button [hidden]="(!PersonnelExperiences?.length)"
+              nbButton status="success"
+              size="small" class="mr-1 mb-3" (click)="edit()">
+        {{ "menu.personnel.edit" | translate }}
+      </button>
+
+    </div>
+
+
+    <div *ngFor="let item of PersonnelExperiences; let i = index">
+      <div class="row" style="padding:20px;">
+        <div class="col-md-9">
+          <label for=""><b>{{'menu.personnel.working_experience' | translate}} - {{i + 1}}</b></label>
+        </div>
+      </div>
+
+      <div class="row personnel-profile-information-data">
+        <div class="col-md-2 personnel-profile-label">{{'menu.personnel.employer_name' | translate}}</div>
+        <div class="col-md-9">{{item?.employer_name || '-'}}</div>
+      </div>
+
+      <div class="row personnel-profile-information-data">
+        <div class="col-md-2 personnel-profile-label">{{'menu.personnel.position' | translate}}</div>
+        <div class="col-md-9">{{item?.position || '-'}}</div>
+      </div>
+
+      <div class="row personnel-profile-information-data">
+        <div class="col-md-2 personnel-profile-label">{{'menu.personnel.location' | translate}}</div>
+        <div class="col-md-9">{{item?.location || '-'}}</div>
+      </div>
+
+      <div class="row personnel-profile-information-data">
+        <div class="col-md-2 personnel-profile-label">{{'menu.personnel.working_period' | translate}}</div>
+        <div class="col-md-9">{{item?.working_period_from  | date:'longDate'  || '-'}} - {{item?.working_period_to  | date:'longDate'  || '-'}}</div>
+      </div>
+
+      <div class="row personnel-profile-information-data">
+        <div class="col-md-2 personnel-profile-label">{{'menu.personnel.description' | translate}}</div>
+        <div class="col-md-9">{{item.description || '-'}}</div>
+      </div>
+    </div>
+
+  </nb-card-body>
+</nb-card>

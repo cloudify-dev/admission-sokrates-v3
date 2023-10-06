@@ -1,0 +1,205 @@
+<nb-card>
+  <nb-card-body>
+    <div class="row">
+      <div class="col-3">
+        <ng-select
+          (change)="showForm()"
+          [formControl]="selectForm"
+          [items]="data"
+          bindLabel="option_name"
+          bindValue="option_id"
+          placeholder="{{ 'menu.school_gallery.select_menu' | translate }}">
+        </ng-select>
+      </div>
+    </div>
+    <br>
+    <div *ngIf="showPhoto">
+      <div class="row">
+        <div class="col">
+          <button (click)="onCLickAddAlbum()" class="mr-4" nbButton size="small" status="success">{{ 'menu.school_gallery.add_photo' | translate }}</button>
+          <!--          <button nbButton status="success" size="small" class="mr-4" (click)="onCLickExpiredAlbum()">{{ 'menu.school_gallery.view_expired_album' | translate }}</button>-->
+          <!--          <button nbButton status="success" size="small" class="mr-4" (click)="onCLickUnpublishAlbum()">{{ 'menu.school_gallery.view_unpublished_album' | translate }}</button>-->
+        </div>
+        <div class="col-md-3 justify-content-end">
+          <nb-form-field>
+            <input
+              fullWidth
+              nbInput
+              type="text"
+              [formControl]="searchAlbum"
+              [placeholder]="'main.search' | translate"
+              fieldSize="medium"
+            />
+            <button ghost nbButton nbSuffix>
+              <nb-icon icon="search-outline" pack="eva"></nb-icon>
+            </button>
+          </nb-form-field>
+        </div>
+      </div>
+
+      <ngx-datatable
+        #tableAlbum
+        (page)="setPageAlbum($event)"
+        (sort)="setPageSortAlbum($event)"
+        [columnMode]='"force"'
+        [count]="pageParam.total_elements"
+        [externalPaging]="true"
+        [externalSorting]="true"
+        [footerHeight]="40"
+        [headerHeight]="40"
+        [loadingIndicator]="loading.get_album_list > 0"
+        [rowHeight]="100"
+        [rows]="albumList"
+        [scrollbarV]="true"
+        [sorts]="this.pageParam.sorts"
+        class="material expandable"
+        columnMode="force">
+
+        <ngx-datatable-column [flexGrow]="1" [sortable]="false" canAutoResize="true" name="{{ 'menu.school_gallery.album' | translate }}" prop="gallery_album_id">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <ng-container *ngFor="let newRow of albumList">
+              <ng-container *ngIf="newRow?.gallery_album_id === value">
+                <img class="media-object" src='{{ newRow.thumbnail_photo_pathfile }}' style="object-fit: cover; height: 124px; width: 124px;">
+              </ng-container>
+            </ng-container>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [flexGrow]="1" [sortable]="false" canAutoResize="true" name="{{ 'menu.school_gallery.album_detail' | translate }}" prop="gallery_album_id">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <ng-container *ngFor="let newRow of albumList">
+              <ng-container *ngIf="newRow?.gallery_album_id === value">
+                <b>{{ newRow.album_name }}</b><br>
+                {{ newRow.total_photo }} {{'menu.school_gallery.total_photo' | translate}}<br>
+                {{ newRow.created_at }}<br>
+                {{ newRow.album_description}}
+              </ng-container>
+            </ng-container>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [flexGrow]="1" [sortable]="true" canAutoResize="true" name="{{ 'menu.school_gallery.published_on_dashboard' | translate }}" prop="dashboard_publish_date">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{ value | date: 'dd MMMM YYYY'}}
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [flexGrow]="1" [sortable]="true" canAutoResize="true" name="{{ 'menu.school_gallery.published_on_photo_gallery' | translate }}" prop="gallery_publish_date">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{ value | date: 'dd MMMM YYYY'}}
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [flexGrow]="1" [sortable]="true" [width]="30" canAutoResize="true" name="{{ 'menu.school_gallery.status' | translate }}" prop="status">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <div *ngIf="value === '2'">
+              <button [nbSpinner]="loading.delete[value]" nbButton status="warning">{{ 'menu.school_gallery.unpublished' | translate }}</button>
+            </div>
+            <div *ngIf="value === '1'">
+              <button [nbSpinner]="loading.delete[value]" nbButton status="success">{{ 'menu.school_gallery.published' | translate }}</button>
+            </div>
+            <div *ngIf="value === '3'">
+              <button [nbSpinner]="loading.delete[value]" nbButton status="danger">{{ 'menu.school_gallery.expired' | translate }}</button>
+            </div>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [flexGrow]="1" [sortable]="false" canAutoResize="true" name="{{ 'menu.school_gallery.action' | translate }}" prop="gallery_album_id">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <div>
+              <button (click)="onClickEditAlbum(value)" class="mr-3" nbButton status="warning">{{ 'main.edit' | translate }}</button>
+              <button (click)="onClickDeleteAlbum(value)" [nbSpinner]="loading.delete[value]" nbButton status="danger">{{ 'main.delete' | translate }}</button>
+            </div>
+          </ng-template>
+        </ngx-datatable-column>
+      </ngx-datatable>
+    </div>
+
+    <div *ngIf="showNewsletter">
+      <div class="row">
+        <div class="col">
+          <button (click)="onCLickAddNewsletter()" class="mr-4" nbButton size="small" status="success">{{ 'menu.school_gallery.add_newsletter.add_newsletter' | translate }}</button>
+          <!--          <button nbButton status="success" size="small" class="mr-4" (click)="onCLickExpiredNewsletter()">{{ 'menu.school_gallery.view_expired_newsletter' | translate }}</button>-->
+          <!--          <button nbButton status="success" size="small" class="mr-4" (click)="onCLickUnpublishNewsletter()">{{ 'menu.school_gallery.view_unpublished_newsletter' | translate }}</button>-->
+        </div>
+        <div class="col-md-3 justify-content-end">
+          <nb-form-field>
+            <input
+              fullWidth
+              nbInput
+              type="text"
+              [formControl]="searchAlbum"
+              [placeholder]="'main.search' | translate"
+              fieldSize="medium"
+            />
+            <button ghost nbButton nbSuffix>
+              <nb-icon icon="search-outline" pack="eva"></nb-icon>
+            </button>
+          </nb-form-field>
+        </div>
+      </div>
+
+      <ngx-datatable
+        #tableNewsletter
+        (page)="setPageNewsletter($event)"
+        (sort)="setPageSortNewsletter($event)"
+        [columnMode]='"force"'
+        [count]="pageParam.total_elements"
+        [externalPaging]="true"
+        [externalSorting]="true"
+        [footerHeight]="40"
+        [headerHeight]="40"
+        [loadingIndicator]="loading.get_newsletter_list > 0"
+        [rowHeight]="50"
+        [rows]="newsletterList"
+        [scrollbarV]="true"
+        [sorts]="this.pageParam.sorts"
+        class="material expandable"
+        columnMode="force">
+
+        <ngx-datatable-column [flexGrow]="1" [sortable]="false" canAutoResize="true" name="{{ 'menu.school_gallery.newsletter' | translate }}" prop="gallery_newsletter_id">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <ng-container *ngFor="let newRow of newsletterList">
+              <ng-container *ngIf="newRow?.gallery_newsletter_id === value">
+                <label class="label">{{ newRow.newsletters_title }}</label><br>
+                {{ newRow.created_at }}
+              </ng-container>
+            </ng-container>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [flexGrow]="1" [sortable]="true" canAutoResize="true" name="{{ 'menu.school_gallery.publish_date' | translate }}" prop="publish_date">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{ value | date: 'dd MMMM YYYY'}}
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [flexGrow]="1" [sortable]="true" [width]="30" canAutoResize="true" name="{{ 'menu.school_gallery.status' | translate }}" prop="status">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <div *ngIf="value === '2'">
+              <button [nbSpinner]="loading.delete[value]" nbButton status="warning">{{ 'menu.school_gallery.unpublished' | translate }}</button>
+            </div>
+            <div *ngIf="value === '1'">
+              <button [nbSpinner]="loading.delete[value]" nbButton status="success">{{ 'menu.school_gallery.published' | translate }}</button>
+            </div>
+            <div *ngIf="value === '3'">
+              <button [nbSpinner]="loading.delete[value]" nbButton status="danger">{{ 'menu.school_gallery.expired' | translate }}</button>
+            </div>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [flexGrow]="1" [sortable]="false" canAutoResize="true" name="{{ 'menu.school_gallery.action' | translate }}" prop="gallery_newsletter_id">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <div>
+              <button (click)="onClickEditNewsletter(value)" class="mr-3" nbButton status="warning">{{ 'main.edit' | translate }}</button>
+              <button (click)="onClickDeleteNewsletter(value)" [nbSpinner]="loading.delete[value]" nbButton status="danger">{{ 'main.delete' | translate }}</button>
+            </div>
+          </ng-template>
+        </ngx-datatable-column>
+
+      </ngx-datatable>
+    </div>
+  </nb-card-body>
+</nb-card>
+
+

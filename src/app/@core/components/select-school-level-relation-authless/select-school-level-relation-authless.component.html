@@ -1,0 +1,13 @@
+<ng-select (change)="onChangeSchoolLevelAndLocation($event)"
+           [(ngModel)]="items.school"
+           [items]="items.schools"
+           bindLabel="school_short_name"
+           groupBy="school_locations"
+           placeholder="Select School Level">
+  <ng-template let-item="item" ng-optgroup-tmp>
+    {{item.school_name || 'Unnamed group'}}
+  </ng-template>
+  <ng-template let-item="item" ng-option-tmp>
+    {{item.school_short_name || 'Unnamed value'}}
+  </ng-template>
+</ng-select>

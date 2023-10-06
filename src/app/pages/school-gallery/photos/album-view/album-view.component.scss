@@ -1,0 +1,16 @@
+.center {
+  display: flex;
+  justify-content: center;
+}
+
+.gallery {
+  display: grid;
+  justify-content: space-between;
+  flex-wrap:wrap;
+}
+
+img {
+  object-fit: contain;
+  margin: 5px;
+}
+

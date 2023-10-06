@@ -1,0 +1,79 @@
+<nb-alert *ngIf="error"
+          status="danger"
+          [closable]="false"
+          [textContent]="error">
+</nb-alert>
+
+<nb-card>
+  <nb-card-body>
+    <form #f="ngForm"  class="row" [formGroup]="personnelAdditionalData">
+      <div class="col-md-6">
+        <fieldset [disabled]="isLoading">
+          <div *ngFor="let item of personnelAdditionalData.controls; let i=index">
+            <div [formGroupName]="i">
+              <div class="form-group">
+                <label class="label"><u>{{'menu.personnel.additional_data_information' | translate}} - {{i+1}}</u></label>
+              </div>
+
+              <div class="form-group">
+                <label class="label">{{'menu.personnel.additional_data_name' | translate}}</label>
+                <input
+                  type="text" nbInput fullWidth fieldSize="medium" placeholder="{{'menu.personnel.additional_data_name' | translate}}"
+                  name="additional-data-name"
+                  id="additional-data-name"
+                  formControlName="additional_data_name">
+              </div>
+
+              <div class="form-group">
+                <label class="label">{{'menu.personnel.additional_data_notes' | translate}}</label>
+                <input
+                  type="text" nbInput fullWidth fieldSize="medium" placeholder="{{'menu.personnel.additional_data_notes' | translate}}"
+                  name="notes"
+                  id="notes"
+                  required
+                  formControlName="notes">
+              </div>
+
+              <div class="form-group">
+                <label class="label">{{'menu.personnel.additional_data_date' | translate}}</label>
+                <input
+                  type="date" nbInput fullWidth fieldSize="medium" placeholder="Input Year"
+                  name="date"
+                  id="date"
+                  required
+                  formControlName="date">
+              </div>
+
+              <div class="row">
+                <div class="form-group col-md-12">
+                  <label class="custom-file label" for="input-attachment">{{ "other.announcement.add.attachments" | translate }}</label>
+                  <input nbInput status="primary" fullWidth
+                         type="file"
+                         accept=".jpg, .jpeg, .png, .pdf, .doc, .docx, .xls, .xlsx, .ppt, .pptx"
+                         id="input-attachment"
+                         (change)="fileChangeEvent($event, i)"/>
+                  <small class="form-text">Format file: .jpg, .jpeg, .png, .pdf, .doc, .docx, .xls, .xlsx, .ppt, .pptx</small>
+                  <small class="form-text">*{{ "other.announcement.add.maximum_file_size_5_mb" | translate }}</small>
+                </div>
+              </div>
+
+
+              <button nbButton
+                      class="mr-3"
+                      type="button"
+                      (click)="onDelete(item.value)"
+                      status="danger">{{'menu.personnel.delete' | translate}}
+              </button>
+
+              <button nbButton
+                      status="success"
+                      nbSpinnerStatus="success"
+                      (click)="onSubmit(item.value)">{{'menu.personnel.save' | translate}}
+              </button>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+    </form>
+  </nb-card-body>
+</nb-card>

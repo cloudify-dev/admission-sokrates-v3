@@ -1,0 +1,54 @@
+<nb-card>
+  <nb-card-body>
+    <nb-stepper #stepper
+                disableStepNavigation
+                orientation="horizontal"
+                class="stepper-medium">
+      <nb-step [stepControl]="stepperForm.get('setting_form')" label="{{ 'other.school_setting_academic.form.setting_academic_data' | translate }}">
+        <skr-academic-data-setting
+          [loading]="loading"
+          [resetFormTrigger]="resetFormTrigger"
+          (onNext)="onClickNext($event, 'setting')">
+        </skr-academic-data-setting>
+      </nb-step>
+      <nb-step [stepControl]="stepperForm.get('period_form')" label="{{ 'menu.calendar.period' | translate }}">
+        <skr-academic-data-period
+          [loading]="loading"
+          [resetFormTrigger]="resetFormTrigger"
+          (onNext)="onClickNext($event, 'period')"
+          (onPrev)="onClickPrev()">
+        </skr-academic-data-period>
+      </nb-step>
+      <nb-step label="{{ 'menu.calendar.academic_calendar' | translate }}">
+        <skr-academic-data-academic-calendar
+          [loading]="loading"
+          [resetFormTrigger]="resetFormTrigger"
+          [periodGroup]="this.stepperForm.get('period_form').get('period_group').value"
+          (onNext)="onClickNext($event, 'academic-calendar')"
+          (onPrev)="onClickPrev()">
+        </skr-academic-data-academic-calendar>
+      </nb-step>
+      <nb-step label="{{ 'menu.school.subject' | translate }}">
+        <skr-academic-data-subject
+          [loading]="loading"
+          [resetFormTrigger]="resetFormTrigger"
+          [copy_latest_subject_data]="this.stepperForm.get('academic_calendar_form').get('copy_latest_subject_data').value"
+          [schools]="this.stepperForm.get('setting_form').get('schools').value"
+          [schoolLevels]="this.stepperForm.get('setting_form').get('school_levels').value"
+          (onNext)="onClickNext($event, 'subject')"
+          (onPrev)="onClickPrev()">
+        </skr-academic-data-subject>
+      </nb-step>
+      <nb-step label="{{ 'other.school_setting_academic.form.summary' | translate }}">
+        <skr-academic-data-summary
+          [loading]="loading"
+          [resetFormTrigger]="resetFormTrigger"
+          [academicDataForm]="stepperForm"
+          [initSummary]="initSummary"
+          (onNext)="onClickNext($event, 'summary')"
+          (onPrev)="onClickPrev()">
+        </skr-academic-data-summary>
+      </nb-step>
+    </nb-stepper>
+  </nb-card-body>
+</nb-card>

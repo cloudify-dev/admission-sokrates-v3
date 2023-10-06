@@ -1,0 +1,45 @@
+.student-profile-label {
+  opacity: 0.5;
+}
+
+.row.student-profile-information-data {
+  padding-bottom: 10px;
+}
+
+:host ::ng-deep .card-header {
+  padding: 0.3rem 1.25rem;
+  margin-bottom: 0;
+  background-color: rgba(0, 0, 0, 0.03);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+}
+
+
+.nav-tabs :host ::ng-deep {
+  border-bottom: 1px solid #dee2e6;
+  //font-size: initial;
+}
+
+.row.student-profile-information-data {
+  padding-bottom: 5px;
+}
+
+.row.student-profile-information-data {
+  padding-bottom: 10px;
+}
+
+ngx-datatable {
+  min-height: 10rem;
+  height: calc(100vh - 4 * 4.5rem);
+}
+
+.ngx-datatable.scroll-vertical .datatable-body {
+  overflow-x: hidden;
+}
+
+.ngx-datatable.fixed-header .datatable-header .datatable-header-inner .datatable-header-cell {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: normal !important;
+  text-align: center !important;
+  vertical-align: middle !important;
+}

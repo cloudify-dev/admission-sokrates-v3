@@ -1,0 +1,22 @@
+ngx-datatable {
+  min-height: 10rem;
+  height: calc(100vh - 4 * 4.5rem);
+}
+
+.ngx-datatable.scroll-vertical .datatable-body {
+  overflow-x: hidden;
+}
+
+.user-image {
+  width: 150px;
+  height: 150px;
+}
+
+.user-image .avatar {
+  border-radius: 50%;
+  overflow: hidden;
+  border: 5px solid #fff;
+  box-shadow: 0 0 1rem rgba(0, 0, 0, 0.15) !important;
+  width: 150px;
+  height: 150px;
+}

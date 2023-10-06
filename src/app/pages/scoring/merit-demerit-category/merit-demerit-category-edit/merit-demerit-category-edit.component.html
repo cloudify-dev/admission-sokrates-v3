@@ -1,0 +1,107 @@
+<nb-card [nbSpinner]="loading.loadData">
+  <nb-card-body>
+
+    <ng-container *ngIf="message.error !== null">
+      <nb-alert class="align-self-center" fullWidth status="danger">
+        {{ message.error }}
+      </nb-alert>
+    </ng-container>
+
+    <ng-container *ngIf="message.error === null">
+
+      <div class="row">
+        <div [formGroup]="form" class="col-md-6">
+          <div class="row mb-3">
+            <p
+              class="col-md-6 font-weight-bold">{{ 'other.menu_scoring_merit_demerit_category.edit.academic_year' | translate }}</p>
+            <p class="col-md-6 font-weight-bold">: {{academicYear}}</p>
+            <p
+              class="col-md-6 font-weight-bold">{{ 'other.menu_scoring_merit_demerit_category.edit.school_location' | translate }}</p>
+            <p class="col-md-6 font-weight-bold">: {{schoolShortName}}</p>
+            <p
+              class="col-md-6 font-weight-bold">{{ 'other.menu_scoring_merit_demerit_category.edit.category_type' | translate }}</p>
+            <p class="col-md-6 font-weight-bold">: {{categoryType}}</p>
+          </div>
+        </div>
+        <div [formGroup]="form" class="col-md-12">
+          <table class="table table-bordered table-sm" formArrayName="category">
+            <thead class="text-center">
+            <th>{{ 'other.menu_scoring_merit_demerit_category.edit.category_name' | translate }}</th>
+            <th>{{ 'other.menu_scoring_merit_demerit_category.edit.sub_category' | translate }}</th>
+            <th>{{ 'other.menu_scoring_merit_demerit_category.edit.points' | translate }}</th>
+            </thead>
+            <tbody>
+            <tr *ngFor="let category of getCategory().controls; let categoryIndex = index;"
+                [formGroupName]="categoryIndex">
+              <td>
+                <input formControlName="category_name" fullWidth nbInput placeholder="Input Category Name" type="text">
+              </td>
+              <td>
+                <div>
+                  <ng-container
+                    *ngFor="let subCategory of getSubCategory(categoryIndex).controls; let subCategoryIndex = index;"
+                    formArrayName="sub_category">
+                    <div [formGroupName]="subCategoryIndex">
+                      <input class="mb-2" formControlName="sub_category_name" fullWidth nbInput placeholder="Input Sub Category Name"
+                             type="text">
+                    </div>
+                  </ng-container>
+                  <div class="d-flex justify-content-end mt-3">
+                    <button (click)="onClickRemoveSubCategory(categoryIndex)" [hidden]="getSubCategory(categoryIndex).controls.length < 2" class="mr-3"
+                            nbButton size="small"
+                            status="danger">-
+                    </button>
+                    <button (click)="onClickAddSubCategory(categoryIndex)" nbButton size="small" status="success">+
+                    </button>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <ng-container
+                  *ngFor="let subCategory of getSubCategory(categoryIndex).controls; let subCategoryIndex = index;"
+                  formArrayName="sub_category">
+                  <div [formGroupName]="subCategoryIndex">
+                    <input class="mb-2" formControlName="score" fullWidth nbInput placeholder="Input Point"
+                           type="number">
+                  </div>
+                </ng-container>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="col-md-12 d-flex justify-content-end">
+          <button (click)="onClickRemoveCategory()" [hidden]="getCategory().length < 2" class="mr-3" nbButton size="small"
+                  status="danger">-
+          </button>
+          <button (click)="onClickAddCategory()" nbButton size="small" status="success">+</button>
+        </div>
+        <div class="col-md-12">
+          <button class="mr-3"
+                  nbButton
+                  [disabled]="loading.save"
+                  routerLink="../../../"
+                  size="small"
+                  status="warning">{{ 'main.cancel' | translate }}</button>
+          <button (confirm)="onSubmit()"
+                  [disabled]="form.invalid || loading.save"
+                  [nbSpinner]="loading.save"
+                  [swal]="{
+                    title: 'main.confirmation' | translate,
+                    text: 'Are you sure to edit this category? ',
+                    showCloseButton: true,
+                    showCancelButton: true,
+                    icon: 'warning',
+                    confirmButtonText: 'main.yes' | translate,
+                    cancelButtonText: 'main.cancel' | translate
+                  }"
+                  nbButton
+                  size="small"
+                  status="primary">{{ 'main.save' | translate }}</button>
+        </div>
+      </div>
+
+    </ng-container>
+
+  </nb-card-body>
+</nb-card>

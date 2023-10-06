@@ -1,0 +1,364 @@
+<nb-card>
+  <nb-card-body>
+    <form [formGroup]="storeForm">
+      <div class="row">
+        <div class="col-md-9">
+          <button
+            nbButton
+            status="success"
+            size="medium"
+            class="mr-3"
+            type="button"
+            routerLink="./others-add"
+          >
+            {{ 'other.store.master_store.other_product.add_data' | translate }}
+          </button>
+
+          <button
+            nbButton
+            status="success"
+            size="medium"
+            class="mr-3"
+            type="button"
+            [nbSpinner]="loading.export_excel"
+            (click)="onExportExcel()"
+          >
+            {{ 'main.export_excel' | translate }}
+          </button>
+        </div>
+
+        <div class="col-md-3">
+          <nb-form-field class="align-self-lg-end">
+            <input
+              type="text"
+              fullWidth
+              nbInput
+              [formControl]="search"
+              placeholder="{{'other.library_data.library_category.search_data' | translate}}"
+            >
+            <button nbSuffix nbButton ghost>
+              <nb-icon [icon]="'search-outline'"
+                       pack="eva"
+                       [attr.aria-label]="'search data  '">
+              </nb-icon>
+            </button>
+          </nb-form-field>
+        </div>
+      </div>
+
+      <div class="row mt-2">
+        <div class="col-md-3">
+          <skr-select-school-level-and-location-filtered
+            id="school-level"
+            (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+            [usingLocalStorage]="false"
+            [multiple]="true"
+            [all]="true"
+          >
+          </skr-select-school-level-and-location-filtered>
+        </div>
+
+        <div class="col-md-3">
+          <ng-select
+            id="select-status-from"
+            bindValue="status"
+            bindLabel="status"
+            [loading]="false"
+            [items]="status_others"
+            [multiple]="false"
+            (change)="onChangeStatus($event)"
+            placeholder="{{ 'other.store.master_store.all_status' | translate }}"
+          >
+          </ng-select>
+        </div>
+      </div>
+      <div class="row mt-2">
+        <div class="col-md-3">
+          <button
+            (click)="onClickSendToApproval()"
+            nbButton
+            status="success"
+            size="medium"
+            class="mr-3"
+            type="button"
+            [disabled]="this.otherProductsList.length === 0">
+            {{ 'other.store.master_store.book.send_to_approval' | translate }}
+          </button>
+        </div>
+      </div>
+
+      <div class="row mt-3">
+        <div class="col-12">
+          <ngx-datatable
+            #tableOtherProductList
+            [count]="rows.length"
+            [externalPaging]="true"
+            [externalSorting]="true"
+            [footerHeight]="40"
+            [headerHeight]="40"
+            [loadingIndicator]="loading.table > 0"
+            [rowHeight]="40"
+            [rows]="rows"
+            [scrollbarV]="true"
+            [selectAllRowsOnPage]="false"
+            [selectionType]="'checkbox'"
+            class="material expandable"
+            columnMode="force"
+            [sortType]="sortType.single"
+            (sort)="setPageSort($event)"
+            (select)="onSelect($event)"
+            [sorts]="this.pageParam.sorts"
+            (page)="setPage($event)"
+          >
+            <ngx-datatable-column
+              *skrColumnHideDesktop
+              [canAutoResize]="false"
+              [draggable]="false"
+              [resizeable]="false" [sortable]="false">
+              <ng-template let-expanded="expanded" let-row="row" ngx-datatable-cell-template>
+                <a
+                  [class.datatable-icon-down]="expanded"
+                  [class.datatable-icon-right]="!expanded"
+                  class="desktop-hidden cursor-pointer"
+                  title="Expand/Collapse Row">
+                </a>
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column
+              [canAutoResize]="false"
+              [draggable]="false"
+              [resizeable]="false"
+              [sortable]="false"
+              [width]="30"
+            >
+              <ng-template
+                let-allRowsSelected="allRowsSelected"
+                let-selectFn="selectFn"
+                let-value="value"
+                ngx-datatable-header-template
+              >
+                <input (change)="selectFn(!allRowsSelected)" [checked]="allRowsSelected" type="checkbox"/>
+              </ng-template>
+              <ng-template
+                let-isSelected="isSelected"
+                let-onCheckboxChangeFn="onCheckboxChangeFn"
+                let-value="value"
+                ngx-datatable-cell-template
+              >
+                <input (change)="onCheckboxChangeFn($event)" [checked]="isSelected" type="checkbox"/>
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column [flexGrow]="1"
+                                  canAutoResize="true" name="{{'other.report_additional_category.list.school_location' | translate}}"
+                                  prop="school_location_name" [sortable]="true">
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{ value || '-' }}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column [flexGrow]="1"
+                                  canAutoResize="true" name="{{'other.special_subject.school_level' | translate}}"
+                                  prop="school_level_name" [sortable]="true">
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{ value || '-' }}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column [flexGrow]="2"
+                                  [sortable]="true" canAutoResize="true"
+                                  name="{{'other.store.master_store.other_product.code_number' | translate}}"
+                                  prop="product_code">
+              <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+                {{ value || '-' }}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column [flexGrow]="1"
+                                  [sortable]="true" canAutoResize="true"
+                                  name="{{'other.store.master_store.other_product.product_name' | translate}}"
+                                  prop="product_name">
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{ value || '-' }}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column [flexGrow]="1"
+                                  [sortable]="true" canAutoResize="true"
+                                  name="{{'other.store.master_store.other_product.sell_price' | translate}}"
+                                  prop="sell_price">
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{ (value | currency: 'Rp. ':'symbol':'1.0-0':'id') || '-' }}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column [flexGrow]="1"
+                                  canAutoResize="true"
+                                  name="{{'Status' | translate}}"
+                                  prop="status" [sortable]="true">
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{ value || '-' }}
+              </ng-template>
+            </ngx-datatable-column>
+            <ngx-datatable-column *skrColumnHideMobile [flexGrow]="1" [name]="('main.action' | translate)"
+                                  [sortable]="false"
+                                  prop="">
+              <ng-template let-rowIndex="rowIndex" let-value="value" ngx-datatable-cell-template>
+                <div>
+                  <button
+                    class="mr-2" nbButton
+                    [nbSpinner]="loading.get_detail[value.other_product_id]"
+                    size="tiny"
+                    status="primary"
+                    (click)="onClickView(value.other_product_id)"
+                  >
+                    {{ 'main.view' | translate }}
+                  </button>
+
+                  <button
+                    class="mr-2" nbButton
+                    size="tiny"
+                    status="warning"
+                    (click)="onClickEdit(value.other_product_id)"
+                  >
+                    {{ 'main.edit' | translate }}
+                  </button>
+
+                  <button
+                    nbButton
+                    [nbSpinner]="loading.delete[value.other_product_id]"
+                    size="tiny"
+                    status="danger"
+                    [swal]="{
+                    title: 'main.confirmation' | translate,
+                    text: 'main.you_wont_be_able_to_revert_this' | translate,
+                    showCloseButton: true,
+                    showCancelButton: true,
+                    icon: 'warning',
+                    confirmButtonText: 'main.yes' | translate,
+                    cancelButtonText: 'main.cancel' | translate
+                  }"
+                    (confirm)="onClickDelete(value.other_product_id)"
+                  >
+                    {{ 'main.delete' | translate }}
+                  </button>
+                </div>
+              </ng-template>
+            </ngx-datatable-column>
+          </ngx-datatable>
+        </div>
+      </div>
+
+    </form>
+  </nb-card-body>
+</nb-card>
+
+<ng-template #modalViewOtherProduct>
+  <div class="modal-full" [nbSpinner]="loading.modals" nbSpinnerSize="giant">
+    <div class="modal-header">
+      <div class="modal-title">
+        <span class="text" style="font-size: 14pt;">{{ 'other.store.master_store.other_product.product_detail' | translate }}</span>
+      </div>
+    </div>
+
+    <div class="modal-body">
+      <form class="row" [formGroup]="storeForm">
+        <div class="col-md-4">
+          <div *ngIf="!otherProduct.attachment" class="text-center" style="color: #979797; font-size: 14pt;">
+            {{'other.store.master_store.book.no_image' | translate}}
+          </div>
+
+          <div *ngIf="otherProduct.attachment !== null">
+            <img [src]="otherProduct.attachment" alt="Sokrates" style="object-fit: cover; width: 230px;">
+          </div>
+        </div>
+        <div class="col-md-8">
+          <div class="row">
+            <div class="form-group">
+              <div class="col-md" style="font-size: 18pt;">
+                <span class="text">{{ otherProduct.product_name ? otherProduct.product_name : '-' }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <div class="form-row">
+                  <div class="col-md-6 font-weight-bold">{{ 'other.store.master_store.book.school_location_level' | translate }}</div>
+                </div>
+                <div class="form-row mb-3">
+                  <div class="col-md-6">
+                    <span class="text">{{ otherProduct.school_location_level ? otherProduct.school_location_level : '-' }}</span>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div
+                    class="col-md-6 font-weight-bold">{{ 'other.store.master_store.stationery.description' | translate }}</div>
+                </div>
+                <div class="form-row mb-3">
+                  <div class="col-md-6">
+                    <span class="text">{{ otherProduct.description ? otherProduct.description : '-' }}</span>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div
+                    class="col-md-6 font-weight-bold">{{ 'other.store.master_store.book.purchase_price' | translate }}</div>
+                </div>
+                <div class="form-row mb-3">
+                  <div class="col-md-6">
+                    <span
+                      class="text">{{ otherProduct.purchase_price ? (otherProduct.purchase_price | currency: 'Rp. ':'symbol':'1.0-0':'id') : '-' }}</span>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div
+                    class="col-md-6 font-weight-bold">{{ 'other.store.master_store.other_product.min_sell_product' | translate }}</div>
+                </div>
+                <div class="form-row">
+                  <div class="col-md-6">
+                    <span class="text">{{ otherProduct.min_sell ? otherProduct.min_sell : '-' }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <div class="form-row">
+                  <div class="col-md-6 font-weight-bold">{{ 'other.store.master_store.stationery.product_code' | translate }}</div>
+                </div>
+                <div class="form-row mb-3">
+                  <div class="col-md-6">
+                    <span class="text">{{ otherProduct.product_code ? otherProduct.product_code : '-' }}</span>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="col-md-6 font-weight-bold">{{ 'other.store.master_store.book.sell_price' | translate }}</div>
+                </div>
+                <div class="form-row">
+                  <div class="col-md-6 mb-3">
+                    <span
+                      class="text">{{ otherProduct.sell_price ? (otherProduct.sell_price | currency: 'Rp. ':'symbol':'1.0-0':'id') : '-' }}</span>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div
+                    class="col-md-6 font-weight-bold">{{ 'other.store.master_store.other_product.max_sell_product' | translate }}</div>
+                </div>
+                <div class="form-row">
+                  <div class="col-md-6">
+                    {{ otherProduct.max_sell ? otherProduct.max_sell : '-' }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="modal-footer">
+      <button class="" (click)="onCloseModal()" nbButton
+              status="primary">{{ 'main.close' | translate }}</button>
+    </div>
+  </div>
+</ng-template>

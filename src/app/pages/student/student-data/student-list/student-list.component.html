@@ -1,0 +1,308 @@
+<skr-alert-introduce-sokrates-next menu="Student List"></skr-alert-introduce-sokrates-next>
+
+<nb-alert *ngIf="error"
+          [closable]="false"
+          [textContent]="error"
+          status="danger">
+</nb-alert>
+
+<ng-container *ngIf="authService.userPermission[permission.view]">
+  <nb-card>
+    <nb-card-body>
+      <ng-container *ngIf="paramForm">
+        <div class="row">
+          <div class="col-md-9 sokrates-buttons">
+            <ng-container *ngIf="authService.userPermission[permission.add]">
+              <button nbButton routerLink="../new"
+                      status="success">{{ 'student_data.student_list.student_add' | translate }}</button>
+            </ng-container>
+            <button nbButton
+                    [disabled]="!paramForm.controls['school_location_id'].value || loading.export_excel"
+                    [nbContextMenu]="exportItems"
+                    [nbSpinner]="loading.export_excel"
+                    [nbContextMenuTrigger]="'hover'"
+                    nbContextMenuTag="export-student-data"
+                    status="success">{{ 'student_data.student_list.export_to_excel' | translate }}</button>
+            <button nbButton routerLink="../upload-student-photo"
+                    status="success">{{ 'student_data.student_list.upload_photo' | translate }}</button>
+            <button nbButton
+                    [disabled]="!paramForm.controls['school_location_id'].value"
+                    [nbContextMenu]="uploadItems"
+                    [nbContextMenuTrigger]="'hover'"
+                    nbContextMenuTag="upload-student-data"
+                    status="success">
+              {{ 'student_data.student_list.upload_student_data' | translate }}
+            </button>
+          </div>
+          <div class="col-md-3 justify-content-end">
+            <nb-form-field>
+              <input [formControl]="search" [placeholder]="('main.search' | translate) + ' student..'" fullWidth
+                     nbInput
+                     type="text">
+              <button ghost nbButton nbSuffix>
+                <nb-icon icon="search-outline" pack="eva">
+                </nb-icon>
+              </button>
+            </nb-form-field>
+          </div>
+        </div>
+        <div class="row mt-3 sokrates-selects">
+          <div class="col-md-3">
+            <skr-select-academic-year
+              (academicYearChanged)="onChangeAcademicYear($event)">
+            </skr-select-academic-year>
+          </div>
+          <div class="col-md-3">
+            <skr-select-school-level-and-location-filtered
+              [usingLocalStorage]="false"
+              (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+              [academicYear]="paramForm.value.academic_year"
+              [angkatan]="paramForm.value.angkatan"
+              [isDisabled]="!paramForm.value.academic_year"
+              [periodId]="paramForm.value.period_id">
+            </skr-select-school-level-and-location-filtered>
+          </div>
+          <div class="col-md-3">
+            <skr-select-year-level-filtered
+              [usingLocalStorage]="false"
+              [withUnallocated]="true"
+              (yearLevelChanged)="onChangeYearLevel($event)"
+              [academicYear]="paramForm.value.academic_year"
+              [angkatan]="paramForm.value.angkatan"
+              [isDisabled]="!paramForm.value.school_level_id"
+              [periodId]="paramForm.value.period_id"
+              [schoolLevelId]="paramForm.value.school_level_id"
+              [schoolLocationId]="paramForm.value.school_location_id">
+            </skr-select-year-level-filtered>
+          </div>
+          <div class="col-md-3">
+            <skr-select-class
+              [usingLocalStorage]="false"
+              (classChanged)="onChangeClass($event)"
+              [isDisabled]="!paramForm.value.year_level_id"
+              [all]="true"
+              [academicYear]="paramForm.value.academic_year"
+              [periodId]="paramForm.value.period_id"
+              [angkatan]="paramForm.value.angkatan"
+              [schoolLocationId]="paramForm.value.school_location_id"
+              [schoolLevelId]="paramForm.value.school_level_id"
+              [yearLevelId]="paramForm.value.year_level_id"
+              [pathwayId]="paramForm.value.pathway_id">
+            </skr-select-class>
+          </div>
+          <div class="col-md-3">
+            <ng-select (change)="onChangeStatus($event)"
+                       placeholder="{{'student_data.student_list.choose_status' | translate}}">
+              <ng-option [value]="'true'">Active</ng-option>
+              <ng-option [value]="'false'">Inactive</ng-option>
+            </ng-select>
+          </div>
+          <div class="col-md-3">
+            <button (confirm)="onBlockStudentData($event)"
+                    [disabled]="this.selected.length === 0"
+                    [nbSpinner]="!!loading.block"
+                    [swal]="{
+                             title: 'main.confirmation' | translate,
+                             text: 'student_data.student_list.are_you_sure_you_want_to_block_or_unblock_this_student' | translate,
+                             showCloseButton: true,
+                             showCancelButton: true,
+                             icon: 'warning',
+                             confirmButtonText: 'OK' | translate,
+                             cancelButtonText: 'main.cancel' | translate
+                             }"
+                    nbButton
+                    status="danger">
+              {{ 'student_data.student_list.block_unblock' | translate }}
+            </button>
+          </div>
+        </div>
+        <div class="row mt-3">
+          <div class="col-12">
+            <ngx-datatable
+              #tableStudentList
+              (page)="setPage($event)"
+              (select)="onSelect($event)"
+              (sort)="setPageSort($event)"
+              [count]="pageParam.total_elements"
+              [displayCheck]="displayCheck"
+              [externalPaging]="true"
+              [externalSorting]="true"
+              [footerHeight]="50"
+              [headerHeight]="50"
+              [loadingIndicator]="loading.students"
+              [rowHeight]="40"
+              [rows]="students"
+              [scrollbarV]="true"
+              [scrollbarH]="true"
+              [selectAllRowsOnPage]="false"
+              [selected]="selected"
+              [selectionType]="'checkbox'"
+              [sortType]="sortType.single"
+              [sorts]="this.pageParam.sorts"
+              class="material expandable"
+              columnMode="force"
+            >
+              <ngx-datatable-column
+                *skrColumnHideDesktop
+                [canAutoResize]="false"
+                [draggable]="false"
+                [resizeable]="false" [sortable]="false">
+                <ng-template let-expanded="expanded" let-row="row" ngx-datatable-cell-template>
+                  <a
+                    (click)="toggleExpandRow(row)"
+                    [class.datatable-icon-down]="expanded"
+                    [class.datatable-icon-right]="!expanded"
+                    class="desktop-hidden cursor-pointer"
+                    title="Expand/Collapse Row">
+                  </a>
+                </ng-template>
+              </ngx-datatable-column>
+              <ngx-datatable-column
+                [canAutoResize]="false"
+                [draggable]="false"
+                [resizeable]="false"
+                [sortable]="false"
+                [width]="30"
+              >
+                <ng-template
+                  let-allRowsSelected="allRowsSelected"
+                  let-selectFn="selectFn"
+                  let-value="value"
+                  ngx-datatable-header-template
+                >
+                  <input (change)="selectFn(!allRowsSelected)" [checked]="allRowsSelected" type="checkbox"/>
+                </ng-template>
+                <ng-template
+                  let-isSelected="isSelected"
+                  let-onCheckboxChangeFn="onCheckboxChangeFn"
+                  let-value="value"
+                  ngx-datatable-cell-template
+                >
+                  <input (change)="onCheckboxChangeFn($event)" [checked]="isSelected" type="checkbox"/>
+                </ng-template>
+              </ngx-datatable-column>
+
+              <ngx-datatable-column [flexGrow]="1"
+                                    [canAutoResize]="true"
+                                    name="{{'student_data.student_list.school_name' | translate}}"
+                                    prop="school_short_name" [sortable]="false">
+                <ng-template let-value="value" ngx-datatable-cell-template>
+                  {{ value || '-' }}
+                </ng-template>
+              </ngx-datatable-column>
+              <ngx-datatable-column [flexGrow]="1"
+                                    [canAutoResize]="true"
+                                    name="{{'student_data.student_list.class' | translate}}"
+                                    prop="class_name" [sortable]="false">
+                <ng-template let-value="value" ngx-datatable-cell-template>
+                  {{ value || '-' }}
+                </ng-template>
+              </ngx-datatable-column>
+              <ngx-datatable-column [flexGrow]="1"
+                                    [canAutoResize]="true"
+                                    name="{{'student_data.student_list.student_id' | translate}}"
+                                    prop="nis" [sortable]="true">
+                <ng-template let-value="value" ngx-datatable-cell-template>
+                  {{ value || '-' }}
+                </ng-template>
+              </ngx-datatable-column>
+              <ngx-datatable-column [flexGrow]="2"
+                                    [canAutoResize]="true"
+                                    name="{{'student_data.student_list.student_name' | translate}}"
+                                    prop="student_name" [sortable]="true">
+                <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+                  <a (click)="onProfileStudent(row?.student_id)" class="cursor-pointer font-weight-bold">
+                    {{ value || '-' }}
+                  </a>
+<!--                  {{ value || '-' }}-->
+                </ng-template>
+              </ngx-datatable-column>
+              <ngx-datatable-column [flexGrow]="1"
+                                    [canAutoResize]="true"
+                                    name="{{'student_data.student_list.father_name' | translate}}"
+                                    prop="father_name" [sortable]="false">
+                <ng-template let-value="value" ngx-datatable-cell-template>
+                  {{ value || '-' }}
+                </ng-template>
+              </ngx-datatable-column>
+              <ngx-datatable-column [flexGrow]="1"
+                                    [canAutoResize]="true"
+                                    name="{{'student_data.student_list.father_cellular_number' | translate}}"
+                                    prop="father_cellular_number" [sortable]="false">
+                <ng-template let-value="value" ngx-datatable-cell-template>
+                  {{ value || '-' }}
+                </ng-template>
+              </ngx-datatable-column>
+              <ngx-datatable-column [flexGrow]="1"
+                                    [canAutoResize]="true"
+                                    name="{{'student_data.student_list.mother_name' | translate}}"
+                                    prop="mother_name" [sortable]="false">
+                <ng-template let-value="value" ngx-datatable-cell-template>
+                  {{ value || '-' }}
+                </ng-template>
+              </ngx-datatable-column>
+              <ngx-datatable-column [flexGrow]="1"
+                                    [canAutoResize]="true"
+                                    name="{{'student_data.student_list.mother_cellular_number' | translate}}"
+                                    prop="mother_cellular_number" [sortable]="false">
+                <ng-template let-value="value" ngx-datatable-cell-template>
+                  {{ value || '-' }}
+                </ng-template>
+              </ngx-datatable-column>
+              <ngx-datatable-column [flexGrow]="1"
+                                    [canAutoResize]="true"
+                                    name="{{'student_data.student_list.status' | translate}}"
+                                    prop="active" [sortable]="false">
+                <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+                  <ng-container *ngIf="row?.unpaid_school_fee">
+                    <button nbButton size="tiny" status="danger">BLOCKED</button>
+                  </ng-container>
+                  <ng-container *ngIf="!row?.unpaid_school_fee">
+                    <button nbButton *ngIf="value === true" status="success" size="tiny">ACTIVE</button>
+                    <button nbButton *ngIf="value === false" status="danger" size="tiny">INACTIVE</button>
+                  </ng-container>
+                </ng-template>
+              </ngx-datatable-column>
+              <ngx-datatable-column *skrColumnHideMobile [flexGrow]="1" [name]="('main.action' | translate)"
+                                    [canAutoResize]="true"
+                                    [sortable]="false"
+                                    prop="student_id">
+                <ng-template let-rowIndex="rowIndex" let-value="value" let-row="row" ngx-datatable-cell-template>
+                  <div>
+                    <button (click)="onProfileStudent(row?.student_id)"
+                            class="mr-2" nbButton
+                            size="tiny"
+                            status="primary">
+                      {{ 'Profile' | translate }}
+                    </button>
+                    <button (click)="onBlockStudent(value)" *ngIf="this.students[rowIndex].unpaid_school_fee !== true"
+                            class="mr-2" nbButton
+                            size="tiny"
+                            status="danger">
+                      {{ 'student_data.student_list.block' | translate }}
+                    </button>
+                    <button (click)="onBlockStudent(value)" *ngIf="this.students[rowIndex].unpaid_school_fee === true"
+                            class="mr-2" nbButton
+                            size="tiny"
+                            status="danger">
+                      {{ 'student_data.student_list.unblock' | translate }}
+                    </button>
+                  </div>
+                </ng-template>
+              </ngx-datatable-column>
+            </ngx-datatable>
+          </div>
+        </div>
+      </ng-container>
+    </nb-card-body>
+  </nb-card>
+</ng-container>
+
+<!-- Upload Student Data Modal -->
+<!--<ng-template #uploadStudentModal let-modal>-->
+<!--  <skr-upload-student-data-->
+<!--    [action]="modalAction"-->
+<!--    [paramData]="paramValue"-->
+<!--    [title]="uploadTitle">-->
+<!--  </skr-upload-student-data>-->
+<!--</ng-template>-->

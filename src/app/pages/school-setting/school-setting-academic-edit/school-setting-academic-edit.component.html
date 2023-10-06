@@ -1,0 +1,186 @@
+<nb-card [nbSpinner]="loading.init || loading.days" nbSpinnerSize="giant">
+    <nb-card-body>
+        <div class="row">
+            <div class="col-md-6" [formGroup]="academicCalendarForm">
+                <div class="form-group">
+                    <label for="angkatan" class="label">{{'menu.edit_school_setting.angkatan' | translate}}</label>
+                    <input nbInput
+                           id="angkatan"
+                           fullWidth
+                           fieldSize="small"
+                           type="text"
+
+                           formControlName="angkatan"
+                           placeholder="{{'menu.edit_school_setting.angkatan' | translate}}">
+                </div>
+
+                <div class="form-group">
+                    <label for="school-location" class="label">{{'menu.edit_school_setting.school_location' | translate}}</label>
+                    <input nbInput
+                           id="school-location"
+                           fullWidth
+                           fieldSize="small"
+                           type="text"
+                           class="text-muted"
+                           formControlName="school_location_name_label"
+                           placeholder="{{'menu.edit_school_setting.school_location' | translate}}">
+                </div>
+
+                <div class="form-group">
+                    <label for="school-level" class="label">{{'menu.edit_school_setting.school_level' | translate}}</label>
+                    <input nbInput
+                           id="school-level"
+                           fullWidth
+                           fieldSize="small"
+                           type="text"
+                           class="text-muted"
+                           formControlName="school_level_name_label"
+                           placeholder="{{'menu.edit_school_setting.school_level' | translate}}">
+                </div>
+
+                <div class="form-group">
+                    <label for="year-level" class="label">{{'menu.edit_school_setting.year_level' | translate}}</label>
+                    <input nbInput
+                           id="year-level"
+                           fullWidth
+                           fieldSize="small"
+                           type="text"
+                           class="text-muted"
+                           formControlName="year_level_name_label"
+                           placeholder="{{'menu.edit_school_setting.year_level' | translate}}">
+                </div>
+
+              <div class="form-group">
+                <label for="pathway" class="label">{{'menu.school.pathway' | translate}}</label>
+                <br>
+                <nb-checkbox id="pathway" disabled checked>{{academicCalendarForm.value.pathway_name || 'NONE'}}</nb-checkbox>
+              </div>
+
+              <div class="form-group">
+                <label class="label">{{'other.school_setting_academic.form.school_days' | translate}}</label>
+                <div class="">
+                  <div>
+                    <nb-checkbox (checkedChange)="onCheckAllDay($event)">{{'All Day' | translate}}</nb-checkbox>
+                  </div>
+                </div>
+
+                <div class="row ml-1">
+                  <div class="col-sm-3 pt-1 pb-1" *ngFor="let day of schoolDays; let i = index" [attr.data-index]="i">
+                    <div>
+                      <nb-checkbox (checkedChange)="onCheckDay($event, i)" [checked]="day.checked">{{day.schoolday_name}}</nb-checkbox>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+              <div class="form-group">
+                <label for="period" class="label">{{'other.school_setting_academic.list.period' | translate}}</label>
+                <input nbInput
+                       id="period"
+                       fullWidth
+                       fieldSize="small"
+                       type="text"
+
+                       formControlName="period_name"
+                       placeholder="{{'other.school_setting_academic.list.period' | translate}}">
+              </div>
+
+              <div class="form-group">
+                <div class="row">
+                  <div class="col-md-6">
+                    <label for="academic-start" class="label">{{'other.school_setting_academic.form.academic_start_date' | translate}}</label>
+                    <input (keydown)="false"
+                           nbInput
+                           [nbDatepicker]="academicStartDate"
+                           [value]="academicCalendarForm.controls['academic_start_date_label'].value"
+                           autocomplete="off"
+                           type="text"
+                           id="academic-start"
+                           fullWidth>
+                    <nb-datepicker
+                      #academicStartDate
+                      (dateChange)="onChangeDate($event, 'academic_start_date')"
+                      [date]="academicCalendarForm.controls['academic_start_date'].value"
+                      format="MMM, dd yyyy">
+                    </nb-datepicker>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="academic-end" class="label">{{'other.school_setting_academic.form.academic_end_date' | translate}}</label>
+                    <input (keydown)="false"
+                           nbInput
+                           [nbDatepicker]="academicEndDate"
+                           [value]="academicCalendarForm.controls['academic_end_date_label'].value"
+                           autocomplete="off"
+                           type="text"
+                           id="academic-end"
+                           fullWidth>
+                    <nb-datepicker
+                      #academicEndDate
+                      (dateChange)="onChangeDate($event, 'academic_end_date')"
+                      [date]="academicCalendarForm.controls['academic_end_date'].value"
+                      format="MMM, dd yyyy">
+                    </nb-datepicker>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <div class="row">
+                  <div class="col-md-6">
+                    <label for="attendance-start" class="label">{{'other.school_setting_academic.form.attendance_start_date' | translate}}</label>
+                    <input (keydown)="false"
+                           nbInput
+                           [nbDatepicker]="attendanceStartDate"
+                           [value]="academicCalendarForm.controls['attendance_start_date_label'].value"
+                           autocomplete="off"
+                           type="text"
+
+                           id="attendance-start"
+                           fullWidth>
+                    <nb-datepicker
+                      #attendanceStartDate
+                      (dateChange)="onChangeDate($event, 'attendance_start_date')"
+                      [date]="academicCalendarForm.controls['attendance_start_date'].value"
+                      format="MMM, dd yyyy">
+                    </nb-datepicker>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="attendance-end" class="label">{{'other.school_setting_academic.form.attendance_end_date' | translate}}</label>
+                    <input (keydown)="false"
+                           nbInput
+                           [nbDatepicker]="attendanceEndDate"
+                           [value]="academicCalendarForm.controls['attendance_end_date_label'].value"
+                           autocomplete="off"
+                           type="text"
+                           id="attendance-end"
+                           fullWidth>
+                    <nb-datepicker
+                      #attendanceEndDate
+                      (dateChange)="onChangeDate($event, 'attendance_end_date')"
+                      [date]="academicCalendarForm.controls['attendance_end_date'].value"
+                      format="MMM, dd yyyy">
+                    </nb-datepicker>
+                  </div>
+                </div>
+              </div>
+
+            <div class="form-group">
+              <button nbButton
+                      size="medium"
+                      status="warning"
+                      routerLink="../../list/academic"
+                      class="mr-3">{{'main.cancel' | translate}}</button>
+              <button nbButton
+                      (click)="onClickSave()"
+                      [nbSpinner]="loading.save"
+                      [disabled]="academicCalendarForm.invalid || !validation.days"
+                      size="medium"
+                      status="primary">{{'main.save' | translate}}</button>
+            </div>
+
+            </div>
+        </div>
+
+    </nb-card-body>
+</nb-card>

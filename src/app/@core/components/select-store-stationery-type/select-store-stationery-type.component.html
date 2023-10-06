@@ -1,0 +1,11 @@
+<ng-select
+  class="font-weight-normal"
+  [items]="stationeryTypes"
+  bindLabel="stationery_type"
+  [disabled]="isDisabled"
+  [loading]="loading.get_stationery_types"
+  [(ngModel)]="stationeryType"
+  (change)="onChangeStationeryType($event)"
+  [multiple]="false"
+  placeholder="{{ 'other.store.master_store.stationery.select_product_category' | translate }} {{ (mandatory ? 'main.mandatory_select' : '') | translate}}">
+</ng-select>

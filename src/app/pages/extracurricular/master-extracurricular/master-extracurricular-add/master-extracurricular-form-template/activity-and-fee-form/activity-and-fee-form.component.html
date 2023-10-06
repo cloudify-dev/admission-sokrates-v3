@@ -1,0 +1,162 @@
+<form [formGroup]="activityAndFee" class="row">
+  <div class="col-md-12">
+    <fieldset>
+      <label class="label">
+        {{ 'other.menu_extracurricular.master_extracurricular.add.fee_detail' | translate }}
+      </label>
+      <table class="table table-bordered table-sm" id="fee-detail">
+        <thead class="text-center">
+        <tr>
+          <th>
+            {{ 'other.menu_extracurricular.master_extracurricular.add.coach_and_assistant_fee' | translate }}
+          </th>
+          <th>
+            {{ 'other.menu_extracurricular.master_extracurricular.add.equipment_fee' | translate }}
+          </th>
+          <th>
+            {{ 'other.menu_extracurricular.master_extracurricular.add.venue_fee' | translate }}
+          </th>
+          <th>
+            {{ 'other.menu_extracurricular.master_extracurricular.add.other_fee' | translate }}
+          </th>
+          <th>
+            {{ 'other.menu_extracurricular.master_extracurricular.add.total_fee' | translate }}
+          </th>
+        </tr>
+        </thead>
+        <tbody class="text-center">
+        <tr>
+          <td>
+            <p class="mt-2">{{activityAndFee.controls['coach_fee'].value}}</p>
+          </td>
+
+          <td class="text-center">
+            <input (input)="onInputFee()" [placeholder]="('other.menu_extracurricular.master_extracurricular.add.input_equipment_fee' | translate)"
+                   formControlName="equipment_fee"
+                   fullWidth
+                   nbInput
+                   type="number">
+          </td>
+
+          <td class="text-center">
+            <input (input)="onInputFee()" [placeholder]="('other.menu_extracurricular.master_extracurricular.add.input_venue_fee' | translate)"
+                   formControlName="venue_fee"
+                   fullWidth
+                   nbInput
+                   type="number">
+          </td>
+
+          <td class="text-center">
+            <input (input)="onInputFee()" [placeholder]="('other.menu_extracurricular.master_extracurricular.add.input_other_fee' | translate)"
+                   formControlName="other_fee"
+                   fullWidth
+                   nbInput
+                   type="number">
+          </td>
+
+          <td class="text-center">
+            <p class="mt-2">{{activityAndFee.controls['coach_fee'].value
+            + activityAndFee.controls['equipment_fee'].value + activityAndFee.controls['venue_fee'].value
+            + activityAndFee.controls['other_fee'].value}}</p>
+          </td>
+        </tr>
+        </tbody>
+      </table>
+    </fieldset>
+  </div>
+
+  <div class="col-md-6">
+    <fieldset>
+      <div class="form-group">
+        <label class="label" for="input-extracurricular-fee">
+          Extracurricular Fee
+        </label>
+        <div>
+          <input formControlName="participation_fee"
+                 fullWidth id="input-extracurricular-fee"
+                 nbInput
+                 placeholder="Input Extracurricular Fee"
+                 type="number">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="label" for="input-mandatory">
+          {{ 'other.menu_extracurricular.master_extracurricular.add.mandatory' | translate }}
+        </label>
+        <div class="col-md-12">
+          <nb-toggle (checkedChange)="onToggleExtracurricularMandatory($event)"
+                     formControlName="mandatory"
+                     id="input-mandatory"
+                     status="primary">
+            {{ this.activityAndFee.controls['mandatory'].value ? 'Yes' : 'No' }}
+          </nb-toggle>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="label" for="input-extracurricular-rule">
+          {{ 'other.menu_extracurricular.master_extracurricular.add.extracurricular_rule' | translate }}<span class="text-danger">*</span>
+        </label>
+        <div>
+          <ng-select (change)="onChangeExculRule($event)"
+                     [items]="exculRules"
+                     [loading]="loading.rules"
+                     [placeholder]="('other.menu_extracurricular.master_extracurricular.add.choose_extracurricular_rule' | translate)"
+                     bindLabel="rule_description"
+                     formControlName="excul_rule_id"
+                     id="input-extracurricular-rule">
+          </ng-select>
+
+          <ng-container
+            *ngIf="activityAndFee.controls['excul_rule_id'].touched && activityAndFee.controls['excul_rule_id'].invalid">
+            <small *ngIf="activityAndFee.controls['excul_rule_id'].errors['required']" class="form-text text-danger">
+              {{ 'other.menu_extracurricular.master_extracurricular.add.required_extracurricular_rule' | translate }}
+            </small>
+          </ng-container>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="label" for="input-status">
+          Status<span class="text-danger">*</span>
+        </label>
+        <div>
+          <ng-select [items]="exculStatus"
+                     [placeholder]="('other.menu_extracurricular.master_extracurricular.add.choose_status' | translate)"
+                     bindLabel="status_name"
+                     bindValue="status_name"
+                     formControlName="status"
+                     id="input-status">
+          </ng-select>
+
+          <ng-container
+            *ngIf="activityAndFee.controls['status'].touched && activityAndFee.controls['status'].invalid">
+            <small *ngIf="activityAndFee.controls['status'].errors['required']" class="form-text text-danger">
+              {{ 'other.menu_extracurricular.master_extracurricular.add.required_status' | translate }}
+            </small>
+          </ng-container>
+        </div>
+      </div>
+    </fieldset>
+  </div>
+  <div class="col-md-12">
+    <div class="form-group">
+      <button (click)="onClickPrev()"
+              [disabled]="loading.rules"
+              class="mr-3"
+              nbButton
+              status="warning"
+              type="button">
+        {{ 'other.menu_extracurricular.master_extracurricular.add.back' | translate }}
+      </button>
+      <button (click)="onClickNext()"
+              nbButton
+              class="float-right"
+              [disabled]="loading.rules || activityAndFee.invalid"
+              status="primary">
+        {{ 'other.menu_extracurricular.master_extracurricular.add.next' | translate }}
+      </button>
+    </div>
+  </div>
+</form>

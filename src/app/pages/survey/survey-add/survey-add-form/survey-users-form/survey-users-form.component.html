@@ -1,0 +1,327 @@
+  <form #usersAddForm="ngForm" [formGroup]="userForm">
+  <div class="form-group">
+    <div class="col-md-6">
+      <label class="label">Academic Year<span class="text-danger">*</span></label>
+      <skr-select-academic-year academicYearOnly="true"
+                                (academicYearChanged)="onChangeAcademicYear($event)"
+      >
+      </skr-select-academic-year>
+
+      <ng-container *ngIf="userForm.get('academic_year').invalid && userForm.get('academic_year').touched">
+        <small *ngIf="userForm.get('academic_year').errors['required']" class="form-text invalid-feedback d-block">
+          {{'other.survey.add.academic_year_is_req' | translate}}
+        </small>
+      </ng-container>
+    </div>
+
+    <br>
+
+    <div class="col-md-6">
+      <label class="label">School Level<span class="text-danger">*</span></label>
+      <skr-select-school-level-and-location-filtered (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+                                                     [academicYear]="userForm.get('academic_year').value"
+                                                     [all]="false"
+                                                     [isDisabled]="!userForm.get('academic_year').value"
+                                                     [multiple]="true"
+      >
+      </skr-select-school-level-and-location-filtered>
+
+      <ng-container *ngIf="userForm.get('school_level_id').invalid && userForm.get('school_level_id').touched">
+        <small *ngIf="userForm.get('school_level_id').errors['required']" class="form-text invalid-feedback d-block">
+          {{'other.survey.add.school_level_are_req' | translate}}
+        </small>
+      </ng-container>
+    </div>
+
+    <br>
+
+    <div class="col-md-6">
+      <label class="label">Role<span class="text-danger">*</span></label>
+      <ng-select #selectRoles
+                 (change)="onChangeRole($event)"
+                 [items]="roles"
+                 [multiple]="true"
+                 bindLabel="label"
+                 bindValue="value"
+                 placeholder="{{ 'other.survey.add.select_roles' | translate }}"
+      >
+      </ng-select>
+    </div>
+
+    <div class="col-md-3">
+      <button (click)="onClickGetUser($event)"
+              [disabled]="selectedRoles.length === 0 || !this.userForm.valid"
+              class="mt-3"
+              nbButton
+              status="success">
+        {{ 'other.survey.edit.get_user' | translate }}
+      </button>
+    </div>
+
+    <div *ngIf="getUser === true">
+      <nb-card class="mt-3">
+        <nb-card-body>
+          <ng-container *ngFor="let role of selectedRoles">
+            <div *ngIf="role === 'Student'">
+              <label class="label mt-4 col-md-3">Student</label>
+
+              <ng-select (change)="onChangeStudentYear($event)"
+                         [items]="yearLevel"
+                         bindLabel="year_level_name"
+                         bindValue="year_level_id"
+                         class="col-md-4 mb-3"
+                         groupBy="school_short_name"
+                         placeholder="{{'other.survey.add.select_year_level'| translate}}"
+              >
+
+              </ng-select>
+
+              <ngx-datatable
+                #usersStudentTable
+                (select)="onSelectStudent($event)"
+                [count]="studentTable.length"
+                [displayCheck]="displayCheckStudent"
+                [externalPaging]="true"
+                [externalSorting]="true"
+                [footerHeight]="40"
+                [headerHeight]="40"
+                [loadingIndicator]="loading.student_table"
+                [rowHeight]="40"
+                [rows]="studentTable"
+                [scrollbarH]="true"
+                [scrollbarV]="true"
+                [selectAllRowsOnPage]="false"
+                [selectionType]="'checkbox'"
+                class="material expandable"
+                columnMode="force"
+              >
+                <ngx-datatable-column
+                  [canAutoResize]="false"
+                  [draggable]="false"
+                  [resizeable]="false"
+                  [sortable]="false"
+                  [width]="30"
+                >
+                  <ng-template
+                    let-allRowsSelected="allRowsSelected"
+                    let-selectFn="selectFn"
+                    let-value="value"
+                    ngx-datatable-header-template
+                  >
+                    <input (change)="selectFn(!allRowsSelected)" [checked]="allRowsSelected" type="checkbox"/>
+                  </ng-template>
+                  <ng-template
+                    let-isSelected="isSelected"
+                    let-onCheckboxChangeFn="onCheckboxChangeFn"
+                    let-value="value"
+                    ngx-datatable-cell-template
+                  >
+                    <input (change)="onCheckboxChangeFn($event)" [checked]="isSelected" type="checkbox"/>
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" [sortable]="false" name="{{'other.survey.add.location' | translate}}" prop="school_short_name">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" [sortable]="false" name="{{'other.survey.add.year_level' | translate}}" prop="year_level_name">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" [sortable]="false" name="{{'other.survey.add.class' | translate}}" prop="class_name">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" [sortable]="false" name="{{'other.survey.add.nis' | translate}}" prop="nis">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+                <ngx-datatable-column [flexGrow]="1" [sortable]="false" name="{{'other.survey.add.student_name' | translate}}" prop="student_name">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+              </ngx-datatable>
+            </div>
+
+            <div *ngIf="role === 'Parent'">
+              <label class="label mt-4 col-md-3">Parent</label>
+
+              <ng-select (change)="onChangeParentYear($event)"
+                         [items]="yearLevel"
+                         bindLabel="year_level_name"
+                         bindValue="year_level_id"
+                         class="col-md-4 mb-3"
+                         groupBy="school_short_name"
+                         placeholder="{{'other.survey.add.select_year_level'| translate}}"
+              >
+              </ng-select>
+
+              <ngx-datatable
+                #usersParentTable
+                (select)="onSelectParent($event)"
+                [count]="parentTable.length"
+                [displayCheck]="displayCheckParent"
+                [externalPaging]="true"
+                [externalSorting]="true"
+                [footerHeight]="40"
+                [headerHeight]="40"
+                [loadingIndicator]="loading.parent_table"
+                [rowHeight]="40"
+                [rows]="parentTable"
+                [scrollbarH]="true"
+                [scrollbarV]="true"
+                [selectAllRowsOnPage]="false"
+                [selectionType]="'checkbox'"
+                class="material expandable"
+                columnMode="force"
+              >
+                <ngx-datatable-column
+                  [canAutoResize]="false"
+                  [draggable]="false"
+                  [resizeable]="false"
+                  [sortable]="false"
+                  [width]="30"
+                >
+                  <ng-template
+                    let-allRowsSelected="allRowsSelected"
+                    let-selectFn="selectFn"
+                    let-value="value"
+                    ngx-datatable-header-template
+                  >
+                    <input (change)="selectFn(!allRowsSelected)" [checked]="allRowsSelected" type="checkbox"/>
+                  </ng-template>
+                  <ng-template
+                    let-isSelected="isSelected"
+                    let-onCheckboxChangeFn="onCheckboxChangeFn"
+                    let-value="value"
+                    ngx-datatable-cell-template
+                  >
+                    <input (change)="onCheckboxChangeFn($event)" [checked]="isSelected" type="checkbox"/>
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" [sortable]="false" name="{{'other.survey.add.location' | translate}}" prop="school_short_name">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" [sortable]="false" name="{{'other.survey.add.year_level' | translate}}" prop="year_level_name">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" [sortable]="false" name="{{'other.survey.add.class' | translate}}" prop="class_name">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" [sortable]="false" name="{{'other.survey.add.parent_name' | translate}}" prop="parent_name">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" [sortable]="false" name="{{'other.survey.add.student_name' | translate}}" prop="student_name">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+              </ngx-datatable>
+            </div>
+
+            <div *ngIf="role === 'Staff'">
+              <label class="label mt-4 col-md-3">Staff</label>
+              <ngx-datatable
+                #usersStaffTable
+                (select)="onSelectStaff($event)"
+                [count]="staffTable.length"
+                [displayCheck]="displayCheckStaff"
+                [externalPaging]="true"
+                [externalSorting]="true"
+                [footerHeight]="40"
+                [headerHeight]="40"
+                [loadingIndicator]="loading.staff_table"
+                [rowHeight]="40"
+                [rows]="staffTable"
+                [scrollbarH]="true"
+                [scrollbarV]="true"
+                [selectAllRowsOnPage]="false"
+                [selectionType]="'checkbox'"
+                class="material expandable"
+                columnMode="force"
+              >
+                <ngx-datatable-column
+                  [canAutoResize]="false"
+                  [draggable]="false"
+                  [resizeable]="false"
+                  [sortable]="false"
+                  [width]="30"
+                >
+                  <ng-template
+                    let-allRowsSelected="allRowsSelected"
+                    let-selectFn="selectFn"
+                    let-value="value"
+                    ngx-datatable-header-template
+                  >
+                    <input (change)="selectFn(!allRowsSelected)" [checked]="allRowsSelected" type="checkbox"/>
+                  </ng-template>
+                  <ng-template
+                    let-isSelected="isSelected"
+                    let-onCheckboxChangeFn="onCheckboxChangeFn"
+                    let-value="value"
+                    ngx-datatable-cell-template
+                  >
+                    <input (change)="onCheckboxChangeFn($event)" [checked]="isSelected" type="checkbox"/>
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" [sortable]="false" name="{{'other.survey.add.location' | translate}}" prop="school_short_name">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" [sortable]="false" name="{{'other.survey.add.personnel_id' | translate}}" prop="personnel_id">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" [sortable]="false" name="{{'other.survey.add.position' | translate}}" prop="position">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" [sortable]="false" name="{{'other.survey.add.staff_name' | translate}}" prop="staff_name">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+              </ngx-datatable>
+            </div>
+          </ng-container>
+          <button (click)="onClickNext()"
+                  [disabled]="selectSchoolLevel === false || selectAcademic === false || (selectedStudent.length === 0 && selectedParent.length === 0 && selectedStaff.length === 0)"
+                  class="mt-3"
+                  nbButton
+                  status="success"
+          >
+            {{ 'other.survey.add.next_step' | translate }}
+          </button>
+        </nb-card-body>
+      </nb-card>
+    </div>
+  </div>
+</form>

@@ -1,0 +1,83 @@
+<nb-card>
+  <nb-card-body>
+    <div class="row">
+      <div class="col-md">
+        <ngx-datatable
+          #tableRequestAssetRoomList
+          (page)="setPageRoom($event)"
+          (sort)="setPageSortRoom($event)"
+          [count]="roomRows.length"
+          [externalPaging]="true"
+          [externalSorting]="true"
+          [footerHeight]="40"
+          [headerHeight]="40"
+          [loadingIndicator]="loading.table_room > 0"
+          [rowHeight]="40"
+          [rows]="roomRows"
+          [scrollbarH]="true"
+          [scrollbarV]="true"
+          [sortType]="sortType.single"
+          [sorts]="this.pageParamRoom.sorts"
+          class="material expandable"
+          columnMode="force"
+          selectAllRowsOnPage="false"
+          style="min-height: 21em;"
+        >
+          <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.BUILDING_NAME' | translate}}" prop="building_name">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.ROOM_NAME' | translate}}" prop="room_name">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.FLOOR' | translate}}" prop="floor">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.CAPACITY' | translate}}" prop="capacity">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.AREA_M2' | translate}}" prop="area">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.DESCRIPTION' | translate}}" prop="room_description">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1" [sortable]="false" name="{{'menu.master_asset.STATUS' | translate}}" prop="status">
+            <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1" [sortable]="false" [width]="200" name="{{'menu.master_asset.ACTION' | translate}}" prop="room_id">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              <button (click)="onClickEdit(value)"
+                      nbButton
+                      size="small"
+                      status="warning"
+              >
+                {{ 'menu.master_asset.EDIT' | translate }}
+              </button>
+            </ng-template>
+          </ngx-datatable-column>
+        </ngx-datatable>
+      </div>
+    </div>
+  </nb-card-body>
+</nb-card>

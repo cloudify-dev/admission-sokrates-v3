@@ -1,0 +1,340 @@
+<ng-container *ngIf="!loading.init && error.init">
+  <nb-alert [closable]="false"
+            [textContent]="error.init | translate"
+            status="danger">
+  </nb-alert>
+</ng-container>
+
+<ng-container *ngIf="data !== null">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="row">
+        <div class="col-md-6">
+          <label class="label">Input Score <span *ngIf="viewOnly === true" class="text-warning">(View Only) <nb-icon [icon]="'eye-outline'" class="align-middle"></nb-icon>&nbsp;</span></label>
+        </div>
+        <div class="col-md-6 text-right">
+          <div class="d-flex align-items-center justify-content-end mr-3">
+            <label class="font-weight-bold mr-2">Order By: Student Name</label>
+            <nb-toggle (ngModelChange)="changeOrderBy()"
+                       [(ngModel)]="orderByModel">
+            </nb-toggle>
+            <label class="font-weight-bold ml-2">NIS</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-container>
+
+<skr-status-loading [show]="loading.init"></skr-status-loading>
+
+<ng-container *ngIf="!loading.init && data !== null">
+  <div class="row">
+    <div class="col-md-12 table-fixed">
+
+      <div class="width-32"
+           id="table-fixed-header-student">
+        <table class="table">
+          <tr>
+            <th class="width-3">No</th>
+            <ng-container *ngIf="!academicScoreParam?.class_id">
+              <th class="width-7">Class</th>
+            </ng-container>
+            <th>Student Name</th>
+            <th class="width-5">S</th>
+          </tr>
+        </table>
+      </div>
+
+      <div class="margin-left-32"
+           id="table-fixed-header">
+        <table class="table">
+          <thead class="text-center">
+          <ng-container *ngIf="data?.competency.length === 0">
+            <tr>
+              <th class="text-center text-warning">
+                No competency found!
+              </th>
+            </tr>
+          </ng-container>
+          <ng-container *ngFor="let item of data?.competency | keyvalue">
+            <tr>
+              <ng-container *ngFor="let competency of item.value; trackBy:trackByCompetencyId">
+                <th [colSpan]="competency.colspan"
+                    [rowSpan]="competency.rowspan"
+                    *ngIf="competency.rowspan <= 1"
+                    class="ellipsis">
+                      <span (click)="onClickCompetency(competency)"
+                            [ngClass]="viewOnly === true ? '' : 'cursor-pointer'">
+                        {{ competency.competency_name }}
+                      </span>
+                  <br>
+                  <div class="ml-2">
+                    <nb-icon (nbPopoverShowStateChange)="onCompetencyHover($event, competency);"
+                             [nbPopover]="templateCompetencyHover"
+                             class="cursor-pointer"
+                             container="body"
+                             icon="info-outline"
+                             nbPopoverPlacement="bottom"
+                             nbPopoverTrigger="hint"
+                             status="basic"></nb-icon>
+                    <nb-icon (confirm)="deleteStudentScoresByLowestCompetency(competency)"
+                             *ngIf="competency.competency_level === lowest"
+                             [swal]="{
+                                  title: 'main.confirmation' | translate,
+                                  text: 'You will delete this competencies!' | translate,
+                                  showCloseButton: true,
+                                  showCancelButton: true,
+                                  icon: 'warning',
+                                  confirmButtonText: 'main.yes' | translate,
+                                  cancelButtonText: 'main.cancel' | translate
+                             }"
+                             class="cursor-pointer ml-1"
+                             icon="close-circle-outline"
+                             status="danger">
+                    </nb-icon>
+                  </div>
+                </th>
+              </ng-container>
+            </tr>
+          </ng-container>
+          </thead>
+        </table>
+        <div [ngStyle]="{'width': scrollbarWidth + 'px', 'min-width': scrollbarWidth + 'px'}"></div>
+      </div>
+
+      <ng-template #templateCompetencyHover>
+        <div [nbSpinner]="loading.competency_hover"
+             class="small competency-hover">
+          <ng-container *ngIf="!loading.competency_hover">
+            <ng-container *ngIf="!error.competency_hover">
+              <div>
+                <span>weight: {{ competencyHover?.competency_weight }}</span><br>
+                <span>calculation: {{ competencyHover?.competency_calculation }}</span><br>
+                <span>min score: {{ competencyHover?.competency_min_score }}</span><br>
+                <span>max score: {{ competencyHover?.competency_max_score }}</span><br>
+              </div>
+              <div>
+                <span class="font-weight-bold">{{ competencyHover?.competency_name }}</span><br>
+                <span>{{ competencyHover?.competency_description }}</span>
+              </div>
+            </ng-container>
+            <ng-container *ngIf="error.competency_hover">
+              <div class="text-center w-100 h-100">
+                <span class="font-weight-bold text-danger">{{ error.competency_hover | translate }}</span>
+              </div>
+            </ng-container>
+          </ng-container>
+        </div>
+      </ng-template>
+
+      <aside class="width-32"
+             id="table-fixed-sidebar">
+        <table class="table w-100">
+          <ng-container *ngIf="data?.students.length === 0">
+            <tr>
+              <th class="text-center text-warning">
+                No student found!
+              </th>
+            </tr>
+          </ng-container>
+          <ng-container *ngFor="let student of data?.students; trackBy:trackByStudentId; let studentIdx = index">
+            <tr>
+              <th class="width-3">{{ studentIdx + 1 }}</th>
+              <ng-container *ngIf="!academicScoreParam?.class_id">
+                <th class="width-7 ellipsis"><span>{{ student.class_name }}</span></th>
+              </ng-container>
+              <th [nbTooltip]="student.student_name"
+                  class="ellipsis text-left">
+                <span>
+                <ng-container *ngIf="orderBy === 'nis'">
+                  {{ student.nis }}&nbsp;-&nbsp;
+                </ng-container>
+                  {{ student.student_name }}
+                </span>
+              </th>
+              <td [nbSpinner]="student.score.is_loading"
+                  [ngClass]="{'text-danger': (student.score.score !== null && student.score.score < data.subject.subject_min_score)}"
+                  class="width-5 font-weight-bold">
+                {{ student.score.score === null ? '-' : student.score.score }}
+              </td>
+            </tr>
+          </ng-container>
+        </table>
+      </aside>
+
+      <div id="table-fixed-body">
+        <table class="table">
+          <ng-container *ngIf="data?.students.length === 0">
+            <tr>
+              <td [colSpan]="data?.competencies_lowest.length === 0 ? 1 : data?.competencies_lowest.length"
+                  class="text-center">
+                -
+              </td>
+            </tr>
+          </ng-container>
+          <ng-container *ngFor="let student of data?.students; trackBy:trackByStudentId; let studentIdx = index">
+            <tr>
+              <ng-container *ngFor="let competency of data?.competencies_lowest; trackBy:trackByCompetencyId">
+                <td (click)="onScoreClick(student.student_id, competency.competency_id);"
+                    *ngIf="lowest === competency.competency_level"
+                    [nbSpinner]="this.data.student_score[student.student_id][competency.competency_id].is_loading"
+                    [ngClass]="viewOnly === true ? '' : 'td-clickable'">
+                  <ng-container
+                    *ngIf="!this.data.student_score[student.student_id][competency.competency_id].is_loading">
+                    <ng-container *ngIf="
+                      this.data.student_score[student.student_id][competency.competency_id].score !== null;
+                      then templateScoreHasInputted;
+                      else templateScoreHasNotInputted">
+                    </ng-container>
+
+                    <ng-template #templateScoreHasInputted>
+                      <ng-container *ngIf="
+                          this.data.student_score[student.student_id][competency.competency_id].is_included;
+                          then templateScoreIncluded;
+                          else templateScoreExcluded">
+                      </ng-container>
+                    </ng-template>
+
+                    <ng-template #templateScoreIncluded>
+                           <span [ngClass]="{'text-danger': (this.data.student_score[student.student_id][competency.competency_id].score < data.subject.subject_min_score),'text-success': (this.data.student_score[student.student_id][competency.competency_id].score >= data.subject.subject_min_score)}"
+                                 class="font-weight-bold">
+                            {{ this.data.student_score[student.student_id][competency.competency_id].score }}
+                          </span>
+                    </ng-template>
+
+                    <ng-template #templateScoreExcluded>
+                          <span class="font-weight-bold strikethrough">
+                               &nbsp;{{ this.data.student_score[student.student_id][competency.competency_id].score }}&nbsp;
+                          </span>
+                    </ng-template>
+
+                    <ng-template #templateScoreHasNotInputted>
+                      <ng-container
+                        *ngIf="
+                          !this.data.student_score[student.student_id][competency.competency_id].is_input;
+                          then templateScoreShowEmpty;
+                          else templateScoreInput">
+                      </ng-container>
+                    </ng-template>
+
+                    <ng-template #templateScoreShowEmpty>
+                      <span class="link text-info font-weight-bold">-</span>
+                    </ng-template>
+
+                    <ng-template #templateScoreInput>
+                      <input #inputScore
+                             (after-if)="onFocusScore()"
+                             (blur)="onScoreCancel(student.student_id, competency.competency_id)"
+                             (keydown)="onScoreSave(student.student_id, competency.competency_id, $event, competency.competency_min_score, competency.competency_max_score)"
+                             (keyup)="data.student_score[student.student_id][competency.competency_id].score_temp = scoreInputValidator(data.student_score[student.student_id][competency.competency_id].score_temp, competency.competency_min_score, competency.competency_max_score)"
+                             *ngIf="this.data.student_score[student.student_id][competency.competency_id].is_input"
+                             [(ngModel)]="data.student_score[student.student_id][competency.competency_id].score_temp"
+                             [id]="'input-score-' + student.student_id  + '-' + competency.competency_id"
+                             [max]="competency.competency_max_score"
+                             [min]="competency.competency_min_score"
+                             class="input-score"
+                             step=".01"
+                             type="number">
+                    </ng-template>
+                  </ng-container>
+
+                </td>
+              </ng-container>
+            </tr>
+          </ng-container>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</ng-container>
+
+<ng-template #editDescriptionDialog>
+  <nb-card *ngIf="competency" [nbSpinner]="loading.get_competency">
+    <nb-card-body [formGroup]="competencyForm">
+      <div *ngIf="competency.competency_level === (lowest - 1)" class="row">
+        <div class="col-md-12">
+          <button (click)="dialogRef.close(); onClickAutoExclude();"
+                  class="float-right"
+                  nbButton
+                  size="small"
+                  status="danger">{{ 'Auto Exclude' | translate }}</button>
+        </div>
+      </div>
+      <div class="row mt-2">
+        <div class="col-md-12">
+          <div class="form-group text-center">
+            <label class="label font-weight-bold">Level {{ competency ? competency.competency_level : 1 }} Name</label>
+            <input formControlName="competency_name" fullWidth
+                   nbInput
+                   placeholder="Level {{ competency ? competency.competency_level : 1 }} Name" type="text">
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-12">
+          <div class="form-group text-center">
+            <label class="label font-weight-bold">Level {{ competency ? competency.competency_level : 1 }} Description</label>
+            <input formControlName="competency_description" fullWidth
+                   nbInput
+                   placeholder="Level {{ competency ? competency.competency_level : 1 }} Description" type="text">
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-12">
+          <div class="form-group text-center">
+            <label class="label font-weight-bold">Level {{ competency ? competency.competency_level : 1 }} Weight</label>
+            <input formControlName="competency_weight" fullWidth
+                   nbInput
+                   placeholder="Level {{ competency ? competency.competency_level : 1 }} Weight" type="number">
+          </div>
+        </div>
+      </div>
+      <ng-container *ngIf="!loading.edit_competency">
+        <div class="row justify-content-between">
+          <div class="col-md-4">
+            <button
+              (click)="dialogRef.close(); onClickClone();"
+              nbButton
+              size="small"
+              status="success">{{ 'Clone Level' | translate }}</button>
+          </div>
+          <div class="col-md-8">
+            <div class="float-right">
+              <button (click)="dialogRef.close()"
+                      nbButton
+                      size="small"
+                      status="warning">
+                {{ 'main.cancel' | translate }}
+              </button>
+              <button (click)="onEditDescription()"
+                      class="ml-1"
+                      nbButton
+                      size="small"
+                      status="primary">
+                {{ 'main.save' | translate }}
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="row mt-2">
+          <div class="col-md-12">
+            <button (click)="dialogRef.close(); onClickDelete();"
+                    nbButton
+                    size="small"
+                    status="danger">
+              {{ 'main.delete' | translate }}
+            </button>
+          </div>
+        </div>
+      </ng-container>
+      <div *ngIf="loading.edit_competency" class="row">
+        <div class="col-md-12">
+          <skr-status-loading [show]="loading.edit_competency"></skr-status-loading>
+        </div>
+      </div>
+    </nb-card-body>
+  </nb-card>
+</ng-template>

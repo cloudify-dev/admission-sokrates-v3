@@ -1,0 +1,105 @@
+<ng-container>
+  <nb-card>
+    <nb-card-body>
+      <div class="row" [formGroup]="paramForm">
+        <div class="col-md-3">
+          <skr-select-academic-year (academicYearChanged)="onChangeAcademicYear($event)"> </skr-select-academic-year>
+        </div>
+        <div class="col-md-3">
+          <ng-select
+            placeholder="Select Class"
+            formControlName="key_id"
+            bindValue="key_id"
+            bindLabel="class_name"
+            groupBy="pathway_name"
+            [items]="classes"
+            [loading]="loading.getClasses"
+            (change)="onChangeClass($event)"
+          >
+          </ng-select>
+        </div>
+        <div class="col-md-3">
+          <ng-select
+            placeholder="Select Subject"
+            formControlName="subject_id"
+            bindValue="subject_id"
+            bindLabel="subject_name"
+            [items]="subjects"
+            [loading]="loading.getSubjects"
+            (change)="onChangeSubject($event)"
+          >
+          </ng-select>
+        </div>
+        <div class="col-md-3">
+          <skr-month-select-options
+            [isDisabled]="!paramForm.get('subject_id').value || paramForm.controls['month'].disabled"
+            [size]="'small'"
+            [resetFormTrigger]="resetMonth"
+            (monthChanged)="onChangeMonth($event)"
+            [status]="'basic'"
+          >
+          </skr-month-select-options>
+        </div>
+      </div>
+      <div class="row mt-3">
+        <div class="col-md-3">
+          <input nbInput type="text" fieldSize="small" placeholder="yyyy-mm-dd" [formControl]="search" />
+        </div>
+      </div>
+      <div>
+        <p class="ml-1 mt-2 overview h6">Total Number of Sessions : {{ schoolDates ? schoolDates.length : '-' }}</p>
+      </div>
+      <div id="chart">
+        <apx-chart
+          [series]="chartOptions.series"
+          [chart]="chartOptions.chart"
+          [dataLabels]="chartOptions.dataLabels"
+          [plotOptions]="chartOptions.plotOptions"
+          [yaxis]="chartOptions.yaxis"
+          [legend]="chartOptions.legend"
+          [fill]="chartOptions.fill"
+          [stroke]="chartOptions.stroke"
+          [tooltip]="chartOptions.tooltip"
+          [xaxis]="chartOptions.xaxis"
+        ></apx-chart>
+      </div>
+      <div>
+        <p class="ml-1 mt-2 overview">DETAIL ATTENDANCE</p>
+      </div>
+      <div>
+        <ngx-datatable
+          class="material"
+          columnMode="force"
+          [headerHeight]="40"
+          [footerHeight]="0"
+          [rowHeight]="80"
+          [scrollbarV]="true"
+          [scrollbarH]="true"
+          style="height: 300px"
+          [loadingIndicator]="loading.getDates"
+          [rows]="schoolDates"
+        >
+          <ngx-datatable-column name="Date" [width]="100" prop="full_date">
+            <ng-template ngx-datatable-cell-template let-row="row">
+              <div>
+                {{ row.full_date + ' / ' + row.start_time + ' - ' + row.end_time }}
+              </div>
+            </ng-template>
+          </ngx-datatable-column>
+          <ngx-datatable-column name="Present" [width]="0.1" prop="present"></ngx-datatable-column>
+          <ngx-datatable-column name="Sick" [width]="0.1" prop="sick"></ngx-datatable-column>
+          <ngx-datatable-column name="Leave" [width]="0.1" prop="leave"></ngx-datatable-column>
+          <ngx-datatable-column name="Absent" [width]="0.1" prop="absent"></ngx-datatable-column>
+          <ngx-datatable-column name="Action" [width]="50">
+            <ng-template ngx-datatable-cell-template let-value="value" let-row="row">
+              <div>
+                <!--                    <button nbButton status="success" size="small" class="mr-2" (click)="moreDetails(row)">More Details</button>-->
+                <button nbButton status="success" size="small" class="mr-2" (click)="open(row)">More Details</button>
+              </div>
+            </ng-template>
+          </ngx-datatable-column>
+        </ngx-datatable>
+      </div>
+    </nb-card-body>
+  </nb-card>
+</ng-container>

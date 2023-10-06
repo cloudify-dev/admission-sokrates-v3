@@ -1,0 +1,71 @@
+<ng-container>
+  <nb-card>
+    <nb-card-header>Payment Gateway</nb-card-header>
+    <nb-card-body>
+      <ng-container *ngIf="!loading.integrations && integrations.length > 0 ">
+          <div class="row">
+  
+            <ng-container *ngFor="let integration of integrations">
+              <div class="col-md-3 mb-4">
+                <div class="card payment-card">
+                  <div class="card-header">
+                    <img [src]="integration.logo_url" src-fallback="https://files.sokrates.co.id/no-image.png" alt="Logo">
+                  </div>
+                  <div class="card-body">
+                    (<b>{{ integration.code }}</b>) {{ integration.name }}
+                    <p>{{ integration.description }}</p>
+                  </div>
+                  <div class="card-footer">
+                    <ng-container *ngIf="integration.loading">
+                      <app-status-loading show="true" text="Connecting"></app-status-loading>
+                    </ng-container>
+                    <ng-container *ngIf="!integration.loading">
+  
+                      <ng-container *ngIf="integration.status === true">
+                        <ng-container *ngIf="!integration.connected">
+  
+                          <ng-container>
+                            <!-- <button class="btn btn-green button-sokrates payment-connect"
+                                    >
+                              {{ 'CONNECT' | translate }}
+                            </button> -->
+                            <button nbButton status="success" size="small"
+                            (click)="integrationConnectOrDisconnect(integration, true)">
+                              {{ 'CONNECT' | translate }}
+                            </button>
+                          </ng-container>
+                        </ng-container>
+  
+                        <ng-container *ngIf="integration.connected">
+                          <button nbButton status="primary" size="small">&nbsp;{{ 'CONNECTED' | translate }}</button>
+                          <button nbButton size="small"
+                              [nbContextMenuTrigger]="'click'"
+                              [nbContextMenu]="setDropDownItems(integration)"
+                              nbButton
+                              nbContextMenuTag="upload-setting-school-fee">
+                              <nb-icon icon="settings-2-outline"></nb-icon>
+                          </button>
+                          <!-- <button class="btn btn-primary button-sokrates payment-connect" disabled>
+                            <i class="fa fa-check-circle"></i>&nbsp;{{ 'CONNECTED' | translate }}
+                          </button> -->
+                        </ng-container>
+                      </ng-container>
+  
+                      <ng-container *ngIf="!integration.status">
+                        <label class="label text-secondary">{{ 'COMING_SOON' | translate }}</label>
+                      </ng-container>
+  
+                    </ng-container>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+  
+          </div>
+        </ng-container>
+        
+    </nb-card-body>
+  </nb-card>
+</ng-container>
+
+

@@ -1,0 +1,59 @@
+<ng-container>
+  <nb-card>
+    <nb-card-header>Edit Payment Category Setting</nb-card-header>
+    <nb-card-body>
+        <form class="row" [formGroup]="form">
+            <div class="col-md-12">
+                <fieldset>
+                    <div class="row form-group">
+                        <div class="col-md-6">
+                            <label for="payment_source-year" class="label">Payment Source</label>
+                            <ng-select formControlName="payment_source_id" placeholder="Select Payment Source">
+                                <ng-option [value]="'1'">School Fee</ng-option>
+                                <ng-option [value]="'2'">Admission</ng-option>
+                             </ng-select>
+                        </div>
+                    </div>
+                    <div class="row form-group">
+                        <div class="col-md-6">
+                            <label for="category-name" class="label">Category Name</label>
+                            <input type="text" nbInput fullWidth fieldSize="medium"
+                               placeholder="Input Category Name"
+                               name="category-name"
+                               id="category-name"
+                               formControlName="category_name">
+                        </div>
+                    </div>
+                    <div class="row form-group">
+                        <div class="col-md-6">
+                            <label for="year-level" class="label">Description</label>
+                            <input type="text" nbInput fullWidth fieldSize="medium"
+                                placeholder="Input Description"
+                                name="description"
+                                id="description"
+                                formControlName="description">
+                        </div>
+                    </div>
+                </fieldset>
+            </div>
+        </form>
+        <div class="row col-md-12">
+            <button nbButton
+                    size="small"
+                    class="mr-3"
+                    type="button"
+                    status="warning"
+                    (click)="cancel()">CANCEL
+            </button>
+            <button nbButton
+                    size="small"
+                    nbSpinnerStatus="primary"
+                    type="button"
+                    status="primary"
+                    (click)="save()">SAVE
+            </button>
+        </div>
+    </nb-card-body>
+  </nb-card>
+</ng-container>
+

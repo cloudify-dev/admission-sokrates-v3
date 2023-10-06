@@ -1,0 +1,20 @@
+<div class="row">
+  <div class="col-md-12">
+    <div class="table-list-wrapper">
+      <table class="table table-list table-bordered" style="width: 100%;">
+        <thead class="thead-dark text-center text-nowrap">
+          <tr>
+            <th>{{'student_data.additional_data.category_desc'| translate}}</th>
+            <th>{{'student_data.additional_data.additional_desc'| translate}}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of studentAdditionalData" class="text-center">
+            <td>{{item.category_description}}</td>
+            <td>{{item.additional_description}}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

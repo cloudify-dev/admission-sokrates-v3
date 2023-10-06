@@ -1,0 +1,416 @@
+<nb-alert *ngIf="error" [textContent]="error | translate" status="danger"></nb-alert>
+
+<nb-card *ngIf="!error" [nbSpinner]="isLoading">
+  <nb-card-body>
+    <div class="row">
+      <div class="col-md-2">
+        <img [src]="coachImage" class="media-object"
+             style="object-fit: cover; height: 124px; width: 124px;">
+      </div>
+      <div class="col-md-10">
+        <div class="row">
+          <div class="col-md-2">
+            <label class="mb-0 mb-md-3 label">
+              {{ 'other.menu_extracurricular.master_coach.view_coach_profile.name' | translate }}
+            </label>
+          </div>
+          <div class="col-md-10">
+            <p>{{formCoachInformation.controls['name'].value}}</p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-2">
+            <label class="mb-0 mb-md-3 label">
+              {{ 'other.menu_extracurricular.master_coach.view_coach_profile.personnel_id' | translate }}
+            </label>
+          </div>
+          <div class="col-md-10">
+            <p>{{formCoachInformation.controls['personnel_id'].value}}</p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-2">
+            <label class="mb-0 mb-md-3 label">
+              {{ 'other.menu_extracurricular.master_coach.view_coach_profile.position' | translate }}
+            </label>
+          </div>
+          <div class="col-md-10">
+            <p>{{formCoachInformation.controls['position'].value}}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row-mt-3">
+      <div class="col-md-12">
+        <nb-tabset>
+          <nb-tab
+            [tabTitle]="('other.menu_extracurricular.master_coach.view_coach_profile.general_information' | translate)">
+
+            <div class="row p-2">
+              <div class="col-md-10 align-self-center">
+                <label class="font-weight-bold mb-0 mb-md-1 text-uppercase">
+                  {{ 'other.menu_extracurricular.master_coach.view_coach_profile.identity' | translate }}
+                </label>
+              </div>
+              <div class="col-md-2">
+                <button (click)="onEditCoachProfile(formCoachInformation.controls['id'].value)" class="float-right"
+                        nbButton size="medium" status="info" type="button">
+                  {{ 'main.edit' | translate }}
+                </button>
+              </div>
+            </div>
+
+            <div class="row p-2">
+              <div class="col-md-2">
+                <label class="mb-0 mb-md-3 text-secondary">
+                  {{ 'other.menu_extracurricular.master_coach.view_coach_profile.gender' | translate }}
+                </label>
+              </div>
+              <div class="col-md-10">
+                <p>{{formCoachInformation.controls['gender'].value}}</p>
+              </div>
+
+              <div class="col-md-2">
+                <label class="mb-0 mb-md-3 text-secondary">
+                  {{ 'other.menu_extracurricular.master_coach.view_coach_profile.religion' | translate }}
+                </label>
+              </div>
+              <div class="col-md-10">
+                <p class="text-uppercase">{{formCoachInformation.controls['religion'].value}}</p>
+              </div>
+
+              <div class="col-md-2">
+                <label class="mb-0 mb-md-3 text-secondary">
+                  {{ 'other.menu_extracurricular.master_coach.view_coach_profile.place_of_birth' | translate }}
+                </label>
+              </div>
+              <div class="col-md-10">
+                <p>{{formCoachInformation.controls['place_of_birth'].value}}</p>
+              </div>
+
+              <div class="col-md-2">
+                <label class="mb-0 mb-md-3 text-secondary">
+                  {{ 'other.menu_extracurricular.master_coach.view_coach_profile.marital_status' | translate }}
+                </label>
+              </div>
+              <div class="col-md-10">
+                <p>{{formCoachInformation.controls['marital_status'].value}}</p>
+              </div>
+
+              <div class="col-md-2">
+                <label class="mb-0 mb-md-3 text-secondary">
+                  {{ 'other.menu_extracurricular.master_coach.view_coach_profile.nationality' | translate }}
+                </label>
+              </div>
+              <div class="col-md-10">
+                <p class="text-uppercase">{{formCoachInformation.controls['nationality'].value}}</p>
+              </div>
+
+              <div class="col-md-2">
+                <label class="mb-0 mb-md-3 text-secondary">
+                  {{ 'other.menu_extracurricular.master_coach.view_coach_profile.nationality_id' | translate }}
+                </label>
+              </div>
+              <div class="col-md-10">
+                <p>{{formCoachInformation.controls['nationality_id'].value}}</p>
+              </div>
+
+              <div class="col-md-2">
+                <label class="mb-0 mb-md-3 text-secondary">
+                  {{ 'other.menu_extracurricular.master_coach.view_coach_profile.nationality_id_number' | translate }}
+                </label>
+              </div>
+              <div class="col-md-10">
+                <p>{{formCoachInformation.controls['nationality_id_number'].value}}</p>
+              </div>
+
+              <div class="col-md-2">
+                <label class="mb-0 mb-md-3 text-secondary">
+                  {{ 'other.menu_extracurricular.master_coach.view_coach_profile.npwp' | translate }}
+                </label>
+              </div>
+              <div class="col-md-10">
+                <p>{{formCoachInformation.controls['npwp'].value}}</p>
+              </div>
+            </div>
+
+            <div class="row p-2 mt-3">
+              <div class="col-md-10 align-self-center">
+                <label class="font-weight-bold mb-0 mb-md-1 text-uppercase">
+                  {{ 'other.menu_extracurricular.master_coach.view_coach_profile.contact' | translate }}
+                </label>
+              </div>
+            </div>
+
+            <div class="row p-2">
+              <div class="col-md-2">
+                <label class="mb-0 mb-md-3 text-secondary">
+                  {{ 'other.menu_extracurricular.master_coach.view_coach_profile.phone_number' | translate }}
+                </label>
+              </div>
+              <div class="col-md-10">
+                <p>{{formCoachInformation.controls['phone_number'].value}}</p>
+              </div>
+
+              <div class="col-md-2">
+                <label class="mb-0 mb-md-3 text-secondary">
+                  {{ 'other.menu_extracurricular.master_coach.view_coach_profile.cellular_number' | translate }}
+                </label>
+              </div>
+              <div class="col-md-10">
+                <p>{{formCoachInformation.controls['cellular_number'].value}}</p>
+              </div>
+
+              <div class="col-md-2">
+                <label class="mb-0 mb-md-3 text-secondary">
+                  {{ 'other.menu_extracurricular.master_coach.view_coach_profile.email_address' | translate }}
+                </label>
+              </div>
+              <div class="col-md-10">
+                <p>{{formCoachInformation.controls['email_address'].value}}</p>
+              </div>
+
+              <div class="col-md-2">
+                <label class="mb-0 mb-md-3 text-secondary">
+                  {{ 'other.menu_extracurricular.master_coach.view_coach_profile.alternative_email_address' | translate }}
+                </label>
+              </div>
+              <div class="col-md-10">
+                <p>{{formCoachInformation.controls['alternative_email_address'].value}}</p>
+              </div>
+            </div>
+
+            <div class="row p-2 mt-3">
+              <div class="col-md-10 align-self-center">
+                <label class="font-weight-bold mb-0 mb-md-1 text-uppercase">
+                  {{ 'other.menu_extracurricular.master_coach.view_coach_profile.address' | translate }}
+                </label>
+              </div>
+            </div>
+
+            <div class="row p-2">
+              <div class="col-md-2">
+                <label class="mb-0 mb-md-3 text-secondary">
+                  {{ 'other.menu_extracurricular.master_coach.view_coach_profile.country' | translate }}
+                </label>
+              </div>
+              <div class="col-md-10">
+                <p class="text-uppercase">{{formCoachInformation.controls['country'].value}}</p>
+              </div>
+
+              <div class="col-md-2">
+                <label class="mb-0 mb-md-3 text-secondary">
+                  {{ 'other.menu_extracurricular.master_coach.view_coach_profile.province' | translate }}
+                </label>
+              </div>
+              <div class="col-md-10">
+                <p>{{formCoachInformation.controls['province'].value}}</p>
+              </div>
+
+              <div class="col-md-2">
+                <label class="mb-0 mb-md-3 text-secondary">
+                  {{ 'other.menu_extracurricular.master_coach.view_coach_profile.city' | translate }}
+                </label>
+              </div>
+              <div class="col-md-10">
+                <p>{{formCoachInformation.controls['city'].value}}</p>
+              </div>
+
+              <div class="col-md-2">
+                <label class="mb-0 mb-md-3 text-secondary">
+                  {{ 'other.menu_extracurricular.master_coach.view_coach_profile.full_address' | translate }}
+                </label>
+              </div>
+              <div class="col-md-10">
+                <p>{{formCoachInformation.controls['full_address'].value}}</p>
+              </div>
+
+              <div class="col-md-2">
+                <label class="mb-0 mb-md-3 text-secondary">
+                  {{ 'other.menu_extracurricular.master_coach.view_coach_profile.postal_code' | translate }}
+                </label>
+              </div>
+              <div class="col-md-10">
+                <p>{{formCoachInformation.controls['postal_code'].value}}</p>
+              </div>
+            </div>
+
+            <div class="row p-2 mt-3">
+              <div class="col-md-10 align-self-center">
+                <label class="font-weight-bold mb-0 mb-md-1 text-uppercase">
+                  {{ 'other.menu_extracurricular.master_coach.view_coach_profile.finance' | translate }}
+                </label>
+              </div>
+            </div>
+
+            <div class="row p-2">
+              <div class="col-md-2">
+                <label class="mb-0 mb-md-3 text-secondary">
+                  {{ 'other.menu_extracurricular.master_coach.view_coach_profile.coach_fee' | translate }}
+                </label>
+              </div>
+              <div class="col-md-10">
+                <p>{{formCoachInformation.controls['coach_fee'].value}}</p>
+              </div>
+
+              <div class="col-md-2">
+                <label class="mb-0 mb-md-3 text-secondary">
+                  {{ 'other.menu_extracurricular.master_coach.view_coach_profile.bank_account' | translate }}
+                </label>
+              </div>
+              <div class="col-md-10">
+                <p>{{formCoachInformation.controls['bank_account'].value}}</p>
+              </div>
+
+              <div class="col-md-2">
+                <label class="mb-0 mb-md-3 text-secondary">
+                  {{ 'other.menu_extracurricular.master_coach.view_coach_profile.account_number' | translate }}
+                </label>
+              </div>
+              <div class="col-md-10">
+                <p>{{formCoachInformation.controls['account_number'].value}}</p>
+              </div>
+
+              <div class="col-md-2">
+                <label class="mb-0 mb-md-3 text-secondary">
+                  {{ 'other.menu_extracurricular.master_coach.view_coach_profile.account_holder' | translate }}
+                </label>
+              </div>
+              <div class="col-md-10">
+                <p>{{formCoachInformation.controls['account_holder'].value}}</p>
+              </div>
+            </div>
+
+            <div class="row p-2 mt-3">
+              <div class="col-md-10 align-self-center">
+                <label class="font-weight-bold mb-0 mb-md-1 text-uppercase">
+                  {{ 'other.menu_extracurricular.master_coach.view_coach_profile.remarks' | translate }}
+                </label>
+              </div>
+            </div>
+
+            <div class="row p-2">
+              <div class="col-md-2">
+                <label class="mb-0 mb-md-3 text-secondary">
+                  {{ 'other.menu_extracurricular.master_coach.view_coach_profile.coach_remarks' | translate }}
+                </label>
+              </div>
+              <div class="col-md-10">
+                <p>{{formCoachInformation.controls['coach_remarks'].value}}</p>
+              </div>
+            </div>
+
+          </nb-tab>
+
+          <nb-tab
+            [tabTitle]="('other.menu_extracurricular.master_coach.view_coach_profile.coach_history' | translate)">
+            <div class="row p-2">
+              <div class="col-12">
+                <div class="float-right">
+                  <button class="mr-1" nbButton routerLink="../edit-history" size="medium" status="info"
+                          type="button">
+                    {{ 'main.edit' | translate }}
+                  </button>
+                  <button class="ml-1" nbButton routerLink="../add-history" size="medium" status="info" type="button">
+                    {{ 'other.menu_extracurricular.master_coach.view_coach_profile.add_more_data' | translate }}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-3">
+              <ngx-datatable
+                #taleViewCoachHistoryList
+                [count]="historyData.length"
+                [externalPaging]="true"
+                [externalSorting]="true"
+                [footerHeight]="40"
+                [headerHeight]="40"
+                [loadingIndicator]="isLoading"
+                [rowHeight]="40"
+                [rows]="historyData"
+                class="material expandable"
+                columnMode="force">
+
+                <ngx-datatable-column
+                  [flexGrow]="1"
+                  [name]="('other.menu_extracurricular.master_coach.view_coach_profile.school' | translate)" canAutoResize="true" prop="school"
+                  sortable="true">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column
+                  [flexGrow]="1"
+                  [name]="('other.menu_extracurricular.master_coach.view_coach_profile.teaching_as' | translate)" canAutoResize="true" prop="teaching_as" sortable="true">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column
+                  [flexGrow]="1"
+                  [name]="('other.menu_extracurricular.master_coach.view_coach_profile.extracurricular' | translate)" canAutoResize="true" prop="extracurricular"
+                  sortable="true">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column
+                  [flexGrow]="1"
+                  [name]="('other.menu_extracurricular.master_coach.view_coach_profile.school_level' | translate)" canAutoResize="true" prop="school_level"
+                  sortable="true">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column
+                  [flexGrow]="1"
+                  [name]="('other.menu_extracurricular.master_coach.view_coach_profile.join_date' | translate)" prop="join_date" sortable="true">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    <span>{{ value }}</span>
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column
+                  [flexGrow]="1"
+                  [name]="('other.menu_extracurricular.master_coach.view_coach_profile.end_date' | translate)" canAutoResize="true" prop="end_date"
+                  sortable="true">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column
+                  [flexGrow]="1"
+                  [name]="('other.menu_extracurricular.master_coach.view_coach_profile.action' | translate)" canAutoResize="true"
+                  [sortable]="false"
+                  prop="coach_history_id">
+                  <ng-template let-value="value" let-rowIndex="rowIndex" ngx-datatable-cell-template >
+                    <button nbButton status="danger"
+                            [swal]="{
+                              title: 'main.confirmation' | translate,
+                              text: 'other.library_location.list.you_wont_be_able_to_revert_this' | translate,
+                              showCloseButton: true,
+                              showCancelButton: true,
+                              icon: 'warning',
+                              confirmButtonText: 'OK' | translate,
+                              cancelButtonText: 'main.cancel' | translate}"
+                            (confirm)="onDeleteCoachHistory(this.profileData?.coach_history[rowIndex]?.coach_history_id, rowIndex)">
+                      {{'other.menu_extracurricular.master_coach.view_coach_profile.delete' | translate}}
+                    </button>
+                  </ng-template>
+                </ngx-datatable-column>
+              </ngx-datatable>
+
+            </div>
+
+          </nb-tab>
+        </nb-tabset>
+      </div>
+    </div>
+  </nb-card-body>
+</nb-card>

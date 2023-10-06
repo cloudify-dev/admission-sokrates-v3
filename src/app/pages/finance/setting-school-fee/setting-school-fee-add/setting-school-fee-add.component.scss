@@ -1,0 +1,14 @@
+.month-box {
+  //background-color: rgb(229, 255, 255);
+  margin: 10px;
+  display: inline-flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  border-radius: 5px;
+  width: 110px;
+  padding: 20px 10px;
+}
+.month-box label {
+  margin: 0 0 0 10px;
+}

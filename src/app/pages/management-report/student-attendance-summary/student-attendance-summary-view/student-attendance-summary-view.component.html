@@ -1,0 +1,73 @@
+<ng-container>
+  <nb-card>
+    <nb-card-body>
+      <div class="row mb-3 ml-1" >
+        <div class="col-md-3">
+          <skr-select-academic-year
+            (academicYearChanged)="onChangeAcademicYear($event)"
+            [academicYearOnly] = "false"
+          ></skr-select-academic-year>
+        </div>
+        <div class="col-md-3">
+          <skr-select-school-level-and-location-filtered
+            (schoolLevelAndLocationChanged)="onChangeSchoolLevel($event)"
+            [academicYear]="form.value.academic_year"
+            [usingLocalStorage]="false"
+          ></skr-select-school-level-and-location-filtered>
+        </div>
+        <div class="col-md-3">
+          <skr-select-year-level-filtered
+            (yearLevelChanged)="onChangeYearLevel($event)"
+            [academicYear]="form.value.academic_year"
+            [isDisabled] = "!form.value.school_level_id"
+            [schoolLevelId]="form.value.school_level_id"
+            [usingLocalStorage]="false"
+          ></skr-select-year-level-filtered>
+        </div>
+        <div class="col-md-3">
+          <skr-select-class
+            (classChanged)="onChangeClass($event)"
+            [academicYear]="form.value.academic_year"
+            [isDisabled]="!form.value.year_level_id"
+            [pathwayId]="form.value.pathway_id"
+            [schoolLevelId]="form.value.school_level_id"
+            [usingLocalStorage]="false"
+            [yearLevelId]="form.value.year_level_id"></skr-select-class>
+        </div>
+      </div>
+
+
+      <div class="m-3">
+        <table class="table table-bordered">
+         <tr>
+           <th rowspan="2" style="vertical-align : middle;text-align:center;">SCHOOL</th>
+           <th rowspan="2" style="vertical-align : middle;text-align:center;">PERIOD</th>
+           <th rowspan="2" style="vertical-align : middle;text-align:center;">CLASS</th>
+           <th rowspan="2" style="vertical-align : middle;text-align:center;">NIS</th>
+           <th rowspan="2" style="vertical-align : middle;text-align:center;">STUDENT</th>
+           <ng-container *ngFor="let month of monthNameList">
+             <th colspan="5">{{month}}</th>
+           </ng-container>
+         </tr>
+          <tr>
+            <ng-container *ngFor="let month of monthNameList">
+              <th>P</th>
+              <th>S</th>
+              <th>L</th>
+              <th>A</th>
+              <th>LATE</th>
+            </ng-container>
+          </tr>
+
+          <ng-container>
+            <tr>
+              <td></td>
+            </tr>
+          </ng-container>
+        </table>
+      </div>
+
+
+    </nb-card-body>
+  </nb-card>
+</ng-container>

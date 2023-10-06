@@ -1,0 +1,86 @@
+<nb-alert
+  status="danger"
+  [textContent]="error | translate"
+  *ngIf="error">
+</nb-alert>
+
+<nb-card *ngIf="!error" [nbSpinner]="loading.gettingData">
+
+  <nb-card-body>
+    <form [formGroup]="form" class="row-md-12">
+      <ng-container *ngFor="let data of getHistoryData().controls; let rowIndex = index" formArrayName="coach_history">
+        <div [formGroupName]="rowIndex" class="row">
+          <div class="col-md-2">
+            <div class="form-group">
+              <label
+                class="font-weight-bold">{{ 'other.menu_extracurricular.master_coach.history_coach_profile.edit.school' | translate }}</label>
+              <input formControlName="school" fullWidth
+                     nbInput
+                     placeholder="{{ 'other.menu_extracurricular.master_coach.history_coach_profile.edit.school' | translate }}" type="text">
+            </div>
+          </div>
+          <div class="col-md-2">
+            <div class="form-group">
+              <label
+                class="font-weight-bold">{{ 'other.menu_extracurricular.master_coach.history_coach_profile.edit.coaching_as' | translate }}</label>
+              <skr-select-excul-category
+                (exculChange)="onChangeExcul($event, rowIndex)"
+                [exculId]="this.getHistoryData().at(rowIndex).get('coaching_as').value"
+                [placeholder]="'other.menu_extracurricular.master_coach.history_coach_profile.edit.coaching_as' | translate">
+              </skr-select-excul-category>
+            </div>
+          </div>
+          <div class="col-md-2">
+            <div class="form-group">
+              <label
+                class="font-weight-bold">{{ 'other.menu_extracurricular.master_coach.history_coach_profile.edit.school_level' | translate }}</label>
+              <skr-select-school-level
+                placeholder="'other.menu_extracurricular.master_coach.history_coach_profile.edit.school_level' | translate"
+                (schoolLevelChanged)="onChangeSchoolLevel($event, rowIndex)">
+              </skr-select-school-level>
+            </div>
+          </div>
+          <div class="col-md-2">
+            <div class="form-group">
+              <label
+                class="font-weight-bold">{{ 'other.menu_extracurricular.master_coach.history_coach_profile.edit.start_date' | translate }}</label>
+              <input [nbDatepicker]="joinDate"
+                     fullWidth
+                     [value]="getHistoryData().at(rowIndex).value.join_date_label"
+                     formControlName="join_date"
+                     nbInput placeholder="{{ 'other.menu_extracurricular.master_coach.history_coach_profile.edit.start_date_label' | translate }}" type="text">
+              <nb-datepicker
+                (dateChange)="onChangeJoinDate($event, rowIndex)"
+                format="MMM dd, yyyy"
+                #joinDate></nb-datepicker>
+            </div>
+          </div>
+          <div class="col-md-2">
+            <div class="form-group">
+              <label
+                class="font-weight-bold">{{ 'other.menu_extracurricular.master_coach.history_coach_profile.edit.end_date' | translate }}</label>
+              <input [nbDatepicker]="endDate"
+                     fullWidth
+                     [value]="getHistoryData().at(rowIndex).value.end_date_label"
+                     formControlName="end_date"
+                     nbInput placeholder="{{ 'other.menu_extracurricular.master_coach.history_coach_profile.edit.end_date_label' | translate }}" type="text">
+              <nb-datepicker
+                (dateChange)="onChangeEndDate($event, rowIndex)"
+                format="MMM dd, yyyy"
+                #endDate></nb-datepicker>
+            </div>
+          </div>
+          <div class="col-md-2 d-flex align-items-end mb-3">
+            <button (click)="onClickSave(rowIndex)" [disabled]="validateJoinHistory()" [nbSpinner]="!!loading.buttonSaving[rowIndex]" nbButton
+                    status="primary">{{ 'other.menu_extracurricular.master_coach.history_coach_profile.edit.save' | translate }}</button>
+          </div>
+        </div>
+      </ng-container>
+    </form>
+
+    <div class="d-flex row-md-12 justify-content-center">
+      <button nbButton routerLink="../profile"
+              status="warning">{{ 'other.menu_extracurricular.master_coach.history_coach_profile.edit.back' | translate }}</button>
+    </div>
+  </nb-card-body>
+</nb-card>

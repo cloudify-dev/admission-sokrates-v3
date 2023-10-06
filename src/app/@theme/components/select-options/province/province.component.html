@@ -1,0 +1,9 @@
+<ng-select #selectProvince
+           [items]="items"
+           placeholder="Select Province"
+           [multiple]="multiple"
+           [(ngModel)]="selectedItem"
+           (change)="onChangeSelected()"
+           [disabled]="isDisabled"
+           bindLabel="province_name">
+</ng-select>

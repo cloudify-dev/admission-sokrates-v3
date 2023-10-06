@@ -1,0 +1,102 @@
+<nb-alert status="info">
+  <div>
+    <span class="font-weight-bold">{{ 'other.menu_academic_data.setting_academic_data' | translate }}</span>
+    <p class="text-white">
+      Welcome to Setting Academic Data! Please choose whether you want to create new academic calendar by School or
+      by School Level! You can also select multiple Schools and/or School Levels to create multiple academic calendars!
+    </p>
+  </div>
+</nb-alert>
+
+<form class="row ml-3" ngForm [formGroup]="settingForm">
+  <fieldset [disabled]="loading">
+
+    <div class="form-group row">
+      <div class="col-md-12">
+        <label class="font-weight-bold">{{ 'other.menu_academic_data.academic_setting_toggle_label' | translate }}</label>
+      </div>
+      <div class="col-md-12">
+        <nb-toggle status="basic" (checkedChange)="onCheckSettingToggle($event)">
+          <ng-container *ngIf="settingForm.get('setting_toggle').value === 'by_school_level'">
+            {{ 'other.menu_academic_data.by_school_level' | translate }}
+          </ng-container>
+          <ng-container *ngIf="settingForm.get('setting_toggle').value === 'by_school'">
+            {{ 'other.menu_academic_data.by_school' | translate }}
+          </ng-container>
+        </nb-toggle>
+      </div>
+    </div>
+
+    <ng-container *ngIf="settingForm.get('setting_toggle').value === 'by_school_level'">
+      <div class="form-group row">
+        <div class="col-md-12">
+          <label class="font-weight-bold">{{ 'menu.school.school_level' | translate }}</label>
+        </div>
+        <div class="col-md-12">
+          <skr-select-school-level
+            (schoolLevelChanged)="onChangeSchoolLevel($event)"
+            [multiple]="true"
+            [size]="'small'">
+          </skr-select-school-level>
+        </div>
+      </div>
+      <div class="form-group row">
+        <div class="col-md-12">
+          <label class="font-weight-bold">{{ 'menu.school.school' | translate }}</label>
+        </div>
+        <div class="col-md-12">
+          <skr-select-school
+            (schoolChanged)="onChangeSchool($event)"
+            [schoolLevelIds]="settingForm.get('school_level_ids').value"
+            [isDisabled]="settingForm.get('school_level_ids').value.length === 0"
+            [multiple]="true"
+            [size]="'small'">
+          </skr-select-school>
+        </div>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="settingForm.get('setting_toggle').value === 'by_school'">
+      <div class="form-group row">
+        <div class="col-md-12">
+          <label class="font-weight-bold">{{ 'menu.school.school' | translate }}</label>
+        </div>
+        <div class="col-md-12">
+          <skr-select-school
+            (schoolChanged)="onChangeSchool($event)"
+            [multiple]="true"
+            [size]="'small'">
+          </skr-select-school>
+        </div>
+      </div>
+      <div class="form-group row">
+        <div class="col-md-12">
+          <label class="font-weight-bold">{{ 'menu.school.school_level' | translate }}</label>
+        </div>
+        <div class="col-md-12">
+          <skr-select-school-level
+            (schoolLevelChanged)="onChangeSchoolLevel($event)"
+            [schoolIds]="settingForm.get('school_ids').value"
+            [isDisabled]="settingForm.get('school_ids').value.length === 0"
+            [multiple]="true"
+            [size]="'small'">
+          </skr-select-school-level>
+        </div>
+      </div>
+    </ng-container>
+
+  </fieldset>
+</form>
+
+<div class="row mt-3">
+  <div class="col-md-12">
+    <button nbButton
+            class="float-right"
+            [disabled]="settingForm.invalid || loading"
+            (click)="onClickNext()"
+            [nbSpinner]="loading"
+            nbSpinnerStatus="primary"
+            status="primary">NEXT
+    </button>
+  </div>
+</div>

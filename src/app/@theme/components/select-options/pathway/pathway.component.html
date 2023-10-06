@@ -1,0 +1,13 @@
+<ng-select #selectYearLevel
+           [items]="items"
+           placeholder="{{all ? 'All' : 'Select' | translate}} {{ text == true ? 'Pathway' : 'Pathway' | translate }}"
+           [multiple]="multiple"
+           [disabled]="isDisabled || isEdit"
+           [(ngModel)]="selectedItem"
+           (change)="onChangeSelected($event)"
+           [loading]="loading"
+           bindLabel="pathway_name">
+  <ng-template let-item="item">
+    {{item.pathway_name || 'Unnamed group'}}
+  </ng-template>
+</ng-select>

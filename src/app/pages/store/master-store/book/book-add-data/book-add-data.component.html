@@ -1,0 +1,278 @@
+<nb-card>
+  <nb-card-body>
+    <form [formGroup]="storeForm" class="row">
+      <div class="col-md-6">
+        <div class="form-group">
+          <label class="font-weight-bold"
+                 for="academic-year">{{ 'other.special_subject.academic_year' | translate }}</label>
+          <skr-select-academic-year
+            (academicYearChanged)="onChangeAcademicYear($event)"
+            [all]="false"
+            id="academic-year">
+          </skr-select-academic-year>
+        </div>
+
+        <div class="form-group">
+          <label class="font-weight-bold"
+                 for="school-level">{{ 'other.special_subject.school_level' | translate }}</label>
+<!--          ini kalau mau pakai yang multiple-->
+<!--          <skr-select-school-level-and-location-filtered-->
+<!--            (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"-->
+<!--            [academicYear]="storeForm.get('academic_year').value"-->
+<!--            [angkatan]="storeForm.get('angkatan').value"-->
+<!--            [isDisabled]="!storeForm.get('academic_year').value"-->
+<!--            [multiple]="true"-->
+<!--            [periodId]="storeForm.get('period_id').value"-->
+<!--            [usingLocalStorage]="false"-->
+<!--            id="school-level"-->
+<!--          >-->
+<!--          </skr-select-school-level-and-location-filtered>-->
+
+<!--          ini kalau mau pakai yang single-->
+          <skr-select-school-level-and-location-filtered
+            (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+            [academicYear]="storeForm.get('academic_year').value"
+            [angkatan]="storeForm.get('angkatan').value"
+            [isDisabled]="!storeForm.get('academic_year').value"
+            [periodId]="storeForm.get('period_id').value"
+            [usingLocalStorage]="false"
+            id="school-level"
+          >
+          </skr-select-school-level-and-location-filtered>
+        </div>
+
+        <!--          kalau pakai school level yg multiple, uncomment codingan di bawah-->
+<!--        <div class="form-group">-->
+<!--          <label class="font-weight-bold" for="year-level">{{ 'other.special_subject.year_level' | translate }}</label>-->
+<!--          <skr-select-year-level-filtered-->
+<!--            (yearLevelChanged)="onChangeYearLevel($event)"-->
+<!--            [academicYear]="storeForm.get('academic_year').value"-->
+<!--            [all]="false"-->
+<!--            [angkatan]="storeForm.get('angkatan').value"-->
+<!--            [isDisabled]="storeForm.get('school_level_ids').value.length === 0"-->
+<!--            [multiple]="true"-->
+<!--            [periodId]="storeForm.get('period_id').value"-->
+<!--            [schoolLevelId]="storeForm.get('school_level_ids').value"-->
+<!--            [schoolLocationId]="storeForm.get('school_location_ids').value"-->
+<!--            [usingLocalStorage]="false"-->
+<!--            id="year-level"-->
+<!--          >-->
+<!--          </skr-select-year-level-filtered>-->
+<!--        </div>-->
+      </div>
+    </form>
+
+<!--    kalau pakai school location multiple, storeForm.get('school_location_id').value ganti jadi storeForm.get('year_level_ids').value.length > 0-->
+    <ng-container *ngIf="storeForm.get('school_location_id').value !== null" [formGroup]="storeForm">
+      <div class="row">
+        <div class="col-md-12">
+          <table class="table table-bordered">
+            <thead class="thead-dark">
+            <tr>
+              <th class="text-center">{{ 'other.store.master_store.book.add_data' | translate }}</th>
+            </tr>
+            </thead>
+            <tbody>
+            <ng-container formArrayName="subjects">
+              <ng-container *ngFor="let subject of onGetSubjects().controls; let subjectIndex = index">
+                <ng-container [formGroupName]="subjectIndex">
+                  <tr>
+                    <th scope="row">
+<!--                      tambahin [yearLevelId]="storeForm.get('year_level_ids').value" dan [pathwayId]="storeForm.get('pathway_ids').value" kalau pakai school location multiple-->
+                      <div *ngIf="onGetSubjects().at(subjectIndex).get('subject_info').value !== null" class="form-group font-weight-normal" style="font-size: 12pt;">
+                        {{onGetSubjects().at(subjectIndex).get('subject_info').value}}
+                      </div>
+
+                      <skr-select-subject
+                        (subjectChanged)="onChangeSubject($event, subjectIndex)"
+                        [academicYear]="storeForm.get('academic_year').value"
+                        [isDisabled]="!storeForm.get('school_location_id').value"
+                        [periodId]="storeForm.get('period_id').value"
+                        [schoolLevelId]="storeForm.get('school_level_id').value"
+                        [schoolLocationId]="storeForm.get('school_location_id').value"
+                        [usingLocalStorage]="false"
+                        [groupByYearLevel]="true"
+                        [mandatory]="true"
+                      >
+                      </skr-select-subject>
+
+                      <ng-container *ngIf="onGetSubjects().at(subjectIndex).get('subject_id').invalid && onGetSubjects().at(subjectIndex).get('subject_touched').value === true">
+                        <small *ngIf="onGetSubjects().at(subjectIndex).get('subject_id').errors['required']" class="form-text invalid-feedback d-block">
+                          {{'other.store.master_store.book.validate_subject_required' | translate}}
+                        </small>
+                      </ng-container>
+                    </th>
+                  </tr>
+                  <div formArrayName="books">
+                    <ng-container *ngFor="let book of onGetBooks(subjectIndex).controls; let bookIndex = index">
+                      <ng-container [formGroupName]="bookIndex">
+                        <tr>
+                          <th class="text-center" scope="row">
+                            <h5
+                              class="font-weight-normal">{{ 'other.store.master_store.book.book' | translate }} {{ bookIndex + 1 }}</h5>
+                          </th>
+                        </tr>
+                        <tr>
+                          <th scope="row">
+                            <div class="form-group">
+                              <input (change)="onAddPhoto($event, bookIndex, subjectIndex)" accept="image/jpg, image/jpeg, image/png" fullWidth nbInput
+                                     type="file" class="mb-1">
+
+                              <br>
+
+                              <span
+                                class="font-weight-bold font-italic">{{'other.store.master_store.book.file_format' | translate}}: .jpg, .jpeg, .png. {{ 'other.store.master_store.book.max_photo_size' | translate }}
+                                : 1 MB</span>
+                            </div>
+                          </th>
+                        </tr>
+                        <tr>
+                          <th scope="row">
+                            <div class="row align-middle">
+                              <div class="col-6">
+                                <input class="" formControlName="book_title" fullWidth nbInput placeholder="{{ 'other.store.master_store.book.fill_in_book_title' | translate }} {{ 'main.mandatory' | translate}}"
+                                       type="text">
+
+                                <ng-container *ngIf="onGetBooks(subjectIndex).at(bookIndex).get('book_title').invalid && onGetBooks(subjectIndex).at(bookIndex).get('book_title').touched">
+                                  <small *ngIf="onGetBooks(subjectIndex).at(bookIndex).get('book_title').errors['required']" class="form-text invalid-feedback d-block">
+                                    {{'other.store.master_store.book.validate_book_title_required' | translate}}
+                                  </small>
+                                </ng-container>
+
+                                <input class="mt-3" formControlName="book_author" fullWidth nbInput placeholder="{{ 'other.store.master_store.book.fill_in_book_author' | translate }}"
+                                       type="text">
+                                <input class="mt-3" formControlName="book_edition" fullWidth nbInput placeholder="{{ 'other.store.master_store.book.fill_in_book_edition' | translate }}"
+                                       type="text">
+                                <input class="mt-3" formControlName="purchase_price" fullWidth nbInput placeholder="{{ 'other.store.master_store.book.fill_in_purchase_price' | translate }}"
+                                       type="text">
+                              </div>
+                              <div class="col-6">
+                                <input class="" formControlName="book_isbn" fullWidth nbInput placeholder="{{ 'other.store.master_store.book.fill_in_book_ISBN' | translate }}"
+                                       type="text">
+                                <input class="mt-3" formControlName="book_publisher" fullWidth nbInput placeholder="{{ 'other.store.master_store.book.fill_in_book_publisher' | translate }}"
+                                       type="text">
+                                <input class="mt-3" formControlName="book_supplier" fullWidth nbInput placeholder="{{ 'other.store.master_store.book.fill_in_book_supplier' | translate }}"
+                                       type="text">
+                                <input class="mt-3" formControlName="sell_price" fullWidth nbInput placeholder="{{ 'other.store.master_store.book.fill_in_sell_price' | translate }}"
+                                       type="text">
+                              </div>
+                            </div>
+                          </th>
+                        </tr>
+                      </ng-container>
+                    </ng-container>
+                    <tr>
+                      <th scope="row">
+                        <div class="d-flex flex-row justify-content-between">
+                          <div>
+                          <span
+                            class="font-weight-bold font-italic">{{ 'other.store.master_store.book.add_new_book_row' | translate }}</span>
+                          </div>
+                          <div class="float-right">
+                            <button (click)="onClickRemoveBook(subjectIndex)"
+                                    *ngIf="onGetBooks(subjectIndex).length > 1"
+                                    class="mr-1"
+                                    nbButton
+                                    status="danger"
+                                    type="button">
+                              <nb-icon icon="minus-outline"></nb-icon>
+                            </button>
+                            <button (click)="onClickAddNewBook(subjectIndex)"
+                                    nbButton
+                                    status="success"
+                                    type="button">
+                              <nb-icon icon="plus-outline"></nb-icon>
+                            </button>
+                          </div>
+                        </div>
+                      </th>
+                    </tr>
+                  </div>
+                </ng-container>
+              </ng-container>
+            </ng-container>
+            <tr>
+              <th scope="row">
+                <div class="d-flex flex-row justify-content-between">
+                  <div>
+                    <span
+                      class="font-weight-bold font-italic">{{ 'other.store.master_store.book.add_new_subject_row' | translate }}</span>
+                  </div>
+                  <div class="float-right">
+                    <button (click)="onClickRemoveSubject()"
+                            *ngIf="onGetSubjects().length > 1"
+                            class="mr-1"
+                            nbButton
+                            status="danger"
+                            type="button">
+                      <nb-icon icon="minus-outline"></nb-icon>
+                    </button>
+                    <button (click)="onClickAddNewSubject()"
+                            nbButton
+                            status="success"
+                            type="button">
+                      <nb-icon icon="plus-outline"></nb-icon>
+                    </button>
+                  </div>
+                </div>
+              </th>
+            </tr>
+            </tbody>
+          </table>
+
+          <div class="row">
+            <div class="col-6 col-sm-3">
+              <label class="font-weight-bold">{{ 'other.store.master_store.book.min_sell_book' | translate }}</label>
+              <input [min]="0" class="form-control mb-3" formControlName="min_sell_book" placeholder="{{ 'other.store.master_store.book.min_number_selling' | translate }}"
+                     type="number">
+            </div>
+            <div class="col-6 col-sm-3">
+              <label class="font-weight-bold">{{ 'other.store.master_store.book.max_sell_book' | translate }}</label>
+              <input [min]="0" class="form-control mb-1" formControlName="max_sell_book" placeholder="{{ 'other.store.master_store.book.max_number_selling' | translate }}"
+                     type="number">
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-12">
+              <ng-container
+                *ngIf="storeForm.get('min_sell_book').value > this.storeForm.get('max_sell_book').value">
+              <span class="form-text text-danger">
+                {{ 'other.store.master_store.book.validate_min_max_sell' | translate }}
+              </span>
+              </ng-container>
+            </div>
+          </div>
+
+          <div class="form-group mt-3">
+            <label class="font-weight-bold" for="input-book-continuity-status">
+              {{ 'other.store.master_store.book.continuity' | translate }}
+            </label>
+            <div class="col-md">
+              <nb-toggle
+                (checkedChange)="onCheckContinuityToggle($event)"
+                formControlName="continuity"
+                id="input-book-continuity-status"
+                status="primary"
+              >
+                {{ continuityStatus ? ('other.store.master_store.book.yes' | translate) : ('other.store.master_store.book.no' | translate) }}
+              </nb-toggle>
+            </div>
+          </div>
+
+          <div class="form-group mt-4">
+            <button (click)="onCancel()" [disabled]="loading.save" class="mr-2" nbButton size="small"
+                    status="warning">{{ 'main.cancel' | translate }}</button>
+            <button (click)="onSubmit()" [disabled]="storeForm.invalid || loading.save || (storeForm.get('min_sell_book').touched && storeForm.get('max_sell_book').touched
+                    && storeForm.get('min_sell_book').value > this.storeForm.get('max_sell_book').value)"
+                    [nbSpinner]="loading.save"
+                    nbButton
+                    size="small"
+                    status="success">{{ 'main.save' | translate }}</button>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+  </nb-card-body>
+</nb-card>

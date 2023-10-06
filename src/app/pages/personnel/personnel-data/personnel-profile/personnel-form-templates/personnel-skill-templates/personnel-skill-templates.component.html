@@ -1,0 +1,45 @@
+<nb-alert *ngIf="error"
+          status="danger"
+          [closable]="false"
+          [textContent]="error">
+</nb-alert>
+
+
+
+<nb-card>
+  <nb-card-body>
+    <div class="col-md-9 pl-0 pr-0 justify-content-between">
+      <button nbButton status="success"
+              size="small" class="mr-2 mb-3" (click)="add()">
+        {{ "menu.personnel.add" | translate }}
+      </button>
+
+      <button [hidden]="(!personnelSKills?.length)"
+              nbButton status="success"
+              size="small" class="mr-1 mb-3" (click)="edit()">
+        {{ "menu.personnel.edit" | translate }}
+      </button>
+    </div>
+
+    <div class="row" style="padding: 20px;">
+      <div class="col-md-12">
+        <div class="table-list-wrapper">
+          <table class="table table-list text-center" width="100%">
+            <tr>
+              <th>{{'menu.personnel.certification_training'| translate}}</th>
+              <th>{{'menu.personnel.institution'| translate}}</th>
+              <th>{{'menu.personnel.learning_period'| translate}}</th>
+              <th>{{'menu.personnel.description'| translate}}</th>
+            </tr>
+            <tr *ngFor="let data of personnelSKills">
+              <td>{{data.certification_training}}</td>
+              <td>{{data.institution_vendor}}</td>
+              <td>{{data.learning_period_from  | date:'longDate' }} - {{data.learning_period_to  | date:'longDate' }}</td>
+              <td>{{data.description}}</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </nb-card-body>
+</nb-card>

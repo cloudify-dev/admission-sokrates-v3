@@ -1,0 +1,43 @@
+<ng-container>
+  <nb-card>
+    <nb-card-body>
+      <nb-stepper
+        #editStep
+        class="stepper-small"
+        disableStepNavigation
+        orientation="horizontal"
+        [linear]="linearMode"
+      >
+        <nb-step [stepControl]="userEditForm"
+                 label="{{'other.survey.edit.users' | translate}}">
+          <skr-survey-edit-users-form (onNext)="onClickNext($event, 'user')"
+                                      (onPrev)="onClickPrev()"
+                                      [(userEditForm)]="userEditForm"
+          >
+
+          </skr-survey-edit-users-form>
+        </nb-step>
+
+        <nb-step [stepControl]="titleEditForm"
+                 label="{{'other.survey.edit.title' | translate}}">
+          <skr-survey-edit-title-form (onNext)="onClickNext($event, 'title')"
+                                      (onPrev)="onClickPrev()"
+                                      [(titleEditForm)]="titleEditForm"
+          >
+
+          </skr-survey-edit-title-form>
+        </nb-step>
+
+        <nb-step [stepControl]="contentEditForm"
+                 label="{{'other.survey.edit.content' | translate}}">
+          <skr-survey-edit-content-form (onNext)="onSubmit()"
+                                        (onPrev)="onClickPrev()"
+                                        [(contentForm)]="contentEditForm"
+          >
+
+          </skr-survey-edit-content-form>
+        </nb-step>
+      </nb-stepper>
+    </nb-card-body>
+  </nb-card>
+</ng-container>

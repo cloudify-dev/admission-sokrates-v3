@@ -1,0 +1,364 @@
+import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild} from '@angular/core';
+import {FormArray, FormControl, FormGroup, Validators} from '@angular/forms';
+import {ActivatedRoute, Router} from '@angular/router';
+import {NbDialogService, NbToastrService} from '@nebular/theme';
+import {AdmissionService} from '../../../../@core/api/admission.service';
+import {CkeditorService} from '../../../../@core/utils/ckeditor.service';
+import {code} from '../../../../@core/data/code';
+import {Observable} from 'rxjs';
+import {PagedData, PageInfo, PageParam} from '../../../../@core/data/page';
+import {map} from 'rxjs/operators';
+import {SortDirection, SortType} from '@swimlane/ngx-datatable';
+import swal from 'sweetalert2';
+
+@Component({
+  selector: 'skr-test-schedule-menu-add',
+  templateUrl: './test-schedule-menu-add.component.html',
+  styleUrls: ['./test-schedule-menu-add.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class TestScheduleMenuAddComponent implements OnInit {
+
+  @ViewChild('tableCandidateList') table: any;
+
+  pageParam = new PageParam({
+    sorts: [
+      {prop: 'form_number', dir: SortDirection.asc},
+      {prop: 'candidate_name', dir: SortDirection.asc},
+      {prop: 'gender', dir: SortDirection.asc},
+      {prop: 'date_of_birth', dir: SortDirection.asc},
+    ],
+  });
+
+  cache = {};
+  sortType = SortType;
+
+  loading = {
+    save: false,
+    candidate: false,
+  };
+
+  subscriber  = {
+    save: null,
+    candidate: null,
+  };
+
+  error = null;
+
+  candidates = [];
+
+  selectedCandidates = [];
+  scheduleForm: FormGroup;
+
+  constructor(
+    private router: Router,
+    private route: ActivatedRoute,
+    private toastr: NbToastrService,
+    private dialogService: NbDialogService,
+    private admissionService: AdmissionService,
+    private ref: ChangeDetectorRef,
+    public ckeditorService: CkeditorService,
+  ) { }
+
+  ngOnInit(): void {
+    this.initScheduleForm();
+  }
+
+  initScheduleForm() {
+    this.scheduleForm = new FormGroup({
+      academic_year: new FormControl(null, Validators.required),
+      period_id: new FormControl(null, Validators.required),
+      angkatan: new FormControl(null),
+      school_location_id: new FormControl(null, Validators.required),
+      school_level_id: new FormControl(null, Validators.required),
+      batch_id: new FormControl(null, Validators.required),
+      batch_start_date: new FormControl(null),
+      batch_end_date: new FormControl(null),
+      announcement_datetime: new FormControl(null, Validators.required),
+      announcement_time: new FormControl(null, Validators.required),
+      test_equipment: new FormControl(null),
+      schedule_notes: new FormControl(null),
+      has_candidate: new FormControl(false),
+      schedule_forms: new FormArray([this.onNewScheduleForm()]),
+    });
+  }
+
+  onChangeAcademicYear(item): void {
+    this.scheduleForm.controls['academic_year'].markAsTouched();
+    this.scheduleForm.controls['academic_year'].setValue(item ? item.academic_year : null);
+
+    this.scheduleForm.controls['period_id'].markAsTouched();
+    this.scheduleForm.controls['period_id'].setValue(item ? item.period_id : null);
+
+    this.scheduleForm.controls['angkatan'].markAsTouched();
+    this.scheduleForm.controls['angkatan'].setValue(item ? item.angkatan : null);
+
+    this.scheduleForm.controls['school_level_id'].setValue(null);
+    this.scheduleForm.controls['school_location_id'].setValue(null);
+    this.scheduleForm.controls['batch_id'].setValue(null);
+    this.scheduleForm.controls['has_candidate'].setValue(false);
+  }
+
+  onChangeSchoolLevelAndLocation(item): void {
+    this.scheduleForm.controls['school_location_id'].markAsTouched();
+    this.scheduleForm.controls['school_location_id'].setValue(item ? item.school_location_id : null);
+
+    this.scheduleForm.controls['school_level_id'].markAsTouched();
+    this.scheduleForm.controls['school_level_id'].setValue(item ? item.school_level_id : null);
+
+    this.scheduleForm.controls['batch_id'].setValue(null);
+    this.scheduleForm.controls['has_candidate'].setValue(false);
+    this.candidates = [];
+    this.selectedCandidates = [];
+  }
+
+  onChangeBatch(item): void {
+    if (item) {
+      this.scheduleForm.patchValue({
+        batch_id: item.batch_id,
+        has_candidate: true,
+        batch_start_date: new Date(item.start_datetime),
+        batch_end_date: new Date(item.end_datetime),
+      });
+    } else {
+      this.scheduleForm.patchValue({
+        batch_id: null,
+        has_candidate: false,
+        batch_start_date: null,
+        batch_end_date: null,
+      });
+      this.candidates = [];
+      this.selectedCandidates = [];
+    }
+    this.setPage(null, true);
+  }
+
+  onGetScheduleForms(): FormArray {
+    return this.scheduleForm.controls['schedule_forms'] as FormArray;
+  }
+
+  onNewScheduleForm(form: any = null): FormGroup {
+    return new FormGroup({
+      'criteria_id': new FormControl(form ? form.criteria_id : null, Validators.required),
+      'assessment_id': new FormControl(form ? form.assessment_id : null, Validators.required),
+      'date': new FormControl(form ? form.date : null, Validators.required),
+      'start_time': new FormControl(form ? form.start_time : null, Validators.required),
+      'end_time': new FormControl(form ? form.end_time : null, Validators.required),
+      'room_id': new FormControl(form ? form.room_id : null, Validators.required),
+    });
+  }
+
+  onPopScheduleForm(): void {
+    this.onGetScheduleForms().removeAt(this.onGetScheduleForms().length - 1);
+  }
+
+  onPushScheduleForm(form: any = null): void {
+    this.onGetScheduleForms().push(this.onNewScheduleForm(form));
+  }
+
+  getParticipants(): Observable<PagedData<any>> {
+    return this.admissionService.candidateFiltered({
+      ...PageParam.encode(this.pageParam),
+      academic_year: this.scheduleForm.controls['academic_year'].value,
+      school_level_id: this.scheduleForm.controls['school_level_id'].value,
+      school_location_id: this.scheduleForm.controls['school_location_id'].value,
+      batch_id: this.scheduleForm.controls['batch_id'].value,
+    })
+      .pipe(
+        map(i => {
+          if (i.status) {
+            return {
+              data: i.data,
+              page: {
+                offset: i.meta.page.offset,
+                size: i.meta.page.size,
+                page_number: i.meta.page.page_number,
+                total_elements: i.meta.page.total_elements,
+              },
+            };
+          } else {
+            this.toastr.danger(i.message, code.error.error);
+          }
+        }),
+      );
+  }
+
+  setPageSort($event) {
+    if (!$event) {
+      return;
+    }
+    // set sorting
+    this.pageParam.sorts = $event.sorts;
+    // get data & reset page
+    this.setPage(null, true);
+  }
+
+  setPage(pageInfo: PageInfo = null, reset: boolean = false) {
+
+    if (!this.scheduleForm.controls['batch_id'].value) {
+      return;
+    }
+
+    if (reset) {
+      // reset Page
+      pageInfo = this.pageParam.resetPage(this.table.pageSize);
+      this.candidates = [];
+      this.cache = [];
+    }
+
+    // current page number is determined by last call to setPage
+    this.pageParam.fromPageInfo(pageInfo);
+
+    // don't load same data twice
+    if (this.cache[this.pageParam.page_number]) {
+      return;
+    }
+    this.cache[this.pageParam.page_number] = true;
+
+    // counter of pages loading
+    this.loading.candidate = true;
+    this.ref.detectChanges();
+
+    this.getParticipants()
+      .subscribe(pagedData => {
+        if (!pagedData) {
+          this.loading.candidate = false;
+          this.ref.detectChanges();
+          return;
+        }
+
+        // update total count
+        this.pageParam.total_elements = pagedData.page.total_elements;
+
+
+        // create array to store data if missing
+        if (!this.candidates || this.candidates.length === 0) {
+          // length should be total count
+          this.candidates = new Array<any>(pagedData.page.total_elements || 0);
+        }
+
+        // calc starting index
+        const start = pagedData.page.offset - pagedData.page.size;
+        // add new items in correct position
+        const rows = [...this.candidates];
+        // Insert new rows into correct position
+        rows.splice(start, pagedData.page.size, ...pagedData.data);
+        // Set rows to our new rows for display
+        this.candidates = rows;
+
+        this.loading.candidate = false;
+
+        // detect changes
+        this.ref.detectChanges();
+      }, error => {
+        this.loading.candidate = false;
+        // detect changes
+        this.ref.detectChanges();
+      });
+  }
+
+  onSelectCandidate(items: any): void {
+    this.selectedCandidates.splice(0, this.selectedCandidates.length);
+    this.selectedCandidates.push(...items.selected);
+  }
+
+  onChangeCriteria(item, index): void {
+    this.onGetScheduleForms().at(index).get('criteria_id').setValue(item ? +item.criteria_id : null);
+
+    this.onGetScheduleForms().at(index).get('assessment_id').setValue(null);
+  }
+
+  onChangeDate(item, index): void {
+    const startDate = new Date(this.scheduleForm.controls['batch_start_date'].value);
+    const endDate = new Date(this.scheduleForm.controls['batch_end_date'].value);
+    const testDate = new Date(item);
+    this.onGetScheduleForms().at(index).get('valid').setValue(testDate.getTime() <= endDate.getTime() && testDate.getTime() >= startDate.getTime());
+  }
+
+  onChangeAssessment(item, index): void {
+    this.onGetScheduleForms().at(index).get('assessment_id').setValue(item ? +item.assessment_id : null);
+  }
+
+  onChangeRoom(item, index): void {
+    this.onGetScheduleForms().at(index).get('room_id').setValue(item ? +item.room_id : null);
+  }
+
+  onCancel(): void {
+    this.router.navigate([`../`], {relativeTo: this.route});
+  }
+
+  checkDate(): boolean {
+    const schedules = this.onGetScheduleForms().value;
+    const startDate = new Date(this.scheduleForm.controls['batch_start_date'].value);
+    const endDate = new Date(this.scheduleForm.controls['batch_end_date'].value);
+    const announcementDate = new Date(this.scheduleForm.controls['announcement_datetime'].value);
+    const announcementTime = new Date(this.scheduleForm.controls['announcement_time'].value);
+    announcementDate.setHours(announcementTime.getHours());
+    announcementDate.setMinutes(announcementTime.getMinutes());
+
+    if (!(announcementDate.getTime() >= startDate.getTime() && announcementDate.getTime() <= endDate.getTime())) {
+      swal.fire({
+        title: 'Warning!',
+        text: 'Announcement Date exceeds batch start date or end date range',
+        icon: 'warning',
+        confirmButtonColor: '#3085d6',
+        confirmButtonText: 'OK',
+      });
+      return false;
+    }
+
+    for (let i = 0; i < schedules.length; i++) {
+      const testDate = new Date(schedules[i].date);
+      testDate.setHours(new Date(schedules[i].start_time).getHours());
+      testDate.setMinutes(new Date(schedules[i].end_time).getMinutes());
+      if (!(testDate.getTime() >= startDate.getTime() && testDate.getTime() <= endDate.getTime())) {
+        swal.fire({
+          title: 'Warning!',
+          text: `Test Date at row (${i + 1}) exceeds batch start date or end date range!`,
+          icon: 'warning',
+          confirmButtonColor: '#3085d6',
+          confirmButtonText: 'OK',
+        });
+        return false;
+      }
+    }
+    return true;
+  }
+
+  onSubmit(): void {
+    if (this.scheduleForm.invalid) {
+      return;
+    }
+
+    if (!this.checkDate()) {
+      return;
+    }
+
+    if (this.subscriber.save) {
+      this.subscriber.save.unsubscribe();
+    }
+
+    this.loading.save = true;
+    this.subscriber.save =
+      this
+        .admissionService
+        .scheduleAdd({
+          ...this.scheduleForm.value,
+          candidates: this.selectedCandidates,
+        })
+        .subscribe(res => {
+          if (res.status) {
+            this.toastr.success(code.success.data_saved, code.success.success);
+            this.onCancel();
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.save = false;
+          this.ref.detectChanges();
+        }, err => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.save = false;
+          this.ref.detectChanges();
+        });
+  }
+}

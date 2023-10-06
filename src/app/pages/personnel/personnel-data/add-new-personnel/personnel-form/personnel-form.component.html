@@ -1,0 +1,657 @@
+<form #personnelAddForm="ngForm" [formGroup]="personnelDataFormGroup" class="row" >
+  <fieldset class="w-100">
+    <div class="col-md-12">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group" id="personnel-photo">
+            <label class="label">{{'menu.personnel.personnel_photo' | translate }}</label>
+          </div>
+
+          <div class="personnel-image m-3">
+            <div class="avatar">
+              <ng-container *ngIf="personnelImage else defaultAvatar">
+                <img (error)="personnelImage = null" [src]="personnelImage" alt="" title="profile picture">
+              </ng-container>
+              <ng-template #defaultAvatar>
+                <div class="text-uppercase">No Photo</div>
+              </ng-template>
+            </div>
+            <div (click)="openDialog(dialogUploadPersonnelPhoto)"
+                 [nbTooltipPlacement]="nbPosition.BOTTOM" class="icon-wrapper"
+                 nbTooltip="Upload Collection Photo">
+              <nb-icon icon="edit-outline"></nb-icon>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <nb-accordion class="my-3" multi>
+        <nb-accordion-item expanded>
+          <nb-accordion-item-header>
+            <label class="label"><u>{{'menu.personnel.personnel_employment_information_capital' | translate}}</u></label>
+          </nb-accordion-item-header>
+
+          <nb-accordion-item-body>
+            <div class="col-md-6">
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label for="join-date-to-school" class="label">{{'menu.personnel.join_date_to_school' | translate}} <span class="text-danger">*</span></label>
+                <input nbInput
+                       fullWidth
+                       placeholder="{{'menu.personnel.pick_personnel_date_school' | translate}}"
+                       [nbDatepicker]="datepickerJoin"
+                       id="join-date-to-school"
+                       autocomplete="off"
+                       (keydown)="false"
+                       fieldSize="medium"
+                       formControlName="join_date_to_school">
+                <nb-datepicker #datepickerJoin format="MMM dd, yyyy" (change)="onChangeJoinDateToSchool($event)"></nb-datepicker>
+                <ng-container *ngIf="personnelDataFormGroup.get('join_date_to_school').invalid && personnelDataFormGroup.get('join_date_to_school').touched">
+                  <small *ngIf="personnelDataFormGroup.get('join_date_to_school').errors['required']" class="form-text invalid-feedback d-block">
+                    {{'menu.personnel.join_date_required' | translate}}
+                  </small>
+                </ng-container>
+              </div>
+
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label for="employment-type" class="label">{{'menu.personnel.employment_type' | translate}} <span class="text-danger">*</span></label>
+                <div>
+                  <nb-select formControlName="employment_type"
+                             id="employment-type"
+                             fullWidth
+                             placeholder="{{'menu.personnel.employment_status' | translate}}">
+                    <nb-option value="CONTRACT">{{'menu.personnel.contract' | translate}}</nb-option>
+                    <nb-option value="PERMANENT">{{'menu.personnel.permanent' | translate}}</nb-option>
+                  </nb-select>
+                </div>
+
+                <ng-container *ngIf="personnelDataFormGroup.get('employment_type').invalid && personnelDataFormGroup.get('employment_type').touched">
+                  <small *ngIf="personnelDataFormGroup.get('employment_type').errors['required']" class="form-text invalid-feedback d-block">
+                    {{'menu.personnel.employment_type_required' | translate}}
+                  </small>
+                </ng-container>
+              </div>
+
+
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label for="position" class="label">{{'menu.personnel.position' | translate}} <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" fullWidth fieldSize="medium" placeholder="{{'menu.personnel.fill_position' | translate}}"
+                       name="position"
+                       id="position"
+                       formControlName="position">
+                <ng-container *ngIf="personnelDataFormGroup.get('position').invalid && personnelDataFormGroup.get('position').touched">
+                  <small *ngIf="personnelDataFormGroup.get('position').errors['required']" class="form-text invalid-feedback d-block">
+                    {{'menu.personnel.position_required' | translate}}
+                  </small>
+                </ng-container>
+              </div>
+
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label for="teaching_role" class="label">{{'menu.personnel.teaching_role' | translate}} <span class="text-danger">*</span></label>
+                <div>
+                  <nb-select
+                    id="teaching_role"
+                    formControlName="teaching_role"
+                    fullWidth placeholder="{{'menu.personnel.personnel_role' | translate}}"
+                  >
+                    <nb-option value="Wali Kelas">{{'menu.personnel.homeroom_teacher' | translate}}</nb-option>
+                    <nb-option value="Guru">{{'menu.personnel.teacher' | translate}}</nb-option>
+                    <nb-option value="Staff">{{'menu.personnel.staff' | translate}}</nb-option>
+                  </nb-select>
+                </div>
+
+                <ng-container *ngIf="personnelDataFormGroup.get('teaching_role').invalid && personnelDataFormGroup.get('teaching_role').touched">
+                  <small *ngIf="personnelDataFormGroup.get('teaching_role').errors['required']" class="form-text invalid-feedback d-block">
+                    {{'menu.personnel.teaching_role' | translate}}
+                  </small>
+                </ng-container>
+              </div>
+
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label class="label">{{'menu.personnel.enroll_at' | translate}} <span class="text-danger">*</span></label>
+
+                <div>
+                  <skr-select-school-level-and-location-filtered
+                    (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+                    [academicYear]="paramForm.value.academic_year"
+                    [periodId]="paramForm.value.period_id"
+                    [angkatan]="paramForm.value.angkatan">
+                  </skr-select-school-level-and-location-filtered>
+
+                  <ng-container *ngIf="personnelDataFormGroup.get('school_location_id').invalid && personnelDataFormGroup.get('school_location_id').touched">
+                    <small *ngIf="personnelDataFormGroup.get('school_location_id').errors['required']" class="form-text invalid-feedback d-block">
+                      {{'menu.master_asset.SCHOOL_LOCATION_IS_REQ' | translate}}
+                    </small>
+                  </ng-container>
+                </div>
+              </div>
+
+
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label for="ROLE" class="label">{{'menu.personnel.role' | translate}} <span class="text-danger">*</span></label>
+                <div>
+                  <ng-select formControlName="role_id" id="role" fullWidth placeholder="{{'menu.personnel.pick_role' | translate}}"
+                             bindValue="role_id" bindLabel="role_name" [items]="roles">
+                  </ng-select>
+                </div>
+              </div>
+
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label class="label">{{'menu.personnel.department' | translate}}</label>
+                <input class="form-control" formControlName="department" placeholder="{{'menu.personnel.input_department' | translate}}" type="text">
+              </div>
+
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label for="supervisor" class="label">{{'menu.personnel.supervisor' | translate}}</label>
+                <div>
+                  <ng-select formControlName="supervisor" id="supervisor" fullWidth placeholder="{{'menu.personnel.pick_supervisor' | translate}}">
+                    <ng-option *ngFor="let supervisor of supervisors ; index as i;" value="{{supervisor.staff_id}}">{{supervisor.staff_name}}</ng-option>
+                  </ng-select>
+                </div>
+              </div>
+            </div>
+          </nb-accordion-item-body>
+        </nb-accordion-item>
+
+        <nb-accordion-item expanded>
+          <nb-accordion-item-header>
+            <label class="label"><u>{{'menu.personnel.personnel_information' | translate }}</u></label>
+          </nb-accordion-item-header>
+          <nb-accordion-item-body>
+            <div class="col-md-6">
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label class="label">{{'menu.personnel.personnel_name' | translate}} <span class="text-danger">*</span> </label>
+                <input type="text" nbInput fullWidth fieldSize="medium" placeholder="{{'menu.personnel.personnel_name_input' | translate}}"
+                       name="staff_name"
+                       id="staff_name"
+                       formControlName="staff_name">
+                <ng-container *ngIf="personnelDataFormGroup.get('staff_name').invalid && personnelDataFormGroup.get('staff_name').touched">
+                  <small *ngIf="personnelDataFormGroup.get('staff_name').errors['required']" class="form-text invalid-feedback d-block">
+                    {{'menu.personnel.personnel_name_required' | translate}}
+                  </small>
+                </ng-container>
+              </div>
+
+
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label for="personnel_id" class="label">{{'menu.personnel.personnel_id_nip' | translate}} <span class="text-danger">*</span> </label>
+                <input type="text" nbInput fullWidth fieldSize="medium" placeholder="{{'menu.personnel.fill_personnel_id' | translate}}"
+                       name="personnel_id"
+                       id="personnel_id"
+                       formControlName="personnel_id">
+                <ng-container *ngIf="personnelDataFormGroup.get('personnel_id').invalid && personnelDataFormGroup.get('personnel_id').touched">
+                  <small *ngIf="personnelDataFormGroup.get('personnel_id').errors['required']" class="form-text invalid-feedback d-block">
+                    {{'menu.personnel.personnel_id_required' | translate}}
+                  </small>
+                </ng-container>
+              </div>
+
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label for="gender" class="label">{{'menu.personnel.gender' | translate}} <span class="text-danger">*</span></label>
+                <div>
+                  <ng-select
+                    id="gender"
+                    formControlName="gender"
+                    fullWidth placeholder="{{'student_data.student_add.select_gender' | translate}}">
+                    <ng-option value="M">Male</ng-option>
+                    <ng-option value="F">Female</ng-option>
+                  </ng-select>
+                </div>
+
+                <ng-container *ngIf="personnelDataFormGroup.get('gender').invalid && personnelDataFormGroup.get('gender').touched">
+                  <small *ngIf="personnelDataFormGroup.get('gender').errors['required']" class="form-text invalid-feedback d-block">
+                    {{'menu.personnel.gender_required' | translate}}
+                  </small>
+                </ng-container>
+              </div>
+
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label class="label">{{'menu.personnel.religion' | translate}} <span class="text-danger">*</span></label>
+
+                <div>
+                  <skr-select-religion
+                    (religionChanged)="onChangeReligion($event)"
+                    [all]="false"
+                    [religion_id]="personnelDataFormGroup.get('religion_id').value">
+                  </skr-select-religion>
+                </div>
+
+                <ng-container *ngIf="personnelDataFormGroup.get('religion_id').invalid && personnelDataFormGroup.get('religion_id').touched">
+                  <small *ngIf="personnelDataFormGroup.get('religion_id').errors['required']" class="form-text invalid-feedback d-block">
+                    {{'menu.personnel.religion_required' | translate}}
+                  </small>
+                </ng-container>
+              </div>
+
+
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label for="place-of-birth" class="label">{{'menu.personnel.place_date_of_birth' | translate}} <span class="text-danger">*</span></label>
+                <div class="d-flex justify-content-between">
+                  <div class="col-md-8 p-0">
+                    <input type="text" nbInput fullWidth fieldSize="medium" placeholder="{{'other.menu_extracurricular.master_coach.add.input_place_of_birth' | translate}}"
+                           name="place-of-birth"
+                           id="place-of-birth"
+                           required
+                           formControlName="place_of_birth">
+                    <ng-container *ngIf="personnelDataFormGroup.get('place_of_birth').invalid && personnelDataFormGroup.get('place_of_birth').touched">
+                      <small *ngIf="personnelDataFormGroup.get('place_of_birth').errors['required']" class="form-text invalid-feedback d-block">
+                        {{'menu.personnel.place_of_birth_required' | translate}}
+                      </small>
+                    </ng-container>
+                  </div>
+                  <div class="col-md-8 p-0 ml-3">
+                    <input
+                      nbInput
+                      fullWidth
+                      placeholder="{{'other.menu_extracurricular.master_coach.add.input_date_of_birth' | translate}}"
+                      [nbDatepicker]="datepickerBirth"
+                      id="date-of-birth"
+                      autocomplete="off"
+                      (keydown)="false"
+                      fieldSize="medium"
+                      formControlName="date_of_birth">
+                    <nb-datepicker #datepickerBirth format="MMM dd, yyyy" (change)="onChangeDateofBirth($event)"></nb-datepicker>
+                    <ng-container *ngIf="personnelDataFormGroup.get('date_of_birth').invalid && personnelDataFormGroup.get('date_of_birth').touched">
+                      <small *ngIf="personnelDataFormGroup.get('date_of_birth').errors['required']" class="form-text invalid-feedback d-block">
+                        {{'menu.personnel.date_of_birth_required' | translate}}
+                      </small>
+                    </ng-container>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label for="email-address" class="label">{{'menu.personnel.email_address' | translate}} <span class="text-danger">*</span> </label>
+                <input type="text" nbInput fullWidth fieldSize="medium" placeholder="{{'other.menu_extracurricular.master_coach.edit_profile.input_email_address' | translate}}"
+                       name="email-address"
+                       id="email-address"
+                       formControlName="email">
+                <ng-container *ngIf="personnelDataFormGroup.get('email').invalid && personnelDataFormGroup.get('email').touched">
+                  <small *ngIf="personnelDataFormGroup.get('email').errors['required']" class="form-text invalid-feedback d-block">
+                    {{'menu.personnel.email_address_required' | translate}}
+                  </small>
+                </ng-container>
+              </div>
+
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label for="marital-status" class="label">{{'menu.personnel.marital_status' | translate}} </label>
+                    <div>
+                      <ng-select formControlName="marital_status" id="marital-status" fullWidth placeholder="{{'menu.personnel.single' | translate}}">
+                        <ng-option [value]="'Single'">{{'menu.personnel.single' | translate}}</ng-option>
+                        <ng-option [value]="'Married'">{{'menu.personnel.married' | translate}}</ng-option>
+                        <ng-option [value]="'Divorced'">{{'menu.personnel.divorced' | translate}}</ng-option>
+                        <ng-option [value]="'Widower'">{{'menu.personnel.widower' | translate}}</ng-option>
+                      </ng-select>
+                    </div>
+              </div>
+
+
+              <div class="form-group">
+                <label class="label">{{'menu.personnel.nationality' | translate}} </label>
+                <div>
+                  <skr-select-nationality
+                    (nationalityChanged)="onChangeNationality($event)"
+                    [all]="false"
+                    [nationality_id]="personnelDataFormGroup.get('nationality_id').value">
+                  </skr-select-nationality>
+                </div>
+              </div>
+
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label for="identification_number" class="label">{{'menu.personnel.nationality_id' | translate}} </label>
+                <input type="text" nbInput fullWidth fieldSize="medium" placeholder="{{'menu.personnel.input_nationality_id' | translate}}"
+                       name="identification_number"
+                       id="identification_number"
+                       formControlName="identification_number">
+              </div>
+
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label for="passport-no" class="label">{{'menu.personnel.passport_number_expiry_date' | translate}} </label>
+                <div class="d-flex justify-content-between">
+                  <div class="col-md-8 p-0">
+                    <input type="text" nbInput fullWidth fieldSize="medium" placeholder="{{'student_data.student_add.input_passport_no' | translate}}"
+                           name="passport-no"
+                           id="passport-no"
+                           formControlName="passport_no">
+                  </div>
+                  <div class="col-md-8 p-0 ml-3" [formGroup]="personnelDataFormGroup">
+                    <input nbInput
+                           fullWidth
+                           placeholder="{{'student_data.student_add.input_passport_expired_date' | translate}}"
+                           [nbDatepicker]="datepickerPassport"
+                           id="passport-expired-date"
+                           autocomplete="off"
+                           (keydown)="false"
+                           fieldSize="medium"
+                           formControlName="passport_expired_date">
+                    <nb-datepicker #datepickerPassport format="MMM dd, yyyy" (change)="onChangePassportExpiry($event)"></nb-datepicker>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group" *ngIf="personnelDataFormGroup.get('nationality_id').value !== null && personnelDataFormGroup.get('nationality_id').value != 109" [formGroup]="personnelDataFormGroup">
+                <label for="kitas-id" class="label">{{'menu.personnel.kitas_id_expiry_date' | translate}} </label>
+                <div class="d-flex justify-content-between">
+                  <div class="col-md-8 p-0">
+                    <input type="text" nbInput fullWidth fieldSize="medium" placeholder="{{'student_data.student_add.input_kitas_no' | translate}}"
+                           name="kitas-id"
+                           id="kitas-id"
+                           formControlName="kitas_no">
+                  </div>
+                  <div class="col-md-8 p-0 ml-3" [formGroup]="personnelDataFormGroup">
+                    <input nbInput
+                           fullWidth
+                           placeholder="{{'student_data.student_add.input_kitas_expired_date' | translate}}"
+                           [nbDatepicker]="datepickerKitas"
+                           id="kitas-expired-date"
+                           autocomplete="off"
+                           (keydown)="false"
+                           fieldSize="medium"
+                           formControlName="kitas_expired_date">
+                    <nb-datepicker #datepickerKitas format="MMM dd, yyyy" (change)="onChangeKitasExpiry($event)"></nb-datepicker>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label for="phone-number" class="label">{{'menu.personnel.phone_number' | translate}} </label>
+                <input fieldSize="medium" fullWidth nbInput placeholder="{{'menu.personnel.input_phone_number' | translate}}" type="text"
+                       name="phone-number"
+                       id="phone-number"
+                       formControlName="phone_number">
+              </div>
+
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label for="cellular-number" class="label">{{'menu.personnel.cellular_number' | translate}} <span class="text-danger">*</span> </label>
+                <input type="text" nbInput fullWidth fieldSize="medium" placeholder="{{'menu.personnel.input_cellular_number' | translate}}"
+                       name="cellular-number"
+                       id="cellular-number"
+                       formControlName="cellular_number">
+                <ng-container *ngIf="personnelDataFormGroup.get('cellular_number').invalid && personnelDataFormGroup.get('cellular_number').touched">
+                  <small *ngIf="personnelDataFormGroup.get('cellular_number').errors['required']" class="form-text invalid-feedback d-block">
+                    {{'menu.personnel.cellular_number_required' | translate}}
+                  </small></ng-container>
+              </div>
+            </div>
+          </nb-accordion-item-body>
+        </nb-accordion-item>
+
+
+        <nb-accordion-item expanded>
+          <nb-accordion-item-header>
+            <label class="label"><u>{{'menu.personnel.personnel_address_information' | translate}}</u></label>
+          </nb-accordion-item-header>
+          <nb-accordion-item-body>
+            <div class="col-md-6">
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label class="label">{{'menu.personnel.country' | translate}} </label>
+                <div>
+                  <skr-select-country
+                    (countryChanged)="onChangeCountry($event)"
+                    [all]="false"
+                    [country_id]="personnelDataFormGroup.get('country_id').value">
+                  </skr-select-country>
+                </div>
+              </div>
+
+              <div class="form-group" [formGroup]="personnelDataFormGroup" *ngIf="personnelDataFormGroup.get('country_id').value === 109">
+                <label class="label">{{'menu.personnel.province' | translate}} </label>
+                <div>
+                  <skr-select-province
+                    (provinceChanged)="onChangeProvince($event)"
+                    [all]="false"
+                    [province_id]="personnelDataFormGroup.get('province_id').value">
+                  </skr-select-province>
+                </div>
+              </div>
+
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label for="city" class="label">{{'menu.personnel.city' | translate}} </label>
+                <input type="text" nbInput fullWidth fieldSize="medium" placeholder="{{'menu.personnel.city_name' | translate}}"
+                       name="city"
+                       id="city"
+                       formControlName="city">
+              </div>
+
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label for="address-line1" class="label">{{'menu.personnel.full_address' | translate}} </label>
+                <textarea nbInput  type="text" fullWidth fieldSize="medium" placeholder="{{'menu.personnel.input_full_address' | translate}}"
+                          name="address-line1"
+                          id="address-line1"
+                          formControlName="address_line1"></textarea>
+              </div>
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label for="postal-code" class="label">{{'menu.personnel.postal_code' | translate}} </label>
+                <input fieldSize="medium" fullWidth nbInput placeholder="{{'menu.personnel.input_postal_code' | translate}}" type="text"
+                       name="postal-code"
+                       id="postal-code"
+                       formControlName="postal_code">
+              </div>
+            </div>
+          </nb-accordion-item-body>
+        </nb-accordion-item>
+
+        <nb-accordion-item>
+          <nb-accordion-item-header>
+            <div>
+              <div>
+                <label class="label"><u>{{'menu.personnel.personnel_current_address_information' | translate}}</u></label>
+              </div>
+              <div class="col-md-12">
+                <nb-checkbox [formGroup]="personnelDataFormGroup" (checkedChange)="onChangeSetCurrentAddress($event)">{{'student_data.student_add.current_address_same_as_address' | translate}}</nb-checkbox>
+              </div>
+            </div>
+          </nb-accordion-item-header>
+          <nb-accordion-item-body>
+            <div class="col-md-6">
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label class="label">{{'menu.personnel.country' | translate}} </label>
+                <div>
+                  <skr-select-country
+                    (countryChanged)="onChangeCountryCurrentAddress($event)"
+                    [all]="false"
+                    [country_id]="personnelDataFormGroup.get('current_country_id').value"
+                    [isDisabled]="personnelDataFormGroup.controls['current_country_id'].disabled">
+                  </skr-select-country>
+                </div>
+              </div>
+
+              <div class="form-group" [formGroup]="personnelDataFormGroup" *ngIf="personnelDataFormGroup.get('current_country_id').value === 109">
+                <label class="label">{{'menu.personnel.province' | translate}} </label>
+                <div>
+                  <skr-select-province
+                    (provinceChanged)="onChangeProvinceCurrentAddress($event)"
+                    [all]="false"
+                    [isDisabled]="personnelDataFormGroup.controls['current_province_id'].disabled"
+                    [province_id]="personnelDataFormGroup.get('current_province_id').value">
+                  </skr-select-province>
+                </div>
+              </div>
+
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label for="city" class="label">{{'menu.personnel.city' | translate}} </label>
+                <input type="text" nbInput fullWidth fieldSize="medium" placeholder="{{'menu.personnel.city_name' | translate}}"
+                       name="city"
+                       id="current-city"
+                       formControlName="current_city">
+              </div>
+
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label for="current-address-line1" class="label">{{'menu.personnel.full_address' | translate}} </label>
+                <textarea nbInput  type="text" fullWidth fieldSize="medium" placeholder="{{'menu.personnel.input_full_address' | translate}}"
+                          name="current-address-line1"
+                          id="current-address-line1"
+                          formControlName="current_address_line1"></textarea>
+              </div>
+
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label for="current-postal-code" class="label">{{'menu.personnel.postal_code' | translate}} </label>
+                <input type="text" nbInput fullWidth fieldSize="medium" placeholder="{{'menu.personnel.postal_code' | translate}}"
+                       name="postal-code"
+                       id="current-postal-code"
+                       formControlName="current_postal_code">
+              </div>
+            </div>
+          </nb-accordion-item-body>
+        </nb-accordion-item>
+
+        <nb-accordion-item>
+          <nb-accordion-item-header>
+            <div>
+              <div>
+                <label class="label"><u>{{'menu.personnel.personnel_mailing_address_information' | translate}}</u></label>
+              </div>
+              <div class="col-md-12">
+                <nb-checkbox [formGroup]="personnelDataFormGroup" (checkedChange)="onChangeMailingAddress($event)">{{'student_data.student_add.set_mailing_address' | translate}}</nb-checkbox>
+              </div>
+            </div>
+          </nb-accordion-item-header>
+          <nb-accordion-item-body>
+            <div class="col-md-6">
+
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label class="label">{{'menu.personnel.country' | translate}} </label>
+                <div>
+                  <skr-select-country
+                    (countryChanged)="onChangeCountryMailingAddress($event)"
+                    [all]="false"
+                    [country_id]="personnelDataFormGroup.get('mailing_country_id').value"
+                    [isDisabled]="personnelDataFormGroup.controls['mailing_country_id'].disabled">
+                  </skr-select-country>
+                </div>
+              </div>
+
+
+              <div class="form-group" [formGroup]="personnelDataFormGroup" *ngIf="personnelDataFormGroup.get('mailing_country_id').value === 109">
+                <label class="label">{{'menu.personnel.province' | translate}} </label>
+                <div>
+                  <skr-select-province
+                    (provinceChanged)="onChangeProvinceMailingAddress($event)"
+                    [all]="false"
+                    [isDisabled]="personnelDataFormGroup.controls['mailing_province_id'].disabled"
+                    [province_id]="personnelDataFormGroup.get('mailing_province_id').value">
+                  </skr-select-province>
+                </div>
+              </div>
+
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label for="mailing-city" class="label">{{'menu.personnel.city' | translate}} </label>
+                <input type="text" nbInput fullWidth fieldSize="medium" placeholder="{{'menu.personnel.city_name' | translate}}"
+                       name="mailing-city"
+                       id="mailing-city"
+                       formControlName="mailing_city">
+              </div>
+
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label for="address-line1" class="label">{{'menu.personnel.full_address' | translate}} </label>
+                <textarea nbInput  type="text" fullWidth fieldSize="medium" placeholder="{{'menu.personnel.input_full_address' | translate}}"
+                          name="mailing-address-line1"
+                          id="mailing-address-line1"
+                          formControlName="mailing_address_line1"></textarea>
+              </div>
+
+              <div class="form-group" [formGroup]="personnelDataFormGroup">
+                <label for="mailing-postal-code" class="label">{{'menu.personnel.postal_code' | translate}} </label>
+                <input type="text" nbInput fullWidth fieldSize="medium" placeholder="{{'menu.personnel.postal_code' | translate}}"
+                       name="mailing-postal-code"
+                       id="mailing-postal-code"
+                       formControlName="mailing_postal_code">
+              </div>
+            </div>
+          </nb-accordion-item-body>
+        </nb-accordion-item>
+      </nb-accordion>
+
+      <div class="form-group" [formGroup]="personnelDataFormGroup">
+        <button nbButton
+                class="mr-3"
+                type="button"
+                (click)="onCancel()"
+                status="warning">
+          {{'menu.personnel.cancel' | translate}}
+        </button>
+
+        <button type="button"
+                nbButton
+                [disabled]="personnelDataFormGroup.invalid"
+                nbSpinnerStatus="primary"
+                status="primary"
+                (click)="onClickNext(personnelAddForm)">
+          {{'menu.personnel.next' | translate}}
+        </button>
+      </div>
+    </div>
+  </fieldset>
+</form>
+
+<ng-template #dialogUploadPersonnelPhoto let-data let-ref="dialogRef">
+  <nb-card class="modal-container">
+    <nb-card-body>
+      <div class="row">
+        <div class="col-md-12">
+          <input (change)="fileChangeEvent($event)" accept="image/png, image/jpeg, image/jpg" fullWidth
+                 id="input-personnel-photo"
+                 nbInput
+                 #inputPersonnelPhoto
+                 status="primary"
+                 type="file">
+
+        </div>
+        <div class="col-12 mt-3">
+          <div class="row">
+            <div class="col-md-7 text-center">
+              <label class="col-form-label">Crop Image</label>
+              <div class="row">
+                <div class="col-12">
+                  <image-cropper
+                    (imageCropped)="imageCropped($event)"
+                    [alignImage]="'center'"
+                    [aspectRatio]="1"
+                    [imageChangedEvent]="imageChangedEvent"
+                    [maintainAspectRatio]="true"
+                    format="png"
+                    resizeToHeight="280"
+                    resizeToWidth="250"
+                  ></image-cropper>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-5 text-center border-left">
+              <label class="col-form-label">Preview</label>
+              <div class="row h-100">
+                <div class="col-12 d-flex justify-content-center align-items-start">
+                  <img [src]="croppedImage" style="object-fit: contain;" height="280" width="250"/>
+                </div>
+                <div
+                  *ngIf="imageChangedEvent !== ''"
+                  class="col-12 d-flex justify-content-center align-items-start">
+                  <button nbButton size="tiny" status="danger" (click)="imageReset()">Remove File</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nb-card-body>
+    <nb-card-footer>
+      <div class="row">
+        <div class="col-12 d-flex justify-content-between">
+          <button (click)="ref.close()"
+                  class="mr-3"
+                  nbButton
+                  size="small"
+                  status="warning"
+                  type="button">
+            {{ 'main.cancel' | translate}}
+          </button>
+          <button (click)="ref.close(true)"
+                  nbButton
+                  size="small"
+                  status="primary"
+                  type="button">
+            CHANGE
+          </button>
+        </div>
+      </div>
+    </nb-card-footer>
+  </nb-card>
+</ng-template>

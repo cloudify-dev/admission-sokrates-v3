@@ -1,0 +1,12 @@
+<ng-select (change)="onChangeSelected()"
+           [(ngModel)]="selectedItem"
+           [disabled]="isDisabled"
+           [items]="items"
+           [loading]="loading"
+           bindLabel="school_name"
+           [multiple]="multiple"
+           placeholder="{{ placeholder }}">
+  <ng-template let-item="item" ng-optgroup-tmp>
+    {{item.school_name || 'Unnamed group'}}
+  </ng-template>
+</ng-select>

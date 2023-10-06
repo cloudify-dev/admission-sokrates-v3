@@ -1,0 +1,248 @@
+<nb-alert *ngIf="error"
+          status="danger"
+          [textContent]="error"></nb-alert>
+
+<ng-container *ngIf="!error">
+  <nb-card [nbSpinner]="loading.init" nbSpinnerSize="giant">
+    <nb-card-body>
+      <form [formGroup]="form">
+        <div class="row">
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="label" for="academic-year">{{'other.event_calendar.edit.academic_year' | translate}} <span class="font-weight-bold text-danger">*</span></label>
+              <input [disabled]="true"
+                     [value]="form.value.academic_year"
+                     class="text-dark"
+                     fullWidth
+                     id="academic-year"
+                     nbInput
+                     type="text">
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="label" for="period">{{'other.event_calendar.edit.period' | translate}} <span class="font-weight-bold text-danger">*</span></label>
+              <input [disabled]="true"
+                     [value]="form.value.period_name"
+                     class="text-dark"
+                     fullWidth
+                     id="period"
+                     nbInput
+                     type="text">
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="label" for="school-level">{{'other.event_calendar.edit.school_level' | translate}} <span class="font-weight-bold text-danger">*</span></label>
+              <input [disabled]="true"
+                     [value]="form.value.school_level_name"
+                     class="text-dark"
+                     fullWidth
+                     id="school-level"
+                     nbInput
+                     type="text">
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="label">{{'other.event_calendar.edit.year_level' | translate}} <span class="font-weight-bold text-danger">*</span></label>
+              <input [disabled]="true"
+                     [value]="form.value.year_level_name"
+                     class="text-dark"
+                     fullWidth
+                     nbInput
+                     type="text">
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="label" for="event-name">{{'other.event_calendar.edit.event_name' | translate}} <span class="font-weight-bold text-danger">*</span></label>
+              <input formControlName="event_name"
+                     fullWidth
+                     id="event-name"
+                     nbInput
+                     placeholder="Input Event Name"
+                     type="text">
+              <ng-container *ngIf="form.controls['event_name'].touched && form.controls['event_name'].invalid">
+                <small *ngIf="form.controls['event_name'].errors['required']" class="form-text text-danger">
+                  {{'other.event_calendar.edit.event_name' | translate}} {{'main.is_required' | translate}}
+                </small>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="label" for="event-category">{{'other.event_calendar.edit.event_category' | translate}} <span class="font-weight-bold text-danger">*</span></label>
+              <skr-select-event-category
+                (eventCategoryChanged)="onChangeEventCategory($event)"
+                [eventCategoryId]="form.value.event_category_id"
+                [placeholder]="'Select Event Category'"
+                id="event-category">
+              </skr-select-event-category>
+              <ng-container *ngIf="form.controls['event_category_id'].touched && form.controls['event_category_id'].invalid">
+                <small *ngIf="form.controls['event_category_id'].errors['required']" class="form-text text-danger">
+                  {{'other.event_calendar.edit.event_category' | translate}} {{'main.is_required' | translate}}
+                </small>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-3">
+            <div class="form-group">
+              <label class="label"
+                     for="event-start-date">{{'other.event_calendar.edit.event_start_date' | translate}} <span class="font-weight-bold text-danger">*</span></label>
+              <input (keydown)="false"
+                     [nbDatepicker]="startDatePicker"
+                     formControlName="event_start_date"
+                     fullWidth
+                     autocomplete="off"
+                     id="event-start-date"
+                     nbInput
+                     placeholder="Input Event Start Date"
+                     type="text">
+              <nb-datepicker
+                #startDatePicker
+                (dateChange)="onChangeStartDate($event)" 
+                format="MMM, dd yyyy"></nb-datepicker>
+              <ng-container *ngIf="form.controls['event_start_date_label'].touched && form.controls['event_start_date_label'].invalid">
+                <small *ngIf="form.controls['event_start_date_label'].errors['required']" class="form-text text-danger">
+                  {{'other.event_calendar.edit.event_start_date' | translate}} {{'main.is_required' | translate}}
+                </small>
+              </ng-container>
+              <ng-container *ngIf="validateDate()">
+                <small class="form-text text-danger">
+                  {{'other.event_calendar.edit.invalid_date' | translate}}
+                </small>
+              </ng-container>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="form-group">
+              <label class="label"
+                     for="event-end-date">{{'other.event_calendar.edit.event_end_date' | translate}} <span class="font-weight-bold text-danger">*</span></label>
+              <input (keydown)="false"
+                     [nbDatepicker]="endDatePicker"
+                     formControlName="event_end_date"
+                     fullWidth
+                     autocomplete="off"
+                     id="event-end-date"
+                     nbInput
+                     placeholder="Input Event End Date"
+                     type="text">
+              <nb-datepicker
+                #endDatePicker
+                (dateChange)="onChangeEndDate($event)"
+                format="MMM, dd yyyy"></nb-datepicker>
+              <ng-container *ngIf="form.controls['event_end_date'].touched && form.controls['event_end_date'].invalid">
+                <small *ngIf="form.controls['event_end_date'].errors['required']" class="form-text text-danger">
+                  {{'other.event_calendar.edit.event_end_date' | translate}} {{'main.is_required' | translate}}
+                </small>
+              </ng-container>
+              <ng-container *ngIf="validateDate()">
+                <small class="form-text text-danger">
+                  {{'other.event_calendar.edit.invalid_date' | translate}}
+                </small>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="label">{{'other.event_calendar.edit.participant' | translate}} <span class="font-weight-bold text-danger">*</span></label>
+              <div class="row">
+                <div class="col-md-12">
+                  <nb-checkbox (checkedChange)="onCheckAllParticipant($event)"
+                               [checked]="allParticipantsChecked">
+                    {{'other.event_calendar.edit.all_participant' | translate}}
+                  </nb-checkbox>
+                </div>
+              </div>
+              <div class="row">
+                <div *ngFor="let participant of participants; let index = index;" class="col-md-4">
+                  <nb-checkbox (checkedChange)="onCheckParticipant($event, index)"
+                               [(checked)]="participant.is_checked"
+                               class="ml-2">
+                    {{participant.participant_name}}
+                  </nb-checkbox>
+                </div>
+                <div class="col-md-12">
+                  <ng-container *ngIf="form.controls['is_all_participant_checked'].touched && form.controls['participants'].touched">
+                    <small class="form-text text-danger">
+                      {{'other.event_calendar.edit.participant' | translate}} {{'main.is_required' | translate}}
+                    </small>
+                  </ng-container>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6">
+            <div class="form-group">
+              <label class="label" for="event-description">{{'other.event_calendar.edit.event_description' | translate}}</label>
+              <textarea formControlName="event_description"
+                        fullWidth
+                        id="event-description"
+                        nbInput
+                        placeholder="Input Event Description">
+            </textarea>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6">
+            <div class="form-group">
+              <nb-toggle (checkedChange)="onChangeToggleAttendance($event)"
+                         [(checked)]="form.value.is_school_attendance"
+                         status="primary">
+                {{form.value.is_school_attendance === true ? ('other.event_calendar.edit.attendance_is_required' | translate) : ('other.event_calendar.edit.attendance_is_not_required' | translate)}}
+              </nb-toggle>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6">
+            <div class="form-group">
+              <nb-toggle (checkedChange)="onChangeToggleExcul($event)"
+                         [(checked)]="form.value.is_excul_attendance"
+                         status="primary">
+                {{form.value.is_excul_attendance === true ? ('other.event_calendar.edit.excul_is_required' | translate) : ('other.event_calendar.edit.excul_is_not_required' | translate) }}
+              </nb-toggle>
+            </div>
+          </div>
+        </div>
+      </form>
+      <div class="row">
+        <div class="col">
+          <button [disabled]="loading.init || loading.save"
+                  class="mr-3"
+                  nbButton
+                  routerLink="../../"
+                  status="warning">
+            {{'main.cancel' | translate}}
+          </button>
+          <button (click)="onSubmit()"
+                  [disabled]="loading.save || loading.init || form.invalid || validateDate() || !validation.participants"
+                  [nbSpinner]="loading.save"
+                  nbButton
+                  status="primary">
+            {{'main.save' | translate}}
+          </button>
+        </div>
+      </div>
+
+    </nb-card-body>
+  </nb-card>
+</ng-container>

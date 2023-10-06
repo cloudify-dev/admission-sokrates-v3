@@ -1,0 +1,139 @@
+<ng-container>
+  <nb-card>
+    <nb-card-header>Report Card Setting</nb-card-header>
+    <nb-card-body>
+        <div class="row mb-3">
+            <div class="col-md-3">
+              <button nbButton status="success" size="small" routerLink="../offline/add">ADD REPORT CARD SETTING</button>
+            </div>
+        </div>
+        <div class="row mb-3">
+            <div class="col-md-3">
+                <skr-select-academic-year (academicYearChanged)="onChangeAcademicYear($event)">
+                </skr-select-academic-year>
+            </div>
+            <div class="col-md-3">
+                <skr-select-school-level-and-location-filtered (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+                                                               [academicYear]="param.academic_year"
+                                                               [periodId]="param.period_id">
+                </skr-select-school-level-and-location-filtered>
+            </div>
+            <div class="col-md-3">
+                <ng-select [ngModel]="param.report_card" placeholder="Select Report Card" (change)="onChangeReportCard($event)">
+                   <ng-option [value]="'cover'">COVER</ng-option>
+                   <ng-option [value]="'mid'">MID</ng-option>
+                   <ng-option [value]="'period'">PERIOD</ng-option>
+                </ng-select>
+            </div>
+        </div>
+        <br>
+        <div class="row">
+            <div class="col-md-12">
+                <ngx-datatable
+                    style="height: 300px;"
+                    class="material"
+                    columnMode="force"
+                    [headerHeight]="40"
+                    [footerHeight]="0"
+                    [rowHeight]="50"
+                    [scrollbarV]="true"
+                    [scrollbarH]="true"
+                    [rows]="reportCardDataSetting">
+                    <ngx-datatable-column name="Academic" [width]="50" prop="academic_year"></ngx-datatable-column>
+                    <ngx-datatable-column name="School" [width]="50" prop="school_short_name"></ngx-datatable-column>
+                    <ngx-datatable-column name="Year Level" [width]="50" prop="year_level_name"></ngx-datatable-column>
+                    <ngx-datatable-column name="Report Card Name" [width]="50" prop="report_card_name"></ngx-datatable-column>
+                    <ngx-datatable-column name="Offline Setting" [width]="50" prop="offline_setting">
+                        <ng-template ngx-datatable-cell-template let-value="value" let-row="row">
+                            <div>
+                              <button nbButton status="success" size="small" class="mr-2" (click)="open(dialog, row.offline_setting)">Show</button>
+                              <button nbButton status="success" size="small" class="mr-2" (click)="edit(row, 'offline')">EDIT</button>
+                            </div>
+                        </ng-template>
+                    </ngx-datatable-column>
+                    <ngx-datatable-column name="Online Setting" [width]="50" prop="online_setting">
+                        <ng-template ngx-datatable-cell-template let-value="value" let-row="row">
+                            <div>
+                              <button nbButton status="success" size="small" class="mr-2" (click)="open(dialog, row.online_setting)">Show</button>
+                              <button nbButton status="success" size="small" class="mr-2" (click)="edit(row, 'online')">EDIT</button>
+                            </div>
+                        </ng-template>
+                    </ngx-datatable-column>
+                    <ngx-datatable-column name="Action" [width]="50">
+                        <ng-template ngx-datatable-cell-template let-value="value" let-row="row">
+                            <div>
+                              <button nbButton status="danger" size="small" class="mr-2" (click)="delete(row)">DELETE</button>
+                            </div>
+                        </ng-template>
+                    </ngx-datatable-column>
+                </ngx-datatable>
+            </div>
+        </div>
+    </nb-card-body>
+  </nb-card>
+  <ng-template #dialog let-data let-ref="dialogRef">
+      <nb-card>
+        <nb-card-header>List of Setting</nb-card-header>
+        <nb-card-body>
+            <table>
+                <tr>
+                    <td>Signature</td>
+                    <td>:</td>
+                    <td>{{data.signature == false? 'INACTIVE' : 'ACTIVE'}}</td>
+                </tr>
+                <tr>
+                    <td>Override S3</td>
+                    <td>:</td>
+                    <td>{{data.override_s3 == false? 'INACTIVE' : 'ACTIVE'}}</td>
+                </tr>
+                <tr>
+                    <td>Width of paper</td>
+                    <td>:</td>
+                    <td>{{data.width_of_paper}} mm</td>
+                </tr>
+                <tr>
+                    <td>Height of paper</td>
+                    <td>:</td>
+                    <td>{{data.height_of_paper}} mm</td>
+                </tr>
+                <tr>
+                    <td>Header</td>
+                    <td>:</td>
+                    <td>{{data.header == false? 'INACTIVE' : 'ACTIVE'}}</td>
+                </tr>
+                <tr>
+                    <td>Footer</td>
+                    <td>:</td>
+                    <td>{{data.footer == false? 'INACTIVE' : 'ACTIVE'}}</td>
+                </tr>
+                <tr>
+                    <td>Orientation</td>
+                    <td>:</td>
+                    <td>{{data.orientation}}</td>
+                </tr>
+                <tr>
+                    <td>Margin Top</td>
+                    <td>:</td>
+                    <td>{{data.margin_top}} mm</td>
+                </tr>
+                <tr>
+                    <td>Margin Right</td>
+                    <td>:</td>
+                    <td>{{data.margin_right}} mm</td>
+                </tr>
+                <tr>
+                    <td>Margin Bottom</td>
+                    <td>:</td>
+                    <td>{{data.margin_bottom}} mm</td>
+                </tr>
+                <tr>
+                    <td>Margin Left</td>
+                    <td>:</td>
+                    <td>{{data.margin_left}} mm</td>
+                </tr>
+            </table>
+        </nb-card-body>
+      </nb-card>
+  </ng-template>
+</ng-container>
+

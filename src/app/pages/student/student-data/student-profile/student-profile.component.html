@@ -1,0 +1,116 @@
+<skr-alert-introduce-sokrates-next menu="Student Profile"></skr-alert-introduce-sokrates-next>
+
+<nb-alert *ngIf="error"
+          [closable]="false"
+          [textContent]="error"
+          status="danger">
+</nb-alert>
+
+<nb-card [nbSpinner]="loading">
+  <nb-card-body>
+    <div class="row profile-header">
+      <div class="col-md-12">
+        <div class="d-flex flex-row justify-content-between ">
+          <div class="col-md-2">
+            <img class="media-object" [src]="student?.student_photo_pathfile"
+                 style="object-fit: cover; height: 124px; width: 124px;">
+          </div>
+          <div class="col-md-6">
+            <div class="row">
+              <div
+                class="col-md-3 student-profile-label student-profile-padding">{{'student_data.student_profile.name' | translate}}</div>
+              <div class="col-md-9 student-profile-padding">{{student?.student_name || '-'}}</div>
+            </div>
+            <div class="row">
+              <div
+                class="col-md-3 student-profile-label student-profile-padding">{{'student_data.student_profile.student_id' | translate}}</div>
+              <div class="col-md-9 student-profile-padding">{{student?.nis || '-'}}</div>
+            </div>
+            <div class="row">
+              <div
+                class="col-md-3 student-profile-label student-profile-padding">{{'student_data.student_profile.nisn' | translate}}</div>
+              <div class="col-md-9 student-profile-padding">{{student?.nisn || '-'}}</div>
+            </div>
+            <div class="row">
+              <div
+                class="col-md-3 student-profile-label student-profile-padding">{{'student_data.student_profile.form_no' | translate}}</div>
+              <div class="col-md-9 student-profile-padding">{{ student?.admission_form_id || '-'}}</div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="row">
+              <div
+                class="col-md-5 student-profile-label student-profile-padding">{{'student_data.student_profile.school_level' | translate}}</div>
+              <div class="col-md-7 student-profile-padding">{{student?.school_level_name || '-'}}</div>
+            </div>
+            <div class="row">
+              <div
+                class="col-md-5 student-profile-label student-profile-padding">{{'student_data.student_profile.year_level' | translate}}</div>
+              <div class="col-md-7 student-profile-padding">{{student?.year_level_name || '-'}}</div>
+            </div>
+            <div class="row">
+              <div
+                class="col-md-5 student-profile-label student-profile-padding">{{'student_data.student_profile.student_status' | translate}}</div>
+              <div *ngIf="student" class="col-md-7 student-profile-padding">
+                <ng-container *ngIf="student?.unpaid_school_fee">
+                  <button nbButton size="tiny" status="danger">BLOCKED</button>
+                </ng-container>
+                <ng-container *ngIf="!student?.unpaid_school_fee">
+                  <button nbButton *ngIf="student.active === true" status="success" size="tiny">ACTIVE</button>
+                  <button nbButton *ngIf="student.active === false" status="danger" size="tiny">INACTIVE</button>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nb-card-body>
+</nb-card>
+
+<ng-container *ngIf="!loading && student">
+  <nb-card>
+    <nb-card-body>
+      <nb-tabset
+        (changeTab)="onChangeTab($event)"
+        fullWidth>
+        <nb-tab tabId="1" [active]="activeTab['1']"
+                tabTitle="{{'student_data.student_profile.student_particulars' | translate}}">
+          <ng-container *ngIf="activeTab['1']">
+            <skr-student-particulars-form [student]="student"></skr-student-particulars-form>
+          </ng-container>
+        </nb-tab>
+        <nb-tab tabId="2" [active]="activeTab['2']"
+                tabTitle="{{'student_data.student_profile.student_profile' | translate}}">
+          <ng-container *ngIf="activeTab['2']">
+            <skr-student-profile-form [student]="student"></skr-student-profile-form>
+          </ng-container>
+        </nb-tab>
+        <nb-tab tabId="3" [active]="activeTab['3']"
+                tabTitle="{{'student_data.student_profile.medical_record' | translate}}">
+          <ng-container *ngIf="activeTab['3']">
+            <skr-student-medical-record-form-data [student]="student"></skr-student-medical-record-form-data>
+          </ng-container>
+        </nb-tab>
+<!--        <nb-tab tabId="4" [active]="activeTab['4']"-->
+<!--                tabTitle="{{'student_data.student_profile.academic_history' | translate}}">-->
+<!--          <ng-container *ngIf="activeTab['4']">-->
+<!--            <skr-student-academic-history-form-data [student]="student"></skr-student-academic-history-form-data>-->
+<!--          </ng-container>-->
+<!--        </nb-tab>-->
+        <nb-tab tabId="5" [active]="activeTab['5']"
+                tabTitle="{{'student_data.student_profile.achievement' | translate}}">
+          <ng-container *ngIf="activeTab['5']">
+            <skr-student-achievement-form-data [student]="student"></skr-student-achievement-form-data>
+          </ng-container>
+        </nb-tab>
+        <nb-tab tabId="6" [active]="activeTab['6']"
+                tabTitle="{{'student_data.student_profile.additional_data' | translate}}">
+          <ng-container *ngIf="activeTab['6']">
+            <skr-student-additional-data-form-data [student]="student"></skr-student-additional-data-form-data>
+          </ng-container>
+        </nb-tab>
+      </nb-tabset>
+    </nb-card-body>
+  </nb-card>
+</ng-container>

@@ -1,0 +1,178 @@
+.layout-container {
+  max-width: 100vw;
+}
+
+nb-sidebar {
+  &.expanded {
+    &.fixed ~ .content {
+      margin-left: 14rem;
+    }
+  }
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.word-wrap {
+  white-space: -moz-pre-wrap !important; /* Mozilla, since 1999 */
+  white-space: -pre-wrap; /* Opera 4-6 */
+  white-space: -o-pre-wrap; /* Opera 7 */
+  white-space: pre-wrap; /* css-3 */
+  white-space: -webkit-pre-wrap; /* Newer versions of Chrome/Safari*/
+  white-space: normal;
+  word-wrap: break-word; /* Internet Explorer 5.5+ */
+  word-break: break-all;
+}
+
+fieldset {
+  padding: 0 !important;
+}
+
+/**
+NGX - DATATABLES
+ */
+ngx-datatable {
+  box-shadow: none !important;
+}
+
+::ng-deep datatable-scroller {
+  width: unset !important;
+}
+
+.datatable-body-cell {
+  padding: 0.4rem 1rem !important;
+}
+
+.datatable-header-cell {
+  padding: 0.6rem 1rem !important;
+}
+
+.datatable-header-cell-label {
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.datatable-body-cell-label {
+  font-size: 13px;
+}
+
+.stepper-small .header {
+  max-width: 50%;
+  margin: 5px auto;
+}
+
+.stepper-medium .header {
+  max-width: 75%;
+  margin: 5px auto;
+}
+
+.mw-100px {
+  min-width: 100px;
+}
+
+.mw-200px {
+  min-width: 200px;
+}
+
+.mw-300px {
+  min-width: 300px;
+}
+
+.mw-600px {
+  min-width: 600px;
+}
+
+@media (max-width: 767.98px) {
+  .datatable-footer-inner {
+    flex-direction: column-reverse !important;
+  }
+
+  .datatable-footer-inner .page-count {
+    display: none !important;
+  }
+
+  .datatable-footer-inner .datatable-pager {
+    margin: 0 !important;
+    width: 100% !important;
+    text-align: center !important;
+  }
+}
+
+
+/**
+ * BREADCRUMB
+ */
+
+.xng-breadcrumb-trail {
+  margin: 0 !important;
+}
+
+.xng-breadcrumb-link {
+  text-decoration: none !important;
+}
+
+.xng-breadcrumb-link-disabled {
+  color: #8f9bb3 !important;
+}
+
+.invalid-feedbacks {
+  color: red;
+  margin: 5px;
+}
+
+.modal-open .htContextMenu {
+  z-index: 9999 !important;
+}
+
+.modal-open .cdk-overlay-container {
+  z-index: 9999 !important;
+}
+
+/**
+ ng-bootstrap
+ */
+
+ngb-modal-backdrop {
+  z-index: 50 !important;
+}
+
+/**
+ * ng-select
+ */
+.ng-select .ng-select-container {
+  border-radius: 0.17rem;
+}
+
+.ng-select.ng-select-disabled .ng-select-container {
+  background-color: #e4e9f2;
+}
+
+
+.sokrates-buttons {
+
+  > button {
+    margin-right: 0.5rem;
+    margin-bottom: 0.5rem;
+
+    @media (max-width: 767.98px) {
+      width: 100%;
+      margin-right: 0;
+    }
+  }
+}
+
+.sokrates-selects {
+  > div {
+    margin-bottom: 0.5rem;
+    width: 100%;
+  }
+
+  > div > button {
+    width: 100%;
+  }
+}
+
+ngb-modal-backdrop {
+  z-index: 50 !important;
+}

@@ -1,0 +1,171 @@
+<nb-card>
+  <nb-card-body>
+    <div class="row">
+      <div class="col-md-9">
+        <button nbButton routerLink="./add" size="medium" status="success">
+          {{ 'other.publisher-special.add_publisher' | translate }}
+        </button>
+      </div>
+
+      <div class="col-md-3">
+        <nb-form-field class="align-self-lg-end">
+          <input
+            [formControl]="publisherSearch"
+            fullWidth
+            nbInput
+            placeholder="{{ 'other.publisher-special.search_data' | translate }}"
+            type="text"
+          />
+          <button ghost nbButton nbSuffix>
+            <nb-icon [attr.aria-label]="'search data   '" icon="search-outline" pack="eva" status="basic"></nb-icon>
+          </button>
+        </nb-form-field>
+      </div>
+    </div>
+
+    <div class="row mt-4">
+      <div class="col-md-3 mr-1">
+        <ng-select
+                (change)="onChangeLocation($event)"
+                [items]="locations"
+                [loading]="loading.get_library_location"
+                [multiple]="false"
+                bindLabel="location_name"
+                bindValue="location_id"
+                placeholder="{{ 'other.library_data.library_category.select_library_location' | translate }}"
+        ></ng-select>
+      </div>
+    </div>
+
+    <div class="row mt-3">
+      <div class="col-md">
+        <ngx-datatable
+          #tablePublisherList
+          (page)="setPage($event)"
+          (sort)="setPageSort($event)"
+          [count]="pageParam.total_elements"
+          [externalPaging]="true"
+          [externalSorting]="true"
+          [footerHeight]="40"
+          [headerHeight]="40"
+          [loadingIndicator]="loading.get_publisher_list > 0"
+          [rowHeight]="40"
+          [rows]="data"
+          [scrollbarV]="true"
+          [sorts]="this.pageParam.sorts"
+          class="material expandable"
+          columnMode="force"
+        >
+          <ngx-datatable-column
+            [flexGrow]="1"
+            canAutoResize="true"
+            name="{{ 'other.publisher-special.library_location_name' | translate }}"
+            prop="location_name"
+            sortable="true"
+          >
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column
+            [flexGrow]="1"
+            canAutoResize="true"
+            name="{{ 'other.publisher-special.publisher_name' | translate }}"
+            prop="publisher_name"
+            sortable="true"
+          >
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column
+            [flexGrow]="1"
+            canAutoResize="true"
+            name="{{ 'other.event_category.action' | translate }}"
+            prop="publisher_id"
+            sortable="true"
+          >
+            <ng-template let-index="rowIndex" let-value="value" ngx-datatable-cell-template>
+              <div>
+                <button (click)="onOpenView(value)" class="mr-1" nbButton size="small" status="primary">
+                  {{ 'main.view' | translate }}
+                </button>
+                <button (click)="onEdit(value)" class="mr-1"
+                        nbButton size="small" status="warning">
+                  {{ 'main.edit' | translate }}
+                </button>
+                <button
+                  (confirm)="onDelete(value)"
+                  [nbSpinner]="loading.get_publisher_delete[value]"
+                  [swal]="{
+                    title: 'main.confirmation' | translate,
+                    text: 'main.your_change_will_not_be_saved' | translate,
+                    showCloseButton: true,
+                    showCancelButton: true,
+                    icon: 'warning',
+                    confirmButtonText: 'main.yes' | translate,
+                    cancelButtonText: 'main.cancel' | translate
+                  }"
+                  nbButton
+                  size="small"
+                  status="danger"
+                >
+                  {{ 'main.delete' | translate }}
+                </button>
+              </div>
+            </ng-template>
+          </ngx-datatable-column>
+        </ngx-datatable>
+      </div>
+    </div>
+  </nb-card-body>
+</nb-card>
+
+<ng-template #publisherView let-c="close" let-d="dismiss" >
+    <div class="modal-header">
+        <div class="modal-title">
+            <h6>Detail Publisher</h6>
+        </div>
+    </div>
+    <div class="modal-body">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form-group">
+                    <div class="form-row mb-2">
+                        <div class="col-md-6">{{ 'other.publisher-special.library_location_name' | translate }}</div>
+                        <div class="col-md-6">:&nbsp;{{ viewData.library_location_name ? viewData.library_location_name : '-' }}</div>
+                    </div>
+                    <div class="form-row mb-2">
+                        <div class="col-md-6">{{ 'other.publisher-special.publisher_address' | translate }}</div>
+                        <div class="col-md-6">:&nbsp;{{ viewData.publisher_address ? viewData.publisher_address : '-' }}</div>
+                    </div>
+                    <div class="form-row mb-2">
+                        <div class="col-md-6">{{ 'other.publisher-special.publisher_city' | translate }}</div>
+                        <div class="col-md-6">:&nbsp;{{ viewData.publisher_city ? viewData.publisher_city : '-' }}</div>
+                    </div>
+                    <div class="form-row mb-2">
+                        <div class="col-md-6">{{ 'other.publisher-special.publisher_phone' | translate }}</div>
+                        <div class="col-md-6">:&nbsp;{{ viewData.publisher_phone ? viewData.publisher_phone : '-' }}</div>
+                    </div>
+                    <div class="form-row mb-2">
+                        <div class="col-md-6">{{ 'other.publisher-special.publisher_fax' | translate }}</div>
+                        <div class="col-md-6">:&nbsp;{{ viewData.publisher_fax ? viewData.publisher_fax : '-' }}</div>
+                    </div>
+                    <div class="form-row mb-2">
+                        <div class="col-md-6">{{ 'other.publisher-special.publisher_email' | translate }}</div>
+                        <div class="col-md-6">:&nbsp;{{ viewData.publisher_email ? viewData.publisher_email : '-' }}</div>
+                    </div>
+                    <div class="form-row mb-2">
+                        <div class="col-md-6">{{ 'other.publisher-special.publisher_website' | translate }}</div>
+                        <div class="col-md-6">:&nbsp;{{ viewData.publisher_website ? viewData.publisher_website : '-' }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button (click)="onCloseView()" nbButton status="primary" type="button">OK</button>
+    </div>
+</ng-template>
