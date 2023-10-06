@@ -4,7 +4,7 @@ stages:
   - build-branch
   # - build-pre-production
   # - build-production
-  # - deploy-master
+  - deploy-master
   # - deploy-pre-production
   # - deploy-production
 
@@ -81,9 +81,9 @@ deploy-master:
   dependencies:
     - build-branch
   script:
-    - aws s3 rm s3://next.sokrates.xyz --recursive --profile development
-    - aws s3 cp dist/ s3://next.sokrates.xyz --recursive --profile development
-    - aws cloudfront create-invalidation --distribution-id=EL2XJC0Y4B60J --paths "/*" --profile development
+    - aws s3 rm s3://admissionnext --recursive --profile development
+    - aws s3 cp dist/ s3://admissionnext --recursive --profile development
+    - aws cloudfront create-invalidation --distribution-id=E2PG75FMY4DXAG --paths "/*" --profile development
   only:
     - master
 
