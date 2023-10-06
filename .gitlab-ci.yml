@@ -99,9 +99,9 @@ deploy-pre-production:
     - build-pre-production
   when: manual # MANUAL DEPLOY
   script:
-    - aws s3 rm s3://pre.next.sokrates.co.id --recursive --profile production
-    - aws s3 cp dist/ s3://pre.next.sokrates.co.id --recursive --profile production
-    - aws cloudfront create-invalidation --distribution-id=E1FQA73JOMVYKP --paths "/*" --profile production
+    - aws s3 rm s3://admissionnextpre --recursive --profile production
+    - aws s3 cp dist/ s3://admissionnextpre --recursive --profile production
+    - aws cloudfront create-invalidation --distribution-id=EV2545TUWIBWI --paths "/*" --profile production
   only:
     - pre-production
 
@@ -113,8 +113,8 @@ deploy-production:
     - build-production
   when: manual # MANUAL DEPLOY
   script:
-    - aws s3 rm s3://next.sokrates.co.id --recursive --profile production
-    - aws s3 cp dist/ s3://next.sokrates.co.id --recursive --profile production
+    - aws s3 rm s3://admissionnextprod --recursive --profile production
+    - aws s3 cp dist/ s3://admissionnextprod --recursive --profile production
     - aws cloudfront create-invalidation --distribution-id=E1GXQ0Y56R46D --paths "/*" --profile production
   only:
     - production
