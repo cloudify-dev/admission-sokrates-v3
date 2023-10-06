@@ -2,11 +2,11 @@ variables:
   GIT_SSL_NO_VERIFY: "1"
 stages:
   - build-branch
-  # - build-pre-production
-  # - build-production
+  - build-pre-production
+  - build-production
   - deploy-master
-  # - deploy-pre-production
-  # - deploy-production
+  - deploy-pre-production
+  - deploy-production
 
 build-branch:
   tags:
