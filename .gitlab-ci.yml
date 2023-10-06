@@ -16,7 +16,8 @@ build-branch:
     - nvm use 14
   script:
     - whoami
-    - aws configure list-profiles
+    - rm -rf node_modules
+    - rm package-lock.json
     - npm install
     - npx ng lint
     - npm run build-dev
