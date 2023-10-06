@@ -12,6 +12,8 @@ build-branch:
   tags:
     - sokrates-runner-multitenant-frontend
   stage: build-branch
+  before_script :
+    - nvm use 12
   script:
     - whoami
     - aws configure list-profiles
@@ -80,6 +82,8 @@ deploy-master:
   stage: deploy-master
   dependencies:
     - build-branch
+  before_script :
+    - nvm use 12
   script:
     - aws s3 rm s3://admissionnext --recursive --profile development
     - aws s3 cp dist/ s3://admissionnext --recursive --profile development
