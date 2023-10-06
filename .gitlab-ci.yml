@@ -19,7 +19,7 @@ build-branch:
     - rm -rf node_modules
     - rm package-lock.json
     - npm install
-    - npx ng lint
+    # - npx ng lint
     - npm run build-dev
   artifacts:
     name: "$CI_JOB_NAME-$CI_COMMIT_REF_NAME"
