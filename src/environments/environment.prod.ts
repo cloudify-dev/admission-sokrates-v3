@@ -1,0 +1,16 @@
+/**
+ * @license
+ * Copyright Akveo. All Rights Reserved.
+ * Licensed under the MIT License. See License.txt in the project root for license information.
+ */
+export const environment = {
+  local: false,
+  production: true,
+  api: {
+    url: 'api.sokrates.co.id',
+    secure: true,
+  },
+  spreadsheets: {
+    url: 'https://spreadsheets.sokrates.co.id',
+  },
+};

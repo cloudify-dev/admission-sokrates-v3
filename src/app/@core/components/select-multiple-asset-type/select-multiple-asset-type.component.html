@@ -1,0 +1,9 @@
+<ng-select
+  (change)="onChangeAssetType($event)"
+  [(ngModel)]="item"
+  [disabled]="isDisabled"
+  [items]="types"
+  [multiple]="true"
+  placeholder="{{ 'menu.purchase.all_asset_type' | translate }}">
+
+</ng-select>

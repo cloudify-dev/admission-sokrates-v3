@@ -1,0 +1,57 @@
+<nb-card>
+  <nb-card-body>
+    <ngx-datatable
+      #tableNewsletter
+      (page)="setPageNewsletter($event)"
+      (sort)="setPageSortNewsletter($event)"
+      [columnMode]='"force"'
+      [count]="pageParam.total_elements"
+      [externalPaging]="true"
+      [externalSorting]="true"
+      [footerHeight]="40"
+      [headerHeight]="40"
+      [loadingIndicator]="loading.get_newsletter_list > 0"
+      [rowHeight]="50"
+      [rows]="newsletterList"
+      [scrollbarV]="true"
+      [sorts]="this.pageParam.sorts"
+      class="material expandable"
+      columnMode="force">
+
+      <ngx-datatable-column [flexGrow]="1" [sortable]="false" canAutoResize="true" name="{{ 'menu.school_gallery.newsletter' | translate }}" prop="gallery_newsletter_id">
+         <ng-template let-value="value" ngx-datatable-cell-template>
+           <ng-container *ngFor="let newRow of newsletterList">
+             <ng-container *ngIf="newRow?.gallery_newsletter_id === value">
+               <label (click)="onOpenView(viewNewsletter, value)" class="label">{{ newRow.newsletters_title }}</label><br>
+               {{ newRow.created_at }}
+             </ng-container>
+           </ng-container>
+         </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column [flexGrow]="1" [sortable]="true" canAutoResize="true" name="{{ 'menu.school_gallery.publish_date' | translate }}" prop="publish_date">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          {{ value }}
+        </ng-template>
+      </ngx-datatable-column>
+
+    </ngx-datatable>
+  </nb-card-body>
+</nb-card>
+
+<ng-template #viewNewsletter>
+  <nb-card class="modal-full">
+    <nb-card-body>
+      <div class="row">
+        <div class="column">
+          <iframe [src]="this.safeURL" height="800" width="900"></iframe>
+        </div>
+      </div>
+      <div class="row">
+        <div class="column">
+          <button (click)="closeView()" nbButton status="warning">{{ 'menu.school_gallery.close' | translate }}</button>
+        </div>
+      </div>
+    </nb-card-body>
+  </nb-card>
+</ng-template>

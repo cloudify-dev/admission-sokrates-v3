@@ -1,0 +1,9 @@
+<ng-select #selectAdditionalCategory
+           [items]="items"
+           placeholder="Select Additional Category"
+           [multiple]="multiple"
+           [(ngModel)]="selectedItem"
+           (change)="onChangeSelected()"
+           [disabled]="isDisabled"
+           bindLabel="category_description">
+</ng-select>

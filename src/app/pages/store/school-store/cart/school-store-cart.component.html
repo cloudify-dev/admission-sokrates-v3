@@ -1,0 +1,291 @@
+<nb-card>
+  <nb-card-body>
+    <div class="row" *ngIf="!emptyCart === false">
+      <div class="col text-center">
+        <h1>Your cart is empty!</h1>
+      </div>
+    </div>
+    <div class="row" *ngIf="emptyCart === false">
+      <div class="col-md-12">
+        <ng-container *ngFor="let child of childrenCart; let i = index">
+          <ng-container *ngFor="let childId of children">
+            <div *ngIf="childId.student_id === child.studentId && child.cart === false">
+              <table>
+                <tr>
+                  <td style="width: 2%;">
+                    <nb-checkbox [checked]="child.checked" (checkedChange)="child.checked = $event; onCheckAll(i)"></nb-checkbox>
+                  </td>
+                  <td>
+                    <h1>{{childId.student_name}}</h1>
+                  </td>
+                </tr>
+              </table>
+            </div>
+          </ng-container>
+
+          <ng-container *ngFor="let uniform of child.uniform; let j = index" >
+            <table>
+              <tr>
+                <td style="width: 2%;">
+                  <nb-checkbox [checked]="uniform.checked" (checkedChange)="uniform.checked = $event; onCheckProduct(j)"></nb-checkbox>
+                </td>
+                <td style="width: 12%; text-align: center;">
+                  <div class="col-12 col-md-3" *ngIf="!!uniform.attachment && uniform.attachment">
+                    <img class="w-100 cursor-pointer" [src]="uniform.attachment">
+                  </div>
+                  <div class="col-12 col-md-3 form-group" *ngIf="!uniform.attachment">
+                    <div class="text-center mt-5" style="color: grey;">
+                      <div style="font-size: 1.5vw">{{ 'NO_IMAGE' | translate }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div class="row">
+                    <div class="col-md-12">
+                      <b>{{uniform.product_name}} - {{uniform.size}}</b>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-12">
+                      <div class="font-weight-bold" style="color: #be0000;">{{ uniform.price | currency:'Rp. ':true:'1.0': 'id-ID' }}</div>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-12">
+                      <input class="input-quantity" nbInput [(ngModel)]="uniform.quantity" style="margin-right: 1%" (change)="onManualChangeQuantity(uniform)">
+                    </div>
+                  </div>
+                </td>
+                <td class="text-right">
+                  <div class="row">
+                    <div class="col-md-12">
+                      <button nbButton status="danger" (click)="onRemoveItem(uniform.cart_id)">remove from cart</button>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </table>
+          </ng-container>
+
+          <ng-container *ngFor="let book of child.book; let j = index">
+            <table>
+              <tr>
+                <td style="width: 2%;">
+                  <nb-checkbox [checked]="book.checked" (checkedChange)="book.checked = $event; onCheckProduct(j)"></nb-checkbox>
+                </td>
+                <td style="width: 12%; text-align: center;">
+                  <div class="col-12 col-md-3" *ngIf="!!book.attachment && book.attachment">
+                    <img class="w-100 cursor-pointer" [src]="book.attachment">
+                  </div>
+                  <div class="col-12 col-md-3 form-group" *ngIf="!book.attachment">
+                    <div class="text-center mt-5" style="color: grey;">
+                      <div style="font-size: 1.5vw">{{ 'NO_IMAGE' | translate }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div class="row">
+                    <div class="col-md-12">
+                      <b>{{book.title}}</b>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-12">
+                      <div class="font-weight-bold" style="color: #be0000;">{{ book.sell_price | currency:'Rp. ':true:'1.0': 'id-ID' }}</div>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-12">
+                      <input class="input-quantity" nbInput [(ngModel)]="book.quantity" style="margin-right: 1%" (change)="onManualChangeQuantity(book)">
+                    </div>
+                  </div>
+                </td>
+                <td class="text-right">
+                  <div class="row">
+                    <div class="col mt-3 text-right">
+                      <button nbButton status="danger" (click)="onRemoveItem(book.cart_id)">remove from cart</button>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </table>
+          </ng-container>
+
+          <ng-container *ngFor="let stationery of child.stationery; let j = index">
+            <table>
+              <tr>
+                <td style="width: 2%;">
+                  <nb-checkbox [checked]="stationery.checked" (checkedChange)="stationery.checked = $event; onCheckProduct(j)"></nb-checkbox>
+                </td>
+                <td style="width: 12%; text-align: center;">
+                  <div class="col-12 col-md-3" *ngIf="!!stationery.attachment && stationery.attachment">
+                    <img class="w-100 cursor-pointer" [src]="stationery.attachment">
+                  </div>
+                  <div class="col-12 col-md-3 form-group" *ngIf="!stationery.attachment">
+                    <div class="text-center mt-5" style="color: grey;">
+                      <div style="font-size: 1.5vw">{{ 'NO_IMAGE' | translate }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div class="row">
+                    <div class="col-md-12">
+                      <b>{{stationery.product_name}}</b>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-12">
+                      <div class="font-weight-bold" style="color: #be0000;">{{ stationery.sell_price | currency:'Rp. ':true:'1.0': 'id-ID' }}</div>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-12">
+                      <input class="input-quantity" nbInput [(ngModel)]="stationery.quantity" style="margin-right: 1%" (change)="onManualChangeQuantity(stationery)">
+                    </div>
+                  </div>
+                </td>
+                <td class="text-right">
+                  <div class="row">
+                    <div class="col mt-3 text-right">
+                      <button nbButton status="danger" (click)="onRemoveItem(stationery.cart_id)">remove from cart</button>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </table>
+          </ng-container>
+
+          <ng-container *ngFor="let otherProduct of child.otherProduct; let j = index">
+            <table>
+              <tr>
+                <td style="width: 2%;">
+                  <nb-checkbox [checked]="otherProduct.checked" (checkedChange)="otherProduct.checked = $event; onCheckProduct(j)"></nb-checkbox>
+                </td>
+                <td style="width: 12%; text-align: center;">
+                  <div class="col-12 col-md-3" *ngIf="!!otherProduct.attachment && otherProduct.attachment">
+                    <img class="w-100 cursor-pointer" [src]="otherProduct.attachment">
+                  </div>
+                  <div class="col-12 col-md-3 form-group" *ngIf="!otherProduct.attachment">
+                    <div class="text-center mt-5" style="color: grey;">
+                      <div style="font-size: 1.5vw">{{ 'NO_IMAGE' | translate }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div class="row">
+                    <div class="col-md-12">
+                      <b>{{otherProduct.product_name}}</b>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-12">
+                      <div class="font-weight-bold" style="color: #be0000;">{{ otherProduct.sell_price | currency:'Rp. ':true:'1.0': 'id-ID' }}</div>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-12">
+                      <input class="input-quantity" nbInput [(ngModel)]="otherProduct.quantity" style="margin-right: 1%" (change)="onManualChangeQuantity(otherProduct)">
+                    </div>
+                  </div>
+                </td>
+                <td class="text-right">
+                  <div class="row">
+                    <div class="col mt-3 text-right">
+                      <button nbButton status="danger" (click)="onRemoveItem(otherProduct.cart_id)">remove from cart</button>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </table>
+          </ng-container>
+        </ng-container>
+      </div>
+
+      <div class="row mt-3">
+        <div class="offset-md-8 form-group"></div>
+
+        <div class="col-6 col-md-2 form-group text-right">
+          <div>
+            Total:&nbsp;
+            <b class="price-check-out">{{ totalPrice | currency:'Rp. ':true:'1.0': 'id-ID' }}</b>
+          </div>
+          <div>
+            {{ checkedProduct }} {{ 'ITEMS_SELECTED' | translate }}
+          </div>
+        </div>
+
+        <div class="col-6 col-md-2 form-group text-center">
+          <button nbButton [disabled]="checkedProduct === 0" status="success" (click)="onCheckout()">
+            Checkout
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </nb-card-body>
+</nb-card>
+
+
+<ng-template #modalCheckout let-close="close">
+  <nb-card>
+    <nb-card-header>
+      <h1>Checkout</h1>
+    </nb-card-header>
+    <nb-card-body>
+      <div class="row">
+        <div class="col-md-12">
+          <div class="row">
+            <div class="col">
+              <span>Please choose your payment method</span>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col">
+              <table class="table table-list" style="width: 100%">
+                <thead>
+                <tr>
+                  <th colspan="2">{{ 'PAYMENT_METHOD' | translate }}</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr *ngFor="let payment of paymentMethods; let i = index">
+                  <td>
+                    <nb-checkbox (checkedChange)="payment.checked = $event; onCheckPaymentMethod(i)" [checked]="payment.checked"></nb-checkbox>
+                  </td>
+                  <td width="95%">
+                    {{ payment.payment_type }}
+                  </td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-12">
+          <div class="row">
+            <div class="col">
+              Order Note
+            </div>
+          </div>
+          <div class="row">
+            <div class="col">
+              <textarea nbInput fullWidth placeholder="Fill in with order note" [(ngModel)]="orderNote"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nb-card-body>
+    <nb-card-footer>
+      <div class="row">
+        <div class="col">
+          <button nbButton (click)="onCheckoutCart()" status="success" [disabled]="!paymentMethod">checkout</button>
+        </div>
+        <div class="col">
+          <button nbButton (click)="onClose()" status="warning">Cancel</button>
+        </div>
+      </div>
+    </nb-card-footer>
+  </nb-card>
+</ng-template>

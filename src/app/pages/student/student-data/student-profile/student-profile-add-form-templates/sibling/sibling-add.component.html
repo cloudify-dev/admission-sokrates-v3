@@ -1,0 +1,257 @@
+<skr-alert-introduce-sokrates-next menu="Add Sibling">
+</skr-alert-introduce-sokrates-next>
+
+<nb-alert *ngIf="error"
+          [closable]="false"
+          [textContent]="error"
+          status="danger">
+</nb-alert>
+
+<ng-container *ngIf="!error">
+  <nb-card>
+    <nb-card-body>
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <input class="form-control" disabled="true" max="6" min="1" type="number"
+                 value="{{lengthOfStudentStudentSiblingsForm}}">
+        </div>
+
+        <div class="col-md-6">
+          <button (click)="popData(lengthOfStudentStudentSiblingsForm)"
+                  [disabled]="disabledMinus"
+                  class="btn btn-danger mr-2"
+                  nbButton
+                  status="danger"
+                  type="button">
+            <nb-icon icon="minus-outline"></nb-icon>
+          </button>
+
+          <button (click)="pushData()"
+                  [disabled]="disabled"
+                  class="btn btn-danger"
+                  nbButton
+                  status="success"
+                  type="button">
+            <nb-icon icon="plus-outline"></nb-icon>
+          </button>
+        </div>
+      </div>
+
+      <form [formGroup]="siblingFormGroup" class="row">
+        <div class="col-md-6">
+          <fieldset [disabled]="loading.save">
+            <ng-container formArrayName="siblings">
+              <div *ngFor="let item of getSiblingsFormArray().controls; let i=index">
+                <div [formGroupName]="i">
+                  <div class="form-group">
+                    {{'student_data.student_add.sibling' | translate}} - {{i + 1}}
+                  </div>
+
+                  <div class="form-group">
+                    <label class="label">
+                      {{'student_data.student_add.student_type' | translate}}
+                    </label>
+
+                    <div>
+                      <nb-toggle (checkedChange)="onChangeSiblingType($event, i)"
+                                 status="basic">
+                        {{siblingPotentialStudent[i] ? 'External' : 'Internal'}}
+                      </nb-toggle>
+                    </div>
+                  </div>
+
+                  <div *ngIf="!siblingPotentialStudent[i]" class="form-group">
+                    <label class="label">
+                      {{'student_data.student_add.student_id' | translate}}
+                    </label>
+                    <div>
+                      <skr-select-student
+                        [excludeStudentId]="id"
+                        [isFiltered]="true"
+                        [schoolLevelId]="filter.school_level_id"
+                        [schoolLocationId]="filter.school_location_id"
+                        [usingLocalStorage]="false"
+                        [isSibling]="true"
+                        [studentId]="id"
+                        (studentChanged)="onChangeStudentSibling($event, i)">
+                      </skr-select-student>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="label" for="full-name-internal">
+                      {{'student_data.student_add.full_name' | translate}} <span class="text-danger"> *</span>
+                    </label>
+                    <input *ngIf="!siblingPotentialStudent[i]"
+                      fieldSize="medium"
+                           formControlName="sibling_name"
+                           fullWidth
+                           id="full-name-internal"
+                           name="full-name"
+                           nbInput
+                           placeholder="{{'student_data.student_add.input_full_name' | translate}}"
+                           required
+                           type="text"
+                           [readonly]="true"
+                           style="background-color: #e4e9f2;">
+
+                    <input *ngIf="siblingPotentialStudent[i]"
+                           fieldSize="medium"
+                           formControlName="sibling_name"
+                           fullWidth
+                           id="full-name-external"
+                           name="full-name"
+                           nbInput
+                           placeholder="{{'student_data.student_add.input_full_name' | translate}}"
+                           required
+                           type="text"
+                           [readonly]="false">
+                  </div>
+
+                  <div class="form-group" *ngIf="siblingPotentialStudent[i]">
+                    <label class="label" for="gender-external">
+                      {{'student_data.student_add.gender' | translate}}
+                    </label>
+
+                    <nb-select formControlName="gender"
+                               fullWidth
+                               id="gender-external"
+                               placeholder="{{'student_data.student_add.select_gender' | translate}}">
+                      <nb-option value="M">Male</nb-option>
+                      <nb-option value="F">Female</nb-option>
+                    </nb-select>
+                  </div>
+
+                  <div class="form-group" *ngIf="!siblingPotentialStudent[i]">
+                    <label class="label" for="gender-internal">
+                      {{'student_data.student_add.gender' | translate}}
+                    </label>
+
+                    <input fieldSize="medium"
+                           formControlName="gender"
+                           fullWidth
+                           id="gender-internal"
+                           name="gender"
+                           nbInput
+                           placeholder=""
+                           required
+                           type="text"
+                           [readonly]="!siblingPotentialStudent[i]"
+                           style="background-color: #e4e9f2;">
+                  </div>
+
+                  <div class="form-group">
+                    <label class="label" for="place-of-birth-internal">
+                      {{'student_data.student_add.place_date_of_birth' | translate}} <span class="text-danger">*</span>
+                    </label>
+                    <div class="d-flex justify-content-between">
+                      <div *ngIf="siblingPotentialStudent[i]" class="col-md-6 p-0">
+                        <input fieldSize="medium"
+                               formControlName="place_of_birth"
+                               fullWidth
+                               id="place-of-birth-external"
+                               name="place-of-birth"
+                               nbInput
+                               placeholder="{{'student_data.student_add.input_place_of_birth' | translate}}"
+                               type="text"
+                               [readonly]="false">
+                      </div>
+
+                      <div *ngIf="!siblingPotentialStudent[i]" class="col-md-6 p-0">
+                        <input fieldSize="medium"
+                               formControlName="place_of_birth"
+                               fullWidth
+                               id="place-of-birth-internal"
+                               name="place-of-birth"
+                               nbInput
+                               placeholder="{{'student_data.student_add.input_place_of_birth' | translate}}"
+                               type="text"
+                               [readonly]="true"
+                               style="background-color: #e4e9f2;">
+                      </div>
+
+                      <div class="col-md-5 p-0 ml-3">
+                        <div *ngIf="siblingPotentialStudent[i]">
+                          <input [nbDatepicker]="datepicker"
+                                 fieldSize="medium"
+                                 formControlName="date_of_birth"
+                                 fullWidth
+                                 id="date-of-birth-external"
+                                 name="date-of-birth-external"
+                                 nbInput
+                                 autocomplete="off"
+                                 (keydown)="false"
+                                 placeholder="{{'student_data.student_add.input_date_of_birth' | translate}}"
+                                 type="text"
+                          >
+                          <nb-datepicker #datepicker
+                                         [max]="max"
+                                         [min]="min"
+                                         format="MMM dd, yyyy"></nb-datepicker>
+                        </div>
+
+                        <div *ngIf="!siblingPotentialStudent[i]">
+                          <input fieldSize="medium"
+                                 formControlName="date_of_birth"
+                                 [value]="this.getSiblingsFormArray().controls[i]['controls'].date_of_birth_label.value"
+                                 fullWidth
+                                 id="date-of-birth-internal"
+                                 name="date-of-birth-internal"
+                                 nbInput
+                                 autocomplete="off"
+                                 (keydown)="false"
+                                 placeholder="{{'student_data.student_add.input_date_of_birth' | translate}}"
+                                 type="text"
+                                 [readonly]="true"
+                                 style="background-color: #e4e9f2;"
+                          >
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+
+            <button nbButton
+                    status="warning"
+                    class="mr-3"
+                    type="button"
+                    [disabled]="loading.student || loading.save"
+                    [swal]="{
+                      title: 'main.confirmation' | translate,
+                      text: 'main.your_change_will_not_be_saved' | translate,
+                      showCloseButton: true,
+                      showCancelButton: true,
+                      icon: 'warning',
+                      confirmButtonText: 'OK' | translate,
+                      cancelButtonText: 'main.cancel' | translate
+                    }"
+                    (confirm)="onClickBack()">
+              {{'student_data.student_add.back' | translate}}
+            </button>
+
+            <button nbButton
+                    status="primary"
+                    [disabled]="lengthOfStudentStudentSiblingsForm === 0 || siblingFormGroup.invalid || loading.student || loading.save"
+                    [nbSpinner]="loading.save"
+                    [swal]="{
+                      title: 'main.confirmation' | translate,
+                      text: 'student_data.student_add.are_you_sure_to_add_this_sibling_data' | translate,
+                      showCloseButton: true,
+                      showCancelButton: true,
+                      icon: 'warning',
+                      confirmButtonText: 'OK' | translate,
+                      cancelButtonText: 'main.cancel' | translate
+                    }"
+                    (confirm)="onSubmit(siblingFormGroup)">
+              {{'student_data.button.submit' | translate}}
+            </button>
+          </fieldset>
+        </div>
+      </form>
+
+    </nb-card-body>
+  </nb-card>
+</ng-container>
+

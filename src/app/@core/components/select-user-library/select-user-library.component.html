@@ -1,0 +1,10 @@
+<ng-select
+  (change)="onChangeUser($event)"
+  [(ngModel)]="item"
+  [disabled]="isDisabled"
+  [items]="items"
+  [loading]="loading"
+  [multiple]="false"
+  bindLabel="username"
+  placeholder="{{'other.library_data.library_borrow.input_username' | translate}}">
+</ng-select>

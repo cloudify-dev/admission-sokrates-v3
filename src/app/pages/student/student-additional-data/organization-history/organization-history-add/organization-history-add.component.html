@@ -1,0 +1,198 @@
+<nb-card>
+  <nb-card-body>
+    <fieldset [disabled]="loading.save">
+      <form (ngSubmit)="onSubmit()" [formGroup]="form" class="row" ngForm>
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="label">
+              {{ 'menu_student_additional_data.organization_history_add.academic_year' | translate }}
+            </label>
+            <div>
+              <skr-select-academic-year
+                (academicYearChanged)="onChangeAcademicYear($event)">
+              </skr-select-academic-year>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="label">
+              {{ 'menu_student_additional_data.organization_history_add.school_level' | translate }}
+            </label>
+            <div>
+              <skr-select-school-level-and-location-filtered
+                [usingLocalStorage]="false"
+                (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+                [isDisabled]="!form.get('academic_year').value"
+                [academicYear]="form.get('academic_year').value"
+                [periodId]="form.get('period_id').value">
+              </skr-select-school-level-and-location-filtered>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="label">
+              {{'menu_student_additional_data.organization_history_add.join-end_date' | translate}}
+            </label>
+            <input nbInput
+                   class="form-control"
+                   (keydown)="false"
+                   fullWidth
+                   placeholder="Pick Date Range"
+                   [nbDatepicker]="rangePicker">
+            <nb-rangepicker
+              #rangePicker
+              format="MMM dd, yyyy"
+              (rangeChange)="onChangeDateRange($event)">
+
+            </nb-rangepicker>
+          </div>
+        </div>
+
+        <div *ngIf="form.get('school_level_id').value" class="col-md-12">
+          <div class="pt-2 pb-2">
+            <div>
+              <table class="table table-list">
+                <thead>
+                <tr>
+                  <th style="width: 33%;">
+                    {{'menu_student_additional_data.organization_history_add.class' | translate}}
+                  </th>
+                  <th style="width: 67%;">
+                    {{'menu_student_additional_data.organization_history_add.student' | translate}}
+                  </th>
+                </tr>
+                </thead>
+                <tbody *ngFor="let classNumber of classCounter; let i = index">
+                <tr>
+                  <td [rowSpan]="studentCounter[i].length + 1" style="vertical-align: middle;">
+                    <skr-select-class
+                      [usingLocalStorage]="false"
+                      (classChanged)="onChangeClass($event, i)"
+                      [academicYear]="form.get('academic_year').value"
+                      [periodId]="form.get('period_id').value"
+                      [schoolLocationId]="form.get('school_location_id').value"
+                      [schoolLevelId]="form.get('school_level_id').value">
+                    </skr-select-class>
+                  </td>
+                  <td>
+                    <skr-select-student
+                      (studentChanged)="onChangeStudent($event, i, 0)"
+                      [isDisabled]="this.classes[i] ? !this.classes[i].class_id : true"
+                      [academicYear]="form.get('academic_year').value"
+                      [periodId]="form.get('period_id').value"
+                      [schoolLevelId]="form.get('school_level_id').value"
+                      [schoolLocationId]="form.get('school_location_id').value"
+                      [classId]="this.classes[i] ? this.classes[i].class_id : null">
+                    </skr-select-student>
+                    <input class="form-control mt-2"
+                           placeholder="Organization Name"
+                           type="text"
+                           [ngModelOptions]="{standalone: true}"
+                           [(ngModel)]="organizationNames[i][0]">
+                    <input class="form-control mt-2 mb-2"
+                           placeholder="Position"
+                           type="text"
+                           [ngModelOptions]="{standalone: true}"
+                           [(ngModel)]="positions[i][0]">
+                  </td>
+                </tr>
+                <tr *ngFor="let studentNumber of nextStudentCounter[i]; let k = index">
+                  <td>
+                    <skr-select-student
+                      (studentChanged)="onChangeStudent($event, i, k + 1)"
+                      [isDisabled]="this.classes[i] === null"
+                      [academicYear]="form.get('academic_year').value"
+                      [periodId]="form.get('period_id').value"
+                      [schoolLevelId]="form.get('school_level_id').value"
+                      [classId]="this.classes[i] ? this.classes[i].class_id : null">
+                    </skr-select-student>
+                    <input class="form-control mt-2"
+                           placeholder="Organization Name"
+                           type="text"
+                           [ngModelOptions]="{standalone: true}"
+                           [(ngModel)]="organizationNames[i][k + 1]">
+                    <input class="form-control mt-2 mb-2"
+                           placeholder="Position"
+                           type="text"
+                           [ngModelOptions]="{standalone: true}"
+                           [(ngModel)]="positions[i][k + 1]">
+                  </td>
+                </tr>
+                <tr>
+                  <td style="text-align: right;">
+                    <button  nbButton
+                             size="medium"
+                             status="success"
+                             type="button" (click)="onAddStudent(i)">+
+                    </button>
+                    <button  nbButton
+                             size="medium"
+                             status="danger"
+                             class="ml-1"
+                             type="button" (click)="onRemoveStudent(i)"
+                             *ngIf="studentCounter[i].length > 1">
+                      -
+                    </button>
+                  </td>
+                </tr>
+                </tbody>
+                <tr>
+                  <td style="text-align: right;">
+                    <button
+                      nbButton
+                      size="medium"
+                      status="success"
+                      type="button" (click)="onAddClass()">
+                      +
+                    </button>
+                    <button nbButton
+                            size="medium"
+                            status="danger"
+                            class="ml-1"
+                            type="button" (click)="onRemoveClass()"
+                            *ngIf="classCounter.length > 1">
+                      -
+                    </button>
+                  </td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-12">
+          <button nbButton
+                  status="warning"
+                  class="mr-3"
+                  [disabled]="loading.save"
+                  [swal]="{
+                    title: 'main.confirmation' | translate,
+                    text: 'main.your_change_will_not_be_saved' | translate,
+                    showCloseButton: true,
+                    showCancelButton: true,
+                    icon: 'warning',
+                    confirmButtonText: 'OK' | translate,
+                    cancelButtonText: 'main.cancel' | translate
+                  }"
+                  (confirm)="onCancel()">
+            {{ 'main.cancel' | translate }}
+          </button>
+          <button nbButton
+                  status="primary"
+                  [disabled]="form.invalid || loading.save"
+                  [nbSpinner]="loading.save"
+                  [swal]="{
+                    title: 'main.confirmation' | translate,
+                    text: 'menu_student_additional_data.organization_history_add.are_you_sure_to_add_this_organization_history' | translate,
+                    showCloseButton: true,
+                    showCancelButton: true,
+                    icon: 'warning',
+                    confirmButtonText: 'OK' | translate,
+                    cancelButtonText: 'main.cancel' | translate
+                  }"
+                  (confirm)="onSubmit()">
+            {{ 'Save' | translate }}
+          </button>
+        </div>
+      </form>
+    </fieldset>
+  </nb-card-body>
+</nb-card>

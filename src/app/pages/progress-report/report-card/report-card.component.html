@@ -1,0 +1,66 @@
+<ng-container>
+    <nb-card>
+        <nb-card-header>REPORT CARD</nb-card-header>
+        <nb-card-body>
+            <div class="row mb-3">
+                <div class="col-md-3">
+                  <skr-select-academic-year
+                    (academicYearChanged)="onChangeAcademicYear($event)">
+                  </skr-select-academic-year>
+                </div>
+                <div class="col-md-3">
+                  <skr-select-school-level-and-location-filtered
+                    (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+                    [isDisabled]="!input.academic_year"
+                    [academicYear]="input.academic_year"
+                    [periodId]="input.period_id"
+                    [angkatan]="input.angkatan">
+                  </skr-select-school-level-and-location-filtered>
+                </div>
+                <div class="col-md-3">
+                  <skr-select-year-level-filtered
+                    (yearLevelChanged)="onChangeYearLevel($event)"
+                    [isDisabled]="!input.school_level_id"
+                    [academicYear]="input.academic_year"
+                    [periodId]="input.period_id"
+                    [angkatan]="input.angkatan"
+                    [schoolLevelId]="input.school_level_id"
+                    [schoolLocationId]="input.school_location_id">
+                  </skr-select-year-level-filtered>
+                </div>
+                <div class="col-md-3">
+                    <skr-select-class
+                      (classChanged)="onChangeClass($event)"
+                      [isDisabled]="!input.year_level_id"
+                      [schoolLevelId]="input.school_level_id"
+                      [schoolLocationId]="input.school_location_id"
+                      [yearLevelId]="input.year_level_id">
+                    </skr-select-class>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12">
+                    <ngx-datatable #tableClassList
+                                   class="material"
+                                   [rows]="data"
+                                   columnMode="force"
+                                   [headerHeight]="40"
+                                   [scrollbarV]="true"
+                                   [scrollbarH]="true"
+                                   [footerHeight]="40"
+                                   [rowHeight]="40"
+                                   style="height: 300px;">
+                                   <ngx-datatable-column name="Student Id" [width]="100" prop="student_id"></ngx-datatable-column>
+                                   <ngx-datatable-column name="Student Name" [width]="100" prop="student_name"></ngx-datatable-column>
+                                   <ngx-datatable-column name="Period" [width]="100">
+                                       <ng-template ngx-datatable-cell-template let-value="value" let-row="row" let-rowIndex="rowIndex">
+                                        <span *ngIf="row.isLoading" class="status-loading">Loading<span>.</span><span>.</span><span>.</span></span>
+                                        <a style="cursor: pointer;" (click)="generate(rowIndex, row, 'single')" *ngIf="!row.isLoading"><nb-icon icon="cloud-download-outline" style="color: green;"></nb-icon></a>
+                                       </ng-template>
+                                   </ngx-datatable-column>
+                    </ngx-datatable>
+                </div>
+            </div>
+        </nb-card-body>
+    </nb-card>
+</ng-container>

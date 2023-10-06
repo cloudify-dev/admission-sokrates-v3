@@ -1,0 +1,106 @@
+<ng-container>
+
+  <nb-card>
+    <nb-card-body>
+
+      <div class="col-md-12 d-flex justify-content-end">
+        <nb-form-field>
+          <input [formControl]="search" [placeholder]="('main.search' | translate)" fieldSize="small"
+                 nbInput
+                 type="text">
+          <button ghost nbButton nbSuffix size="small">
+            <nb-icon icon="search-outline" pack="eva">
+            </nb-icon>
+          </button>
+        </nb-form-field>
+      </div>
+
+
+      <br>
+      <ngx-datatable
+        #tableMasterSubjectList
+        (page)="setPage($event)"
+        (sort)="setPageSort($event)"
+        [count]="pageParam.total_elements"
+        [externalPaging]="true"
+        [externalSorting]="true"
+        [footerHeight]="40"
+        [headerHeight]="40"
+        [loadingIndicator]="loading.page"
+        [rowHeight]="40"
+        [rows]="rows"
+        [scrollbarV]="true"
+        [sortType]="sortType.single"
+        [sorts]="this.pageParam.sorts"
+        class="material expandable"
+        columnMode="flex">
+
+        <ngx-datatable-column
+          *skrColumnHideDesktop
+          [canAutoResize]="false"
+          [draggable]="false"
+          [resizeable]="false" [sortable]="false">
+          <ng-template let-expanded="expanded" let-row="row" ngx-datatable-cell-template>
+            <a
+              (click)="toggleExpandRow(row)"
+              [class.datatable-icon-down]="expanded"
+              [class.datatable-icon-right]="!expanded"
+              class="desktop-hidden cursor-pointer"
+              title="Expand/Collapse Row">
+            </a>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [flexGrow]="1" [name]="('Subject Code' | translate)" canAutoResize="true" prop="subject_code" sortable="true"
+                              width="300">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{ value }}
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [flexGrow]="1" [name]="('Subject Name' | translate)" canAutoResize="true" prop="subject_name"sortable="true"
+                              width="300">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{ value }}
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [flexGrow]="1" [name]="('Subject Description' | translate)" canAutoResize="true" prop="subject_description"sortable="true"
+                              width="300">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{ value }}
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [flexGrow]="1" [name]="('main.action' | translate)" [sortable]="false" prop="subject_master_id" width="200">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <div>
+              <button (click)="onClickEdit(value)" class="mr-2" nbButton size="small" status="warning">
+                {{ 'main.edit' | translate }}
+              </button>
+              <button (confirm)="onClickDelete($event, value)"
+                      [nbSpinner]="!!loading.delete[value]"
+                      [swal]="{
+                            title: 'main.confirmation' | translate,
+                            text: 'other.menu_school.master.list.confirmation_delete' | translate,
+                            showCloseButton: true,
+                            showCancelButton: true,
+                            icon: 'warning',
+                            cancelButtonText: 'main.cancel' | translate,
+                            confirmButtonText: 'main.yes' | translate
+                          }"
+                      class="mr-2"
+                      nbButton
+                      size="small"
+                      status="danger">
+                {{ 'main.delete' | translate }}
+              </button>
+            </div>
+          </ng-template>
+        </ngx-datatable-column>
+      </ngx-datatable>
+
+    </nb-card-body>
+  </nb-card>
+
+</ng-container>

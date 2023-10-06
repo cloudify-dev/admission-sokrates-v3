@@ -1,0 +1,15 @@
+<ng-select (change)="onChangeSelected()"
+           [(ngModel)]="selectedItem"
+           [disabled]="isDisabled"
+           [items]="items"
+           [loading]="loading"
+           [multiple]="multiple"
+           [selectableGroup]="false"
+           bindLabel="year_level_name"
+           groupBy="school_level_name"
+           placeholder="Select Year Level">
+  <ng-template let-item="item" ng-optgroup-tmp>
+    {{item.school_level_name || 'Unnamed group'}}
+  </ng-template>
+</ng-select>
+

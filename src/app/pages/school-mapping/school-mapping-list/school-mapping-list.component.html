@@ -1,0 +1,159 @@
+<nb-card>
+  <nb-card-body>
+    <div class="row mb-3">
+      <div class="col-md-9">
+        <button class="mr-3" nbButton status="success" size="small" routerLink="../add">{{'main.add' | translate}} DATA</button>
+        <button (click)="onExportExcel()" class="mr-3" nbButton [nbSpinner]="loading.export_excel" status="success" size="small">{{'main.export_excel' | translate}}</button>
+      </div>
+      <div class="col-md-3 d-flex justify-content-end">
+        <nb-form-field>
+          <input
+            nbInput
+            type="text"
+            fieldSize="small"
+            placeholder="{{ 'main.search_data_here' | translate }}"
+            [formControl]="search">
+          <button nbSuffix nbButton ghost>
+            <nb-icon icon="search-outline" pack="eva">
+            </nb-icon>
+          </button>
+        </nb-form-field>
+      </div>
+    </div>
+    <div class="row mb-3">
+      <div class="col-md-3">
+        <skr-select-school (schoolChanged)="onChangeSchool($event)"></skr-select-school>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-12">
+        <ngx-datatable
+          #tableList
+          class="material expandable"
+          [rows]="rows"
+          columnMode="force"
+          [headerHeight]="40"
+          [loadingIndicator]="loading.table > 0"
+          [scrollbarV]="true"
+          [footerHeight]="30"
+          [rowHeight]="40"
+          [externalPaging]="true"
+          [externalSorting]="true"
+          [sortType]="sortType.single"
+          [count]="pageParam.total_elements"
+          (sort)="setPageSort($event)"
+          [sorts]="this.pageParam.sorts"
+          (page)="setPage($event)">
+
+           Row Detail Template
+          <ngx-datatable-row-detail [rowHeight]="100" #myDetailRow (toggle)="onDetailToggle($event)"
+          >
+            <ng-template let-row="row" let-expanded="expanded" ngx-datatable-row-detail-template>
+              <div class="h-100 d-flex flex-column justify-content-between">
+                <div>
+                  <p class="word-wrap">{{ row.address }}</p>
+                </div>
+                <div class="d-flex flex-row justify-content-between">
+                  <button nbButton status="warning" size="small"
+                          (click)="onClickEdit(row.id)">{{ 'main.edit' | translate }}</button>
+                  <button nbButton
+                          status="danger"
+                          size="small"
+                          [swal]="{
+                            title: 'main.confirmation' | translate,
+                            text: 'main.are_you_sure' | translate,
+                            showCloseButton: true,
+                            showCancelButton: true,
+                            icon: 'warning',
+                            confirmButtonText: 'main.yes' | translate,
+                            cancelButtonText: 'main.cancel' | translate
+                          }"
+                          (confirm)="onClickDelete($event, row.id)">{{ 'main.delete' | translate }}</button>
+                </div>
+              </div>
+            </ng-template>
+          </ngx-datatable-row-detail>
+
+           Column Templates
+          <ngx-datatable-column
+            [width]="50"
+            [resizeable]="false"
+            [sortable]="false"
+            [draggable]="false"
+            [canAutoResize]="false" *skrColumnHideDesktop>
+            <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>
+              <a
+                [class.datatable-icon-right]="!expanded"
+                [class.datatable-icon-down]="expanded"
+                title="Expand/Collapse Row"
+                (click)="toggleExpandRow(row)"
+                class="desktop-hidden cursor-pointer">
+              </a>
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1" name="{{ 'other.menu_school_mapping.school_names' | translate }}" prop="school_name" sortable="true"
+                                canAutoResize="true">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1" name="{{ 'other.menu_school_mapping.school_short_address_label' | translate }}" prop="school_short_name" sortable="true"
+                                canAutoResize="true">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              <span>{{ value }}</span>
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1" [sortable]="false" name="{{ 'other.menu_school_mapping.year_level_label' | translate }}" prop="year_level"
+                                canAutoResize="true">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              <span>{{ value }}</span>
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1" [sortable]="false" name="{{ 'other.menu_school_mapping.pathway_label' | translate }}" prop="pathway_name"
+                                canAutoResize="true">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              <span>{{ value }}</span>
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1" name="{{ 'other.menu_school_mapping.school_short_name' | translate }}" prop="school_short_name" sortable="true"
+                                canAutoResize="true">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              <span>{{ value }}</span>
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1" [sortable]="false" name="{{ 'other.menu_school_mapping.action' | translate }}" prop="school_id" width="50"
+                                canAutoResize="false">
+            <ng-template let-value="value" let-rowIndex="rowIndex" ngx-datatable-cell-template>
+              <div>
+                <button nbButton status="warning" size="small" class="mr-2"
+                        (click)="onClickEdit(value)">{{ 'main.edit' | translate }}</button>
+                <button nbButton
+                  [nbSpinner]="!!loading.delete[rowIndex]"
+                  status="danger"
+                  size="small"
+                  class="mr-2"
+                  [swal]="{
+                    title: 'main.confirmation' | translate,
+                    text: 'main.are_you_sure' | translate,
+                    showCloseButton: true,
+                    showCancelButton: true,
+                    icon: 'warning',
+                    confirmButtonText: 'main.yes' | translate,
+                    cancelButtonText: 'main.cancel' | translate
+                  }"
+                  (confirm)="onClickDelete($event, rowIndex)">{{ 'main.delete' | translate }}</button>
+              </div>
+            </ng-template>
+          </ngx-datatable-column>
+
+        </ngx-datatable>
+      </div>
+    </div>
+  </nb-card-body>
+</nb-card>

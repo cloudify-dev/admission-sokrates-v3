@@ -1,0 +1,24 @@
+<ng-container *ngIf="data?.class_id !== null && this.todayInfo.draft == null
+  && this.todayInfo.pjj == true && authService.userPermission[permission.home_learning]" [nbSpinner]="loading.getTodayInfo || loading.save">
+  <div style="border: solid black 1px; background-color: #efedeb; border-radius: 2%; width: 100%;">
+    <div class="row">
+      <div class="col-md-12">
+        <p class="text-center" style="size: auto;">
+          <b>{{today}}</b>
+        </p>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-12">
+        <p class="text-center">
+          <ng-container *ngFor="let item of attendancesCategory">
+            <span style="cursor: pointer;">
+              <a class="col-md-4" (click)="openPresent(item)" *ngIf="item.attendance_id == 1" style="color: #4583e6;">{{ item.attendance_name }}</a>
+              <a class="col-md-4" (click)="openSickOrLeave(item)" *ngIf="(item.attendance_id == 2 || item.attendance_id == 3)" style="color: #4583e6;">{{ item.attendance_name }}</a>
+            </span>
+          </ng-container>
+        </p>
+      </div>
+    </div>
+  </div>
+</ng-container>

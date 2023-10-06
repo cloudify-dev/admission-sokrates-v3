@@ -1,0 +1,54 @@
+<nb-alert *ngIf="error"
+          status="danger"
+          [closable]="false"
+          [textContent]="error | translate">
+</nb-alert>
+
+<nb-card [nbSpinner]="loading.init" *ngIf="!error" nbSpinnerSize="giant">
+  <nb-card-body>
+    <form class="row" ngForm (ngSubmit)="submit()">
+      <div class="col-md-6">
+        <fieldset [disabled]="loading.save">
+          <div class="form-group" [formGroup]="form">
+            <label for="role-name" class="label">Role Name</label>
+            <input type="text" nbInput fullWidth fieldSize="small" placeholder="Input Role Name"
+                   name="role-name"
+                   id="role-name"
+                   formControlName="role_name">
+            <ng-container *ngIf="form.get('role_name').invalid && form.get('role_name').touched">
+              <small *ngIf="form.get('role_name').errors['required']" class="form-text invalid-feedback d-block">
+                Role name is required
+              </small>
+            </ng-container>
+          </div>
+          <div class="form-group" [formGroup]="form">
+            <label for="role-description" class="label">Role Description</label>
+            <input type="text" nbInput fullWidth fieldSize="small" placeholder="Input Role Description"
+                   name="role-name"
+                   id="role-description"
+                   formControlName="role_description">
+          </div>
+
+          <div class="form-group">
+            <button nbButton
+                    [disabled]="loading.save"
+                    class="mr-3"
+                    size="small"
+                    type="button"
+                    (click)="onCancel()"
+                    status="warning">CANCEL
+            </button>
+            <button nbButton
+                    [disabled]="form.invalid || form.pristine || loading.save"
+                    [nbSpinner]="loading.save"
+                    nbSpinnerStatus="primary"
+                    size="small"
+                    type="submit"
+                    status="primary">SAVE
+            </button>
+          </div>
+        </fieldset>
+      </div>
+    </form>
+  </nb-card-body>
+</nb-card>

@@ -1,0 +1,10 @@
+<ng-select [placeholder]="placeholder"
+           [items]="items"
+           [disabled]="isDisabled"
+           [(ngModel)]="selectedItem"
+           [loading]="loading"
+           [multiple]="multiple"
+           bindLabel="staff_name"
+           (change)="onChangeSelected($event)">
+
+</ng-select>

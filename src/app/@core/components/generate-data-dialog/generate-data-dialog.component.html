@@ -1,0 +1,43 @@
+<nb-card>
+  <nb-card-body [nbSpinner]="loading">
+    <div class="row">
+      <div class="col-md-12">
+        <nb-card>
+          <nb-card-header>
+            <h5>Generate Data</h5>
+          </nb-card-header>
+          <nb-card-body>
+            <form #generateData="ngForm" (ngSubmit)="onGenerateData()" [formGroup]="generateForm">
+              <div formArrayName="personnels">
+                <ng-container *ngFor="let personnel of getPersonnelFormArray().controls; let i = index;">
+                  <ng-container [formGroupName]="i">
+                    <div class="form-group row">
+                      <label class="col-md-4 col-form-label">Generated Username</label>
+                      <div class="col-md-8">
+                        <input type="text" nbInput formControlName="username" class="form-control"
+                               [attr.disabled]="true"
+                               placeholder="Username Format">
+                      </div>
+                    </div>
+                    <div class="form-group row">
+                      <label class="col-md-4 col-form-label">Generated Password</label>
+                      <div class="col-md-8">
+                        <input type="text" nbInput formControlName="password" class="form-control" placeholder="Password Format" [attr.disabled]="true">
+                      </div>
+                    </div>
+                  </ng-container>
+                </ng-container>
+              </div>
+
+              <hr>
+              <div class="form-group float-right text-right">
+                <button nbButton status="danger" (click)="close()" class="mx-1">Cancel</button>
+                <button nbButton status="success" class="mx-1" type="submit">Submit</button>
+              </div>
+            </form>
+          </nb-card-body>
+        </nb-card>
+      </div>
+    </div>
+  </nb-card-body>
+</nb-card>

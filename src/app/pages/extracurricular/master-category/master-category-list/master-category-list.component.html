@@ -1,0 +1,142 @@
+<nb-alert *ngIf="error"
+          [closable]="false"
+          [textContent]="error | translate"
+          status="danger">
+</nb-alert>
+
+<nb-card *ngIf="authService.userPermission[permission.view] && !error">
+  <nb-card-body>
+
+    <div class="row">
+      <div class="col-md-9 sokrates-buttons">
+        <button nbButton routerLink="./add" status="success" *ngIf="authService.userPermission[permission.add]">
+          {{'other.menu_extracurricular.list.add_category' | translate}}
+        </button>
+      </div>
+    </div>
+
+    <div class="row mt-3">
+      <div class="col-md-12">
+        <ngx-datatable
+          #taleMasterCategoryList
+          (page)="setPage($event)"
+          (sort)="setPageSort($event)"
+          [count]="pageParam.total_elements"
+          [externalPaging]="true"
+          [externalSorting]="true"
+          [footerHeight]="50"
+          [headerHeight]="50"
+          [loadingIndicator]="loading.table > 0"
+          [rowHeight]="50"
+          [rows]="rows"
+          [scrollbarV]="true"
+          [virtualization]="true"
+          [sortType]="sortType.single"
+          [sorts]="pageParam.sorts"
+          class="material expandable"
+          columnMode="force">
+
+          <ngx-datatable-column [flexGrow]="1"
+                                canAutoResize
+                                name="{{'other.menu_extracurricular.list.category_name' | translate}}"
+                                prop="category_name" sortable>
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1"
+                                canAutoResize
+                                name="{{'other.menu_extracurricular.list.category_description' | translate}}"
+                                prop="category_description"
+                                sortable>
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1"
+                                canAutoResize
+                                name="Status"
+                                prop="category_id"
+                                sortable>
+            <ng-template let-value="value" ngx-datatable-cell-template>
+
+              <ng-container *ngFor="let newRow of rows">
+                <ng-container *ngIf="newRow?.category_id === value">
+
+                  <button (confirm)="onClickChange($event, newRow.category_id, newRow)"
+                          *ngIf="newRow.is_active === true && authService.userPermission[permission.edit]"
+                          [swal]="{
+                                 title: 'other.menu_extracurricular.list.confirmation' | translate,
+                                 text: 'Change status category '+newRow.category_name+' ?',
+                                 showCloseButton: true,
+                                 showCancelButton: true,
+                                 icon: 'warning',
+                                 confirmButtonText: 'OK' | translate,
+                                 cancelButtonText: 'main.cancel' | translate
+                              }"
+                          nbButton
+                          status="success"
+                          size="tiny">
+                    {{'other.menu_extracurricular.list.active' | translate}}
+                  </button>
+
+                  <button (confirm)="onClickChange($event, newRow.category_id, newRow)"
+                          *ngIf="newRow.is_active === false && authService.userPermission[permission.edit]"
+                          [swal]="{
+                               title: 'other.menu_extracurricular.list.confirmation' | translate,
+                               text: 'Change status category '+newRow.category_name+' ?',
+                               showCloseButton: true,
+                               showCancelButton: true,
+                               icon: 'warning',
+                               confirmButtonText: 'OK' | translate,
+                               cancelButtonText: 'main.cancel' | translate
+                              }"
+                          nbButton
+                          status="danger"
+                          size="tiny">
+                    {{'other.menu_extracurricular.list.inactive' | translate}}
+                  </button>
+
+                </ng-container>
+              </ng-container>
+
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1"
+                                [sortable]="false"
+                                name="{{'other.menu_extracurricular.list.category_action' | translate}}"
+                                prop="category_id" [width]="50">
+
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              <div>
+                <button (click)="onClickEdit(value)"
+                        *ngIf="authService.userPermission[permission.edit]"
+                        class="mr-2"
+                        nbButton
+                        size="small"
+                        status="warning">
+                  {{'main.edit' | translate}}
+                </button>
+                <button (click)="onClickDelete(value)"
+                        [nbSpinner]="!!loading.delete[value]"
+                        *ngIf="authService.userPermission[permission.delete]"
+                        nbButton
+                        size="small"
+                        status="danger">
+                  {{'main.delete' | translate}}
+                </button>
+
+              </div>
+            </ng-template>
+          </ngx-datatable-column>
+
+
+        </ngx-datatable>
+      </div>
+    </div>
+
+  </nb-card-body>
+</nb-card>

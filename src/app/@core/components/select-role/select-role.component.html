@@ -1,0 +1,10 @@
+<ng-select (change)="onChangeSelected()"
+           [items]="items"
+           [loading]="loading"
+           [selectableGroup]="false"
+           bindLabel="role_name"
+           placeholder="{{all ? 'All' : 'SELECT' | translate}} {{ 'main.role' | translate }}">
+  <ng-template let-item="item" ng-optgroup-tmp>
+    {{item.role_name || 'Unnamed group'}}
+  </ng-template>
+</ng-select>

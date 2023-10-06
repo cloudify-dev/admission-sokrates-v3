@@ -1,0 +1,97 @@
+<nb-card>
+  <nb-card-body>
+    <div class="row">
+      <div class="col-md-6" [formGroup]="form">
+
+        <div class="form-group">
+          <label for="academic_year" class="label">Academic Year</label>
+          <skr-select-academic-year id="academic_year"
+          [academicYearOnly]="form.controls['academic_year'].value"
+          [isEdit]="true"
+          fullWidth>
+          </skr-select-academic-year>
+        </div>
+
+        <div class="form-group">
+          <label for="period_name" class="label">Period</label>
+          <ng-select id="period_name"
+          [items]="period"
+          formControlName="period_name"
+          disabled
+          fullWidth>
+          </ng-select>
+        </div>
+
+        <div class="form-group">
+          <label for="module_name" class="label">Module</label>
+          <ng-select id="module_name"
+          [items]="module"
+          bindLabel="module_name"
+          bindValue="approver_setup_id"
+          formControlName="approver_setup_id"
+          disabled
+          fullWidth>
+          </ng-select>
+        </div>
+
+        <div class="form-group">
+          <label for="school_level_id" class="label">School Level</label>
+          <skr-select-school-level-and-location-filtered id="school_level_id"
+          [schoolLevelId]="form.controls['school_level_id'].value"
+          [isEdit]="true"
+          fullWidth>
+          </skr-select-school-level-and-location-filtered>
+        </div>
+
+        <div class="form-group">
+          <label for="year_level_id" class="label">Year Level</label>
+          <skr-select-year-level id="year_level_id"
+          [year_level_id]="form.controls['year_level_id'].value"
+          [isDisabled]="true"
+          fullWidth>
+          </skr-select-year-level>
+        </div>
+
+        <div class="form-group">
+          <label for="pathway_id" class="label">Pathway</label>
+          <skr-select-pathway
+          [pathway_id]="form.controls['pathway_id'].value"
+          [isEdit]="true"
+          [isFullWidth]=true>
+          </skr-select-pathway>
+        </div>
+
+        <div class="form-group">
+          <label for="role_id" class="label">Role</label>
+          <ng-select id="role_id"
+          [items]="role"
+          (change)="onChangeRole($event)"
+          bindValue="role_id"
+          placeholder="Select Role"
+          formControlName="role_id"
+          bindLabel="role_name"
+          fullWidth>
+          </ng-select>
+        </div>
+
+        <div class="form-group">
+          <label for="user_id" class="label">User</label>
+          <ng-select id="user_id"
+          [items]="user"
+          (change)="onChangeUser($event)"
+          bindLabel="username"
+          bindValue="user_id"
+          placeholder="Select User"
+          formControlName="user_id"
+          fullWidth>
+          </ng-select>
+        </div>
+
+        <div>
+          <button nbButton status="warning" size="small" class="mr-3" routerLink="../../">Cancel</button>
+          <button nbButton status="info" size="small" (click)="onSubmit()">Save</button>
+        </div>
+      </div>
+    </div>
+  </nb-card-body>
+</nb-card>

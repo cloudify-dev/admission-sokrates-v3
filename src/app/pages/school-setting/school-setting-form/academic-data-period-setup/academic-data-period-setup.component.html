@@ -1,0 +1,200 @@
+<nb-alert status="info">
+  <div>
+    <span class="font-weight-bold">{{ 'other.menu_academic_data.period_setup' | translate }}</span>
+    <p class="text-white">
+      {{'other.school_setting_academic.form.period_setup_alert' | translate}}
+<!--      Please set this academic calendar's start and end date for Academic Score, Teacher Comment,-->
+<!--      and Report Card!-->
+    </p>
+  </div>
+</nb-alert>
+
+<div class="row ml-3">
+  <div class="form-group row" *ngIf="periodGroup !== null">
+    <div class="col-md-12">
+      <div class="row mt-2" *ngFor="let period of periodForm; let i = index">
+
+        <div class="col-md-12">
+          <label class="font-weight-bold">{{ period.period_name }}</label>
+        </div>
+
+        <div class="col-md-6">
+          <div class="row mb-1">
+            <div class="col-md-12">
+              <label>{{ 'menu.scoring.academic_score' | translate }}</label>
+            </div>
+            <div class="col-md-6 small mt-1">
+              <label for="academic_score_start_date">{{ 'other.menu_academic_data.start_date' | translate }}</label>
+              <nb-form-field class="w-100">
+                <input nbInput fieldSize="small" fullWidth
+                       id="academic_score_start_date"
+                       [(ngModel)]="period.academic_score_start_date.value"
+                       (change)="onChangeDate(i, 'academic_score_start_date')"
+                       type="datetime-local">
+              </nb-form-field>
+              <ng-container *ngIf="period.academic_score_start_date.touched">
+                <small *ngIf="!period.academic_score_start_date.value"
+                       class="form-text invalid-feedback d-block">
+                  {{ 'other.menu_academic_data.start_date' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+                </small>
+                <small *ngIf="period.academic_score_start_date.value &&
+                                  period.academic_score_end_date.value &&
+                                  !period.academic_score_dates_are_valid"
+                       class="form-text invalid-feedback d-block">
+                  {{ 'other.menu_academic_data.invalid_date' | translate }}
+                </small>
+              </ng-container>
+            </div>
+            <div class="col-md-6 small mt-1">
+              <label for="academic_score_end_date">{{ 'other.menu_academic_data.end_date' | translate }}</label>
+              <nb-form-field class="w-100">
+                <input nbInput fieldSize="small" fullWidth
+                       id="academic_score_end_date"
+                       [(ngModel)]="period.academic_score_end_date.value"
+                       (change)="onChangeDate(i, 'academic_score_end_date')"
+                       type="datetime-local">
+              </nb-form-field>
+              <ng-container *ngIf="period.academic_score_end_date.touched">
+                <small *ngIf="!period.academic_score_end_date.value"
+                       class="form-text invalid-feedback d-block">
+                  {{ 'other.menu_academic_data.end_date' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+                </small>
+                <small *ngIf="period.academic_score_start_date.value &&
+                                  period.academic_score_end_date.value &&
+                                  !period.academic_score_dates_are_valid"
+                       class="form-text invalid-feedback d-block">
+                  {{ 'other.menu_academic_data.invalid_date' | translate }}
+                </small>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="row mb-4">
+            <div class="col-md-12">
+              <label>{{ 'menu.scoring.teacher_comment' | translate }}</label>
+            </div>
+            <div class="col-md-6 small mt-1">
+              <label for="teacher_comment_start_date">{{ 'other.menu_academic_data.start_date' | translate }}</label>
+              <nb-form-field class="w-100">
+                <input nbInput fieldSize="small" fullWidth
+                       id="teacher_comment_start_date"
+                       [(ngModel)]="period.teacher_comment_start_date.value"
+                       (change)="onChangeDate(i, 'teacher_comment_start_date')"
+                       type="datetime-local">
+              </nb-form-field>
+              <ng-container *ngIf="period.teacher_comment_start_date.touched">
+                <small *ngIf="!period.teacher_comment_start_date.value"
+                       class="form-text invalid-feedback d-block">
+                  {{ 'other.menu_academic_data.start_date' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+                </small>
+                <small *ngIf="period.teacher_comment_start_date.value &&
+                                  period.teacher_comment_end_date.value &&
+                                  !period.teacher_comment_dates_are_valid"
+                       class="form-text invalid-feedback d-block">
+                  {{ 'other.menu_academic_data.invalid_date' | translate }}
+                </small>
+              </ng-container>
+            </div>
+            <div class="col-md-6 small mt-1">
+              <label for="teacher_comment_end_date">{{ 'other.menu_academic_data.end_date' | translate }}</label>
+              <nb-form-field class="w-100">
+                <input nbInput fieldSize="small" fullWidth
+                       id="teacher_comment_end_date"
+                       [(ngModel)]="period.teacher_comment_end_date.value"
+                       (change)="onChangeDate(i, 'teacher_comment_end_date')"
+                       type="datetime-local">
+              </nb-form-field>
+              <ng-container *ngIf="period.teacher_comment_end_date.touched">
+                <small *ngIf="!period.teacher_comment_end_date.value"
+                       class="form-text invalid-feedback d-block">
+                  {{ 'other.menu_academic_data.end_date' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+                </small>
+                <small *ngIf="period.teacher_comment_start_date.value &&
+                                  period.teacher_comment_end_date.value &&
+                                  !period.teacher_comment_dates_are_valid"
+                       class="form-text invalid-feedback d-block">
+                  {{ 'other.menu_academic_data.invalid_date' | translate }}
+                </small>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="row mb-4">
+            <div class="col-md-12">
+              <label>{{ 'menu.progress_report.report_card' | translate }}</label>
+            </div>
+            <div class="col-md-6 small mt-1">
+              <label for="report_card_start_date">{{ 'other.menu_academic_data.start_date' | translate }}</label>
+              <nb-form-field class="w-100">
+                <input nbInput fieldSize="small" fullWidth
+                       id="report_card_start_date"
+                       [(ngModel)]="period.report_card_start_date.value"
+                       (change)="onChangeDate(i, 'report_card_start_date')"
+                       type="datetime-local">
+              </nb-form-field>
+              <ng-container *ngIf="period.report_card_start_date.touched">
+                <small *ngIf="!period.report_card_start_date.value"
+                       class="form-text invalid-feedback d-block">
+                  {{ 'other.menu_academic_data.start_date' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+                </small>
+                <small *ngIf="period.report_card_start_date.value &&
+                                  period.report_card_end_date.value &&
+                                  !period.report_card_dates_are_valid"
+                       class="form-text invalid-feedback d-block">
+                  {{ 'other.menu_academic_data.invalid_date' | translate }}
+                </small>
+              </ng-container>
+            </div>
+            <div class="col-md-6 small mt-1">
+              <label for="report_card_end_date">{{ 'other.menu_academic_data.end_date' | translate }}</label>
+              <nb-form-field class="w-100">
+                <input nbInput fieldSize="small" fullWidth
+                       id="report_card_end_date"
+                       [(ngModel)]="period.report_card_end_date.value"
+                       (change)="onChangeDate(i, 'report_card_end_date')"
+                       type="datetime-local">
+              </nb-form-field>
+              <ng-container *ngIf="period.report_card_end_date.touched">
+                <small *ngIf="!period.report_card_end_date.value"
+                       class="form-text invalid-feedback d-block">
+                  {{ 'other.menu_academic_data.end_date' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+                </small>
+                <small *ngIf="period.report_card_start_date.value &&
+                                  period.report_card_end_date.value &&
+                                  !period.report_card_dates_are_valid"
+                       class="form-text invalid-feedback d-block">
+                  {{ 'other.menu_academic_data.invalid_date' | translate }}
+                </small>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mt-3">
+  <div class="col-md-12">
+    <button nbButton
+            class="float-left"
+            (click)="onClickPrev()"
+            [nbSpinner]="loading"
+            nbSpinnerStatus="danger"
+            status="danger"> {{'main.prev' | translate}}
+    </button>
+    <button nbButton
+            class="float-right"
+            [disabled]="periodSetupForm.invalid || periodFormInvalid || loading"
+            (click)="onClickNext()"
+            [nbSpinner]="loading"
+            nbSpinnerStatus="primary"
+            status="primary">{{'main.next' | translate}}
+    </button>
+  </div>
+</div>

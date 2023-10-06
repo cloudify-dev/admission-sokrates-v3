@@ -1,0 +1,126 @@
+<nb-card [nbSpinner]="loading.init || loading.save">
+  <nb-card-body>
+    <div class="row">
+      <div [formGroup]="form" class="col-md-6">
+        <div class="row mb-3">
+          <p class="col-md-6">Academic Year</p>
+          <p class="col-md-6 font-weight-bold">{{form.controls['academic_year'].value}}</p>
+          <p class="col-md-6">Period</p>
+          <p class="col-md-6 font-weight-bold">{{form.controls['period_name'].value}}</p>
+          <p class="col-md-6">School Location</p>
+          <p class="col-md-6 font-weight-bold">{{form.controls['school_location_name'].value}}</p>
+          <p class="col-md-6">Year Level</p>
+          <p class="col-md-6 font-weight-bold">{{form.controls['year_level_name'].value}}</p>
+          <p class="col-md-6">Subject</p>
+          <p class="col-md-6 font-weight-bold">{{form.controls['subject_name'].value}}</p>
+          <p class="col-md-6">Component</p>
+          <p class="col-md-6 font-weight-bold">{{form.controls['competency_name'].value}}</p>
+          <p class="col-md-6">KKM Type</p>
+          <p class="col-md-6 font-weight-bold">{{form.controls['kkm_type'].value}}</p>
+        </div>
+
+        <div class="row">
+          <div class="form-group col-md-12">
+            <label class="label" for="kkm">KKM</label>
+            <input formControlName="kkm" fullWidth id="kkm" nbInput type="text">
+          </div>
+          <div class="form-group col-md-12">
+            <label class="label" for="comment_by">Comment By</label>
+            <ng-select
+              [items]="commentBy"
+              formControlName="comment_by"
+              id="comment_by"
+            >
+            </ng-select>
+          </div>
+          <div class="form-group col-md-12">
+            <label class="label" for="comment_type">Comment Type</label>
+            <ng-select
+              [items]="commentType"
+              formControlName="comment_type"
+              id="comment_type"
+            >
+            </ng-select>
+          </div>
+          <div class="form-group col-md-12">
+            <label class="label" for="limit">Limit</label>
+            <input formControlName="limit" fullWidth id="limit" nbInput type="number">
+          </div>
+          <div class="form-group col-md-12">
+            <label class="label" for="preamble">Kata Pengantar</label>
+            <input formControlName="preamble" fullWidth id="preamble" nbInput type="text">
+          </div>
+          <div class="form-group col-md-12">
+            <label class="label" for="penghubung">Kata Penghubung</label>
+            <input formControlName="penghubung" fullWidth id="penghubung" nbInput type="text">
+          </div>
+          <div class="form-group col-md-12">
+            <label class="label" for="punctuation">Tanda Baca</label>
+            <input formControlName="punctuation" fullWidth id="punctuation" nbInput type="text">
+          </div>
+          <div class="form-group col-md-12">
+            <label class="label" for="detail">Detail</label>
+            <div class="d-flex align-items-center" id="detail">
+              <nb-toggle class="mr-3" formControlName="is_detail"></nb-toggle>
+              <p>{{(form.controls['is_detail'].value) ? "Show Detail" : "Don't Show Detail"}}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-12">
+        <div class="row">
+          <div class="col-md-12">
+            <hr>
+          </div>
+          <div class="form-group col-md-12">
+            <label class="label">Predicates</label>
+            <table class="table table-bordered table-hover">
+              <thead class="text-center">
+              <tr>
+                <th class="vertical-align-middle">Min. Score</th>
+                <th class="vertical-align-middle">Max. Score</th>
+                <th class="vertical-align-middle">Predicate</th>
+                <th class="vertical-align-middle">Description</th>
+                <th class="vertical-align-middle">Description 2</th>
+                <th class="vertical-align-middle">Final Score Description</th>
+              </tr>
+              </thead>
+              <tbody>
+              <ng-container [formGroup]="form">
+                <ng-container formArrayName="predicates">
+                  <ng-container *ngFor="let predicate of getPredicateForm().controls; let rowIndex = index;">
+                    <tr formGroupName="{{rowIndex}}">
+                      <td><input formControlName="min_score" fullWidth nbInput type="text"></td>
+                      <td><input formControlName="max_score" fullWidth nbInput type="text"></td>
+                      <td><input formControlName="predicate" fullWidth nbInput type="text"></td>
+                      <td><textarea formControlName="description" fullWidth nbInput></textarea></td>
+                      <td><textarea formControlName="description_2" fullWidth nbInput></textarea></td>
+                      <td>
+                        <textarea formControlName="description_final" fullWidth nbInput></textarea>
+                      </td>
+                    </tr>
+                  </ng-container>
+                </ng-container>
+              </ng-container>
+              <tr>
+                <td class="text-right" colspan="6">
+                  <button (click)="onClickRemoveArray()" nbButton status="danger">-</button>
+                  <button (click)="onClickAddArray()" class="ml-3" nbButton status="success">+</button>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-12">
+            <button class="mr-3" nbButton routerLink="../../../" status="warning">Cancel</button>
+            <button (click)="onSubmit()" [disabled]="loading.save" [nbSpinner]="loading.save" nbButton
+                    status="info">Save
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nb-card-body>
+</nb-card>

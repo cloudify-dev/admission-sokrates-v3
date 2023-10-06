@@ -1,0 +1,60 @@
+<nb-card>
+  <nb-card-body [nbSpinner]="init">
+
+    <div class="row">
+      <div class="col-md-12">
+        <div class="form-group">
+          <button nbButton status="success" routerLink="./add">
+            Add Master
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-12" *ngIf="!init">
+        <nb-tabset (changeTab)="onChangeTab($event)" fullWidth>
+          <nb-tab *ngIf="authService.userPermission[permission.view_school_level]"
+                  tabId="1" [tabTitle]="('other.menu_school.master.add.school_level.school_level' | translate)"
+                  [active]="activeTab['1']">
+            <ng-container *ngIf="activeTabId === '1'">
+              <skr-master-school-level></skr-master-school-level>
+            </ng-container>
+          </nb-tab>
+          <nb-tab *ngIf="authService.userPermission[permission.view_year_level]"
+                  tabId="2" [tabTitle]="('other.menu_school.master.add.year_level.year_level' | translate)"
+                  [active]="activeTab['2']">
+            <ng-container *ngIf="activeTabId === '2'">
+              <skr-master-year-level></skr-master-year-level>
+            </ng-container>
+          </nb-tab>
+          <nb-tab *ngIf="authService.userPermission[permission.view_pathway]"
+                  tabId="3" [tabTitle]="('other.menu_school.master.list.pathway.pathway' | translate)"
+                  [active]="activeTab['3']">
+            <ng-container *ngIf="activeTabId === '3'">
+              <skr-master-pathway>
+              </skr-master-pathway>
+            </ng-container>
+          </nb-tab>
+          <nb-tab *ngIf="authService.userPermission[permission.view_period]" tabId="4"
+                  [tabTitle]="('other.menu_school.master.list.period.period' | translate)"
+                  [active]="activeTab['4']">
+            <ng-container *ngIf="activeTabId === '4'">
+              <skr-master-period></skr-master-period>
+            </ng-container>
+          </nb-tab>
+          <nb-tab *ngIf="authService.userPermission[permission.view_period]" [active]="activeTab['5']"
+                  [tabTitle]="('Subject' | translate)"
+                  tabId="5">
+            <ng-container *ngIf="activeTabId === '5'">
+              <skr-master-subject></skr-master-subject>
+            </ng-container>
+          </nb-tab>
+        </nb-tabset>
+      </div>
+    </div>
+
+  </nb-card-body>
+</nb-card>
+
+

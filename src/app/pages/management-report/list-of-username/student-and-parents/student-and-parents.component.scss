@@ -1,0 +1,15 @@
+ngx-datatable {
+  min-height: 50vh;
+  height: calc(100vh - 4 * 4.5rem);
+}
+
+.ngx-datatable.scroll-vertical .datatable-body {
+  overflow-x: hidden;
+}
+
+.datatable-header-cell {
+  display: flex !important;
+  align-items: center !important;
+  word-wrap: break-word !important;
+  white-space: pre-wrap !important;
+}

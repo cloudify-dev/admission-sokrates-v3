@@ -1,0 +1,137 @@
+
+<nb-alert
+  *ngIf="error"
+  status="danger"
+  [closable]="false"
+  [textContent]="error"
+>
+</nb-alert>
+
+
+<ng-container *ngIf="!error">
+  <nb-card [nbSpinner]="loading.get_detail"
+           nbSpinnerSize="giant"
+  >
+    <nb-card-body>
+
+          <div  [formGroup]="buildingForm">
+            <div class="col-md-6 form-group">
+                <div class="form-group">
+                  <label class="label" for="input_school_location">{{ "other.menu_extracurricular.master_coach.add.school_location" | translate }}<span class="text-danger">*</span></label>
+                  <ng-select (change)="onChangeSchoolLocation($event)"
+                             [items]="schoolLocations"
+                             [readonly]="true"
+                             bindLabel="school_location_name"
+                             bindValue="school_location_id"
+                             formControlName="school_location_id"
+                             id="input_school_location"
+                             placeholder="{{'menu.master_asset.select_school_location' | translate}}"
+                  >
+
+                  </ng-select>
+
+                </div>
+            </div>
+
+            <div class="col-md-6 form-group">
+                <label class="label" for="building-name">{{'menu.master_asset.BUILDING_NAME'| translate}}<span class="text-danger">*</span></label>
+                <input nbInput
+                       class="form-control"
+                       fieldSize="medium"
+                       formControlName="building_name"
+                       fullWidth
+                       id="building-name"
+                       name="building-name"
+                       placeholder="{{'menu.master_asset.input_building_name' | translate}}"
+                       readonly
+                       style="background-color: #E4E9F2"
+                >
+
+                <ng-container *ngIf="buildingForm.get('building_name').invalid && buildingForm.get('building_name').touched">
+                  <small *ngIf="buildingForm.get('building_name').errors['required']" class="form-text invalid-feedback d-block">
+                    {{'menu.master_asset.BUILDING_NAME_IS_REQ' | translate}}
+                  </small>
+                </ng-container>
+            </div>
+
+            <div class="col-md-6 form-group">
+                <label class="label" for="building-area">{{'menu.master_asset.BUILDING_AREA_M2'| translate}}</label>
+                <input nbInput
+                       class="form-control"
+                       fieldSize="medium"
+                       formControlName="building_area"
+                       fullWidth
+                       id="building-area"
+                       name="building-area"
+                       placeholder="{{'menu.master_asset.input_building_total_area' | translate}}"
+                >
+            </div>
+
+            <div class="col-md-6 form-group">
+                <label class="label" for="no-of-floors">{{'menu.master_asset.NUMBER_OF_FLOORS'| translate}}</label>
+                <input nbInput
+                       class="form-control"
+                       fieldSize="medium"
+                       formControlName="no_of_floors"
+                       fullWidth
+                       id="no-of-floors"
+                       name="no-of-floors"
+                       placeholder="{{'menu.master_asset.input_total_floor' | translate}}"
+                >
+            </div>
+
+            <div class="col-md-6 form-group">
+                <label class="label" for="description">{{'menu.master_asset.BUILDING_DESC'| translate}}</label>
+                <input nbInput
+                       class="form-control"
+                       fieldSize="medium"
+                       formControlName="description"
+                       fullWidth
+                       id="description"
+                       name="description"
+                       placeholder="{{'menu.master_asset.input_building_desc' | translate}}"
+                >
+            </div>
+
+            <div class="col-md-6 form-group">
+                <label class="label" for="status">{{'menu.master_asset.STATUS'| translate}}<span class="text-danger">*</span></label>
+                <ng-select [items]="status"
+                           (change)="onChangeStatus($event)"
+                           bindLabel="label"
+                           bindValue="value"
+                           formControlName="status"
+                           id="status"
+                           placeholder="{{'student_data.student_list.choose_status' | translate}}"
+                >
+
+                </ng-select>
+
+            </div>
+
+            <div class="col-md-12 form-group">
+                <button (click)="onCancel()"
+                        [disabled]="loading.save"
+                        nbButton
+                        size="small"
+                        status="warning"
+                >
+                  {{'menu.master_asset.CANCEL'| translate}}
+                </button>
+                <button (click)="onSubmitBuilding()"
+                        [disabled]="buildingForm.invalid || loading.save"
+                        [nbSpinner]="loading.save"
+                        class="ml-2"
+                        nbButton
+                        size="small"
+                        status="primary"
+                >
+                  {{'menu.master_asset.SAVE'| translate}}
+                </button>
+            </div>
+        </div>
+
+
+
+    </nb-card-body>
+  </nb-card>
+</ng-container>

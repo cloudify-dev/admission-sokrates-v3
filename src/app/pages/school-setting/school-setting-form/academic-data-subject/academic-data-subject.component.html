@@ -1,0 +1,269 @@
+<div>
+<h5>{{ 'menu.school.subject' | translate }}</h5>
+
+  <form [formGroup]="subjectForm">
+
+    <nb-alert status="info">
+      <div>
+        <span class="font-weight-bold">{{ 'main.search_camelcase' | translate }} {{ 'other.school_setting_academic.form.master_subjects' | translate }}</span>
+        <p class="text-white w-100">
+          {{'other.school_setting_academic.form.subject_alert' | translate}}
+        </p>
+
+        <div class="mb-2">
+          <nb-form-field>
+            <input [formControl]="search" fieldSize="medium" nbInput
+                   placeholder="{{'main.search_camelcase' | translate}} {{'other.school_setting_academic.form.master_subjects' | translate}}..."
+                   type="text">
+            <button (click)="onSearch()" ghost nbButton nbSuffix>
+              <nb-icon icon="search-outline" pack="eva">
+              </nb-icon>
+            </button>
+          </nb-form-field>
+        </div>
+
+        <ngx-datatable
+          #tableMasterSubjectList
+          (page)="setPage($event)"
+          (sort)="setPageSort($event)"
+          [count]="pageParam.total_elements"
+          [externalPaging]="true"
+          [externalSorting]="true"
+          [footerHeight]="30"
+          [headerHeight]="40"
+          [loadingIndicator]="isLoading > 0"
+          [rowHeight]="40"
+          [rows]="rows"
+          [scrollbarV]="true"
+          [sortType]="sortType.single"
+          [sorts]="this.pageParam.sorts"
+          class="material expandable master-subject-table"
+          columnMode="flex">
+          <!-- Row Detail Template -->
+          <ngx-datatable-row-detail #myDetailRow (toggle)="onDetailToggle($event)" [rowHeight]="100">
+            <ng-template let-expanded="expanded" let-row="row" ngx-datatable-row-detail-template>
+              <div class="h-100 d-flex flex-column justify-content-between">
+                <div>
+                  <p class="word-wrap">{{ row.subject_name }}</p>
+                </div>
+                <div class="d-flex flex-row justify-content-between">
+                  <button (click)="onClickAddMasterSubject(row.subject_master_id)" nbButton size="small"
+                          status="success">{{ 'main.add' | translate }}</button>
+                </div>
+              </div>
+            </ng-template>
+          </ngx-datatable-row-detail>
+
+          <!-- Column Templates -->
+          <ngx-datatable-column
+            *skrColumnHideDesktop
+            [canAutoResize]="false"
+            [draggable]="false"
+            [resizeable]="false"
+            [sortable]="false" [width]="50">
+            <ng-template let-expanded="expanded" let-row="row" ngx-datatable-cell-template>
+              <a
+                (click)="toggleExpandRow(row)"
+                [class.datatable-icon-down]="expanded"
+                [class.datatable-icon-right]="!expanded"
+                class="desktop-hidden cursor-pointer"
+                title="Expand/Collapse Row">
+              </a>
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [flexGrow]="1" [name]="'other.school_setting_academic.form.subject_name' | translate" canAutoResize="true" prop="subject_name"
+                                sortable="true">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column *skrColumnHideMobile [flexGrow]="1" [name]="'other.school_setting_academic.form.subject_description' | translate" prop="subject_description"
+                                sortable="true">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              <span>{{ value }}</span>
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column *skrColumnHideMobile [flexGrow]="1" [name]="'main.action' | translate" [sortable]="false" prop="subject_master_id"
+                                width="50">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              <div>
+                <button (click)="onClickAddMasterSubject(value)" nbButton size="small"
+                        status="success">{{ 'main.add' | translate }}</button>
+              </div>
+            </ng-template>
+          </ngx-datatable-column>
+        </ngx-datatable>
+
+      </div>
+    </nb-alert>
+
+    <div class="ml-3 justify-content-center" formArrayName="added_subjects">
+      <fieldset [disabled]="loading">
+        <nb-tabset #schoolLevelTab
+                   (changeTab)="onChangeTab($event)"
+                   fullWidth>
+          <nb-tab *ngFor="let schoolLevel of getSubjectForm().controls; let i = index"
+                  [active]="i === 0"
+                  [formGroupName]="i"
+                  [tabId]="i.toString()"
+                  [tabTitle]="getSubjectForm().at(i).get('school_level_name').value">
+
+            <div class="mt-3 w-100" formArrayName="subjects">
+              <table class="table table-responsive table-bordered">
+                <thead class="thead-dark text-center text-nowrap">
+                <tr>
+                  <th>#</th>
+                  <th class="mw-200px">{{'other.school_setting_academic.form.subject_code' | translate}}&nbsp; <span class='text-danger'>*</span></th>
+                  <th class="mw-200px">{{'other.school_setting_academic.form.subject_name' | translate}}&nbsp; <span class='text-danger'>*</span></th>
+                  <th class="mw-200px">{{'other.school_setting_academic.form.subject_description' | translate}}</th>
+                  <th class="mw-200px">{{'other.school_setting_academic.form.subject_category' | translate}}&nbsp; <span class='text-danger'>*</span></th>
+                  <th class="mw-200px">{{'other.school_setting_academic.form.subject_report_card_mid' | translate}}  <span class='text-danger'>*</span></th>
+                  <th class="mw-200px">{{'other.school_setting_academic.form.subject_report_card_sem' | translate}}  <span class='text-danger'>*</span></th>
+                  <th class="mw-200px">{{'Passing Grade' | translate}}&nbsp; <span class='text-danger'>*</span></th>
+                  <th class="mw-200px">{{'other.school_setting_academic.form.subject_order_mid' | translate}}</th>
+                  <th class="mw-200px">{{'other.school_setting_academic.form.subject_order_sem' | translate}}</th>
+                  <ng-container *ngIf="isSuperAdmin">
+                    <th class="mw-200px">{{'other.school_setting_academic.form.notes' | translate}}</th>
+                    <th class="mw-200px">{{'other.school_setting_academic.form.weight' | translate}}</th>
+                  </ng-container>
+                  <th class="mw-200px">{{'main.action' | translate}}</th>
+                </tr>
+                </thead>
+                <tbody>
+                <ng-container *ngFor="let subject of getSubjectChildForm(i).controls; let j = index;">
+                  <tr [formGroupName]="j">
+                    <td>{{ j + 1 }}</td>
+                    <td>
+                      <input fieldSize="small"
+                             formControlName="subject_code_label" fullWidth
+                             nbInput
+                             placeholder="{{'other.school_setting_academic.form.subject_code' | translate}}"
+                             type="text">
+                    </td>
+                    <td>
+                      <input fieldSize="small"
+                             formControlName="subject_name_label" fullWidth
+                             nbInput
+                             placeholder="{{'other.school_setting_academic.form.subject_name' | translate}}"
+                             type="text">
+                    </td>
+                    <td>
+                      <input fieldSize="small"
+                             formControlName="subject_description_label" fullWidth
+                             nbInput
+                             placeholder="{{'other.school_setting_academic.form.subject_description' | translate}}"
+                             type="text">
+                    </td>
+                    <td>
+                      <nb-select [shape]="'Rectangle'"
+                                 [size]="'small'"
+                                 formControlName="subject_category"
+                                 fullWidth
+                                 placeholder="{{'other.school_setting_academic.form.subject_category' | translate}}"
+                                 status="basic">
+                        <nb-option [value]="'CORE'">CORE</nb-option>
+                        <nb-option [value]="'SPECIAL'">SPECIAL</nb-option>
+                      </nb-select>
+                    </td>
+                    <td>
+                      <input fieldSize="small"
+                             formControlName="subject_report_card_mid" fullWidth
+                             nbInput
+                             placeholder="{{'other.school_setting_academic.form.subject_report_card_mid' | translate}}"
+                             type="text">
+                    </td>
+                    <td>
+                      <input fieldSize="small"
+                             formControlName="subject_report_card_sem" fullWidth
+                             nbInput
+                             placeholder="{{'other.school_setting_academic.form.subject_report_card_sem' | translate}}"
+                             type="text">
+                    </td>
+                    <td>
+                      <input fieldSize="small"
+                             formControlName="subject_min_score" fullWidth
+                             nbInput
+                             placeholder="{{'Passing Grade' | translate}}"
+                             type="number">
+                    </td>
+                    <td>
+                      <input fieldSize="small"
+                             formControlName="subject_order_mid" fullWidth
+                             nbInput
+                             placeholder="{{'other.school_setting_academic.form.subject_order_mid' | translate}}"
+                             type="text">
+                    </td>
+                    <td>
+                      <input fieldSize="small"
+                             formControlName="subject_order_sem" fullWidth
+                             nbInput
+                             placeholder="{{'other.school_setting_academic.form.subject_order_sem' | translate}}"
+                             type="text">
+                    </td>
+                    <ng-container *ngIf="isSuperAdmin">
+                      <td>
+                        <input fieldSize="small"
+                               formControlName="notes" fullWidth
+                               nbInput
+                               placeholder="{{'other.school_setting_academic.form.notes' | translate}}"
+                               type="text">
+                      </td>
+                      <td>
+                        <input fieldSize="small"
+                               formControlName="weight" fullWidth
+                               nbInput
+                               placeholder="{{'other.school_setting_academic.form.weight' | translate}}"
+                               type="number">
+                      </td>
+                    </ng-container>
+                    <td>
+                      <button
+                        (click)="onDeleteAddedSubject(getSubjectChildForm(i).at(j).get('subject_master_id').value)"
+                        nbButton
+                        size="small"
+                        status="danger">
+                        {{ 'main.remove' | translate }}
+                      </button>
+                    </td>
+                  </tr>
+                </ng-container>
+                <ng-container *ngIf="getSubjectChildForm(i).length === 0">
+                  <tr>
+                    <td colspan="13"><p class="text-muted font-italic">{{'other.school_setting_academic.form.subject_empty_alert' | translate}}</p></td>
+                  </tr>
+                </ng-container>
+                </tbody>
+              </table>
+            </div>
+
+          </nb-tab>
+        </nb-tabset>
+      </fieldset>
+    </div>
+
+    <div class="row mt-3">
+      <div class="col-md-12">
+        <button (click)="onClickPrev()"
+                [nbSpinner]="loading"
+                class="float-left"
+                nbButton
+                nbSpinnerStatus="danger"
+                status="danger">{{'main.prev' | translate}}
+        </button>
+        <button (click)="onClickNext()"
+                [disabled]="subjectForm.invalid || loading"
+                [nbSpinner]="loading"
+                class="float-right"
+                nbButton
+                nbSpinnerStatus="primary"
+                status="primary">{{'main.next' | translate}}
+        </button>
+      </div>
+    </div>
+
+  </form>
+
+</div>

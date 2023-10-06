@@ -1,0 +1,116 @@
+variables:
+  GIT_SSL_NO_VERIFY: "1"
+stages:
+  - build-branch
+  # - build-pre-production
+  # - build-production
+  # - deploy-master
+  # - deploy-pre-production
+  # - deploy-production
+
+build-branch:
+  tags:
+    - sokrates-runner-multitenant-frontend
+  stage: build-branch
+  script:
+    - whoami
+    - aws configure list-profiles
+    - npm install
+    - npx ng lint
+    - npm run build-dev
+  artifacts:
+    name: "$CI_JOB_NAME-$CI_COMMIT_REF_NAME"
+    paths:
+      - dist
+    untracked: false
+    expire_in: 1 hour
+  cache:
+    key: "${CI_COMMIT_REF_SLUG}"
+    paths:
+      - node_modules/
+      - $HOME/.npm/
+      - $HOME/.cache/
+  except:
+    - pre-production
+    - production
+
+build-pre-production:
+  tags:
+    - sokrates-runner-multitenant-frontend
+  stage: build-pre-production
+  script:
+    - npm install
+    - npx ng lint
+    - npm run build-pre-prod
+  artifacts:
+    name: "$CI_JOB_NAME-$CI_COMMIT_REF_NAME"
+    paths:
+      - dist
+    untracked: false
+    expire_in: 1 days
+  only:
+    - pre-production
+
+build-production:
+  tags:
+    - sokrates-runner-multitenant-frontend
+  stage: build-production
+  script:
+    - npm install
+    - npx ng lint
+    - npm run build-prod
+  artifacts:
+    name: "$CI_JOB_NAME-$CI_COMMIT_REF_NAME"
+    paths:
+      - dist
+    untracked: false
+    expire_in: 2 days
+  cache:
+    key: "${CI_COMMIT_REF_SLUG}"
+    paths:
+      - node_modules/
+      - $HOME/.npm/
+      - $HOME/.cache/
+  only:
+    - production
+
+deploy-master:
+  tags:
+    - sokrates-runner-multitenant-frontend
+  stage: deploy-master
+  dependencies:
+    - build-branch
+  script:
+    - aws s3 rm s3://next.sokrates.xyz --recursive --profile development
+    - aws s3 cp dist/ s3://next.sokrates.xyz --recursive --profile development
+    - aws cloudfront create-invalidation --distribution-id=EL2XJC0Y4B60J --paths "/*" --profile development
+  only:
+    - master
+
+deploy-pre-production:
+  tags:
+    - sokrates-runner-multitenant-frontend
+  stage: deploy-pre-production
+  dependencies:
+    - build-pre-production
+  when: manual # MANUAL DEPLOY
+  script:
+    - aws s3 rm s3://pre.next.sokrates.co.id --recursive --profile production
+    - aws s3 cp dist/ s3://pre.next.sokrates.co.id --recursive --profile production
+    - aws cloudfront create-invalidation --distribution-id=E1FQA73JOMVYKP --paths "/*" --profile production
+  only:
+    - pre-production
+
+deploy-production:
+  tags:
+    - sokrates-runner-multitenant-frontend
+  stage: deploy-production
+  dependencies:
+    - build-production
+  when: manual # MANUAL DEPLOY
+  script:
+    - aws s3 rm s3://next.sokrates.co.id --recursive --profile production
+    - aws s3 cp dist/ s3://next.sokrates.co.id --recursive --profile production
+    - aws cloudfront create-invalidation --distribution-id=E1GXQ0Y56R46D --paths "/*" --profile production
+  only:
+    - production

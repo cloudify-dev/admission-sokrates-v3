@@ -1,0 +1,55 @@
+<div class="row mb-3">
+    <div class="col-md-3">
+      <button nbButton status="success" size="small" routerLink="{{ '../../debit/'+code_bank+'/add' }}">ADD NEW</button>
+    </div>
+  </div>
+  <div class="row">
+      <div class="col-md-12">
+        <ngx-datatable
+            style="height: 400px;"
+            class="material"
+            columnMode="force"
+            [headerHeight]="40"
+            [footerHeight]="0"
+            [rowHeight]="50"
+            [scrollbarV]="true"
+            [scrollbarH]="true"
+            [trackByProp]="'updated'"
+            [rows]="paymentGatewayDebitDataSetting">
+            <ngx-datatable-column name="School Location" [width]="50" prop="school_location_name"></ngx-datatable-column>
+            <ngx-datatable-column name="Category" [width]="50" prop="category_name"></ngx-datatable-column>
+            <ngx-datatable-column name="Account Number" [width]="50" prop="account_number"></ngx-datatable-column>
+            <ngx-datatable-column name="Action" [width]="50">
+                <ng-template ngx-datatable-cell-template let-value="value" let-row="row">
+                <div>
+                    <button nbButton status="warning" size="small" class="mr-2" (click)="onClickDebitEdit(
+                      row.school_location_uuid+'#'+
+                      row.menu)">
+                        {{ 'main.edit' | translate }}
+                    </button>
+                    <button nbButton
+                            [disabled]="loading.save"
+                            class="mr-3"
+                            type="button"
+                            [nbSpinner]="loading.save"
+                            [swal]="{
+                                title: 'main.confirmation' | translate,
+                                text: 'other.menu_school.master.list.confirmation_delete' | translate,
+                                showCloseButton: true,
+                                showCancelButton: true,
+                                icon: 'warning',
+                                cancelButtonText: 'main.cancel' | translate,
+                                confirmButtonText: 'main.yes' | translate
+                                }"
+                            (confirm)="onDelete(
+                              row.school_location_uuid,
+                              row.menu)"
+                            status="danger">
+                            {{ 'main.delete' | translate }}
+                    </button>
+                    </div>
+                </ng-template>
+            </ngx-datatable-column>
+        </ngx-datatable>
+      </div>
+  </div>

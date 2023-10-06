@@ -1,0 +1,10 @@
+<ng-select
+  (change)="onChangeSchoolLocation($event)"
+  [items]="schoolLocations"
+  [loading]="loading.school_locations"
+  bindLabel="school_short_name"
+  bindValue="id"
+  groupBy="school_name"
+  placeholder="Select School Location"
+>
+</ng-select>

@@ -1,0 +1,34 @@
+<!--Select Periods grouped by Academic Year-->
+<ng-container *ngIf="!academicYearOnly">
+  <ng-select (change)="onChangeSelected()"
+           [(ngModel)]="selectedItem"
+           [disabled]="isDisabled"
+           [items]="items"
+           [loading]="loading"
+           bindLabel="period_name"
+           [multiple]="multiple"
+           bindValue="id"
+           groupBy="academic_year"
+           placeholder="{{(all ? 'main.all' : 'main.select') | translate}} {{ 'menu.setting_school_fee.academic_year' | translate }}">
+    <ng-template let-item="item" ng-optgroup-tmp>
+      {{item.academic_year || 'Unnamed group'}}
+    </ng-template>
+  </ng-select>
+</ng-container>
+
+<!--Select Academic years only-->
+<ng-container *ngIf="academicYearOnly">
+  <ng-select (change)="onChangeSelected()"
+           [(ngModel)]="selectedItem"
+           [disabled]="isDisabled || isEdit"
+           [items]="items"
+           [loading]="loading"
+           bindLabel="academic_year"
+           [multiple]="multiple"
+           bindValue="id"
+           placeholder="{{(all ? 'main.all' : 'main.select') | translate}} {{ 'menu.setting_school_fee.academic_year' | translate }}">
+    <ng-template let-item="item" ng-optgroup-tmp>
+      {{item.academic_year || 'Unnamed group'}}
+    </ng-template>
+  </ng-select>
+</ng-container>

@@ -1,0 +1,13 @@
+ngx-datatable {
+  min-height: 2rem;
+  height: calc(100vh - 4 * 6rem);
+}
+
+.ngx-datatable.scroll-vertical .datatable-body {
+  overflow-x: hidden;
+}
+
+.schoolLocationTable {
+  min-height: auto;
+  height: auto;
+}

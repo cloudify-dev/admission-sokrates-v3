@@ -1,0 +1,138 @@
+<nb-card status="basic" xmlns="http://www.w3.org/1999/html">
+  <nb-card-body>
+
+    <div [formGroup]="form" class="row">
+      <div class="col-md-3 form-group">
+        <skr-select-academic-year
+          (academicYearChanged)="onChangeAcademicYear($event)"
+          [academicYearOnly]="true">
+        </skr-select-academic-year>
+      </div>
+      <div class="col-md-3 form-group">
+        <skr-select-school-level-and-location-filtered
+          (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+          [academicYear]="form.get('academic_year').value"
+          [isDisabled]="!form.get('academic_year').value">
+        </skr-select-school-level-and-location-filtered>
+      </div>
+      <div class="col-md-3 form-group">
+        <skr-select-batch
+          (batchChanged)="onChangeBatch($event)"
+          [academicYear]="form.get('academic_year').value"
+          [isDisabled]="!form.get('school_level_id').value"
+          [schoolLevelId]="form.get('school_level_id').value"
+          [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
+          [schoolLocationId]="form.get('school_location_id').value">
+        </skr-select-batch>
+      </div>
+    </div>
+
+    <div *ngIf="!form.get('batch_id').value" class="row">
+      <div class="col-md-12">
+        <nb-alert [textContent]="'other.menu_admission.test_score.no_candidate_found' | translate" status="warning">
+        </nb-alert>
+      </div>
+    </div>
+
+    <ng-container *ngIf="form.get('batch_id').value">
+      <skr-status-loading [show]="loading.participant" class="mt-3"></skr-status-loading>
+      <ng-container *ngIf="!loading.participant">
+        <div class="row mt-3">
+          <div class="col-md-12">
+            <div class="table-responsive">
+              <table class="table table-bordered">
+                <thead class="table-dark">
+                <tr class="text-center bg-dark text-white font-weight-bold">
+                  <th class="align-middle" colspan="1" rowspan="2">{{'other.menu_admission.test_attendance.candidate_name' | translate}}</th>
+                  <ng-container *ngFor="let column of columns; let index = index;">
+                    <th [colSpan]="column.assessments.length">{{column.criteria_name}}</th>
+                  </ng-container>
+                  <th class="align-middle" colspan="1" rowspan="2">{{'other.menu_admission.test_score.result' | translate}}</th>
+                </tr>
+                <tr class="text-center bg-dark text-white font-weight-bold"> <!-- loop per criterias, generate th per assessments length -->
+                  <ng-container *ngFor="let column of columns; let criteriaIndex = index;">
+                    <th *ngFor="let assessment of column.assessments; let assessmentIndex = index;">
+                      {{ assessment.assessment_name }}
+                    </th>
+                  </ng-container>
+                </tr>
+                </thead>
+                <tbody class="text-center">
+                <tr *ngFor="let row of rows; let candidateIndex = index" class="text-center">
+                  <td>{{ row.candidate_name }}</td>
+                  <ng-container *ngFor="let score of row.scores; let scoreIndex = index;">
+                    <td>
+                      <input (change)="onChangeScore($event.target.value, candidateIndex, scoreIndex)"
+                             [disabled]="score === null"
+                             [ngModel]="score ? score.test_score : null"
+                             fullWidth
+                             max="100"
+                             min="0"
+                             nbInput
+                             placeholder="{{'other.menu_admission.test_score.input_score' | translate}}"
+                             type="number">
+                    </td>
+                  </ng-container>
+                  <td>
+                    <ng-select (change)="onChangeResult($event, candidateIndex)"
+                               [items]="status"
+                               [ngModel]="row.test_result"
+                               bindLabel="label"
+                               bindValue="value"
+                               placeholder="{{'other.menu_admission.test_attendance.select_status' | translate}}">
+                    </ng-select>
+                  </td>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="row float-right">
+          <div class="col-md-12">
+            <button (confirm)="onCancel()"
+                    [disabled]="loading.save"
+                    [swal]="{
+                              title: 'main.confirmation' | translate,
+                              text: 'other.menu_admission.batch.add.your_change_will_not_be_saved' | translate,
+                              showCloseButton: true,
+                              showCancelButton: true,
+                              icon: 'warning',
+                              cancelButtonColor: '#cc8800',
+                              confirmButtonColor: '#3085d6',
+                              confirmButtonText: 'other.menu_admission.batch.add.yes' | translate,
+                              cancelButtonText: 'main.cancel' | translate
+                          }"
+                    class="mr-3"
+                    nbButton
+                    status="warning"
+                    type="button">
+              {{ 'main.cancel' | translate }}
+            </button>
+
+            <button (confirm)="onSave()"
+                    [disabled]="!form.controls['batch_id'].value || rows.length === 0 || columns.length == 0"
+                    [nbSpinner]="loading.save"
+                    [swal]="{
+                              title: 'main.confirmation' | translate,
+                              text: 'other.menu_admission.batch.add.are_you_sure_to_add_this_batch' | translate,
+                              showCloseButton: true,
+                              showCancelButton: true,
+                              icon: 'warning',
+                              cancelButtonColor: '#cc8800',
+                              confirmButtonColor: '#3085d6',
+                              confirmButtonText: 'OK' | translate,
+                              cancelButtonText: 'main.cancel' | translate
+                          }"
+                    nbButton
+                    status="success">
+              {{ 'main.save' | translate }}
+            </button>
+          </div>
+        </div>
+      </ng-container>
+    </ng-container>
+
+  </nb-card-body>
+</nb-card>
+

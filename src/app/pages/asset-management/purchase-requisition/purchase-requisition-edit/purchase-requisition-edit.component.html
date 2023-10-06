@@ -1,0 +1,64 @@
+<nb-alert *ngIf="error" [textContent]="error" status="danger"></nb-alert>
+<nb-card *ngIf="!error" [formGroup]="form">
+  <nb-card-body>
+    <div class="row">
+      <div class="col-md-6">
+        <div class="form-group">
+          <label class="label">{{ 'School Location' | translate }} <span class="text-danger">*</span> </label>
+          <input disabled formControlName="school_location_name" fullWidth nbInput type="text">
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6">
+        <div class="form-group">
+          <label class="label">{{ 'Type' | translate }} <span class="text-danger">*</span> </label>
+          <input disabled formControlName="asset_type" fullWidth nbInput type="text">
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6">
+        <div class="form-group">
+          <label class="label">{{ 'Item Name' | translate }} <span class="text-danger">*</span> </label>
+          <input formControlName="item_name" fullWidth nbInput type="text">
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6">
+        <div class="form-group">
+          <label class="label">{{ 'Description' | translate }} <span class="text-danger">*</span> </label>
+          <input formControlName="description" fullWidth nbInput type="text">
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6">
+        <div class="form-group">
+          <label class="label">{{ 'Purpose' | translate }} <span class="text-danger">*</span> </label>
+          <input formControlName="purpose" fullWidth nbInput type="text">
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-12">
+        <button class="mr-3"
+                nbButton
+                routerLink="../../"
+                status="warning">
+          {{ 'main.cancel' | translate }}
+        </button>
+        <button nbButton
+                (click)="onSave()"
+                status="info">
+          {{ 'main.save' | translate }}
+        </button>
+      </div>
+    </div>
+  </nb-card-body>
+</nb-card>

@@ -1,0 +1,376 @@
+import {
+  Component,
+  OnInit,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Input,
+  OnChanges,
+  SimpleChanges, ViewChild,
+} from '@angular/core';
+import {FormControl, FormGroup, Validators} from '@angular/forms';
+import {ActivatedRoute, Router} from '@angular/router';
+import {NbToastRef, NbToastrService} from '@nebular/theme';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { FileService } from '../../../../@core/utils/file.service';
+import {code} from '../../../../@core/data/code';
+import {DomSanitizer} from '@angular/platform-browser';
+import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import swal from 'sweetalert2';
+
+@Component({
+  selector: 'skr-information-final-payment',
+  templateUrl: './information-final-payment.component.html',
+  styleUrls: ['./information-final-payment.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class InformationFinalPaymentComponent implements OnInit, OnChanges {
+
+  @ViewChild('modalSlipPayment') modalSlipPayment;
+  @Input() candidate = null;
+  @Input() currentStep = null;
+  subscription = {
+    profile: null,
+    submit: null,
+    check: null,
+    detail: null,
+    relation: null,
+  };
+
+  loading = {
+    profile: false,
+    submit: false,
+    check: false,
+    detail: false,
+    upload: false,
+    relation: false,
+  };
+
+  form: FormGroup;
+
+  currentStatus = null;
+  status = null;
+  error = null;
+  data = null;
+  safeURL = null;
+  modalRef;
+
+  feeRelations = [];
+  finalPayments = [];
+
+  candidateId: number = null;
+  isCompleted = false;
+  isWaiting = false;
+  isDisabled = false;
+  totalRemaining = 0;
+
+  fileObject = null;
+
+  file = {
+    name: null,
+    type: null,
+  };
+
+  constructor(
+    private sanitizer: DomSanitizer,
+    private router: Router,
+    private route: ActivatedRoute,
+    private admissionService: AdmissionService,
+    private fileService: FileService,
+    private ref: ChangeDetectorRef,
+    private toastr: NbToastrService,
+    private modal: NgbModal,
+  ) { }
+
+  ngOnInit(): void {
+    this.initForm();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (!this.candidate) {
+      return;
+    }
+    if (
+      changes.candidate
+      || this.candidate
+      || changes.currentStep
+    ) {
+      this.candidateId = this.candidate.candidate.candidate_id;
+      const currentStep = this.candidate.steps.findIndex(i => i.step_name === 'Final Payment');
+      if (this.candidate.steps[currentStep] !== undefined && this.candidate.steps[currentStep].disable) {
+        this.router.navigate(['./'], {relativeTo: this.route});
+      } else {
+        this.currentStatus = this.candidate.status.current_status;
+        if (this.currentStep === 'Final Payment') {
+          this.getCandidateFeeRelation();
+          this.getFinalPayment();
+        }
+      }
+    }
+  }
+
+  initForm(): void {
+    this.form = new FormGroup({
+      payment_id: new FormControl(null),
+      final_payment_method: new FormControl(null, Validators.required),
+      final_payment_amount: new FormControl(null, Validators.required),
+      final_payment_date: new FormControl(null, Validators.required),
+      final_payment_notes: new FormControl(null),
+      // BANK TRANSFER
+      final_payment_slip: new FormControl(null),
+      final_payment_slip_pathfile: new FormControl(null, Validators.required),
+      final_payment_holder_name: new FormControl(null, Validators.required),
+      final_payment_account_number: new FormControl(null, Validators.required),
+      // CASH
+      final_payment_name: new FormControl(null, Validators.required),
+    });
+  }
+
+  onChangePaymentMethod(item: any): void {
+    this.form.controls['final_payment_method'].setValue(item);
+
+    this.form.controls['final_payment_slip_pathfile'].setValidators(Validators.required);
+    this.form.controls['final_payment_slip_pathfile'].updateValueAndValidity();
+
+    this.form.controls['final_payment_holder_name'].setValidators(Validators.required);
+    this.form.controls['final_payment_holder_name'].updateValueAndValidity();
+
+    this.form.controls['final_payment_account_number'].setValidators(Validators.required);
+    this.form.controls['final_payment_account_number'].updateValueAndValidity();
+
+    this.form.controls['final_payment_name'].setValidators(Validators.required);
+    this.form.controls['final_payment_name'].updateValueAndValidity();
+
+    if (item && item === 'Cash') {
+      this.form.controls['final_payment_slip_pathfile'].clearValidators();
+      this.form.controls['final_payment_slip_pathfile'].setValidators(null);
+      this.form.controls['final_payment_slip_pathfile'].setErrors(null);
+      this.form.controls['final_payment_slip_pathfile'].setValue(null);
+
+      this.form.controls['final_payment_holder_name'].clearValidators();
+      this.form.controls['final_payment_holder_name'].setValidators(null);
+      this.form.controls['final_payment_holder_name'].setErrors(null);
+      this.form.controls['final_payment_holder_name'].setValue(null);
+
+      this.form.controls['final_payment_account_number'].clearValidators();
+      this.form.controls['final_payment_account_number'].setValidators(null);
+      this.form.controls['final_payment_account_number'].setErrors(null);
+      this.form.controls['final_payment_account_number'].setValue(null);
+    } else if (item && item === 'Bank Transfer') {
+      this.form.controls['final_payment_name'].clearValidators();
+      this.form.controls['final_payment_name'].setValidators(null);
+      this.form.controls['final_payment_name'].setErrors(null);
+      this.form.controls['final_payment_name'].setValue(null);
+    }
+  }
+
+  getCandidateFeeRelation(): void {
+    if (this.subscription.relation) {
+      this.subscription.relation.unsubscribe();
+    }
+
+    this.loading.relation = true;
+    this.subscription.relation =
+      this
+        .admissionService
+        .candidateFeeRelation(this.candidateId)
+        .subscribe(res => {
+          if (res.status) {
+            this.feeRelations = res.data?.fees || [];
+            this.isCompleted = res.data?.is_completed || false;
+            this.totalRemaining = res.data?.total_remaining || 0;
+            this.feeRelations.forEach(item => {
+              item.payment = item.fee_amount - item.remaining;
+            });
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.relation = false;
+          this.ref.detectChanges();
+        }, err => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.relation = false;
+          this.ref.detectChanges();
+        });
+  }
+
+  getFinalPayment(): void {
+    if (this.subscription.detail) {
+      this.subscription.detail.unsubscribe();
+    }
+
+    this.loading.detail = true;
+    this.subscription.detail =
+      this
+        .admissionService
+        .candidateFinalPayment(this.candidateId)
+        .subscribe(res => {
+          if (res.status) {
+            this.finalPayments = res.data.final_payments.sort();
+            this.status = res.data.status;
+
+            if (res.data.last_final_payment) {
+              this.isWaiting = res.data.last_final_payment.confirmed === null && res.data.last_final_payment.rejected === null;
+            }
+
+            if (this.isCompleted || this.isWaiting) {
+              this.data = res.data.last_final_payment;
+              this.isDisabled = true;
+            }
+
+            this.patchValue();
+          } else {
+            this.error = res.message;
+            this.toastr.danger(this.error, code.error.error);
+          }
+          this.loading.detail = false;
+          this.ref.detectChanges();
+        }, err => {
+          this.error = code.error.internal_server_error;
+          this.toastr.danger(this.error, code.error.error);
+          this.loading.detail = false;
+          this.ref.detectChanges();
+        });
+  }
+
+  patchValue(): void {
+    this.safeURL = this.data ? this.data.final_payment_slip : null;
+
+    this.form.patchValue({
+      final_payment_method: this.data ? this.data.final_payment_method : null,
+      final_payment_name: this.data ? this.data.final_holder_deposito_name : null,
+      final_payment_amount: this.data ? this.data.final_payment_amount : null,
+      final_payment_date: this.data ? new Date(this.data.final_payment_date) : null,
+      final_payment_notes: this.data ? this.data.final_payment_notes : null,
+
+      final_payment_slip: this.data ? this.data.final_payment_slip : null,
+      // final_payment_slip_pathfile: this.data ? this.data.final_payment_slip_pathfile : null,
+      final_payment_holder_name: this.data ? this.data.final_holder_deposito_name : null,
+      final_payment_account_number: this.data ? this.data.final_bank_account_number : null,
+    });
+
+    if (this.isCompleted || this.isDisabled) {
+      this.form.controls['final_payment_method'].disable();
+      this.form.controls['final_payment_name'].disable();
+      this.form.controls['final_payment_amount'].disable();
+      this.form.controls['final_payment_date'].disable();
+      this.form.controls['final_payment_notes'].disable();
+      this.form.controls['final_payment_slip_pathfile'].disable();
+      this.form.controls['final_payment_holder_name'].disable();
+      this.form.controls['final_payment_account_number'].disable();
+    }
+  }
+
+  async onUploadPaymentSlip(s3) {
+    let toast: NbToastRef | null = null;
+    if (this.fileObject) {
+      toast = this.toastr.info(code.info.running_in_background, 'Uploading Candidate Files', {
+        destroyByClick: false,
+        duration: 0,
+        icon: 'square',
+        toastClass: 'bg-none',
+        hasIcon: true,
+      });
+    }
+
+    let isError = false;
+    try {
+      await this.fileService
+        .uploadFile(
+          s3,
+          this.fileObject,
+        )
+        .toPromise();
+    } catch (e) {
+      isError = true;
+      this.loading.upload = false;
+      toast.close();
+      this.toastr.danger(code.error.file_upload_error, code.error.error);
+    }
+
+    if (!isError) {
+      this.toastr.success(code.success.file_upload_succeed, code.success.success);
+      window.location.reload();
+      this.loading.upload = false;
+      toast.close();
+      this.ref.detectChanges();
+    }
+  }
+
+  createPayment(): void {
+    if (this.subscription.submit) {
+      this.subscription.submit.unsubscribe();
+    }
+
+    delete this.form.value.final_payment_slip_pathfile;
+
+    this.loading.submit = true;
+    this.subscription.submit =
+      this
+        .admissionService
+        .submitFinalPayment(this.candidateId, {
+          ...this.form.value,
+          final_payment_slip_pathfile: this.form.value.final_payment_method === 'Bank Transfer' ? this.file : null,
+          candidate_id: this.candidateId,
+        })
+        .subscribe(async res => {
+          if (res.status) {
+            this.toastr.success(code.success.data_saved, code.success.success);
+            if (res.data.s3) {
+              await this.onUploadPaymentSlip(res.data.s3);
+            } else {
+              window.location.reload();
+            }
+          } else {
+            this.error = res.message;
+            this.toastr.danger(this.error, code.error.error);
+          }
+          this.loading.submit = false;
+          this.ref.detectChanges();
+        }, err => {
+          this.error = code.error.internal_server_error;
+          this.toastr.danger(this.error, code.error.error);
+          this.loading.submit = false;
+          this.ref.detectChanges();
+        });
+  }
+
+  onSubmit(): void {
+    if (this.form.value.final_payment_amount > this.totalRemaining) {
+      swal.fire(
+        'Warning!',
+        'Final payment amount exceeds the remaining payment!',
+        'warning',
+      );
+      return;
+    }
+    this.createPayment();
+  }
+
+  onChangeFile(item): void {
+    if (item) {
+      const file = item.target.files[0];
+      this.fileObject = file;
+      const fileName = file.name.split('.');
+      const type = fileName[fileName.length - 1];
+      fileName.pop();
+      this.file = {
+        name: file.name,
+        type: file.type,
+      };
+      this.safeURL = this.sanitizer.bypassSecurityTrustResourceUrl(URL.createObjectURL(file));
+    }
+  }
+
+  onClickImage(): void {
+    if (this.status !== null) {
+      return;
+    }
+    this.modalRef = this.modal.open(this.modalSlipPayment, {
+      centered: true,
+      scrollable: true,
+      size: 'xl',
+    });
+  }
+
+
+}

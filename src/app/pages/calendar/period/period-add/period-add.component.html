@@ -1,0 +1,43 @@
+<nb-card>
+  <nb-card-header>
+    Add Period
+  </nb-card-header>
+  <nb-card-body>
+
+    <form class="row" [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="col-6">
+
+        <div class="form-group">
+          <label for="input-period-name" class="label">Period Name</label>
+          <input nbInput fullWidth placeholder="Input Period Name" type="text" id="input-period-name" formControlName="name">
+
+          <ng-container *ngIf="form.controls['name'].touched && form.controls['name'].invalid">
+            <small class="form-text text-danger" *ngIf="form.controls['name'].errors['required']">
+              Period name is required!
+            </small>
+          </ng-container>
+        </div>
+
+        <div class="form-group">
+          <label for="input-period-shortname" class="label">Period Shortname</label>
+          <input nbInput fullWidth placeholder="Input Period Shortname" type="text" id="input-period-shortname" formControlName="shortname">
+          <ng-container *ngIf="form.controls['shortname'].touched && form.controls['shortname'].invalid">
+            <small class="form-text text-danger" *ngIf="form.controls['shortname'].errors['required']">
+              Period name is required!
+            </small>
+            <small class="form-text text-danger" *ngIf="form.controls['shortname'].errors['maxlength']">
+              Period Shortname maximum length is 6!
+            </small>
+          </ng-container>
+        </div>
+
+        <div class="form-group">
+          <button nbButton status="warning" size="medium" class="mr-3" routerLink="../" type="button">CANCEL</button>
+          <button nbButton status="primary" size="medium" type="submit" [disabled]="form.invalid">SAVE</button>
+        </div>
+
+      </div>
+    </form>
+
+  </nb-card-body>
+</nb-card>

@@ -1,0 +1,191 @@
+<form [formGroup]="participant" class="row">
+  <div class="col-md-12">
+    <fieldset>
+      <div class="form-group col-md-6">
+        <label class="label">
+          {{ 'other.menu_extracurricular.master_extracurricular.add.range_participant' | translate }}
+        </label>
+        <div class="row justify-content-between">
+          <div class="col-md-6 mb-3">
+            <input [placeholder]="('other.menu_extracurricular.master_extracurricular.add.input_minimum_participant' | translate)" formControlName="minimum_participant"
+                   fullWidth
+                   id="input-minimum-range-participant"
+                   nbInput
+                   type="number">
+          </div>
+
+          <div class="col-md-6">
+            <label class="label">
+            </label>
+            <input [placeholder]="('other.menu_extracurricular.master_extracurricular.add.input_maximum_participant' | translate)" formControlName="maximum_participant"
+                   fullWidth
+                   id="input-maximum-range-participant"
+                   nbInput
+                   type="number">
+          </div>
+        </div>
+      </div>
+
+<!--      <div class="form-group col-md-6">-->
+<!--        <label class="label" for="input-registration-type">-->
+<!--          {{ 'other.menu_extracurricular.master_extracurricular.add.registration_type' | translate }}<span class="text-danger">*</span>-->
+<!--        </label>-->
+<!--        <div>-->
+<!--          <ng-select [items]="exculRegistrationType"-->
+<!--                     [placeholder]="('other.menu_extracurricular.master_extracurricular.add.select_registration_type' | translate)"-->
+<!--                     bindLabel="registration_name"-->
+<!--                     bindValue="registration_name"-->
+<!--                     formControlName="registration_type"-->
+<!--                     id="input-registration-type">-->
+<!--          </ng-select>-->
+
+<!--        </div>-->
+<!--      </div>-->
+
+      <div class="col-md-12">
+        <div class="row my-3">
+          <div class="col-md-6 label">{{ 'Participant' | translate }}</div>
+        </div>
+        <div class="table-responsive table-wrapper-scroll-y">
+          <table class="table table-bordered">
+            <thead>
+            <tr class="text-center">
+              <th class="bg-dark text-white font-weight-bold">{{'STUDENT ID' | translate}}</th>
+              <th class="bg-dark text-white font-weight-bold">{{'STUDENT NAME' | translate}}</th>
+              <th class="bg-dark text-white font-weight-bold">{{'EMAIL' | translate}}</th>
+              <th class="bg-dark text-white font-weight-bold">{{'YEAR LEVEL' | translate}}</th>
+              <th class="bg-dark text-white font-weight-bold">{{'CLASS NAME' | translate}}</th>
+              <th class="bg-dark text-white font-weight-bold">{{'ACTION' | translate}}</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let data of existingParticipants; let index = index" class="text-center">
+              <td>{{ data.student_id || '-' }}</td>
+              <td>{{ data.student_name || '-' }}</td>
+              <td>{{ data.email || '-' }}</td>
+              <td>{{ data.year_level_name || '-' }}</td>
+              <td>{{ data.class_name || '-' }}</td>
+              <td class="text-center">
+                <button nbButton
+                        [nbSpinner]="!!loading.participant[index]"
+                        (click)="onRemoveParticipant(index)"
+                        size="small"
+                        status="danger">
+                  {{ 'main.remove' | translate }}
+                </button>
+              </td>
+            </tr>
+            <tr *ngFor="let data of newParticipants; let index = index" class="text-center">
+              <td>{{ data.student_id || '-' }}</td>
+              <td>{{ data.student_name || '-' }}</td>
+              <td>{{ data.email || '-' }}</td>
+              <td>{{ data.year_level_name || '-' }}</td>
+              <td>{{ data.class_name || '-' }}</td>
+              <td class="text-center">
+                <button nbButton
+                        (click)="onRemoveParticipant(index)"
+                        size="small"
+                        status="danger">
+                  {{ 'main.delete' | translate }}
+                </button>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="row my-3">
+          <div class="col-md-3 label">Total Participant</div>
+          <div class="col-md-3"><span class="label">:</span>&nbsp;{{ totalParticipants }}</div>
+        </div>
+      </div>
+
+      <div class="form-group col-md-6">
+        <label class="label">
+          {{ 'Invite Another Participant' | translate }}
+        </label>
+        <ng-select
+          (change)="onChangeClass($event)"
+          [multiple]="true"
+          [nbSpinner]="loading.select_class"
+          bindValue="class_id"
+          bindLabel="class_name"
+          placeholder="Select Class"
+          [items]="classes">
+        </ng-select>
+      </div>
+
+      <div class="col-md-12" [nbSpinner]="loading.get_participant">
+        <div class="table-responsive table-wrapper-scroll-y">
+          <table class="table table-bordered">
+            <thead>
+            <tr class="text-center">
+              <th class="bg-dark text-white font-weight-bold">
+                <nb-checkbox
+                  [checked]="studentCheckedAll"
+                  [disabled]="studentDisabledAll"
+                  (checkedChange)="onSelectAllStudent($event)">
+                </nb-checkbox>
+              </th>
+              <th class="bg-dark text-white font-weight-bold">{{'STUDENT ID' | translate}}</th>
+              <th class="bg-dark text-white font-weight-bold">{{'STUDENT NAME' | translate}}</th>
+              <th class="bg-dark text-white font-weight-bold">{{'EMAIL' | translate}}</th>
+              <th class="bg-dark text-white font-weight-bold">{{'YEAR LEVEL' | translate}}</th>
+              <th class="bg-dark text-white font-weight-bold">{{'CLASS NAME' | translate}}</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let data of datas; let index = index" class="text-center">
+              <td>
+                <nb-checkbox
+                  [disabled]="data.disabled"
+                  [checked]="data.checked"
+                  (checkedChange)="onSelectStudent($event, index)"></nb-checkbox>
+              </td>
+              <td>{{ data.student_id || '-' }}</td>
+              <td>{{ data.student_name || '-' }}</td>
+              <td>{{ data.email || '-' }}</td>
+              <td>{{ data.year_level_name || '-' }}</td>
+              <td>{{ data.class_name || '-' }}</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="row my-3">
+          <div class="col-md-3 label">Total</div>
+          <div class="col-md-3"><span class="label">:</span>&nbsp;{{ datas.length }}</div>
+        </div>
+      </div>
+      <div class="col-md-12 mt-3">
+        <div class="form-group">
+          <button (click)="onClickPrev()"
+                  [disabled]="loading.select_class || loading.get_participant"
+                  class="mr-3"
+                  nbButton
+                  status="warning"
+                  type="button">
+            {{ 'other.menu_extracurricular.master_extracurricular.add.back' | translate }}
+          </button>
+          <button (confirm)="onClickNext()"
+                  [disabled]="loading.select_class || loading.get_participant"
+                  [swal]="{
+                            title: 'main.confirmation' | translate,
+                            text: 'Are you sure want to edit this extracurricular ?' | translate,
+                            showCloseButton: true,
+                            showCancelButton: true,
+                            icon: 'warning',
+                            cancelButtonText: 'main.cancel' | translate,
+                            confirmButtonText: 'main.yes' | translate
+                          }"
+                  nbButton
+                  class="float-right"
+                  status="primary"
+                  type="submit">
+            {{ 'other.menu_extracurricular.add.save' | translate }}
+          </button>
+        </div>
+      </div>
+    </fieldset>
+  </div>
+
+
+</form>

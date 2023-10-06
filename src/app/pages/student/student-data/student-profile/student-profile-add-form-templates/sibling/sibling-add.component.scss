@@ -1,0 +1,59 @@
+//.switch {
+//  position: relative;
+//  display: inline-block;
+//  width: 45px;
+//  height: 20px;
+//}
+//
+//.switch input {
+//  opacity: 0;
+//  width: 0;
+//  height: 0;
+//}
+//
+//.slider {
+//  position: absolute;
+//  cursor: pointer;
+//  top: 0;
+//  left: 0;
+//  right: 0;
+//  bottom: 0;
+//  background-color: #ccc;
+//  -webkit-transition: 0.4s;
+//  transition: 0.4s;
+//}
+//
+//.slider:before {
+//  position: absolute;
+//  content: "";
+//  height: 25px;
+//  width: 22px;
+//  left: 0;
+//  bottom: -2px;
+//  background-color: #2980b9;
+//  -webkit-transition: 0.4s;
+//  transition: 0.4s;
+//}
+//
+//input:checked + 0.slider {
+//  background-color: rgba(103, 16, 46, 0.59);
+//}
+//
+//input:focus + 0.slider {
+//  box-shadow: 0 0 1px #2196f3;
+//}
+//
+//input:checked + 0.slider:before {
+//  -webkit-transform: translateX(26px);
+//  -ms-transform: translateX(26px);
+//  transform: translateX(26px);
+//}
+//
+///* Rounded sliders */
+//.slider.round {
+//  border-radius: 34px;
+//}
+//
+//.slider.round:before {
+//  border-radius: 50%;
+//}

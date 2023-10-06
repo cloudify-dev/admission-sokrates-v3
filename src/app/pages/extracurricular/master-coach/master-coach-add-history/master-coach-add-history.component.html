@@ -1,0 +1,92 @@
+<nb-card>
+
+  <nb-card-body>
+    <div class="row-md-12 mb-3">
+      <button (click)="onClickRemove()" [hidden]="getHistoryData().length < 1" class="mr-3" nbButton status="danger">-
+      </button>
+      <button (click)="onClickAdd()" nbButton status="success">+</button>
+    </div>
+
+    <form [formGroup]="form" action="" class="row-md-12">
+      <ng-container *ngFor="let data of getHistoryData().controls; let rowIndex = index" formArrayName="coach_history">
+        <div [formGroupName]="rowIndex" class="row">
+          <div class="col-md-2">
+            <div class="form-group">
+              <label
+                class="font-weight-bold">{{ 'other.menu_extracurricular.master_coach.history_coach_profile.add.school' | translate }}<span class="text-danger">*</span></label>
+              <input formControlName="school" fullWidth
+                     nbInput
+                     placeholder="{{ 'other.menu_extracurricular.master_coach.history_coach_profile.add.school' | translate }}" type="text">
+            </div>
+          </div>
+          <div class="col-md-2">
+            <div class="form-group">
+              <label
+                class="font-weight-bold">{{ 'other.menu_extracurricular.master_coach.history_coach_profile.add.coaching_as' | translate }}<span class="text-danger">*</span></label>
+              <skr-select-excul-category
+                (exculChange)="onChangeExcul($event, rowIndex)"
+                [placeholder]="'other.menu_extracurricular.master_coach.history_coach_profile.add.coaching_as' | translate">
+
+              </skr-select-excul-category>
+            </div>
+          </div>
+          <div class="col-md-2">
+            <div class="form-group">
+              <label
+                class="font-weight-bold">{{ 'other.menu_extracurricular.master_coach.history_coach_profile.add.extracurricular' | translate }}<span class="text-danger">*</span></label>
+              <input formControlName="extracurricular_name" fullWidth
+                     nbInput
+                     placeholder="{{ 'other.menu_extracurricular.master_coach.history_coach_profile.add.extracurricular_name' | translate }}" type="text">
+            </div>
+          </div>
+          <div class="col-md-2">
+            <div class="form-group">
+              <label
+                class="font-weight-bold">{{ 'other.menu_extracurricular.master_coach.history_coach_profile.add.school_level' | translate }}<span class="text-danger">*</span></label>
+              <skr-select-school-level
+                placeholder="'other.menu_extracurricular.master_coach.history_coach_profile.add.school_level' | translate"
+                (schoolLevelChanged)="onChangeSchoolLevel($event, rowIndex)">
+              </skr-select-school-level>
+            </div>
+          </div>
+          <div class="col-md-2">
+            <div class="form-group">
+              <label
+                class="font-weight-bold">{{ 'other.menu_extracurricular.master_coach.history_coach_profile.add.start_date' | translate }}<span class="text-danger">*</span></label>
+              <input [nbDatepicker]="joinDate"
+                     fullWidth
+                     nbInput placeholder="{{ 'other.menu_extracurricular.master_coach.history_coach_profile.add.start_date' | translate }}" type="text">
+              <nb-datepicker
+                format="MMM dd yyyy"
+                (dateChange)="onChangeJoinDate($event, rowIndex)"
+                #joinDate></nb-datepicker>
+            </div>
+          </div>
+          <div class="col-md-2">
+            <div class="form-group">
+              <label
+                class="font-weight-bold">{{ 'other.menu_extracurricular.master_coach.history_coach_profile.add.end_date' | translate }}<span class="text-danger">*</span></label>
+              <input [nbDatepicker]="endDate"
+                     fullWidth
+                     nbInput placeholder="{{ 'other.menu_extracurricular.master_coach.history_coach_profile.add.end_date' | translate }}" type="text">
+              <nb-datepicker
+                format="MMM dd yyyy"
+                (dateChange)="onChangeEndDate($event, rowIndex)"
+                #endDate></nb-datepicker>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </form>
+
+    <div class="d-flex row-md-12 sokrates-buttons">
+      <button class="mr-auto" nbButton routerLink="../profile"
+              [disabled]="loading.save"
+              status="warning">{{ 'other.menu_extracurricular.master_coach.history_coach_profile.add.back' | translate }}</button>
+      <button (click)="onClickSave()"
+              [disabled]="loading.save || form.invalid || getHistoryData().length === 0"
+              [nbSpinner]="loading.save" nbButton
+              status="primary">{{ 'other.menu_extracurricular.master_coach.history_coach_profile.add.save' | translate }}</button>
+    </div>
+  </nb-card-body>
+</nb-card>

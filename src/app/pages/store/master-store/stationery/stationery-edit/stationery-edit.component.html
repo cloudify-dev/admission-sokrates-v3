@@ -1,0 +1,150 @@
+<nb-alert status="danger"
+          *ngIf="error !== null"
+          [textContent]="error">
+</nb-alert>
+
+<nb-card *ngIf="error === null">
+  <nb-card-body [nbSpinner]="loading.get_detail" nbSpinnerSize="giant">
+    <div class="row">
+      <div class="col-6">
+        <div>
+          <label class="font-weight-bold"
+                 for="stationery_photo">{{ 'other.store.master_store.stationery.stationery_photo' | translate }}</label>
+        </div>
+
+        <div *ngIf="photo">
+          <img [src]="photo" style="object-fit: cover; width: 300px; margin-bottom: 1%" alt="Sokrates">
+        </div>
+      </div>
+    </div>
+    <form class="row" [formGroup]="storeForm">
+      <div class="col-6">
+
+        <div class="form-group">
+          <input class="mb-1" accept="image/jpg, image/jpeg, image/png" (change)="onChangePhoto($event)" id="stationery_photo" nbInput type="file">
+
+          <br>
+
+          <span
+            class="font-weight-bold font-italic">{{'other.store.master_store.book.file_format' | translate}}: .jpg, .jpeg, .png. {{ 'other.store.master_store.book.max_photo_size' | translate }}
+            : 1 MB</span>
+        </div>
+
+        <div class="form-group">
+          <label for="school-level"
+                 class="font-weight-bold">{{ 'other.special_subject.school_level' | translate }}</label>
+          <input nbInput fullWidth type="text" id="school-level"
+                 [placeholder]="storeForm.get('school_level_name').value" formControlName="school_level_name">
+        </div>
+
+        <div class="form-group">
+          <label class="font-weight-bold"
+                 for="stationery_product_category">{{ 'other.store.master_store.stationery.category' | translate }} <span class="text-danger"> *</span></label>
+
+          <input [placeholder]="storeForm.get('stationery_type').value" formControlName="stationery_type" fullWidth id="stationery_product_category"
+                 nbInput type="text">
+
+          <ng-container *ngIf="storeForm.get('stationery_type').invalid && storeForm.get('stationery_type').touched">
+            <small *ngIf="storeForm.get('stationery_type').errors['required']" class="form-text invalid-feedback d-block">
+              {{'other.store.master_store.stationery.validate_product_type_required' | translate}}
+            </small>
+          </ng-container>
+        </div>
+
+        <div class="form-group">
+          <label class="font-weight-bold"
+                 for="stationery_product_name">{{ 'other.store.master_store.stationery.product_name' | translate }} <span class="text-danger"> *</span></label>
+
+          <input formControlName="product_name" fullWidth id="stationery_product_name" nbInput placeholder="{{ 'other.store.master_store.uniform.fill_in_product_name' | translate }} {{'main.mandatory' | translate}}" type="text">
+
+          <ng-container class="" *ngIf="storeForm.get('product_name').invalid && storeForm.get('product_name').touched">
+            <small *ngIf="storeForm.get('product_name').errors['required']" class="form-text invalid-feedback d-block">
+              {{'other.store.master_store.uniform.validate_product_name_required' | translate}}
+            </small>
+          </ng-container>
+        </div>
+
+        <div class="form-group">
+          <label class="font-weight-bold"
+                 for="stationery_code_number">{{ 'other.store.master_store.stationery.product_code' | translate }}</label>
+          <input formControlName="product_code" fullWidth id="stationery_code_number" nbInput placeholder="{{ 'other.store.master_store.stationery.input_product_code_number' | translate }}" type="text">
+        </div>
+
+        <div class="form-group">
+          <label class="font-weight-bold"
+                 for="stationery_product_brand">{{ 'other.store.master_store.stationery.brand' | translate }}</label>
+          <input formControlName="brand" fullWidth id="stationery_product_brand" nbInput placeholder="{{ 'other.store.master_store.stationery.input_product_brand' | translate }}" type="text">
+        </div>
+
+        <div class="form-group">
+          <label class="font-weight-bold"
+                 for="stationery_product_desc">{{ 'other.store.master_store.stationery.description' | translate }}</label>
+          <textarea
+            id="stationery_product_desc"
+            nbInput
+            fullWidth
+            placeholder="{{ 'other.store.master_store.stationery.input_desc' | translate }}"
+            rows="4"
+            type="text"
+            formControlName="description">
+          </textarea>
+        </div>
+      </div>
+    </form>
+
+    <form class="row" [formGroup]="storeForm">
+      <div class="col-6 col-sm-3">
+        <label class="font-weight-bold"
+               for="purchase_price">{{ 'other.store.master_store.book.purchase_price' | translate }}</label>
+
+        <input class="form-control mb-3" formControlName="purchase_price" fullWidth id="purchase_price" nbInput
+               placeholder="{{ 'other.store.master_store.book.fill_in_purchase_price' | translate }}"
+               type="text">
+      </div>
+
+      <div class="col-6 col-sm-3">
+        <label class="font-weight-bold" for="sell_price">{{ 'other.store.master_store.book.sell_price' | translate }}</label>
+
+        <input class="form-control mb-3" formControlName="sell_price" fullWidth id="sell_price" nbInput placeholder="{{ 'other.store.master_store.book.fill_in_sell_price' | translate }}"
+               type="text">
+      </div>
+    </form>
+
+    <form class="row" [formGroup]="storeForm">
+      <div class="col-6 col-sm-3">
+        <label class="font-weight-bold" for="min_sell_stationery">{{ 'other.store.master_store.stationery.min_sell_stationery' | translate }}</label>
+        <input [min]="0" class="form-control mb-3" formControlName="min_sell" fullWidth id="min_sell_stationery" nbInput
+               placeholder="{{ 'other.store.master_store.stationery.input_min_sell_stationery' | translate }}"
+               type="number">
+      </div>
+
+      <div class="col-6 col-sm-3">
+        <label class="font-weight-bold" for="max_sell_stationery">{{ 'other.store.master_store.stationery.max_sell_stationery' | translate }}</label>
+
+        <input [min]="0" class="form-control mb-1" formControlName="max_sell" fullWidth id="max_sell_stationery" nbInput placeholder="{{ 'other.store.master_store.stationery.input_max_sell_stationery' | translate }}" type="number">
+      </div>
+    </form>
+
+    <div class="row form-group">
+      <div class="col-md-12">
+        <ng-container
+          *ngIf="storeForm.get('min_sell').value > this.storeForm.get('max_sell').value">
+              <span class="form-text text-danger">
+                {{ 'other.store.master_store.book.validate_min_max_sell' | translate }}
+              </span>
+        </ng-container>
+      </div>
+    </div>
+
+    <div class="form-group mt-4">
+      <button (click)="onCancel()" [disabled]="loading.save || loading.get_detail" class="mr-2" nbButton size="small" status="warning">
+        {{ 'main.cancel' | translate }}
+      </button>
+
+      <button (click)="onSubmit()" [disabled]="storeForm.invalid || loading.save || loading.get_detail || storeForm.get('min_sell').value > this.storeForm.get('max_sell').value" [nbSpinner]="loading.save" nbButton size="small" status="success">
+        {{ 'main.save' | translate }}
+      </button>
+    </div>
+
+  </nb-card-body>
+</nb-card>

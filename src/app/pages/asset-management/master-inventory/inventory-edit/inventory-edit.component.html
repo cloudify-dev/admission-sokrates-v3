@@ -1,0 +1,137 @@
+
+<nb-alert
+  *ngIf="error"
+  status="danger"
+  [closable]="false"
+  [textContent]="error"
+>
+</nb-alert>
+
+
+<ng-container *ngIf="!error">
+  <nb-card>
+    <nb-card-body>
+
+
+      <div [formGroup]="inventoryForm">
+        <div class="col-md-6 form-group">
+          <label for="building-name">{{'menu.master_inventory.BUILDING_NAME_2'| translate}} * </label>
+          <input
+            disabled
+            fullWidth
+            id="building-name"
+            nbInput
+            type="text"
+            value="{{buildingName ? buildingName : '-'}}"
+          >
+          <ng-container
+            *ngIf="!inventoryForm.get('building_id').valid && inventoryForm.get('building_id').touched">
+            <div *ngIf="inventoryForm.get('building_id').errors['required']" class="invalid-feedback d-block">
+              {{'menu.master_asset.BUILDING_NAME_IS_REQ'| translate}}
+            </div>
+          </ng-container>
+        </div>
+
+
+        <div class="col-md-6 form-group">
+          <label for="school-level-id">{{'menu.master_inventory.SCHOOL_LEVEL_2'| translate}} * </label>
+          <input
+            fullWidth
+            disabled
+            id="school-level-id"
+            nbInput
+            type="text"
+            value="{{schoolLevelName ? schoolLevelName : '-'}}"
+          >
+          <ng-container *ngIf="inventoryForm.get('school_level_id').invalid  && inventoryForm.get('school_level_id').touched"  >
+            <small *ngIf="inventoryForm.get('school_level_id').errors['required']" class="form-text invalid-feedback d-block">
+              {{'menu.master_asset.SCHOOL_LEVEL_IS_REQUIRED' | translate}}
+            </small>
+          </ng-container>
+        </div>
+
+        <div class="col-md-6 form-group">
+          <label>{{'menu.master_inventory.INVENTORY_CODE_2'| translate}} *</label>
+          <input class="form-control"
+                 fieldSize="medium" formControlName="inventory_code"
+                 fullWidth
+                 nbInput
+                 placeholder="Input Inventory Code">
+
+          <ng-container *ngIf="inventoryForm.get('inventory_code').invalid  && inventoryForm.get('inventory_code').touched"  >
+            <small *ngIf="inventoryForm.get('inventory_code').errors['required']" class="form-text invalid-feedback d-block">
+              {{'menu.master_inventory.INVENTORY_CODE_REQ' | translate}}
+            </small>
+          </ng-container>
+        </div>
+
+        <div class="col-md-6 form-group">
+          <label>{{'menu.master_inventory.INVENTORY_NAME_2'| translate}} * </label>
+          <input class="form-control"
+                 fieldSize="medium" formControlName="inventory_name"
+                 fullWidth
+                 nbInput
+                 placeholder="Input Inventory Name">
+
+          <ng-container *ngIf="inventoryForm.get('inventory_name').invalid  && inventoryForm.get('school_level_id').touched"  >
+            <small *ngIf="inventoryForm.get('inventory_name').errors['required']" class="form-text invalid-feedback d-block">
+              {{'menu.master_inventory.INVENTORY_NAME_REQUIRED' | translate}}
+            </small>
+          </ng-container>
+        </div>
+
+        <div class="col-md-6 form-group">
+          <label>{{'menu.master_inventory.INVENTORY_NAME_2'| translate}}</label>
+          <input class="form-control"
+                 fieldSize="medium" formControlName="inventory_name"
+                 fullWidth
+                 nbInput
+                 placeholder="Input Inventory Name">
+
+        </div>
+
+        <div class="col-md-6 form-group">
+          <label>{{'Description'| translate}}</label>
+          <input class="form-control"
+                 fieldSize="medium" formControlName="description"
+                 fullWidth
+                 nbInput
+                 placeholder="Input Description">
+        </div>
+
+        <div class="col-md-6 form-group">
+          <label>{{'menu.master_inventory.UNIT_OF_MEASUREMENT_2'| translate}}</label>
+          <input class="form-control"
+                 fieldSize="medium" formControlName="uom"
+                 fullWidth
+                 nbInput
+                 placeholder="Input UOM">
+        </div>
+
+        <div class="col-md-6 form-group">
+          <label>{{'menu.master_inventory.ONHAND_2'| translate}}</label>
+          <input class="form-control"
+                 fieldSize="medium" formControlName="onhand"
+                 fullWidth
+                 nbInput
+                 placeholder="Input onhand"
+                 step="1" type="number">
+        </div>
+
+        <div class="col-md-6 form-group">
+          <label>{{'menu.master_asset.STATUS_2'| translate}} </label>
+          <ng-select (change)="onChangeStatus($event)"
+                     formControlName="status"
+                     [items]="status"
+                     placeholder="{{'student_data.student_list.choose_status' | translate}}">
+          </ng-select>
+        </div>
+
+        <div class="col-md-12 form-group">
+          <button (click)="onCancel()" class="mr-3" nbButton size="small" status="warning">{{'menu.master_inventory.CANCEL_2'| translate}}</button>
+          <button (click)="onSubmit()" [disabled]="inventoryForm.invalid" nbButton size="small" status="success">{{'menu.master_inventory.SAVE_2'| translate}}</button>
+        </div>
+      </div>
+    </nb-card-body>
+  </nb-card>
+</ng-container>

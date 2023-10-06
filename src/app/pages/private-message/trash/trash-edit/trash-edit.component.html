@@ -1,0 +1,87 @@
+<nb-card>
+  <nb-card-body>
+    <div class="row mt-3">
+      <div class="col-md-6">
+        <div class="row">
+          <div class="col-md-1">
+            <nb-icon class="cursor-pointer"
+                     icon="arrow-ios-back-outline"
+                     pack="eva"
+                     routerLink="../../"
+                     style="font-size: 3em;">
+            </nb-icon>
+          </div>
+          <div class="col-md-11">
+            <h3>Title here</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-12">
+        <nb-card (click)="isClicked = !isClicked" class="cursor-pointer cursor-hover">
+          <nb-card-body>
+            <div class="form-row">
+              <div class="col-md-1">
+                <label class="label">From</label>
+              </div>
+              <div class="col-md-7">
+                <span>: sender</span>
+              </div>
+              <div class="col-md-4 text-right">
+                <span class="mr-1">{{ now | date:'LLLL d yyyy, h:mm:ss aaa' }}</span>
+                <nb-icon (click)="starred = !starred"
+                         [icon]="starred ? 'star-outline' : 'star'"
+                         class="cursor-pointer float-right"
+                         pack="eva"
+                         status="warning"></nb-icon>
+              </div>
+            </div>
+            <ng-container *ngIf="isClicked">
+              <div class="form-row">
+                <div class="col-md-1">
+                  <label class="label">To</label>
+                </div>
+                <div class="col-md-2">
+                  <span>: recipient</span>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="col-md-1">
+                  <label class="label">CC</label>
+                </div>
+                <div class="col-md-2">
+                  <span>: ccc</span>
+                </div>
+              </div>
+            </ng-container>
+            <ng-container *ngIf="!isClicked">
+              message content
+            </ng-container>
+          </nb-card-body>
+        </nb-card>
+      </div>
+    </div>
+    <ng-container *ngIf="isClicked">
+      <div class="row">
+        <div class="col-md-12 text-right">
+          <a class="mr-1" href="#">View full page here</a>
+          <nb-icon icon="maximize-outline" pack="eva"></nb-icon>
+        </div>
+      </div>
+      <div class="row mt-3 p-md-3">
+        <div class="col-md-12">
+          message content
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-12">
+          <labe class="label">Attachment</labe>
+          <ul>
+            <li>attachment 1</li>
+          </ul>
+        </div>
+      </div>
+    </ng-container>
+  </nb-card-body>
+</nb-card>

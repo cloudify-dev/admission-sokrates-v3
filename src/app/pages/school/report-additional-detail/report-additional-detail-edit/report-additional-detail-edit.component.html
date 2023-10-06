@@ -1,0 +1,92 @@
+<nb-card [nbSpinner]="loading.loadData" *ngIf="authService.userPermission[permission.edit]">
+
+  <nb-alert
+    *ngIf="message.error !== null"
+    class="align-self-center" fullWidth status="danger">
+    {{ message.error }}
+  </nb-alert>
+
+  <nb-card-body *ngIf="message.error === null" [formGroup]="form">
+    <div class="row">
+      <div class="col-md-6">
+        <div class="row sokrates-selects">
+          <div class="form-group col-md-12">
+            <label class="label" for="input-academic-year">{{ 'other.report_additional_detail.edit.academic_year' | translate }}</label>
+            <input nbInput id="input-academic-year" fullWidth [placeholder]="form.controls['academic_year'].value" formControlName="academic_year" type="text">
+          </div>
+          <div class="form-group col-md-12">
+            <label class="label" for="input-school-level">{{ 'other.report_additional_detail.edit.school_level' | translate }}</label>
+            <input nbInput id="input-school-level" fullWidth [placeholder]="form.controls['school_location_name'].value" formControlName="school_location_name" type="text">
+          </div>
+          <div class="form-group col-md-12">
+            <label class="label" for="input-year-levels">{{ 'other.report_additional_detail.edit.year_level' | translate }}</label>
+            <input nbInput id="input-year-levels" fullWidth [placeholder]="form.controls['year_levels'].value" formControlName="year_levels" type="text">
+          </div>
+          <div class="form-group col-md-12">
+            <label class="label" for="input-category_name">{{ 'other.report_additional_detail.edit.report_additional_category' | translate }}</label>
+            <input [placeholder]="form.controls['category_name'].value" formControlName="category_name" fullWidth id="input-category_name" nbInput type="text">
+          </div>
+          <div class="form-group col-md-12">
+            <label class="label" for="input-detail-name">{{ 'other.report_additional_detail.add.detail_name' | translate }} <span class="text-danger">*</span></label>
+            <input formControlName="detail_name" fullWidth id="input-detail-name" nbInput placeholder="{{ 'other.report_additional_detail.add.detail_name' | translate }}" type="text">
+          </div>
+          <div class="form-group col-md-12">
+            <label class="label" for="input-category_name">{{ 'other.report_additional_detail.edit.report_additional_category' | translate }} <span class="text-danger">*</span></label>
+            <ng-select (change)="onChangeType($event)"
+                       [items]="type"
+                       formControlName="type"
+                       placeholder="Select Type">
+                </ng-select>
+          </div>
+        </div>
+      </div>
+    </div>
+<!--    <div class="row">-->
+<!--      <div class="col-md-12">-->
+<!--        <table class="table table-bordered table-sm" formArrayName="details">-->
+<!--          <thead>-->
+<!--            <th>{{ 'other.report_additional_detail.add.detail_name' | translate }}</th>-->
+<!--            <th>{{ 'other.report_additional_detail.add.type' | translate }}</th>-->
+<!--          </thead>-->
+<!--          <tbody>-->
+<!--              <tr *ngFor="let detail of this.form.controls['details'].controls ; let rowIndex = index;" [formGroupName]="rowIndex">-->
+<!--                <td><textarea nbInput name="" id="" rows="3" formControlName="detail_name" placeholder="Input Detail Name" fullWidth></textarea></td>-->
+<!--                <td>-->
+<!--                  <ng-select fullWidth-->
+<!--                         placeholder="Select Type"-->
+<!--                         [items]="type"-->
+<!--                         formControlName="type"-->
+<!--                         (change)="onChangeType($event, rowIndex)">-->
+<!--                  </ng-select>-->
+<!--                </td>-->
+<!--              </tr>-->
+<!--          </tbody>-->
+<!--        </table>-->
+<!--      </div>-->
+<!--      <div class="col-md-12 d-flex justify-content-end">-->
+<!--        <button nbButton status="danger" size="small" [hidden]="getDetails().length < 2" class="mr-3" (click)="onClickRemoveDetails()">-</button>-->
+<!--        <button nbButton status="success" size="small" (click)="onClickAddDetails()">+</button>-->
+<!--      </div>-->
+<!--    </div>-->
+    <div class="row mt-3">
+      <div class="col-md-12">
+        <button nbButton [disabled]="loading.save" status="warning" size="small" class="mr-3" routerLink="../../">{{ 'main.cancel' | translate }}</button>
+        <button nbButton
+                status="primary"
+                size="small"
+                [disabled]="form.invalid || loading.save"
+                [nbSpinner]="loading.save"
+                [swal]="{
+                  title: 'main.confirmation' | translate,
+                  text: 'other.report_additional_detail.edit.are_you_sure_to_edit_this_detail' | translate,
+                  showCloseButton: true,
+                  showCancelButton: true,
+                  icon: 'warning',
+                  confirmButtonText: 'main.yes' | translate,
+                  cancelButtonText: 'main.cancel' | translate
+                }"
+                (confirm)="onSubmit()">{{ 'main.save' | translate }}</button>
+      </div>
+    </div>
+  </nb-card-body>
+</nb-card>

@@ -1,0 +1,47 @@
+<nb-card>
+  <nb-card-body>
+    <ngx-datatable
+      #tableAlbum
+      (page)="setPageAlbum($event)"
+      (sort)="setPageSortAlbum($event)"
+      [columnMode]='"force"'
+      [count]="pageParam.total_elements"
+      [externalPaging]="true"
+      [externalSorting]="true"
+      [footerHeight]="40"
+      [headerHeight]="40"
+      [loadingIndicator]="loading.get_album_list > 0"
+      [rowHeight]="100"
+      [rows]="albumList"
+      [scrollbarV]="true"
+      [sorts]="this.pageParam.sorts"
+      class="material expandable"
+      columnMode="force">
+
+      <ngx-datatable-column [flexGrow]="1" [sortable]="false" canAutoResize="true" name="{{ 'menu.school_gallery.album' | translate }}" prop="gallery_album_id">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          <ng-container *ngFor="let newRow of albumList">
+            <ng-container *ngIf="newRow?.gallery_album_id === value">
+              <img (click)="onCLickView(value)" class="media-object" src='{{ newRow.thumbnail_photo_pathfile }}' style="object-fit: cover; height: 124px; width: 124px;">
+            </ng-container>
+          </ng-container>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column [flexGrow]="1" [sortable]="false" canAutoResize="true" name="{{ 'menu.school_gallery.album_detail' | translate }}" prop="gallery_album_id">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          <ng-container *ngFor="let newRow of albumList">
+            <ng-container *ngIf="newRow?.gallery_album_id === value">
+              <label class="label">{{ newRow.album_name }}</label><br>
+              <label>{{ newRow.total_photo }} Photos</label><br>
+              {{ newRow.created_at }}<br>
+              {{ newRow.album_description}}
+            </ng-container>
+          </ng-container>
+        </ng-template>
+      </ngx-datatable-column>
+    </ngx-datatable>
+  </nb-card-body>
+</nb-card>
+
+

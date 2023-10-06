@@ -1,0 +1,9 @@
+<ng-select #selectNationality
+           [items]="items"
+           [placeholder]="placeholder"
+           [multiple]="multiple"
+           [(ngModel)]="selectedItem"
+           (change)="onChangeSelected()"
+           [disabled]="isDisabled"
+           bindLabel="nationality_name">
+</ng-select>

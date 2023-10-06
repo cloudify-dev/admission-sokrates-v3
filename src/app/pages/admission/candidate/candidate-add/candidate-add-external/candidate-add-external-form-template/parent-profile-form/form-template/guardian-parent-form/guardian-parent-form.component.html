@@ -1,0 +1,409 @@
+<form [formGroup]="guardianForm">
+  <div class="row mb-3">
+    <div class="col-md-12">
+      <div class="form-group">
+        <div class="text-uppercase">
+          <h6>
+            Guardian Identity
+          </h6>
+          <h6 class="font-italic">
+            Identitas Wali
+          </h6>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <nb-checkbox
+          (checkedChange)="checkSkipForm($event)"
+          [checked]="skipForm">
+          Skip Guardian Information Form
+          <div class="font-weight-light font-italic">Lewati Formulir Informasi Wali</div>
+        </nb-checkbox>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mb-3">
+    <div *ngIf="skipForm === false" class="col-md-6">
+      <div class="form-group">
+        <div class="text-uppercase">
+          <label class="label">
+            Guardian Name
+          </label>
+          <br>
+          <label class="font-italic">
+            Nama Wali
+          </label>
+        </div>
+
+        <input formControlName="parent_name" fullWidth
+               nbInput
+               placeholder="{{'other.menu_admission.candidate.add.external.parent_profile.input_guardian_name' | translate}}"
+               type="text">
+      </div>
+
+      <div class="form-group">
+        <div class="text-uppercase">
+          <label class="label">
+            Cellular Number
+          </label>
+          <br>
+          <label class="font-italic">
+            Nomor Handphone
+          </label>
+        </div>
+
+        <input formControlName="cellular_number" fullWidth
+               nbInput
+               placeholder="{{'other.menu_admission.candidate.add.external.parent_profile.input_cellular_number' | translate}}"
+               type="text">
+      </div>
+
+      <div class="form-group">
+        <div class="text-uppercase">
+          <label class="label">
+            Full Address
+          </label>
+          <br>
+          <label class="font-italic">
+            Alamat Lengkap
+          </label>
+        </div>
+
+        <textarea formControlName="address" fullWidth
+                  nbInput
+                  placeholder="{{'other.menu_admission.candidate.add.external.parent_profile.input_full_address' | translate}}"
+                  rows="3"
+                  type="text"></textarea>
+      </div>
+
+      <div class="form-group">
+        <div class="text-uppercase">
+          <label class="label">
+            Religion
+          </label>
+          <br>
+          <label class="font-italic">
+            Agama
+          </label>
+        </div>
+        <skr-select-religion
+          (religionChanged)="onChangeReligion($event)"
+          [placeholder]="'other.menu_admission.candidate.add.external.parent_profile.select_religion' | translate">
+        </skr-select-religion>
+      </div>
+
+      <div class="row d-flex justify-content-between">
+        <div class="form-group col-md-6">
+          <div class="text-uppercase">
+            <label class="label">
+              Place of Birth
+            </label>
+            <br>
+            <label class="font-italic">
+              Tempat Lahir
+            </label>
+          </div>
+          <input formControlName="place_of_birth" fullWidth
+                 nbInput
+                 placeholder="{{'other.menu_admission.candidate.add.external.parent_profile.input_pob' | translate}}"
+                 size="small"
+                 type="text">
+        </div>
+
+        <div class="form-group col-md-6">
+          <div class="text-uppercase">
+            <label class="label">
+              Date of Birth
+            </label>
+            <br>
+            <label class="font-italic">
+              Tanggal Lahir
+            </label>
+          </div>
+
+          <input [nbDatepicker]="datepickerDateBirth" [value]="guardianForm.get('date_of_birth_label').value"
+                 fullWidth nbInput
+                 (keydown)="false"
+                 placeholder="{{'other.menu_admission.candidate.add.external.parent_profile.input_dob' | translate}}"
+                 size="small"
+                 type="text"/>
+          <nb-datepicker #datepickerDateBirth
+                         (dateChange) = "onCheckDateChange('date-of-birth', $event)"
+                         format="MMM, dd yyyy">
+          </nb-datepicker>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="text-uppercase">
+          <label class="label">
+            Nationality
+          </label>
+          <br>
+          <label class="font-italic">
+            Kebangsaan
+          </label>
+        </div>
+
+        <skr-select-nationality
+          (nationalityChanged)="onChangeNationality($event)"
+          [nationality_id]="guardianForm.controls['nationality_id'].value"
+          [placeholder]="'other.menu_admission.candidate.add.external.parent_profile.select_nationality' | translate">
+        </skr-select-nationality>
+      </div>
+
+      <div class="form-group">
+        <div class="text-uppercase">
+          <label class="label">
+            Nationality ID
+          </label>
+          <br>
+          <label class="font-italic">
+            Nomor Induk Kependudukan
+          </label>
+        </div>
+
+        <input formControlName="identification_number" fullWidth
+               nbInput
+               placeholder="{{'other.menu_admission.candidate.add.external.parent_profile.input_nationality_id' | translate}}"
+               type="text">
+      </div>
+
+      <div class="row d-flex justify-content-between">
+        <div class="form-group col-md-6">
+          <div class="text-uppercase">
+            <label class="label">
+              Passport Number
+            </label>
+            <br>
+            <label class="font-italic">
+              Nomor Paspor
+            </label>
+          </div>
+          <input formControlName="passport_number" fullWidth
+                 nbInput
+                 placeholder="{{'other.menu_admission.candidate.add.external.parent_profile.input_passport_number' | translate}}"
+                 size="small"
+                 type="text">
+        </div>
+
+        <div class="form-group col-md-6">
+          <div class="text-uppercase">
+            <label class="label">
+              Passport Expiry Date
+            </label>
+            <br>
+            <label class="font-italic">
+              Tanggal Masa Paspor Berakhir
+            </label>
+          </div>
+
+          <input [nbDatepicker]="datepickerDateExpire" [value]="guardianForm.get('passport_expiry_date_label').value"
+                 fullWidth nbInput
+                 (keydown)="false"
+                 placeholder="{{'other.menu_admission.candidate.add.external.parent_profile.input_passport_expiry_date' | translate}}"
+                 size="small"
+                 type="text"/>
+          <nb-datepicker #datepickerDateExpire
+                         (dateChange) = "onCheckDateChange('passport-expiry-date', $event)"
+                         format="MMM, dd yyyy">
+          </nb-datepicker>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="text-uppercase">
+          <label class="label">
+            Education
+          </label>
+          <br>
+          <label class="font-italic">
+            Pendidikan
+          </label>
+        </div>
+
+        <ng-select [items]="educations"
+                   bindLabel="education"
+                   bindValue="education"
+                   formControlName="education"
+                   placeholder="{{'other.menu_admission.candidate.add.external.parent_profile.select_education' | translate}}">
+        </ng-select>
+      </div>
+
+      <div class="form-group">
+        <div class="text-uppercase">
+          <label class="label">
+            Phone Number
+          </label>
+          <br>
+          <label class="font-italic">
+            Nomor Telepon Rumah
+          </label>
+        </div>
+
+        <input formControlName="phone_number" fullWidth
+               nbInput
+               placeholder="{{'other.menu_admission.candidate.add.external.parent_profile.input_home_phone_number' | translate}}"
+               type="text">
+      </div>
+
+      <br><br>
+      <div class="form-group">
+        <div class="text-uppercase">
+          <label class="label">
+            Guardian Address Information
+          </label>
+          <br>
+          <label class="label font-italic">
+            Informasi Alamat Wali
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="text-uppercase">
+          <label class="label">
+            Village
+          </label>
+          <br>
+          <label class="font-italic">
+            Kelurahan
+          </label>
+        </div>
+
+        <input formControlName="urban_village" fullWidth
+               nbInput
+               placeholder="{{'other.menu_admission.candidate.add.external.parent_profile.input_village' | translate}}"
+               type="text">
+      </div>
+
+      <div class="form-group">
+        <div class="text-uppercase">
+          <label class="label">
+            Sub District
+          </label>
+          <br>
+          <label class="font-italic">
+            Kecamatan
+          </label>
+        </div>
+
+        <input formControlName="sub_district" fullWidth
+               nbInput
+               placeholder="{{'other.menu_admission.candidate.add.external.parent_profile.input_sub_district' | translate}}"
+               type="text">
+      </div>
+
+      <div class="form-group">
+        <div class="text-uppercase">
+          <label class="label">
+            Postal Code
+          </label>
+          <br>
+          <label class="font-italic">
+            Kode Pos
+          </label>
+        </div>
+
+        <input formControlName="postal_code" fullWidth
+               nbInput
+               placeholder="{{'other.menu_admission.candidate.add.external.parent_profile.input_postal_code' | translate}}"
+               type="text">
+      </div>
+
+      <br><br>
+      <div class="form-group">
+        <div class="text-uppercase">
+          <label class="label">
+            Guardian Employment
+          </label>
+          <br>
+          <label class=" label font-italic">
+            Pekerjaan Wali
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="text-uppercase">
+          <label class="label">
+            Company
+          </label>
+          <br>
+          <label class="font-italic">
+            Perusahaan
+          </label>
+        </div>
+
+        <input formControlName="employment_company" fullWidth
+               nbInput
+               placeholder="{{'other.menu_admission.candidate.add.external.parent_profile.input_company_name' | translate}}"
+               type="text">
+      </div>
+
+      <div class="form-group">
+        <div class="text-uppercase">
+          <label class="label">
+            Job Title
+          </label>
+          <br>
+          <label class="font-italic">
+            Pekerjaan
+          </label>
+        </div>
+
+        <input formControlName="job_title" fullWidth
+               nbInput
+               placeholder="{{'other.menu_admission.candidate.add.external.parent_profile.input_job_title' | translate}}"
+               type="text">
+      </div>
+
+      <div class="form-group">
+        <div class="text-uppercase">
+          <label class="label">
+            Salary Range
+          </label>
+          <br>
+          <label class="font-italic">
+            Kisaran Upah
+          </label>
+        </div>
+
+        <ng-select [items]="salaryRanges"
+                   bindLabel="salary_range"
+                   bindValue="salary_range"
+                   formControlName="salary_range"
+                   placeholder="{{'other.menu_admission.candidate.add.external.parent_profile.select_salary_range' | translate}}">
+        </ng-select>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6">
+      <div  class="form-group float-right">
+        <button (click)="onClickPrev()"
+                [disabled]="loading.page"
+                nbButton
+                status="warning"
+                type="button">
+          {{'other.menu_admission.candidate.add.external.parent_profile.prev_step' | translate}} - {{ primaryContact === 'Father' ? ('other.menu_admission.candidate.add.external.parent_profile.mother_identity' | translate) : ('other.menu_admission.candidate.add.external.parent_profile.father_identity' | translate) }}
+        </button>
+        <button (click)="onClickNext()"
+                [nbSpinner]="loading.page"
+                class="ml-3"
+                nbButton
+                nbSpinnerStatus="success"
+                status="success">
+          {{'other.menu_admission.candidate.add.external.parent_profile.next_step' | translate}} - {{'other.menu_admission.candidate.add.external.parent_profile.student_identity' | translate}}
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</form>
+
+
+

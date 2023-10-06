@@ -1,0 +1,86 @@
+<nb-card>
+  <nb-card-body [formGroup]="form">
+    <div class="row">
+      <div class="col-md-6">
+        <div class="form-group">
+          <label class="label">{{ 'Subject Code' | translate }} <span class="text-danger">*</span></label>
+          <input formControlName="subject_code"
+                 fullWidth
+                 nbInput
+                 placeholder="Input Subject Code"
+                 type="text">
+          <ng-container
+            *ngIf="form.get('subject_code').invalid && form.get('subject_code').touched">
+            <small *ngIf="form.get('subject_code').errors['required']"
+                   class="form-text invalid-feedback d-block">
+              {{'Subject Code is required' | translate}}
+            </small>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6">
+        <div class="form-group">
+          <label class="label">{{ 'Subject Name' | translate }} <span class="text-danger">*</span></label>
+          <input formControlName="subject_name"
+                 fullWidth
+                 nbInput
+                 placeholder="Input Subject Name"
+                 type="text">
+          <ng-container
+            *ngIf="form.get('subject_name').invalid && form.get('subject_name').touched">
+            <small *ngIf="form.get('subject_name').errors['required']"
+                   class="form-text invalid-feedback d-block">
+              {{'Subject Name is required' | translate}}
+            </small>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6">
+        <div class="form-group">
+          <label class="label">{{ 'Subject Description' | translate }}</label>
+          <textarea
+            formControlName="subject_description"
+            fullWidth
+            nbInput
+            placeholder="Input Subject Description">
+          </textarea>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6">
+        <div class="form-group">
+          <button (click)="onCancel()"
+                  [disabled]="loading.submit"
+                  class="mr-3"
+                  nbButton
+                  status="warning"
+                  type="button">
+            {{ 'main.cancel' | translate }}
+          </button>
+          <button (confirm)="onSubmit()"
+                  [disabled]="form.invalid || loading.submit"
+                  [nbSpinner]="loading.submit"
+                  [swal]="{
+                            title: 'main.confirmation' | translate,
+                            text: 'Are you Sure want to save?',
+                            showCloseButton: true,
+                            showCancelButton: true,
+                            icon: 'warning',
+                            cancelButtonText: 'main.cancel' | translate,
+                            confirmButtonText: 'main.yes' | translate
+                          }"
+                  nbButton
+                  status="primary"
+                  type="submit">
+            {{'main.save' | translate}}
+          </button>
+        </div>
+      </div>
+    </div>
+  </nb-card-body>
+</nb-card>

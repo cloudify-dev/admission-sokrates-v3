@@ -1,0 +1,692 @@
+<skr-alert-introduce-sokrates-next
+  menu="Master Asset"
+></skr-alert-introduce-sokrates-next>
+
+<nb-alert
+  *ngIf="error"
+  status="danger"
+  [closable]="false"
+  [textContent]="error"
+>
+</nb-alert>
+
+<ng-container *ngIf="!error">
+  <nb-card>
+    <nb-card-body>
+      <button class="mr-2 mb-3"
+              nbButton
+              routerLink="./add-asset"
+              size="small"
+              status="success"
+      >
+        {{ "menu.master_asset.ADD_ASSET" | translate }}
+      </button>
+
+      <nb-tabset fullWidth>
+        <nb-tab tabTitle="{{'menu.master_asset.BUILDING' | translate}}">
+
+          <div class="col-md-3">
+            <button (click)="onExportExcelBuilding()"
+                    [disabled]="loading.export_excel_building"
+                    [nbSpinner]="loading.export_excel_building"
+                    nbButton
+                    size="small" status="success"
+            >
+              {{ "menu.master_asset.EXPORT_TO_EXCEL" | translate }}
+            </button>
+          </div>
+
+          <div class="mt-3 mb-3">
+            <div class="col-md-3">
+              <skr-select-school-level-and-location-filtered
+                [usingLocalStorage]="false"
+                (schoolLevelAndLocationChanged)="onChangeSchoolLocation($event)"
+              >
+              </skr-select-school-level-and-location-filtered>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-12">
+              <ngx-datatable
+                #tableBuildingList
+                (page)="setPageBuilding($event)"
+                (sort)="setPageSortBuilding($event)"
+                [count]="buildingRows.length"
+                [externalPaging]="true"
+                [externalSorting]="true"
+                [footerHeight]="40"
+                [headerHeight]="40"
+                [loadingIndicator]="loading.table_building > 0"
+                [rowHeight]="50"
+                [rows]="buildingRows"
+                [scrollbarH]="true"
+                [scrollbarV]="true"
+                [sortType]="sortType.single"
+                [sorts]="this.pageParamBuilding.sorts"
+                class="material expandable"
+                columnMode="force"
+                selectAllRowsOnPage="false"
+                style="min-height: 21em;"
+              >
+                <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.SCHOOL_LOCATION' | translate}}" prop="school_location_name">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.BUILDING_NAME' | translate}}" prop="building_name">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.BUILDING_AREA_M2' | translate}}" prop="building_area">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.NUMBER_OF_FLOORS' | translate}}" prop="no_of_floors">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.BUILDING_DESC' | translate}}" prop="description">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" [sortable]="false" [width]="200" name="{{'menu.master_asset.STATUS' | translate}}" prop="status">
+                  <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+                    <div *ngIf="value === 'ACTIVE'">
+                      <button (confirm)="onClickBuildingStatus(row.building_id, value)"
+                              [swal]="{
+                                title: 'main.confirmation' | translate,
+                                text: 'menu.master_asset.ARE_SURE_YOU_WANT_TO_CHANGE_THIS_STATUS' | translate,
+                                showCloseButton: true,
+                                showCancelButton: true,
+                                icon: 'warning',
+                                confirmButtonText: 'OK' | translate,
+                                cancelButtonText: 'main.cancel' | translate
+                              }"
+                              nbButton
+                              size="tiny"
+                              status="success"
+                      >
+                        ACTIVE
+                      </button>
+                    </div>
+
+                    <div *ngIf="value === 'INACTIVE'">
+                      <button (confirm)="onClickBuildingStatus(row.building_id, value)"
+                              [swal]="{
+                                title: 'main.confirmation' | translate,
+                                text: 'menu.master_asset.ARE_SURE_YOU_WANT_TO_CHANGE_THIS_STATUS' | translate,
+                                showCloseButton: true,
+                                showCancelButton: true,
+                                icon: 'warning',
+                                confirmButtonText: 'OK' | translate,
+                                cancelButtonText: 'main.cancel' | translate
+                              }"
+                              nbButton
+                              size="tiny"
+                              status="danger"
+                      >
+                        INACTIVE
+                      </button>
+                    </div>
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" [sortable]="false" [width]="200" name="{{'menu.master_asset.ACTION' | translate}}" prop="building_id">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    <button (click)="onEditBuilding(value)"
+                            nbButton
+                            size="small"
+                            status="warning"
+                    >
+                      {{ 'menu.master_asset.EDIT' | translate }}
+                    </button>
+                    <button (confirm)="onCheckBuildingUsed(value)"
+                            [swal]="{
+                            title: 'main.confirmation' | translate,
+                            text: 'other.menu_teacher_subject.list.you_wont_be_able_to_revert_this' | translate,
+                            showCloseButton: true,
+                            showCancelButton: true,
+                            icon: 'warning',
+                            confirmButtonText: 'OK' | translate,
+                            cancelButtonText: 'main.cancel' | translate
+                            }"
+                            class="ml-1"
+                            nbButton
+                            size="small"
+                            status="danger"
+                    >
+                      {{ 'main.delete' | translate }}
+                    </button>
+                  </ng-template>
+                </ngx-datatable-column>
+              </ngx-datatable>
+            </div>
+          </div>
+        </nb-tab>
+
+        <nb-tab tabTitle="{{'menu.master_asset.ROOM' | translate}}">
+
+          <div class="col-md-3">
+            <button (click)="onExportExcelRoom()"
+                    [disabled]="loading.export_excel_room"
+                    [nbSpinner]="loading.export_excel_room"
+                    nbButton
+                    size="small" status="success"
+            >
+              {{ "menu.master_asset.EXPORT_TO_EXCEL" | translate }}
+            </button>
+          </div>
+
+          <div class="mt-3 mb-3">
+            <div class="col-md-3">
+              <ng-select (change)="onChangeBuildingOnRoom($event)"
+                         [items]="buildingList"
+                         bindLabel="building_name"
+                         placeholder="{{ 'menu.master_asset.select_building' | translate }}"
+                         groupBy="school_location_name"
+              >
+              </ng-select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md">
+              <ngx-datatable
+                #tableRoomList
+                (page)="setPageRoom($event)"
+                (sort)="setPageSortRoom($event)"
+                [count]="roomRows.length"
+                [externalPaging]="true"
+                [externalSorting]="true"
+                [footerHeight]="40"
+                [headerHeight]="40"
+                [loadingIndicator]="loading.table_room > 0"
+                [rowHeight]="40"
+                [rows]="roomRows"
+                [scrollbarH]="true"
+                [scrollbarV]="true"
+                [sortType]="sortType.single"
+                [sorts]="this.pageParamRoom.sorts"
+                class="material expandable"
+                columnMode="force"
+                selectAllRowsOnPage="false"
+                style="min-height: 21em;"
+              >
+                <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.BUILDING_NAME' | translate}}" prop="building_name">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.ROOM_NAME' | translate}}" prop="room_name">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.FLOOR' | translate}}" prop="floor">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.CAPACITY' | translate}}" prop="capacity">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.AREA_M2' | translate}}" prop="area">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.DESCRIPTION' | translate}}" prop="room_description">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" [sortable]="false" name="{{'menu.master_asset.STATUS' | translate}}" prop="status">
+                  <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+                    <div *ngIf="value === 'ACTIVE'">
+                      <button (confirm)="onClickRoomStatus(row.room_id, value)"
+                              [swal]="{
+                                title: 'main.confirmation' | translate,
+                                text: 'menu.master_asset.ARE_SURE_YOU_WANT_TO_CHANGE_THIS_STATUS' | translate,
+                                showCloseButton: true,
+                                showCancelButton: true,
+                                icon: 'warning',
+                                confirmButtonText: 'OK' | translate,
+                                cancelButtonText: 'main.cancel' | translate
+                              }"
+                              class="mr-2"
+                              nbButton
+                              size="tiny"
+                              status="success"
+                      >
+                        ACTIVE
+                      </button>
+                    </div>
+
+                    <div *ngIf="value === 'INACTIVE'">
+                      <button (confirm)="onClickRoomStatus(row.room_id, value)"
+                              [swal]="{
+                                title: 'main.confirmation' | translate,
+                                text: 'menu.master_asset.ARE_SURE_YOU_WANT_TO_CHANGE_THIS_STATUS' | translate,
+                                showCloseButton: true,
+                                showCancelButton: true,
+                                icon: 'warning',
+                                confirmButtonText: 'OK' | translate,
+                                cancelButtonText: 'main.cancel' | translate
+                              }"
+                              nbButton
+                              size="tiny"
+                              status="danger"
+                      >
+                        INACTIVE
+                      </button>
+                    </div>
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" [sortable]="false" [width]="200" name="{{'menu.master_asset.ACTION' | translate}}" prop="room_id">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    <button (click)="onEditRoom(value)"
+                            nbButton
+                            size="small"
+                            status="warning"
+                    >
+                      {{ 'menu.master_asset.EDIT' | translate }}
+                    </button>
+                    <button (confirm)="onCheckRoom(value)"
+                            [swal]="{
+                            title: 'main.confirmation' | translate,
+                            text: 'other.menu_teacher_subject.list.you_wont_be_able_to_revert_this' | translate,
+                            showCloseButton: true,
+                            showCancelButton: true,
+                            icon: 'warning',
+                            confirmButtonText: 'OK' | translate,
+                            cancelButtonText: 'main.cancel' | translate
+                            }"
+                            class="ml-1"
+                            nbButton
+                            size="small"
+                            status="danger"
+                    >
+                      {{ 'main.delete' | translate }}
+                    </button>
+                  </ng-template>
+                </ngx-datatable-column>
+              </ngx-datatable>
+            </div>
+          </div>
+        </nb-tab>
+
+        <nb-tab tabTitle="{{'menu.master_asset.EQUIPMENT' | translate}}">
+
+          <div class="col-md-3">
+            <button (click)="onExportExcelEquipment()"
+                    [disabled]="loading.export_excel_equipment"
+                    [nbSpinner]="loading.export_excel_equipment"
+                    nbButton
+                    size="small" status="success"
+            >
+              {{ "menu.master_asset.EXPORT_TO_EXCEL" | translate }}
+            </button>
+          </div>
+
+          <div class="mt-3 mb-3">
+            <div class="col-md-3">
+              <ng-select (change)="onChangeBuildingOnEquipment($event)"
+                         [items]="buildingList"
+                         bindLabel="building_name"
+                         placeholder="{{ 'menu.master_asset.select_building' | translate }}"
+                         groupBy="school_location_name"
+              >
+              </ng-select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md">
+              <ngx-datatable
+                #tableEquipmentList
+                (page)="setPageEquipment($event)"
+                (sort)="setPageSortEquipment($event)"
+                [count]="equipmentRows.length"
+                [externalPaging]="true"
+                [externalSorting]="true"
+                [footerHeight]="40"
+                [headerHeight]="40"
+                [loadingIndicator]="loading.table_equipment > 0"
+                [rowHeight]="40"
+                [rows]="equipmentRows"
+                [scrollbarH]="true"
+                [scrollbarV]="true"
+                [sortType]="sortType.single"
+                [sorts]="this.pageParamEquipment.sorts"
+                class="material expandable"
+                columnMode="force"
+                selectAllRowsOnPage="false"
+                style="min-height: 21em;"
+              >
+                <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.BUILDING_NAME' | translate}}" prop="building_name">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.EQUIPMENT_NAME' | translate}}" prop="equipment_name">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.ROOM_NAME' | translate}}" prop="room_name">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.EQUIPMENT_TYPE' | translate}}" prop="equipment_type">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.EQUIPMENT_CODE' | translate}}" prop="equipment_code">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.DESCRIPTION' | translate}}" prop="description">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.PRICE1' | translate}}" prop="price">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.PURCHASE_DATE' | translate}}" prop="purchase_date">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" [sortable]="false" name="{{'menu.master_asset.STATUS' | translate}}" prop="status">
+                  <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+                    <div *ngIf="value === 'ACTIVE'">
+                      <button (confirm)="onClickEquipmentStatus(row.equipment_id, value)"
+                              [swal]="{
+                                title: 'main.confirmation' | translate,
+                                text: 'menu.master_asset.ARE_SURE_YOU_WANT_TO_CHANGE_THIS_STATUS' | translate,
+                                showCloseButton: true,
+                                showCancelButton: true,
+                                icon: 'warning',
+                                confirmButtonText: 'OK' | translate,
+                                cancelButtonText: 'main.cancel' | translate
+                              }"
+                              class="mr-2"
+                              nbButton
+                              size="tiny"
+                              status="success"
+                      >
+                        ACTIVE
+                      </button>
+                    </div>
+
+                    <div *ngIf="value === 'INACTIVE'">
+                      <button (confirm)="onClickEquipmentStatus(row.equipment_id, value)"
+                              [swal]="{
+                                title: 'main.confirmation' | translate,
+                                text: 'menu.master_asset.ARE_SURE_YOU_WANT_TO_CHANGE_THIS_STATUS' | translate,
+                                showCloseButton: true,
+                                showCancelButton: true,
+                                icon: 'warning',
+                                confirmButtonText: 'OK' | translate,
+                                cancelButtonText: 'main.cancel' | translate
+                              }"
+                              nbButton
+                              size="tiny"
+                              status="danger"
+                      >
+                        INACTIVE
+                      </button>
+                    </div>
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" [sortable]="false" name="{{'menu.master_asset.AVAILABLE_BORROW' | translate}}" prop="available_borrow">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" [sortable]="false" [width]="200" name="{{'menu.master_asset.ACTION' | translate}}" prop="equipment_id">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    <button (click)="onEditEquipment(value)"
+                            nbButton
+                            size="small"
+                            status="warning"
+                    >
+                      {{ 'menu.master_asset.EDIT' | translate }}
+                    </button>
+                    <button (confirm)="onDeleteEquipment(value)"
+                            [swal]="{
+                            title: 'main.confirmation' | translate,
+                            text: 'other.menu_teacher_subject.list.you_wont_be_able_to_revert_this' | translate,
+                            showCloseButton: true,
+                            showCancelButton: true,
+                            icon: 'warning',
+                            confirmButtonText: 'OK' | translate,
+                            cancelButtonText: 'main.cancel' | translate
+                            }"
+                            class="ml-1"
+                            nbButton
+                            size="small"
+                            status="danger"
+                    >
+                      {{ 'main.delete' | translate }}
+                    </button>
+                  </ng-template>
+                </ngx-datatable-column>
+              </ngx-datatable>
+            </div>
+          </div>
+        </nb-tab>
+
+        <nb-tab tabTitle="{{'menu.master_asset.TRANSPORTATION' | translate}}">
+
+          <div class="col-md-3">
+            <button (click)="onExportExcelTransportation()"
+                    [disabled]="loading.export_excel_transportation"
+                    [nbSpinner]="loading.export_excel_transportation"
+                    nbButton
+                    size="small" status="success"
+            >
+              {{ "menu.master_asset.EXPORT_TO_EXCEL" | translate }}
+            </button>
+          </div>
+
+          <div class="mt-3 mb-3">
+            <div class="col-md-3">
+              <ng-select (change)="onChangeBuildingOnTransportation($event)"
+                         [items]="buildingList"
+                         placeholder="{{ 'menu.master_asset.select_building' | translate }}"
+                         bindLabel="building_name"
+                         bindValue="building_id"
+                         groupBy="school_location_name"
+              >
+              </ng-select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md">
+              <ngx-datatable
+                #tableTransportationList
+                (page)="setPageTransportation($event)"
+                (sort)="setPageSortTransportation($event)"
+                [count]="transportationRows.length"
+                [externalPaging]="true"
+                [externalSorting]="true"
+                [footerHeight]="40"
+                [headerHeight]="40"
+                [loadingIndicator]="loading.table_transportation > 0"
+                [rowHeight]="40"
+                [rows]="transportationRows"
+                [scrollbarH]="true"
+                [scrollbarV]="true"
+                [sortType]="sortType.single"
+                [sorts]="this.pageParamTransportation.sorts"
+                class="material expandable"
+                columnMode="force"
+                selectAllRowsOnPage="false"
+                style="min-height: 21em;"
+              >
+
+                <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.BUILDING_NAME' | translate}}" prop="building_name">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.TRANSPORTATION_NAME' | translate}}" prop="transportation_name">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.POLICE_NUMBER' | translate}}" prop="police_number">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.PURCHASE_DATE' | translate}}" prop="purchase_date">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.EXPIRED_DATE' | translate}}" prop="expired_date">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.PRICE1' | translate}}" prop="price">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" name="{{'menu.master_asset.DESCRIPTION' | translate}}" prop="description">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" [sortable]="false" name="{{'menu.master_asset.STATUS' | translate}}" prop="status">
+                  <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+                    <div *ngIf="value === 'ACTIVE'">
+                      <button (confirm)="onClickTransportationStatus(row.transportation_id, value)"
+                              [swal]="{
+                                title: 'main.confirmation' | translate,
+                                text: 'menu.master_asset.ARE_SURE_YOU_WANT_TO_CHANGE_THIS_STATUS' | translate,
+                                showCloseButton: true,
+                                showCancelButton: true,
+                                icon: 'warning',
+                                confirmButtonText: 'OK' | translate,
+                                cancelButtonText: 'main.cancel' | translate
+                              }"
+                              class="mr-2"
+                              nbButton
+                              size="tiny"
+                              status="success"
+                      >
+                        ACTIVE
+                      </button>
+                    </div>
+
+                    <div *ngIf="value === 'INACTIVE'">
+                      <button (confirm)="onClickTransportationStatus(row.transportation_id, value)"
+                              [swal]="{
+                                title: 'main.confirmation' | translate,
+                                text: 'menu.master_asset.ARE_SURE_YOU_WANT_TO_CHANGE_THIS_STATUS' | translate,
+                                showCloseButton: true,
+                                showCancelButton: true,
+                                icon: 'warning',
+                                confirmButtonText: 'OK' | translate,
+                                cancelButtonText: 'main.cancel' | translate
+                              }"
+                              nbButton
+                              size="tiny"
+                              status="danger"
+                      >
+                        INACTIVE
+                      </button>
+                    </div>
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" [sortable]="false" name="{{'menu.master_asset.AVAILABLE_BORROW' | translate}}" prop="available_borrow">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{ value }}
+                  </ng-template>
+                </ngx-datatable-column>
+
+                <ngx-datatable-column [flexGrow]="1" [sortable]="false" name="{{'menu.master_asset.ACTION' | translate}}" prop="transportation_id">
+                  <ng-template let-value="value" ngx-datatable-cell-template>
+                    <button (click)="onEditTransportation(value)"
+                            nbButton
+                            size="small"
+                            status="warning"
+                    >
+                      {{ 'menu.master_asset.EDIT' | translate }}
+                    </button>
+                    <button (confirm)="onDeleteTransportation(value)"
+                            [swal]="{
+                            title: 'main.confirmation' | translate,
+                            text: 'other.menu_teacher_subject.list.you_wont_be_able_to_revert_this' | translate,
+                            showCloseButton: true,
+                            showCancelButton: true,
+                            icon: 'warning',
+                            confirmButtonText: 'OK' | translate,
+                            cancelButtonText: 'main.cancel' | translate
+                            }"
+                            class="ml-1"
+                            nbButton
+                            size="small"
+                            status="danger"
+                    >
+                      {{ 'main.delete' | translate }}
+                    </button>
+                  </ng-template>
+                </ngx-datatable-column>
+              </ngx-datatable>
+            </div>
+          </div>
+        </nb-tab>
+      </nb-tabset>
+
+    </nb-card-body>
+  </nb-card>
+</ng-container>

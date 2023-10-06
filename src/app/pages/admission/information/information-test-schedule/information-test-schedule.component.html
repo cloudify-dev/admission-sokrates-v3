@@ -1,0 +1,116 @@
+<nb-alert *ngIf="error"
+          [closable]="false"
+          [textContent]="error"
+          status="danger">
+</nb-alert>
+
+<nb-card
+  *ngIf="!error"
+  [nbSpinner]="loading.schedules || loading.profile"
+  nbSpinnerSize="giant">
+  <nb-card-body>
+    <div *ngIf="schedules.length === 0" class="row content-registration align-items-center">
+      <div class="col-md-12 text-center">
+        <div>
+          <nb-icon icon="close-circle-outline" pack="eva" status="basic" style="font-size: 10em;"></nb-icon>
+          <p class="font-weight-normal mt-5">Sorry, no test schedule data available</p>
+        </div>
+      </div>
+    </div>
+    <ng-container *ngIf="schedules.length > 0">
+      <div class="row">
+        <div class="col-md-12">
+          <label class="label">Test Schedule</label>
+          <div class="table-responsive">
+            <table class="table table-bordered">
+              <thead class="text-center thead-dark">
+              <tr>
+                <th>Agenda</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Room</th>
+                <th>Attendance</th>
+              </tr>
+              </thead>
+              <tbody *ngIf="schedules.length > 0" class="text-center">
+              <tr *ngFor="let schedule of schedules">
+                <td>{{ schedule.agenda }}</td>
+                <td>{{ schedule.test_date }}</td>
+                <td>{{ schedule.start_time }} - {{ schedule.end_time }}</td>
+                <td>{{ schedule.room }}</td>
+                <td>
+                  <button (click)="onClickQrCode(schedule);" nbButton
+                          size="small"
+                          status="success">QR Code</button>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="label">Test Announcement</label> <br>
+            <span>{{ data ? (data.announcement | date:'dd LLLL yyyy, HH:mm') : null }}</span>
+          </div>
+          <div class="form-group">
+            <label class="label">Test Equipment</label> <br>
+            <span>{{ data ? data.equipments : null }}</span>
+          </div>
+          <div class="form-group">
+            <label class="label">Examination Important Things</label> <br>
+            <div [innerHTML]="data ? data.notes : null"></div>
+          </div>
+        </div>
+        <div class="col-md-6 cursor-pointer">
+        </div>
+      </div>
+    </ng-container>
+  </nb-card-body>
+</nb-card>
+
+<ng-template #qrCode let-c="close" let-d="dismiss">
+  <div class="modal-content">
+    <div class="modal-body">
+      <div class="row">
+        <div class="col-md-12 text-center">
+          <qr-code margin="3"
+                   size="300"
+                   [value]="code">
+          </qr-code>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-12 text-center">
+          <h3>Kartu Ujian Peserta</h3>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <h6>{{ 'Form Code' | translate }}</h6>
+          </div>
+          <div class="form-group">
+            <h6>{{ 'Candidate Name' | translate }}</h6>
+          </div>
+          <div class="form-group">
+            <h6>{{ 'School Destination' | translate }}</h6>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-group">
+            : {{ data ? data.form_number : null }}
+          </div>
+          <div class="form-group">
+            : {{ data ? data.candidate_name : null }}
+          </div>
+          <div class="form-group">
+            : {{ data ? data.origin_school : null }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>

@@ -1,0 +1,332 @@
+<div [nbSpinner]="loading.get_detail" class="modal-content" nbSpinnerSize="giant">
+  <nb-card>
+    <nb-card-header>
+      <h2>{{surveyData?.survey_title_first_language}}</h2>
+      <div *ngIf="this.surveyData?.is_mandatory === false">
+        <button (click)="close()" aria-label="Close" class="close" type="button">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+    </nb-card-header>
+    <nb-card-body>
+      <div *ngIf="preview_question === false">
+        <h2 [innerHTML]="surveyData?.survey_description_first_language" class="font-weight-bold"></h2>
+        <h3 [innerHTML]="surveyData?.survey_description_second_language" class="font-italic font-weight-bold"></h3>
+      </div>
+
+      <div *ngIf="preview_question === true">
+        <nb-stepper #previewStep
+                    [linear]="true"
+                    class="stepper-small"
+                    disableStepNavigation
+                    orientation="horizontal">
+          <nb-step *ngFor="let form of surveyForm; let formIndex = index;" >
+            <div>
+              <div>
+                <p class="font-weight-bold">{{form.survey_form_title_first_language}}</p>
+                <p class="font-weight-bold font-italic">{{form.survey_form_title_second_language}}</p>
+              </div>
+
+              <div class="mt-3">
+                <p [innerHTML]="form.survey_form_description_first_language" class="font-weight-bold"></p>
+                <p [innerHTML]="form.survey_form_description_second_language" class="font-weight-bold font-italic"></p>
+              </div>
+
+              <!--            LINEAR SCALE-->
+              <div *ngIf="form.survey_form_type_id === 1" class="mt-3 border">
+                <div class="border">
+                  <div *ngFor="let question of form.form_question; let index = index;" class="border">
+                    <table>
+                      <tr>
+                        <td align="center" class="text-center">{{ (index + 1) }}.&nbsp;</td>
+                        <td>
+                          <p>{{ question.survey_form_question_first_language }}</p>
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td>&nbsp;</td>
+                        <td>
+                          <p>{{ question.survey_form_question_second_language }}</p>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <div class="d-flex">
+                      <ul class="list-group list-group-horizontal" style="list-style-type: none;">
+                        <li style="margin-right: 24px">
+                          <p class="form-title">{{ form.linear_scale_minimal_description }}</p>
+                          <p class="form-subtitle">{{ form.linear_scale_minimal_description_second }}</p>
+                        </li>
+                        <li>
+                          <nb-radio-group [(ngModel)]="question.answer" class="linear-scale-radio">
+                            <nb-radio value="{{score}}" *ngFor="let score of createRange(form.linear_scale_minimal, form.linear_scale_maximal)">{{score}}</nb-radio>
+                          </nb-radio-group>
+                        </li>
+                        <li>
+                          <p class="form-title">{{ form.linear_scale_maximal_description }}</p>
+                          <p class="form-subtitle">{{ form.linear_scale_maximal_description_second }}</p>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!--            MULTIPLE CHOICE-->
+              <div *ngIf="form.survey_form_type_id === 2" class="mt-3 border">
+                <div *ngFor="let question of form.form_question; let index = index;" class="border">
+                  <table>
+                    <tr>
+                      <td align="center" class="text-center">{{ (index + 1) }}.&nbsp;</td>
+                      <td>
+                        <p class="font-weight-bold form-title">{{ question.survey_form_question_first_language }}</p>
+                      </td>
+                    </tr>
+
+                    <tr>
+                      <td>&nbsp;</td>
+                      <td>
+                        <p class="font-weight-bold font-italic form-subtitle">{{ question.survey_form_question_second_language }}</p>
+                      </td>
+                    </tr>
+                  </table>
+                  <div style="text-align: center;">
+                    <nb-radio-group [(ngModel)]="question.answer">
+                      <nb-radio value="{{option.survey_form_option_first_language}}" *ngFor="let option of question.form_option" style="text-align: center">
+                        <p class="form-title">{{ option.survey_form_option_first_language }}</p>
+                        <p class="form-subtitle font-italic">{{ option.survey_form_option_second_language }}</p>
+                      </nb-radio>
+                    </nb-radio-group>
+                  </div>
+                </div>
+              </div>
+
+              <!--            MULTIPLE CHOICE GRID-->
+              <div *ngIf="form.survey_form_type_id === 3" class="mt-3 border">
+                <table class="table table-list">
+                  <thead>
+                  <th>No</th>
+                  <th>Area | <span class="font-italic">Cakupan</span></th>
+                  <ng-container *ngFor="let option of form.form_option; let oidx = index;">
+                    <th>
+                      <p class="form-title"><b>{{ option.survey_form_option_first_language }}</b></p>
+                      <p class="form-subtitle"><b>{{ option.survey_form_option_second_language }}</b></p>
+                    </th>
+                  </ng-container>
+                  </thead>
+
+                  <tbody>
+                    <tr *ngFor="let question of form.form_question; let qidx = index;">
+                      <td align="center" class="text-center">{{ (qidx + 1) }}.&nbsp;</td>
+                      <td>
+                        <p class="form-title">{{ question.survey_form_question_first_language }}</p>
+                        <p class="form-subtitle">{{ question.survey_form_question_second_language }}</p>
+                      </td>
+
+<!--                      <td *ngFor="let option of form.form_option; let oidx = index;">-->
+<!--                        <input type="radio" [(ngModel)]="question.answer">-->
+<!--                      </td>-->
+
+
+                      <td *ngFor="let option of form.form_option">
+                        <nb-radio-group [(ngModel)]="question.answer" class="linear-scale-radio">
+                          <nb-radio value="{{option.survey_form_option_first_language}}" ></nb-radio>
+                        </nb-radio-group>
+                      </td>
+
+
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!--            CHECKBOX-->
+              <div *ngIf="form.survey_form_type_id === 4" class="mt-3 border">
+                <div *ngFor="let question of form.form_question; let index = index;" class="border">
+                  <div>
+                    <table>
+                      <tr>
+                        <td align="center" class="text-center">{{ (index + 1) }}.&nbsp;</td>
+                        <td>
+                          <p class="font-weight-bold form-title">{{ question.survey_form_question_first_language }}</p>
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td>&nbsp;</td>
+                        <td>
+                          <p class="font-weight-bold font-italic form-subtitle">{{ question.survey_form_question_second_language }}</p>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <table>
+                      <tr *ngFor="let option of question.form_option; let oidx = index;">
+                        <td>&nbsp;</td>
+
+                        <td>
+                          <input type="checkbox" [(ngModel)]="option.selected"/>
+                        </td>
+
+                        <td>
+                          <p class="form-title"><b>{{ option.survey_form_option_first_language }}</b></p>
+                          <p class="form-subtitle font-italic"><b>{{ option.survey_form_option_second_language }}</b></p>
+                        </td>
+                      </tr>
+                    </table>
+
+                  </div>
+                </div>
+              </div>
+
+              <!--            CHECKBOX GRID-->
+              <div *ngIf="form.survey_form_type_id === 5" class="mt-3 border">
+                <table class="table table-list">
+                  <thead>
+                  <th>No</th>
+                  <th>Area | <span class="font-italic">Cakupan</span></th>
+                  <ng-container *ngFor="let option of form.form_option; let oidx = index;">
+                    <th>
+                      <p class="form-title">{{ option.survey_form_option_first_language }}</p>
+                      <p class="form-subtitle">{{ option.survey_form_option_second_language }}</p>
+                    </th>
+                  </ng-container>
+                  </thead>
+
+                  <tbody>
+                  <tr *ngFor="let question of form.form_question; let qidx = index;">
+                    <td align="center" class="text-center">{{ (qidx + 1) }}.&nbsp;</td>
+                    <td>
+                      <p class="form-title">{{ question.survey_form_question_first_language }}</p>
+                      <p class="form-subtitle">{{ question.survey_form_question_second_language }}</p>
+                    </td>
+                    <td *ngFor="let option of form.form_option; let oidx = index;">
+                      <input type="checkbox" [(ngModel)]="option.selected"/>
+                    </td>
+                  </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!--            PARAGRAPH-->
+              <div *ngIf="form.survey_form_type_id === 6" class="mt-3 border">
+                <div class="border">
+                  <div *ngFor="let question of form.form_question; let index = index;" class="border">
+                    <div class="row">
+                      <div class="col">
+                        <div class="row">
+                          <div class="col">
+                            <p>{{ (index + 1) }}.&nbsp;{{ question.survey_form_question_first_language }}</p>
+                          </div>
+                        </div>
+                        <div class="row">
+                          <div class="col">
+                            <p>{{ question.survey_form_question_second_language }}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="row">
+                      <div class="col">
+                      <textarea class="form-control"
+                                nbInput
+                                rows="5"
+                                [(ngModel)]="question.answer"
+                      >
+                            </textarea>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!--            CHECKBOX AND SHORT-->
+              <div *ngIf="form.survey_form_type_id === 7" class="mt-3 border">
+                <table class="table table-list">
+                  <thead>
+                  <tr>
+                    <th></th>
+                    <th>Area | <span class="font-italic">Cakupan</span></th>
+                    <th>Please Specify | <span class="font-italic">Mohon Jelaskan</span></th>
+                  </tr>
+                  </thead>
+                  <tbody>
+                  <tr *ngFor="let question of form.form_question; let qIdx = index;">
+                    <td>
+                      <input type="checkbox" [(ngModel)]="question.selected">
+                    </td>
+                    <td>
+                      <p class="form-title">{{ question.survey_form_question_first_language }}</p>
+                      <p class="form-subtitle">{{ question.survey_form_question_second_language }}</p>
+                    </td>
+                    <td>
+                      <textarea class="form-control" rows="5" [(ngModel)]="question.tempAnswer" nbInput></textarea>
+                    </td>
+                  </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!--            RATING-->
+              <div *ngIf="form.survey_form_type_id === 8" class="mt-3 border">
+                <div *ngFor="let question of form.form_question; let index = index;" class="border">
+                  <div>
+                    <table>
+                      <tr>
+                        <td align="center" class="text-center">{{ (index + 1) }}.&nbsp;</td>
+                        <td>
+                          <p>{{ question.survey_form_question_first_language }}</p>
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td>&nbsp;</td>
+                        <td>
+                          <p>{{ question.survey_form_question_second_language }}</p>
+                        </td>
+                      </tr>
+
+                      <tr class="col-md-12">
+                        <td>&nbsp;</td>
+                        <ngb-rating [(rate)]="question.answer" max="5"></ngb-rating>
+                      </tr>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div class="mt-3">
+                  <div class="row">
+                    <div class="col">
+                      <button (click)="onClickPrevPreview()" class="text-center align-self-lg-start btn-lg" nbButton status="warning">{{'other.survey.add.back' | translate}}</button>
+                    </div>
+                    <div class="col">
+                      <div *ngIf="formIndex !== surveyForm.length - 1">
+                        <button (click)="onClickNextPreview()" class="text-center float-right btn-lg" nbButton status="success">{{'other.survey.add.next_step' | translate}}</button>
+                      </div>
+                      <div *ngIf="formIndex === surveyForm.length - 1 && this.list === false">
+                        <button (click)="onSubmitSurvey()" class="text-center float-right btn-lg" nbButton status="success">{{'other.survey.add.submit' | translate}}</button>
+                      </div>
+                      <div *ngIf="formIndex === surveyForm.length - 1 && this.list === true">
+                        <button (click)="close()" class="text-center float-right btn-lg" nbButton status="success">close</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </nb-step>
+        </nb-stepper>
+      </div>
+    </nb-card-body>
+    <nb-card-footer>
+      <div *ngIf="preview_question === false">
+        <div class="text-center align-self-lg-end btn-lg">
+          <button (click)="onPreviewQuestion()" nbButton status="success">{{ 'other.survey.add.preview_question' | translate }}</button>
+        </div>
+      </div>
+    </nb-card-footer>
+  </nb-card>
+</div>

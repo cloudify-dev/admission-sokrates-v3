@@ -1,0 +1,149 @@
+<nb-card [nbSpinner]="loading.init">
+  <nb-card-body>
+    <form class="row" [formGroup]="form" (ngSubmit)="onSubmit($event)">
+      <div class="col-md-6">
+        <fieldset [disabled]="loading.init">
+
+          <div class="form-group">
+            <label for="academic-year" class="label">
+              {{ 'menu_student_additional_data.organization_history_edit.academic_year' | translate }}
+            </label>
+            <input type="text" nbInput fullWidth fieldSize="medium"
+                   disabled
+                   name="academic-year"
+                   id="academic-year"
+                   formControlName="academic_year">
+          </div>
+
+          <div class="form-group">
+            <label for="member-name" class="label">
+              {{ 'menu_student_additional_data.organization_history_edit.member_name' | translate }}
+            </label>
+            <input type="text" nbInput fullWidth fieldSize="medium"
+                   disabled
+                   name="member-name"
+                   id="member-name"
+                   formControlName="student_name">
+          </div>
+
+          <div class="form-group">
+            <label for="class-name" class="label">
+              {{ 'menu_student_additional_data.organization_history_edit.class' | translate }}
+            </label>
+            <input type="text" nbInput fullWidth fieldSize="medium"
+                   disabled
+                   name="class-name"
+                   id="class-name"
+                   formControlName="class_name">
+          </div>
+
+          <div class="form-group">
+            <label for="join-date" class="label">
+              {{ 'menu_student_additional_data.organization_history_edit.join_date' | translate }}
+            </label>
+              <input nbInput fullWidth fieldSize="medium" placeholder="Input Join Date"
+                 name="join-date"
+                 id="join-date"
+                 formControlName="join_date" [nbDatepicker]="dateTimePickerJoin">
+              <nb-datepicker
+                format="LLL dd, yyyy"
+                #dateTimePickerJoin></nb-datepicker>
+            <ng-container *ngIf="form.get('join_date').invalid && form.get('join_date').touched">
+              <small *ngIf="form.get('join_date').errors['required']" class="form-text invalid-feedback d-block">
+                {{ 'menu_student_additional_data.organization_history_edit.join_date' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+              </small>
+            </ng-container>
+          </div>
+
+          <div class="form-group">
+            <label for="end-date" class="label">
+              {{ 'menu_student_additional_data.organization_history_edit.end_date' | translate }}
+            </label>
+              <input nbInput fullWidth fieldSize="medium" placeholder="Input End Date"
+                name="end-date"
+                id="end-date"
+                formControlName="end_date" [nbDatepicker]="dateTimePickerEnd">
+              <nb-datepicker
+                format="LLL dd, yyyy"
+                #dateTimePickerEnd></nb-datepicker>
+            <ng-container *ngIf="form.get('end_date').invalid && form.get('end_date').touched">
+              <small *ngIf="form.get('end_date').errors['required']" class="form-text invalid-feedback d-block">
+                {{ 'menu_student_additional_data.organization_history_edit.end_date' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+              </small>
+            </ng-container>
+          </div>
+
+          <div class="form-group">
+            <label for="organization-name" class="label">
+              {{ 'menu_student_additional_data.organization_history_edit.organization' | translate }}
+            </label>
+            <input type="text" nbInput fullWidth fieldSize="medium" placeholder="Input Organization Name"
+                   name="organization-name"
+                   id="organization-name"
+                   formControlName="organization_name">
+            <ng-container *ngIf="form.get('organization_name').invalid && form.get('organization_name').touched">
+              <small *ngIf="form.get('organization_name').errors['required']" class="form-text invalid-feedback d-block">
+                {{ 'menu_student_additional_data.organization_history_edit.organization' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+              </small>
+            </ng-container>
+          </div>
+
+          <div class="form-group">
+            <label for="position" class="label">
+              {{ 'menu_student_additional_data.organization_history_edit.position' | translate }}
+            </label>
+            <input type="text" nbInput fullWidth fieldSize="medium" placeholder="Input Position Name"
+                   name="position"
+                   id="position"
+                   formControlName="position">
+            <ng-container *ngIf="form.get('position').invalid && form.get('position').touched">
+              <small *ngIf="form.get('position').errors['required']" class="form-text invalid-feedback d-block">
+                {{ 'menu_student_additional_data.organization_history_edit.position' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+              </small>
+            </ng-container>
+          </div>
+
+        </fieldset>
+      </div>
+
+
+      <div class="col-md-12">
+        <div class="form-group">
+          <button nbButton
+                  status="warning"
+                  class="mr-3"
+                  [swal]="{
+                    title: 'main.confirmation' | translate,
+                    text: 'main.your_change_will_not_be_saved' | translate,
+                    showCloseButton: true,
+                    showCancelButton: true,
+                    icon: 'warning',
+                    confirmButtonText: 'OK' | translate,
+                    cancelButtonText: 'main.cancel' | translate
+                  }"
+                  (confirm)="onCancel()">
+            {{'main.cancel' | translate}}
+          </button>
+          <button nbButton
+                  [disabled]="form.invalid || loading.save"
+                  [nbSpinner]="loading.save"
+                  nbSpinnerStatus="primary"
+                  status="primary"
+                  [swal]="{
+                    title: 'main.confirmation' | translate,
+                    text: 'menu_student_additional_data.organization_history_edit.are_you_sure_to_edit_this_organization_history' | translate,
+                    showCloseButton: true,
+                    showCancelButton: true,
+                    icon: 'warning',
+                    confirmButtonText: 'OK' | translate,
+                    cancelButtonText: 'main.cancel' | translate
+                  }"
+                  (confirm)="onSubmit($event)">
+            {{'main.save' | translate}}
+          </button>
+        </div>
+      </div>
+
+    </form>
+  </nb-card-body>
+</nb-card>

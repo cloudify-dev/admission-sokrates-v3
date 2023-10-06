@@ -1,0 +1,11 @@
+<ng-select
+  [items]="uniformTypes"
+  bindLabel="uniform_type"
+  [disabled]="isDisabled"
+  [loading]="loading.get_uniform_types"
+  [(ngModel)]="uniformType"
+  (change)="onChangeUniformType($event)"
+  placeholder="{{ 'other.store.master_store.uniform.select_uniform_type' | translate }} {{ (mandatory ? 'main.mandatory_select' : '') | translate}}"
+  [multiple]="false"
+  class="font-weight-normal">
+</ng-select>

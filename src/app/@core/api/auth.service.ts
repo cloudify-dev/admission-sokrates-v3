@@ -1,0 +1,538 @@
+import {Injectable} from '@angular/core';
+import {HttpClient, HttpHeaders} from '@angular/common/http';
+import {ActivatedRoute, Router} from '@angular/router';
+import {from, Observable, Subject} from 'rxjs';
+import {map, switchMap} from 'rxjs/operators';
+import {BehaviorSubject} from 'rxjs/internal/BehaviorSubject';
+import {ConfigService} from '../utils/config.service';
+import {LocalStorageService} from '../utils/local-storage.service';
+import {ROLE, RoleModel} from '../data/roles';
+import {ApiModel} from '../data/api';
+import {ApiService} from './api.service';
+import {UserModel} from '../data/users';
+
+
+@Injectable({
+  providedIn: 'root',
+})
+export class AuthService {
+
+  // private service = 'auth';
+  // private urlAuthV1 = '/v1';
+
+  private service = 'auth-http';
+  private urlAuthV1 = '/v2';
+
+  // private serviceHttp = 'auth-http';
+  // private urlAuthV2 = '/v2';
+
+  public loadingFull = new Subject<boolean>();
+
+  public userIsSuperAdmin = this._checkRole(ROLE.superadmin).toPromise();
+
+  public userRole = {};
+  public userPermission = {};
+
+  private _uniqueUserAccess = (userAccess: any) => {
+    const set = new Set;
+    return userAccess.filter(o => !set.has(o['school_location_id'] + o['school_level_id'])
+      && set.add(o['school_location_id'] + o['school_level_id']));
+  }
+
+  constructor(
+    private http: HttpClient,
+    private router: Router,
+    private route: ActivatedRoute,
+    private configService: ConfigService,
+    private localStorageService: LocalStorageService,
+    private apiService: ApiService,
+  ) {
+  }
+
+  setToken(token: { token, expires_in }, real: boolean = false): Observable<string> {
+    if (real) {
+      return this.localStorageService.setItem(ConfigService.localStorage.token, token.token)
+        .pipe(
+          a => this.localStorageService.setItem(ConfigService.localStorage.token_real, token.token),
+          b => this.localStorageService.setItem(ConfigService.localStorage.token_expires_in, token.expires_in),
+        );
+    }
+    return this.localStorageService.setItem(ConfigService.localStorage.token, token.token)
+      .pipe(
+        a => this.localStorageService.setItem(ConfigService.localStorage.token_expires_in, token.expires_in),
+      );
+  }
+
+  getToken(real: boolean = false): Observable<string> {
+    if (real) {
+      return this.localStorageService.getItem(ConfigService.localStorage.token_real);
+    }
+    return this.localStorageService.getItem(ConfigService.localStorage.token);
+  }
+
+  getTokenExpiresIn(): Observable<string> {
+    return this.localStorageService.getItem(ConfigService.localStorage.token_expires_in);
+  }
+
+
+  setUser(user: any, real: boolean = false): Observable<UserModel> {
+    if (real) {
+      return this.localStorageService.setItem('auth.user', user)
+        .pipe(
+          a => this.localStorageService.setItem('auth.user_real', user),
+        );
+    }
+
+    return this.localStorageService.setItem('auth.user', user);
+  }
+
+  getUser(real: boolean = false): Observable<UserModel> {
+    if (real) {
+      return this.localStorageService.getItem('auth.user_real');
+    }
+    return this.localStorageService.getItem('auth.user');
+  }
+
+  setProducts(products: any): Observable<UserModel> {
+    return this.localStorageService.setItem('products', products);
+  }
+
+  getProducts(): Observable<any> {
+    return this.localStorageService.getItem('products');
+  }
+
+  setRoles(roles: Array<string>, real: boolean = false): Observable<Array<string>> {
+    if (real) {
+      return this.localStorageService.setItem('auth.roles', roles)
+        .pipe(
+          a => this.localStorageService.setItem('auth.roles_real', roles),
+        );
+    }
+
+    return this.localStorageService.setItem('auth.roles', roles);
+  }
+
+  /**
+   * jangan gunakan ini selain pages.component.ts / header
+   * @param role
+   * @param real
+   */
+  _checkRole(role: string, real: boolean = false): Observable<boolean> {
+    if (real) {
+      return this.localStorageService.getItem('auth.roles_real')
+        .pipe(
+          map((roles: Array<string>) => {
+            const regex = new RegExp(roles.join('|'), 'i');
+            return regex.test(role);
+          }),
+        );
+    }
+    return this.localStorageService.getItem('auth.roles')
+      .pipe(
+        map((roles: Array<string>) => {
+          // Eko : Menghindari error di sisi front end untuk meningkatkan load page
+          if (roles !== null) {
+            this._setUserRole(roles);
+
+            const regex = new RegExp(roles.join('|'), 'i');
+            return regex.test(role);
+          } else {
+            roles = null;
+            this._setUserRole(roles);
+
+            const regex = new RegExp(roles.join('|'), 'i');
+            return regex.test(role);
+          }
+        }),
+      );
+  }
+
+  private _setUserRole(roles: Array<string>) {
+    if (roles !== null) {
+      this.userRole = Object.assign({},
+        ...roles.map(role => ({
+          [role]: true,
+        })),
+      );
+    }
+  }
+
+  _setUserPermission(isSuperAdmin: boolean, permissions: any) {
+    if (isSuperAdmin) {
+      for (const permission of permissions) {
+        this.userPermission[permission.permission_name] = true;
+      }
+    } else {
+      for (const permission in permissions) {
+        if (permission && permissions[permission] === true) {
+          this.userPermission[permission] = true;
+        }
+      }
+    }
+  }
+
+  async setRolesAndPermissions(rolesAndPermissions: Array<any>): Promise<any> {
+    return this.localStorageService.setItem('auth.roles_permissions', rolesAndPermissions).toPromise();
+  }
+
+  async checkUserHasRoles(roles: Array<string>, logical: 'or' | 'and' = 'or'): Promise<boolean> {
+    const isSuperAdmin = await this.userIsSuperAdmin;
+    if (isSuperAdmin) {
+      return true;
+    }
+
+    return this.localStorageService
+      .getItem('auth.roles_permissions')
+      .pipe(
+        map((rolesPermissions: Array<any>) => {
+          if (logical === 'or') {
+            return rolesPermissions.some(i => roles.includes(i.role_name));
+          }
+
+          return rolesPermissions.every(i => roles.includes(i.role_name));
+        }),
+      )
+      .toPromise();
+  }
+
+  async checkUserHasPermissions(permissions: Array<string>, logical: 'or' | 'and' = 'or'): Promise<boolean> {
+    const isSuperAdmin = await this.userIsSuperAdmin;
+    if (isSuperAdmin) {
+      return true;
+    }
+
+    return this.localStorageService
+      .getItem('auth.roles_permissions')
+      .pipe(
+        map((rolesPermissions: Array<any>) => {
+          if (logical === 'or') {
+            return rolesPermissions.some(i => permissions.includes(i.permission_name));
+          }
+
+          return rolesPermissions.every(i => permissions.includes(i.permission_name));
+        }),
+      )
+      .toPromise();
+  }
+
+  async getUserAccess(): Promise<Array<{ school_location_id, school_level_id }>> {
+    return this.localStorageService
+      .getItem('auth.roles_permissions')
+      .pipe(
+        map((rolesPermissions: Array<any>) => {
+          return this._uniqueUserAccess(rolesPermissions
+            .map(i => {
+              return {
+                school_location_id: i.school_location_id,
+                school_level_id: i.school_level_id,
+              };
+            }),
+          );
+        }),
+      )
+      .toPromise();
+  }
+
+  async filterItemsByUserAccess(items: Array<any>): Promise<Array<any>> {
+    if (items.length === 0) {
+      return [];
+    }
+
+    if (
+      !items[0].hasOwnProperty('school_location_id')
+      || !items[0].hasOwnProperty('school_level_id')
+    ) {
+      throw new Error(`object ga punya property school_location_id! ${JSON.stringify(items[0])}`);
+    }
+
+    if (await this.userIsSuperAdmin) {
+      return items;
+    }
+
+    const userAccess = await this.getUserAccess();
+    return items
+      .filter(i => {
+        return userAccess
+          .find(j => j.school_location_id === i.school_location_id
+            && j.school_level_id === i.school_level_id);
+      });
+  }
+
+  /**
+   * ambil list school_location_id & school_level_id dari role
+   * @param roles
+   * @param logical
+   */
+  async getUserAccessByRoles(roles: Array<string>, logical: 'or' | 'and' = 'or')
+    : Promise<{ [key: string]: Array<{ school_location_id, school_level_id }> }> {
+    return this.localStorageService
+      .getItem('auth.roles_permissions')
+      .pipe(
+        map((rolesPermissions: Array<any>) => {
+
+          return Object.assign({},
+            ...roles.map(role => ({
+                [role]: this._uniqueUserAccess(rolesPermissions
+                  .filter(i => i.role_name === role)
+                  .map(i => {
+                    return {
+                      school_location_id: i.school_location_id,
+                      school_level_id: i.school_level_id,
+                    };
+                  })),
+              }),
+            ));
+        }),
+      )
+      .toPromise();
+  }
+
+  setSokratesMultitenantData(data: any): Observable<any> {
+    return this.localStorageService.setItem('sokrates_multitenant', data);
+  }
+
+  getSokratesMultitenantData(): Observable<any> {
+    return this.localStorageService.getItem('sokrates_multitenant');
+  }
+
+  captcha(): Observable<any> {
+    const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/captcha`);
+    return this.http.get<any>(url);
+  }
+
+  login(data: any): Observable<any> {
+    const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/login`);
+    return this.http.post<any>(url, data);
+  }
+
+  registerPpdb(data: any): Observable<any> {
+    const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/register/ppdb`);
+    return this.http.post<any>(url, data);
+  }
+
+
+  loginByToken(): Observable<any> {
+    return this.apiService.post(this.service, `${this.urlAuthV1}/login/token`);
+  }
+
+
+  switchAccount(data: any): Observable<any> {
+    const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/switch-account`);
+    return this.getToken(true)
+      .pipe(
+        switchMap(token => {
+
+          if (!token) {
+            return new BehaviorSubject<boolean>(false);
+          }
+
+          return this.http.post<any>(url, data, {
+            headers: new HttpHeaders({
+              'Authorization': 'Bearer ' + token,
+            }),
+          });
+        }),
+      );
+  }
+
+  loginSelect(data: any, real: boolean = false): Observable<any> {
+
+    // set student_ids string jadi array
+    if (typeof data.user?.student_ids === 'string') {
+      data.user.student_ids = data.user?.student_ids.split(';').map(i => +i);
+    }
+
+    return from(
+      new Promise(async (resolve) => {
+
+        // set auth data
+        await this.setToken(data.token, real).toPromise();
+        await this.setUser(data.user, real).toPromise();
+        await this.setRoles(data.roles, real);
+        await this.setProducts(data.products);
+        this.userIsSuperAdmin = this._checkRole(ROLE.superadmin).toPromise();
+
+        // set others data
+        await this.setSokratesMultitenantData(data.sokrates_multitenant).toPromise();
+
+        resolve(true);
+      }),
+    );
+  }
+
+  check(): Observable<any> {
+    const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/me`);
+
+    return this.getToken()
+      .pipe(
+        switchMap(token => {
+
+          if (!token) {
+            return new BehaviorSubject<boolean>(false);
+          }
+
+          return this.http.get<any>(url, {
+            headers: new HttpHeaders({
+              'Authorization': 'Bearer ' + token,
+            }),
+          });
+        }),
+      );
+  }
+
+  refresh(): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, `${this.urlAuthV1}/refresh`);
+  }
+
+
+  logout() {
+    this.localStorageService.clear();
+    window.location.reload();
+  }
+
+  interceptAutoLogin() {
+    this.route.queryParams
+      .subscribe(
+        res => {
+          if (res.token) {
+
+            this.loadingFull.next(true);
+            this
+              .setToken({
+                token: res.token,
+                expires_in: null,
+              }, true)
+              .pipe(
+                switchMap(
+                  () => this.loginByToken(),
+                ),
+              )
+              .subscribe(res2 => {
+                if (res2.status) {
+                  this.loginSelect(res2.data, true)
+                    .subscribe(() => {
+                      if (res.redirect_to) {
+                        this.router.navigate([res.redirect_to]);
+                      } else {
+                        this.router.navigate(['/pages']);
+                      }
+                    });
+                } else {
+                  this.loadingFull.next(false);
+                }
+              }, err2 => {
+                this.loadingFull.next(false);
+              });
+          }
+        },
+      );
+  }
+
+  getUsers(params: any, real: boolean = false): Observable<ApiModel<UserModel[]>> {
+    return this.apiService.get(this.service, `${this.urlAuthV1}/users`, params, true, real);
+  }
+
+  getUserDetail(id: number): Observable<ApiModel<UserModel>> {
+    return this.apiService.get(this.service, `${this.urlAuthV1}/users/${id}`);
+  }
+
+  createUser(role: RoleModel): Observable<ApiModel<UserModel>> {
+    return this.apiService.post(this.service, `${this.urlAuthV1}/users`, role);
+  }
+
+  getRoles(params: any, real: boolean = false): Observable<ApiModel<RoleModel[]>> {
+    return this.apiService.get(this.service, `${this.urlAuthV1}/roles`, params, true, real);
+  }
+
+  getRole(id: number): Observable<ApiModel<RoleModel>> {
+    return this.apiService.get(this.service, `${this.urlAuthV1}/roles/${id}`);
+  }
+
+  createRole(role: RoleModel): Observable<ApiModel<RoleModel>> {
+    return this.apiService.post(this.service, `${this.urlAuthV1}/roles`, role);
+  }
+
+  updateRole(role: RoleModel): Observable<ApiModel<RoleModel>> {
+    return this.apiService.patch(this.service, `${this.urlAuthV1}/roles/${role.role_id}`, role);
+  }
+
+  deleteRole(id: number): Observable<ApiModel<RoleModel>> {
+    return this.apiService.delete(this.service, `${this.urlAuthV1}/roles/${id}`);
+  }
+
+  accountCheckEmail(email: string): Observable<ApiModel<boolean>> {
+    return this.apiService.get(this.service, `${this.urlAuthV1}/account/check/email`, {
+      email,
+    });
+  }
+
+  accountCheckUsername(username: string): Observable<ApiModel<boolean>> {
+    return this.apiService.get(this.service, `${this.urlAuthV1}/account/check/username`, {
+      username,
+    });
+  }
+
+  accountProfileGet(): Observable<ApiModel<UserModel>> {
+    return this.apiService.get(this.service, `${this.urlAuthV1}/account/profile`);
+  }
+
+  accountProfileUpdate(user: UserModel): Observable<ApiModel<UserModel>> {
+    return this.apiService.post(this.service, `${this.urlAuthV1}/account/profile`, user);
+  }
+
+  changePassword(param: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `${this.urlAuthV1}/account/change-password`, param);
+  }
+
+  userPermissionGet(): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, `${this.urlAuthV1}/user-permissions`);
+  }
+
+  userRolesAndPermissionGet(): Observable<ApiModel<UserModel[]>> {
+    return this.apiService.get(this.service, `${this.urlAuthV1}/user-roles-permissions`);
+  }
+
+  permissionAll(): Observable<ApiModel<Array<string>>> {
+    return this.apiService.get(this.service, `${this.urlAuthV1}/permissions`);
+  }
+
+  rolePermissionGet(roleId: number): Observable<ApiModel<Array<any>>> {
+    return this.apiService.get(this.service, `${this.urlAuthV1}/roles/${roleId}/permissions`);
+  }
+
+  rolePermissionUpdate(roleId: number, data: any): Observable<ApiModel<Array<string>>> {
+    return this.apiService.patch(this.service, `${this.urlAuthV1}/roles/${roleId}/permissions`, data);
+  }
+
+  userRoleGet(userId: number): Observable<ApiModel<Array<RoleModel>>> {
+    return this.apiService.get(this.service, `${this.urlAuthV1}/users/${userId}/roles`);
+  }
+
+  userRoleUpdate(userId: number, data: any): Observable<ApiModel<Array<RoleModel>>> {
+    return this.apiService.patch(this.service, `${this.urlAuthV1}/users/${userId}/roles`, data);
+  }
+
+  userMaximumUsername(): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `${this.urlAuthV1}/users/username/maximum`);
+  }
+
+  roleList(): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, `${this.urlAuthV1}/get-role-list`);
+  }
+  userList(roleId: number, schoolId: number): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, `${this.urlAuthV1}/get-user-list/${roleId}/${schoolId}`);
+  }
+
+  getUsersForLibrary(userId: number): Observable<ApiModel<Array<any>>> {
+    return this.apiService.get(this.service, `${this.urlAuthV1}/user-list-library?user_id=${userId}`);
+  }
+
+  getLibraryRoles(): Observable<ApiModel<Array<any>>> {
+    return this.apiService.get(this.service, `${this.urlAuthV1}/role-list-library`);
+  }
+
+  // MANAGEMENT
+  resetPassword(params: any): Observable<ApiModel<any>> {
+    return this.apiService.patch(this.service, `${this.urlAuthV1}/managements/reset-password`, params);
+  }
+}

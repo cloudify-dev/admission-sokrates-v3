@@ -1,0 +1,283 @@
+<nb-card *ngIf="authService.userPermission[permissions.view]">
+  <nb-card-body [formGroup]="paramForm">
+    <div class="row">
+      <div class="col-9">
+        <button
+          *ngIf="authService.userPermission[permissions.input]"
+          nbButton
+          routerLink="./input"
+          size="medium"
+          status="success">{{'other.menu_admission.test_score.input_score' | translate}}</button>
+        <button
+          (click)="onUpload()"
+          *ngIf="authService.userPermission[permissions.input]"
+          class="ml-2"
+          nbButton
+          size="medium"
+          status="success">{{'other.menu_admission.test_score.upload_score' | translate}}</button>
+      </div>
+      <div class="col-3">
+        <nb-form-field class="align-self-lg-end">
+          <input type="text"
+                 fullWidth
+                 nbInput
+                 [formControl]="search"
+                 placeholder="{{'other.menu_admission.batch.list.search' | translate}}">
+          <button nbSuffix nbButton ghost>
+            <nb-icon [icon]="'search-outline'"
+                     pack="eva"
+                     [attr.aria-label]="'search data  '">
+            </nb-icon>
+          </button>
+        </nb-form-field>
+      </div>
+    </div>
+
+    <div class="col-md-12 mt-3">
+      <div class="row">
+        <div class="col-md-3 mb-3 pl-0">
+          <skr-select-academic-year
+            [academicYearOnly]="true"
+            (academicYearChanged)="onChangeAcademicYear($event)">
+          </skr-select-academic-year>
+        </div>
+
+        <div class="col-md-3 mb-3 pl-0">
+          <skr-select-school-level-and-location-filtered
+            [isDisabled]="!paramForm.get('academic_year').value"
+            [academicYear]="paramForm.get('academic_year').value"
+            [usingLocalStorage]="false"
+            (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)">
+          </skr-select-school-level-and-location-filtered>
+        </div>
+
+        <div class="col-md-3 mb-3 pl-0">
+          <skr-select-batch
+            (batchChanged)="onChangeBatch($event)"
+            [academicYear]="paramForm.get('academic_year').value"
+            [isDisabled]="!paramForm.get('school_level_id').value"
+            [schoolLevelId]="paramForm.get('school_level_id').value"
+            [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
+            [schoolLocationId]="paramForm.get('school_location_id').value">
+          </skr-select-batch>
+        </div>
+
+        <div class="col-md-3 mb-3 pl-0">
+          <ng-select formControlName="status_label"
+                     placeholder="{{'other.menu_admission.test_score.all_status' | translate}}"
+                     (change)="onChangeStatus($event)"
+                     [items]="status">
+          </ng-select>
+        </div>
+      </div>
+    </div>
+
+        <div *ngIf="!paramForm.get('batch_id').value" class="row">
+          <div class="col-md-12">
+            <nb-alert status="warning">
+              <div>
+                <nb-icon icon="alert-triangle" pack="eva" style="font-size: 1em;"></nb-icon>
+                <span>&nbsp; Please Select Batch!</span>
+              </div>
+            </nb-alert>
+          </div>
+        </div>
+
+    <div *ngIf="paramForm.controls['batch_id'].value" class="row mt-3">
+      <div class="col-md-12">
+        <ngx-datatable
+          #testScoreList
+          class="material expandable"
+          [rows]="rows"
+          columnMode="force"
+          [loadingIndicator]="loading.table"
+          [headerHeight]="40"
+          [scrollbarV]="true"
+          [footerHeight]="30"
+          [rowHeight]="50"
+          [externalPaging]="true"
+          [externalSorting]="true"
+          [sortType]="sortType.multi"
+          (page)="setPage($event)"
+          (sort)="setPageSort($event)"
+          [count]="pageParam.total_elements"
+          [sorts]="this.pageParam.sorts">
+
+          Column Templates
+          <ngx-datatable-column
+            [resizeable]="false"
+            [sortable]="false"
+            [draggable]="false"
+            [canAutoResize]="false" *skrColumnHideDesktop>
+            <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>
+              <a
+                [class.datatable-icon-right]="!expanded"
+                [class.datatable-icon-down]="expanded"
+                title="Expand/Collapse Row"
+                (click)="toggleExpandRow(row)"
+                class="desktop-hidden cursor-pointer">
+              </a>
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column name="{{'other.menu_admission.test_score.school_name' | translate}}"
+                                prop="school_name"
+                                [flexGrow]="1"
+                                sortable="true"
+                                width="300"
+                                canAutoResize="true">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column name="{{'other.menu_admission.test_score.school_level' | translate}}"
+                                prop="school_level_name"
+                                [flexGrow]="1"
+                                sortable="true"
+                                width="300"
+                                canAutoResize="true">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column name="{{'other.menu_admission.test_score.student_name' | translate}}"
+                                prop="candidate_name"
+                                [flexGrow]="1"
+                                sortable="true"
+                                width="300"
+                                canAutoResize="true">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{value}}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column name="{{'main.action' | translate}}"
+                                prop="test_score_id"
+                                [flexGrow]="1"
+                                width="150"
+                                [sortable]="false"
+                                canAutoResize="true">
+            <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+              <div>
+                <button (click)="onClickDetail(row)" class="mr-2" nbButton size="small" status="info">
+                  Detail
+                </button>
+              </div>
+            </ng-template>
+          </ngx-datatable-column>
+
+        </ngx-datatable>
+      </div>
+    </div>
+
+  </nb-card-body>
+</nb-card>
+
+<ng-template #modalViewDetail
+             let-c="close"
+             let-d="dismiss">
+  <div [nbSpinner]="loading.view" class="modal-content" nbSpinnerSize="giant">
+    <div class="modal-header">
+      <h6>
+        {{ 'Test Score Detail' | translate }}
+      </h6>
+      <button (click)="d('dismiss')" aria-label="Close" class="close" type="button">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="row form-group">
+            <div class="col-md-6">
+              <small>{{'other.menu_admission.test_score.form_number' | translate}}</small>
+            </div>
+            <div class="col-md-6">
+              <small class="font-weight-bold">{{ row ? row.form_number : null }}</small>
+            </div>
+          </div>
+          <div class="row form-group">
+            <div class="col-md-6">
+              <small>{{'other.menu_admission.test_score.student_name' | translate}}</small>
+            </div>
+            <div class="col-md-6">
+              <small class="font-weight-bold">{{ row ? row.candidate_name : null }}</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row form-group">
+            <div class="col-md-6">
+              <small>{{'other.menu_admission.test_score.gender' | translate}}</small>
+            </div>
+            <div class="col-md-6">
+              <small class="font-weight-bold">{{ row ? row.gender : null }}</small>
+            </div>
+          </div>
+          <div class="row form-group">
+            <div class="col-md-6">
+              <small>{{'other.menu_admission.test_score.dob' | translate}}</small>
+            </div>
+            <div class="col-md-6">
+              <small class="font-weight-bold">{{ row ? (row.date_of_birth | date:'fullDate') : null }}</small>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row mt-3 p-md-3">
+        <div class="table-responsive">
+          <table class="table table-bordered">
+            <thead class="table-dark">
+            <tr class="text-center bg-dark text-white font-weight-bold">
+              <th>{{'menu.admission.test_criteria' | translate}}</th>
+              <th>{{'other.menu_admission.test_score.min_score' | translate}}</th>
+              <th>{{'other.menu_admission.test_score.test_assessment' | translate}}</th>
+              <th>{{'other.menu_admission.test_score.test_date' | translate}}</th>
+              <th>{{'other.menu_admission.test_score.score' | translate}}</th>
+              <th>{{'other.menu_admission.test_score.result' | translate}}</th>
+            </tr>
+            </thead>
+            <tbody *ngIf="row" class="text-center">
+            <tr *ngFor="let criteria of row.criterias">
+              <td class="align-middle">{{ criteria.criteria_name }}</td>
+              <td class="align-middle">{{ criteria.criteria_min_score }}</td>
+              <td>
+                <ng-container *ngFor="let assessment of criteria.assessments">
+                  <div class="border p-md-1">{{ assessment.assessment_name }}</div>
+                </ng-container>
+              </td>
+              <td >
+                <ng-container *ngFor="let assessment of criteria.assessments">
+                  <div class="border p-md-1">{{ assessment.test_date | date:'d LLLL yyyy' }}, {{ assessment.start_time }} - {{ assessment.end_time }}</div>
+                </ng-container>
+              </td>
+              <td>
+                <ng-container *ngFor="let assessment of criteria.assessments">
+                  <div class="border p-md-1">{{ assessment.test_score }}</div>
+                </ng-container>
+              </td>
+              <td class="align-middle">
+                <span class="font-weight-bold {{ !criteria.test_result ? 'text-danger' : 'text-success'}}">{{ !criteria.test_result ? 'NOT PASS' : 'PASS'}}</span>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="d-flex justify-content-end align-items-end">
+        <button
+          (click)="d('dismiss')"
+          nbButton
+          size="small"
+          status="danger" >
+          {{'main.close' | translate}}
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+

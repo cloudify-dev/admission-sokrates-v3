@@ -1,0 +1,29 @@
+export interface TeacherSubjectModel {
+  teacher_subject_id?: number;
+  staff_id?: number;
+  subject_id?: number;
+  class_id?: number;
+  mandatory_teacher?: boolean;
+  total?: number;
+  academic_calendar_id?: number;
+  academic_year?: string;
+  period_id?: number;
+  period_ids?: Array<number>;
+  period_name?: string;
+  school_level_id?: number;
+  school_level_name?: string;
+  pathway_id?: number;
+  pathway_name?: string;
+  school_level_relation_id?: number;
+  order_number?: number;
+  school_location_id?: number;
+  school_short_name?: string;
+  year_level_id?: number;
+  year_level_name?: string;
+  class_name: string;
+  staff_name?: string;
+  subject_name?: string;
+  period_shortname?: string;
+  group_name?: string;
+  staffs?: any;
+}

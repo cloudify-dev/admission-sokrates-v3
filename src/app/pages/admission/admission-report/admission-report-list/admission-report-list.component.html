@@ -1,0 +1,405 @@
+<nb-card *ngIf="auth.userPermission[permissions.view]">
+  <nb-card-body>
+    <div class="row">
+      <div class="col-3">
+        <skr-select-academic-year
+          [academicYearOnly]="true"
+          (academicYearChanged)="onChangeAcademicYear($event)">
+        </skr-select-academic-year>
+      </div>
+
+      <div class="col-3">
+        <skr-select-school-level-and-location-filtered
+          [academicYear]="paramForm.value.academic_year"
+          [usingLocalStorage]="false"
+          [isDisabled]="!paramForm.value.academic_year"
+          (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)">
+        </skr-select-school-level-and-location-filtered>
+      </div>
+    </div>
+
+    <nb-alert *ngIf="!paramForm.controls['academic_year'].value"
+              [textContent]="'other.menu_admission.admission_report.academic_year_validation' | translate"
+              class="mt-3"
+              status="warning">
+    </nb-alert>
+
+    <ng-container *ngIf="paramForm.controls['academic_year'].value">
+
+      <skr-status-loading [show]="loading.report" class="mt-3"></skr-status-loading>
+
+      <ng-container *ngIf="!loading.report">
+        <div class="row mt-3">
+          <div class="col-md-9">
+            <button (click)="onClickViewCandidates(modalViewCandidates)" nbButton size="medium" status="info">
+              {{'other.menu_admission.report.list.view_candidates' | translate}}
+            </button>
+            <button (click)="openModal()" class="ml-2" nbButton
+                    size="medium"
+                    status="success">{{'other.menu_admission.report.list.export_to_excel' | translate}}</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-12">
+            <div class="row mb-3">
+
+              <div class="col-md-6 mb-3" >
+                <div class="card">
+                  <div class="card-body">
+                    <h5 class="card-title">{{'other.menu_admission.report.list.category' | translate}}</h5>
+                    <div class="d-flex justify-content-center align-items-center" id="chart-category">
+                      <h6 *ngIf="reportData.categories.length === 0">{{'other.menu_admission.admission_report.no_data' | translate}}</h6>
+                      <apx-chart
+                        *ngIf="reportData.categories.length > 0"
+                        [chart]="categoryChartOptions.chart"
+                        [labels]="categoryChartOptions.labels"
+                        [responsive]="categoryChartOptions.responsive"
+                        [series]="categoryChartOptions.series"
+                      ></apx-chart>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-6 mb-3">
+                <div class="card">
+                  <div class="card-body">
+                    <h5 class="card-title">{{'other.menu_admission.report.list.gender' | translate}}</h5>
+                    <div class="d-flex justify-content-center" id="chart-gender">
+                      <h6 *ngIf="reportData.genders.length === 0">{{'other.menu_admission.admission_report.no_data' | translate}}</h6>
+                      <apx-chart
+                        *ngIf="reportData.genders.length > 0"
+                        [chart]="genderChartOptions.chart"
+                        [labels]="genderChartOptions.labels"
+                        [responsive]="genderChartOptions.responsive"
+                        [series]="genderChartOptions.series"
+                      ></apx-chart>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="card">
+                  <div class="card-body">
+                    <h5 class="card-title">{{'other.menu_admission.report.list.school_origin' | translate}}</h5>
+                    <div class="d-flex justify-content-center" id="chart-school-origin">
+                      <h6 *ngIf="reportData.origin_schools.length === 0">{{'other.menu_admission.admission_report.no_data' | translate}}</h6>
+                      <apx-chart
+                        *ngIf="reportData.origin_schools.length > 0"
+                        [chart]="originSchoolChartOptions.chart"
+                        [labels]="originSchoolChartOptions.labels"
+                        [responsive]="originSchoolChartOptions.responsive"
+                        [series]="originSchoolChartOptions.series"
+                      ></apx-chart>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-6" >
+                <div class="card">
+                  <div class="card-body">
+                    <h5 class="card-title">{{'other.menu_admission.report.list.year_level' | translate}}</h5>
+                    <div class="d-flex justify-content-center" id="chart-year-level">
+                      <h6 *ngIf="reportData.year_levels.length === 0">{{'other.menu_admission.admission_report.no_data' | translate}}</h6>
+                      <apx-chart
+                        *ngIf="reportData.year_levels.length > 0"
+                        [chart]="yearLevelChartOptions.chart"
+                        [labels]="yearLevelChartOptions.labels"
+                        [responsive]="yearLevelChartOptions.responsive"
+                        [series]="yearLevelChartOptions.series"
+                      ></apx-chart>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <div class="card card-stats">
+                  <div class="card-body">
+                    <div class="row">
+                      <div class="col-md-6">
+                        <div>
+                          <h4 class="card-title">{{'other.menu_admission.report.list.registration_payment' | translate}}</h4>
+                          <nb-icon [icon]="'credit-card-outline'"
+                                   class="payment"
+                                   pack="eva"
+                                   status="success">
+                          </nb-icon>
+                        </div>
+                      </div>
+                      <div class="col-md-6 text-right">
+                        <div class="numbers">
+                          <p class="card-category">{{'other.menu_admission.report.list.paid' | translate}} ({{ reportData.registration_payments ? reportData.registration_payments.paid : 0 }}/{{ reportData.registration_payments ? reportData.registration_payments.total : 0 }})</p>
+                          <p class="card-title">Rp {{ reportData.registration_payments ? (reportData.registration_payments.total_payments | number) : 0 }}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="card card-stats">
+                  <div class="card-body">
+                    <div class="row">
+                      <div class="col-md-6">
+                        <div>
+                          <h4 class="card-title">{{'other.menu_admission.report.list.final_payment' | translate}}</h4>
+                          <nb-icon [icon]="'credit-card-outline'"
+                                   class="payment"
+                                   pack="eva"
+                                   status="success">
+                          </nb-icon>
+                        </div>
+                      </div>
+                      <div class="col-md-6 text-right">
+                        <div class="numbers">
+                          <p class="card-category">{{'other.menu_admission.report.list.paid' | translate}} ({{ reportData.final_payments ? reportData.final_payments.paid : 0 }}/{{ reportData.final_payments ? reportData.final_payments.total : 0 }}) </p>
+                          <p class="card-title">Rp {{ reportData.final_payments ? (reportData.final_payments.total_payments | number) : 0 }}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </ng-container>
+
+  </nb-card-body>
+</nb-card>
+
+<ng-template #modalViewCandidates
+             let-value="value">
+  <nb-card class="card-view-candidates"
+           nbSpinnerSize="large"
+           nbSpinnerStatus="primary"
+           [nbSpinner]="loading.table > 0">
+
+    <nb-card-header>
+      <h5 class="font-weight-bold">
+        {{'other.menu_admission.report.list.candidate_list' | translate}}
+      </h5>
+    </nb-card-header>
+
+    <nb-card-body>
+
+      <div class="d-flex justify-content-end mb-3">
+        <div class="col-3 text-right">
+          <nb-form-field>
+            <input type="text"
+                   fullWidth
+                   nbInput
+                   [formControl]="search"
+                   placeholder="{{'other.menu_admission.batch.list.search' | translate}}">
+            <button nbSuffix nbButton ghost>
+              <nb-icon [icon]="'search-outline'"
+                       pack="eva"
+                       [attr.aria-label]="'search data  '">
+              </nb-icon>
+            </button>
+          </nb-form-field>
+        </div>
+      </div>
+
+      <ngx-datatable
+        #tableCandidateList
+        [rows]="rows"
+        (page)="setPage($event)"
+        (sort)="setPageSort($event)"
+        [headerHeight]="40"
+        [scrollbarV]="true"
+        [count]="pageParam.total_elements"
+        [externalSorting]="true"
+        [footerHeight]="30"
+        [externalPaging]="true"
+        [loadingIndicator]="loading.table > 0"
+        [rowHeight]="100"
+        [scrollbarH]="true"
+        [sortType]="sortType.multi"
+        [sorts]="this.pageParam.sorts"
+        columnMode="force">
+
+        Column Templates
+        <ngx-datatable-column
+          [resizeable]="false"
+          [sortable]="false"
+          [draggable]="false"
+          [canAutoResize]="false" *skrColumnHideDesktop>
+          <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>
+            <a
+              [class.datatable-icon-right]="!expanded"
+              [class.datatable-icon-down]="expanded"
+              title="Expand/Collapse Row"
+              (click)="toggleExpandRow(row)"
+              class="desktop-hidden cursor-pointer">
+            </a>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column
+          name="{{'other.menu_admission.report.list.school_level' | translate}}"
+          prop="school_level_name"
+          [flexGrow]="1"
+          sortable="false"
+          width="250"
+          canAutoResize="true">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{ value }}
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column
+          name="{{'other.menu_admission.report.list.username' | translate}}"
+          prop="username"
+          [flexGrow]="1"
+          sortable="true"
+          width="250"
+          canAutoResize="true">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{ value }}
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column
+          name="{{'other.menu_admission.report.list.candidate_name' | translate}}"
+          prop="candidate_name"
+          [flexGrow]="1"
+          sortable="true"
+          width="250"
+          canAutoResize="true">
+          <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+            <a (click)="onRedirectToCandidateDetail(row)" class="cursor-pointer font-weight-bold">
+              {{ value || '-' }}
+            </a>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column
+          name="{{'other.menu_admission.report.list.gender' | translate}}"
+          prop="gender"
+          [flexGrow]="1"
+          sortable="true"
+          width="250"
+          canAutoResize="true">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <span>{{ value }}</span>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column
+          name="{{'other.menu_admission.report.list.date_of_birth' | translate}}"
+          prop="date_of_birth"
+          [flexGrow]="1"
+          sortable="true"
+          width="250"
+          canAutoResize="true">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <span>{{ value | date:'dd LLLL YYYY' }}</span>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column
+          name="{{'other.menu_admission.report.list.current_status' | translate}}"
+          prop="current_status"
+          [flexGrow]="1"
+          sortable="true"
+          width="250"
+          canAutoResize="true">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <span>{{ value }}</span>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column
+          name="{{'other.menu_admission.report.list.participant_category' | translate}}"
+          prop="participant_category"
+          [flexGrow]="1"
+          sortable="true"
+          width="250"
+          canAutoResize="true">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <span>{{ value }}</span>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column
+          name="{{'other.menu_admission.report.list.school_origin' | translate}}"
+          prop="origin_school"
+          [flexGrow]="1"
+          sortable="true"
+          width="250"
+          canAutoResize="true">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <span>{{ value }}</span>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column
+          name="{{'other.menu_admission.report.list.year_level' | translate}}"
+          prop="year_level_name"
+          [flexGrow]="1"
+          sortable="true"
+          width="250"
+          canAutoResize="true">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <span>{{ value }}</span>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column
+          name="{{'other.menu_admission.report.list.form_number' | translate}}"
+          prop="form_number"
+          [flexGrow]="1"
+          sortable="true"
+          width="250"
+          canAutoResize="true">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <span>{{ value }}</span>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column
+          name="{{'other.menu_admission.report.list.registration_date' | translate}}"
+          prop="created_at"
+          [flexGrow]="1"
+          sortable="true"
+          width="250"
+          canAutoResize="true">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <span>{{ value | date:'dd LLLL YYYY' }}</span>
+          </ng-template>
+        </ngx-datatable-column>
+
+      </ngx-datatable>
+    </nb-card-body>
+
+    <nb-card-footer>
+      <div class="d-flex justify-content-end align-items-end">
+        <button (click)="onCloseViewCandidates()" nbButton status="danger">
+          {{'other.menu_admission.batch.list.close' | translate}}
+        </button>
+      </div>
+    </nb-card-footer>
+
+  </nb-card>
+</ng-template>
+
+<skr-admission-candidate-export-excel
+  (close)="closeModal($event)"
+  [academicYear]="paramForm.controls['academic_year'].value"
+  [open]="open"
+  [schoolLevelId]="paramForm.controls['school_level_id'].value"
+  [schoolLevelName]="paramForm.controls['school_level_name'].value"
+  [schoolLocationId]="paramForm.controls['school_location_id'].value"
+  [schoolLocationName]="paramForm.controls['school_location_name'].value"
+  step="Report">
+
+</skr-admission-candidate-export-excel>

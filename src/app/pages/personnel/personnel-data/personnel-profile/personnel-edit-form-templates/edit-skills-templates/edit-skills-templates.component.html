@@ -1,0 +1,118 @@
+<nb-alert *ngIf="error"
+          status="danger"
+          [closable]="false"
+          [textContent]="error">
+</nb-alert>
+
+<nb-card>
+  <nb-card-body>
+    <form #editSkillForm="ngForm" class="row" [formGroup]="personnelSkills">
+      <div class="col-md-6">
+        <fieldset [disabled]="isLoading">
+          <div *ngFor="let item of personnelSkills.controls; let i=index">
+            <div [formGroupName]="i">
+              <div class="form-group">
+                <label class="label"><u>{{'menu.personnel.personnel_skill_information' | translate}} - {{i+1}}</u></label>
+              </div>
+
+              <div class="form-group">
+                <input
+                  type="hidden" nbInput fullWidth fieldSize="medium"
+                  name="skill-id"
+                  id="skill-id"
+                  formControlName="staff_skill_id">
+              </div>
+
+              <div class="form-group">
+                <label for="certification-training" class="label">{{'menu.personnel.certification_training' | translate}}</label>
+                <input
+                  type="text" nbInput fullWidth fieldSize="medium" placeholder="{{'menu.personnel.certification_training' | translate}}"
+                  name="certification-training"
+                  id="certification-training"
+                  required
+                  formControlName="certification_training">
+              </div>
+
+              <div class="form-group">
+                <label class="label">{{'menu.personnel.institution_vendor' | translate}}</label>
+                <input
+                  type="text" nbInput fullWidth fieldSize="medium" placeholder="{{'menu.personnel.institution_vendor' | translate}}"
+                  name="institution_vendor"
+                  id="institution_vendor"
+                  required
+                  formControlName="institution_vendor">
+              </div>
+
+              <div class="form-group">
+                <label class="label">{{'menu.personnel.learning_period' | translate}}</label>
+              </div>
+
+              <div class="d-flex justify-content-between">
+                <div class="col-md-5 p-0">
+                  <div class="form-group">
+                    <input  nbInput
+                            fullWidth
+                            placeholder="{{'menu.personnel.learning_period_from' | translate}}"
+                            [nbDatepicker]="learningPeriodFromPicker"
+                            id="learning-period-from"
+                            autocomplete="off"
+                            (keydown)="false"
+                            fieldSize="medium"
+                            formControlName="learning_period_from">
+                    <nb-datepicker #learningPeriodFromPicker format="MMM dd, yyyy" (change)="onChangePeriodFrom($event, i)"></nb-datepicker>
+                  </div>
+                </div>
+
+                <div class="col-md-auto">
+                  <div class="form-group">
+                    <label for="learning-period-to" class="label">{{'menu.personnel.until' | translate}}</label>
+                  </div>
+                </div>
+
+                <div class="col-md-6 p-0 ml-3">
+                  <div class="form-group">
+                    <input  nbInput
+                            fullWidth
+                            placeholder="{{'menu.personnel.learning_period_to' | translate}}"
+                            [nbDatepicker]="learningPeriodToPicker"
+                            id="learning-period-to"
+                            autocomplete="off"
+                            (keydown)="false"
+                            fieldSize="medium"
+                            formControlName="learning_period_to">
+                    <nb-datepicker #learningPeriodToPicker format="MMM dd, yyyy" [min]="item.get('learning_period_from').value"(change)="onChangePeriodTo($event, i)"></nb-datepicker>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="description" class="label">{{'menu.personnel.description' | translate}}</label>
+                <textarea
+                  type="text" nbInput fullWidth fieldSize="medium" placeholder="{{'menu.personnel.description' | translate}}"
+                  name="description"
+                  id="description"
+                  required
+                  formControlName="description">
+                </textarea>
+              </div>
+
+              <button nbButton
+                      class="mr-3"
+                      type="button"
+                      (click)="onDelete(item.value)"
+                      status="danger">{{'menu.personnel.delete' | translate}}
+              </button>
+
+              <button nbButton
+                      [disabled]="isLoading || personnelSkills.invalid"
+                      nbSpinnerStatus="primary"
+                      status="primary"
+                      (click)="onSubmit(item, i)">{{'menu.personnel.save' | translate}}
+              </button>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+    </form>
+  </nb-card-body>
+</nb-card>

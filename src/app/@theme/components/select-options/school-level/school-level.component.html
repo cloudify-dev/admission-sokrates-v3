@@ -1,0 +1,13 @@
+<ng-select #selectSchoolLevel
+           [items]="items"
+           placeholder="{{all ? 'All' : 'Select' | translate}} {{ text == true ? 'School Level' : 'School Level' | translate }}"
+           [multiple]="multiple"
+           [(ngModel)]="selectedItem"
+           (change)="onChangeSelected()"
+           [disabled]="isDisabled"
+           bindLabel="school_level_name">
+  <ng-template let-item="item">
+    {{item.school_level_name || 'Unnamed group'}}
+  </ng-template>
+</ng-select>
+

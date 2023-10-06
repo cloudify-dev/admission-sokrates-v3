@@ -1,0 +1,156 @@
+<ng-container>
+  <nb-card>
+    <nb-card-body>
+
+      <nb-tabset *ngFor="let data of mboh" fullWidth>
+        <nb-tab tabTitle="{{data.student_name}}">
+
+          <div class="row">
+
+            <div class="col-md-6">
+              <div class="row mb-3">
+                <p class="col-sm-6 text-left">{{'other.online_registration.school_location' | translate}}</p>
+                <p class="font-weight-bold col-sm-6 text-left">{{data.school_location_name}}</p>
+              </div>
+
+              <div class="row mb-3">
+                <p class="col-sm-6 text-left">
+                  {{'other.online_registration.year_school_level' | translate}}
+                </p>
+                <p class="font-weight-bold col-sm-6 text-left">{{data.year_level_name}}-{{data.school_level_name}}</p>
+              </div>
+
+              <div class="row mb-3">
+                <p class="col-sm-6 text-left">
+                  {{'other.online_registration.academic_year' | translate}}
+                </p>
+                <p class="font-weight-bold col-sm-6 text-left">
+                  {{data.academic_year}}({{data.period_name}})</p>
+              </div>
+
+<!--              <div class="row mb-3">-->
+<!--                <p class="col-sm-6 text-left">-->
+<!--                  {{'other.online_registration.module_name' | translate}}-->
+<!--                </p>-->
+<!--                <p class="font-weight-bold col-sm-6 text-left" *ngIf="data.module_name">{{data.module_name}}</p>-->
+<!--                <p *ngIf="!data.module_name">-</p>-->
+<!--              </div>-->
+
+              <div class="row mb-3">
+                <p class="col-sm-6 text-left">
+                  {{'other.online_registration.period_start_date' | translate}}
+                </p>
+                <p *ngIf="data.date_start" class="font-weight-bold col-sm-6 text-left">{{data.date_start}}</p>
+                <p *ngIf="!data.date_start">-</p>
+              </div>
+
+              <div class="row mb-3">
+                <p class="col-sm-6 text-left">
+                  {{'other.online_registration.period_end_date' | translate}}
+                </p>
+                <p *ngIf="data.date_end" class="font-weight-bold col-sm-6 text-left">{{data.date_end}}</p>
+                <p *ngIf="!data.date_end">-</p>
+              </div>
+            </div>
+
+              <div class="col-md-6">
+              <div class="row mb-3">
+                <p class="col-sm-6 text-left">
+                  {{'other.online_registration.rule_description' | translate}}
+                </p>
+                <p *ngIf="data.rule_description" class="font-weight-bold col-sm-6 text-left">{{data.rule_description}}</p>
+                <p *ngIf="!data.rule_description">-</p>
+              </div>
+
+              <div class="row mb-3">
+                <p class="col-sm-6 text-left">
+                  {{'other.online_registration.extracurricular_selection' | translate}}
+                </p>
+                <p class="font-weight-bold col-sm-6 text-left">{{data.minimum_excul_selection}}- {{data.maximum_excul_selection}} Extracurricular</p>
+              </div>
+
+            </div>
+
+          </div>
+
+
+
+          <div *ngIf="data.online_regist.length === 0">
+            Please input period setup setting
+          </div>
+
+
+        <div *ngIf="data.online_regist.length !== 0">
+
+          <ngx-datatable
+            [rowHeight]="40"
+            [rows]="data.online_regist"
+            [scrollbarV]="true"
+            class="m-3"
+            rowHeight="40"
+          >
+
+            <ngx-datatable-column [flexGrow]="1" name="Extracurricular Name" prop="excul_id">
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{value}}
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column [flexGrow]="1" name="Extracurricular Schedule" prop="start_date">
+              <ng-template let-row = "row" let-value="value" ngx-datatable-cell-template>
+                <div *ngFor="let x of row.schedules">
+                  {{x.start_time}} - {{x.end_time}}
+                </div>
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column [flexGrow]="1" name="Extracurricular Date" prop="extracurricular_name">
+              <ng-template let-row ="row" let-value="value" ngx-datatable-cell-template>
+                {{row.start_date}} - {{row.end_date}}
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column [flexGrow]="1" name="Participant" prop="extracurricular_name">
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{value}}
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column [flexGrow]="1" name="Max Registration Date" prop="max_registration_date">
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{value}}
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column [flexGrow]="1" name="Extracurricular Fee" prop="total_fee">
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{value}}
+              </ng-template>
+            </ngx-datatable-column>
+
+
+            <ngx-datatable-column [flexGrow]="1" name="Action" prop="registration_status">
+              <ng-template let-row = "row" let-value="value" ngx-datatable-cell-template>
+                <span *ngIf="value.length !== 0"> REGISTERED </span>
+                <button (click)="regist(row.excul_id, data.student_id)" *ngIf="value.length === 0" nbButton status="success"> NOT REGISTERED </button>
+              </ng-template>
+            </ngx-datatable-column>
+
+
+          </ngx-datatable>
+
+        </div>
+
+
+        </nb-tab>
+      </nb-tabset>
+
+
+
+
+
+
+
+    </nb-card-body>
+  </nb-card>
+</ng-container>

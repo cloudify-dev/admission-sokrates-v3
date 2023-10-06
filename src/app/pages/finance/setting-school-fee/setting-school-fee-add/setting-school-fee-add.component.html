@@ -1,0 +1,351 @@
+<nb-alert *ngIf="error" [closable]="false" [textContent]="error" status="danger"> </nb-alert>
+
+<ng-container *ngIf="!error">
+  <nb-card>
+    <form [formGroup]="form">
+      <nb-card-body>
+        <div class="form-group">
+          <div class="col-md-6 form-group">
+            <label class="label">{{ 'menu.setting_school_fee.academic_year' | translate }} <span class="text-danger">*</span></label>
+            <skr-select-academic-year
+              (academicYearChanged)="onChangeSettingSchoolFee($event)"
+              [academicYearOnly] = "true"
+              [usingLocalStorage]="false"
+            ></skr-select-academic-year>
+          </div>
+          <div class="col-md-6 form-group">
+            <label class="label">{{ 'menu.setting_school_fee.school_level' | translate }} <span class="text-danger">*</span></label>
+            <skr-select-school-level-and-location-filtered
+              (schoolLevelAndLocationChanged)="onChangeSettingSchoolFee($event)"
+              [academicYear]="academicYear"
+              [usingLocalStorage]="false"
+              placeholder="Select School Level"
+            ></skr-select-school-level-and-location-filtered>
+          </div>
+          <div class="col-md-6 form-group">
+            <label class="label">{{ 'menu.setting_school_fee.fee_category' | translate }} <span class="text-danger">*</span></label>
+            <ng-select
+              [items]="fee_category"
+              [loading]="loading"
+              (change)="onChangeSettingSchoolFee($event)"
+              bindLabel="category_name"
+              bindValue="category_name"
+              id="fee-name"
+              placeholder="{{ 'menu.setting_school_fee.select_category' | translate }}"
+            >
+            </ng-select>
+          </div>
+
+          <div class="col-md-6 form-group">
+            <label class="label">{{ 'menu.setting_school_fee.name_of_payment' | translate }} <span class="text-danger">*</span></label>
+            <input (keyup)="onChangePaymentName($event)" class="form-control" fullWidth nbInput placeholder="{{ 'menu.setting_school_fee.input_name_of_payment' | translate }}" type="text" />
+          </div>
+
+          <div class="col-md-6 form-group">
+            <label class="label">{{ 'menu.setting_school_fee.fee_description' | translate }} <span class="text-danger">*</span></label>
+            <textarea
+              nbInput
+              (keyup)="onChangeFeeDescription($event)"
+              class="form-control"
+              placeholder="{{ 'menu.setting_school_fee.input_fee_description' | translate }}"
+              style="height: 100px"
+              fullWidth
+            ></textarea>
+          </div>
+
+          <label class="col-md-6 form-group label">{{ 'menu.setting_school_fee.payment_plan' | translate }} <span class="text-danger">*</span></label>
+          <nb-toggle (change)="onPeriodicToggle()" class="col-md-6 form-group mr-3" labelPosition="right">{{
+            periodicLabel
+          }}</nb-toggle>
+          <div *ngIf="isPeriodic">
+            <table class="ml-3 table table bordered" style="width: 80%">
+              <thead class="thead-dark">
+                <tr>
+                  <th>No.</th>
+                  <th>{{ 'menu.setting_school_fee.fee' | translate }}</th>
+                  <th>{{ 'menu.setting_school_fee.fee_name' | translate }}</th>
+                  <th>{{ 'menu.setting_school_fee.start_date' | translate }}</th>
+                  <th>{{ 'menu.setting_school_fee.end_date' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let row of feeRows">
+                  <td style="align-items: center; justify-content: center">
+                    <p style="margin: 0; text-align: center">{{ row.no }}</p>
+                  </td>
+                  <td>
+                    <input
+                      min="1"
+                      type="number"
+                      value="{{ row.fee }}"
+                      (keyup)="onChangePeriodicFee($event, row.no)"
+                      class="form-control"
+                      placeholder="{{ 'menu.setting_school_fee.fee' | translate }}"
+                    />
+                  </td>
+                  <td>
+                    <input
+                      (keyup)="onChangePeriodicName($event, row.no)"
+                      type="text"
+                      class="form-control"
+                      placeholder="{{ 'menu.setting_school_fee.fee_name' | translate }}"
+                      value="{{ row.name }}"
+                    />
+                  </td>
+                  <td>
+                    <input
+                      (change)="onChangePeriodicStartDate($event, row.no)"
+                      (keydown)="false"
+                      class="form-control"
+                      placeholder="{{ 'menu.setting_school_fee.start_date' | translate }}"
+                      [nbDatepicker]="startTimePicker"
+                      autocomplete="off"
+                      nbInput
+                      type="text"/>
+                    <nb-datepicker
+                      #startTimePicker
+                      (dateChange)="onChangePeriodicStartDate($event, row.no)"
+                      format="MMM, dd yyyy">
+                    </nb-datepicker>
+                  </td>
+                  <td>
+                    <input
+                      (change)="onChangePeriodicDueDate($event, row.no)"
+                      (keydown)="false"
+                      class="form-control"
+                      placeholder="{{ 'menu.setting_school_fee.end_date' | translate }}"
+                      [nbDatepicker]="endTimePicker"
+                      autocomplete="off"
+                      nbInput
+                      type="text"/>
+                    <nb-datepicker
+                      #endTimePicker
+                      (dateChange)="onChangePeriodicDueDate($event, row.no)"
+                      format="MMM, dd yyyy">
+                    </nb-datepicker>
+                  </td>
+                </tr>
+                <tr>
+                  <td>Total:</td>
+                  <td>Rp. {{ feeTotal }}</td>
+                  <td></td>
+                  <td></td>
+                  <td>
+                   <div class="float-right">
+                     <button
+                       (click)="decreasePeriodRow()"
+                       class="mr-3"
+                       *ngIf="feeRows.length > 1"
+                       nbButton
+                       status="danger"
+                     >
+                       -
+                     </button>
+                     <button (click)="addPeriodRow()" nbButton status="success">+</button>
+                   </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div *ngIf="!isPeriodic" class="col-md-6 form-group">
+            <div>
+              <label class="label">{{ 'menu.setting_school_fee.monthly_fee' | translate }}</label>
+              <input (change)="onChangeMonthlyFee($event)" class="form-control" fullWidth min="1" nbInput placeholder="{{ 'menu.setting_school_fee.input_monthly_fee' | translate }}" type="number" />
+            </div>
+            <div>
+              <!-- <div>
+                <label class="label">{{ 'menu.setting_school_fee.start_date' | translate }}</label>
+                <input (change)="onChangeMonthlyStartDate($event)" class="form-control" fullWidth max="31" min="1" nbInput placeholder="{{ 'menu.setting_school_fee.input_start_date' | translate }}" type="number" />
+              </div>
+              <div>
+                <label class="label">{{ 'menu.setting_school_fee.end_date' | translate }}</label>
+                <input (change)="onChangeMonthlyDueDate($event)" class="form-control" fullWidth max="31" min="1" nbInput placeholder="{{ 'menu.setting_school_fee.input_end_date' | translate }}" type="number" />
+              </div> -->
+              <div class="row " #inputMonthDate>
+                <div class="col-md-4">
+                  <label>{{ 'menu.setting_school_fee.start_date' | translate }}</label>
+                </div>
+                <div class="col-md-4">
+                  <label>{{ 'menu.setting_school_fee.end_date' | translate }}</label>
+                </div>
+              </div>
+              <br/>
+              <div class="row">
+                <div class="col-md-4">
+                  <ng-select
+                    [(ngModel)]="month_start"
+                    [items]="day"
+                    (change)="onChangeMonthlyStartDate($event)"
+                    bindLabel="day"
+                    bindValue="day"
+                    placeholder="Select Day">
+                  </ng-select>
+                  <span *ngIf="!validation.monthly_date && month_start" class="text-danger">{{ 'Invalid Start Date' | translate }}</span>
+                </div>
+                <div class="col-md-4">
+                  <ng-select
+                    [(ngModel)]="month_end"
+                    [items]="day"
+                    (change)="onChangeMonthlyDueDate($event)"
+                    bindLabel="day"
+                    bindValue="day"
+                    placeholder="Select Day">
+                  </ng-select>
+                  <span *ngIf="!validation.monthly_date && month_end" class="text-danger">{{ 'Invalid End Date' | translate }}</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="month-box" style="display:flex;">
+                  <nb-checkbox (change)="onCheckAll($event)" [checked]="allMonthsChecked || months.length === selectedMonths.size" id="allMonth" name="allMonth" value="allMonth">
+                    <label for="allMonth">{{ 'menu.setting_school_fee.all_month' | translate }}</label>
+                  </nb-checkbox>
+                </div>
+
+                <div *ngFor="let month of months" style="display: inline-flex;">
+                  <div class="month-box">
+                    <nb-checkbox  (change)="selectMonths($event, month)" [checked]="selectedMonths.has(month.month_name)" id="{{month.month_name}}" name="month" value="{{month.month_index}}">
+                      <label for="{{month.month_name}}">{{month.month_name}}</label>
+                    </nb-checkbox>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <label class="col-md-6 form-group label">{{ 'menu.setting_school_fee.discount' | translate }}</label>
+          <nb-toggle (change)="onDiscountToggle()" class="col-md-6 form-group mr-3" labelPosition="right"
+            >{{ discountLabel }}
+          </nb-toggle>
+
+          <div *ngIf="isDiscount">
+            <table class="ml-3 table table bordered" style="width: 80%">
+              <thead class="thead-dark">
+                <tr>
+                  <th>{{ 'menu.setting_school_fee.discount_type' | translate }}</th>
+                  <th>{{ 'menu.setting_school_fee.discount_amount' | translate }}</th>
+                  <th>{{ 'menu.setting_school_fee.discount_description' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let row of discountRows; let index = index;">
+                  <td>
+                    <ng-select (change)="onChangeDiscountType($event)" *ngIf="index === 0"  [items]="discountType" bindLabel="label" bindValue="value" placeholder="{{ 'menu.setting_school_fee.discount_type' | translate }}">
+                    </ng-select>
+                  </td>
+                  <td>
+                    <input
+                      type="number"
+                      value="{{ row.discountAmount }}"
+                      (keyup)="onChangeDiscountAmount($event, row.no)"
+                      class="form-control"
+                      placeholder="{{ 'menu.setting_school_fee.discount_amount' | translate }}"
+                    />
+                  </td>
+                  <td>
+                    <input
+                      (change)="onChangeDiscountDescription($event, row.no)"
+                      type="text"
+                      class="form-control"
+                      placeholder="{{ 'menu.setting_school_fee.input_discount_description' | translate }}"
+                      value="{{ row.discountDescription }}"
+                    />
+                  </td>
+                </tr>
+                <tr>
+                  <td></td>
+                  <td></td>
+                  <td class="float-right">
+                    <button
+                      nbButton
+                      status="danger"
+                      (click)="decreaseDiscountRow()"
+                      *ngIf="discountRows.length > 1"
+                      class="mr-3"
+                    >
+                      -
+                    </button>
+                    <button (click)="addDiscountRow()" nbButton status="success">+</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <label class="col-md-6 form-group label">{{ 'menu.setting_school_fee.fine' | translate }}</label>
+          <nb-toggle (change)="onFineToggle()" class="col-md-6 form-group mr-3" labelPosition="right"
+            >{{ fineLabel }}
+          </nb-toggle>
+          <div *ngIf="isFine" class="col-md-6 form-group">
+            <input (keyup)="onChangeFine($event)" class="form-control" id="fine" nbInput placeholder="{{ 'menu.setting_school_fee.input_fine_fee' | translate }}" type="number" />
+          </div>
+
+          <div>
+            <label class="col-md-6 form-group label">{{ 'menu.setting_school_fee.student' | translate }}</label>
+            <div class="col-md-6 form-group" style="display: flex">
+              <skr-select-year-level-filtered-group-by-school-level
+              [academicYear]="academicYear"
+              [periodId]="period_id"
+              [schoolLevelId]="schoolLevel"
+              (yearLevelChanged)="onYearChange($event)"
+              class="mr-3" style="flex-grow: 0.5">
+              </skr-select-year-level-filtered-group-by-school-level>
+              <skr-select-class
+                (classChanged)="getStudentList($event)"
+                [academicYear]="academicYear"
+                [periodId]="period_id"
+                [yearLevelId]="yearLevelID"
+                [schoolLevelId]="schoolLevel"
+                style="flex-grow: 0.5"></skr-select-class>
+            </div>
+          </div>
+
+          <table class="ml-3 table table bordered" style="width: 80%">
+            <thead class="thead-dark">
+            <tr>
+              <th><nb-checkbox (change)="onStudentCheckAll()" [checked]="allStudentChecked || ((studentList.length === selectedStudents.size) && studentList.length>0)"></nb-checkbox></th>
+              <th>{{ 'menu.setting_school_fee.student_id' | translate }}</th>
+              <th>{{ 'menu.setting_school_fee.student_name' | translate }}</th>
+              <th>{{ 'menu.setting_school_fee.year_level' | translate }}</th>
+              <th>{{ 'menu.setting_school_fee.class' | translate }}</th>
+            </tr>
+            </thead>
+            <tbody *ngFor="let student of studentList">
+            <tr>
+              <td>
+                <input (change)="selectStudent($event, student)" [checked]="selectedStudents.has(student.student_id+student.class_id)" type="checkbox"></td>
+              <td>{{student.student_id}}</td>
+              <td>{{student.student_name}}</td>
+              <td>{{yearLevelName}}</td>
+              <td>{{student.class_name}}</td>
+            </tr>
+            </tbody>
+          </table>
+
+          <div class="col-md-6 form-group" style="display: flex;">
+            <div class="mr-3" style="flex-grow: 0.5">
+              <label class="label">{{ 'menu.setting_school_fee.approver' | translate }} 1 ({{ 'menu.setting_school_fee.optional' | translate }})</label>
+              <input (keyup)="onChangeApprover1($event)" class="form-control" fullWidth nbInput placeholder="{{ 'menu.setting_school_fee.input_approver_1' | translate }}" type="number" />
+<!--              <ng-select formControlName="approver" ></ng-select>-->
+            </div>
+            <div style="flex-grow: 0.5">
+              <label class="label">{{ 'menu.setting_school_fee.approver' | translate }} 2 ({{ 'menu.setting_school_fee.optional' | translate }})</label>
+              <input (keyup)="onChangeApprover2($event)" class="form-control" fullWidth nbInput placeholder="{{ 'menu.setting_school_fee.input_approver_2' | translate }}" type="number" />
+<!--              <ng-select formControlName="approver" ></ng-select>-->
+            </div>
+          </div>
+
+          <div class="col-md-6 form-group">
+            <button class="mr-3" nbButton routerLink="../" status="warning">{{ 'main.cancel' | translate }}</button>
+            <button (click)="onSubmit()" [disabled]="!academicYear || !schoolLevel || !feeCategory" nbButton status="success">{{ 'main.save' | translate }}</button>
+          </div>
+
+
+        </div>
+      </nb-card-body>
+    </form>
+  </nb-card>
+</ng-container>

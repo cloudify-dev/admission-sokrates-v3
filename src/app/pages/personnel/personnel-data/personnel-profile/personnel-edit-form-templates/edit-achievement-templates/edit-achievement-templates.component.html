@@ -1,0 +1,75 @@
+<nb-alert *ngIf="error"
+          status="danger"
+          [closable]="false"
+          [textContent]="error">
+</nb-alert>
+
+<nb-card>
+  <nb-card-body>
+    <form #f="ngForm"  class="row" [formGroup]="personnel_achievements">
+      <div class="col-md-6">
+        <fieldset [disabled]="isLoading">
+          <div *ngFor="let item of personnel_achievements.controls; let i=index">
+            <div [formGroupName]="i">
+              <div class="form-group">
+                <label class="label"><u>{{'menu.personnel.personnel_achievement_information' | translate}} - {{i+1}}</u></label>
+              </div>
+
+              <div class="form-group">
+                <label for="achievement" class="label">{{'menu.personnel.achievement' | translate}}</label>
+                <input
+                  type="text" nbInput fullWidth fieldSize="medium" placeholder="{{'menu.personnel.achievement' | translate}}"
+                  name="achievement"
+                  id="achievement"
+                  formControlName="achievement">
+              </div>
+
+              <div class="form-group">
+                <label for="event-name" class="label">{{'menu.personnel.event_name' | translate}}</label>
+                <input
+                  type="text" nbInput fullWidth fieldSize="medium" placeholder="{{'menu.personnel.event_name' | translate}}"
+                  name="event-name"
+                  id="event-name"
+                  required
+                  formControlName="event_name">
+              </div>
+
+              <div class="form-group">
+                <label for="year" class="label">{{'menu.personnel.year' | translate}}</label>
+                <input
+                  type="text" nbInput fullWidth fieldSize="medium" placeholder="Input Year"
+                  name="year"
+                  id="year"
+                  required
+                  formControlName="year">
+              </div>
+
+              <div class="form-group">
+                <label for="description" class="label">{{'menu.personnel.description' | translate}}</label>
+                <textarea
+                  type="text" nbInput fullWidth fieldSize="medium" placeholder="{{'menu.personnel.description' | translate}}"
+                  name="description"
+                  id="description"
+                  required
+                  formControlName="description"></textarea>
+              </div>
+
+              <button nbButton
+                      class="mr-3"
+                      type="button"
+                      (click)="onDelete(item.value)"
+                      status="danger">{{'menu.personnel.delete' | translate}}
+              </button>
+
+              <button nbButton
+                      status="success"
+                      nbSpinnerStatus="success"
+                      (click)="onSubmit(item.value)">{{'menu.personnel.save' | translate}}
+              </button>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+    </form>
+  </nb-card-body>
+</nb-card>

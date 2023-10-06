@@ -1,0 +1,8 @@
+<ng-select (change)="onChangeSelected($event)"
+           [(ngModel)]="item"
+           [disabled]="isDisabled"
+           [items]="items"
+           [placeholder]="('Select Status' | translate)"
+           bindLabel="graduate_status_name"
+           bindValue="graduate_status_id">
+</ng-select>

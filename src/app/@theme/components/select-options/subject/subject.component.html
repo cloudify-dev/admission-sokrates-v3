@@ -1,0 +1,16 @@
+<ng-select (change)="onChangeSelected($event)"
+           (open)="onOpen()"
+           [(ngModel)]="selectedItem"
+           [disabled]="isDisabled"
+           [items]="items"
+           [loading]="loading"
+           [multiple]="multiple"
+           [selectableGroup]="false"
+           [groupBy]="groupBy"
+           placeholder="{{(all ? 'main.all' : 'main.select') | translate}} {{'menu.school.subject' | translate}} {{ (mandatory ? 'main.mandatory_select' : '') | translate}}"
+           bindLabel="subject_name"
+           class="font-weight-normal">
+  <ng-template let-item="item" ng-optgroup-tmp>
+    {{item.group_by_year_level || 'Unnamed group'}}
+  </ng-template>
+</ng-select>

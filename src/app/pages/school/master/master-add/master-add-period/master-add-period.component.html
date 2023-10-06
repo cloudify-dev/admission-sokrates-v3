@@ -1,0 +1,86 @@
+<form [formGroup]="periodForm" class="row">
+  <div class="col-6">
+    <div class="form-group">
+      <label for="period-name" class="label">{{'other.menu_school.master.add.period.period_name' | translate}} <span
+        class="text-danger">*</span></label>
+      <input type="text" nbInput fullWidth fieldSize="medium"
+             [placeholder]="('other.menu_school.master.add.period.input_period_name' | translate)"
+             name="period-name"
+             id="period-name"
+             formControlName="period_name">
+      <ng-container *ngIf="periodForm.get('period_name').invalid && periodForm.get('period_name').touched">
+        <small *ngIf="periodForm.get('period_name').errors['required']" class="form-text invalid-feedback d-block">
+          {{'other.menu_school.master.add.period.required_period_name' | translate}}
+        </small>
+      </ng-container>
+    </div>
+    <div class="form-group">
+      <label for="period-shortname"
+             class="label">{{'other.menu_school.master.add.period.period_shortname' | translate}} <span
+        class="text-danger">*</span></label>
+      <input type="text" nbInput fullWidth fieldSize="medium"
+             [placeholder]="('other.menu_school.master.add.period.input_period_shortname' | translate)"
+             name="period-shortname"
+             id="period-shortname"
+             formControlName="period_shortname">
+      <ng-container
+        *ngIf="periodForm.get('period_shortname').invalid && periodForm.get('period_shortname').touched">
+        <small *ngIf="periodForm.get('period_shortname').errors['required']"
+               class="form-text invalid-feedback d-block">
+          {{'other.menu_school.master.add.period.required_period_shortname' | translate}}
+        </small>
+      </ng-container>
+    </div>
+    <div class="form-group">
+      <label for="group-name"
+             class="label">{{'other.menu_school.master.add.period.group_name' | translate}} <span
+        class="text-danger">*</span></label>
+      <input type="text" nbInput fullWidth fieldSize="medium"
+             [placeholder]="('other.menu_school.master.add.period.input_group_name' | translate)"
+             name="group-name"
+             id="group-name"
+             formControlName="group_name">
+      <ng-container
+        *ngIf="periodForm.get('group_name').invalid && periodForm.get('group_name').touched">
+        <small *ngIf="periodForm.get('group_name').errors['required']"
+               class="form-text invalid-feedback d-block">
+          {{'other.menu_school.master.add.period.required_group_name' | translate}}
+        </small>
+      </ng-container>
+    </div>
+
+  </div>
+
+  <div class="col-md-12">
+    <div class="row">
+      <div class="ml-3">
+        <button nbButton
+                [disabled]="loading.cancel"
+                class="mr-3"
+                type="button"
+                (click)="onCancel()"
+                status="warning">
+          {{ 'main.cancel' | translate }}
+        </button>
+        <button nbButton
+                status="primary"
+                type="submit"
+                [disabled]="periodForm.invalid || loading.submit"
+                [nbSpinner]="loading.submit"
+                [swal]="{
+                            title: 'main.confirmation' | translate,
+                            text: 'Are you Sure want to save?',
+                            showCloseButton: true,
+                            showCancelButton: true,
+                            icon: 'warning',
+                            cancelButtonText: 'main.cancel' | translate,
+                            confirmButtonText: 'main.yes' | translate
+                          }"
+                (confirm)="onSubmitPeriod($event)">
+          {{'other.menu_school.master.add.save' | translate}}
+        </button>
+      </div>
+    </div>
+  </div>
+
+</form>

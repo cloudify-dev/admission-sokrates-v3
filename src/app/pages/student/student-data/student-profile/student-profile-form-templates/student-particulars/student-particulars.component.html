@@ -1,0 +1,1114 @@
+<nb-accordion multi>
+  <nb-accordion-item>
+    <nb-accordion-item-header>
+      {{'student_data.student_profile.student_information' | translate}}
+    </nb-accordion-item-header>
+    <nb-accordion-item-body>
+      <div class="col-md-12">
+        <div class="row student-profile-information-data">
+          <div class="col-md-10 mb-3">
+            <label><b>{{ 'student_data.student_profile.identity' | translate }}</b></label>
+          </div>
+          <div class="col-md-2 text-right">
+            <button (click)="onEditStudent()" class="mr-3 mb-3" nbButton
+                    status="warning">{{ 'student_data.student_profile.student_edit' | translate }}</button>
+          </div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.gender'| translate}}</div>
+          <div *ngIf="student.gender == 'M'" class="col-md-9">{{'student_data.student_profile.male'| translate}}</div>
+          <div *ngIf="student.gender == 'F'"
+               class="col-md-9">{{'student_data.student_profile.female'| translate}}</div>
+          <div *ngIf="student.gender == ''" class="col-md-9">-</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.religion'| translate}}</div>
+          <div class="col-md-9 ">{{student.agama || '-' }}</div>
+        </div>
+
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.place_of_birth'| translate}}</div>
+          <div class="col-md-9 ">{{student.place_of_birth || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.date_of_birth'| translate}}</div>
+          <div class="col-md-9 ">{{(student.date_of_birth | date:'dd LLLL yyyy') || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.nationality'| translate}}</div>
+          <div class="col-md-9 ">{{student.nationality_name || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div
+            class="col-md-3 student-profile-label">{{'student_data.student_profile.identification_number'| translate}}</div>
+          <div class="col-md-9 ">{{student.identification_number || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div
+            class="col-md-3 student-profile-label">{{'student_data.student_profile.passport_number'| translate}}</div>
+          <div class="col-md-9">{{student.passport_no || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.pass_ex_date'| translate}}</div>
+          <div class="col-md-9">{{(student.passport_expired_date | date:'dd LLLL yyyy') || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.kitas_number'| translate}}</div>
+          <div class="col-md-9">{{student.kitas_no || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.kitas_ex_date'| translate}}</div>
+          <div class="col-md-9">{{(student.kitas_expired_date | date:'dd LLLL yyyy')|| '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.child_status'| translate}}</div>
+          <div class="col-md-9 ">{{student.child_status || '-'}}</div>
+        </div>
+        <br/>
+        <div class="row student-profile-information-data">
+          <div class="col-md-2">
+            <label><b>{{'student_data.student_profile.contact'| translate}}</b></label>
+          </div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.phone_number'| translate}}</div>
+          <div class="col-md-9 ">{{student.phone_number || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div
+            class="col-md-3 student-profile-label">{{'student_data.student_profile.cellular_number'| translate}}</div>
+          <div class="col-md-9 ">{{student.cellular_number || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.email_address'| translate}}</div>
+          <div class="col-md-9 ">{{student.email_address || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.alternative_email_address'| translate}}</div>
+          <div class="col-md-9 ">{{student.alternative_email_address || '-'}}</div>
+        </div>
+        <br/>
+        <div class="row student-profile-information-data">
+          <div class="col-md-2">
+            <label><b>{{'student_data.student_profile.home_address'| translate}}</b></label>
+          </div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.country'| translate}}</div>
+          <div class="col-md-9 ">{{student.country_name || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.province'| translate}}</div>
+          <div class="col-md-9 ">{{student.province_name || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.city'| translate}}</div>
+          <div class="col-md-9 ">{{student.city || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.district'| translate}}</div>
+          <div class="col-md-9 ">{{student.districts || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.sub_district'| translate}}</div>
+          <div class="col-md-9 ">{{student.sub_district || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.village'| translate}}</div>
+          <div class="col-md-9 ">{{student.village || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.full_address'| translate}}</div>
+          <div class="col-md-9 ">{{student.address_line1 || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.postal_code'| translate}}</div>
+          <div class="col-md-9 ">{{student.postal_code || '-'}}</div>
+        </div>
+        <br/>
+        <div class="row student-profile-information-data">
+          <div class="col-md-2">
+            <label><b>{{'student_data.student_profile.current_address'| translate}}</b></label>
+          </div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.province'| translate}}</div>
+          <div class="col-md-9 ">{{student.current_province_name || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.city'| translate}}</div>
+          <div class="col-md-9 ">{{student.current_city || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.district'| translate}}</div>
+          <div class="col-md-9 ">{{student.current_districts || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.sub_district'|translate}}</div>
+          <div class="col-md-9 ">{{student.current_sub_district || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.village'| translate}}</div>
+          <div class="col-md-9 ">{{student.current_village || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.full_address'| translate}}</div>
+          <div class="col-md-9 ">{{student.current_address_line || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.postal_code'| translate}}</div>
+          <div class="col-md-9 ">{{student.current_postal_code || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.living_with'| translate}}</div>
+          <div class="col-md-9 ">{{student.living_with || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div
+            class="col-md-3 student-profile-label">{{'student_data.student_profile.distance_to_school'| translate}}</div>
+          <div class="col-md-9 ">{{student.distance_to_school || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.transport'| translate}}</div>
+          <div class="col-md-9 ">{{student.transport_to_school || '-'}}</div>
+        </div>
+        <br>
+        <div class="row student-profile-information-data">
+          <div class="col-md-2">
+            <label><b>{{'student_data.student_profile.mailing_address'| translate}}</b></label>
+          </div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.province'| translate}}</div>
+          <div class="col-md-9 ">{{student.mailing_province_name || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.city'| translate}}</div>
+          <div class="col-md-9 ">{{student.mailing_city || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.district'| translate}}</div>
+          <div class="col-md-9 ">{{student.mailing_districts || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.sub_district'| translate}}</div>
+          <div class="col-md-9 ">{{student.mailing_sub_district || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.village'| translate}}</div>
+          <div class="col-md-9 ">{{student.mailing_village || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.full_address'| translate}}</div>
+          <div class="col-md-9 ">{{student.mailing_address_line1 || '-'}}</div>
+        </div>
+        <div class="row student-profile-information-data">
+          <div class="col-md-3 student-profile-label">{{'student_data.student_profile.postal_code'| translate}}</div>
+          <div class="col-md-9 ">{{student.mailing_postal_code || '-'}}</div>
+        </div>
+      </div>
+
+    </nb-accordion-item-body>
+  </nb-accordion-item>
+
+  <nb-accordion-item>
+    <nb-accordion-item-header>
+      {{'student_data.student_profile.family' | translate}}
+    </nb-accordion-item-header>
+    <nb-accordion-item-body>
+      <div class="col-md-12">
+        <div class="row">
+          <div class="col-md-12 text-right">
+            <button (click)="onNewParent()" *ngIf="studentParentFather == null || studentParentMother == null" class="mr-2"
+                    nbButton
+                    status="success">{{ 'student_data.student_profile.add_student_data' | translate }}</button>
+            <button (click)="onEditParent()" *ngIf="studentParentFather || studentParentMother" class="mr-2" nbButton
+                    status="warning">{{ 'student_data.student_profile.edit' | translate }}</button>
+          </div>
+        </div>
+        <div class="row mt-3 student-profile-information-data">
+          <div *ngIf="studentParentFather" class="col-md-6">
+            <div class="row student-profile-information-data">
+              <div class="col-md-10">
+                <label><b>{{'student_data.student_profile.father_particulars'| translate}}</b></label>
+                &nbsp;<i *ngIf="studentParentFather.student_primary_contact == 'Y'"
+                         style="font-size: 12px;">{{'student_data.student_profile.primary_contact'| translate}}</i>
+              </div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.name'| translate}}</div>
+              <div class="col-md-7">{{studentParentFather.parent_name || '-'}}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.religion'| translate}}</div>
+              <div *ngIf="language === 'en'" class="col-md-7">{{studentParentFather.religion_name || '-'}}</div>
+              <div *ngIf="language === 'id'" class="col-md-7">{{studentParentFather.agama || '-'}}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.place_of_birth'| translate}}</div>
+              <div class="col-md-7">{{studentParentFather.place_of_birth || '-'}}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.date_of_birth'| translate}}</div>
+              <div class="col-md-7">{{(studentParentFather.date_of_birth | date:'dd LLLL yyyy')|| '-'}}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.nationality'| translate}}</div>
+              <div class="col-md-7">{{ studentParentFather.nationality_name || '-' }}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.nationality'| translate}}</div>
+              <div class="col-md-7">{{ studentParentFather.identification_number || '-' }}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.passport_number'| translate}}</div>
+              <div class="col-md-7">{{studentParentFather.passport_no || '-'}}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.pass_ex_date'| translate}}</div>
+              <div class="col-md-7">{{(studentParentFather.passport_expired_date | date:'dd LLLL yyyy') || '-'}}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.kitas_number'| translate}}</div>
+              <div class="col-md-7">{{studentParentFather.kitas_no || '-'}}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.kitas_ex_date'| translate}}</div>
+              <div class="col-md-7">{{(studentParentFather.kitas_expired_date | date:'dd LLLL yyyy') || '-'}}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.last_education'| translate}}</div>
+              <div class="col-md-7">{{studentParentFather.last_education || '-'}}</div>
+            </div>
+            <br>
+
+            <div class="row student-profile-information-data">
+              <div class="col-md-10"><label><b>{{'student_data.student_profile.contact'| translate}}</b></label></div>
+            </div>
+            <br>
+
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.phone_number'| translate}}</div>
+              <div class="col-md-7">{{studentParentFather.phone_number || '-'}}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.cellular_number'| translate}}</div>
+              <div class="col-md-7">{{studentParentFather.cellular_number || '-'}}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.email_address'| translate}}</div>
+              <div class="col-md-7">{{studentParentFather.email || '-'}}</div>
+            </div>
+            <br>
+
+            <div class="row student-profile-information-data">
+              <div class="col-md-10"><label><b>{{'student_data.student_profile.home_address'| translate}}</b></label>
+              </div>
+            </div>
+            <br>
+
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.country'| translate}}</div>
+              <div class="col-md-7">{{studentParentFather.country_name || '-'}}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.province'| translate}}</div>
+              <div class="col-md-7">{{ studentParentFather.province_name || '-' }}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.city'| translate}}</div>
+              <div class="col-md-7">{{studentParentFather.city || '-'}}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.full_address'| translate}}</div>
+              <div class="col-md-7">{{ studentParentFather.address_line1 }}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.zip_code'| translate}}</div>
+              <div class="col-md-7">{{ studentParentFather.postal_code || '-' }}</div>
+            </div>
+            <br>
+
+            <div class="row student-profile-information-data">
+              <div class="col-md-10"><label><b>{{'student_data.student_profile.mailing_address'| translate}}</b></label>
+              </div>
+            </div>
+            <br>
+
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.country'| translate}}</div>
+              <div class="col-md-7">{{ studentParentFather.mailing_country_name || '-' }}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.province'| translate}}</div>
+              <div class="col-md-7">{{ studentParentFather.mailing_province_name || '-' }}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.city'| translate}}</div>
+              <div class="col-md-7">{{ studentParentFather.mailing_city || '-' }}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.full_address'| translate}}</div>
+              <div class="col-md-7">{{ studentParentFather.mailing_address_line1 }}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.postal_code'| translate}}</div>
+              <div class="col-md-7">{{ studentParentFather.mailing_postal_code || '-' }}</div>
+            </div>
+            <br>
+
+            <div class="row student-profile-information-data">
+              <div class="col-md-10"><label><b>{{'student_data.student_profile.employment_information'| translate}}</b></label>
+              </div>
+            </div>
+            <br>
+
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.company'| translate}}</div>
+              <div class="col-md-7">{{ studentParentFather.employment_company || '-' }}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.job_title'| translate}}</div>
+              <div class="col-md-7">{{studentParentFather.job_title || '-'}}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.office_phone'| translate}}</div>
+              <div class="col-md-7">{{studentParentFather.office_phone || '-'}}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.office_fax'| translate}}</div>
+              <div class="col-md-7">{{studentParentFather.office_fax || '-'}}</div>
+            </div>
+            <br>
+
+            <div class="row student-profile-information-data">
+              <div class="col-md-10"><label><b>{{'student_data.student_profile.office_address'| translate}}</b></label>
+              </div>
+            </div>
+            <br>
+
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.country'| translate}}</div>
+              <div class="col-md-7">{{ studentParentFather.office_country_name || '-' }}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.province'| translate}}</div>
+              <div class="col-md-7">{{ studentParentFather.office_province_name || '-' }}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.city'| translate}}</div>
+              <div class="col-md-7">{{ studentParentFather.office_city || '-' }}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.full_address'| translate}}</div>
+              <div class="col-md-7">{{ studentParentFather.office_address_line1 }}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.postal_code'| translate}}</div>
+              <div class="col-md-7">{{ studentParentFather.office_postal_code || '-' }}</div>
+            </div>
+          </div>
+          <div *ngIf="studentParentMother" class="col-md-6">
+            <div class="row student-profile-information-data">
+              <div class="col-md-10">
+                <label><b>{{'student_data.student_profile.mother_particulars'| translate}}</b></label>
+                &nbsp;<i *ngIf="studentParentMother.student_primary_contact == 'Y'"
+                         style="font-size: 12px;">{{'student_data.student_profile.primary_contact'| translate}}</i>
+              </div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.name'| translate}}</div>
+              <div class="col-md-7">{{studentParentMother.parent_name || '-'}}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.religion'| translate}}</div>
+              <div *ngIf="language === 'en'" class="col-md-7">{{studentParentMother.religion_name || '-'}}</div>
+              <div *ngIf="language === 'id'" class="col-md-7">{{studentParentMother.agama || '-'}}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.place_of_birth'| translate}}</div>
+              <div class="col-md-7">{{studentParentMother.place_of_birth || '-'}}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.date_of_birth'| translate}}</div>
+              <div class="col-md-7">{{(studentParentMother.date_of_birth | date:'dd LLLL yyyy') || '-' }}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.nationality'| translate}}</div>
+              <div class="col-md-7">{{ studentParentMother.nationality_name || '-' }}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.nationality_id'| translate}}</div>
+              <div class="col-md-7">{{ studentParentMother.identification_number || '-' }}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.passport_number'| translate}}</div>
+              <div class="col-md-7">{{studentParentMother.passport_no || '-'}}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.pass_ex_date'| translate}}</div>
+              <div class="col-md-7">{{(studentParentMother.passport_expired_date | date:'dd LLLL yyyy') || '-'}}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.kitas_number'| translate}}</div>
+              <div class="col-md-7">{{studentParentMother.kitas_no || '-'}}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.kitas_ex_date'| translate}}</div>
+              <div class="col-md-7">{{(studentParentMother.kitas_expired_date | date:'dd LLLL yyyy') || '-'}}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.last_education'| translate}}</div>
+              <div class="col-md-7">{{studentParentMother.last_education || '-'}}</div>
+            </div>
+            <br>
+
+            <div class="row student-profile-information-data">
+              <div class="col-md-10"><label><b>{{'student_data.student_profile.contact'| translate}}</b></label></div>
+            </div>
+            <br>
+
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.phone_number'| translate}}</div>
+              <div class="col-md-7">{{studentParentMother.phone_number || '-'}}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.cellular_number'| translate}}</div>
+              <div class="col-md-7">{{studentParentMother.cellular_number || '-'}}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.email_address'| translate}}</div>
+              <div class="col-md-7">{{studentParentMother.email || '-'}}</div>
+            </div>
+            <br>
+
+            <div class="row student-profile-information-data">
+              <div class="col-md-10"><label><b>{{'student_data.student_profile.home_address'| translate}}</b></label>
+              </div>
+            </div>
+            <br>
+
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.country'| translate}}</div>
+              <div class="col-md-7">{{ studentParentMother.country_name || '-' }}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.province'| translate}}</div>
+              <div class="col-md-7">{{ studentParentMother.province_name || '-' }}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.city'| translate}}</div>
+              <div class="col-md-7">{{studentParentMother.city || '-'}}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.full_address'| translate}}</div>
+              <div class="col-md-7">{{ studentParentMother.address_line1 }}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.postal_code'| translate}}</div>
+              <div class="col-md-7">{{ studentParentMother.postal_code || '-' }}</div>
+            </div>
+            <br>
+
+            <div class="row student-profile-information-data">
+              <div class="col-md-10"><label><b>{{'student_data.student_profile.mailing_address'| translate}}</b></label>
+              </div>
+            </div>
+            <br>
+
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.country'| translate}}</div>
+              <div class="col-md-7">{{ studentParentMother.mailing_country_name || '-' }}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.province'| translate}}</div>
+              <div class="col-md-7">{{ studentParentMother.mailing_province_name || '-' }}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.city'| translate}}</div>
+              <div class="col-md-7">{{studentParentMother.mailing_city || '-'}}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.full_address'| translate}}</div>
+              <div class="col-md-7">{{ studentParentMother.mailing_address_line1 }}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.postal_code'| translate}}</div>
+              <div class="col-md-7">{{ studentParentMother.mailing_postal_code || '-' }}</div>
+            </div>
+            <br>
+
+            <div class="row student-profile-information-data">
+              <div class="col-md-10"><label><b>{{'student_data.student_profile.employment_information'| translate}}</b></label>
+              </div>
+            </div>
+            <br>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.company'| translate}}</div>
+              <div class="col-md-7">{{ studentParentMother.employment_company || '-' }}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.job_title'| translate}}</div>
+              <div class="col-md-7">{{studentParentMother.job_title || '-'}}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.office_phone'| translate}}</div>
+              <div class="col-md-7">{{studentParentMother.office_phone || '-'}}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.office_fax'| translate}}</div>
+              <div class="col-md-7">{{studentParentMother.office_fax || '-'}}</div>
+            </div>
+            <br>
+            <div class="row student-profile-information-data">
+              <div class="col-md-10"><label><b>{{'student_data.student_profile.office_address'| translate}}</b></label>
+              </div>
+            </div>
+            <br>
+
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.country'| translate}}</div>
+              <div class="col-md-7">{{ studentParentMother.office_country_name || '-' }}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.province'| translate}}</div>
+              <div class="col-md-7">{{ studentParentMother.office_province_name || '-' }}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.city'| translate}}</div>
+              <div class="col-md-7">{{ studentParentMother.office_city || '-' }}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.full_address'| translate}}</div>
+              <div class="col-md-7">{{ studentParentMother.office_address_line1 }}</div>
+            </div>
+            <div class="row student-profile-information-data">
+              <div
+                class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.postal_code'| translate}}</div>
+              <div class="col-md-7">{{ studentParentMother.office_postal_code || '-' }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nb-accordion-item-body>
+  </nb-accordion-item>
+
+  <nb-accordion-item *ngIf="studentParentGuardian">
+    <nb-accordion-item-header>
+      {{'student_data.student_profile.guardian' | translate}}
+    </nb-accordion-item-header>
+    <nb-accordion-item-body>
+      <div>
+        <div class="col-md-12">
+          <div class="row student-profile-information-data">
+            <div class="col-md-12 text-right">
+              <button (click)="onNewParent()" *ngIf="!validation.student_parent_guardian" class="mr-2" nbButton
+                      status="success">{{ 'student_data.student_profile.add_student_data' | translate }}</button>
+              <button (click)="onEditGuardian()" *ngIf="validation.student_parent_guardian" class="mr-2" nbButton
+                      status="warning">{{ 'student_data.student_profile.edit' | translate }}</button>
+            </div>
+          </div>
+          <div class="row student-profile-information-data">
+            <label><b>{{'student_data.student_profile.guardian_particulars'| translate}}</b></label>
+          </div>
+          <br>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.name'| translate}}</div>
+            <div class="col-md-7">{{studentParentGuardian.parent_name || '-'}}</div>
+          </div>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.religion'| translate}}</div>
+            <div *ngIf="language === 'en'" class="col-md-7">{{studentParentGuardian.religion_name || '-'}}</div>
+            <div *ngIf="language === 'id'" class="col-md-7">{{studentParentGuardian.agama || '-'}}</div>
+          </div>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.place_of_birth'| translate}}</div>
+            <div class="col-md-7">{{studentParentGuardian.place_of_birth || '-'}}</div>
+          </div>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.date_of_birth'| translate}}</div>
+            <div class="col-md-7">{{(studentParentGuardian.date_of_birth | date:'dd LLLL yyyy') || '-'}}</div>
+          </div>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.nationality'| translate}}</div>
+            <div class="col-md-7">{{ studentParentGuardian.nationality_name || '-' }}</div>
+          </div>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.nationality_id'| translate}}</div>
+            <div class="col-md-7">{{ studentParentGuardian.identification_number || '-' }}</div>
+          </div>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.passport_number'| translate}}</div>
+            <div class="col-md-7">{{studentParentGuardian.passport_no || '-'}}</div>
+          </div>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.pass_ex_date'| translate}}</div>
+            <div class="col-md-7">{{(studentParentGuardian.passport_expired_date | date:'dd LLLL yyyy') || '-'}}</div>
+          </div>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.kitas_number'| translate}}</div>
+            <div class="col-md-7">{{studentParentGuardian.kitas_no || '-'}}</div>
+          </div>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.kitas_ex_date'| translate}}</div>
+            <div class="col-md-7">{{(studentParentGuardian.kitas_expiry_date | date:'dd LLLL yyyy') || '-'}}</div>
+          </div>
+          <br>
+
+          <div class="row student-profile-information-data">
+            <div class="col-md-10"><label><b>{{'student_data.student_profile.contact'| translate}}</b></label></div>
+          </div>
+          <br>
+
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.phone_number'| translate}}</div>
+            <div class="col-md-7">{{studentParentGuardian.phone_number || '-'}}</div>
+          </div>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.cellular_number'| translate}}</div>
+            <div class="col-md-7">{{studentParentGuardian.cellular_number || '-'}}</div>
+          </div>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.email_address'| translate}}</div>
+            <div class="col-md-7">{{studentParentGuardian.email || '-'}}</div>
+          </div>
+          <br>
+
+          <div class="row student-profile-information-data">
+            <div class="col-md-10"><label><b>{{'student_data.student_profile.home_address'| translate}}</b></label>
+            </div>
+          </div>
+          <br>
+
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.country'| translate}}</div>
+            <div class="col-md-7">{{ studentParentGuardian.country_name || '-' }}</div>
+          </div>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.province'| translate}}</div>
+            <div class="col-md-7">{{ studentParentGuardian.province_name || '-' }}</div>
+          </div>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.city'| translate}}</div>
+            <div class="col-md-7">{{studentParentGuardian.city || '-'}}</div>
+          </div>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.full_address'| translate}}</div>
+            <div class="col-md-7">{{ studentParentGuardian.address_line1 }}</div>
+          </div>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.postal_code'| translate}}</div>
+            <div class="col-md-7">{{ studentParentGuardian.postal_code || '-' }}</div>
+          </div>
+          <br>
+
+          <div class="row student-profile-information-data">
+            <div class="col-md-10"><label><b>{{'student_data.student_profile.mailing_address'| translate}}</b></label>
+            </div>
+          </div>
+          <br>
+
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.country'| translate}}</div>
+            <div class="col-md-7">{{ studentParentGuardian.mailing_country_name || '-' }}</div>
+          </div>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.province'| translate}}</div>
+            <div class="col-md-7">{{ studentParentGuardian.mailing_province_name || '-' }}</div>
+          </div>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.city'| translate}}</div>
+            <div class="col-md-7">{{ studentParentGuardian.mailing_city || '-' }}</div>
+          </div>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.full_address'| translate}}</div>
+            <div class="col-md-7">{{ studentParentGuardian.mailing_address_line1}}</div>
+          </div>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.postal_code'| translate}}</div>
+            <div class="col-md-7">{{ studentParentGuardian.mailing_postal_code || '-' }}</div>
+          </div>
+          <br>
+
+          <div class="row student-profile-information-data">
+            <div class="col-md-10">
+              <label><b>{{'student_data.student_profile.employment_information'| translate}}</b></label></div>
+          </div>
+          <br>
+
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.company'| translate}}</div>
+            <div class="col-md-7">{{ studentParentGuardian.employment_company || '-' }}</div>
+          </div>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.job_title'| translate}}</div>
+            <div class="col-md-7">{{studentParentGuardian.job_title || '-'}}</div>
+          </div>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.office_phone'| translate}}</div>
+            <div class="col-md-7">{{studentParentGuardian.office_phone || '-'}}</div>
+          </div>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.office_fax'| translate}}</div>
+            <div class="col-md-7">{{studentParentGuardian.office_fax || '-'}}</div>
+          </div>
+          <br>
+
+          <div class="row student-profile-information-data">
+            <div class="col-md-10"><label><b>{{'student_data.student_profile.office_address'| translate}}</b></label></div>
+          </div>
+          <br>
+
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.country'| translate}}</div>
+            <div class="col-md-7">{{ studentParentGuardian.office_country_name || '-' }}</div>
+          </div>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.province'| translate}}</div>
+            <div class="col-md-7">{{ studentParentGuardian.office_province_name || '-' }}</div>
+          </div>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.city'| translate}}</div>
+            <div class="col-md-7">{{ studentParentGuardian.office_city || '-' }}</div>
+          </div>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.full_address'| translate}}</div>
+            <div class="col-md-7">{{ studentParentGuardian.office_address_line1 }}</div>
+          </div>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-5 profile-student student-profile-label">{{'student_data.student_profile.postal_code'| translate}}</div>
+            <div class="col-md-7">{{ studentParentGuardian.office_postal_code || '-' }}</div>
+          </div>
+        </div>
+      </div>
+    </nb-accordion-item-body>
+  </nb-accordion-item>
+
+  <nb-accordion-item *ngIf="studentSiblings">
+    <nb-accordion-item-header>
+      {{'student_data.student_add.siblings' | translate}}
+    </nb-accordion-item-header>
+    <nb-accordion-item-body>
+      <div>
+        <div class="col-md-12 text-right">
+          <button (click)="onNewSiblings()" class="mr-2" nbButton
+                  status="success">
+            {{ 'student_data.student_profile.add_student_data' | translate }}
+          </button>
+          <button (click)="onEditSiblings()" *ngIf="studentSiblings?.length > 0" class="mr-2" nbButton status="warning">
+            {{ 'student_data.student_profile.edit' | translate }}
+          </button>
+        </div>
+      </div>
+      <div *ngIf="studentSiblings.length > 0" class="float-left w-100">
+        <ngx-datatable
+          #tableStudentSibling
+          (page)="setPage($event)"
+          (sort)="setPageSort($event)"
+          [count]="studentSiblings.length"
+          [externalPaging]="true"
+          [externalSorting]="true"
+          [rowHeight]="50"
+          [footerHeight]="50"
+          [headerHeight]="50"
+          [limit]="15"
+          [loadingIndicator]="loading.table > 0"
+          [rows]="studentSiblings"
+          [scrollbarV]="true"
+          [sortType]="sortType.single"
+          [sorts]="this.pageParam.sorts"
+          class="material expandable"
+          columnMode="force"
+        >
+          <ngx-datatable-column
+            [flexGrow]="1"
+            canAutoResize="true"
+            name="{{'student_data.student_profile.student_id' | translate}}"
+            prop="student_id"
+            sortable="true">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value || '-' }}
+            </ng-template>
+          </ngx-datatable-column>
+          <ngx-datatable-column
+            [flexGrow]="1"
+            canAutoResize="true"
+            name="{{'student_data.student_profile.name' | translate}}"
+            prop="sibling_name"
+            sortable="true">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value || '-' }}
+            </ng-template>
+          </ngx-datatable-column>
+          <ngx-datatable-column
+            [flexGrow]="1"
+            canAutoResize="true"
+            name="{{'student_data.student_profile.gender' | translate}}"
+            prop="gender"
+            sortable="true">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value === 'M' ? 'MALE' : 'FEMALE' || '-' }}
+            </ng-template>
+          </ngx-datatable-column>
+          <ngx-datatable-column
+            [flexGrow]="1"
+            canAutoResize="true"
+            name="{{'student_data.student_profile.place_of_birth' | translate}}"
+            prop="place_of_birth"
+            sortable="true">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value || '-' }}
+            </ng-template>
+          </ngx-datatable-column>
+          <ngx-datatable-column
+            [flexGrow]="1"
+            canAutoResize="true"
+            name="{{'student_data.student_profile.date_of_birth' | translate}}"
+            prop="date_of_birth"
+            sortable="true">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value || '-' }}
+            </ng-template>
+          </ngx-datatable-column>
+          <ngx-datatable-column
+            [flexGrow]="1"
+            canAutoResize="true"
+            name="{{'student_data.student_profile.year_level' | translate}}"
+            prop="year_level_name"
+            sortable="true">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value || '-' }}
+            </ng-template>
+          </ngx-datatable-column>
+          <ngx-datatable-column
+            [flexGrow]="1"
+            [sortable]="false"
+            canAutoResize="true"
+            name="{{'main.action' | translate}}"
+            prop="student_id"
+          >
+            <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+              <button (confirm)="onDeleteSibling(row)" [swal]="{
+                                   title: 'main.confirmation' | translate,
+                                   text: 'other.menu_teacher_subject.list.you_wont_be_able_to_revert_this' | translate,
+                                   showCloseButton: true,
+                                   showCancelButton: true,
+                                   icon: 'warning',
+                                   confirmButtonText: 'OK' | translate,
+                                   cancelButtonText: 'main.cancel' | translate
+                                  }" nbButton
+                      size="small"
+                      status="danger"
+              >
+                {{ 'main.delete' | translate }}
+              </button>
+            </ng-template>
+          </ngx-datatable-column>
+        </ngx-datatable>
+      </div>
+    </nb-accordion-item-body>
+  </nb-accordion-item>
+
+  <nb-accordion-item *ngIf="studentSchoolHistory">
+    <nb-accordion-item-header>
+      {{'student_data.student_profile.school_history' | translate}}
+    </nb-accordion-item-header>
+    <nb-accordion-item-body>
+      <div>
+        <div class="col-md-12">
+          <div class="row student-profile-information-data">
+            <div class="col-md-12 text-right">
+              <button (click)="onNewSchoolHistory()" class="mr-2" nbButton
+                      status="success">{{ 'student_data.student_profile.add_student_data' | translate }}</button>
+              <button (click)="onEditSchoolHistory()" *ngIf="student.student_school_history" class="mr-2" nbButton
+                      status="warning">{{ 'student_data.student_profile.edit' | translate }}</button>
+            </div>
+          </div>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-3 profile-student student-profile-label">{{ 'student_data.student_profile.date_of_join_school' | translate }}</div>
+            <div class="col-md-9">{{(student.join_date_school | date:'dd LLLL yyyy') || '-'}}</div>
+          </div>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-3 profile-student student-profile-label">{{ 'student_data.student_profile.enroll_status' | translate }}</div>
+            <div class="col-md-9">{{student.enrollment_status || '-' | uppercase }}</div>
+          </div>
+          <div class="row student-profile-information-data">
+            <div
+              class="col-md-3 profile-student student-profile-label">{{ 'student_data.student_profile.level_of_join_school' | translate }}</div>
+            <div class="col-md-9">{{student.school_level_name || '-'}}</div>
+          </div>
+
+          <ng-container *ngFor="let history of student.student_school_history; let index = index">
+            <div class="row student-profile-information-data mt-5">
+              <div class="col-md-10"><label><b>{{'SCHOOL HISTORY'| translate}} - {{ index + 1 }}</b></label></div>
+            </div>
+            <!-- <div class="row student-profile-information-date">
+              <div class="col-md-3 profile-student student-profile-label">
+                School Level
+              </div>
+              <div class="col-md-9">{{student.school_level_name || '-'}}</div>
+            </div> -->
+            <!-- Eko 22 May 2023, dihilangkan karena waktu add/edit school history tidak
+            memasukkan school_level_id -->
+
+            <div class="row student-profile-information-date">
+              <div class="col-md-3 profile-student student-profile-label">
+                School Name
+              </div>
+              <div class="col-md-9">{{history.school_name || '-'}}</div>
+            </div>
+
+            <div class="row student-profile-information-date">
+              <div class="col-md-3 profile-student student-profile-label">
+                School Address
+              </div>
+              <div class="col-md-9">{{history.school_address || '-'}}</div>
+            </div>
+
+            <div class="row student-profile-information-date">
+              <div class="col-md-3 profile-student student-profile-label">
+                School Phone
+              </div>
+              <div class="col-md-9">{{history.school_contact || '-'}}</div>
+            </div>
+
+            <div class="row student-profile-information-date">
+              <div class="col-md-3 profile-student student-profile-label">
+                Last School Grade
+              </div>
+              <div class="col-md-9">{{history.last_school_grade || '-'}}</div>
+            </div>
+
+            <div class="row student-profile-information-date">
+              <div class="col-md-3 profile-student student-profile-label">
+                Year Enrolled
+              </div>
+              <div class="col-md-9">{{history.school_year_enrolled || '-'}}</div>
+            </div>
+
+            <div class="row student-profile-information-date">
+              <div class="col-md-3 profile-student student-profile-label">
+                Year Withdrawn
+              </div>
+              <div class="col-md-9">{{history.school_year_withdrawn || '-'}}</div>
+            </div>
+
+            <div class="row student-profile-information-date">
+              <div class="col-md-3 profile-student student-profile-label">
+                Enroll Status
+              </div>
+              <div class="col-md-9">{{history.school_enroll_status || '-'}}</div>
+            </div>
+
+            <div class="row student-profile-information-date">
+              <div class="col-md-3 profile-student student-profile-label">
+                Date of STTB
+              </div>
+              <div class="col-md-9">{{history.end_date | date:'dd LLLL yyyy' || '-'}}</div>
+            </div>
+          </ng-container>
+
+        </div>
+      </div>
+    </nb-accordion-item-body>
+  </nb-accordion-item>
+</nb-accordion>

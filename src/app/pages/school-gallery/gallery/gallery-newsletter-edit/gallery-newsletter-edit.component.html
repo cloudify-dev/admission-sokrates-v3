@@ -1,0 +1,141 @@
+<nb-card>
+  <nb-card-body>
+    <form [formGroup]="form">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="label" for="school-level">{{ 'menu.school_gallery.add_newsletter.school_level' | translate }}<span class="text-danger">*</span></label>
+            <skr-select-school-level-and-location-filtered
+              (schoolLevelAndLocationChanged)="onChangeSchoolLevel($event)"
+              [schoolLevelId]="form.controls['school_level_id'].value"
+              [usingLocalStorage]="false"
+              id="school-level">
+            </skr-select-school-level-and-location-filtered>
+            <ng-container *ngIf="form.controls['school_level_id'].touched && form.controls['school_level_id'].invalid">
+              <small *ngIf="form.controls['school_level_id'].errors['required']" class="form-text text-danger">
+                {{ 'menu.school_gallery.add_album.school_level_required' | translate }}
+              </small>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="label" for="year-level">{{ 'menu.school_gallery.add_newsletter.year_level' | translate }}<span class="text-danger">*</span></label>
+            <skr-select-year-level-filtered
+              (yearLevelChanged)="onChangeYearLevel($event)"
+              [schoolLevelId]="form.controls['school_level_id'].value"
+              [isDisabled]="!form.controls['school_level_id'].value && !form.controls['school_location_id'].value"
+              [schoolLocationId]="+form.controls['school_location_id'].value"
+              [usingLocalStorage]="false"
+              [yearLevelId]="form.controls['year_level_id'].value"
+              id="year-level">
+            </skr-select-year-level-filtered>
+            <ng-container *ngIf="form.controls['year_level_id'].touched && form.controls['year_level_id'].invalid">
+              <small *ngIf="form.controls['year_level_id'].errors['required']" class="form-text text-danger">
+                {{ 'menu.school_gallery.add_album.year_level_required' | translate }}
+              </small>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="label" for="newsletter-title">{{ 'menu.school_gallery.add_newsletter.newsletter_title' | translate }}<span class="text-danger">*</span></label>
+            <input
+              formControlName="newsletters_title"
+              fullWidth
+              id="newsletter-title"
+              nbInput
+              placeholder="{{ 'menu.school_gallery.add_newsletter.input_newsletter_title' | translate }}" type="text">
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="label" for="publish-date">{{ 'menu.school_gallery.add_newsletter.publish_date' | translate }}<span class="text-danger">*</span></label>
+            <input (keydown)="false"
+                   [nbDatepicker]="startDatePicker"
+                   [value]="publishDate"
+                   autocomplete="off"
+                   fullWidth
+                   id="publish-date"
+                   nbInput
+                   placeholder="{{ 'menu.school_gallery.add_newsletter.input_publish_date' | translate }}">
+            <nb-datepicker #startDatePicker (dateChange)="onChangeStartDate($event)" format="MMM dd, yyyy"></nb-datepicker>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="label" for="end-date">{{ 'menu.school_gallery.add_newsletter.input_end_date' | translate }}<span class="text-danger">*</span></label>
+            <input (keydown)="false"
+                   [nbDatepicker]="endDatePicker"
+                   [value]="endDate"
+                   autocomplete="off"
+                   fullWidth
+                   id="end-date"
+                   nbInput
+                   placeholder="{{ 'menu.school_gallery.add_newsletter.input_end_date' | translate }}">
+            <nb-datepicker #endDatePicker (dateChange)="onChangeEndDate($event)" [min]="this.form.controls['publish_date'].value" format="MMM dd, yyyy"></nb-datepicker>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="showInput">
+        <div class="row">
+          <div class="col-md-6">
+            <div class="form-group">
+              <input (change)="onFileChange($event)" accept="application/pdf" fullWidth nbInput type="file">
+              <br>
+              <span class="font-weight-bold">*Maximum File Size: 5MB</span>
+              <br>
+              <span class="font-weight-bold">*Format File: .PDF</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="!showInput">
+        <div class="row">
+          <div class="col-md-6">
+            <label class="label">{{ this.file }}</label>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6">
+            <button (click)="onRemoveFile()" nbButton status="danger">{{ 'menu.school_gallery.remove_newsletter' | translate}}</button>
+          </div>
+        </div>
+        <br>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <button (click)="onCancel()"
+                    [disabled]="loading.save"
+                    class="mr-3"
+                    nbButton
+                    size="medium"
+                    status="warning">
+              {{ 'menu.school_gallery.add_album.cancel' | translate}}</button>
+            <button (click)="onSave()"
+                    [disabled]="loading.save || form.invalid"
+                    class="mr-3"
+                    nbButton
+                    size="medium"
+                    status="primary">
+              {{ 'menu.school_gallery.add_album.save' | translate}}</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </nb-card-body>
+</nb-card>

@@ -1,0 +1,10 @@
+<ng-select (change)="onChangeSelected($event)"
+           [(ngModel)]="selectedItem"
+           [multiple]="multiple"
+           [disabled]="isDisabled"
+           [items]="items"
+           [placeholder]="placeholder"
+           bindLabel="school_location_name"
+           groupBy="school_level_name">
+</ng-select>
+

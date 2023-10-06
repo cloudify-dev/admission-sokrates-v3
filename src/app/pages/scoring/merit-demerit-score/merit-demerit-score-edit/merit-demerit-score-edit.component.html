@@ -1,0 +1,97 @@
+<nb-card [nbSpinner]="loading.loadData">
+  <nb-card-body>
+
+    <ng-container *ngIf="message.error !== null">
+      <nb-alert class="align-self-center" fullWidth status="danger">
+        {{ error }}
+      </nb-alert>
+    </ng-container>
+
+    <ng-container *ngIf="message.error === null">
+      <div class="row">
+        <div [formGroup]="form" class="col-md-6">
+          <div class="row">
+            <p class="col-md-4 font-weight-bold">{{ 'other.menu_scoring_merit_demerit_score.edit.academic_year' | translate }}</p>
+            <p class="col-md-1 font-weight-bold">: </p>
+            <p class="col-md-7 font-weight-bold">{{academicYear}}</p>
+            <p class="col-md-4 font-weight-bold">{{ 'other.menu_scoring_merit_demerit_score.edit.class_name' | translate }}</p>
+            <p class="col-md-1 font-weight-bold">: </p>
+            <p class="col-md-7 font-weight-bold">{{className}}</p>
+            <p class="col-md-4 font-weight-bold">{{ 'other.menu_scoring_merit_demerit_score.edit.student_name' | translate }}</p>
+            <p class="col-md-1 font-weight-bold">: </p>
+            <p class="col-md-7 font-weight-bold">{{studentName}}</p>
+            <p class="col-md-4 font-weight-bold">{{ 'other.menu_scoring_merit_demerit_score.edit.score' | translate }}</p>
+            <p class="col-md-1 font-weight-bold">: </p>
+            <p class="col-md-7 font-weight-bold">{{score}}</p>
+          </div>
+          <div class="form-group">
+            <label class="label"
+                   for="">{{ 'other.menu_scoring_merit_demerit_score.edit.category_type' | translate }}</label>
+            <ng-select formControlName="category_name"
+                       (change)="onChangeCategoryName($event)"
+                       (click)="markTouchedCategoryName()"
+                       [items]="categories"
+                       bindLabel="category_name"
+                       fullWidth
+                       placeholder="Select Category Name">
+            </ng-select>
+            <ng-container *ngIf="form.controls['category_name'].invalid && form.controls['category_name'].touched">
+              <small *ngIf="form.controls['category_name'].errors['required']"
+                     class="form-text text-danger">{{ 'other.menu_scoring_merit_demerit_score.edit.category_name_is_required' | translate }}</small>
+            </ng-container>
+          </div>
+          <div class="form-group">
+            <label class="label"
+                   for="">{{ 'other.menu_scoring_merit_demerit_score.edit.sub_category' | translate }}</label>
+            <ng-select formControlName="sub_category_name"
+                       (change)="onChangeSubCategoryName($event)"
+                       (click)="markTouchedSubCategoryName()"
+                       [items]="subCategories"
+                       bindLabel="sub_category_name"
+                       fullWidth
+                       placeholder="Select Sub Category Name">
+            </ng-select>
+            <ng-container
+              *ngIf="form.controls['sub_category_name'].invalid && form.controls['sub_category_name'].touched">
+              <small *ngIf="form.controls['sub_category_name'].errors['required']"
+                     class="form-text text-danger">{{ 'other.menu_scoring_merit_demerit_score.edit.sub_category_name_is_required' | translate }}</small>
+            </ng-container>
+          </div>
+          <div class="form-group">
+            <label class="label"
+                   for="">{{ 'other.menu_scoring_merit_demerit_score.edit.description' | translate }}</label>
+            <textarea formControlName="description" fullWidth nbInput></textarea>
+          </div>
+          <div class="form-group">
+            <label class="label" for="">{{ 'other.menu_scoring_merit_demerit_score.edit.teacher' | translate }}</label>
+            <skr-select-teacher (teacherChanged)="onChangeTeacher($event)"
+                                [schoolLocationId]="schoolLocationId"
+                                [staffId]="form.controls['staff_id'].value"
+                                fullWidth>
+            </skr-select-teacher>
+          </div>
+          <div>
+            <button class="mr-3" nbButton routerLink="../../../"
+                    [disabled]="loading.save"
+                    status="warning">{{ 'main.cancel' | translate }}</button>
+            <button (confirm)="onSubmit()"
+                    [disabled]="form.invalid || loading.save"
+                    [nbSpinner]="loading.save"
+                    [swal]="{
+                        title: 'main.confirmation' | translate,
+                        text: 'other.menu_scoring_merit_demerit_score.edit.are_you_sure_to_edit_this_score' | translate,
+                        showCloseButton: true,
+                        showCancelButton: true,
+                        icon: 'warning',
+                        confirmButtonText: 'main.yes' | translate,
+                        cancelButtonText: 'main.cancel' | translate
+                      }"
+                    nbButton
+                    status="primary">{{ 'other.menu_scoring_merit_demerit_score.edit.save' | translate }}</button>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+  </nb-card-body>
+</nb-card>

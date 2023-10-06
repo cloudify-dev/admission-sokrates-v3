@@ -1,0 +1,219 @@
+<nb-card>
+  <nb-card-body>
+    <div class="row">
+      <div class="col-md-3">
+        <skr-select-multiple-school-location
+          (schoolLocationChanged)="onChangeSchoolLocation($event)">
+
+        </skr-select-multiple-school-location>
+      </div>
+      <div class="col-md-3">
+        <skr-select-multiple-asset-type
+          (assetTypeChanged)="onChangeAssetType($event)">
+
+        </skr-select-multiple-asset-type>
+      </div>
+      <div class="col-md-3">
+        <ng-select (change)="onChangeStatus($event)"
+                   [items]="statusList"
+                   placeholder="{{ 'menu.purchase.all_status' | translate }}">
+
+        </ng-select>
+      </div>
+      <div class="col-md-3 justify-content-end">
+        <nb-form-field>
+          <input [formControl]="requestSearch" [placeholder]="('main.search_data_here' | translate)" fullWidth
+                 nbInput
+                 type="text">
+          <button ghost nbButton nbSuffix>
+            <nb-icon icon="search-outline" pack="eva">
+            </nb-icon>
+          </button>
+        </nb-form-field>
+      </div>
+    </div>
+    <div class="row mt-3">
+      <div class="col-md-12">
+        <button class="mr-3"
+                (confirm)="onGenerateAll()"
+                nbButton
+                [swal]="{
+                title: 'main.confirmation' | translate,
+                text: 'main.your_change_will_not_be_saved' | translate,
+                showCloseButton: true,
+                showCancelButton: true,
+                icon: 'warning',
+                confirmButtonText: 'main.yes' | translate,
+                cancelButtonText: 'main.cancel' | translate
+                }"
+                status="success">{{ 'Generate Purchase All' | translate }}</button>
+        <button nbButton status="success">{{ 'main.export_excel' | translate }}</button>
+      </div>
+    </div>
+    <div class="row mt-3">
+      <div class="col-md-12">
+        <ngx-datatable
+          #tableRequestList
+          (page)="setPage($event)"
+          (select)="onSelect($event)"
+          (sort)="setPageSort($event)"
+          [count]="purchaseRequestList.length"
+          [externalPaging]="true"
+          [externalSorting]="true"
+          [footerHeight]="50"
+          [headerHeight]="50"
+          [loadingIndicator]="requestLoading.requestTable > 0"
+          [rowHeight]="40"
+          [rows]="purchaseRequestList"
+          [scrollbarH]="true"
+          [scrollbarV]="true"
+          [selectAllRowsOnPage]="false"
+          [sortType]="sortType.single"
+          [sorts]="this.pageParam.sorts"
+          class="material expandable"
+          columnMode="force"
+        >
+
+          <ngx-datatable-column
+            [sortable]="false"
+            [width]="40"
+            prop="status"
+            [canAutoResize]="false"
+            [draggable]="false"
+            [resizeable]="false"
+          >
+            <ng-template
+              let-allRowsSelected="allRowsSelected"
+              ngx-datatable-header-template
+            >
+              <input (click)="selectAllFiltered()" [checked]="allRowsSelected" id="checkBox" type="checkbox"/>
+            </ng-template>
+            <ng-template
+              let-row="row"
+              let-isSelected="isSelected"
+              let-onCheckboxChangeFn="onCheckboxChangeFn"
+              ngx-datatable-cell-template
+            >
+              <input
+                (change)="onCheckboxChangeFn($event)"
+                [checked]="isSelected"
+                [disabled]="row.status === 'PURCHASE'"
+                class="checkBoxes"
+                type="checkbox"
+                value="{{row.status}}"/>
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [canAutoResize]="true"
+                                [flexGrow]="1"
+                                [sortable]="true"
+                                name="{{ 'menu.purchase.school_location' | translate }}" prop="school_location_name">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value || '-' }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column [canAutoResize]="true"
+                                [flexGrow]="1"
+                                [sortable]="true"
+                                name="{{ 'menu.purchase.school_level' | translate }}" prop="school_level_name">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value || '-' }}
+            </ng-template>
+          </ngx-datatable-column>
+          <ngx-datatable-column [canAutoResize]="true"
+                                [flexGrow]="1"
+                                [sortable]="true"
+                                name="{{ 'menu.purchase.type' | translate }}" prop="asset_type">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value || '-' }}
+            </ng-template>
+          </ngx-datatable-column>
+          <ngx-datatable-column [canAutoResize]="true"
+                                [flexGrow]="1"
+                                [sortable]="true"
+                                name="{{ 'menu.purchase.item_name' | translate }}" prop="item_name">
+            <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+              {{ value || '-' }}
+            </ng-template>
+          </ngx-datatable-column>
+          <ngx-datatable-column [canAutoResize]="true"
+                                [flexGrow]="1"
+                                [sortable]="true"
+                                name="{{ 'menu.purchase.description' | translate }}" prop="description">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value || '-' }}
+            </ng-template>
+          </ngx-datatable-column>
+          <ngx-datatable-column [canAutoResize]="true"
+                                [flexGrow]="1"
+                                [sortable]="true"
+                                name="{{ 'menu.purchase.purpose' | translate }}" prop="purpose">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value || '-' }}
+            </ng-template>
+          </ngx-datatable-column>
+          <ngx-datatable-column [canAutoResize]="true"
+                                [flexGrow]="1"
+                                [sortable]="true"
+                                name="{{ 'menu.purchase.status' | translate }}" prop="status">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value || '-' }}
+            </ng-template>
+          </ngx-datatable-column>
+          <ngx-datatable-column [canAutoResize]="true"
+                                [flexGrow]="1"
+                                [sortable]="true"
+                                name="{{ 'menu.purchase.request_by' | translate }}" prop="request_by">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value || '-' }}
+            </ng-template>
+          </ngx-datatable-column>
+          <ngx-datatable-column [canAutoResize]="true"
+                                [flexGrow]="1"
+                                [sortable]="true"
+                                name="{{ 'menu.purchase.request_date' | translate }}" prop="request_date">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value || '-' }}
+            </ng-template>
+          </ngx-datatable-column>
+          <ngx-datatable-column *skrColumnHideMobile [canAutoResize]="true"
+                                [flexGrow]="1"
+                                [name]="('main.action' | translate)"
+                                [sortable]="false"
+                                prop="status"
+                                width="100">
+            <ng-template
+              let-row="row"
+              let-value="value"
+              ngx-datatable-cell-template>
+              <div>
+                <div *ngIf="value === 'APPROVED'">
+                  <button (click)="onPurchase(row)" fullWidth
+                          nbButton size="small" style="background: none; border: none; color: green">
+                    {{ 'PURCHASE' || '-' }}
+                  </button>
+                </div>
+                <div *ngIf="value === 'PURCHASE'">
+                  <button (confirm)="onClickAdd(row)" (deny)="onClickUpdate(row)"
+                          [swal]="{
+                              title: 'Please choose your action!',
+                              showDenyButton: true,
+                              icon: 'warning',
+                              confirmButtonColor: '#1f8b4d',
+                              denyButtonColor: '#c58506',
+                              confirmButtonText: 'Add' | translate,
+                              denyButtonText: 'Update' | translate
+                          }" fullWidth
+                          nbButton size="small" style="background: none; border: none; color: #fbc518">
+                    {{ 'DELIVERED' || '-' }}
+                  </button>
+                </div>
+              </div>
+            </ng-template>
+          </ngx-datatable-column>
+        </ngx-datatable>
+      </div>
+    </div>
+  </nb-card-body>
+</nb-card>

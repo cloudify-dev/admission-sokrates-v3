@@ -1,0 +1,66 @@
+<skr-alert-introduce-sokrates-next menu="Personnel Data"></skr-alert-introduce-sokrates-next>
+
+<nb-alert *ngIf="error"
+          [closable]="false"
+          [textContent]="error"
+          status="danger">
+</nb-alert>
+
+<ng-container *ngIf="!error">
+  <nb-card>
+    <nb-card-body>
+      <nb-stepper
+        #stepper
+        class="stepper-medium"
+        [linear]="linearMode">
+
+        <nb-step [stepControl]="personnelAddForm"
+                 label="{{ 'menu.personnel.personnel_profile' | translate }}">
+          <skr-personnel-form
+            (onNext)="onClickNext($event, 'personnel_profile')"
+            (savePersonnelImage)="onSavePersonnelImage($event)"
+            [(personnelDataFormGroup)]="personnelAddForm">
+          </skr-personnel-form>
+        </nb-step>
+
+        <nb-step [stepControl]="educationAddForm"
+                 label="{{'menu.personnel.education_background' | translate}}">
+          <skr-education-background
+            (onNext)="onClickNext($event, 'personnel_education')"
+            (onPrev)="onClickPrev()"
+            [(personnelEducationFormGroup)]="educationAddForm">
+          </skr-education-background>
+        </nb-step>
+
+        <nb-step [stepControl]="workingExperienceAddForm"
+                 label="{{'menu.personnel.working_experience' | translate}}">
+          <skr-working-experience
+            (onNext)="onClickNext($event, 'personnel_experiences')"
+            (onPrev)="onClickPrev()"
+            [(personnelWorkingExperienceFormGroup)]="workingExperienceAddForm" >
+          </skr-working-experience>
+        </nb-step>
+
+        <nb-step [stepControl]="skillAddForm"
+                 label="{{'menu.personnel.skill' | translate}}">
+          <skr-skill
+            (onNext)="onClickNext($event, 'personnel_skills')"
+            (onPrev)="onClickPrev()"
+            [(personnelSkillFormGroup)]="skillAddForm">
+          </skr-skill>
+        </nb-step>
+
+        <nb-step [stepControl]="achievementAddForm"
+                 label="{{'menu.personnel.achievement' | translate}}">
+          <skr-achievement
+            (onNext)="onGenerateData()"
+            (onPrev)="onClickPrev()"
+            [(personnelAchievementFormGroup)]="achievementAddForm">
+          </skr-achievement>
+        </nb-step>
+
+      </nb-stepper>
+    </nb-card-body>
+  </nb-card>
+</ng-container>
+

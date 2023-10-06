@@ -1,0 +1,137 @@
+@import '../@theme/styles/themes';
+
+@include nb-install-component() {
+  ::ng-deep router-outlet + * {
+    display: block;
+    animation: fade 1s;
+
+    @keyframes fade {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+  }
+}
+//
+//.shepherd-element {
+//  border-radius: 0;
+//  border: solid 4px #16202d;
+//
+//  .shepherd-content {
+//    border-radius: 0;
+//
+//    .shepherd-header {
+//      border-radius: 0;
+//      padding: 1.25rem 1.75rem 0;
+//      background: white;
+//      text-transform: uppercase;
+//
+//      h3 {
+//        font-size: 1.2rem;
+//      }
+//    }
+//
+//    .shepherd-text {
+//      padding: 1.75rem;
+//    }
+//
+//    .shepherd-footer {
+//      border-radius: 0;
+//      display: flex;
+//      justify-content: flex-end;
+//      padding: 0;
+//
+//      button {
+//        flex: 1;
+//        border-radius: 0;
+//        margin: 0;
+//        padding: 1rem;
+//        border-top: solid 4px #16202d;
+//        text-transform: uppercase;
+//        font-weight: bold;
+//      }
+//
+//      button:not(:last-of-type) {
+//        border-right: solid 4px #16202d;
+//      }
+//
+//      .shepherd-button {
+//        background: white;
+//        color: #16202d;
+//      }
+//
+//      .shepherd-button-secondary {
+//        background: #cad5d5 !important;
+//        color: rgba(0, 0, 0, 0.75) !important;
+//      }
+//
+//      .shepherd-button-secondary:hover {
+//        background: #dfeaea !important;
+//        color: rgba(0, 0, 0, 0.75) !important;
+//      }
+//
+//      .shepherd-button-secondary:active {
+//        background: #7a7f7f !important;
+//        color: rgba(255, 255, 255, 0.75) !important;
+//      }
+//    }
+//  }
+//}
+//
+//.nb-theme-default {
+//  .shepherd-button:hover {
+//    background: map-get($default, 'color-primary-500') !important;
+//    color: hsla(0, 0%, 100%, 0.75) !important;
+//  }
+//
+//  .shepherd-button:active {
+//    background: map-get($default, 'color-primary-900') !important;
+//    color: hsla(0, 0%, 100%, 0.75) !important;
+//  }
+//
+//  .shepherd-button-done {
+//    background: map-get($default, 'color-primary-500') !important;
+//    color: hsla(0, 0%, 100%, 0.75) !important;
+//  }
+//
+//  .shepherd-button-done:hover {
+//    background: map-get($default, 'color-primary-400') !important;
+//    color: hsla(0, 0%, 100%, 0.75) !important;
+//  }
+//
+//  .shepherd-button-done:active {
+//    background: map-get($default, 'color-primary-900') !important;
+//    color: hsla(0, 0%, 100%, 0.75) !important;
+//  }
+//}
+//
+//.nb-theme-ypii {
+//  .shepherd-button:hover {
+//    background: map-get($ypii, 'color-primary-500') !important;
+//    color: hsla(0, 0%, 100%, 0.75) !important;
+//  }
+//
+//  .shepherd-button:active {
+//    background: map-get($ypii, 'color-primary-900') !important;
+//    color: hsla(0, 0%, 100%, 0.75) !important;
+//  }
+//
+//  .shepherd-button-done {
+//    background: map-get($ypii, 'color-primary-500') !important;
+//    color: hsla(0, 0%, 100%, 0.75) !important;
+//  }
+//
+//  .shepherd-button-done:hover {
+//    background: map-get($ypii, 'color-primary-400') !important;
+//    color: hsla(0, 0%, 100%, 0.75) !important;
+//  }
+//
+//  .shepherd-button-done:active {
+//    background: map-get($ypii, 'color-primary-900') !important;
+//    color: hsla(0, 0%, 100%, 0.75) !important;
+//  }
+//}

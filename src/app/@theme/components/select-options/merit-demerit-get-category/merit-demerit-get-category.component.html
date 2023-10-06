@@ -1,0 +1,11 @@
+<ng-select (change)="onChangeSelected($event)"
+           (open)="onOpen()"
+           [(ngModel)]="selectedItem"
+           [disabled]="isDisabled"
+           [items]="items"
+           [loading]="loading"
+           [multiple]="false"
+           [selectableGroup]="false"
+           placeholder="Select Category"
+           bindLabel="category_name">
+</ng-select>

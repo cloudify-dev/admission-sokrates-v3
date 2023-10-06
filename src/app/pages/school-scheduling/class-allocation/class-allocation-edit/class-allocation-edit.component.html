@@ -1,0 +1,286 @@
+<nb-alert *ngIf="error"
+          status="danger"
+          [closable]="false"
+          [textContent]="error | translate">
+</nb-alert>
+
+<nb-card *ngIf="!error" [nbSpinner]="loading.class || loading.first_year_level_order_numbers" nbSpinnerSize="giant">
+  <nb-card-body>
+    <form [formGroup]="form" class="row">
+      <div class="col-md-6">
+        <fieldset [disabled]="loading.class || loading.first_year_level_order_numbers">
+
+          <div class="form-group">
+            <label for="academic-year" class="label">{{ 'other.menu_class_allocation.edit.academic_year' | translate }}</label>
+            <input type="text" nbInput fullWidth fieldSize="medium"
+                   disabled
+                   name="academic-year"
+                   id="academic-year"
+                   class="text-dark"
+                   [value]="formData.academic_year">
+          </div>
+
+          <div class="form-group">
+            <label for="period-name" class="label">{{ 'other.menu_class_allocation.edit.period' | translate }}</label>
+            <input type="text" nbInput fullWidth fieldSize="medium"
+                   disabled
+                   name="period-name"
+                   id="period-name"
+                   class="text-dark"
+                   [value]="formData.period_name">
+          </div>
+
+          <div class="form-group">
+            <label for="school-level" class="label">{{ 'other.menu_class_allocation.edit.school_level' | translate }}</label>
+            <input type="text" nbInput fullWidth fieldSize="medium"
+                   disabled
+                   name="school-level"
+                   id="school-level"
+                   class="text-dark"
+                   [value]="formData.school_level_name">
+          </div>
+          <div class="form-group">
+            <label for="school-location" class="label">{{ 'other.menu_class_allocation.edit.school_location' | translate }}</label>
+            <input type="text" nbInput fullWidth fieldSize="medium"
+                   disabled
+                   name="school-location"
+                   id="school-location"
+                   [value]="formData.school_short_name">
+          </div>
+
+          <div class="form-group">
+            <label for="year-level" class="label">{{ 'other.menu_class_allocation.edit.year_level' | translate }}</label>
+            <input type="text" nbInput fullWidth fieldSize="medium"
+                   disabled
+                   name="year-level"
+                   id="year-level"
+                   [value]="formData.year_level_name">
+          </div>
+
+          <div class="form-group">
+            <label class="label">{{ 'other.menu_class_allocation.edit.pathway' | translate }}</label>
+            <input [value]="formData.pathway_name" disabled fieldSize="medium" fullWidth
+                   nbInput
+                   type="text">
+          </div>
+
+          <div class="form-group">
+            <label class="label" for="class-name">{{ 'other.menu_class_allocation.edit.class_name' | translate }} <span class="font-weight-bold text-danger">*</span></label>
+            <input type="text" nbInput fullWidth fieldSize="medium" placeholder="Input Class Name"
+                   (change)="onChangeClassName()"
+                   name="class-name"
+                   id="class-name"
+                   formControlName="class_name">
+            <ng-container *ngIf="form.get('class_name').invalid && form.get('class_name').touched">
+              <small *ngIf="form.get('class_name').errors['required']" class="form-text invalid-feedback d-block">
+                {{ 'other.menu_class_allocation.edit.class_name' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+              </small>
+            </ng-container>
+          </div>
+
+          <div class="form-group">
+            <label class="label">{{ 'other.menu_class_allocation.edit.room' | translate }}</label>
+            <skr-select-room
+              [schoolLevelId]="form.value.school_level_id"
+              (roomChanged)="onChangeRoom($event)"
+              [roomId]="form.get('room_id').value">
+            </skr-select-room>
+            <ng-container *ngIf="form.get('room_id').invalid && form.get('room_id').touched">
+              <small *ngIf="form.get('room_id').errors['required']" class="form-text invalid-feedback d-block">
+                {{ 'other.menu_class_allocation.edit.room' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+              </small>
+            </ng-container>
+          </div>
+
+          <div class="form-group">
+            <label class="label">{{ 'other.menu_class_allocation.edit.homeroom_teacher' | translate }} <span class="font-weight-bold text-danger">*</span></label>
+            <skr-select-staff
+              [schoolLocationId]="form.value.school_location_id"
+              (staffChanged)="onChangeHomeroomTeacher($event)"
+              [staffId]="form.get('staff_id').value">
+            </skr-select-staff>
+            <ng-container *ngIf="form.get('staff_id').invalid && form.get('staff_id').touched">
+              <small *ngIf="form.get('staff_id').errors['required']" class="form-text invalid-feedback d-block">
+                {{ 'other.menu_class_allocation.edit.homeroom_teacher' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+              </small>
+            </ng-container>
+          </div>
+
+          <div class="form-group">
+            <label class="label">{{ 'other.menu_class_allocation.edit.co_homeroom_teacher' | translate }}</label>
+            <skr-select-staff
+              [schoolLocationId]="form.value.school_location_id"
+              (staffChanged)="onChangeCoHomeroomTeacher($event)"
+              [staffId]="form.get('co_staff_id').value">
+            </skr-select-staff>
+            <ng-container *ngIf="form.get('co_staff_id').invalid && form.get('co_staff_id').touched">
+              <small *ngIf="form.get('co_staff_id').errors['required']" class="form-text invalid-feedback d-block">
+                {{ 'other.menu_class_allocation.edit.co_homeroom_teacher' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+              </small>
+            </ng-container>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="col-md-12">
+        <fieldset [disabled]="loading.class || loading.first_year_level_order_numbers">
+          <div class="row">
+            <div class="col-md-12">
+              <label class="label">{{ 'other.menu_class_allocation.edit.allocated_student' | translate }}</label>
+            </div>
+            <div class="col-md-12">
+              <div [nbSpinner]="loading.students" class="table-wrapper-scroll-y">
+                <table class="table table-bordered">
+                  <thead>
+                  <tr>
+                    <th width="20%">{{ 'other.menu_class_allocation.edit.nis' | translate | translate }}</th>
+                    <th width="70%">{{ 'other.menu_class_allocation.edit.student_name' | translate }}</th>
+                    <th class="text-center"  width="10%">{{ 'main.action' | translate }}</th>
+                  </tr>
+                  </thead>
+                  <tbody>
+                  <tr *ngFor="let student of students; let rowIndex = index;">
+                    <td>{{ student.nis || '-' }}</td>
+                    <td>{{ student.student_name || '-' }}</td>
+                    <td class="text-center"><button (click)="onRemoveAllocatedStudent(student.student_id)" nbButton size="small" status="danger"
+                                type="button">{{ 'main.delete' | translate }}</button></td>
+                  </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="col-md-6">
+        <fieldset [disabled]="loading.class || loading.first_year_level_order_numbers">
+          <div class="form-group" *ngIf="form.get('is_first_year_level').value">
+            <label class="label">{{ 'other.menu_class_allocation.add.previous_school_location' | translate }}</label>
+            <skr-select-school-location
+              (schoolLocationChanged)="onChangePreviousSchoolLocation($event)"
+              [multiple]="true"
+              [isPreviousOrOtherSchoolLocations]="true"
+              [isFirstYearLevel]="form.get('is_first_year_level').value"
+              [academic_year]="form.get('academic_year').value"
+              [period_id]="form.get('period_id').value"
+              [school_id]="form.get('school_id').value"
+              [order_number]="form.get('order_number').value"
+              [school_level_id]="form.get('school_level_id').value"
+              [school_location_id]="form.get('school_location_id').value">
+            </skr-select-school-location>
+            <!--            <ng-container *ngIf="form.get('previous_school_location_id').invalid && form.get('previous_school_location_id').touched">-->
+            <!--              <small *ngIf="form.get('previous_school_location_id').errors['required']" select-class="form-text invalid-feedback d-block">-->
+            <!--                {{ 'other.menu_class_allocation.add.previous_school_location' | translate }}&nbsp;{{ 'main.is_required' | translate }}-->
+            <!--              </small>-->
+            <!--            </ng-container>-->
+          </div>
+
+          <div class="form-group row" *ngIf="!form.get('is_first_year_level').value">
+            <div class="col-md-12">
+              <nb-checkbox status="basic"
+                           [disabled]="!form.get('year_level_id').value"
+                           [checked]="form.get('other_school_location_checked').value"
+                           (checkedChange)="otherSchoolLocationChecked($event)">
+                {{ 'other.menu_class_allocation.add.other_students' | translate }}
+              </nb-checkbox>
+            </div>
+
+            <div class="col-md-12 mt-2" *ngIf="form.get('other_school_location_checked').value">
+              <label class="label">{{ 'other.menu_class_allocation.add.other_school_location' | translate }}</label>
+              <skr-select-school-location
+                (schoolLocationChanged)="onChangeOtherSchoolLocation($event)"
+                [multiple]="true"
+                [isPreviousOrOtherSchoolLocations]="true"
+                [isFirstYearLevel]="form.get('is_first_year_level').value"
+                [academic_year]="form.get('academic_year').value"
+                [period_id]="form.get('period_id').value"
+                [school_id]="form.get('school_id').value"
+                [order_number]="form.get('order_number').value"
+                [school_level_id]="form.get('school_level_id').value"
+                [school_location_id]="form.get('school_location_id').value">
+              </skr-select-school-location>
+              <ng-container *ngIf="form.get('other_school_location_ids').invalid && form.get('other_school_location_ids').touched">
+                <small *ngIf="form.get('other_school_location_ids').errors['required']" class="form-text invalid-feedback d-block">
+                  {{ 'other.menu_class_allocation.add.other_school_location' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+                </small>
+              </ng-container>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="col-md-12 mb-3">
+        <fieldset [disabled]="loading.students || loading.class || loading.first_year_level_order_numbers">
+          <div class="row">
+            <div class="col-md-12">
+              <label class="label">{{ 'other.menu_class_allocation.edit.allocate_other_students' | translate }}</label>
+            </div>
+            <div class="col-md-12">
+              <div class="table-wrapper-scroll-y" [nbSpinner]="loading.students">
+                <table class="table table-bordered">
+                  <thead>
+                  <tr>
+                    <th class="text-center">
+                      <nb-checkbox status="basic"
+                                   (checkedChange)="onAddAllStudent($event)">
+                      </nb-checkbox>
+                    </th>
+                    <th>{{ 'other.menu_class_allocation.edit.nis' | translate | translate }}</th>
+                    <th>{{ 'other.menu_class_allocation.edit.student_name' | translate }}</th>
+                    <th>{{ 'Gender' | translate }}</th>
+                    <th>{{ 'Religion' | translate }}</th>
+                  </tr>
+                  </thead>
+                  <tbody>
+                  <tr *ngFor="let student of masterStudentList; let rowIndex = index;">
+                    <td class="text-center">
+                      <nb-checkbox status="basic"
+                                   [(checked)]="masterStudentList[rowIndex].checked"
+                                   (checkedChange)="onAddStudent($event, masterStudentList[rowIndex].student_id)">
+                      </nb-checkbox>
+                    </td>
+                    <td>{{ student.nis || '-' }}</td>
+                    <td>{{ student.student_name || '-' }}</td>
+                    <td>{{ student.gender || '-' }}</td>
+                    <td>{{ student.religion_name || '-' }}</td>
+                  </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="col-md-12">
+              <label class="label">Total:&nbsp;</label>
+              <span>{{masterStudentList.length}}</span>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="col-md-12">
+        <div class="form-group">
+          <button nbButton
+                  [disabled]="
+                    loading.first_year_level_order_numbers ||
+                    loading.class ||
+                    loading.students ||
+                    loading.save"
+                  class="mr-3"
+                  type="button"
+                  (click)="onCancel()"
+                  status="warning">{{'main.cancel' | translate}}
+          </button>
+          <button nbButton
+                  (click)="checkClassName()"
+                  [nbSpinner]="loading.save"
+                  nbSpinnerStatus="primary"
+                  type="submit"
+                  [disabled]="form.invalid || loading.save || loading.students || loading.class || loading.first_year_level_order_numbers"
+                  status="primary">{{'main.save' | translate}}
+          </button>
+        </div>
+      </div>
+
+    </form>
+  </nb-card-body>
+</nb-card>

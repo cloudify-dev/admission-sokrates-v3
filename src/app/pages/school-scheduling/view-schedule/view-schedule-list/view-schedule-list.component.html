@@ -1,0 +1,461 @@
+<ng-container *ngIf="authService.userPermission[permissions.view]">
+
+  <nb-card>
+    <nb-card-body>
+      <div class="row align-items-end">
+        <div class="col-md-3">
+          <button *ngIf="authService.userPermission[permissions.add]"
+                  nbButton
+                  fullWidth
+                  routerLink="./add"
+                  status="success"
+                  size="medium">
+            {{ 'main.add' | translate }} {{ 'other.menu_view_schedule.list.weekly_schedule' | translate}}
+          </button>
+          <div class="mt-1">
+            <skr-select-academic-year
+              [usingLocalStorage]="false"
+              (academicYearChanged)="onChangeAcademicYear($event)">
+            </skr-select-academic-year>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <button *ngIf="authService.userPermission[permissions.edit]"
+                  nbButton
+                  fullWidth
+                  routerLink="./edit"
+                  status="success"
+                  size="medium">
+            {{ 'main.edit' | translate }} {{ 'other.menu_view_schedule.list.weekly_schedule' | translate}}
+          </button>
+          <div class="mt-1">
+            <skr-select-school-level-and-location-filtered
+              [academicYear]="paramForm.controls['academic_year'].value"
+              [periodId]="paramForm.controls['period_id'].value"
+              [usingLocalStorage]="false"
+              [isDisabled]="!paramForm.controls['academic_year'].value || !paramForm.controls['period_id'].value"
+              (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)">
+            </skr-select-school-level-and-location-filtered>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <button *ngIf="authService.userPermission[permissions.view]"
+                  nbButton
+                  fullWidth
+                  [disabled]="!paramForm.controls['class_id'].value || loading.export_excel"
+                  (click)="onExportExcel()"
+                  status="success"
+                  [nbSpinner]="loading.export_excel"
+                  size="medium">
+            {{ 'main.export_excel' | translate }}
+          </button>
+          <div class="mt-1">
+            <skr-select-year-level-filtered
+              [usingLocalStorage]="false"
+              [academicYear]="paramForm.controls['academic_year'].value"
+              [isDisabled]="!paramForm.controls['school_level_id'].value || !paramForm.controls['school_location_id'].value"
+              [periodId]="paramForm.controls['period_id'].value"
+              [schoolLevelId]="paramForm.controls['school_level_id'].value"
+              [schoolLocationId]="paramForm.controls['school_location_id'].value"
+              (yearLevelChanged)="onChangeYearLevel($event)">
+            </skr-select-year-level-filtered>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="mt-1">
+            <skr-select-class
+              [usingLocalStorage]="false"
+              [academicYear]="paramForm.controls['academic_year'].value"
+              [periodId]="paramForm.controls['period_id'].value"
+              [schoolLevelId]="paramForm.controls['school_level_id'].value"
+              [schoolLocationId]="paramForm.controls['school_location_id'].value"
+              [yearLevelId]="paramForm.controls['year_level_id'].value"
+              [pathwayId]="paramForm.controls['pathway_id'].value"
+              [isDisabled]="!paramForm.controls['year_level_id'].value"
+              (classChanged)="onChangeClass($event)">
+            </skr-select-class>
+          </div>
+        </div>
+      </div>
+      <ng-container *ngIf="paramForm.controls['class_id'].value !== null">
+        <div class="row my-3" *ngIf="authService.userPermission[permissions.add]">
+          <div class="col-md-3">
+            <div class="border">
+              <div class="p-md-3" mwlDroppable
+                   dragOverClass="drag-over">
+                <ul>
+                  <li *ngFor="let event of externalEvents"
+                      [dropData]="{event: event}"
+                      dragActiveClass="drag-active"
+                      mwlDraggable>
+                    <a class="text-primary btn">{{ 'other.menu_view_schedule.list.new_schedule' | translate }}</a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div [nbSpinner]="loading.schedules || loading.delete || loading.save_for_current_date || loading.save_as_weekly_schedule || loading.save" class="row p-md-3">
+          <div class="col-md">
+
+            <div class="row">
+              <div class="col-md-4 text-left">
+                <div class="btn-group">
+                  <button
+                    nbButton
+                    status="primary"
+                    mwlCalendarPreviousView
+                    [view]="view"
+                    [(viewDate)]="viewDate"
+                    (viewDateChange)="closeOpenMonthViewDay()">
+                    {{ 'main.prev' | translate }}
+                  </button>
+                  <button
+                    nbButton
+                    status="success"
+                    mwlCalendarToday
+                    [(viewDate)]="viewDate">
+                    {{ 'main.today' | translate }}
+                  </button>
+                  <button
+                    nbButton
+                    status="primary"
+                    mwlCalendarNextView
+                    [view]="view"
+                    [(viewDate)]="viewDate"
+                    (viewDateChange)="closeOpenMonthViewDay()">
+                    {{ 'main.next' | translate }}
+                  </button>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <h5 class="text-center">{{ viewDate | calendarDate:(view + 'ViewTitle'):'en' }}</h5>
+              </div>
+              <div class="col-md-4 text-right">
+                <div class="btn-group">
+                  <button
+                    nbButton
+                    status="primary"
+                    (click)="setView(CalendarView.Month)"
+                    [class.active]="view === CalendarView.Month">
+                    {{ 'other.menu_view_schedule.list.month' | translate }}
+                  </button>
+                  <button
+                    nbButton
+                    status="primary"
+                    (click)="setView(CalendarView.Week)"
+                    [class.active]="view === CalendarView.Week">
+                    {{ 'other.menu_view_schedule.list.week' | translate }}
+                  </button>
+                  <button
+                    nbButton
+                    status="primary"
+                    (click)="setView(CalendarView.Day)"
+                    [class.active]="view === CalendarView.Day">
+                    {{ 'other.menu_view_schedule.list.day' | translate }}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div [ngSwitch]="view">
+              <mwl-calendar-month-view
+                *ngSwitchCase="CalendarView.Month"
+                [viewDate]="viewDate"
+                [events]="events"
+                [refresh]="refresh"
+                (dayClicked)="dayClicked($event.day)"
+                (eventClicked)="handleEvent('Clicked', $event.event)"
+                (eventTimesChanged)="eventDropped($event)">
+              </mwl-calendar-month-view>
+              <mwl-calendar-week-view
+                *ngSwitchCase="CalendarView.Week"
+                [viewDate]="viewDate"
+                [events]="events"
+                [refresh]="refresh"
+                [dayStartHour]="6"
+                [dayEndHour]="18"
+                (eventClicked)="handleEvent('Clicked', $event.event)"
+                (eventTimesChanged)="eventTimesChanged($event)">
+              </mwl-calendar-week-view>
+              <mwl-calendar-day-view
+                *ngSwitchCase="CalendarView.Day"
+                [viewDate]="viewDate"
+                [events]="events"
+                [refresh]="refresh"
+                [dayStartHour]="6"
+                [dayEndHour]="18"
+                (eventClicked)="handleEvent('Clicked', $event.event)"
+                (eventTimesChanged)="eventTimesChanged($event)">
+              </mwl-calendar-day-view>
+            </div>
+
+          </div>
+        </div>
+      </ng-container>
+      <ng-container *ngIf="paramForm.controls['class_id'].value === null">
+        <nb-alert class="d-flex flex-row mt-3" status="warning">
+          <div>
+            <nb-icon icon="alert-triangle" pack="eva" style="font-size: 1em;"></nb-icon>
+            <span>&nbsp; {{'Please Select Class' | translate}}</span>
+          </div>
+        </nb-alert>
+      </ng-container>
+    </nb-card-body>
+  </nb-card>
+
+  <ng-template #modalViewScheduleAddComponent let-c="close" let-d="dismiss">
+    <div class="modal-content" [formGroup]="scheduleForm" [nbSpinner]="loading.detail">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ isAddNewSchedule === true ? ('main.add_uppercase' | translate) : ('main.edit_uppercase' | translate) }} {{ 'other.menu_view_schedule.form.schedule' | translate }}</h5>
+        <button aria-label="Close" class="close" type="button" (click)="d('dismiss'); onClearScheduleFormValue(); onClearLocalStorage();">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+          <div class="col-md-12">
+            <div class="form-group">
+              <span class="font-weight-bold">{{ scheduleForm.controls['date_format'].value }}</span>
+            </div>
+          </div>
+          <div class="col-md-12">
+            <div class="form-group">
+              <label class="label">{{ 'other.menu_view_schedule.form.subject' | translate }}</label><span class="text-danger">*</span>
+              <skr-select-subject
+                [usingLocalStorage]="false"
+                [academicYear]="paramForm.controls['academic_year'].value"
+                [periodId]="paramForm.controls['period_id'].value"
+                [schoolLevelId]="paramForm.controls['school_level_id'].value"
+                [schoolLocationId]="paramForm.controls['school_location_id'].value"
+                [yearLevelId]="paramForm.controls['year_level_id'].value"
+                [subjectId]="scheduleForm.controls['subject_id'].value"
+                (subjectChanged)="onChangeSubject($event)">
+              </skr-select-subject>
+              <ng-container *ngIf="scheduleForm.get('subject_id').invalid && scheduleForm.get('subject_id').touched">
+                <small *ngIf="scheduleForm.get('subject_id').errors['required']" class="form-text invalid-feedback d-block">
+                  {{ 'other.menu_view_schedule.form.subject' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+                </small>
+              </ng-container>
+            </div>
+          </div>
+          <div class="col-md-12">
+            <div class="form-group">
+              <label class="label">{{ 'other.menu_view_schedule.form.teacher' | translate }}</label><span class="text-danger">*</span>
+              <skr-select-teacher
+                [usingLocalStorage]="false"
+                [isDisabled]="!scheduleForm.get('subject_id').value"
+                [staffId]="scheduleForm.controls['staff_id'].value"
+                (teacherChanged)="onChangeTeacher($event)">
+              </skr-select-teacher>
+              <ng-container *ngIf="scheduleForm.get('staff_id').invalid && scheduleForm.get('staff_id').touched">
+                <small *ngIf="scheduleForm.get('staff_id').errors['required']" class="form-text invalid-feedback d-block">
+                  {{ 'other.menu_view_schedule.form.teacher' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+                </small>
+              </ng-container>
+            </div>
+          </div>
+          <div class="col-md-12">
+            <div class="form-group">
+              <label class="label">{{ 'other.menu_view_schedule.form.room' | translate }}</label>
+              <skr-select-room
+                [schoolLevelId]="paramForm.controls['school_level_id'].value"
+                [roomId]="scheduleForm.controls['room_id'].value"
+                (roomChanged)="onChangeRoom($event)">
+              </skr-select-room>
+              <ng-container *ngIf="scheduleForm.get('room_id').invalid && scheduleForm.get('room_id').touched">
+                <small *ngIf="scheduleForm.get('room_id').errors['required']" class="form-text invalid-feedback d-block">
+                  {{ 'other.menu_view_schedule.form.room' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+                </small>
+              </ng-container>
+            </div>
+          </div>
+          <div class="col-md-12">
+            <div class="form-group">
+              <div class="form-row">
+                <div class="col-md-6">
+                  <label class="label">{{ 'other.menu_view_schedule.form.start_time' | translate }}</label><span class="text-danger">*</span>
+                  <input [nbTimepicker]="startTimePicker"
+                         nbInput
+                         (keydown)="false"
+                         autocomplete="off"
+                         formControlName="start_time"
+                         type="text"
+                         fullWidth>
+                  <nb-timepicker #startTimePicker (onSelectTime)="onChangeStartTime($event)"></nb-timepicker>
+                  <ng-container *ngIf="scheduleForm.get('start_time').invalid && scheduleForm.get('start_time').touched">
+                    <small *ngIf="scheduleForm.get('start_time').errors['required']" class="form-text invalid-feedback d-block">
+                      {{ 'other.menu_view_schedule.form.start_time' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+                    </small>
+                  </ng-container>
+                  <ng-container *ngIf="!validations.time">
+                    <small class="form-text invalid-feedback d-block">
+                      {{ 'Invalid Time!' | translate }}
+                    </small>
+                  </ng-container>
+                </div>
+                <div class="col-md-6">
+                  <label class="label">{{ 'other.menu_view_schedule.form.end_time' | translate }}</label><span class="text-danger">*</span>
+                  <input [nbTimepicker]="endTimePicker"
+                         nbInput
+                         (keydown)="false"
+                         autocomplete="off"
+                         formControlName="end_time"
+                         type="text"
+                         fullWidth>
+                  <nb-timepicker #endTimePicker (onSelectTime)="onChangeEndTime($event)"></nb-timepicker>
+                  <ng-container *ngIf="scheduleForm.get('end_time').invalid && scheduleForm.get('end_time').touched">
+                    <small *ngIf="scheduleForm.get('end_time').errors['required']" class="form-text invalid-feedback d-block">
+                      {{ 'other.menu_view_schedule.form.end_time' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+                    </small>
+                  </ng-container>
+                  <ng-container *ngIf="!validations.time">
+                    <small class="form-text invalid-feedback d-block">
+                      {{ 'Invalid Time!' | translate }}
+                    </small>
+                  </ng-container>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-12">
+            <div class="form-group">
+              <nb-checkbox formControlName="set_as_substitute" (checkedChange)="onCheckSetAsSubstitute($event)">
+                <span>{{ 'other.menu_view_schedule.form.set_this_schedule_as_substitute' | translate }}</span>
+              </nb-checkbox>
+              <ng-container *ngIf="!validations.is_exists">
+                <small class="form-text invalid-feedback d-block">
+                  {{ 'Schedule with the following time already exists!' | translate }}
+                </small>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div class="row text-right">
+          <div class="col-md-12">
+            <div class="btn-group">
+              <div *ngIf="isAddNewSchedule === true">
+                <button nbButton
+                        size="medium"
+                        class="mr-3"
+                        (click)="onClickSaveForCurrentDateOnly();"
+                        [nbSpinner]="loading.save_for_current_date"
+                        [disabled]="
+                              !scheduleForm.get('subject_id').value
+                              || !scheduleForm.get('staff_id').value
+                              || !scheduleForm.get('start_time').value
+                              || !scheduleForm.get('end_time').value
+                              || loading.save || loading.save_as_weekly_schedule
+                              || loading.save_for_current_date
+                              || !validations.is_exists
+                              || !validations.time"
+                        status="success">
+                  {{ 'other.menu_view_schedule.form.save_for_current_date_only' | translate }}
+                </button>
+                <button nbButton
+                        size="medium"
+                        (click)="onClickSaveAsWeeklySchedule();"
+                        [nbSpinner]="loading.save_as_weekly_schedule"
+                        [disabled]="
+                      !scheduleForm.get('subject_id').value
+                      || !scheduleForm.get('staff_id').value
+                      || !scheduleForm.get('start_time').value
+                      || !scheduleForm.get('end_time').value
+                      || loading.save
+                      || loading.save_as_weekly_schedule
+                      || loading.save_for_current_date
+                      || !validations.is_exists
+                      || !validations.time"
+                        status="success">
+                  {{ 'other.menu_view_schedule.form.save_as_weekly_schedule' | translate }}
+                </button>
+              </div>
+              <div *ngIf="isAddNewSchedule === false">
+                <button nbButton
+                        [nbSpinner]="loading.save"
+                        [disabled]="
+                            !scheduleForm.get('subject_id').value
+                            || !scheduleForm.get('staff_id').value
+                            || !scheduleForm.get('start_time').value
+                            || !scheduleForm.get('end_time').value
+                            || loading.save || !validations.time || !validations.is_exists"
+                        size="medium"
+                        (click)="onClickSave();"
+                        status="success">
+                  {{ 'main.save' | translate }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </ng-template>
+
+  <ng-template #modalViewScheduleDetail let-c="close" let-d="dismiss">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ 'other.menu_view_schedule.list.schedule_detail' | translate }}</h5>
+        <button aria-label="Close" class="close" type="button" (click)="d('dismiss')">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+          <div class="col-md-12">
+            <div class="table-responsive">
+              <table class="table table-bordered">
+                <thead>
+                <tr class="text-center bg-dark text-white">
+                  <th>{{ 'other.menu_view_schedule.form.subject' | translate }}</th>
+                  <th>{{ 'other.menu_view_schedule.form.teacher' | translate }}</th>
+                  <th>{{ 'other.menu_view_schedule.form.room' | translate }}</th>
+                  <th>{{ 'other.menu_view_schedule.form.start_time' | translate }}</th>
+                  <th>{{ 'other.menu_view_schedule.form.end_time' | translate }}</th>
+                  <th>{{ 'other.menu_view_schedule.form.detail' | translate }}</th>
+                  <th>{{ 'main.action' | translate }}</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr *ngFor="let detail of schedulesDetail; let rowIndex = index;" class="text-center">
+                  <td>{{ detail.subject_name }}</td>
+                  <td>{{ detail.staff_name }}</td>
+                  <td>{{ detail.room_name }}</td>
+                  <td>{{ detail.start_time_format }}</td>
+                  <td>{{ detail.end_time_format }}</td>
+                  <td>{{ detail.detail }}</td>
+                  <td class="text-center">
+                    <div class="btn-group">
+                      <button *ngIf="authService.userPermission[permissions.edit]"
+                              nbButton
+                              class="mr-2"
+                              size="small"
+                              (click)="openAddNewScheduleModal(false, detail); c('close')"
+                              status="warning">
+                        {{'main.edit' | translate}}
+                      </button>
+                      <button *ngIf="authService.userPermission[permissions.delete]"
+                              nbButton
+                              size="small"
+                              [nbSpinner]="!!loading.delete[rowIndex]"
+                              (click)="onClickDelete(detail.sk); c('close');"
+                              status="danger">
+                        {{'main.delete' | translate}}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer"></div>
+    </div>
+  </ng-template>
+</ng-container>
+

@@ -1,0 +1,181 @@
+<nb-card>
+  <nb-card-body [nbSpinner]="loading.others_data">
+    <div class="row mb-3">
+      <div class="col-md-12">
+        <button class="mr-3" nbButton status="success"
+                (click)="onOpenExportPopup()"
+                [disabled]="!paramForm.controls['class_id'].value">
+          {{'main.export_excel' | translate}}
+        </button>
+      </div>
+    </div>
+
+    <div class="row" id="parameter">
+      <div class="col-md-3 pt-1">
+        <skr-select-academic-year
+        (academicYearChanged)="onChangeAcademicYear($event)">
+        </skr-select-academic-year>
+      </div>
+
+      <div class="col-md-3 pt-1">
+        <skr-select-school-level-and-location-filtered
+          [usingLocalStorage]="false"
+          (schoolLevelAndLocationChanged)="onChangeSchoolLevelRelation($event)"
+          [isDisabled]="!paramForm.get('academic_year').value"
+          [academicYear]="paramForm.get('academic_year').value"
+          [periodId]="paramForm.get('period_id').value">
+        </skr-select-school-level-and-location-filtered>
+      </div>
+
+      <div class="col-md-3 pt-1">
+        <skr-select-year-level-filtered
+          [usingLocalStorage]="false"
+          (yearLevelChanged)="onChangeYearLevel($event)"
+          [isDisabled]="!paramForm.get('school_level_id').value"
+          [academicYear]="paramForm.get('academic_year').value"
+          [periodId]="paramForm.get('period_id').value"
+          [schoolLevelId]="paramForm.get('school_level_id').value"
+          [schoolLocationId]="paramForm.get('school_location_id').value">
+        </skr-select-year-level-filtered>
+      </div>
+
+      <div class="col-md-3 pt-1">
+        <skr-select-class
+          [usingLocalStorage]="false"
+          (classChanged)="onChangeClass($event)"
+          [isDisabled]="!paramForm.get('year_level_id').value"
+          [academicYear]="paramForm.get('academic_year').value"
+          [periodId]="paramForm.get('period_id').value"
+          [schoolLevelId]="paramForm.get('school_level_id').value"
+          [schoolLocationId]="paramForm.get('school_location_id').value"
+          [pathwayId]="paramForm.get('pathway_id').value"
+          [yearLevelId]="paramForm.get('year_level_id').value">
+        </skr-select-class>
+      </div>
+    </div>
+
+    <ng-container *ngIf="paramForm.invalid; else checkOthersData">
+      <nb-alert class="d-flex flex-row mt-3" status="warning">
+        <div>
+          <nb-icon icon="alert-triangle" pack="eva" style="font-size: 1em;"></nb-icon>
+          <span>&nbsp; {{ 'menu_student_additional_data.others_data_list.please_select_class' | translate }}</span>
+        </div>
+      </nb-alert>
+    </ng-container>
+
+    <ng-template #checkOthersData>
+      <ng-container *ngIf="!isValidOthersData; else loadOthersData">
+        <nb-alert class="d-flex flex-row mt-3" status="danger">
+          <div>
+            <nb-icon icon="alert-triangle" pack="eva" style="font-size: 1em;"></nb-icon>
+            <span>&nbsp; {{ 'menu_student_additional_data.others_data_list.others_data_not_found' | translate }}</span>
+          </div>
+        </nb-alert>
+      </ng-container>
+    </ng-template>
+
+    <ng-template #loadOthersData>
+      <div class="row" id="student-additional-data" *ngIf="!loading.init && paramForm.get('class_id').value">
+        <div class="col-md-12 mt-4">
+          <div class="table-list-wrapper">
+            <table class="table table-list">
+              <thead>
+              <tr>
+                <th>{{ 'menu_student_additional_data.others_data_list.nis' | translate }}</th>
+                <th>{{ 'menu_student_additional_data.others_data_list.student_name' | translate }}</th>
+                <th *ngFor="let additionalCategory of additionalCategories; let additionalCategoryIndex = index">
+                  <skr-select-additional-category
+                    (additionalCategoryChanged)="onChangeStudentAdditionalCategory($event, additionalCategoryIndex)"
+                    [additional_category_id]="additionalCategory">
+                  </skr-select-additional-category>
+                </th>
+                <th>
+                  <skr-select-additional-category
+                    (additionalCategoryChanged)="onPushAdditionalCategory($event)"
+                    [additional_category_id]="additionalCategoryNull"
+                    [removedAdditionalCategories]="removedStudentAdditionalCategories">
+                  </skr-select-additional-category>
+                </th>
+                <th style="width: 4%;">
+                  <button nbButton ghost (click)="onPopAdditionalCategory()">
+                    <nb-icon icon="minus-outline"></nb-icon>
+                  </button>
+                </th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr *ngFor="let student of students">
+                <td>{{ student.nis }}</td>
+                <td>{{ student.student_name }}</td>
+                <td *ngFor="let additionalCategory of additionalCategories; let additionalCategoryIndex = index">
+                  <textarea
+                      class="form-control"
+                      [(ngModel)]="student.additional_data[additionalCategoryIndex].additional_description"
+                      cols="20" rows="3">
+                    </textarea>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="row text-center" id="button" *ngIf="paramForm.get('class_id').value">
+        <div class="col-12 col-md-12 mt-2">
+          <button nbButton
+                  status="primary"
+                  [disabled]="loading.submit"
+                  [nbSpinner]="loading.submit"
+                  [swal]="{
+                    title: 'main.confirmation' | translate,
+                    text: 'menu_student_additional_data.others_data_list.are_you_sure_to_add_or_edit_this_others_data' | translate,
+                    showCloseButton: true,
+                    showCancelButton: true,
+                    icon: 'warning',
+                    confirmButtonText: 'OK' | translate,
+                    cancelButtonText: 'main.cancel' | translate
+                  }"
+                  (confirm)="onClickSave($event)">
+            {{ 'menu_student_additional_data.others_data_list.save' | translate }}
+          </button>
+        </div>
+      </div>
+    </ng-template>
+
+  </nb-card-body>
+</nb-card>
+
+<ng-template #othersDataExportModal let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h5  class="modal-title">{{ 'main.choose_column' | translate }}</h5>
+    <button (click)="d('dismiss')" aria-label="Close" class="close" type="button">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <div class="row">
+      <div class="col-md-12">
+        <nb-checkbox (checkedChange)="onCheckAllColumn($event)" [checked]="allColumnChecked">{{ 'main.all_column' | translate }}</nb-checkbox>
+        <div class="row p-md-3">
+          <nb-checkbox class="col-md-6"
+                       [checked]="category.checked"
+                       (checkedChange)="onCheckColumn($event, index)"
+                       *ngFor="let category of categories; let index = index">
+            <span [class]="category.marked ? 'font-weight-bold' : null">{{ category.category_description }}</span>
+          </nb-checkbox>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <div class="row">
+      <div class="col-md-12">
+        <div>
+          <button nbButton status="warning" [disabled]="loading.export_excel" class="mr-3" (click)="d('dismiss')">{{ 'main.cancel' | translate }}</button>
+          <button nbButton status="primary" [disabled]="loading.export_excel" [nbSpinner]="loading.export_excel" (click)="onExportExcel()" [disabled]="validation.category">{{ 'main.export_excel' | translate }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>

@@ -1,0 +1,75 @@
+<nb-card>
+  <nb-card-body style="overflow: visible">
+    <form class="row" [formGroup]="form">
+      <div class="col-6">
+
+        <div class="form-group">
+          <label for="input-category-name"
+                 class="label">{{'other.event_category.category_name' | translate}}</label>
+          <input nbInput
+                 fullWidth
+                 placeholder="{{'other.event_category.category_name' | translate}}"
+                 type="text"
+                 id="input-category-name"
+                 formControlName="event_category_name">
+
+          <ng-container *ngIf="form.controls['event_category_name'].touched && form.controls['event_category_name'].invalid">
+            <small class="form-text text-danger"
+                   *ngIf="form.controls['event_category_name'].errors['required']">
+              {{'other.event_category.category_name' | translate}} {{'other.event_category.is_required' | translate}}
+            </small>
+          </ng-container>
+        </div>
+
+        <div class="form-group focus">
+          <label for="input-category-color"
+                 class="label"
+                 size="medium">
+            {{'other.event_category.category_color' | translate}}
+          </label>
+          <nb-form-field>
+            <input nbInput
+                   fullWidth
+                   id="input-category-color"
+                   formControlName="rgb_hex"
+                   placeholder="{{'other.event_category.color' | translate}}"
+                   [style.background-color]="color">
+            <button nbButton
+                    nbSuffix
+                    cpPosition="right"
+                    [cpPositionRelativeToArrow]="false"
+                    [cpDialogDisplay]="'popup'"
+                    (colorPickerChange)="onEventLog($event)"
+                    [(colorPicker)]="color">
+              <nb-icon [icon]="'brush'"
+                       pack="eva">
+              </nb-icon>
+            </button>
+          </nb-form-field>
+        </div>
+
+        <div class="form-group">
+          <button nbButton
+                  status="warning"
+                  size="small"
+                  class="mr-3"
+                  type="button"
+                  [routerLink]="'../'"
+                  (click)="onClickCancel()">
+            {{'main.cancel' | translate}}
+          </button>
+          <button nbButton
+                  status="primary"
+                  size="small"
+                  [nbSpinner]="loading.save"
+                  [disabled]="form.invalid"
+                  (click)="onClickSave($event)">
+            {{'other.event_category.save' | translate}}
+          </button>
+        </div>
+
+      </div>
+    </form>
+
+  </nb-card-body>
+</nb-card>

@@ -1,0 +1,149 @@
+<nb-alert
+  *ngIf="error"
+  [closable]="false"
+  [textContent]="error"
+  status="danger"
+>
+</nb-alert>
+
+<nb-card [formGroup]="form">
+  <nb-card-body>
+    <div class="row">
+      <div class="col-md-6">
+        <div class="form-group">
+          <label class="label">{{ 'menu.purchase.school_location' | translate }} <span class="text-danger">*</span> </label>
+          <skr-select-multiple-school-location
+            (schoolLocationChanged)="onChangeSchoolLocation($event)">
+
+          </skr-select-multiple-school-location>
+        </div>
+      </div>
+    </div>
+    <div class="row mt-3" formArrayName="asset_types">
+      <ng-container *ngFor="let assetType of getAssetTypes().controls; let assetTypeIndex = index">
+        <ng-container [formGroupName]="assetTypeIndex">
+          <div class="col-md-12">
+            <div>
+              <table class="table table-bordered">
+                <thead class="text-center thead-dark text-nowrap">
+                <tr>
+                  <th>{{ 'menu.purchase.purchase_requisition_list' | translate }}</th>
+                </tr>
+                </thead>
+                <tbody>
+                <ng-container formArrayName="assets">
+                  <tr>
+                    <div class="row p-md-3">
+                      <div class="col-md-12">
+                        <ng-select (change)="onChangeAssetType($event, assetTypeIndex)"
+                                   [items]="assets"
+                                   bindLabel="label"
+                                   bindValue="value"
+                                   id="asset_type"
+                                   placeholder="Select Asset Type">
+                        </ng-select>
+                      </div>
+                    </div>
+                  </tr>
+                  <ng-container *ngFor="let asset of getAsset(assetTypeIndex).controls; let assetIndex = index;">
+                    <ng-container [formGroupName]="assetIndex">
+                      <tr class="text-center">
+                        <div class="row px-md-3">
+                          <div class="col-md-12">
+                            {{ assetIndex + 1 }}
+                          </div>
+                        </div>
+                      </tr>
+                      <tr>
+                        <div class="row px-md-3">
+                          <div class="col-md-12">
+                            <div class="form-group">
+                              <input formControlName="item_name" fullWidth
+                                     nbInput
+                                     placeholder="{{ 'menu.purchase.fill_in_with_item_name' | translate }} *" type="text">
+                            </div>
+                          </div>
+                        </div>
+                      </tr>
+                      <tr>
+                        <div class="row px-md-3">
+                          <div class="col-md-12">
+                            <div class="form-group">
+                              <input formControlName="description" fullWidth
+                                     nbInput
+                                     placeholder="{{ 'menu.purchase.fill_in_with_item_description' | translate }} *" type="text">
+                            </div>
+                          </div>
+                        </div>
+                      </tr>
+                      <tr>
+                        <div class="row px-md-3">
+                          <div class="col-md-12">
+                            <div class="form-group">
+                              <input formControlName="purpose" fullWidth
+                                     nbInput
+                                     placeholder="{{ 'menu.purchase.fill_in_with_item_purpose' | translate }} *" type="text">
+                            </div>
+                          </div>
+                        </div>
+                      </tr>
+                      <tr>
+                        <div class="row p-md-3 justify-content-end">
+                          <div class="col-md-6">
+                            {{ 'menu.purchase.add_new_asset_row' | translate }}
+                          </div>
+                          <div class="col-md-6 text-right">
+                            <button (click)="removeAsset(assetTypeIndex, assetIndex)"
+                                    *ngIf="getAsset(assetTypeIndex).length > 1"
+                                    class="mr-1"
+                                    nbButton
+                                    status="danger">
+                              -
+                            </button>
+                            <button (click)="pushAsset(null, assetTypeIndex)"
+                                    nbButton
+                                    status="success">
+                              +
+                            </button>
+                          </div>
+                        </div>
+                      </tr>
+                    </ng-container>
+                  </ng-container>
+                </ng-container>
+                </tbody>
+                <tfoot>
+                <tr>
+                  <div class="row p-md-3 justify-content-end">
+                    <div class="col-md-6">
+                      {{ 'menu.purchase.add_new_type_asset_row' | translate }}
+                    </div>
+                    <div class="col-md-6 text-right">
+                      <button (click)="removeAssetType(assetTypeIndex)"
+                              *ngIf="getAssetTypes().length > 1"
+                              class="mr-1"
+                              nbButton
+                              status="danger">
+                        -
+                      </button>
+                      <button (click)="pushAssetType()"
+                              nbButton
+                              status="success">+</button>
+                    </div>
+                  </div>
+                </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </ng-container>
+      </ng-container>
+    </div>
+    <div class="row">
+      <div class="col-md-12 form-group">
+        <button (click)="onCancel()" class="mx-2" nbButton size="small" status="warning">{{'menu.master_inventory.CANCEL_2'| translate}}</button>
+        <button (click)="onSave()" [disabled]="form.invalid" class="mx-2" nbButton size="small" status="success">{{'menu.master_inventory.SAVE_2'| translate}}</button>
+      </div>
+    </div>
+  </nb-card-body>
+</nb-card>

@@ -1,0 +1,239 @@
+<nb-alert
+  *ngIf="error"
+  [closable]="false"
+  [textContent]="error"
+  status="danger"
+>
+</nb-alert>
+
+<ng-container *ngIf="!error">
+  <nb-card>
+    <nb-card-body>
+      <div [formGroup]="equipmentForm">
+        <div class="col-md-6 form-group">
+          <label class="label" for="building-name">{{'menu.master_asset.BUILDING_NAME'| translate}}<span class="text-danger">*</span></label>
+          <ng-select (change)="onChangeBuilding($event)"
+                     [items]="buildings"
+                     bindLabel="building_name"
+                     bindValue="building_id"
+                     groupBy="school_location_name"
+                     id="building-name"
+                     placeholder="{{'menu.master_asset.ALL_BUILDING'| translate}}"
+          >
+
+          </ng-select>
+          <ng-container *ngIf="equipmentForm.get('building_id').invalid && equipmentForm.get('building_id').touched">
+            <small *ngIf="equipmentForm.get('building_id').errors['required']" class="form-text invalid-feedback d-block">
+              {{'menu.master_asset.BUILDING_NAME_IS_REQ' | translate}}
+            </small>
+          </ng-container>
+        </div>
+
+        <div class="col-md-6 form-group">
+          <label class="label" for="room-type">{{'menu.master_asset.ROOM_TYPE'| translate}}<span class="text-danger">*</span></label>
+          <ng-select (change)="onChangeRoomType($event)"
+                     [items]="room_type"
+                     [readonly]="check.building_name"
+                     bindLabel="label"
+                     bindValue="value"
+                     id="room-type"
+                     placeholder="{{'menu.master_asset.select_room_type' | translate}}"
+          >
+
+          </ng-select>
+          <ng-container *ngIf="equipmentForm.get('room_type').invalid && equipmentForm.get('room_type').touched">
+            <small *ngIf="equipmentForm.get('room_type').errors['required']" class="form-text invalid-feedback d-block">
+              {{'menu.master_asset.ROOM_TYPE_IS_REQ' | translate}}
+            </small>
+          </ng-container>
+        </div>
+
+        <div class="col-md-6 form-group">
+          <label class="label" for="room-name">{{'menu.master_asset.ROOM_NAME'| translate}}<span class="text-danger">*</span></label>
+          <ng-select (change)="onChangeRoom($event)"
+                     [items]="rooms"
+                     [readonly]="check.room_type"
+                     bindLabel="room_name"
+                     bindValue="room_id"
+                     id="room-name"
+                     placeholder="{{'menu.master_asset.input_room_name' | translate}}"
+          >
+
+          </ng-select>
+          <ng-container
+            *ngIf="equipmentForm.get('room_id').invalid && equipmentForm.get('room_id').touched">
+            <div *ngIf="equipmentForm.get('room_id').errors['required']" class="invalid-feedback d-block">
+              {{'menu.master_asset.ROOM_NAME_IS_REQ'| translate}}
+            </div>
+          </ng-container>
+        </div>
+
+        <div class="col-md-6 form-group">
+          <label class="label" for="equipment-type">{{'menu.master_asset.EQUIPMENT_TYPE'| translate}}<span class="text-danger">*</span></label>
+          <ng-select (change)="onChangeEquipmentType($event)"
+                     [items]="equipment_type"
+                     bindLabel="label"
+                     bindValue="value"
+                     id="equipment-type"
+                     placeholder="{{'menu.master_asset.select_equipment_type' | translate}}"
+          >
+
+          </ng-select>
+          <ng-container
+            *ngIf="equipmentForm.get('equipment_type').invalid && equipmentForm.get('equipment_type').touched">
+            <div *ngIf="equipmentForm.get('equipment_type').errors['required']" class="invalid-feedback d-block">
+              {{'menu.master_asset.EQUIPMENT_TYPE_IS_REQ'| translate}}
+            </div>
+          </ng-container>
+        </div>
+
+        <div class="col-md-6 form-group">
+          <label class="label" for="equipment-name">{{'menu.master_asset.EQUIPMENT_NAME'| translate}}<span class="text-danger">*</span></label>
+          <input class="form-control"
+                 fieldSize="medium"
+                 formControlName="equipment_name"
+                 fullWidth
+                 id="equipment-name"
+                 nbInput
+                 placeholder="{{'menu.master_asset.input_equipment_name' | translate}}"
+          >
+          <ng-container
+            *ngIf="equipmentForm.get('equipment_name').invalid && equipmentForm.get('equipment_name').touched">
+            <div *ngIf="equipmentForm.get('equipment_name').errors['required']" class="invalid-feedback d-block">
+              {{'menu.master_asset.EQUIPMENT_NAME_IS_REQ'| translate}}
+            </div>
+          </ng-container>
+        </div>
+
+        <div class="col-md-6 form-group">
+          <label class="label" for="equipment-code">{{'menu.master_asset.EQUIPMENT_CODE'| translate}}</label>
+          <input class="form-control"
+                 fieldSize="medium"
+                 formControlName="equipment_code"
+                 fullWidth
+                 id="equipment-code"
+                 nbInput
+                 placeholder="{{'menu.master_asset.input_equipment_code' | translate}}">
+        </div>
+
+        <div class="col-md-6 form-group">
+          <label class="label" for="equipment-description">{{'menu.master_asset.DESCRIPTION'| translate}}</label>
+          <input class="form-control"
+                 fieldSize="medium"
+                 formControlName="description"
+                 fullWidth
+                 id="equipment-description"
+                 nbInput
+                 placeholder="{{'menu.master_asset.input_equipment_description' | translate}}">
+        </div>
+
+        <div class="col-md-6 form-group">
+          <label class="label" for="purchase-date">{{'menu.master_asset.PURCHASE_DATE'| translate}}</label>
+          <input [nbDatepicker]="equipmentPurchaseDatePicker"
+                 fieldSize="medium"
+                 formControlName="purchase_date"
+                 fullWidth
+                 id="purchase-date"
+                 name="purchase-date"
+                 nbInput
+                 placeholder="{{'menu.master_asset.PURCHASE_DATE' | translate}}"
+                 readonly
+                 type="text"
+          >
+          <nb-datepicker #equipmentPurchaseDatePicker
+                         (dateChange)="onChangeEquipmentPurchaseDate($event)"
+                         format="MMM dd,yyyy"></nb-datepicker>
+        </div>
+
+        <div class="col-md-6 form-group">
+          <label class="label" for="equipment-price">{{'menu.master_asset.PRICE_IDR_PER_ASSET'| translate}}</label>
+          <input class="form-control"
+                 fieldSize="medium"
+                 formControlName="price"
+                 fullWidth
+                 id="equipment-price"
+                 nbInput
+                 placeholder="{{'menu.master_asset.input_price' | translate}}"
+                 type="number"
+          >
+        </div>
+
+        <div class="col-md-6 form-group">
+          <label class="label" for="equipment-quantity">{{'menu.master_asset.QUANTITY'| translate}}<span class="text-danger">*</span></label>
+          <input class="form-control"
+                 fieldSize="medium"
+                 formControlName="quantity"
+                 fullWidth
+                 id="equipment-quantity"
+                 nbInput
+                 placeholder="{{'menu.master_asset.input_quantity' | translate}}"
+                 type="number"
+          >
+          <ng-container
+            *ngIf="equipmentForm.get('quantity').invalid && equipmentForm.get('quantity').touched">
+            <div *ngIf="equipmentForm.get('quantity').errors['required']" class="invalid-feedback d-block">
+              {{'menu.master_asset.quantity_is_required' | translate}}
+            </div>
+          </ng-container>
+        </div>
+
+        <div class="col-md-6 form-group" >
+          <label class="label" for="status">{{'menu.master_asset.STATUS'| translate}}<span class="text-danger">*</span></label>
+          <ng-select (change)="onChangeStatus($event)"
+                     [items]="status"
+                     bindLabel="label"
+                     bindValue="value"
+                     formControlName="status"
+                     id="status"
+                     placeholder="{{'student_data.student_list.choose_status' | translate}}"
+          >
+
+          </ng-select>
+
+          <ng-container *ngIf="equipmentForm.get('status').invalid && equipmentForm.get('status').touched">
+            <small *ngIf="equipmentForm.get('status').errors['required']" class="form-text invalid-feedback d-block">
+              {{'menu.master_asset.STATUS_IS_REQ' | translate}}
+            </small>
+          </ng-container>
+        </div>
+
+        <div class="col-md-6 form-group">
+          <label class="label" for="borrow">{{'menu.master_asset.AVAILABLE_TO_BORROW'| translate}}<span class="text-danger">*</span></label>
+          <ng-select (change)="onChangeStatusBorrow($event)"
+                     [items]="available_borrow"
+                     bindLabel="label"
+                     bindValue="value"
+                     id="borrow"
+                     placeholder="{{'menu.master_asset.can_be_borrowed' | translate}}">
+
+          </ng-select>
+          <ng-container *ngIf="equipmentForm.get('available_borrow').invalid && equipmentForm.get('available_borrow').touched">
+            <small *ngIf="equipmentForm.get('available_borrow').errors['required']" class="form-text invalid-feedback d-block">
+              {{'menu.master_asset.AVAILABLE_TO_BORROW_IS_REQ' | translate}}
+            </small>
+          </ng-container>
+        </div>
+
+        <div class="col-md-12 form-group">
+          <button (click)="onCancel()"
+                  nbButton
+                  size="small"
+                  status="warning"
+          >
+            {{'menu.master_asset.CANCEL'| translate}}
+          </button>
+          <button (click)="onSubmitEquipment()"
+                  [disabled]="equipmentForm.invalid"
+                  class="ml-2"
+                  nbButton
+                  size="small"
+                  status="primary"
+          >
+            {{'menu.master_asset.SAVE'| translate}}
+          </button>
+        </div>
+
+      </div>
+    </nb-card-body>
+  </nb-card>
+</ng-container>

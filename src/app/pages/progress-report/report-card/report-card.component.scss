@@ -1,0 +1,43 @@
+@keyframes loading-blink {
+  0% {
+    opacity: 0.2;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.2;
+  }
+}
+
+.status-loading {
+  font-weight: bold;
+  font-style: italic;
+  font-stretch: normal;
+}
+
+.status-loading span {
+  font-size: 2em;
+  line-height: 0;
+  animation-name: loading-blink;
+  animation-duration: 1.4s;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+}
+
+.status-loading span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.status-loading span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+ngx-datatable {
+  min-height: 10rem;
+  height: calc(100vh - 4 * 4.5rem);
+}
+
+.ngx-datatable.scroll-vertical .datatable-body {
+  overflow-x: hidden;
+}

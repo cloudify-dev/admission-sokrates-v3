@@ -1,0 +1,385 @@
+import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild} from '@angular/core';
+import {FormControl, FormGroup, Validators} from '@angular/forms';
+import {AdmissionService} from '../../../../@core/api/admission.service';
+import {NbToastrService} from '@nebular/theme';
+import {code} from '../../../../@core/data/code';
+import {PagedData, PageInfo, PageParam} from '../../../../@core/data/page';
+import {SortDirection, SortType} from '@swimlane/ngx-datatable';
+import {Observable, Subscription} from 'rxjs';
+import {ActivatedRoute, Router} from '@angular/router';
+import {map} from 'rxjs/operators';
+import {
+  PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_ADD,
+  PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_EDIT, PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_EXPORT_EXCEL,
+  PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_REMOVE, PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_SEND_EMAIL,
+  PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_VIEW,
+} from '../../../../@core/data/permissions';
+import {AuthService} from '../../../../@core/api/auth.service';
+import swal from 'sweetalert2';
+import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+
+@Component({
+  selector: 'skr-test-schedule-menu-list',
+  templateUrl: './test-schedule-menu-list.component.html',
+  styleUrls: ['./test-schedule-menu-list.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class TestScheduleMenuListComponent implements OnInit {
+
+  @ViewChild('testScheduleList') table: any;
+  @ViewChild('modalViewTestScheduleDetail') modalDetail: any;
+
+  pageParam = new PageParam({
+    sorts: [
+      {prop: 'school_name', dir: SortDirection.asc},
+      {prop: 'test_batch', dir: SortDirection.asc},
+      {prop: 'total_participant', dir: SortDirection.asc},
+      {prop: 'announcement', dir: SortDirection.asc},
+    ],
+  });
+
+  error = {
+    academic_year : 'Please Select Academic Year',
+    page: 'No Test Schedule and Period Found',
+  };
+
+  loading = {
+    announcement: {},
+    table: false,
+    export_excel: false,
+    detail: false,
+    delete: {},
+  };
+
+  subscriber = {
+    announcement: null,
+    table: null,
+    export_excel: null,
+    detail: null,
+    delete: null,
+  };
+
+  permissions = {
+    add: PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_ADD,
+    edit: PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_EDIT,
+    delete: PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_REMOVE,
+    view: PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_VIEW,
+    export_excel: PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_EXPORT_EXCEL,
+    send_email: PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_SEND_EMAIL,
+  };
+
+  row = null;
+
+  rows: Array<any> = [];
+  cache = {};
+  sortType = SortType;
+
+  paramForm: FormGroup;
+  form: FormGroup;
+
+  search: FormControl = new FormControl(null);
+  searchSubscription: Subscription;
+  modalRef = null;
+
+  constructor(
+    private ref: ChangeDetectorRef,
+    private admissionService: AdmissionService,
+    private toastr: NbToastrService,
+    private modal: NgbModal,
+    private router: Router,
+    private route: ActivatedRoute,
+    public authService: AuthService,
+  ) {}
+
+  ngOnInit(): void {
+    this.initParamForm();
+  }
+
+  initParamForm(): void {
+    this.paramForm = new FormGroup({
+      'academic_year': new FormControl(null),
+      'period_id': new FormControl(null),
+      'angkatan': new FormControl(null),
+      'school_location_id': new FormControl(null),
+      'school_level_id': new FormControl(null),
+      'year_level_id': new FormControl(null),
+      'pathway_id': new FormControl(null),
+      'batch_id' : new FormControl(null),
+    });
+  }
+
+  initForm(): void {
+    this.form = new FormGroup({
+      academic_year: new FormControl(null, Validators.required),
+      school_location_id: new FormControl(null, Validators.required),
+      school_location_name: new FormControl(null),
+      school_level_id: new FormControl(null, Validators.required),
+      school_level_name: new FormControl(null),
+      batch_id: new FormControl(null, Validators.required),
+      batch_name: new FormControl(null),
+      announcement_datetime: new FormControl(null, Validators.required),
+      announcement_time: new FormControl(null, Validators.required),
+      test_equipment: new FormControl(null),
+      schedule_notes: new FormControl(null),
+      has_candidate: new FormControl(false),
+      total_candidate: new FormControl(0),
+      candidates: new FormControl([]),
+      schedule_forms: new FormControl([]),
+    });
+  }
+
+  getSchedules(): Observable<PagedData<any>> {
+    return this.admissionService.scheduleList({
+      ...PageParam.encode(this.pageParam),
+      search: this.search.value,
+      academic_year: this.paramForm.controls['academic_year'].value,
+      school_level_id: this.paramForm.controls['school_level_id'].value,
+      school_location_id: this.paramForm.controls['school_location_id'].value,
+    })
+      .pipe(
+        map(i => {
+          if (i.status) {
+            return {
+              data: i.data,
+              page: {
+                offset: i.meta.page.offset,
+                size: i.meta.page.size,
+                page_number: i.meta.page.page_number,
+                total_elements: i.meta.page.total_elements,
+              },
+            };
+          } else {
+            this.toastr.danger(i.message, code.error.error);
+          }
+        }),
+      );
+  }
+
+  setPageSort($event) {
+    if (!$event) {
+      return;
+    }
+    // set sorting
+    this.pageParam.sorts = $event.sorts;
+    // get data & reset page
+    this.setPage(null, true);
+  }
+
+  setPage(pageInfo: PageInfo = null, reset: boolean = false) {
+
+    if (reset) {
+      // reset Page
+      pageInfo = this.pageParam.resetPage(this.table.pageSize);
+      this.rows = [];
+      this.cache = [];
+    }
+
+    // current page number is determined by last call to setPage
+    this.pageParam.fromPageInfo(pageInfo);
+
+    // don't load same data twice
+    if (this.cache[this.pageParam.page_number]) {
+      return;
+    }
+    this.cache[this.pageParam.page_number] = true;
+
+    // counter of pages loading
+    this.loading.table = true;
+    this.ref.detectChanges();
+
+    this.getSchedules()
+      .subscribe(pagedData => {
+        if (!pagedData) {
+          this.loading.table = false;
+          this.ref.detectChanges();
+          return;
+        }
+
+        // update total count
+        this.pageParam.total_elements = pagedData.page.total_elements;
+
+
+        // create array to store data if missing
+        if (!this.rows || this.rows.length === 0) {
+          // length should be total count
+          this.rows = new Array<any>(pagedData.page.total_elements || 0);
+        }
+
+        // calc starting index
+        const start = pagedData.page.offset - pagedData.page.size;
+        // add new items in correct position
+        const rows = [...this.rows];
+        // Insert new rows into correct position
+        rows.splice(start, pagedData.page.size, ...pagedData.data);
+        // Set rows to our new rows for display
+        this.rows = rows;
+
+        this.loading.table = false;
+
+        // detect changes
+        this.ref.detectChanges();
+      }, error => {
+        this.loading.table = false;
+        // detect changes
+        this.ref.detectChanges();
+      });
+  }
+
+  onChangeAcademicYear(item): void {
+    this.paramForm.controls['academic_year'].setValue(item ? item.academic_year : null);
+    this.paramForm.controls['period_id'].setValue(item ? item.period_id : null);
+    this.paramForm.controls['angkatan'].setValue(item ? item.angkatan : null);
+
+    this.paramForm.controls['school_location_id'].setValue(null);
+    this.paramForm.controls['school_level_id'].setValue(null);
+    this.paramForm.controls['batch_id'].setValue(null);
+
+    this.setPage(null, true);
+  }
+
+  onChangeSchoolLevelAndLocation(item): void {
+    this.paramForm.controls['school_location_id'].setValue(item ? item.school_location_id : null);
+    this.paramForm.controls['school_level_id'].setValue(item ? item.school_level_id : null);
+
+    this.paramForm.controls['batch_id'].setValue(null);
+
+    this.setPage(null, true);
+  }
+
+  onChangeBatch(item): void {
+    this.paramForm.controls['batch_id'].setValue(item ? item.batch_id : null);
+
+    this.setPage(null, true);
+  }
+
+  toggleExpandRow(row) {
+    this.table.rowDetail.toggleExpandRow(row);
+  }
+
+  onClickDetail(value) {
+    this.row = null;
+    this.getDetail(value);
+    this.modalRef = this.modal.open(this.modalDetail, {
+      size: 'xl',
+    });
+  }
+
+  getDetail(value): void {
+    if (this.subscriber.detail) {
+      this.subscriber.detail.unsubscribe();
+    }
+
+    this.loading.detail = true;
+    this.subscriber.detail =
+      this
+        .admissionService
+        .scheduleDetail(value)
+        .subscribe(res => {
+          if (res.status) {
+            this.row = res.data;
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.detail = false;
+          this.ref.detectChanges();
+        }, err => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.detail = false;
+          this.ref.detectChanges();
+        });
+  }
+
+  patchValue(data: any): void {
+    this.form.patchValue({
+      academic_year: data.academic_year,
+      academic_year_label: data.academic_year,
+      school_location_id: data.school_location_id,
+      school_location_name: data.school_location_name,
+      school_level_id: data.school_level_id,
+      school_level_name: data.school_level_name,
+      school_level_name_label: data.school_level_name,
+      batch_id: data.batch_id,
+      batch_name: data.batch_name,
+      batch_name_label: data.batch_name,
+      announcement_datetime: data.announcement_datetime,
+      announcement_time: data.announcement_time,
+      test_equipment: data.test_equipment,
+      schedule_notes: data.schedule_notes,
+      has_candidate: data.has_candidate,
+      schedule_forms: data.schedules,
+      candidates: data.candidates,
+    });
+  }
+
+  onClickEdit(value): void {
+    if (this.subscriber.announcement) {
+      this.subscriber.announcement.unsubscribe();
+    }
+    this.loading.announcement[value] = true;
+    this.subscriber.announcement =
+      this
+        .admissionService
+        .scheduleValidateAnnouncement(value)
+        .subscribe(res => {
+          if (res.status) {
+            if (res.data) {
+              this.router.navigate([`./${value}/edit`], {relativeTo: this.route});
+            } else {
+              swal.fire({
+                text: 'This data is being used in another transaction!',
+                title: 'Sorry',
+                icon: 'error',
+                confirmButtonColor: '#3085d6',
+                confirmButtonText: 'OK',
+              });
+            }
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.announcement[value] = false;
+          this.ref.detectChanges();
+        }, err => {
+          this.loading.announcement[value] = false;
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.ref.detectChanges();
+        });
+  }
+
+  onClickDelete(value): void {
+    if (this.subscriber.delete) {
+      this.subscriber.delete.unsubscribe();
+    }
+
+    this.loading.delete[value] = true;
+    this.subscriber.delete =
+      this
+        .admissionService
+        .scheduleDelete(value)
+        .subscribe(res => {
+          if (res.status) {
+            const index = this.rows.findIndex(i => i.schedule_id === value);
+            if (index !== -1) {
+              this.rows.splice(index, 1);
+              this.toastr.success(code.success.data_deleted, code.success.success);
+            }
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.delete[value] = false;
+          this.ref.detectChanges();
+        }, err => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.delete[value] = false;
+          this.ref.detectChanges();
+        });
+  }
+
+  onCloseViewDetail() {
+    this.modalRef.close();
+  }
+
+  onExportExcel(): void {
+
+  }
+
+}

@@ -1,0 +1,282 @@
+<nb-alert *ngIf="error"
+          [closable]="false"
+          [textContent]="error"
+          status="danger">
+</nb-alert>
+
+<ng-container *ngIf="authService.userPermission[permissions.view]">
+  <nb-card>
+    <nb-card-body>
+      <div class="row mb-3">
+        <ng-container *ngIf="authService.userPermission[permissions.add]">
+          <button nbButton
+                  status="success"
+                  routerLink="./add"
+                  class="ml-3">
+            {{'main.add' | translate}} Data
+          </button>
+        </ng-container>
+        <ng-container *ngIf="authService.userPermission[permissions.add]">
+          <button nbButton
+                  status="success"
+                  class="ml-3"
+                  routerLink="./add-from-existing">
+            {{'main.add_from_existing' | translate}}
+          </button>
+        </ng-container>
+        <button nbButton
+                status="success"
+                [nbSpinner]="loading.export_excel"
+                (click)="onExportExcel()"
+                class="ml-3">
+          {{'main.export_excel' | translate}}
+        </button>
+      </div>
+      <div class="row mb-3">
+        <div class="col-md-3">
+          <skr-select-academic-year
+            (academicYearChanged)="onChangeAcademicYear($event)">
+
+          </skr-select-academic-year>
+        </div>
+        <div class="col-md-3">
+          <skr-select-school-level-and-location-filtered
+            [usingLocalStorage]="false"
+            [academicYear]="form.value.academic_year"
+            [periodId]="form.value.period_id"
+            [isDisabled]="!form.value.academic_year || !form.value.period_id"
+            (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)">
+
+          </skr-select-school-level-and-location-filtered>
+        </div>
+        <div class="col-md-3">
+          <skr-select-year-level-filtered
+            [usingLocalStorage]="false"
+            [groupByPathway]="false"
+            [isMultiplePeriod]="false"
+            [academicYear]="form.value.academic_year"
+            [periodId]="form.value.period_id"
+            [schoolLevelId]="form.value.school_level_id"
+            [schoolLocationId]="form.value.school_location_id"
+            [isDisabled]="!form.value.academic_year || !form.value.period_id || !form.value.school_level_id || !form.value.school_location_id"
+            (yearLevelChanged)="onChangeYearLevel($event)">
+
+          </skr-select-year-level-filtered>
+        </div>
+      </div>
+      <ngx-datatable
+        #tableSpecialSubjectAllocation
+        class="material expandable"
+        [rows]="rows"
+        columnMode="force"
+        [loadingIndicator]="loading.table > 0"
+        [headerHeight]="40"
+        [scrollbarV]="true"
+        [footerHeight]="40"
+        [rowHeight]="40"
+        [externalPaging]="true"
+        [externalSorting]="true"
+        [count]="pageParam.total_elements"
+        [sortType]="sortType.single"
+        (sort)="setPageSort($event)"
+        [sorts]="this.pageParam.sorts"
+        (page)="setPage($event)">
+
+        Column Templates
+        <ngx-datatable-column
+          *skrColumnHideDesktop
+          [canAutoResize]="false"
+          [draggable]="false"
+          [resizeable]="false" [sortable]="false">
+          <ng-template let-expanded="expanded" let-row="row" ngx-datatable-cell-template>
+            <a
+              [class.datatable-icon-down]="expanded"
+              [class.datatable-icon-right]="!expanded"
+              class="desktop-hidden cursor-pointer"
+              title="Expand/Collapse Row">
+            </a>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [flexGrow]="1"
+                              [width]="40"
+                              canAutoResize="true"
+                              name="{{'other.special_subject.school_name' | translate}}" prop="school_location_name">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{ value }}
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [flexGrow]="1"
+                              [width]="40"
+                              canAutoResize="true" name="{{'other.special_subject.year_level' | translate}}" prop="year_level_name">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{ value }}
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [flexGrow]="1"
+                              [width]="40"
+                              canAutoResize="true" name="{{'other.special_subject.class_name' | translate}}" prop="class_name">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <span>{{ value }}</span>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [flexGrow]="1"
+                              [width]="40" name="{{'other.special_subject.special_subject' | translate}}" prop="subject_name">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <span>{{ value }}</span>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [flexGrow]="1"
+                              [sortable]="false"
+                              [width]="40" canAutoResize="true" name="{{'other.special_subject.teacher' | translate}}" prop="staff_name">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <span>{{ value }}</span>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [flexGrow]="1"
+                              [sortable]="false"
+                              [width]="30"
+                              canAutoResize="true"
+                              name="{{'other.special_subject.total_allocated_student' | translate}}" prop="students">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <span>{{ value }}</span>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [canAutoResize]="true"
+                              [flexGrow]="1"
+                              [sortable]="false"
+                              [width]="70" name="{{'main.action' | translate}}">
+          <ng-template let-rowIndex="rowIndex" ngx-datatable-cell-template>
+            <div>
+              <ng-template #specialSubjectDetailDialog let-ref="dialogRef">
+                <nb-card class="nb-dialog-container" [nbSpinner]="!!loading.view[rowIndex]">
+                  <nb-card-body>
+                    <div class="row">
+                      <div class="col-md-12 text-center">
+                        <h5>{{'other.special_subject.special_subject_allocation_detail' | translate}}</h5>
+                      </div>
+                    </div>
+                    <div class="row text-left small">
+                      <div class="col-md-6">
+                        <span>{{'other.special_subject.academic_year' | translate}} / {{'other.special_subject.period' | translate}}</span>
+                      </div>
+                      <div class="col-md-6">
+                        <span class="font-weight-bold">{{data.academic_year}} / {{data.period_name}}</span>
+                      </div>
+                    </div>
+                    <div class="row text-left small">
+                      <div class="col-md-6">
+                        <span class="text-left">{{'other.special_subject.year_level' | translate}}</span>
+                      </div>
+                      <div class="col-md-6">
+                        <span class="font-weight-bold">{{data.year_level_name}}</span>
+                      </div>
+                    </div>
+                    <div class="row text-left small">
+                      <div class="col-md-6">
+                        <span>{{'other.special_subject.subject' | translate}}</span>
+                      </div>
+                      <div class="col-md-6">
+                        <span class="font-weight-bold">{{data.subject_name}}</span>
+                      </div>
+                    </div>
+                    <div class="row text-left small">
+                      <div class="col-md-6">
+                        <span>{{'other.special_subject.special_class_name' | translate}}</span>
+                      </div>
+                      <div class="col-md-6">
+                        <span class="font-weight-bold">{{data.subject_description}}</span>
+                      </div>
+                    </div>
+                    <ng-container *ngFor="let detail of classes; let classIndex=index">
+                      <div class="row p-2 mt-3">
+                        <div class="col-md-12 text-center font-weight-bold">
+                          <span>{{detail.class_name}}</span>
+                        </div>
+                        <div class="row p-2 mt-3">
+                        </div>
+                        <table class="table table-responsive table-bordered small">
+                          <thead class="thead-dark text-center text-nowrap">
+                          <tr>
+                            <th>No.</th>
+                            <th>{{'other.special_subject.student_id' | translate}}</th>
+                            <th class="w-100">{{'other.special_subject.student_name' | translate}}</th>
+                          </tr>
+                          </thead>
+                          <tbody>
+                          <tr *ngFor="let student of detail.students; let studentIndex=index">
+                            <td>{{studentIndex + 1}}</td>
+                            <td>{{student.student_id}}</td>
+                            <td class="text-left">{{student.student_name}}</td>
+                          </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </ng-container>
+                    <div class="row">
+                      <div class="col-md-12 text-center">
+                        <button nbButton
+                                size="small"
+                                status="primary"
+                                (click)="ref.close()">OK</button>
+                      </div>
+                    </div>
+                  </nb-card-body>
+                </nb-card>
+              </ng-template>
+
+              <ng-container *ngIf="authService.userPermission[permissions.view]">
+                <button nbButton
+                        status="primary"
+                        size="small"
+                        (click)="onClickView(rowIndex, specialSubjectDetailDialog)"
+                        [nbSpinner]="!!loading.view[rowIndex]">
+                  {{'main.view' | translate}}
+                </button>
+              </ng-container>
+
+              <ng-container *ngIf="authService.userPermission[permissions.edit]">
+                <button nbButton
+                        status="warning"
+                        class="ml-2"
+                        (click)="onClickEdit(rowIndex)"
+                        size="small">
+                  {{'main.edit' | translate}}
+                </button>
+              </ng-container>
+
+              <ng-container *ngIf="authService.userPermission[permissions.delete]">
+                <button nbButton
+                        status="danger"
+                        class="ml-2"
+                        size="small"
+                        [nbSpinner]="!!loading.delete[rowIndex]"
+                        [swal]="{
+                              title: 'main.confirmation' | translate,
+                              text: 'main.you_wont_be_able_to_revert_this' | translate,
+                              showCloseButton: true,
+                              showCancelButton: true,
+                              icon: 'warning',
+                              confirmButtonText: 'OK' | translate,
+                              cancelButtonText: 'main.cancel' | translate
+                            }"
+                        (confirm)="onClickDelete($event, rowIndex)">
+                  {{'main.delete' | translate}}
+                </button>
+              </ng-container>
+            </div>
+          </ng-template>
+        </ngx-datatable-column>
+
+      </ngx-datatable>
+    </nb-card-body>
+  </nb-card>
+</ng-container>
+
+

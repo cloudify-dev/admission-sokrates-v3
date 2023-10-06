@@ -1,0 +1,155 @@
+import {
+  Component,
+  OnInit,
+  ChangeDetectionStrategy,
+  Output,
+  EventEmitter,
+  Input,
+} from '@angular/core';
+import {FormControl, FormGroup, Validators} from '@angular/forms';
+import * as moment from 'moment';
+
+@Component({
+  selector: 'skr-mother-parent-form',
+  templateUrl: './mother-parent-form.component.html',
+  styleUrls: ['./mother-parent-form.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class MotherParentFormComponent implements OnInit {
+
+  @Input()
+  primaryContact: any =  null;
+
+  @Output()
+  onNext = new EventEmitter();
+
+  @Output()
+  onPrev = new EventEmitter();
+
+  salaryRanges = [
+    {salary_range: '< Rp 1.000.000'},
+    {salary_range: 'Rp 1.000.000 - Rp. 3.000.000'},
+    {salary_range: 'Rp 3.000.000 - Rp. 5.000.000'},
+    {salary_range: '> Rp. 5.000.000'},
+  ];
+
+  educations = [
+    {education: 'None'},
+    {education: 'SD'},
+    {education: 'SMP'},
+    {education: 'SMA'},
+    {education: 'D3'},
+    {education: 'D4/S1'},
+    {education: 'S2'},
+    {education: 'S3'},
+  ];
+
+  loading = {
+    page : false,
+  };
+
+  saving = {
+    page : false,
+  };
+
+  motherForm: FormGroup;
+  error = null;
+  skipForm = false;
+
+  constructor() { }
+
+  ngOnInit(): void {
+    this.initForm(this.primaryContact);
+  }
+
+  initForm(isPrimary: any = null) {
+    if (isPrimary === 'Mother') {
+      this.motherForm = new FormGroup({
+        parent_name: new FormControl( null, Validators.required),
+        cellular_number: new FormControl(null, Validators.required),
+        address: new FormControl(null, Validators.required),
+        religion_id: new FormControl(null),
+        place_of_birth: new FormControl(null),
+        date_of_birth: new FormControl(null),
+        nationality_id: new FormControl(109),
+        identification_number: new FormControl(null),
+        passport_number: new FormControl(null),
+        passport_expiry_date: new FormControl(null),
+        kitas_number: new FormControl(null),
+        kitas_expiry_date: new FormControl(null),
+        education: new FormControl(null),
+        phone_number: new FormControl(null),
+        neighbourhood_number: new FormControl(null),
+        hamlet_number: new FormControl(null),
+        urban_village: new FormControl(null),
+        sub_district: new FormControl(null),
+        postal_code: new FormControl(null),
+        employment_company: new FormControl(null),
+        job_title: new FormControl(null),
+        salary_range: new FormControl(null),
+        date_of_birth_label: new FormControl(null),
+        passport_expiry_date_label: new FormControl(null),
+      });
+    } else {
+      this.motherForm = new FormGroup({
+        parent_name: new FormControl( null),
+        cellular_number: new FormControl(null),
+        address: new FormControl(null),
+        religion_id: new FormControl(null),
+        place_of_birth: new FormControl(null),
+        date_of_birth: new FormControl(null),
+        nationality_id: new FormControl(109),
+        identification_number: new FormControl(null),
+        passport_number: new FormControl(null),
+        passport_expiry_date: new FormControl(null),
+        kitas_number: new FormControl(null),
+        kitas_expiry_date: new FormControl(null),
+        education: new FormControl(null),
+        phone_number: new FormControl(null),
+        neighbourhood_number: new FormControl(null),
+        hamlet_number: new FormControl(null),
+        urban_village: new FormControl(null),
+        sub_district: new FormControl(null),
+        postal_code: new FormControl(null),
+        employment_company: new FormControl(null),
+        job_title: new FormControl(null),
+        salary_range: new FormControl(null),
+        date_of_birth_label: new FormControl(null),
+        passport_expiry_date_label: new FormControl(null),
+      });
+    }
+  }
+
+
+  onChangeNationality(item): void {
+    this.motherForm.controls['nationality_id'].setValue(item ? +item.nationality_id : null);
+  }
+
+  onChangeReligion(item): void {
+    this.motherForm.controls['religion_id'].setValue(item ? +item.religion_id :  null);
+  }
+
+  checkSkipForm(checked: boolean): void {
+    this.skipForm = checked;
+  }
+
+  onCheckDateChange( tag, item): void {
+    if (tag === 'date-of-birth') {
+      this.motherForm.controls['date_of_birth'].markAsTouched();
+      this.motherForm.controls['date_of_birth'].setValue(moment(new Date(item)));
+      this.motherForm.controls['date_of_birth_label'].setValue(moment(new Date(item)).format('MMM DD, YYYY'));
+    } else if (tag === 'passport-expiry-date') {
+      this.motherForm.controls['passport_expiry_date'].markAsTouched();
+      this.motherForm.controls['passport_expiry_date'].setValue(moment(new Date(item)));
+      this.motherForm.controls['passport_expiry_date_label'].setValue(moment(new Date(item)).format('MMM DD, YYYY'));
+    }
+  }
+
+  onClickNext(): void {
+    this.onNext.emit(this.motherForm.value);
+  }
+
+  onClickPrev(): void {
+    this.onPrev.emit(null);
+  }
+}

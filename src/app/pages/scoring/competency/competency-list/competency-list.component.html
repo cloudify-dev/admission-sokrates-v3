@@ -1,0 +1,80 @@
+<nb-card>
+  <nb-card-body [nbSpinner]="loading.competencies">
+    <div class="row mb-3">
+      <div class="col-md-12">
+        <button class="mr-3" nbButton routerLink="../add" status="success">Add Competencies</button>
+        <button nbButton status="success" class="mr-3" routerLink="../add-existing">Add From Existing</button>
+        <button nbButton status="success" class="mr-3" routerLink="../mapping">Mapping</button>
+        <!--        <button nbButton status="success" size="small">Export Mapping</button>-->
+      </div>
+    </div>
+    <div class="row mb-3">
+      <ng-container [formGroup]="selectOption">
+        <div class="col-md-3">
+          <skr-select-academic-year
+            (academicYearChanged)="onChangeAcademicYear($event)">
+          </skr-select-academic-year>
+        </div>
+        <div class="col-md-3">
+          <skr-select-school-level-and-location-filtered
+            (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+            [academicYear]="selectOption.get('academic_year').value"
+            [isDisabled]="!selectOption.get('academic_year').value"
+            [periodId]="selectOption.get('period_id').value">
+          </skr-select-school-level-and-location-filtered>
+        </div>
+        <div class="col-md-3">
+          <skr-select-year-level-filtered
+            (yearLevelChanged)="onChangeYearLevel($event)"
+            [academicYear]="selectOption.get('academic_year').value"
+            [isDisabled]="!selectOption.get('school_level_id').value"
+            [periodId]="selectOption.get('period_id').value"
+            [schoolLevelId]="selectOption.get('school_level_id').value"
+            [schoolLocationId]="selectOption.get('school_location_id').value">
+          </skr-select-year-level-filtered>
+        </div>
+        <div class="col-md-3">
+          <skr-select-subject
+            (subjectChanged)="onChangeSubject($event)"
+            [academicYear]="selectOption.get('academic_year').value"
+            [isDisabled]="!selectOption.get('year_level_id').value"
+            [pathwayId]="selectOption.get('pathway_id').value"
+            [periodId]="selectOption.get('period_id').value"
+            [schoolLevelId]="selectOption.get('school_level_id').value"
+            [schoolLocationId]="selectOption.get('school_location_id').value"
+            [yearLevelId]="selectOption.get('year_level_id').value">
+          </skr-select-subject>
+        </div>
+      </ng-container>
+    </div>
+    <div class="row">
+      <ng-container *ngIf="selectOption.invalid;else loadCompetency">
+        <div class="col-md-12">
+          <small class="form-text text-danger">Please select subject!</small>
+        </div>
+      </ng-container>
+
+      <ng-template #loadCompetency>
+        <div class="col-md-12">
+          <ng-container *ngIf="competency.length === 0; else showCompetencyTable">
+            <small class="form-text text-danger">No Competency found!</small>
+          </ng-container>
+          <ng-template #showCompetencyTable>
+            <skr-competency-table (saveComplete)="getCompetencies()"
+                                  [canEdit]="false"
+                                  [competency]="competency"
+                                  [subjectId]="selectOption.controls['subject_id'].value">
+            </skr-competency-table>
+          </ng-template>
+        </div>
+      </ng-template>
+
+    </div>
+  </nb-card-body>
+</nb-card>
+
+
+
+
+
+

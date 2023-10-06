@@ -1,0 +1,68 @@
+<nb-alert *ngIf="error"
+          status="danger"
+          [closable]="false"
+          [textContent]="error">
+</nb-alert>
+
+
+<nb-card>
+  <nb-card-body>
+    <div class="col-md-9 pl-0 pr-0 justify-content-between">
+      <button nbButton
+              status="success"
+              size="small"
+              class="mr-2 mb-3"
+              (click)="add()">
+        {{ "menu.personnel.add" | translate }}
+      </button>
+
+      <button [hidden]="(!personnelEducations?.length)"
+              nbButton
+              status="success"
+              size="small"
+              class="mr-1 mb-3"
+              (click)="edit()">
+        {{ "menu.personnel.edit" | translate }}
+      </button>
+    </div>
+
+    <div *ngFor="let item of personnelEducations; let i=index">
+      <div class="row" style="padding:20px;">
+        <div class="col-md-9">
+          <label class="label"><b>{{'menu.personnel.education_level' | translate}} - {{i + 1}}</b></label>
+        </div>
+      </div>
+
+      <div class="row personnel-profile-information-data">
+        <div class="col-md-2 personnel-profile-label">{{'menu.personnel.institution' | translate}}</div>
+        <div class="col-md-9">{{item?.institution_name || '-'}}</div>
+      </div>
+
+      <div class="row personnel-profile-information-data">
+        <div class="col-md-2 personnel-profile-label">{{'menu.personnel.title' | translate}}</div>
+        <div class="col-md-9">{{item?.degree || '-'}}</div>
+
+      </div>
+      <div class="row personnel-profile-information-data">
+        <div class="col-md-2 personnel-profile-label">{{'menu.personnel.field_of_study' | translate}}</div>
+        <div class="col-md-9">{{item?.field_of_study || '-'}}</div>
+      </div>
+
+      <div class="row personnel-profile-information-data">
+        <div class="col-md-2 personnel-profile-label">{{'menu.personnel.grade' | translate}}</div>
+        <div class="col-md-9">{{item?.grade || '-'}}</div>
+      </div>
+
+      <div class="row personnel-profile-information-data">
+        <div class="col-md-2 personnel-profile-label">{{'menu.personnel.enrollment_period' | translate}}</div>
+        <div class="col-md-9">{{item?.enrolled_from | date:'longDate' || '-'}} - {{item.enrolled_to  | date:'longDate'  || '-'}}</div>
+      </div>
+
+      <div class="row personnel-profile-information-data">
+        <div class="col-md-2 personnel-profile-label">{{'menu.personnel.status' | translate}}</div>
+        <div class="col-md-9">{{item.graduated === true ? 'Graduated' : 'Not Graduate' || '-' }}</div>
+      </div>
+    </div>
+
+  </nb-card-body>
+</nb-card>

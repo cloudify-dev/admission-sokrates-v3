@@ -1,0 +1,33 @@
+ngx-datatable {
+  min-height: 10rem;
+  height: calc(100vh - 4 * 4.5rem);
+}
+
+.ngx-datatable.scroll-vertical .datatable-body {
+  overflow-x: hidden;
+}
+
+.ngx-datatable.fixed-header .datatable-header .datatable-header-inner .datatable-header-cell {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: normal !important;
+  text-align: center !important;
+  vertical-align: middle !important;
+}
+
+.card-final-payment-detail {
+  width: 50rem;
+  height: auto;
+}
+
+.final-payment-paid {
+  color: green;
+}
+
+.final-payment-unpaid {
+  color: red;
+}
+
+.final-payment-not-paid-unpaid {
+  color: yellow;
+}

@@ -1,0 +1,316 @@
+<skr-alert-introduce-sokrates-next menu="Personnel List"></skr-alert-introduce-sokrates-next>
+
+<nb-alert *ngIf="error"
+          [closable]="false"
+          [textContent]="error"
+          status="danger">
+</nb-alert>
+
+<ng-container *ngIf="authService.userPermission[permission.view]">
+  <nb-card>
+    <nb-card-body>
+      <div class="d-flex flex-row justify-content-between">
+        <div class="col-md-12">
+          <div class="row">
+            <div class="col-md-9 pl-0 pr-0 justify-content-between">
+              <ng-container *ngIf="authService.userPermission[permission.add]">
+                <button nbButton status="success" size="small" class="mr-2 mb-3" routerLink="new">
+                  {{ 'menu.personnel.add_new_personnel' | translate }}
+                </button>
+              </ng-container>
+              <button
+                nbButton
+                status="success"
+                size="small"
+                class="mr-2 mb-3"
+                (click)="onExportExcel(exportPersonnelModal)"
+              >
+                {{ 'menu.personnel.export_to_excel' | translate }}
+              </button>
+              <button nbButton status="success" size="small" class="mr-1 mb-3" routerLink="upload-photo">
+                {{ 'menu.personnel.upload_personnel_photo' | translate }}
+              </button>
+              <button nbButton
+                      [disabled]="!paramForm.controls['school_location_id'].value"
+                      size="small"
+                      class="mr-1 mb-3"
+                      status="success"
+                      type="button"
+                      [nbContextMenu]="uploadItems"
+                      [nbContextMenuTrigger]="'hover'"
+                      nbContextMenuTag="upload-staff-data">
+                {{ 'menu.personnel.upload_personnel_data' | translate }}
+              </button>
+
+            </div>
+
+            <div class="col-md-3 justify-content-end">
+              <nb-form-field>
+                <input
+                  fullWidth
+                  nbInput
+                  type="text"
+                  fieldSize="medium"
+                  [placeholder]="'main.search' | translate"
+                  [formControl]="search"
+                />
+                <button nbSuffix nbButton ghost>
+                  <nb-icon icon="search-outline" pack="eva"></nb-icon>
+                </button>
+              </nb-form-field>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-12 mt-3">
+        <div class="row">
+          <div class="col-md-3 mb-3 pl-0">
+            <skr-select-school-level-and-location-filtered
+              (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+              [academicYear]="paramForm.value.academic_year"
+              [periodId]="paramForm.value.period_id"
+              [angkatan]="paramForm.value.angkatan"
+            >
+            </skr-select-school-level-and-location-filtered>
+          </div>
+          <div class="col-md-3 mb-3 pl-0">
+            <ng-select
+              (change)="onChangeStatus($event)"
+              fullWidth
+              placeholder="{{ 'student_data.student_list.choose_status' | translate }}">
+              <ng-option [value]="true">Active</ng-option>
+              <ng-option [value]="false">Inactive</ng-option>
+            </ng-select>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <ngx-datatable
+          #tablePersonnelList
+          [count]="pageParam.total_elements"
+          [externalPaging]="true"
+          [externalSorting]="true"
+          [footerHeight]="50"
+          [headerHeight]="50"
+          [loadingIndicator]="loading"
+          [rowHeight]="40"
+          [rows]="rows"
+          [scrollbarV]="true"
+          [selectAllRowsOnPage]="false"
+          [sortType]="sortType.single"
+          [limit]="pageParam.size"
+          [sorts]="this.pageParam.sorts"
+          class="material expandable"
+          columnMode="force"
+        >
+          <ngx-datatable-column
+            name="{{ 'menu.personnel.school_name' | translate }}"
+            prop="school_location_name"
+            [flexGrow]="1"
+            sortable="false"
+            canAutoResize="true"
+          >
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              {{ value || '-' }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column
+            name="{{ 'menu.personnel.personnel_id' | translate }}"
+            prop="personnel_id"
+            [flexGrow]="1"
+            sortable="true"
+            canAutoResize="true"
+          >
+            <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
+              <span> {{ value || '-' }} </span>
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column
+            name="{{ 'menu.personnel.personnel_name' | translate }}"
+            prop="staff_name"
+            [flexGrow]="1"
+            sortable="true"
+            canAutoResize="true"
+          >
+            <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+              <a (click)="onProfilePersonnel(row.staff_id)" class="cursor-pointer font-weight-bold">{{ value || '-'}}</a>
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column
+            name="{{ 'menu.personnel.position' | translate }}"
+            prop="position"
+            [flexGrow]="1"
+            sortable="true"
+            canAutoResize="true"
+          >
+            <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+              {{ value || '-' }}
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column
+            name="{{ 'menu.personnel.active' | translate }}"
+            prop="active"
+            [flexGrow]="1"
+            sortable="true"
+            canAutoResize="true"
+          >
+            <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
+              <div *ngIf="value == true">
+                <button
+                  nbButton
+                  status="success"
+                  (click)="openDialog(dialogPersonnelStatus, 'active', row.staff_id)"
+                  size="tiny"
+                >
+                  {{ 'menu.personnel.active' | translate }}
+                </button>
+              </div>
+              <div *ngIf="value == false">
+                <button
+                  nbButton
+                  status="danger"
+                  (click)="removePersonnel('inactive', row.staff_id)"
+                  size="tiny"
+                >
+                  {{ 'menu.personnel.inactive' | translate }}
+                </button>
+              </div>
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column
+            name="{{ 'menu.personnel.action' | translate }}"
+            prop="staff_id"
+            [flexGrow]="1"
+            sortable="false"
+            canAutoResize="true"
+          >
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              <button (click)="onProfileStaff(value)" class="mr-1" nbButton size="tiny" status="success">PROFILE</button>
+
+              <button
+                nbButton
+                status="danger"
+                size="tiny"
+                [swal]="{
+                  title: 'main.confirmation' | translate,
+                  text:
+                    'other.menu_extracurricular.extracurricular_rule.list.you_wont_be_able_to_revert_this' | translate,
+                  showCloseButton: true,
+                  showCancelButton: true,
+                  icon: 'warning',
+                  confirmButtonText: 'OK' | translate,
+                  cancelButtonText: 'main.cancel' | translate
+                }"
+                (confirm)="onClickDelete($event, value)"
+              >
+                {{ 'main.delete' | translate }}
+              </button>
+            </ng-template>
+          </ngx-datatable-column>
+        </ngx-datatable>
+      </div>
+    </nb-card-body>
+  </nb-card>
+</ng-container>
+
+<ng-template #exportPersonnelModal let-modal>
+  <skr-export-personnel-data [active]="active" [paramData]="paramForm" [search]="search"> </skr-export-personnel-data>
+</ng-template>
+
+<ng-template #dialogPersonnelStatus let-data let-ref="dialogRef">
+  <nb-card class="modal-full">
+
+    <nb-card-body>
+      <div class="form-group" [formGroup]="activeForm">
+        <div class="row">
+          <div class="col">
+            <p>{{ 'menu.personnel.inactive_date' | translate }}</p>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+              <input [formGroup]="activeForm"
+                     nbInput
+                     fullWidth
+                     placeholder="Pick the personnel out date school"
+                     [nbDatepicker]="datepickerActive"
+                     id="out-date-school"
+                     autocomplete="off"
+                     (keydown)="false"
+                     fieldSize="medium"
+                     formControlName="out_date_school">
+              <nb-datepicker #datepickerActive format="MMM dd, yyyy" (change)="onChangeActiveDate($event)"></nb-datepicker>
+              <ng-container *ngIf="activeForm.controls['out_date_school'].touched && activeForm.controls['out_date_school'].invalid">
+                <small class="form-text text-danger" *ngIf="activeForm.controls['out_date_school'].errors['required']">
+                  {{ 'menu.personnel.require_date' | translate }}
+                </small>
+              </ng-container>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <br>
+            <p>{{ 'menu.personnel.reason' | translate }}</p>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <input
+              [formGroup]="activeForm"
+              class="form-control"
+              placeholder="Input the reason of out this personnel"
+              type="text"
+              formControlName="reason">
+            <nb-datepicker #datepickerActive format="MMM dd, yyyy" (change)="onChangeActiveDate($event)"></nb-datepicker>
+            <ng-container *ngIf="activeForm.controls['reason'].touched && activeForm.controls['reason'].invalid">
+              <small class="form-text text-danger" *ngIf="activeForm.controls['reason'].errors['required']">
+                {{ 'menu.personnel.require_reason' | translate }}
+              </small>
+            </ng-container>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <br>
+            <strong>
+              {{ 'menu.personnel.confirmation_inactive' | translate }} <span class="text-dark">this personnel?</span>
+            </strong>
+          </div>
+        </div>
+      </div>
+    </nb-card-body>
+
+    <nb-card-footer>
+      <div class="row">
+        <div class="col-12 d-flex justify-content-between">
+          <button (click)="ref.close()"
+                  class="mr-3"
+                  nbButton
+                  size="small"
+                  status="warning"
+                  type="button">
+            CANCEL
+          </button>
+          <button (click)="ref.close(true)"
+                  nbButton
+                  size="small"
+                  status="primary"
+                  type="button"
+                  [disabled]="activeForm.invalid">
+            YES
+          </button>
+        </div>
+      </div>
+    </nb-card-footer>
+  </nb-card>
+</ng-template>

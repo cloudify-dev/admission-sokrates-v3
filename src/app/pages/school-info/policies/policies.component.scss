@@ -1,0 +1,47 @@
+ngx-datatable {
+  min-height: 10rem;
+  height: calc(100vh - 4 * 3.5rem);
+}
+
+.ngx-datatable.scroll-vertical .datatable-body {
+  overflow-x: hidden;
+}
+
+.thumbnail {
+  max-width: 150px;
+  max-height: 150px;
+  opacity: 1;
+  transition: opacity 0.3s ease-in-out;
+}
+
+.thumbnail:hover {
+  opacity: 0.5;
+}
+
+.block {
+  display: block;
+}
+
+.centered {
+  display: block;
+}
+
+.download-item {
+  padding: 10px;
+  border: 1px rgb(228, 228, 228) solid;
+  border-radius: 5px;
+}
+
+.preview-photo {
+  display: block;
+  max-width: 600px;
+  max-height: 600px;
+  margin: 0 auto;
+}
+
+.scrollable {
+  height: 400px;
+  width: 700px;
+  overflow: auto;
+}
+

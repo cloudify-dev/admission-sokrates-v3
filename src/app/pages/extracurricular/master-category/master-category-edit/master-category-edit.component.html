@@ -1,0 +1,95 @@
+<nb-alert *ngIf="error" [textContent]="error" status="danger"></nb-alert>
+
+<nb-card *ngIf="!error" [nbSpinner]="isLoading">
+  <nb-card-body>
+    <form (ngSubmit)="onSubmit($event)" [formGroup]="form" class="row">
+      <div class="col-6">
+
+        <div class="form-group">
+          <label class="label" for="input-category-name">
+            {{ 'other.menu_extracurricular.edit.extracurricular_category' | translate }}<span class="text-danger">*</span>
+          </label>
+          <input formControlName="category_name"
+                 (change)="onChangeExculCategory()"
+                 fullWidth id="input-category-name" nbInput placeholder="Input Extracurricular Category"
+                 type="text">
+
+          <ng-container *ngIf="form.controls['category_name'].touched && form.controls['category_name'].invalid">
+            <small *ngIf="form.controls['category_name'].errors['required']" class="form-text text-danger">
+              {{ 'other.menu_extracurricular.edit.extracurricular_category_req' | translate }}
+            </small>
+          </ng-container>
+        </div>
+
+        <div class="form-group">
+          <label class="label" for="input-category-description">
+            {{ 'other.menu_extracurricular.edit.category_description' | translate }}<span class="text-danger">*</span>
+          </label>
+          <textarea formControlName="category_description" fullWidth id="input-category-description" nbInput
+                    placeholder="Input Extracurricular Description"
+                    type="text"></textarea>
+
+          <ng-container
+            *ngIf="form.controls['category_description'].touched && form.controls['category_description'].invalid">
+            <small *ngIf="form.controls['category_description'].errors['required']" class="form-text text-danger">
+              {{ 'other.menu_extracurricular.edit.category_description_req' | translate }}
+            </small>
+          </ng-container>
+        </div>
+
+        <div class="form-group">
+          <label class="label"
+                 for="input-category-status">{{ 'other.menu_extracurricular.edit.category_status' | translate }}</label>
+          <div class="col-md-12">
+            <nb-toggle (checkedChange)="onCheckStatusToggle($event)" [checked]="onCheckStatus()" id="input-category-status"
+                       status="primary">
+              {{ categoryStatus }}
+            </nb-toggle>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-12">
+            <button (confirm)="onCancel()"
+                    [disabled]="isSaving || isLoading"
+                    [swal]="{
+                              title: 'main.confirmation' | translate,
+                              text: 'other.menu_extracurricular.edit.your_change_will_not_be_saved' | translate,
+                              showCloseButton: true,
+                              showCancelButton: true,
+                              icon: 'warning',
+                              confirmButtonText: 'main.yes' | translate,
+                              cancelButtonText: 'main.cancel' | translate
+                          }"
+                    class="mr-3"
+                    nbButton
+                    size="medium"
+                    status="warning"
+                    type="button">
+              {{ 'main.cancel' | translate }}
+            </button>
+
+            <button (confirm)="onSubmit($event)"
+                    [disabled]="form.invalid || isLoading || isSaving || !valid"
+                    [nbSpinner]="isSaving"
+                    [swal]="{
+                              title: 'main.confirmation' | translate,
+                              text: 'other.menu_extracurricular.edit.are_you_sure_to_edit_this_master_category' | translate,
+                              showCloseButton: true,
+                              showCancelButton: true,
+                              icon: 'warning',
+                              confirmButtonText: 'OK' | translate,
+                              cancelButtonText: 'main.cancel' | translate
+                          }"
+                    nbButton
+                    size="medium"
+                    status="primary">
+              {{ 'main.save' | translate }}
+            </button>
+
+          </div>
+        </div>
+      </div>
+    </form>
+  </nb-card-body>
+</nb-card>

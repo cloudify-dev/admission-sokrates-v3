@@ -1,0 +1,108 @@
+<ng-container *ngIf="medicalRecordFormGroup">
+  <form [formGroup]="medicalRecordFormGroup" class="row">
+    <div class="col-md-6">
+      <fieldset [disabled]="loading">
+        <div class="form-group">
+          <label class="label" for="blood-type">{{'student_data.student_add.blood_type' | translate}}</label>
+          <div class="mt-3">
+            <skr-select-blood-type (bloodTypesChanged)="onBloodTypesChanged($event)"></skr-select-blood-type>
+            <!-- <nb-select formControlName="student_blood_type" fullWidth
+                       id="blood-type"
+                       placeholder="{{'student_data.student_add.choose_blood_type' | translate}}"
+                       size="medium">
+              <nb-option value="A">A</nb-option>
+              <nb-option value="B">B</nb-option>
+              <nb-option value="C">C</nb-option>
+              <nb-option value="AB">AB</nb-option>
+              <nb-option value="O">O</nb-option>
+            </nb-select> -->
+          </div>
+        </div>
+
+        <nb-checkbox
+          formControlName="student_has_limited_physical_activity">{{'student_data.student_add.physical_activity_limitation' | translate}}</nb-checkbox>
+
+        <div class="form-group">
+          <label class="label">{{'student_data.student_add.comment' | translate}}</label>
+          <div>
+          <textarea formControlName="desc_has_limited_physical_activity" fullWidth nbInput
+                    placeholder="{{'student_data.student_add.info_about_student_limitation' | translate}}"></textarea>
+          </div>
+        </div>
+
+        <nb-checkbox
+          formControlName="student_has_special_equipment_needs">{{'student_data.student_add.special_equipment_needs' | translate}}</nb-checkbox>
+
+        <div class="form-group">
+          <label class="label">{{'student_data.student_add.comment' | translate}}</label>
+          <div>
+          <textarea formControlName="desc_has_special_equipment_needs" fullWidth nbInput
+                    placeholder="{{'student_data.student_add.info_about_special_equipment' | translate}}"></textarea>
+          </div>
+        </div>
+
+        <nb-checkbox
+          formControlName="student_has_sensitive">{{'student_data.student_add.have_allergies' | translate}}</nb-checkbox>
+
+        <div class="form-group">
+          <label class="label">{{'student_data.student_add.comment' | translate}}</label>
+          <div>
+          <textarea formControlName="desc_has_sensitive" fullWidth nbInput
+                    placeholder="{{'student_data.student_add.info_about_allergies_sensitive' | translate}}"></textarea>
+          </div>
+        </div>
+
+        <nb-checkbox
+          formControlName="student_has_regular_consumption">{{'student_data.student_add.have_medicine' | translate}}</nb-checkbox>
+
+        <div class="form-group">
+          <label class="label">{{'student_data.student_add.comment' | translate}}</label>
+          <div>
+          <textarea formControlName="desc_has_regular_consumption" fullWidth nbInput
+                    placeholder="{{'student_data.student_add.info_about_medicine' | translate}}"></textarea>
+          </div>
+        </div>
+
+        <nb-checkbox
+          formControlName="student_has_related_surgeries">{{'student_data.student_add.have_chronic_medical' | translate}}</nb-checkbox>
+
+        <div class="form-group">
+          <label class="label">{{'student_data.student_add.comment' | translate}}</label>
+          <div>
+          <textarea formControlName="desc_has_related_surgeries" fullWidth nbInput
+                    placeholder="{{'student_data.student_add.info_about_chronic_medical' | translate}}"></textarea>
+          </div>
+        </div>
+
+        <nb-checkbox
+          formControlName="student_has_other_concern">{{'student_data.student_add.have_medical_concern' | translate}}</nb-checkbox>
+
+        <div class="form-group">
+          <label class="label">{{'student_data.student_add.comment' | translate}}</label>
+          <div>
+          <textarea formControlName="desc_has_other_concern" fullWidth nbInput
+                    placeholder="{{'student_data.student_add.info_about_medical_concern' | translate}}"></textarea>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <button (click)="onClickPrev()"
+                  [nbSpinner]="loading"
+                  class="mr-3"
+                  nbButton
+                  nbSpinnerStatus="danger"
+                  status="warning"
+                  type="button">{{'student_data.student_add.back' | translate}}
+          </button>
+          <button (click)="onClickNext()"
+                  [disabled]="loading"
+                  [nbSpinner]="loading"
+                  nbButton
+                  nbSpinnerStatus="success"
+                  status="primary">{{'student_data.student_add.save' | translate}}
+          </button>
+        </div>
+      </fieldset>
+    </div>
+  </form>
+</ng-container>

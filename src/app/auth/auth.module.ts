@@ -1,0 +1,48 @@
+import {NgModule} from '@angular/core';
+import {CommonModule} from '@angular/common';
+
+import {AuthRoutingModule} from './auth-routing.module';
+import {AuthComponent} from './auth.component';
+import {LoginComponent} from './login/login.component';
+import {
+  NbButtonModule,
+  NbCardModule,
+  NbFormFieldModule,
+  NbIconModule,
+  NbInputModule,
+  NbLayoutModule,
+  NbSpinnerModule,
+} from '@nebular/theme';
+import {TenantService} from '../@core/api/tenant.service';
+import {FormsModule, ReactiveFormsModule} from '@angular/forms';
+import {LoginGuard} from '../@core/guards/login.guard';
+import {SelectBatchModule} from '../@core/components/select-batch/select-batch.module';
+import {SchoolLevelAndLocationFilteredModule} from '../@theme/components/select-options/school-level-and-location-filtered/school-level-and-location-filtered.module';
+import {NgSelectModule} from '@ng-select/ng-select';
+
+
+@NgModule({
+  declarations: [AuthComponent, LoginComponent],
+  imports: [
+    CommonModule,
+    AuthRoutingModule,
+    NbLayoutModule,
+    NbCardModule,
+    NbSpinnerModule,
+    FormsModule,
+    NbIconModule,
+    ReactiveFormsModule,
+    NbInputModule,
+    NbFormFieldModule,
+    NbButtonModule,
+    SelectBatchModule,
+    SchoolLevelAndLocationFilteredModule,
+    NgSelectModule,
+  ],
+  providers: [
+    TenantService,
+    LoginGuard,
+  ],
+})
+export class AuthModule {
+}

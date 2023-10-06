@@ -1,0 +1,28 @@
+<h5>{{ 'menu.school_scheduling.class_allocation' | translate }}</h5>
+
+<form class="row ml-5" ngForm [formGroup]="classAllocationForm">
+  <fieldset [disabled]="loading">
+
+
+  </fieldset>
+</form>
+
+<div class="row mt-3">
+  <div class="col-md-12">
+    <button nbButton
+            class="float-left"
+            (click)="onClickPrev()"
+            [nbSpinner]="loading"
+            nbSpinnerStatus="danger"
+            status="danger">PREV
+    </button>
+    <button nbButton
+            class="float-right"
+            [disabled]="classAllocationForm.invalid || loading"
+            (click)="onClickNext()"
+            [nbSpinner]="loading"
+            nbSpinnerStatus="primary"
+            status="primary">NEXT
+    </button>
+  </div>
+</div>

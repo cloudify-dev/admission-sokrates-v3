@@ -1,0 +1,9 @@
+<ng-select
+  placeholder="Select Status"
+  [(ngModel)]="selectedItem"
+  [items]="data"
+  bindValue="attendance_id"
+  bindLabel="attendance_name"
+  (change)="onChangeSelected()"
+>
+</ng-select>

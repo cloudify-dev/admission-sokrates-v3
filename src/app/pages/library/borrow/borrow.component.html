@@ -1,0 +1,110 @@
+<nb-card>
+  <nb-card-body>
+    <form [formGroup]="borrowForm" action="">
+<!--      <pre>-->
+<!--        {{ this.borrowForm.value | json }}-->
+<!--      </pre>-->
+
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="label"
+            >{{'other.library_data.library_borrow.member_id' | translate}}</label>
+            <skr-select-user-library
+              (userChange)="onChangeUser($event)"
+              [userId]="this.userId"
+            >
+            </skr-select-user-library>
+          </div>
+        </div>
+      </div>
+
+      <ng-container *ngIf="borrowForm.get('user_id').value" [formGroup]="borrowForm">
+        <div class="row">
+          <div class="col-md-12">
+            <table class="table table-bordered">
+              <colgroup>
+                <col style="width: 30%;">
+                <col style="width: 20%;">
+                <col style="width: 10%;">
+                <col style="width: 10%;">
+                <col style="width: 15%;">
+                <col style="width: 15%;">
+              </colgroup>
+              <thead class="thead-dark">
+              <tr>
+                <th class="text-center">{{'other.library_data.library_borrow.collection' | translate}}</th>
+                <th class="text-center">{{'other.library_data.library_borrow.collection_title' | translate}}</th>
+                <th class="text-center">{{'other.library_data.library_borrow.bibli_id' | translate}}</th>
+                <th class="text-center">{{'other.library_data.library_borrow.format' | translate}}</th>
+                <th class="text-center">{{'other.library_data.library_borrow.author' | translate}}</th>
+                <th class="text-center">{{'other.library_data.library_borrow.school_level' | translate}}</th>
+              </tr>
+              </thead>
+              <tbody>
+              <ng-container formArrayName="borrow_collections">
+                <ng-container *ngFor="let collection of onGetCollections().controls; let collectionIndex = index">
+                  <ng-container [formGroupName]="collectionIndex">
+                    <tr>
+                      <td class="text-center">
+                        <ng-select
+                          (change)="onChangeAsset($event, collectionIndex)"
+                          [items]="this.collectionItems"
+                          [loading]="loading.getCollections"
+                          [multiple]="false"
+                          bindLabel="collection_title"
+                          placeholder="{{'other.library_data.library_borrow.input_collection_title' | translate}}"
+                        >
+                        </ng-select>
+                      </td>
+                      <td class="text-center">{{ collection.value.collection_title }}</td>
+                      <td class="text-center">{{ collection.value.bid }}</td>
+                      <td class="text-center">{{ collection.value.format_name }}</td>
+                      <td class="text-center">{{ collection.value.author_name }}</td>
+                      <td class="text-center">{{ collection.value.school_level_name }}</td>
+                    </tr>
+                  </ng-container>
+                </ng-container>
+              </ng-container>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="form-group row">
+          <div class="col-md-12">
+            <div class="d-flex flex-row justify-content-between">
+              <div class="float-left">
+                <button (click)="onClickAddCollectionRow()"
+                        nbButton
+                        status="success"
+                        type="button">+
+                </button>
+                <button (click)="onClickRemoveCollectionRow(onGetCollections().length - 1)"
+                        *ngIf="onGetCollections().length > 1"
+                        class="ml-2"
+                        nbButton
+                        status="danger"
+                        type="button">-
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <br>
+
+        <div class="form-group row">
+          <div class="col-md-12">
+            <button (click)="onClickBorrow()"
+                    [disabled]="borrowForm.invalid || loading.borrow || this.collectionId == -1 || !this.collectionId"
+                    [nbSpinner]="loading.borrow"
+                    nbButton
+                    size="small"
+                    status="success">{{'other.library_data.library_borrow.borrow2' | translate}}</button>
+          </div>
+        </div>
+      </ng-container>
+    </form>
+  </nb-card-body>
+</nb-card>

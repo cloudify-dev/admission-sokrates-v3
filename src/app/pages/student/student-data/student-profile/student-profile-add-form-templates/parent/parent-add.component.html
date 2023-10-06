@@ -1,0 +1,566 @@
+<skr-alert-introduce-sokrates-next menu="Parent Add"></skr-alert-introduce-sokrates-next>
+
+<nb-alert *ngIf="error"
+          [closable]="false"
+          [textContent]="error"
+          status="danger">
+</nb-alert>
+
+<ng-container *ngIf="!error">
+  <nb-card>
+    <nb-card-body>
+      <div class="row">
+        <div class="col-md-6">
+          <form [formGroup]="studentParent">
+            <fieldset [disabled]="loading.init || loading.save">
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.parent_type' | translate}} <span class="text-danger">*</span>
+                </label>
+                <ng-select
+                  [items]="parentTypes"
+                  [loading]="loading.types"
+                  formControlName="parent_type"
+                  id="parent-type"
+                  placeholder="Select Parent Type">
+                </ng-select>
+                <ng-container
+                  *ngIf="studentParent.get('parent_type').invalid && studentParent.get('parent_type').touched">
+                  <small *ngIf="studentParent.get('parent_type').errors['required']"
+                         class="form-text invalid-feedback d-block">
+                    {{'student_data.student_add.parent_type_required' | translate}}
+                  </small>
+                </ng-container>
+              </div>
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.parent_name' | translate}} <span class="text-danger">*</span>
+                </label>
+                <input fieldSize="medium"
+                       formControlName="parent_name"
+                       fullWidth
+                       name="guardian-name"
+                       nbInput
+                       placeholder="{{'student_data.student_add.parent_input_name' | translate}}"
+                       type="text">
+
+                <ng-container
+                  *ngIf="studentParent.get('parent_name').invalid && studentParent.get('parent_name').touched">
+                  <small *ngIf="studentParent.get('parent_name').errors['required']"
+                         class="form-text invalid-feedback d-block">
+                    {{'student_data.student_add.parent_name_required' | translate}}
+                  </small>
+                </ng-container>
+              </div>
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.gender' | translate}} <span class="text-danger">*</span>
+                </label>
+                <nb-select formControlName="gender"
+                           fullWidth
+                           id="gender" placeholder="{{'student_data.student_add.select_gender' | translate}}">
+                  <nb-option value="M">Male</nb-option>
+                  <nb-option value="F">Female</nb-option>
+                </nb-select>
+                <ng-container
+                  *ngIf="studentParent.get('gender').invalid && studentParent.get('gender').touched">
+                  <small *ngIf="studentParent.get('gender').errors['required']"
+                         class="form-text invalid-feedback d-block">
+                    {{'student_data.student_add.gender_required' | translate}}
+                  </small>
+                </ng-container>
+              </div>
+              <div class="form-group">
+                <label class="label">{{'student_data.student_add.religion' | translate}}</label>
+
+                <div>
+                  <skr-select-religion
+                    (religionChanged)="onChangeReligion($event)"
+                    [all]="false"
+                    [religion_id]="studentParent.get('religion_id').value">
+                  </skr-select-religion>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.place_date_of_birth' | translate}}
+                </label>
+                <div class="d-flex justify-content-between">
+                  <div class="mr-1">
+                    <input fieldSize="medium"
+                           formControlName="place_of_birth"
+                           fullWidth name="place-of-birth"
+                           nbInput
+                           placeholder="{{'student_data.student_add.parent_input_place_of_birth' | translate}}"
+                           type="text">
+                  </div>
+                  <div>
+                    <input [nbDatepicker]="datepicker"
+                           fieldSize="medium"
+                           formControlName="date_of_birth"
+                           fullWidth
+                           autocomplete="off"
+                           (keydown)="false"
+                           name="date-of-birth"
+                           nbInput
+                           placeholder="{{'student_data.student_add.parent_input_date_of_birth' | translate}}"
+                           type="text">
+                    <nb-datepicker #datepicker format="MMM, dd yyyy"></nb-datepicker>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.nationality_id' | translate}} <span class="text-danger">*</span>
+                </label>
+
+                <div>
+                  <skr-select-nationality
+                    (nationalityChanged)="onChangeNationality($event)"
+                    [all]="false"
+                    [nationality_id]="studentParent.get('nationality_id').value">
+                  </skr-select-nationality>
+                </div>
+
+                <ng-container
+                  *ngIf="studentParent.get('nationality_id').invalid && studentParent.get('nationality_id').touched">
+                  <small *ngIf="studentParent.get('nationality_id').errors['required']"
+                         class="form-text invalid-feedback d-block">
+                    {{'student_data.student_add.nationality_id_required' | translate}}
+                  </small>
+                </ng-container>
+              </div>
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.nationality' | translate}}
+                </label>
+                <input fieldSize="medium"
+                       fullWidth
+                       name="identification_number"
+                       formControlName="identification_number"
+                       nbInput
+                       placeholder="{{'student_data.student_add.identification_number' | translate}}"
+                       type="text">
+              </div>
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.passport_number_expiry_date' | translate}}
+                </label>
+                <div class="d-flex justify-content-between">
+                  <div class="mr-1">
+                    <input fieldSize="medium"
+                           formControlName="passport_no"
+                           fullWidth
+                           name="passport-no"
+                           nbInput
+                           placeholder="{{'student_data.student_add.parent_input_passport_no' | translate}}"
+                           type="text">
+                  </div>
+                  <div>
+                    <input [nbDatepicker]="datepickerPassport"
+                           fieldSize="medium"
+                           formControlName="passport_expired_date"
+                           fullWidth
+                           name="passport-expired-date"
+                           nbInput
+                           autocomplete="off"
+                           (keydown)="false"
+                           placeholder="{{'student_data.student_add.parent_input_passport_expired_date' | translate}}"
+                           type="text">
+                    <nb-datepicker #datepickerPassport format="MMM, dd yyyy"></nb-datepicker>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.kitas_number_expiry_date' | translate}}
+                </label>
+                <div class="d-flex justify-content-between">
+                  <div class="mr-1">
+                    <input fieldSize="medium"
+                           formControlName="kitas_no"
+                           fullWidth
+                           name="kitas-no"
+                           nbInput
+                           placeholder="{{'student_data.student_add.parent_input_kitas_no' | translate}}"
+                           type="text">
+                  </div>
+                  <div>
+                    <input [nbDatepicker]="datepickerKitas"
+                           fieldSize="medium"
+                           formControlName="kitas_expired_date"
+                           fullWidth
+                           autocomplete="off"
+                           (keydown)="false"
+                           name="kitas-expired-date"
+                           nbInput
+                           placeholder="{{'student_data.student_add.input_kitas_expired_date' | translate}}" type="text">
+                    <nb-datepicker #datepickerKitas format="MMM, dd yyyy"></nb-datepicker>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.phone_number' | translate}}
+                </label>
+                <input fieldSize="medium"
+                       formControlName="phone_number"
+                       fullWidth
+                       name="phone-number"
+                       nbInput
+                       placeholder="{{'student_data.student_add.parent_input_phone_number' | translate}}"
+                       type="text">
+              </div>
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.cellular_number' | translate}}
+                </label>
+                <input fieldSize="medium"
+                       formControlName="cellular_number"
+                       fullWidth
+                       name="cellular-number"
+                       nbInput
+                       placeholder="{{'student_data.student_add.parent_input_cellular_number' | translate}}"
+                       type="text">
+              </div>
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.email_address' | translate}}
+                </label>
+                <input fieldSize="medium"
+                       formControlName="email"
+                       fullWidth
+                       name="email-address"
+                       nbInput
+                       placeholder="{{'student_data.student_add.parent_input_email_address' | translate}}"
+                       type="text">
+              </div>
+
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.address_information' | translate}}
+                </label>
+              </div>
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.country' | translate}}
+                </label>
+                <div>
+                  <skr-select-country
+                    (countryChanged)="onChangeCountry($event)"
+                    [all]="false"
+                    [country_id]="studentParent.get('country_id').value">
+                  </skr-select-country>
+                </div>
+              </div>
+
+              <div class="form-group" *ngIf="studentParent.get('country_id').value === 109">
+                <label class="label">
+                  {{'student_data.student_add.province' | translate}}
+                </label>
+                <div>
+                  <skr-select-province
+                    (provinceChanged)="onChangeProvince($event)"
+                    [all]="false"
+                    [province_id]="studentParent.get('province_id').value">
+                  </skr-select-province>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.city' | translate}}
+                </label>
+                <input fieldSize="medium"
+                       formControlName="city"
+                       fullWidth
+                       name="current-city"
+                       nbInput
+                       placeholder="{{'student_data.student_add.parent_input_city' | translate}}"
+                       type="text">
+              </div>
+
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.address_line1' | translate}}
+                </label>
+                <textarea fieldSize="medium"
+                          formControlName="address_line1"
+                          fullWidth
+                          name="current-address-line1"
+                          nbInput
+                          placeholder="{{'student_data.student_add.parent_input_address_line1' | translate}}"
+                          type="text">
+                  </textarea>
+              </div>
+
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.postal_code' | translate}}
+                </label>
+                <input fieldSize="medium"
+                       formControlName="postal_code"
+                       fullWidth
+                       name="current-postal-code"
+                       nbInput
+                       placeholder="{{'student_data.student_add.parent_input_postal_code' | translate}}"
+                       type="text">
+              </div>
+
+              <nb-checkbox
+                (checkedChange)="onChangeMailingAddress($event)">
+                {{'student_data.student_add.set_mailing_address' | translate}}
+              </nb-checkbox>
+
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.mailing_address_information' | translate}}
+                </label>
+              </div>
+
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.country' | translate}}
+                </label>
+                <div>
+                  <skr-select-country
+                    (countryChanged)="onChangeMailingCountry($event)"
+                    [all]="false"
+                    [country_id]="studentParent.get('mailing_country_id').value">
+                  </skr-select-country>
+                </div>
+              </div>
+
+              <div class="form-group" *ngIf="studentParent.get('mailing_country_id').value === 109">
+                <label class="label">
+                  {{'student_data.student_add.province' | translate}}
+                </label>
+                <div>
+                  <skr-select-province
+                    (provinceChanged)="onChangeMailingProvince($event)"
+                    [all]="false"
+                    [province_id]="studentParent.get('mailing_province_id').value">
+                  </skr-select-province>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.city' | translate}}
+                </label>
+                <input fieldSize="medium"
+                       formControlName="mailing_city"
+                       fullWidth
+                       name="mailing-city"
+                       nbInput
+                       placeholder="{{'student_data.student_add.parent_input_city' | translate}}"
+                       type="text">
+              </div>
+
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.address_line1' | translate}}
+                </label>
+                <textarea fieldSize="medium"
+                          formControlName="mailing_address_line1"
+                          fullWidth
+                          name="mailing-address-line1"
+                          nbInput
+                          placeholder="{{'student_data.student_add.parent_input_address_line1' | translate}}"
+                          type="text">
+                  </textarea>
+              </div>
+
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.postal_code' | translate}}
+                </label>
+                <input fieldSize="medium"
+                       formControlName="mailing_postal_code"
+                       fullWidth
+                       name="mailing-postal-code"
+                       nbInput
+                       placeholder="{{'student_data.student_add.parent_input_postal_code' | translate}}"
+                       type="text">
+              </div>
+
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.employment' | translate}}
+                </label>
+              </div>
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.company' | translate}}
+                </label>
+                <input fieldSize="medium"
+                       formControlName="employment_company"
+                       fullWidth
+                       name="company"
+                       nbInput
+                       placeholder="{{'student_data.student_add.parent_input_company' | translate}}"
+                       type="text">
+              </div>
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.job_title' | translate}}
+                </label>
+                <input fieldSize="medium"
+                       formControlName="job_title"
+                       fullWidth
+                       name="job-title"
+                       nbInput
+                       placeholder="{{'student_data.student_add.parent_input_job_title' | translate}}"
+                       type="text">
+              </div>
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.salary_range' | translate}}
+                </label>
+                <div>
+                  <nb-select formControlName="salary_range"
+                             fullWidth
+                             placeholder="{{'student_data.student_add.select_salary_range' | translate}}">
+                    <nb-option *ngFor="let o of salary" [value]="o">{{o}}</nb-option>
+                  </nb-select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.office_phone' | translate}}
+                </label>
+                <input fieldSize="medium"
+                       formControlName="office_phone"
+                       fullWidth
+                       name="office-phone"
+                       nbInput
+                       placeholder="{{'student_data.student_add.parent_input_office_phone' | translate}}"
+                       type="text">
+              </div>
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.office_fax' | translate}}
+                </label>
+                <input fieldSize="medium"
+                       formControlName="office_fax"
+                       fullWidth
+                       name="office-fax"
+                       nbInput
+                       placeholder="{{'student_data.student_add.parent_input_office_fax' | translate}}"
+                       type="text">
+              </div>
+
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.office_address' | translate}}
+                </label>
+              </div>
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.country' | translate}}
+                </label>
+                <div>
+                  <skr-select-country
+                    (countryChanged)="onChangeOfficeCountry($event)"
+                    [all]="false"
+                    [country_id]="studentParent.get('office_country_id').value">
+                  </skr-select-country>
+                </div>
+              </div>
+
+              <div class="form-group" *ngIf="studentParent.get('office_country_id').value === 109">
+                <label class="label">
+                  {{'student_data.student_add.province' | translate}}
+                </label>
+                <div>
+                  <skr-select-province
+                    (provinceChanged)="onChangeOfficeProvince($event)"
+                    [all]="false"
+                    [province_id]="studentParent.get('office_province_id').value">
+                  </skr-select-province>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.city' | translate}}
+                </label>
+                <input fieldSize="medium"
+                       formControlName="office_city"
+                       fullWidth
+                       name="office-city"
+                       nbInput
+                       placeholder="{{'student_data.student_add.parent_input_city' | translate}}"
+                       type="text">
+              </div>
+
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.address_line1' | translate}}
+                </label>
+                <textarea fieldSize="medium"
+                          formControlName="office_address_line1"
+                          fullWidth
+                          name="current-address-line1"
+                          nbInput
+                          placeholder="{{'student_data.student_add.parent_input_address_line1' | translate}}"
+                          type="text">
+                    </textarea>
+              </div>
+
+              <div class="form-group">
+                <label class="label">
+                  {{'student_data.student_add.postal_code' | translate}}
+                </label>
+                <input fieldSize="medium"
+                       formControlName="office_postal_code"
+                       fullWidth
+                       name="current-postal-code"
+                       nbInput
+                       placeholder="{{'student_data.student_add.parent_input_postal_code' | translate}}"
+                       type="text">
+              </div>
+              <div class="form-group">
+                <button nbButton
+                        status="warning"
+                        class="mr-3"
+                        type="button"
+                        [disabled]="loading.init"
+                        [swal]="{
+                        title: 'main.confirmation' | translate,
+                        text: 'main.your_change_will_not_be_saved' | translate,
+                        showCloseButton: true,
+                        showCancelButton: true,
+                        icon: 'warning',
+                        confirmButtonText: 'OK' | translate,
+                        cancelButtonText: 'main.cancel' | translate
+                      }"
+                        (confirm)="onClickBack()">
+                  {{'student_data.student_add.back' | translate}}
+                </button>
+                <button nbButton
+                        status="primary"
+                        [disabled]="studentParent.invalid || loading.init || loading.save"
+                        [nbSpinner]="loading.save"
+                        [swal]="{
+                        title: 'main.confirmation' | translate,
+                        text: 'student_data.student_add.are_you_sure_to_add_this_parent' | translate,
+                        showCloseButton: true,
+                        showCancelButton: true,
+                        icon: 'warning',
+                        confirmButtonText: 'OK' | translate,
+                        cancelButtonText: 'main.cancel' | translate
+                      }"
+                        (confirm)="onSubmit()">
+                  {{'student_data.button.submit' | translate}}
+                </button>
+              </div>
+            </fieldset>
+
+          </form>
+        </div>
+      </div>
+    </nb-card-body>
+  </nb-card>
+</ng-container>
+

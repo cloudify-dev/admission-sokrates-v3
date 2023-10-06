@@ -1,0 +1,12 @@
+<nb-card>
+  <nb-card-body>
+    <skr-academic-score-header
+      (formValid)="showMode($event)"
+      [(academicScoreHeader)]="academicScoreParam"
+      [(mode)]="mode">
+    </skr-academic-score-header>
+
+    <router-outlet (activate)="onOutletLoaded($event)"></router-outlet>
+
+  </nb-card-body>
+</nb-card>

@@ -1,0 +1,96 @@
+import { Injectable } from '@angular/core';
+import { environment } from '../../../environments/environment';
+import { NbThemeService } from '@nebular/theme';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class ConfigService {
+  public static localStorage = {
+    token: 'auth.token',
+    token_expires_in: 'auth.token_expires_in',
+    token_real: 'auth.token_real',
+  };
+
+  config;
+
+  themes = ['88c0db', '76c0e3', '4ea8d4', '319fd4', '1b9ad7', '136e9a', '115c80', '0c4a6a', '0c3449'];
+
+  constructor(private themeService: NbThemeService) {
+    this.initConfig();
+  }
+
+  initConfig() {
+    this.config = environment;
+
+    this.setApiUrl(this.config.api.url, this.config.api.secure);
+  }
+
+  setConfig(key: string, value: string | null) {
+    localStorage.setItem(key, value);
+  }
+
+  unsetConfig(key: string) {
+    localStorage.removeItem(key);
+  }
+
+  getConfig(key: string) {
+    return localStorage.getItem(key);
+  }
+
+  setUrl(url: string, secure: boolean = false): string {
+    const protocol = secure ? 'https://' : 'http://';
+
+    return protocol + url;
+  }
+
+  setApiUrl(url: string, secure: boolean = false) {
+    this.setConfig('api.url', this.setUrl(url, secure));
+    this.setConfig('api.secure', secure ? 'true' : 'false');
+    this.setConfig('api.hostname', url);
+  }
+
+  getApiUrl(service: string = null, url: string) {
+    return `${this.getConfig('api.url')}/${service}${url}`;
+  }
+
+  initTenant(tenant: { name: string; tenant_uuid: string }): void {
+    if (!tenant) {
+      return;
+    }
+
+    this.setConfig('client.name', tenant.name);
+    this.setConfig('client.uuid', tenant.tenant_uuid);
+  }
+
+  initLogo(tenantUuid: string, logo: string): string {
+    if (!logo) {
+      logo = `https://files.sokrates.co.id/pri/image/tenant/logo/${tenantUuid}.png`;
+    } else {
+      logo = `https://files.sokrates.co.id/${logo}`;
+    }
+
+    this.setConfig('client.logo', logo);
+
+    return logo;
+  }
+
+  initTheme(themes: Array<string> = null): void {
+    if (typeof themes === 'string') {
+      themes = JSON.parse(themes);
+    }
+
+    if (!themes) {
+      themes = JSON.parse(this.getConfig('client.themes')) ?? this.themes;
+    }
+
+    // // validate theme exists
+    // const theme = this.themes.find(i => i === name) ?? 'default';
+    this.setConfig('client.themes', JSON.stringify(themes));
+
+    const colorLevel = 9; // 9 warna, warna ke 5 itu primary
+    for (let i = 1; i <= colorLevel; i++) {
+      document.documentElement.style.setProperty(`--color-primary-${i}00`, `#${themes[i - 1]}`);
+    }
+  }
+}

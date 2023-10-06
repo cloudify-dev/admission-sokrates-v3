@@ -1,0 +1,130 @@
+<nb-card *ngIf="authService.userPermission[permission.view]">
+  <nb-card-body>
+    <div class="row">
+      <div class="col-md-9 sokrates-buttons">
+        <ng-container *ngIf="authService.userPermission[permission.add]">
+          <button nbButton status="success" routerLink="./add">{{ 'other.report_additional_detail.list.add_detail' | translate }}</button>
+        </ng-container>
+      </div>
+      <div class="col-md-3 justify-content-end">
+        <nb-form-field>
+          <input type="text" nbInput placeholder="{{ 'main.search_camelcase' | translate }} Data" [formControl]="search">
+          <button nbSuffix nbButton ghost >
+            <nb-icon icon="search-outline" pack="eva">
+            </nb-icon>
+          </button>
+        </nb-form-field>
+      </div>
+    </div>
+    <div class="row mt-3 sokrates-selects">
+      <div class="col-md-3">
+        <skr-select-academic-year (academicYearChanged)="onChangeAcademicYear($event)"></skr-select-academic-year>
+      </div>
+      <div class="col-md-3">
+        <skr-select-school-level-and-location-filtered
+                (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+                [isDisabled]="!paramForm.controls['academic_year'].value"
+                [academicYear]="paramForm.controls['academic_year'].value"
+                [periodId]="paramForm.controls['period_id'].value"
+                [angkatan]="paramForm.controls['angkatan'].value">
+        </skr-select-school-level-and-location-filtered>
+      </div>
+      <div class="col-md-3">
+        <skr-select-year-level-filtered
+                (yearLevelChanged)="onChangeYearLevel($event)"
+                [all]="true"
+                [isDisabled]="!paramForm.controls['school_level_id'].value"
+                [academicYear]="paramForm.controls['academic_year'].value"
+                [periodId]="paramForm.controls['period_id'].value"
+                [angkatan]="paramForm.controls['angkatan'].value"
+                [schoolLevelId]="paramForm.controls['school_level_id'].value"
+                [schoolLocationId]="paramForm.controls['school_location_id'].value">
+        </skr-select-year-level-filtered>
+      </div>
+    </div>
+    <div class="row mt-3">
+      <div class="col-md-12">
+        <ngx-datatable
+        #tableReportAdditionalDetailList
+        class="material expandable"
+        [rows]="rows"
+        columnMode="force"
+        [loadingIndicator]="loading.loadData"
+        [headerHeight]="50"
+        [footerHeight]="50"
+        [scrollbarV]="true"
+        [scrollbarH]="true"
+        [rowHeight]="40"
+        >
+
+        <ngx-datatable-column name="{{ 'other.report_additional_detail.list.academic_year' | translate }}" prop="academic_year" sortable="true"
+                              canAutoResize="false" [minWidth]="50">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{ value }}
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column name="{{ 'other.report_additional_detail.list.school_level' | translate }}" prop="school_level_name" sortable="true"
+                              canAutoResize="false" [minWidth]="100">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{ value }}
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column name="{{ 'other.report_additional_detail.list.category_name' | translate }}" prop="category_name" sortable="true"
+                              canAutoResize="false" [minWidth]="50">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{ value }}
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column name="{{ 'other.report_additional_detail.list.term' | translate }}" prop="is_term" sortable="true"
+                              canAutoResize="false" [minWidth]="50">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{ value }}
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column name="{{ 'other.report_additional_detail.list.all_student' | translate }}" prop="all_student" sortable="true"
+                              canAutoResize="false" [minWidth]="50">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{ value }}
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column name="{{ 'other.report_additional_detail.list.detail_name' | translate }}" prop="detail_name" sortable="true"
+                              canAutoResize="false" [minWidth]="50">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{ value }}
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column [minWidth]="100" [sortable]="false" name="{{ 'main.action' | translate }}" prop="report_additional_detail_id">
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <div>
+              <ng-container *ngIf="authService.userPermission[permission.edit]">
+                <button class="mr-2" nbButton size="small" status="warning"
+                      (click)="onClickEdit(value)">{{ 'main.edit' | translate }}</button>
+              </ng-container>
+              <ng-container *ngIf="authService.userPermission[permission.delete]">
+                <button nbButton status="danger" size="small" class="mr-2"
+                [nbSpinner]="!!loading.delete[value]"
+                [swal]="{
+                  title: 'main.confirmation' | translate,
+                  text: 'other.report_additional_category.list.you_wont_be_able_to_revert_this' | translate,
+                  showCloseButton: true,
+                  showCancelButton: true,
+                  icon: 'warning',
+                  confirmButtonText: 'OK',
+                  cancelButtonText: 'main.cancel' | translate
+                }"
+                (confirm)="onDelete(value)">{{ 'main.delete' | translate }}</button>
+              </ng-container>
+            </div>
+          </ng-template>
+        </ngx-datatable-column>
+        </ngx-datatable>
+      </div>
+    </div>
+  </nb-card-body>
+</nb-card>

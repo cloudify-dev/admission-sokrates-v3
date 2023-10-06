@@ -1,0 +1,97 @@
+<nb-card
+  [nbSpinner]="loading.get_detail"
+  nbSpinnerSize="giant"
+>
+  <nb-card-body>
+    <form [formGroup]="form">
+      <div class="form-group">
+        <div class="form-row">
+          <label class="label col-md-2" for="member-name">{{ "other.asset_transaction.edit.MEMBER_NAME" | translate }}</label>
+          <span id="member-name">: {{transaction ? transaction.name : '-'}}</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="form-row">
+          <label class="label col-md-2" for="building-name">{{ "other.asset_transaction.edit.BUILDING_NAME" | translate }}</label>
+          <span id="building-name">: {{transaction ? transaction.building_name : '-'}}</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="form-row">
+          <label class="label col-md-2" for="school-level-name">{{ "other.asset_transaction.edit.SCHOOL_LEVEL" | translate }}</label>
+          <span id="school-level-name">: {{transaction ? transaction.school_level_name : '-'}}</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="form-row">
+          <label class="label col-md-2" for="asset-type">{{ "other.asset_transaction.edit.ASSET_TYPE" | translate }}</label>
+          <span id="asset-type">: {{transaction ? transaction.asset_type : '-'}}</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="form-row">
+          <label class="label col-md-2" for="asset-name">{{ "other.asset_transaction.edit.ASSET_NAME" | translate }}</label>
+          <span id="asset-name">: {{transaction ? transaction.asset_name : '-'}}</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="form-row">
+          <label class="label col-md-2" for="start-date">{{ "other.asset_transaction.edit.START_DATE" | translate }}</label>
+          <span id="start-date">: {{transaction ? transaction.start_date : '-'}}</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="form-row">
+          <label class="label col-md-2" for="end-date">{{ "other.asset_transaction.edit.END_DATE" | translate }}</label>
+          <span id="end-date">: {{transaction ? transaction.end_date : '-'}}</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="form-row">
+          <label class="label col-md-2" for="description">{{ "other.asset_transaction.edit.DESCRIPTION" | translate }}</label>
+          <span id="description">: {{transaction ? transaction.description : '-'}}</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="form-row">
+          <label class="label col-md-2" for="transaction-note">{{ "other.asset_transaction.edit.NOTE" | translate }}</label>
+          <textarea class="col-md-3" formControlName="transaction_notes" id="transaction-note" rows="3"></textarea>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="row col-md-6">
+          <button [disabled]="loading.approve || loading.reject"
+                  class="mr-2"
+                  nbButton
+                  routerLink="../../"
+                  size="medium"
+                  status="warning">Cancel</button>
+          <button (click)="onApprove()"
+                  [disabled]="loading.approve || loading.reject"
+                  [nbSpinner]="loading.approve"
+                  class="mr-2"
+                  nbButton
+                  routerLink="../../"
+                  size="medium"
+                  status="primary">Approve</button>
+          <button (click)="onReject()"
+                  [disabled]="loading.approve || loading.reject"
+                  [nbSpinner]="loading.reject"
+                  nbButton
+                  routerLink="../../"
+                  size="medium"
+                  status="danger">Reject</button>
+        </div>
+      </div>
+    </form>
+  </nb-card-body>
+</nb-card>

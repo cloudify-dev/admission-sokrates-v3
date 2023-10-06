@@ -1,0 +1,157 @@
+<nb-alert *ngIf="error"
+          status="danger"
+          [closable]="false"
+          [textContent]="error | translate">
+</nb-alert>
+
+<nb-card [nbSpinner]="loading.init" *ngIf="!error" nbSpinnerSize="giant">
+  <nb-card-body>
+
+    <form class="row" [formGroup]="formAchievement" (ngSubmit)="onSubmit($event)">
+      <div class="col-md-6">
+        <fieldset [disabled]="loading.init">
+
+          <div class="form-group">
+            <label for="academic-year" class="label">{{ 'menu_student_additional_data.achievement_edit.academic_year' | translate }}</label>
+            <input nbInput
+                   type="text"
+                   fullWidth
+                   fieldSize="medium"
+                   disabled
+                   name="academic-year"
+                   id="academic-year"
+                   formControlName="academic_year">
+          </div>
+
+          <div class="form-group">
+            <label for="period-name" class="label">{{ 'menu_student_additional_data.achievement_edit.period' | translate }}</label>
+            <input nbInput
+                   type="text"
+                   fullWidth
+                   fieldSize="medium"
+                   disabled
+                   name="period-name"
+                   id="period-name"
+                   formControlName="period_name">
+          </div>
+
+          <div class="form-group">
+            <label for="student-name" class="label">{{ 'menu_student_additional_data.achievement_edit.student' | translate }}</label>
+            <input nbInput
+                   type="text"
+                   fullWidth
+                   fieldSize="medium"
+                   disabled
+                   name="student-name"
+                   id="student-name"
+                   formControlName="student_name">
+          </div>
+          <div class="form-group">
+            <label for="category" class="label">{{ 'menu_student_additional_data.achievement_edit.category' | translate }}</label>
+            <input nbInput
+                   type="text"
+                   fullWidth
+                   fieldSize="medium"
+                   disabled
+                   name="category"
+                   id="category"
+                   formControlName="category">
+          </div>
+
+          <div class="form-group">
+            <label for="event-name" class="label">{{ 'menu_student_additional_data.achievement_edit.event_name' | translate }}</label>
+            <input nbInput
+                   type="text"
+                   fullWidth
+                   fieldSize="medium"
+                   placeholder="Input Event Name"
+                   name="event-name"
+                   id="event-name"
+                   formControlName="achievement_event_name">
+            <ng-container *ngIf="formAchievement.get('achievement_event_name').invalid && formAchievement.get('achievement_event_name').touched">
+              <small *ngIf="formAchievement.get('achievement_event_name').errors['required']" class="form-text invalid-feedback d-block">
+                {{ 'menu_student_additional_data.achievement_edit.event_name' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+              </small>
+            </ng-container>
+          </div>
+
+          <div class="form-group">
+            <label for="achievement-name" class="label">{{ 'menu_student_additional_data.achievement_edit.achievement' | translate }}</label>
+            <input nbInput
+                   type="text"
+                   fullWidth
+                   fieldSize="medium"
+                   placeholder="Input Achievement Name"
+                   name="achievement-name"
+                   id="achievement-name"
+                   formControlName="achievement_name">
+            <ng-container *ngIf="formAchievement.get('achievement_name').invalid && formAchievement.get('achievement_name').touched">
+              <small *ngIf="formAchievement.get('achievement_name').errors['required']" class="form-text invalid-feedback d-block">
+                {{ 'menu_student_additional_data.achievement_edit.achievement' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+              </small>
+            </ng-container>
+          </div>
+
+          <div class="form-group">
+            <label for="description" class="label">{{ 'menu_student_additional_data.achievement_edit.description' | translate }}</label>
+            <input nbInput
+                   type="text"
+                   fullWidth
+                   fieldSize="medium"
+                   placeholder="Input description Name"
+                   name="description"
+                   id="description"
+                   formControlName="description">
+            <ng-container *ngIf="formAchievement.get('description').invalid && formAchievement.get('description').touched">
+              <small *ngIf="formAchievement.get('description').errors['required']" class="form-text invalid-feedback d-block">
+                {{ 'menu_student_additional_data.achievement_edit.description' | translate }}&nbsp;{{ 'main.is_required' | translate }}
+              </small>
+            </ng-container>
+          </div>
+
+        </fieldset>
+      </div>
+
+      <div class="col-md-12">
+        <div class="form-group">
+          <button nbButton
+                  [disabled]="loading.init || loading.save"
+                  status="warning"
+                  class="mr-3"
+                  type="button"
+                  [swal]="{
+                    title: 'main.confirmation' | translate,
+                    text: 'menu_student_additional_data.achievement_edit.your_change_will_not_be_saved' | translate,
+                    showCloseButton: true,
+                    showCancelButton: true,
+                    icon: 'warning',
+                    confirmButtonText: 'menu_student_additional_data.achievement_edit.yes' | translate,
+                    cancelButtonText: 'main.cancel' | translate
+                   }"
+                  (confirm)="onCancel()">
+            {{ 'main.cancel' | translate }}
+          </button>
+          <button nbButton
+                  [disabled]="formAchievement.invalid || loading.save"
+                  [nbSpinner]="loading.save"
+                  nbSpinnerStatus="primary"
+                  type="submit"
+                  status="primary"
+                  [swal]="{
+                    title: 'main.confirmation' | translate,
+                    text: 'menu_student_additional_data.achievement_edit.are_you_sure_to_edit_this_achievement' | translate,
+                    showCloseButton: true,
+                    showCancelButton: true,
+                    icon: 'warning',
+                    confirmButtonText: 'OK' | translate,
+                    cancelButtonText: 'main.cancel' | translate
+                  }"
+                  (confirm)="onSubmit($event)">
+            {{ 'main.save' | translate }}
+          </button>
+        </div>
+      </div>
+    </form>
+
+  </nb-card-body>
+</nb-card>
