@@ -29,9 +29,6 @@ const routes: Routes = [
           },
         },
       },
-      /**
-       * INI BUAT ACTIVIN ROUTE KALIAN DI LOCAL, jangan di commit
-       */
       // {
       //   path: 'school',
       //   loadChildren: () => import('./school/school.module')
