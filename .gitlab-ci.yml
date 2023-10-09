@@ -2,21 +2,33 @@ variables:
   GIT_SSL_NO_VERIFY: "1"
 stages:
   - build-branch
-  # - build-pre-production
-  # - build-production
-  # - deploy-master
-  # - deploy-pre-production
-  # - deploy-production
+  - build-pre-production
+  - build-production
+  - deploy-master
+  - deploy-pre-production
+  - deploy-production
 
 build-branch:
   tags:
     - sokrates-runner-multitenant-frontend
   stage: build-branch
+  before_script :
+    - nvm use 12
   script:
     - whoami
-    - aws configure list-profiles
+    # - rm -rf node_modules
+    # - rm package-lock.json
+    - npm install
+    - npm install @angular/cli@12.1.4
+    - npm install ng-apexcharts@1.5.12
+    - npm install ngx-scanner-qrcode@1.6.3
+    - npm install @angular-devkit/build-angular@12.1.4
+    - npm install @angular/cdk@12.1.4
+    - npm install sweetalert2@11.1.9
+    - npm install @sweetalert2/ngx-sweetalert2@10.0.0
     - npm install
     - npx ng lint
+    - nvm use 14
     - npm run build-dev
   artifacts:
     name: "$CI_JOB_NAME-$CI_COMMIT_REF_NAME"
@@ -80,12 +92,14 @@ deploy-master:
   stage: deploy-master
   dependencies:
     - build-branch
+  before_script :
+    - nvm use 14
   script:
-    - aws s3 rm s3://next.sokrates.xyz --recursive --profile development
-    - aws s3 cp dist/ s3://next.sokrates.xyz --recursive --profile development
-    - aws cloudfront create-invalidation --distribution-id=EL2XJC0Y4B60J --paths "/*" --profile development
+    - aws s3 rm s3://admissionnext --recursive --profile development
+    - aws s3 cp dist/ s3://admissionnext --recursive --profile development
+    - aws cloudfront create-invalidation --distribution-id=E2PG75FMY4DXAG --paths "/*" --profile development
   only:
-    - master
+    - development
 
 deploy-pre-production:
   tags:
@@ -95,9 +109,9 @@ deploy-pre-production:
     - build-pre-production
   when: manual # MANUAL DEPLOY
   script:
-    - aws s3 rm s3://pre.next.sokrates.co.id --recursive --profile production
-    - aws s3 cp dist/ s3://pre.next.sokrates.co.id --recursive --profile production
-    - aws cloudfront create-invalidation --distribution-id=E1FQA73JOMVYKP --paths "/*" --profile production
+    - aws s3 rm s3://admissionnextpre --recursive --profile production
+    - aws s3 cp dist/ s3://admissionnextpre --recursive --profile production
+    - aws cloudfront create-invalidation --distribution-id=EV2545TUWIBWI --paths "/*" --profile production
   only:
     - pre-production
 
@@ -109,8 +123,8 @@ deploy-production:
     - build-production
   when: manual # MANUAL DEPLOY
   script:
-    - aws s3 rm s3://next.sokrates.co.id --recursive --profile production
-    - aws s3 cp dist/ s3://next.sokrates.co.id --recursive --profile production
+    - aws s3 rm s3://admissionnextprod --recursive --profile production
+    - aws s3 cp dist/ s3://admissionnextprod --recursive --profile production
     - aws cloudfront create-invalidation --distribution-id=E1GXQ0Y56R46D --paths "/*" --profile production
   only:
     - production
