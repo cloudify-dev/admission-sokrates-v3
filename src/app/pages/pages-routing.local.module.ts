@@ -2,7 +2,6 @@ import { RouterModule, Routes } from '@angular/router';
 import { NgModule } from '@angular/core';
 
 import { PagesComponent } from './pages.component';
-import { DashboardComponent } from './dashboard/dashboard.component';
 import { AuthGuard } from '../@core/guards/auth.guard';
 import { PagesGuard } from '../@core/guards/pages.guard';
 
@@ -15,17 +14,21 @@ const routes: Routes = [
     children: [
       {
         path: '',
-        redirectTo: 'dashboard',
+        redirectTo: 'admission',
         pathMatch: 'full',
       },
       {
-        path: 'dashboard',
-        component: DashboardComponent,
-        data: { breadcrumb: { skip: true } },
+        path: 'admission',
+        loadChildren: () => import('./admission/admission.module')
+          .then(m => m.AdmissionModule),
+        data: {
+          breadcrumb: {
+            label: 'menu.admission.admission',
+            info: 'person-add-outline',
+            disable: true,
+          },
+        },
       },
-      /**
-       * INI BUAT ACTIVIN ROUTE KALIAN DI LOCAL, jangan di commit
-       */
       // {
       //   path: 'school',
       //   loadChildren: () => import('./school/school.module')
@@ -140,7 +143,7 @@ const routes: Routes = [
     ],
     data: {
       breadcrumb: {
-        label: 'Home',
+        label: 'Admission',
         info: 'home-outline',
       },
     },

@@ -49,6 +49,11 @@ import {InternalParentComponent} from './internal-parent/internal-parent.compone
 const routes: Routes = [
   {
     path: '',
+    redirectTo: 'batch',
+    pathMatch: 'full',
+  },
+  {
+    path: '',
     component: AdmissionComponent,
     children : [
       {
