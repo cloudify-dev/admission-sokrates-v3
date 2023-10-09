@@ -50,9 +50,20 @@ build-pre-production:
   tags:
     - sokrates-runner-multitenant-frontend
   stage: build-pre-production
+  before_script :
+    - nvm use 12
   script:
     - npm install
+    - npm install @angular/cli@12.1.4
+    - npm install ng-apexcharts@1.5.12
+    - npm install ngx-scanner-qrcode@1.6.3
+    - npm install @angular-devkit/build-angular@12.1.4
+    - npm install @angular/cdk@12.1.4
+    - npm install sweetalert2@11.1.9
+    - npm install @sweetalert2/ngx-sweetalert2@10.0.0
+    - npm install
     - npx ng lint
+    - nvm use 14
     - npm run build-pre-prod
   artifacts:
     name: "$CI_JOB_NAME-$CI_COMMIT_REF_NAME"
@@ -107,6 +118,8 @@ deploy-pre-production:
   stage: deploy-pre-production
   dependencies:
     - build-pre-production
+  before_script :
+    - nvm use 14
   when: manual # MANUAL DEPLOY
   script:
     - aws s3 rm s3://admissionnextpre --recursive --profile production
