@@ -19,14 +19,14 @@ build-branch:
     # - rm -rf node_modules
     # - rm package-lock.json
     - npm install
-    - npm install @angular/cli@12.1.4
-    - npm install ng-apexcharts@1.5.12
-    - npm install ngx-scanner-qrcode@1.6.3
-    - npm install @angular-devkit/build-angular@12.1.4
-    - npm install @angular/cdk@12.1.4
-    - npm install sweetalert2@11.1.9
-    - npm install @sweetalert2/ngx-sweetalert2@10.0.0
-    - npm install
+    # - npm install @angular/cli@12.1.4
+    # - npm install ng-apexcharts@1.5.12
+    # - npm install ngx-scanner-qrcode@1.6.3
+    # - npm install @angular-devkit/build-angular@12.1.4
+    # - npm install @angular/cdk@12.1.4
+    # - npm install sweetalert2@11.1.9
+    # - npm install @sweetalert2/ngx-sweetalert2@10.0.0
+    # - npm install
     - npx ng lint
     - nvm use 14
     - npm run build-dev
@@ -54,14 +54,14 @@ build-pre-production:
     - nvm use 12
   script:
     - npm install
-    - npm install @angular/cli@12.1.4
-    - npm install ng-apexcharts@1.5.12
-    - npm install ngx-scanner-qrcode@1.6.3
-    - npm install @angular-devkit/build-angular@12.1.4
-    - npm install @angular/cdk@12.1.4
-    - npm install sweetalert2@11.1.9
-    - npm install @sweetalert2/ngx-sweetalert2@10.0.0
-    - npm install
+    # - npm install @angular/cli@12.1.4
+    # - npm install ng-apexcharts@1.5.12
+    # - npm install ngx-scanner-qrcode@1.6.3
+    # - npm install @angular-devkit/build-angular@12.1.4
+    # - npm install @angular/cdk@12.1.4
+    # - npm install sweetalert2@11.1.9
+    # - npm install @sweetalert2/ngx-sweetalert2@10.0.0
+    # - npm install
     - npx ng lint
     - nvm use 14
     - npm run build-pre-prod
