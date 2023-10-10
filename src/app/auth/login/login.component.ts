@@ -156,9 +156,7 @@ export class LoginComponent implements OnInit, OnDestroy {
 
           this.configService.initTenant(res.data);
 
-          if (res.data?.setting?.themes) {
-            this.configService.initTheme(res.data.setting.themes);
-          }
+          this.configService.initTheme();
           this.getLocation(this.hostname.tenant_uuid);
           this.selectPage('login');
         }
@@ -186,9 +184,7 @@ export class LoginComponent implements OnInit, OnDestroy {
 
           this.configService.initTenant(res.data);
 
-          if (res.data?.setting?.themes) {
-            this.configService.initTheme(res.data.setting.themes);
-          }
+          this.configService.initTheme();
           this.selectPage('login');
         } else {
           this.pageHostname.message = res.message;
