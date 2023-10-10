@@ -14,7 +14,17 @@ export class ConfigService {
 
   config;
 
-  themes = ['88c0db', '76c0e3', '4ea8d4', '319fd4', '1b9ad7', '136e9a', '115c80', '0c4a6a', '0c3449'];
+  themes = [
+    'ff0000',
+    'ffa500',
+    'ffff00',
+    '0064ff',
+    '3a61d0',
+    '4b0082',
+    '0000ff',
+    '230610',
+    '120308',
+  ];
 
   constructor(private themeService: NbThemeService) {
     this.initConfig();
@@ -81,7 +91,8 @@ export class ConfigService {
     }
 
     if (!themes) {
-      themes = JSON.parse(this.getConfig('client.themes')) ?? this.themes;
+      // themes = JSON.parse(this.getConfig('client.themes')) ?? this.themes;
+      themes = this.themes;
     }
 
     // // validate theme exists
