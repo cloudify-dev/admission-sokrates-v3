@@ -23,9 +23,7 @@ const routes: Routes = [
           .then(m => m.AdmissionModule),
         data: {
           breadcrumb: {
-            label: 'menu.admission.admission',
-            info: 'person-add-outline',
-            disable: true,
+            skip: true,
           },
         },
       },
