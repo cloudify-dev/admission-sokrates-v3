@@ -5,7 +5,7 @@ import {MenuItem} from '../@theme/custom-nebular/menu-item';
 import {ShepherdService} from 'angular-shepherd';
 import {AuthService} from '../@core/api/auth.service';
 import {IdleService} from '../@core/utils/idle.service';
-import {environment} from '../../environments/environment';
+// import {environment} from '../../environments/environment';
 import {AdminService} from '../@core/api/admin.service';
 import {NbToastrService} from '@nebular/theme';
 import {code} from '../@core/data/code';
@@ -404,35 +404,36 @@ export class PagesComponent implements OnInit, AfterViewInit {
   }
 
   remapActiveMenu = (menuItem: MenuItem) => {
-    let url;
+    // let url;
 
     if (menuItem.children && menuItem.children.length > 0) {
       menuItem.children = menuItem.children.map(this.remapActiveMenu);
       if (this.isSuperAdmin) {
         menuItem.children = menuItem.children.filter(i => i.title !== 'Register PPDB');
       }
-    } else {
-      const activeMenu = this.activeMenus[menuItem.task] || null;
-
-      if (
-        !environment.local
-        && this.sokratesMultitenantData
-        && activeMenu
-        && activeMenu.status === 'old'
-      ) {
-        const params = new URLSearchParams({
-          token: this.sokratesMultitenantData.token,
-          redirect_to: activeMenu.link_old,
-        });
-        url = `https://${this.sokratesMultitenantData.url}/client/login?${params}`;
-      }
     }
+    // else {
+    //   const activeMenu = this.activeMenus[menuItem.task] || null;
+    //
+    //   if (
+    //     !environment.local
+    //     && this.sokratesMultitenantData
+    //     && activeMenu
+    //     && activeMenu.status === 'old'
+    //   ) {
+    //     const params = new URLSearchParams({
+    //       token: this.sokratesMultitenantData.token,
+    //       redirect_to: activeMenu.link_old,
+    //     });
+    //     url = `https://${this.sokratesMultitenantData.url}/client/login?${params}`;
+    //   }
+    // }
 
     return {
       ...menuItem,
-      link: !url ? menuItem.link : undefined,
-      url,
-      target: url ? '_self' : undefined,
+      link: menuItem.link,
+      // url,
+      // target: url ? '_self' : undefined,
     };
   }
 
