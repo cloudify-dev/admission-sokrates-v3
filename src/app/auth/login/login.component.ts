@@ -29,6 +29,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     tenant_uuid: null,
     name: null,
     fqdn: null,
+    custom_url_name: null,
     setting: {
       logo: null,
     },
