@@ -88,6 +88,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   isDisabled = true;
 
   modalRef = null;
+  registerPPDB: string;
 
   constructor(
     private ref: ChangeDetectorRef,
@@ -151,6 +152,10 @@ export class LoginComponent implements OnInit, OnDestroy {
           this.hostname = res.data;
           if (this.hostname.is_deleted) {
             this.router.navigate(['/inactive-tenant'], {relativeTo: this.route});
+          }
+
+          if (this.hostname.custom_url_name) {
+            this.registerPPDB = this.hostname.custom_url_name;
           }
 
           this.logoUrl = this.configService.initLogo(this.hostname.tenant_uuid, this.hostname?.setting?.logo);
