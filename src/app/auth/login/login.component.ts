@@ -352,8 +352,8 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.loading.school = true;
     this.subscription.schools =
       this
-        .academicService
-        .getAuthlessFilteredSchoolLevelAndLocations({
+        .admissionService
+        .getAdmissionAuthlessFilteredSchoolLevelAndLocations({
           tenant_uuid: tenantUuid,
         }).subscribe( res => {
         if (res.status) {

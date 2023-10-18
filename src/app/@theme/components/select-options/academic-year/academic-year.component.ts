@@ -13,6 +13,7 @@ import {NbOptionComponent, NbSelectComponent, NbToastrService} from '@nebular/th
 import {ConfigService} from '../../../../@core/utils/config.service';
 import {AcademicYearModel} from '../../../../@core/data/academic-year';
 import {LocalStorageService} from '../../../../@core/utils/local-storage.service';
+import {AdmissionService} from '../../../../@core/api/admission.service';
 
 @Component({
   selector: 'skr-select-academic-year',
@@ -67,7 +68,8 @@ export class AcademicYearComponent implements OnInit {
   error = null;
 
   constructor(
-    private academicService: AcademicService,
+    // private academicService: AcademicService,
+    private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private localStorageService: LocalStorageService,
@@ -101,10 +103,9 @@ export class AcademicYearComponent implements OnInit {
       this.subscriber.unsubscribe();
     }
 
-    this.subscriber = this.academicService.getAcademicYears()
+    this.subscriber = this.admissionService.getAdmissionAcademicYears()
       .subscribe(res => {
         if (res.status) {
-
           this.items = res.data.slice()
             .map((academicYear, idx) => {
               academicYear.id = idx + 1;
@@ -158,27 +159,27 @@ export class AcademicYearComponent implements OnInit {
       });
   }
 
-  getCurrentAcademicYear() {
-    this.academicService.getCurrentAcademicYear()
-      .subscribe(res => {
-        if (res.status) {
-          const currentAcademicYear = res.data;
-
-          if (currentAcademicYear) {
-            this.selectedItem = currentAcademicYear;
-            this.onChangeSelected();
-            // this.autoSelectValueFirstTime();
-          }
-
-        } else {
-          this.toastr.danger(res.message, code.error.error);
-        }
-        this.loading = false;
-      }, err => {
-        this.toastr.danger(code.error.internal_server_error, code.error.error);
-        this.loading = false;
-      });
-  }
+  // getCurrentAcademicYear() {
+  //   this.academicService.getCurrentAcademicYear()
+  //     .subscribe(res => {
+  //       if (res.status) {
+  //         const currentAcademicYear = res.data;
+  //
+  //         if (currentAcademicYear) {
+  //           this.selectedItem = currentAcademicYear;
+  //           this.onChangeSelected();
+  //           // this.autoSelectValueFirstTime();
+  //         }
+  //
+  //       } else {
+  //         this.toastr.danger(res.message, code.error.error);
+  //       }
+  //       this.loading = false;
+  //     }, err => {
+  //       this.toastr.danger(code.error.internal_server_error, code.error.error);
+  //       this.loading = false;
+  //     });
+  // }
 
   onCheckLocalStorage() {
     if (!this.localStorageName || !this.usingLocalStorage) {
