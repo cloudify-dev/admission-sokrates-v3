@@ -176,7 +176,7 @@ export class AcademicYearComponent implements OnInit {
           this.ref.detectChanges();
         }
 
-        console.log('this.selectedItem', this.selectedItem);
+        // console.log('this.selectedItem', this.selectedItem);
         this.academicYearChanged.emit(this.selectedItem);
         this.onChangeSelected(this.selectedItem);
         this.autoSelectValueFirstTime();
@@ -190,7 +190,7 @@ export class AcademicYearComponent implements OnInit {
   }
 
   onSaveLocalStorage(item) {
-    console.log('onSaveLocalStorage', item);
+    // console.log('onSaveLocalStorage', item);
     if (!item || !this.selectedItem) {
       return;
     }
