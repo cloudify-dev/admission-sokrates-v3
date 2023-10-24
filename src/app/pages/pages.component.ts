@@ -10,7 +10,7 @@ import {AdminService} from '../@core/api/admin.service';
 import {NbToastrService} from '@nebular/theme';
 import {code} from '../@core/data/code';
 import {ActivatedRoute, Router} from '@angular/router';
-import { SurveyService } from '../@core/api/survey.service';
+// import { SurveyService } from '../@core/api/survey.service';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
@@ -22,10 +22,10 @@ import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
       <router-outlet></router-outlet>
     </skr-one-column-layout>
 
-    <ng-template #surveyPreview let-modal>
-      <skr-survey-preview-answer [surveyId]="this.surveyId">
-      </skr-survey-preview-answer>
-    </ng-template>
+<!--    <ng-template #surveyPreview let-modal>-->
+<!--      <skr-survey-preview-answer [surveyId]="this.surveyId">-->
+<!--      </skr-survey-preview-answer>-->
+<!--    </ng-template>-->
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -68,7 +68,7 @@ export class PagesComponent implements OnInit, AfterViewInit {
     private translate: TranslateService,
     private shepherdService: ShepherdService,
     private authService: AuthService,
-    private surveyService: SurveyService,
+    // private surveyService: SurveyService,
     private adminService: AdminService,
     private ref: ChangeDetectorRef,
     private toastr: NbToastrService,
@@ -93,7 +93,7 @@ export class PagesComponent implements OnInit, AfterViewInit {
             this.router.navigate(['/pages/admission/information'], {relativeTo: this.route});
           } else {
             this.getMenuList();
-            this.getUserId();
+            // this.getUserId();
           }
         } else {
           this.toastr.danger(res.message, code.error.error);
@@ -437,37 +437,37 @@ export class PagesComponent implements OnInit, AfterViewInit {
     };
   }
 
-  getUserId() {
-    this.authService.check()
-      .subscribe(res => {
-        if (res.status) {
-          this.userId = +res.data.user_id;
-          this.getSurveyId();
-        }
-      }, error => {
-        throw Error(error);
-      });
-  }
+  // getUserId() {
+  //   this.authService.check()
+  //     .subscribe(res => {
+  //       if (res.status) {
+  //         this.userId = +res.data.user_id;
+  //         this.getSurveyId();
+  //       }
+  //     }, error => {
+  //       throw Error(error);
+  //     });
+  // }
 
-  getSurveyId() {
-    this.surveyService.checkSurvey(this.userId)
-      .subscribe(res => {
-      if (res.status) {
-        // Eko : Menghindari error di console front end untuk meningkatkan kecepatan load page
-        if (res.data !== null) {
-          this.surveyId = +res.data[0].survey_id;
-          this.openPreview = true;
-
-          this.modalRef = this.modal.open(this.modalPreview, {
-            size: 'lg',
-            backdrop: 'static',
-            keyboard: false,
-            centered: true,
-          });
-        }
-      }
-    }, error => {
-      throw Error(error);
-    });
-  }
+  // getSurveyId() {
+  //   this.surveyService.checkSurvey(this.userId)
+  //     .subscribe(res => {
+  //     if (res.status) {
+  //       // Eko : Menghindari error di console front end untuk meningkatkan kecepatan load page
+  //       if (res.data !== null) {
+  //         this.surveyId = +res.data[0].survey_id;
+  //         this.openPreview = true;
+  //
+  //         this.modalRef = this.modal.open(this.modalPreview, {
+  //           size: 'lg',
+  //           backdrop: 'static',
+  //           keyboard: false,
+  //           centered: true,
+  //         });
+  //       }
+  //     }
+  //   }, error => {
+  //     throw Error(error);
+  //   });
+  // }
 }

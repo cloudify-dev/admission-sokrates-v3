@@ -61,6 +61,12 @@ export class ConfigService {
   }
 
   getApiUrl(service: string = null, url: string) {
+    if (service === 'admission') {
+      return ` http://localhost:3005/${service}${url}`;
+    } else if (service === 'tenant') {
+      return ` http://localhost:3063/${service}${url}`;
+    }
+
     return `${this.getConfig('api.url')}/${service}${url}`;
   }
 

@@ -9,6 +9,7 @@ import {AdmissionBatchModel} from '../data/admission-batch';
 import {AdmissionCandidateModel} from '../data/admission-candidate';
 import {AdmissionBatchStepModel} from '../data/admission-batch-step';
 import {LocalStorageService} from '../utils/local-storage.service';
+import {UniformModel} from '../data/store-uniform';
 
 @Injectable({
   providedIn: 'root',
