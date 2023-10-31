@@ -16,7 +16,7 @@ import {UniformModel} from '../data/store-uniform';
 })
 export class AdmissionService {
 
-  private service = 'admission';
+  private service = 'admission-http';
   private urlTenantHostnameV1 = '/v1';
 
   constructor(
