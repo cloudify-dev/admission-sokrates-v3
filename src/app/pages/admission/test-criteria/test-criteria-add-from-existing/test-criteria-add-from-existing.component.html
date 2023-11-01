@@ -10,7 +10,6 @@
             </label>
             <div>
               <skr-select-academic-year
-                [academicYearOnly]="true"
                 (academicYearChanged)="onChangeAcademicYear($event, 'origin')"
                 [usingLocalStorage]="false">
               </skr-select-academic-year>
@@ -52,7 +51,6 @@
             </label>
             <div>
               <skr-select-academic-year
-                [academicYearOnly]="true"
                 (academicYearChanged)="onChangeAcademicYear($event, 'destination')"
                 [usingLocalStorage]="false">
               </skr-select-academic-year>

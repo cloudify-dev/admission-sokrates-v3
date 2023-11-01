@@ -76,6 +76,8 @@ build-production:
   tags:
     - sokrates-runner-multitenant-frontend
   stage: build-production
+  before_script :
+    - nvm use 12
   script:
     - npm install
     - npm install @angular/cli@12.1.4

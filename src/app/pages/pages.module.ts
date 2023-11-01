@@ -3,10 +3,10 @@ import {NbMenuModule, NbSpinnerModule} from '@nebular/theme';
 
 import {ThemeModule} from '../@theme/theme.module';
 import {PagesComponent} from './pages.component';
-import {DashboardModule} from './dashboard/dashboard.module';
+// import {DashboardModule} from './dashboard/dashboard.module';
 import {PagesRoutingModule} from './pages-routing.local.module';
 import {AdminService} from '../@core/api/admin.service';
-import {SurveyService} from '../@core/api/survey.service';
+// import {SurveyService} from '../@core/api/survey.service';
 import {SurveyPreviewAnswerModule} from '../@core/components/survey-preview-answer/survey-preview-answer.module';
 
 @NgModule({
@@ -14,7 +14,7 @@ import {SurveyPreviewAnswerModule} from '../@core/components/survey-preview-answ
     PagesRoutingModule,
     ThemeModule,
     NbMenuModule,
-    DashboardModule,
+    // DashboardModule,
     NbSpinnerModule,
     SurveyPreviewAnswerModule,
   ],
@@ -22,7 +22,7 @@ import {SurveyPreviewAnswerModule} from '../@core/components/survey-preview-answ
     PagesComponent,
   ],
   providers: [
-    SurveyService,
+    // SurveyService,
     AdminService,
   ],
 })

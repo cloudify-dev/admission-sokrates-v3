@@ -14,6 +14,7 @@ import {code} from '../../../../@core/data/code';
 import {NbOptionComponent, NbSelectComponent, NbToastrService} from '@nebular/theme';
 import {LocalStorageService} from '../../../../@core/utils/local-storage.service';
 import {AuthService} from '../../../../@core/api/auth.service';
+import {AdmissionService} from '../../../../@core/api/admission.service';
 
 @Component({
   selector: 'skr-select-school-level-and-location-filtered',
@@ -91,7 +92,8 @@ export class SchoolLevelAndLocationFilteredComponent implements OnInit, OnChange
   container = null;
 
   constructor(
-    private academicService: AcademicService,
+    // private academicService: AcademicService,
+    private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private localStorageService: LocalStorageService,
@@ -129,7 +131,7 @@ export class SchoolLevelAndLocationFilteredComponent implements OnInit, OnChange
       this.subscriber.unsubscribe();
     }
 
-    this.subscriber = this.academicService.getFilteredSchoolLevelAndLocations({
+    this.subscriber = this.admissionService.getAdmissionFilteredSchoolLevelAndLocations({
       academic_year: this.academicYear,
       is_multiple_period: this.isMultiplePeriod,
       period_id: this.periodId,
