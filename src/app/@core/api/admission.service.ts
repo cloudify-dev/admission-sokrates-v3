@@ -399,7 +399,7 @@ export class AdmissionService {
 
   // KEBUTUHAN DATA MULTITENANT
   getAdmissionFilteredSchoolLevelAndLocations(params: any = null, real: boolean = false): Observable<ApiModel<any>> {
-    return this.apiService.post(this.service, '/multitenant/v1/academic/select-school-location-list', params, true, real);
+    return this.apiService.post(this.service, '/v1/academic/select-school-location-list', params, true, real);
   }
 
   getAdmissionAuthlessFilteredSchoolLevelAndLocations(params: any = null, real: boolean = false): Observable<ApiModel<any>> {
