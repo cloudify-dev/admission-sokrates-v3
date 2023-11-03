@@ -12,6 +12,7 @@
           <input type="text"
                  fullWidth
                  nbInput
+                 (keyup.enter)="onChangeAcademicYear()"
                  [formControl]="search"
                  placeholder="{{'other.menu_admission.batch.list.search' | translate}}">
           <button nbSuffix nbButton ghost>
@@ -33,8 +34,8 @@
 
       <div class="col-3">
         <skr-select-school-level-and-location-filtered
-          [academicYear]="paramForm.value.academic_year"
-          [isDisabled]="!paramForm.value.academic_year"
+          [academicYear]="paramForm.value.academic_year_val"
+          [isDisabled]="!paramForm.value.academic_year_val"
           [usingLocalStorage]="false"
           (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)">
         </skr-select-school-level-and-location-filtered>

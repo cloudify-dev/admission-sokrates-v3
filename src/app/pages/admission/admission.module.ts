@@ -20,6 +20,7 @@ import {TranslateModule} from '@ngx-translate/core';
 import {SweetAlert2Module} from '@sweetalert2/ngx-sweetalert2';
 import { BatchAddComponent } from './batch/batch-add/batch-add.component';
 import {AcademicYearModule} from '../../@theme/components/select-options/academic-year/academic-year.module';
+import {AcademicYearCurrentModule} from '../../@theme/components/select-options/academic-year-current/academic-year-current.module';
 import {SchoolLevelAndLocationFilteredModule} from '../../@theme/components/select-options/school-level-and-location-filtered/school-level-and-location-filtered.module';
 import {NgSelectModule} from '@ng-select/ng-select';
 import {
@@ -166,6 +167,7 @@ import { PaymentCategoryService } from '../../@core/api/payment-category.service
     TranslateModule,
     SweetAlert2Module,
     AcademicYearModule,
+    AcademicYearCurrentModule,
     SchoolLevelAndLocationFilteredModule,
     NbDatepickerModule,
     NbTimepickerModule,
