@@ -397,6 +397,10 @@ export class AdmissionService {
     return this.apiService.get(this.service, '/v1/academic/select-academic-year', params, true, real);
   }
 
+  getAdmissionAcademicYearsCurrentBased(params: any = null, real: boolean = false): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, '/v1/academic/select-academic-year-current-based', params, true, real);
+  }
+
   // KEBUTUHAN DATA MULTITENANT
   getAdmissionFilteredSchoolLevelAndLocations(params: any = null, real: boolean = false): Observable<ApiModel<any>> {
     return this.apiService.post(this.service, '/v1/academic/select-school-location-list', params, true, real);

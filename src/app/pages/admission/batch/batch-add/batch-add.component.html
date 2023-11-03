@@ -7,9 +7,9 @@
             {{ 'other.menu_admission.batch.add.academic_year' | translate }} <span class="text-danger">*</span>
           </label>
           <div>
-            <skr-select-academic-year
+            <skr-select-academic-year-current
               (academicYearChanged)="onChangeAcademicYear($event)">
-            </skr-select-academic-year>
+            </skr-select-academic-year-current>
 
             <ng-container
               *ngIf="batchForm.controls['academic_year'].touched && batchForm.controls['academic_year'].invalid">
@@ -462,7 +462,6 @@
                 type="button">
           {{ 'main.cancel' | translate }}
         </button>
-
         <button (confirm)="onSubmit()"
                 [disabled]="batchForm.invalid || !validation.date"
                 [nbSpinner]="loading.save"

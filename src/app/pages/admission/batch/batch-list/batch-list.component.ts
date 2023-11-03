@@ -98,7 +98,7 @@ export class BatchListComponent implements OnInit {
     return this.admissionService.batchList({
       ...PageParam.encode(this.pageParam),
       search: this.search.value,
-      academic_year: this.paramForm.value.academic_year || null,
+      academic_year: this.paramForm.value.academic_year_val || null,
       school_level_id: this.paramForm.value.school_level_id || null,
       school_location_id: this.paramForm.value.school_location_id || null,
     })
@@ -126,7 +126,7 @@ export class BatchListComponent implements OnInit {
 
   initParamForm(): void {
     this.paramForm = new FormGroup({
-      'academic_year': new FormControl(null),
+      'academic_year_val': new FormControl(null),
       'school_location_id': new FormControl(null),
       'school_level_id': new FormControl(null),
     });
@@ -326,8 +326,8 @@ export class BatchListComponent implements OnInit {
   }
 
   onChangeAcademicYear(item) {
-    this.paramForm.controls['academic_year'].markAsTouched();
-    this.paramForm.controls['academic_year'].setValue(item ? item.academic_year : null);
+    this.paramForm.controls['academic_year_val'].markAsTouched();
+    this.paramForm.controls['academic_year_val'].setValue(item ? item.academic_year_val : null);
 
     this.paramForm.controls['school_level_id'].setValue(null);
     this.paramForm.controls['school_location_id'].setValue(null);
