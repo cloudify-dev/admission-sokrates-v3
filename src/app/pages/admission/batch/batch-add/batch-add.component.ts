@@ -143,7 +143,7 @@ export class BatchAddComponent implements OnInit {
 
   onChangeAcademicYear(item): void {
     this.batchForm.controls['academic_year'].markAsTouched();
-    this.batchForm.controls['academic_year'].setValue(item ? item.academic_year : null);
+    this.batchForm.controls['academic_year'].setValue(item ? item.academic_year_val : null);
 
     this.batchForm.controls['school_location_id'].setValue(null);
     this.batchForm.controls['school_level_id'].setValue(null);
