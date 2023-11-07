@@ -9,7 +9,7 @@ import {
   Output,
   SimpleChanges,
 } from '@angular/core';
-import {AssetService} from '../../../../@core/api/asset.service';
+import {AdmissionService} from '../../../../@core/api/admission.service';
 import {NbToastrService} from '@nebular/theme';
 import {code} from '../../../../@core/data/code';
 
@@ -50,7 +50,7 @@ export class RoomComponent implements OnInit, OnChanges {
   loading = false;
 
   constructor(
-    private assetService: AssetService,
+    private assetService: AdmissionService,
     private ref: ChangeDetectorRef,
     private toastr: NbToastrService,
   ) { }
@@ -65,7 +65,7 @@ export class RoomComponent implements OnInit, OnChanges {
     }
 
     this.loading = true;
-    this.assetService.roomList({
+    this.assetService.getAdmissionRoomList({
       school_level_id: this.schoolLevelId,
     })
       .subscribe(res => {
