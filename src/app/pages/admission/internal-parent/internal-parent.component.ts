@@ -150,7 +150,7 @@ export class InternalParentComponent implements OnInit {
   }
 
   onChangeSchoolDestination(item: any): void {
-    this.form.controls['academic_year'].setValue(item ? item.academic_year : null);
+    this.form.controls['academic_year'].setValue(item ? item.academic_year_val : null);
     this.form.controls['school_level_id'].setValue(item ? +item.school_level_id : null);
     this.form.controls['school_location_id'].setValue(item ? +item.school_location_id : null);
     this.form.controls['batch_id'].setValue(item ? +item.batch_id : null);

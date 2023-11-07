@@ -88,7 +88,7 @@ export class CandidateReportListComponent implements OnInit {
   }
 
   onChangeAcademicYear(item: any): void {
-    this.form.controls['academic_year'].setValue(item ? item.academic_year : null);
+    this.form.controls['academic_year'].setValue(item ? item.academic_year_val : null);
 
     this.form.controls['school_level_id'].setValue(null);
     this.form.controls['school_location_id'].setValue(null);

@@ -89,7 +89,7 @@ export class TestAttendanceListComponent implements OnInit {
   }
 
   onChangeAcademicYear(item): void {
-    this.paramForm.controls['academic_year'].setValue(item ? item.academic_year : null);
+    this.paramForm.controls['academic_year'].setValue(item ? item.academic_year_val : null);
 
     this.paramForm.controls['school_location_id'].setValue(null);
     this.paramForm.controls['school_level_id'].setValue(null);
