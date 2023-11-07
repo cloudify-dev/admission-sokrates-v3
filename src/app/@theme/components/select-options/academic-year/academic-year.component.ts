@@ -49,7 +49,7 @@ export class AcademicYearComponent implements OnInit {
   isDisabled = false;
 
   @Input()
-  academicYearId = false;
+  academicYearId = null;
 
   @Input()
   academicYear = null;
