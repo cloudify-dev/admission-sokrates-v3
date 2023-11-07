@@ -226,7 +226,7 @@ export class TestScheduleMenuListComponent implements OnInit {
   }
 
   onChangeAcademicYear(item): void {
-    this.paramForm.controls['academic_year'].setValue(item ? item.academic_year : null);
+    this.paramForm.controls['academic_year'].setValue(item ? item.academic_year_val : null);
     this.paramForm.controls['period_id'].setValue(item ? item.period_id : null);
     this.paramForm.controls['angkatan'].setValue(item ? item.angkatan : null);
 

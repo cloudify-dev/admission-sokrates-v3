@@ -78,7 +78,7 @@ export class CandidateAddInternalComponent implements OnInit {
 
   onChangeAcademicYear(item): void {
     this.internalForm.controls['academic_year'].markAsTouched();
-    this.internalForm.controls['academic_year'].setValue(item ? item.academic_year : null);
+    this.internalForm.controls['academic_year'].setValue(item ? item.academic_year_val : null);
 
     this.internalForm.controls['school_location_id'].setValue(null);
     this.internalForm.controls['school_level_id'].setValue(null);

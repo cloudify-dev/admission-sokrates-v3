@@ -105,7 +105,7 @@ export class TestCriteriaAddComponent implements OnInit {
 
   onChangeAcademicYear(item): void {
     this.testCriteriaForm.controls['academic_year'].markAsTouched();
-    this.testCriteriaForm.controls['academic_year'].setValue(item ? item.academic_year : null);
+    this.testCriteriaForm.controls['academic_year'].setValue(item ? item.academic_year_val : null);
 
     this.testCriteriaForm.controls['school_level_id'].setValue(null);
     this.testCriteriaForm.controls['school_location_id'].setValue(null);
