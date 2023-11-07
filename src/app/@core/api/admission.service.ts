@@ -409,4 +409,8 @@ export class AdmissionService {
   getAdmissionAuthlessFilteredSchoolLevelAndLocations(params: any = null, real: boolean = false): Observable<ApiModel<any>> {
     return this.apiService.post(this.service, '/authless/v1/academic/select-school-location-list', params, true, real);
   }
+
+  getAdmissionRoomList(params: any = null, real: boolean = false): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, '/v1/asset/select-room-list', params, true, real);
+  }
 }
