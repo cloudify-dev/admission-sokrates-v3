@@ -85,7 +85,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
 
   onChangeAcademicYear(item): void {
     this.scheduleForm.controls['academic_year'].markAsTouched();
-    this.scheduleForm.controls['academic_year'].setValue(item ? item.academic_year : null);
+    this.scheduleForm.controls['academic_year'].setValue(item ? item.academic_year_val : null);
 
     this.scheduleForm.controls['period_id'].markAsTouched();
     this.scheduleForm.controls['period_id'].setValue(item ? item.period_id : null);
