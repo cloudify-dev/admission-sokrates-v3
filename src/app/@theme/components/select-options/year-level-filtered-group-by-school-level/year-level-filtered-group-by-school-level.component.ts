@@ -9,7 +9,7 @@ import {
   Output,
 } from '@angular/core';
 import {NbToastrService} from '@nebular/theme';
-import {AcademicService} from '../../../../@core/api/academic.service';
+import {AdmissionService} from '../../../../@core/api/admission.service';
 import {code} from '../../../../@core/data/code';
 import {LocalStorageService} from '../../../../@core/utils/local-storage.service';
 
@@ -68,7 +68,7 @@ export class YearLevelFilteredGroupBySchoolLevelComponent implements OnInit, OnC
   subscriber: any;
 
   constructor(
-    private academicService: AcademicService,
+    private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private localStorageService: LocalStorageService,
@@ -99,7 +99,7 @@ export class YearLevelFilteredGroupBySchoolLevelComponent implements OnInit, OnC
       this.subscriber.unsubscribe();
     }
 
-    this.subscriber = this.academicService.getFilteredYearLevels({
+    this.subscriber = this.admissionService.getFilteredYearLevels({
       academic_year: this.academicYear,
       period_id: this.periodId,
       angkatan: this.angkatan,

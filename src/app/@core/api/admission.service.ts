@@ -9,6 +9,8 @@ import {AdmissionBatchModel} from '../data/admission-batch';
 import {AdmissionCandidateModel} from '../data/admission-candidate';
 import {AdmissionBatchStepModel} from '../data/admission-batch-step';
 import {LocalStorageService} from '../utils/local-storage.service';
+import { YearLevelModel } from '../data/year-level';
+import { YearLevelGroupModel } from '../data/year-level-group';
 import {UniformModel} from '../data/store-uniform';
 
 @Injectable({
@@ -412,5 +414,21 @@ export class AdmissionService {
 
   getAdmissionRoomList(params: any = null, real: boolean = false): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, '/v1/asset/select-room-list', params, true, real);
+  }
+
+  // getFilteredSchoolLevels(params: any): Observable<ApiModel<SchoolLevelModel[]>> {
+  //   return this.apiService.post(this.service, `${this.basePathAPI}/school-levels`, params);
+  // }
+
+  getAdmissionFilteredSchoolLevels(params: any = null, real: boolean = false): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, '/v1/academic/school-levels', params, true, real);
+  }
+
+  getAdmissionRegistrationSchools(): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, `/v1/academic/school-level-relations/filtered`);
+  }
+
+  getFilteredYearLevels(param: Object): Observable<ApiModel<YearLevelModel[] | YearLevelGroupModel[]>> {
+    return this.apiService.post(this.service, `/v1/academic/year-levels/filtered`, param);
   }
 }

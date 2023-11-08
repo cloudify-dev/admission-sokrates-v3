@@ -12,7 +12,7 @@ import {NbToastrService} from '@nebular/theme';
 import {FormControl, FormGroup, Validators} from '@angular/forms';
 import { code } from '../../../../@core/data/code';
 import {AdmissionService} from '../../../../@core/api/admission.service';
-import {AcademicService} from '../../../../@core/api/academic.service';
+// import {AcademicService} from '../../../../@core/api/academic.service';
 
 @Component({
   selector: 'skr-information-test-result',
@@ -55,7 +55,7 @@ export class InformationTestResultComponent implements OnInit, OnChanges {
     private router: Router,
     private route: ActivatedRoute,
     private admissionService: AdmissionService,
-    private academicService: AcademicService,
+    // private academicService: AcademicService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
   ) { }
@@ -106,7 +106,7 @@ export class InformationTestResultComponent implements OnInit, OnChanges {
     this.loading.schools = true;
     this.subscription.schools =
       this
-        .academicService
+        .admissionService
         .getAdmissionRegistrationSchools()
         .subscribe(res => {
           if (res.status) {

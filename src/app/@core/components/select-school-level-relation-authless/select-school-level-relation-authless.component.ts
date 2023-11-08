@@ -6,7 +6,7 @@ import {
   Input, Output, EventEmitter, OnChanges, SimpleChanges,
 } from '@angular/core';
 import {code} from '../../data/code';
-import {AcademicService} from '../../api/academic.service';
+import {AdmissionService} from '../../api/admission.service';
 import {NbToastrService} from '@nebular/theme';
 
 @Component({
@@ -36,7 +36,7 @@ export class SelectSchoolLevelRelationAuthlessComponent implements OnInit, OnCha
   };
 
   constructor(
-    private academicService: AcademicService,
+    private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
   ) { }
@@ -70,7 +70,7 @@ export class SelectSchoolLevelRelationAuthlessComponent implements OnInit, OnCha
     this.loading.schools = true;
     this.subscription.schools =
       this
-        .academicService
+        .admissionService
         .getAdmissionRegistrationSchools()
         .subscribe(res => {
           if (res.status) {
