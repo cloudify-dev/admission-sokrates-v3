@@ -8,7 +8,7 @@ import {
   Output,
   ViewChild,
 } from '@angular/core';
-import {AcademicService} from '../../../../@core/api/academic.service';
+import {AdmissionService} from '../../../../@core/api/admission.service';
 import {NbSelectComponent, NbToastrService} from '@nebular/theme';
 import {code} from '../../../../@core/data/code';
 import {LocalStorageService} from '../../../../@core/utils/local-storage.service';
@@ -60,7 +60,7 @@ export class SchoolLevelComponent implements OnInit, OnChanges {
   text = false;
 
   constructor(
-    private academicService: AcademicService,
+    private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private localStorageService: LocalStorageService,
@@ -95,7 +95,7 @@ export class SchoolLevelComponent implements OnInit, OnChanges {
       this.subscriber.unsubscribe();
     }
 
-    this.subscriber = this.academicService.getFilteredSchoolLevels({
+    this.subscriber = this.admissionService.getAdmissionFilteredSchoolLevels({
       school_ids: this.schoolIds,
       same_level: this.sameLevel,
     })
