@@ -11,7 +11,7 @@ import {
 import {NbToastrService} from '@nebular/theme';
 import {LocalStorageService} from '../../../../@core/utils/local-storage.service';
 import {code} from '../../../../@core/data/code';
-import {StudentService} from '../../../../@core/api/student.service';
+import {AdmissionService} from '../../../../@core/api/admission.service';
 import {ActivatedRoute} from '@angular/router';
 
 @Component({
@@ -89,7 +89,7 @@ export class StudentComponent implements OnInit, OnChanges {
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private localStorageService: LocalStorageService,
-    private studentService: StudentService,
+    private admissionService: AdmissionService,
   ) { }
 
   ngOnInit(): void {
@@ -118,7 +118,7 @@ export class StudentComponent implements OnInit, OnChanges {
       this.subscriber.unsubscribe();
     }
 
-    this.subscriber = this.studentService.studentSelectOption({
+    this.subscriber = this.admissionService.studentSelectOption({
       academic_year: this.academicYear,
       period_id: this.periodId,
       school_level_id: this.schoolLevelId,
