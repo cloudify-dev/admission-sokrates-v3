@@ -11,6 +11,7 @@ import {AdmissionBatchStepModel} from '../data/admission-batch-step';
 import {LocalStorageService} from '../utils/local-storage.service';
 import { YearLevelModel } from '../data/year-level';
 import { YearLevelGroupModel } from '../data/year-level-group';
+import { Student } from '../data/student';
 import {UniformModel} from '../data/store-uniform';
 
 @Injectable({
@@ -430,5 +431,9 @@ export class AdmissionService {
 
   getFilteredYearLevels(param: Object): Observable<ApiModel<YearLevelModel[] | YearLevelGroupModel[]>> {
     return this.apiService.post(this.service, `/v1/academic/year-levels/filtered`, param);
+  }
+
+  studentSelectOption(params: Object): Observable<ApiModel<Student[]>> {
+    return this.apiService.post(this.service, `/v1/student/student-select`, params);
   }
 }
