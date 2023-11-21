@@ -262,7 +262,6 @@ export class TestScheduleMenuAddComponent implements OnInit {
   onSelectCandidate(items: any): void {
     this.selectedCandidates.splice(0, this.selectedCandidates.length);
     this.selectedCandidates.push(...items.selected);
-    console.log(this.scheduleForm);
   }
 
   onChangeCriteria(item, index): void {
