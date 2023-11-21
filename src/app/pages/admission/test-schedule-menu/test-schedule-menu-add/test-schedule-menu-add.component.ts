@@ -88,10 +88,12 @@ export class TestScheduleMenuAddComponent implements OnInit {
     this.scheduleForm.controls['academic_year'].setValue(item ? item.academic_year_val : null);
 
     this.scheduleForm.controls['period_id'].markAsTouched();
-    this.scheduleForm.controls['period_id'].setValue(item ? item.period_id : null);
+    // this.scheduleForm.controls['period_id'].setValue(item ? item.period_id : null);
+    this.scheduleForm.controls['period_id'].setValue(item ? item.academic_year_id : null);
 
     this.scheduleForm.controls['angkatan'].markAsTouched();
-    this.scheduleForm.controls['angkatan'].setValue(item ? item.angkatan : null);
+    // this.scheduleForm.controls['angkatan'].setValue(item ? item.angkatan : null);
+    this.scheduleForm.controls['angkatan'].setValue(item ? item.academic_year_val : null);
 
     this.scheduleForm.controls['school_level_id'].setValue(null);
     this.scheduleForm.controls['school_location_id'].setValue(null);
