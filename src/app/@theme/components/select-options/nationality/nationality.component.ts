@@ -10,7 +10,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import {NbSelectComponent, NbToastrService} from '@nebular/theme';
-import {GeneralService} from '../../../../@core/api/general.service';
+import {AdmissionService} from '../../../../@core/api/admission.service';
 import {code} from '../../../../@core/data/code';
 import {ConfigService} from '../../../../@core/utils/config.service';
 
@@ -57,7 +57,7 @@ export class NationalityComponent implements OnInit, OnChanges {
   text = false;
 
   constructor(
-    private generalService: GeneralService,
+    private generalService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private config: ConfigService,

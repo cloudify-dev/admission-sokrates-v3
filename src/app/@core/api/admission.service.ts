@@ -12,6 +12,10 @@ import {LocalStorageService} from '../utils/local-storage.service';
 import { YearLevelModel } from '../data/year-level';
 import { YearLevelGroupModel } from '../data/year-level-group';
 import { Student } from '../data/student';
+import { ReligionModel } from '../data/religion';
+import { CountryModel } from '../data/country';
+import { NationalityModel } from '../data/nationality';
+import { ProvinceModel } from '../data/province';
 import {UniformModel} from '../data/store-uniform';
 
 @Injectable({
@@ -435,5 +439,37 @@ export class AdmissionService {
 
   studentSelectOption(params: Object): Observable<ApiModel<Student[]>> {
     return this.apiService.post(this.service, `/v1/student/student-select`, params);
+  }
+
+  // General data
+  getReligions(params: any = null): Observable<ApiModel<ReligionModel[]>> {
+    return this.apiService.get(this.service, '/v1/general/religion-list', params);
+  }
+
+  getCountries(params: any = null): Observable<ApiModel<CountryModel[]>> {
+    return this.apiService.get(this.service, '/v1/general/country-list', params);
+  }
+
+  getProvinces(params: any = null): Observable<ApiModel<ProvinceModel[]>> {
+    return this.apiService.get(this.service, '/v1/general/province-list', params);
+  }
+
+  getNationalities(params: any = null): Observable<ApiModel<NationalityModel[]>> {
+    return this.apiService.get(this.service, '/v1/general/nationality-list', params);
+  }
+
+  getReligion(religion_id: number ): Observable<ApiModel<ReligionModel>> {
+    return this.apiService.get(this.service, `/v1/general/religion-detail/${religion_id}`);
+  }
+  getCountry(country_id: number ): Observable<ApiModel<CountryModel>> {
+    return this.apiService.get(this.service, `/v1/general/country-detail/${country_id}`);
+  }
+
+  getProvince(province_id: number): Observable<ApiModel<ProvinceModel>> {
+    return this.apiService.get(this.service, `/v1/general/province-detail/${province_id}`);
+  }
+
+  getNationality(nationality_id): Observable<ApiModel<NationalityModel>> {
+    return this.apiService.get(this.service, `/v1/general/nationality-detail/${nationality_id}`);
   }
 }
