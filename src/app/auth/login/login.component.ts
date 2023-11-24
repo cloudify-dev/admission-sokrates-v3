@@ -160,10 +160,10 @@ export class LoginComponent implements OnInit, OnDestroy {
 
           this.logoUrl = this.configService.initLogo(this.hostname.tenant_uuid, this.hostname?.setting?.logo);
 
-          this.configService.initTenant(res.data);
+          await this.getLocation(this.hostname.tenant_uuid);
 
+          this.configService.initTenant(res.data);
           this.configService.initTheme();
-          this.getLocation(this.hostname.tenant_uuid);
           this.selectPage('login');
         }
         this.loading.init = false;
@@ -348,7 +348,8 @@ export class LoginComponent implements OnInit, OnDestroy {
     if (this.subscription.schools) {
       this.subscription.schools.unsubscribe();
     }
-
+    // eslint-disable-next-line no-console
+    console.log('masuk sini nih');
     this.loading.school = true;
     this.subscription.schools =
       this
