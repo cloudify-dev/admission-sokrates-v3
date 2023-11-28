@@ -417,7 +417,7 @@ export class LoginComponent implements OnInit, OnDestroy {
       enroll_school_level_id: new FormControl(null, Validators.required),
       enroll_school_location_id: new FormControl(null, Validators.required),
       batch_id: new FormControl({value: null, disabled: false}, Validators.required),
-      captcha: new FormControl(null),
+      captcha: new FormControl(null, Validators.required),
     });
   }
 
