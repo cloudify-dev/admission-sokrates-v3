@@ -139,9 +139,9 @@ export class AuthService {
           } else {
             roles = null;
             this._setUserRole(roles);
-            //
+
             // const regex = new RegExp(roles.join('|'), 'i');
-            // return regex.test(role);
+            return true;
           }
         }),
       );
