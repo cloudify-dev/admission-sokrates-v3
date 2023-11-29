@@ -140,8 +140,9 @@ export class AuthService {
             roles = null;
             this._setUserRole(roles);
 
-            // const regex = new RegExp(roles.join('|'), 'i');
-            return true;
+            const regex = new RegExp(roles.join('|'), 'i');
+            return regex.test(role);
+            // return false;
           }
         }),
       );
