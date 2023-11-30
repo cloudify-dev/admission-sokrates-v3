@@ -36,6 +36,7 @@ export class BatchAddComponent implements OnInit {
   error = null;
   allRegistrationStep = false;
   feeCategories = [];
+  isAcceptedMaxWarning = false;
 
   constructor(
     private router: Router,
@@ -61,6 +62,9 @@ export class BatchAddComponent implements OnInit {
 
       batch_name: new FormControl(null, Validators.required),
 
+      registration_max: new FormControl(null, Validators.required),
+      accepted_max: new FormControl(null),
+
       start_datetime: new FormControl(null, Validators.required),
       end_datetime: new FormControl(null, Validators.required),
 
@@ -84,6 +88,7 @@ export class BatchAddComponent implements OnInit {
 
       final_payments: new FormArray([]),
       accumulation: new FormControl(false),
+      accepted_quota: new FormControl(false),
       total_fee: new FormControl(0),
     });
     this.initRegistrationStep();
@@ -362,6 +367,7 @@ export class BatchAddComponent implements OnInit {
   }
 
   onSubmit(): void {
+    let allowSubmit = false;
     if (this.validateSteps()) {
       swal.fire({
         text: 'Steps must be selected!',
@@ -377,6 +383,34 @@ export class BatchAddComponent implements OnInit {
     }
     this.processData();
     this.loading.save = true;
+    console.log(this.batchForm.value);
+    
+    // Jika menggunakan kuota diterima
+    if (this.batchForm.controls['accepted_quota'].value) {
+      if (this.batchForm.controls['accepted_max'].value === null || this.batchForm.controls['accepted_max'].value === 0 || (this.batchForm.controls['accepted_max'].value > this.batchForm.controls['registration_max'].value)) {
+        this.isAcceptedMaxWarning = true;
+        allowSubmit = false;
+      } else {
+        if (this.batchForm.controls['registration_max'].value < 1 || this.batchForm.controls['accepted_max'].value < 1) {
+          this.isAcceptedMaxWarning = true;
+          allowSubmit = false;
+        } else {
+          allowSubmit = true;
+        }
+      }
+    } else {
+      if (this.batchForm.controls['registration_max'].value >= 0 && this.batchForm.controls['registration_max'].value !== null) {
+        allowSubmit = true;
+      }
+    }
+
+    if (allowSubmit) {
+      this.isAcceptedMaxWarning = false;
+    } else {
+      this.loading.save = false;
+    }
+
+    if (allowSubmit) {
     this.subscription.save =
       this
         .admissionService
@@ -395,6 +429,7 @@ export class BatchAddComponent implements OnInit {
           this.loading.save = false;
           this.ref.detectChanges();
         });
+    }
   }
 
 }
