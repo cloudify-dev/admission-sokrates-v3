@@ -383,8 +383,7 @@ export class BatchAddComponent implements OnInit {
     }
     this.processData();
     this.loading.save = true;
-    console.log(this.batchForm.value);
-    
+
     // Jika menggunakan kuota diterima
     if (this.batchForm.controls['accepted_quota'].value) {
       if (this.batchForm.controls['accepted_max'].value === null || this.batchForm.controls['accepted_max'].value === 0 || (this.batchForm.controls['accepted_max'].value > this.batchForm.controls['registration_max'].value)) {
