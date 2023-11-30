@@ -9,7 +9,7 @@ import {ApiService} from './api.service';
 @Injectable()
 export class AdminService {
 
-  private service = 'admin';
+  private service = 'admin-http';
 
   constructor(
     private http: HttpClient,
