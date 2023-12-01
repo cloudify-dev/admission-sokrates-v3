@@ -472,4 +472,9 @@ export class AdmissionService {
   getNationality(nationality_id): Observable<ApiModel<NationalityModel>> {
     return this.apiService.get(this.service, `/v1/general/nationality-detail/${nationality_id}`);
   }
+
+  // Admin Service
+  menuList(): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, '/v1/admin/menu');
+  }
 }

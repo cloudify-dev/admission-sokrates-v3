@@ -6,7 +6,7 @@ import {ShepherdService} from 'angular-shepherd';
 import {AuthService} from '../@core/api/auth.service';
 import {IdleService} from '../@core/utils/idle.service';
 // import {environment} from '../../environments/environment';
-import {AdminService} from '../@core/api/admin.service';
+import {AdmissionService} from '../@core/api/admission.service';
 import {NbToastrService} from '@nebular/theme';
 import {code} from '../@core/data/code';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -69,7 +69,7 @@ export class PagesComponent implements OnInit, AfterViewInit {
     private shepherdService: ShepherdService,
     private authService: AuthService,
     // private surveyService: SurveyService,
-    private adminService: AdminService,
+    private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
     private toastr: NbToastrService,
     private modal: NgbModal,
@@ -124,7 +124,7 @@ export class PagesComponent implements OnInit, AfterViewInit {
   }
 
   getMenuList() {
-    this.adminService.menuList()
+    this.admissionService.menuList()
       .subscribe(async res => {
         if (res.status) {
 
