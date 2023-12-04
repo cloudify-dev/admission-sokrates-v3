@@ -2818,7 +2818,9 @@
           "start_date_validation": "Start date cannot be after the end date",
           "end_date_validation": "End date cannot be before the start date",
           "start_time_validation": "Start time cannot be after the end time",
-          "end_time_validation": "End time cannot be before the start time"
+          "end_time_validation": "End time cannot be before the start time",
+          "max_register" : "Max. Registered Candidate",
+          "max_accepted" : "Max. Accepted Candidate"
         },
         "edit": {
           "edit_data": "Edit Data",

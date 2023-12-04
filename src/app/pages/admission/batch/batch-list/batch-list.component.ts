@@ -155,6 +155,8 @@ export class BatchListComponent implements OnInit {
       has_required_files: new FormControl(null),
       criteria: new FormArray([]),
       registration_steps: new FormArray([]),
+      max_register: new FormControl(null),
+      max_accepted: new FormControl(null),
     });
   }
 
@@ -277,6 +279,8 @@ export class BatchListComponent implements OnInit {
             is_online: batch.is_online,
             is_offline: batch.is_offline,
             has_required_files: batch.has_required_files,
+            max_register: batch.max_register,
+            max_accepted: batch.max_accepted,
           });
 
           const steps = batch.registration_steps;

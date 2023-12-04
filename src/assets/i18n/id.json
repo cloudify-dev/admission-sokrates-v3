@@ -2780,7 +2780,9 @@
           "start_date_validation": "Tanggal mulai tidak bisa setelah tanggal selesai",
           "end_date_validation": "Tanggal selesai tidak bisa sebelum tanggal mulai",
           "start_time_validation": "Waktu mulai tidak bisa setelah waktu selesai",
-          "end_time_validation": "Waktu selesai tidak bisa sebelum waktu mulai"
+          "end_time_validation": "Waktu selesai tidak bisa sebelum waktu mulai",
+          "max_register" : "Maks. Kandidat Terdaftar",
+          "max_accepted" : "Maks. Kandidat Diterima"
         },
         "edit": {
           "edit_data": "Sunting Data",
