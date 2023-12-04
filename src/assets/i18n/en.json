@@ -2741,7 +2741,9 @@
           "due_date": "Due Date",
           "amount": "Amount",
           "registration_payment": "Registration Payment",
-          "add_batch": "Add Batch"
+          "add_batch": "Add Batch",
+          "max_register" : "Max. Registered Candidate",
+          "max_accepted" : "Max. Accepted Candidate"
         },
         "add" : {
           "new_batch" : "Add New Batch",
