@@ -27,4 +27,6 @@ export interface AdmissionBatchModel {
   created_at?: string;
   updated_at?: string;
   deleted_at?: string;
+  max_register?: string;
+  max_accepted?: string;
 }
