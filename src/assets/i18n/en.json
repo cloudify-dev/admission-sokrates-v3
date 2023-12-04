@@ -3048,7 +3048,9 @@
           "current_status": "Current Status",
           "participant_category": "Participant category",
           "form_number": "Form Number",
-          "registration_date": "Registration Date"
+          "registration_date": "Registration Date",
+          "register": "Registered Candidate",
+          "accepted": "Passed Candidate"
         }
       },
       "test_schedule" : {
