@@ -8,11 +8,28 @@ import {AdmissionService} from '../../../../@core/api/admission.service';
 import {code} from '../../../../@core/data/code';
 import {map} from 'rxjs/operators';
 import {
+  ApexAxisChartSeries,
+  ApexChart,
+  ChartComponent,
+  ApexDataLabels,
+  ApexPlotOptions,
+  ApexLegend,
+} from 'ng-apexcharts';
+import {
   PERMISSION_ADMISSION_UPLOAD_TEST_SCORE_ADD,
   PERMISSION_ADMISSION_UPLOAD_TEST_SCORE_VIEW,
 } from '../../../../@core/data/permissions';
 import {AuthService} from '../../../../@core/api/auth.service';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+
+interface ChartOptions {
+  series: ApexAxisChartSeries;
+  chart: ApexChart;
+  dataLabels: ApexDataLabels;
+  plotOptions: ApexPlotOptions;
+  legend: ApexLegend;
+  colors: string[];
+}
 
 @Component({
   selector: 'skr-test-score-list',
@@ -45,6 +62,14 @@ export class TestScoreListComponent implements OnInit {
     ],
   });
 
+  reportData = {
+    max_register: [],
+    max_accepted: [],
+  };
+
+  public registerChartOptions: Partial<ChartOptions>;
+  public acceptedChartOptions: Partial<ChartOptions>;
+
   permissions = {
     view: PERMISSION_ADMISSION_UPLOAD_TEST_SCORE_VIEW,
     input: PERMISSION_ADMISSION_UPLOAD_TEST_SCORE_ADD,
@@ -53,6 +78,7 @@ export class TestScoreListComponent implements OnInit {
   rows: Array<any> = [];
   cache = {};
   sortType = SortType;
+  batchData: Array<any> = [];
 
   search: FormControl = new FormControl(null);
   searchSubscription: Subscription;
@@ -72,6 +98,53 @@ export class TestScoreListComponent implements OnInit {
 
   ngOnInit(): void {
     this.initParamForm();
+    this.initChartCategory();
+  }
+
+  initChartCategory(): void {
+    this.registerChartOptions = {
+      series: null,
+      chart: {
+        height: 350,
+        type: 'bar',
+      },
+      plotOptions: {
+        bar: {
+          horizontal: true,
+        },
+      },
+      colors: ['#00E396'],
+      legend: {
+        show: true,
+        showForSingleSeries: true,
+        customLegendItems: ['Actual', 'Expected'],
+        markers: {
+          fillColors: ['#00E396', '#775DD0'],
+        },
+      },
+    };
+
+    this.acceptedChartOptions = {
+      series: null,
+      chart: {
+        height: 350,
+        type: 'bar',
+      },
+      plotOptions: {
+        bar: {
+          horizontal: true,
+        },
+      },
+      colors: ['#00E396'],
+      legend: {
+        show: true,
+        showForSingleSeries: true,
+        customLegendItems: ['Actual', 'Expected'],
+        markers: {
+          fillColors: ['#00E396', '#775DD0'],
+        },
+      },
+    };
   }
 
   initParamForm() {
@@ -102,8 +175,11 @@ export class TestScoreListComponent implements OnInit {
       .pipe(
         map(i => {
           if (i.status) {
+            this.registerChartOptions.series = i.data['max_register_chart'];
+            this.acceptedChartOptions.series = i.data['max_accepted_chart'];
+            // this.categoryChartOptions.labels = 'Max. Registered Candidate';
             return {
-              data: i.data,
+              data: i.data['lists'],
               page: {
                 offset: i.meta.page.offset,
                 size: i.meta.page.size,
@@ -220,6 +296,8 @@ export class TestScoreListComponent implements OnInit {
   }
 
   onChangeBatch(item): void {
+    this.registerChartOptions.series = null;
+    this.acceptedChartOptions.series = null;
     this.paramForm.controls['batch_id'].setValue(item ? item.batch_id : null);
 
     this.paramForm.controls['status'].setValue(null);
