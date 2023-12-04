@@ -142,6 +142,7 @@ export class AuthService {
 
             const regex = new RegExp(roles.join('|'), 'i');
             return regex.test(role);
+            // return false;
           }
         }),
       );
@@ -253,8 +254,8 @@ export class AuthService {
     return items
       .filter(i => {
         return userAccess
-          .find(j => j.school_location_id === i.school_location_id
-            && j.school_level_id === i.school_level_id);
+          .find(j => Number(j.school_location_id) === Number(i.school_location_id)
+            && Number(j.school_level_id) === Number(i.school_level_id));
       });
   }
 
