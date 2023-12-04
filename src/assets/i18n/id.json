@@ -2703,7 +2703,9 @@
           "due_date": "Tanggal Jatuh Tempo",
           "amount": "Jumlah",
           "registration_payment": "Pembayaran Pendaftaran",
-          "add_batch": "Tambah Gelombang"
+          "add_batch": "Tambah Gelombang",
+          "max_register" : "Maks. Kandidat Terdaftar",
+          "max_accepted" : "Maks. Kandidat Diterima"
         },
         "add" : {
           "new_batch" : "Tambah Gelombang Baru",
