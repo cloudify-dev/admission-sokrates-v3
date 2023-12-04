@@ -51,7 +51,7 @@ export class TestCriteriaAddFromExistingComponent implements OnInit {
   onChangeAcademicYear(item, tag: string): void {
     if (tag === 'origin') {
       this.form.controls['origin_academic_year'].markAsTouched();
-      this.form.controls['origin_academic_year'].setValue(item ? item.academic_year : null);
+      this.form.controls['origin_academic_year'].setValue(item ? item.academic_year_val : null);
 
       this.form.controls['origin_school_level_id'].setValue(null);
       this.form.controls['origin_school_location_id'].setValue(null);
@@ -59,7 +59,7 @@ export class TestCriteriaAddFromExistingComponent implements OnInit {
     }
 
     this.form.controls['destination_academic_year'].markAsTouched();
-    this.form.controls['destination_academic_year'].setValue(item ? item.academic_year : null);
+    this.form.controls['destination_academic_year'].setValue(item ? item.academic_year_val : null);
 
     this.form.controls['destination_school_level_id'].setValue(null);
     this.form.controls['destination_school_location_id'].setValue(null);
