@@ -123,7 +123,6 @@ export class AuthService {
         .pipe(
           map((roles: Array<string>) => {
             const regex = new RegExp(roles.join('|'), 'i');
-            console.log(1, roles, role);
             return regex.test(role);
           }),
         );
@@ -136,7 +135,6 @@ export class AuthService {
             this._setUserRole(roles);
 
             const regex = new RegExp(roles.join('|'), 'i');
-            console.log(2, roles, role);
 
             return regex.test(role);
           } else {
