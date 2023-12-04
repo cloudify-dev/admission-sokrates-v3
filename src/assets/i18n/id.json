@@ -3011,7 +3011,9 @@
           "current_status": "Status Terkini",
           "participant_category": "Kategori Peserta",
           "form_number": "Nomor Formulir",
-          "registration_date": "Tanggal Pendaftaran"
+          "registration_date": "Tanggal Pendaftaran",
+          "register": "Kandidate Terdaftar",
+          "accepted": "Kandidate Lulus"
         }
       },
       "test_schedule" : {

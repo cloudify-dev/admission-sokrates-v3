@@ -82,7 +82,46 @@
           </div>
         </div>
 
-    <div *ngIf="paramForm.controls['batch_id'].value" class="row mt-3">
+      <div *ngIf="paramForm.controls['batch_id'].value" class="row">
+        <div class="col-md-12">
+          <div class="row mb-6">
+
+            <div class="col-md-6 mb-3" >
+              <div class="card">
+                <div class="card-body">
+                  <h5 class="card-title">{{'other.menu_admission.report.list.register' | translate}}</h5>
+                  <div class="d-flex justify-content-center align-items-center" id="chart-register">
+                    <h6 *ngIf="registerChartOptions.series === null">{{'other.menu_admission.admission_report.no_data' | translate}}</h6>
+                    <apx-chart
+                      *ngIf="registerChartOptions.series !== null"
+                      [chart]="registerChartOptions.chart"
+                      [labels]="registerChartOptions.labels"
+                      [responsive]="registerChartOptions.responsive"
+                      [series]="registerChartOptions.series"
+                    ></apx-chart>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3" >
+              <div class="card">
+                <div class="card-body">
+                  <h5 class="card-title">{{'other.menu_admission.report.list.accepted' | translate}}</h5>
+                  <div class="d-flex justify-content-center align-items-center" id="chart-accepted">
+                    <h6 *ngIf="acceptedChartOptions.series === null">{{'other.menu_admission.admission_report.no_data' | translate}}</h6>
+                    <apx-chart
+                      *ngIf="acceptedChartOptions.series !== null"
+                      [chart]="acceptedChartOptions.chart"
+                      [labels]="acceptedChartOptions.labels"
+                      [responsive]="acceptedChartOptions.responsive"
+                      [series]="acceptedChartOptions.series"
+                    ></apx-chart>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       <div class="col-md-12">
         <ngx-datatable
           #testScoreList
