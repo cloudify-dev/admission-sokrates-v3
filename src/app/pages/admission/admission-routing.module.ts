@@ -49,7 +49,7 @@ import {InternalParentComponent} from './internal-parent/internal-parent.compone
 const routes: Routes = [
   {
     path: '',
-    redirectTo: 'batch',
+    redirectTo: 'information/profile',
     pathMatch: 'full',
   },
   {
