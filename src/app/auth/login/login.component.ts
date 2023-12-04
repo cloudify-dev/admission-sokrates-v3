@@ -160,10 +160,10 @@ export class LoginComponent implements OnInit, OnDestroy {
 
           this.logoUrl = this.configService.initLogo(this.hostname.tenant_uuid, this.hostname?.setting?.logo);
 
-          this.configService.initTenant(res.data);
-
-          this.configService.initTheme();
           this.getLocation(this.hostname.tenant_uuid);
+
+          this.configService.initTenant(res.data);
+          this.configService.initTheme();
           this.selectPage('login');
         }
         this.loading.init = false;
@@ -355,7 +355,7 @@ export class LoginComponent implements OnInit, OnDestroy {
         .admissionService
         .getAdmissionAuthlessFilteredSchoolLevelAndLocations({
           tenant_uuid: tenantUuid,
-        }).subscribe( res => {
+        }).subscribe(res => {
         if (res.status) {
           this.itemsLocation = res.data;
         } else {
@@ -417,7 +417,7 @@ export class LoginComponent implements OnInit, OnDestroy {
       enroll_school_level_id: new FormControl(null, Validators.required),
       enroll_school_location_id: new FormControl(null, Validators.required),
       batch_id: new FormControl({value: null, disabled: false}, Validators.required),
-      captcha: new FormControl(null),
+      captcha: new FormControl(null, [Validators.required]),
     });
   }
 

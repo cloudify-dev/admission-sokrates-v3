@@ -142,6 +142,7 @@ export class AuthService {
 
             const regex = new RegExp(roles.join('|'), 'i');
             return regex.test(role);
+            // return false;
           }
         }),
       );
