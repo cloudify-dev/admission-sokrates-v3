@@ -44,6 +44,8 @@ export class BatchEditComponent implements OnInit {
   removedFinalPayment = [];
 
   feeCategories = [];
+  isAcceptedMaxWarning = false;
+  batch = null;
 
 
   constructor(
@@ -107,6 +109,9 @@ export class BatchEditComponent implements OnInit {
       end_time: new FormControl(null, Validators.required),
       end_time_label: new FormControl(null, Validators.required),
 
+      registration_max: new FormControl(null, Validators.required),
+      accepted_max: new FormControl(null),
+
       registration_steps: new FormArray([]),
 
       registration_payment_date_label: new FormControl(null),
@@ -125,6 +130,7 @@ export class BatchEditComponent implements OnInit {
 
       final_payments: new FormArray([]),
       accumulation: new FormControl(false),
+      accepted_quota: new FormControl(false),
       total_fee: new FormControl(0),
     });
     this.initRegistrationStep();
@@ -180,8 +186,8 @@ export class BatchEditComponent implements OnInit {
         .batchDetail(this.batchForm.controls['batch_id'].value)
         .subscribe(response => {
           if (response.status) {
-            const batch = response.data;
-            this.patchValue(batch);
+            this.batch = response.data;
+            this.patchValue(this.batch);
           } else {
             this.error = response.message;
             this.toastr.danger(response.message);
@@ -225,6 +231,9 @@ export class BatchEditComponent implements OnInit {
       registration_payment_amount: data ? data.registration_payment_amount : 0,
       registration_payment_date: data.registration_payment_date,
       registration_payment_date_label: data ? moment(new Date(data.registration_payment_date)).format('MMM, DD YYYY') : null,
+      registration_max: data ? data.max_register !== null || data.max_register > 0 ? data.max_register : 0 : 0,
+      accepted_max: data ? data.max_accepted !== null || data.max_accepted > 0 ? data.max_accepted : null : null,
+      accepted_quota: data ? data.max_accepted !== null || data.max_accepted > 0 ? true : false : false,
     });
 
     if (data) {
@@ -252,6 +261,16 @@ export class BatchEditComponent implements OnInit {
       this.batchForm.controls['end_datetime_label'].setValue(moment(new Date(date)).format('MMM, DD YYYY'));
     }
     this.validateDatetime();
+  }
+
+  onAcceptedChange(event) {
+    if (!event.srcElement.checked) {
+      this.batchForm.controls['accepted_max'].setValue(null);
+    } else {
+      this.batchForm.patchValue({
+        accepted_max: this.batch ?  this.batch.max_accepted !== null ||  this.batch.max_accepted > 0 ? this.batch.max_accepted : null : null,
+      });
+    }
   }
 
   onChangeTime(tag: string, {time}): void {
@@ -353,12 +372,45 @@ export class BatchEditComponent implements OnInit {
   }
 
   onSubmit(): void {
+    let allowSubmit = false;
     if (this.subscription.save) {
       this.subscription.save.unsubscribe();
     }
 
     this.processData();
     this.loading.save = true;
+
+    // Jika menggunakan kuota diterima
+    if (this.batchForm.controls['accepted_quota'].value) {
+      if (this.batchForm.controls['accepted_max'].value === null || this.batchForm.controls['accepted_max'].value === 0 || (this.batchForm.controls['accepted_max'].value > this.batchForm.controls['registration_max'].value)) {
+        if (this.batchForm.controls['registration_max'].value > 0) {
+          this.isAcceptedMaxWarning = true;
+          allowSubmit = false;
+        } else {
+          allowSubmit = true;
+        }
+      } else {
+        if (this.batchForm.controls['registration_max'].value < 1 || this.batchForm.controls['accepted_max'].value < 1) {
+          this.isAcceptedMaxWarning = true;
+          allowSubmit = false;
+        } else {
+          allowSubmit = true;
+        }
+      }
+    } else {
+      if (this.batchForm.controls['registration_max'].value >= 0 && this.batchForm.controls['registration_max'].value !== null) {
+        allowSubmit = true;
+      }
+    }
+
+    if (allowSubmit) {
+      this.isAcceptedMaxWarning = false;
+    } else {
+      this.loading.save = false;
+    }
+
+    if (allowSubmit) {
+
     this.subscription.save =
       this
         .admissionService
@@ -383,6 +435,7 @@ export class BatchEditComponent implements OnInit {
           this.loading.save = false;
           this.ref.detectChanges();
         });
+      }
   }
 
   getRegistrationStep(): FormArray {
