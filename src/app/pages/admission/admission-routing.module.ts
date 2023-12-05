@@ -49,7 +49,7 @@ import {InternalParentComponent} from './internal-parent/internal-parent.compone
 const routes: Routes = [
   {
     path: '',
-    redirectTo: 'information/profile',
+    redirectTo: 'candidate',
     pathMatch: 'full',
   },
   {
@@ -441,6 +441,11 @@ const routes: Routes = [
     path: 'information',
     loadChildren: () => import('./information/information.module')
       .then(m => m.InformationModule),
+    data: {
+      breadcrumb: {
+        skip: true,
+      },
+    },
   },
   {
     path: 'internal-parent',
@@ -456,10 +461,7 @@ const routes: Routes = [
     path: 'registration',
     component: CandidateAddExternalComponent,
     data: {
-      breadcrumb: {
-        label: 'other.menu_admission.candidate.add.external.add_external',
-        info: 'plus-outline',
-      },
+      breadcrumb: {skip: true},
     },
   },
 ];
