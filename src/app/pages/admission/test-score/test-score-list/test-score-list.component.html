@@ -8,13 +8,13 @@
           routerLink="./input"
           size="medium"
           status="success">{{'other.menu_admission.test_score.input_score' | translate}}</button>
-        <button
+        <!-- <button
           (click)="onUpload()"
           *ngIf="authService.userPermission[permissions.input]"
           class="ml-2"
           nbButton
           size="medium"
-          status="success">{{'other.menu_admission.test_score.upload_score' | translate}}</button>
+          status="success">{{'other.menu_admission.test_score.upload_score' | translate}}</button> -->
       </div>
       <div class="col-3">
         <nb-form-field class="align-self-lg-end">
@@ -81,7 +81,6 @@
             </nb-alert>
           </div>
         </div>
-
       <div *ngIf="paramForm.controls['batch_id'].value" class="row">
         <div class="col-md-12">
           <div class="row mb-6">
