@@ -179,7 +179,7 @@ export class CandidateReportListComponent implements OnInit {
   getReports(): Observable<PagedData<any>> {
     return this.admissionService.candidateReportList({
       ...PageParam.encode(this.pageParam),
-      search: this.form.value,
+      search: this.form.value.search || null,
       academic_year: this.form.value.academic_year || null,
       school_level_id: this.form.value.school_level_id || null,
       school_location_id: this.form.value.school_location_id || null,
