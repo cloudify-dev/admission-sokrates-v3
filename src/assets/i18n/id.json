@@ -2705,7 +2705,9 @@
           "registration_payment": "Pembayaran Pendaftaran",
           "add_batch": "Tambah Gelombang",
           "max_register" : "Maks. Kandidat Terdaftar",
-          "max_accepted" : "Maks. Kandidat Diterima"
+          "max_accepted" : "Maks. Kandidat Lulus",
+          "candidate_registered" : "Kandidat Terdaftar",
+          "candidate_accepted" : "Kandidat Lulus"
         },
         "add" : {
           "new_batch" : "Tambah Gelombang Baru",
@@ -2782,7 +2784,7 @@
           "start_time_validation": "Waktu mulai tidak bisa setelah waktu selesai",
           "end_time_validation": "Waktu selesai tidak bisa sebelum waktu mulai",
           "max_register" : "Maks. Kandidat Terdaftar",
-          "max_accepted" : "Maks. Kandidat Diterima"
+          "max_accepted" : "Maks. Kandidat Lulus"
         },
         "edit": {
           "edit_data": "Sunting Data",
@@ -3012,8 +3014,8 @@
           "participant_category": "Kategori Peserta",
           "form_number": "Nomor Formulir",
           "registration_date": "Tanggal Pendaftaran",
-          "register": "Kandidate Terdaftar",
-          "accepted": "Kandidate Lulus"
+          "register": "Kandidat Terdaftar",
+          "accepted": "Kandidat Lulus"
         }
       },
       "test_schedule" : {

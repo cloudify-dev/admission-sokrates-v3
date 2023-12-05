@@ -129,8 +129,32 @@
       </ngx-datatable-column>
 
       <ngx-datatable-column
+        name="{{'other.menu_admission.batch.list.candidate_registered' | translate}}"
+        prop="candidate_registered"
+        [flexGrow]="1"
+        sortable="true"
+        width="250"
+        canAutoResize="true">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          <span>{{ value }}</span>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column
         name="{{'other.menu_admission.batch.list.max_register' | translate}}"
         prop="max_register"
+        [flexGrow]="1"
+        sortable="true"
+        width="250"
+        canAutoResize="true">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          <span>{{ value }}</span>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column
+        name="{{'other.menu_admission.batch.list.candidate_accepted' | translate}}"
+        prop="candidate_accepted"
         [flexGrow]="1"
         sortable="true"
         width="250"
