@@ -131,10 +131,11 @@ export class AuthService {
       .pipe(
         map((roles: Array<string>) => {
           // Eko : Menghindari error di sisi front end untuk meningkatkan load page
-          if (roles !== null) {
+          if (roles !== null && roles.length > 0) {
             this._setUserRole(roles);
 
             const regex = new RegExp(roles.join('|'), 'i');
+
             return regex.test(role);
           } else {
             roles = null;
