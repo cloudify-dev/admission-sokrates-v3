@@ -1,0 +1,16 @@
+import {ChangeDetectionStrategy, Component, OnInit} from '@angular/core';
+
+@Component({
+  selector: 'skr-setting',
+  templateUrl: './setting.component.html',
+  styleUrls: ['./setting.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class SettingComponent implements OnInit {
+
+  constructor() { }
+
+  ngOnInit(): void {
+  }
+
+}
