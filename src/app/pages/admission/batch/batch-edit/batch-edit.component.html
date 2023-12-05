@@ -164,6 +164,61 @@
         </div>
       </div>
 
+      <div class="col-md-12">
+        <div class="form-group">
+        <label class="label">
+          {{ 'other.menu_admission.batch.add.registration_max_quota' | translate }} <span class="text-danger">*</span>
+        </label>
+        <div class="col-md-4">
+          <input nbInput fullWidth
+               type="number"
+               [value]="batchForm.get('registration_max').value"
+               formControlName="registration_max">
+               <small>0 means unlimited</small>
+        </div>
+        <ng-container *ngIf="batchForm.controls['registration_max'].touched && batchForm.controls['registration_max'].invalid">
+          <small class="form-text text-danger" *ngIf="batchForm.controls['registration_max'].errors['required']">
+            {{ 'other.menu_admission.batch.add.required_registration_quota' | translate }}
+          </small>
+        </ng-container>
+      </div></div>
+
+      <ng-container *ngIf="batchForm.controls['accepted_quota'].value">
+        <div class="col-md-12">
+          <div class="form-group">
+          <label class="label">
+            {{ 'other.menu_admission.batch.add.accepted_max_quota' | translate }} <span class="text-danger">*</span>
+          </label>
+          <div class="col-md-4">
+            <input nbInput fullWidth
+                 type="number"
+                 [value]="batchForm.get('accepted_max').value"
+                 formControlName="accepted_max">
+          </div>
+          <small>Must be equal or less than Max Registration Quota</small>
+          <!-- <ng-container *ngIf="batchForm.controls['accepted_max'].touched && batchForm.controls['accepted_max'].invalid">
+            <small class="form-text text-danger" *ngIf="batchForm.controls['accepted_max'].errors['required']">
+              {{ 'other.menu_admission.batch.add.required_accepted_max_quota' | translate }}
+            </small>
+          </ng-container> -->
+          <ng-container *ngIf="this.isAcceptedMaxWarning">
+            <small class="form-text text-danger">
+              {{ 'other.menu_admission.batch.add.warning_accepted_max_quota' | translate }}
+            </small>
+          </ng-container>
+        </div>
+      </div>
+      </ng-container>
+      
+      <div class="col-md-6">
+        <div class="form-group">
+          <label class="label">{{ 'other.menu_admission.batch.add.toggle_quota' | translate }}</label> <br>
+          <nb-toggle (change)="onAcceptedChange($event)" formControlName="accepted_quota">
+            {{ batchForm.controls['accepted_quota'].value ? 'Yes' : 'No' }}
+          </nb-toggle>
+        </div>
+      </div>
+
       <div class="row">
         <div class="form-group col-12">
           <label class="label">
