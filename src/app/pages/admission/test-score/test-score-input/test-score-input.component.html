@@ -32,7 +32,12 @@
         </nb-alert>
       </div>
     </div>
-
+    <ng-container *ngIf="form.get('batch_id').value && this.batchData.length > 0 && this.batchData[0].max_accepted !== null && this.batchData[0].max_accepted > 0">
+      <progress-bar [progress]="percentage" [color]="'#488aff'">
+      </progress-bar>
+      <medium>From Maximum Accepted Quota : {{ batchData[0].max_accepted }}</medium>
+      <br /><medium>Total Passed / Accepted : {{ acceptedCount }}</medium>
+    </ng-container>
     <ng-container *ngIf="form.get('batch_id').value">
       <skr-status-loading [show]="loading.participant" class="mt-3"></skr-status-loading>
       <ng-container *ngIf="!loading.participant">

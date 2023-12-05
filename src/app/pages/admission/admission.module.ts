@@ -1,4 +1,5 @@
 import { NgModule } from '@angular/core';
+import {ProgressBarModule} from 'angular-progress-bar';
 import {NgxDropzoneModule} from 'ngx-dropzone';
 import { CommonModule } from '@angular/common';
 import { AdmissionRoutingModule } from './admission-routing.module';
@@ -201,6 +202,7 @@ import { PaymentCategoryService } from '../../@core/api/payment-category.service
     SelectAssessmentModule,
     CKEditorModule,
     NgxDropzoneModule,
+    ProgressBarModule,
     AdmissionCandidateExportExcelModule,
     NbToggleModule,
     AdmissionCandidateGenerateNisModule,

@@ -5,6 +5,7 @@ import {NbToastrService} from '@nebular/theme';
 import {ActivatedRoute, Router} from '@angular/router';
 import {code} from '../../../../@core/data/code';
 import {TranslateService} from '@ngx-translate/core';
+import {ProgressBarModule} from 'angular-progress-bar';
 
 @Component({
   selector: 'skr-test-score-input',
@@ -52,6 +53,9 @@ export class TestScoreInputComponent implements OnInit {
   rows = [];
   columns = [];
   scores = [];
+  batchData = [];
+  percentage = 0;
+  acceptedCount = 0;
 
   constructor(
     private ref: ChangeDetectorRef,
@@ -60,6 +64,7 @@ export class TestScoreInputComponent implements OnInit {
     private router: Router,
     private route: ActivatedRoute,
     private translate: TranslateService,
+    private progressBar: ProgressBarModule,
   ) { }
 
   ngOnInit(): void {
@@ -102,6 +107,17 @@ export class TestScoreInputComponent implements OnInit {
 
   onChangeResult(item, candidateIndex): void {
     this.rows[candidateIndex].test_result = item ? item.value : null;
+
+    if (item && item.value === true) {
+      this.acceptedCount++;
+    } else {
+      if (this.acceptedCount > 0) {
+        this.acceptedCount--;
+      }
+    }
+
+    this.percentage = (this.acceptedCount / this.batchData[0].max_accepted) * 100;
+
   }
 
   getParticipants(): void {
@@ -119,6 +135,12 @@ export class TestScoreInputComponent implements OnInit {
         .scoreParticipants(this.form.value)
         .subscribe(res => {
           if (res.status) {
+            this.batchData = res.data?.batchData || [];
+
+            if (this.batchData[0].max_accepted !== null && this.batchData[0].max_accepted > 0) {
+              this.acceptedCount = this.batchData[0].accepted;
+              this.percentage = (this.acceptedCount / this.batchData[0].max_accepted) * 100;
+            }
             this.rows = res.data?.rows || [];
             // this.rows = this.data;
             this.columns = res.data?.columns || [];
@@ -139,10 +161,21 @@ export class TestScoreInputComponent implements OnInit {
   }
 
   onSave(): void {
+    let isAllowed = true;
     if (this.subscription.save) {
       this.subscription.save.unsubscribe();
     }
     this.loading.save = true;
+
+    if (this.batchData[0].max_accepted !== null && this.batchData[0].max_accepted > 0) {
+      if (this.acceptedCount > this.batchData[0].max_accepted) {
+        isAllowed = false;
+        this.toastr.danger('Max. Accepted Quota exceeds', code.error.error);
+        this.loading.save = false;
+      }
+    }
+
+    if (isAllowed) {
     this.subscription.save =
       this
         .admissionService
@@ -164,6 +197,7 @@ export class TestScoreInputComponent implements OnInit {
           this.toastr.danger(code.error.internal_server_error, code.error.error);
           this.ref.detectChanges();
         });
+      }
   }
 
 }
