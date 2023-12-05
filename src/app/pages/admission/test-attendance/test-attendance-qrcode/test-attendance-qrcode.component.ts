@@ -62,7 +62,6 @@ export class TestAttendanceQrcodeComponent implements OnInit, AfterViewInit {
     }
 
     ngOnInit(): void {
-        this.handle(this.action, 'start');
     }
 
     onBackToAttendace(): void {
