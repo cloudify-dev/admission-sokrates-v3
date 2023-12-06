@@ -50,7 +50,8 @@
                 [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
                 [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
                 [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
-                [status]="'External'">
+                [status]="'External'"
+                [quotaReached]="true">
               </skr-select-batch>
 
               <ng-container *ngIf="onGetStudent().at(studentIdx).get('batch_id').touched
