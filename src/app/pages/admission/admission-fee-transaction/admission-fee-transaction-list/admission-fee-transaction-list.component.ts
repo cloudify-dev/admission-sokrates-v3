@@ -243,6 +243,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
           return;
         }
 
+
         // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
 
@@ -259,6 +260,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
         const rows = [...this.rows];
         // Insert new rows into correct position
         rows.splice(start, pagedData.page.size, ...pagedData.data);
+
         // Set rows to our new rows for display
         this.rows = rows;
 
@@ -276,10 +278,11 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
   getTransactions(): Observable<PagedData<any>> {
     return this.admissionService.admissionFeeTransactions({
       ...PageParam.encode(this.pageParam),
-      search: this.form.value,
+      search: this.search.value,
       academic_year: this.form.value.academic_year || null,
       school_level_id: this.form.value.school_level_id || null,
       school_location_id: this.form.value.school_location_id || null,
+      batch_id: this.form.value.batch_id || null,
     })
       .pipe(
         map(i => {
