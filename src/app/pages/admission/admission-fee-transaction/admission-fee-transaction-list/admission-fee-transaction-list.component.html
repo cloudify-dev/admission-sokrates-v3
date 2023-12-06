@@ -46,24 +46,24 @@
     </div>
     <div class="row mt-3">
       <div class="col-md-12">
-        <ngx-datatable
-          #tableAdmissionFeeTransactionList
-          (page)="setPage($event)"
-          (sort)="setPageSort($event)"
-          [count]="pageParam.total_elements"
-          [offset]="pageParam.page_number"
-          [externalPaging]="true"
-          [rows]="rows"
-          [externalSorting]="true"
-          [footerHeight]="40"
-          [headerHeight]="40"
-          [loadingIndicator]="loading.table"
-          [scrollbarV]="true"
-          [rowHeight]="40"
-          [sortType]="sortType.multi"
-          [sorts]="this.pageParam.sorts"
-          class="material expandable"
-          columnMode="force">
+          <ngx-datatable
+            #tableAdmissionFeeTransactionList
+            (page)="setPage($event)"
+            (sort)="setPageSort($event)"
+            [count]="pageParam.total_elements"
+            [externalPaging]="true"
+            [externalSorting]="true"
+            [footerHeight]="40"
+            [headerHeight]="40"
+            [loadingIndicator]="loading.table"
+            [offset]="pageParam.page_number"
+            [rowHeight]="40"
+            [rows]="rows"
+            [scrollbarV]="true"
+            [sortType]="sortType.multi"
+            [sorts]="this.pageParam.sorts"
+            class="material expandable"
+            columnMode="force">
 
           <ngx-datatable-column
             [flexGrow]="1"
@@ -81,7 +81,7 @@
             [flexGrow]="1"
             canAutoResize="true"
             name="{{'other.menu_admission.test_schedule.add.student_name' | translate}}"
-            prop="student_name"
+            prop="candidate_name"
             sortable="true"
             width="250">
             <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
@@ -105,7 +105,7 @@
             [flexGrow]="1"
             canAutoResize="true"
             name="{{'other.menu_admission.admission_fee_transaction.amount' | translate}}"
-            prop="amount"
+            prop="fee_amount"
             sortable="true"
             width="250">
             <ng-template let-value="value" ngx-datatable-cell-template>
@@ -117,7 +117,7 @@
             [flexGrow]="1"
             canAutoResize="true"
             name="{{'other.menu_admission.admission_fee_transaction.total_payment' | translate}}"
-            prop="total_payment"
+            prop="sum"
             sortable="true"
             width="250">
             <ng-template let-value="value" ngx-datatable-cell-template>
@@ -149,7 +149,7 @@
             [sortable]="false"
             canAutoResize="true"
             name="{{'main.action' | translate}}"
-            prop="student_id"
+            prop="candidate_id"
             width="250">
             <ng-template let-value="value" ngx-datatable-cell-template>
               <div>
