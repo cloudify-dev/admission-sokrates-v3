@@ -46,6 +46,9 @@ export class SelectBatchComponent implements OnInit, OnChanges {
   @Input()
   filterBatchId = null;
 
+  @Input()
+  quotaReached = false;
+
   @Output()
   batchChanged = new EventEmitter();
 
@@ -82,6 +85,7 @@ export class SelectBatchComponent implements OnInit, OnChanges {
           school_location_id: this.schoolLocationId,
           status: this.status,
           step_name: this.stepName,
+          quota_reached: this.quotaReached,
         })
         .subscribe(res => {
           if (res.status) {
