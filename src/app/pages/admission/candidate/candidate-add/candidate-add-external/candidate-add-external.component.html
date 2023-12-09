@@ -82,10 +82,12 @@
           </nb-card-body>
         </nb-card>
 
-        <skr-sibling-profile-form
+        <div *ngIf="registrationForm.get('student_profile').value.students.length > 0">
+          <skr-sibling-profile-form
           (onPrev)="onClickPrev('sibling_profile')"
           [registrationForm]="registrationForm">
         </skr-sibling-profile-form>
+        </div>
       </nb-step>
 
     </nb-stepper>

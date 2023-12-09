@@ -48,6 +48,10 @@
 
                 <skr-select-student
                   (studentChanged)="onChangeStudent($event, siblingIdx)"
+                  [schoolLevelId]="registrationForm.get('student_profile').value.students[0].enroll_school_level_id"
+                  [schoolLocationId]="registrationForm.get('student_profile').value.students[0].enroll_school_location_id"
+                  [isFiltered]="true"
+                  [isSibling]="true"
                   [usingLocalStorage]="false"
                   [placeholder]="('other.menu_admission.candidate.add.external.sibling_profile.select_student_name' | translate)">
 
