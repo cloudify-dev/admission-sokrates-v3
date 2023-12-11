@@ -13,8 +13,7 @@ const routes: Routes = [
         component: AccountComponent,
         data: {
           breadcrumb: {
-            label: 'menu.account.account',
-            info: 'person-outline',
+            skip: true,
           },
         },
       },
