@@ -341,7 +341,17 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   onChangeBatch(item) {
-    this.formRegister.get('batch_id').setValue(item ? item.batch_id : null);
+    if (item.batch_full === true) {
+      swal.fire({
+        title: 'Batch is Full',
+        text: 'Please Select Another Batch',
+        icon: 'warning',
+        confirmButtonColor: '#3085d6',
+        confirmButtonText: 'OK',
+      });
+    } else {
+      this.formRegister.get('batch_id').setValue(item ? item.batch_id : null);
+    }
   }
 
   getLocation(tenantUuid: string) {
