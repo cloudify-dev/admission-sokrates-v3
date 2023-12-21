@@ -303,7 +303,7 @@ export class AuthService {
   }
 
   login(data: any): Observable<any> {
-    const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/login`);
+    const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/login-admission/customer/auth/login-direct`);
     return this.http.post<any>(url, data);
   }
 
