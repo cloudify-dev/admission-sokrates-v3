@@ -497,7 +497,9 @@ export class AuthService {
   }
 
   userRolesAndPermissionGet(): Observable<ApiModel<UserModel[]>> {
-    return this.apiService.get(this.service, `${this.urlAuthV1}/user-roles-permissions`);
+    return this.apiService.get(this.service, `${this.urlAuthV1}/login-admission/customer/auth/permissions`);
+
+    // return this.apiService.get(this.service, `${this.urlAuthV1}/user-roles-permissions`);
   }
 
   permissionAll(): Observable<ApiModel<Array<string>>> {
