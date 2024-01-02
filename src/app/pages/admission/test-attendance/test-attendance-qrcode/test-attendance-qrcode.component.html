@@ -28,12 +28,35 @@
         </div>
       </div>
     </div>
-    <div class="row">
-      <div class="col-md-12">
+    <div class="row justify-content-between">
+      <div class="col-md-4">
+        <ng-select
+          [items]="selectDevice"
+          placeholder="Select Camera"
+          (change)="onChangeDevice($event)"
+          bindValue="deviceId"
+          bindLabel="label">
+        </ng-select>
+      </div>
+      <div class="col-md-2">
+        <button
+          class="float-right"
+          nbButton
+          [status]="action.isStart ? 'warning' : 'success'"
+          [class.btn-info]="!action.isStart"
+          [class.btn-warning]="action.isStart"
+          [disabled]="action.isLoading"
+          (click)="handle(action, action.isStart ? 'stop' : 'start')">
+          {{action.isStart ? 'Stop Attendance' : 'Start Attendance'}}
+        </button>
+      </div>
+    </div>
+    <div class="row mt-2 justify-content-center">
+      <div class="col-md-9">
         <ngx-scanner-qrcode
           #action="scanner"
-          (error)="handleError($event)"
-          [config]="config">
+          [config]="config"
+          (event)="onEvent($event)">
         </ngx-scanner-qrcode>
       </div>
     </div>

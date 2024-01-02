@@ -92,7 +92,7 @@ import {
     AdmissionCandidateGenerateNisModule,
 } from '../../@core/components/admission-candidate-generate-nis/admission-candidate-generate-nis.module';
 import {QrCodeModule} from 'ng-qrcode';
-import {NgxScannerQrcodeModule} from 'ngx-scanner-qrcode';
+import {LOAD_WASM, NgxScannerQrcodeModule} from 'ngx-scanner-qrcode';
 import { CandidateReportComponent } from './candidate-report/candidate-report.component';
 import { CandidateReportListComponent } from './candidate-report/candidate-report-list/candidate-report-list.component';
 import { InternalParentComponent } from './internal-parent/internal-parent.component';
@@ -104,6 +104,8 @@ import {
 } from '../../@core/components/select-school-level-relation-authless/select-school-level-relation-authless.module';
 import {ThemeModule} from '../../@theme/theme.module';
 import { PaymentCategoryService } from '../../@core/api/payment-category.service';
+
+LOAD_WASM().subscribe();
 
 @NgModule({
   declarations: [
