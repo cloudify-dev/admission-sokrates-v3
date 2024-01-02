@@ -188,8 +188,9 @@ export class LoginComponent implements OnInit, OnDestroy {
 
           this.logoUrl = this.configService.initLogo(this.hostname.tenant_uuid, this.hostname?.setting?.logo);
 
-          this.configService.initTenant(res.data);
+          this.getLocation(this.hostname.tenant_uuid);
 
+          this.configService.initTenant(res.data);
           this.configService.initTheme();
           this.selectPage('login');
         } else {
