@@ -10,6 +10,7 @@ import {
 import {AdmissionService} from '../../api/admission.service';
 import {NbToastrService} from '@nebular/theme';
 import {code} from '../../data/code';
+import swal from 'sweetalert2';
 
 @Component({
   selector: 'skr-select-batch',
@@ -45,6 +46,9 @@ export class SelectBatchComponent implements OnInit, OnChanges {
 
   @Input()
   filterBatchId = null;
+
+  @Input()
+  quotaReached = false;
 
   @Output()
   batchChanged = new EventEmitter();
@@ -82,6 +86,7 @@ export class SelectBatchComponent implements OnInit, OnChanges {
           school_location_id: this.schoolLocationId,
           status: this.status,
           step_name: this.stepName,
+          quota_reached: this.quotaReached,
         })
         .subscribe(res => {
           if (res.status) {
@@ -111,13 +116,23 @@ export class SelectBatchComponent implements OnInit, OnChanges {
   }
 
   onChangeBatch(item): void {
-    if (!item) {
-      this.item = null;
-      this.batchChanged.emit(null);
-      return;
+    if (this.quotaReached === true) {
+      swal.fire({
+        title: 'Batch is Full',
+        text: 'Please Select Another Batch',
+        icon: 'warning',
+        confirmButtonColor: '#3085d6',
+        confirmButtonText: 'OK',
+      });
+    } else {
+      if (!item) {
+        this.item = null;
+        this.batchChanged.emit(null);
+        return;
+      }
+      this.batchChanged.emit(item);
     }
 
-    this.batchChanged.emit(item);
   }
 
   ngOnChanges(changes: SimpleChanges): void {
