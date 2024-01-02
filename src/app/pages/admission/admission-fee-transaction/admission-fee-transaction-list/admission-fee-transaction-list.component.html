@@ -46,24 +46,24 @@
     </div>
     <div class="row mt-3">
       <div class="col-md-12">
-        <ngx-datatable
-          #tableAdmissionFeeTransactionList
-          (page)="setPage($event)"
-          (sort)="setPageSort($event)"
-          [count]="pageParam.total_elements"
-          [offset]="pageParam.page_number"
-          [externalPaging]="true"
-          [rows]="rows"
-          [externalSorting]="true"
-          [footerHeight]="40"
-          [headerHeight]="40"
-          [loadingIndicator]="loading.table"
-          [scrollbarV]="true"
-          [rowHeight]="40"
-          [sortType]="sortType.multi"
-          [sorts]="this.pageParam.sorts"
-          class="material expandable"
-          columnMode="force">
+          <ngx-datatable
+            #tableAdmissionFeeTransactionList
+            (page)="setPage($event)"
+            (sort)="setPageSort($event)"
+            [count]="pageParam.total_elements"
+            [externalPaging]="true"
+            [externalSorting]="true"
+            [footerHeight]="40"
+            [headerHeight]="40"
+            [loadingIndicator]="loading.table"
+            [offset]="pageParam.page_number"
+            [rowHeight]="40"
+            [rows]="rows"
+            [scrollbarV]="true"
+            [sortType]="sortType.multi"
+            [sorts]="this.pageParam.sorts"
+            class="material expandable"
+            columnMode="force">
 
           <ngx-datatable-column
             [flexGrow]="1"
@@ -81,7 +81,7 @@
             [flexGrow]="1"
             canAutoResize="true"
             name="{{'other.menu_admission.test_schedule.add.student_name' | translate}}"
-            prop="student_name"
+            prop="candidate_name"
             sortable="true"
             width="250">
             <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
@@ -105,7 +105,7 @@
             [flexGrow]="1"
             canAutoResize="true"
             name="{{'other.menu_admission.admission_fee_transaction.amount' | translate}}"
-            prop="amount"
+            prop="fee_amount"
             sortable="true"
             width="250">
             <ng-template let-value="value" ngx-datatable-cell-template>
@@ -117,7 +117,7 @@
             [flexGrow]="1"
             canAutoResize="true"
             name="{{'other.menu_admission.admission_fee_transaction.total_payment' | translate}}"
-            prop="total_payment"
+            prop="sum"
             sortable="true"
             width="250">
             <ng-template let-value="value" ngx-datatable-cell-template>
@@ -135,10 +135,7 @@
             <ng-template let-value="value" ngx-datatable-cell-template>
               <div class="form-row">
                 <div class="col-md-6">
-                  Status
-                </div>
-                <div class="col-md-6">
-                  : {{ value }}
+                  {{value ? 'Paid': 'Unpaid'}}
                 </div>
               </div>
             </ng-template>
@@ -149,13 +146,13 @@
             [sortable]="false"
             canAutoResize="true"
             name="{{'main.action' | translate}}"
-            prop="student_id"
+            prop="fee_relation_id"
             width="250">
-            <ng-template let-value="value" ngx-datatable-cell-template>
+            <ng-template let-value="value" let-row="row" let-rowIndex="rowIndex" ngx-datatable-cell-template>
               <div>
-                <button (click)="onClickEdit(value)" class="mr-2"
+                <button (click)="onClickEdit(rowIndex)" class="mr-2"
                         nbButton
-                        *ngIf="auth.userPermission[permissions.edit]"
+                        *ngIf="auth.userPermission[permissions.edit] && this.rows[rowIndex].status === false"
                         size="small"
                         status="warning">{{'main.edit' | translate}}</button>
               </div>
@@ -166,9 +163,8 @@
     </div>
   </nb-card-body>
 </nb-card>
-
 <ng-template #modalEditAdmissionFeePayment let-c="close" let-d="dismiss">
-  <div [formGroup]="form" class="modal-content">
+  <div [formGroup]="formEdit" class="modal-content">
     <div class="modal-header">
       <h5  class="modal-title">{{'other.menu_admission.admission_fee_transaction.edit_admission_fee_payment' | translate}}</h5>
       <button (click)="d('dismiss')" aria-label="Close" class="close" type="button">
@@ -200,12 +196,6 @@
             <label class="label">{{'other.menu_admission.admission_fee_transaction.total_payment' | translate}}</label>
             <input formControlName="total_payment" fullWidth nbInput
                    placeholder="Total Payment"
-                   type="text">
-          </div>
-          <div class="form-group">
-            <label class="label">{{'other.menu_admission.admission_fee_transaction.remaining_payment' | translate}}</label>
-            <input formControlName="remaining_payment" fullWidth nbInput
-                   placeholder="Remaining Payment"
                    type="text">
           </div>
         </div>

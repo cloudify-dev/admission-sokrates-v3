@@ -57,6 +57,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
   };
 
   form: FormGroup;
+  formEdit: FormGroup;
   modalRef;
 
   error = null;
@@ -106,6 +107,15 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
       total_payment: new FormControl({value: null, disabled: true}, Validators.required),
       remaining_payment: new FormControl({value: null, disabled: true}, Validators.required),
     });
+
+    this.formEdit = new FormGroup({
+      free_relation_id: new FormControl({value: null, disabled: true}, Validators.required),
+      student_name: new FormControl({value: null, disabled: true}, Validators.required),
+      fee_name: new FormControl({value: null, disabled: true}, Validators.required),
+      total_fee: new FormControl(null, Validators.required),
+      total_payment: new FormControl({value: null, disabled: true}, Validators.required),
+      remaining_payment: new FormControl({value: null, disabled: true}, Validators.required),
+    });
   }
 
   onChangeAcademicYear(item: any): void {
@@ -130,14 +140,19 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
     this.setPage(null, true);
   }
 
-  onClickEdit(paymentId: number): void {
-    this.getDetail(paymentId);
+  onClickEdit(rowId: number): void {
+    this.row = this.rows[rowId];
+    this.patchValue();
+
+    // this.getDetail(paymentId);
     this.modalRef = this.modal.open(this.modalEditAdmissionFeePayment, {
       centered: true,
     });
   }
 
   getDetail(paymentId: number): void {
+
+
     if (this.subscription.detail) {
       this.subscription.detail.unsubscribe();
     }
@@ -164,13 +179,12 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
   }
 
   patchValue(): void {
-    this.form.patchValue({
-      payment_id: this.row.payment_id,
-      student_name: this.row.student_name,
+    this.formEdit.patchValue({
+      free_relation_id: this.row.free_relation_id,
+      student_name: this.row.candidate_name,
       fee_name: this.row.fee_name,
-      total_fee: this.row.total_fee,
-      total_payment: this.row.total_payment,
-      remaining_payment: this.row.remaining_payment,
+      total_fee: this.row.fee_amount,
+      total_payment: this.row.sum,
     });
   }
 
@@ -183,7 +197,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
     this.subscription.save =
       this
         .admissionService
-        .updateAdmissionFeePayment(this.form.controls['payment_id'].value)
+        .updateFeeRelation(this.formEdit.value)
         .subscribe(res => {
           if (res.status) {
             this.toastr.success(code.success.data_updated, code.success.success);
@@ -243,6 +257,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
           return;
         }
 
+
         // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
 
@@ -259,6 +274,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
         const rows = [...this.rows];
         // Insert new rows into correct position
         rows.splice(start, pagedData.page.size, ...pagedData.data);
+
         // Set rows to our new rows for display
         this.rows = rows;
 
@@ -276,10 +292,11 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
   getTransactions(): Observable<PagedData<any>> {
     return this.admissionService.admissionFeeTransactions({
       ...PageParam.encode(this.pageParam),
-      search: this.form.value,
+      search: this.search.value,
       academic_year: this.form.value.academic_year || null,
       school_level_id: this.form.value.school_level_id || null,
       school_location_id: this.form.value.school_location_id || null,
+      batch_id: this.form.value.batch_id || null,
     })
       .pipe(
         map(i => {
