@@ -39,9 +39,16 @@
                 <td>{{ schedule.start_time }} - {{ schedule.end_time }}</td>
                 <td>{{ schedule.room }}</td>
                 <td>
-                  <button (click)="onClickQrCode(schedule);" nbButton
-                          size="small"
-                          status="success">QR Code</button>
+                  <ng-container *ngIf="!schedule.has_taken_attendance || false">
+                    <button (click)="onClickQrCode(schedule);" nbButton
+                            size="small"
+                            status="success">QR Code</button>
+                  </ng-container>
+                  <ng-container *ngIf="schedule.has_taken_attendance">
+                    <a href="https://lms-teacher.sokrates.xyz/auth/login" nbButton
+                       size="small"
+                       status="info">Do Quiz</a>
+                  </ng-container>
                 </td>
               </tr>
               </tbody>
