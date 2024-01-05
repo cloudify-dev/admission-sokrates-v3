@@ -38,13 +38,26 @@
                 <td>{{ schedule.test_date }}</td>
                 <td>{{ schedule.start_time }} - {{ schedule.end_time }}</td>
                 <td>{{ schedule.room }}</td>
-                <td>
+                <td *ngIf="!profile.roles.includes('SUPERADMIN')">
                   <ng-container *ngIf="!schedule.has_taken_attendance || false">
                     <button (click)="onClickQrCode(schedule);" nbButton
                             size="small"
                             status="success">QR Code</button>
                   </ng-container>
                   <ng-container *ngIf="schedule.has_taken_attendance">
+                    <a href="https://lms-teacher.sokrates.xyz/auth/login" nbButton
+                       size="small"
+                       status="info">Do Quiz</a>
+                  </ng-container>
+                </td>
+                <td *ngIf="profile.roles.includes('SUPERADMIN')">
+                  <ng-container>
+                    <button (click)="onClickQrCode(schedule);" nbButton
+                            size="small"
+                            class="mr-3"
+                            status="success">QR Code</button>
+                  </ng-container>
+                  <ng-container>
                     <a href="https://lms-teacher.sokrates.xyz/auth/login" nbButton
                        size="small"
                        status="info">Do Quiz</a>

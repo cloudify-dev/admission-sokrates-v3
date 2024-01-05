@@ -12,6 +12,7 @@ import {NbToastrService} from '@nebular/theme';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {AdmissionService} from '../../../../@core/api/admission.service';
 import { code } from '../../../../@core/data/code';
+import {AuthService} from '../../../../@core/api/auth.service';
 
 @Component({
   selector: 'skr-information-test-schedule',
@@ -28,6 +29,7 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
   subscription = {
     schedules: null,
     profile: null,
+    me: null,
   };
 
   loading = {
@@ -39,6 +41,7 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
 
   error = null;
   data = null;
+  profile = null;
   schedules = [];
 
   modalRef;
@@ -50,9 +53,30 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private modal: NgbModal,
+    public authService: AuthService,
   ) { }
 
   ngOnInit(): void {
+    this.me();
+  }
+
+  me(): void {
+    if (this.subscription.me) {
+      this.subscription.me.unsubscribe();
+    }
+
+    this.subscription.me =
+      this
+        .authService
+        .check()
+        .subscribe(res => {
+          if (res.status) {
+            this.profile = res.data;
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.ref.detectChanges();
+        });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
