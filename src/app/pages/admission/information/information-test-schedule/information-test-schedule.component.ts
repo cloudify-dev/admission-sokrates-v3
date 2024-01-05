@@ -13,6 +13,10 @@ import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {AdmissionService} from '../../../../@core/api/admission.service';
 import { code } from '../../../../@core/data/code';
 import {AuthService} from '../../../../@core/api/auth.service';
+import {TenantService} from '../../../../@core/api/tenant.service';
+import {switchMap} from 'rxjs/operators';
+import {BehaviorSubject} from 'rxjs/internal/BehaviorSubject';
+import {HttpClient, HttpHeaders} from '@angular/common/http';
 
 @Component({
   selector: 'skr-information-test-schedule',
@@ -26,10 +30,15 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
   @Input() candidate = null;
   @Input() currentStep = null;
 
+  hostname = {
+    tenant_uuid: null,
+  };
+
   subscription = {
     schedules: null,
     profile: null,
     me: null,
+    tenant_products: null,
   };
 
   loading = {
@@ -43,6 +52,7 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
   data = null;
   profile = null;
   schedules = [];
+  tenantProducts = null;
 
   modalRef;
 
@@ -53,7 +63,9 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private modal: NgbModal,
-    public authService: AuthService,
+    private authService: AuthService,
+    private tenantService: TenantService,
+    private http: HttpClient,
   ) { }
 
   ngOnInit(): void {
@@ -72,6 +84,7 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
         .subscribe(res => {
           if (res.status) {
             this.profile = res.data;
+            this.getTenantProductList();
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
@@ -131,6 +144,31 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
         });
   }
 
+  getTenantProductList(): void {
+    if (this.subscription.tenant_products) {
+      this.subscription.tenant_products.unsubscribe();
+    }
+
+    this.subscription.tenant_products =
+      this
+        .tenantService
+        .getTenantProducts(this.profile.tenant_uuid)
+        .subscribe(res => {
+          if (res.status) {
+            this.tenantProducts = res.data;
+          } else {
+            this.error = res.message;
+            this.toastr.danger(this.error, code.error.error);
+          }
+
+          this.ref.detectChanges();
+        }, err => {
+          this.error = code.error.internal_server_error;
+          this.toastr.danger(this.error, code.error.error);
+          this.ref.detectChanges();
+        });
+  }
+
   onClickQrCode(schedule: any): void {
     this.code = `${schedule.schedule_participant_id}#${schedule.schedule_criteria_id}#${schedule.criteria_id}#${schedule.test_date}`;
     this.modalRef = this.modal.open(this.modalQrCode, {
@@ -138,4 +176,15 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
     });
   }
 
+  async onClickDoQuiz() {
+    const lmsTeacherProduct = this.tenantProducts.find((product: any) => +product.product_id === 4);
+    const token = await this.authService.getToken().toPromise();
+
+    // console.log('lmsTeacherProduct', lmsTeacherProduct);
+    // console.log('token', token);
+
+    const url = `${lmsTeacherProduct.url}?token=${token}`;
+    // const url = `http://localhost:50725/auth/login?token=${token}`;
+    window.open(url, '_blank');
+  }
 }
