@@ -42,12 +42,15 @@
                   <ng-container *ngIf="!schedule.has_taken_attendance || false">
                     <button (click)="onClickQrCode(schedule);" nbButton
                             size="small"
-                            status="success">QR Code</button>
+                            status="success">QR Code
+                    </button>
                   </ng-container>
                   <ng-container *ngIf="schedule.has_taken_attendance">
-                    <a href="https://lms-teacher.sokrates.xyz/auth/login" nbButton
-                       size="small"
-                       status="info">Do Quiz</a>
+                    <button (click)="onClickDoQuiz()" nbButton
+                            size="small"
+                            status="info">
+                      Do Quiz
+                    </button>
                   </ng-container>
                 </td>
                 <td *ngIf="profile.roles.includes('SUPERADMIN')">
@@ -55,12 +58,16 @@
                     <button (click)="onClickQrCode(schedule);" nbButton
                             size="small"
                             class="mr-3"
-                            status="success">QR Code</button>
+                            status="success">
+                      QR Code
+                    </button>
                   </ng-container>
                   <ng-container>
-                    <a href="https://lms-teacher.sokrates.xyz/auth/login" nbButton
-                       size="small"
-                       status="info">Do Quiz</a>
+                    <button (click)="onClickDoQuiz()" nbButton
+                            size="small"
+                            status="info">
+                      Do Quiz
+                    </button>
                   </ng-container>
                 </td>
               </tr>
