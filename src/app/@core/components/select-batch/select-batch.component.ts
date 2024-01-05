@@ -117,22 +117,31 @@ export class SelectBatchComponent implements OnInit, OnChanges {
 
   onChangeBatch(item): void {
     if (this.quotaReached === true) {
-      swal.fire({
-        title: 'Batch is Full',
-        text: 'Please Select Another Batch',
-        icon: 'warning',
-        confirmButtonColor: '#3085d6',
-        confirmButtonText: 'OK',
-      });
+      if (item.batch_full === true) {
+        swal.fire({
+          title: 'Batch is Full',
+          text: 'Please Select Another Batch',
+          icon: 'warning',
+          confirmButtonColor: '#3085d6',
+          confirmButtonText: 'OK',
+        });
+      } else {
+        if (!item) {
+          this.item = null;
+          this.batchChanged.emit(null);
+          return;
+        }
+        this.batchChanged.emit(item);
+      }
     } else {
       if (!item) {
         this.item = null;
         this.batchChanged.emit(null);
         return;
       }
+
       this.batchChanged.emit(item);
     }
-
   }
 
   ngOnChanges(changes: SimpleChanges): void {
