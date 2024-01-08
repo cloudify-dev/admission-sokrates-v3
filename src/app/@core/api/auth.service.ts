@@ -307,6 +307,16 @@ export class AuthService {
     return this.http.post<any>(url, data);
   }
 
+  verifyMFA(token: number, tokenType: string, username: string, fqdn: string): Observable<any> {
+    const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/login-admission/customer/auth/login-direct`);
+    return this.http.post<any>(url, {
+      token: token,
+      token_type: tokenType,
+      username: username,
+      client_url: fqdn,
+    });
+  }
+
   registerPpdb(data: any): Observable<any> {
     const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/register/ppdb`);
     return this.http.post<any>(url, data);
