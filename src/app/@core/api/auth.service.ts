@@ -313,7 +313,7 @@ export class AuthService {
       token: token,
       token_type: tokenType,
       username: username,
-      client_url: tenantUuid,
+      client_url: fqdn,
     });
   }
 
