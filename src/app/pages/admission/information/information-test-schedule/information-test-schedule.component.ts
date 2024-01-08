@@ -183,8 +183,8 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
     // console.log('lmsTeacherProduct', lmsTeacherProduct);
     // console.log('token', token);
 
-    const url = `${lmsTeacherProduct.url}?token=${token}`;
-    // const url = `http://localhost:50725/auth/login?token=${token}`;
+    const url = `${lmsTeacherProduct.url}/auth/login?token=${token}`;
+    // const url = `http://localhost:58908/auth/login?token=${token}`;
     window.open(url, '_blank');
   }
 }
