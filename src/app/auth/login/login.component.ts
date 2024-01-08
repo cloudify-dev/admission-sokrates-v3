@@ -11,7 +11,7 @@ import {AcademicService} from '../../@core/api/academic.service';
 import {AdmissionService} from '../../@core/api/admission.service';
 import {NbDialogService, NbToastrService} from '@nebular/theme';
 import swal from 'sweetalert2';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import {NgbModal, NgbModalRef} from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'skr-login',
@@ -22,6 +22,9 @@ import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 export class LoginComponent implements OnInit, OnDestroy {
 
   @ViewChild('accountBlocked') modalPreview;
+
+  @ViewChild('templateVerifyMFA', {static: true}) public modalTemplateVerifyMFA: NgbModalRef;
+
 
   logoUrl = 'https://files.sokrates.co.id/sokrates.png';
 
@@ -89,6 +92,10 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   modalRef = null;
   registerPPDB: string;
+
+  token;
+  mfa;
+  username;
 
   constructor(
     private ref: ChangeDetectorRef,
@@ -256,14 +263,29 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.authService.login(data)
       .subscribe(res => {
         if (res.status) {
-          const user = res.data.user;
-          if (this.hostname.tenant_uuid !== user.tenant_uuid) {
-            this.pageLogin.message = 'User Not Authorized !';
-            this.formLogin.markAsUntouched();
-          } else if (user.blocked === true) {
-            this.accountBlockedPopUp();
+          if (res.data.mfa && res.data.mfa !== 'none') {
+            this.mfa = res.data.mfa;
+            res.data.mfaa = res.data.mfa.toUpperCase();
+            this.modal.open(this.modalTemplateVerifyMFA, {
+              ariaLabelledBy: 'modal-basic-title',
+              keyboard: false,
+              backdrop: 'static',
+              size: 'lg',
+            }).result.then((result) => {
+              // this.closeResult = `Closed with: ${result}`;
+            }, (reason) => {
+              // this.closeResult = `Dismissed ${this.getDismissReason(reason)}`;
+            });
           } else {
-            this.getTenantProducts(res.data);
+            const user = res.data.user;
+            if (this.hostname.tenant_uuid !== user.tenant_uuid) {
+              this.pageLogin.message = 'User Not Authorized !';
+              this.formLogin.markAsUntouched();
+            } else if (user.blocked === true) {
+              this.accountBlockedPopUp();
+            } else {
+              this.getTenantProducts(res.data);
+            }
           }
         } else {
           this.pageLogin.message = res.message;
@@ -518,4 +540,35 @@ export class LoginComponent implements OnInit, OnDestroy {
           this.ref.detectChanges();
         });
   }
+
+  onVerifySecret() {
+    this.authService.verifyMFA(this.token, this.mfa, this.username, this.hostname.fqdn)
+      .subscribe(res => {
+        if (res.status) {
+          const user = res.data.user;
+          if (this.hostname.tenant_uuid !== user.tenant_uuid) {
+            this.pageLogin.message = 'User Not Authorized !';
+            this.formLogin.markAsUntouched();
+          } else if (user.blocked === true) {
+            this.accountBlockedPopUp();
+          } else {
+            this.getTenantProducts(res.data);
+          }
+        } else {
+          this.pageLogin.message = res.message;
+
+          this.formLogin.markAsUntouched();
+          this.captchaRefresh();
+        }
+        this.loading.login = false;
+        this.ref.detectChanges();
+      }, err => {
+        this.loading.login = false;
+        this.ref.detectChanges();
+
+        this.formLogin.markAsUntouched();
+        this.captchaRefresh();
+      });
+  }
+
 }
