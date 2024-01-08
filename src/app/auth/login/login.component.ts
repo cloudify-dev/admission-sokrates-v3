@@ -89,6 +89,7 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   modalRef = null;
   registerPPDB: string;
+  interval: any;
 
   constructor(
     private ref: ChangeDetectorRef,
@@ -111,6 +112,11 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     this.configService.initTheme();
     this.hostnameLookup();
+
+    this.captchaRefresh();
+    this.interval = setInterval(() => {
+      this.captchaRefresh();
+    }, 120000);
 
     this.subscription.loading_full = this.authService.loadingFull
       .subscribe(res => {
