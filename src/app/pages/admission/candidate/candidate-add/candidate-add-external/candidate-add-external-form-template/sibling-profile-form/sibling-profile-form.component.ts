@@ -196,13 +196,11 @@ export class SiblingProfileFormComponent implements OnInit {
         .subscribe(res => {
           if (res.status) {
             this.toastr.success('Success Add New External Candidate', 'Success');
-            let path = '';
             if (this.profile.roles.includes('SUPERADMIN')) {
-              path = `/pages/admission/candidate/information/${res.data.candidates[0].candidate_id}/profile`;
+              this.router.navigate([`../candidate/information/${res.data.candidates[0].candidate_id}/profile`], {relativeTo: this.route});
             } else {
-              path = '/pages/admission/information/profile';
+              this.router.navigate(['../information/profile'], {relativeTo: this.route});
             }
-            this.router.navigate([path], {relativeTo: this.route});
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
