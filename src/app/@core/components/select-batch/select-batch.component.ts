@@ -11,6 +11,7 @@ import {AdmissionService} from '../../api/admission.service';
 import {NbToastrService} from '@nebular/theme';
 import {code} from '../../data/code';
 import swal from 'sweetalert2';
+import {timer} from 'rxjs';
 
 @Component({
   selector: 'skr-select-batch',
@@ -50,6 +51,9 @@ export class SelectBatchComponent implements OnInit, OnChanges {
   @Input()
   quotaReached = false;
 
+  @Input()
+  setTimer = 0;
+
   @Output()
   batchChanged = new EventEmitter();
 
@@ -68,7 +72,11 @@ export class SelectBatchComponent implements OnInit, OnChanges {
   ) { }
 
   ngOnInit(): void {
-    this.getBatches();
+    this.setTimer = +this.setTimer * 1000;
+
+    timer(+this.setTimer).subscribe(() => {
+      this.getBatches();
+    });
   }
 
   getBatches(): void {

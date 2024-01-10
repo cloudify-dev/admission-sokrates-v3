@@ -8,6 +8,7 @@ import {
 import {code} from '../../data/code';
 import {AdmissionService} from '../../api/admission.service';
 import {NbToastrService} from '@nebular/theme';
+import {timer} from 'rxjs';
 
 @Component({
   selector: 'skr-select-school-level-relation-authless',
@@ -19,6 +20,7 @@ export class SelectSchoolLevelRelationAuthlessComponent implements OnInit, OnCha
 
   @Input() schoolLevelId = null;
   @Input() schoolLocationId = null;
+  @Input() setTimer = 0;
 
   @Output() schoolLevelRelationChanged = new EventEmitter();
 
@@ -42,7 +44,11 @@ export class SelectSchoolLevelRelationAuthlessComponent implements OnInit, OnCha
   ) { }
 
   ngOnInit(): void {
-    this.getSchoolLocations();
+    this.setTimer = +this.setTimer * 1000;
+
+    timer(+this.setTimer).subscribe(() => {
+      this.getSchoolLocations();
+    });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
