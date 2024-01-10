@@ -308,7 +308,7 @@ export class AuthService {
   }
 
   verifyMFA(token: number, tokenType: string, username: string, fqdn: string): Observable<any> {
-    const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/login-admission/customer/auth/login-direct`);
+    const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/authless/verify-mfa`);
     return this.http.post<any>(url, {
       token: token,
       token_type: tokenType,
