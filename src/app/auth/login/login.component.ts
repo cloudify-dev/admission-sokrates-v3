@@ -258,6 +258,8 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     this.loading.login = true;
 
+    this.username = this.formLogin.get('username').value;
+
     const data = {
       username: this.formLogin.get('username').value,
       password: this.formLogin.get('password').value,
@@ -270,8 +272,8 @@ export class LoginComponent implements OnInit, OnDestroy {
       .subscribe(res => {
         if (res.status) {
           if (res.data.mfa && res.data.mfa !== 'none') {
+            res.data.mfa = res.data.mfa.toUpperCase();
             this.mfa = res.data.mfa;
-            res.data.mfaa = res.data.mfa.toUpperCase();
             this.modal.open(this.modalTemplateVerifyMFA, {
               ariaLabelledBy: 'modal-basic-title',
               keyboard: false,
