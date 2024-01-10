@@ -550,11 +550,14 @@ export class LoginComponent implements OnInit, OnDestroy {
           const user = res.result.data.user;
           if (this.hostname.tenant_uuid !== user.tenant_uuid) {
             this.pageLogin.message = 'User Not Authorized !';
+            this.modal.dismissAll();
             this.formLogin.markAsUntouched();
           } else if (user.blocked === true) {
             this.accountBlockedPopUp();
+            this.modal.dismissAll();
           } else {
             this.getTenantProducts(res.result.data);
+            this.modal.dismissAll();
           }
         } else {
           this.pageLogin.message = res.message;
