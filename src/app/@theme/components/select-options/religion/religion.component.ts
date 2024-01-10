@@ -13,6 +13,7 @@ import {NbSelectComponent, NbToastrService} from '@nebular/theme';
 import {AdmissionService} from '../../../../@core/api/admission.service';
 import {code} from '../../../../@core/data/code';
 import {ConfigService} from '../../../../@core/utils/config.service';
+import {timer} from 'rxjs';
 
 @Component({
   selector: 'skr-select-religion',
@@ -50,6 +51,9 @@ export class ReligionComponent implements OnInit, OnChanges {
   @Input()
   usingLocalStorage = true;
 
+  @Input()
+  setTimer = 0;
+
   @Output()
   religionChanged = new EventEmitter();
 
@@ -67,7 +71,11 @@ export class ReligionComponent implements OnInit, OnChanges {
   }
 
   ngOnInit(): void {
-    this.getReligion();
+    this.setTimer = +this.setTimer * 1000;
+
+    timer(+this.setTimer).subscribe(() => {
+      this.getReligion();
+    });
   }
 
   onChangeSelected() {

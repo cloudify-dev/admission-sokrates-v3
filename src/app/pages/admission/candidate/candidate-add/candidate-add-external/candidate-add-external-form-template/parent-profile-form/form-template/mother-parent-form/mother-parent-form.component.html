@@ -116,6 +116,7 @@
         </div>
         <skr-select-religion
           (religionChanged)="onChangeReligion($event)"
+          [setTimer]="primaryContact === 'Mother' ? 0 : 0.5"
           [placeholder]="'other.menu_admission.candidate.add.external.parent_profile.select_religion' | translate">
         </skr-select-religion>
       </div>
@@ -174,6 +175,7 @@
         </div>
         <skr-select-nationality
           (nationalityChanged)="onChangeNationality($event)"
+          [setTimer]="primaryContact === 'Mother' ? 0 : 0.5"
           [nationality_id]="motherForm.controls['nationality_id'].value"
           [placeholder]="'other.menu_admission.candidate.add.external.parent_profile.select_nationality' | translate">
         </skr-select-nationality>
