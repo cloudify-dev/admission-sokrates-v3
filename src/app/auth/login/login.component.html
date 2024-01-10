@@ -511,14 +511,14 @@
 
 <ng-template #templateVerifyMFA let-modal let-close="close">
   <div class="modal-header">
-    <h5 class="modal-title">Enter Your {{this.auth.mfa}}</h5>
+    <h5 class="modal-title">Enter Your {{this.mfa}}</h5>
   </div>
 
   <ng-container>
     <div class="modal-body">
       <div class="row">
         <div class="col-md-5 form-group">
-          <label>{{ 'ENTER YOUR OTP CODE' | translate }}
+          <label>{{ 'ENTER YOUR OTP CODE'}}
           </label>
           <input [(ngModel)]="token" class="form-control"
                  type="text">
@@ -527,6 +527,9 @@
     </div>
   </ng-container>
   <div class="modal-footer">
-    <button (click)="onVerifySecret()" class="btn button-sokrates btn-green" type="button">LOGIN</button>
+    <button (click)="onVerifySecret()" nbButton status="primary"
+            type="button">
+      LOGIN
+    </button>
   </div>
 </ng-template>
