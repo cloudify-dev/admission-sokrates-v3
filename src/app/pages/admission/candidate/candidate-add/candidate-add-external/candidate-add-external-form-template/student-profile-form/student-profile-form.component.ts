@@ -99,6 +99,7 @@ export class StudentProfileFormComponent implements OnInit {
   enableSiblingForm = false;
   profile = null;
   candidateId = null;
+  delayTime = 0;
 
   constructor(
     private academicService: AcademicService,
@@ -180,6 +181,14 @@ export class StudentProfileFormComponent implements OnInit {
         this.onPushStudent();
       }
     }
+
+    this.onGetStudent().controls.forEach((student: FormGroup) => {
+      // set dulu baru ditambah supaya anak index pertama itu jadi diset 0
+      student.get('timer').setValue(+this.delayTime);
+      this.delayTime += 0.5;
+    });
+
+    this.delayTime = 0;
   }
 
   onNewStudent(student: any = null): FormGroup {
@@ -224,6 +233,7 @@ export class StudentProfileFormComponent implements OnInit {
 
       'date_of_birth_label': new FormControl(student ? moment(new Date(student.date_of_birth)).format('MMM, DD YYYY') : null, Validators.required),
       'passport_expiry_date_label': new FormControl(student ? moment(new Date(student.passport_expiry_date)).format('MMM, DD YYYY') : null),
+      'timer': new FormControl(0),
     });
   }
 

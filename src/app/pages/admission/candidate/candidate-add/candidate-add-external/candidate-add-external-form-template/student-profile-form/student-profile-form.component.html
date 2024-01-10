@@ -29,6 +29,7 @@
 
               <skr-select-school-level-relation-authless
                 (schoolLevelRelationChanged)="onChangeSchoolLevelAndLocation(studentIdx, $event)"
+                [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
                 [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
                 [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value">
 
@@ -45,6 +46,7 @@
 
             <div class="form-group">
               <skr-select-batch
+                [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
                 [batchId]="onGetStudent().at(studentIdx).get('batch_id').value"
                 (batchChanged)="onChangeBatch($event, studentIdx)"
                 [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
@@ -74,6 +76,7 @@
               </div>
 
               <skr-select-year-level-filtered
+                [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
                 (yearLevelChanged)="onChangeYearLevel(studentIdx, $event)"
                 [isDisabled]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value == null  &&
                                   onGetStudent().at(studentIdx).get('enroll_school_location_id').value == null"
@@ -261,6 +264,7 @@
               </div>
               <skr-select-religion
                 (religionChanged)="onChangeReligion($event, studentIdx)"
+                [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
                 [placeholder]="'other.menu_admission.candidate.add.external.parent_profile.select_religion' | translate">
               </skr-select-religion>
               <ng-container *ngIf="onGetStudent().at(studentIdx).get('religion_id').touched
@@ -283,6 +287,7 @@
               </div>
               <skr-select-nationality
                 (nationalityChanged)="onChangeNationality($event, studentIdx)"
+                [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
                 [nationality_id]="onGetStudent().at(studentIdx).get('nationality_id').value">
               </skr-select-nationality>
             </div>
