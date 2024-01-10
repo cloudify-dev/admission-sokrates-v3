@@ -554,7 +554,7 @@ export class LoginComponent implements OnInit, OnDestroy {
           } else if (user.blocked === true) {
             this.accountBlockedPopUp();
           } else {
-            this.getTenantProducts(res.data);
+            this.getTenantProducts(res.result.data);
           }
         } else {
           this.pageLogin.message = res.message;
