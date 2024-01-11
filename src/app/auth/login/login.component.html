@@ -362,15 +362,10 @@
                                    class="form-text text-danger">
                               Please confirm your password!
                             </small>
-
-                            <small *ngIf="formRegister.get('confirm_password').errors['minlength']"
-                                   class="form-text text-danger">
-                              Confirm Password Minimum Length is 7 Characters
-                            </small>
                           </ng-container>
 
                           <ng-container
-                            *ngIf="!formRegister.get('confirm_password')?.errors?.minlength && formRegister.get('confirm_password').value !== formRegister.get('password').value && formRegister.get('confirm_password').touched">
+                            *ngIf="!formRegister.get('confirm_password')?.errors?.required &&  formRegister.get('confirm_password').value !== formRegister.get('password').value && formRegister.get('confirm_password').touched">
                             <small
                               *ngIf="formRegister.get('confirm_password').value !== formRegister.get('password').value"
                               class="form-text text-danger">
@@ -431,28 +426,40 @@
                         </div>
 
                         <div class="col-12 form-control-group mt-3">
-                          <input aria-describedby="captchaHelp"
-                                 class="form-control" formControlName="captcha" fullWidth
+                          <label class="d-none" for="captcha">Captcha</label>
+                          <input [autocomplete]="'off'"
+                                 [ngClass]="{ 'is-invalid': formRegister.get('captcha').invalid && this.formRegister.get('captcha').touched }"
+                                 aria-describedby="captchaHelp" class="form-control" formControlName="captcha"
+                                 fullWidth
+                                 id="captcha"
                                  nbInput
                                  placeholder="Enter Captcha"
                                  shape="rectangle"
+                                 tabindex="3"
                                  pattern="^[a-zA-Z0-9]{4}$">
 
                           <ng-container *ngIf="this.formRegister.get('captcha').untouched">
-                            <small class="form-text text-muted">Please type the CAPTCHA what you see above</small>
+                            <small class="form-text text-muted" id="captchaHelp">Please type the CAPTCHA what you see
+                              above.</small>
                           </ng-container>
 
                           <ng-container
                             *ngIf="formRegister.get('captcha').invalid && this.formRegister.get('captcha').touched">
-                            <small *ngIf="formRegister.get('captcha').errors.required"
-                                   class="form-text invalid-feedback">
+                            <small *ngIf="formRegister.get('captcha').errors.required" class="form-text invalid-feedback">
                               Captcha is required
                             </small>
                           </ng-container>
                         </div>
                       </div>
                     </div>
-                    <div [ngClass]="(formRegister.untouched) ? 'mt-3' : 'mt-5'" class="col-12 align-self-end">
+
+                    <ng-container *ngIf="!!pageRegister.message && formRegister.untouched">
+                      <div class="col-12 mt-3 align-self-end">
+                        <div class="alert alert-danger text-center" role="alert">{{ pageRegister.message }}</div>
+                      </div>
+                    </ng-container>
+
+                    <div [ngClass]="(!!pageRegister.message && formRegister.untouched) ? 'mt-3' : 'mt-5'" class="col-12 align-self-end">
                       <div class="row">
                         <div class="col-md-12">
                           <button (click)="onSubmitRegister()" [disabled]="loading.register || formRegister.invalid"
