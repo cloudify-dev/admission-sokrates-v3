@@ -66,6 +66,11 @@ export class LoginComponent implements OnInit, OnDestroy {
     password_shown: false,
   };
 
+  pageRegister = {
+    message: null,
+    password_shown: false,
+  };
+
   formLogin: FormGroup;
   formRegister: FormGroup;
 
@@ -227,6 +232,9 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     this.formLogin.get('captcha').reset(null);
     this.formLogin.get('captcha').markAsUntouched();
+
+    this.formRegister.get('captcha').reset(null);
+    this.formRegister.get('captcha').markAsUntouched();
 
     this.authService.captcha()
       .subscribe(res => {
@@ -515,6 +523,7 @@ export class LoginComponent implements OnInit, OnDestroy {
           key: this.captcha.key,
           tenant_uuid: this.hostname.tenant_uuid,
           ...this.formRegister.value,
+          captcha: this.formRegister.get('captcha').value.toUpperCase(),
         })
         .subscribe(async res => {
           if (res.status) {
@@ -538,14 +547,22 @@ export class LoginComponent implements OnInit, OnDestroy {
               }
             });
           } else {
-            this.toastr.danger(res.message, code.error.error);
+            this.pageRegister.message = res.message;
+
+            // this.toastr.danger(res.message, code.error.error);
+            this.formRegister.markAsUntouched();
+            this.captchaRefresh();
           }
+
           this.loading.register = false;
           this.ref.detectChanges();
         }, err => {
           this.toastr.danger(code.error.internal_server_error, code.error.error);
           this.loading.register = false;
           this.ref.detectChanges();
+
+          this.formRegister.markAsUntouched();
+          this.captchaRefresh();
         });
   }
 
