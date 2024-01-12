@@ -84,6 +84,10 @@ export class SelectBatchComponent implements OnInit, OnChanges {
       return;
     }
 
+    if (this.subscriber) {
+      this.subscriber.unsubscribe();
+    }
+
     this.loading = true;
     this.subscriber =
       this

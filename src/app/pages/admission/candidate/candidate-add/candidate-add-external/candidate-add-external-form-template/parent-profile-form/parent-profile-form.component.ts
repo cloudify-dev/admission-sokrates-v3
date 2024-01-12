@@ -182,6 +182,8 @@ export class ParentProfileFormComponent implements OnInit {
     } else if (step === 'mother') {
     } else if (step === 'guardian') {
     }
+
+    this.scrollToTop();
     this.stepper.previous();
   }
 

@@ -1,6 +1,7 @@
 <ng-select (change)="onChangeSchoolLevelAndLocation($event)"
            [(ngModel)]="items.school"
            [items]="items.schools"
+           [loading]="loading.schools"
            bindLabel="school_short_address"
            groupBy="school_name"
            placeholder="Select School Level">

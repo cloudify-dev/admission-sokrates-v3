@@ -53,6 +53,7 @@
                 [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
                 [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
                 [status]="'External'"
+                [isDisabled]="!onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
                 [quotaReached]="true">
               </skr-select-batch>
 
@@ -641,6 +642,12 @@
                      nbInput
                      placeholder="{{'other.menu_admission.candidate.add.external.parent_profile.input_home_phone_number' | translate}}"
                      type="text">
+
+              <ng-container *ngIf="onGetStudent().at(studentIdx).get('phone_number').invalid && this.onGetStudent().at(studentIdx).get('phone_number').touched">
+                <small *ngIf="onGetStudent().at(studentIdx).get('phone_number').errors['pattern']" class="form-text text-danger">
+                  Phone Number is invalid!
+                </small>
+              </ng-container>
             </div>
 
             <div class="form-group">
@@ -658,6 +665,12 @@
                      nbInput
                      placeholder="{{'other.menu_admission.candidate.add.external.parent_profile.input_cellular_number' | translate}}"
                      type="text">
+
+              <ng-container *ngIf="onGetStudent().at(studentIdx).get('cellular_number').invalid && this.onGetStudent().at(studentIdx).get('cellular_number').touched">
+                <small *ngIf="onGetStudent().at(studentIdx).get('cellular_number').errors['pattern']" class="form-text text-danger">
+                  Phone Number is invalid!
+                </small>
+              </ng-container>
             </div>
 
             <div class="form-group mt-5">

@@ -194,6 +194,16 @@ export class CandidateAddExternalComponent implements OnInit {
     });
   }
 
+  private scrollToTop(): void {
+    const element = document.getElementById('formContainer');
+    setTimeout(function () {
+      element.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    }, 10);
+  }
+
   onClickNext(data, step): void {
     if (step === 'parent_profile') {
       this.registrationForm.get('parent_profile').patchValue(data);
@@ -202,6 +212,8 @@ export class CandidateAddExternalComponent implements OnInit {
     } else if (step === 'sibling_profile') {
       this.registrationForm.get('sibling_profile').patchValue(data);
     }
+
+    this.scrollToTop();
     this.stepper.next();
   }
 
@@ -210,6 +222,8 @@ export class CandidateAddExternalComponent implements OnInit {
     } else if (step === 'student_profile') {
     } else if (step === 'sibling_profile') {
     }
+
+    this.scrollToTop();
     this.stepper.previous();
   }
 

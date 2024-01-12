@@ -84,7 +84,7 @@ export class SelectSchoolLevelRelationAuthlessComponent implements OnInit, OnCha
             if (this.schoolLevelId && this.schoolLocationId) {
               const schoolLocations = [];
               this.items.schools.forEach(school => {
-                schoolLocations.push(...school.school_locations);
+                schoolLocations.push(school);
               });
               this.items.school = schoolLocations.find(school =>
                 +school.school_level_id === +this.schoolLevelId
@@ -93,6 +93,7 @@ export class SelectSchoolLevelRelationAuthlessComponent implements OnInit, OnCha
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
+
           this.loading.schools = false;
           this.ref.detectChanges();
         }, err => {
@@ -101,5 +102,4 @@ export class SelectSchoolLevelRelationAuthlessComponent implements OnInit, OnCha
           this.ref.detectChanges();
         });
   }
-
 }
