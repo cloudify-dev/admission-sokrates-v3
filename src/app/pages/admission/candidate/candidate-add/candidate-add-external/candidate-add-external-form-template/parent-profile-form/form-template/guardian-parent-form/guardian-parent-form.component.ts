@@ -7,7 +7,7 @@ import {
   Input,
   ChangeDetectorRef,
 } from '@angular/core';
-import {FormBuilder, FormControl, FormGroup} from '@angular/forms';
+import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
 import {ActivatedRoute, Router} from '@angular/router';
 import {NbToastrService} from '@nebular/theme';
 import * as moment from 'moment';
@@ -80,7 +80,7 @@ export class GuardianParentFormComponent implements OnInit {
   initForm(): void {
     this.guardianForm = new FormGroup({
       parent_name: new FormControl( null),
-      cellular_number: new FormControl(null),
+      cellular_number: new FormControl(null, [Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/)]),
       address: new FormControl(null),
       religion_id: new FormControl(null),
       place_of_birth: new FormControl(null),
@@ -92,7 +92,7 @@ export class GuardianParentFormComponent implements OnInit {
       kitas_number: new FormControl(null),
       kitas_expiry_date: new FormControl(null),
       education: new FormControl(null),
-      phone_number: new FormControl(null),
+      phone_number: new FormControl(null, [Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/)]),
       neighbourhood_number: new FormControl(null),
       hamlet_number: new FormControl(null),
       urban_village: new FormControl(null),

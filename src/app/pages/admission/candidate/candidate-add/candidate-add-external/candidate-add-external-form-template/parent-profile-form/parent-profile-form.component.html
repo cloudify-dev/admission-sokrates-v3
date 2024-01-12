@@ -1,4 +1,4 @@
-<form [formGroup]="parentProfileForm">
+<form [formGroup]="parentProfileForm" id="parentFormContainer">
   <skr-alert-introduce-sokrates-next menu="Admission External Candidate Parent Profile"></skr-alert-introduce-sokrates-next>
 
   <nb-alert *ngIf="error"
@@ -42,7 +42,6 @@
           </nb-step>
         </nb-stepper>
       </nb-card-body>
-
 
       <nb-card-body *ngIf="primaryContact === 'Mother'">
         <nb-stepper

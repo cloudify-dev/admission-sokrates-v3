@@ -16,6 +16,7 @@ import {code} from '../../../../@core/data/code';
 
 import {ConfigService} from '../../../../@core/utils/config.service';
 import {AuthService} from '../../../../@core/api/auth.service';
+import {timer} from 'rxjs';
 
 
 @Component({
@@ -80,6 +81,9 @@ export class YearLevelFilteredComponent implements OnInit, OnChanges {
   @Input()
   usingLocalStorage = true;
 
+  @Input()
+  setTimer = 0;
+
   @Output()
   yearLevelChanged = new EventEmitter();
 
@@ -97,7 +101,11 @@ export class YearLevelFilteredComponent implements OnInit, OnChanges {
   }
 
   ngOnInit(): void {
-    this.getFilteredYearLevels();
+    this.setTimer = +this.setTimer * 1000;
+
+    timer(+this.setTimer).subscribe(() => {
+      this.getFilteredYearLevels();
+    });
   }
 
   onChangeSelected() {
