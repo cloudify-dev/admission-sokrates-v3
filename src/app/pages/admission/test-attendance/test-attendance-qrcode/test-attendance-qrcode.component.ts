@@ -118,7 +118,7 @@ export class TestAttendanceQrcodeComponent implements OnInit, AfterViewInit {
 
         // schedule_participant_id#schedule_criteria_id#criteria_id#schedule_id
         const codes = value.split('#');
-        if (codes.length !== 4) {
+        if (codes.length !== 6) {
             return null;
         }
 
@@ -128,7 +128,9 @@ export class TestAttendanceQrcodeComponent implements OnInit, AfterViewInit {
             schedule_participant_id: +codes[0],
             schedule_criteria_id: +codes[1],
             current_date: new Date(),
-            date: new Date(codes[3]),
+            schedule_id: codes[3],
+            start_date: new Date(codes[4]),
+            end_date: new Date(codes[5]),
         };
 
         this.loading = true;
