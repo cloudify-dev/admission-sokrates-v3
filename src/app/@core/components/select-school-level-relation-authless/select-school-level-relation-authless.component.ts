@@ -76,10 +76,8 @@ export class SelectSchoolLevelRelationAuthlessComponent implements OnInit, OnCha
           if (res.status) {
             this.items.schools = res.data;
             if (this.schoolLevelId && this.schoolLocationId) {
-              const schoolLocations = [];
-              this.items.schools.forEach(school => {
-                schoolLocations.push(...school.school_locations);
-              });
+              const schoolLocations = this.items.schools;
+
               this.items.school = schoolLocations.find(school =>
                 +school.school_level_id === +this.schoolLevelId
                 && +school.school_location_id === +this.schoolLocationId);
