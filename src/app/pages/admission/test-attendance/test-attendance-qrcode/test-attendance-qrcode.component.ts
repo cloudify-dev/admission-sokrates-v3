@@ -116,7 +116,7 @@ export class TestAttendanceQrcodeComponent implements OnInit, AfterViewInit {
             this.subscription.scan.unsubscribe();
         }
 
-        // schedule_participant_id#schedule_criteria_id#criteria_id#schedule_id
+        // schedule_participant_id#schedule_criteria_id#criteria_id#schedule_id#start_date#end_date
         const codes = value.split('#');
         if (codes.length !== 6) {
             return null;
