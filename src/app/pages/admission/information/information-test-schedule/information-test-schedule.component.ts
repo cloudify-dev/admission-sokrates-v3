@@ -93,6 +93,10 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
           if (res.status) {
             this.data = res.data;
             this.schedules = this.data ? this.data.schedules : [];
+            this.schedules.forEach(function(part, index) {
+              part.start_time = new Date(part.start_date).toLocaleTimeString('it-IT') ;
+              part.end_time = new Date(part.end_date).toLocaleTimeString('it-IT') ;
+            }, this.schedules);
           } else {
             this.error = res.message;
             this.toastr.danger(this.error, code.error.error);
