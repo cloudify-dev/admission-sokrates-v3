@@ -113,5 +113,4 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
       centered: true,
     });
   }
-
 }
