@@ -119,6 +119,7 @@ export class StudentProfileFormComponent implements OnInit {
     this.enableSiblingForm = this.authService.userPermission[PERMISSION_ADMISSION_REGISTRATION_SIBLING];
     this.initStudentForm();
     this.initParamForm();
+    this.onPushStudent();
     this.initTotalStudent();
     this.me();
   }
@@ -176,7 +177,7 @@ export class StudentProfileFormComponent implements OnInit {
 
   initTotalStudent(): void {
     if (this.totalChildren !== null) {
-      for (let idx = 0; idx < this.totalChildren; idx++) {
+      for (let idx = 0; idx < this.totalChildren - 1; idx++) {
         this.onPushStudent();
       }
     }
