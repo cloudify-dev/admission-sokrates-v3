@@ -55,6 +55,7 @@ export class TestScoreInputComponent implements OnInit {
   scores = [];
   batchData = [];
   percentage = 0;
+  disabled = false;
   acceptedCount = 0;
 
   constructor(
@@ -106,18 +107,25 @@ export class TestScoreInputComponent implements OnInit {
   }
 
   onChangeResult(item, candidateIndex): void {
+    const previousValue = this.rows[candidateIndex].test_result;
+
     this.rows[candidateIndex].test_result = item ? item.value : null;
 
-    if (item && item.value === true) {
-      this.acceptedCount++;
+    const afterValue = this.rows[candidateIndex].test_result;
+
+    if ((previousValue === false && afterValue === null) || (previousValue === null && afterValue === false)) {
+      return;
     } else {
-      if (this.acceptedCount > 0) {
-        this.acceptedCount--;
+      if (item && item.value === true) {
+        this.acceptedCount++;
+      } else {
+        if (this.acceptedCount > 0) {
+          this.acceptedCount--;
+        }
       }
+
+      this.percentage = (this.acceptedCount / this.batchData[0].max_accepted) * 100;
     }
-
-    this.percentage = (this.acceptedCount / this.batchData[0].max_accepted) * 100;
-
   }
 
   getParticipants(): void {
