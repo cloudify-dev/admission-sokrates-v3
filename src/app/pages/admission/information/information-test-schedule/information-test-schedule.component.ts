@@ -93,6 +93,10 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
           if (res.status) {
             this.data = res.data;
             this.schedules = this.data ? this.data.schedules : [];
+            this.schedules.forEach(function(part, index) {
+              part.start_time = new Date(part.start_date).toLocaleTimeString('it-IT') ;
+              part.end_time = new Date(part.end_date).toLocaleTimeString('it-IT') ;
+            }, this.schedules);
           } else {
             this.error = res.message;
             this.toastr.danger(this.error, code.error.error);
@@ -108,10 +112,9 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
   }
 
   onClickQrCode(schedule: any): void {
-    this.code = `${schedule.schedule_participant_id}#${schedule.schedule_criteria_id}#${schedule.criteria_id}#${schedule.test_date}`;
+    this.code = `${schedule.schedule_participant_id}#${schedule.schedule_criteria_id}#${schedule.criteria_id}#${schedule.schedule_id}#${schedule.start_date}#${schedule.end_date}`;
     this.modalRef = this.modal.open(this.modalQrCode, {
       centered: true,
     });
   }
-
 }
