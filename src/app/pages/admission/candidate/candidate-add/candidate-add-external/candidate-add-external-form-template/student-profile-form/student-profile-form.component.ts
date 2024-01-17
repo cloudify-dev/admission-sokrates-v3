@@ -98,6 +98,7 @@ export class StudentProfileFormComponent implements OnInit {
 
   enableSiblingForm = false;
   profile = null;
+  candidateProfile = null;
   candidateId = null;
 
   constructor(
@@ -120,10 +121,11 @@ export class StudentProfileFormComponent implements OnInit {
     this.initStudentForm();
     this.initParamForm();
     this.initTotalStudent();
+    this.candidateMe();
     this.me();
   }
 
-  me(): void {
+  candidateMe(): void {
     if (this.subscription.me) {
       this.subscription.me.unsubscribe();
     }
@@ -134,7 +136,7 @@ export class StudentProfileFormComponent implements OnInit {
         .candidateMe()
         .subscribe(res => {
           if (res.status) {
-            this.profile = res.data;
+            this.candidateProfile = res.data;
             this.patchValue();
           } else {
             this.toastr.danger(res.message, code.error.error);
@@ -146,13 +148,32 @@ export class StudentProfileFormComponent implements OnInit {
         });
   }
 
+  me(): void {
+    if (this.subscription.me) {
+      this.subscription.me.unsubscribe();
+    }
+
+    this.subscription.me =
+      this
+        .authService
+        .check()
+        .subscribe(res => {
+          if (res.status) {
+            this.profile = res.data;
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.ref.detectChanges();
+        });
+  }
+
   patchValue(): void {
     this.onGetStudent().at(0).patchValue({
-      batch_id: this.profile ? this.profile.candidate.batch_id : null,
-      candidate_name: this.profile ? this.profile.candidate.candidate_name : null,
-      phone_number: this.profile ? this.profile.candidate.phone_number : null,
-      enroll_school_level_id: this.profile ? this.profile.candidate.enroll_school_level_id : null,
-      enroll_school_location_id: this.profile ? this.profile.candidate.enroll_school_location_id : null,
+      batch_id: this.candidateProfile ? this.candidateProfile.candidate.batch_id : null,
+      candidate_name: this.candidateProfile ? this.candidateProfile.candidate.candidate_name : null,
+      phone_number: this.candidateProfile ? this.candidateProfile.candidate.phone_number : null,
+      enroll_school_level_id: this.candidateProfile ? this.candidateProfile.candidate.enroll_school_level_id : null,
+      enroll_school_location_id: this.candidateProfile ? this.candidateProfile.candidate.enroll_school_location_id : null,
     });
   }
 
