@@ -87,7 +87,7 @@ export class StudentProfileFormComponent implements OnInit {
 
   subscription = {
     submit: null,
-    me: null,
+    candidateMe: null,
   };
 
   error = null;
@@ -121,15 +121,15 @@ export class StudentProfileFormComponent implements OnInit {
     this.initParamForm();
     this.onPushStudent();
     this.initTotalStudent();
-    this.me();
+    this.candidateMe();
   }
 
-  me(): void {
-    if (this.subscription.me) {
-      this.subscription.me.unsubscribe();
+  candidateMe(): void {
+    if (this.subscription.candidateMe) {
+      this.subscription.candidateMe.unsubscribe();
     }
 
-    this.subscription.me =
+    this.subscription.candidateMe =
       this
         .admissionService
         .candidateMe()
