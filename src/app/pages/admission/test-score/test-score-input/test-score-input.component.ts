@@ -107,6 +107,13 @@ export class TestScoreInputComponent implements OnInit {
   }
 
   onChangeResult(item, candidateIndex): void {
+    if (typeof item === 'undefined') {
+      this.acceptedCount--;
+      this.percentage = (this.acceptedCount / this.batchData[0].max_accepted) * 100;
+      this.rows[candidateIndex].test_result = false;
+      return;
+    }
+
     const previousValue = this.rows[candidateIndex].test_result;
 
     this.rows[candidateIndex].test_result = item ? item.value : null;

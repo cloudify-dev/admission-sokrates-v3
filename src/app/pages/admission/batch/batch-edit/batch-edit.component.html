@@ -230,6 +230,7 @@
               <tr>
                 <th width="5%">
                   <nb-checkbox
+                    [disabled]="true"
                     (checkedChange)="onCheckAllStep($event)"
                     [checked]="allRegistrationStep"
                   >
@@ -254,6 +255,7 @@
                       <div>
                         <div class="col-md-12">
                           <nb-checkbox
+                            [disabled]="true"
                             (checkedChange)="onCheckStep($event, step)"
                             *ngIf="step.get('step_name').value !== 'Registration'"
                             formControlName="checked"></nb-checkbox>
@@ -302,6 +304,8 @@
                       <div>
                         <div class="col-md-12">
                           <input (change)="validateStepOrder(stepIndex)"
+                                 disabled
+                                 readonly="true"
                                  formControlName="step_order"
                                  fullWidth
                                  min="1"
