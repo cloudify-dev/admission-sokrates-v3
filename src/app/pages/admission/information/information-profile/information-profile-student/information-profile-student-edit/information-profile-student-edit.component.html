@@ -1,6 +1,7 @@
 <nb-alert *ngIf="error" [textContent]="error" status="danger"></nb-alert>
 <nb-card [nbSpinner]="loading.profile">
   <nb-card-body>
+    <pre>{{this.studentForm.value | json}}</pre>
     <div [formGroup]="studentForm" class="row">
       <div class="col-12 mb-2">
         <div class="form-group">
@@ -150,18 +151,6 @@
                    nbInput
                    placeholder="Input Email Address"
                    type="text">
-
-            <ng-container *ngIf="studentForm.controls['email'].touched && studentForm.controls['email'].invalid">
-              <small *ngIf="studentForm.controls['email'].errors['required']" class="form-text text-danger">
-                Email Address is Required
-              </small>
-            </ng-container>
-
-            <ng-container *ngIf="studentForm.controls['email'].touched && studentForm.controls['email'].invalid">
-              <small *ngIf="studentForm.controls['email'].errors['email']" class="form-text text-danger">
-                Invalid Email Format
-              </small>
-            </ng-container>
           </div>
         </div>
 
