@@ -109,12 +109,12 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
     });
 
     this.formEdit = new FormGroup({
-      free_relation_id: new FormControl({value: null, disabled: true}, Validators.required),
-      student_name: new FormControl({value: null, disabled: true}, Validators.required),
-      fee_name: new FormControl({value: null, disabled: true}, Validators.required),
+      fee_relation_id: new FormControl({value: null}, Validators.required),
+      student_name: new FormControl({value: null}, Validators.required),
+      fee_name: new FormControl({value: null}, Validators.required),
       total_fee: new FormControl(null, Validators.required),
-      total_payment: new FormControl({value: null, disabled: true}, Validators.required),
-      remaining_payment: new FormControl({value: null, disabled: true}, Validators.required),
+      total_payment: new FormControl({value: null}, Validators.required),
+      remaining_payment: new FormControl({value: null}, Validators.required),
     });
   }
 
@@ -179,12 +179,13 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
   }
 
   patchValue(): void {
+    console.log(this.row);
     this.formEdit.patchValue({
-      free_relation_id: this.row.free_relation_id,
+      fee_relation_id: this.row.fee_relation_id,
       student_name: this.row.candidate_name,
       fee_name: this.row.fee_name,
       total_fee: this.row.fee_amount,
-      total_payment: this.row.sum,
+      total_payment: this.row.final_payment_amount,
     });
   }
 
