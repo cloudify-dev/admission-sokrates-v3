@@ -46,6 +46,7 @@ export class BatchEditComponent implements OnInit {
   feeCategories = [];
   isAcceptedMaxWarning = false;
   batch = null;
+  isAllowedEditBatch = false;
 
 
   constructor(
@@ -188,6 +189,7 @@ export class BatchEditComponent implements OnInit {
           if (response.status) {
             this.batch = response.data;
             this.patchValue(this.batch);
+            this.isAllowedEditBatch = this.batch.allow_step_edit;
           } else {
             this.error = response.message;
             this.toastr.danger(response.message);
