@@ -109,6 +109,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
     });
 
     this.formEdit = new FormGroup({
+      school_fee_student_relation_id: new FormControl({value: null}, Validators.required),
       fee_relation_id: new FormControl({value: null}, Validators.required),
       student_name: new FormControl({value: null}, Validators.required),
       fee_name: new FormControl({value: null}, Validators.required),
@@ -180,6 +181,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
 
   patchValue(): void {
     this.formEdit.patchValue({
+      school_fee_student_relation_id: this.row.school_fee_student_relation_id,
       fee_relation_id: this.row.fee_relation_id,
       student_name: this.row.candidate_name,
       fee_name: this.row.fee_name,
