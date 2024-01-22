@@ -179,7 +179,6 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
   }
 
   patchValue(): void {
-    console.log(this.row);
     this.formEdit.patchValue({
       fee_relation_id: this.row.fee_relation_id,
       student_name: this.row.candidate_name,
