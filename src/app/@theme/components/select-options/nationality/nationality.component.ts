@@ -13,6 +13,7 @@ import {NbSelectComponent, NbToastrService} from '@nebular/theme';
 import {AdmissionService} from '../../../../@core/api/admission.service';
 import {code} from '../../../../@core/data/code';
 import {ConfigService} from '../../../../@core/utils/config.service';
+import {timer} from 'rxjs';
 
 @Component({
   selector: 'skr-select-nationality',
@@ -48,6 +49,12 @@ export class NationalityComponent implements OnInit, OnChanges {
   @Input()
   nationality_id = null;
 
+  @Input()
+  usingLocalStorage = true;
+
+  @Input()
+  setTimer = 0;
+
   @Output()
   nationalityChanged = new EventEmitter();
 
@@ -65,7 +72,11 @@ export class NationalityComponent implements OnInit, OnChanges {
   }
 
   ngOnInit(): void {
-    this.getNationality();
+    this.setTimer = +this.setTimer * 1000;
+
+    timer(+this.setTimer).subscribe(() => {
+      this.getNationality();
+    });
   }
 
   onChangeSelected() {
@@ -117,6 +128,10 @@ export class NationalityComponent implements OnInit, OnChanges {
   }
 
   onCheckLocalStorage() {
+    if (!this.localStorageName || !this.usingLocalStorage) {
+      return;
+    }
+
     const val = this.config.getConfig(this.localStorageName);
 
     if (!val) {

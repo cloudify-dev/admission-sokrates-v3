@@ -9,9 +9,10 @@ import {
 } from '@angular/core';
 import {NbStepperComponent, NbToastrService} from '@nebular/theme';
 import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
-import {ActivatedRoute, Router} from '@angular/router';
+import {ActivatedRoute, NavigationEnd, Router} from '@angular/router';
 import Swal from 'sweetalert2';
 import {TranslateService} from '@ngx-translate/core';
+import {filter} from 'rxjs/operators';
 
 
 @Component({
@@ -151,6 +152,16 @@ export class ParentProfileFormComponent implements OnInit {
     });
   }
 
+  private scrollToTop(): void {
+    const element = document.getElementById('parentFormContainer');
+    setTimeout(function () {
+      element.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    }, 10);
+  }
+
   onClickNext(data, step: any = null) {
     if (step === 'father') {
       this.parentProfileForm.get('father').patchValue(data);
@@ -161,6 +172,8 @@ export class ParentProfileFormComponent implements OnInit {
       this.isSaveParent = true;
       this.onClickStudentProfile();
     }
+
+    this.scrollToTop();
     this.stepper.next();
   }
 
@@ -169,6 +182,8 @@ export class ParentProfileFormComponent implements OnInit {
     } else if (step === 'mother') {
     } else if (step === 'guardian') {
     }
+
+    this.scrollToTop();
     this.stepper.previous();
   }
 

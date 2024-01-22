@@ -67,14 +67,15 @@
                placeholder="{{'other.menu_admission.candidate.add.external.parent_profile.input_cellular_number' | translate}}"
                type="text">
 
-        <div *ngIf="primaryContact === 'Father'">
-          <ng-container
-            *ngIf="fatherForm.controls['cellular_number'].touched && fatherForm.controls['cellular_number'].invalid">
-            <small *ngIf="fatherForm.controls['cellular_number'].errors['required']" class="form-text text-danger">
-              {{'other.menu_admission.candidate.add.external.parent_profile.cellular_number_validation' | translate}}
-            </small>
-          </ng-container>
-        </div>
+        <ng-container *ngIf="fatherForm.get('cellular_number').invalid && this.fatherForm.get('cellular_number').touched">
+          <small *ngIf="primaryContact === 'Father' && fatherForm.get('cellular_number').errors['required']" class="form-text text-danger">
+            {{'other.menu_admission.candidate.add.external.parent_profile.cellular_number_validation' | translate}}
+          </small>
+
+          <small *ngIf="fatherForm.get('cellular_number').errors['pattern']" class="form-text text-danger">
+            Phone Number is invalid!
+          </small>
+        </ng-container>
       </div>
 
       <div class="form-group">
@@ -116,6 +117,7 @@
         </div>
         <skr-select-religion
           (religionChanged)="onChangeReligion($event)"
+          [setTimer]="primaryContact === 'Father' ? 0 : 0.5"
           [placeholder]="'other.menu_admission.candidate.add.external.parent_profile.select_religion' | translate">
         </skr-select-religion>
       </div>
@@ -177,7 +179,9 @@
 
         <skr-select-nationality
           (nationalityChanged)="onChangeNationality($event)"
-          [nationality_id]="fatherForm.controls['nationality_id'].value">
+          [setTimer]="primaryContact === 'Father' ? 0 : 0.5"
+          [nationality_id]="fatherForm.controls['nationality_id'].value"
+          [placeholder]="'other.menu_admission.candidate.add.external.parent_profile.select_nationality' | translate">
         </skr-select-nationality>
       </div>
 
@@ -275,6 +279,12 @@
                nbInput
                placeholder="{{'other.menu_admission.candidate.add.external.parent_profile.input_home_phone_number' | translate}}"
                type="text">
+
+        <ng-container *ngIf="fatherForm.get('phone_number').invalid && this.fatherForm.get('phone_number').touched">
+          <small *ngIf="fatherForm.get('phone_number').errors['pattern']" class="form-text text-danger">
+            Phone Number is invalid!
+          </small>
+        </ng-container>
       </div>
 
       <br><br>

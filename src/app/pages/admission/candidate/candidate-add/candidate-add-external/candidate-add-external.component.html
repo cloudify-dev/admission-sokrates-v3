@@ -4,7 +4,7 @@
           status="danger">
 </nb-alert>
 
-<nb-card *ngIf="!error && authService.userPermission[permissions.registration]">
+<nb-card id="formContainer" *ngIf="!error && authService.userPermission[permissions.registration]">
   <nb-card-body>
 
     <nb-stepper

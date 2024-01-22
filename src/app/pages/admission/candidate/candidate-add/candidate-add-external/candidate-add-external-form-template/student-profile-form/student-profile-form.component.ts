@@ -100,6 +100,7 @@ export class StudentProfileFormComponent implements OnInit {
   profile = null;
   candidateProfile = null;
   candidateId = null;
+  delayTime = 0;
 
   constructor(
     private academicService: AcademicService,
@@ -201,6 +202,14 @@ export class StudentProfileFormComponent implements OnInit {
         this.onPushStudent();
       }
     }
+
+    this.onGetStudent().controls.forEach((student: FormGroup) => {
+      // set dulu baru ditambah supaya anak index pertama itu jadi diset 0
+      student.get('timer').setValue(+this.delayTime);
+      this.delayTime += 0.5;
+    });
+
+    this.delayTime = 0;
   }
 
   onNewStudent(student: any = null): FormGroup {
@@ -234,9 +243,9 @@ export class StudentProfileFormComponent implements OnInit {
       'kip_receiver': new FormControl(student ? student.kip_receiver : null),
       'kip_number': new FormControl(student ? student.kip_number : null),
       'kip_holder_name': new FormControl(student ? student.kip_holder_name : null),
-      'phone_number': new FormControl(student ? student.phone_number : null),
-      'cellular_number': new FormControl(student ? student.cellular_number : null),
-      'address': new FormControl(student ? student.ddress : null),
+      'phone_number': new FormControl(student ? student.phone_number : null, [Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/)]),
+      'cellular_number': new FormControl(student ? student.cellular_number : null, [Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/)]),
+      'address': new FormControl(student ? student.address : null),
       'neighbourhood_number': new FormControl(student ? student.neighbourhood_number : null),
       'hamlet_number': new FormControl(student ? student.hamlet_number : null),
       'urban_village': new FormControl(student ? student.urban_village : null),
@@ -245,6 +254,7 @@ export class StudentProfileFormComponent implements OnInit {
 
       'date_of_birth_label': new FormControl(student ? moment(new Date(student.date_of_birth)).format('MMM, DD YYYY') : null, Validators.required),
       'passport_expiry_date_label': new FormControl(student ? moment(new Date(student.passport_expiry_date)).format('MMM, DD YYYY') : null),
+      'timer': new FormControl(0),
     });
   }
 

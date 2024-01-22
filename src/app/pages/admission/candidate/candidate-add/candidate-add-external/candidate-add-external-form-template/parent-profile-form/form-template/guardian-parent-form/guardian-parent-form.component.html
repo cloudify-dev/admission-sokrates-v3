@@ -57,6 +57,12 @@
                nbInput
                placeholder="{{'other.menu_admission.candidate.add.external.parent_profile.input_cellular_number' | translate}}"
                type="text">
+
+        <ng-container *ngIf="guardianForm.get('cellular_number').invalid && this.guardianForm.get('cellular_number').touched">
+          <small *ngIf="guardianForm.get('cellular_number').errors['pattern']" class="form-text text-danger">
+            Phone Number is invalid!
+          </small>
+        </ng-container>
       </div>
 
       <div class="form-group">
@@ -89,6 +95,7 @@
         </div>
         <skr-select-religion
           (religionChanged)="onChangeReligion($event)"
+          [setTimer]="1"
           [placeholder]="'other.menu_admission.candidate.add.external.parent_profile.select_religion' | translate">
         </skr-select-religion>
       </div>
@@ -148,6 +155,7 @@
 
         <skr-select-nationality
           (nationalityChanged)="onChangeNationality($event)"
+          [setTimer]="1"
           [nationality_id]="guardianForm.controls['nationality_id'].value"
           [placeholder]="'other.menu_admission.candidate.add.external.parent_profile.select_nationality' | translate">
         </skr-select-nationality>
@@ -246,6 +254,12 @@
                nbInput
                placeholder="{{'other.menu_admission.candidate.add.external.parent_profile.input_home_phone_number' | translate}}"
                type="text">
+
+        <ng-container *ngIf="guardianForm.get('phone_number').invalid && this.guardianForm.get('phone_number').touched">
+          <small *ngIf="guardianForm.get('phone_number').errors['pattern']" class="form-text text-danger">
+            Phone Number is invalid!
+          </small>
+        </ng-container>
       </div>
 
       <br><br>

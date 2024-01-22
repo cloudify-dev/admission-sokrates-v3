@@ -8,6 +8,7 @@ import {
 import {code} from '../../data/code';
 import {AdmissionService} from '../../api/admission.service';
 import {NbToastrService} from '@nebular/theme';
+import {timer} from 'rxjs';
 
 @Component({
   selector: 'skr-select-school-level-relation-authless',
@@ -19,6 +20,7 @@ export class SelectSchoolLevelRelationAuthlessComponent implements OnInit, OnCha
 
   @Input() schoolLevelId = null;
   @Input() schoolLocationId = null;
+  @Input() setTimer = 0;
 
   @Output() schoolLevelRelationChanged = new EventEmitter();
 
@@ -42,7 +44,11 @@ export class SelectSchoolLevelRelationAuthlessComponent implements OnInit, OnCha
   ) { }
 
   ngOnInit(): void {
-    this.getSchoolLocations();
+    this.setTimer = +this.setTimer * 1000;
+
+    timer(+this.setTimer).subscribe(() => {
+      this.getSchoolLocations();
+    });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -78,7 +84,7 @@ export class SelectSchoolLevelRelationAuthlessComponent implements OnInit, OnCha
             if (this.schoolLevelId && this.schoolLocationId) {
               const schoolLocations = [];
               this.items.schools.forEach(school => {
-                schoolLocations.push(...school.school_locations);
+                schoolLocations.push(school);
               });
               this.items.school = schoolLocations.find(school =>
                 +school.school_level_id === +this.schoolLevelId
@@ -87,6 +93,7 @@ export class SelectSchoolLevelRelationAuthlessComponent implements OnInit, OnCha
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
+
           this.loading.schools = false;
           this.ref.detectChanges();
         }, err => {
@@ -95,5 +102,4 @@ export class SelectSchoolLevelRelationAuthlessComponent implements OnInit, OnCha
           this.ref.detectChanges();
         });
   }
-
 }
