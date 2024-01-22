@@ -2,9 +2,11 @@ import {S3Model} from './s3';
 
 export interface UserModel {
   user_id?: number;
+  id?: number;
   user_uuid?: string;
   username?: string;
   name?: string;
+  fullname?: string;
   email?: string;
   email_verified_at?: string;
   photo_url?: string;
