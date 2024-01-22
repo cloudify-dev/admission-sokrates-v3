@@ -277,7 +277,6 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
 
         // Set rows to our new rows for display
         this.rows = rows;
-
         this.loading.table = false;
 
         // detect changes
