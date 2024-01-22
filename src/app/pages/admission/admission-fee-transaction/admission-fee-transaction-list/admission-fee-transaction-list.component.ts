@@ -203,6 +203,8 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
         .subscribe(res => {
           if (res.status) {
             this.toastr.success(code.success.data_updated, code.success.success);
+            this.setPage(null, true);
+            this.ref.detectChanges();
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
