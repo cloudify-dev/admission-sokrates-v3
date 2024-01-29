@@ -197,6 +197,13 @@ export class ParentProfileFormComponent implements OnInit {
         allowEnterKey: false,
         confirmButtonColor: '#3085d6',
         confirmButtonText: 'OK',
+        inputLabel: 'Input ' + text.total_children,
+        inputValue: 1,
+        inputAttributes: {
+          min: '1',
+          max: '5',
+          step: '1',
+        },
         inputValidator: (value) => {
           if (!value || (+value < 1 || +value > 5)) {
             return text.fill_validation;
@@ -212,5 +219,4 @@ export class ParentProfileFormComponent implements OnInit {
       });
     });
   }
-
 }
