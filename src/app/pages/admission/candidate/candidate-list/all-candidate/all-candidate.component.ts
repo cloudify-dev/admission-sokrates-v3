@@ -129,7 +129,6 @@ export class AllCandidateComponent implements OnInit, OnChanges {
   }
 
   ngOnInit(): void {
-    console.log(this.school_location_id, this.school_level_id)
     this.getCurrentUser();
     this.initContextMenuAddCandidate();
     this.initParamForm();
