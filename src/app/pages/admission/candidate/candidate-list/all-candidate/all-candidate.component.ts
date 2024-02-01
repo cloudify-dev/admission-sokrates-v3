@@ -24,6 +24,9 @@ import {
   PERMISSION_ADMISSION_CANDIDATE_DELETE,
   PERMISSION_ADMISSION_CANDIDATE_EXPORT,
 } from '../../../../../@core/data/permissions';
+import {environment} from '../../../../../../environments/environment';
+import {ConfigService} from '../../../../../@core/utils/config.service';
+
 
 @Component({
   selector: 'skr-all-candidate',
@@ -121,10 +124,12 @@ export class AllCandidateComponent implements OnInit, OnChanges {
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
     private fileService: FileService,
+    private configService: ConfigService,
   ) {
   }
 
   ngOnInit(): void {
+    console.log(this.school_location_id, this.school_level_id)
     this.getCurrentUser();
     this.initContextMenuAddCandidate();
     this.initParamForm();
@@ -300,8 +305,8 @@ export class AllCandidateComponent implements OnInit, OnChanges {
   initContextMenuAddCandidate(): void {
     this.nbMenuService.onItemClick()
       .pipe(
-        filter(({ tag }) => tag === 'add-candidate-menu'),
-        map(({ item: { title } }) => title),
+        filter(({tag}) => tag === 'add-candidate-menu'),
+        map(({item: {title}}) => title),
       )
       .subscribe(title => {
         if (title === 'Internal') {
@@ -567,4 +572,32 @@ export class AllCandidateComponent implements OnInit, OnChanges {
   closeModal(item) {
     this.open = !item;
   }
+
+  onUploadCandidate() {
+    if (this.subscription.upload) {
+      this.subscription.upload.unsubscribe();
+    }
+
+    this.subscription.upload =
+      this
+        .auth
+        .getToken()
+        .subscribe(res => {
+
+          const data = {
+            token: res,
+            tenant_uuid: this.configService.getConfig('client.uuid'),
+            school_location_id: this.school_location_id,
+            school_level_id: this.school_level_id,
+            batch_id: this.batch_id,
+            back_url: window.location.href,
+          };
+
+          const searchParams = new URLSearchParams(data);
+            window
+              .open(`${environment.spreadsheets.url}/candidate-new.html?${searchParams.toString()}`, '_self');
+        });
+
+  }
+
 }

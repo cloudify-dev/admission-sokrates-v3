@@ -14,6 +14,11 @@
             nbContextMenuTag="add-candidate-menu">{{'other.menu_admission.candidate.list.all_candidate.add_candidate' | translate}}</button>
     <button class="ml-2"
             nbButton
+            [disabled]="!this.school_level_id || !this.school_location_id || !this.batch_id"
+            (click)="onUploadCandidate()"
+            status="success">UPLOAD CANDIDATE</button>
+    <button class="ml-2"
+            nbButton
             *ngIf="auth.userPermission[permissions.export]"
             (click)="openModal()"
             status="success">{{ 'main.export_excel' | translate }}</button>
