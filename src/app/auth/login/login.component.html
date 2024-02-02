@@ -1,5 +1,5 @@
 <nb-layout>
-  <nb-layout-column class="p-0 d-flex justify-content-center align-items-center">
+  <nb-layout-column class="p-0">
     <nb-flip-card [flipped]="isFlipped"
                   [showToggleButton]="false">
       <nb-card-front>
@@ -445,7 +445,8 @@
 
                           <ng-container
                             *ngIf="formRegister.get('captcha').invalid && this.formRegister.get('captcha').touched">
-                            <small *ngIf="formRegister.get('captcha').errors.required" class="form-text invalid-feedback">
+                            <small *ngIf="formRegister.get('captcha').errors.required"
+                                   class="form-text invalid-feedback">
                               Captcha is required
                             </small>
                           </ng-container>
@@ -459,7 +460,8 @@
                       </div>
                     </ng-container>
 
-                    <div [ngClass]="(!!pageRegister.message && formRegister.untouched) ? 'mt-3' : 'mt-5'" class="col-12 align-self-end">
+                    <div [ngClass]="(!!pageRegister.message && formRegister.untouched) ? 'mt-3' : 'mt-5'"
+                         class="col-12 align-self-end">
                       <div class="row">
                         <div class="col-md-12">
                           <button (click)="onSubmitRegister()" [disabled]="loading.register || formRegister.invalid"

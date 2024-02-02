@@ -1,15 +1,7 @@
 nb-layout-column > nb-card {
   margin: 0;
-  width: 100%;
-  height: 100vh;
-}
-
-@media (min-width: 768px) {
-  nb-layout-column > nb-card {
-    margin: 0;
-    width: 390px;
-    height: auto !important;
-  }
+  width: 390px;
+  height: auto !important;
 }
 
 nb-card-body {
@@ -25,15 +17,11 @@ nb-card-body > div {
   margin: auto;
 }
 
-.form-control-group {
-  margin-bottom: 1rem;
-}
-
-@media (max-width: 767.98px) {
-  .title {
-    font-size: 1.2rem;
-  }
-}
+//@media (max-width: 767.98px) {
+//  .title {
+//    font-size: 1.2rem;
+//  }
+//}
 
 
 input::-webkit-outer-spin-button,
