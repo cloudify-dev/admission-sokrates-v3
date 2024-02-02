@@ -3059,6 +3059,7 @@
         "list" : {
           "export_to_excel": "Export to excel",
           "school_name": "School Name",
+          "school_location": "School Location",
           "test_batch": "Test Batch",
           "total_participant" : "Total Participant",
           "announcement_date" : "Announcement Date",
@@ -3152,6 +3153,7 @@
         "upload_score": "Upload Score",
         "all_status": "All Status",
         "school_name": "School Name",
+        "school_location": "School Location",
         "school_level": "School Level",
         "student_name": "Student Name",
         "form_number": "Form Number",

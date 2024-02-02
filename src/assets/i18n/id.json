@@ -3022,6 +3022,7 @@
         "list" : {
           "export_to_excel": "Ekspor ke Excel",
           "school_name": "Nama Sekolah",
+          "school_location": "Nama Sekolah",
           "test_batch": "Gelombang Tes",
           "total_participant" : "Total Peserta",
           "announcement_date" : "Tanggal Pengumuman",
@@ -3115,6 +3116,7 @@
         "upload_score": "Unggah Nilai",
         "all_status": "Semua Status",
         "school_name": "Nama Sekolah",
+        "school_location": "Nama Sekolah",
         "school_level": "Jenjang Pendidikan",
         "student_name": "Nama Siswa",
         "form_number": "Nomor Formulir",
