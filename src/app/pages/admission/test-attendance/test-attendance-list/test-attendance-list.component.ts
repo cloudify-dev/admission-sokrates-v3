@@ -62,6 +62,8 @@ export class TestAttendanceListComponent implements OnInit {
   sortType = SortType;
   modal: NbDialogRef<any>;
 
+  totalItems = 0;
+
   constructor(
     private ref: ChangeDetectorRef,
     private admissionService: AdmissionService,
@@ -133,6 +135,7 @@ export class TestAttendanceListComponent implements OnInit {
       .pipe(
         map(i => {
           if (i.status) {
+            this.totalItems = i.meta.page.total_elements;
             return {
               data: i.data,
               page: {
