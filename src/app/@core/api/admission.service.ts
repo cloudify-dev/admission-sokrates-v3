@@ -264,12 +264,12 @@ export class AdmissionService {
     return this.apiService.put(this.service, '/v1/criterias', params);
   }
 
-  criteriaDetail(id: number): Observable<ApiModel<any>> {
-    return this.apiService.get(this.service, `/v1/criterias/${id}`);
+  criteriaDetail(params): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `/v1/criterias`, params);
   }
 
-  criteriaUpdate(id: number, params: any): Observable<ApiModel<any>> {
-    return this.apiService.patch(this.service, `/v1/criterias/${id}`, params);
+  criteriaUpdate(params: any): Observable<ApiModel<any>> {
+    return this.apiService.patch(this.service, `/v1/criterias`, params);
   }
 
   criteriaDelete(id: number): Observable<ApiModel<any>> {

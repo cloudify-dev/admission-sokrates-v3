@@ -38,7 +38,8 @@ export class TestCriteriaEditComponent implements OnInit {
 
   error = null;
   form: FormGroup;
-  id = null;
+
+  criteriaBody = null;
 
   constructor(
     private router: Router,
@@ -46,14 +47,19 @@ export class TestCriteriaEditComponent implements OnInit {
     private toastr: NbToastrService,
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
-  ) { }
+  ) {
+  }
 
   ngOnInit(): void {
     this.initform();
     this.route.params
       .subscribe(params => {
-        this.id = +params.criteria_id;
-        this.getTestCriteria(this.id);
+        this.criteriaBody = {
+          academic_year: params.academic_year,
+          school_level_id: +params.school_level_id,
+          school_location_id: +params.school_location_id,
+        };
+        this.getTestCriteria(this.criteriaBody);
       });
   }
 
@@ -69,7 +75,7 @@ export class TestCriteriaEditComponent implements OnInit {
     });
   }
 
-  getTestCriteria(id: number): void {
+  getTestCriteria(body): void {
     if (this.subscriber.init) {
       this.subscriber.init.unsubscribe();
     }
@@ -78,7 +84,7 @@ export class TestCriteriaEditComponent implements OnInit {
     this.subscriber.init =
       this
         .admissionService
-        .criteriaDetail(id)
+        .criteriaDetail(body)
         .subscribe(res => {
           if (res.status) {
             this.patchValue(res.data);
@@ -114,7 +120,9 @@ export class TestCriteriaEditComponent implements OnInit {
     for (const assessment of data.assessments) {
       this.assessment.update.push(assessment);
       const index = this.onGetCriteria().value.findIndex(i => i.criteria_id === assessment.criteria_id);
-      this.onGetAssessments(index).push(this.onNewAssessments(assessment));
+      if (index !== -1) {
+        this.onGetAssessments(index).push(this.onNewAssessments(assessment));
+      }
     }
   }
 
@@ -177,7 +185,7 @@ export class TestCriteriaEditComponent implements OnInit {
   }
 
   onCancel(): void {
-    this.router.navigate([`../../`], {relativeTo: this.route});
+    this.router.navigate([`../../../../`], {relativeTo: this.route});
   }
 
   onSubmit(): void {
@@ -217,7 +225,7 @@ export class TestCriteriaEditComponent implements OnInit {
     this.subscriber.save =
       this
         .admissionService
-        .criteriaUpdate(this.id, {
+        .criteriaUpdate({
           academic_year: this.form.value.academic_year,
           school_level_id: this.form.value.school_level_id,
           school_location_id: this.form.value.school_location_id,
