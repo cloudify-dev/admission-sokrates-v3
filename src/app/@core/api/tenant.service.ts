@@ -35,7 +35,7 @@ export class TenantService {
   }
 
   getTenantProducts(tenantUuid: string): Observable<any> {
-    const url = this.configService.getApiUrl(this.service, '/v1/tenant-products');
+    const url = this.configService.getApiUrl('tenant-http', '/v1/tenant-products');
     return this.http.get<any>(url, {
       params: {
         tenant_uuid: tenantUuid,

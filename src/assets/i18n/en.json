@@ -3104,7 +3104,10 @@
           "input_date": "Input Date",
           "select_room": "Select Room",
           "input_test_equipment": "Input Test Equipment",
-          "choose_announcement_date": "Choose Announcement Date"
+          "choose_announcement_date": "Choose Announcement Date",
+          "action": "Actions",
+          "create_quiz": "Create Quiz",
+          "create_quiz_confirmation": "Are you sure to create a quiz for this test schedule ?"
         },
         "detail": {
           "school_name": "School Name",

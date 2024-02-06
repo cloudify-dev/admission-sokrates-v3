@@ -228,6 +228,10 @@ export class AdmissionService {
     return this.apiService.put(this.service, '/v1/schedules', params);
   }
 
+  createQuiz(params: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, '/v1/schedules/create_quiz', params);
+  }
+
   scheduleDetail(id: number): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `/v1/schedules/${id}`);
   }

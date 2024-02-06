@@ -3067,7 +3067,10 @@
           "input_date": "Masukkan Tanggal",
           "select_room": "Pilih Ruangan",
           "input_test_equipment": "Masukkan Peralatan Tes",
-          "choose_announcement_date": "Pilih Tanggal Pengumuman"
+          "choose_announcement_date": "Pilih Tanggal Pengumuman",
+          "action": "Pengaturan",
+          "create_quiz": "Buat Kuis",
+          "create_quiz_confirmation": "Apakah Anda yakin akan membuat kuis untuk jadwal tes ini ?"
         },
         "detail": {
           "school_name": "Nama Sekolah",
