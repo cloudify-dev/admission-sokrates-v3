@@ -46,6 +46,7 @@ export class InformationTestResultComponent implements OnInit, OnChanges {
   };
 
   status = null;
+  scores = null;
   error = null;
   candidateId = null;
 
@@ -136,10 +137,12 @@ export class InformationTestResultComponent implements OnInit, OnChanges {
         .subscribe(res => {
           if (res.status) {
             this.status = res.data?.test_result;
-          } else {
-            this.error = res.message;
-            // this.toastr.danger(this.error, code.error.error);
+            this.scores = res.data?.scores;
           }
+          // else {
+          //   this.error = res.message;
+          //   // this.toastr.danger(this.error, code.error.error);
+          // }
           this.loading.check = false;
           this.ref.detectChanges();
         }, err => {
