@@ -118,6 +118,8 @@ export class BatchEditComponent implements OnInit {
       registration_payment_date: new FormControl(null),
       registration_payment_amount: new FormControl(null),
 
+      test_result_detail: new FormControl(false),
+
       is_online: new FormControl(false, Validators.required),
       is_offline: new FormControl(false, Validators.required),
       participant_category: new FormControl(null, Validators.required),
@@ -230,6 +232,9 @@ export class BatchEditComponent implements OnInit {
 
       registration_payment_amount: data ? data.registration_payment_amount : 0,
       registration_payment_date: data.registration_payment_date,
+
+      test_result_detail: data ? data.test_result_detail : false,
+
       registration_payment_date_label: data ? moment(new Date(data.registration_payment_date)).format('MMM, DD YYYY') : null,
       registration_max: data ? data.max_register !== null || data.max_register > 0 ? data.max_register : 0 : 0,
       accepted_max: data ? data.max_accepted !== null || data.max_accepted > 0 ? data.max_accepted : null : null,
@@ -594,4 +599,7 @@ export class BatchEditComponent implements OnInit {
       });
   }
 
+  onChangeTestResult(item): void {
+    this.batchForm.get('test_result_detail').setValue(item);
+  }
 }

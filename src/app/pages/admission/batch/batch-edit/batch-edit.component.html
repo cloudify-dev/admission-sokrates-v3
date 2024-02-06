@@ -30,9 +30,11 @@
 
           <div class="form-group">
             <label class="label">
-              {{ 'other.menu_admission.batch.add.registration_batch_name' | translate }} <span class="text-danger">*</span>
+              {{ 'other.menu_admission.batch.add.registration_batch_name' | translate }} <span
+              class="text-danger">*</span>
             </label>
-            <input [placeholder]="('other.menu_admission.batch.add.input_registration_batch_name' | translate)" formControlName="batch_name" fullWidth
+            <input [placeholder]="('other.menu_admission.batch.add.input_registration_batch_name' | translate)"
+                   formControlName="batch_name" fullWidth
                    nbInput
                    type="text">
             <ng-container *ngIf="batchForm.controls['batch_name'].touched && batchForm.controls['batch_name'].invalid">
@@ -58,13 +60,15 @@
                              (dateChange)="onChangeDate('start_datetime', $event)"
                              format="MMM dd, yyyy">
               </nb-datepicker>
-              <ng-container *ngIf="batchForm.controls['start_datetime'].touched && batchForm.controls['start_datetime'].invalid">
+              <ng-container
+                *ngIf="batchForm.controls['start_datetime'].touched && batchForm.controls['start_datetime'].invalid">
                 <small *ngIf="batchForm.controls['start_datetime'].errors['required']" class="form-text text-danger">
                   {{ 'other.menu_admission.batch.add.required_start_date' | translate }}
                 </small>
               </ng-container>
 
-              <ng-container *ngIf="batchForm.controls['start_datetime'].value !== null && batchForm.controls['end_datetime'].value !== null && batchForm.controls['start_time'].value !== null && batchForm.controls['end_time'].value !== null">
+              <ng-container
+                *ngIf="batchForm.controls['start_datetime'].value !== null && batchForm.controls['end_datetime'].value !== null && batchForm.controls['start_time'].value !== null && batchForm.controls['end_time'].value !== null">
                 <small *ngIf="!validation.date"
                        class="form-text invalid-feedback d-block">
                   {{ 'other.menu_admission.batch.add.start_date_validation' | translate }}
@@ -89,13 +93,15 @@
                              (dateChange)="onChangeDate('end_datetime', $event)"
                              format="MMM dd, yyyy"
               ></nb-datepicker>
-              <ng-container *ngIf="batchForm.controls['end_datetime'].touched && batchForm.controls['end_datetime'].invalid">
+              <ng-container
+                *ngIf="batchForm.controls['end_datetime'].touched && batchForm.controls['end_datetime'].invalid">
                 <small *ngIf="batchForm.controls['end_datetime'].errors['required']" class="form-text text-danger">
                   {{ 'other.menu_admission.batch.add.required_end_date' | translate }}
                 </small>
               </ng-container>
 
-              <ng-container *ngIf="batchForm.controls['start_datetime'].value !== null && batchForm.controls['end_datetime'].value !== null && batchForm.controls['start_time'].value !== null && batchForm.controls['end_time'].value !== null">
+              <ng-container
+                *ngIf="batchForm.controls['start_datetime'].value !== null && batchForm.controls['end_datetime'].value !== null && batchForm.controls['start_time'].value !== null && batchForm.controls['end_time'].value !== null">
                 <small *ngIf="!validation.date"
                        class="form-text invalid-feedback d-block">
                   {{ 'other.menu_admission.batch.add.end_date_validation' | translate }}
@@ -119,13 +125,15 @@
                 #startTimepicker
                 (onSelectTime)="onChangeTime('start_time', $event)">
               </nb-timepicker>
-              <ng-container *ngIf="batchForm.controls['start_time'].touched && batchForm.controls['start_time'].invalid">
+              <ng-container
+                *ngIf="batchForm.controls['start_time'].touched && batchForm.controls['start_time'].invalid">
                 <small *ngIf="batchForm.controls['start_time'].errors['required']" class="form-text text-danger">
                   {{ 'other.menu_admission.batch.add.required_start_time' | translate }}
                 </small>
               </ng-container>
 
-              <ng-container *ngIf="batchForm.controls['start_datetime'].value !== null && batchForm.controls['end_datetime'].value !== null && batchForm.controls['start_time'].value !== null && batchForm.controls['end_time'].value !== null">
+              <ng-container
+                *ngIf="batchForm.controls['start_datetime'].value !== null && batchForm.controls['end_datetime'].value !== null && batchForm.controls['start_time'].value !== null && batchForm.controls['end_time'].value !== null">
                 <small *ngIf="!validation.date"
                        class="form-text invalid-feedback d-block">
                   {{ 'other.menu_admission.batch.add.start_time_validation' | translate }}
@@ -153,7 +161,8 @@
                 </small>
               </ng-container>
 
-              <ng-container *ngIf="batchForm.controls['start_datetime'].value !== null && batchForm.controls['end_datetime'].value !== null && batchForm.controls['start_time'].value !== null && batchForm.controls['end_time'].value !== null">
+              <ng-container
+                *ngIf="batchForm.controls['start_datetime'].value !== null && batchForm.controls['end_datetime'].value !== null && batchForm.controls['start_time'].value !== null && batchForm.controls['end_time'].value !== null">
                 <small *ngIf="!validation.date"
                        class="form-text invalid-feedback d-block">
                   {{ 'other.menu_admission.batch.add.end_time_validation' | translate }}
@@ -166,50 +175,52 @@
 
       <div class="col-md-12">
         <div class="form-group">
-        <label class="label">
-          {{ 'other.menu_admission.batch.add.registration_max_quota' | translate }} <span class="text-danger">*</span>
-        </label>
-        <div class="col-md-4">
-          <input nbInput fullWidth
-               type="number"
-               [value]="batchForm.get('registration_max').value"
-               formControlName="registration_max">
-               <small>0 means unlimited</small>
-        </div>
-        <ng-container *ngIf="batchForm.controls['registration_max'].touched && batchForm.controls['registration_max'].invalid">
-          <small class="form-text text-danger" *ngIf="batchForm.controls['registration_max'].errors['required']">
-            {{ 'other.menu_admission.batch.add.required_registration_quota' | translate }}
-          </small>
-        </ng-container>
-      </div></div>
-
-      <ng-container *ngIf="batchForm.controls['accepted_quota'].value">
-        <div class="col-md-12">
-          <div class="form-group">
           <label class="label">
-            {{ 'other.menu_admission.batch.add.accepted_max_quota' | translate }} <span class="text-danger">*</span>
+            {{ 'other.menu_admission.batch.add.registration_max_quota' | translate }} <span class="text-danger">*</span>
           </label>
           <div class="col-md-4">
             <input nbInput fullWidth
-                 type="number"
-                 [value]="batchForm.get('accepted_max').value"
-                 formControlName="accepted_max">
+                   type="number"
+                   [value]="batchForm.get('registration_max').value"
+                   formControlName="registration_max">
+            <small>0 means unlimited</small>
           </div>
-          <small>Must be equal or less than Max Registration Quota</small>
-          <!-- <ng-container *ngIf="batchForm.controls['accepted_max'].touched && batchForm.controls['accepted_max'].invalid">
-            <small class="form-text text-danger" *ngIf="batchForm.controls['accepted_max'].errors['required']">
-              {{ 'other.menu_admission.batch.add.required_accepted_max_quota' | translate }}
-            </small>
-          </ng-container> -->
-          <ng-container *ngIf="this.isAcceptedMaxWarning">
-            <small class="form-text text-danger">
-              {{ 'other.menu_admission.batch.add.warning_accepted_max_quota' | translate }}
+          <ng-container
+            *ngIf="batchForm.controls['registration_max'].touched && batchForm.controls['registration_max'].invalid">
+            <small class="form-text text-danger" *ngIf="batchForm.controls['registration_max'].errors['required']">
+              {{ 'other.menu_admission.batch.add.required_registration_quota' | translate }}
             </small>
           </ng-container>
         </div>
       </div>
+
+      <ng-container *ngIf="batchForm.controls['accepted_quota'].value">
+        <div class="col-md-12">
+          <div class="form-group">
+            <label class="label">
+              {{ 'other.menu_admission.batch.add.accepted_max_quota' | translate }} <span class="text-danger">*</span>
+            </label>
+            <div class="col-md-4">
+              <input nbInput fullWidth
+                     type="number"
+                     [value]="batchForm.get('accepted_max').value"
+                     formControlName="accepted_max">
+            </div>
+            <small>Must be equal or less than Max Registration Quota</small>
+            <!-- <ng-container *ngIf="batchForm.controls['accepted_max'].touched && batchForm.controls['accepted_max'].invalid">
+              <small class="form-text text-danger" *ngIf="batchForm.controls['accepted_max'].errors['required']">
+                {{ 'other.menu_admission.batch.add.required_accepted_max_quota' | translate }}
+              </small>
+            </ng-container> -->
+            <ng-container *ngIf="this.isAcceptedMaxWarning">
+              <small class="form-text text-danger">
+                {{ 'other.menu_admission.batch.add.warning_accepted_max_quota' | translate }}
+              </small>
+            </ng-container>
+          </div>
+        </div>
       </ng-container>
-      
+
       <div class="col-md-6">
         <div class="form-group">
           <label class="label">{{ 'other.menu_admission.batch.add.toggle_quota' | translate }}</label> <br>
@@ -263,12 +274,16 @@
                     <td class="align-middle">
                       <div>
                         <div class="col-md-12">
-                          <span class="font-weight-bold">{{ getRegistrationStep().at(stepIndex).get('step_name').value }}</span>
+                          <span
+                            class="font-weight-bold">{{ getRegistrationStep().at(stepIndex).get('step_name').value }}</span>
                           <!--                        Registration Payment-->
-                          <ng-container *ngIf="getRegistrationStep().at(stepIndex).get('checked').value === true && getRegistrationStep().at(stepIndex).get('step_name').value === 'Registration Payment'">
+                          <ng-container
+                            *ngIf="getRegistrationStep().at(stepIndex).get('checked').value === true && getRegistrationStep().at(stepIndex).get('step_name').value === 'Registration Payment'">
                             <div [formGroup]="batchForm" class="row">
                               <div class="col-md-12">
-                                <label class="label">{{ 'other.menu_admission.batch.add.registration_payment_due_date' | translate }} <span class="text-danger">*</span></label>
+                                <label
+                                  class="label">{{ 'other.menu_admission.batch.add.registration_payment_due_date' | translate }}
+                                  <span class="text-danger">*</span></label>
                                 <input (keydown)="false" [nbDatepicker]="registrationPaymentDueDate"
                                        [placeholder]="'other.menu_admission.batch.add.input_registration_payment_due_date' | translate"
                                        [value]="batchForm.controls['registration_payment_date_label'].value"
@@ -285,13 +300,30 @@
                             </div>
                             <div [formGroup]="batchForm" class="row">
                               <div class="col-md-12">
-                                <label class="label">{{ 'other.menu_admission.batch.add.registration_payment_amount' | translate }} <span class="text-danger">*</span></label>
+                                <label
+                                  class="label">{{ 'other.menu_admission.batch.add.registration_payment_amount' | translate }}
+                                  <span class="text-danger">*</span></label>
                                 <input fullWidth
                                        min="0"
                                        nbInput
                                        formControlName="registration_payment_amount"
                                        placeholder="{{ 'other.menu_admission.batch.add.input_registration_payment_amount' | translate }}"
                                        type="number">
+                              </div>
+                            </div>
+                          </ng-container>
+                          <!--Test Result-->
+                          <ng-container
+                            *ngIf="getRegistrationStep().at(stepIndex).get('checked').value === true && getRegistrationStep().at(stepIndex).get('step_name').value === 'Test Result'">
+                            <div [formGroup]="batchForm" class="row">
+                              <div class="col-md-12">
+                                <label class="label">Show Final/Detailed Score <span
+                                  class="text-danger">*</span></label><br>
+                                <nb-toggle (checkedChange)="onChangeTestResult($event)"
+                                           [(checked)]="batchForm.value.test_result_detail"
+                                           status="primary">
+                                  {{batchForm.value.test_result_detail === true ? 'DETAILED SCORE' : 'FINAL SCORE'}}
+                                </nb-toggle>
                               </div>
                             </div>
                           </ng-container>
@@ -336,7 +368,8 @@
         <div class="col-6">
           <div class="form-group">
             <label class="label" for="input-registration-participant">
-              {{ 'other.menu_admission.batch.add.registration_participant' | translate }} <span class="text-danger">*</span>
+              {{ 'other.menu_admission.batch.add.registration_participant' | translate }} <span
+              class="text-danger">*</span>
             </label>
             <ng-select [items]="categories"
                        [placeholder]="('other.menu_admission.batch.add.select_registration_participant' | translate)"
@@ -347,7 +380,8 @@
             </ng-select>
             <ng-container
               *ngIf="batchForm.controls['participant_category'].touched && batchForm.controls['participant_category'].invalid">
-              <small *ngIf="batchForm.controls['participant_category'].errors['required']" class="form-text text-danger">
+              <small *ngIf="batchForm.controls['participant_category'].errors['required']"
+                     class="form-text text-danger">
                 {{ 'other.menu_admission.batch.add.required_registration_participant' | translate }}
               </small>
             </ng-container>
@@ -363,7 +397,8 @@
                       placeholder="{{ 'other.menu_admission.batch.add.input_registration_notes' | translate }}"
                       rows="5">
           </textarea>
-            <ng-container *ngIf="batchForm.controls['batch_notes'].touched && batchForm.controls['batch_notes'].invalid">
+            <ng-container
+              *ngIf="batchForm.controls['batch_notes'].touched && batchForm.controls['batch_notes'].invalid">
               <small *ngIf="batchForm.controls['batch_notes'].errors['required']" class="form-text text-danger">
                 {{ 'other.menu_admission.batch.add.required_registration_note' | translate }}
               </small>
@@ -374,7 +409,8 @@
             <label class="label" for="form-code">
               {{ 'other.menu_admission.batch.add.form_code' | translate }} <span class="text-danger">*</span>
             </label>
-            <input [placeholder]="('other.menu_admission.batch.add.input_form_code' | translate)" formControlName="form_code" fullWidth
+            <input [placeholder]="('other.menu_admission.batch.add.input_form_code' | translate)"
+                   formControlName="form_code" fullWidth
                    id="form-code" nbInput
                    type="text">
             <ng-container *ngIf="batchForm.controls['form_code'].touched && batchForm.controls['form_code'].invalid">
@@ -390,13 +426,15 @@
       <ng-container *ngIf="isFinalPayment()">
         <div class="row">
           <div class="col-md-10">
-            <label class="label">{{ 'other.menu_admission.batch.edit.final_payment' | translate }} <span class="text-danger">*</span></label>
+            <label class="label">{{ 'other.menu_admission.batch.edit.final_payment' | translate }} <span
+              class="text-danger">*</span></label>
             <div class="form-group">
               <button
                 (click)="addFinalPayment()"
                 nbButton
                 size="small"
-                status="success">Add Final Payment</button>
+                status="success">Add Final Payment
+              </button>
             </div>
             <div class="table-responsive">
               <table class="table table-bordered">
@@ -465,7 +503,8 @@
                 <tr>
                   <td
                     [colSpan]="getFinalPayments().length > 1 ? 5 : 4">
-                    {{ 'other.menu_admission.batch.edit.total_fee' | translate }}: {{ batchForm.controls['total_fee'].value !== 0 ? 'Rp.' : '' }} {{ batchForm.controls['total_fee'].value | number }}
+                    {{ 'other.menu_admission.batch.edit.total_fee' | translate }}
+                    : {{ batchForm.controls['total_fee'].value !== 0 ? 'Rp.' : '' }} {{ batchForm.controls['total_fee'].value | number }}
                   </td>
 
                 </tr>
