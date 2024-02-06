@@ -151,14 +151,15 @@ export class TestCriteriaEditComponent implements OnInit {
     });
   }
 
-  onPopCriteria(): void {
-    const criteria = this.onGetCriteria().at(this.onGetCriteria().length - 1).value;
+  onPopCriteria(criteriaIndex = null): void {
+    const criteria = this.onGetCriteria().at(criteriaIndex !== null ? criteriaIndex : this.onGetCriteria().length - 1).value;
     const index = this.criteria.update.findIndex(i => +i.criteria_id === +criteria.criteria_id);
     if (index !== -1) {
       this.criteria.update.splice(index, 1);
     }
     this.criteria.delete.push(this.onGetCriteria().at(criteria));
-    this.onGetCriteria().removeAt(this.onGetCriteria().length - 1);
+    this.onGetCriteria().removeAt(criteriaIndex !== null ? criteriaIndex : this.onGetCriteria().length - 1);
+    this.ref.detectChanges();
   }
 
   onPushCriteria(criteria: any = null): void {
