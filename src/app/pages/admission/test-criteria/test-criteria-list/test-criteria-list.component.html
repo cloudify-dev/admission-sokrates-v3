@@ -212,7 +212,8 @@
             <!--                </div>-->
             <!--              </div>-->
             <!--            </div>-->
-            <div *ngFor="let criteria of value" class="row py-md-3">
+<!--            <pre>{{row|json}}</pre>-->
+            <div *ngFor="let criteria of row.criterias" class="row py-md-3">
               <div class="col-md-6 border border-primary">
                 <div class="row">
                   <div class="col-md-12">
@@ -248,7 +249,7 @@
                             width="250">
         <ng-template let-index="rowIndex" let-row="row" let-value="value" ngx-datatable-cell-template>
           <div *ngIf="value">
-            <button nbButton size="small" (click)="onClickEdit(value[0].academic_year, value[0].school_level_id, value[0].school_location_id)"
+            <button nbButton size="small" (click)="onClickEdit(row.academic_year, row.school_level_id, row.school_location_id)"
                     status="warning">{{ 'main.edit' | translate }}</button>
           </div>
         </ng-template>
