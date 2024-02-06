@@ -364,7 +364,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
         });
   }
 
-  onCreateQuiz(): void {
+  onCreateQuiz(elm, idx): void {
     if (this.scheduleForm.invalid) {
       return;
     }
@@ -381,7 +381,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
     this.subscriber.save =
       this
         .admissionService
-        .createQuiz({
+        .createQuiz(idx, {
           ...this.scheduleForm.value,
           candidates: this.selectedCandidates,
         })

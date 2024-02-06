@@ -207,7 +207,7 @@
                       <button nbButton
                           status="success"
                           [disabled]="scheduleForm.invalid || loading.save"
-                          (confirm)="onCreateQuiz()"
+                          (confirm)="onCreateQuiz($event, formIdx)"
                           [swal]="{
                                     title: 'main.confirmation' | translate,
                                     text: 'other.menu_admission.test_schedule.add.create_quiz_confirmation' | translate,
