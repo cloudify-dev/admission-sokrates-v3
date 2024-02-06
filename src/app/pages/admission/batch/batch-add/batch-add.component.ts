@@ -76,6 +76,8 @@ export class BatchAddComponent implements OnInit {
       registration_payment_date: new FormControl(null),
       registration_payment_amount: new FormControl(null),
 
+      test_result_detail: new FormControl(false),
+
       is_online: new FormControl(false, Validators.required),
       is_offline: new FormControl(false, Validators.required),
       participant_category: new FormControl(null, Validators.required),
@@ -92,6 +94,10 @@ export class BatchAddComponent implements OnInit {
       total_fee: new FormControl(0),
     });
     this.initRegistrationStep();
+  }
+
+  onChangeTestResult(item): void {
+    this.batchForm.get('test_result_detail').setValue(item);
   }
 
   getFinalPayments(): FormArray {
