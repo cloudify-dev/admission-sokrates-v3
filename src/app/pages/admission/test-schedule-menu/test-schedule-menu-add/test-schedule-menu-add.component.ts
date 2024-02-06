@@ -363,4 +363,45 @@ export class TestScheduleMenuAddComponent implements OnInit {
           this.ref.detectChanges();
         });
   }
+
+  onCreateQuiz(): void {
+    if (this.scheduleForm.invalid) {
+      return;
+    }
+
+    if (!this.checkDate()) {
+      return;
+    }
+
+    if (this.subscriber.save) {
+      this.subscriber.save.unsubscribe();
+    }
+
+    this.loading.save = true;
+    this.subscriber.save =
+      this
+        .admissionService
+        .createQuiz({
+          ...this.scheduleForm.value,
+          candidates: this.selectedCandidates,
+        })
+        .subscribe(res => {
+          if (res.status) {
+            this.toastr.success(code.success.data_saved, code.success.success);
+            const data = res.data;
+
+            // pada bagian ini akan mendapatkan quiz_id dari quiz yang sudah dibuat.
+            // Kemudian trigger pop up ke LMS Teacher untuk edit quiznya tadi karena belum ada question dan participantnya
+            // this.onCancel();
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.save = false;
+          this.ref.detectChanges();
+        }, err => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.save = false;
+          this.ref.detectChanges();
+        });
+  }
 }
