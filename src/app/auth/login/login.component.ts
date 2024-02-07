@@ -12,6 +12,7 @@ import {AdmissionService} from '../../@core/api/admission.service';
 import {NbDialogService, NbToastrService} from '@nebular/theme';
 import swal from 'sweetalert2';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import {TranslateService} from '@ngx-translate/core';
 
 @Component({
   selector: 'skr-login',
@@ -108,6 +109,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private modal: NgbModal,
+    private translate: TranslateService,
   ) {
   }
 
@@ -316,6 +318,7 @@ export class LoginComponent implements OnInit, OnDestroy {
       .subscribe(res => {
         if (res.status) {
           data.products = res.data;
+          this.translate.use(data.setting?.lang ? data.setting.lang : 'id');
           this.authService.loginSelect(data, true)
             .subscribe(() => {
               this.router.navigate([data.roles.includes('CANDIDATE') ? '/pages/admission/information/' : '/pages'], {relativeTo: this.route});
