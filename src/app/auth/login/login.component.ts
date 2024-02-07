@@ -343,6 +343,7 @@ export class LoginComponent implements OnInit, OnDestroy {
         if (res.status) {
           data.products = res.data;
           this.translate.use(data.setting?.lang ? data.setting.lang : 'id');
+          // this.translate.setDefaultLang(data.setting?.lang ? data.setting.lang : 'id');
           this.authService.loginSelect(data, true)
             .subscribe(() => {
               this.router.navigate([data.roles.includes('CANDIDATE') ? '/pages/admission/information/' : '/pages'], {relativeTo: this.route});

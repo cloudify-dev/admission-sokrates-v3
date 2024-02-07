@@ -110,7 +110,11 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.lang = this.translate.currentLang;
+    this.authService.getLanguage()
+      .subscribe(res => {
+        this.lang = res;
+        this.translate.use(res);
+      });
     this.langs = this.translate.langs.map(lang => {
       return {
         lang: lang,
@@ -270,8 +274,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
     })
       .subscribe(res => {
         if (res.status) {
-          this.ref.detectChanges();
           this.translate.use(lang);
+          this.authService.setLanguage(lang);
+          // this.translate.setDefaultLang(lang);
+          this.ref.detectChanges();
         }
         this.ref.detectChanges();
       }, err => {

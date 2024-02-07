@@ -74,6 +74,21 @@ export class AuthService {
     return this.localStorageService.getItem(ConfigService.localStorage.token_expires_in);
   }
 
+  setLanguage(lang = 'id', real = false) {
+    if (real) {
+      return this.localStorageService.setItem('lang', lang)
+        .pipe(
+          a => this.localStorageService.setItem('lang', lang),
+        );
+    }
+
+    return this.localStorageService.setItem('lang', lang);
+  }
+
+  getLanguage(): Observable<string> {
+    return this.localStorageService.getItem('lang');
+  }
+
 
   setUser(user: any, real: boolean = false): Observable<UserModel> {
     if (real) {
@@ -358,6 +373,7 @@ export class AuthService {
       new Promise(async (resolve) => {
 
         // set auth data
+        await this.setLanguage(data.setting?.lang ? data.setting.lang : 'id', real);
         await this.setToken(data.token, real).toPromise();
         await this.setUser(data.user, real).toPromise();
         await this.setRoles(data.roles, real);
