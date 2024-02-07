@@ -264,7 +264,19 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   switchLang(lang) {
     this.lang = lang;
-    this.translate.use(lang);
+    this.authService.userLanguageSetting({
+      setting_key: 'lang',
+      setting_value: lang,
+    })
+      .subscribe(res => {
+        if (res.status) {
+          this.ref.detectChanges();
+          this.translate.use(lang);
+        }
+        this.ref.detectChanges();
+      }, err => {
+        this.ref.detectChanges();
+      });
   }
 
   switchAccount(user: UserModel) {
