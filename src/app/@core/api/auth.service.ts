@@ -557,4 +557,8 @@ export class AuthService {
   resetPassword(params: any): Observable<ApiModel<any>> {
     return this.apiService.patch(this.service, `${this.urlAuthV1}/managements/reset-password`, params);
   }
+
+  userLanguageSetting(params: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `${this.urlAuthV1}/monolith/customer/user/settings`, params);
+  }
 }
