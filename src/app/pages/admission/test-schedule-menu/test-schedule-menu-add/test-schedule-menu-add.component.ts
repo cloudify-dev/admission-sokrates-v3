@@ -36,7 +36,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
   loading = {
     save: false,
     candidate: false,
-    quiz: []
+    quiz: [],
   };
 
   subscriber  = {
@@ -64,7 +64,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
   ngOnInit(): void {
     this.initScheduleForm();
     this.loading.quiz.push({
-      save: false
+      save: false,
     });
   }
 
@@ -161,7 +161,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
 
   onPushScheduleForm(form: any = null): void {
     this.loading.quiz.push({
-      save: false
+      save: false,
     });
     this.onGetScheduleForms().push(this.onNewScheduleForm(form));
   }
