@@ -206,7 +206,7 @@
                     <td>
                       <button nbButton
                           status="success"
-                          [disabled]="scheduleForm.invalid || loading.save"
+                          [disabled]="scheduleForm.invalid || loading.save || loading.quiz[formIdx].save"
                           (confirm)="onCreateQuiz($event, formIdx)"
                           [swal]="{
                                     title: 'main.confirmation' | translate,
@@ -219,7 +219,7 @@
                                     confirmButtonText: 'OK' | translate,
                                     cancelButtonText: 'main.cancel' | translate
                                 }"
-                          [nbSpinner]="loading.save">
+                          [nbSpinner]="loading.quiz[formIdx].save">
                           {{'other.menu_admission.test_schedule.add.create_quiz' | translate}}
                       </button>
                     </td>

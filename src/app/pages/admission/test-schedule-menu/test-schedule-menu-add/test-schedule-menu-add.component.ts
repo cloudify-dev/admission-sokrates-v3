@@ -36,6 +36,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
   loading = {
     save: false,
     candidate: false,
+    quiz: [],
   };
 
   subscriber  = {
@@ -62,6 +63,9 @@ export class TestScheduleMenuAddComponent implements OnInit {
 
   ngOnInit(): void {
     this.initScheduleForm();
+    this.loading.quiz.push({
+      save: false,
+    });
   }
 
   initScheduleForm() {
@@ -151,10 +155,14 @@ export class TestScheduleMenuAddComponent implements OnInit {
   }
 
   onPopScheduleForm(): void {
+    this.loading.quiz.pop();
     this.onGetScheduleForms().removeAt(this.onGetScheduleForms().length - 1);
   }
 
   onPushScheduleForm(form: any = null): void {
+    this.loading.quiz.push({
+      save: false,
+    });
     this.onGetScheduleForms().push(this.onNewScheduleForm(form));
   }
 
@@ -377,7 +385,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
       this.subscriber.save.unsubscribe();
     }
 
-    this.loading.save = true;
+    this.loading.quiz[idx].save = true;
     this.subscriber.save =
       this
         .admissionService
@@ -396,11 +404,11 @@ export class TestScheduleMenuAddComponent implements OnInit {
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
-          this.loading.save = false;
+          this.loading.quiz[idx].save = false;
           this.ref.detectChanges();
         }, err => {
           this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.save = false;
+          this.loading.quiz[idx].save = false;
           this.ref.detectChanges();
         });
   }
