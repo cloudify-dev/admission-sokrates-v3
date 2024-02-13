@@ -399,7 +399,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
             const data = res.data;
 
             // window.open(`https://lms-teacher.sokrates.xyz/pages/quiz/${data.quiz_id}/edit`, '_blank');
-            window.open(`https://${data.quiz_url}`, '_blank');
+            window.open(`${data.quiz_url}`, '_blank');
             // pada bagian ini akan mendapatkan quiz_id dari quiz yang sudah dibuat.
             // Kemudian trigger pop up ke LMS Teacher untuk edit quiznya tadi karena belum ada question dan participantnya
             // this.onCancel();
