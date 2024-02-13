@@ -398,6 +398,8 @@ export class TestScheduleMenuAddComponent implements OnInit {
             this.toastr.success(code.success.data_saved, code.success.success);
             const data = res.data;
 
+            console.log(data);
+
             // window.open(`https://lms-teacher.sokrates.xyz/pages/quiz/${data.quiz_id}/edit`, '_blank');
             window.open(`${data.quiz_url}`, '_blank');
             // pada bagian ini akan mendapatkan quiz_id dari quiz yang sudah dibuat.
