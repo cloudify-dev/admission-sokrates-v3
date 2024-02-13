@@ -159,8 +159,7 @@ export class TestCriteriaEditComponent implements OnInit {
     }
     this.criteria.delete.push(criteria);
     this.onGetCriteria().removeAt(criteriaIndex !== null ? criteriaIndex : this.onGetCriteria().length - 1);
-    console.log(criteria);
-    console.log(this.criteria.delete);
+
     this.ref.detectChanges();
   }
 
