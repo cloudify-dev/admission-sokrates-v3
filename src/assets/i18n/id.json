@@ -2784,7 +2784,8 @@
           "start_time_validation": "Waktu mulai tidak bisa setelah waktu selesai",
           "end_time_validation": "Waktu selesai tidak bisa sebelum waktu mulai",
           "max_register" : "Maks. Kandidat Terdaftar",
-          "max_accepted" : "Maks. Kandidat Lulus"
+          "max_accepted" : "Maks. Kandidat Lulus",
+          "action": "Aksi"
         },
         "edit": {
           "edit_data": "Sunting Data",
@@ -3086,7 +3087,8 @@
           "criteria_name": "Nama Kriteria",
           "testing_assessment": "Pengujian Penilaian",
           "minimum_score": "Nilai Minimal:",
-          "edit_test_criteria": "Sunting Kriteria Tes"
+          "edit_test_criteria": "Sunting Kriteria Tes",
+          "action": "Aksi"
         },
         "add": {
           "school_level_validation": "Jenjang Pendidikan dibutuhkan",
