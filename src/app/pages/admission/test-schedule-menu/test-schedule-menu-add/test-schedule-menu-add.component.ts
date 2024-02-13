@@ -398,7 +398,6 @@ export class TestScheduleMenuAddComponent implements OnInit {
             this.toastr.success(code.success.data_saved, code.success.success);
             const data = res.data;
 
-            
             window.open(`https://lms-teacher.sokrates.xyz/pages/quiz/${data.quiz_id}/edit`, '_blank');
             // pada bagian ini akan mendapatkan quiz_id dari quiz yang sudah dibuat.
             // Kemudian trigger pop up ke LMS Teacher untuk edit quiznya tadi karena belum ada question dan participantnya
