@@ -103,7 +103,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
         this.isSuperAdmin = res;
 
         if (this.isSuperAdmin) {
-          this.userMenu.splice(1, 0, {key: 'switch_account', icon: 'eye-outline'});
+          // this.userMenu.splice(1, 0, {key: 'switch_account', icon: 'eye-outline'});
           this.translateMenu();
         }
       });
