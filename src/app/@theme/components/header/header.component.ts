@@ -115,6 +115,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
         this.lang = res;
         this.translate.use(res);
       });
+    
     this.langs = this.translate.langs.map(lang => {
       return {
         lang: lang,
