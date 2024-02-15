@@ -272,7 +272,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.ref.detectChanges();
 
     this.authService.switchAccount({
-      products: 'Admission',
+      // products: 'Admission',
       user_id: user.user_id || user.id,
     })
       .subscribe(res => {
