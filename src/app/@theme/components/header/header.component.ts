@@ -103,7 +103,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
         this.isSuperAdmin = res;
 
         if (this.isSuperAdmin) {
-          this.userMenu.splice(1, 0, {key: 'switch_account', icon: 'eye-outline'});
+          // this.userMenu.splice(1, 0, {key: 'switch_account', icon: 'eye-outline'});
           this.translateMenu();
         }
       });
@@ -290,7 +290,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.ref.detectChanges();
 
     this.authService.switchAccount({
-      products: 'Admission',
+      // products: 'Admission',
       user_id: user.user_id || user.id,
     })
       .subscribe(res => {
