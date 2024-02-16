@@ -134,33 +134,11 @@ export class StudentProfileFormComponent implements OnInit {
       this.subscription.candidateMe.unsubscribe();
     }
 
-    this.subscription.candidateMe =
-      this
-        .admissionService
-        .candidateMe()
-        .subscribe(res => {
-          if (res.status) {
-            this.candidateProfile = res.data;
-            this.patchValue();
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.ref.detectChanges();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.ref.detectChanges();
-        });
-    let tempCandidateId = null;
-    this.authService.getTempCandidateId()
-      .subscribe(res => {
-        tempCandidateId = res;
-      });
-
-    if (tempCandidateId !== null) {
+    if (this.candidateId !== null) {
       this.subscription.detail =
         this
           .admissionService
-          .candidateDetail(tempCandidateId)
+          .candidateDetail(this.candidateId)
           .subscribe(res => {
             if (res.status) {
               this.profile = res.data;
