@@ -29,7 +29,7 @@ export class StudentProfileFormComponent implements OnInit {
   registrationForm: FormGroup = null;
 
   @Input()
-  totalChildren: any =  null;
+  totalChildren: any = null;
 
   @Output()
   onNext = new EventEmitter();
@@ -110,19 +110,22 @@ export class StudentProfileFormComponent implements OnInit {
     private localStorageService: LocalStorageService,
     private admissionService: AdmissionService,
     public authService: AuthService,
-  ) { }
+  ) {
+  }
 
   ngOnInit(): void {
     this.localStorageService.getItem(this.localStorageName)
       .subscribe(item => {
         this.candidateId = item;
+        // tslint:disable-next-line: no-console
+        console.log(this.candidateId);
+        this.candidateMe();
       });
     this.enableSiblingForm = this.authService.userPermission[PERMISSION_ADMISSION_REGISTRATION_SIBLING];
     this.initStudentForm();
     this.initParamForm();
     this.onPushStudent();
     this.initTotalStudent();
-    this.candidateMe();
   }
 
   candidateMe(): void {
@@ -179,7 +182,7 @@ export class StudentProfileFormComponent implements OnInit {
 
   initStudentForm(): void {
     this.studentForm = new FormGroup({
-      students : new FormArray([]),
+      students: new FormArray([]),
     });
   }
 
