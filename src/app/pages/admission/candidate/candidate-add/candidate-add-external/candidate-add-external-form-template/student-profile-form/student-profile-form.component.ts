@@ -99,6 +99,7 @@ export class StudentProfileFormComponent implements OnInit {
 
   enableSiblingForm = false;
   profile = null;
+  candidateProfile = null;
   candidateId = null;
 
   constructor(
@@ -170,11 +171,11 @@ export class StudentProfileFormComponent implements OnInit {
 
   patchValue(): void {
     this.onGetStudent().at(0).patchValue({
-      batch_id: this.profile ? this.profile.candidate.batch_id : null,
-      candidate_name: this.profile ? this.profile.candidate.candidate_name : null,
-      phone_number: this.profile ? this.profile.candidate.phone_number : null,
-      enroll_school_level_id: this.profile ? this.profile.candidate.enroll_school_level_id : null,
-      enroll_school_location_id: this.profile ? this.profile.candidate.enroll_school_location_id : null,
+      batch_id: this.candidateProfile ? this.candidateProfile.candidate.batch_id : null,
+      candidate_name: this.candidateProfile ? this.candidateProfile.candidate.candidate_name : null,
+      phone_number: this.candidateProfile ? this.candidateProfile.candidate.phone_number : null,
+      enroll_school_level_id: this.candidateProfile ? this.candidateProfile.candidate.enroll_school_level_id : null,
+      enroll_school_location_id: this.candidateProfile ? this.candidateProfile.candidate.enroll_school_location_id : null,
     });
   }
 
