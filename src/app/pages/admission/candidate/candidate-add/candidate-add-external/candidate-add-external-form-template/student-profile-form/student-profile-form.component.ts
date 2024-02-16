@@ -89,6 +89,7 @@ export class StudentProfileFormComponent implements OnInit {
     submit: null,
     candidateMe: null,
     detail: null,
+    me: null,
   };
 
   error = null;
