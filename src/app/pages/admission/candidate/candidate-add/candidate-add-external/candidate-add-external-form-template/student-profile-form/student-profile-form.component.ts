@@ -120,8 +120,6 @@ export class StudentProfileFormComponent implements OnInit {
     this.localStorageService.getItem(this.localStorageName)
       .subscribe(item => {
         this.candidateId = item;
-        // tslint:disable-next-line: no-console
-        console.log(this.candidateId);
         this.candidateMe();
       });
     this.enableSiblingForm = this.authService.userPermission[PERMISSION_ADMISSION_REGISTRATION_SIBLING];
@@ -145,7 +143,7 @@ export class StudentProfileFormComponent implements OnInit {
           .candidateDetail(this.candidateId)
           .subscribe(res => {
             if (res.status) {
-              this.profile = res.data;
+              this.candidateProfile = res.data;
               this.patchValue();
             } else {
               this.toastr.danger(res.message, code.error.error);
@@ -162,7 +160,7 @@ export class StudentProfileFormComponent implements OnInit {
           .candidateMe()
           .subscribe(res => {
             if (res.status) {
-              this.profile = res.data;
+              this.candidateProfile = res.data;
               this.patchValue();
             } else {
               this.toastr.danger(res.message, code.error.error);
