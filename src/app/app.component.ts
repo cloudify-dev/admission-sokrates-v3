@@ -31,6 +31,7 @@ export class AppComponent implements OnInit {
     private authService: AuthService,
   ) {
     this.translate.addLangs(['id']);
+    this.translate.addLangs(['en']);
     // this.translate.setDefaultLang('id');
     this.authService.getLanguage()
       .subscribe(res => {
