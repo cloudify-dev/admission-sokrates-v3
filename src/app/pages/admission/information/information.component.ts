@@ -201,7 +201,6 @@ export class InformationComponent implements OnInit {
             const steps = res.data.steps;
             this.notes = res.data.notes;
             if (res.data.status.current_status === 'registration_unfilled') {
-              this.authService.setTempCandidateId(this.candidateId, true);
               setTimeout(() => {
                 this.router.navigate(['/pages/admission/registration'], {relativeTo: this.route});
               });
