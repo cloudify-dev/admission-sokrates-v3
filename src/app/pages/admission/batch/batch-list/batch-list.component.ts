@@ -259,6 +259,15 @@ export class BatchListComponent implements OnInit {
       .subscribe(response => {
         if (response.status) {
           const batch = response.data;
+
+          if (batch.max_register !== 'Unlimited') {
+            batch.max_register = batch.max_register + ' Orang';
+          }
+
+          if (batch.max_accepted !== 'Unlimited') {
+            batch.max_accepted = batch.max_accepted + ' Orang';
+          }
+
           this.batchForm.patchValue({
             batch_id: batch.batch_id,
             academic_year: batch.academic_year,
@@ -425,7 +434,7 @@ export class BatchListComponent implements OnInit {
   onShowSweetAlertParticipant(): void {
     Swal.fire({
       icon: 'error',
-      title: 'Participants are exist',
+      title: 'Completed Participants are exist',
       text: 'You can not do this action!',
       confirmButtonColor: '#3085d6',
     });

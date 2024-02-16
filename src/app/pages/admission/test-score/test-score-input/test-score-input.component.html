@@ -78,7 +78,7 @@
                     </td>
                   </ng-container>
                   <td>
-                    <ng-select (change)="onChangeResult($event, candidateIndex)"
+                    <ng-select *ngIf="this.percentage < 100 || row.test_result === true" (change)="onChangeResult($event, candidateIndex)"
                                [items]="status"
                                [ngModel]="row.test_result"
                                bindLabel="label"
