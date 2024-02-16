@@ -88,6 +88,7 @@ export class StudentProfileFormComponent implements OnInit {
   subscription = {
     submit: null,
     candidateMe: null,
+    detail: null,
   };
 
   error = null;
@@ -129,22 +130,47 @@ export class StudentProfileFormComponent implements OnInit {
       this.subscription.candidateMe.unsubscribe();
     }
 
-    this.subscription.candidateMe =
-      this
-        .admissionService
-        .candidateMe()
-        .subscribe(res => {
-          if (res.status) {
-            this.profile = res.data;
-            this.patchValue();
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.ref.detectChanges();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.ref.detectChanges();
-        });
+    let tempCandidateId = null;
+    this.authService.getTempCandidateId()
+      .subscribe(res => {
+        tempCandidateId = res;
+      });
+
+    if (tempCandidateId !== null) {
+      this.subscription.detail =
+        this
+          .admissionService
+          .candidateDetail(tempCandidateId)
+          .subscribe(res => {
+            if (res.status) {
+              this.profile = res.data;
+              this.patchValue();
+            } else {
+              this.toastr.danger(res.message, code.error.error);
+            }
+            this.ref.detectChanges();
+          }, err => {
+            this.toastr.danger(code.error.internal_server_error, code.error.error);
+            this.ref.detectChanges();
+          });
+    } else {
+      this.subscription.candidateMe =
+        this
+          .admissionService
+          .candidateMe()
+          .subscribe(res => {
+            if (res.status) {
+              this.profile = res.data;
+              this.patchValue();
+            } else {
+              this.toastr.danger(res.message, code.error.error);
+            }
+            this.ref.detectChanges();
+          }, err => {
+            this.toastr.danger(code.error.internal_server_error, code.error.error);
+            this.ref.detectChanges();
+          });
+    }
   }
 
   patchValue(): void {

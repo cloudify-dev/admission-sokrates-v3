@@ -74,6 +74,20 @@ export class AuthService {
     return this.localStorageService.getItem(ConfigService.localStorage.token_expires_in);
   }
 
+  setTempCandidateId(candidateId: number, real = false)  {
+    if (real) {
+      return this.localStorageService.setItem('candidate_id', candidateId)
+        .pipe(
+          a => this.localStorageService.setItem('candidate_id', candidateId),
+        );
+    }
+
+    return this.localStorageService.setItem('candidate_id', candidateId);
+  }
+
+  getTempCandidateId(): Observable<string> {
+    return this.localStorageService.getItem('candidate_id');
+  }
 
   setUser(user: any, real: boolean = false): Observable<UserModel> {
     if (real) {
