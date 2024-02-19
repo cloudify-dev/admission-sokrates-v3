@@ -109,12 +109,13 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
     });
 
     this.formEdit = new FormGroup({
-      free_relation_id: new FormControl({value: null, disabled: true}, Validators.required),
-      student_name: new FormControl({value: null, disabled: true}, Validators.required),
-      fee_name: new FormControl({value: null, disabled: true}, Validators.required),
+      school_fee_student_relation_id: new FormControl({value: null}, Validators.required),
+      fee_relation_id: new FormControl({value: null}, Validators.required),
+      student_name: new FormControl({value: null}, Validators.required),
+      fee_name: new FormControl({value: null}, Validators.required),
       total_fee: new FormControl(null, Validators.required),
-      total_payment: new FormControl({value: null, disabled: true}, Validators.required),
-      remaining_payment: new FormControl({value: null, disabled: true}, Validators.required),
+      total_payment: new FormControl({value: null}, Validators.required),
+      remaining_payment: new FormControl({value: null}, Validators.required),
     });
   }
 
@@ -180,11 +181,12 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
 
   patchValue(): void {
     this.formEdit.patchValue({
-      free_relation_id: this.row.free_relation_id,
+      school_fee_student_relation_id: this.row.school_fee_student_relation_id,
+      fee_relation_id: this.row.fee_relation_id,
       student_name: this.row.candidate_name,
       fee_name: this.row.fee_name,
       total_fee: this.row.fee_amount,
-      total_payment: this.row.sum,
+      total_payment: this.row.final_payment_amount,
     });
   }
 
@@ -201,6 +203,8 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
         .subscribe(res => {
           if (res.status) {
             this.toastr.success(code.success.data_updated, code.success.success);
+            this.setPage(null, true);
+            this.ref.detectChanges();
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
@@ -277,7 +281,6 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
 
         // Set rows to our new rows for display
         this.rows = rows;
-
         this.loading.table = false;
 
         // detect changes
