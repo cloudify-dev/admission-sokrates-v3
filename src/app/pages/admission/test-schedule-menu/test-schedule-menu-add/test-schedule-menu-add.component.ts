@@ -70,7 +70,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
 
     this.loading.quizIds.push({
       isExist: false,
-      quizId: null
+      quizId: null,
     });
   }
 
@@ -172,7 +172,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
 
     this.loading.quizIds.push({
       isExist: false,
-      quizId: null
+      quizId: null,
     });
     this.onGetScheduleForms().push(this.onNewScheduleForm(form));
   }
@@ -336,7 +336,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
     // Mulai check di backend untuk dapatkan URL edit quiz
     this
         .admissionService.editQuiz(index, {
-          quiz_id: this.loading.quizIds[index].quizId
+          quiz_id: this.loading.quizIds[index].quizId,
         }).subscribe(res => {
           if (res.status) {
             const data = res.data;
