@@ -12,15 +12,33 @@
             <nb-icon icon="smiling-face-outline" pack="eva" status="success" style="font-size: 10em;"></nb-icon>
             <h5 class="text-success font-weight-normal">Congratulations you passed the exam !</h5>
           </div>
+
+          <div class="table mt-1 mb-1" *ngIf="this.scores !== null">
+            <table class="table table-bordered">
+              <tr>
+                <th>Assessment</th>
+                <th>Score</th>
+                <th>Passing Score</th>
+              </tr>
+              <tr *ngFor="let score of scores">
+                <td>{{score.assessment_name}}</td>
+                <td>{{score.test_score}}</td>
+                <td>{{score.criteria_min_score}}</td>
+              </tr>
+            </table>
+          </div>
+
           <p>Please forward to the next step</p>
           <button nbButton status="success">{{ 'Next Step' | translate }}</button>
+
         </ng-container>
         <ng-container *ngIf="status === null">
           <div>
             <nb-icon icon="clock-outline" pack="eva" status="basic" style="font-size: 10em;"></nb-icon>
           </div>
           <div class="form-group">
-            <h5 class="font-weight-normal">Sorry, Test result will be announced at {{ '' | date:'dd LLLL yyyy, HH:mm' }}</h5>
+            <h5 class="font-weight-normal">Sorry, Test result will be announced
+              at {{ '' | date:'dd LLLL yyyy, HH:mm' }}</h5>
           </div>
         </ng-container>
         <ng-container *ngIf="status === false">
