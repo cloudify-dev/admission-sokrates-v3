@@ -81,6 +81,8 @@ export class TestScheduleMenuListComponent implements OnInit {
   searchSubscription: Subscription;
   modalRef = null;
 
+  totalItems = 0;
+
   constructor(
     private ref: ChangeDetectorRef,
     private admissionService: AdmissionService,
@@ -139,6 +141,7 @@ export class TestScheduleMenuListComponent implements OnInit {
       .pipe(
         map(i => {
           if (i.status) {
+            this.totalItems = i.meta.page.total_elements;
             return {
               data: i.data,
               page: {
@@ -166,7 +169,6 @@ export class TestScheduleMenuListComponent implements OnInit {
   }
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
-
     if (reset) {
       // reset Page
       pageInfo = this.pageParam.resetPage(this.table.pageSize);
@@ -175,7 +177,7 @@ export class TestScheduleMenuListComponent implements OnInit {
     }
 
     // current page number is determined by last call to setPage
-    this.pageParam.fromPageInfo(pageInfo);
+    this.pageParam.fromPageInfo(pageInfo, true);
 
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {

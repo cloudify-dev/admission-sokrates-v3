@@ -44,6 +44,11 @@
         </skr-select-criteria>
       </div>
     </div>
+    <div class="row">
+      <div class="col-md-3 form-group">
+        <span>{{this.totalItems}} Items in Total</span>
+      </div>
+    </div>
 
     <div *ngIf="!paramForm.get('criteria_id').value" class="row mt-3">
       <div class="col-md-12">
@@ -52,7 +57,7 @@
     </div>
 
     <ng-container *ngIf="paramForm.get('criteria_id').value">
-      <div class="row mt-3" >
+      <div class="row mt-1" >
         <div class="col-md-12">
           <ngx-datatable
             #testAttendanceList
