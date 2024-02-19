@@ -37,6 +37,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
     save: false,
     candidate: false,
     quiz: [],
+    quizIds: [],
   };
 
   subscriber  = {
@@ -65,6 +66,11 @@ export class TestScheduleMenuAddComponent implements OnInit {
     this.initScheduleForm();
     this.loading.quiz.push({
       save: false,
+    });
+
+    this.loading.quizIds.push({
+      isExist: false,
+      quizId: null
     });
   }
 
@@ -162,6 +168,11 @@ export class TestScheduleMenuAddComponent implements OnInit {
   onPushScheduleForm(form: any = null): void {
     this.loading.quiz.push({
       save: false,
+    });
+
+    this.loading.quizIds.push({
+      isExist: false,
+      quizId: null
     });
     this.onGetScheduleForms().push(this.onNewScheduleForm(form));
   }
@@ -291,6 +302,52 @@ export class TestScheduleMenuAddComponent implements OnInit {
 
   onChangeRoom(item, index): void {
     this.onGetScheduleForms().at(index).get('room_id').setValue(item ? +item.room_id : null);
+
+    // Mulai cek ke BE apakah quiznya sudah ada atau belum.
+
+    this
+        .admissionService
+        .checkQuiz(index, {
+          ...this.scheduleForm.value,
+          candidates: this.selectedCandidates,
+        })
+        .subscribe(res => {
+          if (res.status) {
+            let quizId = null;
+            let isExist = false;
+            if (res.data !== 'none') {
+              quizId = res.data.quiz_id;
+              isExist = true;
+            }
+
+            this.loading.quizIds[index].isExist = isExist;
+            this.loading.quizIds[index].quizId = quizId;
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+        }, err => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.quiz[index].save = false;
+          this.ref.detectChanges();
+        });
+  }
+
+  onEditQuiz(item, index): void {
+    // Mulai check di backend untuk dapatkan URL edit quiz
+    this
+        .admissionService.editQuiz(index, {
+          quiz_id: this.loading.quizIds[index].quizId
+        }).subscribe(res => {
+          if (res.status) {
+            const data = res.data;
+            window.open(`${data.quiz_url}`, '_blank');
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+        }, err => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.ref.detectChanges();
+        });
   }
 
   onCancel(): void {

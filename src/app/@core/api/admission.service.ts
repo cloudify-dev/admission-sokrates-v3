@@ -232,6 +232,14 @@ export class AdmissionService {
     return this.apiService.post(this.service, '/v1/schedules/create_quiz/' + idx , params);
   }
 
+  checkQuiz(idx, params: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, '/v1/schedules/check_quiz/' + idx , params);
+  }
+
+  editQuiz(idx, params: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, '/v1/schedules/edit_quiz/' + idx , params);
+  }
+
   scheduleDetail(id: number): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `/v1/schedules/${id}`);
   }
