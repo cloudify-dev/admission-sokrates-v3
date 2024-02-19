@@ -74,7 +74,6 @@ export class AuthService {
     return this.localStorageService.getItem(ConfigService.localStorage.token_expires_in);
   }
 
-
   setUser(user: any, real: boolean = false): Observable<UserModel> {
     if (real) {
       return this.localStorageService.setItem('auth.user', user)

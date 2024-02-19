@@ -1,9 +1,9 @@
 <form [formGroup]="studentForm">
-
   <nb-card>
     <nb-card-body>
       <div class="row" formArrayName="students">
         <ng-container *ngFor="let student of onGetStudent().controls; let studentIdx = index">
+          <pre>{{this.onGetStudent().value | json}}</pre>
           <div [formGroupName]="studentIdx" class="col-md-6">
             <div class="form-group">
               <div class="text-uppercase">
