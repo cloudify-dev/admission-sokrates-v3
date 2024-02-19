@@ -137,7 +137,7 @@
         <div class="form-group">
           <div class="text-uppercase">
             <label class="label">
-              Email Address <span class="text-danger">*</span>
+              Email Address
             </label>
             <br>
             <label class="font-italic">
@@ -150,18 +150,6 @@
                    nbInput
                    placeholder="Input Email Address"
                    type="text">
-
-            <ng-container *ngIf="studentForm.controls['email'].touched && studentForm.controls['email'].invalid">
-              <small *ngIf="studentForm.controls['email'].errors['required']" class="form-text text-danger">
-                Email Address is Required
-              </small>
-            </ng-container>
-
-            <ng-container *ngIf="studentForm.controls['email'].touched && studentForm.controls['email'].invalid">
-              <small *ngIf="studentForm.controls['email'].errors['email']" class="form-text text-danger">
-                Invalid Email Format
-              </small>
-            </ng-container>
           </div>
         </div>
 
