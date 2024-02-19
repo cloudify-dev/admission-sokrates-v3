@@ -197,8 +197,8 @@ export class TestCriteriaListComponent implements OnInit {
       );
   }
 
-  onClickEdit(batchId: number): void {
-    this.router.navigate([`./${batchId}/edit`], {relativeTo: this.route});
+  onClickEdit(academicYear, schoolLevelId, schoolLocationId): void {
+    this.router.navigate([`./${academicYear}/${schoolLevelId}/${schoolLocationId}/edit`], {relativeTo: this.route});
   }
 
   onDeleteCriteria(rowIndex: number, criteriaId: number): void {
