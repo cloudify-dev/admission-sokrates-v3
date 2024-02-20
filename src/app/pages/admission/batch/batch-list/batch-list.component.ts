@@ -377,7 +377,7 @@ export class BatchListComponent implements OnInit {
     }
 
     // current page number is determined by last call to setPage
-    this.pageParam.fromPageInfo(pageInfo);
+    this.pageParam.fromPageInfo(pageInfo, true);
 
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {

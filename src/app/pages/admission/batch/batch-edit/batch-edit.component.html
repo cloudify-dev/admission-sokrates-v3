@@ -239,7 +239,7 @@
             <table class="table table-bordered table-sm">
               <thead class="text-center thead-dark text-nowrap">
               <tr>
-                <th width="5%">
+                <th style="width:5%">
                   <nb-checkbox
                     [disabled]="!isAllowedEditBatch"
                     (checkedChange)="onCheckAllStep($event)"
@@ -247,13 +247,13 @@
                   >
                   </nb-checkbox>
                 </th>
-                <th width="30%">
+                <th style="width:30%">
                   {{ 'other.menu_admission.batch.add.step' | translate }}
                 </th>
-                <th width="20%">
+                <th style="width:20%">
                   {{ 'other.menu_admission.batch.add.step_order' | translate }}
                 </th>
-                <th width="50%">
+                <th style="width:50%">
                   {{ 'other.menu_admission.batch.add.step_note' | translate }}
                 </th>
               </tr>
@@ -348,8 +348,8 @@
                       </div>
                     </td>
                     <td class="text-center align-middle">
-                      <div>
-                        <div class="col-md-12">
+                      <div class="row justify-content-md-center">
+                        <div class="col-md-10">
                           <ckeditor
                             (ready)="ckeditorService.onReady($event)"
                             [config]="ckeditorService.config"
