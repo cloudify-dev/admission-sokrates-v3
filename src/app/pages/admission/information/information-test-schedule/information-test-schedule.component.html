@@ -46,7 +46,7 @@
                     </button>
                   </ng-container>
                   <ng-container *ngIf="schedule.has_taken_attendance">
-                    <button (click)="onClickDoQuiz()" nbButton
+                    <button (click)="onClickDoQuiz(schedule.quiz_id)" nbButton
                             size="small"
                             status="info">
                       Do Quiz
