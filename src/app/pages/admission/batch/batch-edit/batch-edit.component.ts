@@ -239,9 +239,14 @@ export class BatchEditComponent implements OnInit {
 
       registration_payment_date_label: data ? moment(new Date(data.registration_payment_date)).format('MMM, DD YYYY') : null,
       registration_max: data ? data.max_register !== null || data.max_register > 0 ? data.max_register : 0 : 0,
-      accepted_max: data ? data.max_accepted !== null || data.max_accepted > 0 ? data.max_accepted : null : null,
-      accepted_quota: data ? data.max_accepted !== null || data.max_accepted > 0 ? true : false : false,
+      accepted_max: data && data.max_accepted !== null && data.max_accepted > 0 ? data.max_accepted : data.max_accepted === 'Unlimited' ? null : null,
+      accepted_quota: data && data.max_accepted !== null && data.max_accepted > 0 ? true : data.max_accepted === 'Unlimited' ? false : false,
+      // accepted_quota: data ? data.max_accepted !== null || data.max_accepted > 0 ? true : false : false || data.max_accepted === 'Unlimited' ? false : true,
     });
+
+    if (data?.max_accepted === 'Unlimited') {
+      data.max_accepted = null;
+    }
 
     if (data) {
       this.pushRegistrationStep(data.registration_steps);
