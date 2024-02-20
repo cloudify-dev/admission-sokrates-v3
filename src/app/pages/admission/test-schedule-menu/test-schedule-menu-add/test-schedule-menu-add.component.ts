@@ -10,6 +10,8 @@ import {PagedData, PageInfo, PageParam} from '../../../../@core/data/page';
 import {map} from 'rxjs/operators';
 import {SortDirection, SortType} from '@swimlane/ngx-datatable';
 import swal from 'sweetalert2';
+import {PERMISSION_QUIZ_LMS_TEACHER} from '../../../../@core/data/permissions';
+import {AuthService} from '../../../../@core/api/auth.service';
 
 @Component({
   selector: 'skr-test-schedule-menu-add',
@@ -20,6 +22,10 @@ import swal from 'sweetalert2';
 export class TestScheduleMenuAddComponent implements OnInit {
 
   @ViewChild('tableCandidateList') table: any;
+
+  permissions = {
+    quiz: PERMISSION_QUIZ_LMS_TEACHER,
+  };
 
   pageParam = new PageParam({
     sorts: [
@@ -60,6 +66,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
     public ckeditorService: CkeditorService,
+    public auth: AuthService,
   ) { }
 
   ngOnInit(): void {
