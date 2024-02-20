@@ -454,6 +454,8 @@ export class TestScheduleMenuAddComponent implements OnInit {
           if (res.status) {
             this.toastr.success(code.success.data_saved, code.success.success);
             const data = res.data;
+            this.loading.quizIds[idx].isExist = true;
+            this.loading.quizIds[idx].quizId = data.quiz_id;
 
             // window.open(`https://lms-teacher.sokrates.xyz/pages/quiz/${data.quiz_id}/edit`, '_blank');
             window.open(`${data.quiz_url}`, '_blank');
