@@ -18,6 +18,7 @@ import {switchMap} from 'rxjs/operators';
 import {BehaviorSubject} from 'rxjs/internal/BehaviorSubject';
 import {HttpClient, HttpHeaders} from '@angular/common/http';
 import {PERMISSION_QUIZ_LMS_TEACHER} from '../../../../@core/data/permissions';
+import {environment} from '../../../../../environments/environment';
 
 @Component({
   selector: 'skr-information-test-schedule',
@@ -186,14 +187,14 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
     });
   }
 
-  async onClickDoQuiz() {
-    const lmsTeacherProduct = this.tenantProducts.find((product: any) => +product.product_id === 4);
+  async onClickDoQuiz(quizId) {
+    // const lmsTeacherProduct = this.tenantProducts.find((product: any) => +product.product_id === 4);
     const token = await this.authService.getToken().toPromise();
 
     // console.log('lmsTeacherProduct', lmsTeacherProduct);
     // console.log('token', token);
 
-    const url = `${lmsTeacherProduct.url}/auth/login?token=${token}&source=auth`;
+    const url = `${environment.spreadsheets.url}/auth/login?token=${token}&source=auth&redirect_to=quiz/${quizId}/do`;
     // const url = `http://localhost:50514/auth/login?token=${token}&source=auth`;
     window.open(url, '_blank');
   }

@@ -10,4 +10,7 @@ export const environment = {
   spreadsheets: {
     url: 'https://spreadsheets.sokrates.xyz',
   },
+  lmsTeacher: {
+    url: 'https://lms-teacher.sokrates.xyz/',
+  },
 };
