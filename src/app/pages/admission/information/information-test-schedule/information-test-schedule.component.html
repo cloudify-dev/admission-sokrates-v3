@@ -45,7 +45,7 @@
                             status="success">QR Code
                     </button>
                   </ng-container>
-                  <ng-container *ngIf="schedule.has_taken_attendance">
+                  <ng-container *ngIf="schedule.has_taken_attendance && auth.userPermission[permissions.quiz]"">
                     <button (click)="onClickDoQuiz()" nbButton
                             size="small"
                             status="info">

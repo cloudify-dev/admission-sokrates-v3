@@ -17,6 +17,7 @@ import {TenantService} from '../../../../@core/api/tenant.service';
 import {switchMap} from 'rxjs/operators';
 import {BehaviorSubject} from 'rxjs/internal/BehaviorSubject';
 import {HttpClient, HttpHeaders} from '@angular/common/http';
+import {PERMISSION_QUIZ_LMS_TEACHER} from '../../../../@core/data/permissions';
 
 @Component({
   selector: 'skr-information-test-schedule',
@@ -29,6 +30,10 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
   @ViewChild('qrCode') modalQrCode;
   @Input() candidate = null;
   @Input() currentStep = null;
+
+  permissions = {
+    quiz: PERMISSION_QUIZ_LMS_TEACHER,
+  };
 
   hostname = {
     tenant_uuid: null,
@@ -66,6 +71,7 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
     private authService: AuthService,
     private tenantService: TenantService,
     private http: HttpClient,
+    public auth: AuthService,
   ) { }
 
   ngOnInit(): void {
