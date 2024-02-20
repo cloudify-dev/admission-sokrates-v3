@@ -214,7 +214,7 @@ const routes: Routes = [
         },
       },
       {
-        path: ':criteria_id/edit',
+        path: ':academic_year/:school_level_id/:school_location_id/edit',
         component: TestCriteriaEditComponent,
         data: {
           breadcrumb: {

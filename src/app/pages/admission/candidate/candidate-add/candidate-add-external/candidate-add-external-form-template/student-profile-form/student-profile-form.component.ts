@@ -29,7 +29,7 @@ export class StudentProfileFormComponent implements OnInit {
   registrationForm: FormGroup = null;
 
   @Input()
-  totalChildren: any =  null;
+  totalChildren: any = null;
 
   @Output()
   onNext = new EventEmitter();
@@ -87,6 +87,8 @@ export class StudentProfileFormComponent implements OnInit {
 
   subscription = {
     submit: null,
+    candidateMe: null,
+    detail: null,
     me: null,
   };
 
@@ -111,42 +113,64 @@ export class StudentProfileFormComponent implements OnInit {
     private localStorageService: LocalStorageService,
     private admissionService: AdmissionService,
     public authService: AuthService,
-  ) { }
+  ) {
+  }
 
   ngOnInit(): void {
     this.localStorageService.getItem(this.localStorageName)
       .subscribe(item => {
         this.candidateId = item;
+        this.candidateMe();
       });
     this.enableSiblingForm = this.authService.userPermission[PERMISSION_ADMISSION_REGISTRATION_SIBLING];
     this.initStudentForm();
     this.initParamForm();
+    this.onPushStudent();
     this.initTotalStudent();
     this.candidateMe();
     this.me();
   }
 
   candidateMe(): void {
-    if (this.subscription.me) {
-      this.subscription.me.unsubscribe();
+    if (this.subscription.candidateMe) {
+      this.subscription.candidateMe.unsubscribe();
     }
 
-    this.subscription.me =
-      this
-        .admissionService
-        .candidateMe()
-        .subscribe(res => {
-          if (res.status) {
-            this.candidateProfile = res.data;
-            this.patchValue();
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.ref.detectChanges();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.ref.detectChanges();
-        });
+    if (this.candidateId !== null) {
+      this.subscription.detail =
+        this
+          .admissionService
+          .candidateDetail(this.candidateId)
+          .subscribe(res => {
+            if (res.status) {
+              this.candidateProfile = res.data;
+              this.patchValue();
+            } else {
+              this.toastr.danger(res.message, code.error.error);
+            }
+            this.ref.detectChanges();
+          }, err => {
+            this.toastr.danger(code.error.internal_server_error, code.error.error);
+            this.ref.detectChanges();
+          });
+    } else {
+      this.subscription.candidateMe =
+        this
+          .admissionService
+          .candidateMe()
+          .subscribe(res => {
+            if (res.status) {
+              this.candidateProfile = res.data;
+              this.patchValue();
+            } else {
+              this.toastr.danger(res.message, code.error.error);
+            }
+            this.ref.detectChanges();
+          }, err => {
+            this.toastr.danger(code.error.internal_server_error, code.error.error);
+            this.ref.detectChanges();
+          });
+    }
   }
 
   me(): void {
@@ -180,7 +204,7 @@ export class StudentProfileFormComponent implements OnInit {
 
   initStudentForm(): void {
     this.studentForm = new FormGroup({
-      students : new FormArray([]),
+      students: new FormArray([]),
     });
   }
 
@@ -198,7 +222,7 @@ export class StudentProfileFormComponent implements OnInit {
 
   initTotalStudent(): void {
     if (this.totalChildren !== null) {
-      for (let idx = 0; idx < this.totalChildren; idx++) {
+      for (let idx = 0; idx < this.totalChildren - 1; idx++) {
         this.onPushStudent();
       }
     }
