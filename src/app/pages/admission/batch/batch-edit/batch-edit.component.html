@@ -52,10 +52,10 @@
               <input (keydown)="false" [nbDatepicker]="datepickerStart"
                      [placeholder]="'other.menu_admission.batch.add.input_start_date' | translate"
                      [value]="batchForm.get('start_datetime_label').value"
+                     formControlName="start_datetime"
                      autocomplete="off"
                      fullWidth
-                     nbInput
-                     type="text"/>
+                     nbInput/>
               <nb-datepicker #datepickerStart
                              (dateChange)="onChangeDate('start_datetime', $event)"
                              format="MMM dd, yyyy">
@@ -83,12 +83,12 @@
               <input (keydown)="false" [nbDatepicker]="datepickerEnd"
                      [placeholder]="'other.menu_admission.batch.add.input_end_date' | translate"
                      [value]="batchForm.get('end_datetime_label').value"
+                     formControlName="end_datetime"
                      autocomplete="off"
                      fullWidth
                      id="input-end-date"
                      nbInput
-                     size="small"
-                     type="text"/>
+                     size="small"/>
               <nb-datepicker #datepickerEnd
                              (dateChange)="onChangeDate('end_datetime', $event)"
                              format="MMM dd, yyyy"
@@ -117,10 +117,10 @@
               </label>
               <input (keydown)="false" [nbTimepicker]="startTimepicker"
                      [value]="batchForm.get('start_time_label').value"
+                     formControlName="start_time"
                      autocomplete="off"
                      fullWidth
-                     nbInput
-                     type="text">
+                     nbInput>
               <nb-timepicker
                 #startTimepicker
                 (onSelectTime)="onChangeTime('start_time', $event)">
@@ -147,10 +147,10 @@
               </label>
               <input (keydown)="false" [nbTimepicker]="endTimepicker"
                      [value]="batchForm.get('end_time_label').value"
+                     formControlName="end_time"
                      autocomplete="off"
                      fullWidth nbInput
-                     size="small"
-                     type="text">
+                     size="small">
               <nb-timepicker
                 #endTimepicker
                 (onSelectTime)="onChangeTime('end_time', $event)">
@@ -289,10 +289,10 @@
                                 <input (keydown)="false" [nbDatepicker]="registrationPaymentDueDate"
                                        [placeholder]="'other.menu_admission.batch.add.input_registration_payment_due_date' | translate"
                                        [value]="batchForm.controls['registration_payment_date_label'].value"
+                                       formControlName="registration_payment_date"
                                        autocomplete="off"
                                        fullWidth
-                                       nbInput
-                                       type="text"/>
+                                       nbInput/>
                                 <nb-datepicker #registrationPaymentDueDate
                                                (dateChange)="onChangeRegistrationDate($event)"
                                                format="MMM dd, yyyy">
@@ -487,8 +487,7 @@
                              formControlName="due_date"
                              fullWidth
                              nbInput
-                             placeholder="{{ 'other.menu_admission.batch.list.due_date' | translate }}"
-                             type="text">
+                             placeholder="{{ 'other.menu_admission.batch.list.due_date' | translate }}">
                       <nb-datepicker #dueDate
                                      format="MMM dd, yyyy">
                       </nb-datepicker>
