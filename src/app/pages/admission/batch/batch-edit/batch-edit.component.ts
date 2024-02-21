@@ -223,23 +223,23 @@ export class BatchEditComponent implements OnInit {
       is_offline: data ? data.is_offline : false,
 
       start_datetime_label: data ? moment(new Date(data.start_datetime)).format('MMM DD, YYYY') : null,
-      start_datetime: data ? moment(new Date(data.start_datetime)).toISOString() : null,
+      start_datetime: data ? new Date(data.start_datetime) : null,
 
       end_datetime_label: data ? moment(new Date(data.end_datetime)).format('MMM DD, YYYY') : null,
-      end_datetime: data ? moment(new Date(data.end_datetime)).toISOString() : null,
+      end_datetime: data ? new Date(data.end_datetime) : null,
 
       start_time_label: data ? moment(new Date(data.start_datetime)).format('HH:mm') : null,
-      start_time: data ? moment(new Date(data.start_datetime)).toISOString() : null,
+      start_time: data ? new Date(data.start_datetime) : null,
 
       end_time_label: data ? moment(new Date(data.end_datetime)).format('HH:mm') : null,
-      end_time: data ? moment(new Date(data.end_datetime)).toISOString() : null,
-
-      registration_payment_amount: data ? data.registration_payment_amount : 0,
-      registration_payment_date: data ? moment(new Date(data.registration_payment_date)).toISOString() : null,
-
-      test_result_detail: data ? data.test_result_detail : false,
+      end_time: data ? new Date(data.end_datetime) : null,
 
       registration_payment_date_label: data ? moment(new Date(data.registration_payment_date)).format('MMM DD, YYYY') : null,
+      registration_payment_date: data ? new Date(data.registration_payment_date) : null,
+
+      test_result_detail: data ? data.test_result_detail : false,
+      registration_payment_amount: data ? data.registration_payment_amount : 0,
+
       registration_max: data ? data.max_register !== null || data.max_register > 0 ? data.max_register : 0 : 0,
       accepted_max: data && data.max_accepted !== null && data.max_accepted > 0 ? data.max_accepted : data.max_accepted === 'Unlimited' ? null : null,
       accepted_quota: data && data.max_accepted !== null && data.max_accepted > 0 ? true : data.max_accepted === 'Unlimited' ? false : false,
