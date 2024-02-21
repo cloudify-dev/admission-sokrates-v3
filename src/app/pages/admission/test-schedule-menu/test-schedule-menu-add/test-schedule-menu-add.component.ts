@@ -456,11 +456,11 @@ export class TestScheduleMenuAddComponent implements OnInit {
           ...this.scheduleForm.value,
           candidates: this.selectedCandidates,
         })
-        .subscribe(res => {
-          if (res.status) {
+        .subscribe(response => {
+          if (response.status) {
             this.dialogService.open(this.quizListModal, {hasScroll: true});
           } else {
-            this.toastr.danger(res.message, code.error.error);
+            this.toastr.danger(response.message, code.error.error);
           }
         }, err => {
           this.toastr.danger(code.error.internal_server_error, code.error.error);
