@@ -21,6 +21,6 @@ export const environment = {
     url: 'http://localhost:3000',
   },
   lmsTeacher: {
-    url: 'https://lms-teacher.sokrates.xyz/',
+    url: 'https://lms-teacher.sokrates.xyz',
   },
 };
