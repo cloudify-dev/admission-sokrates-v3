@@ -236,6 +236,10 @@ export class AdmissionService {
     return this.apiService.post(this.service, '/v1/schedules/check_quiz/' + idx , params);
   }
 
+  getFilteredCopyQuiz(idx, params: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, '/v1/schedules/filtered_copy_quiz/' + idx , params);
+  }
+
   editQuiz(idx, params: any): Observable<ApiModel<any>> {
     return this.apiService.post(this.service, '/v1/schedules/edit_quiz/' + idx , params);
   }
