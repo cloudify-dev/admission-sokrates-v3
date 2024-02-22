@@ -464,6 +464,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
           candidates: this.selectedCandidates,
         })
         .subscribe(response => {
+          this.loading.quiz[idx].save = false;
           if (response.status) {
             this.dialogService.open(this.quizListModal, {hasScroll: true});
           } else {
