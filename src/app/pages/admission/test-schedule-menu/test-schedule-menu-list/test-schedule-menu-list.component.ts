@@ -177,7 +177,7 @@ export class TestScheduleMenuListComponent implements OnInit {
     }
 
     // current page number is determined by last call to setPage
-    this.pageParam.fromPageInfo(pageInfo, true);
+    this.pageParam.fromPageInfo(pageInfo);
 
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
