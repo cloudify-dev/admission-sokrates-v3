@@ -1,4 +1,4 @@
-import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, TemplateRef} from '@angular/core';
 import {FormArray, FormControl, FormGroup, Validators} from '@angular/forms';
 import {ActivatedRoute, Router} from '@angular/router';
 import {NbDialogService, NbToastrService} from '@nebular/theme';
@@ -20,6 +20,7 @@ import swal from 'sweetalert2';
 export class TestScheduleMenuAddComponent implements OnInit {
 
   @ViewChild('tableCandidateList') table: any;
+  @ViewChild('quizListModal', {static: true}) quizListModal: TemplateRef<any>;
 
   pageParam = new PageParam({
     sorts: [
@@ -429,7 +430,49 @@ export class TestScheduleMenuAddComponent implements OnInit {
         });
   }
 
-  onCreateQuiz(elm, idx): void {
+  async onCreateQuiz(elm, idx) {
+    this.loading.quiz[idx].save = true;
+    const res = await swal.fire({
+      icon: 'question',
+      title: 'Create Quiz',
+      confirmButtonText: 'New Quiz',
+      confirmButtonColor: '#3366ff',
+      cancelButtonText: 'Copy From Existing',
+      cancelButtonColor: '#3366ff',
+      showCancelButton: true,
+      showCloseButton: true,
+      allowOutsideClick: false,
+    });
+
+    if (res.isConfirmed) {
+      this.onCreateNewQuiz(elm, idx);
+    } else {
+      if (res.dismiss && res.dismiss === swal.DismissReason.close) {
+        this.loading.quiz[idx].save = false;
+      } else if (res.dismiss && res.dismiss === swal.DismissReason.cancel) {
+        this
+        .admissionService
+        .getFilteredCopyQuiz(idx, {
+          ...this.scheduleForm.value,
+          candidates: this.selectedCandidates,
+        })
+        .subscribe(response => {
+          this.loading.quiz[idx].save = false;
+          if (response.status) {
+            this.dialogService.open(this.quizListModal, {hasScroll: true});
+          } else {
+            this.toastr.danger(response.message, code.error.error);
+          }
+        }, err => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.quiz[idx].save = false;
+          this.ref.detectChanges();
+        });
+      }
+    }
+  }
+
+  onCreateNewQuiz(elm, idx): void {
     if (this.scheduleForm.invalid) {
       return;
     }
