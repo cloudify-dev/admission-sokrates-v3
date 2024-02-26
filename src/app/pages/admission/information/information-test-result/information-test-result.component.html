@@ -7,12 +7,11 @@
   <nb-card-body>
     <div class="row content-registration align-items-center">
       <div class="col-md-12 text-center">
-        <ng-container *ngIf="status === true">
+        <ng-container *ngIf="status === 'true'">
           <div>
             <nb-icon icon="smiling-face-outline" pack="eva" status="success" style="font-size: 10em;"></nb-icon>
             <h5 class="text-success font-weight-normal">Congratulations you passed the exam !</h5>
           </div>
-
           <div class="table mt-1 mb-1" *ngIf="this.scores !== null">
             <table class="table table-bordered">
               <tr>
@@ -32,16 +31,16 @@
           <button nbButton status="success">{{ 'Next Step' | translate }}</button>
 
         </ng-container>
-        <ng-container *ngIf="status === null">
+        <ng-container *ngIf="status === 'Waiting'">
           <div>
             <nb-icon icon="clock-outline" pack="eva" status="basic" style="font-size: 10em;"></nb-icon>
           </div>
           <div class="form-group">
             <h5 class="font-weight-normal">Sorry, Test result will be announced
-              at {{ '' | date:'dd LLLL yyyy, HH:mm' }}</h5>
+              at {{ announcement_date }}</h5>
           </div>
         </ng-container>
-        <ng-container *ngIf="status === false">
+        <ng-container *ngIf="status === 'false'">
           <div class="border-bottom">
             <nb-icon icon="close-circle-outline" pack="eva" status="danger" style="font-size: 10em;"></nb-icon>
             <h5 class="text-danger font-weight-normal">Sorry you didn't pass the exam !</h5>
