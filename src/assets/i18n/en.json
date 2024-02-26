@@ -3110,7 +3110,8 @@
           "create_quiz": "Create Quiz",
           "edit_quiz": "Edit Quiz",
           "create_quiz_confirmation": "Are you sure to create a quiz for this test schedule ?",
-          "edit_quiz_confirmation": "Are you sure to edit the quiz for this test schedule ?"
+          "edit_quiz_confirmation": "Are you sure to edit the quiz for this test schedule ?",
+          "monitor_quiz": "Monitor Quiz"
         },
         "detail": {
           "school_name": "School Name",
@@ -3131,7 +3132,7 @@
           "testing_assessment": "Testing Assesment",
           "minimum_score": "Minimum Score:",
           "edit_test_criteria": "Edit Test Criteria",
-          "action": "Action",
+          "action": "Action"
         },
         "add": {
           "school_level_validation": "School Level is required",

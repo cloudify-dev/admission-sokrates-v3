@@ -3073,7 +3073,8 @@
           "create_quiz": "Buat Kuis",
           "edit_quiz": "Ubah Kuis",
           "create_quiz_confirmation": "Apakah Anda yakin akan membuat kuis untuk jadwal tes ini ?",
-          "edit_quiz_confirmation": "Apakah Anda yakin akan mengubah kuis untuk jadwal tes ini ?"
+          "edit_quiz_confirmation": "Apakah Anda yakin akan mengubah kuis untuk jadwal tes ini ?",
+          "monitor_quiz": "Monitor Quiz"
         },
         "detail": {
           "school_name": "Nama Sekolah",
