@@ -278,6 +278,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
           this.translate.use(lang);
           this.authService.setLanguage(lang);
           // this.translate.setDefaultLang(lang);
+          window.location.reload();
           this.ref.detectChanges();
         }
         this.ref.detectChanges();
