@@ -222,26 +222,33 @@ export class BatchEditComponent implements OnInit {
       is_online: data ? data.is_online : false,
       is_offline: data ? data.is_offline : false,
 
-      start_datetime_label: data ? moment(new Date(data.start_datetime)).format('MMM, DD YYYY') : null,
+      start_datetime_label: data ? moment(new Date(data.start_datetime)).format('MMM DD, YYYY') : null,
       start_datetime: data ? new Date(data.start_datetime) : null,
-      end_datetime_label: data ? moment(new Date(data.end_datetime)).format('MMM, DD YYYY') : null,
+
+      end_datetime_label: data ? moment(new Date(data.end_datetime)).format('MMM DD, YYYY') : null,
       end_datetime: data ? new Date(data.end_datetime) : null,
 
       start_time_label: data ? moment(new Date(data.start_datetime)).format('HH:mm') : null,
       start_time: data ? new Date(data.start_datetime) : null,
+
       end_time_label: data ? moment(new Date(data.end_datetime)).format('HH:mm') : null,
       end_time: data ? new Date(data.end_datetime) : null,
 
-      registration_payment_amount: data ? data.registration_payment_amount : 0,
-      registration_payment_date: data.registration_payment_date,
+      registration_payment_date_label: data ? moment(new Date(data.registration_payment_date)).format('MMM DD, YYYY') : null,
+      registration_payment_date: data ? new Date(data.registration_payment_date) : null,
 
       test_result_detail: data ? data.test_result_detail : false,
+      registration_payment_amount: data ? data.registration_payment_amount : 0,
 
-      registration_payment_date_label: data ? moment(new Date(data.registration_payment_date)).format('MMM, DD YYYY') : null,
       registration_max: data ? data.max_register !== null || data.max_register > 0 ? data.max_register : 0 : 0,
-      accepted_max: data ? data.max_accepted !== null || data.max_accepted > 0 ? data.max_accepted : null : null,
-      accepted_quota: data ? data.max_accepted !== null || data.max_accepted > 0 ? true : false : false,
+      accepted_max: data && data.max_accepted !== null && data.max_accepted > 0 ? data.max_accepted : data.max_accepted === 'Unlimited' ? null : null,
+      accepted_quota: data && data.max_accepted !== null && data.max_accepted > 0 ? true : data.max_accepted === 'Unlimited' ? false : false,
+      // accepted_quota: data ? data.max_accepted !== null || data.max_accepted > 0 ? true : false : false || data.max_accepted === 'Unlimited' ? false : true,
     });
+
+    if (data?.max_accepted === 'Unlimited') {
+      data.max_accepted = null;
+    }
 
     if (data) {
       this.pushRegistrationStep(data.registration_steps);
@@ -261,11 +268,11 @@ export class BatchEditComponent implements OnInit {
 
   onChangeDate(tag: string, date): void {
     if (tag === 'start_datetime') {
-      this.batchForm.controls['start_datetime'].setValue(date);
-      this.batchForm.controls['start_datetime_label'].setValue(moment(new Date(date)).format('MMM, DD YYYY'));
+      this.batchForm.controls['start_datetime'].setValue(moment(new Date(date)).toISOString());
+      // this.batchForm.controls['start_datetime_label'].setValue(moment(new Date(date)).format('MMM DD, YYYY'));
     } else {
-      this.batchForm.controls['end_datetime'].setValue(date);
-      this.batchForm.controls['end_datetime_label'].setValue(moment(new Date(date)).format('MMM, DD YYYY'));
+      this.batchForm.controls['end_datetime'].setValue(moment(new Date(date)).toISOString());
+      // this.batchForm.controls['end_datetime_label'].setValue(moment(new Date(date)).format('MMM DD, YYYY'));
     }
     this.validateDatetime();
   }
@@ -282,14 +289,14 @@ export class BatchEditComponent implements OnInit {
 
   onChangeTime(tag: string, {time}): void {
     if (tag === 'start_time') {
-      this.batchForm.controls['start_time'].setValue(new Date(time));
-      this.batchForm.controls['start_time_label'].setValue(moment(new Date(time)).format('HH:mm'));
+      this.batchForm.controls['start_time'].setValue(moment(new Date(time)).toISOString());
+      // this.batchForm.controls['start_time_label'].setValue(moment(new Date(time)).format('HH:mm'));
       this.validateDatetime();
       return;
     }
 
-    this.batchForm.controls['end_time'].setValue(new Date(time));
-    this.batchForm.controls['end_time_label'].setValue(moment(new Date(time)).format('HH:mm'));
+    this.batchForm.controls['end_time'].setValue(moment(new Date(time)).toISOString());
+    // this.batchForm.controls['end_time_label'].setValue(moment(new Date(time)).format('HH:mm'));
     this.validateDatetime();
   }
 
@@ -487,8 +494,8 @@ export class BatchEditComponent implements OnInit {
   }
 
   onChangeRegistrationDate(item: any): void {
-    this.batchForm.controls['registration_payment_date'].setValue(item);
-    this.batchForm.controls['registration_payment_date'].setValue(moment(new Date(item)).format('MMM, DD YYYY'));
+    this.batchForm.controls['registration_payment_date'].setValue(moment(new Date(item)).toISOString());
+    this.batchForm.controls['registration_payment_date'].setValue(moment(new Date(item)).format('MMM DD,  YYYY'));
   }
 
   onCheckStep(item: any, step): void {
