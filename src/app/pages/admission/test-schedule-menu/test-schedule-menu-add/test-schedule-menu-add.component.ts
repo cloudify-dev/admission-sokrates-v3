@@ -357,7 +357,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
   onCancel(): void {
     this.admissionService.deleteQuizDraft(
       {
-        quiz_ids: this.newQuizId.map(obj => +obj.quiz_id),
+        quiz_ids: this.newQuizId,
       })
       .subscribe(res => {
         this.router.navigate([`../`], {relativeTo: this.route});
@@ -511,8 +511,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
             const data = res.data;
             this.loading.quizIds[idx].isExist = true;
             this.loading.quizIds[idx].quizId = data.quiz_id;
-
-            this.newQuizId.push(this.loading.quizIds[idx].quizId);
+            this.newQuizId.push(+this.loading.quizIds[idx].quizId);
 
             // window.open(`https://lms-teacher.sokrates.xyz/pages/quiz/${data.quiz_id}/edit`, '_blank');
             window.open(`${data.quiz_url}`, '_blank');
