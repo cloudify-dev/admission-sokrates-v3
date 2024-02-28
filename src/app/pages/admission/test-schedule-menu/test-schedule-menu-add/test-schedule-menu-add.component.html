@@ -214,7 +214,6 @@
                       </ng-container>
                     </td>
                     <td *ngIf="auth.userPermission[permissions.quiz]">
-                      <pre>{{this.newQuizId | json}}</pre>
                       <ng-container *ngIf="!loading.quizIds[formIdx].isExist">
                         <button nbButton
                                 status="success"
