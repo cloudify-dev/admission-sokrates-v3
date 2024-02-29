@@ -66,7 +66,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
     public ckeditorService: CkeditorService,
-    public auth: AuthService,
+    public authService: AuthService,
   ) { }
 
   ngOnInit(): void {

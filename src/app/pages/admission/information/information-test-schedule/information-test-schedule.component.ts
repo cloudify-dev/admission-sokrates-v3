@@ -71,7 +71,6 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
     private authService: AuthService,
     private tenantService: TenantService,
     private http: HttpClient,
-    public auth: AuthService,
   ) { }
 
   ngOnInit(): void {
