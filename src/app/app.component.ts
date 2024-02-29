@@ -11,6 +11,7 @@ import {TranslateService} from '@ngx-translate/core';
 import {registerLocaleData} from '@angular/common';
 import localeId from '@angular/common/locales/id';
 import localeEn from '@angular/common/locales/en';
+import {AuthService} from './@core/api/auth.service';
 
 
 @Component({
@@ -27,11 +28,15 @@ export class AppComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private translate: TranslateService,
+    private authService: AuthService,
   ) {
-
     this.translate.addLangs(['id']);
-    this.translate.setDefaultLang('id');
-    this.translate.use('id');
+    this.translate.addLangs(['en']);
+    // this.translate.setDefaultLang('id');
+    this.authService.getLanguage()
+      .subscribe(res => {
+        this.translate.use(res);
+      });
   }
 
   ngOnInit() {

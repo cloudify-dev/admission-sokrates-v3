@@ -74,6 +74,22 @@ export class AuthService {
     return this.localStorageService.getItem(ConfigService.localStorage.token_expires_in);
   }
 
+  setLanguage(lang = 'id', real = false) {
+    if (real) {
+      return this.localStorageService.setItem('lang', lang)
+        .pipe(
+          a => this.localStorageService.setItem('lang', lang),
+        );
+    }
+
+    return this.localStorageService.setItem('lang', lang);
+  }
+
+  getLanguage(): Observable<string> {
+    return this.localStorageService.getItem('lang');
+  }
+
+
   setUser(user: any, real: boolean = false): Observable<UserModel> {
     if (real) {
       return this.localStorageService.setItem('auth.user', user)
@@ -347,6 +363,7 @@ export class AuthService {
       new Promise(async (resolve) => {
 
         // set auth data
+        await this.setLanguage(data.setting?.lang ? data.setting.lang : 'id', real);
         await this.setToken(data.token, real).toPromise();
         await this.setUser(data.user, real).toPromise();
         await this.setRoles(data.roles, real);
@@ -545,5 +562,9 @@ export class AuthService {
   // MANAGEMENT
   resetPassword(params: any): Observable<ApiModel<any>> {
     return this.apiService.patch(this.service, `${this.urlAuthV1}/managements/reset-password`, params);
+  }
+
+  userLanguageSetting(params: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `${this.urlAuthV1}/monolith/customer/user/settings`, params);
   }
 }
