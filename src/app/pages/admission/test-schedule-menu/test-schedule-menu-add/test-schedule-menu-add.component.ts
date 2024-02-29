@@ -556,9 +556,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
     // console.log('token', token);
 
     const url = `${lmsTeacherProduct.url}/auth/login?token=${token}&source=auth&redirect_to=pages/quiz/${quizId}/edit`;
-    console.log(url);
-    // window.open(url, '_blank');
-
+    window.open(url, '_blank');
   }
 
   me(): void {
