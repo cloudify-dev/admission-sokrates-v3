@@ -92,7 +92,7 @@
               <th>
                 {{'other.menu_admission.test_schedule.add.room' | translate}} <span class="text-danger">*</span>
               </th>
-              <th *ngIf="auth.userPermission[permissions.quiz]">
+              <th *ngIf="authService.userPermission[permissions.quiz]">
                 {{'other.menu_admission.test_schedule.add.action' | translate}} <span class="text-danger"></span>
               </th>
             </tr>
@@ -213,7 +213,7 @@
                         </small>
                       </ng-container>
                     </td>
-                    <td *ngIf="auth.userPermission[permissions.quiz]">
+                    <td *ngIf="authService.userPermission[permissions.quiz]">
                       <ng-container *ngIf="!loading.quizIds[formIdx].isExist">
                         <button nbButton
                                 status="success"
