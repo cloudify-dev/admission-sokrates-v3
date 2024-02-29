@@ -237,7 +237,7 @@
                       <ng-container *ngIf="loading.quizIds[formIdx].isExist">
                         <button nbButton
                                 status="warning"
-                                (confirm)="onEditQuiz($event, formIdx)"
+                                (confirm)="onEditQuiz(formIdx)"
                                 [swal]="{
                                     title: 'main.confirmation' | translate,
                                     text: 'other.menu_admission.test_schedule.add.edit_quiz_confirmation' | translate,
