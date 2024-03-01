@@ -212,7 +212,6 @@ export class TestScheduleMenuEditComponent implements OnInit {
       has_candidate: data.has_candidate,
     });
 
-    console.log(this.scheduleForm)
     this.isValid = data.is_valid;
     if (data.participants.length > 0) {
       this.participants.init = data.participants;
