@@ -186,40 +186,29 @@
       <ngx-datatable-column [flexGrow]="1"
                             [sortable]="false"
                             canAutoResize="true"
-                            name="{{'other.menu_admission.test_criteria.list.criteria_name' | translate}}"
+                            name="{{'other.menu_admission.test_criteria.list.criteria_and_assessment' | translate}}"
                             prop="criterias"
                             width="250">
         <ng-template let-index="rowIndex" let-row="row" let-value="value" ngx-datatable-cell-template>
           <div *ngIf="value">
-            <!--            <div *ngFor="let criteria of value; let criteriaIndex = index" class="row py-md-3">-->
-            <!--              <div class="col-md-6 border border-primary">-->
-            <!--                <span class="font-weight-bold">{{ criteria.criteria_name }}</span>-->
-            <!--              </div>-->
-            <!--              <div class="col-md-6 border border-primary">-->
-            <!--                <div *ngFor="let assessment of criteria.assessments; let assessmentIndex = index" class="row py-md-3">-->
-            <!--                  <span class="font-weight-bold">{{ assessment.assessment_name }}</span>-->
-            <!--                </div>-->
-            <!--              </div>-->
-            <!--            </div>-->
-<!--            <pre>{{row|json}}</pre>-->
-            <div *ngFor="let criteria of row.criterias" class="row py-md-3">
-              <div class="col-md-6 border border-primary">
-                <div class="row">
+            <div *ngFor="let criteria of row.criterias" class="row mt-1 no-gutters border border-bottom-0 border-dark">
+              <div class="col-md-6 border-bottom border-dark">
+                <div class="cell cell__big">
                   <div class="col-md-12">
-                    <span class="font-weight-bold">{{ criteria.criteria_name }}</span>
-                  </div>
-                </div>
-                <div class="row mt-3">
-                  <div class="col-md-12">
-                    <span
-                      class="font-weight-bold">{{'other.menu_admission.test_criteria.list.minimum_score' | translate}}</span>&nbsp;{{ criteria.criteria_min_score }}
+                    <div class="row">
+                      <span class="font-weight-bold">{{ criteria.criteria_name }}</span>
+                    </div>
+                    <div class="row mt-3">
+                        <span
+                          class="font-weight-bold">{{'other.menu_admission.test_criteria.list.minimum_score' | translate}}</span>&nbsp;{{ criteria.criteria_min_score }}
+                    </div>
                   </div>
                 </div>
               </div>
-              <div class="col-md-6 border border-primary">
-                <div *ngFor="let assessment of criteria.assessments" class="row border border-primary">
-                  <div class="row">
-                    <div class="col-md-12">
+              <div class="col-md-6 border-left border-dark">
+                <div *ngFor="let assessment of criteria.assessments" class="row no-gutters border-bottom border-dark">
+                  <div class="col">
+                    <div class="cell">
                       <span class="font-weight-bold">{{ assessment.assessment_name }}</span>
                     </div>
                   </div>
@@ -238,7 +227,8 @@
                             width="250">
         <ng-template let-index="rowIndex" let-row="row" let-value="value" ngx-datatable-cell-template>
           <div *ngIf="value">
-            <button nbButton size="small" (click)="onClickEdit(row.academic_year, row.school_level_id, row.school_location_id)"
+            <button nbButton size="small"
+                    (click)="onClickEdit(row.academic_year, row.school_level_id, row.school_location_id)"
                     status="warning">{{ 'main.edit' | translate }}</button>
           </div>
         </ng-template>
