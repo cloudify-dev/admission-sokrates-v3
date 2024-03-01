@@ -10,6 +10,8 @@ import {PagedData, PageInfo, PageParam} from '../../../../@core/data/page';
 import {map} from 'rxjs/operators';
 import {SortDirection, SortType} from '@swimlane/ngx-datatable';
 import swal from 'sweetalert2';
+import {AuthService} from '../../../../@core/api/auth.service';
+import {TenantService} from '../../../../@core/api/tenant.service';
 
 @Component({
   selector: 'skr-test-schedule-menu-add',
@@ -41,9 +43,14 @@ export class TestScheduleMenuAddComponent implements OnInit {
     quizIds: [],
   };
 
-  subscriber  = {
+  subscriber = {
     save: null,
     candidate: null,
+  };
+
+  subscription = {
+    me: null,
+    tenant_products: null,
   };
 
   error = null;
@@ -53,6 +60,11 @@ export class TestScheduleMenuAddComponent implements OnInit {
   selectedCandidates = [];
   scheduleForm: FormGroup;
 
+  newQuizId = [];
+
+  profile = null;
+  tenantProducts = null;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -61,7 +73,10 @@ export class TestScheduleMenuAddComponent implements OnInit {
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
     public ckeditorService: CkeditorService,
-  ) { }
+    private authService: AuthService,
+    private tenantService: TenantService,
+  ) {
+  }
 
   ngOnInit(): void {
     this.initScheduleForm();
@@ -73,6 +88,8 @@ export class TestScheduleMenuAddComponent implements OnInit {
       isExist: false,
       quizId: null,
     });
+
+    this.me();
   }
 
   initScheduleForm() {
@@ -307,52 +324,63 @@ export class TestScheduleMenuAddComponent implements OnInit {
     // Mulai cek ke BE apakah quiznya sudah ada atau belum.
 
     this
-        .admissionService
-        .checkQuiz(index, {
-          ...this.scheduleForm.value,
-          candidates: this.selectedCandidates,
-        })
-        .subscribe(res => {
-          if (res.status) {
-            let quizId = null;
-            let isExist = false;
-            if (res.data !== 'none') {
-              quizId = res.data.quiz_id;
-              isExist = true;
-            }
-
-            this.loading.quizIds[index].isExist = isExist;
-            this.loading.quizIds[index].quizId = quizId;
-          } else {
-            this.toastr.danger(res.message, code.error.error);
+      .admissionService
+      .checkQuiz(index, {
+        ...this.scheduleForm.value,
+        candidates: this.selectedCandidates,
+      })
+      .subscribe(res => {
+        if (res.status) {
+          let quizId = null;
+          let isExist = false;
+          if (res.data !== 'none') {
+            quizId = res.data.quiz_id;
+            isExist = true;
           }
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.quiz[index].save = false;
-          this.ref.detectChanges();
-        });
+
+          this.loading.quizIds[index].isExist = isExist;
+          this.loading.quizIds[index].quizId = quizId;
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+      }, err => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.quiz[index].save = false;
+        this.ref.detectChanges();
+      });
   }
 
-  onEditQuiz(item, index): void {
+  async onEditQuiz(index: number): Promise<void> {
     // Mulai check di backend untuk dapatkan URL edit quiz
-    this
-        .admissionService.editQuiz(index, {
-          quiz_id: this.loading.quizIds[index].quizId,
-        }).subscribe(res => {
-          if (res.status) {
-            const data = res.data;
-            window.open(`${data.quiz_url}`, '_blank');
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.ref.detectChanges();
-        });
+    await this.redirectToLMSTeacher(this.loading.quizIds[index].quizId);
+    //
+    // this
+    //   .admissionService.editQuiz(index, {
+    //   quiz_id: this.loading.quizIds[index].quizId,
+    // }).subscribe(res => {
+    //   if (res.status) {
+    //     const data = res.data;
+    //     window.open(`${data.quiz_url}`, '_blank');
+    //   } else {
+    //     this.toastr.danger(res.message, code.error.error);
+    //   }
+    // }, err => {
+    //   this.toastr.danger(code.error.internal_server_error, code.error.error);
+    //   this.ref.detectChanges();
+    // });
   }
 
   onCancel(): void {
-    this.router.navigate([`../`], {relativeTo: this.route});
+    this.admissionService.deleteQuizDraft(
+      {
+        quiz_ids: this.newQuizId,
+      })
+      .subscribe(res => {
+        this.router.navigate([`../`], {relativeTo: this.route});
+      }, err => {
+        this.router.navigate([`../`], {relativeTo: this.route});
+        this.ref.detectChanges();
+      });
   }
 
   checkDate(): boolean {
@@ -451,23 +479,23 @@ export class TestScheduleMenuAddComponent implements OnInit {
         this.loading.quiz[idx].save = false;
       } else if (res.dismiss && res.dismiss === swal.DismissReason.cancel) {
         this
-        .admissionService
-        .getFilteredCopyQuiz(idx, {
-          ...this.scheduleForm.value,
-          candidates: this.selectedCandidates,
-        })
-        .subscribe(response => {
-          this.loading.quiz[idx].save = false;
-          if (response.status) {
-            this.dialogService.open(this.quizListModal, {hasScroll: true});
-          } else {
-            this.toastr.danger(response.message, code.error.error);
-          }
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.quiz[idx].save = false;
-          this.ref.detectChanges();
-        });
+          .admissionService
+          .getFilteredCopyQuiz(idx, {
+            ...this.scheduleForm.value,
+            candidates: this.selectedCandidates,
+          })
+          .subscribe(response => {
+            this.loading.quiz[idx].save = false;
+            if (response.status) {
+              this.dialogService.open(this.quizListModal, {hasScroll: true});
+            } else {
+              this.toastr.danger(response.message, code.error.error);
+            }
+          }, err => {
+            this.toastr.danger(code.error.internal_server_error, code.error.error);
+            this.loading.quiz[idx].save = false;
+            this.ref.detectChanges();
+          });
       }
     }
   }
@@ -493,16 +521,19 @@ export class TestScheduleMenuAddComponent implements OnInit {
           ...this.scheduleForm.value,
           candidates: this.selectedCandidates,
         })
-        .subscribe(res => {
+        .subscribe(async res => {
           if (res.status) {
             this.toastr.success(code.success.data_saved, code.success.success);
             const data = res.data;
             this.loading.quizIds[idx].isExist = true;
             this.loading.quizIds[idx].quizId = data.quiz_id;
+            this.newQuizId.push(+this.loading.quizIds[idx].quizId);
+
+            await this.redirectToLMSTeacher(data.quiz_id);
 
             // window.open(`https://lms-teacher.sokrates.xyz/pages/quiz/${data.quiz_id}/edit`, '_blank');
-            window.open(`${data.quiz_url}`, '_blank');
-            // pada bagian ini akan mendapatkan quiz_id dari quiz yang sudah dibuat.
+            // window.open(`${data.quiz_url}`, '_blank');
+            // pada bagian ini  akan mendapatkan quiz_id dari quiz yang sudah dibuat.
             // Kemudian trigger pop up ke LMS Teacher untuk edit quiznya tadi karena belum ada question dan participantnya
             // this.onCancel();
           } else {
@@ -516,4 +547,62 @@ export class TestScheduleMenuAddComponent implements OnInit {
           this.ref.detectChanges();
         });
   }
+
+  async redirectToLMSTeacher(quizId): Promise<void> {
+    const lmsTeacherProduct = this.tenantProducts.find((product: any) => +product.product_id === 8);
+    const token = await this.authService.getToken().toPromise();
+
+    // console.log('lmsTeacherProduct', lmsTeacherProduct);
+    // console.log('token', token);
+
+    const url = `${lmsTeacherProduct.url}/auth/login?token=${token}&source=auth&redirect_to=pages/quiz/${quizId}/edit`;
+    window.open(url, '_blank');
+  }
+
+  me(): void {
+    if (this.subscription.me) {
+      this.subscription.me.unsubscribe();
+    }
+
+    this.subscription.me =
+      this
+        .authService
+        .check()
+        .subscribe(res => {
+          if (res.status) {
+            this.profile = res.data;
+            this.getTenantProductList();
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.ref.detectChanges();
+        });
+  }
+
+
+    getTenantProductList(): void {
+    if (this.subscription.tenant_products) {
+      this.subscription.tenant_products.unsubscribe();
+    }
+
+    this.subscription.tenant_products =
+      this
+        .tenantService
+        .getTenantProducts(this.profile.tenant_uuid)
+        .subscribe(res => {
+          if (res.status) {
+            this.tenantProducts = res.data;
+          } else {
+            this.error = res.message;
+            this.toastr.danger(this.error, code.error.error);
+          }
+
+          this.ref.detectChanges();
+        }, err => {
+          this.error = code.error.internal_server_error;
+          this.toastr.danger(this.error, code.error.error);
+          this.ref.detectChanges();
+        });
+  }
+
 }

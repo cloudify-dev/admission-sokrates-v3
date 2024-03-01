@@ -5,7 +5,8 @@
       <div class="col-6">
         <div class="form-group">
           <label class="label">
-            {{ 'other.menu_extracurricular.master_extracurricular.add.academic_year' | translate }} <span class="text-danger">*</span>
+            {{ 'other.menu_extracurricular.master_extracurricular.add.academic_year' | translate }} <span
+            class="text-danger">*</span>
           </label>
           <div>
             <skr-select-academic-year
@@ -42,7 +43,8 @@
 
         <div class="form-group">
           <label class="label">
-            {{'other.menu_admission.test_schedule.add.registration_batch' | translate}} <span class="text-danger">*</span>
+            {{'other.menu_admission.test_schedule.add.registration_batch' | translate}} <span
+            class="text-danger">*</span>
           </label>
           <skr-select-batch
             (batchChanged)="onChangeBatch($event)"
@@ -71,10 +73,12 @@
             <thead class="text-center thead-dark text-nowrap">
             <tr>
               <th scope="col">
-                {{'other.menu_admission.test_schedule.add.test_criteria' | translate}} <span class="text-danger">*</span>
+                {{'other.menu_admission.test_schedule.add.test_criteria' | translate}} <span
+                class="text-danger">*</span>
               </th>
               <th scope="col">
-                {{'other.menu_admission.test_schedule.add.test_assessment' | translate}} <span class="text-danger">*</span>
+                {{'other.menu_admission.test_schedule.add.test_assessment' | translate}} <span
+                class="text-danger">*</span>
               </th>
               <th>
                 {{'other.menu_admission.test_schedule.add.date' | translate}} <span class="text-danger">*</span>
@@ -111,7 +115,8 @@
 
                       <ng-container *ngIf="onGetScheduleForms().at(formIdx).get('criteria_id').touched
                         && onGetScheduleForms().at(formIdx).get('criteria_id').invalid">
-                        <small class="form-text text-danger" *ngIf="onGetScheduleForms().at(formIdx).get('criteria_id').errors['required']">
+                        <small class="form-text text-danger"
+                               *ngIf="onGetScheduleForms().at(formIdx).get('criteria_id').errors['required']">
                           {{'other.menu_admission.test_schedule.add.required_test_criteria' | translate}}
                         </small>
                       </ng-container>
@@ -127,7 +132,8 @@
 
                       <ng-container *ngIf="onGetScheduleForms().at(formIdx).get('assessment_id').touched
                         && onGetScheduleForms().at(formIdx).get('assessment_id').invalid">
-                        <small class="form-text text-danger" *ngIf="onGetScheduleForms().at(formIdx).get('assessment_id').errors['required']">
+                        <small class="form-text text-danger"
+                               *ngIf="onGetScheduleForms().at(formIdx).get('assessment_id').errors['required']">
                           {{'other.menu_admission.test_schedule.add.required_test_assessment' | translate}}
                         </small>
                       </ng-container>
@@ -148,7 +154,8 @@
                         format="MMM, dd yyyy"></nb-datepicker>
                       <ng-container *ngIf="onGetScheduleForms().at(formIdx).get('date').touched
                         && onGetScheduleForms().at(formIdx).get('date').invalid">
-                        <small class="form-text text-danger" *ngIf="onGetScheduleForms().at(formIdx).get('date').errors['required']">
+                        <small class="form-text text-danger"
+                               *ngIf="onGetScheduleForms().at(formIdx).get('date').errors['required']">
                           {{'other.menu_admission.test_schedule.add.required_date' | translate}}
                         </small>
                       </ng-container>
@@ -166,7 +173,8 @@
 
                       <ng-container *ngIf="onGetScheduleForms().at(formIdx).get('start_time').touched
                         && onGetScheduleForms().at(formIdx).get('start_time').invalid">
-                        <small class="form-text text-danger" *ngIf="onGetScheduleForms().at(formIdx).get('start_time').errors['required']">
+                        <small class="form-text text-danger"
+                               *ngIf="onGetScheduleForms().at(formIdx).get('start_time').errors['required']">
                           {{'other.menu_admission.test_schedule.add.required_start_time' | translate}}
                         </small>
                       </ng-container>
@@ -184,7 +192,8 @@
 
                       <ng-container *ngIf="onGetScheduleForms().at(formIdx).get('end_time').touched
                         && onGetScheduleForms().at(formIdx).get('end_time').invalid">
-                        <small class="form-text text-danger" *ngIf="onGetScheduleForms().at(formIdx).get('end_time').errors['required']">
+                        <small class="form-text text-danger"
+                               *ngIf="onGetScheduleForms().at(formIdx).get('end_time').errors['required']">
                           {{'other.menu_admission.test_schedule.add.required_end_time' | translate}}
                         </small>
                       </ng-container>
@@ -198,7 +207,8 @@
 
                       <ng-container *ngIf="onGetScheduleForms().at(formIdx).get('room_id').touched
                         && onGetScheduleForms().at(formIdx).get('room_id').invalid">
-                        <small class="form-text text-danger" *ngIf="onGetScheduleForms().at(formIdx).get('room_id').errors['required']">
+                        <small class="form-text text-danger"
+                               *ngIf="onGetScheduleForms().at(formIdx).get('room_id').errors['required']">
                           {{'other.menu_admission.test_schedule.add.required_room' | translate}}
                         </small>
                       </ng-container>
@@ -206,10 +216,10 @@
                     <td>
                       <ng-container *ngIf="!loading.quizIds[formIdx].isExist">
                         <button nbButton
-                          status="success"
-                          [disabled]="scheduleForm.invalid || loading.save || loading.quiz[formIdx].save"
-                          (confirm)="onCreateQuiz($event, formIdx)"
-                          [swal]="{
+                                status="success"
+                                [disabled]="scheduleForm.invalid || loading.save || loading.quiz[formIdx].save"
+                                (confirm)="onCreateQuiz($event, formIdx)"
+                                [swal]="{
                                     title: 'main.confirmation' | translate,
                                     text: 'other.menu_admission.test_schedule.add.create_quiz_confirmation' | translate,
                                     showCloseButton: true,
@@ -220,15 +230,15 @@
                                     confirmButtonText: 'OK' | translate,
                                     cancelButtonText: 'main.cancel' | translate
                                 }"
-                          [nbSpinner]="loading.quiz[formIdx].save">
+                                [nbSpinner]="loading.quiz[formIdx].save">
                           {{'other.menu_admission.test_schedule.add.create_quiz' | translate}}
-                      </button>
+                        </button>
                       </ng-container>
                       <ng-container *ngIf="loading.quizIds[formIdx].isExist">
                         <button nbButton
-                          status="warning"
-                          (confirm)="onEditQuiz($event, formIdx)"
-                          [swal]="{
+                                status="warning"
+                                (confirm)="onEditQuiz(formIdx)"
+                                [swal]="{
                                     title: 'main.confirmation' | translate,
                                     text: 'other.menu_admission.test_schedule.add.edit_quiz_confirmation' | translate,
                                     showCloseButton: true,
@@ -240,7 +250,7 @@
                                     cancelButtonText: 'main.cancel' | translate
                                 }">
                           {{'other.menu_admission.test_schedule.add.edit_quiz' | translate}}
-                      </button>
+                        </button>
                       </ng-container>
                     </td>
 
@@ -252,7 +262,9 @@
           </table>
 
           <div class="text-right">
-            <button (click)="onPopScheduleForm()" *ngIf="onGetScheduleForms().length > 1" class="mr-3" nbButton size="small" status="danger" type="button">-</button>
+            <button (click)="onPopScheduleForm()" *ngIf="onGetScheduleForms().length > 1" class="mr-3" nbButton
+                    size="small" status="danger" type="button">-
+            </button>
             <button nbButton size="small" type="button" status="success" (click)="onPushScheduleForm()">+</button>
           </div>
         </div>
@@ -283,7 +295,8 @@
 
         <div class="form-group">
           <label for="input-announcement-date" class="label">
-            {{'other.menu_admission.test_schedule.add.announcement_date' | translate}} <span class="text-danger">*</span>
+            {{'other.menu_admission.test_schedule.add.announcement_date' | translate}} <span
+            class="text-danger">*</span>
           </label>
           <input nbInput fullWidth
                  id="input-announcement-date"
@@ -296,8 +309,10 @@
           <nb-datepicker
             #datepickerAnnouncement
             format="MMM, dd yyyy"></nb-datepicker>
-          <ng-container *ngIf="scheduleForm.controls['announcement_datetime'].touched && scheduleForm.controls['announcement_datetime'].invalid">
-            <small class="form-text text-danger" *ngIf="scheduleForm.controls['announcement_datetime'].errors['required']">
+          <ng-container
+            *ngIf="scheduleForm.controls['announcement_datetime'].touched && scheduleForm.controls['announcement_datetime'].invalid">
+            <small class="form-text text-danger"
+                   *ngIf="scheduleForm.controls['announcement_datetime'].errors['required']">
               {{'other.menu_admission.test_schedule.add.required_announcement_date' | translate}}
             </small>
           </ng-container>
@@ -305,7 +320,8 @@
 
         <div class="form-group">
           <label for="input-announcement-time" class="label">
-            {{'other.menu_admission.test_schedule.add.announcement_time' | translate}} <span class="text-danger">*</span>
+            {{'other.menu_admission.test_schedule.add.announcement_time' | translate}} <span
+            class="text-danger">*</span>
           </label>
           <input nbInput fullWidth
                  id="input-announcement-time"
@@ -315,7 +331,8 @@
                  [nbTimepicker]="announcementTimepicker"
                  formControlName="announcement_time">
           <nb-timepicker #announcementTimepicker></nb-timepicker>
-          <ng-container *ngIf="scheduleForm.controls['announcement_time'].touched && scheduleForm.controls['announcement_time'].invalid">
+          <ng-container
+            *ngIf="scheduleForm.controls['announcement_time'].touched && scheduleForm.controls['announcement_time'].invalid">
             <small class="form-text text-danger" *ngIf="scheduleForm.controls['announcement_time'].errors['required']">
               {{'other.menu_admission.test_schedule.add.required_announcement_time' | translate}}
             </small>
