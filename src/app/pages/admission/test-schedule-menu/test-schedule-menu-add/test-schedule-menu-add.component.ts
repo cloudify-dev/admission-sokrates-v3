@@ -1,3 +1,5 @@
+import { QuizService } from './../../../../@core/api/quiz.service';
+import { AuthService } from './../../../../@core/api/auth.service';
 import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, TemplateRef} from '@angular/core';
 import {FormArray, FormControl, FormGroup, Validators} from '@angular/forms';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -10,6 +12,9 @@ import {PagedData, PageInfo, PageParam} from '../../../../@core/data/page';
 import {map} from 'rxjs/operators';
 import {SortDirection, SortType} from '@swimlane/ngx-datatable';
 import swal from 'sweetalert2';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { TenantService } from '../../../../@core/api/tenant.service';
+import { ApiModel } from '../../../../@core/data/api';
 
 @Component({
   selector: 'skr-test-schedule-menu-add',
@@ -20,6 +25,7 @@ import swal from 'sweetalert2';
 export class TestScheduleMenuAddComponent implements OnInit {
 
   @ViewChild('tableCandidateList') table: any;
+  @ViewChild('tableQuizList') quizTable: any;
   @ViewChild('quizListModal', {static: true}) quizListModal: TemplateRef<any>;
 
   pageParam = new PageParam({
@@ -39,19 +45,194 @@ export class TestScheduleMenuAddComponent implements OnInit {
     candidate: false,
     quiz: [],
     quizIds: [],
+    copyQuiz: false,
   };
 
   subscriber  = {
     save: null,
     candidate: null,
+    tenant_products: null,
+    me: null,
+    copyQuiz: null
   };
 
+  dummyData = [
+    {
+      "quiz_id": "737",
+      "category_uuid": "moz96Y",
+      "subcategory_uuid": "XM7Gdp",
+      "quiz_name": "Matematika-Aljabar 2024-2025-Gelombang I [External] - [00.00.00 sd 23.56.00]",
+      "total_question": "0",
+      "maximum_attempt": "1",
+      "time_per_quiz": "86160",
+      "is_randomize_question": false,
+      "is_randomize_answer": false,
+      "show_score": false,
+      "show_answer_key": false,
+      "split_result": false,
+      "topics": [],
+      "user_id": 4141,
+      "follow_publish_time": false,
+      "created_by": "Strada New",
+      "total_data": "31",
+      "subcategory_name": "SMK Strada Budi Luhur",
+      "subcategory_color": "#000000",
+      "total_participant": 1,
+      "can_monitoring": true
+  },
+  {
+      "quiz_id": "757",
+      "category_uuid": "moz96Y",
+      "subcategory_uuid": "XM7Gdp",
+      "quiz_name": "Matematika-Aljabar 2024-2025-Gelombang I [External] - [00.00.00 sd 23.01.00]",
+      "total_question": "0",
+      "maximum_attempt": "1",
+      "time_per_quiz": "82860",
+      "is_randomize_question": false,
+      "is_randomize_answer": false,
+      "show_score": false,
+      "show_answer_key": false,
+      "split_result": false,
+      "topics": [],
+      "user_id": 4141,
+      "follow_publish_time": false,
+      "created_by": "Strada New",
+      "total_data": "31",
+      "subcategory_name": "SMK Strada Budi Luhur",
+      "subcategory_color": "#000000",
+      "total_participant": 1,
+      "can_monitoring": true
+  },
+  {
+      "quiz_id": "753",
+      "category_uuid": "moz96Y",
+      "subcategory_uuid": "XM7Gdp",
+      "quiz_name": "Bahasa Inggris-Grammar 2024-2025-Gelombang I [External] - [00.00.00 sd 23.02.00]",
+      "total_question": "0",
+      "maximum_attempt": "1",
+      "time_per_quiz": "82920",
+      "is_randomize_question": false,
+      "is_randomize_answer": false,
+      "show_score": false,
+      "show_answer_key": false,
+      "split_result": false,
+      "topics": [],
+      "user_id": 4141,
+      "follow_publish_time": false,
+      "created_by": "Strada New",
+      "total_data": "31",
+      "subcategory_name": "SMK Strada Budi Luhur",
+      "subcategory_color": "#000000",
+      "total_participant": 1,
+      "can_monitoring": false
+  },
+  {
+      "quiz_id": "752",
+      "category_uuid": "moz96Y",
+      "subcategory_uuid": "XM7Gdp",
+      "quiz_name": "Bahasa Inggris-Grammar 2024-2025-Gelombang I [External] - [00.00.00 sd 23.01.00]",
+      "total_question": "0",
+      "maximum_attempt": "1",
+      "time_per_quiz": "82860",
+      "is_randomize_question": false,
+      "is_randomize_answer": false,
+      "show_score": false,
+      "show_answer_key": false,
+      "split_result": false,
+      "topics": [],
+      "user_id": 4141,
+      "follow_publish_time": false,
+      "created_by": "Strada New",
+      "total_data": "31",
+      "subcategory_name": "SMK Strada Budi Luhur",
+      "subcategory_color": "#000000",
+      "total_participant": 1,
+      "can_monitoring": false
+  },
+  {
+      "quiz_id": "751",
+      "category_uuid": "moz96Y",
+      "subcategory_uuid": "XM7Gdp",
+      "quiz_name": "Matematika-Aljabar 2024-2025-Gelombang I [External] - [01.00.00 sd 23.59.00]",
+      "total_question": "0",
+      "maximum_attempt": "1",
+      "time_per_quiz": "82740",
+      "is_randomize_question": false,
+      "is_randomize_answer": false,
+      "show_score": false,
+      "show_answer_key": false,
+      "split_result": false,
+      "topics": [],
+      "user_id": 4141,
+      "follow_publish_time": false,
+      "created_by": "Strada New",
+      "total_data": "31",
+      "subcategory_name": "SMK Strada Budi Luhur",
+      "subcategory_color": "#000000",
+      "total_participant": 1,
+      "can_monitoring": false
+  },
+  {
+      "quiz_id": "750",
+      "category_uuid": "moz96Y",
+      "subcategory_uuid": "XM7Gdp",
+      "quiz_name": "Matematika-Aljabar 2024-2025-Gelombang I [External] - [00.00.00 sd 23.58.00]",
+      "total_question": "0",
+      "maximum_attempt": "1",
+      "time_per_quiz": "86280",
+      "is_randomize_question": false,
+      "is_randomize_answer": false,
+      "show_score": false,
+      "show_answer_key": false,
+      "split_result": false,
+      "topics": [],
+      "user_id": 4141,
+      "follow_publish_time": false,
+      "created_by": "Strada New",
+      "total_data": "31",
+      "subcategory_name": "SMK Strada Budi Luhur",
+      "subcategory_color": "#000000",
+      "total_participant": 1,
+      "can_monitoring": false
+  },
+  {
+      "quiz_id": "749",
+      "category_uuid": "moz96Y",
+      "subcategory_uuid": "XM7Gdp",
+      "quiz_name": "Matematika-Aljabar 2024-2025-Gelombang I [External] - [00.00.00 sd 23.24.00]",
+      "total_question": "0",
+      "maximum_attempt": "1",
+      "time_per_quiz": "84240",
+      "is_randomize_question": false,
+      "is_randomize_answer": false,
+      "show_score": false,
+      "show_answer_key": false,
+      "split_result": false,
+      "topics": [],
+      "user_id": 4141,
+      "follow_publish_time": false,
+      "created_by": "Strada New",
+      "total_data": "31",
+      "subcategory_name": "SMK Strada Budi Luhur",
+      "subcategory_color": "#000000",
+      "total_participant": 1,
+      "can_monitoring": false
+  },
+  ]
+
   error = null;
+  tenantProducts = null;
+  uuidTenant = null;
 
   candidates = [];
+  questionList = [];
 
   selectedCandidates = [];
   scheduleForm: FormGroup;
+
+  quizList: Array<any> = [];
+  quizCount: number = 0;
+  selectedQuizID: number;
 
   constructor(
     private router: Router,
@@ -61,6 +242,10 @@ export class TestScheduleMenuAddComponent implements OnInit {
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
     public ckeditorService: CkeditorService,
+    private modalService: NgbModal,
+    private authService: AuthService,
+    private tenantService: TenantService,
+    private quizService: QuizService
   ) { }
 
   ngOnInit(): void {
@@ -91,6 +276,17 @@ export class TestScheduleMenuAddComponent implements OnInit {
       schedule_notes: new FormControl(null),
       has_candidate: new FormControl(false),
       schedule_forms: new FormArray([this.onNewScheduleForm()]),
+    });
+  }
+
+  dummyOpenModal() {
+    if (!this.uuidTenant) {
+      this.me();
+    }
+    this.modalService.open(this.quizListModal, {
+      size: 'xl', 
+      backdrop: 'static',
+      centered: true
     });
   }
 
@@ -459,7 +655,9 @@ export class TestScheduleMenuAddComponent implements OnInit {
         .subscribe(response => {
           this.loading.quiz[idx].save = false;
           if (response.status) {
-            this.dialogService.open(this.quizListModal, {hasScroll: true});
+            this.quizList = response.data;
+            this.quizCount = response.data.length;
+            this.dialogService.open(this.quizListModal, {hasScroll: true, dialogClass: 'add-dialog' });
           } else {
             this.toastr.danger(response.message, code.error.error);
           }
@@ -515,5 +713,74 @@ export class TestScheduleMenuAddComponent implements OnInit {
           this.loading.quiz[idx].save = false;
           this.ref.detectChanges();
         });
+  }
+
+  getTenantProductList(): void {
+    if (this.subscriber.tenant_products) {
+      this.subscriber.tenant_products.unsubscribe();
+    }
+
+    this.subscriber.tenant_products =
+      this
+        .tenantService
+        .getTenantProducts(this.uuidTenant)
+        .subscribe(res => {
+          if (res.status) {
+            this.tenantProducts = res.data;
+          } else {
+            this.error = res.message;
+            this.toastr.danger(this.error, code.error.error);
+          }
+
+          this.ref.detectChanges();
+        }, err => {
+          this.error = code.error.internal_server_error;
+          this.toastr.danger(this.error, code.error.error);
+          this.ref.detectChanges();
+        });
+  }
+
+  me(): void {
+    if (this.subscriber.me) {
+      this.subscriber.me.unsubscribe();
+    }
+
+    this.subscriber.me =
+      this
+        .authService
+        .check()
+        .subscribe(res => {
+          if (res.status) {
+            this.uuidTenant = res.data.tenant_uuid;
+            this.getTenantProductList();
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.ref.detectChanges();
+        });
+  }
+
+  async onRedirect(id: number) {
+    const lmsTeacherProduct = this.tenantProducts.find((product: any) => product.url.includes('lms-teacher'));
+    const token = await this.authService.getToken().toPromise();
+    const url = `${lmsTeacherProduct.url}/pages/quiz/${id}/report?token=${token}&source=auth`;
+    window.open(url, '_blank');
+
+    const res = await swal.fire({
+      icon: 'question',
+      text: 'Are you sure you want to copy this quiz',
+      title: 'Create Quiz',
+      confirmButtonText: 'Copy From Selected Quiz',
+      confirmButtonColor: '#3366ff',
+      cancelButtonText: 'Back to Quiz List',
+      cancelButtonColor: '#3366ff',
+      showCancelButton: true,
+      showCloseButton: true,
+      allowOutsideClick: false,
+    });
+
+    if (res.isConfirmed) {
+      this.selectedQuizID = id;
+    }
   }
 }
