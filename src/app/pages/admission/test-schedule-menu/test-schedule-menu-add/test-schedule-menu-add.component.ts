@@ -95,7 +95,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
     private ref: ChangeDetectorRef,
     public ckeditorService: CkeditorService,
     private modalService: NgbModal,
-    private authService: AuthService,
+    public authService: AuthService,
     private tenantService: TenantService,
   ) {
   }
