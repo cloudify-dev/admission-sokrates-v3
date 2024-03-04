@@ -79,7 +79,6 @@ export class TestScheduleMenuAddComponent implements OnInit {
   newQuizId = [];
 
   profile = null;
-  tenantProducts = null;
 
   quizList: Array<any> = [];
   quizCount: number = 0;
