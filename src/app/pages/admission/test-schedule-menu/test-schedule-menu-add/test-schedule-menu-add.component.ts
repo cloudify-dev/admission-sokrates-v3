@@ -53,7 +53,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
     candidate: null,
     tenant_products: null,
     me: null,
-    copyQuiz: null
+    copyQuiz: null,
   };
 
   error = null;
@@ -491,9 +491,9 @@ export class TestScheduleMenuAddComponent implements OnInit {
               this.me();
             }
             this.modalRef = this.modalService.open(this.quizListModal, {
-              size: 'xl', 
+              size: 'xl',
               backdrop: 'static',
-              centered: true
+              centered: true,
             });
           } else {
             this.toastr.danger(response.message, code.error.error);
@@ -527,13 +527,15 @@ export class TestScheduleMenuAddComponent implements OnInit {
         .createQuiz(idx, {
           ...this.scheduleForm.value,
           candidates: this.selectedCandidates,
-          quiz_id: this.selectedQuizID
+          quiz_id: this.selectedQuizID,
         })
         .subscribe(res => {
           if (res.status) {
             this.toastr.success(code.success.data_saved, code.success.success);
             const data = res.data;
-            window.open(`${data.quiz_url}`, '_blank');
+            if (!this.selectedQuizID) {
+              window.open(`${data.quiz_url}`, '_blank');
+            }
             // pada bagian ini akan mendapatkan quiz_id dari quiz yang sudah dibuat.
             this.loading.quizIds[idx].isExist = true;
             this.loading.quizIds[idx].quizId = data.quiz_id;
