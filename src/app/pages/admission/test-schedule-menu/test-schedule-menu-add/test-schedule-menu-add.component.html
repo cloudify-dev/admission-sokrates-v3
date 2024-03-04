@@ -20,9 +20,6 @@
             </ng-container>
           </div>
         </div>
-        <button (click)="dummyOpenModal()">
-          SAJFBASLFJABSFLAKJS
-        </button>
         <div class="form-group">
           <label class="label">
             {{'other.menu_admission.test_schedule.add.school_level' | translate}} <span class="text-danger">*</span>
@@ -471,9 +468,9 @@
           <ngx-datatable 
             #tableQuizList
             class="material expandable"
-            [rows]="dummyData"
+            [rows]="quizList"
             columnMode="flex"
-            [count]="26"
+            [count]="quizCount"
             [headerHeight]="40"
             [scrollbarV]="true"
             [footerHeight]="30"

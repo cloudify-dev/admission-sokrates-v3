@@ -56,173 +56,10 @@ export class TestScheduleMenuAddComponent implements OnInit {
     copyQuiz: null
   };
 
-  dummyData = [
-    {
-      "quiz_id": "737",
-      "category_uuid": "moz96Y",
-      "subcategory_uuid": "XM7Gdp",
-      "quiz_name": "Matematika-Aljabar 2024-2025-Gelombang I [External] - [00.00.00 sd 23.56.00]",
-      "total_question": "0",
-      "maximum_attempt": "1",
-      "time_per_quiz": "86160",
-      "is_randomize_question": false,
-      "is_randomize_answer": false,
-      "show_score": false,
-      "show_answer_key": false,
-      "split_result": false,
-      "topics": [],
-      "user_id": 4141,
-      "follow_publish_time": false,
-      "created_by": "Strada New",
-      "total_data": "31",
-      "subcategory_name": "SMK Strada Budi Luhur",
-      "subcategory_color": "#000000",
-      "total_participant": 1,
-      "can_monitoring": true
-  },
-  {
-      "quiz_id": "757",
-      "category_uuid": "moz96Y",
-      "subcategory_uuid": "XM7Gdp",
-      "quiz_name": "Matematika-Aljabar 2024-2025-Gelombang I [External] - [00.00.00 sd 23.01.00]",
-      "total_question": "0",
-      "maximum_attempt": "1",
-      "time_per_quiz": "82860",
-      "is_randomize_question": false,
-      "is_randomize_answer": false,
-      "show_score": false,
-      "show_answer_key": false,
-      "split_result": false,
-      "topics": [],
-      "user_id": 4141,
-      "follow_publish_time": false,
-      "created_by": "Strada New",
-      "total_data": "31",
-      "subcategory_name": "SMK Strada Budi Luhur",
-      "subcategory_color": "#000000",
-      "total_participant": 1,
-      "can_monitoring": true
-  },
-  {
-      "quiz_id": "753",
-      "category_uuid": "moz96Y",
-      "subcategory_uuid": "XM7Gdp",
-      "quiz_name": "Bahasa Inggris-Grammar 2024-2025-Gelombang I [External] - [00.00.00 sd 23.02.00]",
-      "total_question": "0",
-      "maximum_attempt": "1",
-      "time_per_quiz": "82920",
-      "is_randomize_question": false,
-      "is_randomize_answer": false,
-      "show_score": false,
-      "show_answer_key": false,
-      "split_result": false,
-      "topics": [],
-      "user_id": 4141,
-      "follow_publish_time": false,
-      "created_by": "Strada New",
-      "total_data": "31",
-      "subcategory_name": "SMK Strada Budi Luhur",
-      "subcategory_color": "#000000",
-      "total_participant": 1,
-      "can_monitoring": false
-  },
-  {
-      "quiz_id": "752",
-      "category_uuid": "moz96Y",
-      "subcategory_uuid": "XM7Gdp",
-      "quiz_name": "Bahasa Inggris-Grammar 2024-2025-Gelombang I [External] - [00.00.00 sd 23.01.00]",
-      "total_question": "0",
-      "maximum_attempt": "1",
-      "time_per_quiz": "82860",
-      "is_randomize_question": false,
-      "is_randomize_answer": false,
-      "show_score": false,
-      "show_answer_key": false,
-      "split_result": false,
-      "topics": [],
-      "user_id": 4141,
-      "follow_publish_time": false,
-      "created_by": "Strada New",
-      "total_data": "31",
-      "subcategory_name": "SMK Strada Budi Luhur",
-      "subcategory_color": "#000000",
-      "total_participant": 1,
-      "can_monitoring": false
-  },
-  {
-      "quiz_id": "751",
-      "category_uuid": "moz96Y",
-      "subcategory_uuid": "XM7Gdp",
-      "quiz_name": "Matematika-Aljabar 2024-2025-Gelombang I [External] - [01.00.00 sd 23.59.00]",
-      "total_question": "0",
-      "maximum_attempt": "1",
-      "time_per_quiz": "82740",
-      "is_randomize_question": false,
-      "is_randomize_answer": false,
-      "show_score": false,
-      "show_answer_key": false,
-      "split_result": false,
-      "topics": [],
-      "user_id": 4141,
-      "follow_publish_time": false,
-      "created_by": "Strada New",
-      "total_data": "31",
-      "subcategory_name": "SMK Strada Budi Luhur",
-      "subcategory_color": "#000000",
-      "total_participant": 1,
-      "can_monitoring": false
-  },
-  {
-      "quiz_id": "750",
-      "category_uuid": "moz96Y",
-      "subcategory_uuid": "XM7Gdp",
-      "quiz_name": "Matematika-Aljabar 2024-2025-Gelombang I [External] - [00.00.00 sd 23.58.00]",
-      "total_question": "0",
-      "maximum_attempt": "1",
-      "time_per_quiz": "86280",
-      "is_randomize_question": false,
-      "is_randomize_answer": false,
-      "show_score": false,
-      "show_answer_key": false,
-      "split_result": false,
-      "topics": [],
-      "user_id": 4141,
-      "follow_publish_time": false,
-      "created_by": "Strada New",
-      "total_data": "31",
-      "subcategory_name": "SMK Strada Budi Luhur",
-      "subcategory_color": "#000000",
-      "total_participant": 1,
-      "can_monitoring": false
-  },
-  {
-      "quiz_id": "749",
-      "category_uuid": "moz96Y",
-      "subcategory_uuid": "XM7Gdp",
-      "quiz_name": "Matematika-Aljabar 2024-2025-Gelombang I [External] - [00.00.00 sd 23.24.00]",
-      "total_question": "0",
-      "maximum_attempt": "1",
-      "time_per_quiz": "84240",
-      "is_randomize_question": false,
-      "is_randomize_answer": false,
-      "show_score": false,
-      "show_answer_key": false,
-      "split_result": false,
-      "topics": [],
-      "user_id": 4141,
-      "follow_publish_time": false,
-      "created_by": "Strada New",
-      "total_data": "31",
-      "subcategory_name": "SMK Strada Budi Luhur",
-      "subcategory_color": "#000000",
-      "total_participant": 1,
-      "can_monitoring": false
-  },
-  ]
-
   error = null;
   tenantProducts = null;
   uuidTenant = null;
+  modalRef = null;
 
   candidates = [];
   questionList = [];
@@ -232,8 +69,10 @@ export class TestScheduleMenuAddComponent implements OnInit {
 
   quizList: Array<any> = [];
   quizCount: number = 0;
-  selectedQuizID: number;
+  selectedQuizID: number = null;
 
+  currentFormIndex: number;
+  elm = null;
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -245,7 +84,6 @@ export class TestScheduleMenuAddComponent implements OnInit {
     private modalService: NgbModal,
     private authService: AuthService,
     private tenantService: TenantService,
-    private quizService: QuizService
   ) { }
 
   ngOnInit(): void {
@@ -276,17 +114,6 @@ export class TestScheduleMenuAddComponent implements OnInit {
       schedule_notes: new FormControl(null),
       has_candidate: new FormControl(false),
       schedule_forms: new FormArray([this.onNewScheduleForm()]),
-    });
-  }
-
-  dummyOpenModal() {
-    if (!this.uuidTenant) {
-      this.me();
-    }
-    this.modalService.open(this.quizListModal, {
-      size: 'xl', 
-      backdrop: 'static',
-      centered: true
     });
   }
 
@@ -628,6 +455,9 @@ export class TestScheduleMenuAddComponent implements OnInit {
 
   async onCreateQuiz(elm, idx) {
     this.loading.quiz[idx].save = true;
+    this.elm = elm;
+    this.selectedQuizID = null;
+    this.currentFormIndex = idx;
     const res = await swal.fire({
       icon: 'question',
       title: 'Create Quiz',
@@ -657,7 +487,14 @@ export class TestScheduleMenuAddComponent implements OnInit {
           if (response.status) {
             this.quizList = response.data;
             this.quizCount = response.data.length;
-            this.dialogService.open(this.quizListModal, {hasScroll: true, dialogClass: 'add-dialog' });
+            if (!this.uuidTenant) {
+              this.me();
+            }
+            this.modalRef = this.modalService.open(this.quizListModal, {
+              size: 'xl', 
+              backdrop: 'static',
+              centered: true
+            });
           } else {
             this.toastr.danger(response.message, code.error.error);
           }
@@ -690,17 +527,16 @@ export class TestScheduleMenuAddComponent implements OnInit {
         .createQuiz(idx, {
           ...this.scheduleForm.value,
           candidates: this.selectedCandidates,
+          quiz_id: this.selectedQuizID
         })
         .subscribe(res => {
           if (res.status) {
             this.toastr.success(code.success.data_saved, code.success.success);
             const data = res.data;
-            this.loading.quizIds[idx].isExist = true;
-            this.loading.quizIds[idx].quizId = data.quiz_id;
-
-            // window.open(`https://lms-teacher.sokrates.xyz/pages/quiz/${data.quiz_id}/edit`, '_blank');
             window.open(`${data.quiz_url}`, '_blank');
             // pada bagian ini akan mendapatkan quiz_id dari quiz yang sudah dibuat.
+            this.loading.quizIds[idx].isExist = true;
+            this.loading.quizIds[idx].quizId = data.quiz_id;
             // Kemudian trigger pop up ke LMS Teacher untuk edit quiznya tadi karena belum ada question dan participantnya
             // this.onCancel();
           } else {
@@ -780,7 +616,10 @@ export class TestScheduleMenuAddComponent implements OnInit {
     });
 
     if (res.isConfirmed) {
+      this.modalRef.close();
       this.selectedQuizID = id;
+      this.onCreateNewQuiz(this.elm, this.currentFormIndex);
+
     }
   }
 }
