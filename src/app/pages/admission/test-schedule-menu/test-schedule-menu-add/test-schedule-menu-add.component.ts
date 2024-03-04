@@ -1,3 +1,4 @@
+import { AuthService } from './../../../../@core/api/auth.service';
 import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, TemplateRef} from '@angular/core';
 import {FormArray, FormControl, FormGroup, Validators} from '@angular/forms';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -11,8 +12,9 @@ import {map} from 'rxjs/operators';
 import {SortDirection, SortType} from '@swimlane/ngx-datatable';
 import swal from 'sweetalert2';
 import {PERMISSION_QUIZ_LMS_TEACHER} from '../../../../@core/data/permissions';
-import {AuthService} from '../../../../@core/api/auth.service';
-import {TenantService} from '../../../../@core/api/tenant.service';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { TenantService } from '../../../../@core/api/tenant.service';
+import { ApiModel } from '../../../../@core/data/api';
 
 @Component({
   selector: 'skr-test-schedule-menu-add',
@@ -23,6 +25,7 @@ import {TenantService} from '../../../../@core/api/tenant.service';
 export class TestScheduleMenuAddComponent implements OnInit {
 
   @ViewChild('tableCandidateList') table: any;
+  @ViewChild('tableQuizList') quizTable: any;
   @ViewChild('quizListModal', {static: true}) quizListModal: TemplateRef<any>;
 
   permissions = {
@@ -46,11 +49,15 @@ export class TestScheduleMenuAddComponent implements OnInit {
     candidate: false,
     quiz: [],
     quizIds: [],
+    copyQuiz: false,
   };
 
   subscriber = {
     save: null,
     candidate: null,
+    tenant_products: null,
+    me: null,
+    copyQuiz: null,
   };
 
   subscription = {
@@ -59,8 +66,12 @@ export class TestScheduleMenuAddComponent implements OnInit {
   };
 
   error = null;
+  tenantProducts = null;
+  uuidTenant = null;
+  modalRef = null;
 
   candidates = [];
+  questionList = [];
 
   selectedCandidates = [];
   scheduleForm: FormGroup;
@@ -70,6 +81,12 @@ export class TestScheduleMenuAddComponent implements OnInit {
   profile = null;
   tenantProducts = null;
 
+  quizList: Array<any> = [];
+  quizCount: number = 0;
+  selectedQuizID: number = null;
+
+  currentFormIndex: number;
+  elm = null;
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -78,6 +95,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
     public ckeditorService: CkeditorService,
+    private modalService: NgbModal,
     private authService: AuthService,
     private tenantService: TenantService,
   ) {
@@ -465,6 +483,9 @@ export class TestScheduleMenuAddComponent implements OnInit {
 
   async onCreateQuiz(elm, idx) {
     this.loading.quiz[idx].save = true;
+    this.elm = elm;
+    this.selectedQuizID = null;
+    this.currentFormIndex = idx;
     const res = await swal.fire({
       icon: 'question',
       title: 'Create Quiz',
@@ -484,23 +505,32 @@ export class TestScheduleMenuAddComponent implements OnInit {
         this.loading.quiz[idx].save = false;
       } else if (res.dismiss && res.dismiss === swal.DismissReason.cancel) {
         this
-          .admissionService
-          .getFilteredCopyQuiz(idx, {
-            ...this.scheduleForm.value,
-            candidates: this.selectedCandidates,
-          })
-          .subscribe(response => {
-            this.loading.quiz[idx].save = false;
-            if (response.status) {
-              this.dialogService.open(this.quizListModal, {hasScroll: true});
-            } else {
-              this.toastr.danger(response.message, code.error.error);
+        .admissionService
+        .getFilteredCopyQuiz(idx, {
+          ...this.scheduleForm.value,
+          candidates: this.selectedCandidates,
+        })
+        .subscribe(response => {
+          this.loading.quiz[idx].save = false;
+          if (response.status) {
+            this.quizList = response.data;
+            this.quizCount = response.data.length;
+            if (!this.uuidTenant) {
+              this.me();
             }
-          }, err => {
-            this.toastr.danger(code.error.internal_server_error, code.error.error);
-            this.loading.quiz[idx].save = false;
-            this.ref.detectChanges();
-          });
+            this.modalRef = this.modalService.open(this.quizListModal, {
+              size: 'xl',
+              backdrop: 'static',
+              centered: true,
+            });
+          } else {
+            this.toastr.danger(response.message, code.error.error);
+          }
+        }, err => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.quiz[idx].save = false;
+          this.ref.detectChanges();
+        });
       }
     }
   }
@@ -525,11 +555,16 @@ export class TestScheduleMenuAddComponent implements OnInit {
         .createQuiz(idx, {
           ...this.scheduleForm.value,
           candidates: this.selectedCandidates,
+          quiz_id: this.selectedQuizID,
         })
         .subscribe(async res => {
           if (res.status) {
             this.toastr.success(code.success.data_saved, code.success.success);
             const data = res.data;
+            if (!this.selectedQuizID) {
+              window.open(`${data.quiz_url}`, '_blank');
+            }
+            // pada bagian ini akan mendapatkan quiz_id dari quiz yang sudah dibuat.
             this.loading.quizIds[idx].isExist = true;
             this.loading.quizIds[idx].quizId = data.quiz_id;
             this.newQuizId.push(+this.loading.quizIds[idx].quizId);
@@ -564,36 +599,15 @@ export class TestScheduleMenuAddComponent implements OnInit {
     window.open(url, '_blank');
   }
 
-  me(): void {
-    if (this.subscription.me) {
-      this.subscription.me.unsubscribe();
+  getTenantProductList(): void {
+    if (this.subscriber.tenant_products) {
+      this.subscriber.tenant_products.unsubscribe();
     }
 
-    this.subscription.me =
-      this
-        .authService
-        .check()
-        .subscribe(res => {
-          if (res.status) {
-            this.profile = res.data;
-            this.getTenantProductList();
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.ref.detectChanges();
-        });
-  }
-
-
-    getTenantProductList(): void {
-    if (this.subscription.tenant_products) {
-      this.subscription.tenant_products.unsubscribe();
-    }
-
-    this.subscription.tenant_products =
+    this.subscriber.tenant_products =
       this
         .tenantService
-        .getTenantProducts(this.profile.tenant_uuid)
+        .getTenantProducts(this.uuidTenant)
         .subscribe(res => {
           if (res.status) {
             this.tenantProducts = res.data;
@@ -610,4 +624,50 @@ export class TestScheduleMenuAddComponent implements OnInit {
         });
   }
 
+  me(): void {
+    if (this.subscriber.me) {
+      this.subscriber.me.unsubscribe();
+    }
+
+    this.subscriber.me =
+      this
+        .authService
+        .check()
+        .subscribe(res => {
+          if (res.status) {
+            this.uuidTenant = res.data.tenant_uuid;
+            this.getTenantProductList();
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.ref.detectChanges();
+        });
+  }
+
+  async onRedirect(id: number) {
+    const lmsTeacherProduct = this.tenantProducts.find((product: any) => product.url.includes('lms-teacher'));
+    const token = await this.authService.getToken().toPromise();
+    const url = `${lmsTeacherProduct.url}/pages/quiz/${id}/report?token=${token}&source=auth`;
+    window.open(url, '_blank');
+
+    const res = await swal.fire({
+      icon: 'question',
+      text: 'Are you sure you want to copy this quiz',
+      title: 'Create Quiz',
+      confirmButtonText: 'Copy From Selected Quiz',
+      confirmButtonColor: '#3366ff',
+      cancelButtonText: 'Back to Quiz List',
+      cancelButtonColor: '#3366ff',
+      showCancelButton: true,
+      showCloseButton: true,
+      allowOutsideClick: false,
+    });
+
+    if (res.isConfirmed) {
+      this.modalRef.close();
+      this.selectedQuizID = id;
+      this.onCreateNewQuiz(this.elm, this.currentFormIndex);
+
+    }
+  }
 }
