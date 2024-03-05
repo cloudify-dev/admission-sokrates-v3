@@ -59,7 +59,6 @@
               </th>
               <th>
                 {{'other.menu_admission.test_schedule.add.action' | translate}} <span class="text-danger"></span>
-                <pre>{{this.loading.quizIds | json}}</pre>
               </th>
             </tr>
             </thead>
@@ -191,10 +190,7 @@
                       </ng-container>
                     </td>
 
-                    <td>
-                      <pre>{{scheduleForm.invalid}}</pre>
-                      <pre>{{loading.save}}</pre>
-                      <pre>{{loading.quiz[formIdx].save}}</pre>
+                    <td class="text-center justify-content-center">
                       <ng-container *ngIf="!loading.quizIds[formIdx].isExist">
                         <button nbButton
                                 status="success"
@@ -233,6 +229,33 @@
                           {{'other.menu_admission.test_schedule.add.edit_quiz' | translate}}
                         </button>
                       </ng-container>
+
+                      <ng-container>
+                        <button nbButton
+                                class="ml-2"
+                                status="danger"
+                                (confirm)="onPopScheduleForm(formIdx)"
+                                [swal]="{
+                                    title: 'main.confirmation' | translate,
+                                    text: 'other.menu_admission.test_schedule.add.delete_confirmation' | translate,
+                                    showCloseButton: true,
+                                    showCancelButton: true,
+                                    cancelButtonColor: '#cc8800',
+                                    confirmButtonColor: '#3085d6',
+                                    icon: 'warning',
+                                    confirmButtonText: 'OK' | translate,
+                                    cancelButtonText: 'main.cancel' | translate
+                                }">
+                          {{'other.menu_admission.test_schedule.add.delete' | translate}}
+                        </button>
+
+<!--                        <button nbButton-->
+<!--                                class="mr-3"-->
+<!--                                type="button"-->
+<!--                                (click)="onPopScheduleForm(formIdx)"-->
+<!--                                status="danger">{{'menu.personnel.delete' | translate}}-->
+<!--                        </button>-->
+                      </ng-container>
                     </td>
 
                   </tr>
@@ -243,7 +266,7 @@
           </table>
 
           <div class="text-right">
-            <button (click)="onPopScheduleForm()" *ngIf="onGetScheduleForms().length > 1" class="mr-3" nbButton size="small" status="danger" type="button">-</button>
+<!--            <button (click)="onPopScheduleForm()" *ngIf="onGetScheduleForms().length > 1" class="mr-3" nbButton size="small" status="danger" type="button">-</button>-->
             <button (click)="onPushScheduleForm()" nbButton size="small" status="success" type="button">+</button>
           </div>
         </div>

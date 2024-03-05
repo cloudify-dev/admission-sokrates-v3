@@ -223,6 +223,8 @@ export class TestScheduleMenuEditComponent implements OnInit {
       const endTime = schedule.end_time.split(':');
       schedule.start_time_label = `${startTime[0]}:${startTime[1]}`;
       schedule.end_time_label = `${endTime[0]}:${endTime[1]}`;
+      schedule.start_time = new Date(`${schedule.test_date}T${schedule.start_time}`);
+      schedule.end_time = new Date(`${schedule.test_date}T${schedule.end_time}`);
       this.onPushScheduleForm(schedule);
     }
     this.criterias.update = this.scheduleForm.controls['schedule_forms'].value;
@@ -235,6 +237,7 @@ export class TestScheduleMenuEditComponent implements OnInit {
 
   onNewScheduleForm(form: any = null): FormGroup {
     return new FormGroup({
+      'schedule_criteria_id': new FormControl(form ? form.schedule_criteria_id : null),
       'schedule_id': new FormControl(this.id),
       'criteria_id': new FormControl(form ? form.criteria_id : null, Validators.required),
       'assessment_id': new FormControl(form ? form.assessment_id : null, Validators.required),
@@ -245,23 +248,24 @@ export class TestScheduleMenuEditComponent implements OnInit {
       'end_time': new FormControl(form ? form.end_time : null, Validators.required),
       'end_time_label': new FormControl(form ? form.end_time_label : null),
       'room': new FormControl(form ? +form.room : null, Validators.required),
+      'quiz_id': new FormControl(form ? +form.quiz_id : null),
     });
   }
 
   onChangeTime(tag: string, item: any, index: number = -1): void {
     if (index === -1) {
-      this.scheduleForm.controls[tag].setValue(moment(new Date(item.time)).format('HH:mm:ss'));
+      this.scheduleForm.controls[tag].setValue(new Date(item.time));
       this.scheduleForm.controls[`${tag}_label`].setValue(moment(new Date(item.time)).format('HH:mm'));
       return;
     }
 
     if (tag === 'start_time') {
-      this.onGetScheduleForms().at(index).get(tag).setValue(moment(new Date(item.time)).format('HH:mm:ss'));
+      this.onGetScheduleForms().at(index).get(tag).setValue(new Date(item.time));
       this.onGetScheduleForms().at(index).get(`${tag}_label`).setValue(moment(new Date(item.time)).format('HH:mm'));
       return;
     }
 
-    this.onGetScheduleForms().at(index).get(tag).setValue(moment(new Date(item.time)).format('HH:mm:ss'));
+    this.onGetScheduleForms().at(index).get(tag).setValue(new Date(item.time));
     this.onGetScheduleForms().at(index).get(`${tag}_label`).setValue(moment(new Date(item.time)).format('HH:mm'));
   }
 
@@ -276,8 +280,10 @@ export class TestScheduleMenuEditComponent implements OnInit {
     this.onGetScheduleForms().at(index).get(`${tag}_label`).setValue(moment(new Date(item)).format('MMM, DD yyyy'));
   }
 
-  onPopScheduleForm(): void {
-    this.onGetScheduleForms().removeAt(this.onGetScheduleForms().length - 1);
+  onPopScheduleForm(index: number): void {
+    this.onGetScheduleForms().removeAt(index);
+    this.loading.quizIds.splice(index, 1);
+    this.loading.quiz.splice(index, 1);
   }
 
   onPushScheduleForm(form: any = null): void {
@@ -345,6 +351,32 @@ export class TestScheduleMenuEditComponent implements OnInit {
 
   onChangeRoom(item, index): void {
     this.onGetScheduleForms().at(index).get('room').setValue(item ? +item.room_id : null);
+
+    this
+      .admissionService
+      .checkQuiz(index, {
+        ...this.scheduleForm.value,
+        candidates: this.selectedCandidates,
+      })
+      .subscribe(res => {
+        if (res.status) {
+          let quizId = null;
+          let isExist = false;
+          if (res.data !== 'none') {
+            quizId = res.data.quiz_id;
+            isExist = true;
+          }
+
+          this.loading.quizIds[index].isExist = isExist;
+          this.loading.quizIds[index].quizId = quizId;
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+      }, err => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.quiz[index].save = false;
+        this.ref.detectChanges();
+      });
   }
 
   onChangeCriteria(item, index): void {
@@ -434,10 +466,10 @@ export class TestScheduleMenuEditComponent implements OnInit {
     }
 
     for (let i = 0; i < schedules.length; i++) {
-      const testDate = new Date(schedules[i].test_date);
-      const startTime = schedules[i].start_time.split(':');
-      const date = new Date(testDate.getFullYear(), testDate.getMonth(), testDate.getDate(), +startTime[0], +startTime[1]);
-      if (!(date.getTime() >= startDate.getTime() && date.getTime() <= endDate.getTime())) {
+      const testDate = new Date(schedules[i].date);
+      testDate.setHours(new Date(schedules[i].start_time).getHours());
+      testDate.setMinutes(new Date(schedules[i].end_time).getMinutes());
+      if (!(testDate.getTime() >= startDate.getTime() && testDate.getTime() <= endDate.getTime())) {
         swal.fire({
           title: 'Warning!',
           text: `Test Date at row (${i + 1}) exceeds batch start date or end date range!`,
