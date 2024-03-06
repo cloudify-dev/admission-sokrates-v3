@@ -15,7 +15,7 @@ import {
 import {PagedData, PageInfo, PageParam} from '../../../../@core/data/page';
 import {Observable} from 'rxjs';
 import {map} from 'rxjs/operators';
-import {FinanceService} from "../../../../@core/api/finance.service";
+import {FinanceService} from '../../../../@core/api/finance.service';
 
 @Component({
   selector: 'skr-master-discount-list',
