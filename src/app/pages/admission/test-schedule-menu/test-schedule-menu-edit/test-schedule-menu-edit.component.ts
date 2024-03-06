@@ -241,7 +241,7 @@ export class TestScheduleMenuEditComponent implements OnInit {
       'schedule_id': new FormControl(this.id),
       'criteria_id': new FormControl(form ? form.criteria_id : null, Validators.required),
       'assessment_id': new FormControl(form ? form.assessment_id : null, Validators.required),
-      'date': new FormControl(form ? new Date(form.test_date) : null, Validators.required),
+      'test_date': new FormControl(form ? new Date(form.test_date) : null, Validators.required),
       'date_label': new FormControl(form ? moment(new Date(form.test_date)).format('MMM, DD yyyy') : null),
       'start_time': new FormControl(form ? form.start_time : null, Validators.required),
       'start_time_label': new FormControl(form ? form.start_time_label : null),
@@ -466,7 +466,7 @@ export class TestScheduleMenuEditComponent implements OnInit {
     }
 
     for (let i = 0; i < schedules.length; i++) {
-      const testDate = new Date(schedules[i].date);
+      const testDate = new Date(schedules[i].test_date);
       testDate.setHours(new Date(schedules[i].start_time).getHours());
       testDate.setMinutes(new Date(schedules[i].end_time).getMinutes());
       if (!(testDate.getTime() >= startDate.getTime() && testDate.getTime() <= endDate.getTime())) {
