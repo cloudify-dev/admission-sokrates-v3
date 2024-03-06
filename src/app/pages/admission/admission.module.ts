@@ -106,8 +106,8 @@ import {ThemeModule} from '../../@theme/theme.module';
 import { PaymentCategoryService } from '../../@core/api/payment-category.service';
 import {MasterDiscountComponent} from './master-discount/master-discount.component';
 import {MasterDiscountListComponent} from './master-discount/master-discount-list/master-discount-list.component';
-import {MasterDiscountAddComponent} from "./master-discount/master-discount-add/master-discount-add.component";
-import {MasterDiscountEditComponent} from "./master-discount/master-discount-edit/master-discount-edit.component";
+import {MasterDiscountAddComponent} from './master-discount/master-discount-add/master-discount-add.component';
+import {MasterDiscountEditComponent} from './master-discount/master-discount-edit/master-discount-edit.component';
 
 LOAD_WASM().subscribe();
 

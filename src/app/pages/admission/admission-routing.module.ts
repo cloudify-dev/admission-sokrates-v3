@@ -45,10 +45,10 @@ import {
   InformationProfileAchievementEditComponent,
 } from './information/information-profile/information-profile-achievement/information-profile-achievement-edit/information-profile-achievement-edit.component';
 import {InternalParentComponent} from './internal-parent/internal-parent.component';
-import {MasterDiscountComponent} from "./master-discount/master-discount.component";
-import {MasterDiscountListComponent} from "./master-discount/master-discount-list/master-discount-list.component";
-import {MasterDiscountAddComponent} from "./master-discount/master-discount-add/master-discount-add.component";
-import {MasterDiscountEditComponent} from "./master-discount/master-discount-edit/master-discount-edit.component";
+import {MasterDiscountComponent} from './master-discount/master-discount.component';
+import {MasterDiscountListComponent} from './master-discount/master-discount-list/master-discount-list.component';
+import {MasterDiscountAddComponent} from './master-discount/master-discount-add/master-discount-add.component';
+import {MasterDiscountEditComponent} from './master-discount/master-discount-edit/master-discount-edit.component';
 
 const routes: Routes = [
   {
