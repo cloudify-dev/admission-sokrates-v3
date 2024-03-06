@@ -766,6 +766,9 @@
         "add_photo": "Tambah Gambar",
         "add_link": "Tambah Tautan"
       }
+    },
+    "master_discount": {
+      "master_discount": "Master Diskon"
     }
   },
   "main": {

@@ -1,0 +1,128 @@
+<nb-card *ngIf="auth.userPermission[permissions.view]">
+  <nb-card-body>
+
+    <div class="row mb-3">
+      <div class="col-md-12">
+        <button *ngIf="auth.userPermission[permissions.add]" nbButton
+                routerLink="./add"
+                status="success">{{ 'other.menu_admission.test_criteria.list.add_criteria' | translate}}</button>
+        <button *ngIf="auth.userPermission[permissions.add_from_existing]"
+                class="ml-3"
+                nbButton routerLink="./add-from-existing"
+                status="success">{{ 'other.menu_admission.test_criteria.list.add_from_existing' | translate}}</button>
+      </div>
+    </div>
+
+    <ngx-datatable
+      #tableTestCriteria
+      (page)="setPage($event)"
+      (sort)="setPageSort($event)"
+      [count]="pageParam.total_elements"
+      [externalPaging]="true"
+      [externalSorting]="true"
+      [footerHeight]="30"
+      [headerHeight]="40"
+      [loadingIndicator]="loading.list"
+      [rows]="rows"
+      [scrollbarV]="true"
+      [sorts]="pageParam.sorts"
+      class="material expandable"
+      columnMode="force"
+      rowHeight="auto"
+      virtualization>
+
+      Column Templates
+      <ngx-datatable-column
+        *skrColumnHideDesktop
+        [canAutoResize]="false"
+        [draggable]="false"
+        [resizeable]="false" [sortable]="false">
+        <ng-template let-expanded="expanded" let-row="row" ngx-datatable-cell-template>
+          <a
+            [class.datatable-icon-down]="expanded"
+            [class.datatable-icon-right]="!expanded"
+            class="desktop-hidden cursor-pointer"
+            title="Expand/Collapse Row">
+          </a>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column [flexGrow]="1"
+                            [sortable]="false"
+                            canAutoResize="true"
+                            name="{{'other.menu_admission.test_criteria.list.school_location' | translate}}"
+                            prop="school_location_name"
+                            width="200">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          {{ value }}
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column [flexGrow]="1"
+                            [sortable]="false"
+                            canAutoResize="true"
+                            name="{{'other.menu_admission.test_criteria.list.criteria_name' | translate}}"
+                            prop="criterias"
+                            width="250">
+        <ng-template let-index="rowIndex" let-row="row" let-value="value" ngx-datatable-cell-template>
+          <div *ngIf="value">
+            <!--            <div *ngFor="let criteria of value; let criteriaIndex = index" class="row py-md-3">-->
+            <!--              <div class="col-md-6 border border-primary">-->
+            <!--                <span class="font-weight-bold">{{ criteria.criteria_name }}</span>-->
+            <!--              </div>-->
+            <!--              <div class="col-md-6 border border-primary">-->
+            <!--                <div *ngFor="let assessment of criteria.assessments; let assessmentIndex = index" class="row py-md-3">-->
+            <!--                  <span class="font-weight-bold">{{ assessment.assessment_name }}</span>-->
+            <!--                </div>-->
+            <!--              </div>-->
+            <!--            </div>-->
+            <!--            <pre>{{row|json}}</pre>-->
+            <div *ngFor="let criteria of row.criterias" class="row py-md-3">
+              <div class="col-md-6 border border-primary">
+                <div class="row">
+                  <div class="col-md-12">
+                    <span class="font-weight-bold">{{ criteria.criteria_name }}</span>
+                  </div>
+                </div>
+                <div class="row mt-3">
+                  <div class="col-md-12">
+                    <span
+                      class="font-weight-bold">{{'other.menu_admission.test_criteria.list.minimum_score' | translate}}</span>&nbsp;{{ criteria.criteria_min_score }}
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6 border border-primary">
+                <div *ngFor="let assessment of criteria.assessments" class="row border border-primary">
+                  <div class="row">
+                    <div class="col-md-12">
+                      <span class="font-weight-bold">{{ assessment.assessment_name }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column [flexGrow]="1"
+                            [sortable]="false"
+                            prop="criterias"
+                            canAutoResize="true"
+                            name="{{'other.menu_admission.test_criteria.list.action' | translate}}"
+                            width="250">
+        <ng-template let-index="rowIndex" let-row="row" let-value="value" ngx-datatable-cell-template>
+          <div *ngIf="value">
+            <button nbButton size="small" (click)="onClickEdit(row.academic_year, row.school_level_id, row.school_location_id)"
+                    status="warning">{{ 'main.edit' | translate }}</button>
+          </div>
+        </ng-template>
+      </ngx-datatable-column>
+
+    </ngx-datatable>
+
+  </nb-card-body>
+</nb-card>
+
+
+

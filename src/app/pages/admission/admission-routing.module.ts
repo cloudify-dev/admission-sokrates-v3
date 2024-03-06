@@ -45,6 +45,10 @@ import {
   InformationProfileAchievementEditComponent,
 } from './information/information-profile/information-profile-achievement/information-profile-achievement-edit/information-profile-achievement-edit.component';
 import {InternalParentComponent} from './internal-parent/internal-parent.component';
+import {MasterDiscountComponent} from "./master-discount/master-discount.component";
+import {MasterDiscountListComponent} from "./master-discount/master-discount-list/master-discount-list.component";
+import {MasterDiscountAddComponent} from "./master-discount/master-discount-add/master-discount-add.component";
+import {MasterDiscountEditComponent} from "./master-discount/master-discount-edit/master-discount-edit.component";
 
 const routes: Routes = [
   {
@@ -463,6 +467,48 @@ const routes: Routes = [
     data: {
       breadcrumb: {skip: true},
     },
+  },
+  {
+    path: 'master-discount',
+    component: MasterDiscountComponent,
+    data: {
+      breadcrumb: {
+        label: 'menu.master_discount.master_discount',
+        info: 'checkmark-square-outline',
+      },
+    },
+    children: [
+      {
+        path: '',
+        component: MasterDiscountListComponent,
+        data: {
+          breadcrumb: {
+            label: 'menu.admission.test_criteria',
+            info: 'checkmark-square-outline',
+          },
+        },
+      },
+      {
+        path: 'add',
+        component: MasterDiscountAddComponent,
+        data: {
+          breadcrumb: {
+            label: 'other.menu_admission.test_criteria.list.add_criteria',
+            info: 'plus-outline',
+          },
+        },
+      },
+      {
+        path: ':master_discount_id/edit',
+        component: MasterDiscountEditComponent,
+        data: {
+          breadcrumb: {
+            label: 'other.menu_admission.test_criteria.list.edit_test_criteria',
+            info: 'edit-outline',
+          },
+        },
+      },
+    ],
   },
 ];
 

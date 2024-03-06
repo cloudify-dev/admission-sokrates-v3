@@ -584,7 +584,6 @@
       "school_fee_report": "School Fee Report",
       "school_fee_report_by_range": "School Fee Report By Range"
     },
-
     "school_fee_transaction": {
       "export_excel": "Export To Excel",
       "update_payments_multiple": "Update Payments Multiple",
@@ -799,6 +798,21 @@
         "student_name": "Nama Siswa",
         "add_photo": "Tambah Gambar",
         "add_link": "Tambah Tautan"
+      }
+    },
+    "master_discount": {
+      "master_discount": "Master Discount",
+      "add" : {
+        "discount_name": "Discount Name",
+        "input_discount_name": "Input Discount Name",
+        "discount_name_required": "Discount Name Required",
+        "discount_type": "Select Discount Type",
+        "percentage": "Percentage Discount",
+        "nominal": "Fixed Nominal Discount",
+        "discount_value": "Discount Value",
+        "input_discount_value": "Input Discount Value",
+        "discount_value_required": "Discount Value Required",
+        "discount_value_invalid": "Discount Value Invalid"
       }
     }
   },
