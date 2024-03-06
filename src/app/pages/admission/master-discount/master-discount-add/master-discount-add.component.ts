@@ -38,7 +38,7 @@ export class MasterDiscountAddComponent implements OnInit {
 
   initMasterDiscountForm() {
     this.masterDiscountForm = new FormGroup({
-      master_discount_name: new FormControl(null, Validators.required),
+      discount_name: new FormControl(null, Validators.required),
       discount_value: new FormControl(null, Validators.required),
       discount_type: new FormControl(false, Validators.required),
     });

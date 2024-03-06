@@ -15,6 +15,7 @@ import {
 import {PagedData, PageInfo, PageParam} from '../../../../@core/data/page';
 import {Observable} from 'rxjs';
 import {map} from 'rxjs/operators';
+import {FinanceService} from "../../../../@core/api/finance.service";
 
 @Component({
   selector: 'skr-master-discount-list',
@@ -43,8 +44,7 @@ export class MasterDiscountListComponent implements OnInit {
 
   loading = {
     list: false,
-    criteria: {},
-    assessment: {},
+    delete: [],
   };
 
   subscriber = {
@@ -64,6 +64,7 @@ export class MasterDiscountListComponent implements OnInit {
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
+    private financeService: FinanceService,
   ) { }
 
   ngOnInit(): void {
@@ -171,11 +172,8 @@ export class MasterDiscountListComponent implements OnInit {
   }
 
   getCriteriaList(): Observable<PagedData<any>> {
-    return this.admissionService.criteriaList({
+    return this.financeService.listMasterDiscount({
       ...PageParam.encode(this.pageParam),
-      academic_year: this.paramForm.value.academic_year,
-      school_level_id: this.paramForm.value.school_level_id,
-      school_location_id: this.paramForm.value.school_location_id,
     })
       .pipe(
         map(i => {
@@ -197,58 +195,15 @@ export class MasterDiscountListComponent implements OnInit {
       );
   }
 
-  onClickEdit(academicYear, schoolLevelId, schoolLocationId): void {
-    this.router.navigate([`./${academicYear}/${schoolLevelId}/${schoolLocationId}/edit`], {relativeTo: this.route});
+  onClickEdit(discountId): void {
+    this.router.navigate([`./${discountId}/edit`], {relativeTo: this.route});
   }
 
-  onDeleteCriteria(rowIndex: number, criteriaId: number): void {
-    if (this.subscriber.criteria) {
-      this.subscriber.criteria.unsubscribe();
-    }
-    this.loading.criteria[rowIndex] = true;
-    this.subscriber.criteria =
-      this
-        .admissionService
-        .criteriaDelete(criteriaId)
-        .subscribe(res => {
-          if (res.status) {
-            this.rows.splice(rowIndex, 1);
-            this.toastr.success(code.success.data_deleted, code.success.success);
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.loading.criteria[rowIndex] = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.loading.criteria[rowIndex] = false;
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.ref.detectChanges();
-        });
+  onClickDelete(discountId): void {
+
   }
 
-  onDeleteAssessment(rowIndex: number, assessmentId: number): void {
-    if (this.subscriber.assessment) {
-      this.subscriber.assessment.unsubscribe();
-    }
-
-    this.subscriber.assessment =
-      this
-        .admissionService
-        .assessmentDelete(assessmentId)
-        .subscribe(res => {
-          if (res.status) {
-            const index = this.rows[rowIndex].assessments.findIndex(i => +i.assessment_id === assessmentId);
-            if (index !== -1) {
-              this.rows[rowIndex].assessments.splice(index, 1);
-              this.toastr.success(code.success.data_deleted, code.success.success);
-            }
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.ref.detectChanges();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.ref.detectChanges();
-        });
+  onClickAdd(): void {
+    this.router.navigate([`./add`], {relativeTo: this.route});
   }
 }

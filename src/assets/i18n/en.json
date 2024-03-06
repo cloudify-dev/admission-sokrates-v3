@@ -803,6 +803,7 @@
     "master_discount": {
       "master_discount": "Master Discount",
       "add" : {
+        "add_master_discount": "Add Discount",
         "discount_name": "Discount Name",
         "input_discount_name": "Input Discount Name",
         "discount_name_required": "Discount Name Required",
@@ -3145,7 +3146,7 @@
           "testing_assessment": "Testing Assesment",
           "minimum_score": "Minimum Score:",
           "edit_test_criteria": "Edit Test Criteria",
-          "action": "Action",
+          "action": "Action"
         },
         "add": {
           "school_level_validation": "School Level is required",

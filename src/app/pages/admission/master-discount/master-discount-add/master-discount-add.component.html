@@ -11,11 +11,11 @@
             <input nbInput fullWidth
                    [placeholder]="('menu.master_discount.add.input_discount_name' | translate)"
                    type="text"
-                   formControlName="master_discount_name">
+                   formControlName="discount_name">
             <ng-container
-              *ngIf="masterDiscountForm.controls['master_discount_name'].touched && masterDiscountForm.controls['master_discount_name'].invalid">
+              *ngIf="masterDiscountForm.controls['discount_name'].touched && masterDiscountForm.controls['discount_name'].invalid">
               <small class="form-text text-danger"
-                     *ngIf="masterDiscountForm.controls['master_discount_name'].errors['required']">
+                     *ngIf="masterDiscountForm.controls['discount_name'].errors['required']">
                 {{ 'menu.master_discount.add.discount_name_required' | translate }}
               </small>
             </ng-container>
