@@ -3111,6 +3111,8 @@
           "edit_quiz": "Edit Quiz",
           "create_quiz_confirmation": "Are you sure to create a quiz for this test schedule ?",
           "edit_quiz_confirmation": "Are you sure to edit the quiz for this test schedule ?",
+          "delete_confirmation": "Are you sure you want to delete the test?",
+          "delete": "Delete",
           "monitor_quiz": "Monitor Quiz"
         },
         "detail": {

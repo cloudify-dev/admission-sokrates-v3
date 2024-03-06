@@ -111,17 +111,17 @@
                              fullWidth
                              id="input-date" nbInput
                              placeholder="{{'other.menu_admission.test_schedule.add.input_date' | translate}}"
-                             formControlName="date"
+                             formControlName="test_date"
                              size="small"
                              type="text"/>
                       <nb-datepicker
                         #datepicker
-                        (dateChange)="onChangeDate('date', $event, formIdx)"
+                        (dateChange)="onChangeDate('test_date', $event, formIdx)"
                         format="MMM, dd yyyy"></nb-datepicker>
 
-                      <ng-container *ngIf="onGetScheduleForms().at(formIdx).get('date').touched
-                        && onGetScheduleForms().at(formIdx).get('date').invalid">
-                        <small *ngIf="onGetScheduleForms().at(formIdx).get('date').errors['required']" class="form-text text-danger">
+                      <ng-container *ngIf="onGetScheduleForms().at(formIdx).get('test_date').touched
+                        && onGetScheduleForms().at(formIdx).get('test_date').invalid">
+                        <small *ngIf="onGetScheduleForms().at(formIdx).get('test_date').errors['required']" class="form-text text-danger">
                           {{'other.menu_admission.test_schedule.add.required_date' | translate}}
                         </small>
                       </ng-container>

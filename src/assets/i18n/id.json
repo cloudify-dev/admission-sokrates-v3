@@ -3074,7 +3074,9 @@
           "edit_quiz": "Ubah Kuis",
           "create_quiz_confirmation": "Apakah Anda yakin akan membuat kuis untuk jadwal tes ini ?",
           "edit_quiz_confirmation": "Apakah Anda yakin akan mengubah kuis untuk jadwal tes ini ?",
-          "monitor_quiz": "Monitor Quiz"
+          "monitor_quiz": "Monitor Quiz",
+          "delete_confirmation": "Apakah Anda yakin akan menghapus tes ini ?",
+          "delete": "Hapus"
         },
         "detail": {
           "school_name": "Nama Sekolah",
