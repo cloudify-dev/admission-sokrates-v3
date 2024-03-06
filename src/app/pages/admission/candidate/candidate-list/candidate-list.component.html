@@ -127,6 +127,22 @@
               </nb-tab>
 
               <nb-tab *ngIf="activeTab['6']"
+                      [tabTitle]="('other.menu_admission.candidate.list.store.store' | translate)"
+                      responsive
+                      tabId="store">
+                <skr-store
+                  [academic_year]="paramForm.get('academic_year').value"
+                  [activeTab]="activeTabId"
+                  [batchName]="paramForm.get('batch_name').value"
+                  [batch_id]="paramForm.get('batch_id').value"
+                  [schoolLevelName]="paramForm.get('school_level_name').value"
+                  [schoolLocationName]="paramForm.get('school_location_name').value"
+                  [school_level_id]="paramForm.get('school_level_id').value"
+                  [school_location_id]="paramForm.get('school_location_id').value">
+                </skr-store>
+              </nb-tab>
+
+              <nb-tab *ngIf="activeTab['7']"
                       [tabTitle]="('other.menu_admission.candidate.list.final_payment.final_payment' | translate)"
                       responsive
                       tabId="final_payment">
@@ -142,7 +158,7 @@
                 </skr-final-payment>
               </nb-tab>
 
-              <nb-tab *ngIf="activeTab['7']"
+              <nb-tab *ngIf="activeTab['8']"
                       [tabIcon]="'checkmark-square-2-outline'"
                       [tabTitle]="('other.menu_admission.candidate.list.completed.completed' | translate)"
                       responsive
@@ -159,7 +175,7 @@
                 </skr-completed>
               </nb-tab>
 
-              <nb-tab *ngIf="activeTab['8']"
+              <nb-tab *ngIf="activeTab['9']"
                       [tabIcon]="'close-square-outline'"
                       [tabTitle]="('other.menu_admission.candidate.list.canceled.canceled' | translate)"
                       responsive

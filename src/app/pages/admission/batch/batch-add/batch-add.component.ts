@@ -19,7 +19,7 @@ import { PaymentCategoryService } from '../../../../@core/api/payment-category.s
 export class BatchAddComponent implements OnInit {
 
   categories = ['Internal', 'External'];
-  steps = ['Registration', 'Registration Payment', 'Test Schedule', 'Test Result', 'Final Payment'];
+  steps = ['Registration', 'Registration Payment', 'Test Schedule', 'Test Result', 'Store', 'Final Payment'];
   loading = {
     save: false,
     category: false,

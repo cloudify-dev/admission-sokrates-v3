@@ -69,6 +69,8 @@ import {AdmissionService} from '../../../@core/api/admission.service';
 import {
     SelectAdmissionPaymentMethodsModule,
 } from '../../../@core/components/select-admission-payment-methods/select-admission-payment-methods.module';
+import { InformationStoreComponent } from './information-store/information-store.component';
+import { StoreNewService } from '../../../@core/api/store-new.service';
 
 
 @NgModule({
@@ -76,6 +78,7 @@ import {
     InformationComponent,
     InformationProfileComponent,
     InformationRegistrationComponent,
+    InformationStoreComponent,
     InformationFinalPaymentComponent,
     InformationFileComponent,
     InformationProfileStudentComponent,
@@ -131,6 +134,7 @@ import {
     FileService,
     CkeditorService,
     AdmissionService,
+    StoreNewService,
   ],
 })
 export class InformationModule {

@@ -104,6 +104,7 @@ import {
 } from '../../@core/components/select-school-level-relation-authless/select-school-level-relation-authless.module';
 import {ThemeModule} from '../../@theme/theme.module';
 import { PaymentCategoryService } from '../../@core/api/payment-category.service';
+import { StoreComponent } from './candidate/candidate-list/store/store.component';
 
 LOAD_WASM().subscribe();
 
@@ -154,6 +155,7 @@ LOAD_WASM().subscribe();
     CandidateReportComponent,
     CandidateReportListComponent,
     InternalParentComponent,
+    StoreComponent,
   ],
   imports: [
     CommonModule,
