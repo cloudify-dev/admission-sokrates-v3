@@ -101,12 +101,8 @@ import {AdmissionReportListComponent} from './admission-report/admission-report-
 import {NgApexchartsModule} from 'ng-apexcharts';
 import {DropzoneModule} from 'ngx-dropzone-wrapper';
 import {NbDateFnsDateModule} from '@nebular/date-fns';
-import {
-  SchoolLevelRelationModule
-} from '../../@theme/components/select-options/school-level-relation/school-level-relation.module';
-import {
-  YearLevelFilteredModule
-} from '../../@theme/components/select-options/year-level-filtered/year-level-filtered.module';
+import {SchoolLevelRelationModule} from '../../@theme/components/select-options/school-level-relation/school-level-relation.module';
+import {YearLevelFilteredModule} from '../../@theme/components/select-options/year-level-filtered/year-level-filtered.module';
 import {YearLevelModule} from '../../@theme/components/select-options/year-level/year-level.module';
 import {SelectBatchModule} from '../../@core/components/select-batch/select-batch.module';
 import {SelectCriteriaModule} from '../../@core/components/select-criteria/select-criteria.module';
@@ -120,26 +116,16 @@ import {CkeditorService} from '../../@core/utils/ckeditor.service';
 import {AdmissionService} from '../../@core/api/admission.service';
 import {AttendanceService} from '../../@core/api/attendance.service';
 import {AdmissionFeeTransactionComponent} from './admission-fee-transaction/admission-fee-transaction.component';
-import {
-  AdmissionFeeTransactionListComponent
-} from './admission-fee-transaction/admission-fee-transaction-list/admission-fee-transaction-list.component';
-import {
-  AdmissionCandidateExportExcelModule,
-} from '../../@core/components/admission-candidate-export-excel/admission-candidate-export-excel.module';
-import {
-  AdmissionCandidateGenerateNisModule,
-} from '../../@core/components/admission-candidate-generate-nis/admission-candidate-generate-nis.module';
+import {AdmissionFeeTransactionListComponent} from './admission-fee-transaction/admission-fee-transaction-list/admission-fee-transaction-list.component';
+import {AdmissionCandidateExportExcelModule,} from '../../@core/components/admission-candidate-export-excel/admission-candidate-export-excel.module';
+import {AdmissionCandidateGenerateNisModule,} from '../../@core/components/admission-candidate-generate-nis/admission-candidate-generate-nis.module';
 import {QrCodeModule} from 'ng-qrcode';
 import {LOAD_WASM, NgxScannerQrcodeModule} from 'ngx-scanner-qrcode';
 import {CandidateReportComponent} from './candidate-report/candidate-report.component';
 import {CandidateReportListComponent} from './candidate-report/candidate-report-list/candidate-report-list.component';
 import {InternalParentComponent} from './internal-parent/internal-parent.component';
-import {
-  AdmissionCandidatePaymentDetailModule,
-} from '../../@core/components/admission-candidate-payment-detail/admission-candidate-payment-detail.module';
-import {
-  SelectSchoolLevelRelationAuthlessModule,
-} from '../../@core/components/select-school-level-relation-authless/select-school-level-relation-authless.module';
+import {AdmissionCandidatePaymentDetailModule,} from '../../@core/components/admission-candidate-payment-detail/admission-candidate-payment-detail.module';
+import {SelectSchoolLevelRelationAuthlessModule,} from '../../@core/components/select-school-level-relation-authless/select-school-level-relation-authless.module';
 import {ThemeModule} from '../../@theme/theme.module';
 import {PaymentCategoryService} from '../../@core/api/payment-category.service';
 import {MasterDiscountComponent} from './master-discount/master-discount.component';
