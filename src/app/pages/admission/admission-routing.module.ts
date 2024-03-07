@@ -499,7 +499,7 @@ const routes: Routes = [
         },
       },
       {
-        path: ':master_discount_id/edit',
+        path: 'edit/:master_discount_id',
         component: MasterDiscountEditComponent,
         data: {
           breadcrumb: {

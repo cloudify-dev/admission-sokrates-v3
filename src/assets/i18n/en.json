@@ -813,7 +813,11 @@
         "discount_value": "Discount Value",
         "input_discount_value": "Input Discount Value",
         "discount_value_required": "Discount Value Required",
-        "discount_value_invalid": "Discount Value Invalid"
+        "discount_value_invalid": "Discount Value Invalid",
+        "add_master_discount_validation": "Are you sure you want to add this Discount?"
+      },
+      "edit" : {
+        "edit_master_discount_validation": "Are you sure you want to update this Discount?"
       }
     }
   },

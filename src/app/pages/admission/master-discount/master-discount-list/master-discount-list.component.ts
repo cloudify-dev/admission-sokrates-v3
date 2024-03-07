@@ -51,6 +51,7 @@ export class MasterDiscountListComponent implements OnInit {
     list: null,
     criteria: null,
     assessment: null,
+    delete: null,
   };
 
   paramForm: FormGroup;
@@ -65,7 +66,8 @@ export class MasterDiscountListComponent implements OnInit {
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private financeService: FinanceService,
-  ) { }
+  ) {
+  }
 
   ngOnInit(): void {
     this.initParamForm();
@@ -196,11 +198,35 @@ export class MasterDiscountListComponent implements OnInit {
   }
 
   onClickEdit(discountId): void {
-    this.router.navigate([`./${discountId}/edit`], {relativeTo: this.route});
+    this.router.navigate([`./edit/${discountId}`], {relativeTo: this.route});
   }
 
   onClickDelete(discountId): void {
+    if (this.subscriber.delete) {
+      this.subscriber.delete.unsubscribe();
+    }
 
+    this.loading.delete[discountId] = true;
+    this.subscriber.delete =
+      this
+        .financeService
+        .MasterDiscountDelete(discountId)
+        .subscribe(res => {
+          if (res.status) {
+            const index = this.rows.findIndex(row => +row.discount_id === discountId);
+            this.rows.splice(index, 1);
+            this.toastr.success(code.success.data_updated, code.success.success);
+            this.setPage(null, true);
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.delete[discountId] = false;
+          this.ref.detectChanges();
+        }, err => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.delete[discountId] = false;
+          this.ref.detectChanges();
+        });
   }
 
   onClickAdd(): void {
