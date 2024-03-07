@@ -646,7 +646,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
   async onRedirect(id: number) {
     const lmsTeacherProduct = this.tenantProducts.find((product: any) => product.url.includes('lms-teacher'));
     const token = await this.authService.getToken().toPromise();
-    const url = `${lmsTeacherProduct.url}/pages/quiz/${id}/report?token=${token}&source=auth`;
+    const url = `${lmsTeacherProduct.url}/auth/login?token=${token}&source=auth&redirect_to=pages/quiz/${id}/report`;
     window.open(url, '_blank');
 
     const res = await swal.fire({
