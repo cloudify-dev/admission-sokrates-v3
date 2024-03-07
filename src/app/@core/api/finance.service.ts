@@ -180,4 +180,24 @@ export class FinanceService {
     return this.apiService.post(this.service, '/api/v1/school-fee-transaction/payment/va-sync', body);
     // return this.http.post<any>('http://localhost:3000/finance/api/v1/school-fee-transaction/payment/va-sync', body);
   }
+
+  addMasterDiscount(body: any): Observable<ApiModel<any>> {
+    return this.apiService.put(this.service, '/api/v1/admissions/master-discount', body);
+    // return this.http.post<any>('http://localhost:3000/finance/api/v1/school-fee-transaction/payment/va-sync', body);
+  }
+  listMasterDiscount(params: any, real: boolean = false): Observable<ApiModel<Array<any>>> {
+    return this.apiService.get(this.service, '/api/v1/admissions/master-discount', params, true, real);
+  }
+
+  MasterDiscountDetail(discountId): Observable<ApiModel<Array<any>>> {
+    return this.apiService.get(this.service, `/api/v1/admissions/master-discount/${discountId}`);
+  }
+
+  MasterDiscountDelete(discountId): Observable<ApiModel<Array<any>>> {
+    return this.apiService.delete(this.service, `/api/v1/admissions/master-discount/${discountId}`);
+  }
+
+  MasterDiscountUpdate(discountId, data): Observable<ApiModel<Array<any>>> {
+    return this.apiService.patch(this.service, `/api/v1/admissions/master-discount/${discountId}`, data);
+  }
 }

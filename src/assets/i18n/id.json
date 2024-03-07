@@ -766,6 +766,26 @@
         "add_photo": "Tambah Gambar",
         "add_link": "Tambah Tautan"
       }
+    },
+    "master_discount": {
+      "master_discount": "Master Diskon",
+      "add" : {
+        "add_master_discount": "Tambah Diskon",
+        "discount_name": "Nama Diskon",
+        "input_discount_name": "Masukan Nama Diskon",
+        "discount_name_required": "Nama Diskon Diperlukan",
+        "discount_type": "Pilih Tipe Diskon",
+        "percentage": "Diskon Persentase",
+        "nominal": "Diskon Nominal Tetap",
+        "discount_value": "Nilai Diskon",
+        "input_discount_value": "Masukan Nilai Diskon",
+        "discount_value_required": "Nilai Diskon Diperlukan",
+        "discount_value_invalid": "Nilai Diskon Tidak valid",
+        "add_master_discount_validation": "Apakah Anda yakin ingin menambahkan Diskon ini?"
+      },
+      "edit" : {
+        "edit_master_discount_validation": "Apakah Anda yakin ingin merubah Diskon ini?"
+      }
     }
   },
   "main": {
