@@ -77,6 +77,13 @@ export class InformationComponent implements OnInit {
       disabled: true,
     },
     {
+      title: 'Store',
+      route: './store',
+      icon: 'shopping-cart-outline',
+      responsive: true,
+      disabled: true,
+    },
+    {
       title: 'Final Payment',
       route: './final-payment',
       icon: 'credit-card-outline',
@@ -97,6 +104,7 @@ export class InformationComponent implements OnInit {
     registration_payment: false,
     test_schedule: false,
     test_result: false,
+    store: false,
     final_payment: false,
   };
 

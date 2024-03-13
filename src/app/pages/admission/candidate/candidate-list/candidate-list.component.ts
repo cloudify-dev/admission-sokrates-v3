@@ -35,8 +35,9 @@ export class CandidateListComponent implements OnInit {
     '4': false,
     '5': false,
     '6': false,
-    '7': true,
+    '7': false,
     '8': true,
+    '9': true,
   };
 
   permissions = {
@@ -132,7 +133,7 @@ export class CandidateListComponent implements OnInit {
         .subscribe(response => {
           if (response.status) {
             this.batchStep = response.data;
-            this.batchStep.forEach(step => {
+            this.batchStep.forEach((step: any) => {
               if (step === 'Registration') {
                 this.activeTab['2'] = true;
               }
@@ -145,8 +146,11 @@ export class CandidateListComponent implements OnInit {
               if (step === 'Test Result') {
                 this.activeTab['5'] = true;
               }
-              if (step === 'Final Payment') {
+              if (step === 'Store') {
                 this.activeTab['6'] = true;
+              }
+              if (step === 'Final Payment') {
+                this.activeTab['7'] = true;
               }
             });
           } else {
