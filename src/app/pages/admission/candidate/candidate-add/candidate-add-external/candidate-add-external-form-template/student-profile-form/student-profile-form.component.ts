@@ -92,6 +92,8 @@ export class StudentProfileFormComponent implements OnInit {
     me: null,
   };
 
+  files = [];
+
   error = null;
   studentForm: FormGroup;
   paramForm: FormGroup;
@@ -275,6 +277,7 @@ export class StudentProfileFormComponent implements OnInit {
       'urban_village': new FormControl(student ? student.urban_village : null),
       'sub_district': new FormControl(student ? student.sub_district : null),
       'postal_code': new FormControl(student ? student.postal_code : null),
+      'discount_proof': new FormControl(student ? student.discount_proof : null),
 
       'date_of_birth_label': new FormControl(student ? moment(new Date(student.date_of_birth)).format('MMM, DD YYYY') : null, Validators.required),
       'passport_expiry_date_label': new FormControl(student ? moment(new Date(student.passport_expiry_date)).format('MMM, DD YYYY') : null),
@@ -331,6 +334,16 @@ export class StudentProfileFormComponent implements OnInit {
       this.onGetStudent().at(index).get('passport_expiry_date').markAsTouched();
       this.onGetStudent().at(index).get('passport_expiry_date').setValue(new Date(item));
       this.onGetStudent().at(index).get('passport_expiry_date_label').setValue(moment(new Date(item)).format('MMM DD, YYYY'));
+    }
+  }
+
+  onFileChange(index, event): void {
+    if (event.target.files.length > 0) {
+      const name = event.target.files[0].name;
+      const params = {name: name, type: event.target.files[0].type };
+      this.onGetStudent().at(index).get('discount_proof').setValue(params);
+      this.files[index] = event.target.files[0];
+      // this.form.controls['newsletters_pathfile'].setValue(params);
     }
   }
 

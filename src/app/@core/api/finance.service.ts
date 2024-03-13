@@ -200,4 +200,8 @@ export class FinanceService {
   MasterDiscountUpdate(discountId, data): Observable<ApiModel<Array<any>>> {
     return this.apiService.patch(this.service, `/api/v1/admissions/master-discount/${discountId}`, data);
   }
+
+  admissionDiscountSelectList(): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, '/api/v1/admissions/discounts');
+  }
 }

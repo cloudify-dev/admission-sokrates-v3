@@ -100,6 +100,7 @@ import {MasterDiscountListComponent} from './master-discount/master-discount-lis
 import {MasterDiscountAddComponent} from './master-discount/master-discount-add/master-discount-add.component';
 import {MasterDiscountEditComponent} from './master-discount/master-discount-edit/master-discount-edit.component';
 import {FinanceService} from '../../@core/api/finance.service';
+import {SelectMasterDiscountModule} from '../../@core/components/select-master-discount/select-master-discount.module';
 
 LOAD_WASM().subscribe();
 
@@ -214,6 +215,7 @@ LOAD_WASM().subscribe();
     TranslateModule,
     YearLevelFilteredModule,
     YearLevelModule,
+    SelectMasterDiscountModule,
   ],
   providers: [
     AdmissionService,
