@@ -180,4 +180,7 @@ export class FinanceService {
     return this.apiService.post(this.service, '/api/v1/school-fee-transaction/payment/va-sync', body);
     // return this.http.post<any>('http://localhost:3000/finance/api/v1/school-fee-transaction/payment/va-sync', body);
   }
+  admissionDiscountSelectList(): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, '/api/v1/admissions/discounts');
+  }
 }

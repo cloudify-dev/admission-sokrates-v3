@@ -117,6 +117,48 @@
               </ng-container>
             </div>
 
+            <div class="form-group">
+              <div class="row">
+                <div class="col">
+                  <div class="text-uppercase">
+                    <label class="label">
+                      Applicable Discount
+                    </label>
+                    <br>
+                    <label class="font-italic">
+                      Discount yang Berlaku
+                    </label>
+                  </div>
+                  <skr-select-master-discount></skr-select-master-discount>
+                </div>
+              </div>
+
+
+              <div class="row mt-1">
+                <div class="col">
+                  <div class="text-uppercase">
+                    <label class="label">
+                      Upload Proof
+                    </label>
+                    <br>
+                    <label class="font-italic">
+                      Upload Bukti
+                    </label>
+                  </div>
+                  <input (change)="onFileChange(studentIdx, $event)" accept="image/jpeg,image/jpg,image/png,.docx,.doc,.pdf" fullWidth nbInput type="file">
+                  <br>
+                  <span class="font-weight-bold">*Maximum File Size: 5MB</span>
+                </div>
+              </div>
+
+              <ng-container *ngIf="onGetStudent().at(studentIdx).get('origin_school').touched
+                                        && onGetStudent().at(studentIdx).get('origin_school').invalid">
+                <small *ngIf="onGetStudent().at(studentIdx).get('origin_school').errors['required']" class="form-text text-danger">
+                  {{'other.menu_admission.candidate.add.external.student_profile.origin_school_required' | translate}}
+                </small>
+              </ng-container>
+            </div>
+
             <div class="form-group mt-5">
               <div class="text-uppercase">
                 <h6>

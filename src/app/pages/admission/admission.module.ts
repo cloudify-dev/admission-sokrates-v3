@@ -104,6 +104,7 @@ import {
 } from '../../@core/components/select-school-level-relation-authless/select-school-level-relation-authless.module';
 import {ThemeModule} from '../../@theme/theme.module';
 import { PaymentCategoryService } from '../../@core/api/payment-category.service';
+import {SelectMasterDiscountModule} from '../../@core/components/select-master-discount/select-master-discount.module';
 
 LOAD_WASM().subscribe();
 
@@ -213,6 +214,7 @@ LOAD_WASM().subscribe();
     AdmissionCandidatePaymentDetailModule,
     SelectSchoolLevelRelationAuthlessModule,
     ThemeModule,
+    SelectMasterDiscountModule,
   ],
   providers: [
     FileService,
