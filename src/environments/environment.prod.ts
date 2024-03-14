@@ -13,7 +13,11 @@ export const environment = {
   spreadsheets: {
     url: 'https://spreadsheets.sokrates.co.id',
   },
-  lmsTeacher: {
-    url: 'https://lms-teacher.sokrates.co.id',
+  upload: {
+    url: 'apps.utils.sokrates.co.id',
+    secure: true,
+    // url: 'localhost:3000',
+    // secure: false,
   },
+
 };

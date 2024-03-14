@@ -128,7 +128,10 @@
                       Discount yang Berlaku
                     </label>
                   </div>
-                  <skr-select-master-discount></skr-select-master-discount>
+                  <skr-select-master-discount
+                    [discountId]="onGetStudent().at(studentIdx).get('discount_id').value"
+                    (discountChanged)="onChangeDiscountId(studentIdx, $event)"
+                  ></skr-select-master-discount>
                 </div>
               </div>
 
@@ -144,7 +147,7 @@
                       Upload Bukti
                     </label>
                   </div>
-                  <input (change)="onFileChange(studentIdx, $event)" accept="image/jpeg,image/jpg,image/png,.docx,.doc,.pdf" fullWidth nbInput type="file">
+                  <input (change)="onFileChange(studentIdx, $event)" [disabled]="!this.onGetStudent().at(studentIdx).get('discount_id').value" fullWidth nbInput type="file">
                   <br>
                   <span class="font-weight-bold">*Maximum File Size: 5MB</span>
                 </div>
