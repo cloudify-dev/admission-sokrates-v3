@@ -3,7 +3,6 @@
     <nb-card-body>
       <div class="row" formArrayName="students">
         <ng-container *ngFor="let student of onGetStudent().controls; let studentIdx = index">
-          <pre>{{this.onGetStudent().value | json}}</pre>
           <div [formGroupName]="studentIdx" class="col-md-6">
             <div class="form-group">
               <div class="text-uppercase">
@@ -118,12 +117,6 @@
             </div>
 
             <div class="form-group">
-              <div class="row">
-                <div class="col">
-                  <pre>{{this.files | json}}</pre>
-                  <pre>{{this.studentForm.get('students').value | json}}</pre>
-                </div>
-              </div>
               <div class="row">
                 <div class="col">
                   <div class="text-uppercase">

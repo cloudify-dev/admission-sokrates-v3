@@ -18,7 +18,7 @@ import {ActivatedRoute, Router} from '@angular/router';
 import {LocalStorageService} from '../../../../../../../@core/utils/local-storage.service';
 import {loopingCompressImage, pureImageFileTypes, validateFiles} from '../../../../../../../@core/data/file';
 import {TranslateService} from '@ngx-translate/core';
-import {FileService} from "../../../../../../../@core/api/file.service";
+import {FileService} from '../../../../../../../@core/api/file.service';
 
 @Component({
   selector: 'skr-student-profile-form',
@@ -421,36 +421,35 @@ export class StudentProfileFormComponent implements OnInit {
     this.loading.upload = false;
 
     this.registrationForm.get('student_profile').setValue(this.studentForm.value);
-    console.log(this.studentForm.value);
-  //
-  //   if (this.subscription.submit) {
-  //     this.subscription.submit.unsubscribe();
-  //   }
-  //
-  //   this.subscription.submit =
-  //     this
-  //       .admissionService
-  //       .candidateExternalCreate(this.registrationForm.value)
-  //       .subscribe(res => {
-  //         if (res.status) {
-  //           this.toastr.success('Success Add New External Candidate', 'Success');
-  //           let path = '';
-  //           if (this.profile.roles.includes('SUPERADMIN')) {
-  //             path = `/pages/admission/candidate/information/${res.data.candidates[0].candidate_id}/profile`;
-  //           } else {
-  //             path = '/pages/admission/information/profile';
-  //           }
-  //           this.router.navigate([path], {relativeTo: this.route});
-  //         } else {
-  //           this.toastr.danger(res.message, code.error.error);
-  //         }
-  //         this.loading.submit = false;
-  //         this.ref.detectChanges();
-  //       }, err => {
-  //         this.toastr.danger(code.error.internal_server_error, code.error.error);
-  //         this.loading.submit = false;
-  //         this.ref.detectChanges();
-  //       });
+
+    if (this.subscription.submit) {
+      this.subscription.submit.unsubscribe();
+    }
+
+    this.subscription.submit =
+      this
+        .admissionService
+        .candidateExternalCreate(this.registrationForm.value)
+        .subscribe(res => {
+          if (res.status) {
+            this.toastr.success('Success Add New External Candidate', 'Success');
+            let path = '';
+            if (this.profile.roles.includes('SUPERADMIN')) {
+              path = `/pages/admission/candidate/information/${res.data.candidates[0].candidate_id}/profile`;
+            } else {
+              path = '/pages/admission/information/profile';
+            }
+            this.router.navigate([path], {relativeTo: this.route});
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.submit = false;
+          this.ref.detectChanges();
+        }, err => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.submit = false;
+          this.ref.detectChanges();
+        });
   }
 }
 
