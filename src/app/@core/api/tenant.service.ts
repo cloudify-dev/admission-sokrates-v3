@@ -7,7 +7,7 @@ import {ConfigService} from '../utils/config.service';
 @Injectable()
 export class TenantService {
 
-  private service = 'tenant-http';
+  private service = 'tenant';
   private urlTenantHostnameV1 = '/v1/hostnames';
 
   constructor(

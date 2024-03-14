@@ -16,6 +16,9 @@ import {PERMISSION_ADMISSION_REGISTRATION_SIBLING} from '../../../../../../../@c
 import {AdmissionService} from '../../../../../../../@core/api/admission.service';
 import {ActivatedRoute, Router} from '@angular/router';
 import {LocalStorageService} from '../../../../../../../@core/utils/local-storage.service';
+import {loopingCompressImage, pureImageFileTypes, validateFiles} from '../../../../../../../@core/data/file';
+import {TranslateService} from '@ngx-translate/core';
+import {FileService} from "../../../../../../../@core/api/file.service";
 
 @Component({
   selector: 'skr-student-profile-form',
@@ -83,6 +86,7 @@ export class StudentProfileFormComponent implements OnInit {
 
   loading = {
     submit: false,
+    upload: false,
   };
 
   subscription = {
@@ -91,8 +95,6 @@ export class StudentProfileFormComponent implements OnInit {
     detail: null,
     me: null,
   };
-
-  files = [];
 
   error = null;
   studentForm: FormGroup;
@@ -106,6 +108,16 @@ export class StudentProfileFormComponent implements OnInit {
   candidateId = null;
   delayTime = 0;
 
+
+  maximumFileSize = 5000000;
+  allowedFileTypes = [
+    ...pureImageFileTypes,
+  ];
+
+  files = [];
+
+  heading = null;
+
   constructor(
     private academicService: AcademicService,
     private toastr: NbToastrService,
@@ -114,11 +126,14 @@ export class StudentProfileFormComponent implements OnInit {
     private route: ActivatedRoute,
     private localStorageService: LocalStorageService,
     private admissionService: AdmissionService,
+    private fileService: FileService,
+    private translateService: TranslateService,
     public authService: AuthService,
   ) {
   }
 
   ngOnInit(): void {
+    this.heading = 'Discount Proof';
     this.localStorageService.getItem(this.localStorageName)
       .subscribe(item => {
         this.candidateId = item;
@@ -278,6 +293,7 @@ export class StudentProfileFormComponent implements OnInit {
       'sub_district': new FormControl(student ? student.sub_district : null),
       'postal_code': new FormControl(student ? student.postal_code : null),
       'discount_proof': new FormControl(student ? student.discount_proof : null),
+      'discount_id': new FormControl(student ? student.discount_id : null),
 
       'date_of_birth_label': new FormControl(student ? moment(new Date(student.date_of_birth)).format('MMM, DD YYYY') : null, Validators.required),
       'passport_expiry_date_label': new FormControl(student ? moment(new Date(student.passport_expiry_date)).format('MMM, DD YYYY') : null),
@@ -309,6 +325,15 @@ export class StudentProfileFormComponent implements OnInit {
     this.onGetStudent().at(index).get('enroll_year_level_id').setValue(item ? item.year_level_id : null);
   }
 
+  onChangeDiscountId(index, item): void {
+    this.onGetStudent().at(index).get('discount_id').markAsTouched();
+    this.onGetStudent().at(index).get('discount_id').setValue(item ? item.discount_id : null);
+
+    if (!item) {
+      this.files.splice(index, 1);
+    }
+  }
+
   onChangeBatch(item, index: number): void {
     this.onGetStudent().at(index).get('batch_id').setValue(item ? +item.batch_id : null);
   }
@@ -337,14 +362,37 @@ export class StudentProfileFormComponent implements OnInit {
     }
   }
 
-  onFileChange(index, event): void {
-    if (event.target.files.length > 0) {
-      const name = event.target.files[0].name;
-      const params = {name: name, type: event.target.files[0].type };
-      this.onGetStudent().at(index).get('discount_proof').setValue(params);
-      this.files[index] = event.target.files[0];
-      // this.form.controls['newsletters_pathfile'].setValue(params);
+  async onFileChange(fileIndex, item) {
+    let items = [...item.target.files] as Array<File>;
+
+    const file = item.target.files[0];
+
+    if (items.length <= 0) {
+      return;
     }
+
+    // Validate File
+    if (!await validateFiles(items, this.allowedFileTypes, this.maximumFileSize)) {
+      items = null;
+      return;
+    }
+
+    const attachment = {
+      name: file.name,
+      type: file.type,
+      size: file.size,
+      url: null,
+      file: file,
+    };
+
+    const reader = new FileReader();
+    reader.onload = (event: any) => {
+      attachment.url = event.target.result;
+    };
+
+    reader.readAsDataURL(file);
+    // this.files[fileIndex] = attachment;
+    this.onGetStudent().at(fileIndex).get('discount_proof').setValue(attachment);
   }
 
   onClickNext(): void {
@@ -355,37 +403,54 @@ export class StudentProfileFormComponent implements OnInit {
     this.onPrev.emit(null);
   }
 
-  onSubmit(): void {
-    this.registrationForm.get('student_profile').setValue(this.studentForm.value);
+  async onSubmit(): Promise<void> {
 
-    if (this.subscription.submit) {
-      this.subscription.submit.unsubscribe();
+
+    this.loading.upload = true;
+
+    for (const index of Object.keys(this.onGetStudent().value)) {
+      if (this.onGetStudent().at(+index).get('discount_proof').value !== null) {
+        const temp = [];
+        temp.push(this.onGetStudent().at(+index).get('discount_proof').value);
+        const s3path = await loopingCompressImage(temp, this.fileService, this.toastr, this.heading, 'discount-proof');
+        // @ts-ignore
+        this.onGetStudent().at(+index).get('discount_proof').setValue(s3path[0].image_path);
+      }
     }
 
-    this.subscription.submit =
-      this
-        .admissionService
-        .candidateExternalCreate(this.registrationForm.value)
-        .subscribe(res => {
-          if (res.status) {
-            this.toastr.success('Success Add New External Candidate', 'Success');
-            let path = '';
-            if (this.profile.roles.includes('SUPERADMIN')) {
-              path = `/pages/admission/candidate/information/${res.data.candidates[0].candidate_id}/profile`;
-            } else {
-              path = '/pages/admission/information/profile';
-            }
-            this.router.navigate([path], {relativeTo: this.route});
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.loading.submit = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.submit = false;
-          this.ref.detectChanges();
-        });
+    this.loading.upload = false;
+
+    this.registrationForm.get('student_profile').setValue(this.studentForm.value);
+    console.log(this.studentForm.value);
+  //
+  //   if (this.subscription.submit) {
+  //     this.subscription.submit.unsubscribe();
+  //   }
+  //
+  //   this.subscription.submit =
+  //     this
+  //       .admissionService
+  //       .candidateExternalCreate(this.registrationForm.value)
+  //       .subscribe(res => {
+  //         if (res.status) {
+  //           this.toastr.success('Success Add New External Candidate', 'Success');
+  //           let path = '';
+  //           if (this.profile.roles.includes('SUPERADMIN')) {
+  //             path = `/pages/admission/candidate/information/${res.data.candidates[0].candidate_id}/profile`;
+  //           } else {
+  //             path = '/pages/admission/information/profile';
+  //           }
+  //           this.router.navigate([path], {relativeTo: this.route});
+  //         } else {
+  //           this.toastr.danger(res.message, code.error.error);
+  //         }
+  //         this.loading.submit = false;
+  //         this.ref.detectChanges();
+  //       }, err => {
+  //         this.toastr.danger(code.error.internal_server_error, code.error.error);
+  //         this.loading.submit = false;
+  //         this.ref.detectChanges();
+  //       });
   }
 }
 
