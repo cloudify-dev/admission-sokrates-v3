@@ -130,6 +130,7 @@
                   </div>
                   <skr-select-master-discount
                     [discountId]="onGetStudent().at(studentIdx).get('discount_id').value"
+                    [isMultiple]="true"
                     (discountChanged)="onChangeDiscountId(studentIdx, $event)"
                   ></skr-select-master-discount>
                 </div>
