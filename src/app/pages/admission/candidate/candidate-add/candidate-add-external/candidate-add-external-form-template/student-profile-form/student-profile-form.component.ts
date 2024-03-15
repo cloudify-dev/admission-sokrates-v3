@@ -293,7 +293,7 @@ export class StudentProfileFormComponent implements OnInit {
       'sub_district': new FormControl(student ? student.sub_district : null),
       'postal_code': new FormControl(student ? student.postal_code : null),
       'discount_proof': new FormControl(student ? student.discount_proof : null),
-      'discount_id': new FormControl(student ? student.discount_id : null),
+      'discount_id': new FormControl(student ? student.discount_id : []),
 
       'date_of_birth_label': new FormControl(student ? moment(new Date(student.date_of_birth)).format('MMM, DD YYYY') : null, Validators.required),
       'passport_expiry_date_label': new FormControl(student ? moment(new Date(student.passport_expiry_date)).format('MMM, DD YYYY') : null),
@@ -327,7 +327,7 @@ export class StudentProfileFormComponent implements OnInit {
 
   onChangeDiscountId(index, item): void {
     this.onGetStudent().at(index).get('discount_id').markAsTouched();
-    this.onGetStudent().at(index).get('discount_id').setValue(item ? item.discount_id : null);
+    this.onGetStudent().at(index).get('discount_id').setValue(item ? item.map(i => i.discount_id) : []);
 
     if (!item) {
       this.files.splice(index, 1);

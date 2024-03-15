@@ -29,6 +29,9 @@ export class SelectMasterDiscountComponent implements OnInit, OnChanges {
   discountId = null;
 
   @Input()
+  isMultiple = false;
+
+  @Input()
   isDisabled = false;
 
   @Output()
