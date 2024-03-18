@@ -26,7 +26,7 @@ export class SelectMasterDiscountComponent implements OnInit, OnChanges {
   placeholder = 'All Registration Batch';
 
   @Input()
-  discountId = null;
+  discountId = [];
 
   @Input()
   isMultiple = false;
@@ -72,6 +72,27 @@ export class SelectMasterDiscountComponent implements OnInit, OnChanges {
         .subscribe(res => {
           if (res.status) {
             this.items = res.data;
+            if (this.isMultiple) {
+              if (this.discountId.length > 0) {
+                const selectedItems = [];
+                let indexes = [];
+                this.items.forEach((i, iIndex) => {
+                  const discountIds = this.items.map(j => j.discount_id);
+                  discountIds.forEach(j => {
+                    const index = this.discountId.findIndex(discountId => +discountId === +j);
+                    if (index !== -1) {
+                      indexes.push(iIndex);
+                    }
+                  });
+                });
+                indexes = [...new Set(indexes)];
+                indexes.forEach(index => {
+                  selectedItems.push(this.items[index]);
+                });
+                this.item = selectedItems;
+              }
+
+            }
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
@@ -90,7 +111,6 @@ export class SelectMasterDiscountComponent implements OnInit, OnChanges {
       this.discountChanged.emit(null);
       return;
     }
-
     this.discountChanged.emit(item);
   }
 
