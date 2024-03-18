@@ -505,7 +505,7 @@ export class AdmissionService {
   }
 
   createRegistrationParameters(body: Object): Observable<ApiModel<any>> {
-    return this.apiService.post(this.service, '/v1/master-registration/create', body)
+    return this.apiService.post(this.service, '/v1/master-registration/create', body);
   }
 
   updateParameterMandatoryStatus(fieldId: number, body: Object): Observable<ApiModel<any>> {

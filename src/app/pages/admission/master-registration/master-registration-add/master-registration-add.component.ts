@@ -5,7 +5,7 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
   selector: 'skr-master-registration-add',
   templateUrl: './master-registration-add.component.html',
   styleUrls: ['./master-registration-add.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MasterRegistrationAddComponent implements OnInit {
 
@@ -14,7 +14,7 @@ export class MasterRegistrationAddComponent implements OnInit {
   constructor() { }
 
   ngOnInit(): void {
-    this.initForm
+    this.initForm();
   }
 
   initForm(): void {
@@ -26,7 +26,7 @@ export class MasterRegistrationAddComponent implements OnInit {
       is_parent: new FormControl(false),
       is_sibling: new FormControl(false),
       input_type: new FormControl(null),
-      section_type: new FormControl(null)
+      section_type: new FormControl(null),
     });
   }
 }

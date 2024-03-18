@@ -78,7 +78,7 @@ export const MENU_ITEMS: MenuItem[] = [
     key: 'admission.master_registration',
     task: 'ADMISSION_ MASTER_REGISTRATION',
     icon: 'checkmark-square-outline',
-  }
+  },
   // {
   //   title: 'Admission',
   //   icon: 'person-add-outline',

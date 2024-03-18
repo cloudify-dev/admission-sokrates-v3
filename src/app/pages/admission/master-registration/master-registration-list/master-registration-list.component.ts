@@ -12,7 +12,7 @@ import { ActivatedRoute, Router } from '@angular/router';
   selector: 'skr-master-registration-list',
   templateUrl: './master-registration-list.component.html',
   styleUrls: ['./master-registration-list.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MasterRegistrationListComponent implements OnInit {
 
@@ -26,21 +26,21 @@ export class MasterRegistrationListComponent implements OnInit {
 
   loading = {
     getRegistrationParameters: false,
-    createRegistrationParameter: false
-  }
+    createRegistrationParameter: false,
+  };
 
   subscription = {
     getRegistrationParameters: null,
     updateRegistrationParameters: null,
     createRegistrationParameters: null,
-    deleteRegistrationParameters: null
-  }
+    deleteRegistrationParameters: null,
+  };
 
   changeOccured = {
     student: false,
     parent: false,
-    subling: false
-  }
+    subling: false,
+  };
   cache = {};
   rows: Array<any> = [];
 
@@ -53,22 +53,22 @@ export class MasterRegistrationListComponent implements OnInit {
     private route: ActivatedRoute,
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
-    private ref: ChangeDetectorRef
+    private ref: ChangeDetectorRef,
   ) { }
 
   ngOnInit(): void {
-    this.currentTab = 'student'
+    this.currentTab = 'student';
   }
 
   onChangeTab(event: any) {
-    this.currentTab = event.tabId
+    this.currentTab = event.tabId;
     this.registrationFieldTable.offset = 0;
     this.setPage(null, true);
-    this.registrationFieldTable.bodyComponent.offsetY = 10
+    this.registrationFieldTable.bodyComponent.offsetY = 10;
   }
 
   onUpdateMandatory(event: any, fieldId: number) {
-    this.updateParameterMandatoryStatus(fieldId, event.target.checked, event.rowIndex)
+    this.updateParameterMandatoryStatus(fieldId, event.target.checked, event.rowIndex);
   }
 
   onDeleteParameters(fieldId: number) {
@@ -76,7 +76,7 @@ export class MasterRegistrationListComponent implements OnInit {
   }
 
   onClickAdd() {
-    this.router.navigate(['./create'], {relativeTo: this.route})
+    this.router.navigate(['./create'], {relativeTo: this.route});
   }
 
 
@@ -88,7 +88,7 @@ export class MasterRegistrationListComponent implements OnInit {
     this.pageParam.sorts = $event.sorts;
 
     this.setPage(null, true);
-    this.registrationFieldTable.bodyComponent.offsetY = 10
+    this.registrationFieldTable.bodyComponent.offsetY = 10;
 
   }
 
@@ -96,7 +96,7 @@ export class MasterRegistrationListComponent implements OnInit {
     if (!this.currentTab) return;
 
     if (reset) {
-      //reset page
+      // reset page
       pageInfo = this.pageParam.resetPage(this.registrationFieldTable.pageSize);
       this.cache = [];
       this.rows = [];
@@ -129,7 +129,6 @@ export class MasterRegistrationListComponent implements OnInit {
       }
 
       const start = pagedData.page.offset - pagedData.page.size;
-      console.log(start);
       const rows = [...this.rows];
 
       rows.splice(start, pagedData.page.size, ...pagedData.data);
@@ -137,18 +136,18 @@ export class MasterRegistrationListComponent implements OnInit {
       this.rows = rows;
 
       this.loading.getRegistrationParameters = false;
-      this.ref.detectChanges()
+      this.ref.detectChanges();
     }, (e) => {
       this.loading.getRegistrationParameters = false;
       this.ref.detectChanges();
-    })
+    });
 
   }
 
   getRegistrationParameters(): Observable<PagedData<any>> {
     return this.admissionService.getRegistrationParameters({
       ...PageParam.encode(this.pageParam),
-      form_type: this.currentTab
+      form_type: this.currentTab,
       })
       .pipe(
         map(i => {
@@ -165,20 +164,20 @@ export class MasterRegistrationListComponent implements OnInit {
           } else {
             this.toastr.danger(i.message, code.error.error);
           }
-        })
+        },)
       );
   }
 
   async updateParameterMandatoryStatus(fieldId: number, isMandatory: boolean, index: number) {
     if (this.subscription.updateRegistrationParameters) {
-      this.subscription.updateRegistrationParameters.unsubscribe()
+      this.subscription.updateRegistrationParameters.unsubscribe();
     }
 
     this.subscription.updateRegistrationParameters = this.admissionService.updateParameterMandatoryStatus(fieldId, {isMandatory: isMandatory}).subscribe((res: any) => {
       if (res.status) {
-        this.toastr.success(code.success.data_updated, code.success.success)
+        this.toastr.success(code.success.data_updated, code.success.success);
       } else {
-        this.toastr.danger(code.error.internal_server_error, res.message)
+        this.toastr.danger(code.error.internal_server_error, res.message);
       }
       // this.setPage(null, true);
       this.ref.detectChanges();
@@ -193,14 +192,14 @@ export class MasterRegistrationListComponent implements OnInit {
     this.loading.createRegistrationParameter = true;
 
     if (this.subscription.createRegistrationParameters) {
-      this.subscription.createRegistrationParameters.unsubscribe()
+      this.subscription.createRegistrationParameters.unsubscribe();
     }
 
     this.subscription.createRegistrationParameters = this.admissionService.createRegistrationParameters(body).subscribe((res: any) => {
       if (res.status) {
-        this.toastr.success(code.success.data_saved, code.success.success)
+        this.toastr.success(code.success.data_saved, code.success.success);
       } else {
-        this.toastr.danger(code.error.internal_server_error, res.message)
+        this.toastr.danger(code.error.internal_server_error, res.message);
       }
       this.loading.createRegistrationParameter = false;
       this.ref.detectChanges();
@@ -213,14 +212,14 @@ export class MasterRegistrationListComponent implements OnInit {
 
   async deleteRegistrationParameter(fieldId: number, index: number) {
     if (this.subscription.deleteRegistrationParameters) {
-      this.subscription.deleteRegistrationParameters.unsubscribe()
+      this.subscription.deleteRegistrationParameters.unsubscribe();
     }
 
     this.subscription.deleteRegistrationParameters = this.admissionService.deleteRegistrationParameter(fieldId).subscribe((res: any) => {
       if (res.status) {
-        this.toastr.success(code.success.data_deleted, code.success.success)
+        this.toastr.success(code.success.data_deleted, code.success.success);
       } else {
-        this.toastr.danger(code.error.internal_server_error, res.message)
+        this.toastr.danger(code.error.internal_server_error, res.message);
       }
       this.ref.detectChanges();
     }, (e) => {

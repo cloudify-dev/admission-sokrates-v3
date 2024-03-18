@@ -470,11 +470,11 @@ const routes: Routes = [
   {
     path: 'master-registration',
     component: MasterRegistrationComponent,
-    data:{
+    data: {
       breadcrumb: {
         label: 'Master Registration',
         info: 'checkmark-square-outline',
-      }
+      },
     },
     children: [
       {
@@ -484,8 +484,8 @@ const routes: Routes = [
           breadcrumb: {
             label: 'Master Registration list',
             info: 'checkmark-square-outline'
-          }
-        }
+          },
+        },
       },
       {
         path: 'create',
@@ -494,11 +494,11 @@ const routes: Routes = [
           breadcrumb: {
             label: 'Master Registration Add',
             info: 'checkmark-square-outline'
-          }
-        }
-      }
-    ]
-  }
+          },
+        },
+      },
+    ],
+  },
 ];
 
 @NgModule({

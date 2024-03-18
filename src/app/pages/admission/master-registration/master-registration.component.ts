@@ -4,7 +4,7 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
   selector: 'skr-master-registration',
   templateUrl: './master-registration.component.html',
   styleUrls: ['./master-registration.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MasterRegistrationComponent implements OnInit {
 

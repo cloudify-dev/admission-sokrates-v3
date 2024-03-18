@@ -15,7 +15,7 @@ export const code = {
     data_saved: 'data_saved',
     data_deleted: 'data_deleted',
     digital_signature_deleted: 'digital_signature_deleted',
-    field_updated: 'field_updated'
+    field_updated: 'field_updated',
   },
   info: {
     running_in_background: 'running_in_background',
