@@ -498,4 +498,21 @@ export class AdmissionService {
   menuList(): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, '/v1/admin/menu');
   }
+
+  // Master Registration
+  getRegistrationParameters(param: any, real: boolean = false): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, '/v1/master-registration/list', param, true, real);
+  }
+
+  createRegistrationParameters(body: Object): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, '/v1/master-registration/create', body)
+  }
+
+  updateParameterMandatoryStatus(fieldId: number, body: Object): Observable<ApiModel<any>> {
+    return this.apiService.put(this.service, `/v1/master-registration/${fieldId}/update`, body);
+  }
+
+  deleteRegistrationParameter(fieldId): Observable<ApiModel<any>> {
+    return this.apiService.delete(this.service, `/v1/master-registration/${fieldId}/delete`);
+  }
 }

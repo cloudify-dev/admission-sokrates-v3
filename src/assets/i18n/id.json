@@ -625,7 +625,8 @@
       "admission_fee_transaction": "Transaksi Biaya Admisi",
       "report": "Laporan",
       "candidate_report": "Laporan Kandidat",
-      "register_ppdb": "Registrasi PPDB"
+      "register_ppdb": "Registrasi PPDB",
+      "master_registration": "Master Registrasi"
     },
     "school_info": {
       "school_info": "Informasi Sekolah",

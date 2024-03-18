@@ -654,7 +654,8 @@
       "admission_fee_transaction": "Admission Fee Transaction",
       "report": "Report",
       "candidate_report": "Candidate Report",
-      "register_ppdb": "Register PPDB"
+      "register_ppdb": "Register PPDB",
+      "master_registration": "Master Registration"
     },
     "school_info": {
       "school_info": "School Info",

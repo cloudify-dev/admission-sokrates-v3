@@ -72,6 +72,13 @@ export const MENU_ITEMS: MenuItem[] = [
     task: 'ADMISSION_CANDIDATE_REPORT_VIEW',
     icon: 'file-text-outline',
   },
+  {
+    title: 'Master Registration',
+    link: '/pages/admission/master-registration',
+    key: 'admission.master_registration',
+    task: 'ADMISSION_ MASTER_REGISTRATION',
+    icon: 'checkmark-square-outline',
+  }
   // {
   //   title: 'Admission',
   //   icon: 'person-add-outline',

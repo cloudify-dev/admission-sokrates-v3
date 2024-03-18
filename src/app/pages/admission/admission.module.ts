@@ -105,6 +105,9 @@ import {
 import {ThemeModule} from '../../@theme/theme.module';
 import { PaymentCategoryService } from '../../@core/api/payment-category.service';
 import { StoreComponent } from './candidate/candidate-list/store/store.component';
+import { MasterRegistrationComponent } from './master-registration/master-registration.component';
+import { MasterRegistrationListComponent } from './master-registration/master-registration-list/master-registration-list.component';
+import { MasterRegistrationAddComponent } from './master-registration/master-registration-add/master-registration-add.component';
 
 LOAD_WASM().subscribe();
 
@@ -156,6 +159,9 @@ LOAD_WASM().subscribe();
     CandidateReportListComponent,
     InternalParentComponent,
     StoreComponent,
+    MasterRegistrationComponent,
+    MasterRegistrationListComponent,
+    MasterRegistrationAddComponent,
   ],
   imports: [
     CommonModule,

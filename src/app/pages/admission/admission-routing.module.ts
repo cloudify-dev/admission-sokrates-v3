@@ -45,6 +45,9 @@ import {
   InformationProfileAchievementEditComponent,
 } from './information/information-profile/information-profile-achievement/information-profile-achievement-edit/information-profile-achievement-edit.component';
 import {InternalParentComponent} from './internal-parent/internal-parent.component';
+import { MasterRegistrationComponent } from './master-registration/master-registration.component';
+import { MasterRegistrationListComponent } from './master-registration/master-registration-list/master-registration-list.component';
+import { MasterRegistrationAddComponent } from './master-registration/master-registration-add/master-registration-add.component';
 
 const routes: Routes = [
   {
@@ -464,6 +467,38 @@ const routes: Routes = [
       breadcrumb: {skip: true},
     },
   },
+  {
+    path: 'master-registration',
+    component: MasterRegistrationComponent,
+    data:{
+      breadcrumb: {
+        label: 'Master Registration',
+        info: 'checkmark-square-outline',
+      }
+    },
+    children: [
+      {
+        path: '',
+        component: MasterRegistrationListComponent,
+        data: {
+          breadcrumb: {
+            label: 'Master Registration list',
+            info: 'checkmark-square-outline'
+          }
+        }
+      },
+      {
+        path: 'create',
+        component: MasterRegistrationAddComponent,
+        data: {
+          breadcrumb: {
+            label: 'Master Registration Add',
+            info: 'checkmark-square-outline'
+          }
+        }
+      }
+    ]
+  }
 ];
 
 @NgModule({
