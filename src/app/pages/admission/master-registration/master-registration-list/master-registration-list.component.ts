@@ -148,6 +148,7 @@ export class MasterRegistrationListComponent implements OnInit {
     return this.admissionService.getRegistrationParameters({
       ...PageParam.encode(this.pageParam),
       form_type: this.currentTab,
+      with_pagination: true,
       })
       .pipe(
         map(i => {

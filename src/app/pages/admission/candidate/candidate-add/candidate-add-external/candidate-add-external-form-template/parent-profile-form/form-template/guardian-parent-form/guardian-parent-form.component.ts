@@ -26,6 +26,9 @@ export class GuardianParentFormComponent implements OnInit {
   primaryContact: any =  null;
 
   @Input()
+  formFields: any;
+
+  @Input()
   parentProfileForm: FormGroup = null;
 
   @Output()
