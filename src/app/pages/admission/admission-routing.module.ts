@@ -483,7 +483,7 @@ const routes: Routes = [
         data: {
           breadcrumb: {
             label: 'Master Registration list',
-            info: 'checkmark-square-outline'
+            info: 'checkmark-square-outline',
           },
         },
       },
@@ -493,7 +493,7 @@ const routes: Routes = [
         data: {
           breadcrumb: {
             label: 'Master Registration Add',
-            info: 'checkmark-square-outline'
+            info: 'checkmark-square-outline',
           },
         },
       },

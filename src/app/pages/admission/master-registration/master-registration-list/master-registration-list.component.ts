@@ -164,7 +164,7 @@ export class MasterRegistrationListComponent implements OnInit {
           } else {
             this.toastr.danger(i.message, code.error.error);
           }
-        },)
+        }),
       );
   }
 
@@ -184,7 +184,7 @@ export class MasterRegistrationListComponent implements OnInit {
     }, (e) => {
       this.toastr.danger(code.error.internal_server_error, code.error.error);
       this.ref.detectChanges();
-    })
+    });
   }
 
   async createRegistrationParameter(body: Object) {
@@ -207,7 +207,7 @@ export class MasterRegistrationListComponent implements OnInit {
       this.loading.createRegistrationParameter = false;
       this.toastr.danger(code.error.internal_server_error, code.error.error);
       this.ref.detectChanges();
-    })
+    });
   }
 
   async deleteRegistrationParameter(fieldId: number, index: number) {
@@ -226,7 +226,7 @@ export class MasterRegistrationListComponent implements OnInit {
       this.setPage(null, true);
       this.toastr.danger(code.error.internal_server_error, code.error.error);
       this.ref.detectChanges();
-    })
+    });
   }
 
 }
