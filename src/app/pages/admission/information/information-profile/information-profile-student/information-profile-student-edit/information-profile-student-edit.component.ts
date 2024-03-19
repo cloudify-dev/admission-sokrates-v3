@@ -295,7 +295,7 @@ export class InformationProfileStudentEditComponent implements OnInit {
       postal_code: this.student.postal_code,
       special_conditions: this.student.special_conditions,
       discount_id: this.student.discount_id,
-      discount_proof: this.student.discount_proof,
+      discount_proof: this.student.discount_proof[0],
     });
     if (this.student.discount_proof) {
       this.discountProofExist = true;
