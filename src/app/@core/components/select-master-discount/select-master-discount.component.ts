@@ -20,13 +20,13 @@ import {FinanceService} from '../../api/finance.service';
   styleUrls: ['./select-master-discount.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SelectMasterDiscountComponent implements OnInit {
+export class SelectMasterDiscountComponent implements OnInit, OnChanges {
 
   @Input()
   placeholder = 'All Registration Batch';
 
   @Input()
-  discountId = [];
+  discountId = null;
 
   @Input()
   isMultiple = false;
@@ -55,6 +55,18 @@ export class SelectMasterDiscountComponent implements OnInit {
     this.getMasterDiscount();
   }
 
+  onChangeMasterDiscount(item): void {
+    if (!this.item) {
+      this.item = null;
+      this.discountChanged.emit(null);
+      this.ref.detectChanges();
+      return;
+    }
+
+    this.discountChanged.emit(item);
+    this.ref.detectChanges();
+  }
+
   getMasterDiscount(): void {
     if (this.isDisabled) {
       return;
@@ -73,43 +85,32 @@ export class SelectMasterDiscountComponent implements OnInit {
           if (res.status) {
             this.items = res.data;
 
-            if (this.items.length <= 0) {
-              this.items = [];
-              this.loading = false;
-              this.ref.detectChanges();
-              return;
-            }
+            if (this.isMultiple) {
+              if (this.discountId.length > 0) {
+                const selectedItems = [];
+                const discountIds = this.items.map(j => j.discount_id);
 
-            if (!this.discountId) {
-              this.item = this.items.find(i => i.discount_id === +this.discountId);
-              this.onChangeMasterDiscount(this.item);
+                this.discountId.forEach(j => {
+                  // const index = discountIds.findIndex(discountId => +discountId === +j);
+                  const index = this.items.findIndex(item => +item.discount_id === +j);
+                  if (index !== -1) {
+                    selectedItems.push(this.items[index]);
+                  }
+                });
+                this.item = selectedItems;
+              }
+            } else {
+              if (this.discountId) {
+                const discountIdSelected = this.items.find((discounts) => +discounts.discount_id === +this.discountId);
+                if (discountIdSelected) {
+                  this.item = discountIdSelected;
+                }
+              }
             }
-
-            //
-            // if (this.isMultiple) {
-            //   if (this.discountId.length > 0) {
-            //     const selectedItems = [];
-            //     let indexes = [];
-            //     this.items.forEach((i, iIndex) => {
-            //       const discountIds = this.items.map(j => j.discount_id);
-            //       discountIds.forEach(j => {
-            //         const index = this.discountId.findIndex(discountId => +discountId === +j);
-            //         if (index !== -1) {
-            //           indexes.push(iIndex);
-            //         }
-            //       });
-            //     });
-            //     indexes = [...new Set(indexes)];
-            //     indexes.forEach(index => {
-            //       selectedItems.push(this.items[index]);
-            //     });
-            //     this.item = selectedItems;
-            //   }
-            //
-            // }
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
+
           this.loading = false;
           this.ref.detectChanges();
         }, err => {
@@ -119,24 +120,15 @@ export class SelectMasterDiscountComponent implements OnInit {
         });
   }
 
-  onChangeMasterDiscount(item): void {
-    if (!this.item) {
-      this.item = null;
-      this.discountChanged.emit(null);
-      return;
-    }
-    this.discountChanged.emit(item);
-  }
+  ngOnChanges(changes: SimpleChanges): void {
+    this.item = null;
+    this.items = [];
 
-  // ngOnChanges(changes: SimpleChanges): void {
-  //   this.item = null;
-  //   this.items = [];
-  //
-  //   if (
-  //     changes.isDisabled
-  //     || changes.discountId
-  //   ) {
-  //     this.getMasterDiscount();
-  //   }
-  // }
+    if (
+      changes.isDisabled
+      || changes.discountId
+    ) {
+      this.getMasterDiscount();
+    }
+  }
 }
