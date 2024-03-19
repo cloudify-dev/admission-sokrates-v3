@@ -32,7 +32,7 @@ import {InformationProfileSiblingsComponent} from './information-profile/informa
 import {InformationProfileAchievementComponent} from './information-profile/information-profile-achievement/information-profile-achievement.component';
 import {InformationProfileParentComponent} from './information-profile/information-profile-parent/information-profile-parent.component';
 import {InformationRegistrationComponent} from './information-registration/information-registration.component';
-import {InformationProfileStudentEditComponent,} from './information-profile/information-profile-student/information-profile-student-edit/information-profile-student-edit.component';
+import {InformationProfileStudentEditComponent} from './information-profile/information-profile-student/information-profile-student-edit/information-profile-student-edit.component';
 import {InformationProfileParentEditComponent} from './information-profile/information-profile-parent/information-profile-parent-edit/information-profile-parent-edit.component';
 import { AlertIntroduceSokratesNextModule } from '../../../@core/components/alert-introduce-sokrates-next/alert-introduce-sokrates-next.module';
 import {ThemeModule} from '../../../@theme/theme.module';
