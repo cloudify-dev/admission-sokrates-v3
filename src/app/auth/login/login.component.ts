@@ -97,6 +97,8 @@ export class LoginComponent implements OnInit, OnDestroy {
   registerPPDB: string;
   interval: any;
 
+  popUpMessage = null;
+
   constructor(
     private ref: ChangeDetectorRef,
     private sanitizer: DomSanitizer,
@@ -280,7 +282,8 @@ export class LoginComponent implements OnInit, OnDestroy {
           if (this.hostname.tenant_uuid !== user.tenant_uuid) {
             this.pageLogin.message = 'User Not Authorized !';
             this.formLogin.markAsUntouched();
-          } else if (user.blocked === true) {
+          } else if (user.blocked === true || user.canceled === true ) {
+            this.popUpMessage = user.blocked ? 'Account is Blocked' : 'Candidate Registration is Canceled';
             this.accountBlockedPopUp();
           } else {
             this.getTenantProducts(res.data);
