@@ -101,6 +101,9 @@ import {MasterDiscountAddComponent} from './master-discount/master-discount-add/
 import {MasterDiscountEditComponent} from './master-discount/master-discount-edit/master-discount-edit.component';
 import {FinanceService} from '../../@core/api/finance.service';
 import {SelectMasterDiscountModule} from '../../@core/components/select-master-discount/select-master-discount.module';
+import { MasterRegistrationComponent } from './master-registration/master-registration.component';
+import { MasterRegistrationListComponent } from './master-registration/master-registration-list/master-registration-list.component';
+import { MasterRegistrationAddComponent } from './master-registration/master-registration-add/master-registration-add.component';
 
 LOAD_WASM().subscribe();
 
@@ -156,6 +159,9 @@ LOAD_WASM().subscribe();
     TestScoreInputComponent,
     TestScoreListComponent,
     StoreComponent,
+    MasterRegistrationComponent,
+    MasterRegistrationListComponent,
+    MasterRegistrationAddComponent,
   ],
   imports: [
     AcademicYearCurrentModule,

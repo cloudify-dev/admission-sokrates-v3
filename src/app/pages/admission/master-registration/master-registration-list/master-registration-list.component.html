@@ -1,0 +1,95 @@
+<nb-card>
+    <nb-card-body>
+        <div class="row mb-3">
+            <div class="col-12">
+                <button nbButton status="success" (click)="onClickAdd()">
+                    Add Field
+                </button>
+            </div>
+        </div>
+        <nb-tabset 
+            (changeTab)="onChangeTab($event)"
+            fullWidth>
+            <nb-tab
+                tabTitle="Student"
+                responsive
+                tabId="student">
+                Set which field are mandatory for student form
+            </nb-tab>
+            <nb-tab
+                tabTitle="Parent"
+                responsive
+                tabId="parent">
+                Set which field are mandatory for parent form
+            </nb-tab>
+            <nb-tab
+                tabTitle="Sibling"
+                responsive
+                tabId="sibling">
+                Set which field are mandatory for sibling form
+            </nb-tab>
+        </nb-tabset>
+        <!-- <pre>{{dummyData | json}}</pre> -->
+        <ngx-datatable
+            #registrationFieldTable
+            class="material expandable"
+            [rows]="rows"
+            [count]="pageParam.total_elements"
+            (page)="setPage($event)"
+            [sorts]="this.pageParam.sorts"
+            [loadingIndicator]="loading.getRegistrationParameters"
+            [headerHeight]="40"
+            [scrollbarV]="true"
+            [footerHeight]="30"
+            [rowHeight]="50"
+            [sortType]="sortType.multi"
+            (sort)="setPageSort($event)"
+            [externalPaging]="true"
+            [externalSorting]="true"
+            [columnMode]="'force'">
+
+            <ngx-datatable-column
+                name="Mandatory"
+                [flexGrow]="1"
+                sortable="true"
+                canAutoResize="true">
+                <ng-template let-row="row" ngx-datatable-cell-template>
+                    <nb-checkbox 
+                        (change)="onUpdateMandatory($event, row?.field_id)"
+                        status="primary" 
+                        [checked]="row?.is_mandatory" 
+                        [disabled]="row?.is_permanent">
+                    </nb-checkbox>
+                </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column
+                name="Field Name"
+                prop="field_name"
+                [flexGrow]="5"
+                sortable="true"
+                canAutoResize="true">
+                <ng-template let-value="value" ngx-datatable-cell-template>
+                    {{value}}
+                </ng-template>    
+            </ngx-datatable-column>
+
+
+            <ngx-datatable-column
+                name="Actions"
+                sortable="true"
+                canAutoResize="true">
+                <ng-template let-row="row" ngx-datatable-cell-template>
+                    <button nbButton status="danger" [disabled]="row?.is_permanent" (click)="onDeleteParameters(row?.field_id)" class="mr-4 w-25">
+                        Delete
+                    </button>
+
+                    <button nbButton status="warning" [disabled]="row?.is_permanent" (click)="onDeleteParameters(row?.field_id)" class="w-25">
+                        Edit
+                    </button>
+                </ng-template>
+            </ngx-datatable-column>
+            
+        </ngx-datatable>
+    </nb-card-body>
+</nb-card>

@@ -41,6 +41,7 @@ export class StudentProfileFormComponent implements OnInit {
   onPrev = new EventEmitter();
 
   localStorageName = 'client.admission_candidate_profile';
+  formFields: any;
 
   livingWiths = [
     {living_with: 'Father'},
@@ -87,6 +88,7 @@ export class StudentProfileFormComponent implements OnInit {
   loading = {
     submit: false,
     upload: false,
+    getFormFields: false,
   };
 
   subscription = {
@@ -94,6 +96,7 @@ export class StudentProfileFormComponent implements OnInit {
     candidateMe: null,
     detail: null,
     me: null,
+    getStudentParameters: null,
   };
 
   error = null;
@@ -146,6 +149,37 @@ export class StudentProfileFormComponent implements OnInit {
     this.initTotalStudent();
     this.candidateMe();
     this.me();
+    this.getMandatoryLists();
+  }
+
+  getMandatoryLists() {
+    this.loading.getFormFields = true;
+
+    if (this.subscription.getStudentParameters) {
+      this.subscription.getStudentParameters.unsubscribe();
+    }
+
+    this.subscription.getStudentParameters = this.admissionService.getRegistrationParameters({
+      form_type: 'sibling',
+      with_pagination: false,
+    })
+    .subscribe((res) => {
+      if (res.status) {
+        this.formFields = res.data.reduce((acc, curr) => {
+          acc[curr.field_name] = curr.is_mandatory;
+          return acc;
+      }, {});
+      } else {
+
+      }
+      this.ref.detectChanges();
+      this.loading.getFormFields = false;
+    }, (e) => {
+      this.toastr.danger(code.error.internal_server_error, code.error.error);
+      this.ref.detectChanges();
+      this.loading.getFormFields = false;
+    });
+
   }
 
   candidateMe(): void {
