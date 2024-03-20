@@ -147,7 +147,7 @@ export class StudentProfileFormComponent implements OnInit {
       with_pagination: false,
     })
     .subscribe((res) => {
-      if(res.status) {
+      if (res.status) {
         this.formFields = res.data.reduce((acc, curr) => {
           acc[curr.field_name] = curr.is_mandatory;
           return acc;
