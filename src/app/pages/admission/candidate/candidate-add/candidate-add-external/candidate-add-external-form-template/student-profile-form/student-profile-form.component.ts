@@ -143,7 +143,7 @@ export class StudentProfileFormComponent implements OnInit {
     }
 
     this.subscription.getStudentParameters = this.admissionService.getRegistrationParameters({
-      form_type: 'sibling',
+      form_type: 'student',
       with_pagination: false,
     })
     .subscribe((res) => {

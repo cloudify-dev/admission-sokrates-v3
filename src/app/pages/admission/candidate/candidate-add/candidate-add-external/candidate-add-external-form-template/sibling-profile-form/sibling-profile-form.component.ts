@@ -84,6 +84,7 @@ export class SiblingProfileFormComponent implements OnInit {
       });
     this.me();
     this.initSiblingForm();
+    this.getMandatoryLists();
   }
 
   getMandatoryLists() {
