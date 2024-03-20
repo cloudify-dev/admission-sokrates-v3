@@ -208,13 +208,22 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
             this.finalPayments = res.data.final_payments.sort();
             this.status = res.data.status;
 
+            // validasi kalau ada final payment
             if (res.data.last_final_payment) {
               this.isWaiting = res.data.last_final_payment.confirmed === null && res.data.last_final_payment.rejected === null;
+            } else {
+              // kalau ngga ada, isWaiting dibikin false
+              this.isWaiting = false;
             }
 
+            // valdiasi kalau final paymentnya sudah diacc (completed) atau masih nunggu diacc (waiting)
             if (this.isCompleted || this.isWaiting) {
               this.data = res.data.last_final_payment;
               this.isDisabled = true;
+            } else {
+              // kalau ngga ada dua2nya dibuat null dulu eisting data final paymentnya dan disablenya dibikin false
+              this.data = null;
+              this.isDisabled = false;
             }
 
             this.patchValue();
@@ -248,6 +257,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
       final_payment_account_number: this.data ? this.data.final_bank_account_number : null,
     });
 
+    // kalau udah selesai (completed) atau misalkan memang sengaja didisable, buat formnya disabled juga
     if (this.isCompleted || this.isDisabled) {
       this.form.controls['final_payment_method'].disable();
       this.form.controls['final_payment_name'].disable();
@@ -257,6 +267,16 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
       this.form.controls['final_payment_slip_pathfile'].disable();
       this.form.controls['final_payment_holder_name'].disable();
       this.form.controls['final_payment_account_number'].disable();
+    } else {
+      // jangan lupa buat dienable kalau misalkan ngga masuk ke kondisi di atas
+      this.form.controls['final_payment_method'].enable();
+      this.form.controls['final_payment_name'].enable();
+      this.form.controls['final_payment_amount'].enable();
+      this.form.controls['final_payment_date'].enable();
+      this.form.controls['final_payment_notes'].enable();
+      this.form.controls['final_payment_slip_pathfile'].enable();
+      this.form.controls['final_payment_holder_name'].enable();
+      this.form.controls['final_payment_account_number'].enable();
     }
   }
 
@@ -317,9 +337,9 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
             this.toastr.success(code.success.data_saved, code.success.success);
             if (res.data.s3) {
               await this.onUploadPaymentSlip(res.data.s3);
-            } else {
-              window.location.reload();
             }
+
+            window.location.reload();
           } else {
             this.error = res.message;
             this.toastr.danger(this.error, code.error.error);
