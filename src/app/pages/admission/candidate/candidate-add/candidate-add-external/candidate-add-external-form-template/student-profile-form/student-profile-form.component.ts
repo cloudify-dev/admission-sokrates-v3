@@ -142,14 +142,14 @@ export class StudentProfileFormComponent implements OnInit {
         this.candidateId = item;
         this.candidateMe();
       });
-    this.enableSiblingForm = this.authService.userPermission[PERMISSION_ADMISSION_REGISTRATION_SIBLING];
+      this.enableSiblingForm = this.authService.userPermission[PERMISSION_ADMISSION_REGISTRATION_SIBLING];
+    this.getMandatoryLists();
     this.initStudentForm();
     this.initParamForm();
     this.onPushStudent();
     this.initTotalStudent();
     this.candidateMe();
     this.me();
-    this.getMandatoryLists();
   }
 
   getMandatoryLists() {
@@ -160,7 +160,7 @@ export class StudentProfileFormComponent implements OnInit {
     }
 
     this.subscription.getStudentParameters = this.admissionService.getRegistrationParameters({
-      form_type: 'sibling',
+      form_type: 'student',
       with_pagination: false,
     })
     .subscribe((res) => {
@@ -172,12 +172,12 @@ export class StudentProfileFormComponent implements OnInit {
       } else {
 
       }
-      this.ref.detectChanges();
       this.loading.getFormFields = false;
+      this.ref.detectChanges();
     }, (e) => {
       this.toastr.danger(code.error.internal_server_error, code.error.error);
-      this.ref.detectChanges();
       this.loading.getFormFields = false;
+      this.ref.detectChanges();
     });
 
   }

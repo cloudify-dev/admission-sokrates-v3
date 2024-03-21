@@ -1,6 +1,6 @@
 <form [formGroup]="studentForm">
   <nb-card>
-    <nb-card-body>
+    <nb-card-body *ngIf="!loading.getFormFields">
       <div class="row" formArrayName="students">
         <ng-container *ngFor="let student of onGetStudent().controls; let studentIdx = index">
           <div [formGroupName]="studentIdx" class="col-md-6">
@@ -15,7 +15,7 @@
               </div>
             </div>
 
-            <div class="form-group" *ngIf="formFields['sekolahTujuan']">
+            <div class="form-group" >
               <div class="text-uppercase">
                 <label class="label">
                   School Destination <span class="text-danger">*</span>
@@ -43,7 +43,7 @@
 
             </div>
 
-            <div class="form-group" *ngIf="formFields['batch']">
+            <div class="form-group">
               <skr-select-batch
                 [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
                 [batchId]="onGetStudent().at(studentIdx).get('batch_id').value"
@@ -64,7 +64,7 @@
               </ng-container>
             </div>
 
-            <div class="form-group" *ngIf="formFields['yearLevel']">
+            <div class="form-group">
               <div class="text-uppercase">
                 <label class="label">
                   Year Level <span class="text-danger">*</span>
@@ -92,7 +92,7 @@
               </ng-container>
             </div>
 
-            <div class="form-group" *ngif="formFields['schoolOrigin']">
+            <div class="form-group">
               <div class="text-uppercase">
                 <label class="label">
                   Origin School <span class="text-danger">*</span>
@@ -164,7 +164,7 @@
 
             <div class="form-group mt-5">
               <div class="text-uppercase">
-                <h6>
+              <h6>
                   Student Personal Information
                 </h6>
                 <h6 class="font-italic">
