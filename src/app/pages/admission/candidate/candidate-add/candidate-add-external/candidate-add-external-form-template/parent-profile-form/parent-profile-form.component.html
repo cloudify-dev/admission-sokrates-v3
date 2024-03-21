@@ -39,6 +39,7 @@
           <nb-step [stepControl]="parentProfileForm.get('guardian')"
                    label="{{ 'other.menu_admission.candidate.add.external.parent_profile.guardian' | translate }}">
             <skr-guardian-parent-form
+              *ngIf="!loading"
               [formFields]="formFields"
               [primaryContact]="primaryContact"
               (onNext)="onClickNext($event, 'guardian')"
@@ -57,6 +58,8 @@
           <nb-step [stepControl]="parentProfileForm.get('mother')"
                    label="{{ 'other.menu_admission.candidate.add.external.parent_profile.mother' | translate }}">
             <skr-mother-parent-form
+              *ngIf="!loading"
+              [formFields]="formFields"
               [primaryContact]="primaryContact"
               (onNext)="onClickNext($event, 'mother')">
             </skr-mother-parent-form>
@@ -65,6 +68,8 @@
           <nb-step [stepControl]="parentProfileForm.get('father')"
                    label="{{ 'other.menu_admission.candidate.add.external.parent_profile.father' | translate }}">
             <skr-father-parent-form
+              *ngIf="!loading"
+              [formFields]="formFields"
               [primaryContact]="primaryContact"
               (onNext)="onClickNext($event, 'father')"
               (onPrev)="onClickPrev('father')">
@@ -74,6 +79,8 @@
           <nb-step [stepControl]="parentProfileForm.get('guardian')"
                    label="{{ 'other.menu_admission.candidate.add.external.parent_profile.guardian' | translate }}">
             <skr-guardian-parent-form
+              *ngIf="!loading"
+              [formFields]="formFields"
               [primaryContact]="primaryContact"
               [parentProfileForm]="parentProfileForm"
               (onNext)="onClickNext($event, 'guardian')"

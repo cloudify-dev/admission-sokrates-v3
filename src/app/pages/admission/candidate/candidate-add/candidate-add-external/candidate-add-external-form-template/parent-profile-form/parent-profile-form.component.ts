@@ -93,12 +93,12 @@ export class ParentProfileFormComponent implements OnInit {
       } else {
 
       }
-      this.ref.detectChanges();
       this.loading = false;
+      this.ref.detectChanges();
     }, (e) => {
-      this.toastr.danger(code.error.internal_server_error, code.error.error);
-      this.ref.detectChanges();
       this.loading = false;
+      this.ref.detectChanges();
+      this.toastr.danger(code.error.internal_server_error, code.error.error);
     });
 
   }

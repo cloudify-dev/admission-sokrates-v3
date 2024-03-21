@@ -1,5 +1,6 @@
 <form [formGroup]="studentForm">
-  <nb-card *ngIf="loading.getFormFields">
+  <nb-card>
+    <nb-card-body *ngIf="!loading.getFormFields">
       <div class="row" formArrayName="students">
         <ng-container *ngFor="let student of onGetStudent().controls; let studentIdx = index">
           <div [formGroupName]="studentIdx" class="col-md-6">
