@@ -11,8 +11,9 @@
             type="button"
             [nbContextMenu]="dropdownAddCandidate"
             nbContextMenuTrigger="hover"
-            nbContextMenuTag="add-candidate-menu">{{'other.menu_admission.candidate.list.all_candidate.add_candidate' | translate}}</button>
-    <button class="ml-2"
+            nbContextMenuTag="add-candidate-menu"
+            class="mr-2">{{'other.menu_admission.candidate.list.all_candidate.add_candidate' | translate}}</button>
+    <button class="mt-3 mt-sm-0"
             nbButton
             *ngIf="auth.userPermission[permissions.export]"
             (click)="openModal()"
@@ -60,7 +61,8 @@
     [resizeable]="false"
     [sortable]="false"
     [draggable]="false"
-    [canAutoResize]="false" *skrColumnHideDesktop>
+    width="20"
+    [canAutoResize]="true" *skrColumnHideDesktop>
     <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>
       <a
         [class.datatable-icon-right]="!expanded"

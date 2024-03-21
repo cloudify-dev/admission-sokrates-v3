@@ -48,10 +48,10 @@
       #tableBatchList
       class="material expandable"
       [rows]="rows"
-      columnMode="force"
       [loadingIndicator]="loading.page"
       [headerHeight]="40"
       [scrollbarV]="true"
+      [scrollbarH]="true"
       [footerHeight]="40"
       [rowHeight]="40"
       [externalPaging]="true"
@@ -61,14 +61,17 @@
       [offset]="pageParam.page_number"
       (sort)="setPageSort($event)"
       [sorts]="this.pageParam.sorts"
-      (page)="setPage($event)">
+      (page)="setPage($event)"
+      columnMode="force">
 
       Column Templates
       <ngx-datatable-column
         [resizeable]="false"
         [sortable]="false"
         [draggable]="false"
-        [canAutoResize]="false" *skrColumnHideDesktop>
+        width="50"
+        [flexGrow]="1"
+        [canAutoResize]="true" *skrColumnHideDesktop>
         <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>
           <a
             [class.datatable-icon-right]="!expanded"
@@ -180,7 +183,7 @@
         name="{{'other.menu_admission.batch.list.action' | translate}}"
         prop="batch_id"
         [flexGrow]="1"
-        width="250"
+        width="300"
         [sortable]="false"
         canAutoResize="true">
         <ng-template let-value="value" ngx-datatable-cell-template>

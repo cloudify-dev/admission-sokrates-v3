@@ -74,6 +74,7 @@
           [loadingIndicator]="loading.table"
           [headerHeight]="40"
           [scrollbarV]="true"
+          [scrollbarH]="true"
           (page)="setPage($event)"
           (sort)="setPageSort($event)"
           [count]="pageParam.total_elements"
@@ -86,10 +87,12 @@
 
           Column Templates
           <ngx-datatable-column
+            [flexGrow]="1"
             [resizeable]="false"
             [sortable]="false"
             [draggable]="false"
-            [canAutoResize]="false" *skrColumnHideDesktop>
+            width="50"
+            [canAutoResize]="true" *skrColumnHideDesktop>
             <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>
               <a
                 [class.datatable-icon-right]="!expanded"
