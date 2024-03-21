@@ -1,4 +1,4 @@
-import {Component, OnInit, ChangeDetectionStrategy, TemplateRef, ChangeDetectorRef} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy, TemplateRef, ChangeDetectorRef, ViewChild} from '@angular/core';
 import {FormArray, FormControl, FormGroup, Validators} from '@angular/forms';
 import {ActivatedRoute, Router} from '@angular/router';
 import {NbToastrService} from '@nebular/theme';
@@ -9,6 +9,7 @@ import {code} from '../../../../@core/data/code';
 import swal from 'sweetalert2';
 
 import { PaymentCategoryService } from '../../../../@core/api/payment-category.service';
+import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'skr-batch-add',
@@ -17,26 +18,34 @@ import { PaymentCategoryService } from '../../../../@core/api/payment-category.s
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BatchAddComponent implements OnInit {
+  @ViewChild('paymentCategoryModal', {static: false}) paymentCategoryModal: TemplateRef<any>;
 
   categories = ['Internal', 'External'];
   steps = ['Registration', 'Registration Payment', 'Test Schedule', 'Test Result', 'Store', 'Final Payment'];
   loading = {
     save: false,
     category: false,
+    addPaymentCategory: false,
+    getPaymentSource: false,
   };
   subscription = {
     save: null,
     category: null,
+    addPaymentCategory: null,
+    getPaymentSource: null,
   };
   validation = {
     date: false,
   };
 
   batchForm: FormGroup;
+  paymentCategoryForm: FormGroup;
   error = null;
   allRegistrationStep = false;
   feeCategories = [];
   isAcceptedMaxWarning = false;
+  modalRef: NgbModalRef;
+  paymentSource = null;
 
   constructor(
     private router: Router,
@@ -47,6 +56,7 @@ export class BatchAddComponent implements OnInit {
     private ref: ChangeDetectorRef,
     public ckeditorService: CkeditorService,
     private paymentCategoryService: PaymentCategoryService,
+    private modalService: NgbModal,
   ) { }
 
   ngOnInit(): void {
@@ -94,6 +104,14 @@ export class BatchAddComponent implements OnInit {
       total_fee: new FormControl(0),
     });
     this.initRegistrationStep();
+  }
+
+  initPaymentCategoryForm() {
+    this.paymentCategoryForm = new FormGroup({
+      category_name: new FormControl(null, Validators.required),
+      description: new FormControl(null),
+      // payment_source_id: new FormControl(null, Validators.required),
+    });
   }
 
   onChangeTestResult(item): void {
@@ -437,4 +455,73 @@ export class BatchAddComponent implements OnInit {
     }
   }
 
+  openPaymentCategoryModal() {
+    this.initPaymentCategoryForm();
+    // this.getPaymentSource();
+    this.modalRef = this.modalService.open(this.paymentCategoryModal, {
+      size: 'xl',
+      backdrop: 'static',
+      centered: true,
+    });
+  }
+
+  async addPaymentCategory() {
+    if (this.paymentCategoryForm.invalid) {
+      this.toastr.warning('Please complete the form', 'Form Incomplete');
+      return;
+    }
+
+    this.loading.addPaymentCategory = true;
+
+    if (this.subscription.addPaymentCategory) {
+      this.subscription.addPaymentCategory.unsubscribe();
+    }
+
+    const data = {
+      category_name: this.paymentCategoryForm.controls['category_name'].value,
+      description: this.paymentCategoryForm.controls['description'].value,
+      payment_source_id: 2,
+    };
+
+    this.subscription.addPaymentCategory = this.paymentCategoryService.createDataPaymentCategorySetting(data)
+    .subscribe((res: any) => {
+      if (res.status) {
+        this.toastr.success(code.success.data_saved, code.success.success);
+      } else {
+        this.toastr.danger(res.message, code.error.error);
+      }
+      this.getDataPaymentCategorySetting();
+      this.modalRef.close();
+      this.loading.addPaymentCategory = false;
+      this.ref.detectChanges();
+    }, (e) => {
+      this.toastr.danger(code.error.internal_server_error, code.error.error);
+      this.loading.addPaymentCategory = false;
+      this.ref.detectChanges();
+    });
+  }
+
+  // async getPaymentSource() {
+  //   this.loading.getPaymentSource = true;
+
+  //   if (this.subscription.getPaymentSource) {
+  //     this.subscription.getPaymentSource.unsubscribe();
+  //   }
+
+  //   this.subscription.getPaymentSource = this.paymentCategoryService
+  //   .getPaymentSourceList()
+  //     .subscribe((res: any) => {
+  //       if (res.status) {
+  //         this.paymentSource = res.data;
+  //       } else {
+  //         this.toastr.danger(code.error.internal_server_error, code.error.error);
+  //       }
+  //       this.loading.getPaymentSource = false;
+  //       this.ref.detectChanges();
+  //     }, (e) => {
+  //       this.toastr.danger(code.error.internal_server_error, code.error.error);
+  //       this.loading.getPaymentSource = false;
+  //       this.ref.detectChanges();
+  //     });
+  // }
 }
