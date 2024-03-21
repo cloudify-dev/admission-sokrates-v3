@@ -248,7 +248,8 @@
     <div class="modal-footer">
       <div class="row float-right">
         <div class="col-md-12">
-          <button (click)="onGenerateNis(); c('close')"
+          <button (click)="onGenerateNis()"
+                  [nbSpinner]="this.loading.submit"
                   [disabled]="candidateForm.invalid || !candidateForm.controls['join_date'].value || selectedCandidates.length === 0"
                   nbButton
                   status="success">{{ 'main.save' | translate }}
