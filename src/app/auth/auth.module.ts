@@ -19,6 +19,7 @@ import {LoginGuard} from '../@core/guards/login.guard';
 import {SelectBatchModule} from '../@core/components/select-batch/select-batch.module';
 import {SchoolLevelAndLocationFilteredModule} from '../@theme/components/select-options/school-level-and-location-filtered/school-level-and-location-filtered.module';
 import {NgSelectModule} from '@ng-select/ng-select';
+import { Title } from '@angular/platform-browser';
 
 
 @NgModule({
@@ -42,6 +43,7 @@ import {NgSelectModule} from '@ng-select/ng-select';
   providers: [
     TenantService,
     LoginGuard,
+    Title,
   ],
 })
 export class AuthModule {
