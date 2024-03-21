@@ -469,7 +469,7 @@ export class BatchAddComponent implements OnInit {
     if (this.paymentCategoryForm.invalid) {
       this.toastr.warning('Please complete the form', 'Form Incomplete');
       return;
-    };
+    }
 
     this.loading.addPaymentCategory = true;
 
@@ -481,10 +481,9 @@ export class BatchAddComponent implements OnInit {
       category_name: this.paymentCategoryForm.controls['category_name'].value,
       description: this.paymentCategoryForm.controls['description'].value,
       payment_source_id: 2,
-    }
+    };
 
-    this.subscription.addPaymentCategory = 
-    this.paymentCategoryService.createDataPaymentCategorySetting(data)
+    this.subscription.addPaymentCategory = this.paymentCategoryService.createDataPaymentCategorySetting(data)
     .subscribe((res: any) => {
       if (res.status) {
         this.toastr.success(code.success.data_saved, code.success.success);
@@ -494,7 +493,7 @@ export class BatchAddComponent implements OnInit {
       this.getDataPaymentCategorySetting();
       this.modalRef.close();
       this.loading.addPaymentCategory = false;
-      this.ref.detectChanges()
+      this.ref.detectChanges();
     }, (e) => {
       this.toastr.danger(code.error.internal_server_error, code.error.error);
       this.loading.addPaymentCategory = false;
@@ -502,28 +501,27 @@ export class BatchAddComponent implements OnInit {
     });
   }
 
-  async getPaymentSource() {
-    this.loading.getPaymentSource = true;
+  // async getPaymentSource() {
+  //   this.loading.getPaymentSource = true;
 
-    if (this.subscription.getPaymentSource) {
-      this.subscription.getPaymentSource.unsubscribe();
-    }
+  //   if (this.subscription.getPaymentSource) {
+  //     this.subscription.getPaymentSource.unsubscribe();
+  //   }
 
-    this.subscription.getPaymentSource = this.paymentCategoryService
-    .getPaymentSourceList()
-      .subscribe((res: any) => {
-        if (res.status) {
-          this.paymentSource = res.data;
-        } else {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-        }
-        this.loading.getPaymentSource = false;
-        this.ref.detectChanges();
-      }, (e) => {
-        this.toastr.danger(code.error.internal_server_error, code.error.error);
-        this.loading.getPaymentSource = false;
-        this.ref.detectChanges();
-      }
-    );
-  }
+  //   this.subscription.getPaymentSource = this.paymentCategoryService
+  //   .getPaymentSourceList()
+  //     .subscribe((res: any) => {
+  //       if (res.status) {
+  //         this.paymentSource = res.data;
+  //       } else {
+  //         this.toastr.danger(code.error.internal_server_error, code.error.error);
+  //       }
+  //       this.loading.getPaymentSource = false;
+  //       this.ref.detectChanges();
+  //     }, (e) => {
+  //       this.toastr.danger(code.error.internal_server_error, code.error.error);
+  //       this.loading.getPaymentSource = false;
+  //       this.ref.detectChanges();
+  //     });
+  // }
 }

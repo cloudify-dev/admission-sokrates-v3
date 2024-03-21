@@ -641,7 +641,7 @@ export class BatchEditComponent implements OnInit {
     if (this.paymentCategoryForm.invalid) {
       this.toastr.warning('Please complete the form', 'Form Incomplete');
       return;
-    };
+    }
 
     this.loading.addPaymentCategory = true;
 
@@ -653,10 +653,9 @@ export class BatchEditComponent implements OnInit {
       category_name: this.paymentCategoryForm.controls['category_name'].value,
       description: this.paymentCategoryForm.controls['description'].value,
       payment_source_id: 2,
-    }
+    };
 
-    this.subscription.addPaymentCategory = 
-    this.paymentCategoryService.createDataPaymentCategorySetting(data)
+    this.subscription.addPaymentCategory = this.paymentCategoryService.createDataPaymentCategorySetting(data)
     .subscribe((res: any) => {
       if (res.status) {
         this.toastr.success(code.success.data_saved, code.success.success);
@@ -666,7 +665,7 @@ export class BatchEditComponent implements OnInit {
       this.getDataPaymentCategorySetting();
       this.modalRef.close();
       this.loading.addPaymentCategory = false;
-      this.ref.detectChanges()
+      this.ref.detectChanges();
     }, (e) => {
       this.toastr.danger(code.error.internal_server_error, code.error.error);
       this.loading.addPaymentCategory = false;
