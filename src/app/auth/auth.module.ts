@@ -19,7 +19,9 @@ import {LoginGuard} from '../@core/guards/login.guard';
 import {SelectBatchModule} from '../@core/components/select-batch/select-batch.module';
 import {SchoolLevelAndLocationFilteredModule} from '../@theme/components/select-options/school-level-and-location-filtered/school-level-and-location-filtered.module';
 import {NgSelectModule} from '@ng-select/ng-select';
-
+import { TranslateModule } from '@ngx-translate/core';
+import { SelectBatchAuthlessModule } from '../@core/components/select-batch-authless/select-batch-authless.module';
+import { SelectSchoolLevelRelationAuthlessV2Module } from '../@core/components/select-school-level-relation-authless-v2/select-school-level-relation-authless-v2.module';
 
 @NgModule({
   declarations: [AuthComponent, LoginComponent],
@@ -38,6 +40,9 @@ import {NgSelectModule} from '@ng-select/ng-select';
     SelectBatchModule,
     SchoolLevelAndLocationFilteredModule,
     NgSelectModule,
+    TranslateModule,
+    SelectBatchAuthlessModule,
+    SelectSchoolLevelRelationAuthlessV2Module,
   ],
   providers: [
     TenantService,
