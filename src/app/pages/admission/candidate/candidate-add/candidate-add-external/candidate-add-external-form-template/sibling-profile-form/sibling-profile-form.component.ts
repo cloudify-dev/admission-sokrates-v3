@@ -82,9 +82,9 @@ export class SiblingProfileFormComponent implements OnInit {
       .subscribe(item => {
         this.candidateId = item;
       });
+    this.getMandatoryLists();
     this.me();
     this.initSiblingForm();
-    this.getMandatoryLists();
   }
 
   getMandatoryLists() {
@@ -107,12 +107,12 @@ export class SiblingProfileFormComponent implements OnInit {
       } else {
 
       }
-      this.ref.detectChanges();
       this.loading.getFormFields = false;
+      this.ref.detectChanges();
     }, (e) => {
       this.toastr.danger(code.error.internal_server_error, code.error.error);
-      this.ref.detectChanges();
       this.loading.getFormFields = false;
+      this.ref.detectChanges();
     });
 
   }

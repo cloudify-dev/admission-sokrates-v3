@@ -125,14 +125,14 @@ export class StudentProfileFormComponent implements OnInit {
         this.candidateId = item;
         this.candidateMe();
       });
-    this.enableSiblingForm = this.authService.userPermission[PERMISSION_ADMISSION_REGISTRATION_SIBLING];
+      this.enableSiblingForm = this.authService.userPermission[PERMISSION_ADMISSION_REGISTRATION_SIBLING];
+    this.getMandatoryLists();
     this.initStudentForm();
     this.initParamForm();
     this.onPushStudent();
     this.initTotalStudent();
     this.candidateMe();
     this.me();
-    this.getMandatoryLists();
   }
 
   getMandatoryLists() {
