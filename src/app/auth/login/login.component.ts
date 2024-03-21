@@ -1,6 +1,6 @@
 import {ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import {FormControl, FormGroup, Validators} from '@angular/forms';
-import {DomSanitizer} from '@angular/platform-browser';
+import {DomSanitizer, Title} from '@angular/platform-browser';
 import {ActivatedRoute, Router} from '@angular/router';
 import {TenantService} from '../../@core/api/tenant.service';
 import {AuthService} from '../../@core/api/auth.service';
@@ -119,10 +119,12 @@ export class LoginComponent implements OnInit, OnDestroy {
     private toastr: NbToastrService,
     private modal: NgbModal,
     private translate: TranslateService,
+    private title: Title,
   ) {
   }
 
   ngOnInit(): void {
+    this.title.setTitle('Sokrates | Admission');
     this.initFormLogin();
     this.initFormRegister();
 
@@ -183,10 +185,10 @@ export class LoginComponent implements OnInit, OnDestroy {
           this.logoUrl = this.configService.initLogo(this.hostname.tenant_uuid, this.hostname?.setting?.logo);
 
           this.getLocation(this.hostname.tenant_uuid);
-
           this.configService.initTenant(res.data);
           this.configService.initTheme();
           this.selectPage('login');
+          this.title.setTitle(`${this.hostname.name} | Admission`);
         }
         this.loading.init = false;
 
@@ -219,6 +221,7 @@ export class LoginComponent implements OnInit, OnDestroy {
           this.configService.initTenant(res.data);
           this.configService.initTheme();
           this.selectPage('login');
+          this.title.setTitle(`${this.hostname.name} | Admission`);
         } else {
           this.pageHostname.message = res.message;
         }
@@ -525,7 +528,6 @@ export class LoginComponent implements OnInit, OnDestroy {
     if (this.subscription.register) {
       this.subscription.register.unsubscribe();
     }
-
     this.loading.register = true;
     this.subscription.register =
       this
