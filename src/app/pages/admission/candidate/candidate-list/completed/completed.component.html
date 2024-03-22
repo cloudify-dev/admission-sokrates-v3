@@ -5,18 +5,17 @@
 </div>
 
 <div class="row">
-  <div class="col-9">
+  <div class="col-md-9 col-12 mb-3 mb-md-0">
     <button nbButton status="success"
             *ngIf="auth.userPermission[permissions.export]"
             (click)="openModal('export_excel')"
             class="mr-2">{{ 'main.export_excel' | translate }}</button>
     <button (click)="openModal('generate_nis')"
             *ngIf="(paramForm.controls['other_status'].value !== 'nis_complete') && auth.userPermission[permissions.generate_nis]"
-            class=" mt-3 mt-sm-0"
             nbButton
             status="success">{{ 'Generate NIS' | translate }}</button>
   </div>
-  <div class="col-3">
+  <div class="col-md-3 col-12">
     <nb-form-field class="align-self-lg-end">
       <input
         type="text"
