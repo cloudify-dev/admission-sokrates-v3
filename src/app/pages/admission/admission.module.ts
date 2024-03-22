@@ -105,7 +105,7 @@ import {
 import {ThemeModule} from '../../@theme/theme.module';
 import { PaymentCategoryService } from '../../@core/api/payment-category.service';
 import {SelectMasterDiscountModule} from '../../@core/components/select-master-discount/select-master-discount.module';
-import { AdmissionCandidateDiscountApprovalModule } from "../../@core/components/admission-candidate-discount-approval/admission-candidate-discount-approval.module";
+import { AdmissionCandidateDiscountApprovalModule } from '../../@core/components/admission-candidate-discount-approval/admission-candidate-discount-approval.module';
 
 LOAD_WASM().subscribe();
 
@@ -223,7 +223,7 @@ LOAD_WASM().subscribe();
         SelectSchoolLevelRelationAuthlessModule,
         ThemeModule,
         SelectMasterDiscountModule,
-        AdmissionCandidateDiscountApprovalModule
+        AdmissionCandidateDiscountApprovalModule,
     ]
 })
 export class AdmissionModule { }
