@@ -516,7 +516,7 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
 
     this.loading.submit = true;
 
-    const temp = this.selectedCandidates
+    const temp = this.selectedCandidates;
     this.subscription.submit =
       this
         .admissionService
