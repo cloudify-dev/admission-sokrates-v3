@@ -224,6 +224,6 @@ LOAD_WASM().subscribe();
         ThemeModule,
         SelectMasterDiscountModule,
         AdmissionCandidateDiscountApprovalModule,
-    ]
+    ],
 })
 export class AdmissionModule { }
