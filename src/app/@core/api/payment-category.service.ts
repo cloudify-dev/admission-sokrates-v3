@@ -74,4 +74,8 @@ export class PaymentCategoryService {
     // return this.http.delete<any>('http://localhost:3000/finance/api/v1/payment-category-setting/delete/' + id);
   }
 
+  getPaymentSourceList(): any {
+    return this.apiService.get(this.service,
+      '/api/v1/payment-source/master/list');
+  }
 }

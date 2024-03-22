@@ -439,6 +439,14 @@
                 size="small"
                 status="success">Add Final Payment
               </button>
+              <button
+              (click)="openPaymentCategoryModal()"
+              nbButton
+              size="small"
+              status="success"
+              class="ml-3">
+              Add Payment Category
+            </button>
             </div>
             <div class="table-responsive">
               <table class="table table-bordered">
@@ -577,3 +585,49 @@
     </form>
   </nb-card-body>
 </nb-card>
+
+<ng-template #paymentCategoryModal let-ref="dialogRef">
+  <nb-card class="w-95 m-4">
+    <nb-card-header>Add Payment Category</nb-card-header>
+    <nb-card-body>
+      <form [formGroup]="paymentCategoryForm">
+        <div class="row">
+          <div class="col-6 form-group">
+            <label class="label" for="category_name">
+                Category Name
+            </label>
+            <input nbInput type="text" placeholder="Input Category Name"  id="category_name" formControlName="category_name" fullWidth>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-6 form-group">
+            <label class="label" for="description">
+                Description
+            </label>
+            <textarea nbInput placeholder="Input Description(Optional)" fullWidth id="description" formControlName="description"></textarea>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-6">
+            <button
+              [disabled]="loading.addPaymentCategory"
+              (click)="addPaymentCategory()"
+              nbButton
+              status="success"
+              class="w-25 mr-4">
+              Submit
+            </button>
+            <button
+              [disabled]="loading.addPaymentCategory"
+              (click)="modalRef.close()"
+              nbButton
+              status="warning"
+              class="w-25">
+              Discard
+            </button>
+          </div>
+        </div>
+      </form>
+    </nb-card-body>
+  </nb-card>
+</ng-template>
