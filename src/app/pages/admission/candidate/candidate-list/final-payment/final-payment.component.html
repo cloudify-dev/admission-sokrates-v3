@@ -164,7 +164,7 @@
                         width="150"
                         [sortable]="false"
                         canAutoResize="true">
-    <ng-template let-row="row" ngx-datatable-cell-template>
+    <ng-template let-row="row" let-index="index" ngx-datatable-cell-template>
       <div *ngIf="row.final_payment.length > 0">
         <button
           (click)="openModal('payment_detail', row.candidate_id)"
@@ -175,17 +175,18 @@
           status="info">
           {{'other.menu_admission.candidate.list.registration_payment.payment_detail' | translate}}
         </button>
-
-        <button
-          (click)="openModal('payment_detail', row.candidate_id)"
-          *ngIf="row?.discount_id !== null"
-          class="mr-2"
-          nbButton
-          size="small"
-          status="info">
-          {{'other.menu_admission.candidate.list.registration_payment.payment_detail' | translate}}
-        </button>
       </div>
+      <div *ngIf="row.discount_id.length > 0">
+        <button
+            (click)="openModal('payment_detail', row.candidate_id)"
+            *ngIf="row?.discount_id.length > 0"
+            class="mr-2"
+            nbButton
+            size="small"
+            status="info">
+            Approval Diskon
+          </button>
+        </div>
     </ng-template>
   </ngx-datatable-column>
 </ngx-datatable>
