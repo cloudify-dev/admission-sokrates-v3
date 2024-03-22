@@ -439,15 +439,15 @@
               (click)="addFinalPayment()"
               nbButton
               size="small"
-              status="success">Add Final Payment
+              status="success"
+              class="mr-3">Add Final Payment
             </button>
 
             <button
               (click)="openPaymentCategoryModal()"
               nbButton
               size="small"
-              status="success"
-              class="ml-3">
+              status="success">
               Add Payment Category
             </button>
           </div>
@@ -590,7 +590,7 @@
     <nb-card-body>
       <form [formGroup]="paymentCategoryForm">
         <div class="row">
-          <div class="col-6 form-group">
+          <div class="col-md-6 col-12 form-group">
             <label class="label" for="category_name">
                 Category Name
             </label>
@@ -598,7 +598,7 @@
           </div>
         </div>
         <div class="row">
-          <div class="col-6 form-group">
+          <div class="col-md-6 col-12 form-group">
             <label class="label" for="description">
                 Description
             </label>
@@ -606,13 +606,13 @@
           </div>
         </div>
         <div class="row">
-          <div class="col-6">
+          <div class="col-md-6 col-12">
             <button
               [disabled]="loading.addPaymentCategory"
               (click)="addPaymentCategory()"
               nbButton
               status="success"
-              class="w-25 mr-4">
+              class="w-25 mr-4 ">
               Submit
             </button>
             <button
@@ -620,7 +620,7 @@
               (click)="modalRef.close()"
               nbButton
               status="warning"
-              class="w-25">
+              class="w-25 ">
               Discard
             </button>
           </div>
