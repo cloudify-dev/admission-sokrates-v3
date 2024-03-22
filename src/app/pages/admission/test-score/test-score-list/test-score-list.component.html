@@ -1,7 +1,7 @@
 <nb-card *ngIf="authService.userPermission[permissions.view]">
   <nb-card-body [formGroup]="paramForm">
     <div class="row">
-      <div class="col-9">
+      <div class="col-6 col-md-9">
         <button
           *ngIf="authService.userPermission[permissions.input]"
           nbButton
@@ -16,7 +16,7 @@
           size="medium"
           status="success">{{'other.menu_admission.test_score.upload_score' | translate}}</button> -->
       </div>
-      <div class="col-3">
+      <div class="col-6 col-md-3">
         <nb-form-field class="align-self-lg-end">
           <input type="text"
                  fullWidth
