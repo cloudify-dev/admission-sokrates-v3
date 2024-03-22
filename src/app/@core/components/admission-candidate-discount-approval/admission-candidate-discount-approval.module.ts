@@ -6,15 +6,15 @@ import {
   NbSpinnerModule,
 } from '@nebular/theme';
 import {AdmissionService} from '../../api/admission.service';
-import { AdmissionCandidateDiscountApproval } from './admission-candidate-discount-approval.component';
+import { AdmissionCandidateDiscountApprovalComponent } from './admission-candidate-discount-approval.component';
 
 
 @NgModule({
   declarations: [
-    AdmissionCandidateDiscountApproval,
+    AdmissionCandidateDiscountApprovalComponent,
   ],
   exports: [
-    AdmissionCandidateDiscountApproval,
+    AdmissionCandidateDiscountApprovalComponent,
   ],
   imports: [
     CommonModule,
