@@ -515,12 +515,14 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
     }
 
     this.loading.submit = true;
+
+    const temp = this.selectedCandidates
     this.subscription.submit =
       this
         .admissionService
         .candidateGenerateNis({
           join_date: this.candidateForm.value.join_date,
-          candidates: this.selectedCandidates
+          candidates: temp
             .filter(i => i.checked === true)
             .map(item => {
               delete item.checked;
