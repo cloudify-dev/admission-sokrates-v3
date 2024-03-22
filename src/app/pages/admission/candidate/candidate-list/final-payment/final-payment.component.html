@@ -175,6 +175,16 @@
           status="info">
           {{'other.menu_admission.candidate.list.registration_payment.payment_detail' | translate}}
         </button>
+
+        <button
+          (click)="openModal('payment_detail', row.candidate_id)"
+          *ngIf="row?.discount_id !== null"
+          class="mr-2"
+          nbButton
+          size="small"
+          status="info">
+          {{'other.menu_admission.candidate.list.registration_payment.payment_detail' | translate}}
+        </button>
       </div>
     </ng-template>
   </ngx-datatable-column>
@@ -203,3 +213,13 @@
   [open]="open.payment_detail">
 
 </skr-admission-candidate-payment-detail>
+
+
+<skr-admission-candidate-discount-approval
+  (close)="closeModal('discount_approval', $event)"
+  (confirmed)="confirmed($event)"
+  [candidateId]="candidateId"
+  [confirmation]="true"
+  [isFinalPayment]="true"
+  [open]="open.discount_approval">
+</skr-admission-candidate-discount-approval>
