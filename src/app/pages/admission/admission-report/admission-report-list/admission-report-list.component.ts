@@ -254,11 +254,11 @@ export class AdmissionReportListComponent implements OnInit {
           breakpoint: 480,
           options: {
             chart: {
-              width: 200,
+              width: 300,
             },
             legend: {
-              position: 'right',
-              verticalAlign: 'top',
+              position: 'bottom',
+              verticalAlign: 'center',
               containerMargin: {
                 left: 35,
                 right: 60,
@@ -283,7 +283,7 @@ export class AdmissionReportListComponent implements OnInit {
           breakpoint: 480,
           options: {
             chart: {
-              width: 200,
+              width: 300,
             },
             legend: {
               position: 'bottom',
