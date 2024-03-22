@@ -4,16 +4,13 @@
       <div class="col-9">
         <button
           *ngIf="authService.userPermission[permissions.add]"
-          nbButton routerLink="./add" size="medium"
-          status="success">{{'other.menu_admission.batch.list.add_data' | translate}}</button>
+          nbButton routerLink="./add" size="medium" status="success" class="mr-2">{{'other.menu_admission.batch.list.add_data' | translate}}</button>
         <button
           (click)="onExportExcel()"
           *ngIf="authService.userPermission[permissions.export_excel]" [nbSpinner]="loading.export_excel"
-          class="ml-2"
-          nbButton size="medium"
-          status="success">{{'other.menu_admission.test_schedule.list.export_to_excel' | translate}}</button>
+          nbButton size="medium" status="success">{{'other.menu_admission.test_schedule.list.export_to_excel' | translate}}</button>
       </div>
-      <div class="col-3">
+      <div class="col-md-3 col-12 mt-3 mt-md-0">
         <nb-form-field class="align-self-lg-end">
           <input type="text"
                  fullWidth
@@ -76,6 +73,7 @@
           [loadingIndicator]="loading.table"
           [headerHeight]="40"
           [scrollbarV]="true"
+          [scrollbarH]="true"
           (page)="setPage($event)"
           (sort)="setPageSort($event)"
           [count]="pageParam.total_elements"
@@ -88,10 +86,12 @@
 
           Column Templates
           <ngx-datatable-column
+            [flexGrow]="1"
             [resizeable]="false"
             [sortable]="false"
             [draggable]="false"
-            [canAutoResize]="false" *skrColumnHideDesktop>
+            width="50"
+            [canAutoResize]="true" *skrColumnHideDesktop>
             <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>
               <a
                 [class.datatable-icon-right]="!expanded"

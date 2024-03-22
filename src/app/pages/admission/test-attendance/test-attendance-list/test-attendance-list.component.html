@@ -72,6 +72,7 @@
             [rowHeight]="50"
             [rows]="rows"
             [scrollbarV]="true"
+            [scrollbarH]="true"
             [sortType]="sortType.multi"
             [sorts]="this.pageParam.sorts"
             class="material expandable"
@@ -82,7 +83,9 @@
               *skrColumnHideDesktop
               [canAutoResize]="false"
               [draggable]="false"
-              [resizeable]="false" [sortable]="false">
+              width="50"
+              [flexGrow]="1"
+              [resizeable]="true" [sortable]="false">
               <ng-template let-expanded="expanded" let-row="row" ngx-datatable-cell-template>
                 <a
                   (click)="toggleExpandRow(row)"

@@ -8,10 +8,11 @@
   <div class="col-9">
     <button nbButton status="success"
             *ngIf="auth.userPermission[permissions.export]"
-            (click)="openModal('export_excel')">{{ 'main.export_excel' | translate }}</button>
+            (click)="openModal('export_excel')"
+            class="mr-2">{{ 'main.export_excel' | translate }}</button>
     <button (click)="openModal('generate_nis')"
             *ngIf="(paramForm.controls['other_status'].value !== 'nis_complete') && auth.userPermission[permissions.generate_nis]"
-            class="ml-2"
+            class=" mt-3 mt-sm-0"
             nbButton
             status="success">{{ 'Generate NIS' | translate }}</button>
   </div>
@@ -69,7 +70,8 @@
     [resizeable]="false"
     [sortable]="false"
     [draggable]="false"
-    [canAutoResize]="false" *skrColumnHideDesktop>
+    width="50"
+    [canAutoResize]="true" *skrColumnHideDesktop>
     <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>
       <a
         [class.datatable-icon-right]="!expanded"
