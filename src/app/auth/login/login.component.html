@@ -665,7 +665,12 @@
                           <div class="col-md-12">
                             <button
                               (click)="onSubmitRegister()"
-                              [disabled]="loading.register || formRegister.invalid"
+                              [disabled]="
+                                loading.register ||
+                                formRegister.invalid ||
+                                studentForm.invalid ||
+                                (isRegistrationPaymentFirstStep && this.onGetStudent().length === 0)
+                              "
                               [nbSpinner]="loading.register"
                               fullWidth
                               nbButton
@@ -711,7 +716,7 @@
     <div class="modal-body">
       <div class="row" style="text-align: center">
         <div class="col">
-          <h1>{{this.popUpMessage}}</h1>
+          <h1>{{ this.popUpMessage }}</h1>
         </div>
       </div>
 
@@ -783,7 +788,7 @@
                 <skr-select-batch-authless
                   [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
                   [batchId]="onGetStudent().at(studentIdx).get('batch_id').value"
-                  (batchChanged)="onChangeBatch($event, studentIdx)"
+                  (batchChanged)="onChangeStudentBatch(studentIdx, $event)"
                   [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
                   [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
                   [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"

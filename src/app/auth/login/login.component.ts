@@ -113,8 +113,6 @@ export class LoginComponent implements OnInit, OnDestroy {
     private tenantService: TenantService,
     private authService: AuthService,
     private configService: ConfigService,
-    private academicService: AcademicService,
-    private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private modal: NgbModal,
     private translate: TranslateService,
@@ -126,6 +124,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.title.setTitle('Sokrates | Admission');
     this.initFormLogin();
     this.initFormRegister();
+    this.initStudentForm();
 
     this.configService.initTheme();
     this.hostnameLookup();
@@ -289,7 +288,7 @@ export class LoginComponent implements OnInit, OnDestroy {
           if (this.hostname.tenant_uuid !== user.tenant_uuid) {
             this.pageLogin.message = 'User Not Authorized !';
             this.formLogin.markAsUntouched();
-          } else if (user.blocked === true || user.canceled === true ) {
+          } else if (user.blocked === true || user.canceled === true) {
             this.popUpMessage = user.blocked ? 'Account is Blocked' : 'Candidate Registration is Canceled';
             this.accountBlockedPopUp();
           } else {
@@ -362,9 +361,10 @@ export class LoginComponent implements OnInit, OnDestroy {
     }
   }
 
-  onChangeSchoolLevelAndLocation(item) {
+  onChangeSchoolLevelAndLocation(item: any) {
     this.formRegister.get('enroll_school_level_id').setValue(item ? item.school_level_id : null);
     this.formRegister.get('enroll_school_location_id').setValue(item ? item.school_location_id : null);
+
     if (item) {
       this.formRegister.get('batch_id').enable();
     } else {
@@ -393,33 +393,47 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   onChangeBatch(item: any) {
-    if (item.batch_full === true) {
-      swal.fire({
-        title: 'Batch is Full',
-        text: 'Please Select Another Batch',
-        icon: 'warning',
-        confirmButtonColor: '#3085d6',
-        confirmButtonText: 'OK',
-      });
-    } else {
-      this.formRegister.get('batch_id').setValue(item ? item.batch_id : null);
+    if (item) {
+      if (item.batch_full === true) {
+        swal.fire({
+          title: 'Batch is Full',
+          text: 'Please Select Another Batch',
+          icon: 'warning',
+          confirmButtonColor: '#3085d6',
+          confirmButtonText: 'OK',
+        });
+      } else {
+        this.formRegister.get('batch_id').setValue(item ? item.batch_id : null);
 
-      // coba cek apakah batchnya punya step registration payment
-      const registrationPaymentStepFound = item.registration_steps.find((registrationStep: any) => registrationStep.step_name === 'Registration Payment');
+        // coba cek apakah batchnya punya step registration payment
+        const registrationPaymentStepFound = item.registration_steps.find((registrationStep: any) => registrationStep.step_name === 'Registration Payment');
 
-      if (registrationPaymentStepFound !== undefined) {
-        if (+registrationPaymentStepFound.step_order === 1) {
-          this.isRegistrationPaymentFirstStep = true;
-          this.initStudentForm();
-          this.formRegister.get('total_child').enable();
+        if (registrationPaymentStepFound !== undefined) {
+          if (+registrationPaymentStepFound.step_order === 1) {
+            this.isRegistrationPaymentFirstStep = true;
+            this.formRegister.get('total_child').enable();
+          } else {
+            this.isRegistrationPaymentFirstStep = false;
+            this.formRegister.get('total_child').disable();
+
+            // dikosongin aja
+            this.onRemoveAllStudent();
+          }
         } else {
           this.isRegistrationPaymentFirstStep = false;
           this.formRegister.get('total_child').disable();
+
+          // dikosongin aja
+          this.onRemoveAllStudent();
         }
-      } else {
-        this.isRegistrationPaymentFirstStep = false;
-        this.formRegister.get('total_child').disable();
       }
+    } else {
+      this.formRegister.get('batch_id').setValue(item ? item.batch_id : null);
+      this.isRegistrationPaymentFirstStep = false;
+      this.formRegister.get('total_child').disable();
+
+      // dikosongin aja
+      this.onRemoveAllStudent();
     }
   }
 
@@ -568,6 +582,12 @@ export class LoginComponent implements OnInit, OnDestroy {
     );
   }
 
+  onRemoveAllStudent() {
+    while (this.onGetStudent().length !== 0) {
+      this.onGetStudent().removeAt(0);
+    }
+  }
+
   onNewStudent(student: any = null): FormGroup {
     return new FormGroup({
       'enroll_school_level_id': new FormControl(student ? student.enroll_school_level_id : null, Validators.required),
@@ -582,6 +602,12 @@ export class LoginComponent implements OnInit, OnDestroy {
     if (this.subscription.register) {
       this.subscription.register.unsubscribe();
     }
+
+    const value = {
+      ...this.formRegister.value,
+      ...this.studentForm.value,
+    };
+
     this.loading.register = true;
     this.subscription.register =
       this
@@ -589,7 +615,8 @@ export class LoginComponent implements OnInit, OnDestroy {
         .registerPpdb({
           key: this.captcha.key,
           tenant_uuid: this.hostname.tenant_uuid,
-          ...this.formRegister.value,
+          ...value,
+          registration_payment_is_first: this.isRegistrationPaymentFirstStep,
           captcha: this.formRegister.get('captcha').value.toUpperCase(),
         })
         .subscribe(async res => {
