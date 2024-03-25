@@ -519,6 +519,9 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.formRegister.controls['batch_id'].markAsUntouched();
     this.formRegister.controls['batch_id'].setValue(null);
 
+    this.formRegister.controls['total_child'].markAsUntouched();
+    this.formRegister.controls['total_child'].setValue(null);
+
     this.formRegister.controls['captcha'].markAsUntouched();
     this.formRegister.controls['captcha'].setValue(null);
   }

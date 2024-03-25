@@ -1,39 +1,47 @@
 <div class="row mb-4">
-  <div class="col-md-10 align-self-center">
-    <label class="font-weight-bold mb-0 mb-md-1 text-uppercase">
-      Parent Profile
-    </label>
+  <div class="col-md-6 align-self-center">
+    <label class="font-weight-bold mb-0 mb-md-1 text-uppercase"> Parent Profile </label>
   </div>
-  <div class="col-md-2">
-    <button class="float-right"
-            *ngIf="authService.userPermission[permissions.edit]" nbButton
-            size="medium"
-            routerLink="./parent/edit"
-            status="warning"
-            type="button">
-      {{ 'main.edit' | translate }}
-    </button>
-  </div>
+
+  <ng-container *ngIf="!candidate.disable_edit_button">
+    <div class="col-md-6">
+      <button
+        class="float-right"
+        *ngIf="authService.userPermission[permissions.edit]"
+        nbButton
+        size="medium"
+        routerLink="./parent/edit"
+        status="warning"
+        type="button"
+      >
+        {{ 'main.edit' | translate }}
+      </button>
+    </div>
+  </ng-container>
+
+  <ng-container *ngIf="candidate.disable_edit_button">
+    <div class="col-md-6">
+      <div class="float-right">
+        <small class="text-danger"> Please complete your registration payment! </small>
+      </div>
+    </div>
+  </ng-container>
 </div>
 
 <div class="row">
   <div class="col-md-6">
     <div class="row">
       <div class="col-md-12">
-        <label class="font-weight-bold mb-0 mb-md-1 text-uppercase">
-          Father Identity
-        </label>
+        <label class="font-weight-bold mb-0 mb-md-1 text-uppercase"> Father Identity </label>
       </div>
 
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Father Name
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Father Name </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.father?.parent_name : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.father?.parent_name : '-' }}</p>
           </div>
         </div>
       </div>
@@ -41,12 +49,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Place of Birth
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Place of Birth </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.father?.place_of_birth : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.father?.place_of_birth : '-' }}</p>
           </div>
         </div>
       </div>
@@ -54,12 +60,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Date of Birth
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Date of Birth </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.father?.date_of_birth : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.father?.date_of_birth : '-' }}</p>
           </div>
         </div>
       </div>
@@ -67,12 +71,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Religion
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Religion </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.father?.religion_name : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.father?.religion_name : '-' }}</p>
           </div>
         </div>
       </div>
@@ -80,12 +82,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Nationality
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Nationality </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.father?.nationality_name : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.father?.nationality_name : '-' }}</p>
           </div>
         </div>
       </div>
@@ -93,12 +93,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Nationality ID
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Nationality ID </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.father?.identification_number : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.father?.identification_number : '-' }}</p>
           </div>
         </div>
       </div>
@@ -106,12 +104,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Passport Number
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Passport Number </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.father?.passport_number : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.father?.passport_number : '-' }}</p>
           </div>
         </div>
       </div>
@@ -119,12 +115,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Passport Expiry Date
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Passport Expiry Date </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.father?.passport_expiry_date : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.father?.passport_expiry_date : '-' }}</p>
           </div>
         </div>
       </div>
@@ -132,12 +126,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Kitas Number
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Kitas Number </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.father?.kitas_number : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.father?.kitas_number : '-' }}</p>
           </div>
         </div>
       </div>
@@ -145,12 +137,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Kitas Expiry Date
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Kitas Expiry Date </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.father?.kitas_expiry_date : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.father?.kitas_expiry_date : '-' }}</p>
           </div>
         </div>
       </div>
@@ -158,12 +148,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Education
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Education </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.father?.education : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.father?.education : '-' }}</p>
           </div>
         </div>
       </div>
@@ -171,12 +159,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Phone Number
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Phone Number </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.father?.phone_number : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.father?.phone_number : '-' }}</p>
           </div>
         </div>
       </div>
@@ -184,12 +170,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Cellular Number
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Cellular Number </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.father?.cellular_number : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.father?.cellular_number : '-' }}</p>
           </div>
         </div>
       </div>
@@ -197,12 +181,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Email Address
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Email Address </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.father?.email : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.father?.email : '-' }}</p>
           </div>
         </div>
       </div>
@@ -212,20 +194,16 @@
   <div class="col-md-6">
     <div class="row">
       <div class="col-md-12">
-        <label class="font-weight-bold mb-0 mb-md-1 text-uppercase">
-          Mother Identity
-        </label>
+        <label class="font-weight-bold mb-0 mb-md-1 text-uppercase"> Mother Identity </label>
       </div>
 
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Mother Name
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Mother Name </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.mother?.parent_name : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.mother?.parent_name : '-' }}</p>
           </div>
         </div>
       </div>
@@ -233,12 +211,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Place of Birth
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Place of Birth </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.mother?.place_of_birth : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.mother?.place_of_birth : '-' }}</p>
           </div>
         </div>
       </div>
@@ -246,12 +222,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Date of Birth
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Date of Birth </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.mother?.date_of_birth : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.mother?.date_of_birth : '-' }}</p>
           </div>
         </div>
       </div>
@@ -259,12 +233,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Religion
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Religion </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.mother?.religion_name : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.mother?.religion_name : '-' }}</p>
           </div>
         </div>
       </div>
@@ -272,12 +244,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Nationality
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Nationality </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.mother?.nationality_name : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.mother?.nationality_name : '-' }}</p>
           </div>
         </div>
       </div>
@@ -285,12 +255,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Nationality ID
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Nationality ID </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.mother?.identification_number : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.mother?.identification_number : '-' }}</p>
           </div>
         </div>
       </div>
@@ -298,12 +266,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Passport Number
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Passport Number </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.mother?.passport_number : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.mother?.passport_number : '-' }}</p>
           </div>
         </div>
       </div>
@@ -311,12 +277,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Passport Expiry Date
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Passport Expiry Date </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.mother?.passport_expiry_date : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.mother?.passport_expiry_date : '-' }}</p>
           </div>
         </div>
       </div>
@@ -324,12 +288,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Kitas Number
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Kitas Number </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.mother?.kitas_number : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.mother?.kitas_number : '-' }}</p>
           </div>
         </div>
       </div>
@@ -337,12 +299,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Kitas Expiry Date
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Kitas Expiry Date </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.mother?.kitas_expiry_date : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.mother?.kitas_expiry_date : '-' }}</p>
           </div>
         </div>
       </div>
@@ -350,12 +310,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Education
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Education </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.mother?.education : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.mother?.education : '-' }}</p>
           </div>
         </div>
       </div>
@@ -363,12 +321,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Phone Number
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Phone Number </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.mother?.phone_number : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.mother?.phone_number : '-' }}</p>
           </div>
         </div>
       </div>
@@ -376,12 +332,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Cellular Number
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Cellular Number </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.mother?.cellular_number : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.mother?.cellular_number : '-' }}</p>
           </div>
         </div>
       </div>
@@ -389,12 +343,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Email Address
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Email Address </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.mother?.email : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.mother?.email : '-' }}</p>
           </div>
         </div>
       </div>
@@ -404,20 +356,16 @@
   <div class="col-md-6 mt-3">
     <div class="row">
       <div class="col-md-12">
-        <label class="font-weight-bold mb-0 mb-md-1 text-uppercase">
-          Father Address Information
-        </label>
+        <label class="font-weight-bold mb-0 mb-md-1 text-uppercase"> Father Address Information </label>
       </div>
 
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Full Address
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Full Address </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.father?.address : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.father?.address : '-' }}</p>
           </div>
         </div>
       </div>
@@ -425,12 +373,14 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Neighbourhood/Hamlet Number
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Neighbourhood/Hamlet Number </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.mother?.neighbourhood_number : '-'}}/{{parents ? parents.mother?.hamlet_number : '-'}}</p>
+            <p class="font-weight-bold">
+              {{ parents ? parents.mother?.neighbourhood_number : '-' }}/{{
+                parents ? parents.mother?.hamlet_number : '-'
+              }}
+            </p>
           </div>
         </div>
       </div>
@@ -438,12 +388,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Urban Village
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Urban Village </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.father?.urban_village : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.father?.urban_village : '-' }}</p>
           </div>
         </div>
       </div>
@@ -451,12 +399,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Sub District
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Sub District </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.father?.sub_district : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.father?.sub_district : '-' }}</p>
           </div>
         </div>
       </div>
@@ -464,38 +410,29 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Postal Code
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Postal Code </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.father?.postal_code : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.father?.postal_code : '-' }}</p>
           </div>
         </div>
       </div>
-
     </div>
-
-
   </div>
 
   <div class="col-md-6 mt-3">
     <div class="row">
       <div class="col-md-12">
-        <label class="font-weight-bold mb-0 mb-md-1 text-uppercase">
-          Mother Address Information
-        </label>
+        <label class="font-weight-bold mb-0 mb-md-1 text-uppercase"> Mother Address Information </label>
       </div>
 
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Full Address
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Full Address </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.mother?.address : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.mother?.address : '-' }}</p>
           </div>
         </div>
       </div>
@@ -503,12 +440,14 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Neighbourhood/Hamlet Number
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Neighbourhood/Hamlet Number </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.mother?.neighbourhood_number : '-'}}/{{parents ? parents.mother?.hamlet_number : '-'}}</p>
+            <p class="font-weight-bold">
+              {{ parents ? parents.mother?.neighbourhood_number : '-' }}/{{
+                parents ? parents.mother?.hamlet_number : '-'
+              }}
+            </p>
           </div>
         </div>
       </div>
@@ -516,12 +455,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Urban Village
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Urban Village </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.mother?.urban_village : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.mother?.urban_village : '-' }}</p>
           </div>
         </div>
       </div>
@@ -529,12 +466,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Sub District
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Sub District </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.mother?.sub_district : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.mother?.sub_district : '-' }}</p>
           </div>
         </div>
       </div>
@@ -542,38 +477,29 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Postal Code
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Postal Code </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.mother?.postal_code : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.mother?.postal_code : '-' }}</p>
           </div>
         </div>
       </div>
-
     </div>
-
-
   </div>
 
   <div class="col-md-6 mt-3">
     <div class="row">
       <div class="col-md-12">
-        <label class="font-weight-bold mb-0 mb-md-1 text-uppercase">
-          Father Employment
-        </label>
+        <label class="font-weight-bold mb-0 mb-md-1 text-uppercase"> Father Employment </label>
       </div>
 
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Company
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Company </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.father?.employment_company : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.father?.employment_company : '-' }}</p>
           </div>
         </div>
       </div>
@@ -581,12 +507,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Job Title
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Job Title </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.father?.job_title : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.father?.job_title : '-' }}</p>
           </div>
         </div>
       </div>
@@ -594,37 +518,29 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Salary Range
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Salary Range </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">Rp. {{parents ? parents.father?.salary_range : '-'}}</p>
+            <p class="font-weight-bold">Rp. {{ parents ? parents.father?.salary_range : '-' }}</p>
           </div>
         </div>
       </div>
-
     </div>
-
   </div>
 
   <div class="col-md-6 mt-3">
     <div class="row">
       <div class="col-md-12">
-        <label class="font-weight-bold mb-0 mb-md-1 text-uppercase">
-          Mother Employment
-        </label>
+        <label class="font-weight-bold mb-0 mb-md-1 text-uppercase"> Mother Employment </label>
       </div>
 
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Company
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Company </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.mother?.employment_company : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.mother?.employment_company : '-' }}</p>
           </div>
         </div>
       </div>
@@ -632,12 +548,10 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Job Title
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Job Title </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">{{parents ? parents.mother?.job_title : '-'}}</p>
+            <p class="font-weight-bold">{{ parents ? parents.mother?.job_title : '-' }}</p>
           </div>
         </div>
       </div>
@@ -645,17 +559,13 @@
       <div class="col-md-12">
         <div class="row">
           <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Salary Range
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Salary Range </label>
           </div>
           <div class="col-md-6">
-            <p class="font-weight-bold">Rp. {{parents ? parents.mother?.salary_range : '-'}}</p>
+            <p class="font-weight-bold">Rp. {{ parents ? parents.mother?.salary_range : '-' }}</p>
           </div>
         </div>
       </div>
-
     </div>
-
   </div>
 </div>

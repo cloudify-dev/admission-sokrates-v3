@@ -14,8 +14,9 @@
                       <div class="col-md">
                         <a
                           (click)="onClickPPDB(); clearFormRegister()"
-                          class="float-right text-decoration-none cursor-pointer"
-                          >{{ registerPPDB ? registerPPDB : 'Register PPDB' }}
+                          class="text-decoration-none cursor-pointer d-flex align-items-center justify-content-end"
+                        >
+                          <div>{{ registerPPDB ? registerPPDB : 'Register PPDB' }}</div>
                           <nb-icon icon="chevron-right"></nb-icon>
                         </a>
                       </div>
@@ -321,11 +322,11 @@
                       <div class="col-md-12">
                         <a
                           (click)="onClickPPDB(); clearFormLogin()"
-                          class="float-left text-decoration-none cursor-pointer"
+                          class="text-decoration-none cursor-pointer d-flex align-items-center"
                         >
-                          <nb-icon icon="chevron-left"> </nb-icon>
-                          Login</a
-                        >
+                          <nb-icon icon="chevron-left"></nb-icon>
+                          <div>Login</div>
+                        </a>
                       </div>
                     </div>
 
@@ -564,25 +565,22 @@
                               </ng-container>
                             </div>
 
-                            <ng-container
-                              *ngIf="
-                                !formRegister.get('total_child').invalid &&
-                                this.formRegister.get('total_child').value !== null
-                              "
-                            >
-                              <div class="col-12 form-control-group mt-2">
-                                <button
-                                  (click)="onOpenCandidatesPopUp()"
-                                  fullWidth
-                                  nbButton
-                                  nbSpinnerStatus="info"
-                                  status="success"
-                                  type="button"
-                                >
-                                  Add Candidates
-                                </button>
-                              </div>
-                            </ng-container>
+                            <div class="col-12 form-control-group mt-2">
+                              <button
+                                (click)="onOpenCandidatesPopUp()"
+                                fullWidth
+                                nbButton
+                                nbSpinnerStatus="info"
+                                status="success"
+                                type="button"
+                                [disabled]="
+                                  formRegister.get('total_child').invalid ||
+                                  this.formRegister.get('total_child').value === null
+                                "
+                              >
+                                Add Candidates
+                              </button>
+                            </div>
                           </ng-container>
 
                           <div class="col-12 mt-2">

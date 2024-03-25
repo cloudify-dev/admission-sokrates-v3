@@ -3,19 +3,19 @@ import {
   OnInit,
   ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, AfterContentInit, AfterViewInit,
 } from '@angular/core';
-import {NbMenuService, NbTabComponent, NbTabsetComponent, NbToastrService} from '@nebular/theme';
-import {ActivatedRoute, Router} from '@angular/router';
+import { NbMenuService, NbTabComponent, NbTabsetComponent, NbToastrService } from '@nebular/theme';
+import { ActivatedRoute, Router } from '@angular/router';
 import Swal from 'sweetalert2';
-import {AdmissionService} from '../../../@core/api/admission.service';
-import {code} from '../../../@core/data/code';
-import {AuthService} from '../../../@core/api/auth.service';
-import {filter} from 'rxjs/operators';
-import {map} from 'rxjs/internal/operators';
+import { AdmissionService } from '../../../@core/api/admission.service';
+import { code } from '../../../@core/data/code';
+import { AuthService } from '../../../@core/api/auth.service';
+import { filter } from 'rxjs/operators';
+import { map } from 'rxjs/internal/operators';
 import {
   PERMISSION_ADMISSION_INFORMATION,
   PERMISSION_ADMISSION_PROFILE_VIEW,
 } from '../../../@core/data/permissions';
-import {LocalStorageService} from '../../../@core/utils/local-storage.service';
+import { LocalStorageService } from '../../../@core/utils/local-storage.service';
 
 @Component({
   selector: 'skr-information',
@@ -36,8 +36,8 @@ export class InformationComponent implements OnInit {
   };
 
   menuItems = [
-    {title: 'Internal'},
-    {title: 'External'},
+    { title: 'Internal' },
+    { title: 'External' },
   ];
 
   tabs: any[] = [
@@ -128,6 +128,8 @@ export class InformationComponent implements OnInit {
   currentStep = null;
 
   isParent = false;
+  tabChangedCounter = 0;
+  isRegistrationPaymentFirstStepExist = false;
 
   constructor(
     private router: Router,
@@ -170,17 +172,19 @@ export class InformationComponent implements OnInit {
       )
       .subscribe(res => {
         if (res === 'Internal') {
-          this.router.navigate(['/pages/admission/internal-parent'], {relativeTo: this.route});
+          this.router.navigate(['/pages/admission/internal-parent'], { relativeTo: this.route });
         } else {
-          this.router.navigate(['/pages/admission/registration'], {relativeTo: this.route});
+          this.router.navigate(['/pages/admission/registration'], { relativeTo: this.route });
         }
       });
   }
 
+  // ini bakal selalu jadi data candidate pertama yang diload kalau dilihat berdasarkan ngOnInit
   getParams(): void {
     this.route.params.subscribe(params => {
       this.candidateId = +params.candidate_id;
-      if (this.candidateId) {
+      // di console.log itu hasilnya NaN, jadi tambahin validasi NaN
+      if (!isNaN(this.candidateId || this.candidateId)) {
         this.checkSiblings();
         this.getCandidateProfileByCandidateId();
       } else {
@@ -204,17 +208,36 @@ export class InformationComponent implements OnInit {
             this.candidate = res.data;
             this.candidateId = this.candidate.candidate.candidate_id;
             this.localStorageService.setItem(this.localStorageName, this.candidateId);
+
+            // kalau ternyata ada salah satu sibling yang batch step pertamanya itu registration_payment
+            // coba cek apakah batchnya punya step registration payment
+            const registrationPaymentStepFound = this.candidate.steps.find((registrationStep: any) => registrationStep.step_name === 'Registration Payment');
+
+            if (registrationPaymentStepFound !== undefined) {
+              if (+registrationPaymentStepFound.step_order === 1) {
+                this.candidate.candidate.disable_edit_button = true;
+              } else {
+                this.candidate.candidate.disable_edit_button = false;
+              }
+            } else {
+              this.candidate.candidate.disable_edit_button = false;
+            }
+
+            console.log('this.candidate uuid', this.candidate);
+
             // check siblings
             this.checkSiblings();
             const steps = res.data.steps;
             this.notes = res.data.notes;
-            if (res.data.status.current_status === 'registration_unfilled') {
+            if (res.data.status.current_status === 'registration_unfilled' && !this.isRegistrationPaymentFirstStepExist) {
               setTimeout(() => {
-                this.router.navigate(['/pages/admission/registration'], {relativeTo: this.route});
+                this.router.navigate(['/pages/admission/registration'], { relativeTo: this.route });
               });
             } else {
               // filter steps by batch
               this.filterStepsByBatch(steps);
+              // disable step by available batch
+              this.disableStepsByCandidateStatusAvailable(steps);
               // disable step by candidate current status
               this.disableStepsByCurrentCandidateStatus(steps);
               // handle notes
@@ -248,16 +271,35 @@ export class InformationComponent implements OnInit {
         .subscribe(res => {
           if (res.status) {
             this.candidate = res.data;
+
+            // kalau ternyata ada salah satu sibling yang batch step pertamanya itu registration_payment
+            // coba cek apakah batchnya punya step registration payment
+            const registrationPaymentStepFound = this.candidate.steps.find((registrationStep: any) => registrationStep.step_name === 'Registration Payment');
+
+            if (registrationPaymentStepFound !== undefined) {
+              if (+registrationPaymentStepFound.step_order === 1) {
+                this.candidate.candidate.disable_edit_button = true;
+              } else {
+                this.candidate.candidate.disable_edit_button = false;
+              }
+            } else {
+              this.candidate.candidate.disable_edit_button = false;
+            }
+
+            console.log('this.candidate candidate id', this.candidate);
+
             this.localStorageService.setItem(this.localStorageName, this.candidateId);
             const steps = res.data.steps;
             this.notes = res.data.notes;
-            if (res.data.status.current_status === 'registration_unfilled') {
+            if (res.data.status.current_status === 'registration_unfilled' && !this.isRegistrationPaymentFirstStepExist) {
               setTimeout(() => {
-                this.router.navigate(['../../../registration'], {relativeTo: this.route});
+                this.router.navigate(['../../../registration'], { relativeTo: this.route });
               });
             } else {
               // filter steps by batch
               this.filterStepsByBatch(steps);
+              // disable step by available batch
+              this.disableStepsByCandidateStatusAvailable(steps);
               // disable step by candidate current status
               this.disableStepsByCurrentCandidateStatus(steps);
               // handle notes
@@ -291,6 +333,21 @@ export class InformationComponent implements OnInit {
         .subscribe(res => {
           if (res.status) {
             this.siblings = res.data || [];
+            console.log('this.siblings', this.siblings);
+
+            if (this.siblings.length > 0) {
+              this.siblings.forEach((sibling: any) => {
+                // kalau ternyata ada salah satu sibling yang batch step pertamanya itu registration_payment
+                // coba cek apakah batchnya punya step registration payment
+                const registrationPaymentStepFound = sibling.registration_steps.find((registrationStep: any) => registrationStep.step_name === 'Registration Payment');
+
+                if (registrationPaymentStepFound !== undefined) {
+                  if (+registrationPaymentStepFound.step_order === 1) {
+                    this.isRegistrationPaymentFirstStepExist = true;
+                  }
+                }
+              });
+            }
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
@@ -303,7 +360,7 @@ export class InformationComponent implements OnInit {
         });
   }
 
-  filterStepsByBatch(steps): void {
+  filterStepsByBatch(steps: any): void {
     for (const step of steps) {
       const index = this.tabs
         .filter(tab => tab.title !== 'Profile' && tab.title !== 'Files')
@@ -315,11 +372,20 @@ export class InformationComponent implements OnInit {
     }
   }
 
-  disableStepsByCurrentCandidateStatus(steps): void {
+  disableStepsByCurrentCandidateStatus(steps: any): void {
     this.tabs.forEach(tab => {
-      const index = steps.findIndex(step => step.step_name === tab.title);
+      const index = steps.findIndex((step: any) => step.step_name === tab.title);
       if (index !== -1) {
         tab.disabled = steps[index].disable;
+      }
+    });
+  }
+
+  disableStepsByCandidateStatusAvailable(steps: any): void {
+    this.tabs.forEach(tab => {
+      const index = steps.findIndex((step: any) => step.step_name === tab.title);
+      if (index === -1 && (tab.title !== 'Profile' && tab.title !== 'Files')) {
+        tab.disabled = true;
       }
     });
   }
@@ -341,17 +407,24 @@ export class InformationComponent implements OnInit {
     });
   }
 
-  onChangeParentTab(tab): void {
+  onChangeParentTab(tab: any): void {
+    // tambahin counter untuk lihat berapa kali tabnya diganti
+    // ini buat validasi biar gk loading 2 kali pas pertama kali load
+    this.tabChangedCounter++;
+
     // tabId -> candidate_id
     const index = this.siblings.findIndex(i => +i.candidate_id === +tab.tabId);
     this.candidateId = +tab.tabId;
-    if (!tab || index === -1) {
+
+    // kalau baru diganti sekali, yang artinya adalah baru load pertama kali, langsung return aja hasil candidatenya, jgn 
+    if (!tab || index === -1 || this.tabChangedCounter === 1) {
       return;
     }
+
     this.getCandidateProfileByCandidateId();
   }
 
-  onChangeChildrenTab(tab): void {
+  onChangeChildrenTab(tab: any): void {
     this.currentStep = tab.tabTitle;
   }
 
