@@ -9,10 +9,13 @@
     display: none !important; 
 
   }
+
 }
 
 @media screen and (max-width: 36rem) {
+
   ::ng-deep .nb-theme-default nb-tabset .tab.responsive .tab-text {
     display: block !important;
   }
+
 }
