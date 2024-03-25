@@ -118,7 +118,7 @@ export class ParentProfileFormComponent implements OnInit {
         parent_name: new FormControl(null),
         cellular_number: new FormControl(null),
         address: new FormControl(null),
-        religion: new FormControl(null),
+        religion_id: new FormControl(null),
         place_of_birth: new FormControl(null),
         date_of_birth: new FormControl(null),
         nationality_id: new FormControl(null),
@@ -137,6 +137,7 @@ export class ParentProfileFormComponent implements OnInit {
         employment_company: new FormControl(null),
         job_title: new FormControl(null),
         salary_range: new FormControl(null),
+        gender: new FormControl(null),
         parent_type: new FormControl('Guardian'),
       }),
     });
