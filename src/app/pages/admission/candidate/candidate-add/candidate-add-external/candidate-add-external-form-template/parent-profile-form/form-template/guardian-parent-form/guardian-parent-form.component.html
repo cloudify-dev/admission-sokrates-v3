@@ -45,6 +45,25 @@
       <div class="form-group" *ngIf="formFields['cellularNumber']">
         <div class="text-uppercase">
           <label class="label">
+            Gender
+          </label>
+          <br>
+          <label class="font-italic">
+            Jenis Kelamin
+          </label>
+        </div>
+
+        <ng-select [items]="genders"
+                   bindLabel="label"
+                   bindValue="value"
+                   formControlName="gender"
+                   placeholder="{{'other.menu_admission.candidate.add.external.student_profile.select_gender' | translate}}">
+        </ng-select>
+      </div>
+
+      <div class="form-group">
+        <div class="text-uppercase">
+          <label class="label">
             Cellular Number
           </label>
           <br>
@@ -406,6 +425,7 @@
         </button>
         <button (click)="onClickNext()"
                 [nbSpinner]="loading.page"
+                [disabled]="guardianForm.controls['parent_name'].value && !guardianForm.controls['gender'].value"
                 class="ml-3"
                 nbButton
                 nbSpinnerStatus="success"
