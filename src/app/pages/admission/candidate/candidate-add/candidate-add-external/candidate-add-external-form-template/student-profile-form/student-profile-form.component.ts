@@ -196,7 +196,7 @@ export class StudentProfileFormComponent implements OnInit {
     this.onGetStudent().at(0).patchValue({
       batch_id: this.candidateProfile ? this.candidateProfile.candidate.batch_id : null,
       candidate_name: this.candidateProfile ? this.candidateProfile.candidate.candidate_name : null,
-      phone_number: this.candidateProfile ? this.candidateProfile.candidate.phone_number : null,
+      cellular_number: this.candidateProfile ? this.candidateProfile.candidate.phone_number : null,
       enroll_school_level_id: this.candidateProfile ? this.candidateProfile.candidate.enroll_school_level_id : null,
       enroll_school_location_id: this.candidateProfile ? this.candidateProfile.candidate.enroll_school_location_id : null,
     });
@@ -267,7 +267,7 @@ export class StudentProfileFormComponent implements OnInit {
       'kip_receiver': new FormControl(student ? student.kip_receiver : null),
       'kip_number': new FormControl(student ? student.kip_number : null),
       'kip_holder_name': new FormControl(student ? student.kip_holder_name : null),
-      'phone_number': new FormControl(student ? student.phone_number : null, [Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/)]),
+      'phone_number': new FormControl(student ? student.phone_number : null, [Validators.pattern(/^(\+62|62|0)([2-7]|9)\d(\d)?[2-9](\d){6,7}$/)]),
       'cellular_number': new FormControl(student ? student.cellular_number : null, [Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/)]),
       'address': new FormControl(student ? student.address : null),
       'neighbourhood_number': new FormControl(student ? student.neighbourhood_number : null),

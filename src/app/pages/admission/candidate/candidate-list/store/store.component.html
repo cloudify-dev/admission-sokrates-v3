@@ -5,12 +5,12 @@
 </div>
 
 <div class="row">
-  <div class="col-9">
+  <div class="col-md-9 col-6">
     <button (click)="openModal()" nbButton *ngIf="auth.userPermission[permissions.export]" status="success">
       {{ 'main.export_excel' | translate }}
     </button>
   </div>
-  <div class="col-3">
+  <div class="col-md-3 col-6">
     <nb-form-field class="align-self-lg-end">
       <input
         type="text"
@@ -50,7 +50,8 @@
     [resizeable]="false"
     [sortable]="false"
     [draggable]="false"
-    [canAutoResize]="false"
+    [canAutoResize]="true"
+    width="50"
     *skrColumnHideDesktop
   >
     <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>

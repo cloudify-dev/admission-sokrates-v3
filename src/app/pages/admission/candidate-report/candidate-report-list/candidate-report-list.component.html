@@ -25,7 +25,7 @@
 
         </skr-select-academic-year>
       </div>
-      <div class="col-md-3">
+      <div class="col-md-3 mt-3 mt-md-0">
         <skr-select-school-level-and-location-filtered
           (schoolLevelAndLocationChanged)="onChangeSchoolLevelRelation($event)"
           [academicYear]="form.controls['academic_year'].value"
@@ -50,6 +50,7 @@
           [rowHeight]="40"
           [rows]="rows"
           [scrollbarV]="true"
+          [scrollbarH]="true"
           [sortType]="sortType.multi"
           [sorts]="this.pageParam.sorts"
           class="material expandable"

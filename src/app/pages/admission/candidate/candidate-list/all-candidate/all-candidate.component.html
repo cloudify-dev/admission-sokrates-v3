@@ -5,20 +5,20 @@
 </div>
 
 <div class="row">
-  <div class="col-9">
+  <div class="col-md-9 col-12 mb-3 mb-md-0">
     <button nbButton
             status="success"
             type="button"
             [nbContextMenu]="dropdownAddCandidate"
             nbContextMenuTrigger="hover"
-            nbContextMenuTag="add-candidate-menu">{{'other.menu_admission.candidate.list.all_candidate.add_candidate' | translate}}</button>
-    <button class="ml-2"
-            nbButton
+            nbContextMenuTag="add-candidate-menu"
+            class="mr-2">{{'other.menu_admission.candidate.list.all_candidate.add_candidate' | translate}}</button>
+    <button nbButton
             *ngIf="auth.userPermission[permissions.export]"
             (click)="openModal()"
             status="success">{{ 'main.export_excel' | translate }}</button>
   </div>
-  <div class="col-3">
+  <div class="col-md-3 col-12">
     <nb-form-field class="align-self-lg-end">
       <input
         type="text"
@@ -60,7 +60,8 @@
     [resizeable]="false"
     [sortable]="false"
     [draggable]="false"
-    [canAutoResize]="false" *skrColumnHideDesktop>
+    width="20"
+    [canAutoResize]="true" *skrColumnHideDesktop>
     <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>
       <a
         [class.datatable-icon-right]="!expanded"

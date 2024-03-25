@@ -1,13 +1,13 @@
 <nb-card *ngIf="auth.userPermission[permissions.view]">
   <nb-card-body>
     <div class="row">
-      <div class="col-3">
+      <div class="col-12 col-md-3">
         <skr-select-academic-year
           (academicYearChanged)="onChangeAcademicYear($event)">
         </skr-select-academic-year>
       </div>
 
-      <div class="col-3">
+      <div class="col-12 col-md-3 mt-3 mt-md-0">
         <skr-select-school-level-and-location-filtered
           [academicYear]="paramForm.value.academic_year"
           [usingLocalStorage]="false"
@@ -28,12 +28,12 @@
       <skr-status-loading [show]="loading.report" class="mt-3"></skr-status-loading>
 
       <ng-container *ngIf="!loading.report">
-        <div class="row mt-3">
+        <div class="row mt-3 mb-3 mb-md-0">
           <div class="col-md-9">
-            <button (click)="onClickViewCandidates(modalViewCandidates)" nbButton size="medium" status="info">
+            <button (click)="onClickViewCandidates(modalViewCandidates)" nbButton size="medium" status="info" class="mr-2 mr-md-0">
               {{'other.menu_admission.report.list.view_candidates' | translate}}
             </button>
-            <button (click)="openModal()" class="ml-2" nbButton
+            <button (click)="openModal()" nbButton
                     size="medium"
                     status="success">{{'other.menu_admission.report.list.export_to_excel' | translate}}</button>
           </div>

@@ -67,6 +67,11 @@ export class GuardianParentFormComponent implements OnInit {
     {salary_range: '> Rp. 5.000.000'},
   ];
 
+  genders = [
+    {label: 'Male', value: 'M'},
+    {label: 'Female', value: 'F'},
+  ];
+
   guardianForm: FormGroup;
   error = null;
   skipForm = false;
@@ -92,7 +97,7 @@ export class GuardianParentFormComponent implements OnInit {
       kitas_number: new FormControl(null),
       kitas_expiry_date: new FormControl(null),
       education: new FormControl(null),
-      phone_number: new FormControl(null, [Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/)]),
+      phone_number: new FormControl(null, [Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/)]),
       neighbourhood_number: new FormControl(null),
       hamlet_number: new FormControl(null),
       urban_village: new FormControl(null),
@@ -102,6 +107,7 @@ export class GuardianParentFormComponent implements OnInit {
       job_title: new FormControl(null),
       salary_range: new FormControl(null),
       date_of_birth_label: new FormControl(null),
+      gender: new FormControl(null),
       passport_expiry_date_label: new FormControl(null),
     });
   }

@@ -127,6 +127,7 @@ export class CandidateAddExternalComponent implements OnInit {
         guardian: this.fb.group({
           parent_name: new FormControl(null),
           cellular_number: new FormControl(null),
+          religion_id: new FormControl(null),
           address: new FormControl(null),
           religion: new FormControl(null),
           place_of_birth: new FormControl(null),
