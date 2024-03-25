@@ -223,8 +223,6 @@ export class InformationComponent implements OnInit {
               this.candidate.candidate.disable_edit_button = false;
             }
 
-            console.log('this.candidate uuid', this.candidate);
-
             // check siblings
             this.checkSiblings();
             const steps = res.data.steps;
@@ -286,8 +284,6 @@ export class InformationComponent implements OnInit {
               this.candidate.candidate.disable_edit_button = false;
             }
 
-            console.log('this.candidate candidate id', this.candidate);
-
             this.localStorageService.setItem(this.localStorageName, this.candidateId);
             const steps = res.data.steps;
             this.notes = res.data.notes;
@@ -333,7 +329,6 @@ export class InformationComponent implements OnInit {
         .subscribe(res => {
           if (res.status) {
             this.siblings = res.data || [];
-            console.log('this.siblings', this.siblings);
 
             if (this.siblings.length > 0) {
               this.siblings.forEach((sibling: any) => {
@@ -416,7 +411,7 @@ export class InformationComponent implements OnInit {
     const index = this.siblings.findIndex(i => +i.candidate_id === +tab.tabId);
     this.candidateId = +tab.tabId;
 
-    // kalau baru diganti sekali, yang artinya adalah baru load pertama kali, langsung return aja hasil candidatenya, jgn 
+    // kalau baru diganti sekali, yang artinya adalah baru load pertama kali, langsung return aja hasil candidatenya, jgn panggil function getCandidateProfileByCandidateId biar hemat cost api
     if (!tab || index === -1 || this.tabChangedCounter === 1) {
       return;
     }
