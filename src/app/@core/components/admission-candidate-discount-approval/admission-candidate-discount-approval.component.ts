@@ -12,6 +12,7 @@ import {code} from '../../data/code';
 import {AdmissionService} from '../../api/admission.service';
 import {NbToastrService} from '@nebular/theme';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import { FinanceService } from '../../api/finance.service';
 
 @Component({
   selector: 'skr-admission-candidate-discount-approval',
@@ -19,15 +20,12 @@ import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
   styleUrls: ['./admission-candidate-discount-approval.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AdmissionCandidateDiscountApproval implements OnInit, OnChanges {
+export class AdmissionCandidateDiscountApprovalComponent implements OnInit {
 
-  @ViewChild('modalPayment') modalPayment;
+  @ViewChild('modalDiscount') modalDiscount;
 
-  @Input() candidateId = null;
   @Input() open = false;
-  @Input() isFinalPayment = false;
-  @Input() confirmation = false;
-  @Input() registrationOnly = false;
+  @Input() discountDetails = null;
 
   @Output() close = new EventEmitter();
   @Output() confirmed = new EventEmitter();
@@ -35,49 +33,40 @@ export class AdmissionCandidateDiscountApproval implements OnInit, OnChanges {
   subscription = {
     confirmation: null,
     payment: null,
-  };
-
-  items = {
-    hide: false,
-    fee_relation: [],
-    final_payment: [],
-    registration_payment: [],
-    total_final_payment: 0,
-    total_remaining: 0,
+    discountIds: null
   };
 
   loading = {
     confirmation: false,
     payment: false,
+    discountIds: false,
   };
+
+  items: any;
+  discountNames = [];
 
   modalRef;
 
   constructor(
     private admissionService: AdmissionService,
+    private financeService: FinanceService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private modal: NgbModal,
   ) { }
 
   ngOnInit(): void {
-
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.open || changes.candidateId) {
+    if (changes.open) {
 
-      if (!this.candidateId) {
+      if (!this.discountDetails) {
         return;
       }
 
-      this.items.final_payment = [];
-      this.items.registration_payment = [];
-      this.items.total_final_payment = 0;
-      this.items.total_remaining = 0;
-      this.items.fee_relation = [];
-
-      this.getPaymentDetail(this.candidateId);
+      this.discountNames = [];
+      this.getMasterDiscount();
 
       this.initModal();
     }
@@ -89,7 +78,7 @@ export class AdmissionCandidateDiscountApproval implements OnInit, OnChanges {
   }
 
   initModal(): void {
-    this.modalRef = this.modal.open(this.modalPayment, {
+    this.modalRef = this.modal.open(this.modalDiscount, {
       size: 'xl',
       centered: true,
       backdrop: 'static',
@@ -97,80 +86,36 @@ export class AdmissionCandidateDiscountApproval implements OnInit, OnChanges {
     });
   }
 
-  getPaymentDetail(candidateId: number): void {
-    if (this.subscription.payment) {
-      this.subscription.payment.unsubscribe();
+  getMasterDiscount(): void {
+    if (this.subscription.discountIds) {
+      this.subscription.discountIds.unsubscribe();
     }
 
-    this.loading.payment = true;
-    this.subscription.payment =
+    this.loading.discountIds = true;
+    this.subscription.discountIds =
       this
-        .admissionService
-        .candidatePaymentDetail(candidateId)
+        .financeService
+        .admissionDiscountSelectList()
         .subscribe(res => {
           if (res.status) {
+            this.items = res.data;
 
-            this.items.registration_payment = res.data?.registration_payment ? [res.data?.registration_payment] : [];
-            this.items.final_payment = res.data?.final_payments || [];
-            this.items.fee_relation = res.data?.fees || [];
-            this.items.total_final_payment = res.data?.total_final_payment || 0;
-            this.items.total_remaining = res.data?.total_remaining || 0;
-
-            if (res.data.last_final_payment) {
-              this.items.hide = res.data.last_final_payment.confirmed !== null && res.data.last_final_payment.rejected !== null;
+            for (const discountId of this.discountDetails.discount_id) {
+              const index = this.items.findIndex(item => item.discount_id === discountId);
+              if (index !== -1) {
+                this.discountNames.push(this.items[index]);
+              }
             }
-
-            if (this.items.fee_relation.length > 0) {
-              this.items.fee_relation.forEach(item => {
-                item.payment = item.fee_amount - item.remaining;
-              });
-            }
-
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
-          this.loading.payment = false;
+
+          this.loading.discountIds = false;
           this.ref.detectChanges();
         }, err => {
+          this.loading.discountIds = false;
           this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.payment = false;
           this.ref.detectChanges();
         });
   }
-
-  confirmPayment(confirm: boolean): void {
-    if (this.subscription.confirmation) {
-      this.subscription.confirmation.unsubscribe();
-    }
-
-    this.loading.confirmation = true;
-    this.subscription.confirmation =
-      this
-        .admissionService
-        .confirmPayment(
-          this.candidateId, {
-            is_final_payment: this.isFinalPayment,
-            confirmation: confirm,
-          })
-        .subscribe(res => {
-          if (res.status) {
-            this.confirmed.emit({
-              candidate_id: this.candidateId,
-              is_final_payment: this.isFinalPayment,
-              confirmation: confirm,
-            });
-            this.toastr.success(code.success.data_saved, code.success.success);
-            this.modal.dismissAll();
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.loading.confirmation = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.confirmation = false;
-          this.ref.detectChanges();
-        });
-  }
-
 }
