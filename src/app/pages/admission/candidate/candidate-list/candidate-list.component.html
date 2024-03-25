@@ -45,10 +45,10 @@
       <ng-container *ngIf="!loading.batch_step">
         <div class="row">
           <div *ngIf="!init" class="col-md-12">
-            <nb-tabset (changeTab)="onChangeTab($event)" fullWidth>
+            <nb-tabset (changeTab)="onChangeTab($event)">
               <nb-tab *ngIf="activeTab['1']"
                       [tabTitle]="('other.menu_admission.candidate.list.all_candidate.all_candidate' | translate)"
-                      responsive
+                      [responsive]="true"
                       tabId="all">
                 <skr-all-candidate
                   [academic_year]="paramForm.get('academic_year').value"
@@ -64,7 +64,7 @@
 
               <nb-tab *ngIf="activeTab['2']"
                       [tabTitle]="('other.menu_admission.candidate.list.registration.registration' | translate)"
-                      responsive
+                      [responsive]="true"
                       tabId="registration">
                 <skr-registration
                   [academic_year]="paramForm.get('academic_year').value"
@@ -80,7 +80,7 @@
 
               <nb-tab *ngIf="activeTab['3']"
                       [tabTitle]="('other.menu_admission.candidate.list.registration_payment.registration_payment' | translate)"
-                      responsive
+                      [responsive]="true"
                       tabId="registration_payment">
                 <skr-registration-payment
                   [academic_year]="paramForm.get('academic_year').value"
@@ -96,7 +96,7 @@
 
               <nb-tab *ngIf="activeTab['4']"
                       [tabTitle]="('other.menu_admission.candidate.list.test_schedule.test_schedule' | translate)"
-                      responsive
+                      [responsive]="true"
                       tabId="test_schedule">
                 <skr-test-schedule
                   [academic_year]="paramForm.get('academic_year').value"
@@ -112,7 +112,7 @@
 
               <nb-tab *ngIf="activeTab['5']"
                       [tabTitle]="('other.menu_admission.candidate.list.test_result.test_result' | translate)"
-                      responsive
+                      [responsive]="true"
                       tabId="test_result">
                 <skr-test-result
                   [academic_year]="paramForm.get('academic_year').value"
@@ -128,7 +128,7 @@
 
               <nb-tab *ngIf="activeTab['6']"
                       [tabTitle]="('other.menu_admission.candidate.list.store.store' | translate)"
-                      responsive
+                      [responsive]="true"
                       tabId="store">
                 <skr-store
                   [academic_year]="paramForm.get('academic_year').value"
@@ -144,7 +144,7 @@
 
               <nb-tab *ngIf="activeTab['7']"
                       [tabTitle]="('other.menu_admission.candidate.list.final_payment.final_payment' | translate)"
-                      responsive
+                      [responsive]="true"
                       tabId="final_payment">
                 <skr-final-payment
                   [academic_year]="paramForm.get('academic_year').value"
@@ -161,7 +161,7 @@
               <nb-tab *ngIf="activeTab['8']"
                       [tabIcon]="'checkmark-square-2-outline'"
                       [tabTitle]="('other.menu_admission.candidate.list.completed.completed' | translate)"
-                      responsive
+                      [responsive]="true"
                       tabId="completed">
                 <skr-completed
                   [academic_year]="paramForm.get('academic_year').value"
@@ -178,7 +178,7 @@
               <nb-tab *ngIf="activeTab['9']"
                       [tabIcon]="'close-square-outline'"
                       [tabTitle]="('other.menu_admission.candidate.list.canceled.canceled' | translate)"
-                      responsive
+                      [responsive]="true"
                       tabId="canceled">
                 <skr-canceled
                   [academic_year]="paramForm.get('academic_year').value"

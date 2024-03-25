@@ -5,22 +5,22 @@
       <div class="col-md-12">
         <button *ngIf="auth.userPermission[permissions.add]" nbButton
                 routerLink="./add"
+                class="mr-3"
                 status="success">{{ 'other.menu_admission.test_criteria.list.add_criteria' | translate}}</button>
         <button *ngIf="auth.userPermission[permissions.add_from_existing]"
-                class="ml-3"
                 nbButton routerLink="./add-from-existing"
                 status="success">{{ 'other.menu_admission.test_criteria.list.add_from_existing' | translate}}</button>
       </div>
     </div>
 
     <div class="row mb-3">
-      <div class="col-3">
+      <div class="col-md-3 col-12">
         <skr-select-academic-year
           (academicYearChanged)="onChangeAcademicYear($event)">
         </skr-select-academic-year>
       </div>
 
-      <div class="col-3">
+      <div class="col-12 col-md-3 mt-3 mt-md-0">
         <skr-select-school-level-and-location-filtered
           [academicYear]="paramForm.value.academic_year"
           [isDisabled]="!paramForm.value.academic_year"
@@ -149,6 +149,7 @@
       [loadingIndicator]="loading.list"
       [rows]="rows"
       [scrollbarV]="true"
+      [scrollbarH]="true"
       [sorts]="pageParam.sorts"
       class="material expandable"
       columnMode="force"
@@ -160,7 +161,9 @@
         *skrColumnHideDesktop
         [canAutoResize]="false"
         [draggable]="false"
-        [resizeable]="false" [sortable]="false">
+        [flexGrow]="1"
+        width="50"
+        [resizeable]="true" [sortable]="false">
         <ng-template let-expanded="expanded" let-row="row" ngx-datatable-cell-template>
           <a
             [class.datatable-icon-down]="expanded"
@@ -234,7 +237,7 @@
                             prop="criterias"
                             canAutoResize="true"
                             name="{{'other.menu_admission.test_criteria.list.action' | translate}}"
-                            width="250">
+                            >
         <ng-template let-index="rowIndex" let-row="row" let-value="value" ngx-datatable-cell-template>
           <div *ngIf="value">
             <button nbButton size="small" (click)="onClickEdit(row.academic_year, row.school_level_id, row.school_location_id)"
