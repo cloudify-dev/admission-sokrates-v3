@@ -67,6 +67,8 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.open || changes.candidateId) {
 
+      console.log(changes);
+
       if (!this.candidateId) {
         return;
       }
