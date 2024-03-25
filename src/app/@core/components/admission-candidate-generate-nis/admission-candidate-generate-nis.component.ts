@@ -515,15 +515,17 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
     }
 
     this.loading.submit = true;
+    const temp = this.selectedCandidates;
+
     this.subscription.submit =
       this
         .admissionService
         .candidateGenerateNis({
           join_date: this.candidateForm.value.join_date,
-          candidates: this.selectedCandidates
+          candidates: temp
             .filter(i => i.checked === true)
             .map(item => {
-              delete item.checked;
+              // delete item.checked;
               return {
                 ...item,
                 gender: item.gender ? (item.gender === 'MALE' ? 'M' : 'F') : null,
@@ -536,6 +538,10 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
             this.toastr.success(code.success.data_saved, code.success.success);
             this.closeModal();
           } else {
+            this.candidateForm.controls['generate_data'].setValue(false);
+            this.candidateForm.controls['join_date'].setValue(null);
+            this.candidateForm.controls['join_date'].clearValidators();
+            this.candidateForm.controls['join_date'].updateValueAndValidity();
             this.toastr.danger(res.message, code.error.error);
           }
           this.loading.submit = false;
