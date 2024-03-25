@@ -20,7 +20,7 @@ import { FinanceService } from '../../api/finance.service';
   styleUrls: ['./admission-candidate-discount-approval.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AdmissionCandidateDiscountApprovalComponent implements OnInit {
+export class AdmissionCandidateDiscountApprovalComponent implements OnInit, OnChanges {
 
   @ViewChild('modalDiscount') modalDiscount;
 
@@ -33,7 +33,7 @@ export class AdmissionCandidateDiscountApprovalComponent implements OnInit {
   subscription = {
     confirmation: null,
     payment: null,
-    discountIds: null
+    discountIds: null,
   };
 
   loading = {
