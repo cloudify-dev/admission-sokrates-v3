@@ -29,18 +29,6 @@
   </div>
 </div>
 
-<pre>{{this.rows|json}}</pre>
-
-<button
-            (click)="openModal('discount_approval', row.candidate_id, rows[0])"
-            *ngIf="rows[0]?.discount_id.length > 0"
-            class="mr-2"
-            nbButton
-            size="small"
-            status="info">
-            Approval Diskon
-          </button>
-
 <ngx-datatable
   #tableFinalPaymentList
   (page)="setPage($event)"
@@ -188,9 +176,9 @@
           {{'other.menu_admission.candidate.list.registration_payment.payment_detail' | translate}}
         </button>
       </div>
-      <div *ngIf="row?.discount_id.length > 0">
+      <div *ngIf="row.discount_id.length > 0">
         <button
-            (click)="openModal('discount_approval', row.candidate_id, row)"
+            (click)="openModal('payment_detail', row.candidate_id)"
             *ngIf="row?.discount_id.length > 0"
             class="mr-2"
             nbButton
@@ -231,6 +219,8 @@
 <skr-admission-candidate-discount-approval
   (close)="closeModal('discount_approval', $event)"
   (confirmed)="confirmed($event)"
-  [discountDetails]="discountDetails"
+  [candidateId]="candidateId"
+  [confirmation]="true"
+  [isFinalPayment]="true"
   [open]="open.discount_approval">
 </skr-admission-candidate-discount-approval>
