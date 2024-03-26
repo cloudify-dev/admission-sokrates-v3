@@ -99,9 +99,9 @@ import {MasterDiscountComponent} from './master-discount/master-discount.compone
 import {MasterDiscountListComponent} from './master-discount/master-discount-list/master-discount-list.component';
 import {MasterDiscountAddComponent} from './master-discount/master-discount-add/master-discount-add.component';
 import {MasterDiscountEditComponent} from './master-discount/master-discount-edit/master-discount-edit.component';
-import {FinanceService} from '../../@core/api/finance.service';
 import {SelectMasterDiscountModule} from '../../@core/components/select-master-discount/select-master-discount.module';
 import { AdmissionCandidateDiscountApprovalModule } from '../../@core/components/admission-candidate-discount-approval/admission-candidate-discount-approval.module';
+import { FinanceService } from '../../@core/api/finance.service';
 import { MasterRegistrationComponent } from './master-registration/master-registration.component';
 import { MasterRegistrationListComponent } from './master-registration/master-registration-list/master-registration-list.component';
 import { MasterRegistrationAddComponent } from './master-registration/master-registration-add/master-registration-add.component';
@@ -158,18 +158,16 @@ LOAD_WASM().subscribe();
         TestScheduleMenuListComponent,
         TestScoreComponent,
         TestScoreInputComponent,
-        TestScoreListComponent,
-        StoreComponent,
-        MasterRegistrationComponent,
-        MasterRegistrationListComponent,
-        MasterRegistrationAddComponent,
-      ],
-      imports: [
-        AcademicYearCurrentModule,
-        AcademicYearModule,
-        AdmissionCandidateExportExcelModule,
-        AdmissionCandidateGenerateNisModule,
-        AdmissionCandidatePaymentDetailModule,
+        AdmissionReportComponent,
+        AdmissionReportListComponent,
+        AdmissionFeeTransactionComponent,
+        AdmissionFeeTransactionListComponent,
+        CandidateReportComponent,
+        CandidateReportListComponent,
+        InternalParentComponent,
+    ],
+    imports: [
+        CommonModule,
         AdmissionRoutingModule,
         AlertIntroduceSokratesNextModule,
         CKEditorModule,
