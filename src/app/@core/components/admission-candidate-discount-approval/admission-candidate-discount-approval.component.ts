@@ -8,10 +8,10 @@ import {
   Output,
   OnChanges, SimpleChanges, EventEmitter,
 } from '@angular/core';
-import {code} from '../../data/code';
-import {AdmissionService} from '../../api/admission.service';
-import {NbToastrService} from '@nebular/theme';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import { code } from '../../data/code';
+import { AdmissionService } from '../../api/admission.service';
+import { NbToastrService } from '@nebular/theme';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { FinanceService } from '../../api/finance.service';
 
 @Component({
@@ -43,7 +43,7 @@ export class AdmissionCandidateDiscountApprovalComponent implements OnInit, OnCh
   };
 
   items: any;
-  discountNames = [];
+  candidateDiscounts: any;
 
   modalRef;
 
@@ -60,15 +60,16 @@ export class AdmissionCandidateDiscountApprovalComponent implements OnInit, OnCh
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.open) {
+      if (this.open === true) {
+        if (!this.discountDetails) {
+          return;
+        }
 
-      if (!this.discountDetails) {
-        return;
+        this.candidateDiscounts = [];
+        this.getCandidatesDiscounts();
+
+        this.initModal();
       }
-
-      this.discountNames = [];
-      this.getMasterDiscount();
-
-      this.initModal();
     }
   }
 
@@ -92,6 +93,7 @@ export class AdmissionCandidateDiscountApprovalComponent implements OnInit, OnCh
     }
 
     this.loading.discountIds = true;
+
     this.subscription.discountIds =
       this
         .financeService
@@ -99,11 +101,10 @@ export class AdmissionCandidateDiscountApprovalComponent implements OnInit, OnCh
         .subscribe(res => {
           if (res.status) {
             this.items = res.data;
-
-            for (const discountId of this.discountDetails.discount_id) {
-              const index = this.items.findIndex(item => item.discount_id === discountId);
+            for (const discountId of this.candidateDiscounts) {
+              const index = this.items.findIndex(item => +item.discount_id === +discountId.discount_id);
               if (index !== -1) {
-                this.discountNames.push(this.items[index]);
+                discountId.discount_name = this.items[index].discount_name
               }
             }
           } else {
@@ -115,6 +116,63 @@ export class AdmissionCandidateDiscountApprovalComponent implements OnInit, OnCh
         }, err => {
           this.loading.discountIds = false;
           this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.ref.detectChanges();
+        });
+  }
+
+  getCandidatesDiscounts(): void {
+    if (this.subscription.discountIds) {
+      this.subscription.discountIds.unsubscribe();
+    }
+
+    this.loading.discountIds = true;
+
+    this.subscription.discountIds =
+      this
+        .admissionService
+        .candidateDiscountDetails(this.discountDetails.candidate_id)
+        .subscribe(res => {
+          if (res.status) {
+            this.candidateDiscounts = res.data;
+            this.getMasterDiscount()
+          } else {
+            this.loading.discountIds = false;
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.ref.detectChanges();
+        }, err => {
+          this.loading.discountIds = false;
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.ref.detectChanges();
+        });
+  }
+
+  confirmDiscount(confirm: boolean, data: any): void {
+    if (this.subscription.confirmation) {
+      this.subscription.confirmation.unsubscribe();
+    }
+
+    this.loading.confirmation = true;
+    this.subscription.confirmation =
+      this
+        .admissionService
+        .confirmDiscount(
+          this.discountDetails.candidate_id, {
+          discount_id: data.discount_id,
+          approval: confirm,
+        })
+        .subscribe(res => {
+          if (res.status) {
+            this.toastr.success(code.success.data_saved, code.success.success);
+            this.getCandidatesDiscounts();
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.confirmation = false;
+          this.ref.detectChanges();
+        }, err => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.confirmation = false;
           this.ref.detectChanges();
         });
   }

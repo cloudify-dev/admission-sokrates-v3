@@ -28,8 +28,8 @@
     </nb-form-field>
   </div>
 </div>
-
-<ngx-datatable
+<div *ngIf="this.rows">
+  <ngx-datatable
   #tableFinalPaymentList
   (page)="setPage($event)"
   [rows]="rows"
@@ -178,18 +178,20 @@
       </div>
       <div *ngIf="row.discount_id.length > 0">
         <button
-            (click)="openModal('payment_detail', row.candidate_id)"
+            (click)="openModal('discount_approval', row.candidate_id, row)"
             *ngIf="row?.discount_id.length > 0"
             class="mr-2"
             nbButton
             size="small"
             status="info">
-            Approval Diskon
-          </button>
+            {{this.open.discount_approval | json}}
+        </button>
         </div>
     </ng-template>
   </ngx-datatable-column>
 </ngx-datatable>
+</div>
+
 
 <skr-admission-candidate-export-excel
   (close)="closeModal('export_excel', $event)"
@@ -219,8 +221,6 @@
 <skr-admission-candidate-discount-approval
   (close)="closeModal('discount_approval', $event)"
   (confirmed)="confirmed($event)"
-  [candidateId]="candidateId"
-  [confirmation]="true"
-  [isFinalPayment]="true"
+  [discountDetails]="discountDetails"
   [open]="open.discount_approval">
 </skr-admission-candidate-discount-approval>
