@@ -100,6 +100,10 @@ export class AdmissionService {
     return this.apiService.get(this.service, `/v1/candidates/${candidateId}`);
   }
 
+  candidateDiscountDetails(candidateId: number): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, `/v1/candidates/${candidateId}/discounts`);
+  }
+
   candidateMe(): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, '/v1/candidates/me');
   }
@@ -200,6 +204,10 @@ export class AdmissionService {
 
   confirmPayment(candidateId: number, data: any): Observable<ApiModel<any>> {
     return this.apiService.patch(this.service, `/v1/candidates/${candidateId}/payment`, data);
+  }
+
+  confirmDiscount(candidateId: number, data: any): Observable<ApiModel<any>> {
+    return this.apiService.patch(this.service, `/v1/candidates/${candidateId}/discount/approval`, data);
   }
 
   resendEmail(candidateId: number, data: any): Observable<ApiModel<any>> {
