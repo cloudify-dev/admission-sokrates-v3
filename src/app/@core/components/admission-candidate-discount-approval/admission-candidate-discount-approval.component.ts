@@ -104,7 +104,7 @@ export class AdmissionCandidateDiscountApprovalComponent implements OnInit, OnCh
             for (const discountId of this.candidateDiscounts) {
               const index = this.items.findIndex(item => +item.discount_id === +discountId.discount_id);
               if (index !== -1) {
-                discountId.discount_name = this.items[index].discount_name
+                discountId.discount_name = this.items[index].discount_name;
               }
             }
           } else {
@@ -134,7 +134,7 @@ export class AdmissionCandidateDiscountApprovalComponent implements OnInit, OnCh
         .subscribe(res => {
           if (res.status) {
             this.candidateDiscounts = res.data;
-            this.getMasterDiscount()
+            this.getMasterDiscount();
           } else {
             this.loading.discountIds = false;
             this.toastr.danger(res.message, code.error.error);

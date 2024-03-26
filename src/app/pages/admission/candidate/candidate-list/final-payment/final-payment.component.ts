@@ -272,7 +272,7 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
       this.open.payment_detail = !this.open.payment_detail;
     } else if (tag === 'discount_approval') {
       this.open.discount_approval = !this.open.payment_detail;
-      this.discountDetails = row
+      this.discountDetails = row;
     }
   }
 
