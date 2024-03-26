@@ -69,6 +69,7 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
   open = {
     export_excel: false,
     payment_detail: false,
+    discount_approval: false,
   };
 
   rows: Array<any> = [];
@@ -268,6 +269,9 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
     } else if (tag === 'payment_detail') {
       this.candidateId = candidateId;
       this.open.payment_detail = !this.open.payment_detail;
+    } else if (tag === 'discount_approval') {
+      this.candidateId = candidateId;
+      this.open.discount_approval = !this.open.payment_detail;
     }
   }
 
@@ -276,6 +280,8 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
       this.open.export_excel = !item;
     } else if (tag === 'payment_detail') {
       this.open.payment_detail = !item;
+    } else if (tag === 'discount_approval') {
+      this.open.discount_approval = !item;
     }
   }
 
