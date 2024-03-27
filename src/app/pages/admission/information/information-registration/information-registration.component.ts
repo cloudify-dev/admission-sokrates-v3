@@ -1,7 +1,7 @@
-import {Component, OnInit, ChangeDetectionStrategy, Input, OnChanges, SimpleChanges} from '@angular/core';
-import {ActivatedRoute, Router} from '@angular/router';
-import {NbTabsetComponent} from '@nebular/theme';
-import {dynamicSortMultiple} from '../../../../@core/utils/sort';
+import { Component, OnInit, ChangeDetectionStrategy, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { NbTabsetComponent } from '@nebular/theme';
+import { dynamicSortMultiple } from '../../../../@core/utils/sort';
 
 @Component({
   selector: 'skr-information-registration',
@@ -55,10 +55,13 @@ export class InformationRegistrationComponent implements OnInit, OnChanges {
 
     this.nextStep = this.candidate.steps[index + 1] !== undefined ? this.candidate.steps[index + 1] : null;
 
-    if (this.candidate.steps[index] && this.candidate.steps[index].disable) {
-      this.tabset.selectTab(this.tabset.tabs.get(0));
-      // window.location.reload();
-    }
+    // kalau step registrasi ternyata kedisable, set defaultnya ke tab profile.
+    // saat ini dikomen dulu karena ada validasi batch yang punya registration payment di step 1
+    // dikomen khusus untuk registration dan registration_payment
+    // if (this.candidate.steps[index] && this.candidate.steps[index].disable) {
+    //   this.tabset.selectTab(this.tabset.tabs.get(0));
+    //   // window.location.reload();
+    // }
   }
 
   onClickNextStep(): void {
@@ -66,4 +69,11 @@ export class InformationRegistrationComponent implements OnInit, OnChanges {
     this.tabset.selectTab(tab);
   }
 
+  onClickRegistrationPage() {
+    if (this.candidate.status.current_status === 'registration_unfilled') {
+      setTimeout(() => {
+        this.router.navigate(['../registration'], { relativeTo: this.route });
+      });
+    }
+  }
 }

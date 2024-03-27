@@ -7,14 +7,14 @@ import {
   OnChanges,
   SimpleChanges, ViewChild,
 } from '@angular/core';
-import {ActivatedRoute, Router} from '@angular/router';
-import {FormControl, FormGroup, Validators} from '@angular/forms';
-import {NbToastRef, NbToastrService} from '@nebular/theme';
+import { ActivatedRoute, Router } from '@angular/router';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { NbToastRef, NbToastrService } from '@nebular/theme';
 import { FileService } from '../../../../@core/utils/file.service';
-import {AdmissionService} from '../../../../@core/api/admission.service';
+import { AdmissionService } from '../../../../@core/api/admission.service';
 import { code } from '../../../../@core/data/code';
-import {DomSanitizer} from '@angular/platform-browser';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import { DomSanitizer } from '@angular/platform-browser';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'skr-information-registration-payment',
@@ -67,24 +67,28 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private modal: NgbModal,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
-    this.initForm();
+    // kalau load registration_payment pertama kali, code ini bikin formnya lagi, jadinya hasilnya itu semuanya null. sekarang dicomment aja dulu biar tau kalau ini bikin ngebug
+    // this.initForm();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (!this.candidate) {
       return;
     }
+
     if (
       changes.candidate
       || changes.currentStep
       || this.candidate
     ) {
+      // cukup dari sini aja bikin formnya lagi
       this.initForm();
 
-      this.form.controls['batch_registration_payment_amount'].setValue(this.candidate.candidate.batch_registration_payment_amount);
+      this.form.controls['batch_registration_payment_amount'].setValue(this.candidate.candidate.
+        batch_registration_payment_amount);
       this.form.controls['registration_payment_amount'].setValue(this.candidate.candidate.batch_registration_payment_amount);
       this.form.controls['batch_registration_payment_date'].setValue(this.candidate.candidate.batch_registration_payment_date);
 
@@ -97,7 +101,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     this.candidateId = this.candidate.candidate.candidate_id;
     const currentStep = this.candidate.steps.findIndex(i => i.step_name === 'Registration Payment');
     if (this.candidate.steps[currentStep] !== undefined && this.candidate.steps[currentStep].disable) {
-      this.router.navigate(['./'], {relativeTo: this.route});
+      this.router.navigate(['./'], { relativeTo: this.route });
     } else {
       if (this.currentStep === 'Registration Payment') {
         this.getRegistrationPayment();
@@ -112,7 +116,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
 
       payment_id: new FormControl(null),
       registration_payment_method: new FormControl(null, Validators.required),
-      registration_payment_amount: new FormControl({value: null, disabled: true}, Validators.required),
+      registration_payment_amount: new FormControl({ value: null, disabled: true }, Validators.required),
       registration_payment_date: new FormControl(null, Validators.required),
       registration_payment_notes: new FormControl(null),
       // BANK TRANSFER
@@ -209,7 +213,9 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
       registration_payment_holder_name: this.data ? this.data.registration_payment_holder_name : null,
       registration_payment_account_number: this.data ? this.data.registration_payment_account_number : null,
     });
+
     this.safeURL = this.form.value.registration_payment_slip;
+
     if (this.candidate.status.current_status === 'payment_registration_confirmation_waiting' || this.status === true) {
       this.form.controls['registration_payment_method'].disable();
       this.form.controls['registration_payment_name'].disable();

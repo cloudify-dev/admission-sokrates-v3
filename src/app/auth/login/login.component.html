@@ -498,7 +498,7 @@
                             </ng-container>
                           </div>
 
-                          <div class="col-12 form-control-group mt-2">
+                          <!-- <div class="col-12 form-control-group mt-2">
                             <skr-select-school-level-relation-authless-v2
                               (schoolLevelRelationChanged)="onChangeSchoolLevelAndLocation($event)"
                               [schoolLevelId]="formRegister.get('enroll_school_level_id').value"
@@ -523,65 +523,63 @@
                               [tenantUuid]="this.hostname.tenant_uuid"
                             >
                             </skr-select-batch-authless>
+                          </div> -->
+
+                          <div class="col-12 form-control-group mt-2">
+                            <input
+                              formControlName="total_child"
+                              fullWidth
+                              nbInput
+                              placeholder="Input Total Child"
+                              shape="rectangle"
+                              type="number"
+                            />
+
+                            <ng-container
+                              *ngIf="
+                                formRegister.get('total_child').invalid &&
+                                this.formRegister.get('total_child').touched
+                              "
+                            >
+                              <small
+                                *ngIf="formRegister.get('total_child').errors['required']"
+                                class="form-text text-danger"
+                              >
+                                Please input total candidate!
+                              </small>
+
+                              <small
+                                *ngIf="formRegister.get('total_child').errors['min']"
+                                class="form-text text-danger"
+                              >
+                                You have to input minimum of 1 child!
+                              </small>
+
+                              <small
+                                *ngIf="formRegister.get('total_child').errors['max']"
+                                class="form-text text-danger"
+                              >
+                                You can only input up to 5 total children!
+                              </small>
+                            </ng-container>
                           </div>
 
-                          <ng-container *ngIf="isRegistrationPaymentFirstStep">
-                            <div class="col-12 form-control-group mt-2">
-                              <input
-                                formControlName="total_child"
-                                fullWidth
-                                nbInput
-                                placeholder="Input Total Child"
-                                shape="rectangle"
-                                type="number"
-                              />
-
-                              <ng-container
-                                *ngIf="
-                                  formRegister.get('total_child').invalid &&
-                                  this.formRegister.get('total_child').touched
-                                "
-                              >
-                                <small
-                                  *ngIf="formRegister.get('total_child').errors['required']"
-                                  class="form-text text-danger"
-                                >
-                                  Please input total candidate!
-                                </small>
-
-                                <small
-                                  *ngIf="formRegister.get('total_child').errors['min']"
-                                  class="form-text text-danger"
-                                >
-                                  You have to input minimum of 1 child!
-                                </small>
-
-                                <small
-                                  *ngIf="formRegister.get('total_child').errors['max']"
-                                  class="form-text text-danger"
-                                >
-                                  You can only input up to 5 total children!
-                                </small>
-                              </ng-container>
-                            </div>
-
-                            <div class="col-12 form-control-group mt-2">
-                              <button
-                                (click)="onOpenCandidatesPopUp()"
-                                fullWidth
-                                nbButton
-                                nbSpinnerStatus="info"
-                                status="success"
-                                type="button"
-                                [disabled]="
-                                  formRegister.get('total_child').invalid ||
-                                  this.formRegister.get('total_child').value === null
-                                "
-                              >
-                                Add Candidates
-                              </button>
-                            </div>
-                          </ng-container>
+                          <div class="col-12 form-control-group mt-2">
+                            <button
+                              (click)="onOpenCandidatesPopUp()"
+                              fullWidth
+                              nbButton
+                              nbSpinnerStatus="info"
+                              status="success"
+                              type="button"
+                              [disabled]="
+                                formRegister.get('total_child').invalid ||
+                                this.formRegister.get('total_child').value === null
+                              "
+                            >
+                              Add Candidates
+                            </button>
+                          </div>
 
                           <div class="col-12 mt-2">
                             <nb-card

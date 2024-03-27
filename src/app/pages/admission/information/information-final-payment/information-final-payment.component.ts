@@ -221,7 +221,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
               this.data = res.data.last_final_payment;
               this.isDisabled = true;
             } else {
-              // kalau ngga ada dua2nya dibuat null dulu eisting data final paymentnya dan disablenya dibikin false
+              // kalau ngga ada dua2nya dibuat null dulu existing data final paymentnya dan disablenya dibikin false
               this.data = null;
               this.isDisabled = false;
             }

@@ -3,84 +3,70 @@
   <nb-card-body>
     <div class="row">
       <div class="col-md-12">
-        <button (click)="onDownLoad()"
-                [nbSpinner]="loading.download"
-                nbButton status="success">{{ 'Download Profile' | translate }}</button>
+        <button (click)="onDownLoad()" [nbSpinner]="loading.download" nbButton status="success">
+          {{ 'Download Profile' | translate }}
+        </button>
       </div>
     </div>
     <div class="row my-3">
       <div class="col-md-6">
         <div class="row">
           <div class="col-md-4">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Student Name
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Student Name </label>
           </div>
           <div class="col-md-8">
-            <p class="font-weight-bold">{{candidate ? candidate.candidate.candidate_name : '-'}}</p>
+            <p class="font-weight-bold">{{ candidate ? candidate.candidate.candidate_name : '-' }}</p>
           </div>
         </div>
         <div class="row">
           <div class="col-md-4">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Form Number
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Form Number </label>
           </div>
           <div class="col-md-8">
-            <p class="font-weight-bold">{{candidate ? candidate.candidate.form_number : '-'}}</p>
+            <p class="font-weight-bold">{{ candidate ? candidate.candidate.form_number : '-' }}</p>
           </div>
         </div>
         <div class="row">
           <div class="col-md-4">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Enrollment Status
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Enrollment Status </label>
           </div>
           <div class="col-md-8">
-            <p class="font-weight-bold">{{candidate ? candidate.candidate.enrollment_status : '-'}}</p>
+            <p class="font-weight-bold">{{ candidate ? candidate.candidate.enrollment_status : '-' }}</p>
           </div>
         </div>
       </div>
       <div class="col-md-6">
         <div class="row">
           <div class="col-md-4">
-            <label class="mb-0 mb-md-3 text-secondary">
-              School Level
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> School Level </label>
           </div>
           <div class="col-md-8">
-            <p class="font-weight-bold">{{candidate? candidate.candidate.school_level_name : '-'}}</p>
+            <p class="font-weight-bold">{{ candidate ? candidate.candidate.school_level_name : '-' }}</p>
           </div>
         </div>
         <div class="row">
           <div class="col-md-4">
-            <label class="mb-0 mb-md-3 text-secondary">
-              Year Level
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> Year Level </label>
           </div>
           <div class="col-md-8">
-            <p class="font-weight-bold">{{candidate ? candidate.candidate.year_level_name : '-'}}</p>
+            <p class="font-weight-bold">{{ candidate ? candidate.candidate.year_level_name : '-' }}</p>
           </div>
         </div>
         <div class="row">
           <div class="col-md-4">
-            <label class="mb-0 mb-md-3 text-secondary">
-              School Destination
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> School Destination </label>
           </div>
           <div class="col-md-8">
-            <p class="font-weight-bold mb-lg-n1">{{candidate ? candidate.candidate.school_location_name : '-'}}</p>
-            <small>{{candidate ? candidate.candidate.school_address : '-'}}</small>
+            <p class="font-weight-bold mb-lg-n1">{{ candidate ? candidate.candidate.school_location_name : '-' }}</p>
+            <small>{{ candidate ? candidate.candidate.school_address : '-' }}</small>
           </div>
         </div>
         <div class="row mt-2">
           <div class="col-md-4">
-            <label class="mb-0 mb-md-3 text-secondary">
-              School Origin
-            </label>
+            <label class="mb-0 mb-md-3 text-secondary"> School Origin </label>
           </div>
           <div class="col-md-8">
-            <p class="font-weight-bold">{{candidate ? candidate.candidate.origin_school : '-'}}</p>
+            <p class="font-weight-bold">{{ candidate ? candidate.candidate.origin_school : '-' }}</p>
           </div>
         </div>
       </div>
@@ -89,27 +75,28 @@
       <div class="col-md-12">
         <nb-tabset fullWidth>
           <nb-tab tabId="1" tabTitle="Student Profile">
-            <skr-information-profile-student
-              [candidate]="candidate ? candidate.candidate : null">
+            <skr-information-profile-student [candidate]="candidate ? candidate.candidate : null">
             </skr-information-profile-student>
           </nb-tab>
           <nb-tab tabId="2" tabTitle="Parent Profile">
             <skr-information-profile-parent
               [candidate]="candidate ? candidate.candidate : null"
-              [parents]="candidate ? candidate.parents : null">
+              [parents]="candidate ? candidate.parents : null"
+            >
             </skr-information-profile-parent>
           </nb-tab>
-          <nb-tab tabId="3" tabTitle="Siblings">
-            <skr-information-profile-siblings
-              [candidate]="candidate ? candidate.candidate : null"
-              [siblings]="candidate ? candidate.siblings : []">
-            </skr-information-profile-siblings>
-          </nb-tab>
-          <nb-tab tabId="4" tabTitle="Achievement & Scholarship">
+          <!-- <nb-tab tabId="3" tabTitle="Siblings">
+          <skr-information-profile-siblings
+            [candidate]="candidate ? candidate.candidate : null"
+            [siblings]="candidate ? candidate.siblings : []">
+          </skr-information-profile-siblings>
+        </nb-tab> -->
+          <nb-tab tabId="3" tabTitle="Achievement & Scholarship">
             <skr-information-profile-achievement
               [achievements]="candidate ? candidate.achievements : []"
               [candidate]="candidate ? candidate.candidate : null"
-              [scholarships]="candidate ? candidate.scholarships : []">
+              [scholarships]="candidate ? candidate.scholarships : []"
+            >
             </skr-information-profile-achievement>
           </nb-tab>
         </nb-tabset>
@@ -117,4 +104,3 @@
     </div>
   </nb-card-body>
 </nb-card>
-

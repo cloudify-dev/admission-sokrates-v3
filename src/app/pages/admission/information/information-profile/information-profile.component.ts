@@ -4,11 +4,12 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef, Input,
 } from '@angular/core';
-import {ActivatedRoute, Router} from '@angular/router';
-import {NbMenuService, NbToastrService} from '@nebular/theme';
-import {saveAs} from 'file-saver';
-import {AdmissionService} from '../../../../@core/api/admission.service';
-import {code} from '../../../../@core/data/code';
+import { ActivatedRoute, Router } from '@angular/router';
+import { NbMenuService, NbToastrService } from '@nebular/theme';
+import { saveAs } from 'file-saver';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { code } from '../../../../@core/data/code';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'skr-information-profile',
@@ -65,4 +66,11 @@ export class InformationProfileComponent implements OnInit {
         });
   }
 
+  onClickRegistrationPage() {
+    if (this.candidate.status.current_status === 'registration_unfilled') {
+      setTimeout(() => {
+        this.router.navigate(['../registration'], { relativeTo: this.route });
+      });
+    }
+  }
 }

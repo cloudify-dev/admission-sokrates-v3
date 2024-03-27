@@ -42,7 +42,13 @@
                 </skr-information-profile>
               </nb-tab>
 
-              <nb-tab [disabled]="tabs[1].disabled" [tabIcon]="tabs[1].icon" [tabTitle]="tabs[1].title" responsive>
+              <nb-tab
+                [disabled]="tabs[1].disabled"
+                [tabIcon]="tabs[1].icon"
+                [tabTitle]="tabs[1].title"
+                responsive
+                [active]="candidate.status.current_status === 'registration_unfilled'"
+              >
                 <skr-information-registration
                   [candidate]="candidate"
                   [currentStep]="currentStep"
@@ -51,7 +57,16 @@
                 </skr-information-registration>
               </nb-tab>
 
-              <nb-tab [disabled]="tabs[2].disabled" [tabIcon]="tabs[2].icon" [tabTitle]="tabs[2].title" responsive>
+              <nb-tab
+                [disabled]="tabs[2].disabled"
+                [tabIcon]="tabs[2].icon"
+                [tabTitle]="tabs[2].title"
+                responsive
+                [active]="
+                  candidate.status.current_status === 'payment_registration_waiting' ||
+                  candidate.status.current_status === 'payment_registration_confirmation_waiting'
+                "
+              >
                 <skr-information-registration-payment [candidate]="candidate" [currentStep]="currentStep">
                 </skr-information-registration-payment>
               </nb-tab>
@@ -109,11 +124,25 @@
           </nb-tab>
 
           <nb-tab [disabled]="tabs[1].disabled" [tabIcon]="tabs[1].icon" [tabTitle]="tabs[1].title" responsive>
-            <skr-information-registration [candidate]="candidate" [currentStep]="currentStep" [tabset]="tabset">
+            <skr-information-registration
+              [candidate]="candidate"
+              [currentStep]="currentStep"
+              [tabset]="tabset"
+              [active]="candidate.status.current_status === 'registration_unfilled'"
+            >
             </skr-information-registration>
           </nb-tab>
 
-          <nb-tab [disabled]="tabs[2].disabled" [tabIcon]="tabs[2].icon" [tabTitle]="tabs[2].title" responsive>
+          <nb-tab
+            [disabled]="tabs[2].disabled"
+            [tabIcon]="tabs[2].icon"
+            [tabTitle]="tabs[2].title"
+            responsive
+            [active]="
+              candidate.status.current_status === 'payment_registration_waiting' ||
+              candidate.status.current_status === 'payment_registration_confirmation_waiting'
+            "
+          >
             <skr-information-registration-payment [candidate]="candidate" [currentStep]="currentStep">
             </skr-information-registration-payment>
           </nb-tab>
