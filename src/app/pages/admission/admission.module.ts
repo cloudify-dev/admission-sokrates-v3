@@ -24,7 +24,9 @@ import { AcademicYearModule } from '../../@theme/components/select-options/acade
 import { AcademicYearCurrentModule } from '../../@theme/components/select-options/academic-year-current/academic-year-current.module';
 import { SchoolLevelAndLocationFilteredModule } from '../../@theme/components/select-options/school-level-and-location-filtered/school-level-and-location-filtered.module';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
+import {
+    CKEditorModule,
+} from '@ckeditor/ckeditor5-angular';
 import { BatchEditComponent } from './batch/batch-edit/batch-edit.component';
 import { CandidateComponent } from './candidate/candidate.component';
 import { CandidateListComponent } from './candidate/candidate-list/candidate-list.component';
@@ -83,68 +85,69 @@ import { AdmissionService } from '../../@core/api/admission.service';
 import { AttendanceService } from '../../@core/api/attendance.service';
 import { AdmissionFeeTransactionComponent } from './admission-fee-transaction/admission-fee-transaction.component';
 import { AdmissionFeeTransactionListComponent } from './admission-fee-transaction/admission-fee-transaction-list/admission-fee-transaction-list.component';
-import { AdmissionCandidateExportExcelModule } from '../../@core/components/admission-candidate-export-excel/admission-candidate-export-excel.module';
-import { AdmissionCandidateGenerateNisModule } from '../../@core/components/admission-candidate-generate-nis/admission-candidate-generate-nis.module';
+import {
+    AdmissionCandidateExportExcelModule,
+} from '../../@core/components/admission-candidate-export-excel/admission-candidate-export-excel.module';
+import {
+    AdmissionCandidateGenerateNisModule,
+} from '../../@core/components/admission-candidate-generate-nis/admission-candidate-generate-nis.module';
 import { QrCodeModule } from 'ng-qrcode';
 import { LOAD_WASM, NgxScannerQrcodeModule } from 'ngx-scanner-qrcode';
 import { CandidateReportComponent } from './candidate-report/candidate-report.component';
 import { CandidateReportListComponent } from './candidate-report/candidate-report-list/candidate-report-list.component';
 import { InternalParentComponent } from './internal-parent/internal-parent.component';
-import { AdmissionCandidatePaymentDetailModule } from '../../@core/components/admission-candidate-payment-detail/admission-candidate-payment-detail.module';
-import { SelectSchoolLevelRelationAuthlessModule } from '../../@core/components/select-school-level-relation-authless/select-school-level-relation-authless.module';
+import {
+    AdmissionCandidatePaymentDetailModule,
+} from '../../@core/components/admission-candidate-payment-detail/admission-candidate-payment-detail.module';
+import {
+    SelectSchoolLevelRelationAuthlessModule,
+} from '../../@core/components/select-school-level-relation-authless/select-school-level-relation-authless.module';
 import { ThemeModule } from '../../@theme/theme.module';
 import { PaymentCategoryService } from '../../@core/api/payment-category.service';
 import { SelectMasterDiscountModule } from '../../@core/components/select-master-discount/select-master-discount.module';
 import { AdmissionCandidateDiscountApprovalModule } from '../../@core/components/admission-candidate-discount-approval/admission-candidate-discount-approval.module';
-import { FinanceService } from '../../@core/api/finance.service';
 
 LOAD_WASM().subscribe();
 
 @NgModule({
     declarations: [
         AdmissionComponent,
-        AdmissionFeeTransactionComponent,
-        AdmissionFeeTransactionListComponent,
-        AdmissionReportComponent,
-        AdmissionReportListComponent,
-        AllCandidateComponent,
-        BatchAddComponent,
         BatchComponent,
-        BatchEditComponent,
         BatchListComponent,
-        CanceledComponent,
-        CandidateAddExternalComponent,
-        CandidateAddInternalComponent,
+        BatchAddComponent,
+        BatchEditComponent,
         CandidateComponent,
         CandidateListComponent,
-        CandidateReportComponent,
-        CandidateReportListComponent,
-        CompletedComponent,
-        FatherParentFormComponent,
-        FinalPaymentComponent,
-        GuardianParentFormComponent,
-        InternalParentComponent,
-        MotherParentFormComponent,
-        ParentProfileFormComponent,
+        AllCandidateComponent,
         RegistrationComponent,
         RegistrationPaymentComponent,
-        SiblingProfileFormComponent,
+        TestScheduleComponent,
+        TestResultComponent,
+        FinalPaymentComponent,
+        CompletedComponent,
+        CanceledComponent,
+        CandidateAddInternalComponent,
+        CandidateAddExternalComponent,
+        ParentProfileFormComponent,
         StudentProfileFormComponent,
+        SiblingProfileFormComponent,
+        FatherParentFormComponent,
+        MotherParentFormComponent,
+        GuardianParentFormComponent,
+        TestCriteriaComponent,
+        TestCriteriaListComponent,
+        TestCriteriaAddComponent,
+        TestCriteriaEditComponent,
+        TestCriteriaAddFromExistingComponent,
+        TestScheduleMenuComponent,
+        TestScheduleMenuListComponent,
+        TestScheduleMenuAddComponent,
+        TestScheduleMenuEditComponent,
         TestAttendanceComponent,
         TestAttendanceListComponent,
         TestAttendanceQrcodeComponent,
-        TestCriteriaAddComponent,
-        TestCriteriaAddFromExistingComponent,
-        TestCriteriaComponent,
-        TestCriteriaEditComponent,
-        TestCriteriaListComponent,
-        TestResultComponent,
-        TestScheduleComponent,
-        TestScheduleMenuAddComponent,
-        TestScheduleMenuComponent,
-        TestScheduleMenuEditComponent,
-        TestScheduleMenuListComponent,
         TestScoreComponent,
+        TestScoreListComponent,
         TestScoreInputComponent,
         AdmissionReportComponent,
         AdmissionReportListComponent,
@@ -154,70 +157,73 @@ LOAD_WASM().subscribe();
         CandidateReportListComponent,
         InternalParentComponent,
     ],
+    providers: [
+        FileService,
+        CkeditorService,
+        AdmissionService,
+        AttendanceService,
+        PaymentCategoryService,
+    ],
     imports: [
         CommonModule,
         AdmissionRoutingModule,
-        AlertIntroduceSokratesNextModule,
-        CKEditorModule,
-        CKEditorModule,
-        CommonModule,
-        DirectiveModule,
-        DropzoneModule,
-        FormsModule,
-        NationalityModule,
-        NbAlertModule,
-        NbButtonModule,
+        ReactiveFormsModule,
         NbCardModule,
+        NbSearchModule,
+        NbFormFieldModule,
+        NbIconModule,
+        NbButtonModule,
+        NbInputModule,
+        NgxDatatableModule,
+        NbSpinnerModule,
+        TranslateModule,
+        SweetAlert2Module,
+        AcademicYearModule,
+        AcademicYearCurrentModule,
+        SchoolLevelAndLocationFilteredModule,
+        NbDatepickerModule,
+        NbTimepickerModule,
+        NgSelectModule,
+        CKEditorModule,
         NbCheckboxModule,
+        NbAlertModule,
+        NbTabsetModule,
+        DirectiveModule,
         NbContextMenuModule,
+        SchoolLocationModule,
+        AlertIntroduceSokratesNextModule,
+        NbStepperModule,
+        NbRadioModule,
+        FormsModule,
+        NgApexchartsModule,
+        DropzoneModule,
         NbDateFnsDateModule.forChild({
             parseOptions: { useAdditionalWeekYearTokens: true, useAdditionalDayOfYearTokens: true },
             formatOptions: { useAdditionalWeekYearTokens: true, useAdditionalDayOfYearTokens: true },
         }),
-        NbDatepickerModule,
-        NbFormFieldModule,
-        NbIconModule,
-        NbInputModule,
-        NbRadioModule,
-        NbSearchModule,
-        NbSpinnerModule,
-        NbStepperModule,
-        NbTabsetModule,
-        NbTimepickerModule,
-        NbToggleModule,
-        NgApexchartsModule,
-        NgSelectModule,
-        NgxDatatableModule,
-        NgxDropzoneModule,
-        NgxScannerQrcodeModule,
-        ProgressBarModule,
-        QrCodeModule,
-        ReactiveFormsModule,
-        ReligionModule,
-        RoomModule,
-        SchoolLevelAndLocationFilteredModule,
         SchoolLevelRelationModule,
-        SchoolLocationModule,
-        SelectAssessmentModule,
-        SelectBatchModule,
-        SelectCriteriaModule,
-        SelectSchoolLevelRelationAuthlessModule,
-        StudentDataModule,
-        SweetAlert2Module,
-        ThemeModule,
-        TranslateModule,
         YearLevelFilteredModule,
         YearLevelModule,
+        SelectBatchModule,
+        SelectCriteriaModule,
+        StudentDataModule,
+        NationalityModule,
+        ReligionModule,
+        RoomModule,
+        SelectAssessmentModule,
+        CKEditorModule,
+        NgxDropzoneModule,
+        ProgressBarModule,
+        AdmissionCandidateExportExcelModule,
+        NbToggleModule,
+        AdmissionCandidateGenerateNisModule,
+        QrCodeModule,
+        NgxScannerQrcodeModule,
+        AdmissionCandidatePaymentDetailModule,
+        SelectSchoolLevelRelationAuthlessModule,
+        ThemeModule,
         SelectMasterDiscountModule,
-    ],
-    providers: [
-        AdmissionService,
-        AttendanceService,
-        CkeditorService,
-        FileService,
-        FinanceService,
-        PaymentCategoryService,
+        AdmissionCandidateDiscountApprovalModule,
     ],
 })
-export class AdmissionModule {
-}
+export class AdmissionModule { }

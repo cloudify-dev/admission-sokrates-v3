@@ -176,15 +176,15 @@
           {{'other.menu_admission.candidate.list.registration_payment.payment_detail' | translate}}
         </button>
       </div>
-      <div *ngIf="row.discount_id.length > 0">
+      <div div *ngIf="row?.need_discount_validation === true">
         <button
-            (click)="openModal('discount_approval', row.candidate_id, row)"
-            *ngIf="row?.discount_id.length > 0"
+            (click)="openModal('discount_approval', row.candidate_id)"
+            *ngIf="row?.need_discount_validation === true"
             class="mr-2"
             nbButton
             size="small"
             status="info">
-            {{this.open.discount_approval | json}}
+            Approval Discount
         </button>
         </div>
     </ng-template>
@@ -220,7 +220,6 @@
 
 <skr-admission-candidate-discount-approval
   (close)="closeModal('discount_approval', $event)"
-  (confirmed)="confirmed($event)"
-  [discountDetails]="discountDetails"
+  [candidateId]="candidateId"
   [open]="open.discount_approval">
 </skr-admission-candidate-discount-approval>

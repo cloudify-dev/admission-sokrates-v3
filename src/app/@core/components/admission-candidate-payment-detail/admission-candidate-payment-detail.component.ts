@@ -66,20 +66,21 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.open || changes.candidateId) {
-
-      if (!this.candidateId) {
-        return;
+      if (this.open === true)  {
+        if (!this.candidateId) {
+          return;
+        }
+  
+        this.items.final_payment = [];
+        this.items.registration_payment = [];
+        this.items.total_final_payment = 0;
+        this.items.total_remaining = 0;
+        this.items.fee_relation = [];
+  
+        this.getPaymentDetail(this.candidateId);
+  
+        this.initModal();
       }
-
-      this.items.final_payment = [];
-      this.items.registration_payment = [];
-      this.items.total_final_payment = 0;
-      this.items.total_remaining = 0;
-      this.items.fee_relation = [];
-
-      this.getPaymentDetail(this.candidateId);
-
-      this.initModal();
     }
   }
 

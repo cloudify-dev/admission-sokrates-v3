@@ -25,10 +25,9 @@ export class AdmissionCandidateDiscountApprovalComponent implements OnInit, OnCh
   @ViewChild('modalDiscount') modalDiscount;
 
   @Input() open = false;
-  @Input() discountDetails = null;
+  @Input() candidateId = null;
 
   @Output() close = new EventEmitter();
-  @Output() confirmed = new EventEmitter();
 
   subscription = {
     confirmation: null,
@@ -44,6 +43,7 @@ export class AdmissionCandidateDiscountApprovalComponent implements OnInit, OnCh
 
   items: any;
   candidateDiscounts: any;
+  discountProof: any;
 
   modalRef;
 
@@ -61,10 +61,6 @@ export class AdmissionCandidateDiscountApprovalComponent implements OnInit, OnCh
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.open) {
       if (this.open === true) {
-        if (!this.discountDetails) {
-          return;
-        }
-
         this.candidateDiscounts = [];
         this.getCandidatesDiscounts();
 
@@ -80,7 +76,7 @@ export class AdmissionCandidateDiscountApprovalComponent implements OnInit, OnCh
 
   initModal(): void {
     this.modalRef = this.modal.open(this.modalDiscount, {
-      size: 'xl',
+      size: 'lg',
       centered: true,
       backdrop: 'static',
       keyboard: false,
@@ -101,7 +97,7 @@ export class AdmissionCandidateDiscountApprovalComponent implements OnInit, OnCh
         .subscribe(res => {
           if (res.status) {
             this.items = res.data;
-            for (const discountId of this.candidateDiscounts) {
+            for (const discountId of this.candidateDiscounts.discount_id) {
               const index = this.items.findIndex(item => +item.discount_id === +discountId.discount_id);
               if (index !== -1) {
                 discountId.discount_name = this.items[index].discount_name;
@@ -130,10 +126,11 @@ export class AdmissionCandidateDiscountApprovalComponent implements OnInit, OnCh
     this.subscription.discountIds =
       this
         .admissionService
-        .candidateDiscountDetails(this.discountDetails.candidate_id)
+        .candidateDiscountDetails(this.candidateId)
         .subscribe(res => {
           if (res.status) {
             this.candidateDiscounts = res.data;
+            this.discountProof = this.candidateDiscounts.discount_proof
             this.getMasterDiscount();
           } else {
             this.loading.discountIds = false;
@@ -157,14 +154,18 @@ export class AdmissionCandidateDiscountApprovalComponent implements OnInit, OnCh
       this
         .admissionService
         .confirmDiscount(
-          this.discountDetails.candidate_id, {
+          this.candidateId, 
+          {
           discount_id: data.discount_id,
           approval: confirm,
-        })
+          }
+        )
         .subscribe(res => {
           if (res.status) {
-            this.toastr.success(code.success.data_saved, code.success.success);
+            this.discountProof = null;
+            this.candidateDiscounts = null;
             this.getCandidatesDiscounts();
+            this.toastr.success(code.success.data_saved, code.success.success);
           } else {
             this.toastr.danger(res.message, code.error.error);
           }

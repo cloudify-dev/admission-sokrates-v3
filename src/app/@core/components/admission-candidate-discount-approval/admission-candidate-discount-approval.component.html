@@ -4,7 +4,7 @@
       <h5 class="modal-title">
         {{ 'other.menu_admission.candidate.list.registration_payment.payment_detail' | translate }} AKLSDJAKLS
       </h5>
-      <button (click)="d('dismiss')" aria-label="Close" class="close" type="button">
+      <button (click)="closeModal()" aria-label="Close" class="close" type="button">
         <span aria-hidden="true">&times;</span>
       </button>
     </div>
@@ -28,7 +28,7 @@
                     </tr>
                   </thead>
                   <tbody class="text-center">
-                    <tr *ngFor="let item of candidateDiscounts">
+                    <tr *ngFor="let item of candidateDiscounts.discount_id">
                       <td>
                         {{ item.discount_name }}
                       </td>
@@ -66,12 +66,12 @@
           </div>
         </ng-container>
         <!--      FINAL PAYMENT-->
-        <div class="row">
+        <div class="row" *ngIf="discountProof && !this.loading.discountIds">
           <div class="col-md-12 align-items-center">
             <div class="text-center">
               <img
                 class="media-object"
-                [src]="discountDetails.discount_proof.discount_proof"
+                [src]="discountProof"
                 style="object-fit: cover; width: 90%; object-position: center"
               />
             </div>

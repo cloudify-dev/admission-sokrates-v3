@@ -118,6 +118,7 @@ export class InformationProfileStudentEditComponent implements OnInit {
   files = null;
 
   heading = null;
+  tempFileStorage = null;
 
   constructor(
     private router: Router,
@@ -297,7 +298,7 @@ export class InformationProfileStudentEditComponent implements OnInit {
       discount_id: this.student.discount_id,
       discount_proof: this.student.discount_proof,
     });
-    if (this.student.discount_proof) {
+    if (this.student.discount_proof.discount_proof) {
       this.discountProofExist = true;
     }
     this.studentForm.controls['email'].markAsTouched();
@@ -320,6 +321,7 @@ export class InformationProfileStudentEditComponent implements OnInit {
     this.loading.upload = true;
 
     if (this.studentForm.get('discount_proof').value && !this.discountProofExist) {
+      this.tempFileStorage = this.studentForm.get('discount_proof').value;
       const temp = [];
       temp.push(this.studentForm.get('discount_proof').value);
       const s3path = await loopingCompressImage(temp, this.fileService, this.toastr, this.heading, 'discount-proof');
@@ -343,6 +345,9 @@ export class InformationProfileStudentEditComponent implements OnInit {
             this.toastr.success(code.success.data_updated, code.success.success);
             this.onCancel();
           } else {
+            if (this.tempFileStorage) {
+              this.studentForm.get('discount_proof').setValue(this.tempFileStorage);
+            }
             this.toastr.danger(res.message, code.error.error);
           }
           this.loading.save = false;
