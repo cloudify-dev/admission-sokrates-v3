@@ -137,6 +137,8 @@
             </div>
           </div>
 
+          <pre>{{this.studentForm.get('discount_proof').value | json }}</pre>
+
           <div class="row mt-1">
             <div class="col">
               <div class="text-uppercase">
@@ -148,13 +150,11 @@
                   Upload Bukti
                 </label>
               </div>
-
               <div *ngIf="discountProofExist">
                 <button nbButton status="danger" (click)="previewExistingFile()" class="mx-1">Cancel</button>
                 <button nbButton status="success" (click)="deleteDiscountProof()" class="mx-1" type="submit">Delete</button>
               </div>
               <div *ngIf="!discountProofExist">
-                <pre>{{this.studentForm.get('discount_proof').value | json}}</pre>
                 <input (change)="onFileChange($event)" [disabled]="!this.studentForm.get('discount_id').value" fullWidth nbInput type="file">
                 <br>
                 <span class="font-weight-bold">*Maximum File Size: 5MB</span>

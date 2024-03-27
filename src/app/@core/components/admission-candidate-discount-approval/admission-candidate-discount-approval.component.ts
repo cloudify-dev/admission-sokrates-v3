@@ -130,7 +130,7 @@ export class AdmissionCandidateDiscountApprovalComponent implements OnInit, OnCh
         .subscribe(res => {
           if (res.status) {
             this.candidateDiscounts = res.data;
-            this.discountProof = this.candidateDiscounts.discount_proof
+            this.discountProof = this.candidateDiscounts.discount_proof;
             this.getMasterDiscount();
           } else {
             this.loading.discountIds = false;
@@ -154,11 +154,11 @@ export class AdmissionCandidateDiscountApprovalComponent implements OnInit, OnCh
       this
         .admissionService
         .confirmDiscount(
-          this.candidateId, 
+          this.candidateId,
           {
-          discount_id: data.discount_id,
-          approval: confirm,
-          }
+            discount_id: data.discount_id,
+            approval: confirm,
+          },
         )
         .subscribe(res => {
           if (res.status) {
