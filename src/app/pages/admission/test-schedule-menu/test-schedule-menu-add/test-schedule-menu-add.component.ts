@@ -344,32 +344,33 @@ export class TestScheduleMenuAddComponent implements OnInit {
     this.onGetScheduleForms().at(index).get('room_id').setValue(item ? +item.room_id : null);
 
     // Mulai cek ke BE apakah quiznya sudah ada atau belum.
+    // Eko 27 Maret 2024 : Disable dulu karena create quiz nya belum beres
 
-    this
-      .admissionService
-      .checkQuiz(index, {
-        ...this.scheduleForm.value,
-        candidates: this.selectedCandidates,
-      })
-      .subscribe(res => {
-        if (res.status) {
-          let quizId = null;
-          let isExist = false;
-          if (res.data !== 'none') {
-            quizId = res.data.quiz_id;
-            isExist = true;
-          }
+    // this
+    //     .admissionService
+    //     .checkQuiz(index, {
+    //       ...this.scheduleForm.value,
+    //       candidates: this.selectedCandidates,
+    //     })
+    //     .subscribe(res => {
+    //       if (res.status) {
+    //         let quizId = null;
+    //         let isExist = false;
+    //         if (res.data !== 'none') {
+    //           quizId = res.data.quiz_id;
+    //           isExist = true;
+    //         }
 
-          this.loading.quizIds[index].isExist = isExist;
-          this.loading.quizIds[index].quizId = quizId;
-        } else {
-          this.toastr.danger(res.message, code.error.error);
-        }
-      }, err => {
-        this.toastr.danger(code.error.internal_server_error, code.error.error);
-        this.loading.quiz[index].save = false;
-        this.ref.detectChanges();
-      });
+    //         this.loading.quizIds[index].isExist = isExist;
+    //         this.loading.quizIds[index].quizId = quizId;
+    //       } else {
+    //         this.toastr.danger(res.message, code.error.error);
+    //       }
+    //     }, err => {
+    //       this.toastr.danger(code.error.internal_server_error, code.error.error);
+    //       this.loading.quiz[index].save = false;
+    //       this.ref.detectChanges();
+    //     });
   }
 
   async onEditQuiz(index: number): Promise<void> {
