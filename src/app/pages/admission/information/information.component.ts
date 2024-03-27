@@ -243,7 +243,9 @@ export class InformationComponent implements OnInit {
 
             // pertama cek dulu apakah batchnya punya registration_payment step 1
             if (this.isRegistrationPaymentFirstStepExist) {
-              // kalau punya dan statusnya ternyata masih waiting for payment registration, berarti usernya belum bayar. karena step registration payment itu nomor 1, maka harus tunggu bayarnya lunas dulu, yang dimana tab profile dan registration harus didisable karena di tab profile blm ada data + blm bisa ke tab registration
+              // kalau punya dan statusnya ternyata masih waiting for payment registration, berarti usernya belum bayar.
+              // karena step registration payment itu nomor 1, maka harus tunggu bayarnya lunas dulu, yang dimana
+              // tab profile dan registration harus didisable karena di tab profile blm ada data + blm bisa ke tab registration
               if (this.candidate.status.current_status === 'payment_registration_waiting' || this.candidate.status.current_status === 'payment_registration_confirmation_waiting') {
                 this.tabs[0].disabled = true;
                 this.tabs[1].disabled = true;
