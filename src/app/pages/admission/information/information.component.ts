@@ -207,8 +207,6 @@ export class InformationComponent implements OnInit {
           if (res.status) {
             this.candidate = res.data;
 
-            console.log('this.candidate uuid', this.candidate);
-
             this.candidateId = this.candidate.candidate.candidate_id;
             this.localStorageService.setItem(this.localStorageName, this.candidateId);
 
@@ -298,8 +296,6 @@ export class InformationComponent implements OnInit {
         .subscribe(res => {
           if (res.status) {
             this.candidate = res.data;
-
-            console.log('this.candidate id', this.candidate);
 
             // kalau ternyata batch step pertamanya itu registration_payment
             // coba cek apakah batchnya punya step registration payment

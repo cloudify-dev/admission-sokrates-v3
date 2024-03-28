@@ -167,7 +167,7 @@ export class ParentProfileRegisterPpdbFormComponent implements OnInit {
     return new Promise<void>((resolve) => {
       this.parentProfileForm.statusChanges.pipe(
         filter(status => status === 'VALID'),
-        take(1)
+        take(1),
       ).subscribe(() => {
         resolve();
       });
