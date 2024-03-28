@@ -69,7 +69,7 @@ export class InformationProfileComponent implements OnInit {
   onClickRegistrationPage() {
     if (this.candidate.status.current_status === 'registration_unfilled') {
       setTimeout(() => {
-        this.router.navigate(['../registration'], { relativeTo: this.route });
+        this.router.navigate(['../registration/ppdb'], { relativeTo: this.route });
       });
     }
   }

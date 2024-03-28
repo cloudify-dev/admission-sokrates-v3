@@ -105,6 +105,13 @@ import {
 import {ThemeModule} from '../../@theme/theme.module';
 import { PaymentCategoryService } from '../../@core/api/payment-category.service';
 import { StoreComponent } from './candidate/candidate-list/store/store.component';
+import { CandidateAddExternalRegisterPpdbComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb.component';
+import { ParentProfileRegisterPpdbFormComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/parent-profile-register-ppdb-form/parent-profile-register-ppdb-form.component';
+import { StudentProfileRegisterPpdbFormComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/student-profile-register-ppdb-form/student-profile-register-ppdb-form.component';
+import { SiblingProfileRegisterPpdbFormComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/sibling-profile-register-ppdb-form/sibling-profile-register-ppdb-form.component';
+import { FatherParentRegisterPpdbFormComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/parent-profile-register-ppdb-form/form-template/father-parent-register-ppdb-form/father-parent-register-ppdb-form.component';
+import { GuardianParentRegisterPpdbFormComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/parent-profile-register-ppdb-form/form-template/guardian-parent-register-ppdb-form/guardian-parent-register-ppdb-form.component';
+import { MotherParentRegisterPpdbFormComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/parent-profile-register-ppdb-form/form-template/mother-parent-register-ppdb-form/mother-parent-register-ppdb-form.component';
 
 LOAD_WASM().subscribe();
 
@@ -127,12 +134,19 @@ LOAD_WASM().subscribe();
     CanceledComponent,
     CandidateAddInternalComponent,
     CandidateAddExternalComponent,
+    CandidateAddExternalRegisterPpdbComponent,
     ParentProfileFormComponent,
+    ParentProfileRegisterPpdbFormComponent,
     StudentProfileFormComponent,
+    StudentProfileRegisterPpdbFormComponent,
     SiblingProfileFormComponent,
+    SiblingProfileRegisterPpdbFormComponent,
     FatherParentFormComponent,
+    FatherParentRegisterPpdbFormComponent,
     MotherParentFormComponent,
+    MotherParentRegisterPpdbFormComponent,
     GuardianParentFormComponent,
+    GuardianParentRegisterPpdbFormComponent,
     TestCriteriaComponent,
     TestCriteriaListComponent,
     TestCriteriaAddComponent,

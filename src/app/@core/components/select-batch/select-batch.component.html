@@ -1,8 +1,11 @@
-<ng-select (change)="onChangeBatch($event)"
-           [(ngModel)]="item"
-           [disabled]="isDisabled"
-           [items]="items"
-           [loading]="loading"
-           [placeholder]="placeholder"
-           bindLabel="label">
+<ng-select
+  (change)="onChangeBatch($event)"
+  [(ngModel)]="item"
+  [disabled]="isDisabled"
+  [items]="items"
+  [loading]="loading"
+  [placeholder]="placeholder"
+  bindLabel="label"
+  [readonly]="isReadOnly"
+>
 </ng-select>
