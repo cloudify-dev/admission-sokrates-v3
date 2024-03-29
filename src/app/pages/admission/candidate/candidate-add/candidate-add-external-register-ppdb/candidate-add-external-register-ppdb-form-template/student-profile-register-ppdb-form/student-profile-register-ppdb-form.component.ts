@@ -297,7 +297,7 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
       candidate_id: this.candidateId,
       candidate_status: this.candidateProfile.status,
       ...this.registrationForm.value,
-    }
+    };
 
     // ini harus diubah jadi api sendiri
     this.subscription.submit =
