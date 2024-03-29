@@ -123,8 +123,6 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    console.log('profile student', this.profile);
-
     this.localStorageService.getItem(this.localStorageName)
       .subscribe(item => {
         this.candidateId = item;

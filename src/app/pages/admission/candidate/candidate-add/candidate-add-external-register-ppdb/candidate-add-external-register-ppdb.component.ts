@@ -207,8 +207,6 @@ export class CandidateAddExternalRegisterPpdbComponent implements OnInit {
             if (res.status) {
               this.candidateProfile = res.data;
 
-              console.log('this.candidateProfile', this.candidateProfile);
-
               // kalau belum ada data ortu, tampilin pop up primary contact
               if (this.candidateProfile.parents.father === null && this.candidateProfile.parents.mother === null) {
                 this.initModal();
@@ -325,7 +323,6 @@ export class CandidateAddExternalRegisterPpdbComponent implements OnInit {
         .subscribe(res => {
           if (res.status) {
             this.profile = res.data;
-            console.log('profile', this.profile);
           } else {
             this.toastr.danger(res.message, code.error.error);
           }

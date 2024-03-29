@@ -84,8 +84,6 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit {
   ngOnInit(): void {
     this.initForm();
 
-    console.log('this.candidateProfile.parents.guardian', this.candidateProfile.parents.guardian);
-
     if (this.candidateProfile.parents.guardian !== null) {
       this.patchGuardianDataValue();
     }
