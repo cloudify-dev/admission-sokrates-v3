@@ -58,12 +58,12 @@ export class ParentProfileRegisterPpdbFormComponent implements OnInit {
     private translate: TranslateService,
   ) { }
 
-  async ngOnInit(): Promise<void> {
+  ngOnInit(): void {
     this.initTotalChildrenForm();
-    await this.initParentProfileForm();
+    this.initParentProfileForm();
   }
 
-  async initParentProfileForm(): Promise<void> {
+  initParentProfileForm(): void {
     this.parentProfileForm = this.fb.group({
       father: this.fb.group({
         parent_name: new FormControl(null),
@@ -144,46 +144,6 @@ export class ParentProfileRegisterPpdbFormComponent implements OnInit {
         parent_type: new FormControl('Guardian'),
       }),
     });
-
-    // Wait for the parentProfileForm initialization to complete
-    await this.parentProfileFormInitializationComplete();
-
-    // kalau data father ngga null, patch datanya
-    if (this.candidateProfile.parents.father !== null) {
-      this.patchFatherDataValue();
-    }
-
-    if (this.candidateProfile.parents.mother !== null) {
-      // kalau data mother ngga null, patch datanya
-      this.patchMotherDataValue();
-    }
-
-    if (this.candidateProfile.parents.guardian !== null) {
-      this.patchGuardianDataValue();
-    }
-  }
-
-  private parentProfileFormInitializationComplete(): Promise<void> {
-    return new Promise<void>((resolve) => {
-      this.parentProfileForm.statusChanges.pipe(
-        filter(status => status === 'VALID'),
-        take(1),
-      ).subscribe(() => {
-        resolve();
-      });
-    });
-  }
-
-  patchFatherDataValue() {
-    this.parentProfileForm.get('father').patchValue(this.candidateProfile.parents.father);
-  }
-
-  patchMotherDataValue() {
-    this.parentProfileForm.get('mother').patchValue(this.candidateProfile.parents.father);
-  }
-
-  patchGuardianDataValue() {
-    this.parentProfileForm.get('guardian').patchValue(this.candidateProfile.parents.guardian);
   }
 
   initTotalChildrenForm(): void {

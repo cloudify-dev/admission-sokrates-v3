@@ -6,7 +6,7 @@ import {
   EventEmitter,
   Input,
 } from '@angular/core';
-import {FormControl, FormGroup, Validators} from '@angular/forms';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import * as moment from 'moment';
 
 @Component({
@@ -18,7 +18,10 @@ import * as moment from 'moment';
 export class FatherParentRegisterPpdbFormComponent implements OnInit {
 
   @Input()
-  primaryContact: any =  null;
+  primaryContact: any = null;
+
+  @Input()
+  candidateProfile: any = null;
 
   @Output()
   onNext = new EventEmitter();
@@ -27,29 +30,29 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
   onPrev = new EventEmitter();
 
   salaryRanges = [
-    {salary_range: '< Rp 1.000.000'},
-    {salary_range: 'Rp 1.000.000 - Rp. 3.000.000'},
-    {salary_range: 'Rp 3.000.000 - Rp. 5.000.000'},
-    {salary_range: '> Rp. 5.000.000'},
+    { salary_range: '< Rp 1.000.000' },
+    { salary_range: 'Rp 1.000.000 - Rp. 3.000.000' },
+    { salary_range: 'Rp 3.000.000 - Rp. 5.000.000' },
+    { salary_range: '> Rp. 5.000.000' },
   ];
 
   educations = [
-    {education: 'None'},
-    {education: 'SD'},
-    {education: 'SMP'},
-    {education: 'SMA'},
-    {education: 'D3'},
-    {education: 'D4/S1'},
-    {education: 'S2'},
-    {education: 'S3'},
+    { education: 'None' },
+    { education: 'SD' },
+    { education: 'SMP' },
+    { education: 'SMA' },
+    { education: 'D3' },
+    { education: 'D4/S1' },
+    { education: 'S2' },
+    { education: 'S3' },
   ];
 
   loading = {
-    page : false,
+    page: false,
   };
 
   saving = {
-    page : false,
+    page: false,
   };
 
   fatherForm: FormGroup;
@@ -60,12 +63,17 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
 
   ngOnInit(): void {
     this.initForm(this.primaryContact);
+
+    // kalau data father ngga null, patch datanya
+    if (this.candidateProfile.parents.father !== null) {
+      this.patchFatherDataValue();
+    }
   }
 
   initForm(isPrimary: any = null) {
     if (isPrimary === 'Father') {
       this.fatherForm = new FormGroup({
-        parent_name: new FormControl( null, Validators.required),
+        parent_name: new FormControl(null, Validators.required),
         cellular_number: new FormControl(null, [Validators.required, Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/)]),
         address: new FormControl(null, Validators.required),
         religion_id: new FormControl(null),
@@ -92,7 +100,7 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
       });
     } else {
       this.fatherForm = new FormGroup({
-        parent_name: new FormControl( null),
+        parent_name: new FormControl(null),
         cellular_number: new FormControl(null, [Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/)]),
         address: new FormControl(null),
         religion_id: new FormControl(null),
@@ -105,7 +113,7 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
         kitas_number: new FormControl(null),
         kitas_expiry_date: new FormControl(null),
         education: new FormControl(null),
-        phone_number: new FormControl([Validators.pattern(/^(\+62|62|0)([2-7]|9)\d(\d)?[2-9](\d){6,7}$/)]),
+        phone_number: new FormControl(null, [Validators.pattern(/^(\+62|62|0)([2-7]|9)\d(\d)?[2-9](\d){6,7}$/)]),
         neighbourhood_number: new FormControl(null),
         hamlet_number: new FormControl(null),
         urban_village: new FormControl(null),
@@ -120,19 +128,48 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
     }
   }
 
+  patchFatherDataValue() {
+    this.fatherForm.patchValue({
+      parent_name: this.candidateProfile.parents.father.parent_name,
+      cellular_number: this.candidateProfile.parents.father.cellular_number,
+      address: this.candidateProfile.parents.father.address,
+      religion_id: this.candidateProfile.parents.father.religion_id,
+      place_of_birth: this.candidateProfile.parents.father.place_of_birth,
+      date_of_birth: this.candidateProfile.parents.father.date_of_birth,
+      nationality_id: this.candidateProfile.parents.father.nationality_id,
+      identification_number: this.candidateProfile.parents.father.identification_number,
+      passport_number: this.candidateProfile.parents.father.passport_number,
+      passport_expiry_date: this.candidateProfile.parents.father.passport_expiry_date,
+      kitas_number: this.candidateProfile.parents.father.kitas_number,
+      kitas_expiry_date: this.candidateProfile.parents.father.kitas_expiry_date,
+      education: this.candidateProfile.parents.father.education,
+      phone_number: this.candidateProfile.parents.father.phone_number,
+      neighbourhood_number: this.candidateProfile.parents.father.neighbourhood_number,
+      hamlet_number: this.candidateProfile.parents.father.hamlet_number,
+      urban_village: this.candidateProfile.parents.father.urban_village,
+      sub_district: this.candidateProfile.parents.father.sub_district,
+      postal_code: this.candidateProfile.parents.father.postal_code,
+      employment_company: this.candidateProfile.parents.father.employment_company,
+      job_title: this.candidateProfile.parents.father.job_title,
+      salary_range: this.candidateProfile.parents.father.salary_range,
+      gender: 'M',
+      parent_type: 'Father',
+    });
+  }
+
   onChangeNationality(item): void {
     this.fatherForm.controls['nationality_id'].setValue(item ? +item.nationality_id : null);
   }
 
   onChangeReligion(item): void {
-    this.fatherForm.controls['religion_id'].setValue(item ? +item.religion_id :  null);
+    this.fatherForm.controls['religion_id'].setValue(item ? +item.religion_id : null);
   }
 
   checkSkipForm(checked: boolean) {
     this.skipForm = checked;
   }
 
-  onCheckDateChange( tag, item): void {
+  onCheckDateChange(tag, item): void {
     if (tag === 'date-of-birth') {
       this.fatherForm.controls['date_of_birth'].markAsTouched();
       this.fatherForm.controls['date_of_birth'].setValue(moment(new Date(item)));

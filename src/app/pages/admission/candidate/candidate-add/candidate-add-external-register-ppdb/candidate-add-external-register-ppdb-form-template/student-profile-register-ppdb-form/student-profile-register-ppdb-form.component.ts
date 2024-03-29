@@ -123,6 +123,8 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    console.log('profile student', this.profile);
+
     this.localStorageService.getItem(this.localStorageName)
       .subscribe(item => {
         this.candidateId = item;
@@ -293,11 +295,17 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
       this.subscription.submit.unsubscribe();
     }
 
+    const data = {
+      candidate_id: this.candidateId,
+      candidate_status: this.candidateProfile.status,
+      ...this.registrationForm.value,
+    }
+
     // ini harus diubah jadi api sendiri
     this.subscription.submit =
       this
         .admissionService
-        .candidateExternalCreate(this.registrationForm.value)
+        .candidateExternalRegisterPpdbCreate(data)
         .subscribe(res => {
           if (res.status) {
             this.toastr.success('Success Add New External Candidate', 'Success');

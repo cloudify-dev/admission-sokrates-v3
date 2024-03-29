@@ -15,6 +15,7 @@
           >
             <skr-father-parent-register-ppdb-form
               [primaryContact]="primaryContact"
+              [candidateProfile]="candidateProfile"
               (onNext)="onClickNext($event, 'father')"
             >
             </skr-father-parent-register-ppdb-form>
@@ -26,6 +27,7 @@
           >
             <skr-mother-parent-register-ppdb-form
               [primaryContact]="primaryContact"
+              [candidateProfile]="candidateProfile"
               (onNext)="onClickNext($event, 'mother')"
               (onPrev)="onClickPrev('mother')"
             >
@@ -38,6 +40,7 @@
           >
             <skr-guardian-parent-register-ppdb-form
               [primaryContact]="primaryContact"
+              [candidateProfile]="candidateProfile"
               (onNext)="onClickNext($event, 'guardian')"
               (onPrev)="onClickPrev('guardian')"
             >
@@ -54,6 +57,7 @@
           >
             <skr-mother-parent-register-ppdb-form
               [primaryContact]="primaryContact"
+              [candidateProfile]="candidateProfile"
               (onNext)="onClickNext($event, 'mother')"
             >
             </skr-mother-parent-register-ppdb-form>
@@ -65,6 +69,7 @@
           >
             <skr-father-parent-register-ppdb-form
               [primaryContact]="primaryContact"
+              [candidateProfile]="candidateProfile"
               (onNext)="onClickNext($event, 'father')"
               (onPrev)="onClickPrev('father')"
             >
@@ -77,6 +82,7 @@
           >
             <skr-guardian-parent-register-ppdb-form
               [primaryContact]="primaryContact"
+              [candidateProfile]="candidateProfile"
               [parentProfileForm]="parentProfileForm"
               (onNext)="onClickNext($event, 'guardian')"
               (onPrev)="onClickPrev('guardian')"

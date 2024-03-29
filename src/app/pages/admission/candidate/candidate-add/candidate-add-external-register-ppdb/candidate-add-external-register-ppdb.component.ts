@@ -79,6 +79,7 @@ export class CandidateAddExternalRegisterPpdbComponent implements OnInit {
       .subscribe(item => {
         this.candidateId = item;
         this.candidateMe();
+        this.me();
       });
     this.initPrimaryContactForm();
     this.initRegistrationForm();
@@ -206,6 +207,8 @@ export class CandidateAddExternalRegisterPpdbComponent implements OnInit {
             if (res.status) {
               this.candidateProfile = res.data;
 
+              console.log('this.candidateProfile', this.candidateProfile);
+
               // kalau belum ada data ortu, tampilin pop up primary contact
               if (this.candidateProfile.parents.father === null && this.candidateProfile.parents.mother === null) {
                 this.initModal();
@@ -218,8 +221,28 @@ export class CandidateAddExternalRegisterPpdbComponent implements OnInit {
                 // asumsinya data ayah ngga null
                 this.primaryContactForm.controls['primary_contact'].setValue('Father');
               } else {
-                // kalau data ayah dan ibu ngga null, tampilin data ayah duluan
-                this.primaryContactForm.controls['primary_contact'].setValue('Father');
+                // kalau data ayah dan ibu ngga null, validasi apakah mandatory field dari ibu/ayah itu terpenuhi semua.
+                // kalau mandatory ibu terpenuhi, maka ibu jadi kontak utama, dan begitu sebaliknya.
+                // kalau dua-duanya ada, tampilin ayah duluan
+                const mandatoryFieldFather = {
+                  parent_name: this.candidateProfile.parents.father.parent_name !== null,
+                  cellular_number: this.candidateProfile.parents.father.cellular_number !== null,
+                  address: this.candidateProfile.parents.father.address !== null,
+                };
+
+                const mandatoryFieldMother = {
+                  parent_name: this.candidateProfile.parents.mother.parent_name !== null,
+                  cellular_number: this.candidateProfile.parents.mother.cellular_number !== null,
+                  address: this.candidateProfile.parents.mother.address !== null,
+                };
+
+                if ((mandatoryFieldFather.parent_name && mandatoryFieldFather.cellular_number && mandatoryFieldFather.address) && (mandatoryFieldMother.parent_name && mandatoryFieldMother.cellular_number && mandatoryFieldMother.address)) {
+                  this.primaryContactForm.controls['primary_contact'].setValue('Father');
+                } else if (mandatoryFieldFather.parent_name && mandatoryFieldFather.cellular_number && mandatoryFieldFather.address) {
+                  this.primaryContactForm.controls['primary_contact'].setValue('Father');
+                } else if (mandatoryFieldMother.parent_name && mandatoryFieldMother.cellular_number && mandatoryFieldMother.address) {
+                  this.primaryContactForm.controls['primary_contact'].setValue('Mother');
+                }
               }
             } else {
               this.toastr.danger(res.message, code.error.error);
@@ -253,8 +276,28 @@ export class CandidateAddExternalRegisterPpdbComponent implements OnInit {
                 // asumsinya data ayah ngga null
                 this.primaryContactForm.controls['primary_contact'].setValue('Father');
               } else {
-                // kalau data ayah dan ibu ngga null, tampilin data ayah duluan
-                this.primaryContactForm.controls['primary_contact'].setValue('Father');
+                // kalau data ayah dan ibu ngga null, validasi apakah mandatory field dari ibu/ayah itu terpenuhi semua.
+                // kalau mandatory ibu terpenuhi, maka ibu jadi kontak utama, dan begitu sebaliknya.
+                // kalau dua-duanya ada, tampilin ayah duluan
+                const mandatoryFieldFather = {
+                  parent_name: this.candidateProfile.parents.father.parent_name !== null,
+                  cellular_number: this.candidateProfile.parents.father.cellular_number !== null,
+                  address: this.candidateProfile.parents.father.address !== null,
+                };
+
+                const mandatoryFieldMother = {
+                  parent_name: this.candidateProfile.parents.mother.parent_name !== null,
+                  cellular_number: this.candidateProfile.parents.mother.cellular_number !== null,
+                  address: this.candidateProfile.parents.mother.address !== null,
+                };
+
+                if ((mandatoryFieldFather.parent_name && mandatoryFieldFather.cellular_number && mandatoryFieldFather.address) && (mandatoryFieldMother.parent_name && mandatoryFieldMother.cellular_number && mandatoryFieldMother.address)) {
+                  this.primaryContactForm.controls['primary_contact'].setValue('Father');
+                } else if (mandatoryFieldFather.parent_name && mandatoryFieldFather.cellular_number && mandatoryFieldFather.address) {
+                  this.primaryContactForm.controls['primary_contact'].setValue('Father');
+                } else if (mandatoryFieldMother.parent_name && mandatoryFieldMother.cellular_number && mandatoryFieldMother.address) {
+                  this.primaryContactForm.controls['primary_contact'].setValue('Mother');
+                }
               }
             } else {
               this.toastr.danger(res.message, code.error.error);
@@ -282,6 +325,7 @@ export class CandidateAddExternalRegisterPpdbComponent implements OnInit {
         .subscribe(res => {
           if (res.status) {
             this.profile = res.data;
+            console.log('profile', this.profile);
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
