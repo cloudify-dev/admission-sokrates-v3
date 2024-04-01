@@ -43,7 +43,7 @@
             </div>
 
             <div class="form-group">
-              <skr-select-batch
+              <skr-select-batch-authless
                 [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
                 [batchId]="onGetStudent().at(studentIdx).get('batch_id').value"
                 (batchChanged)="onChangeBatch($event, studentIdx)"
@@ -52,9 +52,10 @@
                 [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
                 [status]="'External'"
                 [quotaReached]="true"
+                [tenantUuid]="profile.tenant_uuid"
                 [isReadOnly]="true"
               >
-              </skr-select-batch>
+              </skr-select-batch-authless>
 
               <ng-container
                 *ngIf="
@@ -90,6 +91,7 @@
                 "
                 [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
                 [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
+                [bypassUserAccess]="true"
               >
               </skr-select-year-level-filtered>
 
