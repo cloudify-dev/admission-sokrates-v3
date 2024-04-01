@@ -258,7 +258,7 @@ export class InformationComponent implements OnInit {
                 // selain syarat di atas berarti dianggap sudah bayar dan sudah mengisi form registrasi. tab profile dan registration dibuat enabled
                 this.tabs[0].disabled = false;
                 this.tabs[1].disabled = false;
-                
+
                 // edit button di profile dibuat false saja
                 this.candidate.candidate.disable_edit_button = false;
               }
