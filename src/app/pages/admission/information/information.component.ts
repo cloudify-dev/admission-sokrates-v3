@@ -254,6 +254,11 @@ export class InformationComponent implements OnInit {
 
                 // edit button di profile dibuat false saja
                 this.candidate.candidate.disable_edit_button = false;
+              } else if (this.candidate.status.current_status === 'nis_waiting') {
+                // kalau statusnya nis_waiting, enable semua tab yang ada tapi disable edit button di profile
+                this.tabs[0].disabled = false;
+                this.tabs[1].disabled = false;
+                this.candidate.candidate.disable_edit_button = true;
               } else {
                 // selain syarat di atas berarti dianggap sudah bayar dan sudah mengisi form registrasi. tab profile dan registration dibuat enabled
                 this.tabs[0].disabled = false;
@@ -270,6 +275,10 @@ export class InformationComponent implements OnInit {
 
                 // edit button di profile dibuat false saja
                 this.candidate.candidate.disable_edit_button = false;
+              } else if (this.candidate.status.current_status === 'nis_waiting') {
+                // kalau statusnya nis_waiting, enable semua tab yang ada tapi disable edit button di profile
+                this.tabs[0].disabled = false;
+                this.candidate.candidate.disable_edit_button = true;
               } else {
                 // selain syarat di atas, berarti user dianggap sudah mengisi form registrasi
                 this.tabs[0].disabled = false;
@@ -350,6 +359,11 @@ export class InformationComponent implements OnInit {
 
                 // edit button di profile dibuat false saja
                 this.candidate.candidate.disable_edit_button = false;
+              } else if (this.candidate.status.current_status === 'nis_waiting') {
+                // kalau statusnya nis_waiting, enable semua tab yang ada tapi disable edit button di profile
+                this.tabs[0].disabled = false;
+                this.tabs[1].disabled = false;
+                this.candidate.candidate.disable_edit_button = true;
               } else {
                 // selain syarat di atas berarti dianggap sudah bayar dan sudah mengisi form registrasi. tab profile dan registration dibuat enabled
                 this.tabs[0].disabled = false;
@@ -364,6 +378,10 @@ export class InformationComponent implements OnInit {
 
                 // edit button di profile dibuat false saja
                 this.candidate.candidate.disable_edit_button = false;
+              } else if (this.candidate.status.current_status === 'nis_waiting') {
+                // kalau statusnya nis_waiting, enable semua tab yang ada tapi disable edit button di profile
+                this.tabs[0].disabled = false;
+                this.candidate.candidate.disable_edit_button = true;
               } else {
                 // selain syarat di atas, berarti user dianggap sudah mengisi form registrasi
                 this.tabs[0].disabled = false;

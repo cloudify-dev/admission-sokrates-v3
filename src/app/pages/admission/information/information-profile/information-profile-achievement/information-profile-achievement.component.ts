@@ -14,6 +14,9 @@ export class InformationProfileAchievementComponent implements OnInit {
   candidate =  null;
 
   @Input()
+  status =  null;
+
+  @Input()
   achievements = [];
 
   @Input()
