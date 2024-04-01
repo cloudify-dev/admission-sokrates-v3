@@ -216,14 +216,11 @@ export class InformationComponent implements OnInit {
 
             if (registrationPaymentStepFound !== undefined) {
               if (+registrationPaymentStepFound.step_order === 1) {
-                this.candidate.candidate.disable_edit_button = true;
                 this.isRegistrationPaymentFirstStepExist = true;
               } else {
-                this.candidate.candidate.disable_edit_button = false;
                 this.isRegistrationPaymentFirstStepExist = false;
               }
             } else {
-              this.candidate.candidate.disable_edit_button = false;
               this.isRegistrationPaymentFirstStepExist = false;
             }
 
@@ -249,23 +246,36 @@ export class InformationComponent implements OnInit {
               if (this.candidate.status.current_status === 'payment_registration_waiting' || this.candidate.status.current_status === 'payment_registration_confirmation_waiting') {
                 this.tabs[0].disabled = true;
                 this.tabs[1].disabled = true;
+                this.candidate.candidate.disable_edit_button = true;
               } else if (this.candidate.status.current_status === 'registration_unfilled') {
                 // kalau udah lunas dan statusnya itu jadi registration_unfilled, buat tab registration jadi enabled
                 this.tabs[0].disabled = true;
                 this.tabs[1].disabled = false;
+
+                // edit button di profile dibuat false saja
+                this.candidate.candidate.disable_edit_button = false;
               } else {
                 // selain syarat di atas berarti dianggap sudah bayar dan sudah mengisi form registrasi. tab profile dan registration dibuat enabled
-                this.tabs[0].disabled = true;
-                this.tabs[1].disabled = true;
+                this.tabs[0].disabled = false;
+                this.tabs[1].disabled = false;
+                
+                // edit button di profile dibuat false saja
+                this.candidate.candidate.disable_edit_button = false;
               }
             } else {
               // kalau batchnya punya registration_payment tapi bukan step 1 atau bahkan tidak ada registration_payment, nanti masuk ke sini
               // kalau dicek ternyata statusnya blm mengisi form registrasi, tab profile harus didisable dan user diarahkan ke tab registration
               if (this.candidate.status.current_status === 'registration_unfilled') {
                 this.tabs[0].disabled = true;
+
+                // edit button di profile dibuat false saja
+                this.candidate.candidate.disable_edit_button = false;
               } else {
                 // selain syarat di atas, berarti user dianggap sudah mengisi form registrasi
                 this.tabs[0].disabled = false;
+
+                // edit button di profile dibuat false saja
+                this.candidate.candidate.disable_edit_button = false;
               }
             }
           } else {
@@ -303,14 +313,11 @@ export class InformationComponent implements OnInit {
 
             if (registrationPaymentStepFound !== undefined) {
               if (+registrationPaymentStepFound.step_order === 1) {
-                this.candidate.candidate.disable_edit_button = true;
                 this.isRegistrationPaymentFirstStepExist = true;
               } else {
-                this.candidate.candidate.disable_edit_button = false;
                 this.isRegistrationPaymentFirstStepExist = false;
               }
             } else {
-              this.candidate.candidate.disable_edit_button = false;
               this.isRegistrationPaymentFirstStepExist = false;
             }
 
@@ -335,23 +342,32 @@ export class InformationComponent implements OnInit {
               if (this.candidate.status.current_status === 'payment_registration_waiting' || this.candidate.status.current_status === 'payment_registration_confirmation_waiting') {
                 this.tabs[0].disabled = true;
                 this.tabs[1].disabled = true;
+                this.candidate.candidate.disable_edit_button = true;
               } else if (this.candidate.status.current_status === 'registration_unfilled') {
                 // kalau udah lunas dan statusnya itu jadi registration_unfilled, buat tab registration jadi enabled
                 this.tabs[0].disabled = true;
                 this.tabs[1].disabled = false;
+
+                // edit button di profile dibuat false saja
+                this.candidate.candidate.disable_edit_button = false;
               } else {
                 // selain syarat di atas berarti dianggap sudah bayar dan sudah mengisi form registrasi. tab profile dan registration dibuat enabled
-                this.tabs[0].disabled = true;
-                this.tabs[1].disabled = true;
+                this.tabs[0].disabled = false;
+                this.tabs[1].disabled = false;
+                this.candidate.candidate.disable_edit_button = false;
               }
             } else {
               // kalau batchnya punya registration_payment tapi bukan step 1 atau bahkan tidak ada registration_payment, nanti masuk ke sini
               // kalau dicek ternyata statusnya blm mengisi form registrasi, tab profile harus didisable dan user diarahkan ke tab registration
               if (this.candidate.status.current_status === 'registration_unfilled') {
                 this.tabs[0].disabled = true;
+
+                // edit button di profile dibuat false saja
+                this.candidate.candidate.disable_edit_button = false;
               } else {
                 // selain syarat di atas, berarti user dianggap sudah mengisi form registrasi
                 this.tabs[0].disabled = false;
+                this.candidate.candidate.disable_edit_button = false;
               }
             }
           } else {
