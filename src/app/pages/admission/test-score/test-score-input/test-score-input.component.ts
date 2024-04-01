@@ -113,6 +113,8 @@ export class TestScoreInputComponent implements OnInit {
       return;
     }
 
+    this.rows[candidateIndex].test_result = item ? item.value : null;
+
     if (this.batchData[0].max_accepted === null && this.batchData[0].max_register === null) {
       return;
     } else if (this.batchData[0].max_accepted === null && this.batchData[0].max_register !== null && this.batchData[0].max_register > 0) {
@@ -125,8 +127,6 @@ export class TestScoreInputComponent implements OnInit {
       this.rows[candidateIndex].test_result = false;
       return;
     }
-
-    this.rows[candidateIndex].test_result = item ? item.value : null;
 
     const afterValue = this.rows[candidateIndex].test_result;
 
