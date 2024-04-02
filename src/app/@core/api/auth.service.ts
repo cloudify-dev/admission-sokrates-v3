@@ -281,12 +281,19 @@ export class AuthService {
     }
 
     const userAccess = await this.getUserAccess();
-    return items
-      .filter(i => {
-        return userAccess
-          .find(j => Number(j.school_location_id) === Number(i.school_location_id)
-            && Number(j.school_level_id) === Number(i.school_level_id));
-      });
+
+    const results = items
+    .filter(i => {
+      return userAccess
+        .find(j => Number(j.school_location_id) === Number(i.school_location_id)
+          && Number(j.school_level_id) === Number(i.school_level_id));
+    });
+
+    if (results.length === 0) {
+      return items;
+    }
+
+    return results;
   }
 
   /**
