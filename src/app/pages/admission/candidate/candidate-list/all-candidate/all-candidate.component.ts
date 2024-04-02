@@ -230,8 +230,12 @@ export class AllCandidateComponent implements OnInit, OnChanges {
     }
 
     if (reset) {
-      // reset Page
-      pageInfo = this.pageParam.resetPage(this.table.pageSize);
+      let tableData = null;
+      if (typeof this.table !== 'undefined') {
+        // reset Page
+        tableData = this.table.pageSize;
+      }
+      pageInfo = this.pageParam.resetPage(tableData);
       this.rows = [];
       this.cache = [];
     }
