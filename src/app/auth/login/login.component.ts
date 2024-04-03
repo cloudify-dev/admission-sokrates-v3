@@ -13,6 +13,7 @@ import { NbDialogService, NbToastrService } from '@nebular/theme';
 import swal from 'sweetalert2';
 import { NgbModal , NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateService } from '@ngx-translate/core';
+import {LocalStorageService} from './../../../app/@core/utils/local-storage.service';
 
 @Component({
   selector: 'skr-login',
@@ -124,6 +125,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     private modal: NgbModal,
     private translate: TranslateService,
     private title: Title,
+    private localStorageService: LocalStorageService,
   ) {
   }
 
@@ -268,6 +270,30 @@ export class LoginComponent implements OnInit, OnDestroy {
       });
   }
 
+  async saveLoginInfoToLocalStorage(data: any) {
+    this.localStorageService.setItem('auth.user.access', data.access).subscribe(response => {}, error => {
+      this.toastr.danger(error);
+    });
+    this.localStorageService.setItem('auth.user.permissions', data.permissions).subscribe(response => {}, error => {
+      this.toastr.danger(error);
+    });
+    this.localStorageService.setItem('auth.user.permission_roles', data.permissions_roles).subscribe(response => {}, error => {
+      this.toastr.danger(error);
+    });
+    this.localStorageService.setItem('auth.user.roles', data.roles).subscribe(response => {}, error => {
+      this.toastr.danger(error);
+    });
+    this.localStorageService.setItem('auth.user.token', data.token).subscribe(response => {}, error => {
+      this.toastr.danger(error);
+    });
+    this.localStorageService.setItem('auth.user.token_next', data.token_next).subscribe(response => {}, error => {
+      this.toastr.danger(error);
+    });
+    this.localStorageService.setItem('auth.user.info', data.user).subscribe(response => {}, error => {
+      this.toastr.danger(error);
+    });
+  }
+
   login() {
     if (this.formLogin.invalid
       || this.loading.login) {
@@ -292,7 +318,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     };
 
     this.authService.login(data)
-      .subscribe(res => {
+      .subscribe(async res => {
         if (res.status) {
           if (res.data.mfa && res.data.mfa !== 'none') {
             res.data.mfa = res.data.mfa.toUpperCase();
@@ -325,6 +351,9 @@ export class LoginComponent implements OnInit, OnDestroy {
           this.formLogin.markAsUntouched();
           this.captchaRefresh();
         }
+
+        await this.saveLoginInfoToLocalStorage(res.data);
+
         this.loading.login = false;
         this.ref.detectChanges();
       }, err => {
