@@ -367,7 +367,8 @@ export class AuthService {
 
 
   loginByToken(): Observable<any> {
-    return this.apiService.post(this.service, `${this.urlAuthV1}/login-admission/login/token`);
+    return this.apiService.post(this.service, `${this.urlAuthV1}/login/token`);
+    // return this.apiService.post(this.service, `${this.urlAuthV1}/login-admission/login/token`);
   }
 
 
