@@ -272,15 +272,20 @@ export class AuthService {
           const schoolLocations = userAccess.school_location;
           const schoolLevels = userAccess.school_level;
 
-          // memastikan jumlah lokasi sekolah dan tingkat sekolah sama
-          const length = Math.min(schoolLocations.length, schoolLevels.length);
-
-          // Buat array hasil
           const result = [];
-          for (let i = 0; i < length; i++) {
-            result.push({
-              school_location_id: parseInt(schoolLocations[i], 10),
-              school_level_id: parseInt(schoolLevels[i], 10),
+
+          if (schoolLocations && schoolLocations.length > 0) {
+            const locationIds = schoolLocations.map(location => parseInt(location, 10));
+
+            // Jika hanya ada satu tingkat sekolah, gunakan nilai pertama untuk semua lokasi
+            const levelId = schoolLevels.length === 1 ? parseInt(schoolLevels[0], 10) : null;
+
+            // Buat objek hasil untuk setiap lokasi sekolah
+            locationIds.forEach(locationId => {
+              result.push({
+                school_location_id: locationId,
+                school_level_id: levelId,
+              });
             });
           }
           return result;
