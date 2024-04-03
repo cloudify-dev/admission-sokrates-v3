@@ -250,6 +250,32 @@ export class AuthService {
       .toPromise();
   }
 
+  async getUserAccessV2(): Promise<Array<{ school_location_id: number; school_level_id: number; }>> {
+    return this.localStorageService
+      .getItem('auth.user.access')
+      .pipe(
+        map((userAccess: any) => {
+          const schoolLocations = userAccess.school_location;
+          const schoolLevels = userAccess.school_level;
+
+          // memastikan jumlah lokasi sekolah dan tingkat sekolah sama
+          const length = Math.min(schoolLocations.length, schoolLevels.length);
+
+          // Buat array hasil
+          const result = [];
+          for (let i = 0; i < length; i++) {
+            result.push({
+              school_location_id: parseInt(schoolLocations[i], 10),
+              school_level_id: parseInt(schoolLevels[i], 10),
+            });
+          }
+          return result;
+        }),
+      )
+      .toPromise();
+  }
+
+
   async filterItemsByUserAccess(items: Array<any>): Promise<Array<any>> {
     if (items.length === 0) {
       return [];
@@ -266,7 +292,7 @@ export class AuthService {
       return items;
     }
 
-    const userAccess = await this.getUserAccess();
+    const userAccess = await this.getUserAccessV2();
 
     const results = items
     .filter(i => {
