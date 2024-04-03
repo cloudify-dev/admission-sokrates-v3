@@ -250,6 +250,39 @@ export class AuthService {
       .toPromise();
   }
 
+  async getUserAccessV2(): Promise<Array<{ school_location_id: number; school_level_id: number; }>> {
+    return this.localStorageService
+      .getItem('auth.user.access')
+      .pipe(
+        map((userAccess: any) => {
+          const result = [];
+
+          if (userAccess) {
+            const schoolLocations = userAccess.school_location;
+            const schoolLevels = userAccess.school_level;
+
+            if (schoolLocations && schoolLocations.length > 0) {
+              const locationIds = schoolLocations.map(location => parseInt(location, 10));
+
+              // Jika hanya ada satu tingkat sekolah, gunakan nilai pertama untuk semua lokasi
+              const levelId = schoolLevels.length === 1 ? parseInt(schoolLevels[0], 10) : null;
+
+              // Buat objek hasil untuk setiap lokasi sekolah
+              locationIds.forEach(locationId => {
+                result.push({
+                  school_location_id: locationId,
+                  school_level_id: levelId,
+                });
+              });
+            }
+          }
+          return result;
+        }),
+      )
+      .toPromise();
+  }
+
+
   async filterItemsByUserAccess(items: Array<any>): Promise<Array<any>> {
     if (items.length === 0) {
       return [];
@@ -266,7 +299,11 @@ export class AuthService {
       return items;
     }
 
-    const userAccess = await this.getUserAccess();
+    const userAccess = await this.getUserAccessV2();
+
+    if (userAccess.length === 0) {
+      return items;
+    }
 
     const results = items
     .filter(i => {
@@ -311,6 +348,30 @@ export class AuthService {
       .toPromise();
   }
 
+  async saveLoginInfoToLocalStorage(data: any) {
+    this.localStorageService.setItem('auth.user.access', data.access).subscribe(response => {}, error => {
+      console.error(error);
+    });
+    this.localStorageService.setItem('auth.user.permissions', data.permissions).subscribe(response => {}, error => {
+      console.error(error);
+    });
+    this.localStorageService.setItem('auth.user.permission_roles', data.permissions_roles).subscribe(response => {}, error => {
+      console.error(error);
+    });
+    this.localStorageService.setItem('auth.user.roles', data.roles).subscribe(response => {}, error => {
+      console.error(error);
+    });
+    this.localStorageService.setItem('auth.user.token', data.token).subscribe(response => {}, error => {
+      console.error(error);
+    });
+    this.localStorageService.setItem('auth.user.token_next', data.token_next).subscribe(response => {}, error => {
+      console.error(error);
+    });
+    this.localStorageService.setItem('auth.user.info', data.user).subscribe(response => {}, error => {
+      console.error(error);
+    });
+  }
+
   setSokratesMultitenantData(data: any): Observable<any> {
     return this.localStorageService.setItem('sokrates_multitenant', data);
   }
@@ -337,6 +398,7 @@ export class AuthService {
 
   loginByToken(): Observable<any> {
     return this.apiService.post(this.service, `${this.urlAuthV1}/login/token`);
+    // return this.apiService.post(this.service, `${this.urlAuthV1}/login-admission/login/token`);
   }
 
 
@@ -432,8 +494,9 @@ export class AuthService {
                   () => this.loginByToken(),
                 ),
               )
-              .subscribe(res2 => {
+              .subscribe(async res2 => {
                 if (res2.status) {
+                  await this.saveLoginInfoToLocalStorage(res2.data);
                   this.loginSelect(res2.data, true)
                     .subscribe(() => {
                       if (res.redirect_to) {
