@@ -1,14 +1,14 @@
-import {Injectable} from '@angular/core';
-import {HttpClient} from '@angular/common/http';
-import {Router} from '@angular/router';
-import {ConfigService} from '../utils/config.service';
-import {ApiService} from './api.service';
-import {Observable} from 'rxjs';
-import {ApiModel} from '../data/api';
-import {AdmissionBatchModel} from '../data/admission-batch';
-import {AdmissionCandidateModel} from '../data/admission-candidate';
-import {AdmissionBatchStepModel} from '../data/admission-batch-step';
-import {LocalStorageService} from '../utils/local-storage.service';
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
+import { ConfigService } from '../utils/config.service';
+import { ApiService } from './api.service';
+import { Observable } from 'rxjs';
+import { ApiModel } from '../data/api';
+import { AdmissionBatchModel } from '../data/admission-batch';
+import { AdmissionCandidateModel } from '../data/admission-candidate';
+import { AdmissionBatchStepModel } from '../data/admission-batch-step';
+import { LocalStorageService } from '../utils/local-storage.service';
 import { YearLevelModel } from '../data/year-level';
 import { YearLevelGroupModel } from '../data/year-level-group';
 import { Student } from '../data/student';
@@ -16,7 +16,6 @@ import { ReligionModel } from '../data/religion';
 import { CountryModel } from '../data/country';
 import { NationalityModel } from '../data/nationality';
 import { ProvinceModel } from '../data/province';
-import {UniformModel} from '../data/store-uniform';
 
 @Injectable({
   providedIn: 'root',
@@ -110,6 +109,10 @@ export class AdmissionService {
 
   candidateExternalCreate(data: AdmissionCandidateModel): Observable<ApiModel<any>> {
     return this.apiService.put(this.service, '/v1/candidates/registration/external', data);
+  }
+
+  candidateExternalRegisterPpdbCreate(data: any): Observable<ApiModel<any>> {
+    return this.apiService.put(this.service, '/v1/candidates/registration/external/register-ppdb', data);
   }
 
   checkParticipant(batchId: number): Observable<ApiModel<any[]>> {
@@ -229,19 +232,19 @@ export class AdmissionService {
   }
 
   createQuiz(idx, params: any): Observable<ApiModel<any>> {
-    return this.apiService.post(this.service, '/v1/schedules/create_quiz/' + idx , params);
+    return this.apiService.post(this.service, '/v1/schedules/create_quiz/' + idx, params);
   }
 
   checkQuiz(idx, params: any): Observable<ApiModel<any>> {
-    return this.apiService.post(this.service, '/v1/schedules/check_quiz/' + idx , params);
+    return this.apiService.post(this.service, '/v1/schedules/check_quiz/' + idx, params);
   }
 
   getFilteredCopyQuiz(idx, params: any): Observable<ApiModel<any>> {
-    return this.apiService.post(this.service, '/v1/schedules/filtered_copy_quiz/' + idx , params);
+    return this.apiService.post(this.service, '/v1/schedules/filtered_copy_quiz/' + idx, params);
   }
 
   editQuiz(idx, params: any): Observable<ApiModel<any>> {
-    return this.apiService.post(this.service, '/v1/schedules/edit_quiz/' + idx , params);
+    return this.apiService.post(this.service, '/v1/schedules/edit_quiz/' + idx, params);
   }
 
   scheduleDetail(id: number): Observable<ApiModel<any>> {
@@ -479,10 +482,10 @@ export class AdmissionService {
     return this.apiService.get(this.service, '/v1/general/nationality-list', params);
   }
 
-  getReligion(religion_id: number ): Observable<ApiModel<ReligionModel>> {
+  getReligion(religion_id: number): Observable<ApiModel<ReligionModel>> {
     return this.apiService.get(this.service, `/v1/general/religion-detail/${religion_id}`);
   }
-  getCountry(country_id: number ): Observable<ApiModel<CountryModel>> {
+  getCountry(country_id: number): Observable<ApiModel<CountryModel>> {
     return this.apiService.get(this.service, `/v1/general/country-detail/${country_id}`);
   }
 

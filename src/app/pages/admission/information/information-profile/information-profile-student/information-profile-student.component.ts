@@ -13,6 +13,9 @@ export class InformationProfileStudentComponent implements OnInit {
   @Input()
   candidate =  null;
 
+  @Input()
+  status =  null;
+
   profile = null;
 
   permissions = {

@@ -21,6 +21,8 @@ export class SelectSchoolLevelRelationAuthlessComponent implements OnInit, OnCha
   @Input() schoolLevelId = null;
   @Input() schoolLocationId = null;
   @Input() setTimer = 0;
+  @Input() isDisabled = false;
+  @Input() isReadOnly = false;
 
   @Output() schoolLevelRelationChanged = new EventEmitter();
 

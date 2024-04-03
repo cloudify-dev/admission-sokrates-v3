@@ -14,6 +14,9 @@ export class InformationProfileParentComponent implements OnInit {
   candidate = null;
 
   @Input()
+  status =  null;
+
+  @Input()
   parents = {
     father: null,
     mother: null,

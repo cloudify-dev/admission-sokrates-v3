@@ -45,6 +45,7 @@ import {
   InformationProfileAchievementEditComponent,
 } from './information/information-profile/information-profile-achievement/information-profile-achievement-edit/information-profile-achievement-edit.component';
 import {InternalParentComponent} from './internal-parent/internal-parent.component';
+import { CandidateAddExternalRegisterPpdbComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb.component';
 
 const routes: Routes = [
   {
@@ -460,6 +461,13 @@ const routes: Routes = [
   {
     path: 'registration',
     component: CandidateAddExternalComponent,
+    data: {
+      breadcrumb: {skip: true},
+    },
+  },
+  {
+    path: 'registration/ppdb',
+    component: CandidateAddExternalRegisterPpdbComponent,
     data: {
       breadcrumb: {skip: true},
     },
