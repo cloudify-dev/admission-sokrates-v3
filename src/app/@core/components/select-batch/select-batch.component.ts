@@ -7,11 +7,11 @@ import {
   Output,
   EventEmitter, OnChanges, SimpleChanges,
 } from '@angular/core';
-import {AdmissionService} from '../../api/admission.service';
-import {NbToastrService} from '@nebular/theme';
-import {code} from '../../data/code';
+import { AdmissionService } from '../../api/admission.service';
+import { NbToastrService } from '@nebular/theme';
+import { code } from '../../data/code';
 import swal from 'sweetalert2';
-import {timer} from 'rxjs';
+import { timer } from 'rxjs';
 
 @Component({
   selector: 'skr-select-batch',
@@ -44,6 +44,9 @@ export class SelectBatchComponent implements OnInit, OnChanges {
 
   @Input()
   isDisabled = false;
+
+  @Input()
+  isReadOnly = false;
 
   @Input()
   filterBatchId = null;
@@ -127,32 +130,31 @@ export class SelectBatchComponent implements OnInit, OnChanges {
         });
   }
 
-  onChangeBatch(item): void {
-    if (this.quotaReached === true) {
-      if (item.batch_full === true) {
-        swal.fire({
-          title: 'Batch is Full',
-          text: 'Please Select Another Batch',
-          icon: 'warning',
-          confirmButtonColor: '#3085d6',
-          confirmButtonText: 'OK',
-        });
-      } else {
-        if (!item) {
+  onChangeBatch(item: any): void {
+    if (item) {
+      if (this.quotaReached === true) {
+        if (item.batch_full === true) {
+          swal.fire({
+            title: 'Batch is Full',
+            text: 'Please Select Another Batch',
+            icon: 'warning',
+            confirmButtonColor: '#3085d6',
+            confirmButtonText: 'OK',
+          });
+
           this.item = null;
           this.batchChanged.emit(null);
           return;
+        } else {
+          this.batchChanged.emit(item);
         }
+      } else {
         this.batchChanged.emit(item);
       }
     } else {
-      if (!item) {
-        this.item = null;
-        this.batchChanged.emit(null);
-        return;
-      }
-
-      this.batchChanged.emit(item);
+      this.item = null;
+      this.batchChanged.emit(null);
+      return;
     }
   }
 

@@ -9,14 +9,14 @@ import {
   Output,
   ViewChild,
 } from '@angular/core';
-import {NbSelectComponent, NbToastrService} from '@nebular/theme';
-import {AdmissionService} from '../../../../@core/api/admission.service';
-import {code} from '../../../../@core/data/code';
+import { NbSelectComponent, NbToastrService } from '@nebular/theme';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { code } from '../../../../@core/data/code';
 
 
-import {ConfigService} from '../../../../@core/utils/config.service';
-import {AuthService} from '../../../../@core/api/auth.service';
-import {timer} from 'rxjs';
+import { ConfigService } from '../../../../@core/utils/config.service';
+import { AuthService } from '../../../../@core/api/auth.service';
+import { timer } from 'rxjs';
 
 
 @Component({
@@ -43,6 +43,9 @@ export class YearLevelFilteredComponent implements OnInit, OnChanges {
 
   @Input()
   all = false;
+
+  @Input()
+  bypassUserAccess = false;
 
   @Input()
   multiple = false;
@@ -142,7 +145,12 @@ export class YearLevelFilteredComponent implements OnInit, OnChanges {
       .subscribe(async res => {
         if (res.status) {
 
-          this.items = await this.authService.filterItemsByUserAccess(res.data);
+          this.items = res.data;
+
+          // bypass ini digunakan pada saat mengisi formulir add external candidate dari register ppdb
+          if (!this.bypassUserAccess) {
+            this.items = await this.authService.filterItemsByUserAccess(res.data);
+          }
 
           if (this.withUnallocated) {
             this.items.push({

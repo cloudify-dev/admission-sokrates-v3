@@ -52,6 +52,7 @@ import {MasterDiscountEditComponent} from './master-discount/master-discount-edi
 import { MasterRegistrationComponent } from './master-registration/master-registration.component';
 import { MasterRegistrationListComponent } from './master-registration/master-registration-list/master-registration-list.component';
 import { MasterRegistrationAddComponent } from './master-registration/master-registration-add/master-registration-add.component';
+import { CandidateAddExternalRegisterPpdbComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb.component';
 
 const routes: Routes = [
   {
@@ -544,6 +545,13 @@ const routes: Routes = [
         },
       },
     ],
+  },
+  {
+    path: 'registration/ppdb',
+    component: CandidateAddExternalRegisterPpdbComponent,
+    data: {
+      breadcrumb: {skip: true},
+    },
   },
 ];
 

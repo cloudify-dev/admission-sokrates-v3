@@ -113,6 +113,14 @@ import { MasterDiscountAddComponent } from './master-discount/master-discount-ad
 import { MasterDiscountEditComponent } from './master-discount/master-discount-edit/master-discount-edit.component';
 import { MasterDiscountListComponent } from './master-discount/master-discount-list/master-discount-list.component';
 import { MasterDiscountComponent } from './master-discount/master-discount.component';
+import { CandidateAddExternalRegisterPpdbComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb.component';
+import { ParentProfileRegisterPpdbFormComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/parent-profile-register-ppdb-form/parent-profile-register-ppdb-form.component';
+import { StudentProfileRegisterPpdbFormComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/student-profile-register-ppdb-form/student-profile-register-ppdb-form.component';
+import { SiblingProfileRegisterPpdbFormComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/sibling-profile-register-ppdb-form/sibling-profile-register-ppdb-form.component';
+import { FatherParentRegisterPpdbFormComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/parent-profile-register-ppdb-form/form-template/father-parent-register-ppdb-form/father-parent-register-ppdb-form.component';
+import { GuardianParentRegisterPpdbFormComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/parent-profile-register-ppdb-form/form-template/guardian-parent-register-ppdb-form/guardian-parent-register-ppdb-form.component';
+import { MotherParentRegisterPpdbFormComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/parent-profile-register-ppdb-form/form-template/mother-parent-register-ppdb-form/mother-parent-register-ppdb-form.component';
+import { SelectBatchAuthlessModule } from '../../@core/components/select-batch-authless/select-batch-authless.module';
 
 LOAD_WASM().subscribe();
 
@@ -135,13 +143,20 @@ LOAD_WASM().subscribe();
         CanceledComponent,
         CandidateAddInternalComponent,
         CandidateAddExternalComponent,
-        ParentProfileFormComponent,
-        StudentProfileFormComponent,
-        SiblingProfileFormComponent,
-        FatherParentFormComponent,
-        MotherParentFormComponent,
-        GuardianParentFormComponent,
-        TestCriteriaComponent,
+        CandidateAddExternalRegisterPpdbComponent,
+    ParentProfileFormComponent,
+        ParentProfileRegisterPpdbFormComponent,
+    StudentProfileFormComponent,
+        StudentProfileRegisterPpdbFormComponent,
+    SiblingProfileFormComponent,
+        SiblingProfileRegisterPpdbFormComponent,
+    FatherParentFormComponent,
+        FatherParentRegisterPpdbFormComponent,
+    MotherParentFormComponent,
+        MotherParentRegisterPpdbFormComponent,
+    GuardianParentFormComponent,
+        GuardianParentRegisterPpdbFormComponent,
+    TestCriteriaComponent,
         TestCriteriaListComponent,
         TestCriteriaAddComponent,
         TestCriteriaEditComponent,
@@ -235,7 +250,8 @@ LOAD_WASM().subscribe();
         NgxScannerQrcodeModule,
         AdmissionCandidatePaymentDetailModule,
         SelectSchoolLevelRelationAuthlessModule,
-        ThemeModule,
+        SelectBatchAuthlessModule,
+    ThemeModule,
         SelectMasterDiscountModule,
         AdmissionCandidateDiscountApprovalModule,
     ],

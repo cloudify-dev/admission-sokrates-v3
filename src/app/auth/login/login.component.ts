@@ -415,29 +415,29 @@ export class LoginComponent implements OnInit, OnDestroy {
     }
   }
 
-  onChangeSchoolLevelAndLocation(item: any) {
-    this.formRegister.get('enroll_school_level_id').setValue(item ? item.school_level_id : null);
-    this.formRegister.get('enroll_school_location_id').setValue(item ? item.school_location_id : null);
+  // onChangeSchoolLevelAndLocation(item: any) {
+  //   this.formRegister.get('enroll_school_level_id').setValue(item ? item.school_level_id : null);
+  //   this.formRegister.get('enroll_school_location_id').setValue(item ? item.school_location_id : null);
 
-    if (item) {
-      this.formRegister.get('batch_id').enable();
-    } else {
-      this.formRegister.get('batch_id').disable();
-    }
-  }
+  //   if (item) {
+  //     this.formRegister.get('batch_id').enable();
+  //   } else {
+  //     this.formRegister.get('batch_id').disable();
+  //   }
+  // }
 
   onChangeStudentSchoolLevelAndLocation(index: number, item: any): void {
     this.onGetStudent().at(index).get('enroll_school_level_id').markAsTouched();
     this.onGetStudent().at(index).get('enroll_school_level_id').setValue(item ? item.school_level_id : null);
 
-    // jangan lupa yang di formRegister itu diubah batchnya kalau yang diganti itu anak pertama
-    if (+index === 0) {
-      this.formRegister.get('enroll_school_level_id').setValue(item ? item.school_level_id : null);
-      this.formRegister.get('enroll_school_location_id').setValue(item ? item.school_location_id : null);
-    }
-
     this.onGetStudent().at(index).get('enroll_school_location_id').markAsTouched();
     this.onGetStudent().at(index).get('enroll_school_location_id').setValue(item ? item.school_location_id : null);
+
+    // jangan lupa yang di formRegister itu diubah batchnya kalau yang diganti itu anak pertama
+    // if (+index === 0) {
+    //   this.formRegister.get('enroll_school_level_id').setValue(item ? item.school_level_id : null);
+    //   this.formRegister.get('enroll_school_location_id').setValue(item ? item.school_location_id : null);
+    // }
 
     if (item) {
       this.onGetStudent().at(index).get('batch_id').enable();
@@ -446,50 +446,50 @@ export class LoginComponent implements OnInit, OnDestroy {
     }
   }
 
-  onChangeBatch(item: any) {
-    if (item) {
-      if (item.batch_full === true) {
-        swal.fire({
-          title: 'Batch is Full',
-          text: 'Please Select Another Batch',
-          icon: 'warning',
-          confirmButtonColor: '#3085d6',
-          confirmButtonText: 'OK',
-        });
-      } else {
-        this.formRegister.get('batch_id').setValue(item ? item.batch_id : null);
+  // onChangeBatch(item: any) {
+  //   if (item) {
+  //     if (item.batch_full === true) {
+  //       swal.fire({
+  //         title: 'Batch is Full',
+  //         text: 'Please Select Another Batch',
+  //         icon: 'warning',
+  //         confirmButtonColor: '#3085d6',
+  //         confirmButtonText: 'OK',
+  //       });
+  //     } else {
+  //       this.formRegister.get('batch_id').setValue(item ? item.batch_id : null);
 
-        // coba cek apakah batchnya punya step registration payment
-        const registrationPaymentStepFound = item.registration_steps.find((registrationStep: any) => registrationStep.step_name === 'Registration Payment');
+  //       // coba cek apakah batchnya punya step registration payment
+  //       const registrationPaymentStepFound = item.registration_steps.find((registrationStep: any) => registrationStep.step_name === 'Registration Payment');
 
-        if (registrationPaymentStepFound !== undefined) {
-          if (+registrationPaymentStepFound.step_order === 1) {
-            this.isRegistrationPaymentFirstStep = true;
-            this.formRegister.get('total_child').enable();
-          } else {
-            this.isRegistrationPaymentFirstStep = false;
-            this.formRegister.get('total_child').disable();
+  //       if (registrationPaymentStepFound !== undefined) {
+  //         if (+registrationPaymentStepFound.step_order === 1) {
+  //           this.isRegistrationPaymentFirstStep = true;
+  //           this.formRegister.get('total_child').enable();
+  //         } else {
+  //           this.isRegistrationPaymentFirstStep = false;
+  //           this.formRegister.get('total_child').disable();
 
-            // dikosongin aja
-            this.onRemoveAllStudent();
-          }
-        } else {
-          this.isRegistrationPaymentFirstStep = false;
-          this.formRegister.get('total_child').disable();
+  //           // dikosongin aja
+  //           this.onRemoveAllStudent();
+  //         }
+  //       } else {
+  //         this.isRegistrationPaymentFirstStep = false;
+  //         this.formRegister.get('total_child').disable();
 
-          // dikosongin aja
-          this.onRemoveAllStudent();
-        }
-      }
-    } else {
-      this.formRegister.get('batch_id').setValue(item ? item.batch_id : null);
-      this.isRegistrationPaymentFirstStep = false;
-      this.formRegister.get('total_child').disable();
+  //         // dikosongin aja
+  //         this.onRemoveAllStudent();
+  //       }
+  //     }
+  //   } else {
+  //     this.formRegister.get('batch_id').setValue(item ? item.batch_id : null);
+  //     this.isRegistrationPaymentFirstStep = false;
+  //     this.formRegister.get('total_child').disable();
 
-      // dikosongin aja
-      this.onRemoveAllStudent();
-    }
-  }
+  //     // dikosongin aja
+  //     this.onRemoveAllStudent();
+  //   }
+  // }
 
   onChangeStudentBatch(index: number, item: any) {
     if (item.batch_full === true) {
@@ -504,9 +504,9 @@ export class LoginComponent implements OnInit, OnDestroy {
       this.onGetStudent().at(index).get('batch_id').setValue(item ? +item.batch_id : null);
 
       // jangan lupa yang di formRegister itu diubah batchnya kalau yang diganti itu anak pertama
-      if (+index === 0) {
-        this.formRegister.get('batch_id').setValue(item ? item.batch_id : null);
-      }
+      // if (+index === 0) {
+      //   this.formRegister.get('batch_id').setValue(item ? item.batch_id : null);
+      // }
     }
   }
 
@@ -539,10 +539,10 @@ export class LoginComponent implements OnInit, OnDestroy {
       email: new FormControl(null, [Validators.required, Validators.email]),
       password: new FormControl(null, [Validators.required, Validators.minLength(7)]),
       confirm_password: new FormControl(null, [Validators.required, Validators.minLength(7)]),
-      enroll_school_level_id: new FormControl(null, Validators.required),
-      enroll_school_location_id: new FormControl(null, Validators.required),
-      batch_id: new FormControl({ value: null, disabled: true }, Validators.required),
-      total_child: new FormControl({ value: null, disabled: true }, [Validators.required, Validators.max(5), Validators.min(1)]),
+      // enroll_school_level_id: new FormControl(null, Validators.required),
+      // enroll_school_location_id: new FormControl(null, Validators.required),
+      // batch_id: new FormControl({ value: null, disabled: true }, Validators.required),
+      total_child: new FormControl(null, [Validators.required, Validators.max(5), Validators.min(1)]),
       captcha: new FormControl(null, [Validators.required]),
     });
   }
@@ -563,14 +563,17 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.formRegister.controls['confirm_password'].markAsUntouched();
     this.formRegister.controls['confirm_password'].setValue(null);
 
-    this.formRegister.controls['enroll_school_level_id'].markAsUntouched();
-    this.formRegister.controls['enroll_school_level_id'].setValue(null);
+    // this.formRegister.controls['enroll_school_level_id'].markAsUntouched();
+    // this.formRegister.controls['enroll_school_level_id'].setValue(null);
 
-    this.formRegister.controls['enroll_school_location_id'].markAsUntouched();
-    this.formRegister.controls['enroll_school_location_id'].setValue(null);
+    // this.formRegister.controls['enroll_school_location_id'].markAsUntouched();
+    // this.formRegister.controls['enroll_school_location_id'].setValue(null);
 
-    this.formRegister.controls['batch_id'].markAsUntouched();
-    this.formRegister.controls['batch_id'].setValue(null);
+    // this.formRegister.controls['batch_id'].markAsUntouched();
+    // this.formRegister.controls['batch_id'].setValue(null);
+
+    this.formRegister.controls['total_child'].markAsUntouched();
+    this.formRegister.controls['total_child'].setValue(null);
 
     this.formRegister.controls['captcha'].markAsUntouched();
     this.formRegister.controls['captcha'].setValue(null);
@@ -612,12 +615,12 @@ export class LoginComponent implements OnInit, OnDestroy {
         for (let idx = 0; idx < +remainingIndex; idx++) {
           this.onPushStudent();
 
-          // set supaya school location dan batch untuk anak pertama itu sama dengan yang sudha dipilih sebelumnya
+          // set supaya nama anak untuk anak pertama itu sama dengan yang sudha diinput sebelumnya
           if (+idx === 0) {
             this.onGetStudent().at(0).get('candidate_name').setValue(this.formRegister.get('candidate_name').value);
-            this.onGetStudent().at(0).get('enroll_school_level_id').setValue(this.formRegister.get('enroll_school_level_id').value);
-            this.onGetStudent().at(0).get('enroll_school_location_id').setValue(this.formRegister.get('enroll_school_location_id').value);
-            this.onGetStudent().at(0).get('batch_id').setValue(this.formRegister.get('batch_id').value);
+            // this.onGetStudent().at(0).get('enroll_school_level_id').setValue(this.formRegister.get('enroll_school_level_id').value);
+            // this.onGetStudent().at(0).get('enroll_school_location_id').setValue(this.formRegister.get('enroll_school_location_id').value);
+            // this.onGetStudent().at(0).get('batch_id').setValue(this.formRegister.get('batch_id').value);
           }
         }
       } else if (remainingIndex < 0) {
@@ -670,7 +673,7 @@ export class LoginComponent implements OnInit, OnDestroy {
           key: this.captcha.key,
           tenant_uuid: this.hostname.tenant_uuid,
           ...value,
-          registration_payment_is_first: this.isRegistrationPaymentFirstStep,
+          // registration_payment_is_first: this.isRegistrationPaymentFirstStep,
           captcha: this.formRegister.get('captcha').value.toUpperCase(),
         })
         .subscribe(async res => {
@@ -689,6 +692,8 @@ export class LoginComponent implements OnInit, OnDestroy {
                 '<p class="font-weight-bold"><i>Harap menyimpan Email atau Nomor Formulir untuk masuk ke akun pendaftaran sementara</i></p>',
               icon: 'success',
               confirmButtonColor: '#3085d6',
+              allowOutsideClick: false,
+              allowEscapeKey: false,
             }).then((resp: any) => {
               if (resp.value) {
                 window.location.reload();

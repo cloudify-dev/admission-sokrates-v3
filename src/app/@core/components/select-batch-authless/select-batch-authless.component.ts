@@ -34,6 +34,9 @@ export class SelectBatchAuthlessComponent implements OnInit, OnChanges {
   schoolLocationId = null;
 
   @Input()
+  isReadOnly = null;
+
+  @Input()
   batchId = null;
 
   @Input()

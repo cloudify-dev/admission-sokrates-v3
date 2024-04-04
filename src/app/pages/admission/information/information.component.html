@@ -32,50 +32,75 @@
             {{ 'main.add' | translate }} {{ 'menu.admission.candidate' | translate }}
           </button>
 
-          <nb-tabset #childrenTab (changeTab)="onChangeChildrenTab($event)" fullWidth>
-            <nb-tab [disabled]="tabs[0].disabled" [tabIcon]="tabs[0].icon" [tabTitle]="tabs[0].title" responsive>
-              <skr-information-profile *ngIf="authService.userPermission[permissions.profile]" [candidate]="candidate">
-              </skr-information-profile>
-            </nb-tab>
+          <ng-container *ngIf="!loading.step">
+            <nb-tabset #childrenTab (changeTab)="onChangeChildrenTab($event)" fullWidth>
+              <nb-tab [disabled]="tabs[0].disabled" [tabIcon]="tabs[0].icon" [tabTitle]="tabs[0].title" responsive>
+                <skr-information-profile
+                  *ngIf="authService.userPermission[permissions.profile]"
+                  [candidate]="candidate"
+                >
+                </skr-information-profile>
+              </nb-tab>
 
-            <nb-tab [disabled]="tabs[1].disabled" [tabIcon]="tabs[1].icon" [tabTitle]="tabs[1].title" responsive>
-              <skr-information-registration [candidate]="candidate" [currentStep]="currentStep" [tabset]="childrenTab">
-              </skr-information-registration>
-            </nb-tab>
+              <nb-tab
+                [disabled]="tabs[1].disabled"
+                [tabIcon]="tabs[1].icon"
+                [tabTitle]="tabs[1].title"
+                responsive
+                [active]="candidate.status.current_status === 'registration_unfilled'"
+              >
+                <skr-information-registration
+                  [candidate]="candidate"
+                  [currentStep]="currentStep"
+                  [tabset]="childrenTab"
+                >
+                </skr-information-registration>
+              </nb-tab>
 
-            <nb-tab [disabled]="tabs[2].disabled" [tabIcon]="tabs[2].icon" [tabTitle]="tabs[2].title" responsive>
-              <skr-information-registration-payment [candidate]="candidate" [currentStep]="currentStep">
-              </skr-information-registration-payment>
-            </nb-tab>
+              <nb-tab
+                [disabled]="tabs[2].disabled"
+                [tabIcon]="tabs[2].icon"
+                [tabTitle]="tabs[2].title"
+                responsive
+                [active]="
+                  candidate.status.current_status === 'payment_registration_waiting' ||
+                  candidate.status.current_status === 'payment_registration_confirmation_waiting'
+                "
+              >
+                <skr-information-registration-payment [candidate]="candidate" [currentStep]="currentStep">
+                </skr-information-registration-payment>
+              </nb-tab>
 
-            <nb-tab [disabled]="tabs[3].disabled" [tabIcon]="tabs[3].icon" [tabTitle]="tabs[3].title" responsive>
-              <skr-information-test-schedule [candidate]="candidate" [currentStep]="currentStep">
-              </skr-information-test-schedule>
-            </nb-tab>
+              <nb-tab [disabled]="tabs[3].disabled" [tabIcon]="tabs[3].icon" [tabTitle]="tabs[3].title" responsive>
+                <skr-information-test-schedule [candidate]="candidate" [currentStep]="currentStep">
+                </skr-information-test-schedule>
+              </nb-tab>
 
-            <nb-tab [disabled]="tabs[4].disabled" [tabIcon]="tabs[4].icon" [tabTitle]="tabs[4].title" responsive>
-              <skr-information-test-result [candidate]="candidate" [currentStep]="currentStep">
-              </skr-information-test-result>
-            </nb-tab>
+              <nb-tab [disabled]="tabs[4].disabled" [tabIcon]="tabs[4].icon" [tabTitle]="tabs[4].title" responsive>
+                <skr-information-test-result [candidate]="candidate" [currentStep]="currentStep">
+                </skr-information-test-result>
+              </nb-tab>
 
-            <nb-tab [disabled]="tabs[5].disabled" [tabIcon]="tabs[5].icon" [tabTitle]="tabs[5].title" responsive>
-              <skr-information-store [candidate]="candidate" [currentStep]="currentStep"> </skr-information-store>
-            </nb-tab>
+              <nb-tab [disabled]="tabs[5].disabled" [tabIcon]="tabs[5].icon" [tabTitle]="tabs[5].title" responsive>
+                <skr-information-store [candidate]="candidate" [currentStep]="currentStep"> </skr-information-store>
+              </nb-tab>
 
-            <nb-tab [disabled]="tabs[6].disabled" [tabIcon]="tabs[6].icon" [tabTitle]="tabs[6].title" responsive>
-              <skr-information-final-payment [candidate]="candidate" [currentStep]="currentStep">
-              </skr-information-final-payment>
-            </nb-tab>
+              <nb-tab [disabled]="tabs[6].disabled" [tabIcon]="tabs[6].icon" [tabTitle]="tabs[6].title" responsive>
+                <skr-information-final-payment [candidate]="candidate" [currentStep]="currentStep">
+                </skr-information-final-payment>
+              </nb-tab>
 
-            <nb-tab [disabled]="tabs[7].disabled" [tabIcon]="tabs[7].icon" [tabTitle]="tabs[7].title" responsive>
-              <skr-information-file [candidate]="candidate" [currentStep]="currentStep"> </skr-information-file>
-            </nb-tab>
-          </nb-tabset>
+              <nb-tab [disabled]="tabs[7].disabled" [tabIcon]="tabs[7].icon" [tabTitle]="tabs[7].title" responsive>
+                <skr-information-file [candidate]="candidate" [currentStep]="currentStep"> </skr-information-file>
+              </nb-tab>
+            </nb-tabset>
+          </ng-container>
         </nb-tab>
       </nb-tabset>
     </div>
   </div>
 </ng-template>
+
 <ng-template #elseBlock>
   <div class="row">
     <div class="col-md-12">
@@ -90,45 +115,62 @@
       >
         {{ 'main.add' | translate }} {{ 'menu.admission.candidate' | translate }}
       </button>
-      <nb-tabset #tabset (changeTab)="onChangeChildrenTab($event)" fullWidth>
-        <nb-tab [disabled]="tabs[0].disabled" [tabIcon]="tabs[0].icon" [tabTitle]="tabs[0].title" responsive>
-          <skr-information-profile *ngIf="authService.userPermission[permissions.profile]" [candidate]="candidate">
-          </skr-information-profile>
-        </nb-tab>
 
-        <nb-tab [disabled]="tabs[1].disabled" [tabIcon]="tabs[1].icon" [tabTitle]="tabs[1].title" responsive>
-          <skr-information-registration [candidate]="candidate" [currentStep]="currentStep" [tabset]="tabset">
-          </skr-information-registration>
-        </nb-tab>
+      <ng-container *ngIf="!loading.step">
+        <nb-tabset #tabset (changeTab)="onChangeChildrenTab($event)" fullWidth>
+          <nb-tab [disabled]="tabs[0].disabled" [tabIcon]="tabs[0].icon" [tabTitle]="tabs[0].title" responsive>
+            <skr-information-profile *ngIf="authService.userPermission[permissions.profile]" [candidate]="candidate">
+            </skr-information-profile>
+          </nb-tab>
 
-        <nb-tab [disabled]="tabs[2].disabled" [tabIcon]="tabs[2].icon" [tabTitle]="tabs[2].title" responsive>
-          <skr-information-registration-payment [candidate]="candidate" [currentStep]="currentStep">
-          </skr-information-registration-payment>
-        </nb-tab>
+          <nb-tab [disabled]="tabs[1].disabled" [tabIcon]="tabs[1].icon" [tabTitle]="tabs[1].title" responsive>
+            <skr-information-registration
+              [candidate]="candidate"
+              [currentStep]="currentStep"
+              [tabset]="tabset"
+              [active]="candidate.status.current_status === 'registration_unfilled'"
+            >
+            </skr-information-registration>
+          </nb-tab>
 
-        <nb-tab [disabled]="tabs[3].disabled" [tabIcon]="tabs[3].icon" [tabTitle]="tabs[3].title" responsive>
-          <skr-information-test-schedule [candidate]="candidate" [currentStep]="currentStep">
-          </skr-information-test-schedule>
-        </nb-tab>
+          <nb-tab
+            [disabled]="tabs[2].disabled"
+            [tabIcon]="tabs[2].icon"
+            [tabTitle]="tabs[2].title"
+            responsive
+            [active]="
+              candidate.status.current_status === 'payment_registration_waiting' ||
+              candidate.status.current_status === 'payment_registration_confirmation_waiting'
+            "
+          >
+            <skr-information-registration-payment [candidate]="candidate" [currentStep]="currentStep">
+            </skr-information-registration-payment>
+          </nb-tab>
 
-        <nb-tab [disabled]="tabs[4].disabled" [tabIcon]="tabs[4].icon" [tabTitle]="tabs[4].title" responsive>
-          <skr-information-test-result [candidate]="candidate" [currentStep]="currentStep">
-          </skr-information-test-result>
-        </nb-tab>
+          <nb-tab [disabled]="tabs[3].disabled" [tabIcon]="tabs[3].icon" [tabTitle]="tabs[3].title" responsive>
+            <skr-information-test-schedule [candidate]="candidate" [currentStep]="currentStep">
+            </skr-information-test-schedule>
+          </nb-tab>
 
-        <nb-tab [disabled]="tabs[5].disabled" [tabIcon]="tabs[5].icon" [tabTitle]="tabs[5].title" responsive>
-          <skr-information-store [candidate]="candidate" [currentStep]="currentStep"> </skr-information-store>
-        </nb-tab>
+          <nb-tab [disabled]="tabs[4].disabled" [tabIcon]="tabs[4].icon" [tabTitle]="tabs[4].title" responsive>
+            <skr-information-test-result [candidate]="candidate" [currentStep]="currentStep">
+            </skr-information-test-result>
+          </nb-tab>
 
-        <nb-tab [disabled]="tabs[6].disabled" [tabIcon]="tabs[6].icon" [tabTitle]="tabs[6].title" responsive>
-          <skr-information-final-payment [candidate]="candidate" [currentStep]="currentStep">
-          </skr-information-final-payment>
-        </nb-tab>
+          <nb-tab [disabled]="tabs[5].disabled" [tabIcon]="tabs[5].icon" [tabTitle]="tabs[5].title" responsive>
+            <skr-information-store [candidate]="candidate" [currentStep]="currentStep"> </skr-information-store>
+          </nb-tab>
 
-        <nb-tab [disabled]="tabs[7].disabled" [tabIcon]="tabs[7].icon" [tabTitle]="tabs[7].title" responsive>
-          <skr-information-file [candidate]="candidate" [currentStep]="currentStep"> </skr-information-file>
-        </nb-tab>
-      </nb-tabset>
+          <nb-tab [disabled]="tabs[6].disabled" [tabIcon]="tabs[6].icon" [tabTitle]="tabs[6].title" responsive>
+            <skr-information-final-payment [candidate]="candidate" [currentStep]="currentStep">
+            </skr-information-final-payment>
+          </nb-tab>
+
+          <nb-tab [disabled]="tabs[7].disabled" [tabIcon]="tabs[7].icon" [tabTitle]="tabs[7].title" responsive>
+            <skr-information-file [candidate]="candidate" [currentStep]="currentStep"> </skr-information-file>
+          </nb-tab>
+        </nb-tabset>
+      </ng-container>
     </div>
   </div>
 </ng-template>
