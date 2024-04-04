@@ -13,7 +13,7 @@ import { NbDialogService, NbToastrService } from '@nebular/theme';
 import swal from 'sweetalert2';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateService } from '@ngx-translate/core';
-import {LocalStorageService} from './../../../app/@core/utils/local-storage.service';
+import { LocalStorageService } from './../../../app/@core/utils/local-storage.service';
 
 @Component({
   selector: 'skr-login',
@@ -22,7 +22,6 @@ import {LocalStorageService} from './../../../app/@core/utils/local-storage.serv
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginComponent implements OnInit, OnDestroy {
-
   @ViewChild('accountBlocked') modalPreview;
   @ViewChild('inputCandidates') inputCandidates;
 
@@ -119,8 +118,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     private translate: TranslateService,
     private title: Title,
     private localStorageService: LocalStorageService,
-  ) {
-  }
+  ) {}
 
   ngOnInit(): void {
     this.title.setTitle('Sokrates | Admission');
@@ -134,17 +132,16 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.captchaRefresh();
     this.interval = setInterval(() => {
       this.captchaRefresh();
-    }, 120000);
+    }, 300000); // dalam milisecond: ke menit jadinya 300000/60000 = 5 menit
 
-    this.subscription.loading_full = this.authService.loadingFull
-      .subscribe(res => {
-        this.loading.full = res;
-        if (!this.loading.full) {
-          this.router.navigate(['/']);
-        }
+    this.subscription.loading_full = this.authService.loadingFull.subscribe((res) => {
+      this.loading.full = res;
+      if (!this.loading.full) {
+        this.router.navigate(['/']);
+      }
 
-        this.ref.markForCheck();
-      });
+      this.ref.markForCheck();
+    });
 
     this.authService.interceptAutoLogin();
   }
@@ -170,8 +167,8 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   hostnameLookup() {
     const origin = location.origin;
-    this.tenantService.lookup(origin)
-      .subscribe(res => {
+    this.tenantService.lookup(origin).subscribe(
+      (res) => {
         if (res.status) {
           this.hostname = res.data;
           if (this.hostname.is_deleted) {
@@ -193,21 +190,22 @@ export class LoginComponent implements OnInit, OnDestroy {
         this.loading.init = false;
 
         this.ref.detectChanges();
-      }, err => {
+      },
+      (err) => {
         this.loading.init = false;
 
         this.ref.detectChanges();
-      });
+      },
+    );
   }
 
   hostnameCheck() {
     this.pageHostname.message = null;
     this.loading.hostname_check = true;
 
-    this.tenantService.check(this.pageHostname.fqdn)
-      .subscribe(res => {
+    this.tenantService.check(this.pageHostname.fqdn).subscribe(
+      (res) => {
         if (res.status) {
-
           this.hostname = res.data;
 
           this.logoUrl = this.configService.initLogo(this.hostname.tenant_uuid, this.hostname?.setting?.logo);
@@ -227,11 +225,13 @@ export class LoginComponent implements OnInit, OnDestroy {
         this.loading.hostname_check = false;
 
         this.ref.detectChanges();
-      }, err => {
+      },
+      (err) => {
         this.loading.hostname_check = false;
 
         this.ref.detectChanges();
-      });
+      },
+    );
   }
 
   captchaRefresh() {
@@ -246,8 +246,8 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.formRegister.get('captcha').reset(null);
     this.formRegister.get('captcha').markAsUntouched();
 
-    this.authService.captcha()
-      .subscribe(res => {
+    this.authService.captcha().subscribe(
+      (res) => {
         if (res.status && !!res.data) {
           this.captcha.key = res.data.key;
           this.captcha.svg = this.sanitizer.bypassSecurityTrustHtml(res.data.svg);
@@ -256,40 +256,62 @@ export class LoginComponent implements OnInit, OnDestroy {
         }
         this.loading.captcha = false;
         this.ref.detectChanges();
-      }, err => {
+      },
+      (err) => {
         this.loading.captcha = false;
         this.captcha.svg = null;
         this.ref.detectChanges();
-      });
+      },
+    );
   }
 
   async saveLoginInfoToLocalStorage(data: any) {
-    this.localStorageService.setItem('auth.user.access', data.access).subscribe(response => {}, error => {
-      this.toastr.danger(error);
-    });
-    this.localStorageService.setItem('auth.user.permissions', data.permissions).subscribe(response => {}, error => {
-      this.toastr.danger(error);
-    });
-    this.localStorageService.setItem('auth.user.permission_roles', data.permissions_roles).subscribe(response => {}, error => {
-      this.toastr.danger(error);
-    });
-    this.localStorageService.setItem('auth.user.roles', data.roles).subscribe(response => {}, error => {
-      this.toastr.danger(error);
-    });
-    this.localStorageService.setItem('auth.user.token', data.token).subscribe(response => {}, error => {
-      this.toastr.danger(error);
-    });
-    this.localStorageService.setItem('auth.user.token_next', data.token_next).subscribe(response => {}, error => {
-      this.toastr.danger(error);
-    });
-    this.localStorageService.setItem('auth.user.info', data.user).subscribe(response => {}, error => {
-      this.toastr.danger(error);
-    });
+    this.localStorageService.setItem('auth.user.access', data.access).subscribe(
+      (response) => {},
+      (error) => {
+        this.toastr.danger(error);
+      },
+    );
+    this.localStorageService.setItem('auth.user.permissions', data.permissions).subscribe(
+      (response) => {},
+      (error) => {
+        this.toastr.danger(error);
+      },
+    );
+    this.localStorageService.setItem('auth.user.permission_roles', data.permissions_roles).subscribe(
+      (response) => {},
+      (error) => {
+        this.toastr.danger(error);
+      },
+    );
+    this.localStorageService.setItem('auth.user.roles', data.roles).subscribe(
+      (response) => {},
+      (error) => {
+        this.toastr.danger(error);
+      },
+    );
+    this.localStorageService.setItem('auth.user.token', data.token).subscribe(
+      (response) => {},
+      (error) => {
+        this.toastr.danger(error);
+      },
+    );
+    this.localStorageService.setItem('auth.user.token_next', data.token_next).subscribe(
+      (response) => {},
+      (error) => {
+        this.toastr.danger(error);
+      },
+    );
+    this.localStorageService.setItem('auth.user.info', data.user).subscribe(
+      (response) => {},
+      (error) => {
+        this.toastr.danger(error);
+      },
+    );
   }
 
   login() {
-    if (this.formLogin.invalid
-      || this.loading.login) {
+    if (this.formLogin.invalid || this.loading.login) {
       return;
     }
 
@@ -308,8 +330,8 @@ export class LoginComponent implements OnInit, OnDestroy {
       key: this.captcha.key,
     };
 
-    this.authService.login(data)
-      .subscribe(async res => {
+    this.authService.login(data).subscribe(
+      async (res) => {
         if (res.status) {
           const user = res.data.user;
           if (this.hostname.tenant_uuid !== user.tenant_uuid) {
@@ -332,13 +354,15 @@ export class LoginComponent implements OnInit, OnDestroy {
 
         this.loading.login = false;
         this.ref.detectChanges();
-      }, err => {
+      },
+      (err) => {
         this.loading.login = false;
         this.ref.detectChanges();
 
         this.formLogin.markAsUntouched();
         this.captchaRefresh();
-      });
+      },
+    );
   }
 
   accountBlockedPopUp(): void {
@@ -357,30 +381,32 @@ export class LoginComponent implements OnInit, OnDestroy {
   getTenantProducts(data: any) {
     this.loading.login = true;
 
-    this.tenantService.getTenantProducts(this.hostname.tenant_uuid)
-      .subscribe(res => {
+    this.tenantService.getTenantProducts(this.hostname.tenant_uuid).subscribe(
+      (res) => {
         if (res.status) {
           data.products = res.data;
           this.translate.use(data.setting?.lang ? data.setting.lang : 'id');
           // this.translate.setDefaultLang(data.setting?.lang ? data.setting.lang : 'id');
-          this.authService.loginSelect(data, true)
-            .subscribe(() => {
-              this.router.navigate([data.roles.includes('CANDIDATE') ? '/pages/admission/information/' : '/pages'], { relativeTo: this.route });
+          this.authService.loginSelect(data, true).subscribe(() => {
+            this.router.navigate([data.roles.includes('CANDIDATE') ? '/pages/admission/information/' : '/pages'], {
+              relativeTo: this.route,
             });
-
+          });
         } else {
           this.toastr.danger(code.error.internal_server_error, code.error.error);
         }
         this.loading.login = false;
         this.ref.detectChanges();
         this.formLogin.markAsUntouched();
-      }, err => {
+      },
+      (err) => {
         this.loading.login = false;
         this.ref.detectChanges();
 
         this.toastr.danger(code.error.internal_server_error, code.error.error);
         this.formLogin.markAsUntouched();
-      });
+      },
+    );
   }
 
   onClickPPDB(): void {
@@ -404,10 +430,16 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   onChangeStudentSchoolLevelAndLocation(index: number, item: any): void {
     this.onGetStudent().at(index).get('enroll_school_level_id').markAsTouched();
-    this.onGetStudent().at(index).get('enroll_school_level_id').setValue(item ? item.school_level_id : null);
+    this.onGetStudent()
+      .at(index)
+      .get('enroll_school_level_id')
+      .setValue(item ? item.school_level_id : null);
 
     this.onGetStudent().at(index).get('enroll_school_location_id').markAsTouched();
-    this.onGetStudent().at(index).get('enroll_school_location_id').setValue(item ? item.school_location_id : null);
+    this.onGetStudent()
+      .at(index)
+      .get('enroll_school_location_id')
+      .setValue(item ? item.school_location_id : null);
 
     // jangan lupa yang di formRegister itu diubah batchnya kalau yang diganti itu anak pertama
     // if (+index === 0) {
@@ -477,7 +509,10 @@ export class LoginComponent implements OnInit, OnDestroy {
         confirmButtonText: 'OK',
       });
     } else {
-      this.onGetStudent().at(index).get('batch_id').setValue(item ? +item.batch_id : null);
+      this.onGetStudent()
+        .at(index)
+        .get('batch_id')
+        .setValue(item ? +item.batch_id : null);
 
       // jangan lupa yang di formRegister itu diubah batchnya kalau yang diganti itu anak pertama
       // if (+index === 0) {
@@ -511,7 +546,10 @@ export class LoginComponent implements OnInit, OnDestroy {
   initFormRegister(): void {
     this.formRegister = new FormGroup({
       candidate_name: new FormControl(null, Validators.required),
-      phone_number: new FormControl(null, [Validators.required, Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/)]),
+      phone_number: new FormControl(null, [
+        Validators.required,
+        Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/),
+      ]),
       email: new FormControl(null, [Validators.required, Validators.email]),
       password: new FormControl(null, [Validators.required, Validators.minLength(7)]),
       confirm_password: new FormControl(null, [Validators.required, Validators.minLength(7)]),
@@ -606,13 +644,11 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   onGetStudent(): FormArray {
-    return (this.studentForm.get('students')) as FormArray;
+    return this.studentForm.get('students') as FormArray;
   }
 
   onPushStudent(student: any = null): void {
-    this.onGetStudent().push(
-      this.onNewStudent(student),
-    );
+    this.onGetStudent().push(this.onNewStudent(student));
   }
 
   onRemoveAllStudent() {
@@ -623,11 +659,14 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   onNewStudent(student: any = null): FormGroup {
     return new FormGroup({
-      'enroll_school_level_id': new FormControl(student ? student.enroll_school_level_id : null, Validators.required),
-      'enroll_school_location_id': new FormControl(student ? student.enroll_school_location_id : null, Validators.required),
-      'batch_id': new FormControl(student ? student.batch_id : null, Validators.required),
-      'candidate_name': new FormControl(student ? student.candidate_name : null, Validators.required),
-      'timer': new FormControl(0),
+      enroll_school_level_id: new FormControl(student ? student.enroll_school_level_id : null, Validators.required),
+      enroll_school_location_id: new FormControl(
+        student ? student.enroll_school_location_id : null,
+        Validators.required,
+      ),
+      batch_id: new FormControl(student ? student.batch_id : null, Validators.required),
+      candidate_name: new FormControl(student ? student.candidate_name : null, Validators.required),
+      timer: new FormControl(0),
     });
   }
 
@@ -642,39 +681,46 @@ export class LoginComponent implements OnInit, OnDestroy {
     };
 
     this.loading.register = true;
-    this.subscription.register =
-      this
-        .authService
-        .registerPpdb({
-          key: this.captcha.key,
-          tenant_uuid: this.hostname.tenant_uuid,
-          ...value,
-          // registration_payment_is_first: this.isRegistrationPaymentFirstStep,
-          captcha: this.formRegister.get('captcha').value.toUpperCase(),
-        })
-        .subscribe(async res => {
+    this.subscription.register = this.authService
+      .registerPpdb({
+        key: this.captcha.key,
+        tenant_uuid: this.hostname.tenant_uuid,
+        ...value,
+        // registration_payment_is_first: this.isRegistrationPaymentFirstStep,
+        captcha: this.formRegister.get('captcha').value.toUpperCase(),
+      })
+      .subscribe(
+        async (res) => {
           if (res.status) {
-            swal.fire({
-              title: 'Success',
-              html:
-                '<table style="width: 100%;text-align: left;">' +
-                '<tr><td>Username</td><td>:<b> ' + res.data.username + ' </b></td></tr>' +
-                '<tr><td>Phone number</td><td>:<b> ' + res.data.phone_number + ' </b></td></tr>' +
-                '<tr><td>Email</td><td>:<b> ' + res.data.email + ' </b></td></tr>' +
-                '</table>' +
-                '<br>' +
-                '<br>' +
-                '<p>Please keep your Email or Form Number for login into registration temporary account</p>' +
-                '<p class="font-weight-bold"><i>Harap menyimpan Email atau Nomor Formulir untuk masuk ke akun pendaftaran sementara</i></p>',
-              icon: 'success',
-              confirmButtonColor: '#3085d6',
-              allowOutsideClick: false,
-              allowEscapeKey: false,
-            }).then((resp: any) => {
-              if (resp.value) {
-                window.location.reload();
-              }
-            });
+            swal
+              .fire({
+                title: 'Success',
+                html:
+                  '<table style="width: 100%;text-align: left;">' +
+                  '<tr><td>Username</td><td>:<b> ' +
+                  res.data.username +
+                  ' </b></td></tr>' +
+                  '<tr><td>Phone number</td><td>:<b> ' +
+                  res.data.phone_number +
+                  ' </b></td></tr>' +
+                  '<tr><td>Email</td><td>:<b> ' +
+                  res.data.email +
+                  ' </b></td></tr>' +
+                  '</table>' +
+                  '<br>' +
+                  '<br>' +
+                  '<p>Please keep your Email or Form Number for login into registration temporary account</p>' +
+                  '<p class="font-weight-bold"><i>Harap menyimpan Email atau Nomor Formulir untuk masuk ke akun pendaftaran sementara</i></p>',
+                icon: 'success',
+                confirmButtonColor: '#3085d6',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+              })
+              .then((resp: any) => {
+                if (resp.value) {
+                  window.location.reload();
+                }
+              });
           } else {
             this.pageRegister.message = res.message;
 
@@ -685,13 +731,15 @@ export class LoginComponent implements OnInit, OnDestroy {
 
           this.loading.register = false;
           this.ref.detectChanges();
-        }, err => {
+        },
+        (err) => {
           this.toastr.danger(code.error.internal_server_error, code.error.error);
           this.loading.register = false;
           this.ref.detectChanges();
 
           this.formRegister.markAsUntouched();
           this.captchaRefresh();
-        });
+        },
+      );
   }
 }
