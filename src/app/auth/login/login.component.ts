@@ -345,6 +345,7 @@ export class LoginComponent implements OnInit, OnDestroy {
           this.pageLogin.message = res.message;
 
           this.formLogin.markAsUntouched();
+          this.loading.login = false;
           this.captchaRefresh();
         }
 
