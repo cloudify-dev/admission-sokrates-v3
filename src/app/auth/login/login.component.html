@@ -520,7 +520,7 @@
                               formControlName="total_child"
                               fullWidth
                               nbInput
-                              placeholder="Input Total Child"
+                              placeholder="Input total candidate to be registered (1-5)"
                               shape="rectangle"
                               type="number"
                             />
@@ -534,21 +534,21 @@
                                 *ngIf="formRegister.get('total_child').errors['required']"
                                 class="form-text text-danger"
                               >
-                                Please input total candidate!
+                                Please input total candidate to be registered!
                               </small>
 
                               <small
                                 *ngIf="formRegister.get('total_child').errors['min']"
                                 class="form-text text-danger"
                               >
-                                You have to input minimum of 1 child!
+                                You have to input minimum of 1 candidate!
                               </small>
 
                               <small
                                 *ngIf="formRegister.get('total_child').errors['max']"
                                 class="form-text text-danger"
                               >
-                                You can only input up to 5 total children!
+                                You can only input up to 5 total candidates!
                               </small>
                             </ng-container>
                           </div>
