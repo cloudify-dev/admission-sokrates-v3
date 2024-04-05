@@ -259,9 +259,6 @@
               <th>{{'other.menu_admission.test_schedule.add.start_time' | translate}}</th>
               <th>{{'other.menu_admission.test_schedule.add.end_time' | translate}}</th>
               <th>{{'other.menu_admission.test_schedule.add.room' | translate}}</th>
-              <th *ngIf="row.monitoring === true && authService.userPermission[permissions.quiz]">
-                {{'other.menu_admission.test_schedule.add.action' | translate}}
-              </th>
             </tr>
             </thead>
             <tbody *ngIf="row">
@@ -271,13 +268,6 @@
               <td>{{ (schedule.start_time) || '-' }}</td>
               <td>{{ (schedule.end_time) || '-' }}</td>
               <td>{{ schedule.room_name || '-' }}</td>
-              <td *ngIf="row.monitoring === true && authService.userPermission[permissions.quiz]">
-                <button (click)="onClickMonitorQuiz(schedule.quiz_id)"
-                        class="mr-2"
-                        nbButton
-                        size="small"
-                        status="success">{{'other.menu_admission.batch.add.monitor_quiz' | translate}}</button>
-              </td>
             </tr>
             </tbody>
           </table>

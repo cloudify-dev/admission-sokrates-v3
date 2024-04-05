@@ -14,15 +14,3 @@ ngx-datatable {
   text-align: center !important;
   vertical-align: middle !important;
 }
-
-.cell {
-  min-height: 100px;
-  //border: 2px solid green;
-  margin: 1rem;
-}
-
-.cell__big {
-  //border-color: red;
-  display: flex;
-  height: calc(100% - 2rem);
-}

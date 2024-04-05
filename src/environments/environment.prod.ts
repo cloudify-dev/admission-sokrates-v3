@@ -13,11 +13,4 @@ export const environment = {
   spreadsheets: {
     url: 'https://spreadsheets.sokrates.co.id',
   },
-  upload: {
-    url: 'apps.utils.sokrates.co.id',
-    secure: true,
-    // url: 'localhost:3000',
-    // secure: false,
-  },
-
 };

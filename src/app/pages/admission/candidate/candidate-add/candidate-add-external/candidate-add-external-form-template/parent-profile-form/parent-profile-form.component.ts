@@ -13,9 +13,6 @@ import {ActivatedRoute, NavigationEnd, Router} from '@angular/router';
 import Swal from 'sweetalert2';
 import {TranslateService} from '@ngx-translate/core';
 import {filter} from 'rxjs/operators';
-import { AcademicService } from '../../../../../../../@core/api/academic.service';
-import { AdmissionService } from '../../../../../../../@core/api/admission.service';
-import { code } from '../../../../../../../@core/data/code';
 
 
 @Component({
@@ -31,8 +28,6 @@ export class ParentProfileFormComponent implements OnInit {
   @Input()
   primaryContact: any =  null;
 
-  formFields: any;
-
   @Output()
   onNext = new EventEmitter();
 
@@ -47,12 +42,6 @@ export class ParentProfileFormComponent implements OnInit {
 
   linearMode = true;
 
-  subscription = {
-    getParentsParameters: null,
-  };
-
-  loading;
-
   parentProfileForm: FormGroup;
   totalChildrenForm: FormGroup;
   isSaveParent: Boolean = false;
@@ -64,43 +53,11 @@ export class ParentProfileFormComponent implements OnInit {
     private toastr: NbToastrService,
     private fb: FormBuilder,
     private translate: TranslateService,
-    private admissionService: AdmissionService,
   ) { }
 
   ngOnInit(): void {
     this.initTotalChildrenForm();
     this.initParentProfileForm();
-    this.getMandatoryLists();
-  }
-
-  getMandatoryLists() {
-    this.loading = true;
-
-    if (this.subscription.getParentsParameters) {
-      this.subscription.getParentsParameters.unsubscribe();
-    }
-
-    this.subscription.getParentsParameters = this.admissionService.getRegistrationParameters({
-      form_type: 'parent',
-      with_pagination: false,
-    })
-    .subscribe((res) => {
-      if (res.status) {
-        this.formFields = res.data.reduce((acc, curr) => {
-          acc[curr.field_name] = curr.is_mandatory;
-          return acc;
-      }, {});
-      } else {
-
-      }
-      this.loading = false;
-      this.ref.detectChanges();
-    }, (e) => {
-      this.loading = false;
-      this.ref.detectChanges();
-      this.toastr.danger(code.error.internal_server_error, code.error.error);
-    });
-
   }
 
   initParentProfileForm(): void {

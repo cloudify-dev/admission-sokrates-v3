@@ -1,247 +1,254 @@
 <nb-card *ngIf="auth.userPermission[permissions.view]">
-    <nb-card-body>
+  <nb-card-body>
 
-        <div class="row mb-3">
-            <div class="col-md-12">
-                <button *ngIf="auth.userPermission[permissions.add]" nbButton
-                        routerLink="./add"
+    <div class="row mb-3">
+      <div class="col-md-12">
+        <button *ngIf="auth.userPermission[permissions.add]" nbButton
+                routerLink="./add"
                 class="mr-3"
-                        status="success">{{ 'other.menu_admission.test_criteria.list.add_criteria' | translate}}</button>
-                <button *ngIf="auth.userPermission[permissions.add_from_existing]"
-                                nbButton routerLink="./add-from-existing"
-                        status="success">{{ 'other.menu_admission.test_criteria.list.add_from_existing' | translate}}</button>
-            </div>
-        </div>
+                status="success">{{ 'other.menu_admission.test_criteria.list.add_criteria' | translate}}</button>
+        <button *ngIf="auth.userPermission[permissions.add_from_existing]"
+                nbButton routerLink="./add-from-existing"
+                status="success">{{ 'other.menu_admission.test_criteria.list.add_from_existing' | translate}}</button>
+      </div>
+    </div>
 
-        <div class="row mb-3">
-            <div class="col-md-3 col-12">
-                <skr-select-academic-year
-                        (academicYearChanged)="onChangeAcademicYear($event)"
-          [usingLocalStorage]="false">
+    <div class="row mb-3">
+      <div class="col-md-3 col-12">
+        <skr-select-academic-year
+          (academicYearChanged)="onChangeAcademicYear($event)">
         </skr-select-academic-year>
       </div>
 
-            <div class="col-12 col-md-3 mt-3 mt-md-0">
-                <skr-select-school-level-and-location-filtered
-                        [academicYear]="paramForm.value.academic_year"
-                        [isDisabled]="!paramForm.value.academic_year"
-                        [usingLocalStorage]="false"
-                        (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)">
-                </skr-select-school-level-and-location-filtered>
-            </div>
-        </div>
+      <div class="col-12 col-md-3 mt-3 mt-md-0">
+        <skr-select-school-level-and-location-filtered
+          [academicYear]="paramForm.value.academic_year"
+          [isDisabled]="!paramForm.value.academic_year"
+          [usingLocalStorage]="false"
+          (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)">
+        </skr-select-school-level-and-location-filtered>
+      </div>
+    </div>
 
-        <!--    <ng-container *ngIf="initialize && (rows == null || rows.length == 0); else templateCriteriaTable">-->
-        <!--      <nb-alert status="danger" [textContent]="error.criteriaNotFound">-->
-        <!--      </nb-alert>-->
-        <!--    </ng-container>-->
+    <!--    <ng-container *ngIf="initialize && (rows == null || rows.length == 0); else templateCriteriaTable">-->
+    <!--      <nb-alert status="danger" [textContent]="error.criteriaNotFound">-->
+    <!--      </nb-alert>-->
+    <!--    </ng-container>-->
 
-        <!--    <ng-template #templateCriteriaTable>-->
-        <!--      <div class="py-2">-->
-        <!--        <div class="table-responsive">-->
-        <!--          <table class="table table-sm table-bordered">-->
-        <!--            <thead class="text-center thead-dark text-nowrap">-->
-        <!--            <tr>-->
-        <!--              <th class="align-middle" rowspan="2" width="20%">{{'other.menu_admission.batch.list.school_name' | translate}}</th>-->
-        <!--              <th class="align-middle" rowspan="2" width="20%"> Registration Batch </th>-->
-        <!--              <th class="align-middle" colspan="2">Testing Criteria</th>-->
-        <!--            </tr>-->
-        <!--            <tr>-->
-        <!--              <th width="30%">Criteria Name</th>-->
-        <!--              <th width="30%">Testing Assessment</th>-->
-        <!--            </tr>-->
-        <!--            </thead>-->
-        <!--            <tbody class="font-weight-bold">-->
-        <!--              <ng-container *ngFor="let row of rows; let idx = index">-->
-        <!--                <tr class="text-center">-->
-        <!--                  <td class="align-middle">-->
-        <!--                    {{ row.school_location_name }}-->
-        <!--                  </td>-->
-        <!--                  <td class="align-middle">-->
-        <!--                    {{ row.batch_name }}-->
-        <!--                  </td>-->
-        <!--                  <td colspan="3" width="60%" class="p-0">-->
-        <!--                    <table class="table mb-0">-->
-        <!--                      <tbody>-->
-        <!--                        <ng-container *ngIf="row.criteria === null">-->
-        <!--                          <tr>-->
-        <!--                            <td class="text-danger align-middle" width="50%">No Criteria</td>-->
-        <!--                            <td class="text-danger align-middle" width="50%">No Assessment</td>-->
-        <!--                          </tr>-->
-        <!--                        </ng-container>-->
-        <!--                        <ng-container *ngIf="row.criteria !== null">-->
-        <!--                          <tr *ngFor="let criteria of row.criteria; let criteriaIdx = index;">-->
-        <!--                            <td class="align-middle" width="50%">-->
-        <!--                              <table class="table table-borderless">-->
-        <!--                                <tbody>-->
-        <!--                                <tr>-->
-        <!--                                  <td>{{ criteria.criteria_name }}</td>-->
-        <!--                                </tr>-->
-        <!--                                <tr>-->
-        <!--                                  <td>Minimum Score: {{ criteria.criteria_min_score }}</td>-->
-        <!--                                </tr>-->
-        <!--                                </tbody>-->
-        <!--                              </table>-->
-        <!--                            </td>-->
-        <!--                            <td class="align-middle" width="50%">-->
-        <!--                              <table class="table table-borderless">-->
-        <!--                                <tbody>-->
-        <!--                                  <ng-container *ngIf="criteria.assessments === null">-->
-        <!--                                    <tr>-->
-        <!--                                      <td class="text-danger align-middle">No Assessment</td>-->
-        <!--                                    </tr>-->
-        <!--                                  </ng-container>-->
-        <!--                                  <ng-container *ngIf="criteria.assessments !== null">-->
-        <!--                                    <tr *ngFor="let assessment of criteria.assessments; let assessmentIdx = index;">-->
-        <!--                                      <td>-->
-        <!--                                        <table class="table table-borderless">-->
-        <!--                                          <tbody>-->
-        <!--                                          <tr>-->
-        <!--                                            <td class="align-middle">Assessment Name: {{ assessment.assessment_name}}</td>-->
-        <!--                                          </tr>-->
-        <!--                                          </tbody>-->
-        <!--                                        </table>-->
-        <!--                                      </td>-->
-        <!--                                    </tr>-->
-        <!--                                  </ng-container>-->
-        <!--                                </tbody>-->
-        <!--                              </table>-->
-        <!--                            </td>-->
-        <!--                          </tr>-->
-        <!--                          <tr>-->
-        <!--                            <td class="align-middle" width="50%">-->
-        <!--                              <table class="table table-borderless">-->
-        <!--                                <tbody class="text-center">-->
-        <!--                                <button nbButton status="warning">{{ 'main.edit' | translate }}</button>-->
-        <!--                                <button nbButton class="ml-3" status="danger">{{ 'main.delete' | translate }}</button>-->
-        <!--                                </tbody>-->
-        <!--                              </table>-->
-        <!--                            </td>-->
-        <!--                            <td class="align-middle" width="50%">-->
-        <!--                              <table class="table table-borderless">-->
-        <!--                                <tbody class="text-center">-->
-        <!--                                <button nbButton status="warning">{{ 'main.edit' | translate }}</button>-->
-        <!--                                <button nbButton class="ml-3" status="danger">{{ 'main.delete' | translate }}</button>-->
-        <!--                                </tbody>-->
-        <!--                              </table>-->
-        <!--                            </td>-->
-        <!--                          </tr>-->
-        <!--                        </ng-container>-->
-        <!--                      </tbody>-->
-        <!--                    </table>-->
-        <!--                  </td>-->
+    <!--    <ng-template #templateCriteriaTable>-->
+    <!--      <div class="py-2">-->
+    <!--        <div class="table-responsive">-->
+    <!--          <table class="table table-sm table-bordered">-->
+    <!--            <thead class="text-center thead-dark text-nowrap">-->
+    <!--            <tr>-->
+    <!--              <th class="align-middle" rowspan="2" width="20%">{{'other.menu_admission.batch.list.school_name' | translate}}</th>-->
+    <!--              <th class="align-middle" rowspan="2" width="20%"> Registration Batch </th>-->
+    <!--              <th class="align-middle" colspan="2">Testing Criteria</th>-->
+    <!--            </tr>-->
+    <!--            <tr>-->
+    <!--              <th width="30%">Criteria Name</th>-->
+    <!--              <th width="30%">Testing Assessment</th>-->
+    <!--            </tr>-->
+    <!--            </thead>-->
+    <!--            <tbody class="font-weight-bold">-->
+    <!--              <ng-container *ngFor="let row of rows; let idx = index">-->
+    <!--                <tr class="text-center">-->
+    <!--                  <td class="align-middle">-->
+    <!--                    {{ row.school_location_name }}-->
+    <!--                  </td>-->
+    <!--                  <td class="align-middle">-->
+    <!--                    {{ row.batch_name }}-->
+    <!--                  </td>-->
+    <!--                  <td colspan="3" width="60%" class="p-0">-->
+    <!--                    <table class="table mb-0">-->
+    <!--                      <tbody>-->
+    <!--                        <ng-container *ngIf="row.criteria === null">-->
+    <!--                          <tr>-->
+    <!--                            <td class="text-danger align-middle" width="50%">No Criteria</td>-->
+    <!--                            <td class="text-danger align-middle" width="50%">No Assessment</td>-->
+    <!--                          </tr>-->
+    <!--                        </ng-container>-->
+    <!--                        <ng-container *ngIf="row.criteria !== null">-->
+    <!--                          <tr *ngFor="let criteria of row.criteria; let criteriaIdx = index;">-->
+    <!--                            <td class="align-middle" width="50%">-->
+    <!--                              <table class="table table-borderless">-->
+    <!--                                <tbody>-->
+    <!--                                <tr>-->
+    <!--                                  <td>{{ criteria.criteria_name }}</td>-->
+    <!--                                </tr>-->
+    <!--                                <tr>-->
+    <!--                                  <td>Minimum Score: {{ criteria.criteria_min_score }}</td>-->
+    <!--                                </tr>-->
+    <!--                                </tbody>-->
+    <!--                              </table>-->
+    <!--                            </td>-->
+    <!--                            <td class="align-middle" width="50%">-->
+    <!--                              <table class="table table-borderless">-->
+    <!--                                <tbody>-->
+    <!--                                  <ng-container *ngIf="criteria.assessments === null">-->
+    <!--                                    <tr>-->
+    <!--                                      <td class="text-danger align-middle">No Assessment</td>-->
+    <!--                                    </tr>-->
+    <!--                                  </ng-container>-->
+    <!--                                  <ng-container *ngIf="criteria.assessments !== null">-->
+    <!--                                    <tr *ngFor="let assessment of criteria.assessments; let assessmentIdx = index;">-->
+    <!--                                      <td>-->
+    <!--                                        <table class="table table-borderless">-->
+    <!--                                          <tbody>-->
+    <!--                                          <tr>-->
+    <!--                                            <td class="align-middle">Assessment Name: {{ assessment.assessment_name}}</td>-->
+    <!--                                          </tr>-->
+    <!--                                          </tbody>-->
+    <!--                                        </table>-->
+    <!--                                      </td>-->
+    <!--                                    </tr>-->
+    <!--                                  </ng-container>-->
+    <!--                                </tbody>-->
+    <!--                              </table>-->
+    <!--                            </td>-->
+    <!--                          </tr>-->
+    <!--                          <tr>-->
+    <!--                            <td class="align-middle" width="50%">-->
+    <!--                              <table class="table table-borderless">-->
+    <!--                                <tbody class="text-center">-->
+    <!--                                <button nbButton status="warning">{{ 'main.edit' | translate }}</button>-->
+    <!--                                <button nbButton class="ml-3" status="danger">{{ 'main.delete' | translate }}</button>-->
+    <!--                                </tbody>-->
+    <!--                              </table>-->
+    <!--                            </td>-->
+    <!--                            <td class="align-middle" width="50%">-->
+    <!--                              <table class="table table-borderless">-->
+    <!--                                <tbody class="text-center">-->
+    <!--                                <button nbButton status="warning">{{ 'main.edit' | translate }}</button>-->
+    <!--                                <button nbButton class="ml-3" status="danger">{{ 'main.delete' | translate }}</button>-->
+    <!--                                </tbody>-->
+    <!--                              </table>-->
+    <!--                            </td>-->
+    <!--                          </tr>-->
+    <!--                        </ng-container>-->
+    <!--                      </tbody>-->
+    <!--                    </table>-->
+    <!--                  </td>-->
 
-        <!--                </tr>-->
-        <!--              </ng-container>-->
-        <!--            </tbody>-->
-        <!--          </table>-->
-        <!--        </div>-->
-        <!--      </div>-->
-        <!--    </ng-template>-->
-        <ngx-datatable
-            #tableTestCriteria
-            (page)="setPage($event)"
-            (sort)="setPageSort($event)"
-            [count]="pageParam.total_elements"
-            [externalPaging]="true"
-            [externalSorting]="true"
-            [footerHeight]="30"
-            [headerHeight]="40"
-            [loadingIndicator]="loading.list"
-            [rows]="rows"
-            [scrollbarV]="true"
+    <!--                </tr>-->
+    <!--              </ng-container>-->
+    <!--            </tbody>-->
+    <!--          </table>-->
+    <!--        </div>-->
+    <!--      </div>-->
+    <!--    </ng-template>-->
+    <ngx-datatable
+      #tableTestCriteria
+      (page)="setPage($event)"
+      (sort)="setPageSort($event)"
+      [count]="pageParam.total_elements"
+      [externalPaging]="true"
+      [externalSorting]="true"
+      [footerHeight]="30"
+      [headerHeight]="40"
+      [loadingIndicator]="loading.list"
+      [rows]="rows"
+      [scrollbarV]="true"
       [scrollbarH]="true"
-            [sorts]="pageParam.sorts"
-            class="material expandable"
-            columnMode="flex"
-            rowHeight="auto"
-            virtualization>
+      [sorts]="pageParam.sorts"
+      class="material expandable"
+      columnMode="force"
+      rowHeight="auto"
+      virtualization>
 
-            Column Templates
-            <ngx-datatable-column
-                    *skrColumnHideDesktop
-                    [canAutoResize]="false"
-                    [draggable]="false"
+      Column Templates
+      <ngx-datatable-column
+        *skrColumnHideDesktop
+        [canAutoResize]="false"
+        [draggable]="false"
         [flexGrow]="1"
         width="50"
-                    [resizeable]="true" [sortable]="false">
-                <ng-template let-expanded="expanded" let-row="row" ngx-datatable-cell-template>
-                    <a
-                            [class.datatable-icon-down]="expanded"
-                            [class.datatable-icon-right]="!expanded"
-                            class="desktop-hidden cursor-pointer"
-                            title="Expand/Collapse Row">
-                    </a>
-                </ng-template>
-            </ngx-datatable-column>
+        [resizeable]="true" [sortable]="false">
+        <ng-template let-expanded="expanded" let-row="row" ngx-datatable-cell-template>
+          <a
+            [class.datatable-icon-down]="expanded"
+            [class.datatable-icon-right]="!expanded"
+            class="desktop-hidden cursor-pointer"
+            title="Expand/Collapse Row">
+          </a>
+        </ng-template>
+      </ngx-datatable-column>
 
-            <ngx-datatable-column [flexGrow]="2"
-                                  [sortable]="false"
-                                  canAutoResize="true"
-                                  name="{{'other.menu_admission.test_criteria.list.school_location' | translate}}"
-                                  prop="school_location_name"
-                                  width="100">
-                <ng-template let-value="value" ngx-datatable-cell-template>
-                    {{ value }}
-                </ng-template>
-            </ngx-datatable-column>
+      <ngx-datatable-column [flexGrow]="1"
+                            [sortable]="false"
+                            canAutoResize="true"
+                            name="{{'other.menu_admission.test_criteria.list.school_location' | translate}}"
+                            prop="school_location_name"
+                            width="200">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          {{ value }}
+        </ng-template>
+      </ngx-datatable-column>
 
-            <ngx-datatable-column [flexGrow]="4"
-                                  [sortable]="false"
-                                  canAutoResize="true"
-                                  name="{{'other.menu_admission.test_criteria.list.criteria_and_assessment' | translate}}"
-                                  prop="criterias"
-                                  width="250">
-                <ng-template let-index="rowIndex" let-row="row" let-value="value" ngx-datatable-cell-template>
-                    <div *ngIf="value">
-                        <div *ngFor="let criteria of row.criterias"
-                             class="row mt-1 no-gutters border border-bottom-0 border-dark">
-                            <div class="col-md-6 border-bottom border-dark">
-                                <div class="cell cell__big">
-                                    <div class="col-md-12 justify-content-center">
-                                        <!--                                        <div class="row">-->
-                                        <h6 class="font-weight-bold text-break">{{ criteria.criteria_name }}</h6>
-                                        <!--                                        </div>-->
-                                        <!--                                        <div class="row mt-2">-->
-                                        <span
-                                                class="font-weight-bold text-break">{{'other.menu_admission.test_criteria.list.minimum_score' | translate}} {{ criteria.criteria_min_score }}</span>
-                                        <!--                                        </div>-->
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-6 border-left border-dark">
-                                <div *ngFor="let assessment of criteria.assessments"
-                                     class="row no-gutters border-bottom border-dark">
-                                    <div class="col">
-                                        <div class="cell">
-                                            <span class="font-weight-bold">{{ assessment.assessment_name }}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+      <ngx-datatable-column [flexGrow]="1"
+                            [sortable]="false"
+                            canAutoResize="true"
+                            name="{{'other.menu_admission.test_criteria.list.criteria_name' | translate}}"
+                            prop="criterias"
+                            width="250">
+        <ng-template let-index="rowIndex" let-row="row" let-value="value" ngx-datatable-cell-template>
+          <div *ngIf="value">
+            <!--            <div *ngFor="let criteria of value; let criteriaIndex = index" class="row py-md-3">-->
+            <!--              <div class="col-md-6 border border-primary">-->
+            <!--                <span class="font-weight-bold">{{ criteria.criteria_name }}</span>-->
+            <!--              </div>-->
+            <!--              <div class="col-md-6 border border-primary">-->
+            <!--                <div *ngFor="let assessment of criteria.assessments; let assessmentIndex = index" class="row py-md-3">-->
+            <!--                  <span class="font-weight-bold">{{ assessment.assessment_name }}</span>-->
+            <!--                </div>-->
+            <!--              </div>-->
+            <!--            </div>-->
+<!--            <pre>{{row|json}}</pre>-->
+            <div *ngFor="let criteria of row.criterias" class="row py-md-3">
+              <div class="col-md-6 border border-primary">
+                <div class="row">
+                  <div class="col-md-12">
+                    <span class="font-weight-bold">{{ criteria.criteria_name }}</span>
+                  </div>
+                </div>
+                <div class="row mt-3">
+                  <div class="col-md-12">
+                    <span
+                      class="font-weight-bold">{{'other.menu_admission.test_criteria.list.minimum_score' | translate}}</span>&nbsp;{{ criteria.criteria_min_score }}
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6 border border-primary">
+                <div *ngFor="let assessment of criteria.assessments" class="row border border-primary">
+                  <div class="row">
+                    <div class="col-md-12">
+                      <span class="font-weight-bold">{{ assessment.assessment_name }}</span>
                     </div>
-                </ng-template>
-            </ngx-datatable-column>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-template>
+      </ngx-datatable-column>
 
-            <ngx-datatable-column [flexGrow]="1"
-                                  [sortable]="false"
-                                  prop="criterias"
-                                  canAutoResize="true"
-                                  name="{{'other.menu_admission.test_criteria.list.action' | translate}}"
-                                  width="50">
-                <ng-template let-index="rowIndex" let-row="row" let-value="value" ngx-datatable-cell-template>
-                    <div *ngIf="value">
-                        <button nbButton size="small"
-                                (click)="onClickEdit(row.academic_year, row.school_level_id, row.school_location_id)"
-                                status="warning">{{ 'main.edit' | translate }}</button>
-                    </div>
-                </ng-template>
-            </ngx-datatable-column>
+      <ngx-datatable-column [flexGrow]="1"
+                            [sortable]="false"
+                            prop="criterias"
+                            canAutoResize="true"
+                            name="{{'other.menu_admission.test_criteria.list.action' | translate}}"
+                            >
+        <ng-template let-index="rowIndex" let-row="row" let-value="value" ngx-datatable-cell-template>
+          <div *ngIf="value">
+            <button nbButton size="small" (click)="onClickEdit(row.academic_year, row.school_level_id, row.school_location_id)"
+                    status="warning">{{ 'main.edit' | translate }}</button>
+          </div>
+        </ng-template>
+      </ngx-datatable-column>
 
-        </ngx-datatable>
+    </ngx-datatable>
 
-    </nb-card-body>
+  </nb-card-body>
 </nb-card>
 
 

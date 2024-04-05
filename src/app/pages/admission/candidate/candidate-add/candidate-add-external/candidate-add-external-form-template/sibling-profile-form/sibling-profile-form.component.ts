@@ -33,19 +33,16 @@ export class SiblingProfileFormComponent implements OnInit {
   onPrev = new EventEmitter();
 
   localStorageName = 'client.admission_candidate_profile';
-  formFields: any;
 
   loading = {
     page : false,
     searchStudent : false,
     submit: false,
-    getFormFields: false,
   };
 
   subscription = {
     submit: null,
     me: null,
-    getSiblingParameters: null,
   };
 
   saving = {
@@ -82,39 +79,8 @@ export class SiblingProfileFormComponent implements OnInit {
       .subscribe(item => {
         this.candidateId = item;
       });
-    this.getMandatoryLists();
     this.me();
     this.initSiblingForm();
-  }
-
-  getMandatoryLists() {
-    this.loading.getFormFields = true;
-
-    if (this.subscription.getSiblingParameters) {
-      this.subscription.getSiblingParameters.unsubscribe();
-    }
-
-    this.subscription.getSiblingParameters = this.admissionService.getRegistrationParameters({
-      form_type: 'sibling',
-      with_pagination: false,
-    })
-    .subscribe((res) => {
-      if (res.status) {
-        this.formFields = res.data.reduce((acc, curr) => {
-          acc[curr.field_name] = curr.is_mandatory;
-          return acc;
-      }, {});
-      } else {
-
-      }
-      this.loading.getFormFields = false;
-      this.ref.detectChanges();
-    }, (e) => {
-      this.toastr.danger(code.error.internal_server_error, code.error.error);
-      this.loading.getFormFields = false;
-      this.ref.detectChanges();
-    });
-
   }
 
   me(): void {

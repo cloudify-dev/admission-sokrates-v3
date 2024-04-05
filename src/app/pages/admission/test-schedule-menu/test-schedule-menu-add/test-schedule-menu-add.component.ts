@@ -1,4 +1,3 @@
-import { AuthService } from './../../../../@core/api/auth.service';
 import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, TemplateRef} from '@angular/core';
 import {FormArray, FormControl, FormGroup, Validators} from '@angular/forms';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -11,10 +10,6 @@ import {PagedData, PageInfo, PageParam} from '../../../../@core/data/page';
 import {map} from 'rxjs/operators';
 import {SortDirection, SortType} from '@swimlane/ngx-datatable';
 import swal from 'sweetalert2';
-import {PERMISSION_QUIZ_LMS_TEACHER} from '../../../../@core/data/permissions';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { TenantService } from '../../../../@core/api/tenant.service';
-import { ApiModel } from '../../../../@core/data/api';
 
 @Component({
   selector: 'skr-test-schedule-menu-add',
@@ -25,12 +20,7 @@ import { ApiModel } from '../../../../@core/data/api';
 export class TestScheduleMenuAddComponent implements OnInit {
 
   @ViewChild('tableCandidateList') table: any;
-  @ViewChild('tableQuizList') quizTable: any;
   @ViewChild('quizListModal', {static: true}) quizListModal: TemplateRef<any>;
-
-  permissions = {
-    quiz: PERMISSION_QUIZ_LMS_TEACHER,
-  };
 
   pageParam = new PageParam({
     sorts: [
@@ -49,43 +39,20 @@ export class TestScheduleMenuAddComponent implements OnInit {
     candidate: false,
     quiz: [],
     quizIds: [],
-    copyQuiz: false,
   };
 
-  subscriber = {
+  subscriber  = {
     save: null,
     candidate: null,
-    tenant_products: null,
-    me: null,
-    copyQuiz: null,
-  };
-
-  subscription = {
-    me: null,
-    tenant_products: null,
   };
 
   error = null;
-  tenantProducts = null;
-  uuidTenant = null;
-  modalRef = null;
 
   candidates = [];
-  questionList = [];
 
   selectedCandidates = [];
   scheduleForm: FormGroup;
 
-  newQuizId = [];
-
-  profile = null;
-
-  quizList: Array<any> = [];
-  quizCount: number = 0;
-  selectedQuizID: number = null;
-
-  currentFormIndex: number;
-  elm = null;
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -94,11 +61,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
     public ckeditorService: CkeditorService,
-    private modalService: NgbModal,
-    public authService: AuthService,
-    private tenantService: TenantService,
-  ) {
-  }
+  ) { }
 
   ngOnInit(): void {
     this.initScheduleForm();
@@ -110,8 +73,6 @@ export class TestScheduleMenuAddComponent implements OnInit {
       isExist: false,
       quizId: null,
     });
-
-    this.me();
   }
 
   initScheduleForm() {
@@ -373,37 +334,26 @@ export class TestScheduleMenuAddComponent implements OnInit {
     //     });
   }
 
-  async onEditQuiz(index: number): Promise<void> {
+  onEditQuiz(item, index): void {
     // Mulai check di backend untuk dapatkan URL edit quiz
-    await this.redirectToLMSTeacher(this.loading.quizIds[index].quizId);
-    //
-    // this
-    //   .admissionService.editQuiz(index, {
-    //   quiz_id: this.loading.quizIds[index].quizId,
-    // }).subscribe(res => {
-    //   if (res.status) {
-    //     const data = res.data;
-    //     window.open(`${data.quiz_url}`, '_blank');
-    //   } else {
-    //     this.toastr.danger(res.message, code.error.error);
-    //   }
-    // }, err => {
-    //   this.toastr.danger(code.error.internal_server_error, code.error.error);
-    //   this.ref.detectChanges();
-    // });
+    this
+        .admissionService.editQuiz(index, {
+          quiz_id: this.loading.quizIds[index].quizId,
+        }).subscribe(res => {
+          if (res.status) {
+            const data = res.data;
+            window.open(`${data.quiz_url}`, '_blank');
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+        }, err => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.ref.detectChanges();
+        });
   }
 
   onCancel(): void {
-    this.admissionService.deleteQuizDraft(
-      {
-        quiz_ids: this.newQuizId,
-      })
-      .subscribe(res => {
-        this.router.navigate([`../`], {relativeTo: this.route});
-      }, err => {
-        this.router.navigate([`../`], {relativeTo: this.route});
-        this.ref.detectChanges();
-      });
+    this.router.navigate([`../`], {relativeTo: this.route});
   }
 
   checkDate(): boolean {
@@ -483,9 +433,6 @@ export class TestScheduleMenuAddComponent implements OnInit {
 
   async onCreateQuiz(elm, idx) {
     this.loading.quiz[idx].save = true;
-    this.elm = elm;
-    this.selectedQuizID = null;
-    this.currentFormIndex = idx;
     const res = await swal.fire({
       icon: 'question',
       title: 'Create Quiz',
@@ -513,16 +460,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
         .subscribe(response => {
           this.loading.quiz[idx].save = false;
           if (response.status) {
-            this.quizList = response.data;
-            this.quizCount = response.data.length;
-            if (!this.uuidTenant) {
-              this.me();
-            }
-            this.modalRef = this.modalService.open(this.quizListModal, {
-              size: 'xl',
-              backdrop: 'static',
-              centered: true,
-            });
+            this.dialogService.open(this.quizListModal, {hasScroll: true});
           } else {
             this.toastr.danger(response.message, code.error.error);
           }
@@ -555,25 +493,17 @@ export class TestScheduleMenuAddComponent implements OnInit {
         .createQuiz(idx, {
           ...this.scheduleForm.value,
           candidates: this.selectedCandidates,
-          quiz_id: this.selectedQuizID,
         })
-        .subscribe(async res => {
+        .subscribe(res => {
           if (res.status) {
             this.toastr.success(code.success.data_saved, code.success.success);
             const data = res.data;
-            if (!this.selectedQuizID) {
-              window.open(`${data.quiz_url}`, '_blank');
-            }
-            // pada bagian ini akan mendapatkan quiz_id dari quiz yang sudah dibuat.
             this.loading.quizIds[idx].isExist = true;
             this.loading.quizIds[idx].quizId = data.quiz_id;
-            this.newQuizId.push(+this.loading.quizIds[idx].quizId);
-
-            await this.redirectToLMSTeacher(data.quiz_id);
 
             // window.open(`https://lms-teacher.sokrates.xyz/pages/quiz/${data.quiz_id}/edit`, '_blank');
-            // window.open(`${data.quiz_url}`, '_blank');
-            // pada bagian ini  akan mendapatkan quiz_id dari quiz yang sudah dibuat.
+            window.open(`${data.quiz_url}`, '_blank');
+            // pada bagian ini akan mendapatkan quiz_id dari quiz yang sudah dibuat.
             // Kemudian trigger pop up ke LMS Teacher untuk edit quiznya tadi karena belum ada question dan participantnya
             // this.onCancel();
           } else {
@@ -586,88 +516,5 @@ export class TestScheduleMenuAddComponent implements OnInit {
           this.loading.quiz[idx].save = false;
           this.ref.detectChanges();
         });
-  }
-
-  async redirectToLMSTeacher(quizId): Promise<void> {
-    const lmsTeacherProduct = this.tenantProducts.find((product: any) => +product.product_id === 8);
-    const token = await this.authService.getToken().toPromise();
-
-    // console.log('lmsTeacherProduct', lmsTeacherProduct);
-    // console.log('token', token);
-
-    const url = `${lmsTeacherProduct.url}/auth/login?token=${token}&source=auth&redirect_to=pages/quiz/${quizId}/edit`;
-    window.open(url, '_blank');
-  }
-
-  getTenantProductList(): void {
-    if (this.subscriber.tenant_products) {
-      this.subscriber.tenant_products.unsubscribe();
-    }
-
-    this.subscriber.tenant_products =
-      this
-        .tenantService
-        .getTenantProducts(this.uuidTenant)
-        .subscribe(res => {
-          if (res.status) {
-            this.tenantProducts = res.data;
-          } else {
-            this.error = res.message;
-            this.toastr.danger(this.error, code.error.error);
-          }
-
-          this.ref.detectChanges();
-        }, err => {
-          this.error = code.error.internal_server_error;
-          this.toastr.danger(this.error, code.error.error);
-          this.ref.detectChanges();
-        });
-  }
-
-  me(): void {
-    if (this.subscriber.me) {
-      this.subscriber.me.unsubscribe();
-    }
-
-    this.subscriber.me =
-      this
-        .authService
-        .check()
-        .subscribe(res => {
-          if (res.status) {
-            this.uuidTenant = res.data.tenant_uuid;
-            this.getTenantProductList();
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.ref.detectChanges();
-        });
-  }
-
-  async onRedirect(id: number) {
-    const lmsTeacherProduct = this.tenantProducts.find((product: any) => product.url.includes('lms-teacher'));
-    const token = await this.authService.getToken().toPromise();
-    const url = `${lmsTeacherProduct.url}/auth/login?token=${token}&source=auth&redirect_to=pages/quiz/${id}/report`;
-    window.open(url, '_blank');
-
-    const res = await swal.fire({
-      icon: 'question',
-      text: 'Are you sure you want to copy this quiz',
-      title: 'Create Quiz',
-      confirmButtonText: 'Copy From Selected Quiz',
-      confirmButtonColor: '#3366ff',
-      cancelButtonText: 'Back to Quiz List',
-      cancelButtonColor: '#3366ff',
-      showCancelButton: true,
-      showCloseButton: true,
-      allowOutsideClick: false,
-    });
-
-    if (res.isConfirmed) {
-      this.modalRef.close();
-      this.selectedQuizID = id;
-      this.onCreateNewQuiz(this.elm, this.currentFormIndex);
-
-    }
   }
 }

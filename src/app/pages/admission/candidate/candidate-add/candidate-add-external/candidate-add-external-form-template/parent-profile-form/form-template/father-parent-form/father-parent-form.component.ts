@@ -20,9 +20,6 @@ export class FatherParentFormComponent implements OnInit {
   @Input()
   primaryContact: any =  null;
 
-  @Input()
-  formFields: any;
-
   @Output()
   onNext = new EventEmitter();
 

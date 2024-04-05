@@ -69,7 +69,6 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
   open = {
     export_excel: false,
     payment_detail: false,
-    discount_approval: false,
   };
 
   rows: Array<any> = [];
@@ -87,7 +86,6 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
   paramForm: FormGroup;
   modalRef;
   candidateId: number;
-  discountDetails;
 
   constructor(
     private router: Router,
@@ -264,15 +262,12 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
     this.router.navigate([`./information/${row.candidate_id}/profile`], {relativeTo: this.route});
   }
 
-  openModal(tag: string, candidateId = null, row = null): void {
+  openModal(tag: string, candidateId = null): void {
     if (tag === 'export_excel') {
       this.open.export_excel = !this.open.export_excel;
     } else if (tag === 'payment_detail') {
       this.candidateId = candidateId;
       this.open.payment_detail = !this.open.payment_detail;
-    } else if (tag === 'discount_approval') {
-      this.open.discount_approval = !this.open.payment_detail;
-      this.discountDetails = row;
     }
   }
 
@@ -281,8 +276,6 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
       this.open.export_excel = !item;
     } else if (tag === 'payment_detail') {
       this.open.payment_detail = !item;
-    } else if (tag === 'discount_approval') {
-      this.open.discount_approval = !item;
     }
   }
 

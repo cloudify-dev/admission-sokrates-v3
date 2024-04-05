@@ -34,7 +34,6 @@ export class ConfigService {
     this.config = environment;
 
     this.setApiUrl(this.config.api.url, this.config.api.secure);
-    this.setUploadUrl(this.config.upload.url, this.config.upload.secure);
   }
 
   setConfig(key: string, value: string | null) {
@@ -61,18 +60,8 @@ export class ConfigService {
     this.setConfig('api.hostname', url);
   }
 
-  setUploadUrl(url: string, secure: boolean = false) {
-    this.setConfig('upload.url', this.setUrl(url, secure));
-    this.setConfig('upload.secure', secure ? 'true' : 'false');
-    this.setConfig('upload.hostname', url);
-  }
-
-  getUploadUrl(product: string = null, url: string) {
-    return `${this.getConfig('upload.url')}/${product}${url}`;
-  }
-
   getApiUrl(service: string = null, url: string) {
-    // if (service === 'admission-http') {
+    // if (service === 'admission') {
     //   return ` http://localhost:3005/${service}${url}`;
     // } else if (service === 'tenant') {
     //   return ` http://localhost:3063/${service}${url}`;

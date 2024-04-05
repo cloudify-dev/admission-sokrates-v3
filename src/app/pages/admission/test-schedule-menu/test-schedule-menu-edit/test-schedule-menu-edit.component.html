@@ -57,13 +57,10 @@
               <th>
                 {{'other.menu_admission.test_schedule.add.room' | translate}} <span class="text-danger">*</span>
               </th>
-              <th>
-                {{'other.menu_admission.test_schedule.add.action' | translate}} <span class="text-danger"></span>
-              </th>
             </tr>
             </thead>
             <tbody>
-            <ng-container formArrayName="schedule_forms">
+            <ng-container formArrayName="criterias">
               <ng-container *ngFor="let step of onGetScheduleForms().controls; let formIdx = index">
                 <ng-container [formGroupName]="formIdx">
                   <tr>
@@ -107,11 +104,10 @@
                       <input (keydown)="false"
                              [nbDatepicker]="datepicker"
                              autocomplete="off"
-                             [value]="onGetScheduleForms().at(formIdx).get('date_label').value"
+                             [value]="onGetScheduleForms().at(formIdx).get('test_date_label').value"
                              fullWidth
                              id="input-date" nbInput
                              placeholder="{{'other.menu_admission.test_schedule.add.input_date' | translate}}"
-                             formControlName="test_date"
                              size="small"
                              type="text"/>
                       <nb-datepicker
@@ -131,7 +127,6 @@
                       <input (keydown)="false"
                              [nbTimepicker]="startTimepicker"
                              autocomplete="off"
-                             formControlName="start_time"
                              [value]="onGetScheduleForms().at(formIdx).get('start_time_label').value"
                              fullWidth
                              id="input-start-time"
@@ -153,7 +148,6 @@
                       <input (keydown)="false"
                              [nbTimepicker]="endTimepicker"
                              autocomplete="off"
-                             formControlName="end_time"
                              [value]="onGetScheduleForms().at(formIdx).get('end_time_label').value"
                              fullWidth
                              id="input-end-time"
@@ -190,74 +184,6 @@
                       </ng-container>
                     </td>
 
-                    <td class="text-center justify-content-center">
-                      <ng-container *ngIf="!loading.quizIds[formIdx].isExist">
-                        <button nbButton
-                                status="success"
-                                [disabled]="scheduleForm.invalid || loading.save || loading.quiz[formIdx].save"
-                                (confirm)="onCreateQuiz($event, formIdx)"
-                                [swal]="{
-                                    title: 'main.confirmation' | translate,
-                                    text: 'other.menu_admission.test_schedule.add.create_quiz_confirmation' | translate,
-                                    showCloseButton: true,
-                                    showCancelButton: true,
-                                    cancelButtonColor: '#cc8800',
-                                    confirmButtonColor: '#3085d6',
-                                    icon: 'warning',
-                                    confirmButtonText: 'OK' | translate,
-                                    cancelButtonText: 'main.cancel' | translate
-                                }"
-                                [nbSpinner]="loading.quiz[formIdx].save">
-                          {{'other.menu_admission.test_schedule.add.create_quiz' | translate}}
-                        </button>
-                      </ng-container>
-                      <ng-container *ngIf="loading.quizIds[formIdx].isExist">
-                        <button nbButton
-                                status="warning"
-                                (confirm)="onEditQuiz(formIdx)"
-                                [swal]="{
-                                    title: 'main.confirmation' | translate,
-                                    text: 'other.menu_admission.test_schedule.add.edit_quiz_confirmation' | translate,
-                                    showCloseButton: true,
-                                    showCancelButton: true,
-                                    cancelButtonColor: '#cc8800',
-                                    confirmButtonColor: '#3085d6',
-                                    icon: 'warning',
-                                    confirmButtonText: 'OK' | translate,
-                                    cancelButtonText: 'main.cancel' | translate
-                                }">
-                          {{'other.menu_admission.test_schedule.add.edit_quiz' | translate}}
-                        </button>
-                      </ng-container>
-
-                      <ng-container>
-                        <button nbButton
-                                class="ml-2"
-                                status="danger"
-                                (confirm)="onPopScheduleForm(formIdx)"
-                                [swal]="{
-                                    title: 'main.confirmation' | translate,
-                                    text: 'other.menu_admission.test_schedule.add.delete_confirmation' | translate,
-                                    showCloseButton: true,
-                                    showCancelButton: true,
-                                    cancelButtonColor: '#cc8800',
-                                    confirmButtonColor: '#3085d6',
-                                    icon: 'warning',
-                                    confirmButtonText: 'OK' | translate,
-                                    cancelButtonText: 'main.cancel' | translate
-                                }">
-                          {{'other.menu_admission.test_schedule.add.delete' | translate}}
-                        </button>
-
-<!--                        <button nbButton-->
-<!--                                class="mr-3"-->
-<!--                                type="button"-->
-<!--                                (click)="onPopScheduleForm(formIdx)"-->
-<!--                                status="danger">{{'menu.personnel.delete' | translate}}-->
-<!--                        </button>-->
-                      </ng-container>
-                    </td>
-
                   </tr>
                 </ng-container>
               </ng-container>
@@ -266,13 +192,11 @@
           </table>
 
           <div class="text-right">
-<!--            <button (click)="onPopScheduleForm()" *ngIf="onGetScheduleForms().length > 1" class="mr-3" nbButton size="small" status="danger" type="button">-</button>-->
+            <button (click)="onPopScheduleForm()" *ngIf="onGetScheduleForms().length > 1" class="mr-3" nbButton size="small" status="danger" type="button">-</button>
             <button (click)="onPushScheduleForm()" nbButton size="small" status="success" type="button">+</button>
           </div>
         </div>
       </div>
-
-      <pre>{{this.scheduleForm.value | json}}</pre>
 
       <div class="col-6">
 
@@ -307,7 +231,6 @@
                  [value]="scheduleForm.controls['announcement_datetime_label'].value"
                  fullWidth
                  id="input-announcement-date"
-                 formControlName="announcement_datetime"
                  nbInput
                  placeholder="{{'other.menu_admission.test_schedule.add.choose_announcement_date' | translate}}"
                  size="small"

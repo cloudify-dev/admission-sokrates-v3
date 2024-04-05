@@ -89,20 +89,6 @@ export class AuthService {
     return this.localStorageService.getItem('lang');
   }
 
-  setTempCandidateId(candidateId: number, real = false)  {
-    if (real) {
-      return this.localStorageService.setItem('candidate_id', candidateId)
-        .pipe(
-          a => this.localStorageService.setItem('candidate_id', candidateId),
-        );
-    }
-
-    return this.localStorageService.setItem('candidate_id', candidateId);
-  }
-
-  getTempCandidateId(): Observable<string> {
-    return this.localStorageService.getItem('candidate_id');
-  }
 
   setUser(user: any, real: boolean = false): Observable<UserModel> {
     if (real) {
@@ -402,16 +388,6 @@ export class AuthService {
   login(data: any): Observable<any> {
     const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/login-admission/customer/auth/login-direct`);
     return this.http.post<any>(url, data);
-  }
-
-  verifyMFA(token: number, tokenType: string, username: string, fqdn: string): Observable<any> {
-    const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/authless/verify-mfa`);
-    return this.http.post<any>(url, {
-      token: token,
-      token_type: tokenType,
-      username: username,
-      client_url: fqdn,
-    });
   }
 
   registerPpdb(data: any): Observable<any> {

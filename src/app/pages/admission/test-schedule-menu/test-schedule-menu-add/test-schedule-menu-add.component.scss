@@ -1,6 +1,6 @@
 ngx-datatable {
   min-height: 10rem;
-  height: calc(100vh - 4 * 5.5rem);
+  height: calc(100vh - 4 * 4.5rem);
 }
 
 .ngx-datatable.scroll-vertical .datatable-body {
@@ -13,14 +13,4 @@ ngx-datatable {
   white-space: normal !important;
   text-align: center !important;
   vertical-align: middle !important;
-}
-
-.card-test-schedule-menu {
-  width: 70rem;
-  height: 40rem;
-}
-
-.modal-full {
-  max-width: 80% !important;
-    width: 60% !important;
 }

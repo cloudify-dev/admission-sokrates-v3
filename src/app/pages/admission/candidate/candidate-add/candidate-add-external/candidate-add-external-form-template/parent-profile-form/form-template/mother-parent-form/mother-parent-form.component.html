@@ -25,7 +25,7 @@
 
   <div class="row mb-3">
     <div *ngIf="skipForm === false" class="col-md-6">
-      <div class="form-group" *ngIf="formFields['name']">
+      <div class="form-group">
         <div class="text-uppercase">
           <label class="label">
             Mother Name <span *ngIf="primaryContact === 'Mother'" class="text-danger">*</span>
@@ -51,7 +51,7 @@
         </div>
       </div>
 
-      <div class="form-group" *ngIf="formFields['cellularNumber']">
+      <div class="form-group">
         <div class="text-uppercase">
           <label class="label">
             Cellular Number <span *ngIf="primaryContact === 'Mother'" class="text-danger">*</span>
@@ -78,7 +78,7 @@
         </ng-container>
       </div>
 
-      <div class="form-group" *ngIf="formFields['fullAddress']">
+      <div class="form-group">
         <div class="text-uppercase">
           <label class="label">
             Full Address <span *ngIf="primaryContact === 'Mother'" class="text-danger">*</span>
