@@ -10,10 +10,10 @@ import { dynamicSortMultiple } from '../../../../@core/utils/sort';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InformationRegistrationComponent implements OnInit, OnChanges {
-
   @Input() tabset: NbTabsetComponent;
   @Input() candidate = null;
-  @Input() currentStep = null;
+  @Input() isSuperadmin = null;
+
   subscription = {
     profile: null,
   };
@@ -27,19 +27,12 @@ export class InformationRegistrationComponent implements OnInit, OnChanges {
 
   error = null;
 
-  constructor(
-    private router: Router,
-    private route: ActivatedRoute,
-  ) { }
+  constructor(private router: Router, private route: ActivatedRoute) {}
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (
-      changes.candidate
-      && this.candidate
-    ) {
+    if (changes.candidate && this.candidate) {
       this.processNextStep();
     }
   }
@@ -47,11 +40,9 @@ export class InformationRegistrationComponent implements OnInit, OnChanges {
   processNextStep(): void {
     this.maxStep = this.candidate.steps.length || 1;
 
-    const index = this
-      .candidate
-      .steps
+    const index = this.candidate.steps
       .sort(dynamicSortMultiple('step_order'))
-      .findIndex(i => i.step_name === 'Registration');
+      .findIndex((i) => i.step_name === 'Registration');
 
     this.nextStep = this.candidate.steps[index + 1] !== undefined ? this.candidate.steps[index + 1] : null;
 
@@ -65,15 +56,23 @@ export class InformationRegistrationComponent implements OnInit, OnChanges {
   }
 
   onClickNextStep(): void {
-    const tab = this.tabset.tabs.find(i => i.tabTitle === this.nextStep.step_name);
+    const tab = this.tabset.tabs.find((i) => i.tabTitle === this.nextStep.step_name);
     this.tabset.selectTab(tab);
   }
 
   onClickRegistrationPage() {
     if (this.candidate.status.current_status === 'registration_unfilled') {
-      setTimeout(() => {
-        this.router.navigate(['../registration/ppdb'], { relativeTo: this.route });
-      });
+      // superadmin routing asalnya dari admission/candidate/information/:candidate_id/profile --> mundur 3 biar ke admission/
+      // selain superadmin routingnya dari admission/information/profile --> mundur 1 biar ke admission/
+      if (this.isSuperadmin) {
+        setTimeout(() => {
+          this.router.navigate(['../../../registration/ppdb'], { relativeTo: this.route });
+        });
+      } else {
+        setTimeout(() => {
+          this.router.navigate(['../registration/ppdb'], { relativeTo: this.route });
+        });
+      }
     }
   }
 }

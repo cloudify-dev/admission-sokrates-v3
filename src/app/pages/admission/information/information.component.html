@@ -53,6 +53,7 @@
                   [candidate]="candidate"
                   [currentStep]="currentStep"
                   [tabset]="childrenTab"
+                  [isSuperadmin]="isSuperadmin"
                 >
                 </skr-information-registration>
               </nb-tab>
@@ -123,12 +124,18 @@
             </skr-information-profile>
           </nb-tab>
 
-          <nb-tab [disabled]="tabs[1].disabled" [tabIcon]="tabs[1].icon" [tabTitle]="tabs[1].title" responsive>
+          <nb-tab
+            [disabled]="tabs[1].disabled"
+            [tabIcon]="tabs[1].icon"
+            [tabTitle]="tabs[1].title"
+            responsive
+            [active]="candidate.status.current_status === 'registration_unfilled'"
+          >
             <skr-information-registration
               [candidate]="candidate"
               [currentStep]="currentStep"
               [tabset]="tabset"
-              [active]="candidate.status.current_status === 'registration_unfilled'"
+              [isSuperadmin]="isSuperadmin"
             >
             </skr-information-registration>
           </nb-tab>
