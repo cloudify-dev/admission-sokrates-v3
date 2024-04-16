@@ -1,7 +1,11 @@
 import {
   Component,
   OnInit,
-  ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, AfterContentInit, AfterViewInit,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  ViewChild,
+  AfterContentInit,
+  AfterViewInit,
 } from '@angular/core';
 import { NbMenuService, NbTabComponent, NbTabsetComponent, NbToastrService } from '@nebular/theme';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -11,10 +15,7 @@ import { code } from '../../../@core/data/code';
 import { AuthService } from '../../../@core/api/auth.service';
 import { filter } from 'rxjs/operators';
 import { map } from 'rxjs/internal/operators';
-import {
-  PERMISSION_ADMISSION_INFORMATION,
-  PERMISSION_ADMISSION_PROFILE_VIEW,
-} from '../../../@core/data/permissions';
+import { PERMISSION_ADMISSION_INFORMATION, PERMISSION_ADMISSION_PROFILE_VIEW } from '../../../@core/data/permissions';
 import { LocalStorageService } from '../../../@core/utils/local-storage.service';
 
 @Component({
@@ -24,7 +25,6 @@ import { LocalStorageService } from '../../../@core/utils/local-storage.service'
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InformationComponent implements OnInit {
-
   @ViewChild('tabset') singleProfile: NbTabsetComponent;
   @ViewChild('childrenTab') doubleProfile: NbTabsetComponent;
 
@@ -35,10 +35,7 @@ export class InformationComponent implements OnInit {
     profile: PERMISSION_ADMISSION_PROFILE_VIEW,
   };
 
-  menuItems = [
-    { title: 'Internal' },
-    { title: 'External' },
-  ];
+  menuItems = [{ title: 'Internal' }, { title: 'External' }];
 
   tabs: any[] = [
     {
@@ -112,12 +109,14 @@ export class InformationComponent implements OnInit {
     step: null,
     siblings: null,
     me: null,
+    batch_detail: null,
   };
 
   loading = {
     step: false,
     siblings: false,
     me: false,
+    batch_detail: false,
   };
 
   roles = null;
@@ -126,8 +125,10 @@ export class InformationComponent implements OnInit {
   candidate = null;
   notes = null;
   currentStep = null;
+  batchDetail = null;
 
   isParent = false;
+  isSuperadmin = false;
   tabChangedCounter = 0;
   isRegistrationPaymentFirstStepExist = false;
 
@@ -140,8 +141,7 @@ export class InformationComponent implements OnInit {
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
     private localStorageService: LocalStorageService,
-  ) {
-  }
+  ) {}
 
   ngOnInit(): void {
     this.check();
@@ -150,27 +150,31 @@ export class InformationComponent implements OnInit {
   }
 
   check(): void {
-    this.authService.check()
-      .subscribe(res => {
+    this.authService.check().subscribe(
+      (res) => {
         if (res.status) {
           this.isParent = res.data.roles.includes('ORANGTUA');
+          this.isSuperadmin = res.data.roles.includes('SUPERADMIN');
         } else {
           this.toastr.danger(res.message, code.error.error);
         }
         this.ref.detectChanges();
-      }, err => {
+      },
+      (err) => {
         this.toastr.danger(code.error.internal_server_error, code.error.error);
         this.ref.detectChanges();
-      });
+      },
+    );
   }
 
   initContextMenu(): void {
-    this.nbMenuService.onItemClick()
+    this.nbMenuService
+      .onItemClick()
       .pipe(
         filter(({ tag }) => tag === 'menu'),
         map(({ item: { title } }) => title),
       )
-      .subscribe(res => {
+      .subscribe((res) => {
         if (res === 'Internal') {
           this.router.navigate(['/pages/admission/internal-parent'], { relativeTo: this.route });
         } else {
@@ -181,7 +185,7 @@ export class InformationComponent implements OnInit {
 
   // ini bakal selalu jadi data candidate pertama yang diload kalau dilihat berdasarkan ngOnInit
   getParams(): void {
-    this.route.params.subscribe(params => {
+    this.route.params.subscribe((params) => {
       this.candidateId = +params.candidate_id;
       // di console.log itu hasilnya NaN, jadi tambahin validasi NaN
       if (!isNaN(this.candidateId || this.candidateId)) {
@@ -199,107 +203,114 @@ export class InformationComponent implements OnInit {
     }
 
     this.loading.step = true;
-    this.subscription.step =
-      this
-        .admissionService
-        .candidateMe()
-        .subscribe(res => {
-          if (res.status) {
-            this.candidate = res.data;
+    this.subscription.step = this.admissionService.candidateMe().subscribe(
+      async (res) => {
+        if (res.status) {
+          this.candidate = res.data;
 
-            this.candidateId = this.candidate.candidate.candidate_id;
-            this.localStorageService.setItem(this.localStorageName, this.candidateId);
+          this.getBatchDetail(this.candidate.candidate.batch_id);
 
-            // kalau ternyata batch step pertamanya itu registration_payment
-            // coba cek apakah batchnya punya step registration payment
-            const registrationPaymentStepFound = this.candidate.steps.find((registrationStep: any) => registrationStep.step_name === 'Registration Payment');
+          this.candidateId = this.candidate.candidate.candidate_id;
+          this.localStorageService.setItem(this.localStorageName, this.candidateId);
 
-            if (registrationPaymentStepFound !== undefined) {
-              if (+registrationPaymentStepFound.step_order === 1) {
-                this.isRegistrationPaymentFirstStepExist = true;
-              } else {
-                this.isRegistrationPaymentFirstStepExist = false;
-              }
+          // kalau ternyata batch step pertamanya itu registration_payment
+          // coba cek apakah batchnya punya step registration payment
+          const registrationPaymentStepFound = this.candidate.steps.find(
+            (registrationStep: any) => registrationStep.step_name === 'Registration Payment',
+          );
+
+          if (registrationPaymentStepFound !== undefined) {
+            if (+registrationPaymentStepFound.step_order === 1) {
+              this.isRegistrationPaymentFirstStepExist = true;
             } else {
               this.isRegistrationPaymentFirstStepExist = false;
             }
+          } else {
+            this.isRegistrationPaymentFirstStepExist = false;
+          }
 
-            // check siblings
-            this.checkSiblings();
-            const steps = res.data.steps;
-            this.notes = res.data.notes;
+          // check siblings
+          this.checkSiblings();
+          const steps = res.data.steps;
+          this.notes = res.data.notes;
 
-            // filter steps by batch
-            this.filterStepsByBatch(steps);
-            // disable step by available batch
-            this.disableStepsByCandidateStatusAvailable(steps);
-            // disable step by candidate current status
-            this.disableStepsByCurrentCandidateStatus(steps);
-            // handle notes
-            this.batchNotesNotification();
+          this.tabs.forEach((item) => {
+            item.disabled = false;
+          });
 
-            // pertama cek dulu apakah batchnya punya registration_payment step 1
-            if (this.isRegistrationPaymentFirstStepExist) {
-              // kalau punya dan statusnya ternyata masih waiting for payment registration, berarti usernya belum bayar.
-              // karena step registration payment itu nomor 1, maka harus tunggu bayarnya lunas dulu, yang dimana
-              // tab profile dan registration harus didisable karena di tab profile blm ada data + blm bisa ke tab registration
-              if (this.candidate.status.current_status === 'payment_registration_waiting' || this.candidate.status.current_status === 'payment_registration_confirmation_waiting') {
-                this.tabs[0].disabled = true;
-                this.tabs[1].disabled = true;
-                this.candidate.candidate.disable_edit_button = true;
-              } else if (this.candidate.status.current_status === 'registration_unfilled') {
-                // kalau udah lunas dan statusnya itu jadi registration_unfilled, buat tab registration jadi enabled
-                this.tabs[0].disabled = true;
-                this.tabs[1].disabled = false;
+          // filter steps by batch
+          this.filterStepsByBatch(steps);
+          // disable step by available batch
+          this.disableStepsByCandidateStatusAvailable(steps);
+          // disable step by candidate current status
+          this.disableStepsByCurrentCandidateStatus(steps);
+          // handle notes
+          this.batchNotesNotification();
 
-                // edit button di profile dibuat false saja
-                this.candidate.candidate.disable_edit_button = false;
-              } else if (this.candidate.status.current_status === 'nis_waiting') {
-                // kalau statusnya nis_waiting, enable semua tab yang ada tapi disable edit button di profile
-                this.tabs[0].disabled = false;
-                this.tabs[1].disabled = false;
-                this.candidate.candidate.disable_edit_button = true;
-              } else {
-                // selain syarat di atas berarti dianggap sudah bayar dan sudah mengisi form registrasi. tab profile dan registration dibuat enabled
-                this.tabs[0].disabled = false;
-                this.tabs[1].disabled = false;
+          // pertama cek dulu apakah batchnya punya registration_payment step 1
+          if (this.isRegistrationPaymentFirstStepExist) {
+            // kalau punya dan statusnya ternyata masih waiting for payment registration, berarti usernya belum bayar.
+            // karena step registration payment itu nomor 1, maka harus tunggu bayarnya lunas dulu, yang dimana
+            // tab profile dan registration harus didisable karena di tab profile blm ada data + blm bisa ke tab registration
+            if (this.candidate.status.current_status === 'payment_registration_waiting' || this.candidate.status.current_status === 'payment_registration_confirmation_waiting') {
+              this.tabs[0].disabled = true;
+              this.tabs[1].disabled = true;
+              this.candidate.candidate.disable_edit_button = true;
+            } else if (this.candidate.status.current_status === 'registration_unfilled') {
+              // kalau udah lunas dan statusnya itu jadi registration_unfilled, buat tab registration jadi enabled
+              this.tabs[0].disabled = true;
+              this.tabs[1].disabled = false;
 
-                // edit button di profile dibuat false saja
-                this.candidate.candidate.disable_edit_button = false;
-              }
+              // edit button di profile dibuat false saja
+              this.candidate.candidate.disable_edit_button = false;
+            } else if (this.candidate.status.current_status === 'nis_waiting') {
+              // kalau statusnya nis_waiting, enable semua tab yang ada tapi disable edit button di profile
+              this.tabs[0].disabled = false;
+              this.tabs[1].disabled = false;
+              this.candidate.candidate.disable_edit_button = true;
             } else {
-              // kalau batchnya punya registration_payment tapi bukan step 1 atau bahkan tidak ada registration_payment, nanti masuk ke sini
-              // kalau dicek ternyata statusnya blm mengisi form registrasi, tab profile harus didisable dan user diarahkan ke tab registration
-              if (this.candidate.status.current_status === 'registration_unfilled') {
-                this.tabs[0].disabled = true;
+              // selain syarat di atas berarti dianggap sudah bayar dan sudah mengisi form registrasi. tab profile dan registration dibuat enabled
+              this.tabs[0].disabled = false;
+              this.tabs[1].disabled = false;
 
-                // edit button di profile dibuat false saja
-                this.candidate.candidate.disable_edit_button = false;
-              } else if (this.candidate.status.current_status === 'nis_waiting') {
-                // kalau statusnya nis_waiting, enable semua tab yang ada tapi disable edit button di profile
-                this.tabs[0].disabled = false;
-                this.candidate.candidate.disable_edit_button = true;
-              } else {
-                // selain syarat di atas, berarti user dianggap sudah mengisi form registrasi
-                this.tabs[0].disabled = false;
-
-                // edit button di profile dibuat false saja
-                this.candidate.candidate.disable_edit_button = false;
-              }
+              // edit button di profile dibuat false saja
+              this.candidate.candidate.disable_edit_button = false;
             }
           } else {
-            this.tabs.forEach(item => {
-              item.disabled = true;
-            });
-            this.toastr.danger(res.message, code.error.error);
+            // kalau batchnya punya registration_payment tapi bukan step 1 atau bahkan tidak ada registration_payment, nanti masuk ke sini
+            // kalau dicek ternyata statusnya blm mengisi form registrasi, tab profile harus didisable dan user diarahkan ke tab registration
+            if (this.candidate.status.current_status === 'registration_unfilled') {
+              this.tabs[0].disabled = true;
+
+              // edit button di profile dibuat false saja
+              this.candidate.candidate.disable_edit_button = false;
+            } else if (this.candidate.status.current_status === 'nis_waiting') {
+              // kalau statusnya nis_waiting, enable semua tab yang ada tapi disable edit button di profile
+              this.tabs[0].disabled = false;
+              this.candidate.candidate.disable_edit_button = true;
+            } else {
+              // selain syarat di atas, berarti user dianggap sudah mengisi form registrasi
+              this.tabs[0].disabled = false;
+
+              // edit button di profile dibuat false saja
+              this.candidate.candidate.disable_edit_button = false;
+            }
           }
-          this.loading.step = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.step = false;
-          this.ref.detectChanges();
-        });
+        } else {
+          this.tabs.forEach((item) => {
+            item.disabled = true;
+          });
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.loading.step = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.step = false;
+        this.ref.detectChanges();
+      },
+    );
   }
 
   getCandidateProfileByCandidateId(): void {
@@ -308,99 +319,127 @@ export class InformationComponent implements OnInit {
     }
 
     this.loading.step = true;
-    this.subscription.step =
-      this
-        .admissionService
-        .candidateDetail(this.candidateId)
-        .subscribe(res => {
-          if (res.status) {
-            this.candidate = res.data;
+    this.subscription.step = this.admissionService.candidateDetail(this.candidateId).subscribe(
+      (res) => {
+        if (res.status) {
+          this.candidate = res.data;
 
-            // kalau ternyata batch step pertamanya itu registration_payment
-            // coba cek apakah batchnya punya step registration payment
-            const registrationPaymentStepFound = this.candidate.steps.find((registrationStep: any) => registrationStep.step_name === 'Registration Payment');
+          this.getBatchDetail(this.candidate.candidate.batch_id);
 
-            if (registrationPaymentStepFound !== undefined) {
-              if (+registrationPaymentStepFound.step_order === 1) {
-                this.isRegistrationPaymentFirstStepExist = true;
-              } else {
-                this.isRegistrationPaymentFirstStepExist = false;
-              }
+          // kalau ternyata batch step pertamanya itu registration_payment
+          // coba cek apakah batchnya punya step registration payment
+          const registrationPaymentStepFound = this.candidate.steps.find(
+            (registrationStep: any) => registrationStep.step_name === 'Registration Payment',
+          );
+
+          if (registrationPaymentStepFound !== undefined) {
+            if (+registrationPaymentStepFound.step_order === 1) {
+              this.isRegistrationPaymentFirstStepExist = true;
             } else {
               this.isRegistrationPaymentFirstStepExist = false;
             }
+          } else {
+            this.isRegistrationPaymentFirstStepExist = false;
+          }
 
-            this.localStorageService.setItem(this.localStorageName, this.candidateId);
-            const steps = res.data.steps;
-            this.notes = res.data.notes;
+          this.localStorageService.setItem(this.localStorageName, this.candidateId);
+          const steps = res.data.steps;
+          this.notes = res.data.notes;
 
-            // filter steps by batch
-            this.filterStepsByBatch(steps);
-            // disable step by available batch
-            this.disableStepsByCandidateStatusAvailable(steps);
-            // disable step by candidate current status
-            this.disableStepsByCurrentCandidateStatus(steps);
-            // handle notes
-            this.batchNotesNotification();
+          // filter steps by batch
+          this.filterStepsByBatch(steps);
+          // disable step by available batch
+          this.disableStepsByCandidateStatusAvailable(steps);
+          // disable step by candidate current status
+          this.disableStepsByCurrentCandidateStatus(steps);
+          // handle notes
+          this.batchNotesNotification();
 
-            // pertama cek dulu apakah batchnya punya registration_payment step 1
-            if (this.isRegistrationPaymentFirstStepExist) {
-              // kalau punya dan statusnya ternyata masih waiting for payment registration, berarti usernya belum bayar.
-              // karena step registration payment itu nomor 1, maka harus tunggu bayarnya lunas dulu, yang dimana
-              // tab profile dan registration harus didisable karena di tab profile blm ada data + blm bisa ke tab registration
-              if (this.candidate.status.current_status === 'payment_registration_waiting' || this.candidate.status.current_status === 'payment_registration_confirmation_waiting') {
-                this.tabs[0].disabled = true;
-                this.tabs[1].disabled = true;
-                this.candidate.candidate.disable_edit_button = true;
-              } else if (this.candidate.status.current_status === 'registration_unfilled') {
-                // kalau udah lunas dan statusnya itu jadi registration_unfilled, buat tab registration jadi enabled
-                this.tabs[0].disabled = true;
-                this.tabs[1].disabled = false;
+          // pertama cek dulu apakah batchnya punya registration_payment step 1
+          if (this.isRegistrationPaymentFirstStepExist) {
+            // kalau punya dan statusnya ternyata masih waiting for payment registration, berarti usernya belum bayar.
+            // karena step registration payment itu nomor 1, maka harus tunggu bayarnya lunas dulu, yang dimana
+            // tab profile dan registration harus didisable karena di tab profile blm ada data + blm bisa ke tab registration
+            if (this.candidate.status.current_status === 'payment_registration_waiting' || this.candidate.status.current_status === 'payment_registration_confirmation_waiting') {
+              this.tabs[0].disabled = true;
+              this.tabs[1].disabled = true;
+              this.candidate.candidate.disable_edit_button = true;
+            } else if (this.candidate.status.current_status === 'registration_unfilled') {
+              // kalau udah lunas dan statusnya itu jadi registration_unfilled, buat tab registration jadi enabled
+              this.tabs[0].disabled = true;
+              this.tabs[1].disabled = false;
 
-                // edit button di profile dibuat false saja
-                this.candidate.candidate.disable_edit_button = false;
-              } else if (this.candidate.status.current_status === 'nis_waiting') {
-                // kalau statusnya nis_waiting, enable semua tab yang ada tapi disable edit button di profile
-                this.tabs[0].disabled = false;
-                this.tabs[1].disabled = false;
-                this.candidate.candidate.disable_edit_button = true;
-              } else {
-                // selain syarat di atas berarti dianggap sudah bayar dan sudah mengisi form registrasi. tab profile dan registration dibuat enabled
-                this.tabs[0].disabled = false;
-                this.tabs[1].disabled = false;
-                this.candidate.candidate.disable_edit_button = false;
-              }
+              // edit button di profile dibuat false saja
+              this.candidate.candidate.disable_edit_button = false;
+            } else if (this.candidate.status.current_status === 'nis_waiting') {
+              // kalau statusnya nis_waiting, enable semua tab yang ada tapi disable edit button di profile
+              this.tabs[0].disabled = false;
+              this.tabs[1].disabled = false;
+              this.candidate.candidate.disable_edit_button = true;
             } else {
-              // kalau batchnya punya registration_payment tapi bukan step 1 atau bahkan tidak ada registration_payment, nanti masuk ke sini
-              // kalau dicek ternyata statusnya blm mengisi form registrasi, tab profile harus didisable dan user diarahkan ke tab registration
-              if (this.candidate.status.current_status === 'registration_unfilled') {
-                this.tabs[0].disabled = true;
-
-                // edit button di profile dibuat false saja
-                this.candidate.candidate.disable_edit_button = false;
-              } else if (this.candidate.status.current_status === 'nis_waiting') {
-                // kalau statusnya nis_waiting, enable semua tab yang ada tapi disable edit button di profile
-                this.tabs[0].disabled = false;
-                this.candidate.candidate.disable_edit_button = true;
-              } else {
-                // selain syarat di atas, berarti user dianggap sudah mengisi form registrasi
-                this.tabs[0].disabled = false;
-                this.candidate.candidate.disable_edit_button = false;
-              }
+              // selain syarat di atas berarti dianggap sudah bayar dan sudah mengisi form registrasi. tab profile dan registration dibuat enabled
+              this.tabs[0].disabled = false;
+              this.tabs[1].disabled = false;
+              this.candidate.candidate.disable_edit_button = false;
             }
           } else {
-            this.tabs.forEach(item => {
-              item.disabled = true;
-            });
-            this.toastr.danger(res.message, code.error.error);
+            // kalau batchnya punya registration_payment tapi bukan step 1 atau bahkan tidak ada registration_payment, nanti masuk ke sini
+            // kalau dicek ternyata statusnya blm mengisi form registrasi, tab profile harus didisable dan user diarahkan ke tab registration
+            if (this.candidate.status.current_status === 'registration_unfilled') {
+              this.tabs[0].disabled = true;
+
+              // edit button di profile dibuat false saja
+              this.candidate.candidate.disable_edit_button = false;
+            } else if (this.candidate.status.current_status === 'nis_waiting') {
+              // kalau statusnya nis_waiting, enable semua tab yang ada tapi disable edit button di profile
+              this.tabs[0].disabled = false;
+              this.candidate.candidate.disable_edit_button = true;
+            } else {
+              // selain syarat di atas, berarti user dianggap sudah mengisi form registrasi
+              this.tabs[0].disabled = false;
+              this.candidate.candidate.disable_edit_button = false;
+            }
           }
-          this.loading.step = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.step = false;
-          this.ref.detectChanges();
-        });
+        } else {
+          this.tabs.forEach((item) => {
+            item.disabled = true;
+          });
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.loading.step = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.step = false;
+        this.ref.detectChanges();
+      },
+    );
+  }
+
+  getBatchDetail(batchId: number): void {
+    if (this.subscription.batch_detail) {
+      this.subscription.batch_detail.unsubscribe();
+    }
+
+    this.loading.batch_detail = true;
+    this.subscription.batch_detail = this.admissionService.batchDetail(batchId).subscribe(
+      (response) => {
+        if (response.status) {
+          this.batchDetail = response.data;
+        } else {
+          this.toastr.danger(response.message, code.error.error);
+        }
+
+        this.loading.batch_detail = false;
+        this.ref.detectChanges();
+      },
+      (error) => {
+        this.loading.batch_detail = false;
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.ref.detectChanges();
+      },
+    );
   }
 
   checkSiblings(): void {
@@ -409,30 +448,29 @@ export class InformationComponent implements OnInit {
     }
 
     this.loading.siblings = true;
-    this.subscription.siblings =
-      this
-        .admissionService
-        .candidateCheckSiblings(this.candidateId)
-        .subscribe(res => {
-          if (res.status) {
-            this.siblings = res.data || [];
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.loading.siblings = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.siblings = false;
-          this.ref.detectChanges();
-        });
+    this.subscription.siblings = this.admissionService.candidateCheckSiblings(this.candidateId).subscribe(
+      (res) => {
+        if (res.status) {
+          this.siblings = res.data || [];
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.loading.siblings = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.siblings = false;
+        this.ref.detectChanges();
+      },
+    );
   }
 
   filterStepsByBatch(steps: any): void {
     for (const step of steps) {
       const index = this.tabs
-        .filter(tab => tab.title !== 'Profile' && tab.title !== 'Files')
-        .findIndex(tab => tab.title === step.step_name);
+        .filter((tab) => tab.title !== 'Profile' && tab.title !== 'Files')
+        .findIndex((tab) => tab.title === step.step_name);
       if (index !== -1) {
         continue;
       }
@@ -442,7 +480,7 @@ export class InformationComponent implements OnInit {
   }
 
   disableStepsByCurrentCandidateStatus(steps: any): void {
-    this.tabs.forEach(tab => {
+    this.tabs.forEach((tab) => {
       const index = steps.findIndex((step: any) => step.step_name === tab.title);
       if (index !== -1) {
         tab.disabled = steps[index].disable;
@@ -451,23 +489,23 @@ export class InformationComponent implements OnInit {
   }
 
   disableStepsByCandidateStatusAvailable(steps: any): void {
-    this.tabs.forEach(tab => {
+    this.tabs.forEach((tab) => {
       const index = steps.findIndex((step: any) => step.step_name === tab.title);
-      if (index === -1 && (tab.title !== 'Profile' && tab.title !== 'Files')) {
+      if (index === -1 && tab.title !== 'Profile' && tab.title !== 'Files') {
         tab.disabled = true;
       }
     });
   }
 
   batchNotesNotification(): void {
-    if (!this.notes) {
-      return;
-    }
+    // if (!this.notes) {
+    //   return;
+    // }
 
     Swal.fire({
       icon: 'info',
-      title: 'Notes',
-      html: this.notes,
+      title: 'Note!',
+      html: `<div>Please read the notes on each steps!</div>`, // ini ntar harus ditranslate ke indonesia juga
       confirmButtonColor: '#3085d6',
       confirmButtonText: 'OK',
       allowOutsideClick: false,
@@ -482,7 +520,7 @@ export class InformationComponent implements OnInit {
     this.tabChangedCounter++;
 
     // tabId -> candidate_id
-    const index = this.siblings.findIndex(i => +i.candidate_id === +tab.tabId);
+    const index = this.siblings.findIndex((i) => +i.candidate_id === +tab.tabId);
     this.candidateId = +tab.tabId;
 
     // kalau baru diganti sekali, yang artinya adalah baru load pertama kali, langsung return aja hasil candidatenya, jgn panggil function getCandidateProfileByCandidateId biar hemat cost api
@@ -496,5 +534,4 @@ export class InformationComponent implements OnInit {
   onChangeChildrenTab(tab: any): void {
     this.currentStep = tab.tabTitle;
   }
-
 }

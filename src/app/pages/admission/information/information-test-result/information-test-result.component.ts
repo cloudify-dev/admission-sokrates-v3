@@ -7,11 +7,11 @@ import {
   OnChanges,
   SimpleChanges,
 } from '@angular/core';
-import {ActivatedRoute, Router} from '@angular/router';
-import {NbToastrService} from '@nebular/theme';
-import {FormControl, FormGroup, Validators} from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { NbToastrService } from '@nebular/theme';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { code } from '../../../../@core/data/code';
-import {AdmissionService} from '../../../../@core/api/admission.service';
+import { AdmissionService } from '../../../../@core/api/admission.service';
 // import {AcademicService} from '../../../../@core/api/academic.service';
 
 @Component({
@@ -21,9 +21,10 @@ import {AdmissionService} from '../../../../@core/api/admission.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InformationTestResultComponent implements OnInit, OnChanges {
-
   @Input() candidate = null;
   @Input() currentStep = null;
+  @Input() batchDetail = null;
+
   subscription = {
     profile: null,
     submit: null,
@@ -49,6 +50,7 @@ export class InformationTestResultComponent implements OnInit, OnChanges {
   scores = null;
   error = null;
   candidateId = null;
+  stepDetail = null;
 
   form: FormGroup;
 
@@ -59,30 +61,34 @@ export class InformationTestResultComponent implements OnInit, OnChanges {
     // private academicService: AcademicService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.initForm();
+    this.getCurrentStep();
+  }
+
+  getCurrentStep() {
+    this.stepDetail = this.batchDetail.registration_steps.find((step: any) => step.step_name === 'Test Result');
+
+    // strip html tags buat step_notes
+    this.stepDetail.step_notes = this.stepDetail.step_notes.replace(/<\/?[^>]+(>|$)/g, '');
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (!this.candidate) {
       return;
     }
-    if (
-      changes.candidate
-      || changes.currentStep
-      || this.candidate
-    ) {
+    if (changes.candidate || changes.currentStep || this.candidate) {
       this.processNextStep();
     }
   }
 
   processNextStep(): void {
     this.candidateId = this.candidate.candidate.candidate_id;
-    const currentStep = this.candidate.steps.findIndex(i => i.step_name === 'Test Result');
+    const currentStep = this.candidate.steps.findIndex((i) => i.step_name === 'Test Result');
     if (this.candidate.steps[currentStep] !== undefined && this.candidate.steps[currentStep].disable) {
-      this.router.navigate(['./'], {relativeTo: this.route});
+      this.router.navigate(['./'], { relativeTo: this.route });
     } else {
       if (this.currentStep === 'Test Result') {
         this.getSchoolLocations();
@@ -105,23 +111,22 @@ export class InformationTestResultComponent implements OnInit, OnChanges {
     }
 
     this.loading.schools = true;
-    this.subscription.schools =
-      this
-        .admissionService
-        .getAdmissionRegistrationSchools()
-        .subscribe(res => {
-          if (res.status) {
-            this.items.schools = res.data;
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.loading.schools = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.schools = false;
-          this.ref.detectChanges();
-        });
+    this.subscription.schools = this.admissionService.getAdmissionRegistrationSchools().subscribe(
+      (res) => {
+        if (res.status) {
+          this.items.schools = res.data;
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.loading.schools = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.schools = false;
+        this.ref.detectChanges();
+      },
+    );
   }
 
   checkTestResult(): void {
@@ -130,27 +135,26 @@ export class InformationTestResultComponent implements OnInit, OnChanges {
     }
 
     this.loading.check = true;
-    this.subscription.check =
-      this
-        .admissionService
-        .checkTestResult(this.candidateId)
-        .subscribe(res => {
-          if (res.status) {
-            this.status = res.data?.test_result;
-            this.scores = res.data?.scores;
-          }
-          // else {
-          //   this.error = res.message;
-          //   // this.toastr.danger(this.error, code.error.error);
-          // }
-          this.loading.check = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.error = code.error.internal_server_error;
-          this.toastr.danger(this.error, code.error.error);
-          this.loading.check = false;
-          this.ref.detectChanges();
-        });
+    this.subscription.check = this.admissionService.checkTestResult(this.candidateId).subscribe(
+      (res) => {
+        if (res.status) {
+          this.status = res.data?.test_result;
+          this.scores = res.data?.scores;
+        }
+        // else {
+        //   this.error = res.message;
+        //   // this.toastr.danger(this.error, code.error.error);
+        // }
+        this.loading.check = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.error = code.error.internal_server_error;
+        this.toastr.danger(this.error, code.error.error);
+        this.loading.check = false;
+        this.ref.detectChanges();
+      },
+    );
   }
 
   onSubmit(): void {
@@ -159,26 +163,25 @@ export class InformationTestResultComponent implements OnInit, OnChanges {
     }
 
     this.loading.submit = true;
-    this.subscription.submit =
-      this
-        .admissionService
-        .reRegisterCandidate(this.candidateId, this.form.value)
-        .subscribe(res => {
-          if (res.status) {
-            this.toastr.success(code.success.data_saved, code.success.success);
-            window.location.reload();
-          } else {
-            this.error = res.message;
-            this.toastr.danger(this.error, code.error.error);
-          }
-          this.loading.submit = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.error = code.error.internal_server_error;
+    this.subscription.submit = this.admissionService.reRegisterCandidate(this.candidateId, this.form.value).subscribe(
+      (res) => {
+        if (res.status) {
+          this.toastr.success(code.success.data_saved, code.success.success);
+          window.location.reload();
+        } else {
+          this.error = res.message;
           this.toastr.danger(this.error, code.error.error);
-          this.loading.submit = false;
-          this.ref.detectChanges();
-        });
+        }
+        this.loading.submit = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.error = code.error.internal_server_error;
+        this.toastr.danger(this.error, code.error.error);
+        this.loading.submit = false;
+        this.ref.detectChanges();
+      },
+    );
   }
 
   onChangeSchoolLevel(item: any): void {
@@ -195,5 +198,4 @@ export class InformationTestResultComponent implements OnInit, OnChanges {
     this.form.controls['batch_id'].markAsTouched();
     this.form.controls['batch_id'].setValue(item ? +item.batch_id : null);
   }
-
 }
