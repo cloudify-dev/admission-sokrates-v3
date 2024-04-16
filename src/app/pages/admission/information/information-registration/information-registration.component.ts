@@ -13,6 +13,7 @@ export class InformationRegistrationComponent implements OnInit, OnChanges {
   @Input() tabset: NbTabsetComponent;
   @Input() candidate = null;
   @Input() isSuperadmin = null;
+  @Input() batchDetail = null;
 
   subscription = {
     profile: null,
@@ -26,10 +27,20 @@ export class InformationRegistrationComponent implements OnInit, OnChanges {
   nextStep = null;
 
   error = null;
+  stepDetail = null;
 
   constructor(private router: Router, private route: ActivatedRoute) {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.getCurrentStep();
+  }
+
+  getCurrentStep() {
+    this.stepDetail = this.batchDetail.registration_steps.find((step: any) => step.step_name === 'Registration');
+
+    // strip html tags buat step_notes
+    this.stepDetail.step_notes = this.stepDetail.step_notes.replace(/<\/?[^>]+(>|$)/g, '');
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.candidate && this.candidate) {

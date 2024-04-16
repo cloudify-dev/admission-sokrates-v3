@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnChanges, OnInit, SimpleChanges, ViewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  Input,
+  OnChanges,
+  OnInit,
+  SimpleChanges,
+  ViewChild,
+} from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { AdmissionService } from '../../../../@core/api/admission.service';
 import { DomSanitizer } from '@angular/platform-browser';
@@ -20,6 +29,7 @@ export class InformationStoreComponent implements OnInit, OnChanges {
 
   @Input() candidate = null;
   @Input() currentStep = null;
+  @Input() batchDetail = null;
 
   error = null;
   form: FormGroup;
@@ -39,6 +49,7 @@ export class InformationStoreComponent implements OnInit, OnChanges {
   currentActiveShowcaseIndex = null;
   productChecked = [];
   productsInCart = [];
+  stepDetail = null;
 
   constructor(
     private router: Router,
@@ -48,10 +59,18 @@ export class InformationStoreComponent implements OnInit, OnChanges {
     private ref: ChangeDetectorRef,
     private toastr: NbToastrService,
     private modalService: NgbModal,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.initForm();
+    this.getCurrentStep();
+  }
+
+  getCurrentStep() {
+    this.stepDetail = this.batchDetail.registration_steps.find((step: any) => step.step_name === 'Store');
+
+    // strip html tags buat step_notes
+    this.stepDetail.step_notes = this.stepDetail.step_notes.replace(/<\/?[^>]+(>|$)/g, '');
   }
 
   initForm(): void {
@@ -68,18 +87,14 @@ export class InformationStoreComponent implements OnInit, OnChanges {
       return;
     }
 
-    if (
-      changes.candidate
-      || changes.currentStep
-      || this.candidate
-    ) {
+    if (changes.candidate || changes.currentStep || this.candidate) {
       this.processNextStep();
     }
   }
 
   processNextStep(): void {
     this.candidateId = this.candidate.candidate.candidate_id;
-    const currentStep = this.candidate.steps.findIndex(i => i.step_name === 'Test Result');
+    const currentStep = this.candidate.steps.findIndex((i) => i.step_name === 'Test Result');
 
     if (this.candidate.steps[currentStep] !== undefined && this.candidate.steps[currentStep].disable) {
       this.router.navigate(['./'], { relativeTo: this.route });
@@ -94,34 +109,37 @@ export class InformationStoreComponent implements OnInit, OnChanges {
     // const params = this.storeForm.value;
     this.loading.showcase = true;
 
-    this.storeNewService.getFilteredShowcaseList({
-      school_location_id: +this.candidate.candidate.enroll_school_location_id,
-      is_admission: true,
-    })
-      .subscribe((response: any) => {
-        this.loading.showcase = false;
+    this.storeNewService
+      .getFilteredShowcaseList({
+        school_location_id: +this.candidate.candidate.enroll_school_location_id,
+        is_admission: true,
+      })
+      .subscribe(
+        (response: any) => {
+          this.loading.showcase = false;
 
-        if (response.status === true && response.message === 'success') {
-          this.showcases = response.data;
-          this.reformatShowcases();
-          this.hasData.showcase = this.showcases.length > 0;
+          if (response.status === true && response.message === 'success') {
+            this.showcases = response.data;
+            this.reformatShowcases();
+            this.hasData.showcase = this.showcases.length > 0;
 
-          if (this.hasData.showcase) {
-            this.onToggle(0);
+            if (this.hasData.showcase) {
+              this.onToggle(0);
+            }
+          } else {
+            this.error = response.message;
+            this.toastr.danger(this.error, code.error.error);
           }
-        } else {
-          this.error = response.message;
-          this.toastr.danger(this.error, code.error.error);
-        }
 
-        this.ref.detectChanges();
-      },
-        error => {
+          this.ref.detectChanges();
+        },
+        (error) => {
           this.error = code.error.internal_server_error;
           this.toastr.danger(this.error, code.error.error);
           this.loading.showcase = false;
           this.ref.detectChanges();
-        });
+        },
+      );
   }
 
   reformatShowcases() {
@@ -152,32 +170,35 @@ export class InformationStoreComponent implements OnInit, OnChanges {
     const params = this.form.value;
     this.loading.products = true;
 
-    this.storeNewService.getFilteredProductListByShowcaseId({
-      school_location_id: +this.candidate.candidate.enroll_school_location_id,
-      etalase_id: +params.etalase_id,
-    })
-      .subscribe((response: any) => {
-        this.loading.products = false;
+    this.storeNewService
+      .getFilteredProductListByShowcaseId({
+        school_location_id: +this.candidate.candidate.enroll_school_location_id,
+        etalase_id: +params.etalase_id,
+      })
+      .subscribe(
+        (response: any) => {
+          this.loading.products = false;
 
-        if (response.status === true && response.message === 'success') {
-          this.products = response.data;
+          if (response.status === true && response.message === 'success') {
+            this.products = response.data;
 
-          this.reformatProducts(this.products);
+            this.reformatProducts(this.products);
 
-          this.hasData.products = this.products.length > 0;
-        } else {
-          this.error = response.message;
-          this.toastr.danger(this.error, code.error.error);
-        }
+            this.hasData.products = this.products.length > 0;
+          } else {
+            this.error = response.message;
+            this.toastr.danger(this.error, code.error.error);
+          }
 
-        this.ref.detectChanges();
-      },
-        error => {
+          this.ref.detectChanges();
+        },
+        (error) => {
           this.error = code.error.internal_server_error;
           this.toastr.danger(this.error, code.error.error);
           this.loading.products = false;
           this.ref.detectChanges();
-        });
+        },
+      );
   }
 
   reformatProducts(products: any[]) {
@@ -187,9 +208,9 @@ export class InformationStoreComponent implements OnInit, OnChanges {
 
       product.sell_price_display = product.sell_price;
 
-      if (typeof (product.sell_price) === 'undefined') {
-        if (typeof (product.variant_name_1) !== 'undefined') {
-          if (typeof (product.variant_name_1[0].variant_name_2) !== 'undefined') {
+      if (typeof product.sell_price === 'undefined') {
+        if (typeof product.variant_name_1 !== 'undefined') {
+          if (typeof product.variant_name_1[0].variant_name_2 !== 'undefined') {
             product.sell_price_display = product.variant_name_1[0].variant_name_2[0].sell_price;
           } else {
             product.sell_price_display = product.variant_name_1[0].sell_price;
@@ -226,26 +247,30 @@ export class InformationStoreComponent implements OnInit, OnChanges {
       productCategoryNameParam = product.product_category_name;
     }
 
-    this.storeNewService.getProductDetail(product.product_name, {
-      school_location_id: +this.candidate.candidate.enroll_school_location_id,
-      product_category_name: productCategoryNameParam,
-    })
-      .subscribe((response: any) => {
-        this.loading.product_detail = false;
-        if (response.status === true && response.message === 'success') {
-          this.productDetail = response.data;
-        } else {
-          this.error = response.message;
-          this.toastr.danger(this.error, code.error.error);
-        }
+    this.storeNewService
+      .getProductDetail(product.product_name, {
+        school_location_id: +this.candidate.candidate.enroll_school_location_id,
+        product_category_name: productCategoryNameParam,
+      })
+      .subscribe(
+        (response: any) => {
+          this.loading.product_detail = false;
+          if (response.status === true && response.message === 'success') {
+            this.productDetail = response.data;
+          } else {
+            this.error = response.message;
+            this.toastr.danger(this.error, code.error.error);
+          }
 
-        this.ref.detectChanges();
-      }, error => {
-        this.error = code.error.internal_server_error;
-        this.toastr.danger(this.error, code.error.error);
-        this.loading.product_detail = false;
-        this.ref.detectChanges();
-      });
+          this.ref.detectChanges();
+        },
+        (error) => {
+          this.error = code.error.internal_server_error;
+          this.toastr.danger(this.error, code.error.error);
+          this.loading.product_detail = false;
+          this.ref.detectChanges();
+        },
+      );
   }
 
   onAddToCart(product: any) {
