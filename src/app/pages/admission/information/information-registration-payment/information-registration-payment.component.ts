@@ -51,6 +51,8 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
   safeURL = null;
   modalRef;
 
+  isPaymentGateway = false;
+
   fileObject = null;
 
   file = {
@@ -74,7 +76,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     // this.initForm();
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
+  async ngOnChanges(changes: SimpleChanges): Promise<void> {
     if (!this.candidate) {
       return;
     }
@@ -87,6 +89,10 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
       // cukup dari sini aja bikin formnya lagi
       this.initForm();
 
+      await this.checkPaymentIntegration();
+
+      // Eko, 17 April 2024 : trigger ambil data integrations payment di finance service
+
       this.form.controls['batch_registration_payment_amount'].setValue(this.candidate.candidate.
         batch_registration_payment_amount);
       this.form.controls['registration_payment_amount'].setValue(this.candidate.candidate.batch_registration_payment_amount);
@@ -95,6 +101,29 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
       this.currentStatus = this.candidate.status.current_status;
       this.processNextStep();
     }
+  }
+
+  async checkPaymentIntegration() {
+    this
+        .admissionService
+        .checkPaymentIntegration()
+        .subscribe(res => {
+          if (res.status) {
+            this.data = res.data;
+            if (this.data && this.data.xendit && this.data.xendit.connected) {
+              this.isPaymentGateway = true;
+            }
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.detail = false;
+          this.ref.detectChanges();
+        }, err => {
+          this.error = code.error.internal_server_error;
+          this.toastr.danger(this.error, code.error.error);
+          this.loading.detail = false;
+          this.ref.detectChanges();
+        });
   }
 
   processNextStep(): void {
