@@ -55,6 +55,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
   isPaymentGateway = false;
   isPaymentGatewayLoaded = false;
   integrations: any[];
+  isPayLoading = false;
 
   fileObject = null;
   stepDetail = null;
@@ -114,6 +115,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
       );
       this.isPaymentGateway = false;
       this.isPaymentGatewayLoaded = false;
+      this.isPayLoading = false;
 
       await this.checkPaymentIntegration();
 
@@ -386,4 +388,29 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
       size: 'xl',
     });
   }
+
+  paymentGatewayPay(integration: any) {
+    this.isPayLoading = true;
+    this
+        .admissionService
+        .createPaymentGateway(this.candidateId, {
+          code: integration.code,
+          amount: this.candidate.candidate.batch_registration_payment_amount,
+          candidate_name: this.candidate.candidate.candidate_name,
+          payment_name: 'Registration Payment',
+        })
+        .subscribe(async res => {
+          if (res.status) {
+            this.toastr.success('Waiting for Payment');
+            // console.log(res);
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.isPayLoading = false;
+        }, err => {
+          this.toastr.danger(this.error, code.error.error);
+          this.isPayLoading = false;
+        });
+  }
+
 }
