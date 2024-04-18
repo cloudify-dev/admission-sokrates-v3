@@ -52,6 +52,8 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
   modalRef;
 
   isPaymentGateway = false;
+  isPaymentGatewayLoaded = false;
+  integrations: any[];
 
   fileObject = null;
 
@@ -89,6 +91,9 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
       // cukup dari sini aja bikin formnya lagi
       this.initForm();
 
+      this.isPaymentGateway = false;
+      this.isPaymentGatewayLoaded = false;
+
       await this.checkPaymentIntegration();
 
       // Eko, 17 April 2024 : trigger ambil data integrations payment di finance service
@@ -110,18 +115,22 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
         .subscribe(res => {
           if (res.status) {
             this.data = res.data;
-            if (this.data && this.data.xendit && this.data.xendit.connected) {
+            const isEmpty = Object.keys(this.data).length === 0;
+            if (!isEmpty) {
               this.isPaymentGateway = true;
+              this.integrations = Object.values(this.data);
             }
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
           this.loading.detail = false;
+          this.isPaymentGatewayLoaded = true;
           this.ref.detectChanges();
         }, err => {
           this.error = code.error.internal_server_error;
           this.toastr.danger(this.error, code.error.error);
           this.loading.detail = false;
+          this.isPaymentGatewayLoaded = true;
           this.ref.detectChanges();
         });
   }
