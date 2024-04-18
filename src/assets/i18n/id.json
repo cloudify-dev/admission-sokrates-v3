@@ -2970,11 +2970,12 @@
               "prev_step": "Tahap Sebelumnya",
               "father_identity": "Identitas Ayah",
               "mother_identity": "Identitas Ibu",
-
               "guardian_identity": "Identitas Wali",
               "student_identity": "Identitas Siswa",
               "total_children": "Jumlah Anak",
-              "fill_validation": "Anda harus mengisi sesuatu! (1-5)"
+              "fill_validation": "Anda harus mengisi sesuatu! (1-5)",
+              "min_1_validation": "Anda harus mengisi minimal 1 kandidat!",
+              "max_5_validation": "Anda hanya dapat mengisi maksimal 5 kandidat!"
             },
             "student_profile": {
               "student_profile" : "Profil Siswa",
