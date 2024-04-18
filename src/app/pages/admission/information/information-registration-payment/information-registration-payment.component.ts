@@ -52,6 +52,10 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
   safeURL = null;
   modalRef;
 
+  isPaymentGateway = false;
+  isPaymentGatewayLoaded = false;
+  integrations: any[];
+
   fileObject = null;
   stepDetail = null;
 
@@ -90,7 +94,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     }
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
+  async ngOnChanges(changes: SimpleChanges): Promise<void> {
     if (!this.candidate) {
       return;
     }
@@ -108,10 +112,48 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
       this.form.controls['batch_registration_payment_date'].setValue(
         this.candidate.candidate.batch_registration_payment_date,
       );
+      this.isPaymentGateway = false;
+      this.isPaymentGatewayLoaded = false;
+
+      await this.checkPaymentIntegration();
+
+      // Eko, 17 April 2024 : trigger ambil data integrations payment di finance service
+
+      this.form.controls['batch_registration_payment_amount'].setValue(this.candidate.candidate.
+        batch_registration_payment_amount);
+      this.form.controls['registration_payment_amount'].setValue(this.candidate.candidate.batch_registration_payment_amount);
+      this.form.controls['batch_registration_payment_date'].setValue(this.candidate.candidate.batch_registration_payment_date);
 
       this.currentStatus = this.candidate.status.current_status;
       this.processNextStep();
     }
+  }
+
+  async checkPaymentIntegration() {
+    this
+        .admissionService
+        .checkPaymentIntegration()
+        .subscribe(res => {
+          if (res.status) {
+            this.data = res.data;
+            const isEmpty = Object.keys(this.data).length === 0;
+            if (!isEmpty) {
+              this.isPaymentGateway = true;
+              this.integrations = Object.values(this.data);
+            }
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.detail = false;
+          this.isPaymentGatewayLoaded = true;
+          this.ref.detectChanges();
+        }, err => {
+          this.error = code.error.internal_server_error;
+          this.toastr.danger(this.error, code.error.error);
+          this.loading.detail = false;
+          this.isPaymentGatewayLoaded = true;
+          this.ref.detectChanges();
+        });
   }
 
   processNextStep(): void {

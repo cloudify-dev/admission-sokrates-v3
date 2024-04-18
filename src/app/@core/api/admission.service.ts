@@ -406,6 +406,10 @@ export class AdmissionService {
     return this.apiService.get(this.service, '/v1/payments/method');
   }
 
+  checkPaymentIntegration(): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, '/v1/payments/integrations');
+  }
+
   getAdmissionFeeDetailPayment(id: number): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `/v1/payments/${id}`);
   }
