@@ -50,7 +50,7 @@
               <div class="card-footer">
                   <ng-container *ngIf="integration.status === true">
                     <ng-container *ngIf="integration.connected">
-                      <button class="btn btn-primary button-sokrates payment-connect">
+                      <button [nbSpinner]="isPayLoading" (click)="paymentGatewayPay(integration)" class="btn btn-primary button-sokrates payment-connect">
                         <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
                       </button>
                     </ng-container>
