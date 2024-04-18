@@ -83,7 +83,11 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     );
 
     // strip html tags buat step_notes
-    this.stepDetail.step_notes = this.stepDetail.step_notes.replace(/<\/?[^>]+(>|$)/g, '');
+    if (this.stepDetail) {
+      if (this.stepDetail.step_notes) {
+        this.stepDetail.step_notes = this.stepDetail.step_notes.replace(/<\/?[^>]+(>|$)/g, '');
+      }
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {

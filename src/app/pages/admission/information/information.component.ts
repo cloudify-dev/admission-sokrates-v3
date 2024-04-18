@@ -505,7 +505,7 @@ export class InformationComponent implements OnInit {
     Swal.fire({
       icon: 'info',
       title: 'Note!',
-      html: `<div>Please read the notes on each steps!</div>`, // ini ntar harus ditranslate ke indonesia juga
+      html: `<div>Please read the notes carefully on each steps!</div>`, // ini ntar harus ditranslate ke indonesia juga
       confirmButtonColor: '#3085d6',
       confirmButtonText: 'OK',
       allowOutsideClick: false,

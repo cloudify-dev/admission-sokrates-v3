@@ -100,8 +100,6 @@ export class StudentProfileFormComponent implements OnInit {
 
   enableSiblingForm = false;
   profile = null;
-  candidateProfile = null;
-  candidateId = null;
   delayTime = 0;
 
   constructor(
@@ -117,60 +115,12 @@ export class StudentProfileFormComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.localStorageService.getItem(this.localStorageName)
-      .subscribe(item => {
-        this.candidateId = item;
-        this.candidateMe();
-      });
     this.enableSiblingForm = this.authService.userPermission[PERMISSION_ADMISSION_REGISTRATION_SIBLING];
     this.initStudentForm();
     this.initParamForm();
     this.onPushStudent();
     this.initTotalStudent();
-    this.candidateMe();
     this.me();
-  }
-
-  candidateMe(): void {
-    if (this.subscription.candidateMe) {
-      this.subscription.candidateMe.unsubscribe();
-    }
-
-    if (this.candidateId !== null) {
-      this.subscription.detail =
-        this
-          .admissionService
-          .candidateDetail(this.candidateId)
-          .subscribe(res => {
-            if (res.status) {
-              this.candidateProfile = res.data;
-              this.patchValue();
-            } else {
-              this.toastr.danger(res.message, code.error.error);
-            }
-            this.ref.detectChanges();
-          }, err => {
-            this.toastr.danger(code.error.internal_server_error, code.error.error);
-            this.ref.detectChanges();
-          });
-    } else {
-      this.subscription.candidateMe =
-        this
-          .admissionService
-          .candidateMe()
-          .subscribe(res => {
-            if (res.status) {
-              this.candidateProfile = res.data;
-              this.patchValue();
-            } else {
-              this.toastr.danger(res.message, code.error.error);
-            }
-            this.ref.detectChanges();
-          }, err => {
-            this.toastr.danger(code.error.internal_server_error, code.error.error);
-            this.ref.detectChanges();
-          });
-    }
   }
 
   me(): void {
@@ -190,16 +140,6 @@ export class StudentProfileFormComponent implements OnInit {
           }
           this.ref.detectChanges();
         });
-  }
-
-  patchValue(): void {
-    this.onGetStudent().at(0).patchValue({
-      batch_id: this.candidateProfile ? this.candidateProfile.candidate.batch_id : null,
-      candidate_name: this.candidateProfile ? this.candidateProfile.candidate.candidate_name : null,
-      cellular_number: this.candidateProfile ? this.candidateProfile.candidate.phone_number : null,
-      enroll_school_level_id: this.candidateProfile ? this.candidateProfile.candidate.enroll_school_level_id : null,
-      enroll_school_location_id: this.candidateProfile ? this.candidateProfile.candidate.enroll_school_location_id : null,
-    });
   }
 
   initStudentForm(): void {
