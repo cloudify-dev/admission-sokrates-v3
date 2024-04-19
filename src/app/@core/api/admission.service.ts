@@ -157,6 +157,10 @@ export class AdmissionService {
     return this.apiService.post(this.service, `/v1/candidates/${candidateId}/paymentGateway/createPayment`, data);
   }
 
+  registrationPaymentStatus(candidateId: number, data: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `/v1/candidates/${candidateId}/paymentGateway/paymentStatus`, data);
+  }
+
   candidateRegistrationPayment(candidateId: number): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `/v1/candidates/${candidateId}/payments/registration`);
   }

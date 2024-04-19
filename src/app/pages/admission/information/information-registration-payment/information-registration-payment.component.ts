@@ -55,6 +55,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
   isPaymentGatewayLoaded = false;
   integrations: any[];
   isPayLoading = false;
+  paymentData: any[] = null;
 
   fileObject = null;
 
@@ -95,6 +96,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
       this.isPaymentGateway = false;
       this.isPaymentGatewayLoaded = false;
       this.isPayLoading = false;
+      this.paymentData = null;
 
       await this.checkPaymentIntegration();
 
@@ -386,15 +388,34 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
         .subscribe(async res => {
           if (res.status) {
             this.toastr.success('Waiting for Payment');
-            // console.log(res);
+            await this.registrationPaymentStatus(res.data);
+            window.open(res.data.pay_url, '_blank');
           } else {
             this.toastr.danger(res.message, code.error.error);
+            this.isPayLoading = false;
           }
-          this.isPayLoading = false;
         }, err => {
           this.toastr.danger(this.error, code.error.error);
           this.isPayLoading = false;
         });
+  }
+
+  async registrationPaymentStatus(data: any) {
+    this.admissionService.registrationPaymentStatus(this.candidateId, data).subscribe(async res => {
+      if (res.status) {
+        this.paymentData = res.data;
+
+        // if (this.paymentData) {
+
+        // }
+      } else {
+        this.toastr.danger(res.message, code.error.error);
+      }
+      this.isPayLoading = false;
+    }, err => {
+      this.toastr.danger(this.error, code.error.error);
+      this.isPayLoading = false;
+    });
   }
 
 }
