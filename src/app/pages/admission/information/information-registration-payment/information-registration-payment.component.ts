@@ -391,7 +391,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
         .subscribe(async res => {
           if (res.status) {
             this.toastr.success('Waiting for Payment');
-            await this.registrationPaymentStatus(res.data);
+            this.registrationPaymentStatus(res.data);
             window.open(res.data.pay_url, '_blank');
           } else {
             this.toastr.danger(res.message, code.error.error);
@@ -403,19 +403,31 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
         });
   }
 
-  async registrationPaymentStatus(data: any) {
-    this.admissionService.registrationPaymentStatus(this.candidateId, data).subscribe(async res => {
-      if (res.status) {
-        this.paymentData = res.data;
-      } else {
-        this.toastr.danger(res.message, code.error.error);
-      }
-      this.isPayLoading = false;
-    }, err => {
-      this.toastr.danger(this.error, code.error.error);
-      this.isPayLoading = false;
-    });
-  }
+  registrationPaymentStatus(data: any) {
+    let isCreated = false;
+    this.isPayLoading = false;
+
+    // Menggunakan pendekatan Promise-based
+    this.admissionService.registrationPaymentStatus(this.candidateId, data)
+        .toPromise()
+        .then((res) => {
+            if (res.status) {
+                isCreated = true;
+                this.paymentData = res.data;
+
+                location.reload();
+
+            } else {
+                this.toastr.danger(res.message, code.error.error);
+            }
+        })
+        .catch((err) => {
+            this.toastr.danger(this.error, code.error.error);
+            this.isPayLoading = false;
+        });
+}
+
+
 
   openPaymentGatewayPay(data: any) {
     window.open(data.registration_payment_slip_pathfile, '_blank');
