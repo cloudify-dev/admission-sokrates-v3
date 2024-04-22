@@ -1,5 +1,6 @@
 {
   "lang": "Indonesia",
+  "PAY": "Bayar",
   "menu": {
     "trigger": "Trigger",
     "survey": "Survei",
@@ -2846,6 +2847,7 @@
             "payment_notes": "Catatan Pembayaran",
             "payment_slip": "Slip Pembayaran",
             "payment_status": "Status Pembayaran",
+            "waiting_payment": "Menunggu Konfirmasi Melalui Kanal Pembayaran",
             "unpaid": "Belum Dibayar",
             "paid": "Sudah Dibayar",
             "waiting_for_verification": "Menunggu Verifikasi",

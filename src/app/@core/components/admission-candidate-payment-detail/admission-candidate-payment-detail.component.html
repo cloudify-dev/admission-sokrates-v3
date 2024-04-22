@@ -47,6 +47,9 @@
                 <td>{{ item.registration_payment_date | date: 'dd LLLL yyyy' }}</td>
                 <td>{{ item.registration_payment_notes }}</td>
                 <td>
+                  <button *ngIf="isPaymentGateway" (click)="openPaymentGatewayPay(item.registration_payment_slip_pathfile)" class="btn btn-primary button-sokrates payment-connect">
+                    <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
+                  </button>
                 <span
                   *ngIf="item.registration_payment_status === false"
                   class="text-danger font-weight-bold">
@@ -60,7 +63,7 @@
                   <span
                     *ngIf="item.registration_payment_status === null"
                     class="text-warning font-weight-bold">
-                  <i>
+                  <i *ngIf="!isPaymentGateway">
                     {{ 'other.menu_admission.candidate.list.registration_payment.waiting_for_verification' | translate }}
                   </i>
                 </span>
@@ -213,7 +216,7 @@
       </ng-container>
 
       <!--      PAYMENT CONFIRMATION-->
-      <div *ngIf="confirmation" class="row">
+      <div *ngIf="confirmation && !isPaymentGateway" class="row">
         <div class="col-md-12 align-items-center">
           <div class="text-center">
             <button (click)="confirmPayment(true)"

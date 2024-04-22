@@ -153,6 +153,14 @@ export class AdmissionService {
     return this.apiService.put(this.service, `/v1/candidates/${candidateId}/re-register`, data);
   }
 
+  createPaymentGateway(candidateId: number, data: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `/v1/candidates/${candidateId}/paymentGateway/createPayment`, data);
+  }
+
+  registrationPaymentStatus(candidateId: number, data: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `/v1/candidates/${candidateId}/paymentGateway/paymentStatus`, data);
+  }
+
   candidateRegistrationPayment(candidateId: number): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `/v1/candidates/${candidateId}/payments/registration`);
   }
@@ -404,6 +412,10 @@ export class AdmissionService {
 
   getPaymentMethods(): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, '/v1/payments/method');
+  }
+
+  checkPaymentIntegration(): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, '/v1/payments/integrations');
   }
 
   getAdmissionFeeDetailPayment(id: number): Observable<ApiModel<any>> {

@@ -51,12 +51,20 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
   safeURL = null;
   modalRef;
 
+  isPaymentGateway = false;
+  isPaymentGatewayLoaded = false;
+  integrations: any[];
+  isPayLoading = false;
+  paymentData: any[] = null;
+
   fileObject = null;
 
   file = {
     name: null,
     type: null,
   };
+
+  itemPayment = null;
 
   constructor(
     private sanitizer: DomSanitizer,
@@ -74,7 +82,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     // this.initForm();
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
+  async ngOnChanges(changes: SimpleChanges): Promise<void> {
     if (!this.candidate) {
       return;
     }
@@ -87,6 +95,15 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
       // cukup dari sini aja bikin formnya lagi
       this.initForm();
 
+      this.isPaymentGateway = false;
+      this.isPaymentGatewayLoaded = false;
+      this.isPayLoading = false;
+      this.paymentData = null;
+
+      await this.checkPaymentIntegration();
+
+      // Eko, 17 April 2024 : trigger ambil data integrations payment di finance service
+
       this.form.controls['batch_registration_payment_amount'].setValue(this.candidate.candidate.
         batch_registration_payment_amount);
       this.form.controls['registration_payment_amount'].setValue(this.candidate.candidate.batch_registration_payment_amount);
@@ -95,6 +112,33 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
       this.currentStatus = this.candidate.status.current_status;
       this.processNextStep();
     }
+  }
+
+  async checkPaymentIntegration() {
+    this
+        .admissionService
+        .checkPaymentIntegration()
+        .subscribe(res => {
+          if (res.status) {
+            this.data = res.data;
+            const isEmpty = Object.keys(this.data).length === 0;
+            if (!isEmpty) {
+              this.isPaymentGateway = true;
+              this.integrations = Object.values(this.data);
+            }
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.detail = false;
+          this.isPaymentGatewayLoaded = true;
+          this.ref.detectChanges();
+        }, err => {
+          this.error = code.error.internal_server_error;
+          this.toastr.danger(this.error, code.error.error);
+          this.loading.detail = false;
+          this.isPaymentGatewayLoaded = true;
+          this.ref.detectChanges();
+        });
   }
 
   processNextStep(): void {
@@ -182,6 +226,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
             this.data = res.data;
             if (this.data) {
               this.status = res.data.registration_payment_confirmation;
+              this.itemPayment = res.data;
               this.patchValue();
             }
           } else {
@@ -331,6 +376,61 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
       scrollable: true,
       size: 'xl',
     });
+  }
+
+  paymentGatewayPay(integration: any) {
+    this.isPayLoading = true;
+    this
+        .admissionService
+        .createPaymentGateway(this.candidateId, {
+          code: integration.code,
+          amount: this.candidate.candidate.batch_registration_payment_amount,
+          candidate_name: this.candidate.candidate.candidate_name,
+          payment_name: 'Registration Payment',
+        })
+        .subscribe(async res => {
+          if (res.status) {
+            this.toastr.success('Waiting for Payment');
+            this.registrationPaymentStatus(res.data);
+            window.open(res.data.pay_url, '_blank');
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+            this.isPayLoading = false;
+          }
+        }, err => {
+          this.toastr.danger(this.error, code.error.error);
+          this.isPayLoading = false;
+        });
+  }
+
+  registrationPaymentStatus(data: any) {
+    let isCreated = false;
+    this.isPayLoading = false;
+
+    // Menggunakan pendekatan Promise-based
+    this.admissionService.registrationPaymentStatus(this.candidateId, data)
+        .toPromise()
+        .then((res) => {
+            if (res.status) {
+                isCreated = true;
+                this.paymentData = res.data;
+
+                location.reload();
+
+            } else {
+                this.toastr.danger(res.message, code.error.error);
+            }
+        })
+        .catch((err) => {
+            this.toastr.danger(this.error, code.error.error);
+            this.isPayLoading = false;
+        });
+}
+
+
+
+  openPaymentGatewayPay(data: any) {
+    window.open(data.registration_payment_slip_pathfile, '_blank');
   }
 
 }

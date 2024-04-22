@@ -35,7 +35,57 @@
         <span><b><i>(*) Wajib Diisi</i></b></span>
       </div>
     </div>
-    <div [formGroup]="form" class="row mt-3">
+    <ng-container *ngIf="isPaymentGateway && isPaymentGatewayLoaded && itemPayment && currentStatus === 'payment_registration_confirmation_waiting'">
+      <div class="row">
+        <table class="table table-bordered">
+          <thead class="thead-dark text-center">
+          <tr>
+            <th>{{ 'other.menu_admission.candidate.list.registration_payment.payment_method' | translate }}</th>
+            <th>{{ 'other.menu_admission.candidate.list.registration_payment.payment_status' | translate }}</th>
+            <th>Action</th>
+          </tr>
+          </thead>
+          <tbody class="text-center">
+            <tr>
+              <td>{{ itemPayment.registration_payment_method }}</td>
+              <td>{{ 'other.menu_admission.candidate.list.registration_payment.waiting_payment' | translate }}</td>
+              <td>
+                <button (click)="openPaymentGatewayPay(itemPayment)" class="btn btn-primary button-sokrates payment-connect">
+                  <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </ng-container>
+    <ng-container *ngIf="isPaymentGateway && isPaymentGatewayLoaded && ((!data) || (!status)) && currentStatus === 'payment_registration_waiting'">
+      <div class="row">
+        <ng-container *ngFor="let integration of integrations">
+          <div class="col-md-3 mb-4">
+            <div class="card payment-card">
+              <div class="card-header">
+                <img height="100px" width="auto" [src]="integration.logo_url">
+              </div>
+              <div class="card-body">
+                (<b>{{ integration.code }}</b>) {{ integration.name }}
+                <p>{{ integration.description }}</p>
+              </div>
+              <div class="card-footer">
+                  <ng-container *ngIf="integration.status === true">
+                    <ng-container *ngIf="integration.connected">
+                      <button [nbSpinner]="isPayLoading" (click)="paymentGatewayPay(integration)" class="btn btn-primary button-sokrates payment-connect">
+                        <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
+                      </button>
+                    </ng-container>
+                  </ng-container>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </ng-container>
+    <div *ngIf="!isPaymentGateway && isPaymentGatewayLoaded" [formGroup]="form" class="row mt-3">
       <div class="col-md-6">
         <div class="form-group">
           <label class="label">PAYMENT METHOD <span class="text-danger">*</span></label> <br>
