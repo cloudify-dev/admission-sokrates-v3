@@ -73,6 +73,11 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
     type: null,
   };
 
+  isPaymentGateway = false;
+  isPaymentGatewayLoaded = false;
+  integrations: any[];
+  isPayLoading: boolean = false;
+
   constructor(
     private sanitizer: DomSanitizer,
     private router: Router,
@@ -100,13 +105,14 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
     }
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
+  async ngOnChanges(changes: SimpleChanges): Promise<void> {
     if (!this.candidate) {
       return;
     }
     if (changes.candidate || this.candidate || changes.currentStep) {
       this.candidateId = this.candidate.candidate.candidate_id;
-      const currentStep = this.candidate.steps.findIndex((i) => i.step_name === 'Final Payment');
+      const currentStep = this.candidate.steps.findIndex(i => i.step_name === 'Final Payment');
+      await this.checkPaymentIntegration();
       if (this.candidate.steps[currentStep] !== undefined && this.candidate.steps[currentStep].disable) {
         this.router.navigate(['./'], { relativeTo: this.route });
       } else {
@@ -134,6 +140,33 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
       // CASH
       final_payment_name: new FormControl(null, Validators.required),
     });
+  }
+
+  async checkPaymentIntegration() {
+    this
+        .admissionService
+        .checkPaymentIntegration()
+        .subscribe(res => {
+          if (res.status) {
+            this.data = res.data;
+            const isEmpty = Object.keys(this.data).length === 0;
+            if (!isEmpty) {
+              this.isPaymentGateway = true;
+              this.integrations = Object.values(this.data);
+            }
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.detail = false;
+          this.isPaymentGatewayLoaded = true;
+          this.ref.detectChanges();
+        }, err => {
+          this.error = code.error.internal_server_error;
+          this.toastr.danger(this.error, code.error.error);
+          this.loading.detail = false;
+          this.isPaymentGatewayLoaded = true;
+          this.ref.detectChanges();
+        });
   }
 
   onChangePaymentMethod(item: any): void {
@@ -358,6 +391,40 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
           this.ref.detectChanges();
         },
       );
+  }
+
+  paymentGatewayFinalPaymentPay(integration: any): void {
+    this.isPayLoading = true;
+    swal.fire({
+      title: 'Input Amount',
+      text: 'Final Payment',
+      input: 'number',
+      showCancelButton: true,
+    }).then(async (result) => {
+        if (result.value) {
+            this
+          .admissionService
+          .createFinalPaymentGateway(this.candidateId, {
+            code: integration.code,
+            amount: result.value,
+            candidate_name: this.candidate.candidate.candidate_name,
+            payment_name: 'Final Payment',
+          })
+          .subscribe(async res => {
+            if (res.status) {
+              this.toastr.success('Waiting for Payment');
+
+              window.open(res.data.pay_url, '_blank');
+            } else {
+              this.toastr.danger(res.message, code.error.error);
+              this.isPayLoading = false;
+            }
+          }, err => {
+            this.toastr.danger(this.error, code.error.error);
+            this.isPayLoading = false;
+          });
+        }
+    });
   }
 
   onSubmit(): void {
