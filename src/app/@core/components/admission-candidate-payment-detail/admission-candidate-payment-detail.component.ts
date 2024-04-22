@@ -51,6 +51,8 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
     payment: false,
   };
 
+  isPaymentGateway = false;
+
   modalRef;
 
   constructor(
@@ -116,6 +118,10 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
             this.items.total_final_payment = res.data?.total_final_payment || 0;
             this.items.total_remaining = res.data?.total_remaining || 0;
 
+            if (this.items.registration_payment.length > 0) {
+              this.isPaymentGateway = res.data?.registration_payment.is_payment_gateway;
+            }
+
             if (res.data.last_final_payment) {
               this.items.hide = res.data.last_final_payment.confirmed !== null && res.data.last_final_payment.rejected !== null;
             }
@@ -171,6 +177,10 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
           this.loading.confirmation = false;
           this.ref.detectChanges();
         });
+  }
+
+  openPaymentGatewayPay(data: any) {
+    window.open(data, '_blank');
   }
 
 }
