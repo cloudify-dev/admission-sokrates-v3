@@ -66,6 +66,8 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     type: null,
   };
 
+  itemPayment = null;
+
   constructor(
     private sanitizer: DomSanitizer,
     private router: Router,
@@ -242,6 +244,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
           this.data = res.data;
           if (this.data) {
             this.status = res.data.registration_payment_confirmation;
+            this.itemPayment = res.data;
             this.patchValue();
           }
         } else {
@@ -420,10 +423,6 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     this.admissionService.registrationPaymentStatus(this.candidateId, data).subscribe(async res => {
       if (res.status) {
         this.paymentData = res.data;
-
-        // if (this.paymentData) {
-
-        // }
       } else {
         this.toastr.danger(res.message, code.error.error);
       }
@@ -432,6 +431,10 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
       this.toastr.danger(this.error, code.error.error);
       this.isPayLoading = false;
     });
+  }
+
+  openPaymentGatewayPay(data: any) {
+    window.open(data.registration_payment_slip_pathfile, '_blank');
   }
 
 }
