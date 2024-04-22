@@ -185,6 +185,10 @@ export class AdmissionService {
     return this.apiService.put(this.service, `/v1/candidates/${candidateId}/payments/final`, data);
   }
 
+  createFinalPaymentGateway(candidateId: number, data: any): Observable<ApiModel<any>> {
+    return this.apiService.put(this.service, `/v1/candidates/${candidateId}/paymentGateway/createFinalPayment`, data);
+  }
+
   candidateFiles(candidateId: number): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `/v1/candidates/${candidateId}/files`);
   }
