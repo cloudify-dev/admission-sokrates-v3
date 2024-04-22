@@ -431,6 +431,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
 
   openPaymentGatewayPay(data: any) {
     window.open(data.registration_payment_slip_pathfile, '_blank');
+    location.reload();
   }
 
 }
