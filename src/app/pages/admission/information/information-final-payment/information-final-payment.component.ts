@@ -406,6 +406,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
       text: 'Final Payment',
       input: 'number',
       showCancelButton: true,
+      allowOutsideClick: false,
     }).then(async (result) => {
         if (result.value) {
             this
@@ -418,16 +419,45 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
           })
           .subscribe(async res => {
             if (res.status) {
-              this.toastr.success('Waiting for Payment');
-
-              window.open(res.data.pay_url, '_blank');
-            } else {
-              this.toastr.danger(res.message, code.error.error);
+              // this.toastr.success('Waiting for Payment');
+              swal.fire({
+                icon: 'success',
+                title: 'Information',
+                text: 'Waiting for Payment',
+                confirmButtonText: 'OK',
+                allowOutsideClick: false,
+              }).then((result2) => {
+                if (result2.isConfirmed) {
+                  window.open(res.data.pay_url, '_blank');
+                  location.reload();
+                }
+              });
               this.isPayLoading = false;
+              this.ref.detectChanges();
+            } else {
+              this.isPayLoading = false;
+              this.ref.detectChanges();
+
+              if (res.message.includes('Can not pay more than billed amount')) {
+                swal.fire({
+                  icon: 'info',
+                  title: 'Warning',
+                  text: res.message,
+                  confirmButtonText: 'OK',
+                  allowOutsideClick: false,
+                }).then((result2) => {
+                  if (result2.isConfirmed) {
+                    location.reload();
+                  }
+                });
+              } else {
+                this.toastr.danger(res.message, code.error.error);
+              }
             }
           }, err => {
             this.toastr.danger(this.error, code.error.error);
             this.isPayLoading = false;
+            this.ref.detectChanges();
           });
         }
     });
