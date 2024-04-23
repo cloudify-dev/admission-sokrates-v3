@@ -77,6 +77,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
   isPaymentGatewayLoaded = false;
   integrations: any[];
   isPayLoading: boolean = false;
+  isTotallyPaid = false;
 
   constructor(
     private sanitizer: DomSanitizer,
@@ -213,27 +214,32 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
     }
 
     this.loading.relation = true;
-    this.subscription.relation = this.admissionService.candidateFeeRelation(this.candidateId).subscribe(
-      (res) => {
-        if (res.status) {
-          this.feeRelations = res.data?.fees || [];
-          this.isCompleted = res.data?.is_completed || false;
-          this.totalRemaining = res.data?.total_remaining || 0;
-          this.feeRelations.forEach((item) => {
-            item.payment = item.fee_amount - item.remaining;
-          });
-        } else {
-          this.toastr.danger(res.message, code.error.error);
-        }
-        this.loading.relation = false;
-        this.ref.detectChanges();
-      },
-      (err) => {
-        this.toastr.danger(code.error.internal_server_error, code.error.error);
-        this.loading.relation = false;
-        this.ref.detectChanges();
-      },
-    );
+    this.subscription.relation =
+      this
+        .admissionService
+        .candidateFeeRelation(this.candidateId)
+        .subscribe(res => {
+          if (res.status) {
+            this.feeRelations = res.data?.fees || [];
+            this.isCompleted = res.data?.is_completed || false;
+            this.totalRemaining = res.data?.total_remaining || 0;
+            this.feeRelations.forEach(item => {
+              item.payment = item.fee_amount - item.remaining;
+            });
+
+            if (res.data?.total_remaining < 1) {
+              this.isTotallyPaid = true;
+            }
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.relation = false;
+          this.ref.detectChanges();
+        }, err => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.relation = false;
+          this.ref.detectChanges();
+        });
   }
 
   getFinalPayment(): void {
