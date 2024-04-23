@@ -74,6 +74,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
   isPaymentGatewayLoaded = false;
   integrations: any[];
   isPayLoading: boolean = false;
+  isTotallyPaid = false;
 
   constructor(
     private sanitizer: DomSanitizer,
@@ -214,6 +215,10 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
             this.feeRelations.forEach(item => {
               item.payment = item.fee_amount - item.remaining;
             });
+
+            if (res.data?.total_remaining < 1) {
+              this.isTotallyPaid = true;
+            }
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
