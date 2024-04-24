@@ -47,7 +47,7 @@
                 <td>{{ item.registration_payment_date | date: 'dd LLLL yyyy' }}</td>
                 <td>{{ item.registration_payment_notes }}</td>
                 <td>
-                  <button *ngIf="isPaymentGateway" (click)="openPaymentGatewayPay(item.registration_payment_slip_pathfile)" class="btn btn-primary button-sokrates payment-connect">
+                  <button *ngIf="item.is_payment_gateway" (click)="openPaymentGatewayPay(item.registration_payment_slip_pathfile)" class="btn btn-primary button-sokrates payment-connect">
                     <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
                   </button>
                 <span
@@ -182,7 +182,18 @@
                   </td>
                   <td>Rp.{{ item.final_payment_amount | number }}</td>
                   <td>{{ item.final_payment_date | date:'dd LLLL yyyy' }}</td>
-                  <td>{{ item.final_payment_notes }}</td>
+                  <!-- <td>{{ item.final_payment_notes }}</td> -->
+                  <td>
+                    <ng-container *ngIf="item.is_payment_gateway">
+                      <span *ngIf="item.confirmed">
+                        {{ item.payment_method }} - {{ item.payment_channel }}
+                        <br />at {{ item.paid_at }}
+                      </span>
+                      <span *ngIf="!item.confirmed && !item.rejected">
+                        {{ item.final_payment_method }}
+                      </span>
+                    </ng-container>
+                  </td>
                   <td>
                  <span
                    *ngIf="item.final_payment_amount === 0"
@@ -204,6 +215,10 @@
                       class="text-warning font-weight-bold">
                   <i>
                     {{ 'other.menu_admission.candidate.list.registration_payment.waiting_for_verification' | translate }}
+                    <br /><br />
+                    <button *ngIf="item.confirmed === null && item.rejected === null && item.is_payment_gateway" (click)="openPaymentGatewayPay(item.final_payment_slip_pathfile)" class="btn btn-primary button-sokrates payment-connect">
+                      <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
+                    </button>
                   </i>
                 </span>
                   </td>
