@@ -124,6 +124,7 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
 
             if (res.data.last_final_payment) {
               this.items.hide = res.data.last_final_payment.confirmed !== null && res.data.last_final_payment.rejected !== null;
+              this.isPaymentGateway = res.data?.last_final_payment.is_payment_gateway;
             }
 
             if (this.items.fee_relation.length > 0) {
