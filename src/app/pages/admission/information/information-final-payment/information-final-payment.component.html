@@ -121,6 +121,7 @@
                 <th>Payment Date</th>
                 <th>Payment Notes</th>
                 <th>Payment Status</th>
+                <th></th>
               </tr>
               </thead>
               <tbody class="text-center" >
@@ -138,6 +139,15 @@
                     <ng-container *ngIf="finalPayment.final_payment_method === 'Cash'">
                       {{ finalPayment.final_holder_deposito_name }}
                     </ng-container>
+                    <ng-container *ngIf="finalPayment.is_payment_gateway">
+                      <span *ngIf="finalPayment.confirmed">
+                        {{ finalPayment.payment_method }} - {{ finalPayment.payment_channel }}
+                        <br />at {{ finalPayment.paid_at }}
+                      </span>
+                      <span *ngIf="!finalPayment.confirmed && !finalPayment.rejected">
+                        {{ finalPayment.final_payment_method }}
+                      </span>
+                    </ng-container>
                   </td>
                   <td>Rp.{{ finalPayment.final_payment_amount | number }}</td>
                   <td>{{ finalPayment.final_payment_date | date: 'dd LLLL yyyy' }}</td>
@@ -148,6 +158,11 @@
                     <span *ngIf="finalPayment.confirmed === true && finalPayment.rejected === null" class="text-success">{{ 'Paid' | translate }}</span>
                     <span *ngIf="finalPayment.rejected === true && finalPayment.confirmed === null" class="text-danger">{{ 'Rejected' | translate }}</span>
                     <span *ngIf="finalPayment.confirmed === null && finalPayment.rejected === null" class="text-warning"><i>{{ 'Waiting for Verification' | translate }}</i></span>
+                  </td>
+                  <td>
+                    <button *ngIf="finalPayment.confirmed === null && finalPayment.rejected === null && finalPayment.is_payment_gateway" (click)="paymentGatewayPay(finalPayment.final_payment_slip_pathfile)" class="btn btn-primary button-sokrates payment-connect">
+                      <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
+                    </button>
                   </td>
                 </tr>
               </ng-container>
