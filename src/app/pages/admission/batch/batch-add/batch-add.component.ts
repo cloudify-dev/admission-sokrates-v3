@@ -1,11 +1,11 @@
-import {Component, OnInit, ChangeDetectionStrategy, TemplateRef, ChangeDetectorRef, ViewChild} from '@angular/core';
-import {FormArray, FormControl, FormGroup, Validators} from '@angular/forms';
-import {ActivatedRoute, Router} from '@angular/router';
-import {NbToastrService} from '@nebular/theme';
-import {CkeditorService} from '../../../../@core/utils/ckeditor.service';
-import {AdmissionService} from '../../../../@core/api/admission.service';
-import {AcademicService} from '../../../../@core/api/academic.service';
-import {code} from '../../../../@core/data/code';
+import { Component, OnInit, ChangeDetectionStrategy, TemplateRef, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { NbToastrService } from '@nebular/theme';
+import { CkeditorService } from '../../../../@core/utils/ckeditor.service';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { AcademicService } from '../../../../@core/api/academic.service';
+import { code } from '../../../../@core/data/code';
 import swal from 'sweetalert2';
 
 import { PaymentCategoryService } from '../../../../@core/api/payment-category.service';
@@ -18,22 +18,27 @@ import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BatchAddComponent implements OnInit {
-  @ViewChild('paymentCategoryModal', {static: false}) paymentCategoryModal: TemplateRef<any>;
+  @ViewChild('paymentCategoryModal', { static: false }) paymentCategoryModal: TemplateRef<any>;
 
   categories = ['Internal', 'External'];
   steps = ['Registration', 'Registration Payment', 'Test Schedule', 'Test Result', 'Store', 'Final Payment'];
+
   loading = {
     save: false,
     category: false,
     addPaymentCategory: false,
     getPaymentSource: false,
+    yearLevel: false,
   };
+
   subscription = {
     save: null,
     category: null,
     addPaymentCategory: null,
     getPaymentSource: null,
+    yearLevel: null,
   };
+
   validation = {
     date: false,
   };
@@ -46,6 +51,7 @@ export class BatchAddComponent implements OnInit {
   isAcceptedMaxWarning = false;
   modalRef: NgbModalRef;
   paymentSource = null;
+  yearLevels = [];
 
   constructor(
     private router: Router,
@@ -57,7 +63,7 @@ export class BatchAddComponent implements OnInit {
     public ckeditorService: CkeditorService,
     private paymentCategoryService: PaymentCategoryService,
     private modalService: NgbModal,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.initBatchForm();
@@ -66,8 +72,9 @@ export class BatchAddComponent implements OnInit {
 
   initBatchForm() {
     this.batchForm = new FormGroup({
+      academic_year_id: new FormControl(null),
       academic_year: new FormControl(null, Validators.required),
-      school_level_id : new FormControl(null, Validators.required),
+      school_level_id: new FormControl(null, Validators.required),
       school_location_id: new FormControl(null, Validators.required),
 
       batch_name: new FormControl(null, Validators.required),
@@ -102,6 +109,8 @@ export class BatchAddComponent implements OnInit {
       accumulation: new FormControl(false),
       accepted_quota: new FormControl(false),
       total_fee: new FormControl(0),
+      include_all_year_levels: new FormControl(false),
+      year_levels: new FormArray([]),
     });
     this.initRegistrationStep();
   }
@@ -112,6 +121,24 @@ export class BatchAddComponent implements OnInit {
       description: new FormControl(null),
       // payment_source_id: new FormControl(null, Validators.required),
     });
+  }
+
+  onGetYearLevels(): FormArray {
+    return this.batchForm.get('year_levels') as FormArray;
+  }
+
+  onPushYearLevel(): FormGroup {
+    // semua input di sini required
+    return new FormGroup({
+      year_level_id: new FormControl(null),
+      year_level_name: new FormControl(null),
+      registration_max: new FormControl(null, Validators.required),
+      accepted_max: new FormControl(null, Validators.required),
+    });
+  }
+
+  onAddNewYearLevel(): void {
+    this.onGetYearLevels().push(this.onPushYearLevel());
   }
 
   onChangeTestResult(item): void {
@@ -145,34 +172,34 @@ export class BatchAddComponent implements OnInit {
       this.subscription.category.unsubscribe();
     }
     this.loading.category = true;
-    this.subscription.category =
-      this
-        .paymentCategoryService
-        .getAdmissionPaymentCategorySetting()
-        .subscribe(res => {
-          if (res.status) {
-            this.feeCategories = res.data;
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.loading.category = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.loading.category = false;
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.ref.detectChanges();
-        });
+    this.subscription.category = this.paymentCategoryService.getAdmissionPaymentCategorySetting().subscribe(
+      (res) => {
+        if (res.status) {
+          this.feeCategories = res.data;
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.loading.category = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.loading.category = false;
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.ref.detectChanges();
+      },
+    );
   }
 
   calculateTotalFee(): void {
     const fees = this.getFinalPayments().value;
-    const totalFee = fees.map(i => +i.fee).reduce((partialSum, a) => partialSum + a, 0);
+    const totalFee = fees.map((i) => +i.fee).reduce((partialSum, a) => partialSum + a, 0);
     this.batchForm.controls['total_fee'].setValue(totalFee);
   }
 
   onChangeAcademicYear(item): void {
     this.batchForm.controls['academic_year'].markAsTouched();
     this.batchForm.controls['academic_year'].setValue(item ? item.academic_year_val : null);
+    this.batchForm.controls['academic_year_id'].setValue(item ? item.academic_year_id : null);
 
     this.batchForm.controls['school_location_id'].setValue(null);
     this.batchForm.controls['school_level_id'].setValue(null);
@@ -184,6 +211,68 @@ export class BatchAddComponent implements OnInit {
 
     this.batchForm.controls['school_level_id'].markAsTouched();
     this.batchForm.controls['school_level_id'].setValue(item ? item.school_level_id : null);
+
+    let index = 0;
+    while (this.onGetYearLevels().value.length !== 0) {
+      this.onGetYearLevels().removeAt(index);
+      index++;
+    }
+
+    setTimeout(() => {
+      this.getFilteredYearLevels();
+    }, 500);
+  }
+
+  getFilteredYearLevels() {
+    this.loading.yearLevel = true;
+
+    if (this.subscription.yearLevel) {
+      this.subscription.yearLevel.unsubscribe();
+    }
+
+    console.log('this.batchForm', this.batchForm.value);
+
+    this.subscription.yearLevel = this.admissionService
+      .getFilteredYearLevels({
+        academic_year: null, // buat null aja biar ngga kefilter by academic_year
+        period_id: null,
+        is_all_period: false,
+        is_multiple_period: false,
+        period_ids: [],
+        angkatan: null,
+        school_level_id: +this.batchForm.controls['school_level_id'].value,
+        school_location_id: +this.batchForm.controls['school_location_id'].value,
+        group_by_pathway: true,
+      })
+      .subscribe(
+        async (res) => {
+          if (res.status) {
+            this.yearLevels = res.data;
+            console.log('this.yearLevels', this.yearLevels);
+
+            this.generateAllYearLevelInput();
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.yearLevel = false;
+          this.ref.detectChanges();
+        },
+        (err) => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.yearLevel = false;
+          this.ref.detectChanges();
+        },
+      );
+  }
+
+  generateAllYearLevelInput() {
+    let index = 0;
+    this.yearLevels.forEach((yearLevel: any) => {
+      this.onAddNewYearLevel();
+      this.onGetYearLevels().at(index).get('year_level_id').setValue(yearLevel.year_level_id);
+      this.onGetYearLevels().at(index).get('year_level_name').setValue(yearLevel.description);
+      index++;
+    });
   }
 
   onCheckAllStep(item): void {
@@ -237,12 +326,14 @@ export class BatchAddComponent implements OnInit {
 
   initRegistrationStep(): void {
     for (let i = 0; i < this.steps.length; i++) {
-      this.onGetRegistrationStep().push(new FormGroup({
-        checked: new FormControl(this.steps[i] === 'Registration'),
-        step_name: new FormControl(this.steps[i]),
-        step_order: new FormControl({value: null, disabled: this.steps[i] !== 'Registration'}, Validators.required),
-        step_notes: new FormControl({value: null, disabled: this.steps[i] !== 'Registration'}),
-      }));
+      this.onGetRegistrationStep().push(
+        new FormGroup({
+          checked: new FormControl(this.steps[i] === 'Registration'),
+          step_name: new FormControl(this.steps[i]),
+          step_order: new FormControl({ value: null, disabled: this.steps[i] !== 'Registration' }, Validators.required),
+          step_notes: new FormControl({ value: null, disabled: this.steps[i] !== 'Registration' }),
+        }),
+      );
     }
   }
 
@@ -283,7 +374,9 @@ export class BatchAddComponent implements OnInit {
         }
       }
     }
-    this.allRegistrationStep = this.onGetRegistrationStep().value.filter(i => i.checked === true).length === this.onGetRegistrationStep().length;
+    this.allRegistrationStep =
+      this.onGetRegistrationStep().value.filter((i) => i.checked === true).length ===
+      this.onGetRegistrationStep().length;
   }
 
   validateStepOrder(index: number): void {
@@ -293,24 +386,25 @@ export class BatchAddComponent implements OnInit {
     const currentStepOrder = currentStep.step_order;
 
     if (currentStepOrder) {
-      const isDuplicate = steps.filter(i => i.step_order === currentStepOrder).length > 1;
+      const isDuplicate = steps.filter((i) => i.step_order === currentStepOrder).length > 1;
       if (isDuplicate) {
-        swal.fire({
-          title: 'Warning!',
-          text: `Step with order ${currentStepOrder}, already exists!`,
-          icon: 'warning',
-          confirmButtonColor: '#3085d6',
-          confirmButtonText: 'OK',
-        }).then(button => {
-          if (button.isConfirmed) {
-            this.onGetRegistrationStep().at(index).get('step_order').setValue(null);
-            this.ref.detectChanges();
-          }
-        });
+        swal
+          .fire({
+            title: 'Warning!',
+            text: `Step with order ${currentStepOrder}, already exists!`,
+            icon: 'warning',
+            confirmButtonColor: '#3085d6',
+            confirmButtonText: 'OK',
+          })
+          .then((button) => {
+            if (button.isConfirmed) {
+              this.onGetRegistrationStep().at(index).get('step_order').setValue(null);
+              this.ref.detectChanges();
+            }
+          });
         return;
       }
     }
-
   }
 
   onChangeDate(tag: string, date): void {
@@ -324,7 +418,7 @@ export class BatchAddComponent implements OnInit {
     this.validateDatetime();
   }
 
-  onChangeTime(tag: string, {time}): void {
+  onChangeTime(tag: string, { time }): void {
     if (tag === 'start_time') {
       this.batchForm.controls['start_time'].setValue(new Date(time));
       this.validateDatetime();
@@ -342,32 +436,23 @@ export class BatchAddComponent implements OnInit {
     const startTime = new Date(this.batchForm.controls['start_time'].value);
     const endTime = new Date(this.batchForm.controls['end_time'].value);
 
-    if (
-      this.batchForm.controls['start_datetime'].value
-      && this.batchForm.controls['start_time'].value
-    ) {
+    if (this.batchForm.controls['start_datetime'].value && this.batchForm.controls['start_time'].value) {
       startDate.setHours(startTime.getHours());
       startDate.setMinutes(startTime.getMinutes());
     }
 
-    if (
-      this.batchForm.controls['end_datetime'].value
-      && this.batchForm.controls['end_time'].value
-    ) {
+    if (this.batchForm.controls['end_datetime'].value && this.batchForm.controls['end_time'].value) {
       endDate.setHours(endTime.getHours());
       endDate.setMinutes(endTime.getMinutes());
     }
 
-    if (
-      this.batchForm.controls['start_datetime'].value
-      && this.batchForm.controls['start_time'].value
-    ) {
+    if (this.batchForm.controls['start_datetime'].value && this.batchForm.controls['start_time'].value) {
       this.validation.date = !(startDate.getTime() > endDate.getTime() || endDate.getTime() < startDate.getTime());
     }
   }
 
   onCancel(): void {
-    this.router.navigate([`../`], {relativeTo: this.route});
+    this.router.navigate([`../`], { relativeTo: this.route });
   }
 
   processData(): void {
@@ -387,7 +472,10 @@ export class BatchAddComponent implements OnInit {
   }
 
   validateSteps(): boolean {
-    return this.onGetRegistrationStep().value.filter(i => i.checked === false).length === this.onGetRegistrationStep().length;
+    return (
+      this.onGetRegistrationStep().value.filter((i) => i.checked === false).length ===
+      this.onGetRegistrationStep().length
+    );
   }
 
   onSubmit(): void {
@@ -410,11 +498,18 @@ export class BatchAddComponent implements OnInit {
 
     // Jika menggunakan kuota diterima
     if (this.batchForm.controls['accepted_quota'].value) {
-      if (this.batchForm.controls['accepted_max'].value === null || this.batchForm.controls['accepted_max'].value === 0 || (this.batchForm.controls['accepted_max'].value > this.batchForm.controls['registration_max'].value)) {
+      if (
+        this.batchForm.controls['accepted_max'].value === null ||
+        this.batchForm.controls['accepted_max'].value === 0 ||
+        this.batchForm.controls['accepted_max'].value > this.batchForm.controls['registration_max'].value
+      ) {
         this.isAcceptedMaxWarning = true;
         allowSubmit = false;
       } else {
-        if (this.batchForm.controls['registration_max'].value < 1 || this.batchForm.controls['accepted_max'].value < 1) {
+        if (
+          this.batchForm.controls['registration_max'].value < 1 ||
+          this.batchForm.controls['accepted_max'].value < 1
+        ) {
           this.isAcceptedMaxWarning = true;
           allowSubmit = false;
         } else {
@@ -422,7 +517,10 @@ export class BatchAddComponent implements OnInit {
         }
       }
     } else {
-      if (this.batchForm.controls['registration_max'].value >= 0 && this.batchForm.controls['registration_max'].value !== null) {
+      if (
+        this.batchForm.controls['registration_max'].value >= 0 &&
+        this.batchForm.controls['registration_max'].value !== null
+      ) {
         allowSubmit = true;
       }
     }
@@ -434,11 +532,8 @@ export class BatchAddComponent implements OnInit {
     }
 
     if (allowSubmit) {
-    this.subscription.save =
-      this
-        .admissionService
-        .batchCreate(this.batchForm.value)
-        .subscribe(res => {
+      this.subscription.save = this.admissionService.batchCreate(this.batchForm.value).subscribe(
+        (res) => {
           if (res.status) {
             this.toastr.success(code.success.data_saved, code.success.success);
             this.onCancel();
@@ -447,11 +542,13 @@ export class BatchAddComponent implements OnInit {
           }
           this.loading.save = false;
           this.ref.detectChanges();
-        }, err => {
+        },
+        (err) => {
           this.toastr.danger(code.error.internal_server_error, code.error.error);
           this.loading.save = false;
           this.ref.detectChanges();
-        });
+        },
+      );
     }
   }
 
@@ -483,22 +580,24 @@ export class BatchAddComponent implements OnInit {
       payment_source_id: 2,
     };
 
-    this.subscription.addPaymentCategory = this.paymentCategoryService.createDataPaymentCategorySetting(data)
-    .subscribe((res: any) => {
-      if (res.status) {
-        this.toastr.success(code.success.data_saved, code.success.success);
-      } else {
-        this.toastr.danger(res.message, code.error.error);
-      }
-      this.getDataPaymentCategorySetting();
-      this.modalRef.close();
-      this.loading.addPaymentCategory = false;
-      this.ref.detectChanges();
-    }, (e) => {
-      this.toastr.danger(code.error.internal_server_error, code.error.error);
-      this.loading.addPaymentCategory = false;
-      this.ref.detectChanges();
-    });
+    this.subscription.addPaymentCategory = this.paymentCategoryService.createDataPaymentCategorySetting(data).subscribe(
+      (res: any) => {
+        if (res.status) {
+          this.toastr.success(code.success.data_saved, code.success.success);
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.getDataPaymentCategorySetting();
+        this.modalRef.close();
+        this.loading.addPaymentCategory = false;
+        this.ref.detectChanges();
+      },
+      (e) => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.addPaymentCategory = false;
+        this.ref.detectChanges();
+      },
+    );
   }
 
   // async getPaymentSource() {

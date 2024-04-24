@@ -2823,7 +2823,9 @@
           "end_time_validation": "End time cannot be before the start time",
           "max_register" : "Max. Registered Candidate",
           "max_accepted" : "Max. Accepted Candidate",
-          "action": "Action"
+          "action": "Action",
+          "year_level_name": "Year Level Name",
+          "toggle_all_year_levels": "Include All Year Levels"
         },
         "edit": {
           "edit_data": "Edit Data",

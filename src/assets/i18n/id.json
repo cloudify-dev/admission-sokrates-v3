@@ -2785,7 +2785,9 @@
           "end_time_validation": "Waktu selesai tidak bisa sebelum waktu mulai",
           "max_register" : "Maks. Kandidat Terdaftar",
           "max_accepted" : "Maks. Kandidat Lulus",
-          "action": "Aksi"
+          "action": "Aksi",
+          "year_level_name": "Tingkat Sekolah",
+          "toggle_all_year_levels": "Termasuk Semua Tingkat Sekolah"
         },
         "edit": {
           "edit_data": "Sunting Data",
