@@ -242,7 +242,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
         });
   }
 
-  getFinalPayment(): void {
+  async getFinalPayment(): Promise<void> {
     if (this.subscription.detail) {
       this.subscription.detail.unsubscribe();
     }
@@ -426,10 +426,10 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
                 text: 'Waiting for Payment',
                 confirmButtonText: 'OK',
                 allowOutsideClick: false,
-              }).then((result2) => {
+              }).then(async (result2) => {
                 if (result2.isConfirmed) {
+                  await this.getFinalPayment();
                   window.open(res.data.pay_url, '_blank');
-                  location.reload();
                 }
               });
               this.isPayLoading = false;
@@ -445,9 +445,9 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
                   text: res.message,
                   confirmButtonText: 'OK',
                   allowOutsideClick: false,
-                }).then((result2) => {
+                }).then(async (result2) => {
                   if (result2.isConfirmed) {
-                    location.reload();
+                    await this.getFinalPayment();
                   }
                 });
               } else {
@@ -499,4 +499,22 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
       size: 'xl',
     });
   }
+
+  async paymentGatewayPay(url: string): Promise<void> {
+    // window.open(url, '_blank');
+    await this.getFinalPayment();
+
+    this.finalPayments.forEach((payment) => {
+      if (payment.confirmed && payment.final_payment_slip_pathfile === url) {
+        swal.fire(
+          'Warning!',
+          'This payment already paid!',
+          'warning',
+        );
+      } else if (payment.confirmed === null && payment.rejected === null && payment.final_payment_slip_pathfile === url) {
+        window.open(url, '_blank');
+      }
+    });
+  }
+
 }
