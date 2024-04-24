@@ -45,6 +45,7 @@ export class BatchAddComponent implements OnInit {
 
   batchForm: FormGroup;
   paymentCategoryForm: FormGroup;
+  batchQuotaForm: FormGroup;
   error = null;
   allRegistrationStep = false;
   feeCategories = [];
@@ -67,6 +68,7 @@ export class BatchAddComponent implements OnInit {
 
   ngOnInit(): void {
     this.initBatchForm();
+    this.initBatchQuotaForm();
     this.getDataPaymentCategorySetting();
   }
 
@@ -110,7 +112,6 @@ export class BatchAddComponent implements OnInit {
       accepted_quota: new FormControl(false),
       total_fee: new FormControl(0),
       include_all_year_levels: new FormControl(false),
-      year_levels: new FormArray([]),
     });
     this.initRegistrationStep();
   }
@@ -123,8 +124,50 @@ export class BatchAddComponent implements OnInit {
     });
   }
 
+  initBatchQuotaForm() {
+    this.batchQuotaForm = new FormGroup({
+      year_levels: new FormArray([]),
+    });
+  }
+
+  onInputBatchRegistrationMaxQuota(value: any) {
+    if (this.batchForm.get('include_all_year_levels').value) {
+      if (value === null) {
+        let index = 0;
+        this.onGetYearLevels().value.forEach((yearLevel: any) => {
+          this.onGetYearLevels().at(index).get('registration_max').disable();
+          index++;
+        });
+      } else {
+        let index = 0;
+        this.onGetYearLevels().value.forEach((yearLevel: any) => {
+          this.onGetYearLevels().at(index).get('registration_max').enable();
+          index++;
+        });
+      }
+    }
+  }
+
+  onInputBatchAcceptedMaxQuota(value: any) {
+    if (this.batchForm.get('include_all_year_levels').value) {
+      if (value === null) {
+        let index = 0;
+        this.onGetYearLevels().value.forEach((yearLevel: any) => {
+          this.onGetYearLevels().at(index).get('accepted_max').disable();
+          index++;
+        });
+      } else {
+        let index = 0;
+        this.onGetYearLevels().value.forEach((yearLevel: any) => {
+          this.onGetYearLevels().at(index).get('accepted_max').enable();
+          index++;
+        });
+      }
+    }
+  }
+
   onGetYearLevels(): FormArray {
-    return this.batchForm.get('year_levels') as FormArray;
+    return this.batchQuotaForm.get('year_levels') as FormArray;
   }
 
   onPushYearLevel(): FormGroup {
@@ -132,8 +175,8 @@ export class BatchAddComponent implements OnInit {
     return new FormGroup({
       year_level_id: new FormControl(null),
       year_level_name: new FormControl(null),
-      registration_max: new FormControl(null, Validators.required),
-      accepted_max: new FormControl(null, Validators.required),
+      registration_max: new FormControl({ value: null, disabled: true }, Validators.required),
+      accepted_max: new FormControl({ value: null, disabled: true }, Validators.required),
     });
   }
 
@@ -212,10 +255,8 @@ export class BatchAddComponent implements OnInit {
     this.batchForm.controls['school_level_id'].markAsTouched();
     this.batchForm.controls['school_level_id'].setValue(item ? item.school_level_id : null);
 
-    let index = 0;
     while (this.onGetYearLevels().value.length !== 0) {
-      this.onGetYearLevels().removeAt(index);
-      index++;
+      this.onGetYearLevels().removeAt(0);
     }
 
     setTimeout(() => {

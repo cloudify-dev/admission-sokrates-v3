@@ -224,7 +224,15 @@
 
             <div class="row">
               <div class="col-md-6">
-                <input nbInput fullWidth type="number" formControlName="registration_max" placeholder="Input {{ 'other.menu_admission.batch.add.registration_max_quota' | translate }}" [min]="0"/>
+                <input
+                  nbInput
+                  fullWidth
+                  type="number"
+                  formControlName="registration_max"
+                  placeholder="Input {{ 'other.menu_admission.batch.add.registration_max_quota' | translate }}"
+                  [min]="0"
+                  (input)="onInputBatchRegistrationMaxQuota(batchForm.get('registration_max').value)"
+                />
                 <small>0 means unlimited</small>
               </div>
             </div>
@@ -249,7 +257,15 @@
 
               <div class="row">
                 <div class="col-md-6">
-                  <input nbInput type="number" formControlName="accepted_max" placeholder="Input {{ 'other.menu_admission.batch.add.accepted_max_quota' | translate }}" [min]="0"/>
+                  <input
+                    nbInput
+                    fullWidth
+                    type="number"
+                    formControlName="accepted_max"
+                    placeholder="Input {{ 'other.menu_admission.batch.add.accepted_max_quota' | translate }}"
+                    [min]="0"
+                    (input)="onInputBatchAcceptedMaxQuota(batchForm.get('accepted_max').value)"
+                  />
                 </div>
               </div>
 
@@ -290,7 +306,7 @@
           </div>
 
           <ng-container *ngIf="batchForm.controls['include_all_year_levels'].value">
-            <div class="row form-group">
+            <div class="row form-group" [formGroup]="batchQuotaForm">
               <div class="col-md-8">
                 <div class="mt-1">
                   <table class="table table-bordered table-sm" id="table_year_level">
@@ -321,13 +337,98 @@
                             </td>
                             <td class="text-center align-middle">
                               <div>
-                                <input nbInput fullWidth type="number" formControlName="registration_max" placeholder="Input {{ 'other.menu_admission.batch.add.registration_max_quota' | translate }}" [min]="0"/>
+                                <input
+                                  nbInput
+                                  fullWidth
+                                  type="number"
+                                  formControlName="registration_max"
+                                  placeholder="Input {{
+                                    'other.menu_admission.batch.add.registration_max_quota' | translate
+                                  }}"
+                                  [min]="0"
+                                />
+
+                                <small class="form-text" *ngIf="batchForm.get('registration_max').value === null">
+                                  {{ 'other.menu_admission.batch.add.fill_in_main_registration_quota' | translate }}
+                                </small>
+                              </div>
+
+                              <div>
+                                <ng-container
+                                  *ngIf="
+                                    onGetYearLevels().at(yearLevelIndex).get('registration_max').touched &&
+                                    !onGetYearLevels().at(yearLevelIndex).get('registration_max').value
+                                  "
+                                >
+                                  <small class="form-text text-danger">
+                                    {{ 'other.menu_admission.batch.add.required_registration_quota' | translate }}
+                                  </small>
+                                </ng-container>
+
+                                <ng-container
+                                  *ngIf="
+                                    onGetYearLevels().at(yearLevelIndex).get('registration_max').touched &&
+                                    onGetYearLevels().at(yearLevelIndex).get('registration_max').value >
+                                      batchForm.get('registration_max').value
+                                  "
+                                >
+                                  <small class="form-text text-danger">
+                                    {{
+                                      'other.menu_admission.batch.add.warning_registration_max_quota_year_level'
+                                        | translate
+                                    }}
+                                  </small>
+                                </ng-container>
                               </div>
                             </td>
+
                             <ng-container *ngIf="batchForm.get('accepted_quota').value">
                               <td class="text-center align-middle">
                                 <div>
-                                  <input nbInput fullWidth type="number" formControlName="accepted_max" placeholder="Input {{ 'other.menu_admission.batch.add.accepted_max_quota' | translate }}" [min]="0"/>
+                                  <input
+                                    nbInput
+                                    fullWidth
+                                    type="number"
+                                    formControlName="accepted_max"
+                                    placeholder="Input {{
+                                      'other.menu_admission.batch.add.accepted_max_quota' | translate
+                                    }}"
+                                    [min]="0"
+                                  />
+
+                                  <small class="form-text" *ngIf="batchForm.get('accepted_max').value === null">
+                                    {{ 'other.menu_admission.batch.add.fill_in_main_accepted_quota' | translate }}
+                                  </small>
+                                </div>
+
+                                <div>
+                                  <ng-container
+                                    *ngIf="
+                                      onGetYearLevels().at(yearLevelIndex).get('accepted_max').touched &&
+                                      onGetYearLevels().at(yearLevelIndex).get('accepted_max').value >
+                                        batchForm.get('accepted_max').value
+                                    "
+                                  >
+                                    <small class="form-text text-danger">
+                                      {{
+                                        'other.menu_admission.batch.add.warning_accepted_max_quota_year_level'
+                                          | translate
+                                      }}
+                                    </small>
+                                  </ng-container>
+
+                                  <ng-container
+                                    *ngIf="
+                                      onGetYearLevels().at(yearLevelIndex).get('accepted_max').touched &&
+                                      (!onGetYearLevels().at(yearLevelIndex).get('accepted_max').value ||
+                                        onGetYearLevels().at(yearLevelIndex).get('accepted_max').value >
+                                          onGetYearLevels().at(yearLevelIndex).get('accepted_max').value)
+                                    "
+                                  >
+                                    <small class="form-text text-danger">
+                                      {{ 'other.menu_admission.batch.add.warning_accepted_max_quota' | translate }}
+                                    </small>
+                                  </ng-container>
                                 </div>
                               </td>
                             </ng-container>
@@ -716,7 +817,7 @@
             </button>
             <button
               (confirm)="onSubmit()"
-              [disabled]="batchForm.invalid || !validation.date"
+              [disabled]="batchForm.invalid || batchQuotaForm.invalid || !validation.date"
               [nbSpinner]="loading.save"
               [swal]="{
                 title: 'main.confirmation' | translate,
