@@ -452,6 +452,9 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
             this.isPayLoading = false;
             this.ref.detectChanges();
           });
+        } else {
+          this.isPayLoading = false;
+          this.ref.detectChanges();
         }
     });
   }
