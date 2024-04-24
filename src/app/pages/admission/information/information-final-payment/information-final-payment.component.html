@@ -202,7 +202,7 @@
       <ng-container>
         <skr-status-loading [show]="!isPaymentGatewayLoaded" class="mt-3"></skr-status-loading>
       </ng-container>
-      <ng-container *ngIf="isPaymentGateway && isPaymentGatewayLoaded && !isTotallyPaid">
+      <ng-container *ngIf="isPaymentGateway && isPaymentGatewayLoaded && !isTotallyPaid && currentStatus === 'payment_final_waiting'">
         <div class="row">
           <ng-container *ngFor="let integration of integrations">
             <div class="col-md-3 mb-4">

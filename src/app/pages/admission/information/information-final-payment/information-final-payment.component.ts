@@ -428,6 +428,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
                 allowOutsideClick: false,
               }).then(async (result2) => {
                 if (result2.isConfirmed) {
+                  await this.getCandidateProfile();
                   await this.getFinalPayment();
                   window.open(res.data.pay_url, '_blank');
                 }
@@ -502,6 +503,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
 
   async paymentGatewayPay(url: string): Promise<void> {
     // window.open(url, '_blank');
+    await this.getCandidateProfile();
     await this.getFinalPayment();
 
     this.finalPayments.forEach((payment) => {
@@ -515,6 +517,24 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
         window.open(url, '_blank');
       }
     });
+  }
+
+  async getCandidateProfile(): Promise<void> {
+    this
+        .admissionService
+        .candidateDetail(this.candidateId)
+        .subscribe(res => {
+          if (res.status) {
+            this.candidate = res.data;
+            this.currentStatus = this.candidate.status.current_status;
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.ref.detectChanges();
+        }, err => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.ref.detectChanges();
+        });
   }
 
 }
