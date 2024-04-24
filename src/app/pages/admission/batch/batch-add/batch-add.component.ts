@@ -230,8 +230,6 @@ export class BatchAddComponent implements OnInit {
       this.subscription.yearLevel.unsubscribe();
     }
 
-    console.log('this.batchForm', this.batchForm.value);
-
     this.subscription.yearLevel = this.admissionService
       .getFilteredYearLevels({
         academic_year: null, // buat null aja biar ngga kefilter by academic_year
@@ -248,7 +246,6 @@ export class BatchAddComponent implements OnInit {
         async (res) => {
           if (res.status) {
             this.yearLevels = res.data;
-            console.log('this.yearLevels', this.yearLevels);
 
             this.generateAllYearLevelInput();
           } else {
