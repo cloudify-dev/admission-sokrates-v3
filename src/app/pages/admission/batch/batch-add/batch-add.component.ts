@@ -547,7 +547,7 @@ export class BatchAddComponent implements OnInit {
   }
 
   onSubmit(): void {
-    let allowSubmit = false;
+    let allowSubmit = true;
     if (this.validateSteps()) {
       swal.fire({
         text: 'Steps must be selected!',
@@ -581,8 +581,6 @@ export class BatchAddComponent implements OnInit {
           ) {
             this.isAcceptedMaxWarning = true;
             allowSubmit = false;
-          } else {
-            allowSubmit = true;
           }
         }
       } else {
@@ -590,46 +588,35 @@ export class BatchAddComponent implements OnInit {
         for (const yearLevelForm of this.onGetYearLevels().value) {
           if (
             this.onGetYearLevels().at(index).get('accepted_max').value === null ||
-            this.onGetYearLevels().at(index).get('accepted_max').value === 0 ||
+            this.onGetYearLevels().at(index).get('accepted_max').value < 0 ||
             this.onGetYearLevels().at(index).get('accepted_max').value >
               this.onGetYearLevels().at(index).get('registration_max').value
           ) {
             this.isAcceptedMaxWarning = true;
             allowSubmit = false;
             break;
-          } else {
-            if (
-              this.onGetYearLevels().at(index).get('registration_max').value < 1 ||
-              this.onGetYearLevels().at(index).get('accepted_max').value < 1
-            ) {
-              this.isAcceptedMaxWarning = true;
-              allowSubmit = false;
-              break;
-            } else {
-              allowSubmit = true;
-              break;
-            }
           }
 
-          index++
+          index++;
         }
       }
     } else {
       if (!this.batchForm.controls['include_all_year_levels'].value) {
         if (
-          this.batchForm.controls['registration_max'].value >= 0 &&
-          this.batchForm.controls['registration_max'].value !== null
+          this.batchForm.controls['registration_max'].value < 0 ||
+          this.batchForm.controls['registration_max'].value === null
         ) {
-          allowSubmit = true;
+          allowSubmit = false;
         }
       } else {
         let index = 0;
         for (const yearLevelForm of this.onGetYearLevels().value) {
           if (
-            this.onGetYearLevels().at(index).get('registration_max').value >= 0 &&
-            this.onGetYearLevels().at(index).get('registration_max').value !== null
+            this.onGetYearLevels().at(index).get('registration_max').value < 0 ||
+            this.onGetYearLevels().at(index).get('registration_max').value === null
           ) {
-            allowSubmit = true;
+            allowSubmit = false;
+            break;
           }
 
           index++;
