@@ -74,7 +74,6 @@ export class BatchAddComponent implements OnInit {
 
   initBatchForm() {
     this.batchForm = new FormGroup({
-      academic_year_id: new FormControl(null),
       academic_year: new FormControl(null, Validators.required),
       school_level_id: new FormControl(null, Validators.required),
       school_location_id: new FormControl(null, Validators.required),
@@ -82,7 +81,7 @@ export class BatchAddComponent implements OnInit {
       batch_name: new FormControl(null, Validators.required),
 
       registration_max: new FormControl(null, Validators.required),
-      accepted_max: new FormControl(null),
+      accepted_max: new FormControl({ value: null, disabled: true }, Validators.required),
 
       start_datetime: new FormControl(null, Validators.required),
       end_datetime: new FormControl(null, Validators.required),
@@ -130,39 +129,61 @@ export class BatchAddComponent implements OnInit {
     });
   }
 
-  onInputBatchRegistrationMaxQuota(value: any) {
-    if (this.batchForm.get('include_all_year_levels').value) {
-      if (value === null) {
-        let index = 0;
+  onChangeIncludeAcceptedQuota(isChecked: any) {
+    if (isChecked) {
+      if (this.batchForm.get('include_all_year_levels').value) {
+        this.batchForm.get('accepted_max').disable();
+
+        let indexAccepted = 0;
         this.onGetYearLevels().value.forEach((yearLevel: any) => {
-          this.onGetYearLevels().at(index).get('registration_max').disable();
-          index++;
+          this.onGetYearLevels().at(indexAccepted).get('accepted_max').enable();
+          indexAccepted++;
         });
       } else {
-        let index = 0;
+        this.batchForm.get('accepted_max').enable();
+
+        let indexAccepted = 0;
         this.onGetYearLevels().value.forEach((yearLevel: any) => {
-          this.onGetYearLevels().at(index).get('registration_max').enable();
-          index++;
+          this.onGetYearLevels().at(indexAccepted).get('accepted_max').disable();
+          indexAccepted++;
         });
       }
+    } else {
+      this.batchForm.get('accepted_max').disable();
+
+      let indexAccepted = 0;
+      this.onGetYearLevels().value.forEach((yearLevel: any) => {
+        this.onGetYearLevels().at(indexAccepted).get('accepted_max').disable();
+        indexAccepted++;
+      });
     }
   }
 
-  onInputBatchAcceptedMaxQuota(value: any) {
-    if (this.batchForm.get('include_all_year_levels').value) {
-      if (value === null) {
-        let index = 0;
-        this.onGetYearLevels().value.forEach((yearLevel: any) => {
-          this.onGetYearLevels().at(index).get('accepted_max').disable();
-          index++;
-        });
-      } else {
-        let index = 0;
-        this.onGetYearLevels().value.forEach((yearLevel: any) => {
-          this.onGetYearLevels().at(index).get('accepted_max').enable();
-          index++;
-        });
-      }
+  onChangeIncludeAllYearLevel(isChecked: any) {
+    if (isChecked) {
+      this.batchForm.get('registration_max').disable();
+
+      let indexRegister = 0;
+      this.onGetYearLevels().value.forEach((yearLevel: any) => {
+        this.onGetYearLevels().at(indexRegister).get('registration_max').enable();
+        indexRegister++;
+      });
+
+      setTimeout(() => {
+        this.onChangeIncludeAcceptedQuota(this.batchForm.get('accepted_quota').value);
+      }, 1);
+    } else {
+      this.batchForm.get('registration_max').enable();
+
+      let indexRegister = 0;
+      this.onGetYearLevels().value.forEach((yearLevel: any) => {
+        this.onGetYearLevels().at(indexRegister).get('registration_max').disable();
+        indexRegister++;
+      });
+
+      setTimeout(() => {
+        this.onChangeIncludeAcceptedQuota(this.batchForm.get('accepted_quota').value);
+      }, 1);
     }
   }
 
@@ -242,7 +263,7 @@ export class BatchAddComponent implements OnInit {
   onChangeAcademicYear(item): void {
     this.batchForm.controls['academic_year'].markAsTouched();
     this.batchForm.controls['academic_year'].setValue(item ? item.academic_year_val : null);
-    this.batchForm.controls['academic_year_id'].setValue(item ? item.academic_year_id : null);
+    // this.batchForm.controls['academic_year_id'].setValue(item ? item.academic_year_id : null);
 
     this.batchForm.controls['school_location_id'].setValue(null);
     this.batchForm.controls['school_level_id'].setValue(null);
@@ -255,13 +276,20 @@ export class BatchAddComponent implements OnInit {
     this.batchForm.controls['school_level_id'].markAsTouched();
     this.batchForm.controls['school_level_id'].setValue(item ? item.school_level_id : null);
 
+    if (!item) {
+      this.batchForm.get('include_all_year_levels').disable();
+      this.onChangeIncludeAllYearLevel(false);
+    } else {
+      this.batchForm.get('include_all_year_levels').enable();
+    }
+
     while (this.onGetYearLevels().value.length !== 0) {
       this.onGetYearLevels().removeAt(0);
     }
 
     setTimeout(() => {
       this.getFilteredYearLevels();
-    }, 500);
+    }, 100);
   }
 
   getFilteredYearLevels() {
@@ -311,6 +339,8 @@ export class BatchAddComponent implements OnInit {
       this.onGetYearLevels().at(index).get('year_level_name').setValue(yearLevel.description);
       index++;
     });
+
+    this.onChangeIncludeAllYearLevel(this.batchForm.get('include_all_year_levels').value);
   }
 
   onCheckAllStep(item): void {
