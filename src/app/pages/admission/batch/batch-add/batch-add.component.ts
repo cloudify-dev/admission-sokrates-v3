@@ -610,6 +610,8 @@ export class BatchAddComponent implements OnInit {
               break;
             }
           }
+
+          index++
         }
       }
     } else {
@@ -629,6 +631,8 @@ export class BatchAddComponent implements OnInit {
           ) {
             allowSubmit = true;
           }
+
+          index++;
         }
       }
     }
