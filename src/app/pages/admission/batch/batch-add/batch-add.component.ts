@@ -566,30 +566,70 @@ export class BatchAddComponent implements OnInit {
 
     // Jika menggunakan kuota diterima
     if (this.batchForm.controls['accepted_quota'].value) {
-      if (
-        this.batchForm.controls['accepted_max'].value === null ||
-        this.batchForm.controls['accepted_max'].value === 0 ||
-        this.batchForm.controls['accepted_max'].value > this.batchForm.controls['registration_max'].value
-      ) {
-        this.isAcceptedMaxWarning = true;
-        allowSubmit = false;
-      } else {
+      if (!this.batchForm.controls['include_all_year_levels'].value) {
         if (
-          this.batchForm.controls['registration_max'].value < 1 ||
-          this.batchForm.controls['accepted_max'].value < 1
+          this.batchForm.controls['accepted_max'].value === null ||
+          this.batchForm.controls['accepted_max'].value === 0 ||
+          this.batchForm.controls['accepted_max'].value > this.batchForm.controls['registration_max'].value
         ) {
           this.isAcceptedMaxWarning = true;
           allowSubmit = false;
         } else {
-          allowSubmit = true;
+          if (
+            this.batchForm.controls['registration_max'].value < 1 ||
+            this.batchForm.controls['accepted_max'].value < 1
+          ) {
+            this.isAcceptedMaxWarning = true;
+            allowSubmit = false;
+          } else {
+            allowSubmit = true;
+          }
+        }
+      } else {
+        let index = 0;
+        for (const yearLevelForm of this.onGetYearLevels().value) {
+          if (
+            this.onGetYearLevels().at(index).get('accepted_max').value === null ||
+            this.onGetYearLevels().at(index).get('accepted_max').value === 0 ||
+            this.onGetYearLevels().at(index).get('accepted_max').value >
+              this.onGetYearLevels().at(index).get('registration_max').value
+          ) {
+            this.isAcceptedMaxWarning = true;
+            allowSubmit = false;
+            break;
+          } else {
+            if (
+              this.onGetYearLevels().at(index).get('registration_max').value < 1 ||
+              this.onGetYearLevels().at(index).get('accepted_max').value < 1
+            ) {
+              this.isAcceptedMaxWarning = true;
+              allowSubmit = false;
+              break;
+            } else {
+              allowSubmit = true;
+              break;
+            }
+          }
         }
       }
     } else {
-      if (
-        this.batchForm.controls['registration_max'].value >= 0 &&
-        this.batchForm.controls['registration_max'].value !== null
-      ) {
-        allowSubmit = true;
+      if (!this.batchForm.controls['include_all_year_levels'].value) {
+        if (
+          this.batchForm.controls['registration_max'].value >= 0 &&
+          this.batchForm.controls['registration_max'].value !== null
+        ) {
+          allowSubmit = true;
+        }
+      } else {
+        let index = 0;
+        for (const yearLevelForm of this.onGetYearLevels().value) {
+          if (
+            this.onGetYearLevels().at(index).get('registration_max').value >= 0 &&
+            this.onGetYearLevels().at(index).get('registration_max').value !== null
+          ) {
+            allowSubmit = true;
+          }
+        }
       }
     }
 
@@ -600,23 +640,28 @@ export class BatchAddComponent implements OnInit {
     }
 
     if (allowSubmit) {
-      this.subscription.save = this.admissionService.batchCreate(this.batchForm.value).subscribe(
-        (res) => {
-          if (res.status) {
-            this.toastr.success(code.success.data_saved, code.success.success);
-            this.onCancel();
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.loading.save = false;
-          this.ref.detectChanges();
-        },
-        (err) => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.save = false;
-          this.ref.detectChanges();
-        },
-      );
+      this.subscription.save = this.admissionService
+        .batchCreate({
+          ...this.batchForm.value,
+          ...this.batchQuotaForm.value,
+        })
+        .subscribe(
+          (res) => {
+            if (res.status) {
+              this.toastr.success(code.success.data_saved, code.success.success);
+              this.onCancel();
+            } else {
+              this.toastr.danger(res.message, code.error.error);
+            }
+            this.loading.save = false;
+            this.ref.detectChanges();
+          },
+          (err) => {
+            this.toastr.danger(code.error.internal_server_error, code.error.error);
+            this.loading.save = false;
+            this.ref.detectChanges();
+          },
+        );
     }
   }
 
