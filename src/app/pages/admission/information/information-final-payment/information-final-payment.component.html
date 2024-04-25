@@ -170,7 +170,7 @@
                     <ng-container *ngIf="finalPayment.is_payment_gateway">
                       <span *ngIf="finalPayment.confirmed">
                         {{ finalPayment.payment_method }} - {{ finalPayment.payment_channel }}
-                        <br />at {{ finalPayment.paid_at }}
+                        <br />at {{ finalPayment.paid_at | date:'dd-MM-yyyy HH:mm:ss' }}
                       </span>
                       <span *ngIf="!finalPayment.confirmed && !finalPayment.rejected">
                         {{ finalPayment.final_payment_method }}
@@ -191,6 +191,8 @@
                     <button *ngIf="finalPayment.confirmed === null && finalPayment.rejected === null && finalPayment.is_payment_gateway" (click)="paymentGatewayPay(finalPayment.final_payment_slip_pathfile)" class="btn btn-primary button-sokrates payment-connect">
                       <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
                     </button>
+                    <br />
+                    <span *ngIf="finalPayment.confirmed === null && finalPayment.rejected === null && finalPayment.is_payment_gateway">Expiry time : {{ finalPayment.expiry_date | date:'dd-MM-yyyy HH:mm:ss' }}</span>
                   </td>
                 </tr>
                 </ng-container>
