@@ -227,6 +227,10 @@ export class AdmissionService {
     });
   }
 
+  candidateAllowGenerateNIS(candidateId: number): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `/v1/candidates/${candidateId}/allowGenerateNis`);
+  }
+
   /**
    * CANDIDATE [END]
    */
