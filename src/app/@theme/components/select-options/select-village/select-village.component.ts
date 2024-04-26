@@ -101,7 +101,6 @@ export class SelectVillageComponent implements OnInit, OnChanges {
       (res) => {
         if (res.status) {
           this.items = res.data.slice();
-          console.log('items', this.items);
           if (this.village_id) {
             this.selectedItem = this.items.find((t) => +t.village_id === +this.village_id);
             this.villageChanged.emit(this.selectedItem);

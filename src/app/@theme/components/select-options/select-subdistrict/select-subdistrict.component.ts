@@ -101,7 +101,6 @@ export class SelectSubdistrictComponent implements OnInit, OnChanges {
       (res) => {
         if (res.status) {
           this.items = res.data.slice();
-          console.log('items', this.items);
           if (this.subdistrict_id) {
             this.selectedItem = this.items.find((t) => +t.subdistrict_id === +this.subdistrict_id);
             this.subdistrictChanged.emit(this.selectedItem);

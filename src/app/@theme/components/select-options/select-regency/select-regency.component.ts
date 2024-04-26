@@ -101,7 +101,6 @@ export class SelectRegencyComponent implements OnInit, OnChanges {
       (res) => {
         if (res.status) {
           this.items = res.data.slice();
-          console.log('items', this.items);
           if (this.regency_id) {
             this.selectedItem = this.items.find((t) => +t.regency_id === +this.regency_id);
             this.regencyChanged.emit(this.selectedItem);
@@ -163,7 +162,6 @@ export class SelectRegencyComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes): void {
     this.selectedItem = null;
-    console.log('changes', changes);
     if (changes.province_id) {
       this.getRegency();
       this.selectedItem = this.items.find((i) => +i.regency_id === +this.regency_id);

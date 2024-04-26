@@ -98,7 +98,6 @@ export class SelectProvinceComponent implements OnInit, OnChanges {
       (res) => {
         if (res.status) {
           this.items = res.data.slice();
-          console.log('items', this.items);
           if (this.province_id) {
             this.selectedItem = this.items.find((t) => +t.province_id === +this.province_id);
             this.provinceChanged.emit(this.selectedItem);
