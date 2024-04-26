@@ -846,7 +846,8 @@
     "change": "Change",
     "today": "Today",
     "mandatory": "(Mandatory) *",
-    "mandatory_select": "(Mandatory) *"
+    "mandatory_select": "(Mandatory) *",
+    "allow_generate_nis": "Allow Generate NIS"
   },
   "other": {
     "menu_progress_report": {

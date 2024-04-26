@@ -10,6 +10,16 @@
             *ngIf="auth.userPermission[permissions.export]"
             nbButton
             status="success">{{ 'main.export_excel' | translate }}</button>
+    &nbsp;
+    <button
+          (click)="openModal('allow_generate_nis')"
+          *ngIf="auth.userPermission[permissions.allow_generate_nis]"
+          class="mr-2"
+          nbButton
+          size="small"
+          status="warning">
+          {{'main.allow_generate_nis' | translate}}
+        </button>
   </div>
   <div class="col-md-3 col-6">
     <nb-form-field class="align-self-lg-end">
@@ -215,3 +225,12 @@
   [open]="open.payment_detail">
 
 </skr-admission-candidate-payment-detail>
+
+<skr-admission-candidate-allow-generate-nis
+  (close)="closeModal('allow_generate_nis', $event)"
+  (confirmed)="confirmed($event)"
+  [confirmation]="false"
+  [isFinalPayment]="false"
+  [open]="open.allow_generate_nis">
+
+</skr-admission-candidate-allow-generate-nis>
