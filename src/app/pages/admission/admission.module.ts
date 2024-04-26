@@ -100,6 +100,9 @@ import {
     AdmissionCandidatePaymentDetailModule,
 } from '../../@core/components/admission-candidate-payment-detail/admission-candidate-payment-detail.module';
 import {
+  AdmissionCandidateAllowGenerateNisModule,
+} from '../../@core/components/admission-candidate-allow-generate-nis/admission-candidate-allow-generate-nis.module';
+import {
     SelectSchoolLevelRelationAuthlessModule,
 } from '../../@core/components/select-school-level-relation-authless/select-school-level-relation-authless.module';
 import {ThemeModule} from '../../@theme/theme.module';
@@ -228,6 +231,7 @@ LOAD_WASM().subscribe();
     QrCodeModule,
     NgxScannerQrcodeModule,
     AdmissionCandidatePaymentDetailModule,
+    AdmissionCandidateAllowGenerateNisModule,
     SelectSchoolLevelRelationAuthlessModule,
     SelectBatchAuthlessModule,
     ThemeModule,
