@@ -2934,7 +2934,8 @@
             "payment": "Payment",
             "remaining": "Remaining",
             "due_date": "Due Date",
-            "total_remaining": "Total Remaining"
+            "total_remaining": "Total Remaining",
+            "allow_generate_nis": "Allow Generate NIS"
           },
           "completed" : {
             "completed" : "Completed",

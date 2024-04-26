@@ -2896,7 +2896,8 @@
             "payment": "Pembayaran",
             "remaining": "Sisa",
             "due_date": "Batas Terakhir",
-            "total_remaining": "Total Sisa"
+            "total_remaining": "Total Sisa",
+            "allow_generate_nis": "Ijinkan Generate NIS"
           },
           "completed" : {
             "completed" : "Lengkap",

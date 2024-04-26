@@ -173,6 +173,17 @@
           class="mr-2"
           nbButton
           size="small"
+          status="warning">
+          {{'other.menu_admission.candidate.list.registration_payment.payment_detail' | translate}}
+        </button>
+      </div>
+      <div *ngIf="row.confirmed_final_payment.length > 0">
+        <button
+          (click)="openModal('payment_detail', row.candidate_id)"
+          *ngIf="row?.final_payment[0]?.confirmed === null && row?.final_payment[0]?.rejected === null"
+          class="mr-2"
+          nbButton
+          size="small"
           status="info">
           {{'other.menu_admission.candidate.list.registration_payment.payment_detail' | translate}}
         </button>
