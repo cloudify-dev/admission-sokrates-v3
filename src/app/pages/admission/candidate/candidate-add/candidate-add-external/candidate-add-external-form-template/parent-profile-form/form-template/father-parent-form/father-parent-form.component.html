@@ -309,53 +309,54 @@
             <label class="font-italic"> Provinsi </label>
           </div>
 
-          <ng-select
-            (change)="onChangeProvince($event)"
-            formControlName="province"
-            [items]="provinces"
-            [loading]="loading.provinces"
-            [placeholder]="'Select Province'"
-            bindLabel="name"
-            [readonly]="isReadOnly"
+          <skr-select-province (provinceChanged)="onChangeProvince($event)"> </skr-select-province>
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Regency </label>
+            <br />
+            <label class="font-italic"> Kabupaten/Kota </label>
+          </div>
+
+          <skr-select-regency
+            (regencyChanged)="onChangeRegency($event)"
+            [isDisabled]="!fatherForm.controls['province_id'].value"
+            [province_id]="fatherForm.controls['province_id'].value"
           >
-          </ng-select>
+          </skr-select-regency>
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Sub District </label>
+            <br />
+            <label class="font-italic"> Kecamatan </label>
+          </div>
+
+          <skr-select-subdistrict
+            (subdistrictChanged)="onChangeSubdistrict($event)"
+            [isDisabled]="!fatherForm.controls['regency_id'].value"
+            [regency_id]="fatherForm.controls['regency_id'].value"
+          >
+          </skr-select-subdistrict>
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Village </label>
+            <br />
+            <label class="font-italic"> Kelurahan </label>
+          </div>
+
+          <skr-select-village
+            (villageChanged)="onChangeVillage($event)"
+            [isDisabled]="!fatherForm.controls['subdistrict_id'].value"
+            [subdistrict_id]="fatherForm.controls['subdistrict_id'].value"
+          >
+          </skr-select-village>
         </div>
       </ng-container>
-
-      <div class="form-group">
-        <div class="text-uppercase">
-          <label class="label"> Village </label>
-          <br />
-          <label class="font-italic"> Kelurahan </label>
-        </div>
-
-        <ng-container *ngIf="+fatherForm.controls['nationality_id'].value === 109"> </ng-container>
-        <input
-          formControlName="urban_village"
-          fullWidth
-          nbInput
-          placeholder="{{ 'other.menu_admission.candidate.add.external.parent_profile.input_village' | translate }}"
-          type="text"
-        />
-      </div>
-
-      <div class="form-group">
-        <div class="text-uppercase">
-          <label class="label"> Sub District </label>
-          <br />
-          <label class="font-italic"> Kecamatan </label>
-        </div>
-
-        <input
-          formControlName="sub_district"
-          fullWidth
-          nbInput
-          placeholder="{{
-            'other.menu_admission.candidate.add.external.parent_profile.input_sub_district' | translate
-          }}"
-          type="text"
-        />
-      </div>
 
       <div class="form-group">
         <div class="text-uppercase">

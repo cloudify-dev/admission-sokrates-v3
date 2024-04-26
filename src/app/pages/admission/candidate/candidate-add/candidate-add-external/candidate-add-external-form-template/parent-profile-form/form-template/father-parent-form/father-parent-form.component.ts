@@ -96,7 +96,10 @@ export class FatherParentFormComponent implements OnInit {
         ]),
         neighbourhood_number: new FormControl(null),
         hamlet_number: new FormControl(null),
-        province: new FormControl(null),
+        province_id: new FormControl(null),
+        regency_id: new FormControl(null),
+        subdistrict_id: new FormControl(null),
+        village_id: new FormControl(null),
         urban_village: new FormControl(null),
         sub_district: new FormControl(null),
         postal_code: new FormControl(null),
@@ -124,7 +127,10 @@ export class FatherParentFormComponent implements OnInit {
         phone_number: new FormControl([Validators.pattern(/^(\+62|62|0)([2-7]|9)\d(\d)?[2-9](\d){6,7}$/)]),
         neighbourhood_number: new FormControl(null),
         hamlet_number: new FormControl(null),
-        province: new FormControl(null),
+        province_id: new FormControl(null),
+        regency_id: new FormControl(null),
+        subdistrict_id: new FormControl(null),
+        village_id: new FormControl(null),
         urban_village: new FormControl(null),
         sub_district: new FormControl(null),
         postal_code: new FormControl(null),
@@ -135,39 +141,26 @@ export class FatherParentFormComponent implements OnInit {
         passport_expiry_date_label: new FormControl(null),
       });
     }
-
-    if (+this.fatherForm.controls['nationality_id'].value === 109) {
-      this.getProvince();
-    }
-  }
-
-  getProvince(): void {
-    if (this.subscriber) {
-      this.subscriber.unsubscribe();
-    }
-
-    this.loading.provinces = true;
-    this.subscriber = this.generalService.getProvincesV2().subscribe(
-      (res) => {
-        if (res.status) {
-          this.provinces = res.data;
-        } else {
-          this.toastr.danger(res.message, code.error.error);
-        }
-
-        this.loading.provinces = false;
-        this.ref.detectChanges();
-      },
-      (err) => {
-        this.loading.provinces = false;
-        this.toastr.danger(code.error.internal_server_error, code.error.error);
-        this.ref.detectChanges();
-      },
-    );
   }
 
   onChangeProvince(item: any): void {
-    this.fatherForm.controls['province'].setValue(item ? +item.id : null);
+    console.log('province item', item);
+    this.fatherForm.controls['province_id'].setValue(item ? +item.province_id : null);
+  }
+
+  onChangeRegency(item: any): void {
+    console.log('regency item', item);
+    this.fatherForm.controls['regency_id'].setValue(item ? +item.regency_id : null);
+  }
+
+  onChangeSubdistrict(item: any): void {
+    console.log('subdistrict item', item);
+    this.fatherForm.controls['subdistrict_id'].setValue(item ? +item.subdistrict_id : null);
+  }
+
+  onChangeVillage(item: any): void {
+    console.log('village item', item);
+    this.fatherForm.controls['village_id'].setValue(item ? +item.village_id : null);
   }
 
   onChangeNationality(item): void {

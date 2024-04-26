@@ -6,20 +6,21 @@ import {
   Input,
   OnChanges,
   OnInit,
-  Output, ViewChild,
+  Output,
+  ViewChild,
 } from '@angular/core';
-import {NbSelectComponent, NbToastrService} from '@nebular/theme';
-import {AdmissionService} from '../../../../@core/api/admission.service';
-import {code} from '../../../../@core/data/code';
-import {ConfigService} from '../../../../@core/utils/config.service';
+import { NbSelectComponent, NbToastrService } from '@nebular/theme';
+import { code } from '../../../../@core/data/code';
+import { ConfigService } from '../../../../@core/utils/config.service';
+import { GeneralService } from '../../../../@core/api/general.service';
 
 @Component({
   selector: 'skr-select-province',
-  templateUrl: './province.component.html',
-  styleUrls: ['./province.component.scss'],
+  templateUrl: './select-province.component.html',
+  styleUrls: ['./select-province.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ProvinceComponent implements OnInit, OnChanges {
+export class SelectProvinceComponent implements OnInit, OnChanges {
   @ViewChild('selectProvince') selectProvince: NbSelectComponent;
 
   localStorageName = 'client.select_province';
@@ -58,12 +59,11 @@ export class ProvinceComponent implements OnInit, OnChanges {
   text = false;
 
   constructor(
-    private generalService: AdmissionService,
+    private generalService: GeneralService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private config: ConfigService,
-  ) {
-  }
+  ) {}
 
   ngOnInit(): void {
     this.getProvince();
@@ -81,24 +81,26 @@ export class ProvinceComponent implements OnInit, OnChanges {
   }
 
   getProvince() {
+    if (this.subscriber) {
+      this.subscriber.unsubscribe();
+    }
+
     this.selectedItem = null;
     this.items = [];
 
     if (this.isDisabled) {
       return;
     }
+
     this.loading = true;
 
-    if (this.subscriber) {
-      this.subscriber.unsubscribe();
-    }
-
-    this.subscriber = this.generalService.getProvinces()
-      .subscribe(res => {
+    this.subscriber = this.generalService.getProvinces().subscribe(
+      (res) => {
         if (res.status) {
           this.items = res.data.slice();
+          console.log('items', this.items);
           if (this.province_id) {
-            this.selectedItem = this.items.find(t => +t.province_id === +this.province_id);
+            this.selectedItem = this.items.find((t) => +t.province_id === +this.province_id);
             this.provinceChanged.emit(this.selectedItem);
             this.ref.detectChanges();
           } else {
@@ -109,11 +111,13 @@ export class ProvinceComponent implements OnInit, OnChanges {
         }
         this.loading = false;
         this.ref.detectChanges();
-      }, err => {
+      },
+      (err) => {
         this.toastr.danger(code.error.internal_server_error);
         this.loading = false;
         this.ref.detectChanges();
-      });
+      },
+    );
   }
 
   onCheckLocalStorage() {
@@ -129,8 +133,7 @@ export class ProvinceComponent implements OnInit, OnChanges {
 
     const val_json = JSON.parse(val);
 
-    this.selectedItem = this.items
-      .find(province => +province.province_id === +val_json.province_id);
+    this.selectedItem = this.items.find((province) => +province.province_id === +val_json.province_id);
 
     if (!this.selectedItem) {
       this.loading = false;
@@ -147,16 +150,19 @@ export class ProvinceComponent implements OnInit, OnChanges {
       return;
     }
 
-    this.config.setConfig(this.localStorageName, JSON.stringify({
-      province_id: this.selectedItem.province_id,
-    }));
+    this.config.setConfig(
+      this.localStorageName,
+      JSON.stringify({
+        province_id: this.selectedItem.province_id,
+      }),
+    );
   }
 
   ngOnChanges(changes): void {
     this.selectedItem = null;
-    if (changes.province_id && this.province_id) {
+    if (changes.province_id) {
       if (this.items.length > 0) {
-        this.selectedItem = this.items.find(i => +i.province_id === +this.province_id);
+        this.selectedItem = this.items.find((i) => +i.province_id === +this.province_id);
         this.provinceChanged.emit(this.selectedItem);
       } else {
         this.getProvince();
@@ -165,5 +171,4 @@ export class ProvinceComponent implements OnInit, OnChanges {
     }
     this.provinceChanged.emit(null);
   }
-
 }

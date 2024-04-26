@@ -31,12 +31,20 @@ export class GeneralService {
     return this.apiService.get(this.service, this.urlTenantHostnameV1 + '/country-list', params);
   }
 
-  getProvinces(params: any = null): Observable<ApiModel<ProvinceModel[]>> {
-    return this.apiService.get(this.service, this.urlTenantHostnameV1 + '/province-list', params);
+  getProvinces(): Observable<ApiModel<ProvinceModel[]>> {
+    return this.apiService.get(this.service, this.urlTenantHostnameV1 + '/province-list');
   }
 
-  getProvincesV2(params: any = null): Observable<ApiModel<any[]>> {
-    return this.http.get<any>(`https://api.goapi.io/regional/provinsi?api_key=6d796c59-acd4-5088-8b83-9518884b`);
+  getRegencies(provinceId: number): Observable<ApiModel<any[]>> {
+    return this.apiService.get(this.service, this.urlTenantHostnameV1 + `/regency-list/${provinceId}`);
+  }
+
+  getSubdistricts(regencyId: number): Observable<ApiModel<any[]>> {
+    return this.apiService.get(this.service, this.urlTenantHostnameV1 + `/subdistrict-list/${regencyId}`);
+  }
+
+  getVillages(subdistrictId: number): Observable<ApiModel<any[]>> {
+    return this.apiService.get(this.service, this.urlTenantHostnameV1 + `/village-list/${subdistrictId}`);
   }
 
   getNationalities(params: any = null): Observable<ApiModel<NationalityModel[]>> {
