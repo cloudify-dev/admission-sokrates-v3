@@ -144,22 +144,18 @@ export class FatherParentFormComponent implements OnInit {
   }
 
   onChangeProvince(item: any): void {
-    console.log('province item', item);
     this.fatherForm.controls['province_id'].setValue(item ? +item.province_id : null);
   }
 
   onChangeRegency(item: any): void {
-    console.log('regency item', item);
     this.fatherForm.controls['regency_id'].setValue(item ? +item.regency_id : null);
   }
 
   onChangeSubdistrict(item: any): void {
-    console.log('subdistrict item', item);
     this.fatherForm.controls['subdistrict_id'].setValue(item ? +item.subdistrict_id : null);
   }
 
   onChangeVillage(item: any): void {
-    console.log('village item', item);
     this.fatherForm.controls['village_id'].setValue(item ? +item.village_id : null);
   }
 
