@@ -75,10 +75,6 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
     allow_generate_nis: false,
   };
 
-  openModals = {
-    allow_generate_nis: false,
-  };
-
   rows: Array<any> = [];
 
   cache = {};
@@ -287,7 +283,7 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
     } else if (tag === 'payment_detail') {
       this.open.payment_detail = !item;
     } else if (tag === 'allow_generate_nis') {
-      this.open.allow_generate_nis = !item;
+      this.open.allow_generate_nis = false;
     }
   }
 
