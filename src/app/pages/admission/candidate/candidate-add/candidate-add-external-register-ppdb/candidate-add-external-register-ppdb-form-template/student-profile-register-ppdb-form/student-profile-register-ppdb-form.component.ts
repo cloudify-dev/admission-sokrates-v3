@@ -337,8 +337,6 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
         .get('passport_expiry_date_label')
         .setValue(moment(new Date(item)).format('MMM DD, YYYY'));
     }
-
-    console.log('this.onGetStudent().at(index)', this.onGetStudent().at(index).value);
   }
 
   onClickNext(): void {
