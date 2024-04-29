@@ -7,7 +7,40 @@
       </button>
     </div>
     <div class="modal-body">
-      <span>Tes</span>
+      <div class="row">
+        <div class="col-md-12">
+          <div class="table-responsive overflow-hidden">
+            <table class="table table-bordered">
+              <thead class="text-center thead-dark">
+              <tr>
+                <th><input type="checkbox" (checked)="checkAll($event)" /></th>
+                <th>Name Of Payment</th>
+                <th>School Location</th>
+                <th>School Level</th>
+                <th>Fee Name</th>
+                <th>Amount</th>
+                <th>Paid Amount</th>
+              </tr>
+              </thead>
+              <tbody class="text-center">
+              <ng-container *ngIf="feeRelations">
+                <tr *ngFor="let feeRelation of feeRelations">
+                    <td>
+                      <input type="checkbox" value="{{feeRelation.candidate_name}}" [formControlName]="i" />
+                    </td>
+                    <td>{{ feeRelation.candidate_name }}</td>
+                    <td>{{ feeRelation.school_location_name }}</td>
+                    <td>{{ feeRelation.school_level_name }}</td>
+                    <td>Final Payment</td>
+                    <td>{{ feeRelation.total_amount | currency:'IDR ':true:'1.0-0' }}</td>
+                    <td>{{ feeRelation.total_paid | currency:'IDR ':true:'1.0-0' }}</td>
+                </tr>
+              </ng-container>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="modal-footer">
       <div class="row">
