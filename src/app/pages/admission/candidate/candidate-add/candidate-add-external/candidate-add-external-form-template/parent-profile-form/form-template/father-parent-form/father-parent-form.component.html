@@ -440,7 +440,7 @@
 
   <div class="row">
     <div class="col-md-6">
-      <div *ngIf="primaryContact === 'Father'" class="form-group float-right">
+      <div *ngIf="primaryContact === 'Father'" class="form-group d-flex justify-content-end">
         <button
           (click)="onClickNext()"
           [disabled]="loading.page || fatherForm.invalid"

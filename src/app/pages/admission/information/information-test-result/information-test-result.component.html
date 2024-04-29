@@ -1,16 +1,25 @@
-<nb-alert *ngIf="error"
-          [textContent]="error"
-          status="danger">
-</nb-alert>
+<nb-alert *ngIf="error" [textContent]="error" status="danger"> </nb-alert>
 
-<nb-card *ngIf="!error" [nbSpinner]="loading.profile" class="p-md-5" nbSpinnerSize="giant">
+<ng-container *ngIf="stepDetail && (stepDetail.step_notes !== null && stepDetail.step_notes !== '')">
+  <div class="d-flex align-items-center justify-content-center flex-column mt-1 mb-4">
+    <div class="mb-2" style="font-weight: bold; font-size: 16pt; text-align: center">
+      {{ stepDetail.step_name }} Notes
+    </div>
+
+    <div style="text-align: center">
+      {{ stepDetail.step_notes }}
+    </div>
+  </div>
+</ng-container>
+
+<nb-card *ngIf="!error" [nbSpinner]="loading.profile" nbSpinnerSize="giant">
   <nb-card-body>
     <div class="row content-registration align-items-center">
       <div class="col-md-12 text-center">
         <ng-container *ngIf="status === true">
           <div>
-            <nb-icon icon="smiling-face-outline" pack="eva" status="success" style="font-size: 10em;"></nb-icon>
-            <h5 class="text-success font-weight-normal">Congratulations you passed the exam !</h5>
+            <nb-icon icon="smiling-face-outline" pack="eva" status="success" style="font-size: 10em"></nb-icon>
+            <h5 class="text-success font-weight-normal">Congratulations you passed the exam!</h5>
           </div>
 
           <div class="table mt-1 mb-1" *ngIf="this.scores !== null">
@@ -21,51 +30,59 @@
                 <th>Passing Score</th>
               </tr>
               <tr *ngFor="let score of scores">
-                <td>{{score.assessment_name}}</td>
-                <td>{{score.test_score}}</td>
-                <td>{{score.criteria_min_score}}</td>
+                <td>{{ score.assessment_name }}</td>
+                <td>{{ score.test_score }}</td>
+                <td>{{ score.criteria_min_score }}</td>
               </tr>
             </table>
           </div>
 
           <p>Please forward to the next step</p>
           <button nbButton status="success">{{ 'Next Step' | translate }}</button>
-
         </ng-container>
+
         <ng-container *ngIf="status === null">
           <div>
-            <nb-icon icon="clock-outline" pack="eva" status="basic" style="font-size: 10em;"></nb-icon>
+            <nb-icon icon="clock-outline" pack="eva" status="basic" style="font-size: 10em"></nb-icon>
           </div>
-          <div class="form-group">
-            <h5 class="font-weight-normal">Sorry, Test result will be announced
-              at {{ '' | date:'dd LLLL yyyy, HH:mm' }}</h5>
+          <div class="">
+            <h5 class="font-weight-normal">
+              Sorry, Test result will be announced at {{ '' | date : 'dd LLLL yyyy, HH:mm' }}
+            </h5>
           </div>
         </ng-container>
+
         <ng-container *ngIf="status === false">
           <div class="border-bottom">
-            <nb-icon icon="close-circle-outline" pack="eva" status="danger" style="font-size: 10em;"></nb-icon>
-            <h5 class="text-danger font-weight-normal">Sorry you didn't pass the exam !</h5>
+            <nb-icon icon="close-circle-outline" pack="eva" status="danger" style="font-size: 10em"></nb-icon>
+            <h5 class="text-danger font-weight-normal">Sorry you didn't pass the exam!</h5>
           </div>
+
           <div class="form-group">
             <h5 class="font-weight-normal">Do you want to try register in another school?</h5>
             <h5><i>Apakah anda mau mencoba mendaftar di sekolah lainnya?</i></h5>
           </div>
+
           <div class="row justify-content-center">
             <div class="col-md-6">
               <div class="form-group">
-                <ng-select (change)="onChangeSchoolLevel($event)"
-                           [items]="items.schools"
-                           bindLabel="school_short_name"
-                           groupBy="school_locations"
-                           placeholder="Select School Level">
+                <ng-select
+                  (change)="onChangeSchoolLevel($event)"
+                  [items]="items.schools"
+                  bindLabel="school_short_name"
+                  groupBy="school_locations"
+                  placeholder="Select School Level"
+                >
                   <ng-template let-item="item" ng-optgroup-tmp>
-                    {{item.school_name || 'Unnamed group'}}
+                    {{ item.school_name || 'Unnamed group' }}
                   </ng-template>
+
                   <ng-template let-item="item" ng-option-tmp>
-                    {{item.school_short_name || 'Unnamed value'}}
+                    {{ item.school_short_name || 'Unnamed value' }}
                   </ng-template>
                 </ng-select>
               </div>
+
               <div class="form-group">
                 <skr-select-batch
                   (batchChanged)="onChangeBatch($event)"
@@ -74,18 +91,18 @@
                   [placeholder]="'Select Admission Batch'"
                   [schoolLevelId]="form.controls['school_level_id'].value"
                   [schoolLocationId]="form.controls['school_location_id'].value"
-                  [status]="candidate?.candidate?.participant_category">
-
+                  [status]="candidate?.candidate?.participant_category"
+                >
                 </skr-select-batch>
               </div>
             </div>
           </div>
+
           <div class="row justify-content-center">
             <div class="col-md-6">
-              <button (click)="onSubmit()"
-                      [disabled]="form.invalid"
-                      fullWidth
-                      nbButton status="success">{{ 'main.submit' | translate }}</button>
+              <button (click)="onSubmit()" [disabled]="form.invalid" fullWidth nbButton status="success">
+                {{ 'main.submit' | translate }}
+              </button>
             </div>
           </div>
         </ng-container>

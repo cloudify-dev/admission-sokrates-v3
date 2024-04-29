@@ -206,8 +206,12 @@ export class ParentProfileFormComponent implements OnInit {
           step: '1',
         },
         inputValidator: (value) => {
-          if (!value || (+value < 1 || +value > 5)) {
+          if (!value) {
             return text.fill_validation;
+          } else if (+value < 1) {
+            return text.min_1_validation;
+          } else if (+value > 5) {
+            return text.max_5_validation;
           }
         },
       }).then(btn => {
