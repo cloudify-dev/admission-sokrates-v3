@@ -150,18 +150,17 @@
           </div>
 
           <input
-            (keydown)="(false)"
             [nbDatepicker]="datepickerDateBirth"
             [value]="fatherForm.get('date_of_birth_label').value"
             fullWidth
             nbInput
+            (keydown)="(false)"
             placeholder="{{ 'other.menu_admission.candidate.add.external.parent_profile.input_dob' | translate }}"
             size="small"
             type="text"
           />
           <nb-datepicker
             #datepickerDateBirth
-            [date]="fatherForm.get('date_of_birth').value"
             (dateChange)="onCheckDateChange('date-of-birth', $event)"
             format="MMM, dd yyyy"
           >
@@ -243,7 +242,6 @@
           />
           <nb-datepicker
             #datepickerDateExpire
-            [date]="fatherForm.get('passport_expiry_date').value"
             (dateChange)="onCheckDateChange('passport-expiry-date', $event)"
             format="MMM, dd yyyy"
           >
@@ -355,6 +353,42 @@
             [subdistrict_id]="fatherForm.controls['subdistrict_id'].value"
           >
           </skr-select-village>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="+fatherForm.controls['nationality_id'].value !== 109">
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Sub District </label>
+            <br />
+            <label class="font-italic"> Kecamatan </label>
+          </div>
+
+          <input
+            formControlName="sub_district"
+            fullWidth
+            nbInput
+            placeholder="{{
+              'other.menu_admission.candidate.add.external.parent_profile.input_sub_district' | translate
+            }}"
+            type="text"
+          />
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Village </label>
+            <br />
+            <label class="font-italic"> Kelurahan </label>
+          </div>
+
+          <input
+            formControlName="urban_village"
+            fullWidth
+            nbInput
+            placeholder="{{ 'other.menu_admission.candidate.add.external.parent_profile.input_village' | translate }}"
+            type="text"
+          />
         </div>
       </ng-container>
 

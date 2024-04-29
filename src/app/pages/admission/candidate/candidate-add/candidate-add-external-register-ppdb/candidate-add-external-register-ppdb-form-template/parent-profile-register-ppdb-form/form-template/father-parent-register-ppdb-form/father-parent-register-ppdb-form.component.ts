@@ -1,11 +1,4 @@
-import {
-  Component,
-  OnInit,
-  ChangeDetectionStrategy,
-  Output,
-  EventEmitter,
-  Input,
-} from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, Output, EventEmitter, Input } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import * as moment from 'moment';
 
@@ -16,7 +9,6 @@ import * as moment from 'moment';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FatherParentRegisterPpdbFormComponent implements OnInit {
-
   @Input()
   primaryContact: any = null;
 
@@ -59,7 +51,7 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
   error = null;
   skipForm = false;
 
-  constructor() { }
+  constructor() {}
 
   ngOnInit(): void {
     this.initForm(this.primaryContact);
@@ -74,7 +66,10 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
     if (isPrimary === 'Father') {
       this.fatherForm = new FormGroup({
         parent_name: new FormControl(null, Validators.required),
-        cellular_number: new FormControl(null, [Validators.required, Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/)]),
+        cellular_number: new FormControl(null, [
+          Validators.required,
+          Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/),
+        ]),
         address: new FormControl(null, Validators.required),
         religion_id: new FormControl(null),
         place_of_birth: new FormControl(null),
@@ -86,9 +81,15 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
         kitas_number: new FormControl(null),
         kitas_expiry_date: new FormControl(null),
         education: new FormControl(null),
-        phone_number: new FormControl(null, [Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/)]),
+        phone_number: new FormControl(null, [
+          Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/),
+        ]),
         neighbourhood_number: new FormControl(null),
         hamlet_number: new FormControl(null),
+        province_id: new FormControl(null),
+        regency_id: new FormControl(null),
+        subdistrict_id: new FormControl(null),
+        village_id: new FormControl(null),
         urban_village: new FormControl(null),
         sub_district: new FormControl(null),
         postal_code: new FormControl(null),
@@ -116,6 +117,10 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
         phone_number: new FormControl(null, [Validators.pattern(/^(\+62|62|0)([2-7]|9)\d(\d)?[2-9](\d){6,7}$/)]),
         neighbourhood_number: new FormControl(null),
         hamlet_number: new FormControl(null),
+        province_id: new FormControl(null),
+        regency_id: new FormControl(null),
+        subdistrict_id: new FormControl(null),
+        village_id: new FormControl(null),
         urban_village: new FormControl(null),
         sub_district: new FormControl(null),
         postal_code: new FormControl(null),
@@ -146,6 +151,10 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
       phone_number: this.candidateProfile.parents.father.phone_number,
       neighbourhood_number: this.candidateProfile.parents.father.neighbourhood_number,
       hamlet_number: this.candidateProfile.parents.father.hamlet_number,
+      province_id: this.candidateProfile.parents.father.province_id,
+      regency_id: this.candidateProfile.parents.father.regency_id,
+      subdistrict_id: this.candidateProfile.parents.father.subdistrict_id,
+      village_id: this.candidateProfile.parents.father.village_id,
       urban_village: this.candidateProfile.parents.father.urban_village,
       sub_district: this.candidateProfile.parents.father.sub_district,
       postal_code: this.candidateProfile.parents.father.postal_code,
@@ -155,6 +164,22 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
       gender: 'M',
       parent_type: 'Father',
     });
+  }
+
+  onChangeProvince(item: any): void {
+    this.fatherForm.controls['province_id'].setValue(item ? +item.province_id : null);
+  }
+
+  onChangeRegency(item: any): void {
+    this.fatherForm.controls['regency_id'].setValue(item ? +item.regency_id : null);
+  }
+
+  onChangeSubdistrict(item: any): void {
+    this.fatherForm.controls['subdistrict_id'].setValue(item ? +item.subdistrict_id : null);
+  }
+
+  onChangeVillage(item: any): void {
+    this.fatherForm.controls['village_id'].setValue(item ? +item.village_id : null);
   }
 
   onChangeNationality(item): void {
@@ -188,5 +213,4 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
   onClickPrev(): void {
     this.onPrev.emit(null);
   }
-
 }

@@ -124,7 +124,7 @@ export class FatherParentFormComponent implements OnInit {
         kitas_number: new FormControl(null),
         kitas_expiry_date: new FormControl(null),
         education: new FormControl(null),
-        phone_number: new FormControl([Validators.pattern(/^(\+62|62|0)([2-7]|9)\d(\d)?[2-9](\d){6,7}$/)]),
+        phone_number: new FormControl(null, [Validators.pattern(/^(\+62|62|0)([2-7]|9)\d(\d)?[2-9](\d){6,7}$/)]),
         neighbourhood_number: new FormControl(null),
         hamlet_number: new FormControl(null),
         province_id: new FormControl(null),

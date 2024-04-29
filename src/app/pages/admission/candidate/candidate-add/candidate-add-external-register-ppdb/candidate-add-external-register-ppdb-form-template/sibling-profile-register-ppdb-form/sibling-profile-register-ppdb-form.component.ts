@@ -26,6 +26,12 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit {
   @Input()
   registrationForm: FormGroup = null;
 
+  @Input()
+  candidateProfile: any = null;
+
+  @Input()
+  candidateId: any = null;
+
   @Output()
   onNext = new EventEmitter();
 
@@ -62,8 +68,6 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit {
 
   totalSibling = 1;
 
-  candidateId = null;
-
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -75,10 +79,6 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.localStorageService.getItem(this.localStorageName)
-      .subscribe(item => {
-        this.candidateId = item;
-      });
     this.me();
     this.initSiblingForm();
   }
@@ -189,18 +189,26 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit {
       this.subscription.submit.unsubscribe();
     }
 
+    const data = {
+      candidate_id: this.candidateId,
+      candidate_status: this.candidateProfile.status,
+      ...this.registrationForm.value,
+    };
+
     this.subscription.submit =
       this
         .admissionService
-        .candidateExternalCreate(this.registrationForm.value)
+        .candidateExternalRegisterPpdbCreate(data)
         .subscribe(res => {
           if (res.status) {
             this.toastr.success('Success Add New External Candidate', 'Success');
-            if (this.profile.roles.includes('SUPERADMIN') || this.profile.roles === 'SUPERADMIN') {
-              this.router.navigate([`../candidate/information/${res.data.candidates[0].candidate_id}/profile`], {relativeTo: this.route});
+            let path = '';
+            if (this.profile.roles.includes('SUPERADMIN')) {
+              path = `/pages/admission/candidate/information/${res.data.candidates[0].candidate_id}/profile`;
             } else {
-              this.router.navigate(['../information/profile'], {relativeTo: this.route});
+              path = '/pages/admission/information/profile';
             }
+            this.router.navigate([path], { relativeTo: this.route });
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
