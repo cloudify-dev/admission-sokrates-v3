@@ -1,128 +1,251 @@
-<nb-alert *ngIf="error"
-          [closable]="false"
-          [textContent]="error"
-          status="danger">
-</nb-alert>
+<nb-alert *ngIf="error" [closable]="false" [textContent]="error" status="danger"> </nb-alert>
 
-<nb-card
-  *ngIf="!error"
-  [nbSpinner]="loading.detail || loading.profile"
-  nbSpinnerSize="giant">
+<ng-container *ngIf="stepDetail && (stepDetail.step_notes !== null && stepDetail.step_notes !== '')">
+  <div class="d-flex align-items-center justify-content-center flex-column mt-1 mb-4">
+    <div class="mb-2" style="font-weight: bold; font-size: 16pt; text-align: center">
+      {{ stepDetail.step_name }} Notes
+    </div>
+
+    <div style="text-align: center">
+      {{ stepDetail.step_notes }}
+    </div>
+  </div>
+</ng-container>
+
+<nb-card *ngIf="!error" [nbSpinner]="loading.detail || loading.profile" nbSpinnerSize="giant">
   <nb-card-body>
-    <div class="row py-3">
-      <div class="col-md-6 text-center">
-        <ng-container *ngIf="(!data)">
-          <nb-icon icon="minus-circle-outline" pack="eva" status="danger" style="font-size: 5em;"></nb-icon>
-          <p class="text-danger mt-5">You haven't submit your registration payment!</p>
-        </ng-container>
-        <ng-container *ngIf="currentStatus === 'payment_registration_confirmation_waiting'">
-          <nb-icon icon="clock-outline" pack="eva" status="warning" style="font-size: 5em;"></nb-icon>
-          <p class="text-warning mt-5">Waiting for registration payment confirmation!</p>
-        </ng-container>
-        <ng-container *ngIf="status === true">
-          <nb-icon icon="done-all-outline" pack="eva" status="success" style="font-size: 5em;"></nb-icon>
-          <p class="text-success mt-5">Thank you for your registration payment!</p>
-        </ng-container>
-      </div>
-    </div>
-    <div class="row">
-      <div class="col-md-12 text-danger">
-        <span>Registration payment fee is Rp {{ form.controls['batch_registration_payment_amount'].value | number }}</span> <br>
-        <span><b><i>Biaya pembayaran pendaftaran adalah Rp {{ form.controls['batch_registration_payment_amount'].value | number }}</i></b></span> <br>
-        <span>Please make a registration confirmation payment before {{ form.controls['batch_registration_payment_date'].value | date:'dd LLLL yyyy' }}</span> <br>
-        <span><b><i>Harap melakukan pembayaran pendaftaran sebelum {{ form.controls['batch_registration_payment_date'].value | date:'dd LLLL yyyy' }}</i></b></span> <br>
-        <span>(*) Mandatory Field</span> <br>
-        <span><b><i>(*) Wajib Diisi</i></b></span>
-      </div>
-    </div>
-    <div [formGroup]="form" class="row mt-3">
-      <div class="col-md-6">
-        <div class="form-group">
-          <label class="label">PAYMENT METHOD <span class="text-danger">*</span></label> <br>
-          <label class="label"><i>METODE PEMBAYARAN</i></label>
-          <skr-select-admission-payment-methods
-            (methodChanged)="onChangePaymentMethod($event)"
-            [isDisabled]="(candidate?.status?.current_status === 'payment_registration_confirmation_waiting' || status === true)"
-            [methodName]="form.controls['registration_payment_method'].value">
-
-          </skr-select-admission-payment-methods>
+    <div class="py-3">
+      <div class="d-flex align-items-center justify-content-center flex-column">
+        <div class="text-center">
+          <ng-container *ngIf="!data">
+            <nb-icon icon="minus-circle-outline" pack="eva" status="danger" style="font-size: 5em"></nb-icon>
+            <p class="text-danger mt-5">You haven't submit your registration payment!</p>
+          </ng-container>
+          <ng-container *ngIf="currentStatus === 'payment_registration_confirmation_waiting'">
+            <nb-icon icon="clock-outline" pack="eva" status="warning" style="font-size: 5em"></nb-icon>
+            <p class="text-warning mt-5">Waiting for registration payment confirmation!</p>
+          </ng-container>
+          <ng-container *ngIf="status === true">
+            <nb-icon icon="done-all-outline" pack="eva" status="success" style="font-size: 5em"></nb-icon>
+            <p class="text-success mt-5">Thank you for your registration payment!</p>
+          </ng-container>
         </div>
-        <ng-container *ngIf="form.controls['registration_payment_method'].value">
-          <div *ngIf="form.controls['registration_payment_method'].value === 'Bank Transfer'" class="form-group">
-            <label class="label">BANK ACCOUNT HOLDER NAME <span class="text-danger">*</span></label> <br>
-            <label class="label"><i>NAMA AKUN PEMBAYAR</i></label>
-            <input formControlName="registration_payment_holder_name" fullWidth nbInput
-                   placeholder="{{ 'Bank Account Holder Name' | translate }}"
-                   type="text">
-          </div>
-          <div *ngIf="form.controls['registration_payment_method'].value === 'Bank Transfer'" class="form-group">
-            <label class="label">BANK ACCOUNT NUMBER <span class="text-danger">*</span></label> <br>
-            <label class="label"><i>NOMOR AKUN PEMBAYAR</i></label>
-            <input formControlName="registration_payment_account_number" fullWidth nbInput
-                   placeholder="{{ 'Bank Account Number' | translate }}"
-                   type="number">
-          </div>
-          <div *ngIf="form.controls['registration_payment_method'].value === 'Cash'" class="form-group">
-            <label class="label">PAYMENT NAME <span class="text-danger">*</span></label> <br>
-            <label class="label"><i>NAMA PEMBAYARAN</i></label>
-            <input formControlName="registration_payment_name" fullWidth nbInput
-                   placeholder="{{ 'Payment Name' | translate }}"
-                   type="text">
-          </div>
+
+        <div class="text-danger text-center">
+          <span
+            ><b
+              >Biaya pembayaran pendaftaran adalah Rp
+              {{ form.controls['batch_registration_payment_amount'].value | number }}</b
+            ></span
+          >
+
+          <br />
+
+          <span
+            ><i
+              >Registration payment fee is Rp {{ form.controls['batch_registration_payment_amount'].value | number }}</i
+            ></span
+          >
+
+          <br />
+
+          <span
+            ><b
+              >Harap melakukan pembayaran pendaftaran sebelum
+              {{ form.controls['batch_registration_payment_date'].value | date : 'dd LLLL yyyy' }}</b
+            ></span
+          >
+
+          <br />
+
+          <span
+            ><i
+              >Please make a registration confirmation payment before
+              {{ form.controls['batch_registration_payment_date'].value | date : 'dd LLLL yyyy' }}</i
+            ></span
+          >
+
+          <br />
+
+          <span><b>(*) Wajib Diisi</b></span>
+          <br />
+          <span><i>(*) Mandatory Field</i></span>
+        </div>
+      </div>
+
+      <div [formGroup]="form" class="row mt-3">
+        <div class="col-md-3">&nbsp;</div>
+
+        <div class="col-md-6">
           <div class="form-group">
-            <label class="label">PAYMENT AMOUNT <span class="text-danger">*</span></label> <br>
-            <label class="label"><i>JUMLAH PEMBAYARAN</i></label>
-            <input formControlName="registration_payment_amount"
-                   fullWidth nbInput
-                   placeholder="{{ 'Payment Amount' | translate }}"
-                   type="number">
+            <label class="label">METODE PEMBAYARAN <span class="text-danger">*</span></label>
+            <br />
+            <label class="label"
+              ><i>PAYMENT METHOD <span class="text-danger">*</span></i></label
+            >
+
+            <skr-select-admission-payment-methods
+              (methodChanged)="onChangePaymentMethod($event)"
+              [isDisabled]="
+                candidate?.status?.current_status === 'payment_registration_confirmation_waiting' || status === true
+              "
+              [methodName]="form.controls['registration_payment_method'].value"
+            >
+            </skr-select-admission-payment-methods>
           </div>
-          <div class="form-group">
-            <label class="label">PAYMENT DATE <span class="text-danger">*</span></label> <br>
-            <label class="label"><i>TANGGAL PEMBAYARAN</i></label>
-            <input (keydown)="false" [nbDatepicker]="paymentDate" formControlName="registration_payment_date"
-                   fullWidth
-                   nbInput
-                   placeholder="{{ 'Payment Date' | translate }}"
-                   type="text">
-            <nb-datepicker
-              #paymentDate
-              format="MMM, dd yyyy">
-            </nb-datepicker>
-          </div>
-          <div *ngIf="form.controls['registration_payment_method'].value === 'Bank Transfer'" class="form-group">
-            <label class="label">PAYMENT SLIP <span class="text-danger">*</span></label> <br>
-            <label class="label"><i>BUKTI PEMBAYARAN</i></label>
-            <input (change)="onChangeFile($event)"
-                   accept="image/jpeg,image/jpg,image/png"
-                   formControlName="registration_payment_slip_pathfile" fullWidth nbInput type="file">
-            <span>Maximum file size: 2MB</span> <br>
-            <span>Format File: .png, .jpg, .jpeg</span>
-            <div class="cursor-pointer">
-              <img (click)="onClickImage()"
-                   *ngIf="status"
-                   [src]="safeURL || form.controls['registration_payment_slip_pathfile'].value"
-                   alt="Payment Slip"
-                   height="200"
-                   style="object-fit: cover"
-                   width="200">
+
+          <ng-container *ngIf="form.controls['registration_payment_method'].value">
+            <div *ngIf="form.controls['registration_payment_method'].value === 'Bank Transfer'" class="form-group">
+              <label class="label">NAMA AKUN PEMBAYAR <span class="text-danger">*</span></label
+              ><br />
+              <label class="label"
+                ><i>BANK ACCOUNT HOLDER NAME <span class="text-danger">*</span></i></label
+              >
+
+              <input
+                formControlName="registration_payment_holder_name"
+                fullWidth
+                nbInput
+                placeholder="{{ 'Bank Account Holder Name' | translate }}"
+                type="text"
+              />
             </div>
-          </div>
-          <div class="form-group">
-            <label class="label">PAYMENT NOTES</label> <br>
-            <label class="label"><i>CATATAN PEMBAYARAN</i></label>
-            <textarea cols="30"
-                      formControlName="registration_payment_notes" fullWidth id="" name="" nbInput
-                      placeholder="{{ 'Payment Notes' | translate }}"
-                      rows="5"></textarea>
-          </div>
-          <div class="form-group float-right">
-            <button (click)="onSubmit()"
-                    [disabled]="(+form.controls['registration_payment_amount'].value !== +form.controls['batch_registration_payment_amount'].value) || loading.submit || form.invalid || currentStatus !== 'payment_registration_waiting' || (status === false || (status === null && data)) || (status === true && data)"
-                    nbButton
-                    status="success">{{ 'main.submit' | translate }}</button>
-          </div>
-        </ng-container>
+
+            <div *ngIf="form.controls['registration_payment_method'].value === 'Bank Transfer'" class="form-group">
+              <label class="label">NOMOR AKUN PEMBAYAR <span class="text-danger">*</span></label
+              ><br />
+              <label class="label"
+                ><i>BANK ACCOUNT NUMBER <span class="text-danger">*</span></i></label
+              >
+
+              <input
+                formControlName="registration_payment_account_number"
+                fullWidth
+                nbInput
+                placeholder="{{ 'Bank Account Number' | translate }}"
+                type="number"
+              />
+            </div>
+
+            <div *ngIf="form.controls['registration_payment_method'].value === 'Cash'" class="form-group">
+              <label class="label">NAMA PEMBAYARAN <span class="text-danger">*</span></label
+              ><br />
+              <label class="label"
+                ><i>PAYMENT NAME <span class="text-danger">*</span></i></label
+              >
+
+              <input
+                formControlName="registration_payment_name"
+                fullWidth
+                nbInput
+                placeholder="{{ 'Payment Name' | translate }}"
+                type="text"
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="label">JUMLAH PEMBAYARAN <span class="text-danger">*</span></label
+              ><br />
+              <label class="label"
+                ><i>PAYMENT AMOUNT <span class="text-danger">*</span></i></label
+              >
+
+              <input
+                formControlName="registration_payment_amount"
+                fullWidth
+                nbInput
+                placeholder="{{ 'Payment Amount' | translate }}"
+                type="number"
+              />
+            </div>
+
+            <div class="form-group">
+              <label class="label">TANGGAL PEMBAYARAN <span class="text-danger">*</span></label
+              ><br />
+              <label class="label"
+                ><i>PAYMENT DATE <span class="text-danger">*</span></i></label
+              >
+
+              <input
+                (keydown)="(false)"
+                [nbDatepicker]="paymentDate"
+                formControlName="registration_payment_date"
+                fullWidth
+                nbInput
+                placeholder="{{ 'Payment Date' | translate }}"
+                type="text"
+              />
+              <nb-datepicker #paymentDate format="MMM, dd yyyy"> </nb-datepicker>
+            </div>
+
+            <div *ngIf="form.controls['registration_payment_method'].value === 'Bank Transfer'" class="form-group">
+              <label class="label">BUKTI PEMBAYARAN <span class="text-danger">*</span></label
+              ><br />
+              <label class="label"><i>PAYMENT SLIP <span class="text-danger">*</span></i></label>
+
+              <input
+                (change)="onChangeFile($event)"
+                accept="image/jpeg,image/jpg,image/png"
+                formControlName="registration_payment_slip_pathfile"
+                fullWidth
+                nbInput
+                type="file"
+              />
+              <span>Maximum file size: 2MB</span> <br />
+              <span>Format File: .png, .jpg, .jpeg</span>
+
+              <div class="cursor-pointer">
+                <img
+                  (click)="onClickImage()"
+                  *ngIf="status"
+                  [src]="safeURL || form.controls['registration_payment_slip_pathfile'].value"
+                  alt="Payment Slip"
+                  height="200"
+                  style="object-fit: cover"
+                  width="200"
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="label">CATATAN PEMBAYARAN</label> <br />
+              <label class="label"><i>PAYMENT NOTES</i></label>
+
+              <textarea
+                cols="30"
+                formControlName="registration_payment_notes"
+                fullWidth
+                id=""
+                name=""
+                nbInput
+                placeholder="{{ 'Payment Notes' | translate }}"
+                rows="5"
+              ></textarea>
+            </div>
+
+            <div class="form-group float-right">
+              <button
+                (click)="onSubmit()"
+                [disabled]="
+                  +form.controls['registration_payment_amount'].value !==
+                    +form.controls['batch_registration_payment_amount'].value ||
+                  loading.submit ||
+                  form.invalid ||
+                  currentStatus !== 'payment_registration_waiting' ||
+                  status === false ||
+                  (status === null && data) ||
+                  (status === true && data)
+                "
+                nbButton
+                status="success"
+              >
+                {{ 'main.submit' | translate }}
+              </button>
+            </div>
+          </ng-container>
+        </div>
+
+        <div class="col-md-3">&nbsp;</div>
       </div>
     </div>
   </nb-card-body>
@@ -135,22 +258,24 @@
         <span aria-hidden="true">&times;</span>
       </button>
     </div>
+
     <div class="modal-body">
       <div class="row">
         <div class="col-md-12">
-          <img *ngIf="status"
-               [src]="safeURL || form.controls['registration_payment_slip_pathfile'].value"
-               alt="Payment Slip"
-               style="object-fit: cover; width: 100%; height: 100%;">
+          <img
+            *ngIf="status"
+            [src]="safeURL || form.controls['registration_payment_slip_pathfile'].value"
+            alt="Payment Slip"
+            style="object-fit: cover; width: 100%; height: 100%"
+          />
         </div>
       </div>
     </div>
+
     <div class="modal-footer">
       <div class="row float-right">
         <div class="col-md-12">
-          <button (click)="d('dismiss')"
-                  nbButton
-                  status="danger">{{ 'main.close' | translate }}</button>
+          <button (click)="d('dismiss')" nbButton status="danger">{{ 'main.close' | translate }}</button>
         </div>
       </div>
     </div>

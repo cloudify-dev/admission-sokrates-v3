@@ -5,18 +5,19 @@ import {
   ChangeDetectorRef,
   ViewChild,
   Input,
-  OnChanges, SimpleChanges,
+  OnChanges,
+  SimpleChanges,
 } from '@angular/core';
-import {ActivatedRoute, Router} from '@angular/router';
-import {NbToastrService} from '@nebular/theme';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
-import {AdmissionService} from '../../../../@core/api/admission.service';
+import { ActivatedRoute, Router } from '@angular/router';
+import { NbToastrService } from '@nebular/theme';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { AdmissionService } from '../../../../@core/api/admission.service';
 import { code } from '../../../../@core/data/code';
-import {AuthService} from '../../../../@core/api/auth.service';
-import {TenantService} from '../../../../@core/api/tenant.service';
-import {switchMap} from 'rxjs/operators';
-import {BehaviorSubject} from 'rxjs/internal/BehaviorSubject';
-import {HttpClient, HttpHeaders} from '@angular/common/http';
+import { AuthService } from '../../../../@core/api/auth.service';
+import { TenantService } from '../../../../@core/api/tenant.service';
+import { switchMap } from 'rxjs/operators';
+import { BehaviorSubject } from 'rxjs/internal/BehaviorSubject';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 @Component({
   selector: 'skr-information-test-schedule',
@@ -25,10 +26,10 @@ import {HttpClient, HttpHeaders} from '@angular/common/http';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InformationTestScheduleComponent implements OnInit, OnChanges {
-
   @ViewChild('qrCode') modalQrCode;
   @Input() candidate = null;
   @Input() currentStep = null;
+  @Input() batchDetail = null;
 
   hostname = {
     tenant_uuid: null,
@@ -53,6 +54,7 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
   profile = null;
   schedules = [];
   tenantProducts = null;
+  stepDetail = null;
 
   modalRef;
 
@@ -66,10 +68,11 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
     private authService: AuthService,
     private tenantService: TenantService,
     private http: HttpClient,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.me();
+    this.getCurrentStep();
   }
 
   me(): void {
@@ -77,38 +80,41 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
       this.subscription.me.unsubscribe();
     }
 
-    this.subscription.me =
-      this
-        .authService
-        .check()
-        .subscribe(res => {
-          if (res.status) {
-            this.profile = res.data;
-            this.getTenantProductList();
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.ref.detectChanges();
-        });
+    this.subscription.me = this.authService.check().subscribe((res) => {
+      if (res.status) {
+        this.profile = res.data;
+        this.getTenantProductList();
+      } else {
+        this.toastr.danger(res.message, code.error.error);
+      }
+      this.ref.detectChanges();
+    });
+  }
+
+  getCurrentStep() {
+    this.stepDetail = this.batchDetail.registration_steps.find((step: any) => step.step_name === 'Test Schedule');
+
+    // strip html tags buat step_notes
+    if (this.stepDetail) {
+      if (this.stepDetail.step_notes) {
+        this.stepDetail.step_notes = this.stepDetail.step_notes.replace(/<\/?[^>]+(>|$)/g, '');
+      }
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (!this.candidate) {
       return;
     }
-    if (
-      changes.candidate
-      || changes.currentStep
-      || this.candidate
-    ) {
+    if (changes.candidate || changes.currentStep || this.candidate) {
       this.processNextStep();
     }
   }
 
   processNextStep(): void {
-    const currentStep = this.candidate.steps.findIndex(i => i.step_name === 'Test Schedule');
+    const currentStep = this.candidate.steps.findIndex((i) => i.step_name === 'Test Schedule');
     if (this.candidate.steps[currentStep] !== undefined && this.candidate.steps[currentStep].disable) {
-      this.router.navigate(['./'], {relativeTo: this.route});
+      this.router.navigate(['./'], { relativeTo: this.route });
     } else {
       if (this.currentStep === 'Test Schedule') {
         this.getTestSchedules(+this.candidate.candidate.candidate_id);
@@ -122,30 +128,29 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
     }
 
     this.loading.schedules = true;
-    this.subscription.schedules =
-      this
-        .admissionService
-        .candidateTestSchedules(candidateId)
-        .subscribe(res => {
-          if (res.status) {
-            this.data = res.data;
-            this.schedules = this.data ? this.data.schedules : [];
-            this.schedules.forEach(function(part, index) {
-              part.start_time = new Date(part.start_date).toLocaleTimeString('it-IT') ;
-              part.end_time = new Date(part.end_date).toLocaleTimeString('it-IT') ;
-            }, this.schedules);
-          } else {
-            this.error = res.message;
-            this.toastr.danger(this.error, code.error.error);
-          }
-          this.loading.schedules = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.error = code.error.internal_server_error;
+    this.subscription.schedules = this.admissionService.candidateTestSchedules(candidateId).subscribe(
+      (res) => {
+        if (res.status) {
+          this.data = res.data;
+          this.schedules = this.data ? this.data.schedules : [];
+          this.schedules.forEach(function (part, index) {
+            part.start_time = new Date(part.start_date).toLocaleTimeString('it-IT');
+            part.end_time = new Date(part.end_date).toLocaleTimeString('it-IT');
+          }, this.schedules);
+        } else {
+          this.error = res.message;
           this.toastr.danger(this.error, code.error.error);
-          this.loading.schedules = false;
-          this.ref.detectChanges();
-        });
+        }
+        this.loading.schedules = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.error = code.error.internal_server_error;
+        this.toastr.danger(this.error, code.error.error);
+        this.loading.schedules = false;
+        this.ref.detectChanges();
+      },
+    );
   }
 
   getTenantProductList(): void {
@@ -153,24 +158,23 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
       this.subscription.tenant_products.unsubscribe();
     }
 
-    this.subscription.tenant_products =
-      this
-        .tenantService
-        .getTenantProducts(this.profile.tenant_uuid)
-        .subscribe(res => {
-          if (res.status) {
-            this.tenantProducts = res.data;
-          } else {
-            this.error = res.message;
-            this.toastr.danger(this.error, code.error.error);
-          }
-
-          this.ref.detectChanges();
-        }, err => {
-          this.error = code.error.internal_server_error;
+    this.subscription.tenant_products = this.tenantService.getTenantProducts(this.profile.tenant_uuid).subscribe(
+      (res) => {
+        if (res.status) {
+          this.tenantProducts = res.data;
+        } else {
+          this.error = res.message;
           this.toastr.danger(this.error, code.error.error);
-          this.ref.detectChanges();
-        });
+        }
+
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.error = code.error.internal_server_error;
+        this.toastr.danger(this.error, code.error.error);
+        this.ref.detectChanges();
+      },
+    );
   }
 
   onClickQrCode(schedule: any): void {

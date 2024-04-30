@@ -3017,7 +3017,9 @@
               "guardian_identity": "Guardian Identity",
               "student_identity": "Student Identity",
               "total_children": "Total Children",
-              "fill_validation": "You need to fill something! (1-5)"
+              "fill_validation": "You need to fill something! (1-5)",
+              "min_1_validation": "You have to input minimum of 1 candidate!",
+              "max_5_validation": "You can only input up to 5 total candidates!"
             },
             "student_profile": {
               "student_profile" : "Student Profile",
