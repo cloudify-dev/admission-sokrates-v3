@@ -1,0 +1,417 @@
+<nb-card *ngIf="auth.userPermission[permissions.view]">
+  <nb-card-body>
+
+    <div class="row">
+      <div class="col-md-9 col-6">
+        <button
+          *ngIf="auth.userPermission[permissions.add]"
+          nbButton routerLink="./add" size="medium" status="success">{{'other.menu_admission.batch.list.add_data' | translate}}</button>
+      </div>
+      <div class="col-md-3 col-6">
+        <nb-form-field class="align-self-lg-end">
+          <input type="text"
+                 fullWidth
+                 nbInput
+                 (keyup.enter)="onChangeAcademicYear()"
+                 [formControl]="search"
+                 placeholder="{{'other.menu_admission.batch.list.search' | translate}}">
+          <button nbSuffix nbButton ghost>
+            <nb-icon [icon]="'search-outline'"
+                     pack="eva"
+                     [attr.aria-label]="'search data  '">
+            </nb-icon>
+          </button>
+        </nb-form-field>
+      </div>
+    </div>
+
+    <div class="row mt-3">
+      <div class="col-md-3 col-12">
+        <skr-select-academic-year
+          (academicYearChanged)="onChangeAcademicYear($event)">
+        </skr-select-academic-year>
+      </div>
+
+      <div class="col-md-3 col-12 mt-3 mt-md-0">
+        <skr-select-school-level-and-location-filtered
+          [academicYear]="paramForm.value.academic_year_val"
+          [isDisabled]="!paramForm.value.academic_year_val"
+          [usingLocalStorage]="false"
+          (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)">
+        </skr-select-school-level-and-location-filtered>
+      </div>
+    </div>
+
+
+    <br><br>
+    <ngx-datatable
+      #tableBatchList
+      class="material expandable"
+      [rows]="rows"
+      [loadingIndicator]="loading.page"
+      [headerHeight]="40"
+      [scrollbarV]="true"
+      [scrollbarH]="true"
+      [footerHeight]="40"
+      [rowHeight]="40"
+      [externalPaging]="true"
+      [externalSorting]="true"
+      [sortType]="sortType.multi"
+      [count]="pageParam.total_elements"
+      [offset]="pageParam.page_number"
+      (sort)="setPageSort($event)"
+      [sorts]="this.pageParam.sorts"
+      (page)="setPage($event)"
+      columnMode="force">
+
+      Column Templates
+      <ngx-datatable-column
+        [resizeable]="false"
+        [sortable]="false"
+        [draggable]="false"
+        width="50"
+        [flexGrow]="1"
+        [canAutoResize]="true" *skrColumnHideDesktop>
+        <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>
+          <a
+            [class.datatable-icon-right]="!expanded"
+            [class.datatable-icon-down]="expanded"
+            title="Expand/Collapse Row"
+            (click)="toggleExpandRow(row)"
+            class="desktop-hidden cursor-pointer">
+          </a>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column
+        name="{{'other.menu_admission.batch.list.school_name' | translate}}"
+        prop="school_location_name"
+        [flexGrow]="1"
+        sortable="false"
+        width="250"
+        canAutoResize="true">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          {{ value }}
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column
+        name="{{'other.menu_admission.batch.list.registration_batch' | translate}}"
+        prop="batch_name"
+        [flexGrow]="1"
+        sortable="true"
+        width="250"
+        canAutoResize="true">
+        <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+          [{{row.participant_category}}] - {{ value }}
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column
+        name="{{'other.menu_admission.batch.list.start_date' | translate}}"
+        prop="start_datetime"
+        [flexGrow]="1"
+        sortable="true"
+        width="250"
+        canAutoResize="true">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          <span>{{ value }}</span>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column
+        name="{{'other.menu_admission.batch.list.end_date' | translate}}"
+        prop="end_datetime"
+        [flexGrow]="1"
+        sortable="true"
+        width="250"
+        canAutoResize="true">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          <span>{{ value }}</span>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column
+        name="{{'other.menu_admission.batch.list.candidate_registered' | translate}}"
+        prop="candidate_registered"
+        [flexGrow]="1"
+        sortable="true"
+        width="250"
+        canAutoResize="true">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          <span>{{ value }}</span>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column
+        name="{{'other.menu_admission.batch.list.max_register' | translate}}"
+        prop="max_register"
+        [flexGrow]="1"
+        sortable="true"
+        width="250"
+        canAutoResize="true">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          <span>{{ value }}</span>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column
+        name="{{'other.menu_admission.batch.list.candidate_accepted' | translate}}"
+        prop="candidate_accepted"
+        [flexGrow]="1"
+        sortable="true"
+        width="250"
+        canAutoResize="true">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          <span>{{ value }}</span>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column
+        name="{{'other.menu_admission.batch.list.max_accepted' | translate}}"
+        prop="max_accepted"
+        [flexGrow]="1"
+        sortable="true"
+        width="250"
+        canAutoResize="true">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          <span>{{ value }}</span>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column
+        name="{{'other.menu_admission.batch.list.action' | translate}}"
+        prop="batch_id"
+        [flexGrow]="1"
+        width="300"
+        [sortable]="false"
+        canAutoResize="true">
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          <div>
+            <button (click)="onClickBatchDetail(value)" class="mr-2" nbButton size="small" status="info">
+              {{'other.menu_admission.batch.list.detail' | translate}}
+            </button>
+            <button nbButton status="warning"
+                    size="small"
+                    *ngIf="auth.userPermission[permissions.edit]"
+                    class="mr-2"
+                    [nbSpinner]="!!loading.checkParticipant[value]"
+                    (click)="onClickEdit(value)">{{'other.menu_admission.batch.list.edit' | translate}}</button>
+            <button nbButton
+                    *ngIf="auth.userPermission[permissions.delete]"
+                    status="danger"
+                    size="small"
+                    class="mr-2"
+                    (confirm)="onClickDelete(value)"
+                    [swal]="{
+                            title: 'main.confirmation' | translate,
+                            text: 'other.menu_admission.batch.list.delete_confirmation' | translate,
+                            showCloseButton: true,
+                            confirmButtonColor: '#3085d6',
+                            cancelButtonColor: '#cc8800',
+                            showCancelButton: true,
+                            icon: 'warning',
+                            cancelButtonText: 'main.cancel' | translate,
+                            confirmButtonText: 'main.yes' | translate
+                          }"
+                    [nbSpinner]="!!loading.delete[value]">
+              {{'other.menu_admission.batch.list.delete' | translate}}
+            </button>
+          </div>
+        </ng-template>
+      </ngx-datatable-column>
+    </ngx-datatable>
+  </nb-card-body>
+</nb-card>
+
+<ng-template #modalViewBatchDetail let-c="close" let-d="dismiss">
+  <div [nbSpinner]="loading.view" class="modal-content" nbSpinnerSize="giant">
+    <div class="modal-header">
+      <h5 class="font-weight-bold">
+        {{'other.menu_admission.batch.list.batch_detail' | translate}}
+      </h5>
+      <button (click)="d('dismiss')" aria-label="Close" class="close" type="button">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="row" [formGroup]="batchForm">
+        <div class="col-md-12">
+          <div class="table-responsive">
+            <table class="table table-sm table-borderless">
+              <tr>
+                <td width="25%">
+                  {{ 'other.menu_admission.batch.add.academic_year' | translate }}
+                </td>
+                <td class="font-weight-bold" width="25%">
+                  {{batchForm.controls['academic_year'].value}}
+                </td>
+                <td width="25%">
+                  {{ 'other.menu_admission.batch.list.date_start_end' | translate }}
+                </td>
+                <td class="font-weight-bold" width="25%">
+                  {{batchForm.controls['start_datetime'].value}} - {{batchForm.controls['end_datetime'].value}}
+                </td>
+              </tr>
+              <tr>
+                <td width="25%">
+                  {{ 'other.menu_admission.batch.add.school_location' | translate }}
+                </td>
+                <td class="font-weight-bold" width="25%">
+                  {{batchForm.controls['school_location_name'].value}}
+                </td>
+                <td width="25%">
+                  {{ 'other.menu_admission.batch.list.time_start_end' | translate }}
+                </td>
+                <td class="font-weight-bold" width="25%">
+                  {{batchForm.controls['start_time'].value}} - {{batchForm.controls['end_time'].value}}
+                </td>
+              </tr>
+              <tr>
+                <td width="25%">
+                  {{ 'other.menu_admission.batch.list.registration_batch' | translate }}
+                </td>
+                <td class="font-weight-bold" width="25%">
+                  {{batchForm.controls['batch_name'].value}}
+                </td>
+                <td width="25%">
+                  {{ 'other.menu_admission.batch.add.form_code' | translate }}
+                </td>
+                <td class="font-weight-bold" width="25%">
+                  {{batchForm.controls['form_code'].value}}
+                </td>
+              </tr>
+            </table>
+          </div>
+
+          <div class="mt-3">
+            <h6>{{ 'other.menu_admission.batch.list.registration_steps' | translate }}</h6>
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered">
+                <thead class="text-center thead-dark text-nowrap">
+                <tr>
+                  <th width="25%">{{ 'other.menu_admission.batch.add.step_order' | translate }}</th>
+                  <th width="25%">{{ 'other.menu_admission.batch.add.step' | translate }}</th>
+                  <th width="50%">{{ 'other.menu_admission.batch.add.step_note' | translate }}</th>
+                </tr>
+                </thead>
+                <tbody>
+                <ng-container formArrayName="registration_steps">
+                  <ng-container *ngFor="let range of onGetRegistrationStep().controls; let stepIdx = index">
+                    <ng-container [formGroupName]="stepIdx">
+                      <tr>
+                        <td class="text-center">
+                          <div [textContent]="onGetRegistrationStep().at(stepIdx).value['step_order']">-</div>
+                        </td>
+                        <td class="text-center">
+                          <div [textContent]="onGetRegistrationStep().at(stepIdx).value['step_name']">-</div>
+                        </td>
+                        <td class="text-center">
+                          <div [textContent]="onGetRegistrationStep().at(stepIdx).value['step_notes']">-</div>
+                        </td>
+                      </tr>
+                    </ng-container>
+                  </ng-container>
+                </ng-container>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <h6>{{ 'other.menu_admission.batch.list.registration_form' | translate }}</h6>
+            <nb-icon
+              [icon]="batchForm.controls['is_online'].value ? 'checkmark-circle-2-outline' : 'close-circle-outline'"
+              [status]="batchForm.controls['is_online'].value ? 'success' : 'danger'"
+              pack="eva">
+            </nb-icon> Online
+            <br>
+            <nb-icon
+              [icon]="batchForm.controls['is_offline'].value ? 'checkmark-circle-2-outline' : 'close-circle-outline'"
+              [status]="batchForm.controls['is_offline'].value ? 'success' : 'danger'"
+              pack="eva">
+            </nb-icon> Offline
+            <br>
+          </div>
+
+          <br>
+          <div class="mt-3">
+            <h6>{{ 'other.menu_admission.batch.add.registration_participant' | translate }}</h6>
+            <p>{{batchForm.controls['participant_category'].value}}</p>
+          </div>
+
+          <br>
+          <div class="mt-3">
+            <h6>{{ 'other.menu_admission.batch.add.max_register' | translate }}</h6>
+            <p>{{batchForm.controls['max_register'].value}}</p>
+          </div>
+
+          <br>
+          <div class="mt-3">
+            <h6>{{ 'other.menu_admission.batch.add.max_accepted' | translate }}</h6>
+            <p>{{batchForm.controls['max_accepted'].value}}</p>
+          </div>
+
+          <br>
+          <div class="mt-3">
+            <h6> {{ 'other.menu_admission.batch.add.registration_note' | translate }}</h6>
+            <p>{{batchForm.controls['batch_notes'].value}}</p>
+          </div>
+
+          <br>
+          <div *ngIf="batchForm.controls['registration_payment_date'].value" class="mt-3">
+            <h6> {{'other.menu_admission.batch.add.registration_payment_due_date' | translate}}</h6>
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered">
+                <thead class="text-center thead-dark text-nowrap">
+                <tr>
+                  <th width="40%">{{ 'other.menu_admission.batch.list.payment' | translate }}</th>
+                  <th width="40%">{{ 'other.menu_admission.batch.list.due_date' | translate }}</th>
+                  <th width="20%">{{ 'other.menu_admission.batch.list.amount' | translate }}</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr class="text-center">
+                  <td>{{ 'other.menu_admission.batch.list.registration_payment' | translate }}</td>
+                  <td>
+                    <div *ngIf="batchForm.controls['registration_payment_date'].value !== null">
+                      {{batchForm.controls['registration_payment_date'].value}}
+                    </div>
+                    <div *ngIf="batchForm.controls['registration_payment_date'].value === null">
+                      -
+                    </div>
+                  </td>
+                  <td>
+                    <div *ngIf="batchForm.controls['registration_payment_amount'].value !== null">
+                      {{batchForm.controls['registration_payment_amount'].value}}
+                    </div>
+                    <div *ngIf="batchForm.controls['registration_payment_amount'].value === null">
+                      -
+                    </div>
+                  </td>
+                </tr>
+                <tr *ngFor="let fee of batchForm.controls['final_payments'].value" class="text-center">
+                  <td>{{ 'Final Payment' | translate }}</td>
+                  <td>{{ fee.fee_name }}</td>
+                  <td>{{ fee.fee_amount }}</td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="row float-right">
+        <div class="col-md-12">
+          <button (click)="d('dismiss') || onCloseBatchDetail()"
+                  nbButton
+                  status="danger">{{ 'main.close' | translate }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+

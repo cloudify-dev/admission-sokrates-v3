@@ -1,6 +1,8 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import {AdmissionComponent} from './admission.component';
+import {AgreementComponent} from './agreement/agreement.component';
+import {AgreementListComponent} from './agreement/agreement-list/agreement-list.component';
 import {BatchComponent} from './batch/batch.component';
 import {BatchListComponent} from './batch/batch-list/batch-list.component';
 import {BatchAddComponent} from './batch/batch-add/batch-add.component';
@@ -52,6 +54,22 @@ const routes: Routes = [
     path: '',
     redirectTo: 'candidate',
     pathMatch: 'full',
+  },
+  {
+    path: 'agreement',
+    component : AgreementComponent,
+    children : [
+      {
+      path: '',
+      component : AgreementListComponent,
+      data: {
+         breadcrumb: {
+          label: 'menu.admission.agreement',
+          info: 'file-text-outline',
+         },
+        },
+      },
+    ],
   },
   {
     path : 'batch',

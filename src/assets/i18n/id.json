@@ -615,6 +615,7 @@
       "purchase_order": "Order Pembelian"
     },
     "admission": {
+      "agreement": "Persetujuan",
       "admission": "Admisi",
       "batch": "Gelombang",
       "test_criteria": "Kriteria Tes",
