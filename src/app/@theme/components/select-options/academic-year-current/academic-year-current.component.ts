@@ -4,16 +4,18 @@ import {
   Component,
   EventEmitter,
   Input,
+  OnChanges,
   OnInit,
-  Output, ViewChild,
+  Output,
+  ViewChild,
 } from '@angular/core';
-import {AcademicService} from '../../../../@core/api/academic.service';
-import {code} from '../../../../@core/data/code';
-import {NbOptionComponent, NbSelectComponent, NbToastrService} from '@nebular/theme';
-import {ConfigService} from '../../../../@core/utils/config.service';
-import {AcademicYearModel} from '../../../../@core/data/academic-year';
-import {LocalStorageService} from '../../../../@core/utils/local-storage.service';
-import {AdmissionService} from '../../../../@core/api/admission.service';
+import { AcademicService } from '../../../../@core/api/academic.service';
+import { code } from '../../../../@core/data/code';
+import { NbOptionComponent, NbSelectComponent, NbToastrService } from '@nebular/theme';
+import { ConfigService } from '../../../../@core/utils/config.service';
+import { AcademicYearModel } from '../../../../@core/data/academic-year';
+import { LocalStorageService } from '../../../../@core/utils/local-storage.service';
+import { AdmissionService } from '../../../../@core/api/admission.service';
 
 @Component({
   selector: 'skr-select-academic-year-current',
@@ -21,7 +23,7 @@ import {AdmissionService} from '../../../../@core/api/admission.service';
   styleUrls: ['./academic-year-current.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AcademicYearCurrentComponent implements OnInit {
+export class AcademicYearCurrentComponent implements OnInit, OnChanges {
   @ViewChild('selectAcademicYear') selectAcademicYear: NbSelectComponent;
 
   localStorageName = 'client.select_academic_year_current';
@@ -72,25 +74,28 @@ export class AcademicYearCurrentComponent implements OnInit {
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private localStorageService: LocalStorageService,
-  ) {
-  }
+    private config: ConfigService,
+  ) {}
 
   ngOnInit(): void {
     this.getAcademicYears();
   }
 
-  onChangeSelected(item) {
+  onChangeSelected() {
     if (!this.selectedItem) {
       this.selectedItem = null;
       this.academicYearChanged.emit(null);
       return;
     }
 
-    this.academicYearChanged.emit(item);
-    this.onSaveLocalStorage(item);
+    this.academicYearChanged.emit(this.selectedItem);
+    this.onSaveLocalStorage();
   }
 
   getAcademicYears() {
+    this.selectedItem = null;
+    this.items = [];
+
     if (this.isDisabled) {
       return;
     }
@@ -101,10 +106,18 @@ export class AcademicYearCurrentComponent implements OnInit {
       this.subscriber.unsubscribe();
     }
 
-    this.subscriber = this.admissionService.getAdmissionAcademicYearsCurrentBased()
-      .subscribe(res => {
+    this.subscriber = this.admissionService.getAdmissionAcademicYearsCurrentBased().subscribe(
+      (res) => {
         if (res.status) {
           this.items = res.data.slice();
+
+          if (this.academicYearId) {
+            this.selectedItem = this.items.find((i) => +i.academic_year_id === +this.academicYearId);
+            this.onChangeSelected();
+            this.ref.detectChanges();
+          } else {
+            this.onCheckLocalStorage();
+          }
 
           if (this.items.length <= 0) {
             this.items = [];
@@ -112,23 +125,19 @@ export class AcademicYearCurrentComponent implements OnInit {
             this.ref.detectChanges();
             return;
           }
-
-          if (!this.academicYearId) {
-            this.selectedItem = this.items.find(i => i.academic_year_id === +this.academicYearId);
-            this.onChangeSelected(this.selectedItem);
-            this.onCheckLocalStorage();
-          }
         } else {
           this.loading = false;
           this.toastr.danger(res.message, code.error.error);
         }
         this.loading = false;
         this.ref.detectChanges();
-      }, err => {
+      },
+      (err) => {
         this.toastr.danger(code.error.internal_server_error, code.error.error);
         this.loading = false;
         this.ref.detectChanges();
-      });
+      },
+    );
   }
 
   // getCurrentAcademicYear() {
@@ -158,75 +167,58 @@ export class AcademicYearCurrentComponent implements OnInit {
       return;
     }
 
-    this.localStorageService.getItem(this.localStorageName)
-      .subscribe(response => {
-        if (!response) {
-          // this.getCurrentAcademicYear();
-          return;
-        }
+    const val = this.config.getConfig(this.localStorageName);
 
-        let val_json = null;
-        val_json = response;
-
-        this.selectedItem = this.items
-          .find(i => i.academic_year_id === val_json.academic_year_id);
-
-        if (!this.selectedItem) {
-          this.loading = false;
-          this.ref.detectChanges();
-        }
-
-        // console.log('this.selectedItem', this.selectedItem);
-        this.academicYearChanged.emit(this.selectedItem);
-        this.onChangeSelected(this.selectedItem);
-        this.autoSelectValueFirstTime();
-        this.loading = false;
-        this.ref.detectChanges();
-      }, error => {
-        this.loading = false;
-        this.error = error;
-        this.toastr.danger(this.error);
-      });
-  }
-
-  onSaveLocalStorage(item) {
-    // console.log('onSaveLocalStorage', item);
-    if (!item || !this.selectedItem) {
+    if (!val) {
       return;
     }
 
-    this.localStorageService.setItem(this.localStorageName,
-      {
-        academic_year_val: item.academic_year_val,
-        academic_year_id: item.academic_year_id,
-      }).subscribe(response => {}, error => {
-      this.toastr.danger(code.error.internal_server_error);
-    });
+    const val_json = JSON.parse(val);
+
+    this.selectedItem = this.items.find(
+      (academicYear) => +academicYear.academic_year_id === +val_json.academic_year_id,
+    );
+
+    if (!this.selectedItem) {
+      this.loading = false;
+      this.ref.detectChanges();
+    }
+
+    this.onChangeSelected();
+    this.loading = false;
+    this.ref.detectChanges();
   }
 
-  autoSelectValueFirstTime() {
+  onSaveLocalStorage() {
+    if (!this.usingLocalStorage || !this.selectedItem) {
+      return;
+    }
 
+    this.config.setConfig(
+      this.localStorageName,
+      JSON.stringify({
+        academic_year_id: this.selectedItem.academic_year_id,
+      }),
+    );
+  }
+
+  ngOnChanges(changes: any): void {
     if (!this.selectedItem) {
       return;
     }
 
-    setTimeout(() => {
-      if (this.selectAcademicYear) {
-        const selectedOptions: NbOptionComponent[] = [];
-
-        for (const option of this.selectAcademicYear.options['_results']) {
-          if (option.value && this.selectedItem.academic_year_id === option.value.academic_year_id) {
-            selectedOptions.push(option);
-          }
-        }
-
-        for (const option of selectedOptions) {
-          this.selectAcademicYear['selectOption'](option);
-        }
-
-        this.selectAcademicYear['cd'].detectChanges();
+    this.selectedItem = null;
+    if (changes.academic_year_id && this.academicYearId) {
+      if (this.items.length > 0) {
+        this.selectedItem = this.items.find((i) => +i.academic_year_id === +this.academicYearId);
+        this.onChangeSelected();
+      } else {
+        this.getAcademicYears();
       }
-    }, 1000);
+      return;
+    }
+
+    this.academicYearChanged.emit(null);
   }
 
   // ngOnChanges(changes): void {

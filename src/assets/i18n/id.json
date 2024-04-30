@@ -2707,7 +2707,8 @@
           "max_register" : "Maks. Kandidat Terdaftar",
           "max_accepted" : "Maks. Kandidat Lulus",
           "candidate_registered" : "Kandidat Terdaftar",
-          "candidate_accepted" : "Kandidat Lulus"
+          "candidate_accepted" : "Kandidat Lulus",
+          "batch_quota_detail": "Detail Kuota Pendaftaran"
         },
         "add" : {
           "new_batch" : "Tambah Gelombang Baru",

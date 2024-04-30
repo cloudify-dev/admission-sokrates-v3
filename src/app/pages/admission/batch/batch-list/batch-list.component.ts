@@ -1,21 +1,15 @@
-import {
-  Component,
-  OnInit,
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  ViewChild,
-} from '@angular/core';
-import {FormArray, FormControl, FormGroup} from '@angular/forms';
-import {ActivatedRoute, Router} from '@angular/router';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { FormArray, FormControl, FormGroup } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../../@core/api/auth.service';
-import {NbToastrService} from '@nebular/theme';
-import {code} from '../../../../@core/data/code';
-import {AdmissionService} from '../../../../@core/api/admission.service';
-import {AdmissionBatchModel} from '../../../../@core/data/admission-batch';
-import {PagedData, PageInfo, PageParam} from '../../../../@core/data/page';
-import {SortDirection, SortType} from '@swimlane/ngx-datatable';
-import {Observable, Subscription} from 'rxjs';
-import {map} from 'rxjs/operators';
+import { NbToastrService } from '@nebular/theme';
+import { code } from '../../../../@core/data/code';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { AdmissionBatchModel } from '../../../../@core/data/admission-batch';
+import { PagedData, PageInfo, PageParam } from '../../../../@core/data/page';
+import { SortDirection, SortType } from '@swimlane/ngx-datatable';
+import { Observable, Subscription } from 'rxjs';
+import { map } from 'rxjs/operators';
 import Swal from 'sweetalert2/dist/sweetalert2.js';
 import * as moment from 'moment';
 import {
@@ -24,7 +18,7 @@ import {
   PERMISSION_ADMISSION_BATCH_REMOVE,
   PERMISSION_ADMISSION_BATCH_VIEW,
 } from '../../../../@core/data/permissions';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'skr-batch-list',
@@ -33,16 +27,15 @@ import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BatchListComponent implements OnInit {
-
   @ViewChild('modalViewBatchDetail') modalViewBatchDetail: any;
   @ViewChild('tableBatchList') table: any;
 
   pageParam = new PageParam({
     sorts: [
-      {prop: 'school_location_name', dir: SortDirection.asc},
-      {prop: 'batch_name', dir: SortDirection.asc},
-      {prop: 'start_datetime', dir: SortDirection.asc},
-      {prop: 'end_datetime', dir: SortDirection.asc},
+      { prop: 'school_location_name', dir: SortDirection.asc },
+      { prop: 'batch_name', dir: SortDirection.asc },
+      { prop: 'start_datetime', dir: SortDirection.asc },
+      { prop: 'end_datetime', dir: SortDirection.asc },
     ],
   });
 
@@ -78,6 +71,7 @@ export class BatchListComponent implements OnInit {
   batchForm: FormGroup;
   modalRef;
   participants: Array<any>;
+  batchDetail: any;
 
   constructor(
     private router: Router,
@@ -87,7 +81,7 @@ export class BatchListComponent implements OnInit {
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.initParamForm();
@@ -95,16 +89,16 @@ export class BatchListComponent implements OnInit {
   }
 
   getBatches(): Observable<PagedData<AdmissionBatchModel>> {
-    return this.admissionService.batchList({
-      ...PageParam.encode(this.pageParam),
-      search: this.search.value,
-      academic_year: this.paramForm.value.academic_year_val || null,
-      school_level_id: this.paramForm.value.school_level_id || null,
-      school_location_id: this.paramForm.value.school_location_id || null,
-    })
+    return this.admissionService
+      .batchList({
+        ...PageParam.encode(this.pageParam),
+        search: this.search.value,
+        academic_year: this.paramForm.value.academic_year_val || null,
+        school_level_id: this.paramForm.value.school_level_id || null,
+        school_location_id: this.paramForm.value.school_location_id || null,
+      })
       .pipe(
-        map(i => {
-
+        map((i) => {
           if (i.status) {
             return {
               data: i.data,
@@ -116,7 +110,6 @@ export class BatchListComponent implements OnInit {
               },
             };
           } else {
-
             this.error = i.message;
             this.toastr.danger(i.message, code.error.error);
           }
@@ -126,9 +119,9 @@ export class BatchListComponent implements OnInit {
 
   initParamForm(): void {
     this.paramForm = new FormGroup({
-      'academic_year_val': new FormControl(null),
-      'school_location_id': new FormControl(null),
-      'school_level_id': new FormControl(null),
+      academic_year_val: new FormControl(null),
+      school_location_id: new FormControl(null),
+      school_level_id: new FormControl(null),
     });
   }
 
@@ -163,22 +156,21 @@ export class BatchListComponent implements OnInit {
   onClickEdit(value) {
     this.loading.checkParticipant[value] = true;
     this.participants = null;
-    this.admissionService.checkParticipant(value)
-      .subscribe(response => {
-        if (response.status) {
-          this.participants = response.data;
-          if (this.participants.length !== 0) {
-            this.onShowSweetAlertParticipant();
-          } else {
-            this.router.navigate([`./${value}/edit`], {relativeTo: this.route});
-          }
-          this.loading.checkParticipant[value] = false;
+    this.admissionService.checkParticipant(value).subscribe((response) => {
+      if (response.status) {
+        this.participants = response.data;
+        if (this.participants.length !== 0) {
+          this.onShowSweetAlertParticipant();
         } else {
-          this.error = code.error.internal_server_error;
-          this.toastr.danger(code.error.internal_server_error);
-          this.loading.checkParticipant[value] = false;
+          this.router.navigate([`./${value}/edit`], { relativeTo: this.route });
         }
-      });
+        this.loading.checkParticipant[value] = false;
+      } else {
+        this.error = code.error.internal_server_error;
+        this.toastr.danger(code.error.internal_server_error);
+        this.loading.checkParticipant[value] = false;
+      }
+    });
   }
 
   onClickDelete(value): void {
@@ -187,25 +179,21 @@ export class BatchListComponent implements OnInit {
     }
     this.loading.delete[value] = true;
     this.participants = null;
-    this.subscription.check =
-      this
-        .admissionService
-        .checkParticipant(value)
-        .subscribe(response => {
-          if (response.status) {
-            this.participants = response.data;
-            if (this.participants.length !== 0) {
-              this.onShowSweetAlertParticipant();
-            } else {
-              this.deleteBatch(value);
-            }
-            this.loading.delete[value] = false;
-          } else {
-            this.error = code.error.internal_server_error;
-            this.toastr.danger(code.error.internal_server_error, code.error.error);
-            this.loading.delete[value] = false;
-          }
-        });
+    this.subscription.check = this.admissionService.checkParticipant(value).subscribe((response) => {
+      if (response.status) {
+        this.participants = response.data;
+        if (this.participants.length !== 0) {
+          this.onShowSweetAlertParticipant();
+        } else {
+          this.deleteBatch(value);
+        }
+        this.loading.delete[value] = false;
+      } else {
+        this.error = code.error.internal_server_error;
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.delete[value] = false;
+      }
+    });
   }
 
   deleteBatch(value): void {
@@ -213,30 +201,29 @@ export class BatchListComponent implements OnInit {
       this.subscription.delete.unsubscribe();
     }
     this.loading.delete[value] = true;
-    this.subscription.delete =
-      this
-        .admissionService
-        .batchDelete(value)
-        .subscribe(res => {
-          if (res.status) {
-            const batchIdx = this.rows.findIndex(i => {
-              return i.batch_id === value;
-            });
+    this.subscription.delete = this.admissionService.batchDelete(value).subscribe(
+      (res) => {
+        if (res.status) {
+          const batchIdx = this.rows.findIndex((i) => {
+            return i.batch_id === value;
+          });
 
-            if (batchIdx !== -1) {
-              this.rows.splice(batchIdx, 1);
-            }
-            this.toastr.success(code.success.data_deleted, code.success.success);
-          } else {
-            this.error = res.message;
-            this.toastr.danger(res.message, code.error.error);
+          if (batchIdx !== -1) {
+            this.rows.splice(batchIdx, 1);
           }
-          this.loading.delete[value] = false;
-        }, error => {
-          this.error = code.error.internal_server_error;
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.delete[value] = false;
-        });
+          this.toastr.success(code.success.data_deleted, code.success.success);
+        } else {
+          this.error = res.message;
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.loading.delete[value] = false;
+      },
+      (error) => {
+        this.error = code.error.internal_server_error;
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.delete[value] = false;
+      },
+    );
   }
 
   onClickBatchDetail(value): void {
@@ -255,44 +242,44 @@ export class BatchListComponent implements OnInit {
 
   onGetBatchDetail(batchId: number): void {
     this.loading.view = true;
-    this.admissionService.batchDetail(batchId)
-      .subscribe(response => {
+    this.admissionService.batchDetail(batchId).subscribe(
+      (response) => {
         if (response.status) {
-          const batch = response.data;
+          this.batchDetail = response.data;
 
-          if (batch.max_register !== 'Unlimited') {
-            batch.max_register = batch.max_register + ' Orang';
-          }
+          // if (this.batchDetail.max_register !== 'Unlimited') {
+          this.batchDetail.max_register = this.batchDetail.max_register + ' Orang';
+          // }
 
-          if (batch.max_accepted !== 'Unlimited') {
-            batch.max_accepted = batch.max_accepted + ' Orang';
-          }
+          // if (this.batchDetail.max_accepted !== 'Unlimited') {
+          this.batchDetail.max_accepted = this.batchDetail.max_accepted + ' Orang';
+          // }
 
           this.batchForm.patchValue({
-            batch_id: batch.batch_id,
-            academic_year: batch.academic_year,
-            school_location_id: batch.school_location_id,
-            school_location_name: batch.school_location_name,
-            batch_name: batch.batch_name,
-            participant_category: batch.participant_category,
-            batch_notes: batch.batch_notes,
-            start_datetime: moment(batch.start_datetime).format('D MMMM YYYY'),
-            end_datetime: moment(batch.end_datetime).format('D MMMM YYYY'),
-            start_time: moment(batch.start_datetime).format('HH:mm'),
-            end_time: moment(batch.end_datetime).format('HH:mm'),
-            form_code: batch.form_code,
-            registration_payment_date: batch.registration_payment_date,
-            registration_payment_amount: batch.registration_payment_amount,
-            payment_first: batch.payment_first,
-            final_payments: batch.final_payments,
-            is_online: batch.is_online,
-            is_offline: batch.is_offline,
-            has_required_files: batch.has_required_files,
-            max_register: batch.max_register,
-            max_accepted: batch.max_accepted,
+            batch_id: this.batchDetail.batch_id,
+            academic_year: this.batchDetail.academic_year,
+            school_location_id: this.batchDetail.school_location_id,
+            school_location_name: this.batchDetail.school_location_name,
+            batch_name: this.batchDetail.batch_name,
+            participant_category: this.batchDetail.participant_category,
+            batch_notes: this.batchDetail.batch_notes,
+            start_datetime: moment(this.batchDetail.start_datetime).format('D MMMM YYYY'),
+            end_datetime: moment(this.batchDetail.end_datetime).format('D MMMM YYYY'),
+            start_time: moment(this.batchDetail.start_datetime).format('HH:mm'),
+            end_time: moment(this.batchDetail.end_datetime).format('HH:mm'),
+            form_code: this.batchDetail.form_code,
+            registration_payment_date: this.batchDetail.registration_payment_date,
+            registration_payment_amount: this.batchDetail.registration_payment_amount,
+            payment_first: this.batchDetail.payment_first,
+            final_payments: this.batchDetail.final_payments,
+            is_online: this.batchDetail.is_online,
+            is_offline: this.batchDetail.is_offline,
+            has_required_files: this.batchDetail.has_required_files,
+            max_register: this.batchDetail.max_register,
+            max_accepted: this.batchDetail.max_accepted,
           });
 
-          const steps = batch.registration_steps;
+          const steps = this.batchDetail.registration_steps;
 
           for (let i = 0; i < steps.length; i++) {
             for (let j = 0; j < steps.length; j++) {
@@ -304,12 +291,14 @@ export class BatchListComponent implements OnInit {
             }
           }
 
-          steps.forEach(step => {
+          steps.forEach((step) => {
             this.onPushStep(step);
           });
 
           if (this.batchForm.value.registration_payment_date) {
-            this.batchForm.controls['registration_payment_date'].patchValue(moment(batch.registration_payment_date).format('D MMMM YYYY'));
+            this.batchForm.controls['registration_payment_date'].patchValue(
+              moment(this.batchDetail.registration_payment_date).format('D MMMM YYYY'),
+            );
           }
 
           if (!this.batchForm.value.is_online) {
@@ -321,8 +310,12 @@ export class BatchListComponent implements OnInit {
           }
 
           if (this.batchForm.value.batch_notes) {
-            this.batchForm.controls['batch_notes'].patchValue(this.batchForm.controls['batch_notes'].value.replace('<p>', ''));
-            this.batchForm.controls['batch_notes'].patchValue(this.batchForm.controls['batch_notes'].value.replace('</p>', ''));
+            this.batchForm.controls['batch_notes'].patchValue(
+              this.batchForm.controls['batch_notes'].value.replace('<p>', ''),
+            );
+            this.batchForm.controls['batch_notes'].patchValue(
+              this.batchForm.controls['batch_notes'].value.replace('</p>', ''),
+            );
           }
         } else {
           this.error = response.message;
@@ -330,12 +323,14 @@ export class BatchListComponent implements OnInit {
         }
         this.loading.view = false;
         this.ref.detectChanges();
-      }, error => {
+      },
+      (error) => {
         this.loading.view = false;
         this.error = code.error.internal_server_error;
         this.toastr.danger(code.error.internal_server_error, code.error.error);
         this.ref.detectChanges();
-      });
+      },
+    );
   }
 
   onChangeAcademicYear(item) {
@@ -368,7 +363,6 @@ export class BatchListComponent implements OnInit {
   }
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
-
     if (reset) {
       // reset Page
       pageInfo = this.pageParam.resetPage(this.table.pageSize);
@@ -393,8 +387,8 @@ export class BatchListComponent implements OnInit {
       this.subscription.list.unsubscribe();
     }
 
-    this.subscription.list = this.getBatches()
-      .subscribe(pagedData => {
+    this.subscription.list = this.getBatches().subscribe(
+      (pagedData) => {
         if (!pagedData) {
           this.loading.page = false;
           this.ref.detectChanges();
@@ -403,7 +397,6 @@ export class BatchListComponent implements OnInit {
 
         // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
-
 
         // create array to store data if missing
         if (!this.rows || this.rows.length === 0) {
@@ -424,11 +417,13 @@ export class BatchListComponent implements OnInit {
 
         // detect changes
         this.ref.detectChanges();
-      }, error => {
+      },
+      (error) => {
         this.loading.page = false;
         // detect changes
         this.ref.detectChanges();
-      });
+      },
+    );
   }
 
   onShowSweetAlertParticipant(): void {
@@ -441,7 +436,7 @@ export class BatchListComponent implements OnInit {
   }
 
   onGetRegistrationStep(): FormArray {
-    return (this.batchForm.controls['registration_steps']) as FormArray;
+    return this.batchForm.controls['registration_steps'] as FormArray;
   }
 
   onNewStep(step: any = null): FormGroup {
@@ -451,21 +446,18 @@ export class BatchListComponent implements OnInit {
       stepNotes = stepNotes.replace('</p>', '');
     }
     return new FormGroup({
-      'batch_step_id': new FormControl(step ? step.batch_step_id : null),
-      'step_name': new FormControl(step ? step.step_name : null),
-      'step_order': new FormControl(step ? step.step_order : null),
-      'step_notes': new FormControl(step ? stepNotes : null),
+      batch_step_id: new FormControl(step ? step.batch_step_id : null),
+      step_name: new FormControl(step ? step.step_name : null),
+      step_order: new FormControl(step ? step.step_order : null),
+      step_notes: new FormControl(step ? stepNotes : null),
     });
   }
 
   onPushStep(step: any = null): void {
-    this.onGetRegistrationStep().push(
-      this.onNewStep(step),
-    );
+    this.onGetRegistrationStep().push(this.onNewStep(step));
   }
 
   toggleExpandRow(row) {
     this.table.rowDetail.toggleExpandRow(row);
   }
-
 }
