@@ -2,6 +2,13 @@ import { MenuItem } from '../@theme/custom-nebular/menu-item';
 
 export const MENU_ITEMS: MenuItem[] = [
   {
+    title: 'Agreement',
+    link: '/pages/admission/agreement',
+    key: 'admission.agreement',
+    task: 'ADMISSION_AGREEMENT_VIEW',
+    icon: 'file-text-outline',
+  },
+  {
     title: 'Batch',
     link: '/pages/admission/batch',
     key: 'admission.batch',

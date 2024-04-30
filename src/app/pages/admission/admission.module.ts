@@ -5,6 +5,8 @@ import { CommonModule } from '@angular/common';
 import { AdmissionRoutingModule } from './admission-routing.module';
 import { AdmissionComponent } from './admission.component';
 import { BatchComponent } from './batch/batch.component';
+import { AgreementComponent } from './agreement/agreement.component';
+import { AgreementListComponent } from './agreement/agreement-list/agreement-list.component';
 import { BatchListComponent } from './batch/batch-list/batch-list.component';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {
@@ -127,6 +129,8 @@ LOAD_WASM().subscribe();
   declarations: [
     AdmissionComponent,
     BatchComponent,
+    AgreementComponent,
+    AgreementListComponent,
     BatchListComponent,
     BatchAddComponent,
     BatchEditComponent,

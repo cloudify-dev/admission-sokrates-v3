@@ -645,6 +645,7 @@
       "purchase_order": "Purchase Order"
     },
     "admission": {
+      "agreement": "Agreement",
       "admission": "Admission",
       "batch": "Batch",
       "test_criteria": "Test Criteria",
