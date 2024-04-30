@@ -171,10 +171,12 @@ export class AdmissionCandidateAllowGenerateNisComponent implements OnInit, OnCh
 
   onCheckAllColumn(event): void {
     try {
-      this.feeRelations.forEach(i => i.is_checked = event);
-      this.allColumnChecked = event;
-      this.isAllowSubmit = event;
+      if (this.feeRelations.length > 0) {
+        this.feeRelations.forEach(i => i.is_checked = event);
+        this.allColumnChecked = event;
+        this.isAllowSubmit = event;
       this.ref.detectChanges();
+      }
     } catch (err) {
       console.error(err);
       this.toastr.danger(err);
