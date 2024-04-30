@@ -15,7 +15,7 @@ import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import swal from 'sweetalert2';
 import {PagedData, PageInfo, PageParam} from '../../../@core/data/page';
 import {SortDirection, SortType} from '@swimlane/ngx-datatable';
-import {FormControl, FormGroup, Validators} from '@angular/forms';
+import {FormControl, FormGroup, Validators, FormBuilder} from '@angular/forms';
 import {debounceTime, map} from 'rxjs/operators';
 import {Observable} from 'rxjs';
 
@@ -39,8 +39,8 @@ export class AdmissionCandidateAllowGenerateNisComponent implements OnInit, OnCh
   @Input() schoolLocationId = null;
   @Input() batchId = null;
 
-  @Output() close = new EventEmitter();
-  @Output() confirmed = new EventEmitter();
+  @Output() close = new EventEmitter<boolean>();
+  @Output() confirmed = new EventEmitter<boolean>();
 
   search: FormControl = new FormControl(null);
 
@@ -83,6 +83,7 @@ export class AdmissionCandidateAllowGenerateNisComponent implements OnInit, OnCh
     table: false,
     save: false,
     detail: false,
+    page: false,
   };
 
   isPaymentGateway = false;
@@ -96,11 +97,16 @@ export class AdmissionCandidateAllowGenerateNisComponent implements OnInit, OnCh
   sortType = SortType;
   row = null;
 
+  allColumnChecked = false;
+
+  isAllowSubmit = false;
+
   constructor(
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private modal: NgbModal,
+    private formBuilder: FormBuilder,
   ) { }
 
   ngOnInit(): void {
@@ -115,11 +121,14 @@ export class AdmissionCandidateAllowGenerateNisComponent implements OnInit, OnCh
   }
 
   closeModal(): void {
-    this.modal.dismissAll();
     this.close.emit(true);
+    this.modal.dismissAll();
   }
 
   initModal(): void {
+    this.allColumnChecked = false;
+
+    this.isAllowSubmit = false;
     this.modalRef = this.modal.open(this.modalAllowGenerateNis, {
       size: 'xl',
       centered: true,
@@ -151,6 +160,7 @@ export class AdmissionCandidateAllowGenerateNisComponent implements OnInit, OnCh
             this.error = i.message;
             this.toastr.danger(i.message, code.error.error);
           }
+          this.loading.payment = false;
           this.ref.detectChanges();
         }, err => {
           this.toastr.danger(code.error.internal_server_error, code.error.error);
@@ -159,8 +169,84 @@ export class AdmissionCandidateAllowGenerateNisComponent implements OnInit, OnCh
         });
   }
 
-  // checkAll(event){
-  //   console.log(event);
-  // }
+  onCheckAllColumn(event): void {
+    try {
+      this.feeRelations.forEach(i => i.is_checked = event);
+      this.allColumnChecked = event;
+      this.isAllowSubmit = event;
+      this.ref.detectChanges();
+    } catch (err) {
+      console.error(err);
+      this.toastr.danger(err);
+    }
+  }
+
+
+  onCheckColumn(event: any, index: number): void {
+    try {
+      let j = 0;
+      this.feeRelations.forEach(i => {
+        if (j === index) {
+          i.is_checked = event;
+          this.isAllowSubmit = true;
+        }
+        j++;
+      });
+
+      if (!event) {
+        let anyChecked = false;
+        this.feeRelations.forEach(i => {
+          if (i.is_checked) {
+            anyChecked = true;
+          }
+        });
+
+        if (!anyChecked) {
+          this.isAllowSubmit = false;
+        }
+      }
+
+      this.ref.detectChanges();
+    } catch (err) {
+      console.error(err);
+      this.toastr.danger(err);
+    }
+  }
+
+  candidatesAllowGenerateNis(): void {
+    this.loading.page = true;
+    this.ref.detectChanges();
+    swal.fire({
+      icon: 'warning',
+      title: 'Information',
+      text: 'Are you sure to allow this candidates to be generated NIS?',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      allowOutsideClick: false,
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        this
+        .admissionService
+        .candidatesAllowGenerateNIS(
+          this.feeRelations)
+        .subscribe(res => {
+          if (res.status) {
+            this.toastr.success(code.success.data_saved, code.success.success);
+            this.close.emit(true);
+            this.confirmed.emit(true);
+            this.modal.dismissAll();
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.page = false;
+          this.ref.detectChanges();
+        }, err => {
+          this.loading.page = false;
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.ref.detectChanges();
+        });
+      }
+    });
+  }
 
 }
