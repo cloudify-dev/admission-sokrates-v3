@@ -44,7 +44,7 @@ export class AdmissionService {
     return this.apiService.get(this.service, '/v1/batches', params, true, real);
   }
 
-  batchCreate(data: AdmissionBatchModel): Observable<ApiModel<AdmissionBatchModel>> {
+  batchCreate(data: any): Observable<ApiModel<any>> {
     return this.apiService.put(this.service, '/v1/batches', data);
   }
 

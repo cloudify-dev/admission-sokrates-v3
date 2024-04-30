@@ -2722,9 +2722,13 @@
           "registration_batch_name" : "Nama Gelombang Pendaftaran",
           "registration_max_quota" : "Maksimum Kuota Pendaftaran",
           "required_registration_batch_name" : "Nama Gelombang Pendaftaran tidak boleh kosong",
-          "required_registration_quota" : "Isi dengan 0 apabila field ini ingin Anda abaikan",
-          "accepted_max_quota" : "Kuota Maksimum Diterima",
+          "required_registration_quota" : "Mohon isi maksimum kuota pendaftaran!",
+          "accepted_max_quota" : "Maksimum Kuota Diterima",
           "warning_accepted_max_quota" : "Kuota Maksimum Diterima harus diisi dan tidak boleh lebih dari Kuota Pendaftaran",
+          "warning_accepted_max_quota_year_level" : "Kuota Maksimum Diterima per Tingkat Sekolah tidak boleh lebih dari Kuota Maksimum Diterima yang utama",
+          "warning_registration_max_quota_year_level" : "Kuota Maksimum Pendaftaran per Tingkat Sekolah tidak boleh lebih dari Kuota Pendaftaran yang utama",
+          "fill_in_main_registration_quota" : "Mohon isi Maksimum Kuota Pendaftaran untuk mengisi form input ini!",
+          "fill_in_main_accepted_quota" : "Mohon isi Maksimum Kuota Diterima untuk mengisi form input ini!",
           "required_accepted_max_quota" : "Kuota Maksimum Diterima harus diisi",
           "input_registration_batch_name" : "Masukkan Nama Gelombang Pendaftaran",
           "input_registration_max_quota" : "Masukkan Kuota Maksimum Pendaftaran",
@@ -2785,7 +2789,9 @@
           "end_time_validation": "Waktu selesai tidak bisa sebelum waktu mulai",
           "max_register" : "Maks. Kandidat Terdaftar",
           "max_accepted" : "Maks. Kandidat Lulus",
-          "action": "Aksi"
+          "action": "Aksi",
+          "year_level_name": "Tingkat Sekolah",
+          "toggle_all_year_levels": "Termasuk Semua Tingkat Sekolah"
         },
         "edit": {
           "edit_data": "Sunting Data",
