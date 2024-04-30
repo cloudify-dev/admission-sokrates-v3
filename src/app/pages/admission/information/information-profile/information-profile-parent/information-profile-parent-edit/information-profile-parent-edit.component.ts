@@ -1,9 +1,9 @@
-import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef} from '@angular/core';
-import {ActivatedRoute, Router} from '@angular/router';
-import {FormControl, FormGroup, Validators} from '@angular/forms';
-import {NbToastrService} from '@nebular/theme';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { NbToastrService } from '@nebular/theme';
 import { AdmissionService } from '../../../../../../@core/api/admission.service';
-import {code} from '../../../../../../@core/data/code';
+import { code } from '../../../../../../@core/data/code';
 
 @Component({
   selector: 'skr-information-profile-parent-edit',
@@ -12,7 +12,6 @@ import {code} from '../../../../../../@core/data/code';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InformationProfileParentEditComponent implements OnInit {
-
   loading = {
     profile: false,
     save: false,
@@ -27,17 +26,9 @@ export class InformationProfileParentEditComponent implements OnInit {
 
   parentForm: FormGroup;
 
-  educations = [
-    'SMA',
-    'S1',
-  ];
+  educations = ['SMA', 'S1'];
 
-  salaries = [
-    '< Rp. 1.000.000',
-    'Rp. 1.000.000 - Rp. 3.000.000',
-    'Rp. 3.000.000 - Rp. 5.000.000',
-    '> Rp. 5.000.000',
-  ];
+  salaries = ['< Rp. 1.000.000', 'Rp. 1.000.000 - Rp. 3.000.000', 'Rp. 3.000.000 - Rp. 5.000.000', '> Rp. 5.000.000'];
 
   parents = {
     father: null,
@@ -53,7 +44,7 @@ export class InformationProfileParentEditComponent implements OnInit {
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.getParams();
@@ -61,7 +52,7 @@ export class InformationProfileParentEditComponent implements OnInit {
   }
 
   getParams(): void {
-    this.route.params.subscribe(params => {
+    this.route.params.subscribe((params) => {
       const candidateId = +params.candidate_id;
       candidateId ? this.getCandidateDetailById(candidateId) : this.getCandidateDetailByUuid();
     });
@@ -73,27 +64,26 @@ export class InformationProfileParentEditComponent implements OnInit {
     }
 
     this.loading.profile = true;
-    this.subscription.profile =
-      this
-        .admissionService
-        .candidateDetail(candidateId)
-        .subscribe(res => {
-          if (res.status) {
-            this.candidateId = res.data.candidate.candidate_id;
-            this.parents = res.data.parents;
-            this.patchValue();
-          } else {
-            this.error = res.message;
-            this.toastr.danger(this.error, code.error.error);
-          }
-          this.loading.profile = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.error = code.error.internal_server_error;
+    this.subscription.profile = this.admissionService.candidateDetail(candidateId).subscribe(
+      (res) => {
+        if (res.status) {
+          this.candidateId = res.data.candidate.candidate_id;
+          this.parents = res.data.parents;
+          this.patchValue();
+        } else {
+          this.error = res.message;
           this.toastr.danger(this.error, code.error.error);
-          this.loading.profile = false;
-          this.ref.detectChanges();
-        });
+        }
+        this.loading.profile = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.error = code.error.internal_server_error;
+        this.toastr.danger(this.error, code.error.error);
+        this.loading.profile = false;
+        this.ref.detectChanges();
+      },
+    );
   }
 
   getCandidateDetailByUuid(): void {
@@ -102,105 +92,116 @@ export class InformationProfileParentEditComponent implements OnInit {
     }
 
     this.loading.profile = true;
-    this.subscription.profile =
-      this
-        .admissionService
-        .candidateMe()
-        .subscribe(res => {
-          if (res.status) {
-            this.candidateId = res.data.candidate.candidate_id;
-            this.parents = res.data.parents;
-            this.patchValue();
-          } else {
-            this.error = res.message;
-            this.toastr.danger(this.error, code.error.error);
-          }
-          this.loading.profile = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.error = code.error.internal_server_error;
+    this.subscription.profile = this.admissionService.candidateMe().subscribe(
+      (res) => {
+        if (res.status) {
+          this.candidateId = res.data.candidate.candidate_id;
+          this.parents = res.data.parents;
+          this.patchValue();
+        } else {
+          this.error = res.message;
           this.toastr.danger(this.error, code.error.error);
-          this.loading.profile = false;
-          this.ref.detectChanges();
-        });
+        }
+        this.loading.profile = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.error = code.error.internal_server_error;
+        this.toastr.danger(this.error, code.error.error);
+        this.loading.profile = false;
+        this.ref.detectChanges();
+      },
+    );
   }
 
   initParentForm(): void {
     this.parentForm = new FormGroup({
       father: new FormGroup({
-        'email': new FormControl(null, [Validators.required, Validators.email]),
-        'parent_name': new FormControl(null, Validators.required),
-        'religion_id': new FormControl(null, Validators.required),
-        'place_of_birth': new FormControl(null, Validators.required),
-        'date_of_birth': new FormControl(null, Validators.required),
-        'identification_number': new FormControl(null),
-        'nationality_id': new FormControl(109),
-        'passport_number': new FormControl(null),
-        'passport_expiry_date': new FormControl(null),
-        'kitas_number': new FormControl(null),
-        'kitas_expiry_date': new FormControl(null),
-        'education': new FormControl(null),
-        'phone_number': new FormControl(null),
-        'cellular_number': new FormControl(null),
-        'address': new FormControl(null, Validators.required),
-        'neighbourhood_number': new FormControl(null),
-        'hamlet_number': new FormControl(null),
-        'urban_village': new FormControl(null, Validators.required),
-        'sub_district': new FormControl(null, Validators.required),
-        'postal_code': new FormControl(null, Validators.required),
-        'employment_company': new FormControl(null),
-        'job_title': new FormControl(null),
-        'salary_range': new FormControl(null),
+        email: new FormControl(null, [Validators.required, Validators.email]),
+        parent_name: new FormControl(null, Validators.required),
+        religion_id: new FormControl(null, Validators.required),
+        place_of_birth: new FormControl(null, Validators.required),
+        date_of_birth: new FormControl(null, Validators.required),
+        identification_number: new FormControl(null),
+        nationality_id: new FormControl(109),
+        passport_number: new FormControl(null),
+        passport_expiry_date: new FormControl(null),
+        kitas_number: new FormControl(null),
+        kitas_expiry_date: new FormControl(null),
+        education: new FormControl(null),
+        phone_number: new FormControl(null),
+        cellular_number: new FormControl(null),
+        address: new FormControl(null, Validators.required),
+        neighbourhood_number: new FormControl(null),
+        hamlet_number: new FormControl(null),
+        province_id: new FormControl(null),
+        regency_id: new FormControl(null),
+        subdistrict_id: new FormControl(null),
+        village_id: new FormControl(null),
+        urban_village: new FormControl(null, Validators.required),
+        sub_district: new FormControl(null, Validators.required),
+        postal_code: new FormControl(null, Validators.required),
+        employment_company: new FormControl(null),
+        job_title: new FormControl(null),
+        salary_range: new FormControl(null),
       }),
       mother: new FormGroup({
-        'email': new FormControl(null, [Validators.required, Validators.email]),
-        'parent_name': new FormControl(null, Validators.required),
-        'religion_id': new FormControl(null, Validators.required),
-        'place_of_birth': new FormControl(null, Validators.required),
-        'date_of_birth': new FormControl(null, Validators.required),
-        'identification_number': new FormControl(null),
-        'nationality_id': new FormControl(109),
-        'passport_number': new FormControl(null),
-        'passport_expiry_date': new FormControl(null),
-        'kitas_number': new FormControl(null),
-        'kitas_expiry_date': new FormControl(null),
-        'education': new FormControl(null),
-        'phone_number': new FormControl(null),
-        'cellular_number': new FormControl(null),
-        'address': new FormControl(null, Validators.required),
-        'neighbourhood_number': new FormControl(null),
-        'hamlet_number': new FormControl(null),
-        'urban_village': new FormControl(null, Validators.required),
-        'sub_district': new FormControl(null, Validators.required),
-        'postal_code': new FormControl(null, Validators.required),
-        'employment_company': new FormControl(null),
-        'job_title': new FormControl(null),
-        'salary_range': new FormControl(null),
+        email: new FormControl(null, [Validators.required, Validators.email]),
+        parent_name: new FormControl(null, Validators.required),
+        religion_id: new FormControl(null, Validators.required),
+        place_of_birth: new FormControl(null, Validators.required),
+        date_of_birth: new FormControl(null, Validators.required),
+        identification_number: new FormControl(null),
+        nationality_id: new FormControl(109),
+        passport_number: new FormControl(null),
+        passport_expiry_date: new FormControl(null),
+        kitas_number: new FormControl(null),
+        kitas_expiry_date: new FormControl(null),
+        education: new FormControl(null),
+        phone_number: new FormControl(null),
+        cellular_number: new FormControl(null),
+        address: new FormControl(null, Validators.required),
+        neighbourhood_number: new FormControl(null),
+        hamlet_number: new FormControl(null),
+        province_id: new FormControl(null),
+        regency_id: new FormControl(null),
+        subdistrict_id: new FormControl(null),
+        village_id: new FormControl(null),
+        urban_village: new FormControl(null, Validators.required),
+        sub_district: new FormControl(null, Validators.required),
+        postal_code: new FormControl(null, Validators.required),
+        employment_company: new FormControl(null),
+        job_title: new FormControl(null),
+        salary_range: new FormControl(null),
       }),
       guardian: new FormGroup({
-        'email': new FormControl(null, [Validators.email]),
-        'parent_name': new FormControl(null),
-        'religion_id': new FormControl(null),
-        'place_of_birth': new FormControl(null),
-        'date_of_birth': new FormControl(null),
-        'identification_number': new FormControl(null),
-        'nationality_id': new FormControl(109),
-        'passport_number': new FormControl(null),
-        'passport_expiry_date': new FormControl(null),
-        'kitas_number': new FormControl(null),
-        'kitas_expiry_date': new FormControl(null),
-        'education': new FormControl(null),
-        'phone_number': new FormControl(null),
-        'cellular_number': new FormControl(null),
-        'address': new FormControl(null),
-        'neighbourhood_number': new FormControl(null),
-        'hamlet_number': new FormControl(null),
-        'urban_village': new FormControl(null),
-        'sub_district': new FormControl(null),
-        'postal_code': new FormControl(null),
-        'employment_company': new FormControl(null),
-        'job_title': new FormControl(null),
-        'salary_range': new FormControl(null),
+        email: new FormControl(null, [Validators.email]),
+        parent_name: new FormControl(null),
+        religion_id: new FormControl(null),
+        place_of_birth: new FormControl(null),
+        date_of_birth: new FormControl(null),
+        identification_number: new FormControl(null),
+        nationality_id: new FormControl(109),
+        passport_number: new FormControl(null),
+        passport_expiry_date: new FormControl(null),
+        kitas_number: new FormControl(null),
+        kitas_expiry_date: new FormControl(null),
+        education: new FormControl(null),
+        phone_number: new FormControl(null),
+        cellular_number: new FormControl(null),
+        address: new FormControl(null),
+        neighbourhood_number: new FormControl(null),
+        hamlet_number: new FormControl(null),
+        province_id: new FormControl(null),
+        regency_id: new FormControl(null),
+        subdistrict_id: new FormControl(null),
+        village_id: new FormControl(null),
+        urban_village: new FormControl(null),
+        sub_district: new FormControl(null),
+        postal_code: new FormControl(null),
+        employment_company: new FormControl(null),
+        job_title: new FormControl(null),
+        salary_range: new FormControl(null),
       }),
     });
   }
@@ -224,6 +225,10 @@ export class InformationProfileParentEditComponent implements OnInit {
         job_title: this.parents.father ? this.parents.father.job_title : null,
         salary_range: this.parents.father ? this.parents.father.salary_range : null,
         hamlet_number: this.parents.father ? this.parents.father.hamlet_number : null,
+        province_id: this.parents.father ? this.parents.father.province_id : null,
+        regency_id: this.parents.father ? this.parents.father.regency_id : null,
+        subdistrict_id: this.parents.father ? this.parents.father.subdistrict_id : null,
+        village_id: this.parents.father ? this.parents.father.village_id : null,
         cellular_number: this.parents.father ? this.parents.father.cellular_number : null,
         neighbourhood_number: this.parents.father ? this.parents.father.neighbourhood_number : null,
         kitas_expiry_date: this.parents.father ? new Date(this.parents.father.kitas_expiry_date) : null,
@@ -251,6 +256,10 @@ export class InformationProfileParentEditComponent implements OnInit {
         job_title: this.parents.mother ? this.parents.mother.job_title : null,
         salary_range: this.parents.mother ? this.parents.mother.salary_range : null,
         hamlet_number: this.parents.mother ? this.parents.mother.hamlet_number : null,
+        province_id: this.parents.mother ? this.parents.mother.province_id : null,
+        regency_id: this.parents.mother ? this.parents.mother.regency_id : null,
+        subdistrict_id: this.parents.mother ? this.parents.mother.subdistrict_id : null,
+        village_id: this.parents.mother ? this.parents.mother.village_id : null,
         cellular_number: this.parents.mother ? this.parents.mother.cellular_number : null,
         neighbourhood_number: this.parents.mother ? this.parents.mother.neighbourhood_number : null,
         kitas_expiry_date: this.parents.mother ? new Date(this.parents.mother.kitas_expiry_date) : null,
@@ -278,6 +287,10 @@ export class InformationProfileParentEditComponent implements OnInit {
         job_title: this.parents.guardian ? this.parents.guardian.job_title : null,
         salary_range: this.parents.guardian ? this.parents.guardian.salary_range : null,
         hamlet_number: this.parents.guardian ? this.parents.guardian.hamlet_number : null,
+        province_id: this.parents.guardian ? this.parents.guardian.province_id : null,
+        regency_id: this.parents.guardian ? this.parents.guardian.regency_id : null,
+        subdistrict_id: this.parents.guardian ? this.parents.guardian.subdistrict_id : null,
+        village_id: this.parents.guardian ? this.parents.guardian.village_id : null,
         cellular_number: this.parents.guardian ? this.parents.guardian.cellular_number : null,
         neighbourhood_number: this.parents.guardian ? this.parents.guardian.neighbourhood_number : null,
         kitas_expiry_date: this.parents.guardian ? new Date(this.parents.guardian.kitas_expiry_date) : null,
@@ -290,7 +303,7 @@ export class InformationProfileParentEditComponent implements OnInit {
   }
 
   onCancel(): void {
-    this.router.navigate(['../../profile'], {relativeTo: this.route});
+    this.router.navigate(['../../profile'], { relativeTo: this.route });
   }
 
   onSubmit(): void {
@@ -298,11 +311,10 @@ export class InformationProfileParentEditComponent implements OnInit {
       this.subscription.save.unsubscribe();
     }
     this.loading.save = true;
-    this.subscription.save =
-      this
-        .admissionService
-        .candidateParentUpdate(this.candidateId, this.parentForm.value)
-        .subscribe(res => {
+    this.subscription.save = this.admissionService
+      .candidateParentUpdate(this.candidateId, this.parentForm.value)
+      .subscribe(
+        (res) => {
           if (res.status) {
             this.toastr.success(code.success.data_updated, code.success.success);
             this.onCancel();
@@ -311,19 +323,54 @@ export class InformationProfileParentEditComponent implements OnInit {
           }
           this.loading.save = false;
           this.ref.detectChanges();
-        }, err => {
+        },
+        (err) => {
           this.toastr.danger(code.error.internal_server_error, code.error.error);
           this.loading.save = false;
           this.ref.detectChanges();
-        });
+        },
+      );
   }
 
   onChangeReligion(item, tag: string): void {
-    this.parentForm.get(tag).get('religion_id').setValue(item ? +item.religion_id : null);
+    this.parentForm
+      .get(tag)
+      .get('religion_id')
+      .setValue(item ? +item.religion_id : null);
   }
 
   onChangeNationality(item, tag: string): void {
-    this.parentForm.get(tag).get('nationality_id').setValue(item ? +item.nationality_id : null);
+    this.parentForm
+      .get(tag)
+      .get('nationality_id')
+      .setValue(item ? +item.nationality_id : null);
   }
 
+  onChangeProvince(item: any, parentType: string): void {
+    this.parentForm
+        .get(parentType)
+        .get('province_id')
+        .setValue(item ? +item.province_id : null);
+  }
+
+  onChangeRegency(item: any, parentType: string): void {
+    this.parentForm
+        .get(parentType)
+        .get('regency_id')
+        .setValue(item ? +item.regency_id : null);
+  }
+
+  onChangeSubdistrict(item: any, parentType: string): void {
+    this.parentForm
+        .get(parentType)
+        .get('subdistrict_id')
+        .setValue(item ? +item.subdistrict_id : null);
+  }
+
+  onChangeVillage(item: any, parentType: string): void {
+    this.parentForm
+        .get(parentType)
+        .get('village_id')
+        .setValue(item ? +item.village_id : null);
+  }
 }

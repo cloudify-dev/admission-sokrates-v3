@@ -7,6 +7,7 @@ import { CountryModel } from '../data/country';
 import { NationalityModel } from '../data/nationality';
 import { ProvinceModel } from '../data/province';
 import { BloodTypesModule } from '../../@theme/components/select-options/blood-types/blood-types.module';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 @Injectable({
   providedIn: 'root',
@@ -18,6 +19,7 @@ export class GeneralService {
 
   constructor(
     private apiService: ApiService,
+    private http: HttpClient,
   ) {
   }
 
@@ -29,8 +31,20 @@ export class GeneralService {
     return this.apiService.get(this.service, this.urlTenantHostnameV1 + '/country-list', params);
   }
 
-  getProvinces(params: any = null): Observable<ApiModel<ProvinceModel[]>> {
-    return this.apiService.get(this.service, this.urlTenantHostnameV1 + '/province-list', params);
+  getProvinces(): Observable<ApiModel<ProvinceModel[]>> {
+    return this.apiService.get(this.service, this.urlTenantHostnameV1 + '/province-list');
+  }
+
+  getRegencies(provinceId: number): Observable<ApiModel<any[]>> {
+    return this.apiService.get(this.service, this.urlTenantHostnameV1 + `/regency-list/${provinceId}`);
+  }
+
+  getSubdistricts(regencyId: number): Observable<ApiModel<any[]>> {
+    return this.apiService.get(this.service, this.urlTenantHostnameV1 + `/subdistrict-list/${regencyId}`);
+  }
+
+  getVillages(subdistrictId: number): Observable<ApiModel<any[]>> {
+    return this.apiService.get(this.service, this.urlTenantHostnameV1 + `/village-list/${subdistrictId}`);
   }
 
   getNationalities(params: any = null): Observable<ApiModel<NationalityModel[]>> {

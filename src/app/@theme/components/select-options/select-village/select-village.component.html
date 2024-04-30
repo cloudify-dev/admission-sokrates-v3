@@ -1,0 +1,15 @@
+<ng-select
+  #selectVillage
+  [items]="items"
+  [loading]="loading"
+  placeholder="Select Village"
+  [multiple]="multiple"
+  [(ngModel)]="selectedItem"
+  (change)="onChangeSelected()"
+  [disabled]="isDisabled"
+  bindLabel="village_name"
+>
+  <ng-template let-item="item" ng-option-tmp>
+    {{ item.village_name || 'Unnamed value' }}
+  </ng-template>
+</ng-select>

@@ -1,12 +1,5 @@
-import {
-  Component,
-  OnInit,
-  ChangeDetectionStrategy,
-  Output,
-  EventEmitter,
-  Input,
-} from '@angular/core';
-import {FormControl, FormGroup, Validators} from '@angular/forms';
+import { Component, OnInit, ChangeDetectionStrategy, Output, EventEmitter, Input } from '@angular/core';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import * as moment from 'moment';
 
 @Component({
@@ -16,9 +9,8 @@ import * as moment from 'moment';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MotherParentFormComponent implements OnInit {
-
   @Input()
-  primaryContact: any =  null;
+  primaryContact: any = null;
 
   @Output()
   onNext = new EventEmitter();
@@ -27,36 +19,36 @@ export class MotherParentFormComponent implements OnInit {
   onPrev = new EventEmitter();
 
   salaryRanges = [
-    {salary_range: '< Rp 1.000.000'},
-    {salary_range: 'Rp 1.000.000 - Rp. 3.000.000'},
-    {salary_range: 'Rp 3.000.000 - Rp. 5.000.000'},
-    {salary_range: '> Rp. 5.000.000'},
+    { salary_range: '< Rp 1.000.000' },
+    { salary_range: 'Rp 1.000.000 - Rp. 3.000.000' },
+    { salary_range: 'Rp 3.000.000 - Rp. 5.000.000' },
+    { salary_range: '> Rp. 5.000.000' },
   ];
 
   educations = [
-    {education: 'None'},
-    {education: 'SD'},
-    {education: 'SMP'},
-    {education: 'SMA'},
-    {education: 'D3'},
-    {education: 'D4/S1'},
-    {education: 'S2'},
-    {education: 'S3'},
+    { education: 'None' },
+    { education: 'SD' },
+    { education: 'SMP' },
+    { education: 'SMA' },
+    { education: 'D3' },
+    { education: 'D4/S1' },
+    { education: 'S2' },
+    { education: 'S3' },
   ];
 
   loading = {
-    page : false,
+    page: false,
   };
 
   saving = {
-    page : false,
+    page: false,
   };
 
   motherForm: FormGroup;
   error = null;
   skipForm = false;
 
-  constructor() { }
+  constructor() {}
 
   ngOnInit(): void {
     this.initForm(this.primaryContact);
@@ -65,8 +57,11 @@ export class MotherParentFormComponent implements OnInit {
   initForm(isPrimary: any = null) {
     if (isPrimary === 'Mother') {
       this.motherForm = new FormGroup({
-        parent_name: new FormControl( null, Validators.required),
-        cellular_number: new FormControl(null, [Validators.required, Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/)]),
+        parent_name: new FormControl(null, Validators.required),
+        cellular_number: new FormControl(null, [
+          Validators.required,
+          Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/),
+        ]),
         address: new FormControl(null, Validators.required),
         religion_id: new FormControl(null),
         place_of_birth: new FormControl(null),
@@ -78,9 +73,15 @@ export class MotherParentFormComponent implements OnInit {
         kitas_number: new FormControl(null),
         kitas_expiry_date: new FormControl(null),
         education: new FormControl(null),
-        phone_number: new FormControl(null, [Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/)]),
+        phone_number: new FormControl(null, [
+          Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/),
+        ]),
         neighbourhood_number: new FormControl(null),
         hamlet_number: new FormControl(null),
+        province_id: new FormControl(null),
+        regency_id: new FormControl(null),
+        subdistrict_id: new FormControl(null),
+        village_id: new FormControl(null),
         urban_village: new FormControl(null),
         sub_district: new FormControl(null),
         postal_code: new FormControl(null),
@@ -92,7 +93,7 @@ export class MotherParentFormComponent implements OnInit {
       });
     } else {
       this.motherForm = new FormGroup({
-        parent_name: new FormControl( null),
+        parent_name: new FormControl(null),
         cellular_number: new FormControl(null, [Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/)]),
         address: new FormControl(null),
         religion_id: new FormControl(null),
@@ -105,9 +106,15 @@ export class MotherParentFormComponent implements OnInit {
         kitas_number: new FormControl(null),
         kitas_expiry_date: new FormControl(null),
         education: new FormControl(null),
-        phone_number: new FormControl(null, [Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/)]),
+        phone_number: new FormControl(null, [
+          Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/),
+        ]),
         neighbourhood_number: new FormControl(null),
         hamlet_number: new FormControl(null),
+        province_id: new FormControl(null),
+        regency_id: new FormControl(null),
+        subdistrict_id: new FormControl(null),
+        village_id: new FormControl(null),
         urban_village: new FormControl(null),
         sub_district: new FormControl(null),
         postal_code: new FormControl(null),
@@ -120,20 +127,35 @@ export class MotherParentFormComponent implements OnInit {
     }
   }
 
+  onChangeProvince(item: any): void {
+    this.motherForm.controls['province_id'].setValue(item ? +item.province_id : null);
+  }
+
+  onChangeRegency(item: any): void {
+    this.motherForm.controls['regency_id'].setValue(item ? +item.regency_id : null);
+  }
+
+  onChangeSubdistrict(item: any): void {
+    this.motherForm.controls['subdistrict_id'].setValue(item ? +item.subdistrict_id : null);
+  }
+
+  onChangeVillage(item: any): void {
+    this.motherForm.controls['village_id'].setValue(item ? +item.village_id : null);
+  }
 
   onChangeNationality(item): void {
     this.motherForm.controls['nationality_id'].setValue(item ? +item.nationality_id : null);
   }
 
   onChangeReligion(item): void {
-    this.motherForm.controls['religion_id'].setValue(item ? +item.religion_id :  null);
+    this.motherForm.controls['religion_id'].setValue(item ? +item.religion_id : null);
   }
 
   checkSkipForm(checked: boolean): void {
     this.skipForm = checked;
   }
 
-  onCheckDateChange( tag, item): void {
+  onCheckDateChange(tag, item): void {
     if (tag === 'date-of-birth') {
       this.motherForm.controls['date_of_birth'].markAsTouched();
       this.motherForm.controls['date_of_birth'].setValue(moment(new Date(item)));
