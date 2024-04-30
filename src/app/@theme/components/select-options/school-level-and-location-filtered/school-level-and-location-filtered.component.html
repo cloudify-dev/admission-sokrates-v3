@@ -1,18 +1,23 @@
-<ng-select (change)="onChangeSelected($event)"
-           (open)="onOpen()"
-           [(ngModel)]="selectedItem"
-           [disabled]="isDisabled || isEdit"
-           [items]="items"
-           [loading]="loading"
-           [multiple]="multiple"
-           [selectableGroup]="false"
-           bindLabel="school_short_name"
-           [groupBy]="groupBy"
-           placeholder="{{(all ? 'other.school_setting_academic.form.all' : 'other.school_setting_academic.form.select') | translate}} {{ placeholder | translate }}">
+<ng-select
+  #selectSchoolLevelAndLocationFiltered
+  (change)="onChangeSelected()"
+  (open)="onOpen()"
+  [(ngModel)]="selectedItem"
+  [disabled]="isDisabled || isEdit"
+  [items]="items"
+  [loading]="loading"
+  [multiple]="multiple"
+  [selectableGroup]="false"
+  bindLabel="school_short_name"
+  [groupBy]="groupBy"
+  placeholder="{{
+    (all ? 'other.school_setting_academic.form.all' : 'other.school_setting_academic.form.select') | translate
+  }} {{ placeholder | translate }}"
+>
   <ng-template let-item="item" ng-optgroup-tmp>
-    {{item.school_name || 'Unnamed group'}}
+    {{ item.school_name || 'Unnamed group' }}
   </ng-template>
   <ng-template let-item="item" ng-option-tmp>
-    {{item.school_short_name || 'Unnamed value'}}
+    {{ item.school_short_name || 'Unnamed value' }}
   </ng-template>
 </ng-select>

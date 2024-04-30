@@ -1,13 +1,17 @@
-<ng-select (change)="onChangeSelected($event)"
-           [(ngModel)]="selectedItem"
-           [disabled]="isDisabled || isEdit"
-           [items]="items"
-           [loading]="loading"
-           bindLabel="academic_year_val"
-           [multiple]="multiple"
-           bindValue="academic_year_id"
-           placeholder="{{(all ? 'main.all' : 'main.select') | translate}} {{ 'menu.setting_school_fee.academic_year' | translate }}">
+<ng-select
+  #selectAcademicYear
+  (change)="onChangeSelected()"
+  [(ngModel)]="selectedItem"
+  [disabled]="isDisabled || isEdit"
+  [items]="items"
+  [loading]="loading"
+  bindLabel="academic_year_val"
+  [multiple]="multiple"
+  placeholder="{{ (all ? 'main.all' : 'main.select') | translate }} {{
+    'menu.setting_school_fee.academic_year' | translate
+  }}"
+>
   <ng-template let-item="item" ng-optgroup-tmp>
-    {{item.academic_year || 'Unnamed group'}}
+    {{ item.academic_year || 'Unnamed group' }}
   </ng-template>
 </ng-select>
