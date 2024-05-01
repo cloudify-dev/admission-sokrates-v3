@@ -2718,6 +2718,17 @@
       }
     },
     "menu_admission" : {
+      "agreement" : {
+        "list" : {
+          "title" : "Document Title",
+          "status" : "Status",
+          "created_at" : "Created Time",
+          "created_by" : "Created By",
+          "updated_at" : "Last Updated Time",
+          "updated_by" : "Last Updated By",
+          "action" : "Action"
+        }
+      },
       "batch" : {
         "list" : {
           "batch" : "Batch",

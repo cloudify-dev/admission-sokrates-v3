@@ -2680,6 +2680,17 @@
       }
     },
     "menu_admission" : {
+      "agreement" : {
+        "list" : {
+          "title" : "Judul Dokumen",
+          "status" : "Status",
+          "created_at" : "Waktu Dibuat",
+          "created_by" : "Dibuat Oleh",
+          "updated_at" : "Waktu Terakhir Diubah",
+          "updated_by" : "Terakhir Diubah Oleh",
+          "action" : "Action"
+        }
+      },
       "batch" : {
         "list" : {
           "batch" : "Gelombang",
