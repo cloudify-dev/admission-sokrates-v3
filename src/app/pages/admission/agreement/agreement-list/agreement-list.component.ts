@@ -94,31 +94,45 @@ export class AgreementListComponent implements OnInit {
     // this.initBatchForm();
   }
 
-  initParamForm(): void {
+  initParamForm() {
     this.paramForm = new FormGroup({
-      'academic_year_val': new FormControl(null),
-      'school_location_id': new FormControl(null),
-      'school_level_id': new FormControl(null),
+      academic_year: new FormControl(null),
+      school_level_id: new FormControl(null),
+      school_level_name: new FormControl(null),
+      school_location_id: new FormControl(null),
+      school_location_name: new FormControl(null),
+      batch_id: new FormControl(null),
+      batch_name: new FormControl(null),
     });
   }
 
-  onChangeAcademicYear(item) {
-    this.paramForm.controls['academic_year_val'].markAsTouched();
-    this.paramForm.controls['academic_year_val'].setValue(item ? item.academic_year_val : null);
+  onChangeAcademicYear(item): void {
+    this.paramForm.controls['academic_year'].setValue(item ? item.academic_year_val : null);
 
-    this.paramForm.controls['school_level_id'].setValue(null);
     this.paramForm.controls['school_location_id'].setValue(null);
-
-    // this.setPage(null, true);
+    this.paramForm.controls['school_location_name'].setValue(null);
+    this.paramForm.controls['school_level_id'].setValue(null);
+    this.paramForm.controls['school_level_name'].setValue(null);
+    this.paramForm.controls['batch_id'].setValue(null);
+    this.paramForm.controls['batch_name'].setValue(null);
   }
+
   onChangeSchoolLevelAndLocation(item) {
     this.paramForm.controls['school_location_id'].markAsTouched();
     this.paramForm.controls['school_location_id'].setValue(item ? item.school_location_id : null);
+    this.paramForm.controls['school_location_name'].setValue(item ? item.school_location_name : null);
 
     this.paramForm.controls['school_level_id'].markAsTouched();
     this.paramForm.controls['school_level_id'].setValue(item ? item.school_level_id : null);
+    this.paramForm.controls['school_level_name'].setValue(item ? item.school_level_name : null);
 
-    // this.setPage(null, true);
+    this.paramForm.controls['batch_id'].setValue(null);
+    this.paramForm.controls['batch_name'].setValue(null);
+  }
+
+  onChangeBatch(item): void {
+    this.paramForm.controls['batch_id'].setValue(item ? item.batch_id : null);
+    this.paramForm.controls['batch_name'].setValue(item ? item.batch_name : null);
   }
 
 }
