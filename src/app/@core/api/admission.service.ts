@@ -16,6 +16,7 @@ import { ReligionModel } from '../data/religion';
 import { CountryModel } from '../data/country';
 import { NationalityModel } from '../data/nationality';
 import { ProvinceModel } from '../data/province';
+import { AdmissionAgreementModel } from '../data/admission-agreement';
 
 @Injectable({
   providedIn: 'root',
@@ -500,5 +501,14 @@ export class AdmissionService {
   // Admin Service
   menuList(): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, '/v1/admin/menu');
+  }
+
+
+  // AGREEMENT
+
+  // agreement list
+
+  agreementList(params: any, real: boolean = false): Observable<ApiModel<AdmissionAgreementModel[]>> {
+    return this.apiService.get(this.service, '/v1/agreements', params, true, real);
   }
 }
