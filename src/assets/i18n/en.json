@@ -2726,7 +2726,10 @@
           "created_by" : "Created By",
           "updated_at" : "Last Updated Time",
           "updated_by" : "Last Updated By",
-          "action" : "Action"
+          "action" : "Action",
+          "detail" : "Detail",
+          "edit" : "Edit",
+          "delete" : "Delete"
         }
       },
       "batch" : {

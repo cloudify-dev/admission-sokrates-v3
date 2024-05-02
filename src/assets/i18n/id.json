@@ -2688,7 +2688,10 @@
           "created_by" : "Dibuat Oleh",
           "updated_at" : "Waktu Terakhir Diubah",
           "updated_by" : "Terakhir Diubah Oleh",
-          "action" : "Action"
+          "action" : "Action",
+          "detail" : "Detail",
+          "edit" : "Ubah",
+          "delete" : "Hapus"
         }
       },
       "batch" : {
