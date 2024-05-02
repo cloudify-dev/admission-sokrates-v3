@@ -34,15 +34,15 @@ import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 })
 export class AgreementListComponent implements OnInit {
 
-  @ViewChild('modalViewBatchDetail') modalViewBatchDetail: any;
-  @ViewChild('tableBatchList') table: any;
+  @ViewChild('modalViewAgreementDetail') modalViewAgreementDetail: any;
+  @ViewChild('tableAgreementList') table: any;
 
   pageParam = new PageParam({
     sorts: [
-      {prop: 'school_location_name', dir: SortDirection.asc},
-      {prop: 'batch_name', dir: SortDirection.asc},
-      {prop: 'start_datetime', dir: SortDirection.asc},
-      {prop: 'end_datetime', dir: SortDirection.asc},
+      {prop: 'agreement_title', dir: SortDirection.asc},
+      {prop: 'agreement_active_status', dir: SortDirection.asc},
+      {prop: 'created_at', dir: SortDirection.asc},
+      {prop: 'created_by', dir: SortDirection.asc},
     ],
   });
 
@@ -75,7 +75,7 @@ export class AgreementListComponent implements OnInit {
   search: FormControl = new FormControl(null);
   searchSubscription: Subscription;
   paramForm: FormGroup;
-  batchForm: FormGroup;
+  agreementForm: FormGroup;
   modalRef;
   participants: Array<any>;
 
@@ -91,7 +91,7 @@ export class AgreementListComponent implements OnInit {
 
   ngOnInit(): void {
     this.initParamForm();
-    // this.initBatchForm();
+    this.initAgreementForm();
   }
 
   initParamForm() {
@@ -103,6 +103,18 @@ export class AgreementListComponent implements OnInit {
       school_location_name: new FormControl(null),
       batch_id: new FormControl(null),
       batch_name: new FormControl(null),
+    });
+  }
+
+  initAgreementForm() {
+    this.agreementForm = new FormGroup({
+      batch_id: new FormControl(null),
+      academic_year: new FormControl(null),
+      school_location_id: new FormControl(null),
+      school_location_name: new FormControl(null),
+      agreement_title: new FormControl(null),
+      agreement_status: new FormControl(null),
+      agreement_content: new FormControl(null),
     });
   }
 
@@ -128,11 +140,125 @@ export class AgreementListComponent implements OnInit {
 
     this.paramForm.controls['batch_id'].setValue(null);
     this.paramForm.controls['batch_name'].setValue(null);
+
+    this.setPage(null, true);
   }
 
   onChangeBatch(item): void {
     this.paramForm.controls['batch_id'].setValue(item ? item.batch_id : null);
     this.paramForm.controls['batch_name'].setValue(item ? item.batch_name : null);
+
+    this.setPage(null, true);
+  }
+
+  getAgreements(): Observable<PagedData<AdmissionAgreementModel>> {
+    try {
+      return this.admissionService.agreementList({
+        ...PageParam.encode(this.pageParam),
+        search: this.search.value,
+        academic_year: this.paramForm.value.academic_year_val || null,
+        school_level_id: this.paramForm.value.school_level_id || null,
+        school_location_id: this.paramForm.value.school_location_id || null,
+      })
+        .pipe(
+          map(i => {
+            if (i.status) {
+              return {
+                data: i.data,
+                page: {
+                  offset: i.meta.page.offset,
+                  size: i.meta.page.size,
+                  page_number: i.meta.page.page_number,
+                  total_elements: i.meta.page.total_elements,
+                },
+              };
+            } else {
+              this.error = i.message;
+              this.toastr.danger(i.message, code.error.error);
+            }
+          }),
+        );
+    } catch (err) {
+      this.toastr.danger(code.error.internal_server_error, code.error.error);
+    }
+  }
+
+  setPage(pageInfo: PageInfo = null, reset: boolean = false) {
+
+    if (reset) {
+      // reset Page
+      pageInfo = this.pageParam.resetPage(this.table.pageSize);
+      this.rows = [];
+      this.cache = {};
+    }
+
+    // current page number is determined by last call to setPage
+    this.pageParam.fromPageInfo(pageInfo);
+
+    // don't load same data twice
+    if (this.cache[this.pageParam.page_number]) {
+      return;
+    }
+    this.cache[this.pageParam.page_number] = true;
+
+    // counter of pages loading
+    this.loading.page = true;
+    this.ref.detectChanges();
+
+    if (this.subscription.list) {
+      this.subscription.list.unsubscribe();
+    }
+
+    this.subscription.list = this.getAgreements()
+      .subscribe(pagedData => {
+        if (!pagedData) {
+          this.loading.page = false;
+          this.ref.detectChanges();
+          return;
+        }
+
+        // update total count
+        this.pageParam.total_elements = pagedData.page.total_elements;
+
+
+        // create array to store data if missing
+        if (!this.rows || this.rows.length === 0) {
+          // length should be total count
+          this.rows = new Array<AdmissionAgreementModel>(pagedData.page.total_elements || 0);
+        }
+
+        // calc starting index
+        const start = pagedData.page.offset - pagedData.page.size;
+        // add new items in correct position
+        const rows = [...this.rows];
+        // Insert new rows into correct position
+        rows.splice(start, pagedData.page.size, ...pagedData.data);
+        // Set rows to our new rows for display
+        this.rows = rows;
+
+        this.loading.page = false;
+
+        // detect changes
+        this.ref.detectChanges();
+      }, error => {
+        this.loading.page = false;
+        // detect changes
+        this.ref.detectChanges();
+      });
+  }
+
+  setPageSort($event) {
+    if (!$event) {
+      return;
+    }
+    // set sorting
+    this.pageParam.sorts = $event.sorts;
+    // get data & reset page
+    this.setPage(null, true);
+  }
+
+  toggleExpandRow(row) {
+    this.table.rowDetail.toggleExpandRow(row);
   }
 
 }
