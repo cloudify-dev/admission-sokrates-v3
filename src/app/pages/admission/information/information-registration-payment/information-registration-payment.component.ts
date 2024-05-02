@@ -15,6 +15,7 @@ import { AdmissionService } from '../../../../@core/api/admission.service';
 import { code } from '../../../../@core/data/code';
 import { DomSanitizer } from '@angular/platform-browser';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import swal from 'sweetalert2';
 
 @Component({
   selector: 'skr-information-registration-payment',
@@ -141,7 +142,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
         });
   }
 
-  processNextStep(): void {
+  async processNextStep(): Promise<void> {
     this.candidateId = this.candidate.candidate.candidate_id;
     const currentStep = this.candidate.steps.findIndex(i => i.step_name === 'Registration Payment');
     if (this.candidate.steps[currentStep] !== undefined && this.candidate.steps[currentStep].disable) {
@@ -378,6 +379,24 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     });
   }
 
+  async getCandidateProfile(): Promise<void> {
+    this
+        .admissionService
+        .candidateDetail(this.candidateId)
+        .subscribe(res => {
+          if (res.status) {
+            this.candidate = res.data;
+            this.currentStatus = this.candidate.status.current_status;
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.ref.detectChanges();
+        }, err => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.ref.detectChanges();
+        });
+  }
+
   paymentGatewayPay(integration: any) {
     this.isPayLoading = true;
     this
@@ -390,9 +409,25 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
         })
         .subscribe(async res => {
           if (res.status) {
-            this.toastr.success('Waiting for Payment');
-            this.registrationPaymentStatus(res.data);
-            window.open(res.data.pay_url, '_blank');
+            // this.toastr.success('Waiting for Payment');
+            // this.registrationPaymentStatus(res.data);
+            // window.open(res.data.pay_url, '_blank');
+            // this.processNextStep();
+            swal.fire({
+              icon: 'success',
+              title: 'Information',
+              text: 'Waiting for Payment',
+              confirmButtonText: 'OK',
+              allowOutsideClick: false,
+            }).then(async (result2) => {
+              if (result2.isConfirmed) {
+                await this.getCandidateProfile();
+                await this.processNextStep();
+                await this.checkPaymentIntegration();
+                window.open(res.data.pay_url, '_blank');
+              }
+            });
+            this.isPayLoading = false;
           } else {
             this.toastr.danger(res.message, code.error.error);
             this.isPayLoading = false;
@@ -401,6 +436,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
           this.toastr.danger(this.error, code.error.error);
           this.isPayLoading = false;
         });
+        this.ref.detectChanges();
   }
 
   registrationPaymentStatus(data: any) {

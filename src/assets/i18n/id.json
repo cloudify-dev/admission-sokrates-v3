@@ -811,7 +811,8 @@
     "change": "Ubah",
     "today": "Hari Ini",
     "mandatory": "(Wajib Diisi) *",
-    "mandatory_select": "(Wajib Dipilih) *"
+    "mandatory_select": "(Wajib Dipilih) *",
+    "allow_generate_nis": "Ijinkan Generate NIS"
   },
   "other": {
     "menu_progress_report": {
@@ -2896,7 +2897,8 @@
             "payment": "Pembayaran",
             "remaining": "Sisa",
             "due_date": "Batas Terakhir",
-            "total_remaining": "Total Sisa"
+            "total_remaining": "Total Sisa",
+            "allow_generate_nis": "Ijinkan Generate NIS"
           },
           "completed" : {
             "completed" : "Lengkap",

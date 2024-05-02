@@ -181,8 +181,17 @@ export class AdmissionService {
     return this.apiService.get(this.service, `/v1/candidates/${candidateId}/payments`);
   }
 
+  // all candidates
+  candidatesPaymentDetail(params: any, real: boolean = false): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, '/v1/fee-relations/paginated', params, true, real);
+  }
+
   submitFinalPayment(candidateId: number, data: any): Observable<ApiModel<any>> {
     return this.apiService.put(this.service, `/v1/candidates/${candidateId}/payments/final`, data);
+  }
+
+  createFinalPaymentGateway(candidateId: number, data: any): Observable<ApiModel<any>> {
+    return this.apiService.put(this.service, `/v1/candidates/${candidateId}/paymentGateway/createFinalPayment`, data);
   }
 
   candidateFiles(candidateId: number): Observable<ApiModel<any>> {
@@ -221,6 +230,14 @@ export class AdmissionService {
     return this.apiService.get(this.service, `/v1/candidates/${candidateId}/pdf`, null, true, false, {
       responseType: 'blob',
     });
+  }
+
+  candidateAllowGenerateNIS(candidateId: number): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `/v1/candidates/${candidateId}/allowGenerateNis`);
+  }
+
+  candidatesAllowGenerateNIS(candidates: any): Observable<ApiModel<any>> {
+    return this.apiService.patch(this.service, `/v1/candidates/all/allowGenerateNis`, candidates);
   }
 
   /**
