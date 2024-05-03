@@ -2691,7 +2691,12 @@
           "action" : "Action",
           "detail" : "Detail",
           "edit" : "Ubah",
-          "delete" : "Hapus"
+          "delete" : "Hapus",
+          "add_new" : "Tambah Baru"
+        },
+        "add" : {
+          "title" : "Judul Dokumen",
+          "content" : "Isi Dokumen"
         }
       },
       "batch" : {

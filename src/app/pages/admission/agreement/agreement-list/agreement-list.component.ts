@@ -25,6 +25,7 @@ import {
   PERMISSION_ADMISSION_AGREEMENT_VIEW,
 } from '../../../../@core/data/permissions';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import {CkeditorService} from '../../../../@core/utils/ckeditor.service';
 
 @Component({
   selector: 'skr-agreement-list',
@@ -35,6 +36,7 @@ import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 export class AgreementListComponent implements OnInit {
 
   @ViewChild('modalViewAgreementDetail') modalViewAgreementDetail: any;
+  @ViewChild('modalAddNewAgreement') modalAddNewAgreement: any;
   @ViewChild('tableAgreementList') table: any;
 
   pageParam = new PageParam({
@@ -48,6 +50,7 @@ export class AgreementListComponent implements OnInit {
 
   loading = {
     view: false,
+    submit: false,
     delete: {},
     page: false,
     buttonStatus: {},
@@ -76,6 +79,7 @@ export class AgreementListComponent implements OnInit {
   searchSubscription: Subscription;
   paramForm: FormGroup;
   agreementForm: FormGroup;
+  addNewAgreementForm: FormGroup;
   modalRef;
   participants: Array<any>;
 
@@ -87,11 +91,13 @@ export class AgreementListComponent implements OnInit {
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
+    public ckeditorService: CkeditorService,
   ) { }
 
   ngOnInit(): void {
     this.initParamForm();
     this.initAgreementForm();
+    this.initAddNewForm();
   }
 
   initParamForm() {
@@ -103,6 +109,13 @@ export class AgreementListComponent implements OnInit {
       school_location_name: new FormControl(null),
       batch_id: new FormControl(null),
       batch_name: new FormControl(null),
+    });
+  }
+
+  initAddNewForm() {
+    this.addNewAgreementForm = new FormGroup({
+      title: new FormControl(null),
+      agreement_content: new FormControl(null),
     });
   }
 
@@ -308,6 +321,13 @@ export class AgreementListComponent implements OnInit {
       console.error(err);
       this.toastr.danger(code.error.internal_server_error, code.error.error);
     }
+  }
+
+  onClickAddAgreement(): void {
+    this.addNewAgreementForm.reset();
+    this.modalRef = this.modal.open(this.modalAddNewAgreement, {
+      size: 'xl',
+    });
   }
 
 }

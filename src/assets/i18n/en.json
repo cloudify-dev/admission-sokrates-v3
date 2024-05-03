@@ -2729,7 +2729,12 @@
           "action" : "Action",
           "detail" : "Detail",
           "edit" : "Edit",
-          "delete" : "Delete"
+          "delete" : "Delete",
+          "add_new" : "Add New"
+        },
+        "add" : {
+          "title" : "Document Title",
+          "content": "Document Content"
         }
       },
       "batch" : {
