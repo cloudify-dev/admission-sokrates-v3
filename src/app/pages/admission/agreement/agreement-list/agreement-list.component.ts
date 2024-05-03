@@ -261,4 +261,53 @@ export class AgreementListComponent implements OnInit {
     this.table.rowDetail.toggleExpandRow(row);
   }
 
+  onClickDelete(id: number): void {
+    try {
+      this.loading.delete = true;
+      this.ref.detectChanges();
+      Swal.fire({
+        title: 'Confirmation',
+        text: 'Are you sure want to delete this data ?',
+        icon: 'warning',
+        showCancelButton: true,
+        showCloseButton: false,
+        cancelButtonColor: '#cc8800',
+        confirmButtonColor: '#3085d6',
+        cancelButtonText: 'Cancel',
+        confirmButtonText: 'OK',
+        allowOutsideClick: false,
+      }).then(res => {
+        if (res.isConfirmed) {
+          this.admissionService.deleteAgreementById(id)
+          .subscribe(response => {
+            if (response.status) {
+              Swal.fire({
+                title: 'Information!',
+                text: 'Data deleted successfully',
+                icon: 'success',
+                confirmButtonColor: '#3085d6',
+                confirmButtonText: 'OK',
+                allowOutsideClick: false,
+              }).then(res2 => {
+                if (res2.isConfirmed) {
+                  this.setPage(null, true);
+                }
+              });
+            } else {
+              this.loading.delete = false;
+              this.toastr.danger(response.message, code.error.error);
+            }
+            this.ref.detectChanges();
+          }, err => {
+            this.toastr.danger(code.error.internal_server_error, code.error.error);
+            this.ref.detectChanges();
+          });
+        }
+      });
+    } catch (err) {
+      console.error(err);
+      this.toastr.danger(code.error.internal_server_error, code.error.error);
+    }
+  }
+
 }
