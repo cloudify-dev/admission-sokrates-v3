@@ -5,7 +5,9 @@ export interface AdmissionAgreementModel {
     agreement_content?: Text;
     agreement_active_status?: string;
     created_by?: string;
+    created_by_name?: string;
     updated_by?: string;
+    updated_by_name?: string;
     deleted_by?: string;
     created_at?: string;
     updated_at?: string;

@@ -540,4 +540,8 @@ export class AdmissionService {
   agreementList(params: any, real: boolean = false): Observable<ApiModel<AdmissionAgreementModel[]>> {
     return this.apiService.get(this.service, '/v1/agreements', params, true, real);
   }
+
+  deleteAgreementById(id: number): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, `/v1/agreements/${id}/delete`);
+  }
 }
