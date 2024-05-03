@@ -1,5 +1,6 @@
 {
   "lang": "Indonesia",
+  "PAY": "Bayar",
   "menu": {
     "trigger": "Trigger",
     "survey": "Survei",
@@ -810,7 +811,8 @@
     "change": "Ubah",
     "today": "Hari Ini",
     "mandatory": "(Wajib Diisi) *",
-    "mandatory_select": "(Wajib Dipilih) *"
+    "mandatory_select": "(Wajib Dipilih) *",
+    "allow_generate_nis": "Ijinkan Generate NIS"
   },
   "other": {
     "menu_progress_report": {
@@ -2853,6 +2855,7 @@
             "payment_notes": "Catatan Pembayaran",
             "payment_slip": "Slip Pembayaran",
             "payment_status": "Status Pembayaran",
+            "waiting_payment": "Menunggu Konfirmasi Melalui Kanal Pembayaran",
             "unpaid": "Belum Dibayar",
             "paid": "Sudah Dibayar",
             "waiting_for_verification": "Menunggu Verifikasi",
@@ -2901,7 +2904,8 @@
             "payment": "Pembayaran",
             "remaining": "Sisa",
             "due_date": "Batas Terakhir",
-            "total_remaining": "Total Sisa"
+            "total_remaining": "Total Sisa",
+            "allow_generate_nis": "Ijinkan Generate NIS"
           },
           "completed" : {
             "completed" : "Lengkap",
