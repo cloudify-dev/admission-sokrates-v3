@@ -499,25 +499,30 @@ export class LoginComponent implements OnInit, OnDestroy {
   // }
 
   onChangeStudentBatch(index: number, item: any) {
-    if (item.batch_full === true) {
-      swal.fire({
-        title: 'Batch is Full',
-        text: 'Please Select Another Batch',
-        icon: 'warning',
-        confirmButtonColor: '#3085d6',
-        confirmButtonText: 'OK',
-      });
-    } else {
-      this.onGetStudent()
-        .at(index)
-        .get('batch_id')
-        .setValue(item ? +item.batch_id : null);
+    this.onGetStudent()
+      .at(index)
+      .get('batch_id')
+      .setValue(item ? +item.batch_id : null);
 
-      // jangan lupa yang di formRegister itu diubah batchnya kalau yang diganti itu anak pertama
-      // if (+index === 0) {
-      //   this.formRegister.get('batch_id').setValue(item ? item.batch_id : null);
-      // }
+    if (item) {
+      if (item.year_levels.length > 0) {
+        this.onGetStudent().at(index).get('enable_year_level_batch_quota').setValue(true);
+        this.onGetStudent().at(index).get('enroll_year_level_id').enable();
+      } else {
+        this.onGetStudent().at(index).get('enable_year_level_batch_quota').setValue(false);
+        this.onGetStudent().at(index).get('enroll_year_level_id').disable();
+      }
+    } else {
+      this.onGetStudent().at(index).get('enable_year_level_batch_quota').setValue(false);
+      this.onGetStudent().at(index).get('enroll_year_level_id').disable();
     }
+  }
+
+  onChangeYearLevel(index: number, item: any) {
+    this.onGetStudent()
+      .at(index)
+      .get('enroll_year_level_id')
+      .setValue(item ? +item.year_level_id : null);
   }
 
   onInputCandidateName(candidateName: string) {
@@ -658,13 +663,15 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   onNewStudent(student: any = null): FormGroup {
     return new FormGroup({
-      enroll_school_level_id: new FormControl(student ? student.enroll_school_level_id : null, Validators.required),
+      enroll_school_level_id: new FormControl(null, Validators.required),
       enroll_school_location_id: new FormControl(
         student ? student.enroll_school_location_id : null,
         Validators.required,
       ),
-      batch_id: new FormControl(student ? student.batch_id : null, Validators.required),
-      candidate_name: new FormControl(student ? student.candidate_name : null, Validators.required),
+      batch_id: new FormControl(null, Validators.required),
+      enroll_year_level_id: new FormControl(null, Validators.required),
+      enable_year_level_batch_quota: new FormControl(false),
+      candidate_name: new FormControl(null, Validators.required),
       timer: new FormControl(0),
     });
   }
@@ -723,6 +730,15 @@ export class LoginComponent implements OnInit, OnDestroy {
           } else {
             this.pageRegister.message = res.message;
 
+            swal.fire({
+              title: 'Error',
+              html: `<div>${this.pageRegister.message}</div>`,
+              icon: 'error',
+              confirmButtonColor: '#3085d6',
+              allowOutsideClick: false,
+              allowEscapeKey: false,
+            });
+
             // this.toastr.danger(res.message, code.error.error);
             this.formRegister.markAsUntouched();
             this.captchaRefresh();
@@ -732,7 +748,15 @@ export class LoginComponent implements OnInit, OnDestroy {
           this.ref.detectChanges();
         },
         (err) => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          swal.fire({
+            title: code.error.error,
+            html: `<div>${code.error.internal_server_error}</div>`,
+            icon: 'error',
+            confirmButtonColor: '#3085d6',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+          });
+
           this.loading.register = false;
           this.ref.detectChanges();
 

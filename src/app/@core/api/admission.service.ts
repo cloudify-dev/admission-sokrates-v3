@@ -22,7 +22,6 @@ import { AdmissionAgreementModel } from '../data/admission-agreement';
   providedIn: 'root',
 })
 export class AdmissionService {
-
   private service = 'admission-http';
   private urlTenantHostnameV1 = '/v1';
 
@@ -32,8 +31,7 @@ export class AdmissionService {
     private configService: ConfigService,
     private apiService: ApiService,
     private localStorageService: LocalStorageService,
-  ) {
-  }
+  ) {}
 
   /**
    * BATCH [START]
@@ -361,7 +359,6 @@ export class AdmissionService {
     return this.apiService.patch(this.service, '/v1/scores', data);
   }
 
-
   /**
    * TEST SCORE [END]
    */
@@ -466,8 +463,16 @@ export class AdmissionService {
     return this.apiService.post(this.service, '/v1/academic/select-school-location-list', params, true, real);
   }
 
-  getAdmissionAuthlessFilteredSchoolLevelAndLocations(params: any = null, real: boolean = false): Observable<ApiModel<any>> {
+  getAdmissionAuthlessFilteredSchoolLevelAndLocations(
+    params: any = null,
+    real: boolean = false,
+  ): Observable<ApiModel<any>> {
     const url = this.configService.getApiUrl(this.service, `/authless/v1/academic/select-school-location-list`);
+    return this.http.post<any>(url, params);
+  }
+
+  getAdmissionAuthlessYearLevelBatchQuota(params: any = null, real: boolean = false): Observable<ApiModel<any>> {
+    const url = this.configService.getApiUrl(this.service, `/authless/v1/academic/select-year-level-batch-quota`);
     return this.http.post<any>(url, params);
   }
 
