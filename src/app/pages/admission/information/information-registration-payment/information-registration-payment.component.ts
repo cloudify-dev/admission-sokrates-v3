@@ -16,6 +16,7 @@ import { AdmissionService } from '../../../../@core/api/admission.service';
 import { code } from '../../../../@core/data/code';
 import { DomSanitizer } from '@angular/platform-browser';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import swal from 'sweetalert2';
 
 @Component({
   selector: 'skr-information-registration-payment',
@@ -52,6 +53,12 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
   safeURL = null;
   modalRef;
 
+  isPaymentGateway = false;
+  isPaymentGatewayLoaded = false;
+  integrations: any[];
+  isPayLoading = false;
+  paymentData: any[] = null;
+
   fileObject = null;
   stepDetail = null;
 
@@ -59,6 +66,8 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     name: null,
     type: null,
   };
+
+  itemPayment = null;
 
   constructor(
     private sanitizer: DomSanitizer,
@@ -90,7 +99,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     }
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
+  async ngOnChanges(changes: SimpleChanges): Promise<void> {
     if (!this.candidate) {
       return;
     }
@@ -99,22 +108,53 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
       // cukup dari sini aja bikin formnya lagi
       this.initForm();
 
-      this.form.controls['batch_registration_payment_amount'].setValue(
-        this.candidate.candidate.batch_registration_payment_amount,
-      );
-      this.form.controls['registration_payment_amount'].setValue(
-        this.candidate.candidate.batch_registration_payment_amount,
-      );
-      this.form.controls['batch_registration_payment_date'].setValue(
-        this.candidate.candidate.batch_registration_payment_date,
-      );
+      this.isPaymentGateway = false;
+      this.isPaymentGatewayLoaded = false;
+      this.isPayLoading = false;
+      this.paymentData = null;
+
+      await this.checkPaymentIntegration();
+
+      // Eko, 17 April 2024 : trigger ambil data integrations payment di finance service
+
+      this.form.controls['batch_registration_payment_amount'].setValue(this.candidate.candidate.
+        batch_registration_payment_amount);
+      this.form.controls['registration_payment_amount'].setValue(this.candidate.candidate.batch_registration_payment_amount);
+      this.form.controls['batch_registration_payment_date'].setValue(this.candidate.candidate.batch_registration_payment_date);
 
       this.currentStatus = this.candidate.status.current_status;
       this.processNextStep();
     }
   }
 
-  processNextStep(): void {
+  async checkPaymentIntegration() {
+    this
+        .admissionService
+        .checkPaymentIntegration()
+        .subscribe(res => {
+          if (res.status) {
+            this.data = res.data;
+            const isEmpty = Object.keys(this.data).length === 0;
+            if (!isEmpty) {
+              this.isPaymentGateway = true;
+              this.integrations = Object.values(this.data);
+            }
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.detail = false;
+          this.isPaymentGatewayLoaded = true;
+          this.ref.detectChanges();
+        }, err => {
+          this.error = code.error.internal_server_error;
+          this.toastr.danger(this.error, code.error.error);
+          this.loading.detail = false;
+          this.isPaymentGatewayLoaded = true;
+          this.ref.detectChanges();
+        });
+  }
+
+  async processNextStep(): Promise<void> {
     this.candidateId = this.candidate.candidate.candidate_id;
     const currentStep = this.candidate.steps.findIndex((i) => i.step_name === 'Registration Payment');
     if (this.candidate.steps[currentStep] !== undefined && this.candidate.steps[currentStep].disable) {
@@ -190,18 +230,22 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     }
 
     this.loading.detail = true;
-    this.subscription.detail = this.admissionService.candidateRegistrationPayment(this.candidateId).subscribe(
-      (res) => {
-        if (res.status) {
-          this.data = res.data;
-          if (this.data) {
-            this.status = res.data.registration_payment_confirmation;
-            this.patchValue();
+    this.subscription.detail =
+      this
+        .admissionService
+        .candidateRegistrationPayment(this.candidateId)
+        .subscribe(res => {
+          if (res.status) {
+            this.data = res.data;
+            if (this.data) {
+              this.status = res.data.registration_payment_confirmation;
+              this.itemPayment = res.data;
+              this.patchValue();
+            }
+          } else {
+            // this.error = res.message;
+            this.toastr.danger(res.message, code.error.error);
           }
-        } else {
-          // this.error = res.message;
-          this.toastr.danger(res.message, code.error.error);
-        }
         this.loading.detail = false;
         this.ref.detectChanges();
       },
@@ -344,4 +388,96 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
       size: 'xl',
     });
   }
+
+  async getCandidateProfile(): Promise<void> {
+    this
+        .admissionService
+        .candidateDetail(this.candidateId)
+        .subscribe(res => {
+          if (res.status) {
+            this.candidate = res.data;
+            this.currentStatus = this.candidate.status.current_status;
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.ref.detectChanges();
+        }, err => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.ref.detectChanges();
+        });
+  }
+
+  paymentGatewayPay(integration: any) {
+    this.isPayLoading = true;
+    this
+        .admissionService
+        .createPaymentGateway(this.candidateId, {
+          code: integration.code,
+          amount: this.candidate.candidate.batch_registration_payment_amount,
+          candidate_name: this.candidate.candidate.candidate_name,
+          payment_name: 'Registration Payment',
+        })
+        .subscribe(async res => {
+          if (res.status) {
+            // this.toastr.success('Waiting for Payment');
+            // this.registrationPaymentStatus(res.data);
+            // window.open(res.data.pay_url, '_blank');
+            // this.processNextStep();
+            swal.fire({
+              icon: 'success',
+              title: 'Information',
+              text: 'Waiting for Payment',
+              confirmButtonText: 'OK',
+              allowOutsideClick: false,
+            }).then(async (result2) => {
+              if (result2.isConfirmed) {
+                await this.getCandidateProfile();
+                await this.processNextStep();
+                await this.checkPaymentIntegration();
+                window.open(res.data.pay_url, '_blank');
+              }
+            });
+            this.isPayLoading = false;
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+            this.isPayLoading = false;
+          }
+        }, err => {
+          this.toastr.danger(this.error, code.error.error);
+          this.isPayLoading = false;
+        });
+        this.ref.detectChanges();
+  }
+
+  registrationPaymentStatus(data: any) {
+    let isCreated = false;
+    this.isPayLoading = false;
+
+    // Menggunakan pendekatan Promise-based
+    this.admissionService.registrationPaymentStatus(this.candidateId, data)
+        .toPromise()
+        .then((res) => {
+            if (res.status) {
+                isCreated = true;
+                this.paymentData = res.data;
+
+                location.reload();
+
+            } else {
+                this.toastr.danger(res.message, code.error.error);
+            }
+        })
+        .catch((err) => {
+            this.toastr.danger(this.error, code.error.error);
+            this.isPayLoading = false;
+        });
+}
+
+
+
+  openPaymentGatewayPay(data: any) {
+    window.open(data.registration_payment_slip_pathfile, '_blank');
+    location.reload();
+  }
+
 }

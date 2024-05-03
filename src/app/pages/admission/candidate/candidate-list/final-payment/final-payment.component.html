@@ -10,6 +10,16 @@
             *ngIf="auth.userPermission[permissions.export]"
             nbButton
             status="success">{{ 'main.export_excel' | translate }}</button>
+    &nbsp;
+    <button
+          (click)="openModal('allow_generate_nis')"
+          *ngIf="auth.userPermission[permissions.allow_generate_nis]"
+          class="mr-2"
+          nbButton
+          size="small"
+          status="warning">
+          {{'main.allow_generate_nis' | translate}}
+        </button>
   </div>
   <div class="col-md-3 col-6">
     <nb-form-field class="align-self-lg-end">
@@ -173,6 +183,17 @@
           class="mr-2"
           nbButton
           size="small"
+          status="warning">
+          {{'other.menu_admission.candidate.list.registration_payment.payment_detail' | translate}}
+        </button>
+      </div>
+      <div *ngIf="row.confirmed_final_payment.length > 0">
+        <button
+          (click)="openModal('payment_detail', row.candidate_id)"
+          *ngIf="row?.final_payment[0]?.confirmed === null && row?.final_payment[0]?.rejected === null"
+          class="mr-2"
+          nbButton
+          size="small"
           status="info">
           {{'other.menu_admission.candidate.list.registration_payment.payment_detail' | translate}}
         </button>
@@ -204,3 +225,16 @@
   [open]="open.payment_detail">
 
 </skr-admission-candidate-payment-detail>
+
+<skr-admission-candidate-allow-generate-nis
+  (close)="closeModal('allow_generate_nis', $event)"
+  (confirmed)="confirmed($event)"
+  [confirmation]="false"
+  [isFinalPayment]="false"
+  [academicYear]="academic_year"
+  [schoolLevelId]="school_level_id"
+  [schoolLocationId]="school_location_id"
+  [batchId]="batch_id"
+  [open]="open.allow_generate_nis">
+
+</skr-admission-candidate-allow-generate-nis>

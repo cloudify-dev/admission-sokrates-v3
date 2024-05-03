@@ -1,5 +1,6 @@
 {
   "lang": "English",
+  "PAY": "Pay",
   "menu": {
     "trigger": "Trigger",
     "survey": "Survey",
@@ -845,7 +846,8 @@
     "change": "Change",
     "today": "Today",
     "mandatory": "(Mandatory) *",
-    "mandatory_select": "(Mandatory) *"
+    "mandatory_select": "(Mandatory) *",
+    "allow_generate_nis": "Allow Generate NIS"
   },
   "other": {
     "menu_progress_report": {
@@ -2891,6 +2893,7 @@
             "payment_notes": "Payment Notes",
             "payment_slip": "Payment Slip",
             "payment_status": "Payment Status",
+            "waiting_payment": "Waiting for Confirmation from Payment Channel",
             "unpaid": "Unpaid",
             "paid": "Paid",
             "waiting_for_verification": "Waiting for Verification",
@@ -2939,7 +2942,8 @@
             "payment": "Payment",
             "remaining": "Remaining",
             "due_date": "Due Date",
-            "total_remaining": "Total Remaining"
+            "total_remaining": "Total Remaining",
+            "allow_generate_nis": "Allow Generate NIS"
           },
           "completed" : {
             "completed" : "Completed",

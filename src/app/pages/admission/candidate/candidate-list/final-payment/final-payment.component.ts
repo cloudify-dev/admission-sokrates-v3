@@ -17,7 +17,9 @@ import {debounceTime, map} from 'rxjs/operators';
 import {AdmissionCandidateModel} from '../../../../../@core/data/admission-candidate';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {code} from '../../../../../@core/data/code';
-import {PERMISSION_ADMISSION_CANDIDATE_EXPORT} from '../../../../../@core/data/permissions';
+import {
+  PERMISSION_ADMISSION_CANDIDATE_EXPORT,
+  PERMISSION_ADMISSION_CANDIDATE_GENERATE_NIS} from '../../../../../@core/data/permissions';
 
 @Component({
   selector: 'skr-final-payment',
@@ -53,6 +55,7 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
 
   permissions = {
     export: PERMISSION_ADMISSION_CANDIDATE_EXPORT,
+    allow_generate_nis: PERMISSION_ADMISSION_CANDIDATE_GENERATE_NIS,
   };
 
   loading = {
@@ -69,6 +72,7 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
   open = {
     export_excel: false,
     payment_detail: false,
+    allow_generate_nis: false,
   };
 
   rows: Array<any> = [];
@@ -268,6 +272,8 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
     } else if (tag === 'payment_detail') {
       this.candidateId = candidateId;
       this.open.payment_detail = !this.open.payment_detail;
+    } else if (tag === 'allow_generate_nis') {
+      this.open.allow_generate_nis = !this.open.allow_generate_nis;
     }
   }
 
@@ -276,6 +282,8 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
       this.open.export_excel = !item;
     } else if (tag === 'payment_detail') {
       this.open.payment_detail = !item;
+    } else if (tag === 'allow_generate_nis') {
+      this.open.allow_generate_nis = false;
     }
   }
 

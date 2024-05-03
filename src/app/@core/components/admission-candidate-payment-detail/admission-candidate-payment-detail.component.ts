@@ -12,6 +12,7 @@ import {code} from '../../data/code';
 import {AdmissionService} from '../../api/admission.service';
 import {NbToastrService} from '@nebular/theme';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import swal from 'sweetalert2';
 
 @Component({
   selector: 'skr-admission-candidate-payment-detail',
@@ -50,6 +51,8 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
     confirmation: false,
     payment: false,
   };
+
+  isPaymentGateway = false;
 
   modalRef;
 
@@ -116,8 +119,13 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
             this.items.total_final_payment = res.data?.total_final_payment || 0;
             this.items.total_remaining = res.data?.total_remaining || 0;
 
+            if (this.items.registration_payment.length > 0) {
+              this.isPaymentGateway = res.data?.registration_payment.is_payment_gateway;
+            }
+
             if (res.data.last_final_payment) {
               this.items.hide = res.data.last_final_payment.confirmed !== null && res.data.last_final_payment.rejected !== null;
+              this.isPaymentGateway = res.data?.last_final_payment.is_payment_gateway;
             }
 
             if (this.items.fee_relation.length > 0) {
@@ -171,6 +179,40 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
           this.loading.confirmation = false;
           this.ref.detectChanges();
         });
+  }
+
+  openPaymentGatewayPay(data: any) {
+    window.open(data, '_blank');
+  }
+
+  allowGenerateNIS(decision: boolean) {
+    swal.fire({
+      icon: 'warning',
+      title: 'Information',
+      text: 'Are you sure to allow this candidate to be generated NIS?',
+      showCancelButton: true,
+      confirmButtonText: 'Yes',
+      allowOutsideClick: false,
+    }).then(async (result) => {
+      if (result.isConfirmed) {
+        this
+        .admissionService
+        .candidateAllowGenerateNIS(
+          this.candidateId)
+        .subscribe(res => {
+          if (res.status) {
+            this.toastr.success(code.success.data_saved, code.success.success);
+            this.modal.dismissAll();
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.ref.detectChanges();
+        }, err => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.ref.detectChanges();
+        });
+      }
+    });
   }
 
 }
