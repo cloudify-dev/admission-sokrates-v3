@@ -69,6 +69,14 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
 
   itemPayment = null;
 
+  stepDetail = null;
+
+  method = {
+    cash: false,
+    bank_transfer: false,
+    online: false,
+  };
+
   constructor(
     private sanitizer: DomSanitizer,
     private router: Router,
@@ -84,6 +92,19 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     // kalau load registration_payment pertama kali, code ini bikin formnya lagi, jadinya hasilnya itu semuanya null. sekarang dicomment aja dulu biar tau kalau ini bikin ngebug
     // this.initForm();
     this.getCurrentStep();
+  }
+
+  getCurrentStep() {
+    this.stepDetail = this.batchDetail.registration_steps.find(
+      (step: any) => step.step_name === 'Registration Payment',
+    );
+
+    // strip html tags buat step_notes
+    if (this.stepDetail) {
+      if (this.stepDetail.step_notes) {
+        this.stepDetail.step_notes = this.stepDetail.step_notes.replace(/<\/?[^>]+(>|$)/g, '');
+      }
+    }
   }
 
   getCurrentStep() {
@@ -211,6 +232,9 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     this.form.controls['registration_payment_name'].updateValueAndValidity();
 
     if (item && item === 'Cash') {
+      this.method.cash = true;
+      this.method.online = false;
+      this.method.bank_transfer = false;
       this.form.controls['registration_payment_slip_pathfile'].clearValidators();
       this.form.controls['registration_payment_slip_pathfile'].setValidators(null);
       this.form.controls['registration_payment_slip_pathfile'].setErrors(null);
@@ -226,11 +250,20 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
       this.form.controls['registration_payment_account_number'].setErrors(null);
       this.form.controls['registration_payment_account_number'].setValue(null);
     } else if (item && item === 'Bank Transfer') {
+      this.method.cash = false;
+      this.method.online = false;
+      this.method.bank_transfer = true;
       this.form.controls['registration_payment_name'].clearValidators();
       this.form.controls['registration_payment_name'].setValidators(null);
       this.form.controls['registration_payment_name'].setErrors(null);
       this.form.controls['registration_payment_name'].setValue(null);
+    } else if (item && item === 'Online') {
+      this.method.cash = false;
+      this.method.online = true;
+      this.method.bank_transfer = false;
     }
+
+    this.ref.detectChanges();
   }
 
   getRegistrationPayment(): void {
