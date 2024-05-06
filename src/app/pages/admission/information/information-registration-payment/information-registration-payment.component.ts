@@ -69,6 +69,12 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
 
   itemPayment = null;
 
+  method = {
+    cash: false,
+    bank_transfer: false,
+    online: false,
+  };
+
   constructor(
     private sanitizer: DomSanitizer,
     private router: Router,
@@ -211,6 +217,9 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     this.form.controls['registration_payment_name'].updateValueAndValidity();
 
     if (item && item === 'Cash') {
+      this.method.cash = true;
+      this.method.online = false;
+      this.method.bank_transfer = false;
       this.form.controls['registration_payment_slip_pathfile'].clearValidators();
       this.form.controls['registration_payment_slip_pathfile'].setValidators(null);
       this.form.controls['registration_payment_slip_pathfile'].setErrors(null);
@@ -226,11 +235,20 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
       this.form.controls['registration_payment_account_number'].setErrors(null);
       this.form.controls['registration_payment_account_number'].setValue(null);
     } else if (item && item === 'Bank Transfer') {
+      this.method.cash = false;
+      this.method.online = false;
+      this.method.bank_transfer = true;
       this.form.controls['registration_payment_name'].clearValidators();
       this.form.controls['registration_payment_name'].setValidators(null);
       this.form.controls['registration_payment_name'].setErrors(null);
       this.form.controls['registration_payment_name'].setValue(null);
+    } else if (item && item === 'Online') {
+      this.method.cash = false;
+      this.method.online = true;
+      this.method.bank_transfer = false;
     }
+
+    this.ref.detectChanges();
   }
 
   getRegistrationPayment(): void {
