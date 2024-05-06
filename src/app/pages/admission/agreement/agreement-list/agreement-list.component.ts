@@ -330,4 +330,35 @@ export class AgreementListComponent implements OnInit {
     });
   }
 
+  submitAddNewAgreement(): void {
+    this.loading.submit = true;
+    this.ref.detectChanges();
+
+    this.admissionService.addNewAgreement(this.addNewAgreementForm.value)
+          .subscribe(response => {
+            if (response.status) {
+              Swal.fire({
+                title: 'Information!',
+                text: 'Data inserted successfully',
+                icon: 'success',
+                confirmButtonColor: '#3085d6',
+                confirmButtonText: 'OK',
+                allowOutsideClick: false,
+              }).then(res2 => {
+                if (res2.isConfirmed) {
+                  this.setPage(null, true);
+                }
+              });
+            } else {
+              this.loading.submit = false;
+              this.toastr.danger(response.message, code.error.error);
+            }
+            this.ref.detectChanges();
+          }, err => {
+            this.toastr.danger(code.error.internal_server_error, code.error.error);
+            this.loading.submit = false;
+            this.ref.detectChanges();
+          });
+  }
+
 }

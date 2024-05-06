@@ -546,6 +546,10 @@ export class AdmissionService {
     return this.apiService.get(this.service, '/v1/agreements', params, true, real);
   }
 
+  addNewAgreement(data: any): Observable<ApiModel<any>> {
+    return this.apiService.put(this.service, `/v1/agreements/add`, data);
+  }
+
   deleteAgreementById(id: number): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `/v1/agreements/${id}/delete`);
   }
