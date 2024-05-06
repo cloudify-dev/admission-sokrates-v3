@@ -5,13 +5,17 @@ import {
   Input,
   ChangeDetectorRef,
   Output,
-  EventEmitter, OnChanges, SimpleChanges,
+  EventEmitter,
+  OnChanges,
+  SimpleChanges,
+  ViewChild,
 } from '@angular/core';
 import { AdmissionService } from '../../api/admission.service';
 import { NbToastrService } from '@nebular/theme';
 import { code } from '../../data/code';
 import swal from 'sweetalert2';
 import { timer } from 'rxjs';
+import { NgSelectComponent } from '@ng-select/ng-select';
 
 @Component({
   selector: 'skr-select-batch-authless',
@@ -20,6 +24,8 @@ import { timer } from 'rxjs';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SelectBatchAuthlessComponent implements OnInit, OnChanges {
+  // Access ng-select
+  @ViewChild(NgSelectComponent) selectBatch: NgSelectComponent;
 
   @Input()
   placeholder = 'All Registration Batch';
@@ -75,7 +81,7 @@ export class SelectBatchAuthlessComponent implements OnInit, OnChanges {
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.setTimer = +this.setTimer * 1000;
@@ -95,68 +101,60 @@ export class SelectBatchAuthlessComponent implements OnInit, OnChanges {
     }
 
     this.loading = true;
-    this.subscriber =
-      this
-        .admissionService
-        .batchAuthlessFiltered({
-          tenant_uuid: this.tenantUuid,
-          school_level_id: this.schoolLevelId,
-          school_location_id: this.schoolLocationId,
-        })
-        .subscribe(res => {
+    this.subscriber = this.admissionService
+      .batchAuthlessFiltered({
+        tenant_uuid: this.tenantUuid,
+        school_level_id: this.schoolLevelId,
+        school_location_id: this.schoolLocationId,
+      })
+      .subscribe(
+        (res) => {
           if (res.status) {
             this.items = res.data;
 
-            const index = this.items.findIndex(i => +i.batch_id === this.filterBatchId);
+            const index = this.items.findIndex((i) => +i.batch_id === this.filterBatchId);
             if (index !== -1) {
               this.items.splice(index, 1);
             }
 
-            this.items.forEach(i => {
-              i.label = `[${i.participant_category}] - ${i.batch_name}`;
-            });
             if (this.batchId) {
-              this.item = this.items.find(i => +i.batch_id === +this.batchId);
+              this.item = this.items.find((i) => +i.batch_id === +this.batchId);
             }
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
           this.loading = false;
           this.ref.detectChanges();
-        }, err => {
+        },
+        (err) => {
           this.loading = false;
           this.toastr.danger(code.error.internal_server_error, code.error.error);
           this.ref.detectChanges();
-        });
+        },
+      );
   }
 
   onChangeBatch(item: any): void {
-    if (this.quotaReached === true) {
-      if (item) {
-        if (item.batch_full === true) {
-          swal.fire({
+    if (item) {
+      if (item.batch_full) {
+        swal
+          .fire({
             title: 'Batch is Full',
             text: 'Please Select Another Batch',
             icon: 'warning',
             confirmButtonColor: '#3085d6',
             confirmButtonText: 'OK',
+            allowOutsideClick: false,
+          })
+          .then((result) => {
+            this.selectBatch.handleClearClick();
+            return;
           });
-        } else {
-          this.batchChanged.emit(item);
-        }
-      } else {
-        this.item = null;
-        this.batchChanged.emit(null);
-        return;
-      }
-    } else {
-      if (!item) {
-        this.item = null;
-        this.batchChanged.emit(null);
-        return;
       }
 
       this.batchChanged.emit(item);
+    } else {
+      this.batchChanged.emit(null);
     }
   }
 
@@ -165,17 +163,16 @@ export class SelectBatchAuthlessComponent implements OnInit, OnChanges {
     this.items = [];
 
     if (
-      changes.isDisabled
-      || changes.batchId
-      || changes.academicYear
-      || changes.schoolLevelId
-      || changes.schoolLocationId
-      || changes.status
-      || changes.stepName
-      || changes.filterBatchId
+      changes.isDisabled ||
+      changes.batchId ||
+      changes.academicYear ||
+      changes.schoolLevelId ||
+      changes.schoolLocationId ||
+      changes.status ||
+      changes.stepName ||
+      changes.filterBatchId
     ) {
       this.getBatches();
     }
   }
-
 }
