@@ -83,6 +83,13 @@ export class AgreementListComponent implements OnInit {
   modalRef;
   participants: Array<any>;
 
+
+  open = {
+    edit_master: false,
+  };
+
+  agreementMasterId = null;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -373,6 +380,25 @@ export class AgreementListComponent implements OnInit {
             this.loading.submit = false;
             this.ref.detectChanges();
           });
+  }
+
+
+  closeModal(tag: string, item) {
+    if (tag === 'edit_master') {
+      this.open.edit_master = !item;
+    }
+  }
+
+  openModal(tag: string, id = null): void {
+    if (tag === 'edit_master') {
+      this.agreementMasterId = id;
+      this.open.edit_master = !this.open.edit_master;
+    }
+  }
+
+  confirmed(item): void {
+    this.setPage(null, true);
+    this.ref.detectChanges();
   }
 
 }
