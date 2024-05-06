@@ -1,5 +1,6 @@
 {
   "lang": "Indonesia",
+  "PAY": "Bayar",
   "menu": {
     "trigger": "Trigger",
     "survey": "Survei",
@@ -811,7 +812,8 @@
     "change": "Ubah",
     "today": "Hari Ini",
     "mandatory": "(Wajib Diisi) *",
-    "mandatory_select": "(Wajib Dipilih) *"
+    "mandatory_select": "(Wajib Dipilih) *",
+    "allow_generate_nis": "Ijinkan Generate NIS"
   },
   "other": {
     "menu_progress_report": {
@@ -2727,7 +2729,8 @@
           "max_register" : "Maks. Kandidat Terdaftar",
           "max_accepted" : "Maks. Kandidat Lulus",
           "candidate_registered" : "Kandidat Terdaftar",
-          "candidate_accepted" : "Kandidat Lulus"
+          "candidate_accepted" : "Kandidat Lulus",
+          "batch_quota_detail": "Detail Kuota Pendaftaran"
         },
         "add" : {
           "new_batch" : "Tambah Gelombang Baru",
@@ -2742,9 +2745,13 @@
           "registration_batch_name" : "Nama Gelombang Pendaftaran",
           "registration_max_quota" : "Maksimum Kuota Pendaftaran",
           "required_registration_batch_name" : "Nama Gelombang Pendaftaran tidak boleh kosong",
-          "required_registration_quota" : "Isi dengan 0 apabila field ini ingin Anda abaikan",
-          "accepted_max_quota" : "Kuota Maksimum Diterima",
+          "required_registration_quota" : "Mohon isi maksimum kuota pendaftaran!",
+          "accepted_max_quota" : "Maksimum Kuota Diterima",
           "warning_accepted_max_quota" : "Kuota Maksimum Diterima harus diisi dan tidak boleh lebih dari Kuota Pendaftaran",
+          "warning_accepted_max_quota_year_level" : "Kuota Maksimum Diterima per Tingkat Sekolah tidak boleh lebih dari Kuota Maksimum Diterima yang utama",
+          "warning_registration_max_quota_year_level" : "Kuota Maksimum Pendaftaran per Tingkat Sekolah tidak boleh lebih dari Kuota Pendaftaran yang utama",
+          "fill_in_main_registration_quota" : "Mohon isi Maksimum Kuota Pendaftaran untuk mengisi form input ini!",
+          "fill_in_main_accepted_quota" : "Mohon isi Maksimum Kuota Diterima untuk mengisi form input ini!",
           "required_accepted_max_quota" : "Kuota Maksimum Diterima harus diisi",
           "input_registration_batch_name" : "Masukkan Nama Gelombang Pendaftaran",
           "input_registration_max_quota" : "Masukkan Kuota Maksimum Pendaftaran",
@@ -2805,7 +2812,9 @@
           "end_time_validation": "Waktu selesai tidak bisa sebelum waktu mulai",
           "max_register" : "Maks. Kandidat Terdaftar",
           "max_accepted" : "Maks. Kandidat Lulus",
-          "action": "Aksi"
+          "action": "Aksi",
+          "year_level_name": "Tingkat Sekolah",
+          "toggle_all_year_levels": "Termasuk Semua Tingkat Sekolah"
         },
         "edit": {
           "edit_data": "Sunting Data",
@@ -2866,6 +2875,7 @@
             "payment_notes": "Catatan Pembayaran",
             "payment_slip": "Slip Pembayaran",
             "payment_status": "Status Pembayaran",
+            "waiting_payment": "Menunggu Konfirmasi Melalui Kanal Pembayaran",
             "unpaid": "Belum Dibayar",
             "paid": "Sudah Dibayar",
             "waiting_for_verification": "Menunggu Verifikasi",
@@ -2914,7 +2924,8 @@
             "payment": "Pembayaran",
             "remaining": "Sisa",
             "due_date": "Batas Terakhir",
-            "total_remaining": "Total Sisa"
+            "total_remaining": "Total Sisa",
+            "allow_generate_nis": "Ijinkan Generate NIS"
           },
           "completed" : {
             "completed" : "Lengkap",
@@ -2990,11 +3001,12 @@
               "prev_step": "Tahap Sebelumnya",
               "father_identity": "Identitas Ayah",
               "mother_identity": "Identitas Ibu",
-
               "guardian_identity": "Identitas Wali",
               "student_identity": "Identitas Siswa",
               "total_children": "Jumlah Anak",
-              "fill_validation": "Anda harus mengisi sesuatu! (1-5)"
+              "fill_validation": "Anda harus mengisi sesuatu! (1-5)",
+              "min_1_validation": "Anda harus mengisi minimal 1 kandidat!",
+              "max_5_validation": "Anda hanya dapat mengisi maksimal 5 kandidat!"
             },
             "student_profile": {
               "student_profile" : "Profil Siswa",

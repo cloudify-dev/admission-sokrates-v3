@@ -1,5 +1,6 @@
 {
   "lang": "English",
+  "PAY": "Pay",
   "menu": {
     "trigger": "Trigger",
     "survey": "Survey",
@@ -846,7 +847,8 @@
     "change": "Change",
     "today": "Today",
     "mandatory": "(Mandatory) *",
-    "mandatory_select": "(Mandatory) *"
+    "mandatory_select": "(Mandatory) *",
+    "allow_generate_nis": "Allow Generate NIS"
   },
   "other": {
     "menu_progress_report": {
@@ -2765,14 +2767,15 @@
           "max_register" : "Max. Registered Candidate",
           "max_accepted" : "Max. Accepted Candidate",
           "candidate_registered" : "Registered Candidate",
-          "candidate_accepted" : "Accepted Candidate"
+          "candidate_accepted" : "Accepted Candidate",
+          "batch_quota_detail": "Batch Quota Detail"
         },
         "add" : {
           "new_batch" : "Add New Batch",
           "academic_year": "Academic Year",
           "required_academic_year" : "Academic Year is required",
           "your_change_will_not_be_saved" : "Your changes will not be saved!",
-          "yes" : "yes",
+          "yes" : "Yes",
           "no": "No",
           "are_you_sure_to_add_this_batch" : "Are you sure to add this batch?",
           "school_location" : "School Location",
@@ -2780,9 +2783,13 @@
           "registration_batch_name" : "Registration Batch Name",
           "registration_max_quota" : "Registration Max Quota",
           "required_registration_batch_name" : "Registration Batch Name is required",
-          "required_registration_quota" : "Fill with 0 if you want to skip this field",
+          "required_registration_quota" : "Please fill in the registration max quota!",
           "accepted_max_quota" : "Accepted Max Quota",
-          "warning_accepted_max_quota" : "Accepted Max Quota must be filled and must lower than Register Quota",
+          "warning_accepted_max_quota" : "Accepted Max Quota must be filled and must be lower than Register Quota",
+          "warning_accepted_max_quota_year_level" : "Accepted Max Quota per Year Level must be lower than Main Accepted Max Quota",
+          "warning_registration_max_quota_year_level" : "Registration Max Quota per Year Level must be lower than Main Registration Max Quota",
+          "fill_in_main_registration_quota" : "Please fill in Registration Max Quota to enable this input form!",
+          "fill_in_main_accepted_quota" : "Please fill in Accepted Max Quota to enable this input form!",
           "required_accepted_max_quota" : "Accepted Max Quota is Required",
           "input_registration_batch_name" : "Input Registration Batch Name",
           "input_registration_max_quota" : "Input Registration Max Quota",
@@ -2843,7 +2850,9 @@
           "end_time_validation": "End time cannot be before the start time",
           "max_register" : "Max. Registered Candidate",
           "max_accepted" : "Max. Accepted Candidate",
-          "action": "Action"
+          "action": "Action",
+          "year_level_name": "Year Level Name",
+          "toggle_all_year_levels": "Include All Year Levels"
         },
         "edit": {
           "edit_data": "Edit Data",
@@ -2904,6 +2913,7 @@
             "payment_notes": "Payment Notes",
             "payment_slip": "Payment Slip",
             "payment_status": "Payment Status",
+            "waiting_payment": "Waiting for Confirmation from Payment Channel",
             "unpaid": "Unpaid",
             "paid": "Paid",
             "waiting_for_verification": "Waiting for Verification",
@@ -2952,7 +2962,8 @@
             "payment": "Payment",
             "remaining": "Remaining",
             "due_date": "Due Date",
-            "total_remaining": "Total Remaining"
+            "total_remaining": "Total Remaining",
+            "allow_generate_nis": "Allow Generate NIS"
           },
           "completed" : {
             "completed" : "Completed",
@@ -3031,7 +3042,9 @@
               "guardian_identity": "Guardian Identity",
               "student_identity": "Student Identity",
               "total_children": "Total Children",
-              "fill_validation": "You need to fill something! (1-5)"
+              "fill_validation": "You need to fill something! (1-5)",
+              "min_1_validation": "You have to input minimum of 1 candidate!",
+              "max_5_validation": "You can only input up to 5 total candidates!"
             },
             "student_profile": {
               "student_profile" : "Student Profile",

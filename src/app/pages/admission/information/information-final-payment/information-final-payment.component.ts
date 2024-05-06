@@ -5,16 +5,17 @@ import {
   ChangeDetectorRef,
   Input,
   OnChanges,
-  SimpleChanges, ViewChild,
+  SimpleChanges,
+  ViewChild,
 } from '@angular/core';
-import {FormControl, FormGroup, Validators} from '@angular/forms';
-import {ActivatedRoute, Router} from '@angular/router';
-import {NbToastRef, NbToastrService} from '@nebular/theme';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { NbToastRef, NbToastrService } from '@nebular/theme';
 import { AdmissionService } from '../../../../@core/api/admission.service';
 import { FileService } from '../../../../@core/utils/file.service';
-import {code} from '../../../../@core/data/code';
-import {DomSanitizer} from '@angular/platform-browser';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import { code } from '../../../../@core/data/code';
+import { DomSanitizer } from '@angular/platform-browser';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import swal from 'sweetalert2';
 
 @Component({
@@ -24,10 +25,11 @@ import swal from 'sweetalert2';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InformationFinalPaymentComponent implements OnInit, OnChanges {
-
   @ViewChild('modalSlipPayment') modalSlipPayment;
   @Input() candidate = null;
   @Input() currentStep = null;
+  @Input() batchDetail = null;
+
   subscription = {
     profile: null,
     submit: null,
@@ -64,11 +66,18 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
   totalRemaining = 0;
 
   fileObject = null;
+  stepDetail = null;
 
   file = {
     name: null,
     type: null,
   };
+
+  isPaymentGateway = false;
+  isPaymentGatewayLoaded = false;
+  integrations: any[];
+  isPayLoading: boolean = false;
+  isTotallyPaid = false;
 
   constructor(
     private sanitizer: DomSanitizer,
@@ -79,25 +88,34 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
     private ref: ChangeDetectorRef,
     private toastr: NbToastrService,
     private modal: NgbModal,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.initForm();
+    this.getCurrentStep();
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
+  getCurrentStep() {
+    this.stepDetail = this.batchDetail.registration_steps.find((step: any) => step.step_name === 'Final Payment');
+
+    // strip html tags buat step_notes
+    if (this.stepDetail) {
+      if (this.stepDetail.step_notes) {
+        this.stepDetail.step_notes = this.stepDetail.step_notes.replace(/<\/?[^>]+(>|$)/g, '');
+      }
+    }
+  }
+
+  async ngOnChanges(changes: SimpleChanges): Promise<void> {
     if (!this.candidate) {
       return;
     }
-    if (
-      changes.candidate
-      || this.candidate
-      || changes.currentStep
-    ) {
+    if (changes.candidate || this.candidate || changes.currentStep) {
       this.candidateId = this.candidate.candidate.candidate_id;
       const currentStep = this.candidate.steps.findIndex(i => i.step_name === 'Final Payment');
+      await this.checkPaymentIntegration();
       if (this.candidate.steps[currentStep] !== undefined && this.candidate.steps[currentStep].disable) {
-        this.router.navigate(['./'], {relativeTo: this.route});
+        this.router.navigate(['./'], { relativeTo: this.route });
       } else {
         this.currentStatus = this.candidate.status.current_status;
         if (this.currentStep === 'Final Payment') {
@@ -123,6 +141,33 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
       // CASH
       final_payment_name: new FormControl(null, Validators.required),
     });
+  }
+
+  async checkPaymentIntegration() {
+    this
+        .admissionService
+        .checkPaymentIntegration()
+        .subscribe(res => {
+          if (res.status) {
+            this.data = res.data;
+            const isEmpty = Object.keys(this.data).length === 0;
+            if (!isEmpty) {
+              this.isPaymentGateway = true;
+              this.integrations = Object.values(this.data);
+            }
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.detail = false;
+          this.isPaymentGatewayLoaded = true;
+          this.ref.detectChanges();
+        }, err => {
+          this.error = code.error.internal_server_error;
+          this.toastr.danger(this.error, code.error.error);
+          this.loading.detail = false;
+          this.isPaymentGatewayLoaded = true;
+          this.ref.detectChanges();
+        });
   }
 
   onChangePaymentMethod(item: any): void {
@@ -181,6 +226,10 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
             this.feeRelations.forEach(item => {
               item.payment = item.fee_amount - item.remaining;
             });
+
+            if (res.data?.total_remaining < 1) {
+              this.isTotallyPaid = true;
+            }
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
@@ -193,52 +242,52 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
         });
   }
 
-  getFinalPayment(): void {
+  async getFinalPayment(): Promise<void> {
     if (this.subscription.detail) {
       this.subscription.detail.unsubscribe();
     }
 
     this.loading.detail = true;
-    this.subscription.detail =
-      this
-        .admissionService
-        .candidateFinalPayment(this.candidateId)
-        .subscribe(res => {
-          if (res.status) {
-            this.finalPayments = res.data.final_payments.sort();
-            this.status = res.data.status;
+    this.subscription.detail = this.admissionService.candidateFinalPayment(this.candidateId).subscribe(
+      (res) => {
+        if (res.status) {
+          this.finalPayments = res.data.final_payments.sort();
+          this.status = res.data.status;
 
-            // validasi kalau ada final payment
-            if (res.data.last_final_payment) {
-              this.isWaiting = res.data.last_final_payment.confirmed === null && res.data.last_final_payment.rejected === null;
-            } else {
-              // kalau ngga ada, isWaiting dibikin false
-              this.isWaiting = false;
-            }
-
-            // valdiasi kalau final paymentnya sudah diacc (completed) atau masih nunggu diacc (waiting)
-            if (this.isCompleted || this.isWaiting) {
-              this.data = res.data.last_final_payment;
-              this.isDisabled = true;
-            } else {
-              // kalau ngga ada dua2nya dibuat null dulu existing data final paymentnya dan disablenya dibikin false
-              this.data = null;
-              this.isDisabled = false;
-            }
-
-            this.patchValue();
+          // validasi kalau ada final payment
+          if (res.data.last_final_payment) {
+            this.isWaiting =
+              res.data.last_final_payment.confirmed === null && res.data.last_final_payment.rejected === null;
           } else {
-            this.error = res.message;
-            this.toastr.danger(this.error, code.error.error);
+            // kalau ngga ada, isWaiting dibikin false
+            this.isWaiting = false;
           }
-          this.loading.detail = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.error = code.error.internal_server_error;
+
+          // valdiasi kalau final paymentnya sudah diacc (completed) atau masih nunggu diacc (waiting)
+          if (this.isCompleted || this.isWaiting) {
+            this.data = res.data.last_final_payment;
+            this.isDisabled = true;
+          } else {
+            // kalau ngga ada dua2nya dibuat null dulu existing data final paymentnya dan disablenya dibikin false
+            this.data = null;
+            this.isDisabled = false;
+          }
+
+          this.patchValue();
+        } else {
+          this.error = res.message;
           this.toastr.danger(this.error, code.error.error);
-          this.loading.detail = false;
-          this.ref.detectChanges();
-        });
+        }
+        this.loading.detail = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.error = code.error.internal_server_error;
+        this.toastr.danger(this.error, code.error.error);
+        this.loading.detail = false;
+        this.ref.detectChanges();
+      },
+    );
   }
 
   patchValue(): void {
@@ -294,12 +343,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
 
     let isError = false;
     try {
-      await this.fileService
-        .uploadFile(
-          s3,
-          this.fileObject,
-        )
-        .toPromise();
+      await this.fileService.uploadFile(s3, this.fileObject).toPromise();
     } catch (e) {
       isError = true;
       this.loading.upload = false;
@@ -324,15 +368,14 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
     delete this.form.value.final_payment_slip_pathfile;
 
     this.loading.submit = true;
-    this.subscription.submit =
-      this
-        .admissionService
-        .submitFinalPayment(this.candidateId, {
-          ...this.form.value,
-          final_payment_slip_pathfile: this.form.value.final_payment_method === 'Bank Transfer' ? this.file : null,
-          candidate_id: this.candidateId,
-        })
-        .subscribe(async res => {
+    this.subscription.submit = this.admissionService
+      .submitFinalPayment(this.candidateId, {
+        ...this.form.value,
+        final_payment_slip_pathfile: this.form.value.final_payment_method === 'Bank Transfer' ? this.file : null,
+        candidate_id: this.candidateId,
+      })
+      .subscribe(
+        async (res) => {
           if (res.status) {
             this.toastr.success(code.success.data_saved, code.success.success);
             if (res.data.s3) {
@@ -346,21 +389,87 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
           }
           this.loading.submit = false;
           this.ref.detectChanges();
-        }, err => {
+        },
+        (err) => {
           this.error = code.error.internal_server_error;
           this.toastr.danger(this.error, code.error.error);
           this.loading.submit = false;
           this.ref.detectChanges();
-        });
+        },
+      );
+  }
+
+  paymentGatewayFinalPaymentPay(integration: any): void {
+    this.isPayLoading = true;
+    swal.fire({
+      title: 'Input Amount',
+      text: 'Final Payment',
+      input: 'number',
+      showCancelButton: true,
+      allowOutsideClick: false,
+    }).then(async (result) => {
+        if (result.value) {
+            this
+          .admissionService
+          .createFinalPaymentGateway(this.candidateId, {
+            code: integration.code,
+            amount: result.value,
+            candidate_name: this.candidate.candidate.candidate_name,
+            payment_name: 'Final Payment',
+          })
+          .subscribe(async res => {
+            if (res.status) {
+              // this.toastr.success('Waiting for Payment');
+              swal.fire({
+                icon: 'success',
+                title: 'Information',
+                text: 'Waiting for Payment',
+                confirmButtonText: 'OK',
+                allowOutsideClick: false,
+              }).then(async (result2) => {
+                if (result2.isConfirmed) {
+                  await this.getCandidateProfile();
+                  await this.getFinalPayment();
+                  window.open(res.data.pay_url, '_blank');
+                }
+              });
+              this.isPayLoading = false;
+              this.ref.detectChanges();
+            } else {
+              this.isPayLoading = false;
+              this.ref.detectChanges();
+
+              if (res.message.includes('Can not pay more than billed amount')) {
+                swal.fire({
+                  icon: 'info',
+                  title: 'Warning',
+                  text: res.message,
+                  confirmButtonText: 'OK',
+                  allowOutsideClick: false,
+                }).then(async (result2) => {
+                  if (result2.isConfirmed) {
+                    await this.getFinalPayment();
+                  }
+                });
+              } else {
+                this.toastr.danger(res.message, code.error.error);
+              }
+            }
+          }, err => {
+            this.toastr.danger(this.error, code.error.error);
+            this.isPayLoading = false;
+            this.ref.detectChanges();
+          });
+        } else {
+          this.isPayLoading = false;
+          this.ref.detectChanges();
+        }
+    });
   }
 
   onSubmit(): void {
     if (this.form.value.final_payment_amount > this.totalRemaining) {
-      swal.fire(
-        'Warning!',
-        'Final payment amount exceeds the remaining payment!',
-        'warning',
-      );
+      swal.fire('Warning!', 'Final payment amount exceeds the remaining payment!', 'warning');
       return;
     }
     this.createPayment();
@@ -392,5 +501,40 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
     });
   }
 
+  async paymentGatewayPay(url: string): Promise<void> {
+    // window.open(url, '_blank');
+    await this.getCandidateProfile();
+    await this.getFinalPayment();
+
+    this.finalPayments.forEach((payment) => {
+      if (payment.confirmed && payment.final_payment_slip_pathfile === url) {
+        swal.fire(
+          'Warning!',
+          'This payment already paid!',
+          'warning',
+        );
+      } else if (payment.confirmed === null && payment.rejected === null && payment.final_payment_slip_pathfile === url) {
+        window.open(url, '_blank');
+      }
+    });
+  }
+
+  async getCandidateProfile(): Promise<void> {
+    this
+        .admissionService
+        .candidateDetail(this.candidateId)
+        .subscribe(res => {
+          if (res.status) {
+            this.candidate = res.data;
+            this.currentStatus = this.candidate.status.current_status;
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.ref.detectChanges();
+        }, err => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.ref.detectChanges();
+        });
+  }
 
 }

@@ -1,5 +1,17 @@
 <nb-alert *ngIf="error" [closable]="false" [textContent]="error" status="danger"> </nb-alert>
 
+<ng-container *ngIf="stepDetail && (stepDetail.step_notes !== null && stepDetail.step_notes !== '')">
+  <div class="d-flex align-items-center justify-content-center flex-column mt-1 mb-4">
+    <div class="mb-2" style="font-weight: bold; font-size: 16pt; text-align: center">
+      {{ stepDetail.step_name }} Notes
+    </div>
+
+    <div style="text-align: center">
+      {{ stepDetail.step_notes }}
+    </div>
+  </div>
+</ng-container>
+
 <nb-card *ngIf="!error" [nbSpinner]="" nbSpinnerSize="giant">
   <nb-card-body>
     <form [formGroup]="form">
@@ -408,7 +420,15 @@
       {{ 'other.menu_admission.candidate.list.store.close' | translate }}
     </button>
 
-    <button (click)="onAddToCart(productDetail)" nbButton size="small" status="success" class="" type="button" [disabled]="true">
+    <button
+      (click)="onAddToCart(productDetail)"
+      nbButton
+      size="small"
+      status="success"
+      class=""
+      type="button"
+      [disabled]="true"
+    >
       {{ 'other.menu_admission.candidate.list.store.add_to_cart' | translate }}
     </button>
   </div>

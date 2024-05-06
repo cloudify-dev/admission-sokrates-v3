@@ -8,22 +8,7 @@
             <nb-layout-column class="p-0 d-flex justify-content-center align-items-center">
               <nb-card class="rounded">
                 <nb-card-header class="text-center">
-                  <ng-container *ngIf="enableRegisterPpdb">
-                    <div class="row">
-                      <div class="col-md"></div>
-                      <div class="col-md">
-                        <a
-                          (click)="onClickPPDB(); clearFormRegister()"
-                          class="text-decoration-none cursor-pointer d-flex align-items-center justify-content-end"
-                        >
-                          <div>{{ registerPPDB ? registerPPDB : 'Register PPDB' }}</div>
-                          <nb-icon icon="chevron-right"></nb-icon>
-                        </a>
-                      </div>
-                    </div>
-                  </ng-container>
-
-                  <div class="row mt-2">
+                  <div class="row">
                     <div class="col-md">
                       <img [src]="logoUrl" alt="Sokrates Logo" width="150" />
                     </div>
@@ -302,6 +287,23 @@
                         </div>
                       </div>
                     </div>
+
+                    <div class="col-12 align-self-end mt-3">
+                      <div class="row d-flex flex-column-reverse flex-md-column">
+                        <div class="col-12">
+                          <button
+                            (click)="onClickPPDB(); clearFormRegister()"
+                            fullWidth
+                            nbButton
+                            nbSpinnerStatus="info"
+                            status="success"
+                            type="button"
+                          >
+                            {{ registerPPDB ? registerPPDB : 'Register PPDB' }}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
                   </form>
                 </ng-template>
               </nb-card>
@@ -319,18 +321,6 @@
                 <nb-card class="rounded">
                   <nb-card-header class="text-center">
                     <div class="row">
-                      <div class="col-md-12">
-                        <a
-                          (click)="onClickPPDB(); clearFormLogin()"
-                          class="text-decoration-none cursor-pointer d-flex align-items-center"
-                        >
-                          <nb-icon icon="chevron-left"></nb-icon>
-                          <div>Login</div>
-                        </a>
-                      </div>
-                    </div>
-
-                    <div class="row mt-2">
                       <div class="col-md">
                         <img [src]="logoUrl" alt="Sokrates Logo" width="150" />
                       </div>
@@ -426,6 +416,7 @@
                               </small>
                             </ng-container>
                           </div>
+
                           <div class="col-12 form-control-group mt-2">
                             <input
                               autocomplete="off"
@@ -530,55 +521,37 @@
                               formControlName="total_child"
                               fullWidth
                               nbInput
-                              placeholder="Input Total Child"
+                              placeholder="Input total candidate to be registered (1-5)"
                               shape="rectangle"
                               type="number"
                             />
 
                             <ng-container
                               *ngIf="
-                                formRegister.get('total_child').invalid &&
-                                this.formRegister.get('total_child').touched
+                                formRegister.get('total_child').invalid && this.formRegister.get('total_child').touched
                               "
                             >
                               <small
                                 *ngIf="formRegister.get('total_child').errors['required']"
                                 class="form-text text-danger"
                               >
-                                Please input total candidate!
+                                Please input total candidate to be registered!
                               </small>
 
                               <small
                                 *ngIf="formRegister.get('total_child').errors['min']"
                                 class="form-text text-danger"
                               >
-                                You have to input minimum of 1 child!
+                                You have to input minimum of 1 candidate!
                               </small>
 
                               <small
                                 *ngIf="formRegister.get('total_child').errors['max']"
                                 class="form-text text-danger"
                               >
-                                You can only input up to 5 total children!
+                                You can only input up to 5 total candidates!
                               </small>
                             </ng-container>
-                          </div>
-
-                          <div class="col-12 form-control-group mt-2">
-                            <button
-                              (click)="onOpenCandidatesPopUp()"
-                              fullWidth
-                              nbButton
-                              nbSpinnerStatus="info"
-                              status="success"
-                              type="button"
-                              [disabled]="
-                                formRegister.get('total_child').invalid ||
-                                this.formRegister.get('total_child').value === null
-                              "
-                            >
-                              Add Candidates
-                            </button>
                           </div>
 
                           <div class="col-12 mt-2">
@@ -660,21 +633,34 @@
                         <div class="row">
                           <div class="col-md-12">
                             <button
-                              (click)="onSubmitRegister()"
-                              [disabled]="
-                                loading.register ||
-                                formRegister.invalid ||
-                                studentForm.invalid ||
-                                (isRegistrationPaymentFirstStep && this.onGetStudent().length === 0)
-                              "
-                              [nbSpinner]="loading.register"
+                              (click)="onOpenCandidatesPopUp()"
                               fullWidth
                               nbButton
                               nbSpinnerStatus="info"
                               status="primary"
-                              type="submit"
+                              type="button"
+                              [disabled]="formRegister.invalid"
                             >
                               REGISTER
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="col-12 align-self-end mt-3">
+                        <div class="row">
+                          <div class="col-md-12">
+                            <button
+                              (click)="onClickPPDB(); clearFormLogin()"
+                              [nbSpinner]="loading.register"
+                              [disabled]="loading.register"
+                              fullWidth
+                              nbButton
+                              nbSpinnerStatus="info"
+                              status="success"
+                              type="button"
+                            >
+                              Login
                             </button>
                           </div>
                         </div>
@@ -718,7 +704,7 @@
 
       <div class="row" style="text-align: center">
         <div class="col">
-          <h3>please contact school administration</h3>
+          <h3>Please contact school administration.</h3>
         </div>
       </div>
     </div>
@@ -728,9 +714,9 @@
 <ng-template #inputCandidates let-modal>
   <div class="modal-content">
     <div class="modal-header">
-      <span class="font-weight-bold">Candidates Detail</span>
+      <span class="font-weight-normal">Candidates Detail</span>
 
-      <button (click)="closePopUp()" aria-label="Close" class="close" type="button">
+      <button [disabled]="loading.register" (click)="closePopUp()" aria-label="Close" class="close" type="button">
         <span aria-hidden="true">&times;</span>
       </button>
     </div>
@@ -742,16 +728,16 @@
             <div [formGroupName]="studentIdx" class="col-md-6">
               <div class="form-group">
                 <div class="text-uppercase">
-                  <h6>Registration Information {{ studentIdx + 1 }}</h6>
-                  <h6 class="font-italic">Informasi Registrasi {{ studentIdx + 1 }}</h6>
+                  <h6>Informasi Registrasi Kandidat {{ studentIdx + 1 }}</h6>
+                  <h7 class=""><i>Candidate Registration Information {{ studentIdx + 1 }}</i></h7>
                 </div>
               </div>
 
               <div class="form-group">
-                <div class="text-uppercase">
-                  <label class="label"> School Destination <span class="text-danger">*</span> </label>
+                <div class="text-uppercase" style="font-size: 10pt;">
+                  <label class=""> <strong>Sekolah Tujuan</strong> <span class="text-danger">*</span> </label>
                   <br />
-                  <label class="font-italic"> Sekolah Tujuan </label>
+                  <label class=""> <i>School Destination</i> <span class="text-danger">*</span> </label>
                 </div>
 
                 <div>
@@ -814,10 +800,10 @@
               </div>
 
               <div class="form-group">
-                <div class="text-uppercase">
-                  <label class="label"> Student Full Name <span class="text-danger">*</span> </label>
+                <div class="text-uppercase" style="font-size: 10pt;">
+                  <label class=""> <strong>Nama Lengkap Siswa</strong> <span class="text-danger">*</span> </label>
                   <br />
-                  <label class="font-italic"> Nama Lengkap Siswa </label>
+                  <label class=""> <i>Student Full Name</i> <span class="text-danger">*</span> </label>
                 </div>
 
                 <input
@@ -855,7 +841,17 @@
     </div>
 
     <div class="modal-footer">
-      <button (click)="closePopUp()" nbButton type="button" status="success">OK</button>
+      <button
+        (click)="onSubmitRegister()"
+        [disabled]="loading.register || formRegister.invalid || studentForm.invalid"
+        [nbSpinner]="loading.register"
+        nbButton
+        nbSpinnerStatus="info"
+        status="success"
+        type="submit"
+      >
+        SUBMIT
+      </button>
     </div>
   </div>
 </ng-template>
