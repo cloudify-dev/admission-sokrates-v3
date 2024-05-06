@@ -5,6 +5,8 @@ import {CKEditor5} from '@ckeditor/ckeditor5-angular';
 import { UploadAdapter } from './upload-adapter';
 import { FileService } from './file.service';
 import { ConfigService } from './config.service';
+// import { Alignment } from '@ckeditor/ckeditor5-alignment';
+
 
 @Injectable({
   providedIn: 'root',
@@ -222,7 +224,14 @@ export class CkeditorService {
     this.editor = ClassicEditor;
   }
 
-  public onReady(editor: CKEditor5.Editor, pathFile = 'lms-teacher/questions') {
+  public onReady(editor: CKEditor5.Editor, pathFile = 'admission/files') {
+    // ClassicEditor
+    // .create( document.querySelector( '#editor' ), {
+    //     plugins: [ Alignment, /* ... */ ],
+    //     toolbar: [ 'alignment', /* ... */ ]
+    // } )
+    // .then( /* ... */ )
+    // .catch( /* ... */ );
     editor.plugins.get('FileRepository').createUploadAdapter = (loader) => {
       return new UploadAdapter(loader, pathFile, this.fileService, this.configService, this.localStorageService);
     };
