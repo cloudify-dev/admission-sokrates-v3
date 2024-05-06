@@ -187,7 +187,7 @@
                     *ngIf="auth.userPermission[permissions.edit]"
                     class="mr-2"
                     [nbSpinner]="!!loading.checkParticipant[value]"
-                    (click)="onClickEdit(value)">{{'other.menu_admission.agreement.list.edit' | translate}}</button>
+                    (click)="openModal('edit_master',value)">{{'other.menu_admission.agreement.list.edit' | translate}}</button>
             <button nbButton
                     *ngIf="auth.userPermission[permissions.delete]"
                     status="danger"
@@ -462,5 +462,13 @@
     </div>
   </div>
 </ng-template>
+
+<skr-admission-agreement-master-edit
+  (close)="closeModal('edit_master', $event)"
+  (confirmed)="confirmed($event)"
+  [agreementMasterId]="agreementMasterId"
+  [confirmation]="true"
+  [open]="open.edit_master">
+</skr-admission-agreement-master-edit>
 
 
