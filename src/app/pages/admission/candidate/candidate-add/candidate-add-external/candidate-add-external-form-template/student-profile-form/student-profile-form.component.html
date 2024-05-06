@@ -85,11 +85,7 @@
                   [batchId]="onGetStudent().at(studentIdx).get('batch_id').value"
                   (yearLevelBatchQuotaChanged)="onChangeYearLevel(studentIdx, $event)"
                   [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
-                  [isDisabled]="
-                    !onGetStudent().at(studentIdx).get('enroll_school_level_id').value &&
-                    !onGetStudent().at(studentIdx).get('enroll_school_location_id').value &&
-                    !onGetStudent().at(studentIdx).get('batch_id').value
-                  "
+                  [isDisabled]="!onGetStudent().at(studentIdx).get('batch_id').value"
                   [tenantUuid]="profile.tenant_uuid"
                   [yearLevelId]="onGetStudent().at(studentIdx).get('enroll_year_level_id').value"
                 >
@@ -100,11 +96,7 @@
                 <skr-select-year-level-filtered
                   [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
                   (yearLevelChanged)="onChangeYearLevel(studentIdx, $event)"
-                  [isDisabled]="
-                    !onGetStudent().at(studentIdx).get('enroll_school_level_id').value &&
-                    !onGetStudent().at(studentIdx).get('enroll_school_location_id').value &&
-                    !onGetStudent().at(studentIdx).get('batch_id').value
-                  "
+                  [isDisabled]="!onGetStudent().at(studentIdx).get('batch_id').value"
                   [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
                   [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
                 >
