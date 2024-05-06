@@ -23,7 +23,7 @@ import { Title } from '@angular/platform-browser';
 import { TranslateModule } from '@ngx-translate/core';
 import { SelectBatchAuthlessModule } from '../@core/components/select-batch-authless/select-batch-authless.module';
 import { SelectSchoolLevelRelationAuthlessV2Module } from '../@core/components/select-school-level-relation-authless-v2/select-school-level-relation-authless-v2.module';
-import { SelectYearLevelBatchQuotaModule } from '../@core/components/select-year-level-batch-quota-authless/select-year-level-batch-quota-authless.module';
+import { SelectYearLevelBatchQuotaAuthlessModule } from '../@core/components/select-year-level-batch-quota-authless/select-year-level-batch-quota-authless.module';
 
 @NgModule({
   declarations: [AuthComponent, LoginComponent],
@@ -45,7 +45,7 @@ import { SelectYearLevelBatchQuotaModule } from '../@core/components/select-year
     TranslateModule,
     SelectBatchAuthlessModule,
     SelectSchoolLevelRelationAuthlessV2Module,
-    SelectYearLevelBatchQuotaModule,
+    SelectYearLevelBatchQuotaAuthlessModule,
   ],
   providers: [
     TenantService,

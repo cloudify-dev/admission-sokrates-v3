@@ -122,6 +122,7 @@ import { SelectProvinceModule } from '../../@theme/components/select-options/sel
 import { SelectRegencyModule } from '../../@theme/components/select-options/select-regency/select-regency.module';
 import { SelectSubdistrictModule } from '../../@theme/components/select-options/select-subdistrict/select-subdistrict.module';
 import { SelectVillageModule } from '../../@theme/components/select-options/select-village/select-village.module';
+import { SelectYearLevelBatchQuotaAuthlessModule } from '../../@core/components/select-year-level-batch-quota-authless/select-year-level-batch-quota-authless.module';
 
 LOAD_WASM().subscribe();
 
@@ -247,6 +248,7 @@ LOAD_WASM().subscribe();
     SelectRegencyModule,
     SelectSubdistrictModule,
     SelectVillageModule,
+    SelectYearLevelBatchQuotaAuthlessModule,
   ],
   providers: [
     FileService,

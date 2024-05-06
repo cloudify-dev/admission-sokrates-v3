@@ -79,6 +79,7 @@ build-production:
   before_script :
     - nvm use 12
   script:
+    - npm cache clean --force
     - npm install
     - npm install @angular/cli@12.1.4
     - npm install ng-apexcharts@1.5.12

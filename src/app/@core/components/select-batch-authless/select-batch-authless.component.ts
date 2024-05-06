@@ -57,8 +57,8 @@ export class SelectBatchAuthlessComponent implements OnInit, OnChanges {
   @Input()
   filterBatchId = null;
 
-  @Input()
-  quotaReached = false;
+  // @Input()
+  // quotaReached = false;
 
   @Input()
   setTimer = 0;

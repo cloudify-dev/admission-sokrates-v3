@@ -17,6 +17,7 @@ import { PERMISSION_ADMISSION_REGISTRATION_SIBLING } from '../../../../../../../
 import { AdmissionService } from '../../../../../../../@core/api/admission.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LocalStorageService } from '../../../../../../../@core/utils/local-storage.service';
+import swal from 'sweetalert2';
 
 @Component({
   selector: 'skr-student-profile-form',
@@ -173,6 +174,7 @@ export class StudentProfileFormComponent implements OnInit {
       ),
       batch_id: new FormControl(student ? student.batch_id : null, Validators.required),
       enroll_year_level_id: new FormControl(student ? student.enroll_year_level_id : null, Validators.required),
+      enable_year_level_batch_quota: new FormControl(false),
       origin_school: new FormControl(student ? student.origin_school : null, Validators.required),
       candidate_name: new FormControl(student ? student.candidate_name : null, Validators.required),
       gender: new FormControl(student ? student.gender : null, Validators.required),
@@ -257,11 +259,21 @@ export class StudentProfileFormComponent implements OnInit {
       .setValue(item ? item.year_level_id : null);
   }
 
-  onChangeBatch(item, index: number): void {
+  onChangeBatch(item: any, index: number): void {
     this.onGetStudent()
       .at(index)
       .get('batch_id')
       .setValue(item ? +item.batch_id : null);
+
+    if (item) {
+      if (item.year_levels.length > 0) {
+        this.onGetStudent().at(index).get('enable_year_level_batch_quota').setValue(true);
+      } else {
+        this.onGetStudent().at(index).get('enable_year_level_batch_quota').setValue(false);
+      }
+    } else {
+      this.onGetStudent().at(index).get('enable_year_level_batch_quota').setValue(false);
+    }
   }
 
   onChangeReligion(item, index: number): void {
@@ -355,13 +367,33 @@ export class StudentProfileFormComponent implements OnInit {
           }
           this.router.navigate([path], { relativeTo: this.route });
         } else {
-          this.toastr.danger(res.message, code.error.error);
+          // this.toastr.danger(res.message, code.error.error);
+
+          swal.fire({
+            title: 'Error',
+            html: `<div>${res.message}</div>`,
+            icon: 'error',
+            confirmButtonColor: '#3085d6',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+          });
         }
+
         this.loading.submit = false;
         this.ref.detectChanges();
       },
       (err) => {
-        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        // this.toastr.danger(code.error.internal_server_error, code.error.error);
+
+        swal.fire({
+          title: code.error.error,
+          html: `<div>${code.error.internal_server_error}</div>`,
+          icon: 'error',
+          confirmButtonColor: '#3085d6',
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+        });
+
         this.loading.submit = false;
         this.ref.detectChanges();
       },

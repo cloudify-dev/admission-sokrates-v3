@@ -51,7 +51,6 @@
                 [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
                 [status]="'External'"
                 [isDisabled]="!onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
-                [quotaReached]="true"
               >
               </skr-select-batch>
 
@@ -80,17 +79,37 @@
                 <label class="font-italic"> Tingkat Sekolah </label>
               </div>
 
-              <skr-select-year-level-filtered
-                [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
-                (yearLevelChanged)="onChangeYearLevel(studentIdx, $event)"
-                [isDisabled]="
-                  onGetStudent().at(studentIdx).get('enroll_school_level_id').value == null &&
-                  onGetStudent().at(studentIdx).get('enroll_school_location_id').value == null
-                "
-                [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
-                [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
-              >
-              </skr-select-year-level-filtered>
+              <ng-container *ngIf="onGetStudent().at(studentIdx).get('enable_year_level_batch_quota').value">
+                <skr-select-year-level-batch-quota-authless
+                  [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
+                  [batchId]="onGetStudent().at(studentIdx).get('batch_id').value"
+                  (yearLevelBatchQuotaChanged)="onChangeYearLevel(studentIdx, $event)"
+                  [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
+                  [isDisabled]="
+                    !onGetStudent().at(studentIdx).get('enroll_school_level_id').value &&
+                    !onGetStudent().at(studentIdx).get('enroll_school_location_id').value &&
+                    !onGetStudent().at(studentIdx).get('batch_id').value
+                  "
+                  [tenantUuid]="profile.tenant_uuid"
+                  [yearLevelId]="onGetStudent().at(studentIdx).get('enroll_year_level_id').value"
+                >
+                </skr-select-year-level-batch-quota-authless>
+              </ng-container>
+
+              <ng-container *ngIf="!onGetStudent().at(studentIdx).get('enable_year_level_batch_quota').value">
+                <skr-select-year-level-filtered
+                  [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
+                  (yearLevelChanged)="onChangeYearLevel(studentIdx, $event)"
+                  [isDisabled]="
+                    !onGetStudent().at(studentIdx).get('enroll_school_level_id').value &&
+                    !onGetStudent().at(studentIdx).get('enroll_school_location_id').value &&
+                    !onGetStudent().at(studentIdx).get('batch_id').value
+                  "
+                  [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
+                  [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
+                >
+                </skr-select-year-level-filtered>
+              </ng-container>
 
               <ng-container
                 *ngIf="

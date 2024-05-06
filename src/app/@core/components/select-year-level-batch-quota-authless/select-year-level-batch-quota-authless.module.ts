@@ -12,4 +12,4 @@ import { AcademicService } from '../../api/academic.service';
   providers: [AcademicService],
   imports: [CommonModule, NgSelectModule, TranslateModule, FormsModule],
 })
-export class SelectYearLevelBatchQuotaModule {}
+export class SelectYearLevelBatchQuotaAuthlessModule {}
