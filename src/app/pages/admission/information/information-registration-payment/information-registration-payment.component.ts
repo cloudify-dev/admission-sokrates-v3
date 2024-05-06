@@ -69,8 +69,6 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
 
   itemPayment = null;
 
-  stepDetail = null;
-
   method = {
     cash: false,
     bank_transfer: false,
@@ -92,19 +90,6 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     // kalau load registration_payment pertama kali, code ini bikin formnya lagi, jadinya hasilnya itu semuanya null. sekarang dicomment aja dulu biar tau kalau ini bikin ngebug
     // this.initForm();
     this.getCurrentStep();
-  }
-
-  getCurrentStep() {
-    this.stepDetail = this.batchDetail.registration_steps.find(
-      (step: any) => step.step_name === 'Registration Payment',
-    );
-
-    // strip html tags buat step_notes
-    if (this.stepDetail) {
-      if (this.stepDetail.step_notes) {
-        this.stepDetail.step_notes = this.stepDetail.step_notes.replace(/<\/?[^>]+(>|$)/g, '');
-      }
-    }
   }
 
   getCurrentStep() {
