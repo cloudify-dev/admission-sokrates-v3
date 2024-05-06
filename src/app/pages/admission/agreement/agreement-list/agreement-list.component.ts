@@ -324,6 +324,8 @@ export class AgreementListComponent implements OnInit {
   }
 
   onClickAddAgreement(): void {
+    this.loading.submit = false;
+    this.ref.detectChanges();
     this.addNewAgreementForm.reset();
     this.modalRef = this.modal.open(this.modalAddNewAgreement, {
       size: 'xl',
@@ -337,6 +339,7 @@ export class AgreementListComponent implements OnInit {
     this.admissionService.addNewAgreement(this.addNewAgreementForm.value)
           .subscribe(response => {
             if (response.status) {
+              this.modal.dismissAll();
               Swal.fire({
                 title: 'Information!',
                 text: 'Data inserted successfully',
@@ -351,7 +354,18 @@ export class AgreementListComponent implements OnInit {
               });
             } else {
               this.loading.submit = false;
-              this.toastr.danger(response.message, code.error.error);
+              if (response.data && response.data.pop_up) {
+                Swal.fire({
+                  title: 'Error!',
+                  text: response.message,
+                  icon: 'warning',
+                  confirmButtonColor: '#3085d6',
+                  confirmButtonText: 'OK',
+                  allowOutsideClick: false,
+                });
+              } else {
+                this.toastr.danger(response.message, code.error.error);
+              }
             }
             this.ref.detectChanges();
           }, err => {
