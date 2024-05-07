@@ -175,6 +175,18 @@ export class BatchEditComponent implements OnInit {
     });
   }
 
+  onChangeParticipantCategory(participantCategory: any) {
+    if (participantCategory === 'Internal') {
+      this.batchForm.get('include_all_year_levels').disable();
+    } else {
+      if (this.batch.year_levels.length > 0) {
+        this.batchForm.get('include_all_year_levels').enable();
+      } else {
+        this.batchForm.get('include_all_year_levels').disable();
+      }
+    }
+  }
+
   onChangeIncludeAcceptedQuota(isChecked: any) {
     if (isChecked) {
       if (this.batchForm.get('include_all_year_levels').value) {
@@ -687,6 +699,7 @@ export class BatchEditComponent implements OnInit {
             confirmButtonColor: '#3085d6',
             cancelButtonColor: '#cc8800',
             confirmButtonText: 'OK',
+            reverseButtons: true,
           })
           .then((button) => {
             if (button.isConfirmed) {

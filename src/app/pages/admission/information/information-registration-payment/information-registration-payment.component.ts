@@ -5,8 +5,7 @@ import {
   ChangeDetectorRef,
   Input,
   OnChanges,
-  SimpleChanges,
-  ViewChild,
+  SimpleChanges, ViewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
@@ -25,6 +24,7 @@ import swal from 'sweetalert2';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InformationRegistrationPaymentComponent implements OnInit, OnChanges {
+
   @ViewChild('modalSlipPayment') modalSlipPayment;
   @Input() candidate = null;
   @Input() currentStep = null;
@@ -60,7 +60,6 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
   paymentData: any[] = null;
 
   fileObject = null;
-  stepDetail = null;
 
   file = {
     name: null,
@@ -68,6 +67,8 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
   };
 
   itemPayment = null;
+
+  stepDetail = null;
 
   method = {
     cash: false,
@@ -84,12 +85,11 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private modal: NgbModal,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     // kalau load registration_payment pertama kali, code ini bikin formnya lagi, jadinya hasilnya itu semuanya null. sekarang dicomment aja dulu biar tau kalau ini bikin ngebug
     // this.initForm();
-    this.getCurrentStep();
   }
 
   getCurrentStep() {
@@ -110,7 +110,11 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
       return;
     }
 
-    if (changes.candidate || changes.currentStep || this.candidate) {
+    if (
+      changes.candidate
+      || changes.currentStep
+      || this.candidate
+    ) {
       // cukup dari sini aja bikin formnya lagi
       this.initForm();
 
@@ -171,7 +175,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
 
   async processNextStep(): Promise<void> {
     this.candidateId = this.candidate.candidate.candidate_id;
-    const currentStep = this.candidate.steps.findIndex((i) => i.step_name === 'Registration Payment');
+    const currentStep = this.candidate.steps.findIndex(i => i.step_name === 'Registration Payment');
     if (this.candidate.steps[currentStep] !== undefined && this.candidate.steps[currentStep].disable) {
       this.router.navigate(['./'], { relativeTo: this.route });
     } else {
@@ -284,6 +288,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
 
   patchValue(): void {
     this.form.patchValue({
+
       payment_id: this.data ? this.data.payment_id : null,
       registration_payment_method: this.data ? this.data.registration_payment_method : null,
       registration_payment_name: this.data ? this.data.registration_payment_holder_name : null,
@@ -325,7 +330,12 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
 
     let isError = false;
     try {
-      await this.fileService.uploadFile(s3, this.fileObject).toPromise();
+      await this.fileService
+        .uploadFile(
+          s3,
+          this.fileObject,
+        )
+        .toPromise();
     } catch (e) {
       isError = true;
       this.loading.upload = false;
@@ -350,16 +360,16 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     delete this.form.value.registration_payment_slip_pathfile;
 
     this.loading.submit = true;
-    this.subscription.submit = this.admissionService
-      .submitRegistrationPayment(this.candidateId, {
-        candidate_id: this.candidate.candidate.candidate_id,
-        registration_payment_amount: this.form.value.batch_registration_payment_amount,
-        registration_payment_slip_pathfile:
-          this.form.value.registration_payment_method === 'Bank Transfer' ? this.file : null,
-        ...this.form.value,
-      })
-      .subscribe(
-        async (res) => {
+    this.subscription.submit =
+      this
+        .admissionService
+        .submitRegistrationPayment(this.candidateId, {
+          candidate_id: this.candidate.candidate.candidate_id,
+          registration_payment_amount: this.form.value.batch_registration_payment_amount,
+          registration_payment_slip_pathfile: this.form.value.registration_payment_method === 'Bank Transfer' ? this.file : null,
+          ...this.form.value,
+        })
+        .subscribe(async res => {
           if (res.status) {
             this.toastr.success(code.success.data_saved, code.success.success);
             if (res.data.s3) {
@@ -373,14 +383,12 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
           }
           this.loading.submit = false;
           this.ref.detectChanges();
-        },
-        (err) => {
+        }, err => {
           this.error = code.error.internal_server_error;
           this.toastr.danger(this.error, code.error.error);
           this.loading.submit = false;
           this.ref.detectChanges();
-        },
-      );
+        });
   }
 
   onChangeFile(item): void {
