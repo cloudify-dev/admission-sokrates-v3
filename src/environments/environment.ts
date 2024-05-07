@@ -14,8 +14,6 @@ export const environment = {
   api: {
     url: 'api.sokrates.xyz',
     secure: true,
-    // url: 'localhost:3000',
-    // secure: false,
   },
   spreadsheets: {
     url: 'http://localhost:3000',

@@ -638,7 +638,7 @@
                               nbButton
                               nbSpinnerStatus="info"
                               status="primary"
-                              type="button"
+                              type="submit"
                               [disabled]="formRegister.invalid"
                             >
                               REGISTER
@@ -729,12 +729,14 @@
               <div class="form-group">
                 <div class="text-uppercase">
                   <h6>Informasi Registrasi Kandidat {{ studentIdx + 1 }}</h6>
-                  <h7 class=""><i>Candidate Registration Information {{ studentIdx + 1 }}</i></h7>
+                  <h7 class=""
+                    ><i>Candidate Registration Information {{ studentIdx + 1 }}</i></h7
+                  >
                 </div>
               </div>
 
               <div class="form-group">
-                <div class="text-uppercase" style="font-size: 10pt;">
+                <div class="text-uppercase" style="font-size: 10pt">
                   <label class=""> <strong>Sekolah Tujuan</strong> <span class="text-danger">*</span> </label>
                   <br />
                   <label class=""> <i>School Destination</i> <span class="text-danger">*</span> </label>
@@ -799,8 +801,39 @@
                 </ng-container>
               </div>
 
-              <div class="form-group">
-                <div class="text-uppercase" style="font-size: 10pt;">
+              <ng-container *ngIf="onGetStudent().at(studentIdx).get('enable_year_level_batch_quota').value">
+                <div class="form-group">
+                  <skr-select-year-level-batch-quota-authless
+                    [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
+                    [batchId]="onGetStudent().at(studentIdx).get('batch_id').value"
+                    (yearLevelBatchQuotaChanged)="onChangeYearLevel(studentIdx, $event)"
+                    [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
+                    [isDisabled]="!onGetStudent().at(studentIdx).get('enable_year_level_batch_quota').value"
+                    [tenantUuid]="this.hostname.tenant_uuid"
+                    [yearLevelId]="onGetStudent().at(studentIdx).get('enroll_year_level_id').value"
+                  >
+                  </skr-select-year-level-batch-quota-authless>
+
+                  <ng-container
+                    *ngIf="
+                      onGetStudent().at(studentIdx).get('enroll_year_level_id').touched &&
+                      onGetStudent().at(studentIdx).get('enroll_year_level_id').invalid
+                    "
+                  >
+                    <small
+                      *ngIf="onGetStudent().at(studentIdx).get('enroll_year_level_id').errors['required']"
+                      class="form-text text-danger"
+                    >
+                      {{
+                        'other.menu_admission.candidate.add.external.student_profile.year_level_required' | translate
+                      }}
+                    </small>
+                  </ng-container>
+                </div>
+              </ng-container>
+
+              <div class="form-group mt-2">
+                <div class="text-uppercase" style="font-size: 10pt">
                   <label class=""> <strong>Nama Lengkap Siswa</strong> <span class="text-danger">*</span> </label>
                   <br />
                   <label class=""> <i>Student Full Name</i> <span class="text-danger">*</span> </label>
