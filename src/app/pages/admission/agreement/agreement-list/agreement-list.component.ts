@@ -34,8 +34,6 @@ import {CkeditorService} from '../../../../@core/utils/ckeditor.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AgreementListComponent implements OnInit {
-
-  @ViewChild('modalViewAgreementDetail') modalViewAgreementDetail: any;
   @ViewChild('modalAddNewAgreement') modalAddNewAgreement: any;
   @ViewChild('modalEditAgreement') modalEditAgreement: any;
   @ViewChild('tableAgreementList') table: any;
@@ -82,6 +80,7 @@ export class AgreementListComponent implements OnInit {
   agreementForm: FormGroup;
   addNewAgreementForm: FormGroup;
   editAgreementForm: FormGroup;
+  editTempValueForm: FormGroup;
   modalRef;
   participants: Array<any>;
 
@@ -137,6 +136,11 @@ export class AgreementListComponent implements OnInit {
 
   initEditForm() {
     this.editAgreementForm = new FormGroup({
+      title: new FormControl(null),
+      agreement_content: new FormControl(null),
+    });
+
+    this.editTempValueForm = new FormGroup({
       title: new FormControl(null),
       agreement_content: new FormControl(null),
     });
@@ -365,6 +369,10 @@ export class AgreementListComponent implements OnInit {
             if (response.status) {
                 this.editAgreementForm.controls['title'].setValue(response.data.agreement_title);
                 this.editAgreementForm.controls['agreement_content'].setValue(response.data.agreement_content);
+
+                this.editTempValueForm.controls['title'].setValue(response.data.agreement_title);
+                this.editTempValueForm.controls['agreement_content'].setValue(response.data.agreement_content);
+
                 this.modalRef = this.modal.open(this.modalEditAgreement, this.ngbModalOptions);
             } else {
               this.loading.submit = false;
@@ -434,6 +442,73 @@ export class AgreementListComponent implements OnInit {
             this.loading.submit = false;
             this.ref.detectChanges();
           });
+  }
+
+  submitEditAgreement(): void {
+    this.loading.submit = true;
+    this.ref.detectChanges();
+
+    if (
+      this.editTempValueForm.controls['title'].value === this.editAgreementForm.controls['title'].value
+      &&
+      this.editTempValueForm.controls['agreement_content'].value === this.editAgreementForm.controls['agreement_content'].value
+    ) {
+      // kalo nilainya sama ga ada yang berubah, mending jangan hit API. takut nyepam. rugi dong
+      Swal.fire({
+        title: 'Information!',
+        text: 'No changes detected. Skip to update data.',
+        icon: 'warning',
+        confirmButtonColor: '#3085d6',
+        confirmButtonText: 'OK',
+        allowOutsideClick: false,
+      });
+      this.loading.submit = false;
+      this.ref.detectChanges();
+    } else {
+    this.admissionService.submitEditAgreement(this.agreementMasterId, this.editAgreementForm.value)
+          .subscribe(response => {
+            if (response.status) {
+              this.modal.dismissAll();
+              Swal.fire({
+                title: 'Information!',
+                text: 'Data updated successfully',
+                icon: 'success',
+                confirmButtonColor: '#3085d6',
+                confirmButtonText: 'OK',
+                allowOutsideClick: false,
+              }).then(res2 => {
+                if (res2.isConfirmed) {
+                  this.loading.edit[this.agreementMasterId] = false;
+                  this.loading.submit = false;
+                  this.agreementMasterId = null;
+                  this.open.edit_master = null;
+                  this.modal.dismissAll();
+
+                  this.setPage(null, true);
+                }
+              });
+            } else {
+              this.loading.submit = false;
+              if (response.data && response.data.pop_up) {
+                Swal.fire({
+                  title: 'Error!',
+                  text: response.message,
+                  icon: 'warning',
+                  confirmButtonColor: '#3085d6',
+                  confirmButtonText: 'OK',
+                  allowOutsideClick: false,
+                });
+              } else {
+                this.toastr.danger(response.message, code.error.error);
+              }
+            }
+            this.ref.detectChanges();
+          }, err => {
+            this.toastr.danger(code.error.internal_server_error, code.error.error);
+            this.loading.submit = false;
+            this.ref.detectChanges();
+          });
+        }
   }
 
 
