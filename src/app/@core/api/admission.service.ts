@@ -548,4 +548,8 @@ export class AdmissionService {
   deleteAgreementById(id: number): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `/v1/agreements/${id}/delete`);
   }
+
+  loadAgreementMasterDetail(id: number): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, `/v1/agreements/${id}/master_detail`);
+  }
 }
