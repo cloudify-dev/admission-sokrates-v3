@@ -360,7 +360,37 @@ export class AgreementListComponent implements OnInit {
     this.agreementMasterId = id;
     this.ref.detectChanges();
 
-    this.modalRef = this.modal.open(this.modalEditAgreement, this.ngbModalOptions);
+    this.admissionService.loadAgreementMasterDetail(this.agreementMasterId)
+          .subscribe(response => {
+            if (response.status) {
+                this.editAgreementForm.controls['title'].setValue(response.data.agreement_title);
+                this.editAgreementForm.controls['agreement_content'].setValue(response.data.agreement_content);
+                this.modalRef = this.modal.open(this.modalEditAgreement, this.ngbModalOptions);
+            } else {
+              this.loading.submit = false;
+              this.loading.edit[id] = false;
+              this.agreementMasterId = null;
+              if (response.data && response.data.pop_up) {
+                Swal.fire({
+                  title: 'Error!',
+                  text: response.message,
+                  icon: 'warning',
+                  confirmButtonColor: '#3085d6',
+                  confirmButtonText: 'OK',
+                  allowOutsideClick: false,
+                });
+              } else {
+                this.toastr.danger(response.message, code.error.error);
+              }
+            }
+            this.ref.detectChanges();
+          }, err => {
+            this.toastr.danger(code.error.internal_server_error, code.error.error);
+            this.loading.submit = false;
+            this.loading.edit[id] = false;
+            this.agreementMasterId = null;
+            this.ref.detectChanges();
+          });
   }
 
   submitAddNewAgreement(): void {
