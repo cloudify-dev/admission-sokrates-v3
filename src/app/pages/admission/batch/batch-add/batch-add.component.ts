@@ -129,6 +129,14 @@ export class BatchAddComponent implements OnInit {
     });
   }
 
+  onChangeParticipantCategory(participantCategory: any) {
+    if (participantCategory === 'Internal') {
+      this.batchForm.get('include_all_year_levels').disable();
+    } else {
+      this.batchForm.get('include_all_year_levels').enable();
+    }
+  }
+
   onChangeIncludeAcceptedQuota(isChecked: any) {
     if (isChecked) {
       if (this.batchForm.get('include_all_year_levels').value) {

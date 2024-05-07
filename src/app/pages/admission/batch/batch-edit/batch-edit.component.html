@@ -216,6 +216,35 @@
       </div>
 
       <div class="row form-group">
+        <div class="col-md-6">
+          <label for="input-registration-participant" class="label">
+            {{ 'other.menu_admission.batch.add.registration_participant' | translate }}
+            <span class="text-danger">*</span>
+          </label>
+          <ng-select
+            id="input-registration-participant"
+            formControlName="participant_category"
+            [placeholder]="'other.menu_admission.batch.add.select_registration_participant' | translate"
+            [items]="categories"
+            (change)="onChangeParticipantCategory($event)"
+          >
+          </ng-select>
+          <ng-container
+            *ngIf="
+              batchForm.controls['participant_category'].touched && batchForm.controls['participant_category'].invalid
+            "
+          >
+            <small
+              class="form-text text-danger"
+              *ngIf="batchForm.controls['participant_category'].errors['required']"
+            >
+              {{ 'other.menu_admission.batch.add.required_registration_participant' | translate }}
+            </small>
+          </ng-container>
+        </div>
+      </div>
+
+      <div class="row form-group">
         <div class="col-md-3">
           <label class="label">{{ 'other.menu_admission.batch.add.toggle_all_year_levels' | translate }}</label>
           <br />
@@ -618,34 +647,6 @@
 
       <div class="row">
         <div class="col-6">
-          <div class="form-group">
-            <label class="label" for="input-registration-participant">
-              {{ 'other.menu_admission.batch.add.registration_participant' | translate }}
-              <span class="text-danger">*</span>
-            </label>
-            <ng-select
-              [items]="categories"
-              [placeholder]="'other.menu_admission.batch.add.select_registration_participant' | translate"
-              bindLabel="participant_category"
-              bindValue="participant_category"
-              formControlName="participant_category"
-              id="input-registration-participant"
-            >
-            </ng-select>
-            <ng-container
-              *ngIf="
-                batchForm.controls['participant_category'].touched && batchForm.controls['participant_category'].invalid
-              "
-            >
-              <small
-                *ngIf="batchForm.controls['participant_category'].errors['required']"
-                class="form-text text-danger"
-              >
-                {{ 'other.menu_admission.batch.add.required_registration_participant' | translate }}
-              </small>
-            </ng-container>
-          </div>
-
           <div class="form-group">
             <label class="label">
               {{ 'other.menu_admission.batch.add.registration_note' | translate }}<span class="text-danger">*</span>

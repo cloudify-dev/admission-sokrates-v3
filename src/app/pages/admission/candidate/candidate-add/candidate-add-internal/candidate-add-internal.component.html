@@ -6,17 +6,25 @@
           <div class="row">
             <div class="form-group col-md-6">
               <label class="label">
-                {{ 'other.menu_admission.candidate.add.internal.academic_year' | translate }} <span class="text-danger">*</span>
+                {{ 'other.menu_admission.candidate.add.internal.academic_year' | translate }}
+                <span class="text-danger">*</span>
               </label>
               <div>
                 <skr-select-academic-year
                   (academicYearChanged)="onChangeAcademicYear($event)"
-                  [usingLocalStorage]="false">
+                  [usingLocalStorage]="false"
+                >
                 </skr-select-academic-year>
 
                 <ng-container
-                  *ngIf="internalForm.controls['academic_year'].touched && internalForm.controls['academic_year'].invalid">
-                  <small *ngIf="internalForm.controls['academic_year'].errors['required']" class="form-text text-danger">
+                  *ngIf="
+                    internalForm.controls['academic_year'].touched && internalForm.controls['academic_year'].invalid
+                  "
+                >
+                  <small
+                    *ngIf="internalForm.controls['academic_year'].errors['required']"
+                    class="form-text text-danger"
+                  >
                     {{ 'other.menu_admission.candidate.add.internal.required_academic_year' | translate }}
                   </small>
                 </ng-container>
@@ -24,18 +32,27 @@
             </div>
             <div class="form-group col-md-6">
               <label class="label">
-                {{ 'other.menu_admission.candidate.add.internal.school_level' | translate }} <span class="text-danger">*</span>
+                {{ 'other.menu_admission.candidate.add.internal.school_level' | translate }}
+                <span class="text-danger">*</span>
               </label>
               <div>
                 <skr-select-school-level-and-location-filtered
                   (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
                   [academicYear]="internalForm.value.academic_year"
                   [isDisabled]="!internalForm.value.academic_year"
-                  [usingLocalStorage]="false">
+                  [usingLocalStorage]="false"
+                >
                 </skr-select-school-level-and-location-filtered>
 
-                <ng-container *ngIf="internalForm.controls['school_level_id'].touched && internalForm.controls['school_level_id'].invalid">
-                  <small *ngIf="internalForm.controls['school_level_id'].errors['required']" class="form-text text-danger">
+                <ng-container
+                  *ngIf="
+                    internalForm.controls['school_level_id'].touched && internalForm.controls['school_level_id'].invalid
+                  "
+                >
+                  <small
+                    *ngIf="internalForm.controls['school_level_id'].errors['required']"
+                    class="form-text text-danger"
+                  >
                     {{ 'other.menu_admission.candidate.add.internal.required_school_level' | translate }}
                   </small>
                 </ng-container>
@@ -43,9 +60,10 @@
             </div>
           </div>
           <div *ngIf="internalForm.get('school_level_id').value" class="row">
-            <div class="form-group col-md-12" >
+            <div class="form-group col-md-12">
               <label class="label">
-                {{ 'other.menu_admission.candidate.add.internal.destination_school' | translate }} <span class="text-danger">*</span>
+                {{ 'other.menu_admission.candidate.add.internal.destination_school' | translate }}
+                <span class="text-danger">*</span>
               </label>
               <ng-select
                 (change)="onChangeDestinationSchool($event)"
@@ -53,12 +71,20 @@
                 [items]="destinations"
                 [loading]="loading.internal"
                 bindLabel="label"
-                placeholder="{{'other.menu_admission.candidate.add.internal.select_destination_school' | translate}}">
-
+                placeholder="{{ 'other.menu_admission.candidate.add.internal.select_destination_school' | translate }}"
+              >
               </ng-select>
 
-              <ng-container *ngIf="internalForm.controls['school_location_id'].touched && internalForm.controls['school_location_id'].invalid">
-                <small *ngIf="internalForm.controls['school_location_id'].errors['required']" class="form-text text-danger">
+              <ng-container
+                *ngIf="
+                  internalForm.controls['school_location_id'].touched &&
+                  internalForm.controls['school_location_id'].invalid
+                "
+              >
+                <small
+                  *ngIf="internalForm.controls['school_location_id'].errors['required']"
+                  class="form-text text-danger"
+                >
                   {{ 'other.menu_admission.candidate.add.internal.required_destination_school' | translate }}
                 </small>
               </ng-container>
@@ -89,31 +115,37 @@
                 [selectionType]="'checkbox'"
                 [sortType]="sortType.single"
                 class="material expandable"
-                columnMode="flex">
-
+                columnMode="flex"
+              >
                 Column Templates
                 <ngx-datatable-column
                   *skrColumnHideDesktop
                   [canAutoResize]="false"
                   [draggable]="false"
-                  [resizeable]="false" [sortable]="false">
+                  [resizeable]="false"
+                  [sortable]="false"
+                >
                   <ng-template let-expanded="expanded" let-row="row" ngx-datatable-cell-template>
                     <a
                       (click)="toggleExpandRow(row)"
                       [class.datatable-icon-down]="expanded"
                       [class.datatable-icon-right]="!expanded"
                       class="desktop-hidden cursor-pointer"
-                      title="Expand/Collapse Row">
+                      title="Expand/Collapse Row"
+                    >
                     </a>
                   </ng-template>
                 </ngx-datatable-column>
 
-                <ngx-datatable-column [flexGrow]="1"
-                                      canAutoResize="false"
-                                      class="align-middle"
-                                      name="#"
-                                      prop="candidate_id"
-                                      sortable="false" width="50">
+                <ngx-datatable-column
+                  [flexGrow]="1"
+                  canAutoResize="false"
+                  class="align-middle"
+                  name="#"
+                  prop="candidate_id"
+                  sortable="false"
+                  width="50"
+                >
                   <ng-template
                     let-allRowsSelected="allRowsSelected"
                     let-selectFn="selectFn"
@@ -132,104 +164,125 @@
                   </ng-template>
                 </ngx-datatable-column>
 
-                <ngx-datatable-column [flexGrow]="1"
-                                      [name]="('other.menu_admission.candidate.add.internal.candidate_name' | translate)"
-                                      canAutoResize="true"
-                                      prop="candidate_name"
-                                      sortable="true"
-                                      width="300">
+                <ngx-datatable-column
+                  [flexGrow]="1"
+                  [name]="'other.menu_admission.candidate.add.internal.candidate_name' | translate"
+                  canAutoResize="true"
+                  prop="candidate_name"
+                  sortable="true"
+                  width="300"
+                >
                   <ng-template let-value="value" ngx-datatable-cell-template>
                     <div>{{ value }}</div>
                   </ng-template>
                 </ngx-datatable-column>
 
-                <ngx-datatable-column [flexGrow]="1"
-                                      [name]="('other.menu_admission.candidate.add.internal.school_origin' | translate)"
-                                      canAutoResize="true"
-                                      prop="origin_school"
-                                      sortable="true"
-                                      width="250">
+                <ngx-datatable-column
+                  [flexGrow]="1"
+                  [name]="'other.menu_admission.candidate.add.internal.school_origin' | translate"
+                  canAutoResize="true"
+                  prop="origin_school"
+                  sortable="true"
+                  width="250"
+                >
                   <ng-template let-value="value" ngx-datatable-cell-template>
                     {{ value }}
                   </ng-template>
                 </ngx-datatable-column>
 
-                <ngx-datatable-column [flexGrow]="1"
-                                      [name]="('other.menu_admission.candidate.add.internal.class' | translate)"
-                                      canAutoResize="true"
-                                      prop="class_name"
-                                      sortable="false"
-                                      width="200">
+                <ngx-datatable-column
+                  [flexGrow]="1"
+                  [name]="'other.menu_admission.candidate.add.internal.class' | translate"
+                  canAutoResize="true"
+                  prop="class_name"
+                  sortable="false"
+                  width="200"
+                >
                   <ng-template let-value="value" ngx-datatable-cell-template>
                     {{ value }}
                   </ng-template>
                 </ngx-datatable-column>
 
-                <ngx-datatable-column [flexGrow]="1"
-                                      [name]="('other.menu_admission.candidate.add.internal.gender' | translate)"
-                                      canAutoResize="true"
-                                      prop="gender"
-                                      sortable="false"
-                                      width="200">
+                <ngx-datatable-column
+                  [flexGrow]="1"
+                  [name]="'other.menu_admission.candidate.add.internal.gender' | translate"
+                  canAutoResize="true"
+                  prop="gender"
+                  sortable="false"
+                  width="200"
+                >
                   <ng-template let-value="value" ngx-datatable-cell-template>
-                    <span *ngIf="value === 'M'">{{ 'other.menu_admission.candidate.add.internal.male' | translate }}</span>
-                    <span *ngIf="value === 'F'">{{ 'other.menu_admission.candidate.add.internal.female' | translate }}</span>
+                    <span *ngIf="value === 'M'">{{
+                      'other.menu_admission.candidate.add.internal.male' | translate
+                    }}</span>
+                    <span *ngIf="value === 'F'">{{
+                      'other.menu_admission.candidate.add.internal.female' | translate
+                    }}</span>
                   </ng-template>
                 </ngx-datatable-column>
 
-                <ngx-datatable-column [flexGrow]="1"
-                                      [name]="('other.menu_admission.candidate.add.internal.date_of_birth' | translate)"
-                                      canAutoResize="true"
-                                      prop="date_of_birth"
-                                      sortable="false"
-                                      width="200">
+                <ngx-datatable-column
+                  [flexGrow]="1"
+                  [name]="'other.menu_admission.candidate.add.internal.date_of_birth' | translate"
+                  canAutoResize="true"
+                  prop="date_of_birth"
+                  sortable="false"
+                  width="200"
+                >
                   <ng-template let-value="value" ngx-datatable-cell-template>
-                    <span>{{ value | date:'dd LLLL yyyy' }}</span>
+                    <span>{{ value | date : 'dd LLLL yyyy' }}</span>
                   </ng-template>
                 </ngx-datatable-column>
               </ngx-datatable>
             </div>
-
           </div>
         </div>
         <div class="row mt-3">
           <div class="col-md-12">
             <div>
-              <button (confirm)="onCancel()"
-                      [swal]="{
-                              title: 'main.confirmation' | translate,
-                              text: 'other.menu_admission.batch.add.your_change_will_not_be_saved' | translate,
-                              showCloseButton: true,
-                              showCancelButton: true,
-                              icon: 'warning',
-                              cancelButtonColor: '#cc8800',
-                              confirmButtonColor: '#3085d6',
-                              confirmButtonText: 'other.menu_admission.batch.add.yes' | translate,
-                              cancelButtonText: 'main.cancel' | translate
-                          }"
-                      class="float-left"
-                      nbButton
-                      status="warning"
-                      type="button">
+              <button
+                (confirm)="onCancel()"
+                [swal]="{
+                  title: 'main.confirmation' | translate,
+                  text: 'other.menu_admission.batch.add.your_change_will_not_be_saved' | translate,
+                  showCloseButton: true,
+                  showCancelButton: true,
+                  icon: 'warning',
+                  cancelButtonColor: '#cc8800',
+                  confirmButtonColor: '#3085d6',
+                  confirmButtonText: 'other.menu_admission.batch.add.yes' | translate,
+                  cancelButtonText: 'main.cancel' | translate,
+                  reverseButtons: true
+                }"
+                class="float-left"
+                nbButton
+                status="warning"
+                type="button"
+              >
                 {{ 'main.cancel' | translate }}
               </button>
-              <button (confirm)="onSubmitInternalForm()"
-                      [disabled]="internalForm.invalid || selected.length === 0"
-                      [nbSpinner]="loading.save"
-                      class="float-right"
-                      [swal]="{
-                              title: 'main.confirmation' | translate,
-                              text: 'other.menu_admission.candidate.add.internal.are_you_sure_to_add_this_internal_registration' | translate,
-                              showCloseButton: true,
-                              showCancelButton: true,
-                              icon: 'warning',
-                              cancelButtonColor: '#cc8800',
-                              confirmButtonColor: '#3085d6',
-                              confirmButtonText: 'OK' | translate,
-                              cancelButtonText: 'main.cancel' | translate
-                          }"
-                      nbButton
-                      status="success">
+              <button
+                (confirm)="onSubmitInternalForm()"
+                [disabled]="internalForm.invalid || selected.length === 0"
+                [nbSpinner]="loading.save"
+                class="float-right"
+                [swal]="{
+                  title: 'main.confirmation' | translate,
+                  text:
+                    'other.menu_admission.candidate.add.internal.are_you_sure_to_add_this_internal_registration'
+                    | translate,
+                  showCloseButton: true,
+                  showCancelButton: true,
+                  icon: 'warning',
+                  cancelButtonColor: '#cc8800',
+                  confirmButtonColor: '#3085d6',
+                  confirmButtonText: 'OK' | translate,
+                  cancelButtonText: 'main.cancel' | translate,
+                  reverseButtons: true
+                }"
+                nbButton
+                status="success"
+              >
                 {{ 'main.save' | translate }}
               </button>
             </div>
@@ -238,5 +291,4 @@
       </ng-container>
     </form>
   </nb-card-body>
-
 </nb-card>
