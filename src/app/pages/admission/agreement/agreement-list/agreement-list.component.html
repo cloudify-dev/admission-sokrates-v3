@@ -186,8 +186,8 @@
                     size="small"
                     *ngIf="auth.userPermission[permissions.edit]"
                     class="mr-2"
-                    [nbSpinner]="!!loading.checkParticipant[value]"
-                    (click)="openModal('edit_master',value)">{{'other.menu_admission.agreement.list.edit' | translate}}</button>
+                    [nbSpinner]="!!loading.edit[value]"
+                    (click)="openModalEditAgreement(value)">{{'other.menu_admission.agreement.list.edit' | translate}}</button>
             <button nbButton
                     *ngIf="auth.userPermission[permissions.delete]"
                     status="danger"
@@ -385,7 +385,7 @@
     <div class="modal-footer">
       <div class="row float-right">
         <div class="col-md-12">
-          <button (click)="d('dismiss') || onCloseBatchDetail()"
+          <button (click)="d('dismiss')"
                   nbButton
                   status="danger">{{ 'main.close' | translate }}</button>
         </div>
@@ -463,12 +463,67 @@
   </div>
 </ng-template>
 
-<skr-admission-agreement-master-edit
-  (close)="closeModal('edit_master', $event)"
-  (confirmed)="confirmed($event)"
-  [agreementMasterId]="agreementMasterId"
-  [confirmation]="true"
-  [open]="open.edit_master">
-</skr-admission-agreement-master-edit>
+<ng-template #modalEditAgreement let-c="close" let-d="dismiss">
+  <div [nbSpinner]="loading.view" class="modal-content" nbSpinnerSize="giant">
+    <div class="modal-header">
+      <h5 class="font-weight-bold">
+        {{'other.menu_admission.agreement.list.edit' | translate}}
+      </h5>
+      <button (click)="closeModal('edit_master',agreementMasterId)" aria-label="Close" class="close" type="button">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form [formGroup]="editAgreementForm" class="row">
+        <div class="col-12">
+          <div class="form-group">
+            <label class="label">
+              {{ 'other.menu_admission.agreement.add.title' | translate }} <span
+              class="text-danger">*</span>
+            </label>
+            <div class="row">
+              <div class="col-md-8">
+                <input nbInput fullWidth
+                       type="text"
+                       formControlName="title">
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="label">
+              {{ 'other.menu_admission.agreement.add.content' | translate }} <span
+              class="text-danger">*</span>
+            </label>
+            <div class="row">
+              <div class="col-md-12">
+              <ckeditor
+                          (ready)="ckeditorService.onReady($event)"
+                          [config]="ckeditorService.config"
+                          [editor]="ckeditorService.editor"
+                          formControlName="agreement_content">
+                        </ckeditor>
+              </div>
+            </div>
+          </div>
+    </div>
+    </form>
+    </div>
+    <div class="modal-footer">
+      <div class="row float-right">
+        <div class="col-md-12">
+          <button (click)="closeModal('edit_master',agreementMasterId)"
+                  nbButton
+                  status="danger">{{ 'main.close' | translate }}</button>
+          &nbsp;
+          <button (click)="submitEditAgreement()"
+                  nbButton
+                  [disabled]=""
+                  [nbSpinner]="loading.submit"
+                  status="success">{{ 'main.submit' | translate }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>
 
 

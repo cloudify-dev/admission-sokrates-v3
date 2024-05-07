@@ -24,7 +24,7 @@ import {
   PERMISSION_ADMISSION_AGREEMENT_REMOVE,
   PERMISSION_ADMISSION_AGREEMENT_VIEW,
 } from '../../../../@core/data/permissions';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import {NgbModal, NgbModalOptions} from '@ng-bootstrap/ng-bootstrap';
 import {CkeditorService} from '../../../../@core/utils/ckeditor.service';
 
 @Component({
@@ -37,6 +37,7 @@ export class AgreementListComponent implements OnInit {
 
   @ViewChild('modalViewAgreementDetail') modalViewAgreementDetail: any;
   @ViewChild('modalAddNewAgreement') modalAddNewAgreement: any;
+  @ViewChild('modalEditAgreement') modalEditAgreement: any;
   @ViewChild('tableAgreementList') table: any;
 
   pageParam = new PageParam({
@@ -55,7 +56,7 @@ export class AgreementListComponent implements OnInit {
     page: false,
     buttonStatus: {},
     buttonEdit: {},
-    checkParticipant: {},
+    edit: {},
   };
 
   subscription = {
@@ -80,8 +81,15 @@ export class AgreementListComponent implements OnInit {
   paramForm: FormGroup;
   agreementForm: FormGroup;
   addNewAgreementForm: FormGroup;
+  editAgreementForm: FormGroup;
   modalRef;
   participants: Array<any>;
+
+  ngbModalOptions: NgbModalOptions = {
+    backdrop : 'static',
+    keyboard : false,
+    size: 'xl',
+  };
 
 
   open = {
@@ -105,6 +113,7 @@ export class AgreementListComponent implements OnInit {
     this.initParamForm();
     this.initAgreementForm();
     this.initAddNewForm();
+    this.initEditForm();
   }
 
   initParamForm() {
@@ -121,6 +130,13 @@ export class AgreementListComponent implements OnInit {
 
   initAddNewForm() {
     this.addNewAgreementForm = new FormGroup({
+      title: new FormControl(null),
+      agreement_content: new FormControl(null),
+    });
+  }
+
+  initEditForm() {
+    this.editAgreementForm = new FormGroup({
       title: new FormControl(null),
       agreement_content: new FormControl(null),
     });
@@ -339,6 +355,14 @@ export class AgreementListComponent implements OnInit {
     });
   }
 
+  openModalEditAgreement(id: number): void {
+    this.loading.edit[id] = true;
+    this.agreementMasterId = id;
+    this.ref.detectChanges();
+
+    this.modalRef = this.modal.open(this.modalEditAgreement, this.ngbModalOptions);
+  }
+
   submitAddNewAgreement(): void {
     this.loading.submit = true;
     this.ref.detectChanges();
@@ -383,10 +407,15 @@ export class AgreementListComponent implements OnInit {
   }
 
 
-  closeModal(tag: string, item) {
+  closeModal(tag: string, item: any) {
     if (tag === 'edit_master') {
+      this.loading.edit[item] = false;
+      this.agreementMasterId = null;
       this.open.edit_master = !item;
+      this.modal.dismissAll();
     }
+
+    this.ref.detectChanges();
   }
 
   openModal(tag: string, id = null): void {
