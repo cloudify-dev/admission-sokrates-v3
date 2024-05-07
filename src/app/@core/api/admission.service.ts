@@ -557,4 +557,8 @@ export class AdmissionService {
   loadAgreementMasterDetail(id: number): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `/v1/agreements/${id}/master_detail`);
   }
+
+  submitEditAgreement(id: number, data: any): Observable<ApiModel<any>> {
+    return this.apiService.put(this.service, `/v1/agreements/${id}/edit`, data);
+  }
 }
