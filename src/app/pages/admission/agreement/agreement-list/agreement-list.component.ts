@@ -167,6 +167,7 @@ export class AgreementListComponent implements OnInit {
     this.paramForm.controls['school_level_name'].setValue(null);
     this.paramForm.controls['batch_id'].setValue(null);
     this.paramForm.controls['batch_name'].setValue(null);
+    this.ref.detectChanges();
   }
 
   onChangeSchoolLevelAndLocation(item) {
@@ -196,9 +197,10 @@ export class AgreementListComponent implements OnInit {
       return this.admissionService.agreementList({
         ...PageParam.encode(this.pageParam),
         search: this.search.value,
-        academic_year: this.paramForm.value.academic_year_val || null,
+        academic_year: this.paramForm.value.academic_year || null,
         school_level_id: this.paramForm.value.school_level_id || null,
         school_location_id: this.paramForm.value.school_location_id || null,
+        batch_id: this.paramForm.value.batch_id || null,
       })
         .pipe(
           map(i => {
