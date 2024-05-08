@@ -1,0 +1,15 @@
+<ng-select
+  #selectRegency
+  [items]="items"
+  [loading]="loading"
+  placeholder="Select Regency"
+  [multiple]="multiple"
+  [(ngModel)]="selectedItem"
+  (change)="onChangeSelected()"
+  [disabled]="isDisabled"
+  bindLabel="regency_name"
+>
+  <ng-template let-item="item" ng-option-tmp>
+    {{ item.regency_name || 'Unnamed value' }}
+  </ng-template>
+</ng-select>

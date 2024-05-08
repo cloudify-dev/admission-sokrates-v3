@@ -6,30 +6,31 @@ import {
   Input,
   OnChanges,
   OnInit,
-  Output, ViewChild,
+  Output,
+  ViewChild,
 } from '@angular/core';
-import {NbSelectComponent, NbToastrService} from '@nebular/theme';
-import {AdmissionService} from '../../../../@core/api/admission.service';
-import {code} from '../../../../@core/data/code';
-import {ConfigService} from '../../../../@core/utils/config.service';
+import { NbSelectComponent, NbToastrService } from '@nebular/theme';
+import { code } from '../../../../@core/data/code';
+import { ConfigService } from '../../../../@core/utils/config.service';
+import { GeneralService } from '../../../../@core/api/general.service';
 
 @Component({
-  selector: 'skr-select-province',
-  templateUrl: './province.component.html',
-  styleUrls: ['./province.component.scss'],
+  selector: 'skr-select-subdistrict',
+  templateUrl: './select-subdistrict.component.html',
+  styleUrls: ['./select-subdistrict.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ProvinceComponent implements OnInit, OnChanges {
-  @ViewChild('selectProvince') selectProvince: NbSelectComponent;
+export class SelectSubdistrictComponent implements OnInit, OnChanges {
+  @ViewChild('selectSubdistrict') selectSubdistrict: NbSelectComponent;
 
-  localStorageName = 'client.select_province';
+  localStorageName = 'client.select_subdistrict';
   loading = false;
 
   @Input()
   all = false;
 
   @Input()
-  placeholder = 'Select Province';
+  placeholder = 'Select Subdistrict';
 
   @Input()
   shape = 'Rectangle';
@@ -47,10 +48,13 @@ export class ProvinceComponent implements OnInit, OnChanges {
   usingLocalStorage = true;
 
   @Input()
-  province_id = null;
+  subdistrict_id = null;
+
+  @Input()
+  regency_id = null;
 
   @Output()
-  provinceChanged = new EventEmitter();
+  subdistrictChanged = new EventEmitter();
 
   selectedItem = null;
   items = [];
@@ -58,48 +62,48 @@ export class ProvinceComponent implements OnInit, OnChanges {
   text = false;
 
   constructor(
-    private generalService: AdmissionService,
+    private generalService: GeneralService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private config: ConfigService,
-  ) {
-  }
+  ) {}
 
   ngOnInit(): void {
-    this.getProvince();
+    this.getSubdistrict();
   }
 
   onChangeSelected() {
     if (!this.selectedItem) {
       this.selectedItem = null;
-      this.provinceChanged.emit(null);
+      this.subdistrictChanged.emit(null);
       return;
     }
 
-    this.provinceChanged.emit(this.selectedItem);
+    this.subdistrictChanged.emit(this.selectedItem);
     this.onSaveLocalStorage();
   }
 
-  getProvince() {
+  getSubdistrict() {
+    if (this.subscriber) {
+      this.subscriber.unsubscribe();
+    }
+
     this.selectedItem = null;
     this.items = [];
 
     if (this.isDisabled) {
       return;
     }
+
     this.loading = true;
 
-    if (this.subscriber) {
-      this.subscriber.unsubscribe();
-    }
-
-    this.subscriber = this.generalService.getProvinces()
-      .subscribe(res => {
+    this.subscriber = this.generalService.getSubdistricts(this.regency_id).subscribe(
+      (res) => {
         if (res.status) {
           this.items = res.data.slice();
-          if (this.province_id) {
-            this.selectedItem = this.items.find(t => +t.province_id === +this.province_id);
-            this.provinceChanged.emit(this.selectedItem);
+          if (this.subdistrict_id) {
+            this.selectedItem = this.items.find((t) => +t.subdistrict_id === +this.subdistrict_id);
+            this.subdistrictChanged.emit(this.selectedItem);
             this.ref.detectChanges();
           } else {
             this.onCheckLocalStorage();
@@ -109,11 +113,13 @@ export class ProvinceComponent implements OnInit, OnChanges {
         }
         this.loading = false;
         this.ref.detectChanges();
-      }, err => {
+      },
+      (err) => {
         this.toastr.danger(code.error.internal_server_error);
         this.loading = false;
         this.ref.detectChanges();
-      });
+      },
+    );
   }
 
   onCheckLocalStorage() {
@@ -129,8 +135,7 @@ export class ProvinceComponent implements OnInit, OnChanges {
 
     const val_json = JSON.parse(val);
 
-    this.selectedItem = this.items
-      .find(province => +province.province_id === +val_json.province_id);
+    this.selectedItem = this.items.find((subdistrict) => +subdistrict.subdistrict_id === +val_json.subdistrict_id);
 
     if (!this.selectedItem) {
       this.loading = false;
@@ -147,23 +152,22 @@ export class ProvinceComponent implements OnInit, OnChanges {
       return;
     }
 
-    this.config.setConfig(this.localStorageName, JSON.stringify({
-      province_id: this.selectedItem.province_id,
-    }));
+    this.config.setConfig(
+      this.localStorageName,
+      JSON.stringify({
+        subdistrict_id: this.selectedItem.subdistrict_id,
+      }),
+    );
   }
 
   ngOnChanges(changes): void {
     this.selectedItem = null;
-    if (changes.province_id && this.province_id) {
-      if (this.items.length > 0) {
-        this.selectedItem = this.items.find(i => +i.province_id === +this.province_id);
-        this.provinceChanged.emit(this.selectedItem);
-      } else {
-        this.getProvince();
-      }
+    if (changes.subdistrict_id || changes.regency_id) {
+      this.getSubdistrict();
+      this.selectedItem = this.items.find((i) => +i.subdistrict_id === +this.subdistrict_id);
+      this.subdistrictChanged.emit(this.selectedItem);
       return;
     }
-    this.provinceChanged.emit(null);
+    this.subdistrictChanged.emit(null);
   }
-
 }

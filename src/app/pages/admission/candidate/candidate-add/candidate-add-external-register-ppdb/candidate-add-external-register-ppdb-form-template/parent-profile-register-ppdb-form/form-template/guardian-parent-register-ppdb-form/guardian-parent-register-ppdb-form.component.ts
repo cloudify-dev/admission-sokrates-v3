@@ -21,7 +21,6 @@ import { GeneralService } from '../../../../../../../../../@core/api/general.ser
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GuardianParentRegisterPpdbFormComponent implements OnInit {
-
   @Input()
   primaryContact: any = null;
 
@@ -79,7 +78,7 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit {
   error = null;
   skipForm = false;
 
-  constructor() { }
+  constructor() {}
 
   ngOnInit(): void {
     this.initForm();
@@ -104,9 +103,15 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit {
       kitas_number: new FormControl(null),
       kitas_expiry_date: new FormControl(null),
       education: new FormControl(null),
-      phone_number: new FormControl(null, [Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/)]),
+      phone_number: new FormControl(null, [
+        Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/),
+      ]),
       neighbourhood_number: new FormControl(null),
       hamlet_number: new FormControl(null),
+      province_id: new FormControl(null),
+      regency_id: new FormControl(null),
+      subdistrict_id: new FormControl(null),
+      village_id: new FormControl(null),
       urban_village: new FormControl(null),
       sub_district: new FormControl(null),
       postal_code: new FormControl(null),
@@ -137,6 +142,10 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit {
       phone_number: this.candidateProfile.parents.guardian.phone_number,
       neighbourhood_number: this.candidateProfile.parents.guardian.neighbourhood_number,
       hamlet_number: this.candidateProfile.parents.guardian.hamlet_number,
+      province_id: this.candidateProfile.parents.guardian.province_id,
+      regency_id: this.candidateProfile.parents.guardian.regency_id,
+      subdistrict_id: this.candidateProfile.parents.guardian.subdistrict_id,
+      village_id: this.candidateProfile.parents.guardian.village_id,
       urban_village: this.candidateProfile.parents.guardian.urban_village,
       sub_district: this.candidateProfile.parents.guardian.sub_district,
       postal_code: this.candidateProfile.parents.guardian.postal_code,
@@ -146,6 +155,22 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit {
       gender: this.candidateProfile.parents.guardian.gender === 'MALE' ? 'M' : 'F',
       parent_type: 'Guardian',
     });
+  }
+
+  onChangeProvince(item: any): void {
+    this.guardianForm.controls['province_id'].setValue(item ? +item.province_id : null);
+  }
+
+  onChangeRegency(item: any): void {
+    this.guardianForm.controls['regency_id'].setValue(item ? +item.regency_id : null);
+  }
+
+  onChangeSubdistrict(item: any): void {
+    this.guardianForm.controls['subdistrict_id'].setValue(item ? +item.subdistrict_id : null);
+  }
+
+  onChangeVillage(item: any): void {
+    this.guardianForm.controls['village_id'].setValue(item ? +item.village_id : null);
   }
 
   onChangeNationality(item): void {
@@ -179,5 +204,4 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit {
   onClickPrev(): void {
     this.onPrev.emit(null);
   }
-
 }

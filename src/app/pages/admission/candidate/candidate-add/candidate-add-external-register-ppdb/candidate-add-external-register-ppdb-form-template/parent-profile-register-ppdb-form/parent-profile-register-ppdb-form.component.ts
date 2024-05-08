@@ -5,7 +5,8 @@ import {
   ChangeDetectionStrategy,
   Output,
   ViewChild,
-  ChangeDetectorRef, Input,
+  ChangeDetectorRef,
+  Input,
 } from '@angular/core';
 import { NbStepperComponent, NbToastrService } from '@nebular/theme';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
@@ -14,7 +15,6 @@ import Swal from 'sweetalert2';
 import { TranslateService } from '@ngx-translate/core';
 import { filter, take } from 'rxjs/operators';
 
-
 @Component({
   selector: 'skr-parent-profile-register-ppdb-form',
   templateUrl: './parent-profile-register-ppdb-form.component.html',
@@ -22,7 +22,6 @@ import { filter, take } from 'rxjs/operators';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ParentProfileRegisterPpdbFormComponent implements OnInit {
-
   @ViewChild('parentProfileStepper') stepper: NbStepperComponent;
 
   @Input()
@@ -56,7 +55,7 @@ export class ParentProfileRegisterPpdbFormComponent implements OnInit {
     private toastr: NbToastrService,
     private fb: FormBuilder,
     private translate: TranslateService,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.initTotalChildrenForm();
@@ -82,6 +81,10 @@ export class ParentProfileRegisterPpdbFormComponent implements OnInit {
         phone_number: new FormControl(null),
         neighbourhood_number: new FormControl(null),
         hamlet_number: new FormControl(null),
+        province_id: new FormControl(null),
+        regency_id: new FormControl(null),
+        subdistrict_id: new FormControl(null),
+        village_id: new FormControl(null),
         urban_village: new FormControl(null),
         sub_district: new FormControl(null),
         postal_code: new FormControl(null),
@@ -108,6 +111,10 @@ export class ParentProfileRegisterPpdbFormComponent implements OnInit {
         phone_number: new FormControl(null),
         neighbourhood_number: new FormControl(null),
         hamlet_number: new FormControl(null),
+        province_id: new FormControl(null),
+        regency_id: new FormControl(null),
+        subdistrict_id: new FormControl(null),
+        village_id: new FormControl(null),
         urban_village: new FormControl(null),
         sub_district: new FormControl(null),
         postal_code: new FormControl(null),
@@ -134,6 +141,10 @@ export class ParentProfileRegisterPpdbFormComponent implements OnInit {
         phone_number: new FormControl(null),
         neighbourhood_number: new FormControl(null),
         hamlet_number: new FormControl(null),
+        province_id: new FormControl(null),
+        regency_id: new FormControl(null),
+        subdistrict_id: new FormControl(null),
+        village_id: new FormControl(null),
         urban_village: new FormControl(null),
         sub_district: new FormControl(null),
         postal_code: new FormControl(null),
@@ -149,9 +160,7 @@ export class ParentProfileRegisterPpdbFormComponent implements OnInit {
   initTotalChildrenForm(): void {
     this.totalChildrenForm = new FormGroup({
       total_children: new FormControl(null, {
-        validators: [
-          Validators.required,
-        ],
+        validators: [Validators.required],
       }),
     });
   }

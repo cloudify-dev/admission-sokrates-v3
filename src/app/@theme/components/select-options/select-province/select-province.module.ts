@@ -4,11 +4,11 @@ import {FormsModule} from '@angular/forms';
 import {TranslateModule} from '@ngx-translate/core';
 import {NbCardModule, NbLayoutModule, NbSelectModule, NbSpinnerModule} from '@nebular/theme';
 import {NgSelectModule} from '@ng-select/ng-select';
-import {ProvinceComponent} from './province.component';
+import {SelectProvinceComponent} from './select-province.component';
 
 
 @NgModule({
-  declarations: [ProvinceComponent],
+  declarations: [SelectProvinceComponent],
   imports: [
     CommonModule,
     NbSelectModule,
@@ -19,6 +19,6 @@ import {ProvinceComponent} from './province.component';
     TranslateModule,
     FormsModule,
   ],
-  exports: [ProvinceComponent],
+  exports: [SelectProvinceComponent],
 })
-export class ProvinceModule { }
+export class SelectProvinceModule { }

@@ -294,43 +294,102 @@
         <div class="text-uppercase">
           <label class="label"> Mother Address Information </label>
           <br />
-          <label class="label font-italic"> Informasi Alamat Mother </label>
+          <label class="label font-italic"> Informasi Alamat Ibu </label>
         </div>
       </div>
 
-      <div class="form-group">
-        <div class="text-uppercase">
-          <label class="label"> Village </label>
-          <br />
-          <label class="font-italic"> Kelurahan </label>
+      <ng-container *ngIf="+motherForm.controls['nationality_id'].value === 109">
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Province </label>
+            <br />
+            <label class="font-italic"> Provinsi </label>
+          </div>
+
+          <skr-select-province (provinceChanged)="onChangeProvince($event)"> </skr-select-province>
         </div>
 
-        <input
-          formControlName="urban_village"
-          fullWidth
-          nbInput
-          placeholder="{{ 'other.menu_admission.candidate.add.external.parent_profile.input_village' | translate }}"
-          type="text"
-        />
-      </div>
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Regency </label>
+            <br />
+            <label class="font-italic"> Kabupaten/Kota </label>
+          </div>
 
-      <div class="form-group">
-        <div class="text-uppercase">
-          <label class="label"> Sub District </label>
-          <br />
-          <label class="font-italic"> Kecamatan </label>
+          <skr-select-regency
+            (regencyChanged)="onChangeRegency($event)"
+            [isDisabled]="!motherForm.controls['province_id'].value"
+            [province_id]="motherForm.controls['province_id'].value"
+          >
+          </skr-select-regency>
         </div>
 
-        <input
-          formControlName="sub_district"
-          fullWidth
-          nbInput
-          placeholder="{{
-            'other.menu_admission.candidate.add.external.parent_profile.input_sub_district' | translate
-          }}"
-          type="text"
-        />
-      </div>
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Sub District </label>
+            <br />
+            <label class="font-italic"> Kecamatan </label>
+          </div>
+
+          <skr-select-subdistrict
+            (subdistrictChanged)="onChangeSubdistrict($event)"
+            [isDisabled]="!motherForm.controls['regency_id'].value"
+            [regency_id]="motherForm.controls['regency_id'].value"
+          >
+          </skr-select-subdistrict>
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Village </label>
+            <br />
+            <label class="font-italic"> Kelurahan </label>
+          </div>
+
+          <skr-select-village
+            (villageChanged)="onChangeVillage($event)"
+            [isDisabled]="!motherForm.controls['subdistrict_id'].value"
+            [subdistrict_id]="motherForm.controls['subdistrict_id'].value"
+          >
+          </skr-select-village>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="+motherForm.controls['nationality_id'].value !== 109">
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Sub District </label>
+            <br />
+            <label class="font-italic"> Kecamatan </label>
+          </div>
+
+          <input
+            formControlName="sub_district"
+            fullWidth
+            nbInput
+            placeholder="{{
+              'other.menu_admission.candidate.add.external.parent_profile.input_sub_district' | translate
+            }}"
+            type="text"
+          />
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Village </label>
+            <br />
+            <label class="font-italic"> Kelurahan </label>
+          </div>
+
+          <input
+            formControlName="urban_village"
+            fullWidth
+            nbInput
+            placeholder="{{ 'other.menu_admission.candidate.add.external.parent_profile.input_village' | translate }}"
+            type="text"
+          />
+        </div>
+      </ng-container>
 
       <div class="form-group">
         <div class="text-uppercase">
