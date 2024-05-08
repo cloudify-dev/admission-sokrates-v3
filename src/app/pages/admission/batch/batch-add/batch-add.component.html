@@ -499,6 +499,25 @@
             </div>
           </ng-container>
 
+        <ng-container>
+          <div class="row form-group">
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-12">
+                  <label class="label">{{ 'other.menu_admission.batch.add.toggle_agreement' | translate }}</label>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-12">
+                  <nb-toggle formControlName="agreement_document" (checkedChange)="onChangeIncludeAgreementDocument($event)">
+                    {{ batchForm.controls['agreement_document'].value ? 'Yes' : 'No' }}
+                  </nb-toggle>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+
           <div class="row form-group">
             <div class="col-md-12">
               <label class="label">
@@ -521,6 +540,9 @@
                       </th>
                       <th style="width: 50%">
                         {{ 'other.menu_admission.batch.add.step_note' | translate }}
+                      </th>
+                      <th *ngIf="isAgreementDocument">
+                        {{ 'other.menu_admission.batch.add.agreement_document' | translate }}
                       </th>
                     </tr>
                   </thead>
@@ -650,6 +672,17 @@
                                   formControlName="step_notes"
                                 >
                                 </ckeditor>
+                              </div>
+                            </div>
+                          </td>
+                          <td *ngIf="isAgreementDocument">
+                            <div class="row form-group">
+                              <div class="col-md-6">
+                                <button nbButton status="success"
+                                  size="small"
+                                  class="mr-2"
+                                  [nbSpinner]="!!loading.add.agreement[step.get('step_name').value]"
+                                  (click)="openModalAddDocument(step.get('step_name').value)">{{'other.menu_admission.agreement.list.add' | translate}}</button>
                               </div>
                             </div>
                           </td>

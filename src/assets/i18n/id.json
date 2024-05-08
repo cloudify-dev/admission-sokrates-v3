@@ -2694,7 +2694,8 @@
           "detail" : "Detail",
           "edit" : "Ubah",
           "delete" : "Hapus",
-          "add_new" : "Tambah Baru"
+          "add_new" : "Tambah Baru",
+          "add" : "Tambah Dokumen"
         },
         "add" : {
           "title" : "Judul Dokumen",
@@ -2756,6 +2757,7 @@
           "input_registration_batch_name" : "Masukkan Nama Gelombang Pendaftaran",
           "input_registration_max_quota" : "Masukkan Kuota Maksimum Pendaftaran",
           "toggle_quota" : "Termasuk Kuota Diterima",
+          "toggle_agreement" : "Termasuk Dokumen Persetujuan",
           "start_date" : "Tanggal Mulai",
           "input_start_date" : "Masukkan Tanggal Mulai",
           "required_start_date" : "Tanggal Mulai tidak boleh kosong",
@@ -2783,6 +2785,7 @@
           "input_step_order" : "Masukkan Urutan Langkah",
           "required_step_order" : "Urutan Langkah tidak boleh kosong",
           "step_note" : "Catatan Langkah",
+          "agreement_document" : "Dokumen Persetujuan",
           "paid_registration_form" : "Formulir Pembayaran Pendaftaran",
           "registration_payment_due_date" : "Tanggal Jatuh Tempo Pembayaran Pendaftaran",
           "input_registration_payment_due_date" : "Masukkan Tanggal Jatuh Tempo Pembayaran Pendaftaran",
