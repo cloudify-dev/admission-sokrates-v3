@@ -57,8 +57,8 @@ export class SelectBatchComponent implements OnInit, OnChanges {
   @Input()
   filterBatchId = null;
 
-  // @Input()
-  // quotaReached = false;
+  @Input()
+  isUsedForRead = false; // ini validasi kalau dipakainya di list/detail saja
 
   @Input()
   setTimer = 0;
@@ -137,19 +137,22 @@ export class SelectBatchComponent implements OnInit, OnChanges {
 
   onChangeBatch(item: any): void {
     if (item) {
-      if (item.batch_full) {
-        swal
-          .fire({
-            title: 'Batch is Full',
-            text: 'Please Select Another Batch',
-            icon: 'warning',
-            confirmButtonColor: '#3085d6',
-            confirmButtonText: 'OK',
-          })
-          .then((result) => {
-            this.selectBatch.handleClearClick();
-            return;
-          });
+      // kalau dipakai untuk list/detail, tidak perlu divalidasi pakai pop up kalau batchnya full.
+      if (!this.isUsedForRead) {
+        if (item.batch_full) {
+          swal
+            .fire({
+              title: 'Batch is Full',
+              text: 'Please Select Another Batch',
+              icon: 'warning',
+              confirmButtonColor: '#3085d6',
+              confirmButtonText: 'OK',
+            })
+            .then((result) => {
+              this.selectBatch.handleClearClick();
+              return;
+            });
+        }
       }
 
       this.batchChanged.emit(item);
