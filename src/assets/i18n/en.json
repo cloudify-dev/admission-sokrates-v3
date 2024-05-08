@@ -2733,7 +2733,8 @@
           "edit" : "Edit",
           "delete" : "Delete",
           "add_new" : "Add New",
-          "add" : "Add Document"
+          "add" : "Add Document",
+          "no_document" : "No Available Document"
         },
         "add" : {
           "title" : "Document Title",

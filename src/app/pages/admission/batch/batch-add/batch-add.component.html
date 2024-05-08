@@ -677,12 +677,13 @@
                           </td>
                           <td *ngIf="isAgreementDocument">
                             <div class="row form-group">
-                              <div class="col-md-6">
-                                <button nbButton status="success"
+                              <div class="col-md-12">
+                                <button *ngIf="(agreementData.length > 0) && onGetRegistrationStep().at(stepIndex).get('checked').value === true" nbButton status="success"
                                   size="small"
                                   class="mr-2"
                                   [nbSpinner]="!!loading.add.agreement[step.get('step_name').value]"
                                   (click)="openModalAddDocument(step.get('step_name').value)">{{'other.menu_admission.agreement.list.add' | translate}}</button>
+                                <small *ngIf="(agreementData.length < 1) && onGetRegistrationStep().at(stepIndex).get('checked').value === true" class="form-text text-danger" id="noDocument">{{'other.menu_admission.agreement.list.no_document' | translate}}</small>
                               </div>
                             </div>
                           </td>
@@ -969,4 +970,69 @@
       </form>
     </nb-card-body>
   </nb-card>
+</ng-template>
+
+<ng-template #modalAddStepDocument let-c="close" let-d="dismiss">
+  <div [nbSpinner]="loading.view" class="modal-content" nbSpinnerSize="giant">
+    <div class="modal-header">
+      <h5 class="font-weight-bold">
+        {{'other.menu_admission.agreement.list.add' | translate}} - {{ activeModalAddDocumentStep }}
+      </h5>
+      <button (click)="closeModalAddDocument(activeModalAddDocumentStep)" aria-label="Close" class="close" type="button">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <table class="table table-bordered">
+        <thead class="thead-dark text-center">
+          <tr>
+            <th></th>
+            <th>{{'other.menu_admission.agreement.list.title' | translate}}</th>
+            <th>{{'other.menu_admission.agreement.list.created_at' | translate}}</th>
+            <th>{{'other.menu_admission.agreement.list.created_by' | translate}}</th>
+            <th>{{'other.menu_admission.agreement.list.updated_at' | translate}}</th>
+            <th>{{'other.menu_admission.agreement.list.updated_by' | translate}}</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let doc of agreementData; let docIndex = index">
+            <td>
+              <nb-checkbox class="input-group" (change)="onChangeAddDocument(doc, activeModalAddDocumentStep, docIndex)">
+              </nb-checkbox>
+            </td>
+            <td class="text-center align-middle">{{ doc.agreement_title }}</td>
+            <td class="text-center align-middle">{{ doc.created_at | date:'dd LLLL yyyy H:m:s' }}</td>
+            <td class="text-center align-middle">{{ doc.created_by_name }}</td>
+            <td class="text-center align-middle">{{ doc.updated_at | date:'dd LLLL yyyy H:m:s' }}</td>
+            <td class="text-center align-middle">{{ doc.updated_by_name }}</td>
+            <td>
+              <button
+                nbButton
+                size="small"
+                status="success"
+              >
+              View
+             </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="modal-footer">
+      <div class="row float-right">
+        <div class="col-md-12">
+          <button (click)="closeModalAddDocument(activeModalAddDocumentStep)"
+                  nbButton
+                  status="danger">{{ 'main.close' | translate }}</button>
+          &nbsp;
+          <button (click)="submitAddNewAgreement()"
+                  nbButton
+                  [disabled]=""
+                  [nbSpinner]="loading.submit"
+                  status="success">{{ 'main.submit' | translate }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
 </ng-template>
