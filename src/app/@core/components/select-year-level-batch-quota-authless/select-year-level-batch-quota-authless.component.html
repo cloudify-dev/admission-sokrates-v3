@@ -3,7 +3,7 @@
   [(ngModel)]="items.year_level"
   [items]="items.year_levels"
   [loading]="loading.year_levels"
-  bindLabel="year_level_name"
+  bindLabel="label"
   placeholder="Select Year Level"
   dropdownPosition="bottom"
   [disabled]="isDisabled"
@@ -14,6 +14,6 @@
     {{ item.school_name || 'Unnamed group' }}
   </ng-template>
   <ng-template let-item="item" ng-option-tmp>
-    {{ item.year_level_name || 'Unnamed value' }}
+    {{ item.label || 'Unnamed value' }}
   </ng-template>
 </ng-select>
