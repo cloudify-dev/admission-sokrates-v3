@@ -34,6 +34,7 @@ export class SelectYearLevelBatchQuotaAuthlessComponent implements OnInit, OnCha
   @Input() setTimer = 0;
   @Input() tenantUuid = null;
   @Input() isDisabled = false;
+  @Input() placeholder = 'Select Year Level';
 
   @Output() yearLevelBatchQuotaChanged = new EventEmitter();
 
