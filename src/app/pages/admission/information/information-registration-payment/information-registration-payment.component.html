@@ -335,24 +335,22 @@
         <span aria-hidden="true">&times;</span>
       </button>
     </div>
-
     <div class="modal-body">
       <div class="row">
         <div class="col-md-12">
-          <img
-            *ngIf="status"
-            [src]="safeURL || form.controls['registration_payment_slip_pathfile'].value"
-            alt="Payment Slip"
-            style="object-fit: cover; width: 100%; height: 100%"
-          />
+          <img *ngIf="status"
+               [src]="safeURL || form.controls['registration_payment_slip_pathfile'].value"
+               alt="Payment Slip"
+               style="object-fit: cover; width: 100%; height: 100%;">
         </div>
       </div>
     </div>
-
     <div class="modal-footer">
       <div class="row float-right">
         <div class="col-md-12">
-          <button (click)="d('dismiss')" nbButton status="danger">{{ 'main.close' | translate }}</button>
+          <button (click)="d('dismiss')"
+                  nbButton
+                  status="danger">{{ 'main.close' | translate }}</button>
         </div>
       </div>
     </div>
