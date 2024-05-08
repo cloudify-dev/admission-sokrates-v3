@@ -9,7 +9,7 @@ import { code } from '../../../../@core/data/code';
 import swal from 'sweetalert2';
 
 import { PaymentCategoryService } from '../../../../@core/api/payment-category.service';
-import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal, NgbModalRef, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'skr-batch-add',
@@ -19,6 +19,7 @@ import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 })
 export class BatchAddComponent implements OnInit {
   @ViewChild('paymentCategoryModal', { static: false }) paymentCategoryModal: TemplateRef<any>;
+  @ViewChild('modalAddStepDocument') modalAddStepDocument: any;
 
   categories = ['Internal', 'External'];
   steps = ['Registration', 'Registration Payment', 'Test Schedule', 'Test Result', 'Store', 'Final Payment'];
@@ -30,7 +31,7 @@ export class BatchAddComponent implements OnInit {
     getPaymentSource: false,
     yearLevel: false,
     add: {
-      agreement: false,
+      agreement: {},
     },
   };
 
@@ -49,6 +50,12 @@ export class BatchAddComponent implements OnInit {
 
   isAgreementDocument = false;
 
+  ngbModalOptions: NgbModalOptions = {
+    backdrop : 'static',
+    keyboard : false,
+    size: 'xl',
+  };
+
   batchForm: FormGroup;
   paymentCategoryForm: FormGroup;
   batchQuotaForm: FormGroup;
@@ -60,6 +67,7 @@ export class BatchAddComponent implements OnInit {
   paymentSource = null;
   yearLevels = [];
   agreementData = null;
+  activeModalAddDocumentStep = null;
 
   constructor(
     private router: Router,
@@ -756,6 +764,21 @@ export class BatchAddComponent implements OnInit {
     } catch (err) {
       this.toastr.danger(code.error.internal_server_error, code.error.error);
     }
+  }
+
+  openModalAddDocument(step: string): void {
+    this.loading.add.agreement[step] = true;
+    this.activeModalAddDocumentStep = step;
+    this.ref.detectChanges();
+
+    this.modalRef = this.modalService.open(this.modalAddStepDocument, this.ngbModalOptions);
+  }
+
+  closeModalAddDocument(step: string): void {
+    this.loading.add.agreement[step] = false;
+    this.activeModalAddDocumentStep = null;
+    this.modalService.dismissAll();
+    this.ref.detectChanges();
   }
 
   // async getPaymentSource() {

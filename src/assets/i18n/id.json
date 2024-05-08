@@ -2695,7 +2695,8 @@
           "edit" : "Ubah",
           "delete" : "Hapus",
           "add_new" : "Tambah Baru",
-          "add" : "Tambah Dokumen"
+          "add" : "Tambah Dokumen",
+          "no_document" : "Tidak ada dokumen tersedia"
         },
         "add" : {
           "title" : "Judul Dokumen",
