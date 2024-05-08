@@ -561,4 +561,8 @@ export class AdmissionService {
   submitEditAgreement(id: number, data: any): Observable<ApiModel<any>> {
     return this.apiService.put(this.service, `/v1/agreements/${id}/edit`, data);
   }
+
+  agreementListByStatus(data: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `/v1/agreements/by_status`, data);
+  }
 }

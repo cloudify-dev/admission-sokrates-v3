@@ -29,6 +29,9 @@ export class BatchAddComponent implements OnInit {
     addPaymentCategory: false,
     getPaymentSource: false,
     yearLevel: false,
+    add: {
+      agreement: false,
+    },
   };
 
   subscription = {
@@ -37,11 +40,14 @@ export class BatchAddComponent implements OnInit {
     addPaymentCategory: null,
     getPaymentSource: null,
     yearLevel: null,
+    agreement: null,
   };
 
   validation = {
     date: false,
   };
+
+  isAgreementDocument = false;
 
   batchForm: FormGroup;
   paymentCategoryForm: FormGroup;
@@ -53,6 +59,7 @@ export class BatchAddComponent implements OnInit {
   modalRef: NgbModalRef;
   paymentSource = null;
   yearLevels = [];
+  agreementData = null;
 
   constructor(
     private router: Router,
@@ -70,6 +77,7 @@ export class BatchAddComponent implements OnInit {
     this.initBatchForm();
     this.initBatchQuotaForm();
     this.getDataPaymentCategorySetting();
+    this.getAgreements();
   }
 
   initBatchForm() {
@@ -109,6 +117,7 @@ export class BatchAddComponent implements OnInit {
       final_payments: new FormArray([]),
       accumulation: new FormControl(false),
       accepted_quota: new FormControl(false),
+      agreement_document: new FormControl(false),
       total_fee: new FormControl(0),
       include_all_year_levels: new FormControl(false),
     });
@@ -505,6 +514,12 @@ export class BatchAddComponent implements OnInit {
     this.validateDatetime();
   }
 
+  onChangeIncludeAgreementDocument(item): void {
+    this.isAgreementDocument = item;
+
+    this.ref.detectChanges();
+  }
+
   validateDatetime(): void {
     const startDate = new Date(this.batchForm.controls['start_datetime'].value);
     const endDate = new Date(this.batchForm.controls['end_datetime'].value);
@@ -710,6 +725,37 @@ export class BatchAddComponent implements OnInit {
         this.ref.detectChanges();
       },
     );
+  }
+
+  getAgreements() {
+    try {
+        this.subscription.agreement = this.admissionService
+      .agreementListByStatus({status: 'PUBLISHED'})
+      .subscribe(
+        async (res) => {
+          if (res.status) {
+            this.agreementData = res.data;
+          } else if (res.data && res.data.pop_up) {
+            swal.fire({
+              title: 'Error!',
+              text: res.message,
+              icon: 'warning',
+              confirmButtonColor: '#3085d6',
+              confirmButtonText: 'OK',
+              allowOutsideClick: false,
+            });
+          }
+
+          this.ref.detectChanges();
+        },
+        (err) => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.ref.detectChanges();
+        },
+      );
+    } catch (err) {
+      this.toastr.danger(code.error.internal_server_error, code.error.error);
+    }
   }
 
   // async getPaymentSource() {

@@ -2732,7 +2732,8 @@
           "detail" : "Detail",
           "edit" : "Edit",
           "delete" : "Delete",
-          "add_new" : "Add New"
+          "add_new" : "Add New",
+          "add" : "Add Document"
         },
         "add" : {
           "title" : "Document Title",
@@ -2794,6 +2795,7 @@
           "input_registration_batch_name" : "Input Registration Batch Name",
           "input_registration_max_quota" : "Input Registration Max Quota",
           "toggle_quota" : "Include Accepted Quota",
+          "toggle_agreement" : "Include Agreement Document",
           "start_date" : "Start Date",
           "input_start_date" : "Input Start Date",
           "required_start_date" : "Start Date is required",
@@ -2821,6 +2823,7 @@
           "input_step_order" : "Input Step Order",
           "required_step_order" : "Step Order is required",
           "step_note" : "Step Notes",
+          "agreement_document" : "Agreement Document",
           "paid_registration_form" : "Paid Registration Form",
           "registration_payment_due_date" : "Registration Payment Due Date",
           "input_registration_payment_due_date" : "Input Registration Payment Due Date",
