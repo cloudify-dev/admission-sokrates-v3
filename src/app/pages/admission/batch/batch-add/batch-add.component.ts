@@ -800,6 +800,7 @@ export class BatchAddComponent implements OnInit {
         }
       });
     }
+    this.ref.detectChanges();
   }
 
   submitStepAgreement(step: string) {
@@ -815,6 +816,13 @@ export class BatchAddComponent implements OnInit {
 
   getDetailedAgreementStepDocument(stepName: string, id: number) {
     return this.agreementSteps.find(step => step.step_name === stepName && step.agreement_master_id === id);
+  }
+
+  deleteAgreementDocument(stepName: string, id: number) {
+    this.agreementSteps.filter(step => step.step_name === stepName && step.agreement_master_id === id).forEach(step => {
+      this.agreementSteps.splice(this.agreementSteps.indexOf(step), 1);
+    });
+    this.ref.detectChanges();
   }
 
   // async getPaymentSource() {
