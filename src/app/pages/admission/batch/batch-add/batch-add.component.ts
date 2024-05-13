@@ -59,6 +59,7 @@ export class BatchAddComponent implements OnInit {
   batchForm: FormGroup;
   paymentCategoryForm: FormGroup;
   batchQuotaForm: FormGroup;
+  agreementForm: FormGroup;
   error = null;
   allRegistrationStep = false;
   feeCategories = [];
@@ -86,6 +87,7 @@ export class BatchAddComponent implements OnInit {
     this.initBatchQuotaForm();
     this.getDataPaymentCategorySetting();
     this.getAgreements();
+    this.initAgreementForm();
   }
 
   initBatchForm() {
@@ -143,6 +145,12 @@ export class BatchAddComponent implements OnInit {
   initBatchQuotaForm() {
     this.batchQuotaForm = new FormGroup({
       year_levels: new FormArray([]),
+    });
+  }
+
+  initAgreementForm() {
+    this.agreementForm = new FormGroup({
+      agreement_document: new FormArray([]),
     });
   }
 
@@ -776,6 +784,28 @@ export class BatchAddComponent implements OnInit {
 
   closeModalAddDocument(step: string): void {
     this.loading.add.agreement[step] = false;
+    this.activeModalAddDocumentStep = null;
+    this.modalService.dismissAll();
+    this.ref.detectChanges();
+  }
+
+  generateAgreementForm() {
+    const data = new FormGroup({
+      agreement_master_id: new FormControl(null),
+      step_name: new FormControl(null),
+    });
+    this.onGetAgreementDocument().push(data);
+  }
+
+  // onChangeAddDocument(doc, activeModalAddDocumentStep, docIndex) {
+
+  // }
+
+  onGetAgreementDocument(): FormArray {
+    return this.agreementForm.controls['agreement_document'] as FormArray;
+  }
+
+  submitStepAgreement() {
     this.activeModalAddDocumentStep = null;
     this.modalService.dismissAll();
     this.ref.detectChanges();
