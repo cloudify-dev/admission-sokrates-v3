@@ -777,8 +777,13 @@ export class BatchAddComponent implements OnInit {
 
   closeModalAddDocument(step: string): void {
     this.loading.add.agreement[step] = false;
-    this.activeModalAddDocumentStep = null;
     this.modalService.dismissAll();
+    this.agreementSteps.forEach((x, index) => {
+      if (x.step_name === this.activeModalAddDocumentStep) {
+        this.agreementSteps.splice(index, 1);
+      }
+    });
+    this.activeModalAddDocumentStep = null;
     this.ref.detectChanges();
   }
 
@@ -806,6 +811,10 @@ export class BatchAddComponent implements OnInit {
 
   getAgreementStepDocument(stepName: string) {
     return this.agreementSteps.some(step => step.step_name === stepName);
+  }
+
+  getDetailedAgreementStepDocument(stepName: string, id: number) {
+    return this.agreementSteps.find(step => step.step_name === stepName && step.agreement_master_id === id);
   }
 
   // async getPaymentSource() {
