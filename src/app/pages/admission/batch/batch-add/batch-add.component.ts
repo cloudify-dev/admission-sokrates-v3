@@ -663,10 +663,15 @@ export class BatchAddComponent implements OnInit {
     }
 
     if (allowSubmit) {
+      const dataSelectedAgreement = {
+        agreements: this.agreementSteps,
+      };
+
       this.subscription.save = this.admissionService
         .batchCreate({
           ...this.batchForm.value,
           ...this.batchQuotaForm.value,
+          ...dataSelectedAgreement,
         })
         .subscribe(
           (res) => {
