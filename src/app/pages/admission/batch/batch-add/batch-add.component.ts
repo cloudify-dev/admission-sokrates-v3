@@ -59,7 +59,6 @@ export class BatchAddComponent implements OnInit {
   batchForm: FormGroup;
   paymentCategoryForm: FormGroup;
   batchQuotaForm: FormGroup;
-  agreementForm: FormGroup;
   error = null;
   allRegistrationStep = false;
   feeCategories = [];
@@ -69,6 +68,7 @@ export class BatchAddComponent implements OnInit {
   yearLevels = [];
   agreementData = null;
   activeModalAddDocumentStep = null;
+  agreementSteps = [];
 
   constructor(
     private router: Router,
@@ -87,7 +87,6 @@ export class BatchAddComponent implements OnInit {
     this.initBatchQuotaForm();
     this.getDataPaymentCategorySetting();
     this.getAgreements();
-    this.initAgreementForm();
   }
 
   initBatchForm() {
@@ -145,12 +144,6 @@ export class BatchAddComponent implements OnInit {
   initBatchQuotaForm() {
     this.batchQuotaForm = new FormGroup({
       year_levels: new FormArray([]),
-    });
-  }
-
-  initAgreementForm() {
-    this.agreementForm = new FormGroup({
-      agreement_document: new FormArray([]),
     });
   }
 
@@ -789,20 +782,19 @@ export class BatchAddComponent implements OnInit {
     this.ref.detectChanges();
   }
 
-  generateAgreementForm() {
-    const data = new FormGroup({
-      agreement_master_id: new FormControl(null),
-      step_name: new FormControl(null),
-    });
-    this.onGetAgreementDocument().push(data);
-  }
-
-  // onChangeAddDocument(doc, activeModalAddDocumentStep, docIndex) {
-
-  // }
-
-  onGetAgreementDocument(): FormArray {
-    return this.agreementForm.controls['agreement_document'] as FormArray;
+  onChangeAddDocument(event, doc, activeModalAddDocumentStep, docIndex) {
+    if (event.target.checked) {
+      this.agreementSteps.push({
+        agreement_master_id: doc.agreement_master_id,
+        step_name: activeModalAddDocumentStep,
+      });
+    } else {
+      this.agreementSteps.forEach((step, index) => {
+        if (step.agreement_master_id === doc.agreement_master_id && step.step_name === activeModalAddDocumentStep) {
+          this.agreementSteps.splice(index, 1);
+        }
+      });
+    }
   }
 
   submitStepAgreement() {
