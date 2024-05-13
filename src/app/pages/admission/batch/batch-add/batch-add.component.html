@@ -685,6 +685,19 @@
                                   (click)="openModalAddDocument(step.get('step_name').value)">{{'other.menu_admission.agreement.list.add' | translate}}</button>
                                 <small *ngIf="(agreementData.length < 1) && onGetRegistrationStep().at(stepIndex).get('checked').value === true" class="form-text text-danger" id="noDocument">{{'other.menu_admission.agreement.list.no_document' | translate}}</small>
                               </div>
+                              <div *ngIf="getAgreementStepDocument(step.get('step_name').value)" class="col-md-12">
+                                <table class="table table-bordered">
+                                  <thead class="thead-dark text-center">
+                                    <tr>
+                                      <th>{{'other.menu_admission.agreement.list.title' | translate}}</th>
+                                      <th></th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+
+                                  </tbody>
+                                  </table>
+                              </div>
                             </div>
                           </td>
                         </tr>
@@ -1028,7 +1041,7 @@
                   nbButton
                   status="danger">{{ 'main.close' | translate }}</button>
           &nbsp;
-          <button (click)="submitStepAgreement()"
+          <button (click)="submitStepAgreement(activeModalAddDocumentStep)"
                   nbButton
                   [disabled]=""
                   [nbSpinner]="loading.submit"

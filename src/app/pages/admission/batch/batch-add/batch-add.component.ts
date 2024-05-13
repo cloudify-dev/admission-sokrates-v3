@@ -797,10 +797,15 @@ export class BatchAddComponent implements OnInit {
     }
   }
 
-  submitStepAgreement() {
+  submitStepAgreement(step: string) {
+    this.loading.add.agreement[step] = false;
     this.activeModalAddDocumentStep = null;
     this.modalService.dismissAll();
     this.ref.detectChanges();
+  }
+
+  getAgreementStepDocument(stepName: string) {
+    return this.agreementSteps.some(step => step.step_name === stepName);
   }
 
   // async getPaymentSource() {
