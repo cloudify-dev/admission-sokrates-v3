@@ -68,6 +68,7 @@ export class BatchAddComponent implements OnInit {
   yearLevels = [];
   agreementData = null;
   activeModalAddDocumentStep = null;
+  agreementSteps = [];
 
   constructor(
     private router: Router,
@@ -779,6 +780,32 @@ export class BatchAddComponent implements OnInit {
     this.activeModalAddDocumentStep = null;
     this.modalService.dismissAll();
     this.ref.detectChanges();
+  }
+
+  onChangeAddDocument(event, doc, activeModalAddDocumentStep, docIndex) {
+    if (event.target.checked) {
+      this.agreementSteps.push({
+        agreement_master_id: doc.agreement_master_id,
+        step_name: activeModalAddDocumentStep,
+      });
+    } else {
+      this.agreementSteps.forEach((step, index) => {
+        if (step.agreement_master_id === doc.agreement_master_id && step.step_name === activeModalAddDocumentStep) {
+          this.agreementSteps.splice(index, 1);
+        }
+      });
+    }
+  }
+
+  submitStepAgreement(step: string) {
+    this.loading.add.agreement[step] = false;
+    this.activeModalAddDocumentStep = null;
+    this.modalService.dismissAll();
+    this.ref.detectChanges();
+  }
+
+  getAgreementStepDocument(stepName: string) {
+    return this.agreementSteps.some(step => step.step_name === stepName);
   }
 
   // async getPaymentSource() {
