@@ -680,6 +680,14 @@ export class BatchAddComponent implements OnInit {
               this.onCancel();
             } else {
               this.toastr.danger(res.message, code.error.error);
+              if (res.data && res.data.pop_up) {
+              swal.fire({
+                icon: 'error',
+                title: 'Oops...',
+                text: res.message,
+                // footer: '<a href>Why do I have this issue?</a>'
+              });
+              }
             }
             this.loading.save = false;
             this.ref.detectChanges();
