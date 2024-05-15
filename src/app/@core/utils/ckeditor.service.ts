@@ -237,4 +237,9 @@ export class CkeditorService {
     };
   }
 
+  public onDisabled(editor: CKEditor5.Editor) {
+    editor.ui.view.toolbar.element.style.display = 'none';
+    editor.isReadOnly = true;
+  }
+
 }

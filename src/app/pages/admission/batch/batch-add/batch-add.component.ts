@@ -20,6 +20,7 @@ import { NgbModal, NgbModalRef, NgbModalOptions } from '@ng-bootstrap/ng-bootstr
 export class BatchAddComponent implements OnInit {
   @ViewChild('paymentCategoryModal', { static: false }) paymentCategoryModal: TemplateRef<any>;
   @ViewChild('modalAddStepDocument') modalAddStepDocument: any;
+  @ViewChild('modalEditAgreement') modalEditAgreement: any;
 
   categories = ['Internal', 'External'];
   steps = ['Registration', 'Registration Payment', 'Test Schedule', 'Test Result', 'Store', 'Final Payment'];
@@ -33,6 +34,8 @@ export class BatchAddComponent implements OnInit {
     add: {
       agreement: {},
     },
+    edit: {},
+    submit: false,
   };
 
   subscription = {
@@ -59,6 +62,7 @@ export class BatchAddComponent implements OnInit {
   batchForm: FormGroup;
   paymentCategoryForm: FormGroup;
   batchQuotaForm: FormGroup;
+  editAgreementForm: FormGroup;
   error = null;
   allRegistrationStep = false;
   feeCategories = [];
@@ -69,6 +73,7 @@ export class BatchAddComponent implements OnInit {
   agreementData = null;
   activeModalAddDocumentStep = null;
   agreementSteps = [];
+  agreementMasterId = null;
 
   constructor(
     private router: Router,
@@ -87,6 +92,7 @@ export class BatchAddComponent implements OnInit {
     this.initBatchQuotaForm();
     this.getDataPaymentCategorySetting();
     this.getAgreements();
+    this.initEditForm();
   }
 
   initBatchForm() {
@@ -144,6 +150,13 @@ export class BatchAddComponent implements OnInit {
   initBatchQuotaForm() {
     this.batchQuotaForm = new FormGroup({
       year_levels: new FormArray([]),
+    });
+  }
+
+  initEditForm() {
+    this.editAgreementForm = new FormGroup({
+      title: new FormControl(null),
+      agreement_content: new FormControl(null),
     });
   }
 
@@ -836,6 +849,54 @@ export class BatchAddComponent implements OnInit {
       this.agreementSteps.splice(this.agreementSteps.indexOf(step), 1);
     });
     this.ref.detectChanges();
+  }
+
+  openModalViewDocument(id: number) {
+    this.loading.edit[id] = true;
+    this.agreementMasterId = id;
+    this.ref.detectChanges();
+
+    this.admissionService.loadAgreementMasterDetail(this.agreementMasterId)
+          .subscribe(response => {
+            if (response.status) {
+                this.modalService.dismissAll();
+                this.editAgreementForm.controls['title'].setValue(response.data.agreement_title);
+                this.editAgreementForm.controls['agreement_content'].setValue(response.data.agreement_content);
+
+                this.modalRef = this.modalService.open(this.modalEditAgreement, this.ngbModalOptions);
+            } else {
+              this.loading.submit = false;
+              this.loading.edit[id] = false;
+              this.agreementMasterId = null;
+              if (response.data && response.data.pop_up) {
+                swal.fire({
+                  title: 'Error!',
+                  text: response.message,
+                  icon: 'warning',
+                  confirmButtonColor: '#3085d6',
+                  confirmButtonText: 'OK',
+                  allowOutsideClick: false,
+                });
+              } else {
+                this.toastr.danger(response.message, code.error.error);
+              }
+            }
+            this.ref.detectChanges();
+          }, err => {
+            this.toastr.danger(code.error.internal_server_error, code.error.error);
+            this.loading.submit = false;
+            this.loading.edit[id] = false;
+            this.agreementMasterId = null;
+            this.ref.detectChanges();
+          });
+  }
+
+  closeModalEditAgreement(id: number) {
+    this.loading.edit[id] = false;
+    this.modalService.dismissAll();
+    this.agreementMasterId = null;
+    this.ref.detectChanges();
+    this.openModalAddDocument(this.activeModalAddDocumentStep);
   }
 
   // async getPaymentSource() {
