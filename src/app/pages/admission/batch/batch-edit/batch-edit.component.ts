@@ -31,6 +31,9 @@ export class BatchEditComponent implements OnInit {
     save: false,
     init: false,
     addPaymentCategory: false,
+    add: {
+      agreement: {},
+    },
   };
 
   subscription = {
@@ -38,6 +41,7 @@ export class BatchEditComponent implements OnInit {
     init: null,
     category: null,
     addPaymentCategory: null,
+    agreement: null,
   };
 
   validation = {
@@ -47,6 +51,8 @@ export class BatchEditComponent implements OnInit {
   allRegistrationStep = false;
   removedFinalPayment = [];
 
+  isAgreementDocument = false;
+
   feeCategories = [];
   isAcceptedMaxWarning = false;
   paymentCategoryForm: FormGroup;
@@ -55,6 +61,8 @@ export class BatchEditComponent implements OnInit {
   isAllowedEditBatch = false;
   modalRef: NgbModalRef;
   includeAllYearLevels = false;
+  agreementSteps = [];
+  agreementData = null;
 
   constructor(
     private router: Router,
@@ -75,6 +83,7 @@ export class BatchEditComponent implements OnInit {
       this.batchForm.controls['batch_id'].setValue(+params.batch_id);
       this.checkParticipant(this.batchForm.controls['batch_id'].value);
     });
+    this.getAgreements();
     this.initBatchQuotaForm();
   }
 
@@ -143,6 +152,8 @@ export class BatchEditComponent implements OnInit {
       accepted_quota: new FormControl(false),
       total_fee: new FormControl(0),
       include_all_year_levels: new FormControl({ value: false, disabled: true }),
+
+      agreement_document: new FormControl(false),
     });
     this.initRegistrationStep();
   }
@@ -519,6 +530,20 @@ export class BatchEditComponent implements OnInit {
               index++;
             });
           }
+
+          if (this.batch.is_agreement) {
+            this.isAgreementDocument = true;
+            this.batchForm.controls['agreement_document'].setValue(true);
+          }
+        } else if (response.data && response.data.pop_up) {
+          swal.fire({
+            title: 'Error!',
+            text: response.message,
+            icon: 'warning',
+            confirmButtonColor: '#3085d6',
+            confirmButtonText: 'OK',
+            allowOutsideClick: false,
+          });
         } else {
           this.error = response.message;
           this.toastr.danger(response.message);
@@ -849,6 +874,52 @@ export class BatchEditComponent implements OnInit {
             this.ref.detectChanges();
           },
         );
+    }
+  }
+
+  onChangeIncludeAgreementDocument(item): void {
+    this.isAgreementDocument = item;
+
+    this.ref.detectChanges();
+  }
+
+  getDetailedAgreementStepDocument(stepName: string, id: number) {
+    return this.agreementSteps.find(step => step.step_name === stepName && step.agreement_master_id === id);
+  }
+
+
+  getAgreementStepDocument(stepName: string) {
+    return this.agreementSteps.some(step => step.step_name === stepName);
+  }
+
+  getAgreements() {
+    try {
+        this.subscription.agreement = this.admissionService
+      .agreementListByStatus({status: 'PUBLISHED'})
+      .subscribe(
+        async (res) => {
+          if (res.status) {
+            this.agreementData = res.data;
+          } else if (res.data && res.data.pop_up) {
+            swal.fire({
+              title: 'Error!',
+              text: res.message,
+              icon: 'warning',
+              confirmButtonColor: '#3085d6',
+              confirmButtonText: 'OK',
+              allowOutsideClick: false,
+            });
+          }
+
+          this.ref.detectChanges();
+        },
+        (err) => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.ref.detectChanges();
+        },
+      );
+    } catch (err) {
+      this.toastr.danger(code.error.internal_server_error, code.error.error);
     }
   }
 }
