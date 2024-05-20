@@ -491,7 +491,7 @@
             </div>
             <div class="row">
               <div class="col-md-12">
-                <nb-toggle formControlName="agreement_document" (checkedChange)="onChangeIncludeAgreementDocument($event)">
+                <nb-toggle [disabled]="!isAllowedEditBatch" formControlName="agreement_document" (checkedChange)="onChangeIncludeAgreementDocument($event)">
                   {{ batchForm.controls['agreement_document'].value ? 'Yes' : 'No' }}
                 </nb-toggle>
               </div>
@@ -672,7 +672,7 @@
                                 <tr *ngFor="let doc of agreementData">
                                   <td *ngIf="getDetailedAgreementStepDocument(step.get('step_name').value, doc.agreement_master_id)">{{ doc.agreement_title }}</td>
                                   <td *ngIf="getDetailedAgreementStepDocument(step.get('step_name').value, doc.agreement_master_id)">
-                                    <button *ngIf="(agreementData.length > 0) && onGetRegistrationStep().at(stepIndex).get('checked').value === true" (click)="deleteAgreementDocument(step.get('step_name').value, doc.agreement_master_id)" nbButton size="small" status="danger">
+                                    <button [disabled]="!isAllowedEditBatch" *ngIf="(agreementData.length > 0) && onGetRegistrationStep().at(stepIndex).get('checked').value === true" (click)="deleteAgreementDocument(step.get('step_name').value, doc.agreement_master_id)" nbButton size="small" status="danger">
                                       Delete
                                     </button>
                                   </td>
@@ -685,6 +685,7 @@
                             <button *ngIf="(agreementData.length > 0) && onGetRegistrationStep().at(stepIndex).get('checked').value === true" nbButton status="success"
                               size="small"
                               class="mr-2"
+                              [disabled]="!isAllowedEditBatch"
                               [nbSpinner]="!!loading.add.agreement[step.get('step_name').value]"
                               (click)="openModalAddDocument(step.get('step_name').value)">{{'other.menu_admission.agreement.list.add' | translate}}</button>
                             <small *ngIf="(agreementData.length < 1) && onGetRegistrationStep().at(stepIndex).get('checked').value === true" class="form-text text-danger" id="noDocument">{{'other.menu_admission.agreement.list.no_document' | translate}}</small>
