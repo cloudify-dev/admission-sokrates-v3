@@ -559,10 +559,12 @@ export class BatchEditComponent implements OnInit {
             this.batchForm.controls['agreement_document'].setValue(true);
 
             this.batch.registration_steps.forEach((step: any) => {
-              if (step.agreement_batch_setting) {
-                this.agreementSteps.push({
-                  agreement_master_id: step.agreement_batch_setting.agreement_master_id,
-                  step_name: step.step_name,
+              if (step.agreement_batch_settings && step.agreement_batch_settings.length > 0) {
+                step.agreement_batch_settings.forEach((doc: { agreement_master_id: any; }) => {
+                  this.agreementSteps.push({
+                    agreement_master_id: doc.agreement_master_id,
+                    step_name: step.step_name,
+                  });
                 });
               }
             });
