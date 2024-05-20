@@ -51,7 +51,7 @@ export class AdmissionService {
     return this.apiService.get(this.service, `/v1/batches/${batchId}`);
   }
 
-  batchUpdate(batchId: number, data: AdmissionBatchModel): Observable<ApiModel<AdmissionBatchModel>> {
+  batchUpdate(batchId: number, data: AdmissionBatchModel): Observable<ApiModel<any>> {
     return this.apiService.patch(this.service, `/v1/batches/${batchId}`, data);
   }
 
