@@ -9,7 +9,7 @@ import { AcademicService } from '../../../../@core/api/academic.service';
 import * as moment from 'moment';
 import swal from 'sweetalert2';
 import { PaymentCategoryService } from '../../../../@core/api/payment-category.service';
-import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal, NgbModalRef, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'skr-batch-edit',
@@ -19,6 +19,8 @@ import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 })
 export class BatchEditComponent implements OnInit {
   @ViewChild('paymentCategoryModal', { static: false }) paymentCategoryModal: TemplateRef<any>;
+  @ViewChild('modalAddStepDocument') modalAddStepDocument: any;
+  @ViewChild('modalEditAgreement') modalEditAgreement: any;
 
   categories = ['Internal', 'External'];
   steps = ['Registration', 'Registration Payment', 'Test Schedule', 'Test Result', 'Store', 'Final Payment'];
@@ -34,6 +36,8 @@ export class BatchEditComponent implements OnInit {
     add: {
       agreement: {},
     },
+    edit: {},
+    submit: false,
   };
 
   subscription = {
@@ -53,16 +57,27 @@ export class BatchEditComponent implements OnInit {
 
   isAgreementDocument = false;
 
+  activeModalAddDocumentStep = null;
+
   feeCategories = [];
   isAcceptedMaxWarning = false;
   paymentCategoryForm: FormGroup;
   batchQuotaForm: FormGroup;
+  editAgreementForm: FormGroup;
   batch = null;
   isAllowedEditBatch = false;
   modalRef: NgbModalRef;
   includeAllYearLevels = false;
   agreementSteps = [];
   agreementData = null;
+
+  ngbModalOptions: NgbModalOptions = {
+    backdrop : 'static',
+    keyboard : false,
+    size: 'xl',
+  };
+
+  agreementMasterId = null;
 
   constructor(
     private router: Router,
@@ -85,6 +100,7 @@ export class BatchEditComponent implements OnInit {
     });
     this.getAgreements();
     this.initBatchQuotaForm();
+    this.initEditForm();
   }
 
   checkParticipant(batchId: number) {
@@ -103,6 +119,13 @@ export class BatchEditComponent implements OnInit {
         this.toastr.danger(code.error.internal_server_error);
         this.ref.detectChanges();
       }
+    });
+  }
+
+  initEditForm() {
+    this.editAgreementForm = new FormGroup({
+      title: new FormControl(null),
+      agreement_content: new FormControl(null),
     });
   }
 
@@ -852,6 +875,10 @@ export class BatchEditComponent implements OnInit {
     }
 
     if (allowSubmit) {
+      const dataSelectedAgreement = {
+        agreements: this.agreementSteps,
+      };
+
       this.subscription.save = this.admissionService
         .batchUpdate(this.batchForm.controls['batch_id'].value, {
           ...this.batchForm.value,
@@ -865,6 +892,7 @@ export class BatchEditComponent implements OnInit {
             (i) => i.fee_relation_id !== null,
           ),
           deleted_final_payments: this.removedFinalPayment.filter((i) => i.fee_relation_id !== null),
+          ...dataSelectedAgreement,
         })
         .subscribe(
           (res) => {
@@ -872,6 +900,14 @@ export class BatchEditComponent implements OnInit {
               this.toastr.success(code.success.data_updated, code.success.success);
               this.onCancel();
             } else {
+              if (res.data && res.data.pop_up) {
+                swal.fire({
+                  icon: 'error',
+                  title: 'Oops...',
+                  text: res.message,
+                  // footer: '<a href>Why do I have this issue?</a>'
+                });
+              }
               this.toastr.danger(res.message, code.error.error);
             }
             this.loading.save = false;
@@ -930,5 +966,103 @@ export class BatchEditComponent implements OnInit {
     } catch (err) {
       this.toastr.danger(code.error.internal_server_error, code.error.error);
     }
+  }
+
+  openModalAddDocument(step: string): void {
+    this.loading.add.agreement[step] = true;
+    this.activeModalAddDocumentStep = step;
+    this.ref.detectChanges();
+
+    this.modalRef = this.modalService.open(this.modalAddStepDocument, this.ngbModalOptions);
+  }
+
+  closeModalAddDocument(step: string): void {
+    this.loading.add.agreement[step] = false;
+    this.modalService.dismissAll();
+    this.agreementSteps.forEach((x, index) => {
+      if (x.step_name === this.activeModalAddDocumentStep) {
+        this.agreementSteps.splice(index, 1);
+      }
+    });
+    this.activeModalAddDocumentStep = null;
+    this.ref.detectChanges();
+  }
+
+  submitStepAgreement(step: string) {
+    this.loading.add.agreement[step] = false;
+    this.activeModalAddDocumentStep = null;
+    this.modalService.dismissAll();
+    this.ref.detectChanges();
+  }
+
+  openModalViewDocument(id: number) {
+    this.loading.edit[id] = true;
+    this.agreementMasterId = id;
+    this.ref.detectChanges();
+
+    this.admissionService.loadAgreementMasterDetail(this.agreementMasterId)
+          .subscribe(response => {
+            if (response.status) {
+                this.modalService.dismissAll();
+                this.editAgreementForm.controls['title'].setValue(response.data.agreement_title);
+                this.editAgreementForm.controls['agreement_content'].setValue(response.data.agreement_content);
+
+                this.modalRef = this.modalService.open(this.modalEditAgreement, this.ngbModalOptions);
+            } else {
+              this.loading.submit = false;
+              this.loading.edit[id] = false;
+              this.agreementMasterId = null;
+              if (response.data && response.data.pop_up) {
+                swal.fire({
+                  title: 'Error!',
+                  text: response.message,
+                  icon: 'warning',
+                  confirmButtonColor: '#3085d6',
+                  confirmButtonText: 'OK',
+                  allowOutsideClick: false,
+                });
+              } else {
+                this.toastr.danger(response.message, code.error.error);
+              }
+            }
+            this.ref.detectChanges();
+          }, err => {
+            this.toastr.danger(code.error.internal_server_error, code.error.error);
+            this.loading.submit = false;
+            this.loading.edit[id] = false;
+            this.agreementMasterId = null;
+            this.ref.detectChanges();
+          });
+  }
+
+  closeModalEditAgreement(id: number) {
+    this.loading.edit[id] = false;
+    this.modalService.dismissAll();
+    this.agreementMasterId = null;
+    this.ref.detectChanges();
+    this.openModalAddDocument(this.activeModalAddDocumentStep);
+  }
+
+  onChangeAddDocument(event, doc, activeModalAddDocumentStep, docIndex) {
+    if (event.target.checked) {
+      this.agreementSteps.push({
+        agreement_master_id: doc.agreement_master_id,
+        step_name: activeModalAddDocumentStep,
+      });
+    } else {
+      this.agreementSteps.forEach((step, index) => {
+        if (step.agreement_master_id === doc.agreement_master_id && step.step_name === activeModalAddDocumentStep) {
+          this.agreementSteps.splice(index, 1);
+        }
+      });
+    }
+    this.ref.detectChanges();
+  }
+
+  deleteAgreementDocument(stepName: string, id: number) {
+    this.agreementSteps.filter(step => step.step_name === stepName && step.agreement_master_id === id).forEach(step => {
+      this.agreementSteps.splice(this.agreementSteps.indexOf(step), 1);
+    });
+    this.ref.detectChanges();
   }
 }

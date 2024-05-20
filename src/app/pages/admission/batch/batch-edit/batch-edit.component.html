@@ -962,3 +962,130 @@
     </nb-card-body>
   </nb-card>
 </ng-template>
+
+<ng-template #modalAddStepDocument let-c="close" let-d="dismiss">
+  <div [nbSpinner]="loading.view" class="modal-content" nbSpinnerSize="giant">
+    <div class="modal-header">
+      <h5 class="font-weight-bold">
+        {{'other.menu_admission.agreement.list.add' | translate}} - {{ activeModalAddDocumentStep }}
+      </h5>
+      <button (click)="closeModalAddDocument(activeModalAddDocumentStep)" aria-label="Close" class="close" type="button">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="row form-group">
+      <table class="table table-bordered">
+        <thead class="thead-dark text-center">
+          <tr>
+            <th></th>
+            <th>{{'other.menu_admission.agreement.list.title' | translate}}</th>
+            <th>{{'other.menu_admission.agreement.list.created_at' | translate}}</th>
+            <th>{{'other.menu_admission.agreement.list.created_by' | translate}}</th>
+            <th>{{'other.menu_admission.agreement.list.updated_at' | translate}}</th>
+            <th>{{'other.menu_admission.agreement.list.updated_by' | translate}}</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let doc of agreementData; let docIndex = index;">
+            <td *ngIf="!getDetailedAgreementStepDocument(activeModalAddDocumentStep, doc.agreement_master_id)">
+              <nb-checkbox class="input-group" (change)="onChangeAddDocument($event, doc, activeModalAddDocumentStep, docIndex)">
+              </nb-checkbox>
+            </td>
+            <td *ngIf="!getDetailedAgreementStepDocument(activeModalAddDocumentStep, doc.agreement_master_id)" class="text-center align-middle">{{ doc.agreement_title }}</td>
+            <td *ngIf="!getDetailedAgreementStepDocument(activeModalAddDocumentStep, doc.agreement_master_id)" class="text-center align-middle">{{ doc.created_at | date:'dd LLLL yyyy H:m:s' }}</td>
+            <td *ngIf="!getDetailedAgreementStepDocument(activeModalAddDocumentStep, doc.agreement_master_id)" class="text-center align-middle">{{ doc.created_by_name }}</td>
+            <td *ngIf="!getDetailedAgreementStepDocument(activeModalAddDocumentStep, doc.agreement_master_id)" class="text-center align-middle">{{ doc.updated_at | date:'dd LLLL yyyy H:m:s' }}</td>
+            <td *ngIf="!getDetailedAgreementStepDocument(activeModalAddDocumentStep, doc.agreement_master_id)" class="text-center align-middle">{{ doc.updated_by_name }}</td>
+            <td *ngIf="!getDetailedAgreementStepDocument(activeModalAddDocumentStep, doc.agreement_master_id)">
+              <button
+                nbButton
+                (click)="openModalViewDocument(doc.agreement_master_id)"
+                [nbSpinner]="!!loading.edit[doc.agreement_master_id]"
+                size="small"
+                status="success"
+              >
+              View
+             </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    </div>
+    <div class="modal-footer">
+      <div class="row float-right">
+        <div class="col-md-12">
+          <!-- <button (click)="closeModalAddDocument(activeModalAddDocumentStep)"
+                  nbButton
+                  status="danger">{{ 'main.cancel' | translate }}</button>
+          &nbsp; -->
+          <button (click)="submitStepAgreement(activeModalAddDocumentStep)"
+                  nbButton
+                  [disabled]=""
+                  [nbSpinner]="loading.submit"
+                  status="success">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #modalEditAgreement let-c="close" let-d="dismiss">
+  <div [nbSpinner]="loading.view" class="modal-content" nbSpinnerSize="giant">
+    <div class="modal-header">
+      <h5 class="font-weight-bold">
+        {{'other.menu_admission.agreement.list.edit' | translate}}
+      </h5>
+      <button (click)="closeModalEditAgreement(agreementMasterId)" aria-label="Close" class="close" type="button">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form [formGroup]="editAgreementForm" class="row">
+        <div class="col-12">
+          <div class="form-group">
+            <label class="label">
+              {{ 'other.menu_admission.agreement.add.title' | translate }} <span
+              class="text-danger">*</span>
+            </label>
+            <div class="row">
+              <div class="col-md-8">
+                <input nbInput fullWidth
+                disabled
+                readonly
+                       type="text"
+                       formControlName="title">
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="label">
+              {{ 'other.menu_admission.agreement.add.content' | translate }} <span
+              class="text-danger">*</span>
+            </label>
+            <div class="row">
+              <div class="col-md-12">
+              <ckeditor
+                          (ready)="ckeditorService.onDisabled($event)"
+                          [editor]="ckeditorService.editor"
+                          formControlName="agreement_content">
+                        </ckeditor>
+              </div>
+            </div>
+          </div>
+    </div>
+    </form>
+    </div>
+    <div class="modal-footer">
+      <div class="row float-right">
+        <div class="col-md-12">
+          <button (click)="closeModalEditAgreement(agreementMasterId)"
+                  nbButton
+                  status="danger">{{ 'main.close' | translate }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>
