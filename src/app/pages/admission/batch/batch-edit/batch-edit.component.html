@@ -672,7 +672,7 @@
                                 <tr *ngFor="let doc of agreementData">
                                   <td *ngIf="getDetailedAgreementStepDocument(step.get('step_name').value, doc.agreement_master_id)">{{ doc.agreement_title }}</td>
                                   <td *ngIf="getDetailedAgreementStepDocument(step.get('step_name').value, doc.agreement_master_id)">
-                                    <button (click)="deleteAgreementDocument(step.get('step_name').value, doc.agreement_master_id)" nbButton size="small" status="danger">
+                                    <button *ngIf="(agreementData.length > 0) && onGetRegistrationStep().at(stepIndex).get('checked').value === true" (click)="deleteAgreementDocument(step.get('step_name').value, doc.agreement_master_id)" nbButton size="small" status="danger">
                                       Delete
                                     </button>
                                   </td>
