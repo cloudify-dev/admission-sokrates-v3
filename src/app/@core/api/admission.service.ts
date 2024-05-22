@@ -565,4 +565,8 @@ export class AdmissionService {
   agreementListByStatus(data: any): Observable<ApiModel<any>> {
     return this.apiService.post(this.service, `/v1/agreements/by_status`, data);
   }
+
+  decisionAgreement(candidateId: number, data: boolean, selectedAgreementData: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `/v1/agreements/${candidateId}/decision/${data}`, selectedAgreementData);
+  }
 }
