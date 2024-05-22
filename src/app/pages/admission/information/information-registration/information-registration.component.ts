@@ -1,7 +1,9 @@
-import { Component, OnInit, ChangeDetectionStrategy, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, Input, OnChanges, SimpleChanges, ViewChild, ChangeDetectorRef, AfterViewInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { NbTabsetComponent } from '@nebular/theme';
+import { NbMenuService, NbTabComponent, NbTabsetComponent, NbToastrService } from '@nebular/theme';
 import { dynamicSortMultiple } from '../../../../@core/utils/sort';
+import { NgbModal, NgbModalRef, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
+import { AdmissionService } from '../../../../@core/api/admission.service';
 
 @Component({
   selector: 'skr-information-registration',
@@ -9,18 +11,25 @@ import { dynamicSortMultiple } from '../../../../@core/utils/sort';
   styleUrls: ['./information-registration.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class InformationRegistrationComponent implements OnInit, OnChanges {
+export class InformationRegistrationComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() tabset: NbTabsetComponent;
   @Input() candidate = null;
   @Input() isSuperadmin = null;
   @Input() batchDetail = null;
+  @Input() agreementSteps = {};
+
+  @ViewChild('agreementModal') agreementModal: any;
+
+  isSubmitEnabled: boolean = false;
 
   subscription = {
     profile: null,
+    candidate_detail: null,
   };
 
   loading = {
     profile: false,
+    agreement: false,
   };
 
   maxStep = 1;
@@ -29,7 +38,28 @@ export class InformationRegistrationComponent implements OnInit, OnChanges {
   error = null;
   stepDetail = null;
 
-  constructor(private router: Router, private route: ActivatedRoute) {}
+  loaded = false;
+
+  candidateId = null;
+  agreementContent = null;
+  selectedAgreementData = null;
+
+  ngbModalOptions: NgbModalOptions = {
+    backdrop : 'static',
+    keyboard : false,
+    size: 'xl',
+  };
+
+  modalRef: NgbModalRef;
+
+  constructor(
+    private router: Router,
+    private route: ActivatedRoute,
+    private modalService: NgbModal,
+    private ref: ChangeDetectorRef,
+    private admissionService: AdmissionService,
+    private toastr: NbToastrService,
+  ) {}
 
   ngOnInit(): void {
     this.getCurrentStep();
@@ -52,7 +82,37 @@ export class InformationRegistrationComponent implements OnInit, OnChanges {
     }
   }
 
-  processNextStep(): void {
+  ngAfterViewInit(): void {
+    // Pastikan bahwa view sudah terload sempurna
+
+    this.loadAgreementContent();
+
+    this.candidateId = this.candidate.candidate.candidate_id;
+
+    this.loaded = true;
+
+    this.ref.detectChanges();
+  }
+
+  async loadAgreementContent() {
+    if (this.agreementSteps['Registration'].length > 0) {
+      this.agreementContent = this.agreementSteps['Registration'][0].agreement_content;
+      this.selectedAgreementData = this.agreementSteps['Registration'][0];
+      this.modalRef = this.modalService.open(this.agreementModal, this.ngbModalOptions);
+
+      this.loading.agreement = false;
+    }
+
+    this.ref.detectChanges();
+  }
+
+  scrollingAgreementModal(event: any): void {
+    const target = event.target;
+    const atBottom = target.scrollHeight - target.scrollTop === target.clientHeight;
+    this.isSubmitEnabled = atBottom;
+  }
+
+  async processNextStep(): Promise<void> {
     this.maxStep = this.candidate.steps.length || 1;
 
     const index = this.candidate.steps
@@ -60,6 +120,13 @@ export class InformationRegistrationComponent implements OnInit, OnChanges {
       .findIndex((i) => i.step_name === 'Registration');
 
     this.nextStep = this.candidate.steps[index + 1] !== undefined ? this.candidate.steps[index + 1] : null;
+
+    if (this.loaded) {
+      if (this.agreementSteps['Registration'] && this.agreementSteps['Registration'].length > 0) {
+        await this.loadAgreementContent();
+        this.modalRef = this.modalService.open(this.agreementModal, this.ngbModalOptions);
+      }
+    }
 
     // kalau step registrasi ternyata kedisable, set defaultnya ke tab profile.
     // saat ini dikomen dulu karena ada validasi batch yang punya registration payment di step 1
@@ -89,5 +156,67 @@ export class InformationRegistrationComponent implements OnInit, OnChanges {
         });
       }
     }
+  }
+
+  closeModalAgreement(): void {
+    this.getCandidateDetail();
+  }
+
+  getCandidateDetail() {
+    this.admissionService.candidateDetail(this.candidateId).subscribe({
+      next: (res) => {
+        if (res.status) {
+          this.candidate = res.data;
+
+          this.agreementContent = null;
+          this.selectedAgreementData = null;
+          this.agreementSteps = {};
+          this.ref.detectChanges();
+          this.candidate.steps.forEach((step) => {
+            if (step.agreements && step.agreements.length > 0) {
+              if (!this.agreementSteps[step.step_name]) {
+                this.agreementSteps[step.step_name] = [];
+              }
+              step.agreements.forEach((agreement) => {
+                this.agreementSteps[step.step_name].push(agreement);
+              });
+            }
+          });
+          this.ref.detectChanges();
+        }
+      },
+      error: (err) => {
+        // kalo ada error
+        console.error(err);
+        this.toastr.danger(err.message);
+      },
+      complete: async () => {
+        // Kode yang dijalankan setelah subscription selesai
+        this.modalService.dismissAll();
+        await this.processNextStep();
+      },
+    });
+  }
+
+  decisionAgreement(data: boolean) {
+    this.loading.agreement = true;
+    this.isSubmitEnabled = false;
+
+    this.ref.detectChanges();
+
+    this.admissionService.decisionAgreement(this.candidateId, data, this.selectedAgreementData).subscribe({
+      next: (res) => {
+        if (res.status) {
+          this.getCandidateDetail();
+        }
+      },
+      error: (err) => {
+        console.error(err);
+        this.toastr.danger(err.message);
+      },
+      complete: () => {
+
+      },
+    });
   }
 }

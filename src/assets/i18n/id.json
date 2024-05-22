@@ -813,7 +813,9 @@
     "today": "Hari Ini",
     "mandatory": "(Wajib Diisi) *",
     "mandatory_select": "(Wajib Dipilih) *",
-    "allow_generate_nis": "Ijinkan Generate NIS"
+    "allow_generate_nis": "Ijinkan Generate NIS",
+    "understand": "Saya Mengerti",
+    "agree": "Saya Setuju"
   },
   "other": {
     "menu_progress_report": {
