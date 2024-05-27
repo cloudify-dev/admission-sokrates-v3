@@ -95,7 +95,7 @@ export class InformationRegistrationComponent implements OnInit, OnChanges, Afte
   }
 
   async loadAgreementContent() {
-    if (this.agreementSteps['Registration'].length > 0) {
+    if (this.agreementSteps['Registration'] && this.agreementSteps['Registration'].length > 0) {
       this.agreementContent = this.agreementSteps['Registration'][0].agreement_content;
       this.selectedAgreementData = this.agreementSteps['Registration'][0];
       this.modalRef = this.modalService.open(this.agreementModal, this.ngbModalOptions);
@@ -121,11 +121,9 @@ export class InformationRegistrationComponent implements OnInit, OnChanges, Afte
 
     this.nextStep = this.candidate.steps[index + 1] !== undefined ? this.candidate.steps[index + 1] : null;
 
-    if (this.loaded) {
-      if (this.agreementSteps['Registration'] && this.agreementSteps['Registration'].length > 0) {
-        await this.loadAgreementContent();
-        this.modalRef = this.modalService.open(this.agreementModal, this.ngbModalOptions);
-      }
+    if (this.loaded && this.agreementSteps && this.agreementSteps['Registration'] && this.agreementSteps['Registration'].length > 0) {
+      await this.loadAgreementContent();
+      this.modalRef = this.modalService.open(this.agreementModal, this.ngbModalOptions);
     }
 
     // kalau step registrasi ternyata kedisable, set defaultnya ke tab profile.
