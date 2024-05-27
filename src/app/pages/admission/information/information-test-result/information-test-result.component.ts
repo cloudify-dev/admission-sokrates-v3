@@ -6,6 +6,8 @@ import {
   Input,
   OnChanges,
   SimpleChanges,
+  AfterViewInit,
+  ViewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NbToastrService } from '@nebular/theme';
@@ -13,6 +15,7 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { code } from '../../../../@core/data/code';
 import { AdmissionService } from '../../../../@core/api/admission.service';
 // import {AcademicService} from '../../../../@core/api/academic.service';
+import { NgbModal, NgbModalRef, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'skr-information-test-result',
@@ -20,10 +23,12 @@ import { AdmissionService } from '../../../../@core/api/admission.service';
   styleUrls: ['./information-test-result.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class InformationTestResultComponent implements OnInit, OnChanges {
+export class InformationTestResultComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() candidate = null;
   @Input() currentStep = null;
   @Input() batchDetail = null;
+  @Input() agreementSteps = {};
+  @ViewChild('agreementModal') agreementModal: any;
 
   subscription = {
     profile: null,
@@ -39,6 +44,7 @@ export class InformationTestResultComponent implements OnInit, OnChanges {
     check: false,
     batch: false,
     schools: false,
+    agreement: false,
   };
 
   items = {
@@ -52,7 +58,22 @@ export class InformationTestResultComponent implements OnInit, OnChanges {
   candidateId = null;
   stepDetail = null;
 
+  loaded = false;
+
+  agreementContent = null;
+  selectedAgreementData = null;
+
   form: FormGroup;
+
+  ngbModalOptions: NgbModalOptions = {
+    backdrop : 'static',
+    keyboard : false,
+    size: 'xl',
+  };
+
+  modalRef: NgbModalRef;
+
+  isSubmitEnabled: boolean = false;
 
   constructor(
     private router: Router,
@@ -61,11 +82,25 @@ export class InformationTestResultComponent implements OnInit, OnChanges {
     // private academicService: AcademicService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
+    private modalService: NgbModal,
   ) {}
 
   ngOnInit(): void {
     this.initForm();
     this.getCurrentStep();
+  }
+
+  ngAfterViewInit(): void {
+    // Pastikan bahwa view sudah terload sempurna
+    if (this.currentStep === 'Test Result') {
+      this.loadAgreementContent();
+    }
+
+    this.candidateId = this.candidate.candidate.candidate_id;
+
+    this.loaded = true;
+
+    this.ref.detectChanges();
   }
 
   getCurrentStep() {
@@ -88,7 +123,7 @@ export class InformationTestResultComponent implements OnInit, OnChanges {
     }
   }
 
-  processNextStep(): void {
+  async processNextStep(): Promise<void> {
     this.candidateId = this.candidate.candidate.candidate_id;
     const currentStep = this.candidate.steps.findIndex((i) => i.step_name === 'Test Result');
     if (this.candidate.steps[currentStep] !== undefined && this.candidate.steps[currentStep].disable) {
@@ -97,6 +132,12 @@ export class InformationTestResultComponent implements OnInit, OnChanges {
       if (this.currentStep === 'Test Result') {
         this.getSchoolLocations();
         this.checkTestResult();
+        if (this.loaded) {
+          if (this.agreementSteps['Test Result'] && this.agreementSteps['Test Result'].length > 0) {
+            await this.loadAgreementContent();
+            this.modalRef = this.modalService.open(this.agreementModal, this.ngbModalOptions);
+          }
+        }
       }
     }
   }
@@ -107,6 +148,19 @@ export class InformationTestResultComponent implements OnInit, OnChanges {
       school_location_id: new FormControl(null, Validators.required),
       batch_id: new FormControl(null, Validators.required),
     });
+  }
+
+  async loadAgreementContent() {
+    if (this.agreementSteps['Test Result'] && this.agreementSteps['Test Result'].length > 0) {
+      this.modalService.dismissAll();
+      this.agreementContent = this.agreementSteps['Test Result'][0].agreement_content;
+      this.selectedAgreementData = this.agreementSteps['Test Result'][0];
+      this.modalRef = this.modalService.open(this.agreementModal, this.ngbModalOptions);
+
+      this.loading.agreement = false;
+    }
+
+    this.ref.detectChanges();
   }
 
   getSchoolLocations(): void {
@@ -201,5 +255,73 @@ export class InformationTestResultComponent implements OnInit, OnChanges {
   onChangeBatch(item): void {
     this.form.controls['batch_id'].markAsTouched();
     this.form.controls['batch_id'].setValue(item ? +item.batch_id : null);
+  }
+
+  closeModalAgreement(): void {
+    this.getCandidateDetail();
+  }
+
+  getCandidateDetail() {
+    this.admissionService.candidateDetail(this.candidateId).subscribe({
+      next: (res) => {
+        if (res.status) {
+          this.candidate = res.data;
+
+          this.agreementContent = null;
+          this.selectedAgreementData = null;
+          this.agreementSteps = {};
+          this.ref.detectChanges();
+          this.candidate.steps.forEach((step) => {
+            if (step.agreements && step.agreements.length > 0) {
+              if (!this.agreementSteps[step.step_name]) {
+                this.agreementSteps[step.step_name] = [];
+              }
+              step.agreements.forEach((agreement) => {
+                this.agreementSteps[step.step_name].push(agreement);
+              });
+            }
+          });
+          this.ref.detectChanges();
+        }
+      },
+      error: (err) => {
+        // kalo ada error
+        console.error(err);
+        this.toastr.danger(err.message);
+      },
+      complete: async () => {
+        // Kode yang dijalankan setelah subscription selesai
+        this.modalService.dismissAll();
+        await this.processNextStep();
+      },
+    });
+  }
+
+  scrollingAgreementModal(event: any): void {
+    const target = event.target;
+    const atBottom = target.scrollHeight - target.scrollTop === target.clientHeight;
+    this.isSubmitEnabled = atBottom;
+  }
+
+  decisionAgreement(data: boolean) {
+    this.loading.agreement = true;
+    this.isSubmitEnabled = false;
+
+    this.ref.detectChanges();
+
+    this.admissionService.decisionAgreement(this.candidateId, data, this.selectedAgreementData).subscribe({
+      next: (res) => {
+        if (res.status) {
+          this.getCandidateDetail();
+        }
+      },
+      error: (err) => {
+        console.error(err);
+        this.toastr.danger(err.message);
+      },
+      complete: () => {
+
+      },
+    });
   }
 }
