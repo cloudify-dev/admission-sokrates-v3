@@ -7,6 +7,7 @@ import {
   OnChanges,
   SimpleChanges,
   ViewChild,
+  AfterViewInit,
 } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -15,7 +16,7 @@ import { AdmissionService } from '../../../../@core/api/admission.service';
 import { FileService } from '../../../../@core/utils/file.service';
 import { code } from '../../../../@core/data/code';
 import { DomSanitizer } from '@angular/platform-browser';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal, NgbModalOptions, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import swal from 'sweetalert2';
 
 @Component({
@@ -24,11 +25,14 @@ import swal from 'sweetalert2';
   styleUrls: ['./information-final-payment.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class InformationFinalPaymentComponent implements OnInit, OnChanges {
+export class InformationFinalPaymentComponent implements OnInit, OnChanges, AfterViewInit {
   @ViewChild('modalSlipPayment') modalSlipPayment;
   @Input() candidate = null;
   @Input() currentStep = null;
   @Input() batchDetail = null;
+  @Input() agreementSteps = {};
+
+  @ViewChild('agreementModal') agreementModal: any;
 
   subscription = {
     profile: null,
@@ -45,6 +49,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
     detail: false,
     upload: false,
     relation: false,
+    agreement: false,
   };
 
   form: FormGroup;
@@ -79,6 +84,21 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
   isPayLoading: boolean = false;
   isTotallyPaid = false;
 
+  loaded = false;
+
+  agreementContent = null;
+  selectedAgreementData = null;
+
+  ngbModalOptions: NgbModalOptions = {
+    backdrop : 'static',
+    keyboard : false,
+    size: 'xl',
+  };
+
+  isSubmitEnabled: boolean = false;
+
+
+
   constructor(
     private sanitizer: DomSanitizer,
     private router: Router,
@@ -93,6 +113,32 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
   ngOnInit(): void {
     this.initForm();
     this.getCurrentStep();
+  }
+
+  ngAfterViewInit(): void {
+    // Pastikan bahwa view sudah terload sempurna
+
+    if (this.currentStep === 'Final Payment') {
+      this.loadAgreementContent();
+    }
+
+    this.candidateId = this.candidate.candidate.candidate_id;
+
+    this.loaded = true;
+
+    this.ref.detectChanges();
+  }
+
+  async loadAgreementContent() {
+    if (this.agreementSteps['Final Payment'] && this.agreementSteps['Final Payment'].length > 0) {
+      this.agreementContent = this.agreementSteps['Final Payment'][0].agreement_content;
+      this.selectedAgreementData = this.agreementSteps['Final Payment'][0];
+      this.modalRef = this.modal.open(this.agreementModal, this.ngbModalOptions);
+
+      this.loading.agreement = false;
+    }
+
+    this.ref.detectChanges();
   }
 
   getCurrentStep() {
@@ -121,6 +167,9 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
           this.getCandidateFeeRelation();
           this.getFinalPayment();
           await this.checkPaymentIntegration();
+          if (this.loaded && this.agreementSteps && this.agreementSteps['Final Payment'] && this.agreementSteps['Final Payment'].length > 0) {
+            await this.loadAgreementContent();
+          }
         }
       }
     }
@@ -535,6 +584,74 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
           this.toastr.danger(code.error.internal_server_error, code.error.error);
           this.ref.detectChanges();
         });
+  }
+
+  closeModalAgreement(): void {
+    this.getCandidateDetail();
+  }
+
+  getCandidateDetail() {
+    this.admissionService.candidateDetail(this.candidateId).subscribe({
+      next: (res) => {
+        if (res.status) {
+          this.candidate = res.data;
+
+          this.agreementContent = null;
+          this.selectedAgreementData = null;
+          this.agreementSteps = {};
+          this.ref.detectChanges();
+          this.candidate.steps.forEach((step) => {
+            if (step.agreements && step.agreements.length > 0) {
+              if (!this.agreementSteps[step.step_name]) {
+                this.agreementSteps[step.step_name] = [];
+              }
+              step.agreements.forEach((agreement) => {
+                this.agreementSteps[step.step_name].push(agreement);
+              });
+            }
+          });
+          this.ref.detectChanges();
+        }
+      },
+      error: (err) => {
+        // kalo ada error
+        console.error(err);
+        this.toastr.danger(err.message);
+      },
+      complete: async () => {
+        // Kode yang dijalankan setelah subscription selesai
+        this.modal.dismissAll();
+        await this.loadAgreementContent();
+      },
+    });
+  }
+
+  decisionAgreement(data: boolean) {
+    this.loading.agreement = true;
+    this.isSubmitEnabled = false;
+
+    this.ref.detectChanges();
+
+    this.admissionService.decisionAgreement(this.candidateId, data, this.selectedAgreementData).subscribe({
+      next: (res) => {
+        if (res.status) {
+          this.getCandidateDetail();
+        }
+      },
+      error: (err) => {
+        console.error(err);
+        this.toastr.danger(err.message);
+      },
+      complete: () => {
+
+      },
+    });
+  }
+
+  scrollingAgreementModal(event: any): void {
+    const target = event.target;
+    const atBottom = target.scrollHeight - target.scrollTop === target.clientHeight;
+    this.isSubmitEnabled = atBottom;
   }
 
 }

@@ -123,7 +123,6 @@ export class InformationRegistrationComponent implements OnInit, OnChanges, Afte
 
     if (this.loaded && this.agreementSteps && this.agreementSteps['Registration'] && this.agreementSteps['Registration'].length > 0) {
       await this.loadAgreementContent();
-      this.modalRef = this.modalService.open(this.agreementModal, this.ngbModalOptions);
     }
 
     // kalau step registrasi ternyata kedisable, set defaultnya ke tab profile.

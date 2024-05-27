@@ -231,7 +231,6 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     if (this.loaded) {
       if (this.agreementSteps['Registration Payment'] && this.agreementSteps['Registration Payment'].length > 0) {
         await this.loadAgreementContent();
-        this.modalRef = this.modal.open(this.agreementModal, this.ngbModalOptions);
       }
     }
   }
