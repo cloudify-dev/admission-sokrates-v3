@@ -123,6 +123,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
 
   async loadAgreementContent() {
     if (this.agreementSteps['Registration Payment'] && this.agreementSteps['Registration Payment'].length > 0) {
+      this.modal.dismissAll();
       this.agreementContent = this.agreementSteps['Registration Payment'][0].agreement_content;
       this.selectedAgreementData = this.agreementSteps['Registration Payment'][0];
       this.modalRef = this.modal.open(this.agreementModal, this.ngbModalOptions);
@@ -173,7 +174,9 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
       this.isPayLoading = false;
       this.paymentData = null;
 
-      await this.checkPaymentIntegration();
+      if (this.currentStep === 'Registration Payment') {
+        await this.checkPaymentIntegration();
+      }
 
       // Eko, 17 April 2024 : trigger ambil data integrations payment di finance service
 

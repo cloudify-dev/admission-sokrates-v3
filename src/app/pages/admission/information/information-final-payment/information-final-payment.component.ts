@@ -113,7 +113,6 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
     if (changes.candidate || this.candidate || changes.currentStep) {
       this.candidateId = this.candidate.candidate.candidate_id;
       const currentStep = this.candidate.steps.findIndex(i => i.step_name === 'Final Payment');
-      await this.checkPaymentIntegration();
       if (this.candidate.steps[currentStep] !== undefined && this.candidate.steps[currentStep].disable) {
         this.router.navigate(['./'], { relativeTo: this.route });
       } else {
@@ -121,6 +120,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges {
         if (this.currentStep === 'Final Payment') {
           this.getCandidateFeeRelation();
           this.getFinalPayment();
+          await this.checkPaymentIntegration();
         }
       }
     }
