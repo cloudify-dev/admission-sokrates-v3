@@ -135,7 +135,6 @@ export class InformationTestResultComponent implements OnInit, OnChanges, AfterV
         if (this.loaded) {
           if (this.agreementSteps['Test Result'] && this.agreementSteps['Test Result'].length > 0) {
             await this.loadAgreementContent();
-            this.modalRef = this.modalService.open(this.agreementModal, this.ngbModalOptions);
           }
         }
       }
