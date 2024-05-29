@@ -5,6 +5,7 @@ import {
   ChangeDetectorRef,
   ViewChild,
 } from '@angular/core';
+import {CKEditor5} from '../../../../@core/utils/plugins/ckeditor5-angular';
 import {FormArray, FormControl, FormGroup} from '@angular/forms';
 import {ActivatedRoute, Router} from '@angular/router';
 import { AuthService } from '../../../../@core/api/auth.service';
@@ -37,6 +38,7 @@ export class AgreementListComponent implements OnInit {
   @ViewChild('modalAddNewAgreement') modalAddNewAgreement: any;
   @ViewChild('modalEditAgreement') modalEditAgreement: any;
   @ViewChild('tableAgreementList') table: any;
+  @ViewChild('modalMention') modalMention: any;
 
   pageParam = new PageParam({
     sorts: [
@@ -82,6 +84,7 @@ export class AgreementListComponent implements OnInit {
   editAgreementForm: FormGroup;
   editTempValueForm: FormGroup;
   modalRef;
+  modalMentionRef;
   participants: Array<any>;
 
   ngbModalOptions: NgbModalOptions = {
@@ -520,6 +523,8 @@ export class AgreementListComponent implements OnInit {
       this.agreementMasterId = null;
       this.open.edit_master = !item;
       this.modal.dismissAll();
+    } else if (tag === 'modal_mention') {
+      this.modalMentionRef.dismiss();
     }
 
     this.ref.detectChanges();
@@ -535,6 +540,17 @@ export class AgreementListComponent implements OnInit {
   confirmed(item): void {
     this.setPage(null, true);
     this.ref.detectChanges();
+  }
+
+  onInputChange(event: CKEditor5.Editor) {
+    if (event.data && event.data === '@') {
+      this.modalMentionRef = this.modal.open(this.modalMention, {
+        size: 'lg',
+      });
+    }
+
+    this.ref.detectChanges();
+    return event;
   }
 
 }

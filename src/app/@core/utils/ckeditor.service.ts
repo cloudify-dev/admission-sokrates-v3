@@ -6,7 +6,7 @@ import {CKEditor5} from './plugins/ckeditor5-angular';
 import { UploadAdapter } from './upload-adapter';
 import { FileService } from './file.service';
 import { ConfigService } from './config.service';
-import { Mention } from './plugins/ckeditor5-mention';
+// import { Mention } from './plugins/ckeditor5-mention';
 // import { Alignment } from '@ckeditor/ckeditor5-alignment';
 
 
