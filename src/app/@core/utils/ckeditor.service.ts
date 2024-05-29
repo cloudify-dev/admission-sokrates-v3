@@ -1,12 +1,12 @@
 import { LocalStorageService } from './local-storage.service';
 import {Injectable} from '@angular/core';
 // import * as ClassicEditor from '@sokrates/ckeditor5';
-import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
-import {CKEditor5} from '@ckeditor/ckeditor5-angular';
+import ClassicEditor from './plugins/ckeditor5-build-classic';
+import {CKEditor5} from './plugins/ckeditor5-angular';
 import { UploadAdapter } from './upload-adapter';
 import { FileService } from './file.service';
 import { ConfigService } from './config.service';
-// import { Mention } from '@ckeditor/ckeditor5-mention';
+import { Mention } from './plugins/ckeditor5-mention';
 // import { Alignment } from '@ckeditor/ckeditor5-alignment';
 
 
@@ -256,29 +256,29 @@ export class CkeditorService {
     }
   }
 
-//   public onMention(editor: CKEditor5.Editor) {
-//     editor
-//     .create( document.querySelector( '#editor' ), {
-//         plugins: [ Mention, /* ... */ ],
-//         mention: {
-//             feeds: [
-//                 {
-//                     marker: '@',
-//                     feed: getFeedItems
-//                 }
-//             ]
-//         }
-//     } )
-//     .then( /* ... */ )
-//     .catch( /* ... */ );
+  public onMention(editor: CKEditor5.Editor) {
+    // editor
+    // .create( document.querySelector( '#editor' ), {
+    //     plugins: [ Mention ],
+    //     mention: {
+    //         feeds: [
+    //             {
+    //                 marker: '@',
+    //                 feed: getFeedItems
+    //             }
+    //         ]
+    //     }
+    // } )
+    // .then()
+    // .catch();
 
 //     const items = [
-//       { id: '@swarley', userId: '1', name: 'Barney Stinson', link: 'https://www.imdb.com/title/tt0460649/characters/nm0000439' },
-//       { id: '@lilypad', userId: '2', name: 'Lily Aldrin', link: 'https://www.imdb.com/title/tt0460649/characters/nm0004989' },
-//       { id: '@marry', userId: '3', name: 'Marry Ann Lewis', link: 'https://www.imdb.com/title/tt0460649/characters/nm1130627' },
-//       { id: '@marshmallow', userId: '4', name: 'Marshall Eriksen', link: 'https://www.imdb.com/title/tt0460649/characters/nm0781981' },
-//       { id: '@rsparkles', userId: '5', name: 'Robin Scherbatsky', link: 'https://www.imdb.com/title/tt0460649/characters/nm1130627' },
-//       { id: '@tdog', userId: '6', name: 'Ted Mosby', link: 'https://www.imdb.com/title/tt0460649/characters/nm1102140' }
+//       { id: '@swarley' },
+//       { id: '@lilypad' },
+//       { id: '@marry' },
+//       { id: '@marshmallow' },
+//       { id: '@rsparkles' },
+//       { id: '@tdog' }
 //   ];
 
 //   function getFeedItems( queryText ) {
@@ -309,7 +309,7 @@ export class CkeditorService {
 //         );
 //     }
 //   }
-// }
+}
 }
 
 
