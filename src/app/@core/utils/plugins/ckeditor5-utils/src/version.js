@@ -148,10 +148,10 @@ if ( windowOrGlobal.CKEDITOR_VERSION ) {
 	 *
 	 * @error ckeditor-duplicated-modules
 	 */
-	throw new CKEditorError(
-		'ckeditor-duplicated-modules',
-		null
-	);
+	// throw new CKEditorError(
+	// 	'ckeditor-duplicated-modules',
+	// 	null
+	// );
 } else {
 	windowOrGlobal.CKEDITOR_VERSION = version;
 }

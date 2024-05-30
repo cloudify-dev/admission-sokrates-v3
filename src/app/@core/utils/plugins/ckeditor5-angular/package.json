@@ -1,27 +1,28 @@
 {
-  "_from": "@ckeditor/ckeditor5-angular@^4.0.0",
+  "_from": "@ckeditor/ckeditor5-angular@4.0.0",
   "_id": "@ckeditor/ckeditor5-angular@4.0.0",
   "_inBundle": false,
   "_integrity": "sha512-1WUnXHFC0e8yG8BzDUYteaukyEvQjeCfkY8ddFvw5YrN7QIEK2STCwv9MF+rx0/g5FcFTAgmdR3PQoKufKDMbA==",
   "_location": "/@ckeditor/ckeditor5-angular",
   "_phantomChildren": {},
   "_requested": {
-    "type": "range",
+    "type": "version",
     "registry": true,
-    "raw": "@ckeditor/ckeditor5-angular@^4.0.0",
+    "raw": "@ckeditor/ckeditor5-angular@4.0.0",
     "name": "@ckeditor/ckeditor5-angular",
     "escapedName": "@ckeditor%2fckeditor5-angular",
     "scope": "@ckeditor",
-    "rawSpec": "^4.0.0",
+    "rawSpec": "4.0.0",
     "saveSpec": null,
-    "fetchSpec": "^4.0.0"
+    "fetchSpec": "4.0.0"
   },
   "_requiredBy": [
+    "#USER",
     "/"
   ],
   "_resolved": "https://registry.npmjs.org/@ckeditor/ckeditor5-angular/-/ckeditor5-angular-4.0.0.tgz",
   "_shasum": "707066ac83cced15e318dd6b92c59501a1b96a05",
-  "_spec": "@ckeditor/ckeditor5-angular@^4.0.0",
+  "_spec": "@ckeditor/ckeditor5-angular@4.0.0",
   "_where": "/Users/eko.cahyo/Documents/Projects/BINUS/SOKRATES/sokrates-admission-frontend",
   "author": {
     "name": "CKSource",

@@ -6,7 +6,7 @@ import {CKEditor5} from './plugins/ckeditor5-angular';
 import { UploadAdapter } from './upload-adapter';
 import { FileService } from './file.service';
 import { ConfigService } from './config.service';
-// import { Mention } from './plugins/ckeditor5-mention';
+import { Mention } from './plugins/ckeditor5-mention';
 // import { Alignment } from '@ckeditor/ckeditor5-alignment';
 
 
@@ -257,20 +257,22 @@ export class CkeditorService {
   }
 
   public onMention(editor: CKEditor5.Editor) {
-    // editor
-    // .create( document.querySelector( '#editor' ), {
-    //     plugins: [ Mention ],
-    //     mention: {
-    //         feeds: [
-    //             {
-    //                 marker: '@',
-    //                 feed: getFeedItems
-    //             }
-    //         ]
-    //     }
-    // } )
-    // .then()
-    // .catch();
+
+  }
+//     this.editor
+//     .create( document.querySelector( '#editor' ), {
+//         plugins: [ Mention ],
+//         mention: {
+//             feeds: [
+//                 {
+//                     marker: '@',
+//                     feed: getFeedItems
+//                 }
+//             ]
+//         }
+//     } )
+//     .then()
+//     .catch();
 
 //     const items = [
 //       { id: '@swarley' },
@@ -309,7 +311,7 @@ export class CkeditorService {
 //         );
 //     }
 //   }
-}
+// }
 }
 
 

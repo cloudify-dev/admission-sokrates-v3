@@ -14,7 +14,7 @@ import compareArrays from '../../../ckeditor5-utils/src/comparearrays';
 import { clone } from 'lodash-es';
 
 // To check if component is loaded more than once.
-import '@ckeditor/ckeditor5-utils/src/version';
+import '../../../ckeditor5-utils/src/version';
 
 /**
  * Abstract view node class.
