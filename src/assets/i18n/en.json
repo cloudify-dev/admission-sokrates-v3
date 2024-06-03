@@ -2740,7 +2740,9 @@
         },
         "add" : {
           "title" : "Document Title",
-          "content": "Document Content"
+          "content": "Document Content",
+          "tagging": "Select Template Variable",
+          "select" : "Select"
         }
       },
       "batch" : {

@@ -2702,7 +2702,9 @@
         },
         "add" : {
           "title" : "Judul Dokumen",
-          "content" : "Isi Dokumen"
+          "content" : "Isi Dokumen",
+          "tagging" : "Pilih Template Variabel",
+          "select" : "Pilih Salah Satu"
         }
       },
       "batch" : {

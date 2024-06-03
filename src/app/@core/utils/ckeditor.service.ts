@@ -1,11 +1,23 @@
 import { LocalStorageService } from './local-storage.service';
 import {Injectable} from '@angular/core';
-import * as ClassicEditor from '@sokrates/ckeditor5';
-import {CKEditor5} from '@ckeditor/ckeditor5-angular';
+// import * as ClassicEditor from '@sokrates/ckeditor5';
+import ClassicEditor from './plugins/ckeditor5-build-classic';
+import {CKEditor5} from './plugins/ckeditor5-angular';
 import { UploadAdapter } from './upload-adapter';
 import { FileService } from './file.service';
 import { ConfigService } from './config.service';
+// import DropdownView from './plugins/ckeditor5-ui/src/dropdown/dropdownview';
+// import DropdownButtonView from './plugins/ckeditor5-ui/src/dropdown/button/dropdownbuttonview';
+// import DropdownPanelView from './plugins/ckeditor5-ui/src/dropdown/dropdownpanelview';
+// import ListItemView from './plugins/ckeditor5-ui/src/list/listitemview';
+// import ListView from './plugins/ckeditor5-ui/src/list/listview';
 // import { Alignment } from '@ckeditor/ckeditor5-alignment';
+
+import Plugin from './plugins/ckeditor5-core/src/plugin';
+import Model from './plugins/ckeditor5-ui/src/model';
+
+import { createDropdown, addListToDropdown } from './plugins/ckeditor5-ui/src/dropdown/utils';
+import Collection from './plugins/ckeditor5-utils/src/collection';
 
 
 @Injectable({
@@ -73,6 +85,7 @@ export class CkeditorService {
         'mediaEmbed',
         'undo',
         'redo',
+        'textDropdown',
       ],
     },
     image: {
@@ -89,6 +102,15 @@ export class CkeditorService {
         'tableColumn',
         'tableRow',
         'mergeTableCells',
+      ],
+    },
+    mention: {
+      feeds: [
+        {
+          marker: '@',
+          feed: ['@John', '@Jane', '@Jack', '@Jill'],
+          minimumCharacters: 1,
+        },
       ],
     },
     // This value must be kept in sync with the language defined in webpack.config.js.
@@ -235,11 +257,140 @@ export class CkeditorService {
     editor.plugins.get('FileRepository').createUploadAdapter = (loader) => {
       return new UploadAdapter(loader, pathFile, this.fileService, this.configService, this.localStorageService);
     };
+
+      const t = editor.t;
+      const defaultTitle = t('Add image');
+      const dropdownTooltip = t('Image');
+
+    editor.ui.componentFactory.add('imageDropdown', locale => {
+
+      const dropdownView = createDropdown( locale );
+
+      dropdownView.set({
+          label: 'Image',
+          tooltip: true,
+      });
+      dropdownView.buttonView.set( {
+  isOn: false,
+  withText: true,
+  tooltip: dropdownTooltip,
+      });
+      dropdownView.extendTemplate( {
+  attributes: {
+    class: [
+      'ck-image-dropdown',
+    ],
+  },
+});
+
+      // The collection of the list items.
+      const items = new Collection();
+
+      items.add( {
+          type: 'button',
+          model: new Model( {
+              label: 'Uppload image',
+              icon: 'image',
+          }),
+      });
+
+      items.add( {
+          type: 'button',
+          model: new Model( {
+              label: 'Image URL',
+              icon: 'image',
+          }),
+      });
+
+      // Create a dropdown with a list inside the panel.
+      addListToDropdown( dropdownView, items );
+
+      return dropdownView;
+  });
   }
 
   public onDisabled(editor: CKEditor5.Editor) {
     editor.ui.view.toolbar.element.style.display = 'none';
-    editor.isReadOnly = true;
+    editor.ui.isReadOnly = true;
   }
 
+  public onInputChange(editor: CKEditor5.Editor) {
+    if (editor.data && editor.data === '@') {
+        const dropdownItems = ['Option 1', 'Option 2', 'Option 3'];
+
+        editor.ui.view.toolbar.element.style.display = 'none';
+
+        const dropdown = editor.ui.componentFactory.create('dropdown');
+
+        editor.ui.view.toolbar.element.appendChild(dropdown.render());
+    }
+  }
+
+public onMention(editor: CKEditor5.Editor) {
+  if (editor.data && editor.data.includes('@')) {
+    const dropdownItems = ['Option 1', 'Option 2', 'Option 3'];
+
+    const ckeditorInstance = editor.srcElement.ckeditorInstance;
+
+    const dropdown = ckeditorInstance.ui.componentFactory.create('mention');
+
+    ckeditorInstance.ui.view.toolbar.element.appendChild(dropdown.render());
+  }
 }
+//     this.editor
+//     this.editor
+//     .create( document.querySelector( '#editor' ), {
+//         plugins: [ Mention ],
+//         mention: {
+//             feeds: [
+//                 {
+//                     marker: '@',
+//                     feed: getFeedItems
+//                 }
+//             ]
+//         }
+//     } )
+//     .then()
+//     .catch();
+
+//     const items = [
+//       { id: '@swarley' },
+//       { id: '@lilypad' },
+//       { id: '@marry' },
+//       { id: '@marshmallow' },
+//       { id: '@rsparkles' },
+//       { id: '@tdog' }
+//   ];
+
+//   function getFeedItems( queryText ) {
+//     // As an example of an asynchronous action, return a promise
+//     // that resolves after a 100ms timeout.
+//     // This can be a server request or any sort of delayed action.
+//     return new Promise( resolve => {
+//         setTimeout( () => {
+//             const itemsToDisplay = items
+//                 // Filter out the full list of all items to only those matching the query text.
+//                 .filter( isItemMatching )
+//                 // Return 10 items max - needed for generic queries when the list may contain hundreds of elements.
+//                 .slice( 0, 10 );
+
+//             resolve( itemsToDisplay );
+//         }, 100 );
+//     } );
+
+//     // Filtering function - it uses the `name` and `username` properties of an item to find a match.
+//     function isItemMatching( item ) {
+//         // Make the search case-insensitive.
+//         const searchString = queryText.toLowerCase();
+
+//         // Include an item in the search results if the name or username includes the current user input.
+//         return (
+//             item.name.toLowerCase().includes( searchString ) ||
+//             item.id.toLowerCase().includes( searchString )
+//         );
+//     }
+//   }
+// }
+}
+
+

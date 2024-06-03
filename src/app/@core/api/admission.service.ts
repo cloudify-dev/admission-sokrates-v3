@@ -569,4 +569,8 @@ export class AdmissionService {
   decisionAgreement(candidateId: number, data: boolean, selectedAgreementData: any): Observable<ApiModel<any>> {
     return this.apiService.post(this.service, `/v1/agreements/${candidateId}/decision/${data}`, selectedAgreementData);
   }
+
+  getAgreementTemplateTagging(): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, `/v1/agreements/template_tagging`);
+  }
 }
