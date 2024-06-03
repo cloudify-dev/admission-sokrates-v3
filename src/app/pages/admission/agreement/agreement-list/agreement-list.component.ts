@@ -38,7 +38,7 @@ export class AgreementListComponent implements OnInit {
   @ViewChild('modalAddNewAgreement') modalAddNewAgreement: any;
   @ViewChild('modalEditAgreement') modalEditAgreement: any;
   @ViewChild('tableAgreementList') table: any;
-  @ViewChild('modalMention') modalMention: any;
+  @ViewChild('editor') editorRef: any;
 
   pageParam = new PageParam({
     sorts: [
@@ -58,6 +58,8 @@ export class AgreementListComponent implements OnInit {
     buttonEdit: {},
     edit: {},
   };
+
+  tagging = [];
 
   subscription = {
     list: null,
@@ -99,6 +101,8 @@ export class AgreementListComponent implements OnInit {
   };
 
   agreementMasterId = null;
+
+  agreementCurrentContent = null;
 
   constructor(
     private router: Router,
@@ -544,13 +548,46 @@ export class AgreementListComponent implements OnInit {
 
   onInputChange(event: CKEditor5.Editor) {
     if (event.data && event.data === '@') {
-      this.modalMentionRef = this.modal.open(this.modalMention, {
-        size: 'lg',
+      this.admissionService.getAgreementTemplateTagging()
+      .subscribe(response => {
+        if (response.status) {
+          this.tagging = response.data;
+        }
+      }, err => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.ref.detectChanges();
       });
     }
 
+    this.agreementCurrentContent = event;
+
     this.ref.detectChanges();
     return event;
+  }
+
+  onChangeTagging(event) {
+
+    if (!event.target.value) {
+      return null;
+    }
+
+    const editor = this.agreementCurrentContent.srcElement.ckeditorInstance; // Pastikan Anda memiliki akses ke instance editor CKEditor
+    const model = editor.model;
+    const selection = model.document.selection;
+    const insertPosition = selection.getFirstPosition(); // Mendapatkan posisi kursor saat ini
+
+    model.change(writer => {
+      // Menghapus seleksi saat ini jika ada
+      if (!selection.isCollapsed) {
+        writer.remove(selection.getFirstRange());
+      }
+      // Menambahkan teks dari opsi yang dipilih ke posisi kursor
+      writer.insertText(event.target.value, insertPosition);
+    });
+
+    this.tagging = [];
+
+    this.ref.detectChanges();
   }
 
 }

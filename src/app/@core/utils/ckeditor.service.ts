@@ -6,8 +6,18 @@ import {CKEditor5} from './plugins/ckeditor5-angular';
 import { UploadAdapter } from './upload-adapter';
 import { FileService } from './file.service';
 import { ConfigService } from './config.service';
-import { Mention } from './plugins/ckeditor5-mention';
+// import DropdownView from './plugins/ckeditor5-ui/src/dropdown/dropdownview';
+// import DropdownButtonView from './plugins/ckeditor5-ui/src/dropdown/button/dropdownbuttonview';
+// import DropdownPanelView from './plugins/ckeditor5-ui/src/dropdown/dropdownpanelview';
+// import ListItemView from './plugins/ckeditor5-ui/src/list/listitemview';
+// import ListView from './plugins/ckeditor5-ui/src/list/listview';
 // import { Alignment } from '@ckeditor/ckeditor5-alignment';
+
+import Plugin from './plugins/ckeditor5-core/src/plugin';
+import Model from './plugins/ckeditor5-ui/src/model';
+
+import { createDropdown, addListToDropdown } from './plugins/ckeditor5-ui/src/dropdown/utils';
+import Collection from './plugins/ckeditor5-utils/src/collection';
 
 
 @Injectable({
@@ -75,6 +85,7 @@ export class CkeditorService {
         'mediaEmbed',
         'undo',
         'redo',
+        'textDropdown',
       ],
     },
     image: {
@@ -91,6 +102,15 @@ export class CkeditorService {
         'tableColumn',
         'tableRow',
         'mergeTableCells',
+      ],
+    },
+    mention: {
+      feeds: [
+        {
+          marker: '@',
+          feed: ['@John', '@Jane', '@Jack', '@Jill'],
+          minimumCharacters: 1,
+        },
       ],
     },
     // This value must be kept in sync with the language defined in webpack.config.js.
@@ -237,6 +257,56 @@ export class CkeditorService {
     editor.plugins.get('FileRepository').createUploadAdapter = (loader) => {
       return new UploadAdapter(loader, pathFile, this.fileService, this.configService, this.localStorageService);
     };
+
+      const t = editor.t;
+      const defaultTitle = t('Add image');
+      const dropdownTooltip = t('Image');
+
+    editor.ui.componentFactory.add('imageDropdown', locale => {
+
+      const dropdownView = createDropdown( locale );
+
+      dropdownView.set({
+          label: 'Image',
+          tooltip: true,
+      });
+      dropdownView.buttonView.set( {
+  isOn: false,
+  withText: true,
+  tooltip: dropdownTooltip,
+      });
+      dropdownView.extendTemplate( {
+  attributes: {
+    class: [
+      'ck-image-dropdown',
+    ],
+  },
+});
+
+      // The collection of the list items.
+      const items = new Collection();
+
+      items.add( {
+          type: 'button',
+          model: new Model( {
+              label: 'Uppload image',
+              icon: 'image',
+          }),
+      });
+
+      items.add( {
+          type: 'button',
+          model: new Model( {
+              label: 'Image URL',
+              icon: 'image',
+          }),
+      });
+
+      // Create a dropdown with a list inside the panel.
+      addListToDropdown( dropdownView, items );
+
+      return dropdownView;
+  });
   }
 
   public onDisabled(editor: CKEditor5.Editor) {
@@ -256,9 +326,18 @@ export class CkeditorService {
     }
   }
 
-  public onMention(editor: CKEditor5.Editor) {
+public onMention(editor: CKEditor5.Editor) {
+  if (editor.data && editor.data.includes('@')) {
+    const dropdownItems = ['Option 1', 'Option 2', 'Option 3'];
 
+    const ckeditorInstance = editor.srcElement.ckeditorInstance;
+
+    const dropdown = ckeditorInstance.ui.componentFactory.create('mention');
+
+    ckeditorInstance.ui.view.toolbar.element.appendChild(dropdown.render());
   }
+}
+//     this.editor
 //     this.editor
 //     .create( document.querySelector( '#editor' ), {
 //         plugins: [ Mention ],
