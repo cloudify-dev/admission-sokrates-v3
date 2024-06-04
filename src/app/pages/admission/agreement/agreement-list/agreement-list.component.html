@@ -318,9 +318,29 @@
               {{ 'other.menu_admission.agreement.add.content' | translate }} <span
               class="text-danger">*</span>
             </label>
+            <div *ngIf="tagging.length > 0" class="row">
+              <div class="col-md-3">
+                <div class="form-group">
+                  <label class="label">
+                    {{ 'other.menu_admission.agreement.add.tagging' | translate }}
+                  </label>
+                  <div class="row">
+                    <div class="col-md-12">
+                      <select (change)="onChangeTagging($event)" class="form-control" nbSelect fullWidth formControlName="tagging">
+                        <option value="">{{'other.menu_admission.agreement.add.select' | translate}}</option>
+                        <option *ngFor="let tagging of tagging" [value]="tagging.tagging_name">{{tagging.tagging_name}}</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
             <div class="row">
               <div class="col-md-12">
               <ckeditor
+                          #editorEdit
+                          id="editorEdit"
+                          (input)="onInputChange($event)"
                           (ready)="ckeditorService.onInputChange($event)"
                           [config]="ckeditorService.config"
                           [editor]="ckeditorService.editor"
