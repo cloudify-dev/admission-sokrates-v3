@@ -272,6 +272,10 @@ export class AdmissionService {
     return this.apiService.post(this.service, '/v1/schedules/edit_quiz/' + idx, params);
   }
 
+  deleteQuizDraft(params: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, '/v1/schedules/delete-quiz', params);
+  }
+
   scheduleDetail(id: number): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `/v1/schedules/${id}`);
   }
