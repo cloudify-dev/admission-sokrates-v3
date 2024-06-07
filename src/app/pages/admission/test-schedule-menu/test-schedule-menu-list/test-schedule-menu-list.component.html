@@ -4,11 +4,14 @@
       <div class="col-9">
         <button
           *ngIf="authService.userPermission[permissions.add]"
-          nbButton routerLink="./add" size="medium" status="success" class="mr-2">{{'other.menu_admission.batch.list.add_data' | translate}}</button>
+          nbButton routerLink="./add" size="medium"
+          status="success">{{'other.menu_admission.batch.list.add_data' | translate}}</button>
         <button
           (click)="onExportExcel()"
           *ngIf="authService.userPermission[permissions.export_excel]" [nbSpinner]="loading.export_excel"
-          nbButton size="medium" status="success">{{'other.menu_admission.test_schedule.list.export_to_excel' | translate}}</button>
+          class="ml-2"
+          nbButton size="medium"
+          status="success">{{'other.menu_admission.test_schedule.list.export_to_excel' | translate}}</button>
       </div>
       <div class="col-md-3 col-12 mt-3 mt-md-0">
         <nb-form-field class="align-self-lg-end">
@@ -259,6 +262,9 @@
               <th>{{'other.menu_admission.test_schedule.add.start_time' | translate}}</th>
               <th>{{'other.menu_admission.test_schedule.add.end_time' | translate}}</th>
               <th>{{'other.menu_admission.test_schedule.add.room' | translate}}</th>
+              <th *ngIf="row.monitoring === true && authService.userPermission[permissions.quiz]">
+                {{'other.menu_admission.test_schedule.add.action' | translate}}
+              </th>
             </tr>
             </thead>
             <tbody *ngIf="row">
@@ -268,6 +274,13 @@
               <td>{{ (schedule.start_time) || '-' }}</td>
               <td>{{ (schedule.end_time) || '-' }}</td>
               <td>{{ schedule.room_name || '-' }}</td>
+              <td *ngIf="row.monitoring === true && authService.userPermission[permissions.quiz]">
+                <button (click)="onClickMonitorQuiz(schedule.quiz_id)"
+                        class="mr-2"
+                        nbButton
+                        size="small"
+                        status="success">{{'other.menu_admission.batch.add.monitor_quiz' | translate}}</button>
+              </td>
             </tr>
             </tbody>
           </table>

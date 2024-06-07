@@ -13,10 +13,12 @@ import {
   PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_EDIT, PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_EXPORT_EXCEL,
   PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_REMOVE, PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_SEND_EMAIL,
   PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_VIEW,
+  PERMISSION_QUIZ_LMS_TEACHER,
 } from '../../../../@core/data/permissions';
 import {AuthService} from '../../../../@core/api/auth.service';
 import swal from 'sweetalert2';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import {TenantService} from '../../../../@core/api/tenant.service';
 
 @Component({
   selector: 'skr-test-schedule-menu-list',
@@ -41,6 +43,7 @@ export class TestScheduleMenuListComponent implements OnInit {
   error = {
     academic_year : 'Please Select Academic Year',
     page: 'No Test Schedule and Period Found',
+    tenantProduct: 'Error',
   };
 
   loading = {
@@ -66,6 +69,7 @@ export class TestScheduleMenuListComponent implements OnInit {
     view: PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_VIEW,
     export_excel: PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_EXPORT_EXCEL,
     send_email: PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_SEND_EMAIL,
+    quiz: PERMISSION_QUIZ_LMS_TEACHER,
   };
 
   row = null;
@@ -83,6 +87,14 @@ export class TestScheduleMenuListComponent implements OnInit {
 
   totalItems = 0;
 
+  subscription = {
+    tenant_products: null,
+    me: null,
+  };
+
+  tenantProducts = null;
+  profile = null;
+
   constructor(
     private ref: ChangeDetectorRef,
     private admissionService: AdmissionService,
@@ -91,10 +103,57 @@ export class TestScheduleMenuListComponent implements OnInit {
     private router: Router,
     private route: ActivatedRoute,
     public authService: AuthService,
+    private tenantService: TenantService,
   ) {}
 
   ngOnInit(): void {
     this.initParamForm();
+    this.me();
+  }
+
+  me(): void {
+    if (this.subscription.me) {
+      this.subscription.me.unsubscribe();
+    }
+
+    this.subscription.me =
+      this
+        .authService
+        .check()
+        .subscribe(res => {
+          if (res.status) {
+            this.profile = res.data;
+            this.getTenantProductList();
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.ref.detectChanges();
+        });
+  }
+
+  getTenantProductList(): void {
+    if (this.subscription.tenant_products) {
+      this.subscription.tenant_products.unsubscribe();
+    }
+
+    this.subscription.tenant_products =
+      this
+        .tenantService
+        .getTenantProducts(this.profile.tenant_uuid)
+        .subscribe(res => {
+          if (res.status) {
+            this.tenantProducts = res.data;
+          } else {
+            this.error.tenantProduct = res.message;
+            this.toastr.danger(this.error, code.error.error);
+          }
+
+          this.ref.detectChanges();
+        }, err => {
+          this.error.tenantProduct = code.error.internal_server_error;
+          this.toastr.danger(this.error.tenantProduct, code.error.error);
+          this.ref.detectChanges();
+        });
   }
 
   initParamForm(): void {
@@ -177,7 +236,7 @@ export class TestScheduleMenuListComponent implements OnInit {
     }
 
     // current page number is determined by last call to setPage
-    this.pageParam.fromPageInfo(pageInfo);
+    this.pageParam.fromPageInfo(pageInfo, true);
 
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
@@ -382,6 +441,15 @@ export class TestScheduleMenuListComponent implements OnInit {
 
   onExportExcel(): void {
 
+  }
+
+  async onClickMonitorQuiz(quizId) {
+    const lmsTeacherProduct = this.tenantProducts.find((product: any) => +product.product_id === 8);
+    const token = await this.authService.getToken().toPromise();
+
+    const url = `${lmsTeacherProduct.url}/auth/login?token=${token}&source=auth&redirect_to=pages/quiz/${quizId}/monitoring`;
+    // const url = `http://localhost:50514/auth/login?token=${token}&source=auth`;
+    window.open(url, '_blank');
   }
 
 }
