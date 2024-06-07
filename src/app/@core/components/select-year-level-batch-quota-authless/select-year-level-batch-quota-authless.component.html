@@ -1,0 +1,19 @@
+<ng-select
+  (change)="onChangeYearLevel($event)"
+  [(ngModel)]="items.year_level"
+  [items]="items.year_levels"
+  [loading]="loading.year_levels"
+  bindLabel="label"
+  [placeholder]="placeholder"
+  dropdownPosition="bottom"
+  [disabled]="isDisabled"
+  [virtualScroll]="true"
+  #selectBatchQuotaYearLevel
+>
+  <ng-template let-item="item" ng-optgroup-tmp>
+    {{ item.school_name || 'Unnamed group' }}
+  </ng-template>
+  <ng-template let-item="item" ng-option-tmp>
+    {{ item.label || 'Unnamed value' }}
+  </ng-template>
+</ng-select>

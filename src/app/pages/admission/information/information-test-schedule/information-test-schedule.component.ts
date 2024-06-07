@@ -7,10 +7,11 @@ import {
   Input,
   OnChanges,
   SimpleChanges,
+  AfterViewInit,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NbToastrService } from '@nebular/theme';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
 import { AdmissionService } from '../../../../@core/api/admission.service';
 import { code } from '../../../../@core/data/code';
 import { AuthService } from '../../../../@core/api/auth.service';
@@ -25,15 +26,19 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
   styleUrls: ['./information-test-schedule.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class InformationTestScheduleComponent implements OnInit, OnChanges {
+export class InformationTestScheduleComponent implements OnInit, OnChanges, AfterViewInit {
   @ViewChild('qrCode') modalQrCode;
+  @ViewChild('agreementModal') agreementModal: any;
   @Input() candidate = null;
   @Input() currentStep = null;
   @Input() batchDetail = null;
+  @Input() agreementSteps = {};
 
   hostname = {
     tenant_uuid: null,
   };
+
+  isSubmitEnabled: boolean = false;
 
   subscription = {
     schedules: null,
@@ -45,6 +50,7 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
   loading = {
     profile: false,
     schedules: false,
+    agreement: false,
   };
 
   code = null;
@@ -57,6 +63,18 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
   stepDetail = null;
 
   modalRef;
+
+  candidateId = null;
+  agreementContent = null;
+  selectedAgreementData = null;
+
+  ngbModalOptions: NgbModalOptions = {
+    backdrop : 'static',
+    keyboard : false,
+    size: 'xl',
+  };
+
+  loaded = false;
 
   constructor(
     private router: Router,
@@ -73,6 +91,29 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
   ngOnInit(): void {
     this.me();
     this.getCurrentStep();
+  }
+
+  ngAfterViewInit(): void {
+    // Pastikan bahwa view sudah terload sempurna
+
+    this.candidateId = this.candidate.candidate.candidate_id;
+
+    this.loaded = true;
+
+    this.ref.detectChanges();
+  }
+
+  async loadAgreementContent() {
+    if (this.agreementSteps['Test Schedule'] && this.agreementSteps['Test Schedule'].length > 0) {
+      this.modal.dismissAll();
+      this.agreementContent = this.agreementSteps['Test Schedule'][0].agreement_content;
+      this.selectedAgreementData = this.agreementSteps['Test Schedule'][0];
+      this.modalRef = this.modal.open(this.agreementModal, this.ngbModalOptions);
+
+      this.loading.agreement = false;
+    }
+
+    this.ref.detectChanges();
   }
 
   me(): void {
@@ -111,7 +152,7 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
     }
   }
 
-  processNextStep(): void {
+  async processNextStep(): Promise<void> {
     const currentStep = this.candidate.steps.findIndex((i) => i.step_name === 'Test Schedule');
     if (this.candidate.steps[currentStep] !== undefined && this.candidate.steps[currentStep].disable) {
       this.router.navigate(['./'], { relativeTo: this.route });
@@ -120,6 +161,13 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
         this.getTestSchedules(+this.candidate.candidate.candidate_id);
       }
     }
+
+    // if (this.loaded) {
+    //   if (this.agreementSteps['Test Schedule'] && this.agreementSteps['Test Schedule'].length > 0) {
+    //     await this.loadAgreementContent();
+    //     this.modalRef = this.modal.open(this.agreementModal, this.ngbModalOptions);
+    //   }
+    // }
   }
 
   getTestSchedules(candidateId: number): void {
@@ -137,6 +185,11 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
             part.start_time = new Date(part.start_date).toLocaleTimeString('it-IT');
             part.end_time = new Date(part.end_date).toLocaleTimeString('it-IT');
           }, this.schedules);
+
+          if (this.schedules.length > 0) {
+            this.loadAgreementContent();
+          }
+
         } else {
           this.error = res.message;
           this.toastr.danger(this.error, code.error.error);
@@ -194,5 +247,74 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges {
     const url = `${lmsTeacherProduct.url}/auth/login?token=${token}&source=auth`;
     // const url = `http://localhost:50514/auth/login?token=${token}&source=auth`;
     window.open(url, '_blank');
+  }
+
+  closeModalAgreement(): void {
+    this.getCandidateDetail();
+  }
+
+  getCandidateDetail() {
+    this.admissionService.candidateDetail(this.candidateId).subscribe({
+      next: (res) => {
+        if (res.status) {
+          this.candidate = res.data;
+
+          this.agreementContent = null;
+          this.selectedAgreementData = null;
+          this.agreementSteps = {};
+          this.ref.detectChanges();
+          this.candidate.steps.forEach((step) => {
+            if (step.agreements && step.agreements.length > 0) {
+              if (!this.agreementSteps[step.step_name]) {
+                this.agreementSteps[step.step_name] = [];
+              }
+              step.agreements.forEach((agreement) => {
+                this.agreementSteps[step.step_name].push(agreement);
+              });
+            }
+          });
+          this.ref.detectChanges();
+        }
+      },
+      error: (err) => {
+        // kalo ada error
+        console.error(err);
+        this.toastr.danger(err.message);
+      },
+      complete: async () => {
+        // Kode yang dijalankan setelah subscription selesai
+        this.modal.dismissAll();
+        await this.processNextStep();
+      },
+    });
+  }
+
+
+  scrollingAgreementModal(event: any): void {
+    const target = event.target;
+    const atBottom = target.scrollHeight - target.scrollTop === target.clientHeight;
+    this.isSubmitEnabled = atBottom;
+  }
+
+  decisionAgreement(data: boolean) {
+    this.loading.agreement = true;
+    this.isSubmitEnabled = false;
+
+    this.ref.detectChanges();
+
+    this.admissionService.decisionAgreement(this.candidateId, data, this.selectedAgreementData).subscribe({
+      next: (res) => {
+        if (res.status) {
+          this.getCandidateDetail();
+        }
+      },
+      error: (err) => {
+        console.error(err);
+        this.toastr.danger(err.message);
+      },
+      complete: () => {
+
+      },
+    });
   }
 }

@@ -4,18 +4,20 @@ import {
   OnInit,
   ChangeDetectionStrategy,
   Output,
-  Input, ChangeDetectorRef,
+  Input,
+  ChangeDetectorRef,
 } from '@angular/core';
-import {FormArray, FormControl, FormGroup, Validators} from '@angular/forms';
+import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import * as moment from 'moment';
-import {NbToastrService} from '@nebular/theme';
-import {AcademicService} from '../../../../../../../@core/api/academic.service';
-import {code} from '../../../../../../../@core/data/code';
-import {AuthService} from '../../../../../../../@core/api/auth.service';
-import {PERMISSION_ADMISSION_REGISTRATION_SIBLING} from '../../../../../../../@core/data/permissions';
-import {AdmissionService} from '../../../../../../../@core/api/admission.service';
-import {ActivatedRoute, Router} from '@angular/router';
-import {LocalStorageService} from '../../../../../../../@core/utils/local-storage.service';
+import { NbToastrService } from '@nebular/theme';
+import { AcademicService } from '../../../../../../../@core/api/academic.service';
+import { code } from '../../../../../../../@core/data/code';
+import { AuthService } from '../../../../../../../@core/api/auth.service';
+import { PERMISSION_ADMISSION_REGISTRATION_SIBLING } from '../../../../../../../@core/data/permissions';
+import { AdmissionService } from '../../../../../../../@core/api/admission.service';
+import { ActivatedRoute, Router } from '@angular/router';
+import { LocalStorageService } from '../../../../../../../@core/utils/local-storage.service';
+import swal from 'sweetalert2';
 
 @Component({
   selector: 'skr-student-profile-form',
@@ -24,7 +26,6 @@ import {LocalStorageService} from '../../../../../../../@core/utils/local-storag
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StudentProfileFormComponent implements OnInit {
-
   @Input()
   registrationForm: FormGroup = null;
 
@@ -40,46 +41,39 @@ export class StudentProfileFormComponent implements OnInit {
   localStorageName = 'client.admission_candidate_profile';
 
   livingWiths = [
-    {living_with: 'Father'},
-    {living_with: 'Mother'},
-    {living_with: 'Both Parents'},
-    {living_with: 'Guardian'},
-    {living_with: 'Dormitory'},
-    {living_with: 'Boarding House'},
+    { living_with: 'Father' },
+    { living_with: 'Mother' },
+    { living_with: 'Both Parents' },
+    { living_with: 'Guardian' },
+    { living_with: 'Dormitory' },
+    { living_with: 'Boarding House' },
   ];
 
   childStatus = [
-    {child_status: 'Biological Child'},
-    {child_status: 'Foster Child'},
-    {child_status: 'Step Child'},
+    { child_status: 'Biological Child' },
+    { child_status: 'Foster Child' },
+    { child_status: 'Step Child' },
   ];
 
   transports = [
-    {transport: 'On Foot'},
-    {transport: 'Motorcycle'},
-    {transport: 'Private Car'},
-    {transport: 'Bicycle'},
-    {transport: 'Public Transport (Angkot, Bus)'},
-    {transport: 'Train'},
-    {transport: 'Ojek'},
-    {transport: 'Other'},
+    { transport: 'On Foot' },
+    { transport: 'Motorcycle' },
+    { transport: 'Private Car' },
+    { transport: 'Bicycle' },
+    { transport: 'Public Transport (Angkot, Bus)' },
+    { transport: 'Train' },
+    { transport: 'Ojek' },
+    { transport: 'Other' },
   ];
 
   genders = [
-    {label: 'Male', value: 'M'},
-    {label: 'Female', value: 'F'},
+    { label: 'Male', value: 'M' },
+    { label: 'Female', value: 'F' },
   ];
 
-  receivers = [
-    {receiver: 'Yes'},
-    {receiver: 'No'},
-  ];
+  receivers = [{ receiver: 'Yes' }, { receiver: 'No' }];
 
-  conditions = [
-    {condition: 'No'},
-    {condition: 'Indigo'},
-    {transports: 'Hyperactive'},
-  ];
+  conditions = [{ condition: 'No' }, { condition: 'Indigo' }, { transports: 'Hyperactive' }];
 
   loading = {
     submit: false,
@@ -111,8 +105,7 @@ export class StudentProfileFormComponent implements OnInit {
     private localStorageService: LocalStorageService,
     private admissionService: AdmissionService,
     public authService: AuthService,
-  ) {
-  }
+  ) {}
 
   ngOnInit(): void {
     this.enableSiblingForm = this.authService.userPermission[PERMISSION_ADMISSION_REGISTRATION_SIBLING];
@@ -128,18 +121,14 @@ export class StudentProfileFormComponent implements OnInit {
       this.subscription.me.unsubscribe();
     }
 
-    this.subscription.me =
-      this
-        .authService
-        .check()
-        .subscribe(res => {
-          if (res.status) {
-            this.profile = res.data;
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.ref.detectChanges();
-        });
+    this.subscription.me = this.authService.check().subscribe((res) => {
+      if (res.status) {
+        this.profile = res.data;
+      } else {
+        this.toastr.danger(res.message, code.error.error);
+      }
+      this.ref.detectChanges();
+    });
   }
 
   initStudentForm(): void {
@@ -150,13 +139,13 @@ export class StudentProfileFormComponent implements OnInit {
 
   initParamForm() {
     this.paramForm = new FormGroup({
-      'academic_year': new FormControl(null),
-      'period_id': new FormControl(null),
-      'angkatan': new FormControl(null),
-      'school_location_id': new FormControl(null),
-      'school_level_id': new FormControl(null),
-      'year_level_id': new FormControl(null),
-      'pathway_id': new FormControl(null),
+      academic_year: new FormControl(null),
+      period_id: new FormControl(null),
+      angkatan: new FormControl(null),
+      school_location_id: new FormControl(null),
+      school_level_id: new FormControl(null),
+      year_level_id: new FormControl(null),
+      pathway_id: new FormControl(null),
     });
   }
 
@@ -178,84 +167,155 @@ export class StudentProfileFormComponent implements OnInit {
 
   onNewStudent(student: any = null): FormGroup {
     return new FormGroup({
-      'enroll_school_level_id': new FormControl(student ? student.enroll_school_level_id : null, Validators.required),
-      'enroll_school_location_id': new FormControl(student ? student.enroll_school_location_id : null, Validators.required),
-      'batch_id': new FormControl(student ? student.batch_id : null, Validators.required),
-      'enroll_year_level_id': new FormControl(student ? student.enroll_year_level_id : null, Validators.required),
-      'origin_school': new FormControl(student ? student.origin_school : null, Validators.required),
-      'candidate_name': new FormControl(student ? student.candidate_name : null, Validators.required),
-      'gender': new FormControl(student ? student.gender : null, Validators.required),
-      'place_of_birth': new FormControl(student ? student.place_of_birth : null, Validators.required),
-      'date_of_birth': new FormControl(student ? student.date_of_birth : null, Validators.required),
-      'birth_certification_number': new FormControl(student ? student.birth_certification_number : null),
-      'religion_id': new FormControl(student ? student.religion_id : null, Validators.required),
-      'nationality_id': new FormControl(109),
-      'identification_number': new FormControl(student ? student.identification_number : null),
-      'passport_number': new FormControl(student ? student.passport_number : null),
-      'passport_expiry_date': new FormControl(student ? student.expiry_date : null),
-      'living_with': new FormControl(student ? student.living_with : null),
-      'child_status': new FormControl(student ? student.child_status : null),
-      'child_order': new FormControl(student ? student.child_order : null),
-      'number_of_child': new FormControl(student ? student.number_of_child : null),
-      'transport_to_school': new FormControl(student ? student.transport_to_school : null),
-      'distance_to_school': new FormControl(student ? student.distance_to_school : null),
-      'estimated_time_to_school': new FormControl(student ? student.estimated_time_to_school : null),
-      'special_conditions': new FormControl(student ? student.special_conditions : null),
-      'kks_number': new FormControl(student ? student.kks_number : null),
-      'kps_pkh_number': new FormControl(student ? student.kps_kph_number : null),
-      'kps_kph_receiver': new FormControl(student ? student.kps_kph_receiver : null),
-      'kip_receiver': new FormControl(student ? student.kip_receiver : null),
-      'kip_number': new FormControl(student ? student.kip_number : null),
-      'kip_holder_name': new FormControl(student ? student.kip_holder_name : null),
-      'phone_number': new FormControl(student ? student.phone_number : null, [Validators.pattern(/^(\+62|62|0)([2-7]|9)\d(\d)?[2-9](\d){6,7}$/)]),
-      'cellular_number': new FormControl(student ? student.cellular_number : null, [Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/)]),
-      'address': new FormControl(student ? student.address : null),
-      'neighbourhood_number': new FormControl(student ? student.neighbourhood_number : null),
-      'hamlet_number': new FormControl(student ? student.hamlet_number : null),
-      'urban_village': new FormControl(student ? student.urban_village : null),
-      'sub_district': new FormControl(student ? student.sub_district : null),
-      'postal_code': new FormControl(student ? student.postal_code : null),
+      enroll_school_level_id: new FormControl(student ? student.enroll_school_level_id : null, Validators.required),
+      enroll_school_location_id: new FormControl(
+        student ? student.enroll_school_location_id : null,
+        Validators.required,
+      ),
+      batch_id: new FormControl(student ? student.batch_id : null, Validators.required),
+      enroll_year_level_id: new FormControl(student ? student.enroll_year_level_id : null, Validators.required),
+      enable_year_level_batch_quota: new FormControl(false),
+      origin_school: new FormControl(student ? student.origin_school : null, Validators.required),
+      candidate_name: new FormControl(student ? student.candidate_name : null, Validators.required),
+      gender: new FormControl(student ? student.gender : null, Validators.required),
+      place_of_birth: new FormControl(student ? student.place_of_birth : null, Validators.required),
+      date_of_birth: new FormControl(student ? student.date_of_birth : null, Validators.required),
+      birth_certification_number: new FormControl(student ? student.birth_certification_number : null),
+      religion_id: new FormControl(student ? student.religion_id : null, Validators.required),
+      nationality_id: new FormControl(109),
+      identification_number: new FormControl(student ? student.identification_number : null),
+      passport_number: new FormControl(student ? student.passport_number : null),
+      passport_expiry_date: new FormControl(student ? student.expiry_date : null),
+      living_with: new FormControl(student ? student.living_with : null),
+      child_status: new FormControl(student ? student.child_status : null),
+      child_order: new FormControl(student ? student.child_order : null),
+      number_of_child: new FormControl(student ? student.number_of_child : null),
+      transport_to_school: new FormControl(student ? student.transport_to_school : null),
+      distance_to_school: new FormControl(student ? student.distance_to_school : null),
+      estimated_time_to_school: new FormControl(student ? student.estimated_time_to_school : null),
+      special_conditions: new FormControl(student ? student.special_conditions : null),
+      kks_number: new FormControl(student ? student.kks_number : null),
+      kps_pkh_number: new FormControl(student ? student.kps_kph_number : null),
+      kps_kph_receiver: new FormControl(student ? student.kps_kph_receiver : null),
+      kip_receiver: new FormControl(student ? student.kip_receiver : null),
+      kip_number: new FormControl(student ? student.kip_number : null),
+      kip_holder_name: new FormControl(student ? student.kip_holder_name : null),
+      phone_number: new FormControl(student ? student.phone_number : null, [
+        Validators.pattern(/^(\+62|62|0)([2-7]|9)\d(\d)?[2-9](\d){6,7}$/),
+      ]),
+      cellular_number: new FormControl(student ? student.cellular_number : null, [
+        Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/),
+      ]),
+      address: new FormControl(student ? student.address : null),
+      neighbourhood_number: new FormControl(student ? student.neighbourhood_number : null),
+      hamlet_number: new FormControl(student ? student.hamlet_number : null),
+      province_id: new FormControl(null),
+      regency_id: new FormControl(null),
+      subdistrict_id: new FormControl(null),
+      village_id: new FormControl(null),
+      urban_village: new FormControl(student ? student.urban_village : null),
+      sub_district: new FormControl(student ? student.sub_district : null),
+      postal_code: new FormControl(student ? student.postal_code : null),
 
-      'date_of_birth_label': new FormControl(student ? moment(new Date(student.date_of_birth)).format('MMM, DD YYYY') : null, Validators.required),
-      'passport_expiry_date_label': new FormControl(student ? moment(new Date(student.passport_expiry_date)).format('MMM, DD YYYY') : null),
-      'timer': new FormControl(0),
+      date_of_birth_label: new FormControl(
+        student ? moment(new Date(student.date_of_birth)).format('MMM, DD YYYY') : null,
+        Validators.required,
+      ),
+      passport_expiry_date_label: new FormControl(
+        student ? moment(new Date(student.passport_expiry_date)).format('MMM, DD YYYY') : null,
+      ),
+      timer: new FormControl(0),
     });
   }
 
   onGetStudent(): FormArray {
-    return (this.studentForm.get('students')) as FormArray;
+    return this.studentForm.get('students') as FormArray;
   }
 
   onPushStudent(student: any = null): void {
     this.registrationBatches.push([]);
-    this.onGetStudent().push(
-      this.onNewStudent(student),
-    );
+    this.onGetStudent().push(this.onNewStudent(student));
   }
 
   onChangeSchoolLevelAndLocation(index, item): void {
     this.onGetStudent().at(index).get('enroll_school_level_id').markAsTouched();
-    this.onGetStudent().at(index).get('enroll_school_level_id').setValue(item ? item.school_level_id : null);
+    this.onGetStudent()
+      .at(index)
+      .get('enroll_school_level_id')
+      .setValue(item ? item.school_level_id : null);
 
     this.onGetStudent().at(index).get('enroll_school_location_id').markAsTouched();
-    this.onGetStudent().at(index).get('enroll_school_location_id').setValue(item ? item.school_location_id : null);
+    this.onGetStudent()
+      .at(index)
+      .get('enroll_school_location_id')
+      .setValue(item ? item.school_location_id : null);
   }
 
   onChangeYearLevel(index, item): void {
     this.onGetStudent().at(index).get('enroll_year_level_id').markAsTouched();
-    this.onGetStudent().at(index).get('enroll_year_level_id').setValue(item ? item.year_level_id : null);
+    this.onGetStudent()
+      .at(index)
+      .get('enroll_year_level_id')
+      .setValue(item ? item.year_level_id : null);
   }
 
-  onChangeBatch(item, index: number): void {
-    this.onGetStudent().at(index).get('batch_id').setValue(item ? +item.batch_id : null);
+  onChangeBatch(item: any, index: number): void {
+    this.onGetStudent()
+      .at(index)
+      .get('batch_id')
+      .setValue(item ? +item.batch_id : null);
+
+    if (item) {
+      if (item.year_levels.length > 0) {
+        this.onGetStudent().at(index).get('enable_year_level_batch_quota').setValue(true);
+      } else {
+        this.onGetStudent().at(index).get('enable_year_level_batch_quota').setValue(false);
+      }
+    } else {
+      this.onGetStudent().at(index).get('enable_year_level_batch_quota').setValue(false);
+    }
   }
 
   onChangeReligion(item, index: number): void {
-    this.onGetStudent().at(index).get('religion_id').setValue(item ? +item.religion_id : null);
+    this.onGetStudent()
+      .at(index)
+      .get('religion_id')
+      .setValue(item ? +item.religion_id : null);
   }
 
   onChangeNationality(item, index: number): void {
-    this.onGetStudent().at(index).get('nationality_id').setValue(item ? +item.nationality_id : null);
+    this.onGetStudent()
+      .at(index)
+      .get('nationality_id')
+      .setValue(item ? +item.nationality_id : null);
+  }
+
+  onChangeProvince(item: any, index: number): void {
+    this.onGetStudent()
+      .at(index)
+      .get('province_id')
+      .setValue(item ? +item.province_id : null);
+  }
+
+  onChangeRegency(item: any, index: number): void {
+    this.onGetStudent()
+      .at(index)
+      .get('regency_id')
+      .setValue(item ? +item.regency_id : null);
+  }
+
+  onChangeSubdistrict(item: any, index: number): void {
+    this.onGetStudent()
+      .at(index)
+      .get('subdistrict_id')
+      .setValue(item ? +item.subdistrict_id : null);
+  }
+
+  onChangeVillage(item: any, index: number): void {
+    this.onGetStudent()
+      .at(index)
+      .get('village_id')
+      .setValue(item ? +item.village_id : null);
   }
 
   checkSameAddress(checked: boolean) {
@@ -266,11 +326,17 @@ export class StudentProfileFormComponent implements OnInit {
     if (tag === 'date-of-birth') {
       this.onGetStudent().at(index).get('date_of_birth').markAsTouched();
       this.onGetStudent().at(index).get('date_of_birth').setValue(new Date(item));
-      this.onGetStudent().at(index).get('date_of_birth_label').setValue(moment(new Date(item)).format('MMM DD, YYYY'));
+      this.onGetStudent()
+        .at(index)
+        .get('date_of_birth_label')
+        .setValue(moment(new Date(item)).format('MMM DD, YYYY'));
     } else if (tag === 'passport-expiry-date') {
       this.onGetStudent().at(index).get('passport_expiry_date').markAsTouched();
       this.onGetStudent().at(index).get('passport_expiry_date').setValue(new Date(item));
-      this.onGetStudent().at(index).get('passport_expiry_date_label').setValue(moment(new Date(item)).format('MMM DD, YYYY'));
+      this.onGetStudent()
+        .at(index)
+        .get('passport_expiry_date_label')
+        .setValue(moment(new Date(item)).format('MMM DD, YYYY'));
     }
   }
 
@@ -289,31 +355,48 @@ export class StudentProfileFormComponent implements OnInit {
       this.subscription.submit.unsubscribe();
     }
 
-    this.subscription.submit =
-      this
-        .admissionService
-        .candidateExternalCreate(this.registrationForm.value)
-        .subscribe(res => {
-          if (res.status) {
-            this.toastr.success('Success Add New External Candidate', 'Success');
-            let path = '';
-            if (this.profile.roles.includes('SUPERADMIN')) {
-              path = `/pages/admission/candidate/information/${res.data.candidates[0].candidate_id}/profile`;
-            } else {
-              path = '/pages/admission/information/profile';
-            }
-            this.router.navigate([path], {relativeTo: this.route});
+    this.subscription.submit = this.admissionService.candidateExternalCreate(this.registrationForm.value).subscribe(
+      (res) => {
+        if (res.status) {
+          this.toastr.success('Success Add New External Candidate', 'Success');
+          let path = '';
+          if (this.profile.roles.includes('SUPERADMIN')) {
+            path = `/pages/admission/candidate/information/${res.data.candidates[0].candidate_id}/profile`;
           } else {
-            this.toastr.danger(res.message, code.error.error);
+            path = '/pages/admission/information/profile';
           }
-          this.loading.submit = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.submit = false;
-          this.ref.detectChanges();
+          this.router.navigate([path], { relativeTo: this.route });
+        } else {
+          // this.toastr.danger(res.message, code.error.error);
+
+          swal.fire({
+            title: 'Error',
+            html: `<div>${res.message}</div>`,
+            icon: 'error',
+            confirmButtonColor: '#3085d6',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+          });
+        }
+
+        this.loading.submit = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        // this.toastr.danger(code.error.internal_server_error, code.error.error);
+
+        swal.fire({
+          title: code.error.error,
+          html: `<div>${code.error.internal_server_error}</div>`,
+          icon: 'error',
+          confirmButtonColor: '#3085d6',
+          allowOutsideClick: false,
+          allowEscapeKey: false,
         });
+
+        this.loading.submit = false;
+        this.ref.detectChanges();
+      },
+    );
   }
 }
-
-

@@ -16,12 +16,12 @@ import { ReligionModel } from '../data/religion';
 import { CountryModel } from '../data/country';
 import { NationalityModel } from '../data/nationality';
 import { ProvinceModel } from '../data/province';
+import { AdmissionAgreementModel } from '../data/admission-agreement';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AdmissionService {
-
   private service = 'admission-http';
   private urlTenantHostnameV1 = '/v1';
 
@@ -31,8 +31,7 @@ export class AdmissionService {
     private configService: ConfigService,
     private apiService: ApiService,
     private localStorageService: LocalStorageService,
-  ) {
-  }
+  ) {}
 
   /**
    * BATCH [START]
@@ -48,11 +47,11 @@ export class AdmissionService {
     return this.apiService.put(this.service, '/v1/batches', data);
   }
 
-  batchDetail(batchId: number): Observable<ApiModel<AdmissionBatchModel>> {
+  batchDetail(batchId: number): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `/v1/batches/${batchId}`);
   }
 
-  batchUpdate(batchId: number, data: AdmissionBatchModel): Observable<ApiModel<AdmissionBatchModel>> {
+  batchUpdate(batchId: number, data: AdmissionBatchModel): Observable<ApiModel<any>> {
     return this.apiService.patch(this.service, `/v1/batches/${batchId}`, data);
   }
 
@@ -364,7 +363,6 @@ export class AdmissionService {
     return this.apiService.patch(this.service, '/v1/scores', data);
   }
 
-
   /**
    * TEST SCORE [END]
    */
@@ -469,8 +467,16 @@ export class AdmissionService {
     return this.apiService.post(this.service, '/v1/academic/select-school-location-list', params, true, real);
   }
 
-  getAdmissionAuthlessFilteredSchoolLevelAndLocations(params: any = null, real: boolean = false): Observable<ApiModel<any>> {
+  getAdmissionAuthlessFilteredSchoolLevelAndLocations(
+    params: any = null,
+    real: boolean = false,
+  ): Observable<ApiModel<any>> {
     const url = this.configService.getApiUrl(this.service, `/authless/v1/academic/select-school-location-list`);
+    return this.http.post<any>(url, params);
+  }
+
+  getAdmissionAuthlessYearLevelBatchQuota(params: any = null, real: boolean = false): Observable<ApiModel<any>> {
+    const url = this.configService.getApiUrl(this.service, `/authless/v1/academic/select-year-level-batch-quota`);
     return this.http.post<any>(url, params);
   }
 
@@ -533,5 +539,42 @@ export class AdmissionService {
   // Admin Service
   menuList(): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, '/v1/admin/menu');
+  }
+
+
+  // AGREEMENT
+
+  // agreement list
+
+  agreementList(params: any, real: boolean = false): Observable<ApiModel<AdmissionAgreementModel[]>> {
+    return this.apiService.get(this.service, '/v1/agreements', params, true, real);
+  }
+
+  addNewAgreement(data: any): Observable<ApiModel<any>> {
+    return this.apiService.put(this.service, `/v1/agreements/add`, data);
+  }
+
+  deleteAgreementById(id: number): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, `/v1/agreements/${id}/delete`);
+  }
+
+  loadAgreementMasterDetail(id: number): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, `/v1/agreements/${id}/master_detail`);
+  }
+
+  submitEditAgreement(id: number, data: any): Observable<ApiModel<any>> {
+    return this.apiService.put(this.service, `/v1/agreements/${id}/edit`, data);
+  }
+
+  agreementListByStatus(data: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `/v1/agreements/by_status`, data);
+  }
+
+  decisionAgreement(candidateId: number, data: boolean, selectedAgreementData: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `/v1/agreements/${candidateId}/decision/${data}`, selectedAgreementData);
+  }
+
+  getAgreementTemplateTagging(): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, `/v1/agreements/template_tagging`);
   }
 }

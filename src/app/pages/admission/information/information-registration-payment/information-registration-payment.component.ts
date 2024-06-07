@@ -6,6 +6,7 @@ import {
   Input,
   OnChanges,
   SimpleChanges, ViewChild,
+  AfterViewInit,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
@@ -14,7 +15,7 @@ import { FileService } from '../../../../@core/utils/file.service';
 import { AdmissionService } from '../../../../@core/api/admission.service';
 import { code } from '../../../../@core/data/code';
 import { DomSanitizer } from '@angular/platform-browser';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
 import swal from 'sweetalert2';
 
 @Component({
@@ -23,12 +24,14 @@ import swal from 'sweetalert2';
   styleUrls: ['./information-registration-payment.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class InformationRegistrationPaymentComponent implements OnInit, OnChanges {
+export class InformationRegistrationPaymentComponent implements OnInit, OnChanges, AfterViewInit {
 
   @ViewChild('modalSlipPayment') modalSlipPayment;
+  @ViewChild('agreementModal') agreementModal: any;
   @Input() candidate = null;
   @Input() currentStep = null;
   @Input() batchDetail = null;
+  @Input() agreementSteps = {};
 
   subscription = {
     profile: null,
@@ -41,6 +44,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     submit: false,
     detail: false,
     upload: false,
+    agreement: false,
   };
 
   form: FormGroup;
@@ -76,6 +80,19 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     online: false,
   };
 
+  loaded = false;
+
+  agreementContent = null;
+  selectedAgreementData = null;
+
+  ngbModalOptions: NgbModalOptions = {
+    backdrop : 'static',
+    keyboard : false,
+    size: 'xl',
+  };
+
+  isSubmitEnabled: boolean = false;
+
   constructor(
     private sanitizer: DomSanitizer,
     private router: Router,
@@ -90,6 +107,31 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
   ngOnInit(): void {
     // kalau load registration_payment pertama kali, code ini bikin formnya lagi, jadinya hasilnya itu semuanya null. sekarang dicomment aja dulu biar tau kalau ini bikin ngebug
     // this.initForm();
+  }
+
+  ngAfterViewInit(): void {
+    // Pastikan bahwa view sudah terload sempurna
+
+    this.loadAgreementContent();
+
+    this.candidateId = this.candidate.candidate.candidate_id;
+
+    this.loaded = true;
+
+    this.ref.detectChanges();
+  }
+
+  async loadAgreementContent() {
+    if (this.agreementSteps['Registration Payment'] && this.agreementSteps['Registration Payment'].length > 0) {
+      this.modal.dismissAll();
+      this.agreementContent = this.agreementSteps['Registration Payment'][0].agreement_content;
+      this.selectedAgreementData = this.agreementSteps['Registration Payment'][0];
+      this.modalRef = this.modal.open(this.agreementModal, this.ngbModalOptions);
+
+      this.loading.agreement = false;
+    }
+
+    this.ref.detectChanges();
   }
 
   getCurrentStep() {
@@ -123,7 +165,9 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
       this.isPayLoading = false;
       this.paymentData = null;
 
-      await this.checkPaymentIntegration();
+      if (this.currentStep === 'Registration Payment') {
+        await this.checkPaymentIntegration();
+      }
 
       // Eko, 17 April 2024 : trigger ambil data integrations payment di finance service
 
@@ -174,6 +218,18 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
         this.getRegistrationPayment();
       }
     }
+
+    if (this.loaded) {
+      if (this.agreementSteps['Registration Payment'] && this.agreementSteps['Registration Payment'].length > 0) {
+        await this.loadAgreementContent();
+      }
+    }
+  }
+
+  scrollingAgreementModal(event: any): void {
+    const target = event.target;
+    const atBottom = target.scrollHeight - target.scrollTop === target.clientHeight;
+    this.isSubmitEnabled = atBottom;
   }
 
   initForm(): void {
@@ -502,6 +558,68 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
   openPaymentGatewayPay(data: any) {
     window.open(data.registration_payment_slip_pathfile, '_blank');
     location.reload();
+  }
+
+  getCandidateDetail() {
+    this.admissionService.candidateDetail(this.candidateId).subscribe({
+      next: (res) => {
+        if (res.status) {
+          this.candidate = res.data;
+
+          this.agreementContent = null;
+          this.selectedAgreementData = null;
+          this.agreementSteps = {};
+          this.ref.detectChanges();
+          this.candidate.steps.forEach((step) => {
+            if (step.agreements && step.agreements.length > 0) {
+              if (!this.agreementSteps[step.step_name]) {
+                this.agreementSteps[step.step_name] = [];
+              }
+              step.agreements.forEach((agreement) => {
+                this.agreementSteps[step.step_name].push(agreement);
+              });
+            }
+          });
+          this.ref.detectChanges();
+        }
+      },
+      error: (err) => {
+        // kalo ada error
+        console.error(err);
+        this.toastr.danger(err.message);
+      },
+      complete: async () => {
+        // Kode yang dijalankan setelah subscription selesai
+        this.modal.dismissAll();
+        await this.processNextStep();
+      },
+    });
+  }
+
+  closeModalAgreement(): void {
+    this.getCandidateDetail();
+  }
+
+  decisionAgreement(data: boolean) {
+    this.loading.agreement = true;
+    this.isSubmitEnabled = false;
+
+    this.ref.detectChanges();
+
+    this.admissionService.decisionAgreement(this.candidateId, data, this.selectedAgreementData).subscribe({
+      next: (res) => {
+        if (res.status) {
+          this.getCandidateDetail();
+        }
+      },
+      error: (err) => {
+        console.error(err);
+        this.toastr.danger(err.message);
+      },
+      complete: () => {
+
+      },
+    });
   }
 
 }

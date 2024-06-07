@@ -616,6 +616,7 @@
       "purchase_order": "Order Pembelian"
     },
     "admission": {
+      "agreement": "Persetujuan",
       "admission": "Admisi",
       "batch": "Gelombang",
       "test_criteria": "Kriteria Tes",
@@ -812,7 +813,9 @@
     "today": "Hari Ini",
     "mandatory": "(Wajib Diisi) *",
     "mandatory_select": "(Wajib Dipilih) *",
-    "allow_generate_nis": "Ijinkan Generate NIS"
+    "allow_generate_nis": "Ijinkan Generate NIS",
+    "understand": "Saya Mengerti",
+    "agree": "Saya Setuju"
   },
   "other": {
     "menu_progress_report": {
@@ -2681,6 +2684,29 @@
       }
     },
     "menu_admission" : {
+      "agreement" : {
+        "list" : {
+          "title" : "Judul Dokumen",
+          "status" : "Status",
+          "created_at" : "Waktu Dibuat",
+          "created_by" : "Dibuat Oleh",
+          "updated_at" : "Waktu Terakhir Diubah",
+          "updated_by" : "Terakhir Diubah Oleh",
+          "action" : "Action",
+          "detail" : "Detail",
+          "edit" : "Ubah",
+          "delete" : "Hapus",
+          "add_new" : "Tambah Baru",
+          "add" : "Tambah Dokumen",
+          "no_document" : "Tidak ada dokumen tersedia"
+        },
+        "add" : {
+          "title" : "Judul Dokumen",
+          "content" : "Isi Dokumen",
+          "tagging" : "Pilih Template Variabel",
+          "select" : "Pilih Salah Satu"
+        }
+      },
       "batch" : {
         "list" : {
           "batch" : "Gelombang",
@@ -2736,6 +2762,7 @@
           "input_registration_batch_name" : "Masukkan Nama Gelombang Pendaftaran",
           "input_registration_max_quota" : "Masukkan Kuota Maksimum Pendaftaran",
           "toggle_quota" : "Termasuk Kuota Diterima",
+          "toggle_agreement" : "Termasuk Dokumen Persetujuan",
           "start_date" : "Tanggal Mulai",
           "input_start_date" : "Masukkan Tanggal Mulai",
           "required_start_date" : "Tanggal Mulai tidak boleh kosong",
@@ -2763,6 +2790,7 @@
           "input_step_order" : "Masukkan Urutan Langkah",
           "required_step_order" : "Urutan Langkah tidak boleh kosong",
           "step_note" : "Catatan Langkah",
+          "agreement_document" : "Dokumen Persetujuan",
           "paid_registration_form" : "Formulir Pembayaran Pendaftaran",
           "registration_payment_due_date" : "Tanggal Jatuh Tempo Pembayaran Pendaftaran",
           "input_registration_payment_due_date" : "Masukkan Tanggal Jatuh Tempo Pembayaran Pendaftaran",

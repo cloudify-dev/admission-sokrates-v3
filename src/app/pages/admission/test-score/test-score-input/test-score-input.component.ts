@@ -1,11 +1,12 @@
-import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef} from '@angular/core';
-import {FormArray, FormControl, FormGroup} from '@angular/forms';
-import {AdmissionService} from '../../../../@core/api/admission.service';
-import {NbToastrService} from '@nebular/theme';
-import {ActivatedRoute, Router} from '@angular/router';
-import {code} from '../../../../@core/data/code';
-import {TranslateService} from '@ngx-translate/core';
-import {ProgressBarModule} from 'angular-progress-bar';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { FormArray, FormControl, FormGroup } from '@angular/forms';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { NbToastrService } from '@nebular/theme';
+import { ActivatedRoute, Router } from '@angular/router';
+import { code } from '../../../../@core/data/code';
+import { TranslateService } from '@ngx-translate/core';
+import { ProgressBarModule } from 'angular-progress-bar';
+import { AuthService } from '../../../../@core/api/auth.service';
 
 @Component({
   selector: 'skr-test-score-input',
@@ -14,7 +15,6 @@ import {ProgressBarModule} from 'angular-progress-bar';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TestScoreInputComponent implements OnInit {
-
   error = {
     test_input_score: 'No Candidate Found',
   };
@@ -27,10 +27,14 @@ export class TestScoreInputComponent implements OnInit {
   subscription = {
     participant: null,
     save: null,
+    me: null,
   };
 
   form: FormGroup;
-  status = [{label: 'PASS', value: true}, {label: 'NOT PASS', value: false}];
+  status = [
+    { label: 'PASS', value: true },
+    { label: 'NOT PASS', value: false },
+  ];
   data = [
     {
       candidate_id: 1,
@@ -57,6 +61,8 @@ export class TestScoreInputComponent implements OnInit {
   percentage = 0;
   disabled = false;
   acceptedCount = 0;
+  yearLevelsOriginal = [];
+  yearLevels = [[], []];
 
   constructor(
     private ref: ChangeDetectorRef,
@@ -66,7 +72,7 @@ export class TestScoreInputComponent implements OnInit {
     private route: ActivatedRoute,
     private translate: TranslateService,
     private progressBar: ProgressBarModule,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.initForm();
@@ -79,10 +85,12 @@ export class TestScoreInputComponent implements OnInit {
       school_level_id: new FormControl(null),
       school_location_id: new FormControl(null),
       batch_id: new FormControl(null),
+      enable_year_level_batch_quota: new FormControl(false),
+      enroll_year_level_id: new FormControl(null),
     });
   }
 
-  onChangeAcademicYear(item): void {
+  onChangeAcademicYear(item: any): void {
     this.form.controls['academic_year'].setValue(item ? item.academic_year_val : null);
 
     this.form.controls['school_location_id'].setValue(null);
@@ -90,23 +98,23 @@ export class TestScoreInputComponent implements OnInit {
     this.form.controls['batch_id'].setValue(null);
   }
 
-  onChangeSchoolLevelAndLocation(item): void {
+  onChangeSchoolLevelAndLocation(item: any): void {
     this.form.controls['school_location_id'].setValue(item ? item.school_location_id : null);
     this.form.controls['school_level_id'].setValue(item ? item.school_level_id : null);
 
     this.form.controls['batch_id'].setValue(null);
   }
 
-  onChangeBatch(item): void {
+  onChangeBatch(item: any): void {
     this.form.controls['batch_id'].setValue(item ? item.batch_id : null);
     this.getParticipants();
   }
 
-  onChangeScore(item, candidateIndex, scoreIndex): void {
+  onChangeScore(item: any, candidateIndex: number, scoreIndex: number): void {
     this.rows[candidateIndex].scores[scoreIndex].test_score = item;
   }
 
-  onChangeResult(item, candidateIndex): void {
+  onChangeResult(item: any, candidateIndex: number): void {
     const previousValue = this.rows[candidateIndex].test_result;
 
     if (!item && previousValue === false) {
@@ -115,15 +123,90 @@ export class TestScoreInputComponent implements OnInit {
 
     this.rows[candidateIndex].test_result = item ? item.value : null;
 
+    // intinya, ini validasi kalau ngga ada max_accepted, maka stepnya sampai di sini saja, tidak perlu dilanjutkan ke bawah
+    // validasi kalau tidak ada max_accepted dan max_register
     if (this.batchData[0].max_accepted === null && this.batchData[0].max_register === null) {
       return;
-    } else if (this.batchData[0].max_accepted === null && this.batchData[0].max_register !== null && this.batchData[0].max_register > 0) {
+    } else if (
+      // validasi kalau tidak ada max_accepted tapi ada max_register dan value dari max_register tidak sama dengan 0
+      this.batchData[0].max_accepted === null &&
+      this.batchData[0].max_register !== null &&
+      this.batchData[0].max_register > 0
+    ) {
       return;
     }
 
+    // kalau ternyata ada max_accepted tapi value dari item yang dipilih itu undefined
     if (typeof item === 'undefined') {
+      // kurangi 1 acceptedCount, artinya itu dideselect
       this.acceptedCount--;
+
+      // recalculate percentage
       this.percentage = (this.acceptedCount / this.batchData[0].max_accepted) * 100;
+
+      // validasi kalau batchnya per year level
+      if (this.yearLevelsOriginal.length > 0) {
+        // reset value array
+        this.yearLevels = [[], []];
+        const currentCandidate = this.rows[candidateIndex];
+
+        // validasi dulu yang originalnya
+        const findYearLevelOriginalIndex =
+          this.yearLevelsOriginal.findIndex(
+            (yearLevel: any) => yearLevel.year_level_id === +currentCandidate.enroll_year_level_id,
+          ) ?? -1;
+
+        // kalau ketemu indexnya
+        if (findYearLevelOriginalIndex !== -1) {
+          this.yearLevelsOriginal[findYearLevelOriginalIndex].accepted_count--;
+
+          this.yearLevelsOriginal[findYearLevelOriginalIndex].percentage =
+            (+this.yearLevelsOriginal[findYearLevelOriginalIndex].accepted_count /
+              +this.yearLevelsOriginal[findYearLevelOriginalIndex].max_accepted) *
+            100;
+
+          // validasi kalau ternyata di year level itu sudah full untuk accepted quotanya (percentage = 100)
+          if (this.yearLevelsOriginal[findYearLevelOriginalIndex].percentage === 100) {
+            this.rows.map((candidate: any) => {
+              if (
+                +candidate.enroll_year_level_id === +this.yearLevelsOriginal[findYearLevelOriginalIndex].year_level_id
+              ) {
+                candidate.can_change_result = false;
+                candidate.candidate_year_level_is_full = true;
+              }
+            });
+          } else {
+            this.rows.map((candidate: any) => {
+              if (
+                +candidate.enroll_year_level_id === +this.yearLevelsOriginal[findYearLevelOriginalIndex].year_level_id
+              ) {
+                candidate.can_change_result = true;
+                candidate.candidate_year_level_is_full = false;
+              }
+            });
+          }
+
+          // validasi khusus untuk year level yang lebih dari 3
+          if (this.yearLevelsOriginal.length > 3) {
+            const yearLevelLength = this.yearLevelsOriginal.length;
+            let index = 0;
+            this.yearLevelsOriginal.forEach((yearLevel: any) => {
+              if (index < Math.round(yearLevelLength / 2)) {
+                this.yearLevels[0].push(yearLevel);
+              } else {
+                this.yearLevels[1].push(yearLevel);
+              }
+
+              index++;
+            });
+          }
+        } else {
+          // kalau ngga ketemu, kasih toastr error dan langsung return
+          this.toastr.danger('Failed to find year level index.', code.error.error);
+          return;
+        }
+      }
+
       this.rows[candidateIndex].test_result = false;
       return;
     }
@@ -142,6 +225,69 @@ export class TestScoreInputComponent implements OnInit {
       }
 
       this.percentage = (this.acceptedCount / this.batchData[0].max_accepted) * 100;
+
+      // validasi kalau batchnya per year level
+      if (this.yearLevelsOriginal.length > 0) {
+        // reset value array
+        this.yearLevels = [[], []];
+        const currentCandidate = this.rows[candidateIndex];
+
+        // validasi dulu yang originalnya
+        const findYearLevelOriginalIndex =
+          this.yearLevelsOriginal.findIndex(
+            (yearLevel: any) => yearLevel.year_level_id === +currentCandidate.enroll_year_level_id,
+          ) ?? -1;
+
+        if (findYearLevelOriginalIndex !== -1) {
+          if (item && item.value === true) {
+            this.yearLevelsOriginal[findYearLevelOriginalIndex].accepted_count++;
+          } else {
+            if (this.yearLevelsOriginal[findYearLevelOriginalIndex].accepted_count > 0) {
+              this.yearLevelsOriginal[findYearLevelOriginalIndex].accepted_count--;
+            }
+          }
+
+          this.yearLevelsOriginal[findYearLevelOriginalIndex].percentage =
+            (+this.yearLevelsOriginal[findYearLevelOriginalIndex].accepted_count /
+              +this.yearLevelsOriginal[findYearLevelOriginalIndex].max_accepted) *
+            100;
+
+          if (this.yearLevelsOriginal[findYearLevelOriginalIndex].percentage === 100) {
+            this.rows.map((candidate: any) => {
+              if (
+                candidate.enroll_year_level_id === +this.yearLevelsOriginal[findYearLevelOriginalIndex].year_level_id
+              ) {
+                candidate.can_change_result = false;
+                candidate.candidate_year_level_is_full = true;
+              }
+            });
+          } else {
+            this.rows.map((candidate: any) => {
+              if (
+                candidate.enroll_year_level_id === +this.yearLevelsOriginal[findYearLevelOriginalIndex].year_level_id
+              ) {
+                candidate.can_change_result = true;
+                candidate.candidate_year_level_is_full = false;
+              }
+            });
+          }
+
+          // validasi khusus untuk year level yang lebih dari 3
+          if (this.yearLevelsOriginal.length > 3) {
+            const yearLevelLength = this.yearLevelsOriginal.length;
+            let index = 0;
+            this.yearLevelsOriginal.forEach((yearLevel: any) => {
+              if (index < Math.round(yearLevelLength / 2)) {
+                this.yearLevels[0].push(yearLevel);
+              } else {
+                this.yearLevels[1].push(yearLevel);
+              }
+
+              index++;
+            });
+          }
+        }
+      }
     }
   }
 
@@ -154,35 +300,82 @@ export class TestScoreInputComponent implements OnInit {
       this.subscription.participant.unsubscribe();
     }
     this.loading.participant = true;
-    this.subscription.participant =
-      this
-        .admissionService
-        .scoreParticipants(this.form.value)
-        .subscribe(res => {
-          if (res.status) {
-            this.batchData = res.data?.batchData || [];
+    this.subscription.participant = this.admissionService.scoreParticipants(this.form.value).subscribe(
+      (res) => {
+        if (res.status) {
+          this.batchData = res.data?.batchData || [];
+          this.rows = res.data?.rows || [];
+          this.columns = res.data?.columns || [];
 
-            if (this.batchData[0].max_accepted !== null && this.batchData[0].max_accepted > 0) {
-              this.acceptedCount = this.batchData[0].accepted;
-              this.percentage = (this.acceptedCount / this.batchData[0].max_accepted) * 100;
-            }
-            this.rows = res.data?.rows || [];
-            // this.rows = this.data;
-            this.columns = res.data?.columns || [];
-          } else {
-            this.toastr.danger(res.message, code.error.error);
+          if (this.batchData[0].max_accepted !== null && this.batchData[0].max_accepted > 0) {
+            this.acceptedCount = this.batchData[0].accepted;
+            this.percentage = (this.acceptedCount / this.batchData[0].max_accepted) * 100;
           }
-          this.loading.participant = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.loading.participant = false;
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.ref.detectChanges();
-        });
+
+          // validasi kalau batchnya per year level
+          if (this.batchData[0].year_levels.length > 0) {
+            // inisiasi percentage dan accepted_count
+            this.batchData[0].year_levels.forEach((yearLevel: any) => {
+              // set nilai accepted ke accepted_count
+              yearLevel.accepted_count = yearLevel.accepted;
+              yearLevel.percentage = (+yearLevel.accepted_count / +yearLevel.max_accepted) * 100;
+            });
+
+            // langsung set ke this.yearLevelsOriginal
+            this.yearLevelsOriginal = this.batchData[0].year_levels;
+
+            // validasi untuk semua year level kalau persentasenya sudah 100
+            this.yearLevelsOriginal.forEach((yearLevel) => {
+              if (yearLevel.percentage === 100) {
+                // kalau udah 100, set supaya candidate lain tidak bisa diinput lagi statusnya
+                this.rows.map((candidate: any) => {
+                  if (candidate.enroll_year_level_id === +yearLevel.year_level_id) {
+                    candidate.can_change_result = false;
+                    candidate.candidate_year_level_is_full = true;
+                  }
+                });
+              } else {
+                // kalau belum 100, set supaya semua candidate bisa diinput lagi statusnya
+                this.rows.map((candidate: any) => {
+                  if (candidate.enroll_year_level_id === +yearLevel.year_level_id) {
+                    candidate.can_change_result = true;
+                    candidate.candidate_year_level_is_full = false;
+                  }
+                });
+              }
+            });
+
+            // validasi khusus untuk year level yang lebih dari 3
+            if (this.yearLevelsOriginal.length > 3) {
+              const yearLevelLength = this.yearLevelsOriginal.length;
+              let index = 0;
+              this.yearLevelsOriginal.forEach((yearLevel: any) => {
+                if (index < Math.round(yearLevelLength / 2)) {
+                  this.yearLevels[0].push(yearLevel);
+                } else {
+                  this.yearLevels[1].push(yearLevel);
+                }
+
+                index++;
+              });
+            }
+          }
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.loading.participant = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.loading.participant = false;
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.ref.detectChanges();
+      },
+    );
   }
 
   onCancel(): void {
-    this.router.navigate([`../`], {relativeTo: this.route});
+    this.router.navigate([`../`], { relativeTo: this.route });
   }
 
   onSave(): void {
@@ -201,28 +394,28 @@ export class TestScoreInputComponent implements OnInit {
     }
 
     if (isAllowed) {
-    this.subscription.save =
-      this
-        .admissionService
+      this.subscription.save = this.admissionService
         .saveScore({
           ...this.form.value,
           participants: this.rows,
         })
-        .subscribe(res => {
-          if (res.status) {
-            this.toastr.success(code.success.data_saved, code.success.success);
-            this.onCancel();
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.loading.save = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.loading.save = false;
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.ref.detectChanges();
-        });
-      }
+        .subscribe(
+          (res) => {
+            if (res.status) {
+              this.toastr.success(code.success.data_saved, code.success.success);
+              this.onCancel();
+            } else {
+              this.toastr.danger(res.message, code.error.error);
+            }
+            this.loading.save = false;
+            this.ref.detectChanges();
+          },
+          (err) => {
+            this.loading.save = false;
+            this.toastr.danger(code.error.internal_server_error, code.error.error);
+            this.ref.detectChanges();
+          },
+        );
+    }
   }
-
 }

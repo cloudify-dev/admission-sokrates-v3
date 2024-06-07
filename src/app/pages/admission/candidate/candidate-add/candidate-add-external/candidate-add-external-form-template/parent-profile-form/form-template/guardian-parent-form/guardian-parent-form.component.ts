@@ -7,12 +7,12 @@ import {
   Input,
   ChangeDetectorRef,
 } from '@angular/core';
-import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
-import {ActivatedRoute, Router} from '@angular/router';
-import {NbToastrService} from '@nebular/theme';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { NbToastrService } from '@nebular/theme';
 import * as moment from 'moment';
-import {code} from '../../../../../../../../../@core/data/code';
-import {GeneralService} from '../../../../../../../../../@core/api/general.service';
+import { code } from '../../../../../../../../../@core/data/code';
+import { GeneralService } from '../../../../../../../../../@core/api/general.service';
 
 @Component({
   selector: 'skr-guardian-parent-form',
@@ -21,9 +21,8 @@ import {GeneralService} from '../../../../../../../../../@core/api/general.servi
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GuardianParentFormComponent implements OnInit {
-
   @Input()
-  primaryContact: any =  null;
+  primaryContact: any = null;
 
   @Input()
   parentProfileForm: FormGroup = null;
@@ -35,13 +34,13 @@ export class GuardianParentFormComponent implements OnInit {
   onPrev = new EventEmitter();
 
   loading = {
-    page : false,
-    nationality : false,
-    religion : false,
+    page: false,
+    nationality: false,
+    religion: false,
   };
 
   saving = {
-    page : false,
+    page: false,
   };
 
   subscriber = {
@@ -50,33 +49,33 @@ export class GuardianParentFormComponent implements OnInit {
   };
 
   educations = [
-    {education: 'None'},
-    {education: 'SD'},
-    {education: 'SMP'},
-    {education: 'SMA'},
-    {education: 'D3'},
-    {education: 'D4/S1'},
-    {education: 'S2'},
-    {education: 'S3'},
+    { education: 'None' },
+    { education: 'SD' },
+    { education: 'SMP' },
+    { education: 'SMA' },
+    { education: 'D3' },
+    { education: 'D4/S1' },
+    { education: 'S2' },
+    { education: 'S3' },
   ];
 
   salaryRanges = [
-    {salary_range: '< Rp 1.000.000'},
-    {salary_range: 'Rp 1.000.000 - Rp. 3.000.000'},
-    {salary_range: 'Rp 3.000.000 - Rp. 5.000.000'},
-    {salary_range: '> Rp. 5.000.000'},
+    { salary_range: '< Rp 1.000.000' },
+    { salary_range: 'Rp 1.000.000 - Rp. 3.000.000' },
+    { salary_range: 'Rp 3.000.000 - Rp. 5.000.000' },
+    { salary_range: '> Rp. 5.000.000' },
   ];
 
   genders = [
-    {label: 'Male', value: 'M'},
-    {label: 'Female', value: 'F'},
+    { label: 'Male', value: 'M' },
+    { label: 'Female', value: 'F' },
   ];
 
   guardianForm: FormGroup;
   error = null;
   skipForm = false;
 
-  constructor() { }
+  constructor() {}
 
   ngOnInit(): void {
     this.initForm();
@@ -84,7 +83,7 @@ export class GuardianParentFormComponent implements OnInit {
 
   initForm(): void {
     this.guardianForm = new FormGroup({
-      parent_name: new FormControl( null),
+      parent_name: new FormControl(null),
       cellular_number: new FormControl(null, [Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/)]),
       address: new FormControl(null),
       religion_id: new FormControl(null),
@@ -97,9 +96,15 @@ export class GuardianParentFormComponent implements OnInit {
       kitas_number: new FormControl(null),
       kitas_expiry_date: new FormControl(null),
       education: new FormControl(null),
-      phone_number: new FormControl(null, [Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/)]),
+      phone_number: new FormControl(null, [
+        Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/),
+      ]),
       neighbourhood_number: new FormControl(null),
       hamlet_number: new FormControl(null),
+      province_id: new FormControl(null),
+      regency_id: new FormControl(null),
+      subdistrict_id: new FormControl(null),
+      village_id: new FormControl(null),
       urban_village: new FormControl(null),
       sub_district: new FormControl(null),
       postal_code: new FormControl(null),
@@ -112,15 +117,31 @@ export class GuardianParentFormComponent implements OnInit {
     });
   }
 
+  onChangeProvince(item: any): void {
+    this.guardianForm.controls['province_id'].setValue(item ? +item.province_id : null);
+  }
+
+  onChangeRegency(item: any): void {
+    this.guardianForm.controls['regency_id'].setValue(item ? +item.regency_id : null);
+  }
+
+  onChangeSubdistrict(item: any): void {
+    this.guardianForm.controls['subdistrict_id'].setValue(item ? +item.subdistrict_id : null);
+  }
+
+  onChangeVillage(item: any): void {
+    this.guardianForm.controls['village_id'].setValue(item ? +item.village_id : null);
+  }
+
   onChangeNationality(item): void {
     this.guardianForm.controls['nationality_id'].setValue(item ? +item.nationality_id : null);
   }
 
   onChangeReligion(item): void {
-    this.guardianForm.controls['religion_id'].setValue(item ? +item.religion_id :  null);
+    this.guardianForm.controls['religion_id'].setValue(item ? +item.religion_id : null);
   }
 
-  onCheckDateChange( tag, item): void {
+  onCheckDateChange(tag, item): void {
     if (tag === 'date-of-birth') {
       this.guardianForm.controls['date_of_birth'].markAsTouched();
       this.guardianForm.controls['date_of_birth'].setValue(moment(new Date(item)));
@@ -143,5 +164,4 @@ export class GuardianParentFormComponent implements OnInit {
   onClickPrev(): void {
     this.onPrev.emit(null);
   }
-
 }

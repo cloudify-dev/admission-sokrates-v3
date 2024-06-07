@@ -5,6 +5,8 @@ import { CommonModule } from '@angular/common';
 import { AdmissionRoutingModule } from './admission-routing.module';
 import { AdmissionComponent } from './admission.component';
 import { BatchComponent } from './batch/batch.component';
+import { AgreementComponent } from './agreement/agreement.component';
+import { AgreementListComponent } from './agreement/agreement-list/agreement-list.component';
 import { BatchListComponent } from './batch/batch-list/batch-list.component';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {
@@ -116,6 +118,11 @@ import { FatherParentRegisterPpdbFormComponent } from './candidate/candidate-add
 import { GuardianParentRegisterPpdbFormComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/parent-profile-register-ppdb-form/form-template/guardian-parent-register-ppdb-form/guardian-parent-register-ppdb-form.component';
 import { MotherParentRegisterPpdbFormComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/parent-profile-register-ppdb-form/form-template/mother-parent-register-ppdb-form/mother-parent-register-ppdb-form.component';
 import { SelectBatchAuthlessModule } from '../../@core/components/select-batch-authless/select-batch-authless.module';
+import { SelectProvinceModule } from '../../@theme/components/select-options/select-province/select-province.module';
+import { SelectRegencyModule } from '../../@theme/components/select-options/select-regency/select-regency.module';
+import { SelectSubdistrictModule } from '../../@theme/components/select-options/select-subdistrict/select-subdistrict.module';
+import { SelectVillageModule } from '../../@theme/components/select-options/select-village/select-village.module';
+import { SelectYearLevelBatchQuotaAuthlessModule } from '../../@core/components/select-year-level-batch-quota-authless/select-year-level-batch-quota-authless.module';
 
 LOAD_WASM().subscribe();
 
@@ -123,6 +130,8 @@ LOAD_WASM().subscribe();
   declarations: [
     AdmissionComponent,
     BatchComponent,
+    AgreementComponent,
+    AgreementListComponent,
     BatchListComponent,
     BatchAddComponent,
     BatchEditComponent,
@@ -235,6 +244,11 @@ LOAD_WASM().subscribe();
     SelectSchoolLevelRelationAuthlessModule,
     SelectBatchAuthlessModule,
     ThemeModule,
+    SelectProvinceModule,
+    SelectRegencyModule,
+    SelectSubdistrictModule,
+    SelectVillageModule,
+    SelectYearLevelBatchQuotaAuthlessModule,
   ],
   providers: [
     FileService,

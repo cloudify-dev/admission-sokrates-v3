@@ -1,0 +1,15 @@
+<ng-select
+  #selectSubdistrict
+  [items]="items"
+  [loading]="loading"
+  placeholder="Select Subdistrict"
+  [multiple]="multiple"
+  [(ngModel)]="selectedItem"
+  (change)="onChangeSelected()"
+  [disabled]="isDisabled"
+  bindLabel="subdistrict_name"
+>
+  <ng-template let-item="item" ng-option-tmp>
+    {{ item.subdistrict_name || 'Unnamed value' }}
+  </ng-template>
+</ng-select>

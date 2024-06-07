@@ -127,6 +127,8 @@ export class InformationComponent implements OnInit {
   currentStep = null;
   batchDetail = null;
 
+  agreementSteps = null;
+
   isParent = false;
   isSuperadmin = false;
   tabChangedCounter = 0;
@@ -207,6 +209,18 @@ export class InformationComponent implements OnInit {
       async (res) => {
         if (res.status) {
           this.candidate = res.data;
+
+          this.agreementSteps = {};
+          this.candidate.steps.forEach((step) => {
+            if (step.agreements && step.agreements.length > 0) {
+              if (!this.agreementSteps[step.step_name]) {
+                this.agreementSteps[step.step_name] = [];
+              }
+              step.agreements.forEach((agreement) => {
+                this.agreementSteps[step.step_name].push(agreement);
+              });
+            }
+          });
 
           this.getBatchDetail(this.candidate.candidate.batch_id);
 
@@ -323,6 +337,18 @@ export class InformationComponent implements OnInit {
       (res) => {
         if (res.status) {
           this.candidate = res.data;
+
+          this.agreementSteps = {};
+          this.candidate.steps.forEach((step) => {
+            if (step.agreements && step.agreements.length > 0) {
+              if (!this.agreementSteps[step.step_name]) {
+                this.agreementSteps[step.step_name] = [];
+              }
+              step.agreements.forEach((agreement) => {
+                this.agreementSteps[step.step_name].push(agreement);
+              });
+            }
+          });
 
           this.getBatchDetail(this.candidate.candidate.batch_id);
 
