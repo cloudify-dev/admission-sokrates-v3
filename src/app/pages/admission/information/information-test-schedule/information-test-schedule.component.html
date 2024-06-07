@@ -49,14 +49,13 @@
                     <ng-container *ngIf="!schedule.has_taken_attendance || false">
                       <button (click)="onClickQrCode(schedule)" nbButton size="small" status="success">QR Code</button>
                     </ng-container>
-                    <!-- Eko 27 Maret 2024 : Disable dulu karena create quiz nya belum beres -->
-                    <!-- <ng-container *ngIf="schedule.has_taken_attendance">
+                    <ng-container *ngIf="schedule.has_taken_attendance">
                     <button (click)="onClickDoQuiz()" nbButton
                             size="small"
                             status="info">
                       Do Quiz
                     </button>
-                  </ng-container> -->
+                  </ng-container>
                   </td>
                   <td *ngIf="profile.roles.includes('SUPERADMIN')">
                     <ng-container>
@@ -64,14 +63,13 @@
                         QR Code
                       </button>
                     </ng-container>
-                    <!-- Eko 27 Maret 2024 : Disable dulu karena create quiz nya belum beres -->
-                    <!-- <ng-container>
+                    <ng-container>
                     <button (click)="onClickDoQuiz()" nbButton
                             size="small"
                             status="info">
                       Do Quiz
                     </button>
-                  </ng-container> -->
+                  </ng-container>
                   </td>
                 </tr>
               </tbody>
