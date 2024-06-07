@@ -322,7 +322,6 @@ export class TestScheduleMenuAddComponent implements OnInit {
     this.onGetScheduleForms().at(index).get('room_id').setValue(item ? +item.room_id : null);
 
     // Mulai cek ke BE apakah quiznya sudah ada atau belum.
-    // Eko 27 Maret 2024 : Disable dulu karena create quiz nya belum beres
 
     this
       .admissionService
