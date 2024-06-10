@@ -46,7 +46,7 @@
                   <td>{{ schedule.start_time }} - {{ schedule.end_time }}</td>
                   <td>{{ schedule.room }}</td>
                   <td *ngIf="!profile.roles.includes('SUPERADMIN')">
-                    <ng-container *ngIf="!schedule.has_taken_attendance || false">
+                    <ng-container *ngIf="!schedule.has_taken_attendance">
                       <button (click)="onClickQrCode(schedule)" nbButton size="small" status="success">QR Code</button>
                     </ng-container>
                     <ng-container *ngIf="schedule.has_taken_attendance">
