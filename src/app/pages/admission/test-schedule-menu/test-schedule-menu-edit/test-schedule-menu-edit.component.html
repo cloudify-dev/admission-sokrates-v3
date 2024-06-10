@@ -57,6 +57,9 @@
               <th>
                 {{'other.menu_admission.test_schedule.add.room' | translate}} <span class="text-danger">*</span>
               </th>
+              <th>
+                {{'other.menu_admission.test_schedule.add.action' | translate}} <span class="text-danger"></span>
+              </th>
             </tr>
             </thead>
             <tbody>
@@ -181,6 +184,46 @@
                         <small *ngIf="onGetScheduleForms().at(formIdx).get('room').errors['required']" class="form-text text-danger">
                           {{'other.menu_admission.test_schedule.add.required_room' | translate}}
                         </small>
+                      </ng-container>
+                    </td>
+                    <td>
+                      <ng-container *ngIf="!loading.quizIds[formIdx].isExist">
+                        <button nbButton
+                                status="success"
+                                [disabled]="scheduleForm.invalid || loading.save || loading.quiz[formIdx].save"
+                                (confirm)="onCreateQuiz($event, formIdx)"
+                                [swal]="{
+                                    title: 'main.confirmation' | translate,
+                                    text: 'other.menu_admission.test_schedule.add.create_quiz_confirmation' | translate,
+                                    showCloseButton: true,
+                                    showCancelButton: true,
+                                    cancelButtonColor: '#cc8800',
+                                    confirmButtonColor: '#3085d6',
+                                    icon: 'warning',
+                                    confirmButtonText: 'OK' | translate,
+                                    cancelButtonText: 'main.cancel' | translate
+                                }"
+                                [nbSpinner]="loading.quiz[formIdx].save">
+                          {{'other.menu_admission.test_schedule.add.create_quiz' | translate}}
+                        </button>
+                      </ng-container>
+                      <ng-container *ngIf="loading.quizIds[formIdx].isExist">
+                        <button nbButton
+                                status="warning"
+                                (confirm)="onEditQuiz(formIdx)"
+                                [swal]="{
+                                    title: 'main.confirmation' | translate,
+                                    text: 'other.menu_admission.test_schedule.add.edit_quiz_confirmation' | translate,
+                                    showCloseButton: true,
+                                    showCancelButton: true,
+                                    cancelButtonColor: '#cc8800',
+                                    confirmButtonColor: '#3085d6',
+                                    icon: 'warning',
+                                    confirmButtonText: 'OK' | translate,
+                                    cancelButtonText: 'main.cancel' | translate
+                                }">
+                          {{'other.menu_admission.test_schedule.add.edit_quiz' | translate}}
+                        </button>
                       </ng-container>
                     </td>
 

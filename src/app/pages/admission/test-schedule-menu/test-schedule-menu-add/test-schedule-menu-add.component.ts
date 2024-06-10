@@ -10,6 +10,8 @@ import {PagedData, PageInfo, PageParam} from '../../../../@core/data/page';
 import {map} from 'rxjs/operators';
 import {SortDirection, SortType} from '@swimlane/ngx-datatable';
 import swal from 'sweetalert2';
+import {AuthService} from '../../../../@core/api/auth.service';
+import {TenantService} from '../../../../@core/api/tenant.service';
 
 @Component({
   selector: 'skr-test-schedule-menu-add',
@@ -53,6 +55,11 @@ export class TestScheduleMenuAddComponent implements OnInit {
   selectedCandidates = [];
   scheduleForm: FormGroup;
 
+  tenantProducts = null;
+
+  newQuizId = [];
+
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -61,6 +68,8 @@ export class TestScheduleMenuAddComponent implements OnInit {
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
     public ckeditorService: CkeditorService,
+    private authService: AuthService,
+    private tenantService: TenantService,
   ) { }
 
   ngOnInit(): void {
@@ -451,23 +460,24 @@ export class TestScheduleMenuAddComponent implements OnInit {
         this.loading.quiz[idx].save = false;
       } else if (res.dismiss && res.dismiss === swal.DismissReason.cancel) {
         this
-        .admissionService
-        .getFilteredCopyQuiz(idx, {
-          ...this.scheduleForm.value,
-          candidates: this.selectedCandidates,
-        })
-        .subscribe(response => {
-          this.loading.quiz[idx].save = false;
-          if (response.status) {
-            this.dialogService.open(this.quizListModal, {hasScroll: true});
-          } else {
-            this.toastr.danger(response.message, code.error.error);
-          }
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.quiz[idx].save = false;
-          this.ref.detectChanges();
-        });
+          .admissionService
+          .getFilteredCopyQuiz(idx, {
+            ...this.scheduleForm.value,
+            candidates: this.selectedCandidates,
+          })
+          .subscribe(response => {
+            this.loading.quiz[idx].save = false;
+            if (response.status) {
+              this.dialogService.open(this.quizListModal, {hasScroll: true});
+            } else {
+              this.toastr.danger(response.message, code.error.error);
+            }
+            this.ref.detectChanges();
+          }, err => {
+            this.toastr.danger(code.error.internal_server_error, code.error.error);
+            this.loading.quiz[idx].save = false;
+            this.ref.detectChanges();
+          });
       }
     }
   }
@@ -493,12 +503,17 @@ export class TestScheduleMenuAddComponent implements OnInit {
           ...this.scheduleForm.value,
           candidates: this.selectedCandidates,
         })
-        .subscribe(res => {
+        .subscribe(async res => {
           if (res.status) {
             this.toastr.success(code.success.data_saved, code.success.success);
             const data = res.data;
             this.loading.quizIds[idx].isExist = true;
             this.loading.quizIds[idx].quizId = data.quiz_id;
+            this.newQuizId.push(+this.loading.quizIds[idx].quizId);
+            this.loading.quiz[idx].save = false;
+            this.ref.detectChanges();
+
+            await this.redirectToLMSTeacher(data.quiz_id);
 
             // window.open(`https://lms-teacher.sokrates.xyz/pages/quiz/${data.quiz_id}/edit`, '_blank');
             window.open(`${data.quiz_url}`, '_blank');
@@ -515,5 +530,16 @@ export class TestScheduleMenuAddComponent implements OnInit {
           this.loading.quiz[idx].save = false;
           this.ref.detectChanges();
         });
+  }
+
+  async redirectToLMSTeacher(quizId): Promise<void> {
+    const lmsTeacherProduct = this.tenantProducts.find((product: any) => +product.product_id === 8);
+    const token = await this.authService.getToken().toPromise();
+
+    // console.log('lmsTeacherProduct', lmsTeacherProduct);
+    // console.log('token', token);
+
+    const url = `${lmsTeacherProduct.url}/auth/login?token=${token}&source=auth&redirect_to=pages/quiz/${quizId}/edit`;
+    window.open(url, '_blank');
   }
 }
