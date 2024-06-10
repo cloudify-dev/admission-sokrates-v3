@@ -491,6 +491,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
             } else {
               this.toastr.danger(response.message, code.error.error);
             }
+            this.ref.detectChanges();
           }, err => {
             this.toastr.danger(code.error.internal_server_error, code.error.error);
             this.loading.quiz[idx].save = false;
@@ -528,6 +529,8 @@ export class TestScheduleMenuAddComponent implements OnInit {
             this.loading.quizIds[idx].isExist = true;
             this.loading.quizIds[idx].quizId = data.quiz_id;
             this.newQuizId.push(+this.loading.quizIds[idx].quizId);
+            this.loading.quiz[idx].save = false;
+            this.ref.detectChanges();
 
             await this.redirectToLMSTeacher(data.quiz_id);
 
