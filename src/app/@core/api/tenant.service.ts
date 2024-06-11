@@ -42,4 +42,13 @@ export class TenantService {
       },
     });
   }
+
+  getSokratesTenantProducts(tenantUuid: string): Observable<any> {
+    const url = this.configService.getApiUrl(this.service, '/v1/sokrates-tenant-products');
+    return this.http.get<any>(url, {
+      params: {
+        tenant_uuid: tenantUuid,
+      },
+    });
+  }
 }
