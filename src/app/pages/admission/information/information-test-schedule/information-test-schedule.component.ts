@@ -237,15 +237,15 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges, Afte
     });
   }
 
-  async onClickDoQuiz() {
+  async onClickDoQuiz(quiz_id: number) {
     const lmsTeacherProduct = this.tenantProducts.find((product: any) => product.code === 'lms_admission');
     const token = await this.authService.getToken().toPromise();
 
     // console.log('lmsTeacherProduct', lmsTeacherProduct);
     // console.log('token', token);
 
-    const url = `${lmsTeacherProduct.url}/auth/login?token=${token}&source=auth`;
-    // const url = `http://localhost:50514/auth/login?token=${token}&source=auth`;
+    const url = `${lmsTeacherProduct.url}/auth/login?token=${token}&source=auth&action=do_quiz&quiz_id=${quiz_id}`;
+    // const url = `http://localhost:4201/auth/login?token=${token}&source=auth&action=do_quiz&quiz_id=${quiz_id}`;
     window.open(url, '_blank');
   }
 
