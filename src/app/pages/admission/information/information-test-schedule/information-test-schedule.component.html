@@ -50,7 +50,7 @@
                       <button (click)="onClickQrCode(schedule)" nbButton size="small" status="success">QR Code</button>
                     </ng-container>
                     <ng-container *ngIf="schedule.has_taken_attendance">
-                    <button (click)="onClickDoQuiz()" nbButton
+                    <button (click)="onClickDoQuiz(schedule.quiz_id)" nbButton
                             size="small"
                             status="info">
                       Do Quiz
@@ -63,10 +63,8 @@
                         QR Code
                       </button>
                     </ng-container>
-                    <ng-container>
-                    <button (click)="onClickDoQuiz()" nbButton
-                            size="small"
-                            status="info">
+                  <ng-container>
+                    <button (click)="onClickDoQuiz(schedule.quiz_id)" nbButton size="small" status="info">
                       Do Quiz
                     </button>
                   </ng-container>
