@@ -211,10 +211,10 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges, Afte
       this.subscription.tenant_products.unsubscribe();
     }
 
-    this.subscription.tenant_products = this.tenantService.getTenantProducts(this.profile.tenant_uuid).subscribe(
+    this.subscription.tenant_products = this.tenantService.getSokratesTenantProducts(this.profile.tenant_uuid).subscribe(
       (res) => {
         if (res.status) {
-          this.tenantProducts = res.data;
+          this.tenantProducts = res.result.data;
         } else {
           this.error = res.message;
           this.toastr.danger(this.error, code.error.error);
@@ -238,7 +238,7 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges, Afte
   }
 
   async onClickDoQuiz() {
-    const lmsTeacherProduct = this.tenantProducts.find((product: any) => +product.product_id === 4);
+    const lmsTeacherProduct = this.tenantProducts.find((product: any) => product.code === 'lms_admission');
     const token = await this.authService.getToken().toPromise();
 
     // console.log('lmsTeacherProduct', lmsTeacherProduct);
