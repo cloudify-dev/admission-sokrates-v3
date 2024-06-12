@@ -3198,7 +3198,8 @@
         "test_date": "Tanggal Tes",
         "score": "Nilai",
         "result": "Hasil",
-        "no_candidate_found": "Tidak Ada Kandidat Ditemukan"
+        "no_candidate_found": "Tidak Ada Kandidat Ditemukan",
+        "red_message_tooltip": "Warna merah menunjukkan bahwa data belum disimpan."
       },
       "admission_fee_transaction": {
         "fee_name": "Nama Biaya",
