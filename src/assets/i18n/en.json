@@ -3235,7 +3235,8 @@
         "test_date": "Test Date",
         "score": "Score",
         "result": "Result",
-        "no_candidate_found": "No Candidate Found"
+        "no_candidate_found": "No Candidate Found",
+        "red_message_tooltip": "This color means data not saved yet"
       },
       "admission_fee_transaction": {
         "fee_name": "Fee Name",
