@@ -552,13 +552,14 @@ export class TestScheduleMenuAddComponent implements OnInit {
   }
 
   async redirectToLMSTeacher(quizId): Promise<void> {
-    const lmsTeacherProduct = this.tenantProducts.find((product: any) => +product.product_id === 8);
+    const lmsTeacherProduct = this.tenantProducts.find((product: any) => product.code === 'lms_admission');
     const token = await this.authService.getToken().toPromise();
 
-    // console.log('lmsTeacherProduct', lmsTeacherProduct);
+    // console.log('lmsTeacherProduct', lmsTeacherProduct);;
     // console.log('token', token);
 
     const url = `${lmsTeacherProduct.url}/auth/login?token=${token}&source=auth&redirect_to=pages/quiz/${quizId}/edit`;
+    // const url = `http://localhost:4201/auth/login?token=${token}&source=auth&redirect_to=pages/quiz/${quizId}/edit`;
     window.open(url, '_blank');
   }
 
@@ -591,10 +592,10 @@ export class TestScheduleMenuAddComponent implements OnInit {
     this.subscription.tenant_products =
       this
         .tenantService
-        .getTenantProducts(this.profile.tenant_uuid)
+        .getSokratesTenantProducts(this.profile.tenant_uuid)
         .subscribe(res => {
           if (res.status) {
-            this.tenantProducts = res.data;
+            this.tenantProducts = res.result.data;
           } else {
             this.error = res.message;
             this.toastr.danger(this.error, code.error.error);
