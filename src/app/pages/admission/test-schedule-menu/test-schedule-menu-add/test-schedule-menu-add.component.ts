@@ -56,6 +56,12 @@ export class TestScheduleMenuAddComponent implements OnInit {
   scheduleForm: FormGroup;
 
   tenantProducts = null;
+  profile = null;
+
+  subscription = {
+    me: null,
+    tenant_products: null,
+  };
 
   newQuizId = [];
 
@@ -533,13 +539,61 @@ export class TestScheduleMenuAddComponent implements OnInit {
   }
 
   async redirectToLMSTeacher(quizId): Promise<void> {
-    const lmsTeacherProduct = this.tenantProducts.find((product: any) => +product.product_id === 8);
+    const lmsTeacherProduct = this.tenantProducts.find((product: any) => product.code === 'lms_admission');
     const token = await this.authService.getToken().toPromise();
 
-    // console.log('lmsTeacherProduct', lmsTeacherProduct);
+    // console.log('lmsTeacherProduct', lmsTeacherProduct);;
     // console.log('token', token);
 
     const url = `${lmsTeacherProduct.url}/auth/login?token=${token}&source=auth&redirect_to=pages/quiz/${quizId}/edit`;
+    // const url = `http://localhost:4201/auth/login?token=${token}&source=auth&redirect_to=pages/quiz/${quizId}/edit`;
     window.open(url, '_blank');
   }
+
+  me(): void {
+    if (this.subscription.me) {
+      this.subscription.me.unsubscribe();
+    }
+
+    this.subscription.me =
+      this
+        .authService
+        .check()
+        .subscribe(res => {
+          if (res.status) {
+            this.profile = res.data;
+            this.getTenantProductList();
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.ref.detectChanges();
+        });
+  }
+
+
+    getTenantProductList(): void {
+    if (this.subscription.tenant_products) {
+      this.subscription.tenant_products.unsubscribe();
+    }
+
+    this.subscription.tenant_products =
+      this
+        .tenantService
+        .getSokratesTenantProducts(this.profile.tenant_uuid)
+        .subscribe(res => {
+          if (res.status) {
+            this.tenantProducts = res.result.data;
+          } else {
+            this.error = res.message;
+            this.toastr.danger(this.error, code.error.error);
+          }
+
+          this.ref.detectChanges();
+        }, err => {
+          this.error = code.error.internal_server_error;
+          this.toastr.danger(this.error, code.error.error);
+          this.ref.detectChanges();
+        });
+  }
+
 }
