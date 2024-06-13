@@ -17,6 +17,7 @@ import {
 import {AuthService} from '../../../../@core/api/auth.service';
 import swal from 'sweetalert2';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import {TenantService} from '../../../../@core/api/tenant.service';
 
 @Component({
   selector: 'skr-test-schedule-menu-list',
@@ -41,6 +42,7 @@ export class TestScheduleMenuListComponent implements OnInit {
   error = {
     academic_year : 'Please Select Academic Year',
     page: 'No Test Schedule and Period Found',
+    tenantProduct: 'No Tenant Product Found',
   };
 
   loading = {
@@ -83,6 +85,14 @@ export class TestScheduleMenuListComponent implements OnInit {
 
   totalItems = 0;
 
+  subscription = {
+    me: null,
+    tenant_products: null,
+  };
+
+  profile = null;
+  tenantProducts = [];
+
   constructor(
     private ref: ChangeDetectorRef,
     private admissionService: AdmissionService,
@@ -91,10 +101,57 @@ export class TestScheduleMenuListComponent implements OnInit {
     private router: Router,
     private route: ActivatedRoute,
     public authService: AuthService,
+    private tenantService: TenantService,
   ) {}
 
   ngOnInit(): void {
     this.initParamForm();
+    this.me();
+  }
+
+  me(): void {
+    if (this.subscription.me) {
+      this.subscription.me.unsubscribe();
+    }
+
+    this.subscription.me =
+      this
+        .authService
+        .check()
+        .subscribe(res => {
+          if (res.status) {
+            this.profile = res.data;
+            this.getTenantProductList();
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.ref.detectChanges();
+        });
+  }
+
+  getTenantProductList(): void {
+    if (this.subscription.tenant_products) {
+      this.subscription.tenant_products.unsubscribe();
+    }
+
+    this.subscription.tenant_products =
+      this
+        .tenantService
+        .getSokratesTenantProducts(this.profile.tenant_uuid)
+        .subscribe(res => {
+          if (res.status) {
+            this.tenantProducts = res.result.data;
+          } else {
+            this.error = res.message;
+            this.toastr.danger(this.error, code.error.error);
+          }
+
+          this.ref.detectChanges();
+        }, err => {
+          this.error.tenantProduct = code.error.internal_server_error;
+          this.toastr.danger(this.error, code.error.error);
+          this.ref.detectChanges();
+        });
   }
 
   initParamForm(): void {
@@ -382,6 +439,15 @@ export class TestScheduleMenuListComponent implements OnInit {
 
   onExportExcel(): void {
 
+  }
+
+  async onClickMonitorQuiz(quizId) {
+    const lmsTeacherProduct = this.tenantProducts.find((product: any) => product.code === 'lms_admission');
+    const token = await this.authService.getToken().toPromise();
+
+    const url = `${lmsTeacherProduct.url}/auth/login?token=${token}&source=auth&redirect_to=pages/quiz/${quizId}/monitoring`;
+    // const url = `http://localhost:50514/auth/login?token=${token}&source=auth`;
+    window.open(url, '_blank');
   }
 
 }
