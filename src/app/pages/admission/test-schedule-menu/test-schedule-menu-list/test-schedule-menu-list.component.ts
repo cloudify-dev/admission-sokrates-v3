@@ -13,6 +13,7 @@ import {
   PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_EDIT, PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_EXPORT_EXCEL,
   PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_REMOVE, PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_SEND_EMAIL,
   PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_VIEW,
+  PERMISSION_QUIZ_LMS_TEACHER,
 } from '../../../../@core/data/permissions';
 import {AuthService} from '../../../../@core/api/auth.service';
 import swal from 'sweetalert2';
@@ -42,7 +43,7 @@ export class TestScheduleMenuListComponent implements OnInit {
   error = {
     academic_year : 'Please Select Academic Year',
     page: 'No Test Schedule and Period Found',
-    tenantProduct: 'No Tenant Product Found',
+    tenantProduct: 'Error',
   };
 
   loading = {
@@ -68,6 +69,7 @@ export class TestScheduleMenuListComponent implements OnInit {
     view: PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_VIEW,
     export_excel: PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_EXPORT_EXCEL,
     send_email: PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_SEND_EMAIL,
+    quiz: PERMISSION_QUIZ_LMS_TEACHER,
   };
 
   row = null;
@@ -86,12 +88,12 @@ export class TestScheduleMenuListComponent implements OnInit {
   totalItems = 0;
 
   subscription = {
-    me: null,
     tenant_products: null,
+    me: null,
   };
 
+  tenantProducts = null;
   profile = null;
-  tenantProducts = [];
 
   constructor(
     private ref: ChangeDetectorRef,
@@ -234,7 +236,7 @@ export class TestScheduleMenuListComponent implements OnInit {
     }
 
     // current page number is determined by last call to setPage
-    this.pageParam.fromPageInfo(pageInfo);
+    this.pageParam.fromPageInfo(pageInfo, true);
 
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
