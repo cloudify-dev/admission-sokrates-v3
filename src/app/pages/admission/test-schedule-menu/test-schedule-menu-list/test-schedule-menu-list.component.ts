@@ -139,19 +139,19 @@ export class TestScheduleMenuListComponent implements OnInit {
     this.subscription.tenant_products =
       this
         .tenantService
-        .getTenantProducts(this.profile.tenant_uuid)
+        .getSokratesTenantProducts(this.profile.tenant_uuid)
         .subscribe(res => {
           if (res.status) {
-            this.tenantProducts = res.data;
+            this.tenantProducts = res.result.data;
           } else {
-            this.error.tenantProduct = res.message;
+            this.error = res.message;
             this.toastr.danger(this.error, code.error.error);
           }
 
           this.ref.detectChanges();
         }, err => {
           this.error.tenantProduct = code.error.internal_server_error;
-          this.toastr.danger(this.error.tenantProduct, code.error.error);
+          this.toastr.danger(this.error, code.error.error);
           this.ref.detectChanges();
         });
   }
@@ -444,7 +444,7 @@ export class TestScheduleMenuListComponent implements OnInit {
   }
 
   async onClickMonitorQuiz(quizId) {
-    const lmsTeacherProduct = this.tenantProducts.find((product: any) => +product.product_id === 8);
+    const lmsTeacherProduct = this.tenantProducts.find((product: any) => product.code === 'lms_admission');
     const token = await this.authService.getToken().toPromise();
 
     const url = `${lmsTeacherProduct.url}/auth/login?token=${token}&source=auth&redirect_to=pages/quiz/${quizId}/monitoring`;
