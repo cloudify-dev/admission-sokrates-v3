@@ -698,25 +698,52 @@ export class LoginComponent implements OnInit, OnDestroy {
       .subscribe(
         async (res) => {
           if (res.status) {
+            const registeredUsers = res.data.registered_users;
+            let htmlContent = '';
+            if (registeredUsers.length > 1) {
+              const users = registeredUsers;
+              htmlContent += '<table style="width: 100%;text-align: left;">';
+              users.forEach((user: any) => {
+                htmlContent += '<tr><td>Name</td><td>:<b> ' +
+              user.name +
+              ' </b></td></tr>' +
+              '<tr><td>Username</td><td>:<b> ' +
+              user.username +
+              ' </b></td></tr>' +
+              '<tr><td>Email</td><td>:<b> ' +
+              user.email +
+              ' </b></td></tr>' +
+              '<tr><td colspan="2">&nbsp;</td></tr>';
+              });
+
+              htmlContent += '</table>';
+
+              htmlContent += '<br>' +
+              '<br>' +
+              '<p>Please keep your Email or Form Number for login into registration temporary account</p>' +
+              '<p class="font-weight-bold"><i>Harap menyimpan Email atau Nomor Formulir untuk masuk ke akun pendaftaran sementara</i></p>';
+            } else {
+              htmlContent = '<table style="width: 100%;text-align: left;">' +
+              '<tr><td>Username</td><td>:<b> ' +
+              res.data.username +
+              ' </b></td></tr>' +
+              '<tr><td>Phone number</td><td>:<b> ' +
+              res.data.phone_number +
+              ' </b></td></tr>' +
+              '<tr><td>Email</td><td>:<b> ' +
+              res.data.email +
+              ' </b></td></tr>' +
+              '</table>' +
+              '<br>' +
+              '<br>' +
+              '<p>Please keep your Email or Form Number for login into registration temporary account</p>' +
+              '<p class="font-weight-bold"><i>Harap menyimpan Email atau Nomor Formulir untuk masuk ke akun pendaftaran sementara</i></p>';
+            }
             swal
               .fire({
                 title: 'Success',
                 html:
-                  '<table style="width: 100%;text-align: left;">' +
-                  '<tr><td>Username</td><td>:<b> ' +
-                  res.data.username +
-                  ' </b></td></tr>' +
-                  '<tr><td>Phone number</td><td>:<b> ' +
-                  res.data.phone_number +
-                  ' </b></td></tr>' +
-                  '<tr><td>Email</td><td>:<b> ' +
-                  res.data.email +
-                  ' </b></td></tr>' +
-                  '</table>' +
-                  '<br>' +
-                  '<br>' +
-                  '<p>Please keep your Email or Form Number for login into registration temporary account</p>' +
-                  '<p class="font-weight-bold"><i>Harap menyimpan Email atau Nomor Formulir untuk masuk ke akun pendaftaran sementara</i></p>',
+                htmlContent,
                 icon: 'success',
                 confirmButtonColor: '#3085d6',
                 allowOutsideClick: false,
