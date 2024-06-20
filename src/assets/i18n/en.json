@@ -840,7 +840,6 @@
     "yes": "Yes",
     "cancel": "Cancel",
     "permission": "Permission",
-    "role": "Role",
     "you_wont_be_able_to_revert_this": "You won't be able to revert this!",
     "your_change_will_not_be_saved": "Your change will not be saved!",
     "data_duplicate": "Data Duplicate",
@@ -850,7 +849,8 @@
     "mandatory_select": "(Mandatory) *",
     "allow_generate_nis": "Allow Generate NIS",
     "understand": "I Understand",
-    "agree": "I Agree"
+    "agree": "I Agree",
+    "no_action": "No Action"
   },
   "other": {
     "menu_progress_report": {

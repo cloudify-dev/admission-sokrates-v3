@@ -815,7 +815,8 @@
     "mandatory_select": "(Wajib Dipilih) *",
     "allow_generate_nis": "Ijinkan Generate NIS",
     "understand": "Saya Mengerti",
-    "agree": "Saya Setuju"
+    "agree": "Saya Setuju",
+    "no_action": "Tidak Ada Opsi Tersedia"
   },
   "other": {
     "menu_progress_report": {
