@@ -233,13 +233,14 @@ export class TestAttendanceListComponent implements OnInit {
       this.subscriber.save.unsubscribe();
     }
 
+
     this.loading.save = true;
     this.subscriber.save =
       this
         .attendanceService
         .saveTestAttendance(
           this.paramForm.controls['criteria_id'].value, {
-          attendances: this.rows.filter(i => i.admission_test_attendance_id !== null),
+          attendances: this.rows,
         })
         .subscribe(res => {
           if (res.status) {
