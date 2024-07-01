@@ -346,7 +346,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.authService.login(data).subscribe(
       async (res) => {
         if (res.status) {
-          if (res.data.data.mfa && res.data.data.mfa !== 'none') {
+          if (res.data.data?.mfa && res.data.data?.mfa !== 'none') {
             this.mfa = res.data.data.mfa.toUpperCase();
             this.loading.mfa = false;
             this.modalRef = this.modal.open(this.modalTemplateVerifyMFA, {
@@ -832,7 +832,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.authService.verifyMFA(this.token, this.mfa, this.formLogin.value.username, this.formLogin.value.password).subscribe(
       (response: any) => {
         if (response.status) {
-          const user = response.data.user;
+          const user = response.data.data.user;
           if (this.hostname.tenant_uuid !== user.tenant_uuid) {
             this.pageLogin.message = 'User Not Authorized !';
             this.formLogin.markAsUntouched();
@@ -840,7 +840,7 @@ export class LoginComponent implements OnInit, OnDestroy {
             this.popUpMessage = user.blocked ? 'Account is Blocked' : 'Candidate Registration is Canceled';
             this.accountBlockedPopUp();
           } else {
-            this.getTenantProducts(response.data);
+            this.getTenantProducts(response.data.data);
           }
         } else {
           this.loading.mfa = false;
