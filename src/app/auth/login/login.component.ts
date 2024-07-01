@@ -346,7 +346,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.authService.login(data).subscribe(
       async (res) => {
         if (res.status) {
-          if (res.data.data?.mfa && res.data.data?.mfa !== 'none') {
+          if (res.data?.data?.mfa && res.data?.data?.mfa !== 'none') {
             this.mfa = res.data.data.mfa.toUpperCase();
             this.loading.mfa = false;
             this.modalRef = this.modal.open(this.modalTemplateVerifyMFA, {
