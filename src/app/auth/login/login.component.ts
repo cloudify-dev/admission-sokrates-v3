@@ -832,7 +832,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.authService.verifyMFA(this.token, this.mfa, this.formLogin.value.username, this.formLogin.value.password).subscribe(
       (response: any) => {
         if (response.status) {
-          const user = response.data.data.user;
+          const user = response.result.data.user;
           if (this.hostname.tenant_uuid !== user.tenant_uuid) {
             this.pageLogin.message = 'User Not Authorized !';
             this.formLogin.markAsUntouched();
