@@ -840,7 +840,7 @@ export class LoginComponent implements OnInit, OnDestroy {
             this.popUpMessage = user.blocked ? 'Account is Blocked' : 'Candidate Registration is Canceled';
             this.accountBlockedPopUp();
           } else {
-            this.getTenantProducts(response.data.data);
+            this.getTenantProducts(response.result.data);
           }
         } else {
           this.loading.mfa = false;
