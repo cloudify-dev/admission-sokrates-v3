@@ -841,6 +841,8 @@ export class LoginComponent implements OnInit, OnDestroy {
             this.accountBlockedPopUp();
           } else {
             this.getTenantProducts(response.result.data);
+            this.loading.mfa = false;
+            this.modal.dismissAll();
           }
         } else {
           this.loading.mfa = false;
