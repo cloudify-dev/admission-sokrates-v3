@@ -23,8 +23,8 @@ import {TranslateModule} from '@ngx-translate/core';
 import {SweetAlert2Module} from '@sweetalert2/ngx-sweetalert2';
 import { BatchAddComponent } from './batch/batch-add/batch-add.component';
 import {AcademicYearModule} from '../../@theme/components/select-options/academic-year/academic-year.module';
-import {AcademicYearCurrentModule,} from '../../@theme/components/select-options/academic-year-current/academic-year-current.module';
-import {SchoolLevelAndLocationFilteredModule,} from '../../@theme/components/select-options/school-level-and-location-filtered/school-level-and-location-filtered.module';
+import {AcademicYearCurrentModule} from '../../@theme/components/select-options/academic-year-current/academic-year-current.module';
+import {SchoolLevelAndLocationFilteredModule} from '../../@theme/components/select-options/school-level-and-location-filtered/school-level-and-location-filtered.module';
 import {NgSelectModule} from '@ng-select/ng-select';
 import {
   CKEditorModule,
@@ -43,9 +43,9 @@ import { FinalPaymentComponent } from './candidate/candidate-list/final-payment/
 import { CompletedComponent } from './candidate/candidate-list/completed/completed.component';
 import { CanceledComponent } from './candidate/candidate-list/canceled/canceled.component';
 import {DirectiveModule} from '../../@core/directives/directive.module';
-import { CandidateAddInternalComponent ,} from './candidate/candidate-add/candidate-add-internal/candidate-add-internal.component';
+import { CandidateAddInternalComponent} from './candidate/candidate-add/candidate-add-internal/candidate-add-internal.component';
 import {SchoolLocationModule} from '../../@theme/components/select-options/school-location/school-location.module';
-import { CandidateAddExternalComponent ,} from './candidate/candidate-add/candidate-add-external/candidate-add-external.component';
+import { CandidateAddExternalComponent} from './candidate/candidate-add/candidate-add-external/candidate-add-external.component';
 import {AlertIntroduceSokratesNextModule,
 } from '../../@core/components/alert-introduce-sokrates-next/alert-introduce-sokrates-next.module';
 import {
@@ -96,8 +96,8 @@ import { AdmissionReportListComponent } from './admission-report/admission-repor
 import {NgApexchartsModule} from 'ng-apexcharts';
 import {DropzoneModule} from 'ngx-dropzone-wrapper';
 import {NbDateFnsDateModule} from '@nebular/date-fns';
-import {SchoolLevelRelationModule,} from '../../@theme/components/select-options/school-level-relation/school-level-relation.module';
-import {YearLevelFilteredModule,} from '../../@theme/components/select-options/year-level-filtered/year-level-filtered.module';
+import {SchoolLevelRelationModule} from '../../@theme/components/select-options/school-level-relation/school-level-relation.module';
+import {YearLevelFilteredModule} from '../../@theme/components/select-options/year-level-filtered/year-level-filtered.module';
 import {YearLevelModule} from '../../@theme/components/select-options/year-level/year-level.module';
 import {SelectBatchModule} from '../../@core/components/select-batch/select-batch.module';
 import {SelectCriteriaModule} from '../../@core/components/select-criteria/select-criteria.module';
@@ -112,7 +112,7 @@ import {AdmissionService} from '../../@core/api/admission.service';
 import {AttendanceService} from '../../@core/api/attendance.service';
 import { AdmissionFeeTransactionComponent } from './admission-fee-transaction/admission-fee-transaction.component';
 import {
-  AdmissionFeeTransactionListComponent,} from './admission-fee-transaction/admission-fee-transaction-list/admission-fee-transaction-list.component';
+  AdmissionFeeTransactionListComponent} from './admission-fee-transaction/admission-fee-transaction-list/admission-fee-transaction-list.component';
 import {
     AdmissionCandidateExportExcelModule,
 } from '../../@core/components/admission-candidate-export-excel/admission-candidate-export-excel.module';
@@ -161,12 +161,8 @@ import {
 } from '../../@theme/components/select-options/select-subdistrict/select-subdistrict.module';
 import { SelectVillageModule } from '../../@theme/components/select-options/select-village/select-village.module';
 import { SelectYearLevelBatchQuotaAuthlessModule } from '../../@core/components/select-year-level-batch-quota-authless/select-year-level-batch-quota-authless.module';
-import {
-  SelectMasterDiscountModule,
-} from '../../@core/components/select-master-discount/select-master-discount.module';
-import {
-  AdmissionCandidateDiscountApprovalModule,
-} from '../../@core/components/admission-candidate-discount-approval/admission-candidate-discount-approval.module';
+import { SelectMasterDiscountModule } from '../../@core/components/select-master-discount/select-master-discount.module';
+import { AdmissionCandidateDiscountApprovalModule } from '../../@core/components/admission-candidate-discount-approval/admission-candidate-discount-approval.module';
 import { MasterDiscountListComponent } from './master-discount/master-discount-list/master-discount-list.component';
 import { MasterDiscountComponent } from './master-discount/master-discount.component';
 
@@ -305,13 +301,6 @@ LOAD_WASM().subscribe();
     SelectYearLevelBatchQuotaAuthlessModule,
     SelectMasterDiscountModule,
     AdmissionCandidateDiscountApprovalModule,
-  ],
-  providers: [
-    FileService,
-    CkeditorService,
-    AdmissionService,
-    AttendanceService,
-    PaymentCategoryService,
   ],
 })
 export class AdmissionModule { }
