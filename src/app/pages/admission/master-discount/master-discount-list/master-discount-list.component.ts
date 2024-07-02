@@ -287,7 +287,7 @@ export class MasterDiscountListComponent implements OnInit {
     this.loading.delete[discountId] = true;
     this.subscription.delete = this.financeService
       .admissionMasterDiscountDelete(
-        discountId
+        discountId,
       ).subscribe(
         (res) => {
           if (res.status) {
