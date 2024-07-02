@@ -619,6 +619,7 @@
       "agreement": "Persetujuan",
       "admission": "Admisi",
       "batch": "Gelombang",
+      "master_discount": "Master Diskon",
       "test_criteria": "Kriteria Tes",
       "test_schedule": "Jadwal Tes",
       "test_attendance": "Kehadiran Tes",
@@ -3221,6 +3222,26 @@
       "admission_report": {
         "no_data": "Tidak Ada Data",
         "academic_year_validation": "Silakan Pilih Tahun Ajaran"
+      },
+      "master_discount": {
+        "discount_name": "Nama Diskon",
+        "discount_type": "Tipe Diskon",
+        "discount_value": "Nilai Diskon",
+        "nominal": "Nominal",
+        "percentage": "Persentase",
+        "list": {
+          "add_master_discount": "Tambah Diskon",
+          "search": "Cari",
+          "confirmation_delete": "Apakah anda yakin ingin menghapus data ini?"
+        },
+        "add": {
+          "add": "Tambah Master Diskon",
+          "discount_name_required": "Nama Diskon diperlukan",
+          "discount_type_required": "Tipe Diskon diperlukan",
+          "discount_value_required": "Nilai Diskon diperlukan",
+          "discount_value_max": "Nilai Diskon Maksimal 100%",
+          "discount_value_pattern": "Nilai Diskon harus Berbentuk Angka"
+        }
       }
     },
     "introduce_sokrates_next": {

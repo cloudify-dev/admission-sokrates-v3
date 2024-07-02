@@ -1,6 +1,5 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-
 import { NbDateFnsDateModule } from '@nebular/date-fns';
 import {
   NbAlertModule,
@@ -60,6 +59,7 @@ import { SelectProvinceModule } from '../../../@theme/components/select-options/
 import { SelectRegencyModule } from '../../../@theme/components/select-options/select-regency/select-regency.module';
 import { SelectSubdistrictModule } from '../../../@theme/components/select-options/select-subdistrict/select-subdistrict.module';
 import { SelectVillageModule } from '../../../@theme/components/select-options/select-village/select-village.module';
+import {SelectMasterDiscountModule} from '../../../@core/components/select-master-discount/select-master-discount.module';
 
 @NgModule({
   declarations: [
@@ -121,6 +121,7 @@ import { SelectVillageModule } from '../../../@theme/components/select-options/s
     SelectRegencyModule,
     SelectSubdistrictModule,
     SelectVillageModule,
+    SelectMasterDiscountModule,
   ],
   providers: [FileService, CkeditorService, AdmissionService, StoreNewService],
 })
