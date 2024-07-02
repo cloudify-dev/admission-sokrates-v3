@@ -1,0 +1,90 @@
+<ng-template #modalDiscount let-c="close" let-d="dismiss">
+  <div [nbSpinner]="loading.discountIds" class="modal-content">
+    <div class="modal-header">
+      <h5 class="modal-title">
+        {{ 'other.menu_admission.candidate.list.registration_payment.payment_detail' | translate }} AKLSDJAKLS
+      </h5>
+      <button (click)="closeModal()" aria-label="Close" class="close" type="button">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <ng-container>
+        <!--      FEE RELATION-->
+        <ng-container *ngIf="!this.loading.discountIds">
+          <div class="row">
+            <div class="col-md-12">
+              <label class="label font-weight-bold"
+                >{{ 'other.menu_admission.candidate.list.final_payment.final_admission_fee' | translate }} Discount Yang
+                di Apply</label
+              >
+              <div class="table-responsive">
+                <table class="table table-bordered">
+                  <thead class="thead-dark text-center">
+                    <tr>
+                      <th>{{ 'other.menu_admission.candidate.list.completed.name_of_payment' | translate }}</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody class="text-center">
+                    <tr *ngFor="let item of candidateDiscounts.discount_id">
+                      <td>
+                        {{ item.discount_name }}
+                      </td>
+                      <td>
+                        <div class="text-center" *ngIf="item.approved !== null">
+                          <span *ngIf="item.approved === false" class="text-danger font-weight-bold">
+                            REJECTED
+                          </span>
+                          <span *ngIf="item.approved === true" class="text-success font-weight-bold">
+                            ACCEPTED
+                          </span>
+                        </div>
+                      </td>
+                      <td>
+                        <div class="text-center" *ngIf="item.approved === null">
+                          <button
+                            (click)="confirmDiscount(true, item)"
+                            class="mr-2"
+                            nbButton
+                            size="small"
+                            status="success"
+                          >
+                            {{ 'other.menu_admission.candidate.list.registration_payment.accept' | translate }}
+                          </button>
+                          <button (click)="confirmDiscount(false, item)" nbButton size="small" status="danger">
+                            {{ 'other.menu_admission.candidate.list.registration_payment.reject' | translate }}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+        <!--      FINAL PAYMENT-->
+        <div class="row" *ngIf="discountProof && !this.loading.discountIds">
+          <div class="col-md-12 align-items-center">
+            <div class="text-center">
+              <img
+                class="media-object"
+                [src]="discountProof"
+                style="object-fit: cover; width: 90%; object-position: center"
+              />
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+    <div class="modal-footer">
+      <div class="row">
+        <div class="col-md-12">
+          <button (click)="closeModal()" nbButton status="danger">{{ 'main.close' | translate }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>

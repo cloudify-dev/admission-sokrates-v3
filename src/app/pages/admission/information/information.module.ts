@@ -1,6 +1,5 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-
 import { NbDateFnsDateModule } from '@nebular/date-fns';
 import {
   NbAlertModule,
@@ -60,8 +59,10 @@ import { SelectProvinceModule } from '../../../@theme/components/select-options/
 import { SelectRegencyModule } from '../../../@theme/components/select-options/select-regency/select-regency.module';
 import { SelectSubdistrictModule } from '../../../@theme/components/select-options/select-subdistrict/select-subdistrict.module';
 import { SelectVillageModule } from '../../../@theme/components/select-options/select-village/select-village.module';
+import {SelectAdmissionPaymentMethodsModule} from '../../../@core/components/select-admission-payment-methods/select-admission-payment-methods.module';
+import {SelectMasterDiscountModule} from '../../../@core/components/select-master-discount/select-master-discount.module';
 
-@NgModule({
+@NgModule({SelectAdmissionPaymentMethodsModule
   declarations: [
     InformationComponent,
     InformationProfileComponent,
@@ -85,8 +86,8 @@ import { SelectVillageModule } from '../../../@theme/components/select-options/s
     CommonModule,
     InformationRoutingModule,
     NbDateFnsDateModule.forChild({
-      parseOptions: { useAdditionalWeekYearTokens: true, useAdditionalDayOfYearTokens: true },
       formatOptions: { useAdditionalWeekYearTokens: true, useAdditionalDayOfYearTokens: true },
+      parseOptions: { useAdditionalWeekYearTokens: true, useAdditionalDayOfYearTokens: true },
     }),
     AlertIntroduceSokratesNextModule,
     NbTabsetModule,
@@ -116,8 +117,8 @@ import { SelectVillageModule } from '../../../@theme/components/select-options/s
     NgxDatatableModule,
     QrCodeModule,
     NbLayoutModule,
-    SelectAdmissionPaymentMethodsModule,
-    SelectProvinceModule,
+    SelectAdmissionPaymentMethodsModule,SelectMasterDiscountModule,
+  SelectProvinceModule,
     SelectRegencyModule,
     SelectSubdistrictModule,
     SelectVillageModule,

@@ -10,6 +10,8 @@ import {
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import * as moment from 'moment';
 import { NbToastrService } from '@nebular/theme';
+import swal from 'sweetalert2';
+import {TranslateService} from '@ngx-translate/core';
 import { AcademicService } from '../../../../../../../@core/api/academic.service';
 import { code } from '../../../../../../../@core/data/code';
 import { AuthService } from '../../../../../../../@core/api/auth.service';
@@ -17,7 +19,9 @@ import { PERMISSION_ADMISSION_REGISTRATION_SIBLING } from '../../../../../../../
 import { AdmissionService } from '../../../../../../../@core/api/admission.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LocalStorageService } from '../../../../../../../@core/utils/local-storage.service';
-import swal from 'sweetalert2';
+import {loopingCompressImage, pureImageFileTypes, validateFiles} from '../../../../../../../@core/data/file';
+import {FileService} from '../../../../../../../@core/api/file.service';
+
 
 @Component({
   selector: 'skr-student-profile-form',
@@ -77,6 +81,7 @@ export class StudentProfileFormComponent implements OnInit {
 
   loading = {
     submit: false,
+    upload: false,
   };
 
   subscription = {
@@ -96,6 +101,16 @@ export class StudentProfileFormComponent implements OnInit {
   profile = null;
   delayTime = 0;
 
+
+  maximumFileSize = 5000000;
+  allowedFileTypes = [
+    ...pureImageFileTypes,
+  ];
+
+  files = [];
+
+  heading = null;
+
   constructor(
     private academicService: AcademicService,
     private toastr: NbToastrService,
@@ -104,10 +119,18 @@ export class StudentProfileFormComponent implements OnInit {
     private route: ActivatedRoute,
     private localStorageService: LocalStorageService,
     private admissionService: AdmissionService,
+    private fileService: FileService,
+    private translateService: TranslateService,
     public authService: AuthService,
   ) {}
 
   ngOnInit(): void {
+    this.heading = 'Discount Proof';
+    this.localStorageService.getItem(this.localStorageName)
+      .subscribe(item => {
+        this.candidateId = item;
+        this.candidateMe();
+      });
     this.enableSiblingForm = this.authService.userPermission[PERMISSION_ADMISSION_REGISTRATION_SIBLING];
     this.initStudentForm();
     this.initParamForm();
@@ -216,6 +239,8 @@ export class StudentProfileFormComponent implements OnInit {
       urban_village: new FormControl(student ? student.urban_village : null),
       sub_district: new FormControl(student ? student.sub_district : null),
       postal_code: new FormControl(student ? student.postal_code : null),
+      'discount_proof': new FormControl(student ? student.discount_proof : null),
+      'discount_id': new FormControl(student ? student.discount_id : []),
 
       date_of_birth_label: new FormControl(
         student ? moment(new Date(student.date_of_birth)).format('MMM, DD YYYY') : null,
@@ -257,6 +282,15 @@ export class StudentProfileFormComponent implements OnInit {
       .at(index)
       .get('enroll_year_level_id')
       .setValue(item ? item.year_level_id : null);
+  }
+
+  onChangeDiscountId(index, item): void {
+    this.onGetStudent().at(index).get('discount_id').markAsTouched();
+    this.onGetStudent().at(index).get('discount_id').setValue(item ? item.map(i => i.discount_id) : []);
+
+    if (!item) {
+      this.files.splice(index, 1);
+    }
   }
 
   onChangeBatch(item: any, index: number): void {
@@ -340,6 +374,39 @@ export class StudentProfileFormComponent implements OnInit {
     }
   }
 
+  async onFileChange(fileIndex, item) {
+    let items = [...item.target.files] as Array<File>;
+
+    const file = item.target.files[0];
+
+    if (items.length <= 0) {
+      return;
+    }
+
+    // Validate File
+    if (!await validateFiles(items, this.allowedFileTypes, this.maximumFileSize)) {
+      items = null;
+      return;
+    }
+
+    const attachment = {
+      name: file.name,
+      type: file.type,
+      size: file.size,
+      url: null,
+      file: file,
+    };
+
+    const reader = new FileReader();
+    reader.onload = (event: any) => {
+      attachment.url = event.target.result;
+    };
+
+    reader.readAsDataURL(file);
+    // this.files[fileIndex] = attachment;
+    this.onGetStudent().at(fileIndex).get('discount_proof').setValue(attachment);
+  }
+
   onClickNext(): void {
     this.onNext.emit(this.studentForm.value);
   }
@@ -348,7 +415,23 @@ export class StudentProfileFormComponent implements OnInit {
     this.onPrev.emit(null);
   }
 
-  onSubmit(): void {
+  async onSubmit(): Promise<void> {
+
+
+    this.loading.upload = true;
+
+    for (const index of Object.keys(this.onGetStudent().value)) {
+      if (this.onGetStudent().at(+index).get('discount_proof').value !== null) {
+        const temp = [];
+        temp.push(this.onGetStudent().at(+index).get('discount_proof').value);
+        const s3path = await loopingCompressImage(temp, this.fileService, this.toastr, this.heading, 'discount-proof');
+        // @ts-ignore
+        this.onGetStudent().at(+index).get('discount_proof').setValue(s3path[0].image_path);
+      }
+    }
+
+    this.loading.upload = false;
+
     this.registrationForm.get('student_profile').setValue(this.studentForm.value);
 
     if (this.subscription.submit) {
