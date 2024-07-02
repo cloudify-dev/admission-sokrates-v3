@@ -8,7 +8,6 @@ import {
 import {AdmissionService} from '../../api/admission.service';
 import { AdmissionCandidateDiscountApprovalComponent } from './admission-candidate-discount-approval.component';
 
-
 @NgModule({
   declarations: [
     AdmissionCandidateDiscountApprovalComponent,

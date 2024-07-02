@@ -6,7 +6,6 @@ import {FormsModule} from '@angular/forms';
 import {SelectMasterDiscountComponent} from './select-master-discount.component';
 import {FinanceService} from '../../api/finance.service';
 
-
 @NgModule({
   declarations: [
     SelectMasterDiscountComponent,
