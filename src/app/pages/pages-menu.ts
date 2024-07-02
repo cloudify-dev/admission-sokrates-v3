@@ -79,6 +79,13 @@ export const MENU_ITEMS: MenuItem[] = [
     task: 'ADMISSION_CANDIDATE_REPORT_VIEW',
     icon: 'file-text-outline',
   },
+  {
+    title: 'Master Discount',
+    link: '/pages/admission/master-discount',
+    key: 'admission.master_discount',
+    // task: 'ADMISSION_CANDIDATE_REPORT_VIEW',
+    icon: 'percent-outline',
+  },
   // {
   //   title: 'Admission',
   //   icon: 'person-add-outline',

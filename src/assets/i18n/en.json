@@ -585,7 +585,6 @@
       "school_fee_report": "School Fee Report",
       "school_fee_report_by_range": "School Fee Report By Range"
     },
-
     "school_fee_transaction": {
       "export_excel": "Export To Excel",
       "update_payments_multiple": "Update Payments Multiple",
@@ -648,6 +647,7 @@
       "agreement": "Agreement",
       "admission": "Admission",
       "batch": "Batch",
+      "master_discount": "Master Discount",
       "test_criteria": "Test Criteria",
       "test_schedule": "Test Schedule",
       "test_attendance": "Test Attendance",
@@ -3258,6 +3258,26 @@
       "admission_report": {
         "no_data": "No Data",
         "academic_year_validation": "Please Select Academic Year"
+      },
+      "master_discount": {
+        "discount_name": "Discount Name",
+        "discount_type": "Discount Type",
+        "discount_value": "Discount Value",
+        "nominal": "Nominal",
+        "percentage": "Percentage",
+        "list": {
+          "add_master_discount": "Add Discount",
+          "search": "Search",
+          "confirmation_delete": "Are you sure want to delete this data?"
+        },
+        "add": {
+          "add": "Add Master Discount",
+          "discount_name_required": "Discount Name is Required",
+          "discount_type_required": "Discount Type is Required",
+          "discount_value_required": "Discount Value is Required",
+          "discount_value_max": "Discount Value Maximum Value is 100%",
+          "discount_value_pattern": "Discount Value must be number(s)"
+        }
       }
     },
     "introduce_sokrates_next": {

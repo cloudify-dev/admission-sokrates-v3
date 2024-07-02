@@ -59,10 +59,9 @@ import { SelectProvinceModule } from '../../../@theme/components/select-options/
 import { SelectRegencyModule } from '../../../@theme/components/select-options/select-regency/select-regency.module';
 import { SelectSubdistrictModule } from '../../../@theme/components/select-options/select-subdistrict/select-subdistrict.module';
 import { SelectVillageModule } from '../../../@theme/components/select-options/select-village/select-village.module';
-import {SelectAdmissionPaymentMethodsModule} from '../../../@core/components/select-admission-payment-methods/select-admission-payment-methods.module';
 import {SelectMasterDiscountModule} from '../../../@core/components/select-master-discount/select-master-discount.module';
 
-@NgModule({SelectAdmissionPaymentMethodsModule
+@NgModule({
   declarations: [
     InformationComponent,
     InformationProfileComponent,
@@ -117,7 +116,8 @@ import {SelectMasterDiscountModule} from '../../../@core/components/select-maste
     NgxDatatableModule,
     QrCodeModule,
     NbLayoutModule,
-    SelectAdmissionPaymentMethodsModule,SelectMasterDiscountModule,
+    SelectAdmissionPaymentMethodsModule,
+    SelectMasterDiscountModule,
   SelectProvinceModule,
     SelectRegencyModule,
     SelectSubdistrictModule,

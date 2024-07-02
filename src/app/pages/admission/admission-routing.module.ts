@@ -48,6 +48,8 @@ import {
 } from './information/information-profile/information-profile-achievement/information-profile-achievement-edit/information-profile-achievement-edit.component';
 import {InternalParentComponent} from './internal-parent/internal-parent.component';
 import { CandidateAddExternalRegisterPpdbComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb.component';
+import { MasterDiscountListComponent } from './master-discount/master-discount-list/master-discount-list.component';
+import { MasterDiscountComponent } from './master-discount/master-discount.component';
 
 const routes: Routes = [
   {
@@ -102,6 +104,28 @@ const routes: Routes = [
           breadcrumb: {
             label: 'other.menu_admission.batch.edit.edit_batch',
             info: 'edit-outline',
+          },
+        },
+      },
+    ],
+    data: {
+      breadcrumb: {
+        label: 'menu.admission.batch',
+        info: 'settings-outline',
+      },
+    },
+  },
+  {
+    path : 'master-discount',
+    component : MasterDiscountComponent,
+    children : [
+      {
+        path: '',
+        component: MasterDiscountListComponent,
+        data: {
+          breadcrumb: {
+            label: 'menu.admission.master_discount',
+            info: 'percent-outline',
           },
         },
       },

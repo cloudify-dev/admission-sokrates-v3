@@ -10,59 +10,93 @@ import { AgreementListComponent } from './agreement/agreement-list/agreement-lis
 import { BatchListComponent } from './batch/batch-list/batch-list.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import {
-    NbAlertModule,
-    NbButtonModule,
-    NbCardModule, NbCheckboxModule, NbContextMenuModule, NbDatepickerModule,
-    NbFormFieldModule,
-    NbIconModule,
-    NbInputModule, NbRadioModule,
-    NbSearchModule, NbSpinnerModule, NbStepperModule, NbTabsetModule, NbTimepickerModule, NbToggleModule,
+  NbAlertModule,
+  NbButtonModule,
+  NbCardModule, NbCheckboxModule, NbContextMenuModule, NbDatepickerModule,
+  NbFormFieldModule,
+  NbIconModule,
+  NbInputModule, NbRadioModule,
+  NbSearchModule, NbSpinnerModule, NbStepperModule, NbTabsetModule, NbTimepickerModule, NbToggleModule,
 } from '@nebular/theme';
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { TranslateModule } from '@ngx-translate/core';
 import { SweetAlert2Module } from '@sweetalert2/ngx-sweetalert2';
 import { BatchAddComponent } from './batch/batch-add/batch-add.component';
 import { AcademicYearModule } from '../../@theme/components/select-options/academic-year/academic-year.module';
-import { AcademicYearCurrentModule } from '../../@theme/components/select-options/academic-year-current/academic-year-current.module';
-import { SchoolLevelAndLocationFilteredModule } from '../../@theme/components/select-options/school-level-and-location-filtered/school-level-and-location-filtered.module';
+import {
+  AcademicYearCurrentModule,
+} from '../../@theme/components/select-options/academic-year-current/academic-year-current.module';
+import {
+  SchoolLevelAndLocationFilteredModule,
+} from '../../@theme/components/select-options/school-level-and-location-filtered/school-level-and-location-filtered.module';
 import { NgSelectModule } from '@ng-select/ng-select';
 import {
-    CKEditorModule,
+  CKEditorModule,
 } from '@ckeditor/ckeditor5-angular';
 import { BatchEditComponent } from './batch/batch-edit/batch-edit.component';
 import { CandidateComponent } from './candidate/candidate.component';
 import { CandidateListComponent } from './candidate/candidate-list/candidate-list.component';
 import { AllCandidateComponent } from './candidate/candidate-list/all-candidate/all-candidate.component';
 import { RegistrationComponent } from './candidate/candidate-list/registration/registration.component';
-import { RegistrationPaymentComponent } from './candidate/candidate-list/registration-payment/registration-payment.component';
+import {
+  RegistrationPaymentComponent,
+} from './candidate/candidate-list/registration-payment/registration-payment.component';
 import { TestScheduleComponent } from './candidate/candidate-list/test-schedule/test-schedule.component';
 import { TestResultComponent } from './candidate/candidate-list/test-result/test-result.component';
 import { FinalPaymentComponent } from './candidate/candidate-list/final-payment/final-payment.component';
 import { CompletedComponent } from './candidate/candidate-list/completed/completed.component';
 import { CanceledComponent } from './candidate/candidate-list/canceled/canceled.component';
 import { DirectiveModule } from '../../@core/directives/directive.module';
-import { CandidateAddInternalComponent } from './candidate/candidate-add/candidate-add-internal/candidate-add-internal.component';
+import {
+  CandidateAddInternalComponent,
+} from './candidate/candidate-add/candidate-add-internal/candidate-add-internal.component';
 import { SchoolLocationModule } from '../../@theme/components/select-options/school-location/school-location.module';
-import { CandidateAddExternalComponent } from './candidate/candidate-add/candidate-add-external/candidate-add-external.component';
-import { AlertIntroduceSokratesNextModule } from '../../@core/components/alert-introduce-sokrates-next/alert-introduce-sokrates-next.module';
-import { ParentProfileFormComponent } from './candidate/candidate-add/candidate-add-external/candidate-add-external-form-template/parent-profile-form/parent-profile-form.component';
-import { StudentProfileFormComponent } from './candidate/candidate-add/candidate-add-external/candidate-add-external-form-template/student-profile-form/student-profile-form.component';
-import { SiblingProfileFormComponent } from './candidate/candidate-add/candidate-add-external/candidate-add-external-form-template/sibling-profile-form/sibling-profile-form.component';
-import { FatherParentFormComponent } from './candidate/candidate-add/candidate-add-external/candidate-add-external-form-template/parent-profile-form/form-template/father-parent-form/father-parent-form.component';
-import { MotherParentFormComponent } from './candidate/candidate-add/candidate-add-external/candidate-add-external-form-template/parent-profile-form/form-template/mother-parent-form/mother-parent-form.component';
-import { GuardianParentFormComponent } from './candidate/candidate-add/candidate-add-external/candidate-add-external-form-template/parent-profile-form/form-template/guardian-parent-form/guardian-parent-form.component';
+import {
+  CandidateAddExternalComponent,
+} from './candidate/candidate-add/candidate-add-external/candidate-add-external.component';
+import {
+  AlertIntroduceSokratesNextModule,
+} from '../../@core/components/alert-introduce-sokrates-next/alert-introduce-sokrates-next.module';
+import {
+  ParentProfileFormComponent,
+} from './candidate/candidate-add/candidate-add-external/candidate-add-external-form-template/parent-profile-form/parent-profile-form.component';
+import {
+  StudentProfileFormComponent,
+} from './candidate/candidate-add/candidate-add-external/candidate-add-external-form-template/student-profile-form/student-profile-form.component';
+import {
+  SiblingProfileFormComponent,
+} from './candidate/candidate-add/candidate-add-external/candidate-add-external-form-template/sibling-profile-form/sibling-profile-form.component';
+import {
+  FatherParentFormComponent,
+} from './candidate/candidate-add/candidate-add-external/candidate-add-external-form-template/parent-profile-form/form-template/father-parent-form/father-parent-form.component';
+import {
+  MotherParentFormComponent,
+} from './candidate/candidate-add/candidate-add-external/candidate-add-external-form-template/parent-profile-form/form-template/mother-parent-form/mother-parent-form.component';
+import {
+  GuardianParentFormComponent,
+} from './candidate/candidate-add/candidate-add-external/candidate-add-external-form-template/parent-profile-form/form-template/guardian-parent-form/guardian-parent-form.component';
 import { TestCriteriaComponent } from './test-criteria/test-criteria.component';
 import { TestCriteriaListComponent } from './test-criteria/test-criteria-list/test-criteria-list.component';
 import { TestCriteriaAddComponent } from './test-criteria/test-criteria-add/test-criteria-add.component';
 import { TestCriteriaEditComponent } from './test-criteria/test-criteria-edit/test-criteria-edit.component';
-import { TestCriteriaAddFromExistingComponent } from './test-criteria/test-criteria-add-from-existing/test-criteria-add-from-existing.component';
+import {
+  TestCriteriaAddFromExistingComponent,
+} from './test-criteria/test-criteria-add-from-existing/test-criteria-add-from-existing.component';
 import { TestScheduleMenuComponent } from './test-schedule-menu/test-schedule-menu.component';
-import { TestScheduleMenuListComponent } from './test-schedule-menu/test-schedule-menu-list/test-schedule-menu-list.component';
-import { TestScheduleMenuAddComponent } from './test-schedule-menu/test-schedule-menu-add/test-schedule-menu-add.component';
-import { TestScheduleMenuEditComponent } from './test-schedule-menu/test-schedule-menu-edit/test-schedule-menu-edit.component';
+import {
+  TestScheduleMenuListComponent,
+} from './test-schedule-menu/test-schedule-menu-list/test-schedule-menu-list.component';
+import {
+  TestScheduleMenuAddComponent,
+} from './test-schedule-menu/test-schedule-menu-add/test-schedule-menu-add.component';
+import {
+  TestScheduleMenuEditComponent,
+} from './test-schedule-menu/test-schedule-menu-edit/test-schedule-menu-edit.component';
 import { TestAttendanceComponent } from './test-attendance/test-attendance.component';
 import { TestAttendanceListComponent } from './test-attendance/test-attendance-list/test-attendance-list.component';
-import { TestAttendanceQrcodeComponent } from './test-attendance/test-attendance-qrcode/test-attendance-qrcode.component';
+import {
+  TestAttendanceQrcodeComponent,
+} from './test-attendance/test-attendance-qrcode/test-attendance-qrcode.component';
 import { TestScoreComponent } from './test-score/test-score.component';
 import { TestScoreListComponent } from './test-score/test-score-list/test-score-list.component';
 import { TestScoreInputComponent } from './test-score/test-score-input/test-score-input.component';
@@ -71,8 +105,12 @@ import { AdmissionReportListComponent } from './admission-report/admission-repor
 import { NgApexchartsModule } from 'ng-apexcharts';
 import { DropzoneModule } from 'ngx-dropzone-wrapper';
 import { NbDateFnsDateModule } from '@nebular/date-fns';
-import { SchoolLevelRelationModule } from '../../@theme/components/select-options/school-level-relation/school-level-relation.module';
-import { YearLevelFilteredModule } from '../../@theme/components/select-options/year-level-filtered/year-level-filtered.module';
+import {
+  SchoolLevelRelationModule,
+} from '../../@theme/components/select-options/school-level-relation/school-level-relation.module';
+import {
+  YearLevelFilteredModule,
+} from '../../@theme/components/select-options/year-level-filtered/year-level-filtered.module';
 import { YearLevelModule } from '../../@theme/components/select-options/year-level/year-level.module';
 import { SelectBatchModule } from '../../@core/components/select-batch/select-batch.module';
 import { SelectCriteriaModule } from '../../@core/components/select-criteria/select-criteria.module';
@@ -86,12 +124,14 @@ import { CkeditorService } from '../../@core/utils/ckeditor.service';
 import { AdmissionService } from '../../@core/api/admission.service';
 import { AttendanceService } from '../../@core/api/attendance.service';
 import { AdmissionFeeTransactionComponent } from './admission-fee-transaction/admission-fee-transaction.component';
-import { AdmissionFeeTransactionListComponent } from './admission-fee-transaction/admission-fee-transaction-list/admission-fee-transaction-list.component';
 import {
-    AdmissionCandidateExportExcelModule,
+  AdmissionFeeTransactionListComponent,
+} from './admission-fee-transaction/admission-fee-transaction-list/admission-fee-transaction-list.component';
+import {
+  AdmissionCandidateExportExcelModule,
 } from '../../@core/components/admission-candidate-export-excel/admission-candidate-export-excel.module';
 import {
-    AdmissionCandidateGenerateNisModule,
+  AdmissionCandidateGenerateNisModule,
 } from '../../@core/components/admission-candidate-generate-nis/admission-candidate-generate-nis.module';
 import { QrCodeModule } from 'ng-qrcode';
 import { LOAD_WASM, NgxScannerQrcodeModule } from 'ngx-scanner-qrcode';
@@ -99,40 +139,64 @@ import { CandidateReportComponent } from './candidate-report/candidate-report.co
 import { CandidateReportListComponent } from './candidate-report/candidate-report-list/candidate-report-list.component';
 import { InternalParentComponent } from './internal-parent/internal-parent.component';
 import {
-    AdmissionCandidatePaymentDetailModule,
+  AdmissionCandidatePaymentDetailModule,
 } from '../../@core/components/admission-candidate-payment-detail/admission-candidate-payment-detail.module';
 import {
   AdmissionCandidateAllowGenerateNisModule,
 } from '../../@core/components/admission-candidate-allow-generate-nis/admission-candidate-allow-generate-nis.module';
 import {
-    SelectSchoolLevelRelationAuthlessModule,
+  SelectSchoolLevelRelationAuthlessModule,
 } from '../../@core/components/select-school-level-relation-authless/select-school-level-relation-authless.module';
 import { ThemeModule } from '../../@theme/theme.module';
 import { PaymentCategoryService } from '../../@core/api/payment-category.service';
 import { StoreComponent } from './candidate/candidate-list/store/store.component';
-import { CandidateAddExternalRegisterPpdbComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb.component';
-import { ParentProfileRegisterPpdbFormComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/parent-profile-register-ppdb-form/parent-profile-register-ppdb-form.component';
-import { StudentProfileRegisterPpdbFormComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/student-profile-register-ppdb-form/student-profile-register-ppdb-form.component';
-import { SiblingProfileRegisterPpdbFormComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/sibling-profile-register-ppdb-form/sibling-profile-register-ppdb-form.component';
-import { FatherParentRegisterPpdbFormComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/parent-profile-register-ppdb-form/form-template/father-parent-register-ppdb-form/father-parent-register-ppdb-form.component';
-import { GuardianParentRegisterPpdbFormComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/parent-profile-register-ppdb-form/form-template/guardian-parent-register-ppdb-form/guardian-parent-register-ppdb-form.component';
-import { MotherParentRegisterPpdbFormComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/parent-profile-register-ppdb-form/form-template/mother-parent-register-ppdb-form/mother-parent-register-ppdb-form.component';
+import {
+  CandidateAddExternalRegisterPpdbComponent,
+} from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb.component';
+import {
+  ParentProfileRegisterPpdbFormComponent,
+} from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/parent-profile-register-ppdb-form/parent-profile-register-ppdb-form.component';
+import {
+  StudentProfileRegisterPpdbFormComponent,
+} from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/student-profile-register-ppdb-form/student-profile-register-ppdb-form.component';
+import {
+  SiblingProfileRegisterPpdbFormComponent,
+} from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/sibling-profile-register-ppdb-form/sibling-profile-register-ppdb-form.component';
+import {
+  FatherParentRegisterPpdbFormComponent,
+} from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/parent-profile-register-ppdb-form/form-template/father-parent-register-ppdb-form/father-parent-register-ppdb-form.component';
+import {
+  GuardianParentRegisterPpdbFormComponent,
+} from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/parent-profile-register-ppdb-form/form-template/guardian-parent-register-ppdb-form/guardian-parent-register-ppdb-form.component';
+import {
+  MotherParentRegisterPpdbFormComponent,
+} from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/parent-profile-register-ppdb-form/form-template/mother-parent-register-ppdb-form/mother-parent-register-ppdb-form.component';
 import { SelectBatchAuthlessModule } from '../../@core/components/select-batch-authless/select-batch-authless.module';
 import { SelectProvinceModule } from '../../@theme/components/select-options/select-province/select-province.module';
 import { SelectRegencyModule } from '../../@theme/components/select-options/select-regency/select-regency.module';
-import { SelectSubdistrictModule } from '../../@theme/components/select-options/select-subdistrict/select-subdistrict.module';
+import {
+  SelectSubdistrictModule,
+} from '../../@theme/components/select-options/select-subdistrict/select-subdistrict.module';
 import { SelectVillageModule } from '../../@theme/components/select-options/select-village/select-village.module';
-import { SelectYearLevelBatchQuotaAuthlessModule } from '../../@core/components/select-year-level-batch-quota-authless/select-year-level-batch-quota-authless.module';
-import { SelectMasterDiscountModule } from '../../@core/components/select-master-discount/select-master-discount.module';
-import { AdmissionCandidateDiscountApprovalModule } from '../../@core/components/admission-candidate-discount-approval/admission-candidate-discount-approval.module';
+import {
+  SelectYearLevelBatchQuotaAuthlessModule,
+} from '../../@core/components/select-year-level-batch-quota-authless/select-year-level-batch-quota-authless.module';
+import {
+  SelectMasterDiscountModule,
+} from '../../@core/components/select-master-discount/select-master-discount.module';
+import {
+  AdmissionCandidateDiscountApprovalModule,
+} from '../../@core/components/admission-candidate-discount-approval/admission-candidate-discount-approval.module';
+import { MasterDiscountListComponent } from './master-discount/master-discount-list/master-discount-list.component';
+import { MasterDiscountComponent } from './master-discount/master-discount.component';
 
 LOAD_WASM().subscribe();
 
 @NgModule({
-    declarations: [
-        AdmissionComponent,
-        BatchComponent,
-        AgreementComponent,
+  declarations: [
+    AdmissionComponent,
+    BatchComponent,
+    AgreementComponent,
     AgreementListComponent,
     BatchListComponent,
     BatchAddComponent,
@@ -158,10 +222,12 @@ LOAD_WASM().subscribe();
     SiblingProfileRegisterPpdbFormComponent,
     FatherParentFormComponent,
     FatherParentRegisterPpdbFormComponent,
+    MasterDiscountComponent,
+    MasterDiscountListComponent,
     MotherParentFormComponent,
     MotherParentRegisterPpdbFormComponent,
-        GuardianParentFormComponent,
-        GuardianParentRegisterPpdbFormComponent,
+    GuardianParentFormComponent,
+    GuardianParentRegisterPpdbFormComponent,
     TestCriteriaComponent,
     TestCriteriaListComponent,
     TestCriteriaAddComponent,
@@ -187,12 +253,12 @@ LOAD_WASM().subscribe();
     StoreComponent,
   ],
   providers: [
-        FileService,
-        CkeditorService,
-        AdmissionService,
-        AttendanceService,
-        PaymentCategoryService,
-    ],imports: [
+    FileService,
+    CkeditorService,
+    AdmissionService,
+    AttendanceService,
+    PaymentCategoryService,
+  ], imports: [
     CommonModule,
     AdmissionRoutingModule,
     ReactiveFormsModule,
@@ -226,8 +292,8 @@ LOAD_WASM().subscribe();
     NgApexchartsModule,
     DropzoneModule,
     NbDateFnsDateModule.forChild({
-      parseOptions: {useAdditionalWeekYearTokens: true, useAdditionalDayOfYearTokens: true},
-      formatOptions: {useAdditionalWeekYearTokens: true, useAdditionalDayOfYearTokens: true},
+      parseOptions: { useAdditionalWeekYearTokens: true, useAdditionalDayOfYearTokens: true },
+      formatOptions: { useAdditionalWeekYearTokens: true, useAdditionalDayOfYearTokens: true },
     }),
     SchoolLevelRelationModule,
     YearLevelFilteredModule,
@@ -257,8 +323,9 @@ LOAD_WASM().subscribe();
     SelectSubdistrictModule,
     SelectVillageModule,
     SelectYearLevelBatchQuotaAuthlessModule,
-        SelectMasterDiscountModule,
-        AdmissionCandidateDiscountApprovalModule,
-    ],
+    SelectMasterDiscountModule,
+    AdmissionCandidateDiscountApprovalModule,
+  ],
 })
-export class AdmissionModule { }
+export class AdmissionModule {
+}
