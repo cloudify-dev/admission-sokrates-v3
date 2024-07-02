@@ -349,4 +349,4 @@ export const compressedFileTypes = [
 export const compressedFileExtensions = [
   'zip',
 ];
-//TRIGGER
+// TRIGGER
