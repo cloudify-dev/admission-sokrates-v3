@@ -390,6 +390,19 @@ export class AuthService {
     return this.http.post<any>(url, data);
   }
 
+  verifyMFA(token: number, tokenType: string, username: string, password: string) {
+    const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/authless/verify-mfa`);
+
+    // const url = 'http://localhost:3000/auth-http/v2/authless/verify-mfa';
+    return this.http.post<any>(url, {
+      token: token,
+      token_type: tokenType,
+      username: username,
+      password: password,
+      client_url: this.configService.getConfig('client.hostname'),
+    });
+  }
+
   registerPpdb(data: any): Observable<any> {
     const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/register/ppdb`);
     return this.http.post<any>(url, data);
