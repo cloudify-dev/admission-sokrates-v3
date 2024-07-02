@@ -238,7 +238,6 @@ export class AdmissionService {
   candidatesAllowGenerateNIS(candidates: any): Observable<ApiModel<any>> {
     return this.apiService.patch(this.service, `/v1/candidates/all/allowGenerateNis`, candidates);
   }
-
   /**
    * CANDIDATE [END]
    */

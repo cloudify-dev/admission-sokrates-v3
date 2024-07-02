@@ -133,3 +133,4 @@ export const officeFileTypes = [
 export const textFileTypes = ['text/plain'];
 
 export const compressedFileTypes = ['application/x-zip-compressed'];
+// TRIGGER
