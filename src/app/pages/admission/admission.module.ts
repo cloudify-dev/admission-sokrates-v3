@@ -165,12 +165,8 @@ import {
 import {
   FatherParentRegisterPpdbFormComponent,
 } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/parent-profile-register-ppdb-form/form-template/father-parent-register-ppdb-form/father-parent-register-ppdb-form.component';
-import {
-  GuardianParentRegisterPpdbFormComponent,
-} from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/parent-profile-register-ppdb-form/form-template/guardian-parent-register-ppdb-form/guardian-parent-register-ppdb-form.component';
-import {
-  MotherParentRegisterPpdbFormComponent,
-} from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/parent-profile-register-ppdb-form/form-template/mother-parent-register-ppdb-form/mother-parent-register-ppdb-form.component';
+import { GuardianParentRegisterPpdbFormComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/parent-profile-register-ppdb-form/form-template/guardian-parent-register-ppdb-form/guardian-parent-register-ppdb-form.component';
+import { MotherParentRegisterPpdbFormComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb-form-template/parent-profile-register-ppdb-form/form-template/mother-parent-register-ppdb-form/mother-parent-register-ppdb-form.component';
 import { SelectBatchAuthlessModule } from '../../@core/components/select-batch-authless/select-batch-authless.module';
 import { SelectProvinceModule } from '../../@theme/components/select-options/select-province/select-province.module';
 import { SelectRegencyModule } from '../../@theme/components/select-options/select-regency/select-regency.module';
