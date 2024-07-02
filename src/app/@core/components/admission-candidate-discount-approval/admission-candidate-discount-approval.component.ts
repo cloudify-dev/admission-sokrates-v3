@@ -21,7 +21,6 @@ import { FinanceService } from '../../api/finance.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdmissionCandidateDiscountApprovalComponent implements OnInit, OnChanges {
-
   @ViewChild('modalDiscount') modalDiscount;
 
   @Input() open = false;
