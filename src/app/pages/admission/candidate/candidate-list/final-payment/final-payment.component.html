@@ -198,17 +198,17 @@
           {{'other.menu_admission.candidate.list.registration_payment.payment_detail' | translate}}
         </button>
       </div>
-      <div div *ngIf="row?.need_discount_validation === true">
-        <button
-            (click)="openModal('discount_approval', row.candidate_id)"
-            *ngIf="row?.need_discount_validation === true"
-            class="mr-2"
-            nbButton
-            size="small"
-            status="info">
-            Approval Discount
-        </button>
-        </div>
+<!--      <div div *ngIf="row?.need_discount_validation === true">-->
+<!--        <button-->
+<!--            (click)="openModal('discount_approval', row.candidate_id)"-->
+<!--            *ngIf="row?.need_discount_validation === true"-->
+<!--            class="mr-2"-->
+<!--            nbButton-->
+<!--            size="small"-->
+<!--            status="info">-->
+<!--            Approval Discount-->
+<!--        </button>-->
+<!--      </div>-->
     </ng-template>
   </ngx-datatable-column>
 </ngx-datatable>
@@ -252,8 +252,8 @@
 
 </skr-admission-candidate-allow-generate-nis>
 
-<skr-admission-candidate-discount-approval
-  (close)="closeModal('discount_approval', $event)"
-  [candidateId]="candidateId"
-  [open]="open.discount_approval">
-</skr-admission-candidate-discount-approval>
+<!--<skr-admission-candidate-discount-approval-->
+<!--  (close)="closeModal('discount_approval', $event)"-->
+<!--  [candidateId]="candidateId"-->
+<!--  [open]="open.discount_approval">-->
+<!--</skr-admission-candidate-discount-approval>-->

@@ -320,13 +320,13 @@ export class InformationProfileStudentEditComponent implements OnInit {
   async onSubmit() {
     this.loading.upload = true;
 
-    if (this.studentForm.get('discount_proof').value && !this.discountProofExist) {
-      this.tempFileStorage = this.studentForm.get('discount_proof').value;
-      const temp = [];
-      temp.push(this.studentForm.get('discount_proof').value);
-      const s3path = await loopingCompressImage(temp, this.fileService, this.toastr, this.heading, 'discount-proof');
-      this.studentForm.get('discount_proof').setValue(s3path[0].image_path);
-    }
+    // if (this.studentForm.get('discount_proof').value && !this.discountProofExist) {
+    //   this.tempFileStorage = this.studentForm.get('discount_proof').value;
+    //   const temp = [];
+    //   temp.push(this.studentForm.get('discount_proof').value);
+    //   const s3path = await loopingCompressImage(temp, this.fileService, this.toastr, this.heading, 'discount-proof');
+    //   this.studentForm.get('discount_proof').setValue(s3path[0].image_path);
+    // }
 
 
     this.loading.upload = false;
@@ -345,9 +345,9 @@ export class InformationProfileStudentEditComponent implements OnInit {
             this.toastr.success(code.success.data_updated, code.success.success);
             this.onCancel();
           } else {
-            if (this.tempFileStorage) {
-              this.studentForm.get('discount_proof').setValue(this.tempFileStorage);
-            }
+            // if (this.tempFileStorage) {
+            //   this.studentForm.get('discount_proof').setValue(this.tempFileStorage);
+            // }
             this.toastr.danger(res.message, code.error.error);
           }
           this.loading.save = false;
@@ -377,57 +377,57 @@ export class InformationProfileStudentEditComponent implements OnInit {
     this.studentForm.controls['nationality_id'].setValue(item ? item.nationality_id : null);
   }
 
-  onChangeDiscountId(item): void {
-    this.studentForm.get('discount_id').markAsTouched();
-    this.studentForm.get('discount_id').setValue(item ? item.map(i => i.discount_id) : []);
+  // onChangeDiscountId(item): void {
+  //   this.studentForm.get('discount_id').markAsTouched();
+  //   this.studentForm.get('discount_id').setValue(item ? item.map(i => i.discount_id) : []);
+  //
+  //   if (!item) {
+  //     this.files = null;
+  //   }
+  // }
 
-    if (!item) {
-      this.files = null;
-    }
-  }
-
-  async onFileChange(item) {
-    let items = [...item.target.files] as Array<File>;
-
-    const file = item.target.files[0];
-
-    if (items.length <= 0) {
-      return;
-    }
-
-    // Validate File
-    if (!await validateFiles(items, this.allowedFileTypes, this.maximumFileSize)) {
-      items = null;
-      return;
-    }
-
-    const attachment = {
-      name: file.name,
-      type: file.type,
-      size: file.size,
-      url: null,
-      file: file,
-    };
-
-    const reader = new FileReader();
-
-    reader.onload = (event: any) => {
-      attachment.url = event.target.result;
-    };
-
-    reader.readAsDataURL(file);
-    // this.files[fileIndex] = attachment;
-    this.studentForm.get('discount_proof').setValue(attachment);
-  }
-
-  previewExistingFile() {
-    window.open(this.studentForm.get('discount_proof').value.discount_proof, '_blank');
-  }
-
-  deleteDiscountProof() {
-    this.discountProofExist = false;
-    this.studentForm.get('deleted_files').setValue(this.studentForm.get('discount_proof').value.files_id);
-    this.files = null;
-    this.studentForm.controls['discount_proof'].setValue(null);
-  }
+  // async onFileChange(item) {
+  //   let items = [...item.target.files] as Array<File>;
+  //
+  //   const file = item.target.files[0];
+  //
+  //   if (items.length <= 0) {
+  //     return;
+  //   }
+  //
+  //   // Validate File
+  //   if (!await validateFiles(items, this.allowedFileTypes, this.maximumFileSize)) {
+  //     items = null;
+  //     return;
+  //   }
+  //
+  //   const attachment = {
+  //     name: file.name,
+  //     type: file.type,
+  //     size: file.size,
+  //     url: null,
+  //     file: file,
+  //   };
+  //
+  //   const reader = new FileReader();
+  //
+  //   reader.onload = (event: any) => {
+  //     attachment.url = event.target.result;
+  //   };
+  //
+  //   reader.readAsDataURL(file);
+  //   // this.files[fileIndex] = attachment;
+  //   this.studentForm.get('discount_proof').setValue(attachment);
+  // }
+  //
+  // previewExistingFile() {
+  //   window.open(this.studentForm.get('discount_proof').value.discount_proof, '_blank');
+  // }
+  //
+  // deleteDiscountProof() {
+  //   this.discountProofExist = false;
+  //   this.studentForm.get('deleted_files').setValue(this.studentForm.get('discount_proof').value.files_id);
+  //   this.files = null;
+  //   this.studentForm.controls['discount_proof'].setValue(null);
+  // }
 }

@@ -325,14 +325,14 @@ export class StudentProfileFormComponent implements OnInit {
     this.onGetStudent().at(index).get('enroll_year_level_id').setValue(item ? item.year_level_id : null);
   }
 
-  onChangeDiscountId(index, item): void {
-    this.onGetStudent().at(index).get('discount_id').markAsTouched();
-    this.onGetStudent().at(index).get('discount_id').setValue(item ? item.map(i => i.discount_id) : []);
-
-    if (!item) {
-      this.files.splice(index, 1);
-    }
-  }
+  // onChangeDiscountId(index, item): void {
+  //   this.onGetStudent().at(index).get('discount_id').markAsTouched();
+  //   this.onGetStudent().at(index).get('discount_id').setValue(item ? item.map(i => i.discount_id) : []);
+  //
+  //   if (!item) {
+  //     this.files.splice(index, 1);
+  //   }
+  // }
 
   onChangeBatch(item, index: number): void {
     this.onGetStudent().at(index).get('batch_id').setValue(item ? +item.batch_id : null);
@@ -362,38 +362,38 @@ export class StudentProfileFormComponent implements OnInit {
     }
   }
 
-  async onFileChange(fileIndex, item) {
-    let items = [...item.target.files] as Array<File>;
-
-    const file = item.target.files[0];
-
-    if (items.length <= 0) {
-      return;
-    }
-
-    // Validate File
-    if (!await validateFiles(items, this.allowedFileTypes, this.maximumFileSize)) {
-      items = null;
-      return;
-    }
-
-    const attachment = {
-      name: file.name,
-      type: file.type,
-      size: file.size,
-      url: null,
-      file: file,
-    };
-
-    const reader = new FileReader();
-    reader.onload = (event: any) => {
-      attachment.url = event.target.result;
-    };
-
-    reader.readAsDataURL(file);
-    // this.files[fileIndex] = attachment;
-    this.onGetStudent().at(fileIndex).get('discount_proof').setValue(attachment);
-  }
+  // async onFileChange(fileIndex, item) {
+  //   let items = [...item.target.files] as Array<File>;
+  //
+  //   const file = item.target.files[0];
+  //
+  //   if (items.length <= 0) {
+  //     return;
+  //   }
+  //
+  //   // Validate File
+  //   if (!await validateFiles(items, this.allowedFileTypes, this.maximumFileSize)) {
+  //     items = null;
+  //     return;
+  //   }
+  //
+  //   const attachment = {
+  //     name: file.name,
+  //     type: file.type,
+  //     size: file.size,
+  //     url: null,
+  //     file: file,
+  //   };
+  //
+  //   const reader = new FileReader();
+  //   reader.onload = (event: any) => {
+  //     attachment.url = event.target.result;
+  //   };
+  //
+  //   reader.readAsDataURL(file);
+  //   // this.files[fileIndex] = attachment;
+  //   this.onGetStudent().at(fileIndex).get('discount_proof').setValue(attachment);
+  // }
 
   onClickNext(): void {
     this.onNext.emit(this.studentForm.value);
@@ -408,15 +408,15 @@ export class StudentProfileFormComponent implements OnInit {
 
     this.loading.upload = true;
 
-    for (const index of Object.keys(this.onGetStudent().value)) {
-      if (this.onGetStudent().at(+index).get('discount_proof').value !== null) {
-        const temp = [];
-        temp.push(this.onGetStudent().at(+index).get('discount_proof').value);
-        const s3path = await loopingCompressImage(temp, this.fileService, this.toastr, this.heading, 'discount-proof');
-        // @ts-ignore
-        this.onGetStudent().at(+index).get('discount_proof').setValue(s3path[0].image_path);
-      }
-    }
+    // for (const index of Object.keys(this.onGetStudent().value)) {
+    //   if (this.onGetStudent().at(+index).get('discount_proof').value !== null) {
+    //     const temp = [];
+    //     temp.push(this.onGetStudent().at(+index).get('discount_proof').value);
+    //     const s3path = await loopingCompressImage(temp, this.fileService, this.toastr, this.heading, 'discount-proof');
+    //     // @ts-ignore
+    //     this.onGetStudent().at(+index).get('discount_proof').setValue(s3path[0].image_path);
+    //   }
+    // }
 
     this.loading.upload = false;
 
