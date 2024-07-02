@@ -21,7 +21,6 @@ import {FinanceService} from '../../api/finance.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SelectMasterDiscountComponent implements OnInit, OnChanges {
-
   @Input()
   placeholder = 'All Registration Batch';
 
