@@ -179,8 +179,9 @@ import {
 } from '../../@core/components/select-year-level-batch-quota-authless/select-year-level-batch-quota-authless.module';
 import { SelectMasterDiscountModule } from '../../@core/components/select-master-discount/select-master-discount.module';
 import { AdmissionCandidateDiscountApprovalModule } from '../../@core/components/admission-candidate-discount-approval/admission-candidate-discount-approval.module';
-import { MasterDiscountListComponent } from './master-discount/master-discount-list/master-discount-list.component';
-import { MasterDiscountComponent } from './master-discount/master-discount.component';
+import { MasterDiscountListComponent } from './discount/master-discount-list/master-discount-list.component';
+import { DiscountComponent } from './discount/discount.component';
+import { MappingDiscountComponent } from './discount/mapping-discount/mapping-discount.component';
 
 LOAD_WASM().subscribe();
 
@@ -214,7 +215,8 @@ LOAD_WASM().subscribe();
     SiblingProfileRegisterPpdbFormComponent,
     FatherParentFormComponent,
     FatherParentRegisterPpdbFormComponent,
-    MasterDiscountComponent,
+    DiscountComponent,
+    MappingDiscountComponent,
     MasterDiscountListComponent,
     MotherParentFormComponent,
     MotherParentRegisterPpdbFormComponent,

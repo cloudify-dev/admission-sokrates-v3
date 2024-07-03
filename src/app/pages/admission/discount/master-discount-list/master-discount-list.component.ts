@@ -125,6 +125,7 @@ export class MasterDiscountListComponent implements OnInit {
   initMasterDiscountForm(): void {
     this.masterDiscountForm = new FormGroup({
       discount_id: new FormControl(null),
+      school_location_id: new FormControl(null, [Validators.required]),
       discount_name: new FormControl(null, [Validators.required]),
       discount_type: new FormControl(true, [Validators.required]),
       discount_value: new FormControl(null, [Validators.required, Validators.pattern(/^\d+$/)]),
@@ -136,6 +137,11 @@ export class MasterDiscountListComponent implements OnInit {
 
     // Initialize validation
     this.discountValueValidators(this.masterDiscountForm.get('discount_type').value);
+  }
+
+  onChangeSchoolLevelAndLocation(item) {
+    this.masterDiscountForm.controls['school_location_id'].markAsTouched();
+    this.masterDiscountForm.controls['school_location_id'].setValue(item ? item.school_location_id : null);
   }
 
   discountValueValidators(isControl1True: boolean) {
@@ -251,6 +257,7 @@ export class MasterDiscountListComponent implements OnInit {
         (res) => {
           if (res.status) {
             this.masterDiscountForm.get('discount_id').patchValue(discountId);
+            this.masterDiscountForm.get('school_location_id').patchValue(res.data.school_location_id);
             this.masterDiscountForm.get('discount_name').patchValue(res.data.discount_name);
             this.masterDiscountForm.get('discount_type').patchValue(res.data.discount_type === 'true' ? true : false);
             this.masterDiscountForm.get('discount_value').patchValue(res.data.discount_value);

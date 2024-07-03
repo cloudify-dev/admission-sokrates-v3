@@ -1,12 +1,12 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
-  selector: 'skr-master-discount',
-  templateUrl: './master-discount.component.html',
-  styleUrls: ['./master-discount.component.scss'],
+  selector: 'skr-discount',
+  templateUrl: './discount.component.html',
+  styleUrls: ['./discount.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MasterDiscountComponent implements OnInit {
+export class DiscountComponent implements OnInit {
 
   constructor() { }
 
