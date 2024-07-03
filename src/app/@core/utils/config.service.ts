@@ -5,7 +5,7 @@ import { NbThemeService } from '@nebular/theme';
 @Injectable({
   providedIn: 'root',
 })
-export class ConfigService {
+export class  ConfigService {
   public static localStorage = {
     token: 'auth.token',
     token_expires_in: 'auth.token_expires_in',
@@ -34,6 +34,7 @@ export class ConfigService {
     this.config = environment;
 
     this.setApiUrl(this.config.api.url, this.config.api.secure);
+    this.setUploadUrl(this.config.upload.url, this.config.upload.secure);
   }
 
   setConfig(key: string, value: string | null) {
@@ -58,6 +59,16 @@ export class ConfigService {
     this.setConfig('api.url', this.setUrl(url, secure));
     this.setConfig('api.secure', secure ? 'true' : 'false');
     this.setConfig('api.hostname', url);
+  }
+
+  setUploadUrl(url: string, secure: boolean = false) {
+    this.setConfig('upload.url', this.setUrl(url, secure));
+    this.setConfig('upload.secure', secure ? 'true' : 'false');
+    this.setConfig('upload.hostname', url);
+  }
+
+  getUploadUrl(product: string = null, url: string) {
+    return `${this.getConfig('upload.url')}/${product}${url}`;
   }
 
   getApiUrl(service: string = null, url: string) {

@@ -4,6 +4,8 @@ import {FormControl, FormGroup, Validators} from '@angular/forms';
 import {NbToastrService} from '@nebular/theme';
 import {AdmissionService} from '../../../../../../@core/api/admission.service';
 import {code} from '../../../../../../@core/data/code';
+import {pureImageFileTypes} from '../../../../../../@core/data/file';
+// import {loopingCompressImage, pureImageFileTypes, validateFiles} from '../../../../../../@core/data/file';
 
 @Component({
   selector: 'skr-information-profile-student-edit',
