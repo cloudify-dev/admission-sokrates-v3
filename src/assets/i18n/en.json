@@ -643,11 +643,17 @@
       "school_store": "School Store",
       "purchase_order": "Purchase Order"
     },
+    "discount": {
+      "discount": "Discount",
+      "master_discount": "Master Discount",
+      "mapping_discount": "Mapping Discount"
+    },
     "admission": {
       "agreement": "Agreement",
       "admission": "Admission",
       "batch": "Batch",
       "master_discount": "Master Discount",
+      "mapping_discount": "Mapping Discount",
       "test_criteria": "Test Criteria",
       "test_schedule": "Test Schedule",
       "test_attendance": "Test Attendance",
@@ -3267,6 +3273,7 @@
         "percentage": "Percentage",
         "list": {
           "add_master_discount": "Add Discount",
+          "edit_master_discount": "Edit Discount",
           "search": "Search",
           "confirmation_delete": "Are you sure want to delete this data?"
         },

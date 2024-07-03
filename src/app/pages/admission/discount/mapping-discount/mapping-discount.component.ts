@@ -1,0 +1,286 @@
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
+import {
+  PERMISSION_ADMISSION_CANDIDATE_EXPORT,
+  PERMISSION_ADMISSION_CANDIDATE_VIEW,
+} from '../../../../@core/data/permissions';
+import { FormControl, FormGroup } from '@angular/forms';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { NbToastrService } from '@nebular/theme';
+import { AuthService } from '../../../../@core/api/auth.service';
+import { code } from '../../../../@core/data/code';
+import { PagedData, PageInfo, PageParam } from '../../../../@core/data/page';
+import { AdmissionCandidateModel } from '../../../../@core/data/admission-candidate';
+import { Observable, Subscription } from 'rxjs';
+import { debounceTime, map } from 'rxjs/operators';
+import { SortDirection, SortType } from '@swimlane/ngx-datatable';
+import { FinanceService } from '../../../../@core/api/finance.service';
+import { ActivatedRoute, Router } from '@angular/router';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+
+@Component({
+  selector: 'skr-mapping-discount',
+  templateUrl: './mapping-discount.component.html',
+  styleUrls: ['./mapping-discount.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class MappingDiscountComponent implements OnInit {
+  @ViewChild('tableCandidateList') table: any;
+  @ViewChild('modalTableAddDiscount') modalTableAddDiscount: any;
+
+  pageParam = new PageParam({
+    sorts: [
+      {prop: 'school_location_name', dir: SortDirection.asc},
+      {prop: 'username', dir: SortDirection.asc},
+      {prop: 'candidate_name', dir: SortDirection.asc},
+      {prop: 'gender', dir: SortDirection.asc},
+      {prop: 'date_of_birth', dir: SortDirection.asc},
+      {prop: 'current_status', dir: SortDirection.asc},
+      {prop: 'participant_category', dir: SortDirection.asc},
+    ],
+  });
+
+  sortType = SortType;
+
+  loading = {
+    candidateList: false,
+    discountList: false,
+  };
+
+  subscriber = {
+    discount_list : null,
+  };
+
+  searchSubscription: Subscription;
+
+  error = {
+    academic_year : 'Please select Academic Year',
+    list: null,
+  };
+
+  permissions = {
+    view: PERMISSION_ADMISSION_CANDIDATE_VIEW,
+    export: PERMISSION_ADMISSION_CANDIDATE_EXPORT,
+  };
+
+  paramForm: FormGroup;
+  search: FormControl = new FormControl(null);
+  rows: Array<any> = [];
+  cache = {};
+  open = false;
+  modalRef;
+
+  constructor(
+    private router: Router,
+    private route: ActivatedRoute,
+    public authService: AuthService,
+    public admissionService: AdmissionService,
+    public financeService: FinanceService,
+    private toastr: NbToastrService,
+    private ref: ChangeDetectorRef,
+    private modal: NgbModal,
+  ) { }
+
+  ngOnInit(): void {
+    this.initParamForm();
+  }
+
+  initParamForm() {
+    this.paramForm = new FormGroup({
+      academic_year: new FormControl(null),
+      school_level_id: new FormControl(null),
+      school_level_name: new FormControl(null),
+      school_location_id: new FormControl(null),
+      school_location_name: new FormControl(null),
+      batch_id: new FormControl(null),
+      batch_name: new FormControl(null),
+      search: new FormControl(null),
+    });
+  }
+
+  onChangeAcademicYear(item): void {
+    this.paramForm.controls['academic_year'].setValue(item ? item.academic_year_val : null);
+
+    this.paramForm.controls['school_location_id'].setValue(null);
+    this.paramForm.controls['school_location_name'].setValue(null);
+    this.paramForm.controls['school_level_id'].setValue(null);
+    this.paramForm.controls['school_level_name'].setValue(null);
+    this.paramForm.controls['batch_id'].setValue(null);
+    this.paramForm.controls['batch_name'].setValue(null);
+
+    this.setPage(null, true);
+  }
+
+  onChangeSchoolLevelAndLocation(item) {
+    this.paramForm.controls['school_location_id'].markAsTouched();
+    this.paramForm.controls['school_location_id'].setValue(item ? item.school_location_id : null);
+    this.paramForm.controls['school_location_name'].setValue(item ? item.school_location_name : null);
+
+    this.paramForm.controls['school_level_id'].markAsTouched();
+    this.paramForm.controls['school_level_id'].setValue(item ? item.school_level_id : null);
+    this.paramForm.controls['school_level_name'].setValue(item ? item.school_level_name : null);
+
+    this.paramForm.controls['batch_id'].setValue(null);
+    this.paramForm.controls['batch_name'].setValue(null);
+
+    this.setPage(null, true);
+  }
+
+  onChangeBatch(item): void {
+    this.paramForm.controls['batch_id'].setValue(item ? item.batch_id : null);
+    this.paramForm.controls['batch_name'].setValue(item ? item.batch_name : null);
+
+    this.setPage(null, true);
+  }
+
+  filter(): void {
+    if (this.searchSubscription) {
+      this.searchSubscription.unsubscribe();
+    }
+
+    this.searchSubscription = this.search.valueChanges
+      .pipe(debounceTime(1000))
+      .subscribe(res => {
+        this.setPage(null, true);
+      });
+  }
+
+
+  getCandidateList(): Observable<PagedData<AdmissionCandidateModel>> {
+    return this.admissionService.candidateList({
+      ...PageParam.encode(this.pageParam),
+      search: this.paramForm.value.search,
+      academic_year: this.paramForm.value.academic_year,
+      school_location_id: this.paramForm.value.school_location_id,
+      school_level_id: this.paramForm.value.school_level_id,
+      batch_id: this.paramForm.value.batch_id,
+      step: 'Discount',
+    })
+      .pipe(
+        map(i => {
+
+          if (i.status) {
+            return {
+              data: i.data,
+              page: {
+                offset: i.meta.page.offset,
+                size: i.meta.page.size,
+                page_number: i.meta.page.page_number,
+                total_elements: i.meta.page.total_elements,
+              },
+            };
+          } else {
+
+            this.error.list = i.message;
+            this.toastr.danger(i.message, code.error.error);
+          }
+        }),
+      );
+  }
+
+  setPageSort($event) {
+    if (!$event) {
+      return;
+    }
+    // set sorting
+    this.pageParam.sorts = $event.sorts;
+    // get data & reset page
+    this.setPage(null, true);
+  }
+
+  setPage(pageInfo: PageInfo = null, reset: boolean = false) {
+
+    if (reset) {
+      // reset Page
+      pageInfo = this.pageParam.resetPage(this.table.pageSize);
+      this.rows = [];
+      this.cache = [];
+    }
+
+    // current page number is determined by last call to setPage
+    this.pageParam.fromPageInfo(pageInfo);
+
+    // don't load same data twice
+    if (this.cache[this.pageParam.page_number]) {
+      return;
+    }
+    this.cache[this.pageParam.page_number] = true;
+
+    // counter of pages loading
+    this.loading.candidateList = true;
+    this.ref.detectChanges();
+
+    this.getCandidateList()
+      .subscribe(pagedData => {
+        if (!pagedData) {
+          this.loading.candidateList = false;
+          this.ref.detectChanges();
+          return;
+        }
+
+        // update total count
+        this.pageParam.total_elements = pagedData.page.total_elements;
+
+
+        // create array to store data if missing
+        if (!this.rows || this.rows.length === 0) {
+          // length should be total count
+          this.rows = new Array<AdmissionCandidateModel>(pagedData.page.total_elements || 0);
+        }
+
+        // calc starting index
+        const start = pagedData.page.offset - pagedData.page.size;
+        // add new items in correct position
+        const rows = [...this.rows];
+        // Insert new rows into correct position
+        rows.splice(start, pagedData.page.size, ...pagedData.data);
+        // Set rows to our new rows for display
+        this.rows = rows;
+
+        this.loading.candidateList = false;
+
+        // detect changes
+        this.ref.detectChanges();
+      }, error => {
+        this.loading.candidateList = false;
+
+        // detect changes
+        this.ref.detectChanges();
+      });
+  }
+
+  openModal(): void {
+    this.open = !this.open;
+  }
+
+  closeModal(item) {
+    this.open = !item;
+  }
+  onDetailCandidate(row): void {
+    this.router.navigate([`./information/${row.candidate_id}/profile`], {relativeTo: this.route});
+  }
+
+  onAddDiscount(row) {
+    this.modalRef = this.modal.open(this.modalTableAddDiscount, {
+      ariaLabelledBy: 'modal-basic-title',
+      keyboard: false,
+      backdrop: 'static',
+      size: 'lg',
+    });
+    // this.loading.discountList = true;
+    // this.subscriber.discount_list = this.financeService.admissionDiscountSelectList(
+    //   {
+    //     school_location_id: row.enroll_school_location_id,
+    //   },
+    // ).subscribe(response => {
+    //   if (response.status) {
+    //     this.ref.detectChanges();
+    //   }
+    //   this.loading.discountList = false;
+    //   this.ref.detectChanges();
+    // }, error => {
+    //   this.error.list = error.message;
+    //   this.toastr.danger(error.message, code.error.error);
+    //   this.ref.detectChanges();
+    // });
+  }
+}

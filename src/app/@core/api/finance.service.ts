@@ -181,8 +181,8 @@ export class FinanceService {
     // return this.http.post<any>('http://localhost:3000/finance/api/v1/school-fee-transaction/payment/va-sync', body);
   }
 
-  admissionDiscountSelectList(): Observable<ApiModel<any>> {
-    return this.apiService.get(this.service, '/api/v1/admissions/discounts');
+  admissionDiscountSelectList(params: any = null): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, '/api/v1/admissions/discounts', params, true);
   }
 
   admissionMasterDiscountList(params: any, real: boolean = false): Observable<ApiModel<any>> {
