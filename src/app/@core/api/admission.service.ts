@@ -102,6 +102,10 @@ export class AdmissionService {
     return this.apiService.get(this.service, `/v1/candidates/${candidateId}/discounts`);
   }
 
+  candidateDiscountCreate(body: any): Observable<ApiModel<any>> {
+    return this.apiService.put(this.service, `/v1/candidates/discounts`, body);
+  }
+
   candidateMe(): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, '/v1/candidates/me');
   }

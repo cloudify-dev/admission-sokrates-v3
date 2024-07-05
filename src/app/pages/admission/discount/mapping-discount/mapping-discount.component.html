@@ -1,39 +1,57 @@
 <nb-card *ngIf="authService.userPermission[permissions.view]">
-  <nb-card-body [formGroup]="paramForm">
-
+  <nb-card-body>
     <div class="col-md-12 mt-3">
       <div class="row">
-        <div class="col-md-3 mb-3 pl-0">
-          <skr-select-academic-year
-            (academicYearChanged)="onChangeAcademicYear($event)">
-          </skr-select-academic-year>
-        </div>
+        <ng-container [formGroup]="paramForm">
+          <div class="col-md-3 mb-3 pl-0">
+            <skr-select-academic-year
+              (academicYearChanged)="onChangeAcademicYear($event)">
+            </skr-select-academic-year>
+          </div>
 
-        <div class="col-md-3 mb-3 pl-0">
-          <skr-select-school-level-and-location-filtered
-            [isDisabled]="!paramForm.get('academic_year').value"
-            [academicYear]="paramForm.get('academic_year').value"
-            [usingLocalStorage]="false"
-            (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)">
-          </skr-select-school-level-and-location-filtered>
-        </div>
+          <div class="col-md-3 mb-3 pl-0">
+            <skr-select-school-level-and-location-filtered
+              [isDisabled]="!paramForm.get('academic_year').value"
+              [academicYear]="paramForm.get('academic_year').value"
+              [usingLocalStorage]="false"
+              (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)">
+            </skr-select-school-level-and-location-filtered>
+          </div>
 
-        <div class="col-md-3 mb-3 pl-0">
-          <skr-select-batch
-            (batchChanged)="onChangeBatch($event)"
-            [academicYear]="paramForm.controls['academic_year'].value"
-            [isDisabled]="!paramForm.controls['school_location_id'].value"
-            [schoolLevelId]="paramForm.controls['school_level_id'].value"
-            [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
-            [schoolLocationId]="paramForm.controls['school_location_id'].value">
-          </skr-select-batch>
+          <div class="col-md-3 mb-3 pl-0">
+            <skr-select-batch
+              (batchChanged)="onChangeBatch($event)"
+              [academicYear]="paramForm.controls['academic_year'].value"
+              [isDisabled]="!paramForm.controls['school_location_id'].value"
+              [schoolLevelId]="paramForm.controls['school_level_id'].value"
+              [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
+              [schoolLocationId]="paramForm.controls['school_location_id'].value">
+            </skr-select-batch>
+          </div>
+        </ng-container>
+        <div class="col-md-3 mb-3 pl-0" *ngIf="paramForm.controls['academic_year'].value">
+          <nb-form-field class="align-self-lg-end">
+            <input
+              type="text"
+              fullWidth
+              nbInput
+              [formControl]="search"
+              placeholder="{{'other.menu_admission.batch.list.search' | translate}}">
+            <button nbSuffix nbButton ghost>
+              <nb-icon [icon]="'search-outline'"
+                       pack="eva"
+                       [attr.aria-label]="'search data  '">
+              </nb-icon>
+            </button>
+          </nb-form-field>
         </div>
       </div>
     </div>
 
     <div *ngIf="!paramForm.controls['academic_year'].value" class="row">
       <div class="col-md-12">
-        <nb-alert [textContent]="'other.menu_admission.admission_report.academic_year_validation' | translate" status="warning">
+        <nb-alert [textContent]="'other.menu_admission.admission_report.academic_year_validation' | translate"
+                  status="warning">
         </nb-alert>
       </div>
     </div>
@@ -43,37 +61,6 @@
       <skr-status-loading [show]="loading.candidateList" class="mt-3"></skr-status-loading>
 
       <ng-container *ngIf="!loading.candidateList">
-        <div class="row">
-          <div class="col-12">
-            <p>{{'other.menu_admission.candidate.list.canceled.show_all_candidate_list' | translate}}</p>
-          </div>
-        </div>
-
-        <div class="row">
-          <div class="col-md-9 col-6">
-            <button nbButton
-                    (click)="openModal()"
-                    *ngIf="authService.userPermission[permissions.export]"
-                    status="success">{{ 'main.export_excel' | translate }}</button>
-          </div>
-          <div class="col-md-3 col-6">
-            <nb-form-field class="align-self-lg-end">
-              <input
-                type="text"
-                fullWidth
-                nbInput
-                [formControl]="search"
-                placeholder="{{'other.menu_admission.batch.list.search' | translate}}">
-              <button nbSuffix nbButton ghost>
-                <nb-icon [icon]="'search-outline'"
-                         pack="eva"
-                         [attr.aria-label]="'search data  '">
-                </nb-icon>
-              </button>
-            </nb-form-field>
-          </div>
-        </div>
-
         <ngx-datatable
           #tableCandidateList
           class="mt-3 material expandable"
@@ -93,25 +80,7 @@
           (sort)="setPageSort($event)"
           [sorts]="this.pageParam.sorts"
           (page)="setPage($event)">
-
           Column Templates
-          <ngx-datatable-column
-            [resizeable]="false"
-            [sortable]="false"
-            [draggable]="false"
-            width="50"
-            [canAutoResize]="true" *skrColumnHideDesktop>
-            <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>
-              <a
-                [class.datatable-icon-right]="!expanded"
-                [class.datatable-icon-down]="expanded"
-                title="Expand/Collapse Row"
-                (click)="toggleExpandRow(row)"
-                class="desktop-hidden cursor-pointer">
-              </a>
-            </ng-template>
-          </ngx-datatable-column>
-
           <ngx-datatable-column name="{{'other.menu_admission.test_score.school_level' | translate}}"
                                 prop="school_location_name"
                                 [flexGrow]="1"
@@ -170,23 +139,25 @@
             </ng-template>
           </ngx-datatable-column>
 
-          <ngx-datatable-column name="{{'other.menu_admission.candidate.list.all_candidate.current_status' | translate}}"
-                                prop="current_status_label"
-                                [flexGrow]="1"
-                                width="150"
-                                sortable="true"
-                                canAutoResize="true">
+          <ngx-datatable-column
+            name="{{'other.menu_admission.candidate.list.all_candidate.current_status' | translate}}"
+            prop="current_status_label"
+            [flexGrow]="1"
+            width="150"
+            sortable="true"
+            canAutoResize="true">
             <ng-template let-value="value" ngx-datatable-cell-template>
               <span>{{ value }}</span>
             </ng-template>
           </ngx-datatable-column>
 
-          <ngx-datatable-column name="{{'other.menu_admission.candidate.list.registration.participant_category' | translate}}"
-                                prop="participant_category"
-                                [flexGrow]="1"
-                                width="180"
-                                sortable="true"
-                                canAutoResize="true">
+          <ngx-datatable-column
+            name="{{'other.menu_admission.candidate.list.registration.participant_category' | translate}}"
+            prop="participant_category"
+            [flexGrow]="1"
+            width="180"
+            sortable="true"
+            canAutoResize="true">
             <ng-template let-value="value" ngx-datatable-cell-template>
               <span>{{ value }}</span>
             </ng-template>
@@ -209,6 +180,7 @@
               </ng-container>
               <ng-container *ngIf="value">
                 <button nbButton
+                        (click)="onAddDiscount(row, true)"
                         status="warning"
                         size="small">
                   EDIT DISCOUNT
@@ -239,43 +211,65 @@
 
 <ng-template #modalTableAddDiscount let-c="close" let-d="dismiss">
   <div class="modal-header">
-    <h5  class="modal-title">{{'other.menu_admission.master_discount.list.add_master_discount' | translate}}</h5>
+    <h5 class="modal-title">{{ (this.editing === false ? 'other.menu_admission.master_discount.list.add_master_discount' : 'other.menu_admission.master_discount.list.edit_master_discount' ) | translate }}</h5>
     <button (click)="d('dismiss')" aria-label="Close" class="close" type="button">
       <span aria-hidden="true">&times;</span>
     </button>
   </div>
-  <div class="modal-body">
-    <div class="row">
-      <div class="col-md-12">
-        <div class="table-responsive">
-          <table class="table table-bordered">
-            <thead class="thead-dark text-center">
-            <tr>
-              <th></th>
-              <th>{{ 'other.menu_admission.master_discount.discount_name' | translate }}</th>
-              <th>{{ 'other.menu_admission.master_discount.discount_type' | translate }}</th>
-              <th>{{ 'other.menu_admission.master_discount.discount_value' | translate }}</th>
-            </tr>
-            </thead>
-            <tbody class="text-center">
-            <tr>
-              <td></td>
-              <td></td>
-              <td></td>
-              <td></td>
-            </tr>
-            </tbody>
-          </table>
+  <ng-container>
+    <div class="modal-body">
+      <div class="row" *ngIf="!this.loading.discountList && discounts.length === 0">
+        <div class="col-md-12">
+          <span>{{ error.no_data_found | translate }}</span>
+        </div>
+      </div>
+      <div class="row" *ngIf="!this.loading.discountList && discounts.length > 0">
+        <div class="col-md-12">
+          <div class="table-responsive">
+            <table class="table table-bordered">
+              <thead class="thead-dark text-center">
+              <tr>
+                <th>
+                  <nb-checkbox
+                    (checkedChange)="onCheckAllDiscount($event)"
+                    [checked]="allDiscountChecked">
+                  </nb-checkbox>
+                </th>
+                <th>{{ 'other.menu_admission.master_discount.discount_name' | translate }}</th>
+                <th>{{ 'other.menu_admission.master_discount.discount_type' | translate }}</th>
+                <th>{{ 'other.menu_admission.master_discount.discount_value' | translate }}</th>
+              </tr>
+              </thead>
+              <tbody class="text-center">
+              <tr *ngFor="let discount of discounts; let index = index">
+                <td>
+                  <nb-checkbox
+                    (checkedChange)="onCheckDiscount($event, index)"
+                    [checked]="discount.checked">
+                  </nb-checkbox>
+                </td>
+                <td>{{ discount.discount_name }}</td>
+                <td>{{ (discount.discount_type === "true" ? 'other.menu_admission.master_discount.percentage' : 'other.menu_admission.master_discount.nominal')  | translate }}</td>
+                <td>{{ discount.discount_type === "false" ? 'IDR ' : null }}{{ discount.discount_value }}{{ discount.discount_type === "true" ? ' %' : null }}</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
-  </div>
-  <div class="modal-footer">
-    <div class="row">
-      <div class="col-md-12">
-        <button (click)="c('close')" nbButton
-                status="danger">{{ 'main.close' | translate }}</button>
-      </div>
-    </div>
+  </ng-container>
+  <div class="modal-footer d-flex justify-content-between">
+    <button (click)="c('close')"
+            nbButton
+            status="warning">{{ 'main.cancel' | translate }}
+    </button>
+    <button (click)="addDiscount()"
+            [disabled]="(selectedDiscounts.length < 1 && !this.editing) || this.loading.submit "
+            nbButton
+            [nbSpinner]="this.loading.submit"
+            nbSpinnerSize="small"
+            status="success">{{ 'main.submit' | translate }}
+    </button>
   </div>
 </ng-template>
