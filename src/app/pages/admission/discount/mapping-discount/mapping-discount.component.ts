@@ -29,13 +29,13 @@ export class MappingDiscountComponent implements OnInit {
 
   pageParam = new PageParam({
     sorts: [
-      {prop: 'school_location_name', dir: SortDirection.asc},
-      {prop: 'username', dir: SortDirection.asc},
-      {prop: 'candidate_name', dir: SortDirection.asc},
-      {prop: 'gender', dir: SortDirection.asc},
-      {prop: 'date_of_birth', dir: SortDirection.asc},
-      {prop: 'current_status', dir: SortDirection.asc},
-      {prop: 'participant_category', dir: SortDirection.asc},
+      { prop: 'school_location_name', dir: SortDirection.asc },
+      { prop: 'username', dir: SortDirection.asc },
+      { prop: 'candidate_name', dir: SortDirection.asc },
+      { prop: 'gender', dir: SortDirection.asc },
+      { prop: 'date_of_birth', dir: SortDirection.asc },
+      { prop: 'current_status', dir: SortDirection.asc },
+      { prop: 'participant_category', dir: SortDirection.asc },
     ],
   });
 
@@ -44,16 +44,19 @@ export class MappingDiscountComponent implements OnInit {
   loading = {
     candidateList: false,
     discountList: false,
+    submit: false,
   };
 
   subscriber = {
-    discount_list : null,
+    discount_list: null,
+    submit: null,
   };
 
   searchSubscription: Subscription;
 
   error = {
-    academic_year : 'Please select Academic Year',
+    academic_year: 'Please select Academic Year',
+    no_data_found: 'No Data Found!',
     list: null,
   };
 
@@ -67,7 +70,13 @@ export class MappingDiscountComponent implements OnInit {
   rows: Array<any> = [];
   cache = {};
   open = false;
+  candidateId = null;
   modalRef;
+
+  discounts = [];
+  allDiscountChecked = false;
+  selectedDiscounts = [];
+  editing = false;
 
   constructor(
     private router: Router,
@@ -78,10 +87,26 @@ export class MappingDiscountComponent implements OnInit {
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private modal: NgbModal,
-  ) { }
+  ) {
+  }
 
   ngOnInit(): void {
     this.initParamForm();
+    this.filter();
+  }
+
+  filter(): void {
+    if (this.searchSubscription) {
+      this.searchSubscription.unsubscribe();
+    }
+    this.searchSubscription =
+      this
+        .search
+        .valueChanges
+        .pipe(debounceTime(1000))
+        .subscribe(res => {
+          this.setPage(null, true);
+        });
   }
 
   initParamForm() {
@@ -132,23 +157,10 @@ export class MappingDiscountComponent implements OnInit {
     this.setPage(null, true);
   }
 
-  filter(): void {
-    if (this.searchSubscription) {
-      this.searchSubscription.unsubscribe();
-    }
-
-    this.searchSubscription = this.search.valueChanges
-      .pipe(debounceTime(1000))
-      .subscribe(res => {
-        this.setPage(null, true);
-      });
-  }
-
-
   getCandidateList(): Observable<PagedData<AdmissionCandidateModel>> {
     return this.admissionService.candidateList({
       ...PageParam.encode(this.pageParam),
-      search: this.paramForm.value.search,
+      search: this.search.value,
       academic_year: this.paramForm.value.academic_year,
       school_location_id: this.paramForm.value.school_location_id,
       school_level_id: this.paramForm.value.school_level_id,
@@ -255,32 +267,107 @@ export class MappingDiscountComponent implements OnInit {
   closeModal(item) {
     this.open = !item;
   }
+
   onDetailCandidate(row): void {
-    this.router.navigate([`./information/${row.candidate_id}/profile`], {relativeTo: this.route});
+    this.router.navigate([`./information/${row.candidate_id}/profile`], { relativeTo: this.route });
   }
 
-  onAddDiscount(row) {
-    this.modalRef = this.modal.open(this.modalTableAddDiscount, {
-      ariaLabelledBy: 'modal-basic-title',
-      keyboard: false,
-      backdrop: 'static',
-      size: 'lg',
-    });
-    // this.loading.discountList = true;
-    // this.subscriber.discount_list = this.financeService.admissionDiscountSelectList(
+  onAddDiscount(row, edit = false) {
+    this.loading.discountList = true;
+
+    this.editing = edit;
+
+    this.candidateId = row.candidate_id;
+    // this.discounts = [
     //   {
-    //     school_location_id: row.enroll_school_location_id,
+    //     discount_id: 1,
+    //     discount_name: 'nama1',
+    //     discount_type: 'true',
+    //     discount_value: 10,
     //   },
-    // ).subscribe(response => {
-    //   if (response.status) {
-    //     this.ref.detectChanges();
-    //   }
-    //   this.loading.discountList = false;
-    //   this.ref.detectChanges();
-    // }, error => {
-    //   this.error.list = error.message;
-    //   this.toastr.danger(error.message, code.error.error);
-    //   this.ref.detectChanges();
+    //   {
+    //     discount_id: 2,
+    //     discount_name: 'nama2',
+    //     discount_type: 'true',
+    //     discount_value: 13,
+    //   },
+    // ];
+    this.subscriber.discount_list = this.financeService.admissionDiscountSelectList(
+      {
+        school_location_id: row.enroll_school_location_id,
+      },
+    ).subscribe(response => {
+      if (response.status) {
+        this.discounts = response.data;
+        if (edit === true) {
+          this.discounts.forEach((i) => {
+            const index = row.discount_id.findIndex((j) => +i.discount_id === +j);
+            i.checked = index !== -1 ? true : false;
+          });
+          this.selectedDiscounts = this.discounts.filter(i => i.checked === true);
+          this.allDiscountChecked = this.discounts.length === this.discounts.filter(i => i.checked === true).length;
+        }
+        this.modalRef = this.modal.open(this.modalTableAddDiscount, {
+          ariaLabelledBy: 'modal-basic-title',
+          keyboard: false,
+          backdrop: 'static',
+          size: 'lg',
+        });
+        this.ref.detectChanges();
+      }
+      this.loading.discountList = false;
+      this.ref.detectChanges();
+    }, error => {
+      this.error.list = error.message;
+      this.toastr.danger(error.message, code.error.error);
+      this.ref.detectChanges();
+    });
+  }
+
+  onCheckAllDiscount(item): void {
+    this.discounts.forEach(i => i.checked = item);
+    this.selectedDiscounts = this.discounts.filter(i => i.checked === true);
+    this.allDiscountChecked = this.discounts.length === this.discounts.filter(i => i.checked === true).length;
+  }
+
+  onCheckDiscount(item, index: number): void {
+    this.discounts[index].checked = item;
+    this.selectedDiscounts = this.discounts.filter(i => i.checked === true);
+    this.allDiscountChecked = this.discounts.length === this.discounts.filter(i => i.checked === true).length;
+  }
+
+  close(): void {
+    this.modal.dismissAll();
+  }
+
+  addDiscount() {
+    this.loading.submit = true;
+    // console.log({
+    //   candidate_id: this.candidateId,
+    //   discounts: this.selectedDiscounts,
     // });
+    this.subscriber.discount_list = this.admissionService.candidateDiscountCreate(
+      {
+        candidate_id: this.candidateId,
+        discounts: this.selectedDiscounts,
+      },
+    ).subscribe(response => {
+      if (response.status) {
+        this.candidateId = null;
+        this.selectedDiscounts = [];
+        this.allDiscountChecked = false;
+        this.toastr.success(code.success.data_saved, code.success.success);
+        this.close();
+        this.setPage(null, true);
+        this.ref.detectChanges();
+      }
+      this.loading.submit = false;
+      this.ref.detectChanges();
+    }, error => {
+      this.loading.submit = false;
+      this.error.list = error.message;
+      this.toastr.danger(error.message, code.error.error);
+      this.ref.detectChanges();
+    });
   }
 }

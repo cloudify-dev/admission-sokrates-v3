@@ -3237,7 +3237,8 @@
           "add_master_discount": "Tambah Diskon",
           "edit_master_discount": "Rubah Diskon",
           "search": "Cari",
-          "confirmation_delete": "Apakah anda yakin ingin menghapus data ini?"
+          "confirmation_delete": "Apakah anda yakin ingin menghapus data ini?",
+          "confirmation_add_discount": "Apakah anda yakin ingin menambah Diskon untuk Kandidat ini?"
         },
         "add": {
           "add": "Tambah Master Diskon",

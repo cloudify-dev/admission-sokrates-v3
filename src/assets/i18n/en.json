@@ -3275,7 +3275,8 @@
           "add_master_discount": "Add Discount",
           "edit_master_discount": "Edit Discount",
           "search": "Search",
-          "confirmation_delete": "Are you sure want to delete this data?"
+          "confirmation_delete": "Are you sure want to delete this data?",
+          "confirmation_add_discount": "Are you sure want to add Discounts to this candidate?"
         },
         "add": {
           "add": "Add Master Discount",
