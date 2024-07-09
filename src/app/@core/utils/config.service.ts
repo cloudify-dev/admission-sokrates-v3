@@ -34,6 +34,8 @@ export class ConfigService {
     this.config = environment;
 
     this.setApiUrl(this.config.api.url, this.config.api.secure);
+    this.setNotificationConfig('notification.onesignal.appId', this.config.notification.onesignal.appId);
+    this.setNotificationConfig('notification.onesignal.safari_web_id', this.config.notification.onesignal.safari_web_id);
   }
 
   setConfig(key: string, value: string | null) {
@@ -46,6 +48,18 @@ export class ConfigService {
 
   getConfig(key: string) {
     return localStorage.getItem(key);
+  }
+
+  setNotificationConfig(key: string, value: string | null) {
+    localStorage.setItem(key, value);
+  }
+
+  getOneSignalAppId(): string {
+    return this.getConfig('notification.onesignal.appId');
+  }
+
+  getOneSignalSafariWebId(): string {
+    return this.getConfig('notification.onesignal.safari_web_id');
   }
 
   setUrl(url: string, secure: boolean = false): string {

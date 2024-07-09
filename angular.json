@@ -19,6 +19,7 @@
             "tsConfig": "src/tsconfig.app.json",
             "polyfills": "src/polyfills.ts",
             "assets": [
+              "src/OneSignalSDKWorker.js",
               "src/assets",
               "src/favicon.ico",
               "src/favicon.png",
@@ -168,6 +169,7 @@
               "node_modules/angular-calendar/css/angular-calendar.css"
             ],
             "assets": [
+              "src/OneSignalSDKWorker.js",
               "src/assets",
               "src/favicon.ico",
               "src/favicon.png"

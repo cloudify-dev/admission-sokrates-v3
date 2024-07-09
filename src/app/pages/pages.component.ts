@@ -12,6 +12,9 @@ import {code} from '../@core/data/code';
 import {ActivatedRoute, Router} from '@angular/router';
 // import { SurveyService } from '../@core/api/survey.service';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import { OneSignal } from 'onesignal-ngx';
+import { ConfigService } from '../@core/utils/config.service';
+import { NotificationService } from '../@core/api/notification.service';
 
 @Component({
   selector: 'skr-pages',
@@ -64,6 +67,9 @@ export class PagesComponent implements OnInit, AfterViewInit {
   openPreview = false;
   modalRef = null;
 
+  oneSignalUserId = null;
+  oneSignalUserInfo = null;
+
   constructor(
     private translate: TranslateService,
     private shepherdService: ShepherdService,
@@ -75,10 +81,15 @@ export class PagesComponent implements OnInit, AfterViewInit {
     private modal: NgbModal,
     private route: ActivatedRoute,
     private router: Router,
+    private oneSignal: OneSignal,
+    private configService: ConfigService,
+    private notificationService: NotificationService,
   ) {
   }
 
   async ngOnInit() {
+    await this.notificationInit();
+
     this.authService.getSokratesMultitenantData()
       .subscribe(res => {
         this.sokratesMultitenantData = res;
@@ -121,6 +132,44 @@ export class PagesComponent implements OnInit, AfterViewInit {
         this.initializeClock();
         this.sessionTimeout();
       });
+  }
+
+  async notificationInit () {
+    this.notificationService.getTenantNotificationSetting().subscribe(res => {
+      if (res.status) {
+        const data = res.data;
+
+        data.forEach(async item => {
+          if (item.push_service === 'onesignal' && +item.product_id === 4) {
+            await this.oneSignal.init({
+              appId: item.api_key.appId,
+              safari_web_id: item.api_key.safari_web_id,
+              notifyButton: {
+                enable: true,
+              },
+              allowLocalhostAsSecureOrigin: true,
+            });
+
+            this.oneSignalUserId = this.oneSignal.User.PushSubscription.id;
+
+            this.ref.detectChanges();
+
+            this.notificationService.updateUserSubscription({
+              push_service: 'onesignal',
+              product_id: 4,
+              subscription_id: this.oneSignalUserId,
+            }).subscribe(res2 => {
+              if (res2.status) {
+                this.oneSignalUserInfo = res2.data;
+                this.ref.detectChanges();
+              } else {
+                this.toastr.danger(res2.message, code.error.error);
+              }
+            });
+          }
+        });
+      }
+    });
   }
 
   getMenuList() {

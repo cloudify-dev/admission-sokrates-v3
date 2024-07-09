@@ -19,4 +19,10 @@ export const environment = {
     // url: 'localhost:3001',
     // secure: false,
   },
+  notification: {
+    onesignal : {
+      appId : '70ebfe15-dff0-4a21-b04c-782c8c4d05dc',
+      safari_web_id: 'web.onesignal.auto.0860f031-816f-4b4e-9724-08fcd0b320db',
+    },
+  },
 };
