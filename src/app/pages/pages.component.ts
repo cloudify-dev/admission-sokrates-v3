@@ -147,7 +147,7 @@ export class PagesComponent implements OnInit, AfterViewInit {
               notifyButton: {
                 enable: true,
               },
-              allowLocalhostAsSecureOrigin: true,
+              // allowLocalhostAsSecureOrigin: true, enable kalo mau jalanin di local
             });
 
             this.oneSignalUserId = this.oneSignal.User.PushSubscription.id;
