@@ -150,31 +150,34 @@ export class PagesComponent implements OnInit, AfterViewInit {
               serviceWorkerPath: 'OneSignalSDKWorker.js',
               // allowLocalhostAsSecureOrigin: true, enable kalo mau jalanin di local
             }).then(() => {
-              // tslint:disable-next-line:no-console
-              console.log('onesignal ', this.oneSignal);
+              // // tslint:disable-next-line:no-console
+              // console.log('onesignal ', this.oneSignal);
 
-              // tslint:disable-next-line:no-console
-              console.log('onesignal subs id', this.oneSignal.User.PushSubscription.id);
+              // // tslint:disable-next-line:no-console
+              // console.log('onesignal subs id', this.oneSignal.User.PushSubscription.id);
 
               this.oneSignalUserId = this.oneSignal.User.PushSubscription.id;
 
               this.ref.detectChanges();
 
-              // tslint:disable-next-line:no-console
-              console.log('onesignal subs id param', this.oneSignalUserId);
+              // // tslint:disable-next-line:no-console
+              // console.log('onesignal subs id param', this.oneSignalUserId);
 
-              this.notificationService.updateUserSubscription({
-                push_service: 'onesignal',
-                product_id: 4, // dihardcode dulu karena admission microservice pakai id 4
-                subscription_id: this.oneSignalUserId,
-              }).subscribe(res2 => {
-                if (res2.status) {
-                  this.oneSignalUserInfo = res2.data;
-                  this.ref.detectChanges();
-                } else {
-                  this.toastr.danger(res2.message, code.error.error);
-                }
-              });
+              // kalo udah ada valuenya aja baru update ke db
+              if (typeof this.oneSignalUserId !== 'undefined') {
+                this.notificationService.updateUserSubscription({
+                  push_service: 'onesignal',
+                  product_id: 4, // dihardcode dulu karena admission microservice pakai id 4
+                  subscription_id: this.oneSignalUserId,
+                }).subscribe(res2 => {
+                  if (res2.status) {
+                    this.oneSignalUserInfo = res2.data;
+                    this.ref.detectChanges();
+                  } else {
+                    this.toastr.danger(res2.message, code.error.error);
+                  }
+                });
+              }
             });
           }
         });
