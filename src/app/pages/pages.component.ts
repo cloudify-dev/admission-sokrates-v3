@@ -141,8 +141,8 @@ export class PagesComponent implements OnInit, AfterViewInit {
 
         data.forEach(async item => {
           if (item.push_service === 'onesignal' && +item.product_id === 4) {
-            // tslint:disable-next-line:no-console
-            console.log(item.api_key.appId, item.api_key.safari_web_id);
+            // // tslint:disable-next-line:no-console
+            // console.log(item.api_key.appId, item.api_key.safari_web_id);
             this.oneSignal.init({
               appId: item.api_key.appId,
               safari_web_id: item.api_key.safari_web_id,
@@ -152,18 +152,18 @@ export class PagesComponent implements OnInit, AfterViewInit {
               serviceWorkerPath: 'OneSignalSDKWorker.js',
               // allowLocalhostAsSecureOrigin: true, enable kalo mau jalanin di local
             }).then(() => {
-              // tslint:disable-next-line:no-console
-              console.log('onesignal ', this.oneSignal);
+              // // tslint:disable-next-line:no-console
+              // console.log('onesignal ', this.oneSignal);
 
-              // tslint:disable-next-line:no-console
-              console.log('onesignal subs id', this.oneSignal.User.PushSubscription.id);
+              // // tslint:disable-next-line:no-console
+              // console.log('onesignal subs id', this.oneSignal.User.PushSubscription.id);
 
               this.oneSignalUserId = this.oneSignal.User.PushSubscription.id;
 
               this.ref.detectChanges();
 
-              // tslint:disable-next-line:no-console
-              console.log('onesignal subs id param', this.oneSignalUserId);
+              // // tslint:disable-next-line:no-console
+              // console.log('onesignal subs id param', this.oneSignalUserId);
 
               this.notificationService.updateUserSubscription({
                 push_service: 'onesignal',
