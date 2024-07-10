@@ -141,30 +141,40 @@ export class PagesComponent implements OnInit, AfterViewInit {
 
         data.forEach(async item => {
           if (item.push_service === 'onesignal' && +item.product_id === 4) {
-            await this.oneSignal.init({
+            this.oneSignal.init({
               appId: item.api_key.appId,
               safari_web_id: item.api_key.safari_web_id,
               notifyButton: {
                 enable: true,
               },
+              serviceWorkerPath: 'OneSignalSDKWorker.js',
               // allowLocalhostAsSecureOrigin: true, enable kalo mau jalanin di local
-            });
+            }).then(() => {
+              // tslint:disable-next-line:no-console
+              console.log('onesignal ', this.oneSignal);
 
-            this.oneSignalUserId = this.oneSignal.User.PushSubscription.id;
+              // tslint:disable-next-line:no-console
+              console.log('onesignal subs id', this.oneSignal.User.PushSubscription.id);
 
-            this.ref.detectChanges();
+              this.oneSignalUserId = this.oneSignal.User.PushSubscription.id;
 
-            this.notificationService.updateUserSubscription({
-              push_service: 'onesignal',
-              product_id: 4,
-              subscription_id: this.oneSignalUserId,
-            }).subscribe(res2 => {
-              if (res2.status) {
-                this.oneSignalUserInfo = res2.data;
-                this.ref.detectChanges();
-              } else {
-                this.toastr.danger(res2.message, code.error.error);
-              }
+              this.ref.detectChanges();
+
+              // tslint:disable-next-line:no-console
+              console.log('onesignal subs id param', this.oneSignalUserId);
+
+              this.notificationService.updateUserSubscription({
+                push_service: 'onesignal',
+                product_id: 4, // dihardcode dulu karena admission microservice pakai id 4
+                subscription_id: this.oneSignalUserId,
+              }).subscribe(res2 => {
+                if (res2.status) {
+                  this.oneSignalUserInfo = res2.data;
+                  this.ref.detectChanges();
+                } else {
+                  this.toastr.danger(res2.message, code.error.error);
+                }
+              });
             });
           }
         });
