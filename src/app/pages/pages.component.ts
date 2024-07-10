@@ -141,6 +141,8 @@ export class PagesComponent implements OnInit, AfterViewInit {
 
         data.forEach(async item => {
           if (item.push_service === 'onesignal' && +item.product_id === 4) {
+            // tslint:disable-next-line:no-console
+            console.log(item.api_key.appId, item.api_key.safari_web_id);
             this.oneSignal.init({
               appId: item.api_key.appId,
               safari_web_id: item.api_key.safari_web_id,
