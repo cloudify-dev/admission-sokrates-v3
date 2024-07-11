@@ -141,16 +141,27 @@ export class PagesComponent implements OnInit, AfterViewInit {
 
         data.forEach(async item => {
           if (item.push_service === 'onesignal' && +item.product_id === 4) {
-            // // tslint:disable-next-line:no-console
-            // console.log(item.api_key.appId, item.api_key.safari_web_id);
+            // enable kalo mau dijalanin di local
+          // if (item.push_service === 'onesignal_local' && +item.product_id === 4) {
             this.oneSignal.init({
               appId: item.api_key.appId,
               safari_web_id: item.api_key.safari_web_id,
-              notifyButton: {
-                enable: true,
-              },
+              autoRegister: true,
               serviceWorkerPath: 'OneSignalSDKWorker.js',
-              // allowLocalhostAsSecureOrigin: true, enable kalo mau jalanin di local
+              // enable kalo mau jalanin di local
+              // allowLocalhostAsSecureOrigin: true,
+              promptOptions: {
+                slidedown: {
+                  prompts: [{
+                    text: {
+                      actionMessage: 'Please Allow to get notification from Sokrates System',
+                      acceptButton: 'Allow',
+                      cancelButton: 'Reject',
+                    },
+                  },
+                  ],
+                },
+              },
             }).then(() => {
               // // tslint:disable-next-line:no-console
               // console.log('onesignal ', this.oneSignal);
@@ -162,7 +173,7 @@ export class PagesComponent implements OnInit, AfterViewInit {
 
               this.ref.detectChanges();
 
-              // // tslint:disable-next-line:no-console
+              // tslint:disable-next-line:no-console
               // console.log('onesignal subs id param', this.oneSignalUserId);
 
               // kalo udah ada valuenya aja baru update ke db
@@ -181,10 +192,18 @@ export class PagesComponent implements OnInit, AfterViewInit {
                 });
               }
             });
+
+            this.oneSignal.Notifications.addEventListener('permissionChange', this.oneSignalPermissionChangeListener);
           }
         });
       }
     });
+  }
+
+  oneSignalPermissionChangeListener(permission) {
+    if (permission) {
+      window.location.reload();
+    }
   }
 
   getMenuList() {
