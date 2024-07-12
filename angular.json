@@ -20,6 +20,7 @@
             "polyfills": "src/polyfills.ts",
             "assets": [
               "src/OneSignalSDKWorker.js",
+              "src/manifest.json",
               "src/assets",
               "src/favicon.ico",
               "src/favicon.png",
