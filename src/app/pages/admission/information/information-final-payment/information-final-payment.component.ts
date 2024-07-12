@@ -199,10 +199,12 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
         .subscribe(res => {
           if (res.status) {
             this.data = res.data;
-            const isEmpty = Object.keys(this.data).length === 0;
-            if (!isEmpty) {
-              this.isPaymentGateway = true;
-              this.integrations = Object.values(this.data);
+            if (this.data) {
+              const isEmpty = Object.keys(this.data).length === 0;
+              if (!isEmpty) {
+                this.isPaymentGateway = true;
+                this.integrations = Object.values(this.data);
+              }
             }
           } else {
             this.toastr.danger(res.message, code.error.error);
