@@ -94,6 +94,7 @@
     "ngx-image-cropper": "^4.0.1",
     "ngx-scanner-qrcode": "^1.6.3",
     "normalize.css": "^8.0.1",
+    "onesignal-ngx": "^2.0.1",
     "pace-js": "1.0.2",
     "roboto-fontface": "0.10.0",
     "rxjs": "6.6.7",
