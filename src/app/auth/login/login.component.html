@@ -891,27 +891,24 @@
 
 <ng-template #templateVerifyMFA let-modal let-close="close">
   <div class="modal-header">
-    <h5 class="modal-title">Enter Your {{this.mfa}}</h5>
+    <div class="row">
+      <div class="col-md-12">
+        <h5 class="modal-title">Enter Your {{ this.mfa }}</h5>
+      </div>
+    </div>
   </div>
 
   <ng-container>
     <div class="modal-body">
-      <div class="row">
-        <div class="col-md-5 form-group">
-          <label>{{ 'ENTER YOUR PIN'}}
-            <span class="ml-2" style="cursor: pointer">
-                  <i *ngIf="this.type === 'password'" (click)="onHideOrShowPin()" class="fa fa-eye-slash"
-                     aria-hidden="true"></i>
-                  <i *ngIf="this.type === 'text'" (click)="onHideOrShowPin()" class="fa fa-eye"
-                     aria-hidden="true"></i>
-                </span>
-          </label>
-          <input [(ngModel)]="token" class="form-control" [type]="type"
-                 type="text">
+      <div class="row my-5">
+        <div class="col-md-12 form-group d-flex justify-content-center">
+          <ng-otp-input (onInputChange)="onOtpChange($event)" [config]="{length:6, isPasswordInput: true, disableAutoFocus: false}">
+          </ng-otp-input>
         </div>
       </div>
     </div>
   </ng-container>
+
   <div class="modal-footer">
     <button [disabled]="!token || loading.mfa"
             (click)="onVerifySecret()"
