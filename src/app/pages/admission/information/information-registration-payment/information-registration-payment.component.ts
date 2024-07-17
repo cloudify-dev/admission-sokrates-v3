@@ -539,7 +539,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
           amount: this.candidate.candidate.batch_registration_payment_amount,
           candidate_id: this.candidateId,
           candidate_name: this.candidate.candidate.candidate_name,
-          payment_name: 'Registration Payment',
+          payment_name: 'Admission-Registration Payment for ' + this.candidate.candidate.candidate_name,
         }).subscribe(res => {
           if (res.status) {
             const urlPayportal = this.configService.getConfig('payportal.url');
