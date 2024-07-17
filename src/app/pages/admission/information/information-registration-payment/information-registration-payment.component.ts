@@ -540,7 +540,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
           payment_name: 'Registration Payment',
         }).subscribe(res => {
           if (res.status) {
-            window.open('http://localhost:4300/?token='+res.data.encrypted_token, '_blank');
+            window.open('http://localhost:4300/?token=' + res.data.encrypted_token, '_blank');
           }
         });
       }
