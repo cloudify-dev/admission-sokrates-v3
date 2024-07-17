@@ -17,6 +17,7 @@ import { code } from '../../../../@core/data/code';
 import { DomSanitizer } from '@angular/platform-browser';
 import { NgbModal, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
 import swal from 'sweetalert2';
+import { AuthService } from '../../../../@core/api/auth.service';
 
 @Component({
   selector: 'skr-information-registration-payment',
@@ -102,6 +103,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private modal: NgbModal,
+    private authService: AuthService,
   ) { }
 
   ngOnInit(): void {
@@ -497,44 +499,59 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
 
   paymentGatewayPay(integration: any) {
     this.isPayLoading = true;
-    this
-        .admissionService
-        .createPaymentGateway(this.candidateId, {
+
+    if (integration && integration.snap_payment) {
+      this
+          .admissionService
+          .createPaymentGateway(this.candidateId, {
+            code: integration.code,
+            amount: this.candidate.candidate.batch_registration_payment_amount,
+            candidate_name: this.candidate.candidate.candidate_name,
+            payment_name: 'Registration Payment',
+          })
+          .subscribe(async res => {
+            if (res.status) {
+              // this.toastr.success('Waiting for Payment');
+              // this.registrationPaymentStatus(res.data);
+              // window.open(res.data.pay_url, '_blank');
+              // this.processNextStep();
+              swal.fire({
+                icon: 'success',
+                title: 'Information',
+                text: 'Waiting for Payment',
+                confirmButtonText: 'OK',
+                allowOutsideClick: false,
+              }).then(async (result2) => {
+                if (result2.isConfirmed) {
+                  await this.getCandidateProfile();
+                  await this.processNextStep();
+                  await this.checkPaymentIntegration();
+                  window.open(res.data.pay_url, '_blank');
+                }
+              });
+              this.isPayLoading = false;
+            } else {
+              this.toastr.danger(res.message, code.error.error);
+              this.isPayLoading = false;
+            }
+          }, err => {
+            this.toastr.danger(this.error, code.error.error);
+            this.isPayLoading = false;
+          });
+          this.ref.detectChanges();
+      } else {
+        this.authService.generateEncrytedToken({
           code: integration.code,
           amount: this.candidate.candidate.batch_registration_payment_amount,
+          candidate_id: this.candidateId,
           candidate_name: this.candidate.candidate.candidate_name,
           payment_name: 'Registration Payment',
-        })
-        .subscribe(async res => {
+        }).subscribe(res => {
           if (res.status) {
-            // this.toastr.success('Waiting for Payment');
-            // this.registrationPaymentStatus(res.data);
-            // window.open(res.data.pay_url, '_blank');
-            // this.processNextStep();
-            swal.fire({
-              icon: 'success',
-              title: 'Information',
-              text: 'Waiting for Payment',
-              confirmButtonText: 'OK',
-              allowOutsideClick: false,
-            }).then(async (result2) => {
-              if (result2.isConfirmed) {
-                await this.getCandidateProfile();
-                await this.processNextStep();
-                await this.checkPaymentIntegration();
-                window.open(res.data.pay_url, '_blank');
-              }
-            });
-            this.isPayLoading = false;
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-            this.isPayLoading = false;
+            window.open('http://localhost:4300/?token=' + res.data.encrypted_token, '_blank');
           }
-        }, err => {
-          this.toastr.danger(this.error, code.error.error);
-          this.isPayLoading = false;
         });
-        this.ref.detectChanges();
+      }
   }
 
   registrationPaymentStatus(data: any) {
