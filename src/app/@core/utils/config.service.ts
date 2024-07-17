@@ -37,6 +37,7 @@ export class  ConfigService {
     this.setUploadUrl(this.config.upload.url, this.config.upload.secure);
     this.setNotificationConfig('notification.onesignal.appId', this.config.notification.onesignal.appId);
     this.setNotificationConfig('notification.onesignal.safari_web_id', this.config.notification.onesignal.safari_web_id);
+    this.setPayportalConfig('payportal.url', this.config.payportal.url);
   }
 
   setConfig(key: string, value: string | null) {
@@ -52,6 +53,10 @@ export class  ConfigService {
   }
 
   setNotificationConfig(key: string, value: string | null) {
+    localStorage.setItem(key, value);
+  }
+
+  setPayportalConfig(key: string, value: string | null) {
     localStorage.setItem(key, value);
   }
 

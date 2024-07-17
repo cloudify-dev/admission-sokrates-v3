@@ -18,6 +18,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { NgbModal, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
 import swal from 'sweetalert2';
 import { AuthService } from '../../../../@core/api/auth.service';
+import { ConfigService } from '../../../../@core/utils/config.service';
 
 @Component({
   selector: 'skr-information-registration-payment',
@@ -104,6 +105,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     private ref: ChangeDetectorRef,
     private modal: NgbModal,
     private authService: AuthService,
+    private configService: ConfigService,
   ) { }
 
   ngOnInit(): void {
@@ -548,7 +550,8 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
           payment_name: 'Registration Payment',
         }).subscribe(res => {
           if (res.status) {
-            window.open('http://localhost:4300/?token=' + res.data.encrypted_token, '_blank');
+            const urlPayportal = this.configService.getConfig('payportal.url');
+            window.open(urlPayportal + '/?token=' + res.data.encrypted_token, '_blank');
           }
         });
       }
