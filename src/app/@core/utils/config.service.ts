@@ -36,6 +36,8 @@ export class ConfigService {
     this.setApiUrl(this.config.api.url, this.config.api.secure);
     this.setNotificationConfig('notification.onesignal.appId', this.config.notification.onesignal.appId);
     this.setNotificationConfig('notification.onesignal.safari_web_id', this.config.notification.onesignal.safari_web_id);
+    this.setPdfExportConfig('pdf.url', this.config.pdf.url);
+    this.setPdfExportConfig('pdf.secure', this.config.pdf.secure);
   }
 
   setConfig(key: string, value: string | null) {
@@ -48,6 +50,10 @@ export class ConfigService {
 
   getConfig(key: string) {
     return localStorage.getItem(key);
+  }
+
+  setPdfExportConfig(key: string, value: string | null) {
+    localStorage.setItem(key, value);
   }
 
   setNotificationConfig(key: string, value: string | null) {

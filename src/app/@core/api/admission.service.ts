@@ -226,9 +226,7 @@ export class AdmissionService {
   }
 
   downloadCandidateProfile(candidateId: number): Observable<any> {
-    return this.apiService.get(this.service, `/v1/candidates/${candidateId}/pdf`, null, true, false, {
-      responseType: 'blob',
-    });
+    return this.apiService.get(this.service, `/v1/candidates/${candidateId}/pdf`, null, true, false);
   }
 
   candidateAllowGenerateNIS(candidateId: number): Observable<ApiModel<any>> {

@@ -23,4 +23,8 @@ export const environment = {
       safari_web_id: 'web.onesignal.auto.0860f031-816f-4b4e-9724-08fcd0b320db',
     },
   },
+  pdf: {
+    url: 'export.sokrates.xyz:4430',
+    secure: true,
+  },
 };
