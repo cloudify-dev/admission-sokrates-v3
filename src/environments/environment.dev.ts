@@ -26,4 +26,8 @@ export const environment = {
   payportal: {
     url: 'https://payportal.sokrates.xyz',
   },
+  pdf: {
+    url: 'export.sokrates.xyz:4430',
+    secure: true,
+  },
 };

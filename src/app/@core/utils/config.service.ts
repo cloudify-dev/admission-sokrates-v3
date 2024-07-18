@@ -38,6 +38,8 @@ export class  ConfigService {
     this.setNotificationConfig('notification.onesignal.appId', this.config.notification.onesignal.appId);
     this.setNotificationConfig('notification.onesignal.safari_web_id', this.config.notification.onesignal.safari_web_id);
     this.setPayportalConfig('payportal.url', this.config.payportal.url);
+    this.setPdfExportConfig('pdf.url', this.config.pdf.url);
+    this.setPdfExportConfig('pdf.secure', this.config.pdf.secure);
   }
 
   setConfig(key: string, value: string | null) {
@@ -50,6 +52,10 @@ export class  ConfigService {
 
   getConfig(key: string) {
     return localStorage.getItem(key);
+  }
+
+  setPdfExportConfig(key: string, value: string | null) {
+    localStorage.setItem(key, value);
   }
 
   setNotificationConfig(key: string, value: string | null) {

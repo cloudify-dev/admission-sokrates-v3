@@ -10,6 +10,7 @@ import { saveAs } from 'file-saver';
 import { AdmissionService } from '../../../../@core/api/admission.service';
 import { code } from '../../../../@core/data/code';
 import Swal from 'sweetalert2';
+import { ApiService } from '../../../../@core/api/api.service';
 
 @Component({
   selector: 'skr-information-profile',
@@ -40,6 +41,7 @@ export class InformationProfileComponent implements OnInit {
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
+    private apiService: ApiService,
   ) { }
 
   ngOnInit(): void {
@@ -56,7 +58,32 @@ export class InformationProfileComponent implements OnInit {
         .admissionService
         .downloadCandidateProfile(this.candidate.candidate.candidate_id)
         .subscribe(res => {
-          saveAs(res, 'candidate-profile.pdf');
+          if (res.status) {
+            // Generate PDF in EC2
+            this.apiService.generatePdfEc2(res.data)
+            .subscribe((response: any) => {
+              // Download blob response as file
+              const url = window.URL.createObjectURL(response);
+              const a = document.createElement('a');
+              document.body.appendChild(a);
+              a.style.display = 'none';
+              a.href = url;
+              a.download = res.data.title;
+              a.click();
+              window.URL.revokeObjectURL(url);
+              document.body.removeChild(a);
+
+              this.loading.download = false;
+              this.toastr.success('Download Profile Success', 'Success');
+              this.ref.detectChanges();
+            }, error => {
+              this.loading.download = false;
+              this.toastr.danger('Internal Server Error', 'Error');
+              this.ref.detectChanges();
+            });
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
           this.loading.download = false;
           this.ref.markForCheck();
         }, err => {
