@@ -100,8 +100,6 @@ export class ConfigService {
   initLogo(tenantUuid: string, logo: string): string {
     if (!logo) {
       logo = `https://files.sokrates.co.id/pri/image/tenant/logo/${tenantUuid}.png`;
-    } else {
-      logo = `https://files.sokrates.co.id/${logo}`;
     }
 
     this.setConfig('client.logo', logo);
