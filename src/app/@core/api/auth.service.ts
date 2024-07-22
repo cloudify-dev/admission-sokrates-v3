@@ -651,7 +651,7 @@ export class AuthService {
     return this.apiService.post(this.service, `${this.urlAuthV1}/monolith/customer/user/settings`, params);
   }
 
-  generateEncrytedToken(params: any): Observable<ApiModel<any>> {
+  generateEncryptedToken(params: any): Observable<ApiModel<any>> {
     return this.apiService.post(this.service, `${this.urlAuthV1}/generate-encrypted-token`, params);
   }
 }
