@@ -508,7 +508,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
               // this.toastr.success('Waiting for Payment');
               // this.registrationPaymentStatus(res.data);
               // window.open(res.data.pay_url, '_blank');
-              // this.processNextStep();
+              // this.processNextStep();;
               swal.fire({
                 icon: 'success',
                 title: 'Information',
@@ -534,7 +534,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
           });
           this.ref.detectChanges();
       } else {
-        this.authService.generateEncrytedToken({
+        this.authService.generateEncryptedToken({
           code: integration.code,
           amount: this.candidate.candidate.batch_registration_payment_amount,
           candidate_id: this.candidateId,
