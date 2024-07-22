@@ -135,4 +135,17 @@ export class ApiService {
         }),
       );
   }
+
+  generatePdfEc2(exportData: any): Observable<any> {
+    let protocol = 'http';
+
+    if (this.configService.getConfig('pdf.secure')) {
+      protocol = 'https';
+    }
+
+    const url = `${protocol}://${this.configService.getConfig('pdf.url')}/export-pdf`;
+    return this.http.post<any>(url, exportData, {
+      responseType: 'blob' as 'json',
+    });
+  }
 }
