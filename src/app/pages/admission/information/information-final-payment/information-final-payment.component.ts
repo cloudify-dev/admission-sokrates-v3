@@ -517,18 +517,26 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
             this.ref.detectChanges();
           });
         } else {
-          this.authService.generateEncryptedToken({
-            code: integration.code,
-            amount: result.value,
-            candidate_name: this.candidate.candidate.candidate_name,
-            candidate_id: this.candidateId,
-            payment_name: 'Admission-Final Payment for ' + this.candidate.candidate.candidate_name,
-          }).subscribe(res => {
-            if (res.status) {
-              const urlPayportal = this.configService.getConfig('payportal.url');
-              window.open(urlPayportal + '/?token=' + res.data.encrypted_token, '_blank');
-            }
-          });
+          if (+result.value > +this.totalRemaining) {
+            swal.fire('Warning!', 'Final payment amount exceeds the remaining payment!', 'warning');
+            this.isPayLoading = false;
+            this.ref.detectChanges();
+          } else {
+            this.authService.generateEncryptedToken({
+              code: integration.code,
+              amount: result.value,
+              candidate_name: this.candidate.candidate.candidate_name,
+              candidate_id: this.candidateId,
+              payment_name: 'Admission-Final Payment for ' + this.candidate.candidate.candidate_name,
+            }).subscribe(res => {
+              if (res.status) {
+                const urlPayportal = this.configService.getConfig('payportal.url');
+                window.open(urlPayportal + '/?token=' + res.data.encrypted_token, '_blank');
+                this.isPayLoading = false;
+                this.ref.detectChanges();
+              }
+            });
+          }
         }
         } else {
           this.isPayLoading = false;
