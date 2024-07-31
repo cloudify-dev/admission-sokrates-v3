@@ -35,7 +35,7 @@
               [academicYear]="internalForm.get('academic_year').value"
               [isDisabled]="!internalForm.get('academic_year').value"
               [schoolLevelId]="internalForm.get('school_level_id').value"
-              [placeholder]="'other.menu_admission.test_schedule.add.all_waiting_batch_target' | translate"
+              [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
               [schoolLocationId]="internalForm.value.school_location_id">
             </skr-select-batch>
       </div>
@@ -47,7 +47,7 @@
             <tr>
               <th>Pilih</th>
               <th>Nama</th>
-              <th>ID Kandidat</th>
+              <th>Nomor Form</th>
             </tr>
           </thead>
           <tbody>
@@ -56,8 +56,8 @@
                 <nb-checkbox [(ngModel)]="candidate.selected" name="candidate_{{candidate.id}}">
                 </nb-checkbox>
               </td>
-              <td>{{ candidate.name }}</td>
-              <td>{{ candidate.id }}</td>
+              <td>{{ candidate.candidate_name }}</td>
+              <td>{{ candidate.form_number }}</td>
             </tr>
           </tbody>
         </table>
