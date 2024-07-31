@@ -79,6 +79,27 @@ export const MENU_ITEMS: MenuItem[] = [
     task: 'ADMISSION_CANDIDATE_REPORT_VIEW',
     icon: 'file-text-outline',
   },
+  {
+    title: 'Discount',
+    // link: '/pages/admission/discount',
+    // task: 'ADMISSION_CANDIDATE_REPORT_VIEW',
+    key: 'discount',
+    icon: 'percent-outline',
+    children: [
+      {
+        title: 'Master Discount',
+        link: '/pages/admission/discount/master',
+        key: 'master_discount',
+        // task: 'SCHOOL_CALENDAR_VIEW',
+      },
+      {
+        title: 'Mapping Discount',
+        link: '/pages/admission/discount/mapping',
+        key: 'mapping_discount',
+        // task: 'SCHOOL_CALENDAR_VIEW',
+      },
+    ],
+  },
   // {
   //   title: 'Admission',
   //   icon: 'person-add-outline',

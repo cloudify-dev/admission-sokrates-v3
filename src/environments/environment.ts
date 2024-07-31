@@ -21,8 +21,7 @@ export const environment = {
   upload: {
     url: 'apps.utils.sokrates.xyz:8001',
     secure: true,
-
-    // url: 'localhost:8000',
+    // url: 'localhost:3000',
     // secure: false,
   },
   notification: {
