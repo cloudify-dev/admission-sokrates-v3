@@ -216,7 +216,7 @@ export class CandidateAddInternalComponent implements OnInit {
             allowEscapeKey: false,
           });
 
-          // this.toastr.danger(code.error.internal_server_error, code.error.error);
+          // this.toastr.danger(code.error.internal_server_error, code.error.error);;
           this.ref.detectChanges();
         },
       );
