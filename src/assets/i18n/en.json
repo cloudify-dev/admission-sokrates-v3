@@ -656,7 +656,8 @@
       "admission_fee_transaction": "Admission Fee Transaction",
       "report": "Report",
       "candidate_report": "Candidate Report",
-      "register_ppdb": "Register PPDB"
+      "register_ppdb": "Register PPDB",
+      "waiting_list": "Waiting List"
     },
     "school_info": {
       "school_info": "School Info",
@@ -3164,6 +3165,8 @@
           "gender": "Gender",
           "date_of_birth": "Date of Birth",
           "all_registration_batch": "All Registration Batch",
+          "all_waiting_batch_source": "All Waiting Batch Source",
+          "all_waiting_batch_target": "All Waiting Batch Target",
           "select_test_criteria": "Select Test Criteria",
           "select_assessment": "Select Assessment",
           "input_date": "Input Date",

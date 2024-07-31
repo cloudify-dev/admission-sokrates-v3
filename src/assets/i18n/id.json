@@ -627,7 +627,8 @@
       "admission_fee_transaction": "Transaksi Biaya Admisi",
       "report": "Laporan",
       "candidate_report": "Laporan Kandidat",
-      "register_ppdb": "Registrasi PPDB"
+      "register_ppdb": "Registrasi PPDB",
+      "waiting_list": "Kandidat Ditunda"
     },
     "school_info": {
       "school_info": "Informasi Sekolah",
@@ -3127,6 +3128,8 @@
           "gender": "Jenis Kelamin",
           "date_of_birth": "Tanggal Lahir",
           "all_registration_batch": "Semua Gelombang Pendaftaran",
+          "all_waiting_batch_source": "Semua Gelombang Sumber",
+          "all_waiting_batch_target": "Semua Gelombang Target",
           "select_test_criteria": "Pilih Kriteria Tes",
           "select_assessment": "Pilih Penilaian",
           "input_date": "Masukkan Tanggal",

@@ -48,6 +48,7 @@ import {
 } from './information/information-profile/information-profile-achievement/information-profile-achievement-edit/information-profile-achievement-edit.component';
 import {InternalParentComponent} from './internal-parent/internal-parent.component';
 import { CandidateAddExternalRegisterPpdbComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb.component';
+import { WaitingListComponent } from './waiting_list/waiting-list.component';
 
 const routes: Routes = [
   {
@@ -191,6 +192,22 @@ const routes: Routes = [
         info: 'people-outline',
       },
     },
+  },
+  {
+    path: 'waiting-list',
+    component : WaitingListComponent,
+    children : [
+      {
+      path: '',
+      component : WaitingListComponent,
+      data: {
+         breadcrumb: {
+          label: 'menu.admission.waiting_list',
+          info: 'people-outline',
+         },
+        },
+      },
+    ],
   },
   {
     path: 'test-criteria',

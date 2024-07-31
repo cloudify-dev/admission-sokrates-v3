@@ -6,6 +6,7 @@ import { AdmissionRoutingModule } from './admission-routing.module';
 import { AdmissionComponent } from './admission.component';
 import { BatchComponent } from './batch/batch.component';
 import { AgreementComponent } from './agreement/agreement.component';
+import { WaitingListComponent } from './waiting_list/waiting-list.component';
 import { AgreementListComponent } from './agreement/agreement-list/agreement-list.component';
 import { BatchListComponent } from './batch/batch-list/batch-list.component';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
@@ -183,6 +184,7 @@ LOAD_WASM().subscribe();
     CandidateReportListComponent,
     InternalParentComponent,
     StoreComponent,
+    WaitingListComponent,
   ],
   imports: [
     CommonModule,

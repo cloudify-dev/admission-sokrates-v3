@@ -59,6 +59,13 @@ export const MENU_ITEMS: MenuItem[] = [
     icon: 'people-outline',
   },
   {
+    title: 'Waiting List',
+    link: '/pages/admission/waiting-list',
+    key: 'admission.waiting_list',
+    task: 'ADMISSION_WAITING_LIST_VIEW',
+    icon: 'people-outline',
+  },
+  {
     title: 'Admission Fee Transaction',
     link: '/pages/admission/admission-fee-transaction',
     key: 'admission.admission_fee_transaction',
