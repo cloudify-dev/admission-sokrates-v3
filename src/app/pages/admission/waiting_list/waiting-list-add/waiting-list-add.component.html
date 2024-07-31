@@ -1,0 +1,71 @@
+<nb-alert *ngIf="error" status="danger" [closable]="false">
+  {{ error }}
+</nb-alert>
+
+<nb-card>
+  <nb-card-header>
+    Tambah Kandidat ke Waiting List
+  </nb-card-header>
+  <nb-card-body>
+    <form (ngSubmit)="onSubmit()" #waitingListForm="ngForm">
+      <div class="form-group">
+        <label for="academicYear">Tahun Akademik</label>
+        <skr-select-academic-year
+                  (academicYearChanged)="onChangeAcademicYear($event)"
+                  [usingLocalStorage]="false"
+                >
+        </skr-select-academic-year>
+      </div>
+
+      <div class="form-group">
+        <label for="schoolLocation">Lokasi Sekolah</label>
+        <skr-select-school-level-and-location-filtered
+                  (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+                  [academicYear]="internalForm.value.academic_year"
+                  [isDisabled]="!internalForm.value.academic_year"
+                  [usingLocalStorage]="false"
+                >
+                </skr-select-school-level-and-location-filtered>
+      </div>
+
+      <div class="form-group">
+        <label for="batchName">Nama Batch</label>
+        <skr-select-batch
+              (batchChanged)="onChangeBatch($event)"
+              [academicYear]="internalForm.value.academic_year"
+              [isDisabled]="!internalForm.value.academic_year"
+              [schoolLevelId]="internalForm.value.school_level_id"
+              [placeholder]="'other.menu_admission.test_schedule.add.all_waiting_batch_target' | translate"
+              [schoolLocationId]="internalForm.value.school_location_id">
+            </skr-select-batch>
+      </div>
+
+      <div class="form-group">
+        <label for="candidateTable">Nama Kandidat</label>
+        <table id="candidateTable" class="table table-bordered table-striped">
+          <thead>
+            <tr>
+              <th>Pilih</th>
+              <th>Nama</th>
+              <th>ID Kandidat</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let candidate of candidateList">
+              <td>
+                <nb-checkbox [(ngModel)]="candidate.selected" name="candidate_{{candidate.id}}">
+                </nb-checkbox>
+              </td>
+              <td>{{ candidate.name }}</td>
+              <td>{{ candidate.id }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <button nbButton status="primary" type="submit" [disabled]="!waitingListForm.form.valid">
+        Tambahkan ke Waiting List
+      </button>
+    </form>
+  </nb-card-body>
+</nb-card>

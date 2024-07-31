@@ -3064,7 +3064,10 @@
           }
         }
       },
-      "report": {
+      "waiting_list": {
+        "add_waiting_list": "Tambah Daftar Ditunda"
+      },
+      "report" : {
         "list": {
           "admission_report": "Laporan Admisi",
           "view_candidates": "Lihat Kandidat",

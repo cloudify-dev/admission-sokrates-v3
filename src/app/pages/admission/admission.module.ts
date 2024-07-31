@@ -6,7 +6,7 @@ import { AdmissionRoutingModule } from './admission-routing.module';
 import { AdmissionComponent } from './admission.component';
 import { BatchComponent } from './batch/batch.component';
 import { AgreementComponent } from './agreement/agreement.component';
-import { WaitingListComponent } from './waiting_list/waiting-list.component';
+import { WaitingListListComponent } from './waiting_list/waiting-list/waiting-list-list.component';
 import { AgreementListComponent } from './agreement/agreement-list/agreement-list.component';
 import { BatchListComponent } from './batch/batch-list/batch-list.component';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
@@ -167,6 +167,17 @@ import { AdmissionCandidateDiscountApprovalModule } from '../../@core/components
 import { MasterDiscountListComponent } from './discount/master-discount-list/master-discount-list.component';
 import { DiscountComponent } from './discount/discount.component';
 import { MappingDiscountComponent } from './discount/mapping-discount/mapping-discount.component';
+import { AllCandidateWaitingListComponent } from './waiting_list/waiting-list/all-list/waiting-list-all.component';
+import { NgIconsModule } from '@ng-icons/core';
+import { HeroUsers } from '@ng-icons/heroicons';
+// kalo nambah icon, declare disini
+import { FeatherAirplay,
+  FeatherPlus,
+  FeatherUserPlus,
+  FeatherDownload,
+} from '@ng-icons/feather-icons';
+import { WaitingListAddComponent } from './waiting_list/waiting-list-add/waiting-list-add.component';
+import { WaitingListComponent } from './waiting_list/waiting-list.component';
 
 LOAD_WASM().subscribe();
 
@@ -231,6 +242,9 @@ LOAD_WASM().subscribe();
     InternalParentComponent,
     StoreComponent,
     WaitingListComponent,
+    AllCandidateWaitingListComponent,
+    WaitingListAddComponent,
+    WaitingListListComponent,
   ],
   providers: [
     FileService,
@@ -303,6 +317,13 @@ LOAD_WASM().subscribe();
     SelectSubdistrictModule,
     SelectVillageModule,
     SelectYearLevelBatchQuotaAuthlessModule,
+    NgIconsModule.withIcons({
+      FeatherAirplay,
+      HeroUsers,
+      FeatherPlus,
+      FeatherUserPlus,
+      FeatherDownload,
+    }),
     SelectMasterDiscountModule,
     AdmissionCandidateDiscountApprovalModule,
   ],
