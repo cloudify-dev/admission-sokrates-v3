@@ -46,12 +46,28 @@ export class WaitingListAddComponent implements OnInit, OnChanges {
         public authService: AuthService,
       ) {}
 
-      error = null;
-      internalForm: FormGroup;
-      candidateList = [];
+    error = null;
+    internalForm: FormGroup;
+    candidateList = [];
+    item = null;
+    selected = [];
+    students = [];
+    destinations = [];
 
     ngOnInit(): void {
+        this.initInternalForm();
+    }
 
+    initInternalForm(): void {
+        this.internalForm = new FormGroup({
+          academic_year: new FormControl(null, Validators.required),
+          school_level_id: new FormControl(null, Validators.required),
+          school_location_id: new FormControl(null, Validators.required),
+          destination_school_level_id: new FormControl(null, Validators.required),
+          destination_school_location_id: new FormControl(null, Validators.required),
+          batch_id: new FormControl(null, Validators.required),
+        });
+        this.ref.detectChanges();
     }
 
     ngOnChanges(changes: SimpleChanges): void {
@@ -62,15 +78,33 @@ export class WaitingListAddComponent implements OnInit, OnChanges {
 
     }
 
-    onChangeAcademicYear(event: any): void {
-
+    onChangeAcademicYear(item: any): void {
+        this.internalForm.controls['academic_year'].markAsTouched();
+        this.internalForm.controls['academic_year'].setValue(item ? item.academic_year_val : null);
+        this.internalForm.controls['school_location_id'].setValue(null);
+        this.internalForm.controls['school_level_id'].setValue(null);
+        this.internalForm.controls['batch_id'].setValue(null);
+        this.internalForm.controls['destination_school_level_id'].setValue(null);
+        this.internalForm.controls['destination_school_location_id'].setValue(null);
+        this.item = null;
     }
 
-    onChangeSchoolLevelAndLocation(event: any): void {
+    onChangeSchoolLevelAndLocation(item: any): void {
+        this.internalForm.controls['school_location_id'].markAsTouched();
+        this.internalForm.controls['school_location_id'].setValue(item ? +item.school_location_id : null);
 
+        this.internalForm.controls['school_level_id'].markAsTouched();
+        this.internalForm.controls['school_level_id'].setValue(item ? +item.school_level_id : null);
+
+        this.destinations = [];
+        this.students = [];
+        this.selected = [];
+        this.item = null;
+        this.internalForm.controls['destination_school_level_id'].setValue(null);
+        this.internalForm.controls['destination_school_location_id'].setValue(null);
     }
 
-    onChangeBatch(event: any): void {
+    onChangeBatch(item: any): void {
 
     }
 }

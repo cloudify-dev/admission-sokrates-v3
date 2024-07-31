@@ -21,8 +21,8 @@
         <label for="schoolLocation">Lokasi Sekolah</label>
         <skr-select-school-level-and-location-filtered
                   (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
-                  [academicYear]="internalForm.value.academic_year"
-                  [isDisabled]="!internalForm.value.academic_year"
+                  [academicYear]="internalForm.get('academic_year').value"
+                  [isDisabled]="!internalForm.get('academic_year').value"
                   [usingLocalStorage]="false"
                 >
                 </skr-select-school-level-and-location-filtered>
@@ -32,9 +32,9 @@
         <label for="batchName">Nama Batch</label>
         <skr-select-batch
               (batchChanged)="onChangeBatch($event)"
-              [academicYear]="internalForm.value.academic_year"
-              [isDisabled]="!internalForm.value.academic_year"
-              [schoolLevelId]="internalForm.value.school_level_id"
+              [academicYear]="internalForm.get('academic_year').value"
+              [isDisabled]="!internalForm.get('academic_year').value"
+              [schoolLevelId]="internalForm.get('school_level_id').value"
               [placeholder]="'other.menu_admission.test_schedule.add.all_waiting_batch_target' | translate"
               [schoolLocationId]="internalForm.value.school_location_id">
             </skr-select-batch>
