@@ -44,6 +44,7 @@ export class WaitingListAddComponent implements OnInit, OnChanges {
         private fb: FormBuilder,
         private translate: TranslateService,
         public authService: AuthService,
+        private admissionService: AdmissionService,
       ) {}
 
     error = null;
@@ -60,12 +61,10 @@ export class WaitingListAddComponent implements OnInit, OnChanges {
 
     initInternalForm(): void {
         this.internalForm = new FormGroup({
-          academic_year: new FormControl(null, Validators.required),
-          school_level_id: new FormControl(null, Validators.required),
-          school_location_id: new FormControl(null, Validators.required),
-          destination_school_level_id: new FormControl(null, Validators.required),
-          destination_school_location_id: new FormControl(null, Validators.required),
-          batch_id: new FormControl(null, Validators.required),
+            academic_year: new FormControl(null, Validators.required),
+            school_level_id: new FormControl(null, Validators.required),
+            school_location_id: new FormControl(null, Validators.required),
+            batch_id: new FormControl(null, Validators.required),
         });
         this.ref.detectChanges();
     }
@@ -84,8 +83,6 @@ export class WaitingListAddComponent implements OnInit, OnChanges {
         this.internalForm.controls['school_location_id'].setValue(null);
         this.internalForm.controls['school_level_id'].setValue(null);
         this.internalForm.controls['batch_id'].setValue(null);
-        this.internalForm.controls['destination_school_level_id'].setValue(null);
-        this.internalForm.controls['destination_school_location_id'].setValue(null);
         this.item = null;
     }
 
@@ -100,11 +97,26 @@ export class WaitingListAddComponent implements OnInit, OnChanges {
         this.students = [];
         this.selected = [];
         this.item = null;
-        this.internalForm.controls['destination_school_level_id'].setValue(null);
-        this.internalForm.controls['destination_school_location_id'].setValue(null);
     }
 
     onChangeBatch(item: any): void {
+        this.internalForm.controls['batch_id'].setValue(item ? +item.batch_id : null);
+        try {
+            this.admissionService.getListWaitingListCandidate(this.internalForm.value).subscribe((res: any) => {
+                if (res.status) {
+                    if (res.data) {
+                        this.candidateList = res.data;
+                    } else {
+                        this.candidateList = [];
+                    }
+                } else {
+                    this.toastr.danger(res.message, code.error.error);
+                }
+            });
 
+            this.ref.detectChanges();
+        } catch (error) {
+            this.toastr.danger(code.error.internal_server_error, code.error.error);
+        }
     }
 }

@@ -582,4 +582,10 @@ export class AdmissionService {
   getAgreementTemplateTagging(): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `/v1/agreements/template_tagging`);
   }
+
+  // WAITING LIST
+
+  getListWaitingListCandidate(params: any): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, `/v1/waiting-list/candidates`, params);
+  }
 }
