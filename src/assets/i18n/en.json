@@ -3096,6 +3096,9 @@
           }
         }
       },
+      "waiting_list": {
+        "add_waiting_list": "Add Waiting List"
+      },
       "report" : {
         "list": {
           "admission_report": "Admission Report",

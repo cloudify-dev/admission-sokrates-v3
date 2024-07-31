@@ -48,6 +48,8 @@ import {
 } from './information/information-profile/information-profile-achievement/information-profile-achievement-edit/information-profile-achievement-edit.component';
 import {InternalParentComponent} from './internal-parent/internal-parent.component';
 import { CandidateAddExternalRegisterPpdbComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb.component';
+import { WaitingListListComponent } from './waiting_list/waiting-list/waiting-list-list.component';
+import { WaitingListAddComponent } from './waiting_list/waiting-list-add/waiting-list-add.component';
 import { WaitingListComponent } from './waiting_list/waiting-list.component';
 
 const routes: Routes = [
@@ -199,12 +201,22 @@ const routes: Routes = [
     children : [
       {
       path: '',
-      component : WaitingListComponent,
+      component : WaitingListListComponent,
       data: {
          breadcrumb: {
           label: 'menu.admission.waiting_list',
           info: 'people-outline',
          },
+        },
+      },
+      {
+        path: 'add-waiting-list',
+        component: WaitingListAddComponent,
+        data: {
+          breadcrumb: {
+            label: 'other.menu_admission.waiting_list.add_waiting_list',
+            info: 'plus-outline',
+          },
         },
       },
     ],
