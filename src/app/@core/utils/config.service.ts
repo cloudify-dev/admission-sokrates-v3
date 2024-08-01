@@ -34,12 +34,12 @@ export class  ConfigService {
     this.config = environment;
 
     this.setApiUrl(this.config.api.url, this.config.api.secure);
-    this.setUploadUrl(this.config.upload.url, this.config.upload.secure);
     this.setNotificationConfig('notification.onesignal.appId', this.config.notification.onesignal.appId);
     this.setNotificationConfig('notification.onesignal.safari_web_id', this.config.notification.onesignal.safari_web_id);
     this.setPayportalConfig('payportal.url', this.config.payportal.url);
     this.setPdfExportConfig('pdf.url', this.config.pdf.url);
     this.setPdfExportConfig('pdf.secure', this.config.pdf.secure);
+    this.setUploadUrl(this.config.upload.url, this.config.upload.secure);
   }
 
   setConfig(key: string, value: string | null) {

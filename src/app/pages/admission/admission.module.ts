@@ -169,7 +169,9 @@ import { DiscountComponent } from './discount/discount.component';
 import { MappingDiscountComponent } from './discount/mapping-discount/mapping-discount.component';
 import { AllCandidateWaitingListComponent } from './waiting_list/waiting-list/all-list/waiting-list-all.component';
 import { NgIconsModule } from '@ng-icons/core';
-import { HeroUsers } from '@ng-icons/heroicons';
+import { HeroUsers,
+  HeroExclamationCircle,
+ } from '@ng-icons/heroicons';
 // kalo nambah icon, declare disini
 import { FeatherAirplay,
   FeatherPlus,
@@ -317,12 +319,15 @@ LOAD_WASM().subscribe();
     SelectSubdistrictModule,
     SelectVillageModule,
     SelectYearLevelBatchQuotaAuthlessModule,
+    SelectMasterDiscountModule,
+    AdmissionCandidateDiscountApprovalModule,
     NgIconsModule.withIcons({
       FeatherAirplay,
       HeroUsers,
       FeatherPlus,
       FeatherUserPlus,
       FeatherDownload,
+      HeroExclamationCircle,
     }),
     SelectMasterDiscountModule,
     AdmissionCandidateDiscountApprovalModule,

@@ -48,12 +48,12 @@ import {
 } from './information/information-profile/information-profile-achievement/information-profile-achievement-edit/information-profile-achievement-edit.component';
 import {InternalParentComponent} from './internal-parent/internal-parent.component';
 import { CandidateAddExternalRegisterPpdbComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb.component';
-import { WaitingListListComponent } from './waiting_list/waiting-list/waiting-list-list.component';
-import { WaitingListAddComponent } from './waiting_list/waiting-list-add/waiting-list-add.component';
-import { WaitingListComponent } from './waiting_list/waiting-list.component';
 import { MasterDiscountListComponent } from './discount/master-discount-list/master-discount-list.component';
 import { DiscountComponent } from './discount/discount.component';
 import { MappingDiscountComponent } from './discount/mapping-discount/mapping-discount.component';
+import { WaitingListListComponent } from './waiting_list/waiting-list/waiting-list-list.component';
+import { WaitingListAddComponent } from './waiting_list/waiting-list-add/waiting-list-add.component';
+import { WaitingListComponent } from './waiting_list/waiting-list.component';
 
 const routes: Routes = [
   {

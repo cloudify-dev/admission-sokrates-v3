@@ -3103,7 +3103,15 @@
         }
       },
       "waiting_list": {
-        "add_waiting_list": "Add Waiting List"
+        "add_waiting_list": "Add Waiting List",
+        "add" : {
+          "add_candidate_confirm_title" : "Are you sure to add this candidate to waiting list?",
+          "add_candidate_confirm_text" : "Selected candidates would be postponed and could not continue to the next process in this current batch.",
+          "add_candidate_yes" : "Yes",
+          "add_candidate_cancel" : "Cancel",
+          "yes" : "Yes",
+          "cancel" : "Cancel"
+        }
       },
       "report" : {
         "list": {
