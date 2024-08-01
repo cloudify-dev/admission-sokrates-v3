@@ -189,7 +189,9 @@ export class WaitingListAddComponent implements OnInit, OnChanges {
         this.ref.detectChanges();
         try {
             const submittedData = {
-                candidate_ids: this.candidateList.map(candidate => candidate.candidate_id),
+                candidate_ids: this.candidateList
+                    .filter(candidate => candidate.selected === true)
+                    .map(candidate => candidate.candidate_id),
                 filters: this.internalForm.value,
             };
             this.admissionService.postponeCandidate(submittedData).subscribe(
