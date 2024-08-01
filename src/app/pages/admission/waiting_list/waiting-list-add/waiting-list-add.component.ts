@@ -121,15 +121,19 @@ export class WaitingListAddComponent implements OnInit, OnChanges {
       }
 
     onChangeAcademicYear(item: any): void {
+        this.candidateList = [];
         this.internalForm.controls['academic_year'].markAsTouched();
         this.internalForm.controls['academic_year'].setValue(item ? item.academic_year_val : null);
         this.internalForm.controls['school_location_id'].setValue(null);
         this.internalForm.controls['school_level_id'].setValue(null);
         this.internalForm.controls['batch_id'].setValue(null);
         this.item = null;
+
+        this.ref.detectChanges();
     }
 
     onChangeSchoolLevelAndLocation(item: any): void {
+        this.candidateList = [];
         this.internalForm.controls['school_location_id'].markAsTouched();
         this.internalForm.controls['school_location_id'].setValue(item ? +item.school_location_id : null);
 
@@ -140,6 +144,8 @@ export class WaitingListAddComponent implements OnInit, OnChanges {
         this.students = [];
         this.selected = [];
         this.item = null;
+
+        this.ref.detectChanges();
     }
 
     onChangeSchoolLevelAndLocationTarget(item: any): void {
@@ -201,7 +207,7 @@ export class WaitingListAddComponent implements OnInit, OnChanges {
                         this.submitLoading = false;
                         this.ref.detectChanges();
 
-                        this.router.navigate(['./']);
+                        this.router.navigate(['/pages/admission/waiting-list']);
                     } else {
                         this.toastr.danger(res.message, code.error.error);
                         this.submitLoading = false;
