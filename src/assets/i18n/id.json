@@ -3065,7 +3065,15 @@
         }
       },
       "waiting_list": {
-        "add_waiting_list": "Tambah Daftar Ditunda"
+        "add_waiting_list": "Tambah Daftar Ditunda",
+        "add" : {
+          "add_candidate_confirm_title" : "Apakah anda yakin untuk menambahkan kandidat ini ke daftar ditunda?",
+          "add_candidate_confirm_text" : "Kandidat yang dipilih akan ditunda dan tidak dapat melanjutkan ke proses berikutnya dalam gelombang saat ini.",
+          "add_candidate_yes" : "Ya",
+          "add_candidate_cancel" : "Batal",
+          "yes" : "Ya",
+          "cancel" : "Batal"
+        }
       },
       "report" : {
         "list": {

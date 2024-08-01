@@ -41,6 +41,29 @@
       </div>
 
       <div class="form-group">
+        <label for="schoolLocationTarget">Lokasi Sekolah Target</label>
+        <skr-select-school-level-and-location-filtered
+                  (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocationTarget($event)"
+                  [academicYear]="internalForm.get('academic_year').value"
+                  [isDisabled]="!internalForm.get('academic_year').value"
+                  [usingLocalStorage]="false"
+                >
+                </skr-select-school-level-and-location-filtered>
+      </div>
+
+      <div class="form-group">
+        <label for="batchTargetName">Target Batch</label>
+        <skr-select-batch
+              (batchChanged)="onChangeBatchTarget($event)"
+              [academicYear]="internalForm.get('academic_year').value"
+              [isDisabled]="!internalForm.get('academic_year').value"
+              [schoolLevelId]="internalForm.get('school_level_id_target').value"
+              [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
+              [schoolLocationId]="internalForm.value.school_location_id">
+            </skr-select-batch>
+      </div>
+
+      <div class="form-group">
         <label for="candidateTable">Nama Kandidat</label>
         <table id="candidateTable" class="table table-bordered table-striped">
           <thead>
@@ -48,22 +71,30 @@
               <th>Pilih</th>
               <th>Nama</th>
               <th>Nomor Form</th>
+              <th>Status Terakhir</th>
             </tr>
           </thead>
           <tbody>
+            <tr *ngIf="loading">
+              <td colspan="3">
+                <skr-status-loading [show]="loading" class="mt-3"></skr-status-loading>
+              </td>
+            </tr>
             <tr *ngFor="let candidate of candidateList">
               <td>
-                <nb-checkbox [(ngModel)]="candidate.selected" name="candidate_{{candidate.id}}">
+                <nb-checkbox [(ngModel)]="candidate.selected" name="candidate_{{candidate.id}}" [disabled]="submitLoading">
                 </nb-checkbox>
               </td>
               <td>{{ candidate.candidate_name }}</td>
               <td>{{ candidate.form_number }}</td>
+              <td>{{ candidate.formatted_status }}</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <button nbButton status="primary" type="submit" [disabled]="!waitingListForm.form.valid">
+      <button [nbSpinner]="submitLoading" nbButton status="warning" type="button" (click)="onSubmit()" [disabled]="submitLoading || !isSubmitButtonEnabled">
+        <ng-icon name="heroExclamationCircle" class="mr-2"></ng-icon>
         Tambahkan ke Waiting List
       </button>
     </form>

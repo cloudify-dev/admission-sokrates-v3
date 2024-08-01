@@ -177,7 +177,9 @@ import {
 import { SelectVillageModule } from '../../@theme/components/select-options/select-village/select-village.module';
 import { AllCandidateWaitingListComponent } from './waiting_list/waiting-list/all-list/waiting-list-all.component';
 import { NgIconsModule } from '@ng-icons/core';
-import { HeroUsers } from '@ng-icons/heroicons';
+import { HeroUsers,
+  HeroExclamationCircle,
+ } from '@ng-icons/heroicons';
 // kalo nambah icon, declare disini
 import { FeatherAirplay,
   FeatherPlus,
@@ -341,6 +343,7 @@ LOAD_WASM().subscribe();
       FeatherPlus,
       FeatherUserPlus,
       FeatherDownload,
+      HeroExclamationCircle,
     }),
   ],
 })
