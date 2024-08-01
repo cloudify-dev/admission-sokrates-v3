@@ -192,7 +192,7 @@ export class AllCandidateWaitingListComponent implements OnInit, OnChanges {
   }
 
   getAllCandidates(): Observable<PagedData<AdmissionCandidateModel>> {
-    return this.admissionService.candidateList({
+    return this.admissionService.candidateWaitingList({
       ...PageParam.encode(this.pageParam),
       search: this.search.value,
       academic_year: this.academic_year,
