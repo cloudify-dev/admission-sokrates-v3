@@ -48,6 +48,9 @@ import {
 } from './information/information-profile/information-profile-achievement/information-profile-achievement-edit/information-profile-achievement-edit.component';
 import {InternalParentComponent} from './internal-parent/internal-parent.component';
 import { CandidateAddExternalRegisterPpdbComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb.component';
+import { MasterDiscountListComponent } from './discount/master-discount-list/master-discount-list.component';
+import { DiscountComponent } from './discount/discount.component';
+import { MappingDiscountComponent } from './discount/mapping-discount/mapping-discount.component';
 import { WaitingListListComponent } from './waiting_list/waiting-list/waiting-list-list.component';
 import { WaitingListAddComponent } from './waiting_list/waiting-list-add/waiting-list-add.component';
 import { WaitingListComponent } from './waiting_list/waiting-list.component';
@@ -113,6 +116,38 @@ const routes: Routes = [
       breadcrumb: {
         label: 'menu.admission.batch',
         info: 'settings-outline',
+      },
+    },
+  },
+  {
+    path : 'discount',
+    component : DiscountComponent,
+    children : [
+      {
+        path: 'master',
+        component: MasterDiscountListComponent,
+        data: {
+          breadcrumb: {
+            label: 'menu.discount.master_discount',
+            info: 'settings-outline',
+          },
+        },
+      },
+      {
+        path: 'mapping',
+        component: MappingDiscountComponent,
+        data: {
+          breadcrumb: {
+            label: 'menu.discount.mapping_discount',
+            info: 'settings-outline',
+          },
+        },
+      },
+    ],
+    data: {
+      breadcrumb: {
+        label: 'menu.discount.discount',
+        info: 'percent-outline',
       },
     },
   },

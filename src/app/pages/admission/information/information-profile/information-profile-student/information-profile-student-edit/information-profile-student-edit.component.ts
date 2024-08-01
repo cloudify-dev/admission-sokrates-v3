@@ -4,6 +4,8 @@ import {FormControl, FormGroup, Validators} from '@angular/forms';
 import {NbToastrService} from '@nebular/theme';
 import {AdmissionService} from '../../../../../../@core/api/admission.service';
 import {code} from '../../../../../../@core/data/code';
+import {loopingCompressImage, pureImageFileTypes, validateFiles} from '../../../../../../@core/data/file';
+import {FileService} from '../../../../../../@core/api/file.service';
 
 @Component({
   selector: 'skr-information-profile-student-edit',
@@ -19,6 +21,7 @@ export class InformationProfileStudentEditComponent implements OnInit {
   loading = {
     profile: false,
     save: false,
+    upload: false,
   };
 
   subscription = {
@@ -104,12 +107,26 @@ export class InformationProfileStudentEditComponent implements OnInit {
 
   student: any = {};
 
+  discountProofExist = false;
+
+  deletedExistingFile = null;
+
+  maximumFileSize = 5000000;
+  allowedFileTypes = [
+    ...pureImageFileTypes,
+  ];
+  files = null;
+
+  heading = null;
+  tempFileStorage = null;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
+    private fileService: FileService,
   ) { }
 
   ngOnInit(): void {
@@ -226,6 +243,9 @@ export class InformationProfileStudentEditComponent implements OnInit {
       'urban_village': new FormControl(null),
       'sub_district': new FormControl(null),
       'postal_code': new FormControl(null),
+      'discount_id': new FormControl([]),
+      'discount_proof': new FormControl(null),
+      'deleted_files': new FormControl(null),
     });
   }
 
@@ -275,7 +295,12 @@ export class InformationProfileStudentEditComponent implements OnInit {
       sub_district: this.student.sub_district,
       postal_code: this.student.postal_code,
       special_conditions: this.student.special_conditions,
+      discount_id: this.student.discount_id,
+      discount_proof: this.student.discount_proof,
     });
+    if (this.student.discount_proof.discount_proof) {
+      this.discountProofExist = true;
+    }
     this.studentForm.controls['email'].markAsTouched();
     this.studentForm.controls['religion_id'].markAsTouched();
     this.studentForm.controls['nationality_id'].markAsTouched();
@@ -292,7 +317,20 @@ export class InformationProfileStudentEditComponent implements OnInit {
     this.router.navigate(['../../profile'], {relativeTo: this.route});
   }
 
-  onSubmit(): void {
+  async onSubmit() {
+    this.loading.upload = true;
+
+    // if (this.studentForm.get('discount_proof').value && !this.discountProofExist) {
+    //   this.tempFileStorage = this.studentForm.get('discount_proof').value;
+    //   const temp = [];
+    //   temp.push(this.studentForm.get('discount_proof').value);
+    //   const s3path = await loopingCompressImage(temp, this.fileService, this.toastr, this.heading, 'discount-proof');
+    //   this.studentForm.get('discount_proof').setValue(s3path[0].image_path);
+    // }
+
+
+    this.loading.upload = false;
+
     if (this.subscription.save) {
       this.subscription.save.unsubscribe();
     }
@@ -307,6 +345,9 @@ export class InformationProfileStudentEditComponent implements OnInit {
             this.toastr.success(code.success.data_updated, code.success.success);
             this.onCancel();
           } else {
+            // if (this.tempFileStorage) {
+            //   this.studentForm.get('discount_proof').setValue(this.tempFileStorage);
+            // }
             this.toastr.danger(res.message, code.error.error);
           }
           this.loading.save = false;
@@ -336,4 +377,57 @@ export class InformationProfileStudentEditComponent implements OnInit {
     this.studentForm.controls['nationality_id'].setValue(item ? item.nationality_id : null);
   }
 
+  // onChangeDiscountId(item): void {
+  //   this.studentForm.get('discount_id').markAsTouched();
+  //   this.studentForm.get('discount_id').setValue(item ? item.map(i => i.discount_id) : []);
+  //
+  //   if (!item) {
+  //     this.files = null;
+  //   }
+  // }
+
+  // async onFileChange(item) {
+  //   let items = [...item.target.files] as Array<File>;
+  //
+  //   const file = item.target.files[0];
+  //
+  //   if (items.length <= 0) {
+  //     return;
+  //   }
+  //
+  //   // Validate File
+  //   if (!await validateFiles(items, this.allowedFileTypes, this.maximumFileSize)) {
+  //     items = null;
+  //     return;
+  //   }
+  //
+  //   const attachment = {
+  //     name: file.name,
+  //     type: file.type,
+  //     size: file.size,
+  //     url: null,
+  //     file: file,
+  //   };
+  //
+  //   const reader = new FileReader();
+  //
+  //   reader.onload = (event: any) => {
+  //     attachment.url = event.target.result;
+  //   };
+  //
+  //   reader.readAsDataURL(file);
+  //   // this.files[fileIndex] = attachment;
+  //   this.studentForm.get('discount_proof').setValue(attachment);
+  // }
+  //
+  // previewExistingFile() {
+  //   window.open(this.studentForm.get('discount_proof').value.discount_proof, '_blank');
+  // }
+  //
+  // deleteDiscountProof() {
+  //   this.discountProofExist = false;
+  //   this.studentForm.get('deleted_files').setValue(this.studentForm.get('discount_proof').value.files_id);
+  //   this.files = null;
+  //   this.studentForm.controls['discount_proof'].setValue(null);
+  // }
 }

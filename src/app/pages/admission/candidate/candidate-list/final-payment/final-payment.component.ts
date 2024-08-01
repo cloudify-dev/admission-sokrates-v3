@@ -73,6 +73,7 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
     export_excel: false,
     payment_detail: false,
     allow_generate_nis: false,
+    discount_approval: false,
   };
 
   rows: Array<any> = [];
@@ -90,6 +91,7 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
   paramForm: FormGroup;
   modalRef;
   candidateId: number;
+  discountDetails;
 
   constructor(
     private router: Router,
@@ -274,6 +276,9 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
       this.open.payment_detail = !this.open.payment_detail;
     } else if (tag === 'allow_generate_nis') {
       this.open.allow_generate_nis = !this.open.allow_generate_nis;
+    } else if (tag === 'discount_approval') {
+      this.open.discount_approval = !this.open.payment_detail;
+      this.candidateId = candidateId;
     }
   }
 
@@ -284,6 +289,9 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
       this.open.payment_detail = !item;
     } else if (tag === 'allow_generate_nis') {
       this.open.allow_generate_nis = false;
+    } else if (tag === 'discount_approval') {
+      this.open.discount_approval = !item;
+      this.setPage(null, true);
     }
   }
 

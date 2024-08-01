@@ -22,6 +22,8 @@ import { LocalStorageService } from './../../../app/@core/utils/local-storage.se
 export class LoginComponent implements OnInit, OnDestroy {
   @ViewChild('accountBlocked') modalPreview;
   @ViewChild('inputCandidates') inputCandidates;
+  @ViewChild('templateVerifyMFA') modalTemplateVerifyMFA;
+
 
   logoUrl = 'https://files.sokrates.co.id/sokrates.png';
 
@@ -47,6 +49,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     register: false,
     school: false,
     batch: false,
+    mfa: false,
   };
 
   page = {
@@ -77,6 +80,10 @@ export class LoginComponent implements OnInit, OnDestroy {
     svg: null,
     key: null,
   };
+
+  mfa = null;
+  type = 'password';
+  token = null;
 
   subscription = {
     loading_full: null,
@@ -116,7 +123,8 @@ export class LoginComponent implements OnInit, OnDestroy {
     private translate: TranslateService,
     private title: Title,
     private localStorageService: LocalStorageService,
-  ) {}
+  ) {
+  }
 
   ngOnInit(): void {
     this.title.setTitle('Sokrates | Admission');
@@ -265,43 +273,50 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   async saveLoginInfoToLocalStorage(data: any) {
     this.localStorageService.setItem('auth.user.access', data.access).subscribe(
-      (response) => {},
+      (response) => {
+      },
       (error) => {
         this.toastr.danger(error);
       },
     );
     this.localStorageService.setItem('auth.user.permissions', data.permissions).subscribe(
-      (response) => {},
+      (response) => {
+      },
       (error) => {
         this.toastr.danger(error);
       },
     );
     this.localStorageService.setItem('auth.user.permission_roles', data.permissions_roles).subscribe(
-      (response) => {},
+      (response) => {
+      },
       (error) => {
         this.toastr.danger(error);
       },
     );
     this.localStorageService.setItem('auth.user.roles', data.roles).subscribe(
-      (response) => {},
+      (response) => {
+      },
       (error) => {
         this.toastr.danger(error);
       },
     );
     this.localStorageService.setItem('auth.user.token', data.token).subscribe(
-      (response) => {},
+      (response) => {
+      },
       (error) => {
         this.toastr.danger(error);
       },
     );
     this.localStorageService.setItem('auth.user.token_next', data.token_next).subscribe(
-      (response) => {},
+      (response) => {
+      },
       (error) => {
         this.toastr.danger(error);
       },
     );
     this.localStorageService.setItem('auth.user.info', data.user).subscribe(
-      (response) => {},
+      (response) => {
+      },
       (error) => {
         this.toastr.danger(error);
       },
@@ -331,15 +346,30 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.authService.login(data).subscribe(
       async (res) => {
         if (res.status) {
-          const user = res.data.user;
-          if (this.hostname.tenant_uuid !== user.tenant_uuid) {
-            this.pageLogin.message = 'User Not Authorized !';
-            this.formLogin.markAsUntouched();
-          } else if (user.blocked === true || user.canceled === true) {
-            this.popUpMessage = user.blocked ? 'Account is Blocked' : 'Candidate Registration is Canceled';
-            this.accountBlockedPopUp();
+          if (res.data?.data?.mfa && res.data?.data?.mfa !== 'none') {
+            this.mfa = res.data.data.mfa.toUpperCase();
+            this.loading.mfa = false;
+            this.modalRef = this.modal.open(this.modalTemplateVerifyMFA, {
+              ariaLabelledBy: 'modal-basic-title',
+              keyboard: false,
+              backdrop: 'static',
+              size: 'lg',
+            }).result.then((result) => {
+              // this.closeResult = `Closed with: ${result}`;
+            }, (reason) => {
+              // this.closeResult = `Dismissed ${this.getDismissReason(reason)}`;
+            });
           } else {
-            this.getTenantProducts(res.data);
+            const user = res.data.user;
+            if (this.hostname.tenant_uuid !== user.tenant_uuid) {
+              this.pageLogin.message = 'User Not Authorized !';
+              this.formLogin.markAsUntouched();
+            } else if (user.blocked === true || user.canceled === true) {
+              this.popUpMessage = user.blocked ? 'Account is Blocked' : 'Candidate Registration is Canceled';
+              this.accountBlockedPopUp();
+            } else {
+              this.getTenantProducts(res.data);
+            }
           }
         } else {
           this.pageLogin.message = res.message;
@@ -705,39 +735,39 @@ export class LoginComponent implements OnInit, OnDestroy {
               htmlContent += '<table style="width: 100%;text-align: left;">';
               users.forEach((user: any) => {
                 htmlContent += '<tr><td>Name</td><td>:<b> ' +
-              user.name +
-              ' </b></td></tr>' +
-              '<tr><td>Username</td><td>:<b> ' +
-              user.username +
-              ' </b></td></tr>' +
-              '<tr><td>Email</td><td>:<b> ' +
-              user.email +
-              ' </b></td></tr>' +
-              '<tr><td colspan="2">&nbsp;</td></tr>';
+                  user.name +
+                  ' </b></td></tr>' +
+                  '<tr><td>Username</td><td>:<b> ' +
+                  user.username +
+                  ' </b></td></tr>' +
+                  '<tr><td>Email</td><td>:<b> ' +
+                  user.email +
+                  ' </b></td></tr>' +
+                  '<tr><td colspan="2">&nbsp;</td></tr>';
               });
 
               htmlContent += '</table>';
 
               htmlContent += '<br>' +
-              '<br>' +
-              '<p>Please keep your Email or Form Number for login into registration temporary account</p>' +
-              '<p class="font-weight-bold"><i>Harap menyimpan Email atau Nomor Formulir untuk masuk ke akun pendaftaran sementara</i></p>';
+                '<br>' +
+                '<p>Please keep your Email or Form Number for login into registration temporary account</p>' +
+                '<p class="font-weight-bold"><i>Harap menyimpan Email atau Nomor Formulir untuk masuk ke akun pendaftaran sementara</i></p>';
             } else {
               htmlContent = '<table style="width: 100%;text-align: left;">' +
-              '<tr><td>Username</td><td>:<b> ' +
-              res.data.username +
-              ' </b></td></tr>' +
-              '<tr><td>Phone number</td><td>:<b> ' +
-              res.data.phone_number +
-              ' </b></td></tr>' +
-              '<tr><td>Email</td><td>:<b> ' +
-              res.data.email +
-              ' </b></td></tr>' +
-              '</table>' +
-              '<br>' +
-              '<br>' +
-              '<p>Please keep your Email or Form Number for login into registration temporary account</p>' +
-              '<p class="font-weight-bold"><i>Harap menyimpan Email atau Nomor Formulir untuk masuk ke akun pendaftaran sementara</i></p>';
+                '<tr><td>Username</td><td>:<b> ' +
+                res.data.username +
+                ' </b></td></tr>' +
+                '<tr><td>Phone number</td><td>:<b> ' +
+                res.data.phone_number +
+                ' </b></td></tr>' +
+                '<tr><td>Email</td><td>:<b> ' +
+                res.data.email +
+                ' </b></td></tr>' +
+                '</table>' +
+                '<br>' +
+                '<br>' +
+                '<p>Please keep your Email or Form Number for login into registration temporary account</p>' +
+                '<p class="font-weight-bold"><i>Harap menyimpan Email atau Nomor Formulir untuk masuk ke akun pendaftaran sementara</i></p>';
             }
             swal
               .fire({
@@ -791,5 +821,38 @@ export class LoginComponent implements OnInit, OnDestroy {
           this.captchaRefresh();
         },
       );
+  }
+
+  onHideOrShowPin() {
+    this.type = this.type === 'password' ? 'text' : 'password';
+  }
+
+  onVerifySecret() {
+    this.loading.mfa = true;
+    this.authService.verifyMFA(this.token, this.mfa, this.formLogin.value.username, this.formLogin.value.password).subscribe(
+      (response: any) => {
+        if (response.status) {
+          const user = response.result.data.user;
+          if (this.hostname.tenant_uuid !== user.tenant_uuid) {
+            this.pageLogin.message = 'User Not Authorized !';
+            this.formLogin.markAsUntouched();
+          } else if (user.blocked === true || user.canceled === true) {
+            this.popUpMessage = user.blocked ? 'Account is Blocked' : 'Candidate Registration is Canceled';
+            this.accountBlockedPopUp();
+          } else {
+            this.getTenantProducts(response.result.data);
+            this.loading.mfa = false;
+            this.modal.dismissAll();
+          }
+        } else {
+          this.loading.mfa = false;
+          this.modal.dismissAll();
+          this.pageLogin.message = 'Invalid Credential';
+          this.captchaRefresh();
+        }
+      },
+      err => {
+        // this.toastr.error('[Social detail] Cannot access server endpoint!', 'Connection Error');
+      });
   }
 }

@@ -38,8 +38,8 @@
     </nb-form-field>
   </div>
 </div>
-
-<ngx-datatable
+<div *ngIf="this.rows">
+  <ngx-datatable
   #tableFinalPaymentList
   (page)="setPage($event)"
   [rows]="rows"
@@ -175,7 +175,7 @@
                         width="150"
                         [sortable]="false"
                         canAutoResize="true">
-    <ng-template let-row="row" ngx-datatable-cell-template>
+    <ng-template let-row="row" let-index="index" ngx-datatable-cell-template>
       <div *ngIf="row.final_payment.length > 0">
         <button
           (click)="openModal('payment_detail', row.candidate_id)"
@@ -198,9 +198,22 @@
           {{'other.menu_admission.candidate.list.registration_payment.payment_detail' | translate}}
         </button>
       </div>
+<!--      <div div *ngIf="row?.need_discount_validation === true">-->
+<!--        <button-->
+<!--            (click)="openModal('discount_approval', row.candidate_id)"-->
+<!--            *ngIf="row?.need_discount_validation === true"-->
+<!--            class="mr-2"-->
+<!--            nbButton-->
+<!--            size="small"-->
+<!--            status="info">-->
+<!--            Approval Discount-->
+<!--        </button>-->
+<!--      </div>-->
     </ng-template>
   </ngx-datatable-column>
 </ngx-datatable>
+</div>
+
 
 <skr-admission-candidate-export-excel
   (close)="closeModal('export_excel', $event)"
@@ -238,3 +251,9 @@
   [open]="open.allow_generate_nis">
 
 </skr-admission-candidate-allow-generate-nis>
+
+<!--<skr-admission-candidate-discount-approval-->
+<!--  (close)="closeModal('discount_approval', $event)"-->
+<!--  [candidateId]="candidateId"-->
+<!--  [open]="open.discount_approval">-->
+<!--</skr-admission-candidate-discount-approval>-->
