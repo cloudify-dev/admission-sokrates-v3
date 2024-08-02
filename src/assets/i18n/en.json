@@ -3104,6 +3104,12 @@
       },
       "waiting_list": {
         "add_waiting_list": "Add Waiting List",
+        "all_list": {
+          "assigned_by": "Assigned By",
+          "delete_confirmation": "Are you sure to delete this candidate from waiting list?",
+          "batch_previous": "Batch Previous",
+          "batch_target": "Batch Target"
+        },
         "add" : {
           "add_candidate_confirm_title" : "Are you sure to add this candidate to waiting list?",
           "add_candidate_confirm_text" : "Selected candidates would be postponed and could not continue to the next process in this current batch.",

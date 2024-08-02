@@ -25,6 +25,7 @@ import {
   PERMISSION_WAITING_LIST_ADD,
   PERMISSION_WAITING_LIST_DELETE,
   PERMISSION_ADMISSION_CANDIDATE_EXPORT,
+  PERMISSION_WAITING_LIST_DELETE_TYPO,
 } from '../../../../../@core/data/permissions';
 
 @Component({
@@ -80,6 +81,7 @@ export class AllCandidateWaitingListComponent implements OnInit, OnChanges {
     add: PERMISSION_WAITING_LIST_ADD,
     export: PERMISSION_ADMISSION_CANDIDATE_EXPORT,
     delete: PERMISSION_WAITING_LIST_DELETE,
+    delete_typo: PERMISSION_WAITING_LIST_DELETE_TYPO,
     cancel: PERMISSION_WAITING_LIST_DELETE,
   };
 
@@ -380,30 +382,30 @@ export class AllCandidateWaitingListComponent implements OnInit, OnChanges {
         });
   }
 
-  onClickDelete(candidateId: number) {
+  onClickDelete(data: any) {
     if (this.subscription.delete) {
       this.subscription.delete.unsubscribe();
     }
 
-    this.loading.delete[candidateId] = true;
+    // this.loading.delete[candidateId] = true;
     this.subscription.cancel =
       this
         .admissionService
-        .deleteCandidate(candidateId)
+        .deleteCandidateWaitingList(data)
         .subscribe(res => {
           if (res.status) {
-            const index = this.rows.findIndex(row => +row.candidate_id === candidateId);
+            const index = this.rows.findIndex(row => +row.candidate_id === data.candidate_id);
             this.rows.splice(index, 1);
             this.toastr.success(code.success.data_updated, code.success.success);
             this.setPage(null, true);
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
-          this.loading.delete[candidateId] = false;
+          this.loading.delete[data.candidate_id] = false;
           this.ref.detectChanges();
         }, err => {
           this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.delete[candidateId] = false;
+          this.loading.delete[data.candidate_id] = false;
           this.ref.detectChanges();
         });
   }
@@ -431,7 +433,11 @@ export class AllCandidateWaitingListComponent implements OnInit, OnChanges {
   }
 
   onDetailCandidate(row): void {
-    this.router.navigate([`./information/${row.candidate_id}/profile`], {relativeTo: this.route});
+    this.router.navigate([`/pages/admission/candidate/information/${row.candidate_id}/profile`]);
+  }
+
+  onDetailBatch(batchId: number): void {
+    this.router.navigate([`/pages/admission/batch/${batchId}/edit`]);
   }
 
   getFiles(candidateId: number): void {
