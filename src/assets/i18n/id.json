@@ -3066,6 +3066,12 @@
       },
       "waiting_list": {
         "add_waiting_list": "Tambah Daftar Ditunda",
+        "all_list": {
+          "assigned_by": "Dicatatkan Oleh",
+          "delete_confirmation": "Apakah anda yakin untuk menghapus kandidat ini dari daftar ditunda?",
+          "batch_previous": "Gelombang Sebelumnya",
+          "batch_target": "Gelombang Tujuan"
+        },
         "add" : {
           "add_candidate_confirm_title" : "Apakah anda yakin untuk menambahkan kandidat ini ke daftar ditunda?",
           "add_candidate_confirm_text" : "Kandidat yang dipilih akan ditunda dan tidak dapat melanjutkan ke proses berikutnya dalam gelombang saat ini.",

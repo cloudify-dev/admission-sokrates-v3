@@ -600,4 +600,8 @@ export class AdmissionService {
   candidateWaitingList(params: any, real: boolean = false): Observable<ApiModel<AdmissionCandidateModel[]>> {
     return this.apiService.get(this.service, '/v1/waiting-list/filtered-candidates', params, true, real);
   }
+
+  deleteCandidateWaitingList(data: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `/v1/waiting-list/candidates/delete`, data);
+  }
 }
