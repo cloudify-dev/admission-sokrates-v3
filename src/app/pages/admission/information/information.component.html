@@ -34,7 +34,7 @@
 
           <ng-container *ngIf="!loading.step && !loading.batch_detail">
             <nb-tabset #childrenTab (changeTab)="onChangeChildrenTab($event)" fullWidth>
-              <nb-tab [disabled]="tabs[0].disabled" [tabIcon]="tabs[0].icon" [tabTitle]="tabs[0].title" responsive>
+              <nb-tab [disabled]="tabs[0].disabled || isWaitingList" [tabIcon]="tabs[0].icon" [tabTitle]="tabs[0].title" responsive>
                 <skr-information-profile
                   *ngIf="authService.userPermission[permissions.profile]"
                   [candidate]="candidate"
@@ -44,7 +44,7 @@
               </nb-tab>
 
               <nb-tab
-                [disabled]="tabs[1].disabled"
+                [disabled]="tabs[1].disabled || isWaitingList"
                 [tabIcon]="tabs[1].icon"
                 [tabTitle]="tabs[1].title"
                 responsive
@@ -62,7 +62,7 @@
               </nb-tab>
 
               <nb-tab
-                [disabled]="tabs[2].disabled"
+                [disabled]="tabs[2].disabled || isWaitingList"
                 [tabIcon]="tabs[2].icon"
                 [tabTitle]="tabs[2].title"
                 responsive
@@ -80,7 +80,7 @@
                 </skr-information-registration-payment>
               </nb-tab>
 
-              <nb-tab [disabled]="tabs[3].disabled" [tabIcon]="tabs[3].icon" [tabTitle]="tabs[3].title" responsive>
+              <nb-tab [disabled]="tabs[3].disabled || isWaitingList" [tabIcon]="tabs[3].icon" [tabTitle]="tabs[3].title" responsive>
                 <skr-information-test-schedule
                   [candidate]="candidate"
                   [currentStep]="currentStep"
@@ -90,7 +90,7 @@
                 </skr-information-test-schedule>
               </nb-tab>
 
-              <nb-tab [disabled]="tabs[4].disabled" [tabIcon]="tabs[4].icon" [tabTitle]="tabs[4].title" responsive>
+              <nb-tab [disabled]="tabs[4].disabled || isWaitingList" [tabIcon]="tabs[4].icon" [tabTitle]="tabs[4].title" responsive>
                 <skr-information-test-result
                   [candidate]="candidate"
                   [currentStep]="currentStep"
@@ -100,12 +100,12 @@
                 </skr-information-test-result>
               </nb-tab>
 
-              <nb-tab [disabled]="tabs[5].disabled" [tabIcon]="tabs[5].icon" [tabTitle]="tabs[5].title" responsive>
+              <nb-tab [disabled]="tabs[5].disabled || isWaitingList" [tabIcon]="tabs[5].icon" [tabTitle]="tabs[5].title" responsive>
                 <skr-information-store [candidate]="candidate" [currentStep]="currentStep" [batchDetail]="batchDetail">
                 </skr-information-store>
               </nb-tab>
 
-              <nb-tab [disabled]="tabs[6].disabled" [tabIcon]="tabs[6].icon" [tabTitle]="tabs[6].title" responsive>
+              <nb-tab [disabled]="tabs[6].disabled || isWaitingList" [tabIcon]="tabs[6].icon" [tabTitle]="tabs[6].title" responsive>
                 <skr-information-final-payment
                   [candidate]="candidate"
                   [currentStep]="currentStep"
@@ -116,7 +116,7 @@
               </nb-tab>
 
               <nb-tab
-                [disabled]="tabs[7].disabled"
+                [disabled]="tabs[7].disabled || isWaitingList"
                 [tabIcon]="tabs[7].icon"
                 [tabTitle]="tabs[7].title"
                 responsive
@@ -149,7 +149,7 @@
 
       <ng-container *ngIf="!loading.step && !loading.batch_detail">
         <nb-tabset #tabset (changeTab)="onChangeChildrenTab($event)" fullWidth>
-          <nb-tab [disabled]="tabs[0].disabled" [tabIcon]="tabs[0].icon" [tabTitle]="tabs[0].title" responsive>
+          <nb-tab [disabled]="tabs[0].disabled || isWaitingList" [tabIcon]="tabs[0].icon" [tabTitle]="tabs[0].title" responsive>
             <skr-information-profile
               *ngIf="authService.userPermission[permissions.profile]"
               [candidate]="candidate"
@@ -159,7 +159,7 @@
           </nb-tab>
 
           <nb-tab
-            [disabled]="tabs[1].disabled"
+            [disabled]="tabs[1].disabled || isWaitingList"
             [tabIcon]="tabs[1].icon"
             [tabTitle]="tabs[1].title"
             responsive
@@ -177,7 +177,7 @@
           </nb-tab>
 
           <nb-tab
-            [disabled]="tabs[2].disabled"
+            [disabled]="tabs[2].disabled || isWaitingList"
             [tabIcon]="tabs[2].icon"
             [tabTitle]="tabs[2].title"
             responsive
@@ -195,7 +195,7 @@
             </skr-information-registration-payment>
           </nb-tab>
 
-          <nb-tab [disabled]="tabs[3].disabled" [tabIcon]="tabs[3].icon" [tabTitle]="tabs[3].title" responsive>
+          <nb-tab [disabled]="tabs[3].disabled || isWaitingList" [tabIcon]="tabs[3].icon" [tabTitle]="tabs[3].title" responsive>
             <skr-information-test-schedule
               [candidate]="candidate"
               [currentStep]="currentStep"
@@ -205,7 +205,7 @@
             </skr-information-test-schedule>
           </nb-tab>
 
-          <nb-tab [disabled]="tabs[4].disabled" [tabIcon]="tabs[4].icon" [tabTitle]="tabs[4].title" responsive>
+          <nb-tab [disabled]="tabs[4].disabled || isWaitingList" [tabIcon]="tabs[4].icon" [tabTitle]="tabs[4].title" responsive>
             <skr-information-test-result
               [candidate]="candidate"
               [currentStep]="currentStep"
@@ -215,12 +215,12 @@
             </skr-information-test-result>
           </nb-tab>
 
-          <nb-tab [disabled]="tabs[5].disabled" [tabIcon]="tabs[5].icon" [tabTitle]="tabs[5].title" responsive>
+          <nb-tab [disabled]="tabs[5].disabled || isWaitingList" [tabIcon]="tabs[5].icon" [tabTitle]="tabs[5].title" responsive>
             <skr-information-store [candidate]="candidate" [currentStep]="currentStep" [batchDetail]="batchDetail">
             </skr-information-store>
           </nb-tab>
 
-          <nb-tab [disabled]="tabs[6].disabled" [tabIcon]="tabs[6].icon" [tabTitle]="tabs[6].title" responsive>
+          <nb-tab [disabled]="tabs[6].disabled || isWaitingList" [tabIcon]="tabs[6].icon" [tabTitle]="tabs[6].title" responsive>
             <skr-information-final-payment
               [candidate]="candidate"
               [currentStep]="currentStep"
@@ -230,7 +230,7 @@
             </skr-information-final-payment>
           </nb-tab>
 
-          <nb-tab [disabled]="tabs[7].disabled" [tabIcon]="tabs[7].icon" [tabTitle]="tabs[7].title" responsive>
+          <nb-tab [disabled]="tabs[7].disabled || isWaitingList" [tabIcon]="tabs[7].icon" [tabTitle]="tabs[7].title" responsive>
             <skr-information-file [candidate]="candidate" [currentStep]="currentStep" [batchDetail]="batchDetail">
             </skr-information-file>
           </nb-tab>

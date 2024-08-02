@@ -600,4 +600,12 @@ export class AdmissionService {
   deleteCandidateWaitingList(data: any): Observable<ApiModel<any>> {
     return this.apiService.post(this.service, `/v1/waiting-list/candidates/delete`, data);
   }
+
+  batchStatus(batchId: number, localTime: string): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `/v1/batches/${batchId}/status`, { time: localTime });
+  }
+
+  continueWaitingList(candidateId: number): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, `/v1/waiting-list/candidates/${candidateId}/continue`);
+  }
 }
