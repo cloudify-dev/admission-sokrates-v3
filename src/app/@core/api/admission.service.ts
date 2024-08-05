@@ -608,4 +608,10 @@ export class AdmissionService {
   continueWaitingList(candidateId: number): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `/v1/waiting-list/candidates/${candidateId}/continue`);
   }
+
+  candidateWaitingListExportExcel(params: any): any {
+    return this.apiService.get(this.service, '/v1/waiting-list/candidates/excel', params, true, false, {
+      responseType: 'blob',
+    });
+  }
 }
