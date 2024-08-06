@@ -137,6 +137,7 @@ export class BatchAddComponent implements OnInit {
       total_fee: new FormControl(0),
       include_all_year_levels: new FormControl(false),
       final_payment_year_level: new FormControl(false),
+      total_fee_per_year_level: new FormControl({}),
     });
     this.initRegistrationStep();
   }
@@ -330,10 +331,32 @@ export class BatchAddComponent implements OnInit {
     );
   }
 
+  getYearLevelName(yearLevelId: string): string {
+    const yearLevel = this.yearLevels.find(yl => +yl.year_level_id === +yearLevelId);
+
+    return yearLevel ? yearLevel.description : 'Unknown Year Level';
+  }
+
   calculateTotalFee(): void {
     const fees = this.getFinalPayments().value;
-    const totalFee = fees.map((i) => +i.fee).reduce((partialSum, a) => partialSum + a, 0);
-    this.batchForm.controls['total_fee'].setValue(totalFee);
+    if (this.isFinalPaymentYearLevel) {
+      // Menghitung total fee per year level
+      const totalFeePerYearLevel = {};
+      fees.forEach(fee => {
+        if (fee.year_level_id && fee.fee) {
+          if (!totalFeePerYearLevel[fee.year_level_id]) {
+            totalFeePerYearLevel[fee.year_level_id] = 0;
+          }
+          totalFeePerYearLevel[fee.year_level_id] += +fee.fee;
+        }
+      });
+
+      this.batchForm.controls['total_fee_per_year_level'].setValue(totalFeePerYearLevel);
+    } else {
+      // Menghitung total fee keseluruhan
+      const totalFee = fees.map((i) => +i.fee).reduce((partialSum, a) => partialSum + a, 0);
+      this.batchForm.controls['total_fee'].setValue(totalFee);
+    }
   }
 
   onChangeAcademicYear(item): void {
@@ -945,6 +968,27 @@ export class BatchAddComponent implements OnInit {
       }
 
       finalPaymentFormGroup.get('year_level_id').setValue(yearLevel.year_level_id);
+
+      // Cek apakah year level sudah ada di this.yearLevels
+      const existingYearLevel = this.yearLevels.find(yl => yl.year_level_id === yearLevel.year_level_id);
+
+      if (existingYearLevel) {
+        // Jika sudah ada, perbarui deskripsinya
+        existingYearLevel.description = yearLevel.description;
+      } else {
+        // Jika belum ada, tambahkan year level baru
+        this.yearLevels.push({
+          year_level_id: yearLevel.year_level_id,
+          description: yearLevel.description,
+        });
+      }
+
+      // Urutkan this.yearLevels berdasarkan year_level_id
+      this.yearLevels.sort((a, b) => a.year_level_id - b.year_level_id);
+
+      // Perbarui view
+      this.ref.detectChanges();
+      this.calculateTotalFee();
     } catch (err) {
       console.error(err);
     }

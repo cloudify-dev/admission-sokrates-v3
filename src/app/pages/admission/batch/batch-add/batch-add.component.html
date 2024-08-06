@@ -883,8 +883,10 @@
                       </tr>
                       <tr *ngIf="isFinalPaymentYearLevel">
                         <td [colSpan]="getFinalPayments().length > 1 ? 6 : 5">
-                          Total Fee: {{ batchForm.controls['total_fee'].value !== 0 ? 'Rp.' : '' }}
-                          {{ batchForm.controls['total_fee'].value | number }}
+                          Total Fee per Year Level:
+                          <div *ngFor="let yearLevel of batchForm.controls['total_fee_per_year_level'].value | keyvalue">
+                            {{ getYearLevelName(yearLevel.key) }}: Rp. {{ yearLevel.value | number }}
+                          </div>
                         </td>
                       </tr>
                     </tfoot>
