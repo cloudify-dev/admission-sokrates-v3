@@ -2867,7 +2867,8 @@
           "max_accepted" : "Max. Accepted Candidate",
           "action": "Action",
           "year_level_name": "Year Level Name",
-          "toggle_all_year_levels": "Include All Year Levels"
+          "toggle_all_year_levels": "Include All Year Levels",
+          "toggle_fp_year_levels": "Set Final Payment per Year Levels"
         },
         "edit": {
           "edit_data": "Edit Data",
