@@ -790,6 +790,16 @@
                     Add Payment Category
                   </button>
                 </div>
+                <div class="col-md-3">
+                  <label class="label">{{ 'other.menu_admission.batch.add.toggle_fp_year_levels' | translate }}</label>
+                  <br />
+                  <nb-toggle
+                    formControlName="final_payment_year_level"
+                    (checkedChange)="onChangeFinalPaymentAllYearLevel($event)"
+                  >
+                    {{ batchForm.controls['final_payment_year_level'].value ? 'Yes' : 'No' }}
+                  </nb-toggle>
+                </div>
                 <div class="table-responsive">
                   <table class="table table-bordered">
                     <thead class="thead-dark text-center">
@@ -797,6 +807,7 @@
                         <th>{{ 'Priority' | translate }}</th>
                         <th>{{ 'Fee' | translate }}</th>
                         <th>{{ 'Name' | translate }}</th>
+                        <th *ngIf="isFinalPaymentYearLevel">{{ 'Year Level' | translate }}</th>
                         <th>{{ 'Due Date' | translate }}</th>
                         <th *ngIf="getFinalPayments().length > 1">{{ 'main.action' | translate }}</th>
                       </tr>
@@ -835,6 +846,13 @@
                             >
                             </ng-select>
                           </td>
+                          <td *ngIf="isFinalPaymentYearLevel">
+                            <skr-select-year-level-filtered
+                              (yearLevelChanged)="onChangeFinalPaymentYearLevel(index,$event)"
+                              [schoolLevelId]="batchForm.controls['school_level_id'].value"
+                              [schoolLocationId]="batchForm.controls['school_location_id'].value">
+                            </skr-select-year-level-filtered>
+                          </td>
                           <td>
                             <input
                               (keydown)="(false)"
@@ -857,8 +875,14 @@
                       </tbody>
                     </ng-container>
                     <tfoot>
-                      <tr>
+                      <tr *ngIf="!isFinalPaymentYearLevel">
                         <td [colSpan]="getFinalPayments().length > 1 ? 5 : 4">
+                          Total Fee: {{ batchForm.controls['total_fee'].value !== 0 ? 'Rp.' : '' }}
+                          {{ batchForm.controls['total_fee'].value | number }}
+                        </td>
+                      </tr>
+                      <tr *ngIf="isFinalPaymentYearLevel">
+                        <td [colSpan]="getFinalPayments().length > 1 ? 6 : 5">
                           Total Fee: {{ batchForm.controls['total_fee'].value !== 0 ? 'Rp.' : '' }}
                           {{ batchForm.controls['total_fee'].value | number }}
                         </td>

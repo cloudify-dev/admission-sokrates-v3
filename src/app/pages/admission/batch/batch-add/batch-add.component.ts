@@ -1,5 +1,5 @@
 import { Component, OnInit, ChangeDetectionStrategy, TemplateRef, ChangeDetectorRef, ViewChild } from '@angular/core';
-import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormArray, FormControl, FormGroup, Validators, AbstractControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NbToastrService } from '@nebular/theme';
 import { CkeditorService } from '../../../../@core/utils/ckeditor.service';
@@ -74,6 +74,7 @@ export class BatchAddComponent implements OnInit {
   activeModalAddDocumentStep = null;
   agreementSteps = [];
   agreementMasterId = null;
+  isFinalPaymentYearLevel = false;
 
   constructor(
     private router: Router,
@@ -135,6 +136,7 @@ export class BatchAddComponent implements OnInit {
       agreement_document: new FormControl(false),
       total_fee: new FormControl(0),
       include_all_year_levels: new FormControl(false),
+      final_payment_year_level: new FormControl(false),
     });
     this.initRegistrationStep();
   }
@@ -163,8 +165,10 @@ export class BatchAddComponent implements OnInit {
   onChangeParticipantCategory(participantCategory: any) {
     if (participantCategory === 'Internal') {
       this.batchForm.get('include_all_year_levels').disable();
+      this.batchForm.get('final_payment_year_level').disable();
     } else {
       this.batchForm.get('include_all_year_levels').enable();
+      this.batchForm.get('final_payment_year_level').enable();
     }
   }
 
@@ -226,6 +230,29 @@ export class BatchAddComponent implements OnInit {
     }
   }
 
+  onChangeFinalPaymentAllYearLevel(isChecked: any) {
+    if (isChecked) {
+      this.isFinalPaymentYearLevel = true;
+      // Tambahkan year_level_id ke semua FormGroup yang ada
+      this.getFinalPayments().controls.forEach((control: AbstractControl) => {
+        const formGroup = control as FormGroup;
+        if (!formGroup.get('year_level_id')) {
+          formGroup.addControl('year_level_id', new FormControl(null, Validators.required));
+        }
+      });
+    } else {
+      this.isFinalPaymentYearLevel = false;
+      // Hapus year_level_id dari semua FormGroup
+      this.getFinalPayments().controls.forEach((control: AbstractControl) => {
+        const formGroup = control as FormGroup;
+        if (formGroup.get('year_level_id')) {
+          formGroup.removeControl('year_level_id');
+        }
+      });
+    }
+    this.ref.detectChanges(); // Pastikan view diperbarui
+  }
+
   onGetYearLevels(): FormArray {
     return this.batchQuotaForm.get('year_levels') as FormArray;
   }
@@ -262,12 +289,22 @@ export class BatchAddComponent implements OnInit {
   }
 
   newFinalPayment(): FormGroup {
+    if (this.isFinalPaymentYearLevel) {
+      return new FormGroup({
+        priority: new FormControl(null),
+        fee: new FormControl(null, Validators.required),
+        name: new FormControl(null, Validators.required),
+        due_date: new FormControl(null, Validators.required),
+        year_level_id: new FormControl(null, Validators.required),
+      });
+  } else {
     return new FormGroup({
       priority: new FormControl(null),
       fee: new FormControl(null, Validators.required),
       name: new FormControl(null, Validators.required),
       due_date: new FormControl(null, Validators.required),
     });
+  }
   }
 
   getDataPaymentCategorySetting(): void {
@@ -897,6 +934,20 @@ export class BatchAddComponent implements OnInit {
     this.agreementMasterId = null;
     this.ref.detectChanges();
     this.openModalAddDocument(this.activeModalAddDocumentStep);
+  }
+
+  onChangeFinalPaymentYearLevel(index: number, yearLevel: any) {
+    try {
+      const finalPaymentFormGroup = this.getFinalPayments().at(index) as FormGroup;
+
+      if (!finalPaymentFormGroup.get('year_level_id')) {
+        finalPaymentFormGroup.addControl('year_level_id', new FormControl(null, Validators.required));
+      }
+
+      finalPaymentFormGroup.get('year_level_id').setValue(yearLevel.year_level_id);
+    } catch (err) {
+      console.error(err);
+    }
   }
 
   // async getPaymentSource() {
