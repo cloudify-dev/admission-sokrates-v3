@@ -17,6 +17,7 @@ import { CountryModel } from '../data/country';
 import { NationalityModel } from '../data/nationality';
 import { ProvinceModel } from '../data/province';
 import { AdmissionAgreementModel } from '../data/admission-agreement';
+import { tap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -507,6 +508,15 @@ export class AdmissionService {
 
   getFilteredYearLevels(param: Object): Observable<ApiModel<YearLevelModel[] | YearLevelGroupModel[]>> {
     return this.apiService.post(this.service, `/v1/academic/year-levels/filtered`, param);
+  }
+
+  getFilteredYearLevelsAuthless(param: Object): Observable<ApiModel<YearLevelModel[] | YearLevelGroupModel[]>> {
+    const url = this.configService.getApiUrl(this.service, `/authless/v1/academic/year-levels/filtered`);
+    return this.http.post<ApiModel<YearLevelModel[] | YearLevelGroupModel[]>>(url, param).pipe(
+      tap(
+        error => console.error('API Error:', error),
+      ),
+    );
   }
 
   studentSelectOption(params: Object): Observable<ApiModel<Student[]>> {

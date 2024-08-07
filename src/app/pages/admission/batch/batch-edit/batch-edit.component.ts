@@ -1131,7 +1131,6 @@ export class BatchEditComponent implements OnInit {
 
   onChangeFinalPaymentYearLevel(index: number, yearLevel: any) {
     try {
-      console.log('ini dia ',index, yearLevel);
       const finalPaymentFormGroup = this.getFinalPayments().at(index) as FormGroup;
 
       if (!finalPaymentFormGroup.get('year_level_id')) {
