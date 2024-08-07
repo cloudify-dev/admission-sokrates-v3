@@ -763,6 +763,7 @@
               <br />
               <nb-toggle
                 formControlName="final_payment_year_level"
+                [disabled]="isFinalPaymentYearLevel"
                 (checkedChange)="onChangeFinalPaymentAllYearLevel($event)"
               >
                 {{ isFinalPaymentYearLevel ? 'Yes' : 'No' }}
@@ -820,6 +821,7 @@
                           [schoolLevelId]="batch.school_level_id"
                           [usingLocalStorage]="false"
                           [yearLevelId]="getYearLevelId(index)"
+                          [isReadOnly]="isFinalPaymentYearLevel"
                           [schoolLocationId]="batch.school_location_id">
                         </skr-select-year-level-filtered>
                       </td>
@@ -836,7 +838,7 @@
                         <nb-datepicker #dueDate format="MMM dd, yyyy"> </nb-datepicker>
                       </td>
                       <td *ngIf="getFinalPayments().length > 1">
-                        <button (click)="removeFinalPayment(index)" nbButton size="tiny" status="danger">
+                        <button [disabled]="isFinalPaymentYearLevel" (click)="removeFinalPayment(index)" nbButton size="tiny" status="danger">
                           {{ 'Remove' | translate }}
                         </button>
                       </td>
