@@ -1,5 +1,5 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, TemplateRef } from '@angular/core';
-import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormArray, FormControl, FormGroup, Validators, AbstractControl } from '@angular/forms';
 import { NbToastrService } from '@nebular/theme';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CkeditorService } from '../../../../@core/utils/ckeditor.service';
@@ -38,6 +38,7 @@ export class BatchEditComponent implements OnInit {
     },
     edit: {},
     submit: false,
+    yearLevel: false,
   };
 
   subscription = {
@@ -46,6 +47,7 @@ export class BatchEditComponent implements OnInit {
     category: null,
     addPaymentCategory: null,
     agreement: null,
+    yearLevel: null,
   };
 
   validation = {
@@ -78,6 +80,8 @@ export class BatchEditComponent implements OnInit {
   };
 
   agreementMasterId = null;
+  isFinalPaymentYearLevel = false;
+  yearLevels = [];
 
   constructor(
     private router: Router,
@@ -177,6 +181,8 @@ export class BatchEditComponent implements OnInit {
       include_all_year_levels: new FormControl({ value: false, disabled: true }),
 
       agreement_document: new FormControl(false),
+      final_payment_year_level: new FormControl(false),
+      total_fee_per_year_level: new FormControl({}),
     });
     this.initRegistrationStep();
   }
@@ -521,12 +527,37 @@ export class BatchEditComponent implements OnInit {
   }
 
   newFinalPayment(step: any = null): FormGroup {
+    if (this.isFinalPaymentYearLevel) {
+    return new FormGroup({
+      fee_relation_id: new FormControl(step ? step.fee_relation_id : null),
+      fee: new FormControl(step ? step.fee_amount : null, Validators.required),
+      name: new FormControl(step ? step.fee_name : null, Validators.required),
+      due_date: new FormControl(step ? new Date(step.due_date) : null, Validators.required),
+      year_level_id: new FormControl(step ? step.year_level_id : null, Validators.required),
+    });
+  } else {
     return new FormGroup({
       fee_relation_id: new FormControl(step ? step.fee_relation_id : null),
       fee: new FormControl(step ? step.fee_amount : null, Validators.required),
       name: new FormControl(step ? step.fee_name : null, Validators.required),
       due_date: new FormControl(step ? new Date(step.due_date) : null, Validators.required),
     });
+  }
+  }
+
+  getYearLevelName(yearLevelId: string): string {
+    const finalPaymentFormGroup = this.getFinalPayments() as FormArray;
+
+    let yearLevelName = null;
+
+    (this.getFinalPayments().controls as FormGroup[]).forEach((formGroup: FormGroup) => {
+      if (+formGroup.get('year_level_id').value === +yearLevelId) {
+
+        yearLevelName = formGroup.get('year_level_name').value;
+      }
+    });
+
+    return yearLevelName;
   }
 
   getBatchDetail(): void {
@@ -538,6 +569,7 @@ export class BatchEditComponent implements OnInit {
       (response) => {
         if (response.status) {
           this.batch = response.data;
+
           this.patchValue(this.batch);
           this.isAllowedEditBatch = this.batch.allow_step_edit;
 
@@ -569,6 +601,15 @@ export class BatchEditComponent implements OnInit {
               }
             });
           }
+
+          if (this.batch.final_payment_year_level) {
+            this.isFinalPaymentYearLevel = true;
+            this.batchForm.controls['final_payment_year_level'].setValue(true);
+          } else {
+            this.isFinalPaymentYearLevel = false;
+            this.batchForm.controls['final_payment_year_level'].setValue(false);
+          }
+
         } else if (response.data && response.data.pop_up) {
           swal.fire({
             title: 'Error!',
@@ -596,6 +637,7 @@ export class BatchEditComponent implements OnInit {
 
   generateAllYearLevelInput() {
     let index = 0;
+    this.yearLevels = this.batch.year_levels;
     this.batch.year_levels.forEach((yearLevel: any) => {
       this.onAddNewYearLevel();
       this.onGetYearLevels().at(index).get('batch_quota_id').setValue(yearLevel.batch_quota_id);
@@ -777,8 +819,25 @@ export class BatchEditComponent implements OnInit {
 
   calculateTotalFee(): void {
     const fees = this.getFinalPayments().value;
-    const totalFee = fees.map((i) => +i.fee).reduce((partialSum, a) => partialSum + a, 0);
-    this.batchForm.controls['total_fee'].setValue(totalFee);
+    if (this.isFinalPaymentYearLevel) {
+
+      // Menghitung total fee per year level
+      const totalFeePerYearLevel = {};
+      fees.forEach(fee => {
+        if (fee.year_level_id && fee.fee) {
+          if (!totalFeePerYearLevel[fee.year_level_id]) {
+            totalFeePerYearLevel[fee.year_level_id] = 0;
+          }
+          totalFeePerYearLevel[fee.year_level_id] += +fee.fee;
+        }
+      });
+
+      this.batchForm.controls['total_fee_per_year_level'].setValue(totalFeePerYearLevel);
+    } else {
+      // Menghitung total fee keseluruhan
+      const totalFee = fees.map((i) => +i.fee).reduce((partialSum, a) => partialSum + a, 0);
+      this.batchForm.controls['total_fee'].setValue(totalFee);
+    }
   }
 
   processData(): void {
@@ -1066,5 +1125,93 @@ export class BatchEditComponent implements OnInit {
       this.agreementSteps.splice(this.agreementSteps.indexOf(step), 1);
     });
     this.ref.detectChanges();
+  }
+
+  onChangeFinalPaymentYearLevel(index: number, yearLevel: any) {
+    try {
+      const finalPaymentFormGroup = this.getFinalPayments().at(index) as FormGroup;
+
+      if (!finalPaymentFormGroup.get('year_level_id')) {
+        finalPaymentFormGroup.addControl('year_level_id', new FormControl(null, Validators.required));
+      }
+
+      finalPaymentFormGroup.get('year_level_id').setValue(yearLevel.year_level_id);
+
+      // Cek apakah year level sudah ada di this.yearLevels
+      const existingYearLevel = this.yearLevels.find(yl => yl.year_level_id === yearLevel.year_level_id);
+
+      if (existingYearLevel) {
+        // Jika sudah ada, perbarui deskripsinya
+        existingYearLevel.description = yearLevel.description;
+      } else {
+        // Jika belum ada, tambahkan year level baru
+        this.yearLevels.push({
+          year_level_id: yearLevel.year_level_id,
+          description: yearLevel.description,
+        });
+      }
+
+      // Urutkan this.yearLevels berdasarkan year_level_id
+      this.yearLevels.sort((a, b) => a.year_level_id - b.year_level_id);
+
+      // Perbarui view
+      this.ref.detectChanges();
+      this.calculateTotalFee();
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  onChangeFinalPaymentAllYearLevel(isChecked: any) {
+    if (isChecked) {
+      this.isFinalPaymentYearLevel = true;
+      // Tambahkan year_level_id ke semua FormGroup yang ada
+      this.getFinalPayments().controls.forEach((control: AbstractControl) => {
+        const formGroup = control as FormGroup;
+        if (!formGroup.get('year_level_id')) {
+          formGroup.addControl('year_level_id', new FormControl(null, Validators.required));
+        }
+      });
+    } else {
+      this.isFinalPaymentYearLevel = false;
+      // Hapus year_level_id dari semua FormGroup
+      this.getFinalPayments().controls.forEach((control: AbstractControl) => {
+        const formGroup = control as FormGroup;
+        if (formGroup.get('year_level_id')) {
+          formGroup.removeControl('year_level_id');
+        }
+      });
+    }
+    this.ref.detectChanges(); // Pastikan view diperbarui
+  }
+
+  getYearLevelId(index: number): number | null {
+    const currentFeeRelationId = this.getFinalPayments().at(index).get('fee_relation_id').value;
+    const finalPaymentFormGroup = this.getFinalPayments().at(index) as FormGroup;
+
+    if (this.batch && this.batch.final_payments) {
+      const matchingPayment = this.batch.final_payments.find(payment =>
+        payment.fee_relation_id === currentFeeRelationId,
+      );
+
+      if (matchingPayment) {
+        if (!finalPaymentFormGroup.get('year_level_id')) {
+          finalPaymentFormGroup.addControl('year_level_id', new FormControl(null, Validators.required));
+        }
+
+        if (!finalPaymentFormGroup.get('year_level_name')) {
+          finalPaymentFormGroup.addControl('year_level_name', new FormControl(null, Validators.required));
+        }
+
+        finalPaymentFormGroup.get('year_level_id').setValue(matchingPayment.year_level_id);
+        finalPaymentFormGroup.get('year_level_name').setValue(matchingPayment.year_level_name);
+
+        this.calculateTotalFee();
+
+        return matchingPayment.year_level_id;
+      }
+    }
+
+    return null;
   }
 }
