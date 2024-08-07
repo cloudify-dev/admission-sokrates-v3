@@ -133,33 +133,19 @@ export class AuthService {
    * @param real
    */
   _checkRole(role: string, real: boolean = false): Observable<boolean> {
-    if (real) {
-      return this.localStorageService.getItem('auth.roles_real')
-        .pipe(
-          map((roles: Array<string>) => {
-            const regex = new RegExp(roles.join('|'), 'i');
-            return regex.test(role);
-          }),
-        );
-    }
-    return this.localStorageService.getItem('auth.roles')
+    const getRoles = real ? 'auth.roles_real' : 'auth.roles';
+
+    return this.localStorageService.getItem(getRoles)
       .pipe(
-        map((roles: Array<string>) => {
-          // Eko : Menghindari error di sisi front end untuk meningkatkan load page
-          if (roles !== null && roles.length > 0) {
-            this._setUserRole(roles);
-
-            const regex = new RegExp(roles.join('|'), 'i');
-
-            return regex.test(role);
-          } else {
-            roles = null;
-            this._setUserRole(roles);
-
-            const regex = new RegExp(roles.join('|'), 'i');
-            return regex.test(role);
-            // return false;
+        map((roles: Array<string> | null) => {
+          if (!roles || roles.length === 0) {
+            this._setUserRole(null);
+            return false;
           }
+
+          this._setUserRole(roles);
+          const regex = new RegExp(roles.join('|'), 'i');
+          return regex.test(role);
         }),
       );
   }
