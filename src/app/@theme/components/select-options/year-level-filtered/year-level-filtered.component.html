@@ -4,6 +4,7 @@
     (change)="onChangeSelected()"
     [(ngModel)]="selectedItem"
     [disabled]="isDisabled"
+    [readonly]="isReadOnly"
     [items]="items"
     [loading]="loading"
     [multiple]="multiple"

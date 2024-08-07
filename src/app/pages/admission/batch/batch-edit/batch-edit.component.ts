@@ -340,9 +340,11 @@ export class BatchEditComponent implements OnInit {
   }
 
   removeFinalPayment(index: number): void {
-    this.removedFinalPayment.push(this.getFinalPayments().at(index).value);
-    this.getFinalPayments().removeAt(index);
-    this.calculateTotalFee();
+    if (!this.isFinalPaymentYearLevel) {
+      this.removedFinalPayment.push(this.getFinalPayments().at(index).value);
+      this.getFinalPayments().removeAt(index);
+      this.calculateTotalFee();
+    }
   }
 
   onChangeRegistrationDate(item: any): void {
@@ -1129,6 +1131,7 @@ export class BatchEditComponent implements OnInit {
 
   onChangeFinalPaymentYearLevel(index: number, yearLevel: any) {
     try {
+      console.log('ini dia ',index, yearLevel);
       const finalPaymentFormGroup = this.getFinalPayments().at(index) as FormGroup;
 
       if (!finalPaymentFormGroup.get('year_level_id')) {
@@ -1138,7 +1141,7 @@ export class BatchEditComponent implements OnInit {
       finalPaymentFormGroup.get('year_level_id').setValue(yearLevel.year_level_id);
 
       // Cek apakah year level sudah ada di this.yearLevels
-      const existingYearLevel = this.yearLevels.find(yl => yl.year_level_id === yearLevel.year_level_id);
+      const existingYearLevel = this.yearLevels.find(yl => +yl.year_level_id === +yearLevel.year_level_id);
 
       if (existingYearLevel) {
         // Jika sudah ada, perbarui deskripsinya

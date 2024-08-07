@@ -54,6 +54,9 @@ export class YearLevelFilteredComponent implements OnInit, OnChanges {
   isDisabled = false;
 
   @Input()
+  isReadOnly = false;
+
+  @Input()
   groupByPathway = true;
 
   @Input()
