@@ -632,7 +632,8 @@
       "admission_fee_transaction": "Transaksi Biaya Admisi",
       "report": "Laporan",
       "candidate_report": "Laporan Kandidat",
-      "register_ppdb": "Registrasi PPDB"
+      "register_ppdb": "Registrasi PPDB",
+      "waiting_list": "Kandidat Ditunda"
     },
     "school_info": {
       "school_info": "Informasi Sekolah",
@@ -3063,7 +3064,24 @@
           }
         }
       },
-      "report": {
+      "waiting_list": {
+        "add_waiting_list": "Tambah Daftar Ditunda",
+        "all_list": {
+          "assigned_by": "Dicatatkan Oleh",
+          "delete_confirmation": "Apakah anda yakin untuk menghapus kandidat ini dari daftar ditunda?",
+          "batch_previous": "Gelombang Sebelumnya",
+          "batch_target": "Gelombang Tujuan"
+        },
+        "add" : {
+          "add_candidate_confirm_title" : "Apakah anda yakin untuk menambahkan kandidat ini ke daftar ditunda?",
+          "add_candidate_confirm_text" : "Kandidat yang dipilih akan ditunda dan tidak dapat melanjutkan ke proses berikutnya dalam gelombang saat ini.",
+          "add_candidate_yes" : "Ya",
+          "add_candidate_cancel" : "Batal",
+          "yes" : "Ya",
+          "cancel" : "Batal"
+        }
+      },
+      "report" : {
         "list": {
           "admission_report": "Laporan Admisi",
           "view_candidates": "Lihat Kandidat",
@@ -3132,6 +3150,8 @@
           "gender": "Jenis Kelamin",
           "date_of_birth": "Tanggal Lahir",
           "all_registration_batch": "Semua Gelombang Pendaftaran",
+          "all_waiting_batch_source": "Semua Gelombang Sumber",
+          "all_waiting_batch_target": "Semua Gelombang Target",
           "select_test_criteria": "Pilih Kriteria Tes",
           "select_assessment": "Pilih Penilaian",
           "input_date": "Masukkan Tanggal",

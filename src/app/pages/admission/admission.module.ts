@@ -6,6 +6,7 @@ import { AdmissionRoutingModule } from './admission-routing.module';
 import { AdmissionComponent } from './admission.component';
 import { BatchComponent } from './batch/batch.component';
 import { AgreementComponent } from './agreement/agreement.component';
+import { WaitingListListComponent } from './waiting_list/waiting-list/waiting-list-list.component';
 import { AgreementListComponent } from './agreement/agreement-list/agreement-list.component';
 import { BatchListComponent } from './batch/batch-list/batch-list.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -174,6 +175,19 @@ import {
   SelectSubdistrictModule,
 } from '../../@theme/components/select-options/select-subdistrict/select-subdistrict.module';
 import { SelectVillageModule } from '../../@theme/components/select-options/select-village/select-village.module';
+import { AllCandidateWaitingListComponent } from './waiting_list/waiting-list/all-list/waiting-list-all.component';
+import { NgIconsModule } from '@ng-icons/core';
+import { HeroUsers,
+  HeroExclamationCircle,
+ } from '@ng-icons/heroicons';
+// kalo nambah icon, declare disini
+import { FeatherAirplay,
+  FeatherPlus,
+  FeatherUserPlus,
+  FeatherDownload,
+} from '@ng-icons/feather-icons';
+import { WaitingListAddComponent } from './waiting_list/waiting-list-add/waiting-list-add.component';
+import { WaitingListComponent } from './waiting_list/waiting-list.component';
 import {
   SelectYearLevelBatchQuotaAuthlessModule,
 } from '../../@core/components/select-year-level-batch-quota-authless/select-year-level-batch-quota-authless.module';
@@ -245,6 +259,10 @@ LOAD_WASM().subscribe();
     CandidateReportListComponent,
     InternalParentComponent,
     StoreComponent,
+    WaitingListComponent,
+    AllCandidateWaitingListComponent,
+    WaitingListAddComponent,
+    WaitingListListComponent,
   ],
   providers: [
     FileService,
@@ -319,6 +337,14 @@ LOAD_WASM().subscribe();
     SelectYearLevelBatchQuotaAuthlessModule,
     SelectMasterDiscountModule,
     AdmissionCandidateDiscountApprovalModule,
+    NgIconsModule.withIcons({
+      FeatherAirplay,
+      HeroUsers,
+      FeatherPlus,
+      FeatherUserPlus,
+      FeatherDownload,
+      HeroExclamationCircle,
+    }),
   ],
 })
 export class AdmissionModule {

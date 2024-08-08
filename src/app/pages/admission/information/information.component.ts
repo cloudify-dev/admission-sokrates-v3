@@ -110,6 +110,7 @@ export class InformationComponent implements OnInit {
     siblings: null,
     me: null,
     batch_detail: null,
+    waiting_list: null,
   };
 
   loading = {
@@ -117,6 +118,7 @@ export class InformationComponent implements OnInit {
     siblings: false,
     me: false,
     batch_detail: false,
+    waiting_list: false,
   };
 
   roles = null;
@@ -133,6 +135,11 @@ export class InformationComponent implements OnInit {
   isSuperadmin = false;
   tabChangedCounter = 0;
   isRegistrationPaymentFirstStepExist = false;
+
+  isWaitingList = false;
+  localTime = null;
+  isBatchOpened = false;
+  batchDetailStatus = null;
 
   constructor(
     private router: Router,
@@ -210,6 +217,13 @@ export class InformationComponent implements OnInit {
         if (res.status) {
           this.candidate = res.data;
 
+          if (this.candidate.status.current_status === 'waiting_list') {
+            this.isWaitingList = true;
+
+            this.getBatchStatus(this.candidate.candidate.batch_id);
+            this.ref.detectChanges();
+          }
+
           this.agreementSteps = {};
           this.candidate.steps.forEach((step) => {
             if (step.agreements && step.agreements.length > 0) {
@@ -259,7 +273,9 @@ export class InformationComponent implements OnInit {
           // disable step by candidate current status
           this.disableStepsByCurrentCandidateStatus(steps);
           // handle notes
-          this.batchNotesNotification();
+          if (!this.isWaitingList) {
+            this.batchNotesNotification();
+          }
 
           // pertama cek dulu apakah batchnya punya registration_payment step 1
           if (this.isRegistrationPaymentFirstStepExist) {
@@ -559,5 +575,73 @@ export class InformationComponent implements OnInit {
 
   onChangeChildrenTab(tab: any): void {
     this.currentStep = tab.tabTitle;
+  }
+
+  async getBatchStatus(batchId: number): Promise<void> {
+    if (this.subscription.waiting_list) {
+      this.subscription.waiting_list.unsubscribe();
+    }
+    this.loading.waiting_list = true;
+    await this.getLocalTime();
+    this.subscription.waiting_list = this.admissionService.batchStatus(batchId, this.localTime).subscribe(
+      (res) => {
+        if (res.status) {
+          this.batchDetailStatus = res.data[0];
+          if (this.batchDetailStatus.open_batch) {
+            this.isBatchOpened = true;
+            Swal.fire({
+              title: 'Konfirmasi',
+              text: `Anda terdaftar sebagai candidate waiting list di ${this.batchDetailStatus.batch_name}. Apakah Anda ingin melanjutkan?`,
+              icon: 'question',
+              showCancelButton: true,
+              confirmButtonText: 'Ya',
+              confirmButtonColor: '#3085d6',
+              cancelButtonText: 'Tidak',
+              allowOutsideClick: false,
+              allowEscapeKey: false,
+              allowEnterKey: false,
+            }).then((result) => {
+              if (result.isConfirmed) {
+                this.admissionService.continueWaitingList(this.candidateId).subscribe((res2) => {
+                  if (res2.status) {
+                    window.location.reload();
+                  }
+                }, (err2) => {
+                  this.toastr.danger(code.error.internal_server_error, code.error.error);
+                  this.ref.detectChanges();
+                });
+              }
+            });
+          }
+          this.ref.detectChanges();
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+      },
+      (err) => {
+        this.loading.waiting_list = false;
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.ref.detectChanges();
+      },
+    );
+  }
+
+  async getLocalTime(): Promise<any> {
+    const date = new Date();
+    this.localTime = date.toLocaleString('id-ID', {
+      timeZone: 'Asia/Jakarta',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+      timeZoneName: 'short',
+    });
+
+    this.ref.detectChanges();
+
+    return true;
   }
 }

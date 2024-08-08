@@ -51,6 +51,9 @@ import { CandidateAddExternalRegisterPpdbComponent } from './candidate/candidate
 import { MasterDiscountListComponent } from './discount/master-discount-list/master-discount-list.component';
 import { DiscountComponent } from './discount/discount.component';
 import { MappingDiscountComponent } from './discount/mapping-discount/mapping-discount.component';
+import { WaitingListListComponent } from './waiting_list/waiting-list/waiting-list-list.component';
+import { WaitingListAddComponent } from './waiting_list/waiting-list-add/waiting-list-add.component';
+import { WaitingListComponent } from './waiting_list/waiting-list.component';
 
 const routes: Routes = [
   {
@@ -226,6 +229,32 @@ const routes: Routes = [
         info: 'people-outline',
       },
     },
+  },
+  {
+    path: 'waiting-list',
+    component : WaitingListComponent,
+    children : [
+      {
+      path: '',
+      component : WaitingListListComponent,
+      data: {
+         breadcrumb: {
+          label: 'menu.admission.waiting_list',
+          info: 'people-outline',
+         },
+        },
+      },
+      {
+        path: 'add-waiting-list',
+        component: WaitingListAddComponent,
+        data: {
+          breadcrumb: {
+            label: 'other.menu_admission.waiting_list.add_waiting_list',
+            info: 'plus-outline',
+          },
+        },
+      },
+    ],
   },
   {
     path: 'test-criteria',

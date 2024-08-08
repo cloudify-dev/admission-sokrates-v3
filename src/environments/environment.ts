@@ -12,8 +12,10 @@ export const environment = {
   local: true,
   production: false,
   api: {
-    url: 'api.sokrates.xyz',
-    secure: true,
+    // url: 'api.sokrates.xyz',
+    // secure: true,
+    url: 'localhost:3000',
+    secure: false,
   },
   spreadsheets: {
     url: 'http://localhost:3000',
@@ -29,6 +31,10 @@ export const environment = {
       appId : 'fa7c78c7-1af1-4b43-a84a-413d8c78a6a0',
       safari_web_id: 'web.onesignal.auto.1a1cd43f-104c-4ac2-b069-e07775f1eeb9',
     },
+  },
+  payportal: {
+    url: 'http://localhost:4300',
+    // url: 'https://payportal.sokrates.xyz',
   },
   pdf: {
     url: 'export.sokrates.xyz:4430',

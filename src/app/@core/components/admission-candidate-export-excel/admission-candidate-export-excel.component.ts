@@ -33,6 +33,7 @@ export class AdmissionCandidateExportExcelComponent implements OnInit, OnChanges
   @Input() batchName = null;
   @Input() step = null;
   @Input() open = false;
+  @Input() isWaitingList = false;
 
   @Output() close = new EventEmitter();
 
@@ -107,8 +108,33 @@ export class AdmissionCandidateExportExcelComponent implements OnInit, OnChanges
       this.subscription.unsubscribe();
     }
 
-    this.loading = true;
-    this.subscription =
+    if (this.isWaitingList) {
+      this.loading = true;
+      this.subscription =
+      this
+        .admissionService
+        .candidateWaitingListExportExcel({
+          academic_year: this.academicYear,
+          school_level_id: this.schoolLevelId,
+          school_location_id: this.schoolLocationId,
+          batch_id: this.batchId,
+          step: this.step,
+          columns: JSON.stringify(this.columns
+            .filter(i => i.is_checked === true)
+            .map(i => i.column_name)),
+        })
+        .subscribe(res => {
+          saveAs(res, `Sokrates - Waiting List - ${this.step}.xlsx`);
+          this.loading = false;
+          this.ref.markForCheck();
+        }, error => {
+          this.loading = false;
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.ref.markForCheck();
+          });
+    } else {
+      this.loading = true;
+      this.subscription =
       this
         .admissionService
         .candidateExportExcel({
@@ -130,6 +156,7 @@ export class AdmissionCandidateExportExcelComponent implements OnInit, OnChanges
           this.toastr.danger(code.error.internal_server_error, code.error.error);
           this.ref.markForCheck();
         });
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {

@@ -586,4 +586,36 @@ export class AdmissionService {
   getAgreementTemplateTagging(): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `/v1/agreements/template_tagging`);
   }
+
+  // WAITING LIST
+
+  getListWaitingListCandidate(params: any): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, `/v1/waiting-list/candidates`, params);
+  }
+
+  postponeCandidate(data: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `/v1/waiting-list/candidates/postpone`, data);
+  }
+
+  candidateWaitingList(params: any, real: boolean = false): Observable<ApiModel<AdmissionCandidateModel[]>> {
+    return this.apiService.get(this.service, '/v1/waiting-list/filtered-candidates', params, true, real);
+  }
+
+  deleteCandidateWaitingList(data: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `/v1/waiting-list/candidates/delete`, data);
+  }
+
+  batchStatus(batchId: number, localTime: string): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `/v1/batches/${batchId}/status`, { time: localTime });
+  }
+
+  continueWaitingList(candidateId: number): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, `/v1/waiting-list/candidates/${candidateId}/continue`);
+  }
+
+  candidateWaitingListExportExcel(params: any): any {
+    return this.apiService.get(this.service, '/v1/waiting-list/candidates/excel', params, true, false, {
+      responseType: 'blob',
+    });
+  }
 }
