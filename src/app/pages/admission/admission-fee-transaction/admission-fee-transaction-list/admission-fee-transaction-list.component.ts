@@ -116,6 +116,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
       total_fee: new FormControl(null, Validators.required),
       total_payment: new FormControl({value: null}, Validators.required),
       remaining_payment: new FormControl({value: null}, Validators.required),
+      candidate_id: new FormControl({value: null}, Validators.required),
     });
   }
 
@@ -187,6 +188,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
       fee_name: this.row.fee_name,
       total_fee: this.row.fee_amount,
       total_payment: this.row.final_payment_amount,
+      candidate_id: this.row.candidate_id,
     });
   }
 
