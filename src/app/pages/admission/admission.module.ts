@@ -161,12 +161,6 @@ import {
   SelectSubdistrictModule,
 } from '../../@theme/components/select-options/select-subdistrict/select-subdistrict.module';
 import { SelectVillageModule } from '../../@theme/components/select-options/select-village/select-village.module';
-import { SelectYearLevelBatchQuotaAuthlessModule } from '../../@core/components/select-year-level-batch-quota-authless/select-year-level-batch-quota-authless.module';
-import { SelectMasterDiscountModule } from '../../@core/components/select-master-discount/select-master-discount.module';
-import { AdmissionCandidateDiscountApprovalModule } from '../../@core/components/admission-candidate-discount-approval/admission-candidate-discount-approval.module';
-import { MasterDiscountListComponent } from './discount/master-discount-list/master-discount-list.component';
-import { DiscountComponent } from './discount/discount.component';
-import { MappingDiscountComponent } from './discount/mapping-discount/mapping-discount.component';
 import { AllCandidateWaitingListComponent } from './waiting_list/waiting-list/all-list/waiting-list-all.component';
 import { NgIconsModule } from '@ng-icons/core';
 import { HeroUsers,
@@ -180,6 +174,15 @@ import { FeatherAirplay,
 } from '@ng-icons/feather-icons';
 import { WaitingListAddComponent } from './waiting_list/waiting-list-add/waiting-list-add.component';
 import { WaitingListComponent } from './waiting_list/waiting-list.component';
+import {
+  SelectYearLevelBatchQuotaAuthlessModule,
+} from '../../@core/components/select-year-level-batch-quota-authless/select-year-level-batch-quota-authless.module';
+import { SelectMasterDiscountModule } from '../../@core/components/select-master-discount/select-master-discount.module';
+import { AdmissionCandidateDiscountApprovalModule } from '../../@core/components/admission-candidate-discount-approval/admission-candidate-discount-approval.module';
+import { MasterDiscountListComponent } from './discount/master-discount-list/master-discount-list.component';
+import { DiscountComponent } from './discount/discount.component';
+import { MappingDiscountComponent } from './discount/mapping-discount/mapping-discount.component';
+import { SelectBatchTargetModule } from '../../@core/components/select-batch-target/select-batch-target.module';
 
 LOAD_WASM().subscribe();
 
@@ -331,6 +334,7 @@ LOAD_WASM().subscribe();
     }),
     SelectMasterDiscountModule,
     AdmissionCandidateDiscountApprovalModule,
+    SelectBatchTargetModule,
   ],
 })
 export class AdmissionModule { }
