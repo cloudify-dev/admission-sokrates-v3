@@ -196,6 +196,7 @@ import { AdmissionCandidateDiscountApprovalModule } from '../../@core/components
 import { MasterDiscountListComponent } from './discount/master-discount-list/master-discount-list.component';
 import { DiscountComponent } from './discount/discount.component';
 import { MappingDiscountComponent } from './discount/mapping-discount/mapping-discount.component';
+import { SelectBatchTargetModule } from '../../@core/components/select-batch-target/select-batch-target.module';
 
 LOAD_WASM().subscribe();
 
@@ -345,6 +346,7 @@ LOAD_WASM().subscribe();
       FeatherDownload,
       HeroExclamationCircle,
     }),
+    SelectBatchTargetModule,
   ],
 })
 export class AdmissionModule {

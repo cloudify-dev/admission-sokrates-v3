@@ -74,6 +74,7 @@ export class InformationTestResultComponent implements OnInit, OnChanges, AfterV
   modalRef: NgbModalRef;
 
   isSubmitEnabled: boolean = false;
+  agreementLoaded = false;
 
   constructor(
     private router: Router,
@@ -99,6 +100,14 @@ export class InformationTestResultComponent implements OnInit, OnChanges, AfterV
     this.candidateId = this.candidate.candidate.candidate_id;
 
     this.loaded = true;
+
+    if (this.agreementLoaded) {
+      const modalBody = this.agreementModal.elementRef.nativeElement.ownerDocument.querySelector('.modal-body');
+
+      if (modalBody && modalBody.scrollHeight <= modalBody.clientHeight) {
+        this.isSubmitEnabled = true;
+      }
+    }
 
     this.ref.detectChanges();
   }
@@ -157,6 +166,18 @@ export class InformationTestResultComponent implements OnInit, OnChanges, AfterV
       this.modalRef = this.modalService.open(this.agreementModal, this.ngbModalOptions);
 
       this.loading.agreement = false;
+      this.agreementLoaded = true;
+
+      if (this.agreementLoaded) {
+        setTimeout(() => {
+          const modalBody = this.agreementModal.elementRef.nativeElement.ownerDocument.querySelector('.modal-body');
+
+          if (modalBody && modalBody.scrollHeight <= modalBody.clientHeight) {
+            this.isSubmitEnabled = true;
+          }
+          this.ref.detectChanges();
+        }, 1000);
+      }
     }
 
     this.ref.detectChanges();
@@ -312,6 +333,8 @@ export class InformationTestResultComponent implements OnInit, OnChanges, AfterV
       next: (res) => {
         if (res.status) {
           this.getCandidateDetail();
+          this.agreementLoaded = false;
+          this.ref.detectChanges();
         }
       },
       error: (err) => {

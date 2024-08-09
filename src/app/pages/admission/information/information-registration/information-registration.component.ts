@@ -43,6 +43,7 @@ export class InformationRegistrationComponent implements OnInit, OnChanges, Afte
   candidateId = null;
   agreementContent = null;
   selectedAgreementData = null;
+  agreementLoaded = false;
 
   ngbModalOptions: NgbModalOptions = {
     backdrop : 'static',
@@ -91,6 +92,14 @@ export class InformationRegistrationComponent implements OnInit, OnChanges, Afte
 
     this.loaded = true;
 
+    if (this.agreementLoaded) {
+      const modalBody = this.agreementModal.elementRef.nativeElement.ownerDocument.querySelector('.modal-body');
+
+      if (modalBody && modalBody.scrollHeight <= modalBody.clientHeight) {
+        this.isSubmitEnabled = true;
+      }
+    }
+
     this.ref.detectChanges();
   }
 
@@ -101,6 +110,7 @@ export class InformationRegistrationComponent implements OnInit, OnChanges, Afte
       this.modalRef = this.modalService.open(this.agreementModal, this.ngbModalOptions);
 
       this.loading.agreement = false;
+      this.agreementLoaded = true;
     }
 
     this.ref.detectChanges();
@@ -205,6 +215,8 @@ export class InformationRegistrationComponent implements OnInit, OnChanges, Afte
       next: (res) => {
         if (res.status) {
           this.getCandidateDetail();
+          this.agreementLoaded = false;
+          this.ref.detectChanges();
         }
       },
       error: (err) => {
