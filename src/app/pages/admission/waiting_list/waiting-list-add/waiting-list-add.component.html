@@ -53,14 +53,15 @@
 
       <div class="form-group">
         <label for="batchTargetName">Target Batch</label>
-        <skr-select-batch
+        <skr-select-batch-target
               (batchChanged)="onChangeBatchTarget($event)"
               [academicYear]="internalForm.get('academic_year').value"
               [isDisabled]="!internalForm.get('academic_year').value"
               [schoolLevelId]="internalForm.get('school_level_id_target').value"
+              [schoolLocationId]="internalForm.get('school_location_id_target').value"
               [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
               [schoolLocationId]="internalForm.value.school_location_id">
-            </skr-select-batch>
+            </skr-select-batch-target>
       </div>
 
       <div class="form-group">

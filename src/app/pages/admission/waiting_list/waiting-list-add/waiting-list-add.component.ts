@@ -153,7 +153,14 @@ export class WaitingListAddComponent implements OnInit, OnChanges {
         this.internalForm.controls['school_level_id_target'].setValue(item ? +item.school_level_id : null);
 
         this.internalForm.controls['school_location_id_target'].markAsTouched();
-        this.internalForm.controls['school_location_id_target'].setValue(item ? +item.school_location_id : null);
+        this.internalForm.controls['school_location_id_target'].setValue(7);
+
+        this.destinations = [];
+        this.students = [];
+        this.selected = [];
+        this.item = null;
+
+        this.ref.detectChanges();
     }
 
     onChangeBatch(item: any): void {
