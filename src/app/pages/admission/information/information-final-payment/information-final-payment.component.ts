@@ -98,6 +98,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   };
 
   isSubmitEnabled: boolean = false;
+  agreementLoaded = false;
 
 
 
@@ -130,6 +131,14 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
 
     this.loaded = true;
 
+    if (this.agreementLoaded) {
+      const modalBody = this.agreementModal.elementRef.nativeElement.ownerDocument.querySelector('.modal-body');
+
+      if (modalBody && modalBody.scrollHeight <= modalBody.clientHeight) {
+        this.isSubmitEnabled = true;
+      }
+    }
+
     this.ref.detectChanges();
   }
 
@@ -140,6 +149,18 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       this.modalRef = this.modal.open(this.agreementModal, this.ngbModalOptions);
 
       this.loading.agreement = false;
+      this.agreementLoaded = true;
+
+      if (this.agreementLoaded) {
+        setTimeout(() => {
+          const modalBody = this.agreementModal.elementRef.nativeElement.ownerDocument.querySelector('.modal-body');
+
+          if (modalBody && modalBody.scrollHeight <= modalBody.clientHeight) {
+            this.isSubmitEnabled = true;
+          }
+          this.ref.detectChanges();
+        }, 1000);
+      }
     }
 
     this.ref.detectChanges();
@@ -665,6 +686,8 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       next: (res) => {
         if (res.status) {
           this.getCandidateDetail();
+          this.agreementLoaded = false;
+          this.ref.detectChanges();
         }
       },
       error: (err) => {
