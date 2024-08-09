@@ -92,6 +92,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
   };
 
   isSubmitEnabled: boolean = false;
+  agreementLoaded = false;
 
   constructor(
     private sanitizer: DomSanitizer,
@@ -118,6 +119,14 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
 
     this.loaded = true;
 
+    if (this.agreementLoaded) {
+      const modalBody = this.agreementModal.elementRef.nativeElement.ownerDocument.querySelector('.modal-body');
+
+      if (modalBody && modalBody.scrollHeight <= modalBody.clientHeight) {
+        this.isSubmitEnabled = true;
+      }
+    }
+
     this.ref.detectChanges();
   }
 
@@ -129,6 +138,18 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
       this.modalRef = this.modal.open(this.agreementModal, this.ngbModalOptions);
 
       this.loading.agreement = false;
+      this.agreementLoaded = true;
+
+      if (this.agreementLoaded) {
+        setTimeout(() => {
+          const modalBody = this.agreementModal.elementRef.nativeElement.ownerDocument.querySelector('.modal-body');
+
+          if (modalBody && modalBody.scrollHeight <= modalBody.clientHeight) {
+            this.isSubmitEnabled = true;
+          }
+          this.ref.detectChanges();
+        }, 1000);
+      }
     }
 
     this.ref.detectChanges();
@@ -610,6 +631,8 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
       next: (res) => {
         if (res.status) {
           this.getCandidateDetail();
+          this.agreementLoaded = false;
+          this.ref.detectChanges();
         }
       },
       error: (err) => {
