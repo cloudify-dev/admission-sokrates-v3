@@ -12,6 +12,7 @@ import swal from 'sweetalert2';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateService } from '@ngx-translate/core';
 import { LocalStorageService } from './../../../app/@core/utils/local-storage.service';
+import { AdmissionService } from '../../@core/api/admission.service';
 
 @Component({
   selector: 'skr-login',
@@ -110,6 +111,9 @@ export class LoginComponent implements OnInit, OnDestroy {
   studentForm: FormGroup;
   delayTime = 0;
 
+  yearLevels = [];
+  selectedYearLevel = null;
+
   constructor(
     private ref: ChangeDetectorRef,
     private sanitizer: DomSanitizer,
@@ -123,6 +127,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     private translate: TranslateService,
     private title: Title,
     private localStorageService: LocalStorageService,
+    private admissionService: AdmissionService,
   ) {
   }
 
@@ -476,11 +481,47 @@ export class LoginComponent implements OnInit, OnDestroy {
     //   this.formRegister.get('enroll_school_location_id').setValue(item ? item.school_location_id : null);
     // }
 
+
+
     if (item) {
       this.onGetStudent().at(index).get('batch_id').enable();
     } else {
       this.onGetStudent().at(index).get('batch_id').disable();
     }
+
+    const data = {
+      school_level_id: this.onGetStudent().at(index).get('enroll_school_level_id').value,
+      school_location_id: this.onGetStudent().at(index).get('enroll_school_location_id').value,
+      tenant_uuid: this.hostname.tenant_uuid,
+    };
+
+    try {
+      setTimeout(() => {
+        this.getFilteredYearLevels(data);
+      }, 100);
+    } catch (error) {
+      console.error(error);
+      this.toastr.danger(error);
+    }
+  }
+
+  getFilteredYearLevels(data: any) {
+    this.admissionService.getFilteredYearLevelsAuthless(data)
+      .subscribe(
+        async (res) => {
+          if (res.status) {
+            this.yearLevels = res.data;
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.ref.detectChanges();
+        },
+        (err) => {
+          console.error(err);
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.ref.detectChanges();
+        },
+      );
   }
 
   // onChangeBatch(item: any) {
@@ -854,5 +895,19 @@ export class LoginComponent implements OnInit, OnDestroy {
       err => {
         // this.toastr.error('[Social detail] Cannot access server endpoint!', 'Connection Error');
       });
+  }
+
+  onYearLevelChange(index: number, event: any) {
+    const studentForm = this.onGetStudent().at(index) as FormGroup;
+    if (studentForm) {
+      if (!studentForm.contains('selected_year_level_id')) {
+        studentForm.addControl('selected_year_level_id', new FormControl(null));
+      }
+      studentForm.get('selected_year_level_id').setValue(event.year_level_id);
+
+      this.ref.detectChanges();
+    } else {
+      console.error('Form siswa tidak ditemukan pada indeks:', index);
+    }
   }
 }

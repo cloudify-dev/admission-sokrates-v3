@@ -54,6 +54,9 @@ export class YearLevelFilteredComponent implements OnInit, OnChanges {
   isDisabled = false;
 
   @Input()
+  isReadOnly = false;
+
+  @Input()
   groupByPathway = true;
 
   @Input()
@@ -165,9 +168,9 @@ export class YearLevelFilteredComponent implements OnInit, OnChanges {
             let yearLevel = null;
             if (this.groupByPathway) {
               yearLevel = this.items
-                .find(year_level => year_level.year_level_id === +this.yearLevelId);
+                .find(year_level => +year_level.year_level_id === +this.yearLevelId);
             } else {
-              yearLevel = this.items.find(i => i.year_level_id === +this.yearLevelId);
+              yearLevel = this.items.find(i => +i.year_level_id === +this.yearLevelId);
             }
             if (yearLevel) {
               this.selectedItem = yearLevel;

@@ -1,5 +1,5 @@
 import { Component, OnInit, ChangeDetectionStrategy, TemplateRef, ChangeDetectorRef, ViewChild } from '@angular/core';
-import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormArray, FormControl, FormGroup, Validators, AbstractControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NbToastrService } from '@nebular/theme';
 import { CkeditorService } from '../../../../@core/utils/ckeditor.service';
@@ -74,6 +74,7 @@ export class BatchAddComponent implements OnInit {
   activeModalAddDocumentStep = null;
   agreementSteps = [];
   agreementMasterId = null;
+  isFinalPaymentYearLevel = false;
 
   constructor(
     private router: Router,
@@ -135,6 +136,8 @@ export class BatchAddComponent implements OnInit {
       agreement_document: new FormControl(false),
       total_fee: new FormControl(0),
       include_all_year_levels: new FormControl(false),
+      final_payment_year_level: new FormControl(false),
+      total_fee_per_year_level: new FormControl({}),
     });
     this.initRegistrationStep();
   }
@@ -163,8 +166,10 @@ export class BatchAddComponent implements OnInit {
   onChangeParticipantCategory(participantCategory: any) {
     if (participantCategory === 'Internal') {
       this.batchForm.get('include_all_year_levels').disable();
+      this.batchForm.get('final_payment_year_level').disable();
     } else {
       this.batchForm.get('include_all_year_levels').enable();
+      this.batchForm.get('final_payment_year_level').enable();
     }
   }
 
@@ -226,6 +231,29 @@ export class BatchAddComponent implements OnInit {
     }
   }
 
+  onChangeFinalPaymentAllYearLevel(isChecked: any) {
+    if (isChecked) {
+      this.isFinalPaymentYearLevel = true;
+      // Tambahkan year_level_id ke semua FormGroup yang ada
+      this.getFinalPayments().controls.forEach((control: AbstractControl) => {
+        const formGroup = control as FormGroup;
+        if (!formGroup.get('year_level_id')) {
+          formGroup.addControl('year_level_id', new FormControl(null, Validators.required));
+        }
+      });
+    } else {
+      this.isFinalPaymentYearLevel = false;
+      // Hapus year_level_id dari semua FormGroup
+      this.getFinalPayments().controls.forEach((control: AbstractControl) => {
+        const formGroup = control as FormGroup;
+        if (formGroup.get('year_level_id')) {
+          formGroup.removeControl('year_level_id');
+        }
+      });
+    }
+    this.ref.detectChanges(); // Pastikan view diperbarui
+  }
+
   onGetYearLevels(): FormArray {
     return this.batchQuotaForm.get('year_levels') as FormArray;
   }
@@ -262,12 +290,22 @@ export class BatchAddComponent implements OnInit {
   }
 
   newFinalPayment(): FormGroup {
+    if (this.isFinalPaymentYearLevel) {
+      return new FormGroup({
+        priority: new FormControl(null),
+        fee: new FormControl(null, Validators.required),
+        name: new FormControl(null, Validators.required),
+        due_date: new FormControl(null, Validators.required),
+        year_level_id: new FormControl(null, Validators.required),
+      });
+  } else {
     return new FormGroup({
       priority: new FormControl(null),
       fee: new FormControl(null, Validators.required),
       name: new FormControl(null, Validators.required),
       due_date: new FormControl(null, Validators.required),
     });
+  }
   }
 
   getDataPaymentCategorySetting(): void {
@@ -293,10 +331,32 @@ export class BatchAddComponent implements OnInit {
     );
   }
 
+  getYearLevelName(yearLevelId: string): string {
+    const yearLevel = this.yearLevels.find(yl => +yl.year_level_id === +yearLevelId);
+
+    return yearLevel ? yearLevel.description : 'Unknown Year Level';
+  }
+
   calculateTotalFee(): void {
     const fees = this.getFinalPayments().value;
-    const totalFee = fees.map((i) => +i.fee).reduce((partialSum, a) => partialSum + a, 0);
-    this.batchForm.controls['total_fee'].setValue(totalFee);
+    if (this.isFinalPaymentYearLevel) {
+      // Menghitung total fee per year level
+      const totalFeePerYearLevel = {};
+      fees.forEach(fee => {
+        if (fee.year_level_id && fee.fee) {
+          if (!totalFeePerYearLevel[fee.year_level_id]) {
+            totalFeePerYearLevel[fee.year_level_id] = 0;
+          }
+          totalFeePerYearLevel[fee.year_level_id] += +fee.fee;
+        }
+      });
+
+      this.batchForm.controls['total_fee_per_year_level'].setValue(totalFeePerYearLevel);
+    } else {
+      // Menghitung total fee keseluruhan
+      const totalFee = fees.map((i) => +i.fee).reduce((partialSum, a) => partialSum + a, 0);
+      this.batchForm.controls['total_fee'].setValue(totalFee);
+    }
   }
 
   onChangeAcademicYear(item): void {
@@ -897,6 +957,41 @@ export class BatchAddComponent implements OnInit {
     this.agreementMasterId = null;
     this.ref.detectChanges();
     this.openModalAddDocument(this.activeModalAddDocumentStep);
+  }
+
+  onChangeFinalPaymentYearLevel(index: number, yearLevel: any) {
+    try {
+      const finalPaymentFormGroup = this.getFinalPayments().at(index) as FormGroup;
+
+      if (!finalPaymentFormGroup.get('year_level_id')) {
+        finalPaymentFormGroup.addControl('year_level_id', new FormControl(null, Validators.required));
+      }
+
+      finalPaymentFormGroup.get('year_level_id').setValue(yearLevel.year_level_id);
+
+      // Cek apakah year level sudah ada di this.yearLevels
+      const existingYearLevel = this.yearLevels.find(yl => yl.year_level_id === yearLevel.year_level_id);
+
+      if (existingYearLevel) {
+        // Jika sudah ada, perbarui deskripsinya
+        existingYearLevel.description = yearLevel.description;
+      } else {
+        // Jika belum ada, tambahkan year level baru
+        this.yearLevels.push({
+          year_level_id: yearLevel.year_level_id,
+          description: yearLevel.description,
+        });
+      }
+
+      // Urutkan this.yearLevels berdasarkan year_level_id
+      this.yearLevels.sort((a, b) => a.year_level_id - b.year_level_id);
+
+      // Perbarui view
+      this.ref.detectChanges();
+      this.calculateTotalFee();
+    } catch (err) {
+      console.error(err);
+    }
   }
 
   // async getPaymentSource() {

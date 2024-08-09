@@ -752,6 +752,21 @@
                   >
                   </skr-select-school-level-relation-authless-v2>
                 </div>
+                <br />
+                <div>
+                  <ng-select
+                    [items]="yearLevels"
+                    bindLabel="description"
+                    bindValue="year_level_id"
+                    placeholder="Pilih Tingkat Kelas"
+                    [disabled]="!yearLevels || yearLevels.length === 0"
+                    (change)="onYearLevelChange(studentIdx, $event)"
+                  >
+                    <ng-template ng-option-tmp let-item="item">
+                      {{ item.description }} ({{ item.grade_description }})
+                    </ng-template>
+                  </ng-select>
+                </div>
 
                 <ng-container
                   *ngIf="
