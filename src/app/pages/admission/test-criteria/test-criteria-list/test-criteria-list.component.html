@@ -58,12 +58,9 @@
             width="50"
             [resizeable]="true" [sortable]="false">
             <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>
-              <a
-                [class.datatable-icon-down]="expanded"
-                [class.datatable-icon-right]="!expanded"
-                class="cursor-pointer"
-                (click)="tableTestCriteria.rowDetail.toggleExpandRow(row)">
-              </a>
+              <button nbButton ghost [status]="expanded ? 'warning' : 'primary'" (click)="tableTestCriteria.rowDetail.toggleExpandRow(row)">
+                <nb-icon [icon]="expanded ? 'chevron-down-outline' : 'chevron-right-outline'"></nb-icon>
+              </button>
             </ng-template>
           </ngx-datatable-column>
 
