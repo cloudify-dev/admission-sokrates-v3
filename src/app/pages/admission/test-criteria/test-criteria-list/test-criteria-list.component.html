@@ -111,10 +111,11 @@
             </ng-template>
           </ngx-datatable-column>
 
-          <ngx-datatable-column [flexGrow]="1"
+          <ngx-datatable-column [flexGrow]="2"
                                 [sortable]="false"
                                 prop="criterias"
-                                canAutoResize="true"
+                                canAutoResize="false"
+                                width="300"
                                 name="{{'other.menu_admission.test_criteria.list.action' | translate}}">
             <ng-template let-row="row" ngx-datatable-cell-template>
               <button nbButton size="small" (click)="onClickEdit(row.academic_year, row.school_level_id, row.school_location_id)"
@@ -122,11 +123,11 @@
             </ng-template>
           </ngx-datatable-column>
 
-          <ngx-datatable-row-detail [rowHeight]="'auto'" #myDetailRow>
+          <ngx-datatable-row-detail [rowHeight]="'auto'" columnMode="force" #myDetailRow>
             <ng-template let-row="row" ngx-datatable-row-detail-template>
               <div class="row py-md-3">
                 <div class="col-md-12">
-                  <table class="table table-bordered">
+                  <table class="table table-bordered" style="width: 100%;">
                     <thead>
                       <tr>
                         <th>{{ 'other.menu_admission.test_criteria.list.criteria_name' | translate }}</th>
