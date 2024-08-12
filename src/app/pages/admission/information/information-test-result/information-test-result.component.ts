@@ -216,7 +216,7 @@ export class InformationTestResultComponent implements OnInit, OnChanges, AfterV
     this.subscription.check = this.admissionService.checkTestResult(this.candidateId).subscribe(
       (res) => {
         if (res.status) {
-          this.status = res.data?.test_result;
+          this.status = res.data?.status;
           this.scores = res.data?.scores;
         }
         // else {
