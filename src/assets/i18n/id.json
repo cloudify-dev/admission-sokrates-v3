@@ -3185,7 +3185,8 @@
           "testing_assessment": "Pengujian Penilaian",
           "minimum_score": "Nilai Minimal:",
           "edit_test_criteria": "Sunting Kriteria Tes",
-          "action": "Aksi"
+          "action": "Aksi",
+          "assessment_name": "Nama Penilaian Tes"
         },
         "add": {
           "school_level_validation": "Jenjang Pendidikan dibutuhkan",

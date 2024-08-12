@@ -3223,7 +3223,8 @@
           "testing_assessment": "Testing Assesment",
           "minimum_score": "Minimum Score:",
           "edit_test_criteria": "Edit Test Criteria",
-          "action": "Action"
+          "action": "Action",
+          "assessment_name": "Testing Assessment Name"
         },
         "add": {
           "school_level_validation": "School Level is required",
