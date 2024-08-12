@@ -150,10 +150,12 @@ export class InformationRegistrationComponent implements OnInit, OnChanges, Afte
   }
 
   onClickRegistrationPage() {
+    // dibuat begini dulu supaya bisa membedakan dari halaman admin atau bukan
+    this.candidateId = this.route.snapshot.paramMap.get('candidate_id');
     if (this.candidate.status.current_status === 'registration_unfilled') {
       // superadmin routing asalnya dari admission/candidate/information/:candidate_id/profile --> mundur 3 biar ke admission/
       // selain superadmin routingnya dari admission/information/profile --> mundur 1 biar ke admission/
-      if (this.isSuperadmin) {
+      if (this.isSuperadmin ||  this.candidateId) {
         setTimeout(() => {
           this.router.navigate(['../../../registration/ppdb'], { relativeTo: this.route });
         });
