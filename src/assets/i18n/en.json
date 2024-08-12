@@ -3224,7 +3224,10 @@
           "minimum_score": "Minimum Score:",
           "edit_test_criteria": "Edit Test Criteria",
           "action": "Action",
-          "assessment_name": "Testing Assessment Name"
+          "assessment_name": "Testing Assessment Name",
+          "academic_year": "Academic Year",
+          "total_criteria": "Total Criteria",
+          "total_assessment": "Total Assessment"
         },
         "add": {
           "school_level_validation": "School Level is required",
