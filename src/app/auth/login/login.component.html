@@ -402,8 +402,10 @@
                               placeholder="Enter Email"
                               shape="rectangle"
                               type="text"
+                              (input)="checkEmailExists()"
                             />
 
+                            <!-- ... existing code ... -->
                             <ng-container
                               *ngIf="formRegister.get('email').invalid && this.formRegister.get('email').touched"
                             >
@@ -415,6 +417,12 @@
                                 Email is invalid!
                               </small>
                             </ng-container>
+                            <ng-container *ngIf="emailExists" >
+                              <small *ngIf="emailExists" class="form-text text-danger">
+                                Email is already taken!
+                              </small>
+                            </ng-container>
+<!-- ... existing code ... -->
                           </div>
 
                           <div class="col-12 form-control-group mt-2">
@@ -639,7 +647,7 @@
                               nbSpinnerStatus="info"
                               status="primary"
                               type="submit"
-                              [disabled]="formRegister.invalid"
+                              [disabled]="formRegister.invalid || emailExists"
                             >
                               REGISTER
                             </button>

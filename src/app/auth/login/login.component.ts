@@ -13,6 +13,7 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateService } from '@ngx-translate/core';
 import { LocalStorageService } from './../../../app/@core/utils/local-storage.service';
 import { AdmissionService } from '../../@core/api/admission.service';
+import { debounceTime, switchMap } from 'rxjs/operators';
 
 @Component({
   selector: 'skr-login',
@@ -114,6 +115,8 @@ export class LoginComponent implements OnInit, OnDestroy {
   yearLevels = [];
   selectedYearLevel = null;
 
+  emailExists: boolean = false;
+
   constructor(
     private ref: ChangeDetectorRef,
     private sanitizer: DomSanitizer,
@@ -155,6 +158,22 @@ export class LoginComponent implements OnInit, OnDestroy {
     });
 
     this.authService.interceptAutoLogin();
+  }
+
+  checkEmailExists() {
+    const email = this.formRegister.get('email').value;
+    if (!this.formRegister.get('email').invalid) {
+      this.authService.checkEmailExists(email).subscribe((res) => {
+        if (res.status) {
+          this.emailExists = res.data;
+          this.ref.detectChanges();
+        } else {
+          this.emailExists = false;
+          this.toastr.danger(res.message);
+          this.ref.detectChanges();
+        }
+      });
+    }
   }
 
   ngOnDestroy() {

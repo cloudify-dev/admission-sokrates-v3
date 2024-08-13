@@ -650,4 +650,12 @@ export class AuthService {
   userLanguageSetting(params: any): Observable<ApiModel<any>> {
     return this.apiService.post(this.service, `${this.urlAuthV1}/monolith/customer/user/settings`, params);
   }
+
+  // authless
+  checkEmailExists(email: string) {
+    const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/register/check-email`);
+    return this.http.get<any>(url, {
+      params: { email },
+    });
+  }
 }
