@@ -652,7 +652,7 @@ export class AuthService {
   }
 
   checkEmailExists(email: string) {
-    const url = `${this.configService.getApiUrl(this.service, `${this.urlAuthV1}/account/check/email`)}?email=${email}`;
+    const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/check-email`);
     return this.http.get<any>(url);
   }
 
