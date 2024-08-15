@@ -173,8 +173,10 @@ deploy-production-v2:
         git checkout production
         git stash
         git pull
-        nvm use 14
+        nvm use 12
+        node --version
         rm -Rf dist/
+        rm package-lock.json
         npm install
         npm i @ng-icons/core@13.3.0 @ng-icons/heroicons@13.3.0 @ng-icons/feather-icons@13.3.0
         npm install @angular/cli@12.1.4

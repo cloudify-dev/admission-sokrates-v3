@@ -16,7 +16,7 @@
     "build": "ng build",
     "build-dev": "node --max_old_space_size=4096 ./node_modules/@angular/cli/bin/ng build -c development",
     "build-pre-prod": "node --max_old_space_size=8048 ./node_modules/@angular/cli/bin/ng build -c pre-production",
-    "build-prod": "node --max_old_space_size=8048 ./node_modules/@angular/cli/bin/ng build -c production --aot",
+    "build-prod": "node --max_old_space_size=16384 ./node_modules/@angular/cli/bin/ng build -c production --aot",
     "test": "ng test",
     "test:coverage": "rimraf coverage && npm run test -- --code-coverage",
     "lint": "ng lint",
