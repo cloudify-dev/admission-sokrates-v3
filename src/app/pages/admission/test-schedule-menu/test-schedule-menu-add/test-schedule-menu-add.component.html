@@ -51,6 +51,7 @@
             [isDisabled]="!scheduleForm.get('school_level_id').value"
             [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
             [stepName]="'Test Schedule'"
+            [isUsedForRead]="true"
             [schoolLocationId]="scheduleForm.get('school_location_id').value">
           </skr-select-batch>
 
