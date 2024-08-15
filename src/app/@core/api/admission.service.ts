@@ -77,6 +77,10 @@ export class AdmissionService {
     return this.apiService.get(this.service, '/v1/batches/student-internal', params);
   }
 
+  studentInternalParent(body: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, '/v1/batches/student-internal/parent', body);
+  }
+
   /**
    * BATCH [END]
    * @param params

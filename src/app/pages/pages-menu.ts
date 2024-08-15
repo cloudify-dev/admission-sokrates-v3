@@ -9,6 +9,13 @@ export const MENU_ITEMS: MenuItem[] = [
     icon: 'file-text-outline',
   },
   {
+    title: 'Student Registration',
+    link: '/pages/admission/student-registration',
+    key: 'admission.student_registration',
+    task: 'ADMISSION_PARENT_REGISTRATION',
+    icon: 'person-add-outline',
+  },
+  {
     title: 'Batch',
     link: '/pages/admission/batch',
     key: 'admission.batch',

@@ -1,39 +1,39 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import {AdmissionComponent} from './admission.component';
-import {AgreementComponent} from './agreement/agreement.component';
-import {AgreementListComponent} from './agreement/agreement-list/agreement-list.component';
-import {BatchComponent} from './batch/batch.component';
-import {BatchListComponent} from './batch/batch-list/batch-list.component';
-import {BatchAddComponent} from './batch/batch-add/batch-add.component';
-import {BatchEditComponent} from './batch/batch-edit/batch-edit.component';
-import {CandidateComponent} from './candidate/candidate.component';
-import {CandidateListComponent} from './candidate/candidate-list/candidate-list.component';
-import {CandidateAddInternalComponent} from './candidate/candidate-add/candidate-add-internal/candidate-add-internal.component';
-import {CandidateAddExternalComponent} from './candidate/candidate-add/candidate-add-external/candidate-add-external.component';
-import {TestCriteriaComponent} from './test-criteria/test-criteria.component';
-import {TestCriteriaListComponent} from './test-criteria/test-criteria-list/test-criteria-list.component';
-import {TestCriteriaAddComponent} from './test-criteria/test-criteria-add/test-criteria-add.component';
-import {TestCriteriaEditComponent} from './test-criteria/test-criteria-edit/test-criteria-edit.component';
-import {TestCriteriaAddFromExistingComponent} from './test-criteria/test-criteria-add-from-existing/test-criteria-add-from-existing.component';
-import {TestScheduleMenuComponent} from './test-schedule-menu/test-schedule-menu.component';
-import {TestScheduleMenuListComponent} from './test-schedule-menu/test-schedule-menu-list/test-schedule-menu-list.component';
-import {TestScheduleMenuAddComponent} from './test-schedule-menu/test-schedule-menu-add/test-schedule-menu-add.component';
-import {TestScheduleMenuEditComponent} from './test-schedule-menu/test-schedule-menu-edit/test-schedule-menu-edit.component';
-import {TestAttendanceListComponent} from './test-attendance/test-attendance-list/test-attendance-list.component';
-import {TestAttendanceComponent} from './test-attendance/test-attendance.component';
-import {TestAttendanceQrcodeComponent} from './test-attendance/test-attendance-qrcode/test-attendance-qrcode.component';
-import {TestScoreComponent} from './test-score/test-score.component';
-import {TestScoreListComponent} from './test-score/test-score-list/test-score-list.component';
-import {TestScoreInputComponent} from './test-score/test-score-input/test-score-input.component';
-import {AdmissionReportComponent} from './admission-report/admission-report.component';
-import {AdmissionReportListComponent} from './admission-report/admission-report-list/admission-report-list.component';
-import {AdmissionFeeTransactionComponent} from './admission-fee-transaction/admission-fee-transaction.component';
+import { AdmissionComponent } from './admission.component';
+import { AgreementComponent } from './agreement/agreement.component';
+import { AgreementListComponent } from './agreement/agreement-list/agreement-list.component';
+import { BatchComponent } from './batch/batch.component';
+import { BatchListComponent } from './batch/batch-list/batch-list.component';
+import { BatchAddComponent } from './batch/batch-add/batch-add.component';
+import { BatchEditComponent } from './batch/batch-edit/batch-edit.component';
+import { CandidateComponent } from './candidate/candidate.component';
+import { CandidateListComponent } from './candidate/candidate-list/candidate-list.component';
+import { CandidateAddInternalComponent } from './candidate/candidate-add/candidate-add-internal/candidate-add-internal.component';
+import { CandidateAddExternalComponent } from './candidate/candidate-add/candidate-add-external/candidate-add-external.component';
+import { TestCriteriaComponent } from './test-criteria/test-criteria.component';
+import { TestCriteriaListComponent } from './test-criteria/test-criteria-list/test-criteria-list.component';
+import { TestCriteriaAddComponent } from './test-criteria/test-criteria-add/test-criteria-add.component';
+import { TestCriteriaEditComponent } from './test-criteria/test-criteria-edit/test-criteria-edit.component';
+import { TestCriteriaAddFromExistingComponent } from './test-criteria/test-criteria-add-from-existing/test-criteria-add-from-existing.component';
+import { TestScheduleMenuComponent } from './test-schedule-menu/test-schedule-menu.component';
+import { TestScheduleMenuListComponent } from './test-schedule-menu/test-schedule-menu-list/test-schedule-menu-list.component';
+import { TestScheduleMenuAddComponent } from './test-schedule-menu/test-schedule-menu-add/test-schedule-menu-add.component';
+import { TestScheduleMenuEditComponent } from './test-schedule-menu/test-schedule-menu-edit/test-schedule-menu-edit.component';
+import { TestAttendanceListComponent } from './test-attendance/test-attendance-list/test-attendance-list.component';
+import { TestAttendanceComponent } from './test-attendance/test-attendance.component';
+import { TestAttendanceQrcodeComponent } from './test-attendance/test-attendance-qrcode/test-attendance-qrcode.component';
+import { TestScoreComponent } from './test-score/test-score.component';
+import { TestScoreListComponent } from './test-score/test-score-list/test-score-list.component';
+import { TestScoreInputComponent } from './test-score/test-score-input/test-score-input.component';
+import { AdmissionReportComponent } from './admission-report/admission-report.component';
+import { AdmissionReportListComponent } from './admission-report/admission-report-list/admission-report-list.component';
+import { AdmissionFeeTransactionComponent } from './admission-fee-transaction/admission-fee-transaction.component';
 import {
   AdmissionFeeTransactionListComponent,
 } from './admission-fee-transaction/admission-fee-transaction-list/admission-fee-transaction-list.component';
-import {CandidateReportComponent} from './candidate-report/candidate-report.component';
-import {CandidateReportListComponent} from './candidate-report/candidate-report-list/candidate-report-list.component';
+import { CandidateReportComponent } from './candidate-report/candidate-report.component';
+import { CandidateReportListComponent } from './candidate-report/candidate-report-list/candidate-report-list.component';
 import {
   InformationProfileStudentEditComponent,
 } from './information/information-profile/information-profile-student/information-profile-student-edit/information-profile-student-edit.component';
@@ -46,7 +46,7 @@ import {
 import {
   InformationProfileAchievementEditComponent,
 } from './information/information-profile/information-profile-achievement/information-profile-achievement-edit/information-profile-achievement-edit.component';
-import {InternalParentComponent} from './internal-parent/internal-parent.component';
+import { InternalParentComponent } from './internal-parent/internal-parent.component';
 import { CandidateAddExternalRegisterPpdbComponent } from './candidate/candidate-add/candidate-add-external-register-ppdb/candidate-add-external-register-ppdb.component';
 import { MasterDiscountListComponent } from './discount/master-discount-list/master-discount-list.component';
 import { DiscountComponent } from './discount/discount.component';
@@ -54,7 +54,9 @@ import { MappingDiscountComponent } from './discount/mapping-discount/mapping-di
 import { WaitingListListComponent } from './waiting_list/waiting-list/waiting-list-list.component';
 import { WaitingListAddComponent } from './waiting_list/waiting-list-add/waiting-list-add.component';
 import { WaitingListComponent } from './waiting_list/waiting-list.component';
+import { StudentRegistrationComponent } from './student-registration/student-registration.component';
 
+// ICON LIHAT EVA ICONS
 const routes: Routes = [
   {
     path: '',
@@ -62,25 +64,35 @@ const routes: Routes = [
     pathMatch: 'full',
   },
   {
+    path: 'student-registration',
+    component: StudentRegistrationComponent,
+    data: {
+      breadcrumb: {
+        label: 'menu.admission.student_registration',
+        info: 'person-add-outline',
+      },
+    },
+  },
+  {
     path: 'agreement',
-    component : AgreementComponent,
-    children : [
+    component: AgreementComponent,
+    children: [
       {
-      path: '',
-      component : AgreementListComponent,
-      data: {
-         breadcrumb: {
-          label: 'menu.admission.agreement',
-          info: 'file-text-outline',
-         },
+        path: '',
+        component: AgreementListComponent,
+        data: {
+          breadcrumb: {
+            label: 'menu.admission.agreement',
+            info: 'file-text-outline',
+          },
         },
       },
     ],
   },
   {
-    path : 'batch',
-    component : BatchComponent,
-    children : [
+    path: 'batch',
+    component: BatchComponent,
+    children: [
       {
         path: '',
         component: BatchListComponent,
@@ -120,9 +132,9 @@ const routes: Routes = [
     },
   },
   {
-    path : 'discount',
-    component : DiscountComponent,
-    children : [
+    path: 'discount',
+    component: DiscountComponent,
+    children: [
       {
         path: 'master',
         component: MasterDiscountListComponent,
@@ -232,16 +244,16 @@ const routes: Routes = [
   },
   {
     path: 'waiting-list',
-    component : WaitingListComponent,
-    children : [
+    component: WaitingListComponent,
+    children: [
       {
-      path: '',
-      component : WaitingListListComponent,
-      data: {
-         breadcrumb: {
-          label: 'menu.admission.waiting_list',
-          info: 'people-outline',
-         },
+        path: '',
+        component: WaitingListListComponent,
+        data: {
+          breadcrumb: {
+            label: 'menu.admission.waiting_list',
+            info: 'people-outline',
+          },
         },
       },
       {
@@ -544,14 +556,14 @@ const routes: Routes = [
     path: 'registration',
     component: CandidateAddExternalComponent,
     data: {
-      breadcrumb: {skip: true},
+      breadcrumb: { skip: true },
     },
   },
   {
     path: 'registration/ppdb',
     component: CandidateAddExternalRegisterPpdbComponent,
     data: {
-      breadcrumb: {skip: true},
+      breadcrumb: { skip: true },
     },
   },
 ];
