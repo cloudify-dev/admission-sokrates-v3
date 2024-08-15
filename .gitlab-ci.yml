@@ -169,7 +169,7 @@ deploy-production-v2:
       ssh -i "../sokrates-internal.pem" -o StrictHostKeyChecking=no ec2-user@$(terraform output -raw instance_ip) <<EOF
         set -e
         trap "exit 1" ERR
-        cd repository/sokrates-admission-frontend
+        cd repository/sokrates-frontend-admission
         git checkout production
         git stash
         git pull
