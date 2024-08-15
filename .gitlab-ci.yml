@@ -7,6 +7,7 @@ stages:
   - deploy-master
   - deploy-pre-production
   - deploy-production
+  - deploy-production-v2
 
 build-branch:
   tags:
@@ -73,39 +74,39 @@ build-pre-production:
   only:
     - pre-production
 
-build-production:
-  tags:
-    - sokrates-runner-multitenant-frontend
-  stage: build-production
-  before_script :
-    - nvm use 12
-  script:
-    - npm install
-    - npm i @ng-icons/core@13.3.0 @ng-icons/heroicons@13.3.0 @ng-icons/feather-icons@13.3.0
-    - npm install @angular/cli@12.1.4
-    - npm install ng-apexcharts@1.5.12
-    - npm install ngx-scanner-qrcode@1.6.3
-    - npm install @angular-devkit/build-angular@12.1.4
-    - npm install @angular/cdk@12.1.4
-    - npm install sweetalert2@11.1.9
-    - npm install @sweetalert2/ngx-sweetalert2@10.0.0
-    - npx ng lint
-    - nvm use 14
-    - npm run build-prod
-  artifacts:
-    name: "$CI_JOB_NAME-$CI_COMMIT_REF_NAME"
-    paths:
-      - dist
-    untracked: false
-    expire_in: 2 days
-  cache:
-    key: "${CI_COMMIT_REF_SLUG}"
-    paths:
-      - node_modules/
-      - $HOME/.npm/
-      - $HOME/.cache/
-  only:
-    - production
+# build-production:
+#   tags:
+#     - sokrates-runner-multitenant-frontend
+#   stage: build-production
+#   before_script :
+#     - nvm use 12
+#   script:
+#     - npm install
+#     - npm i @ng-icons/core@13.3.0 @ng-icons/heroicons@13.3.0 @ng-icons/feather-icons@13.3.0
+#     - npm install @angular/cli@12.1.4
+#     - npm install ng-apexcharts@1.5.12
+#     - npm install ngx-scanner-qrcode@1.6.3
+#     - npm install @angular-devkit/build-angular@12.1.4
+#     - npm install @angular/cdk@12.1.4
+#     - npm install sweetalert2@11.1.9
+#     - npm install @sweetalert2/ngx-sweetalert2@10.0.0
+#     - npx ng lint
+#     - nvm use 14
+#     - npm run build-prod
+#   artifacts:
+#     name: "$CI_JOB_NAME-$CI_COMMIT_REF_NAME"
+#     paths:
+#       - dist
+#     untracked: false
+#     expire_in: 2 days
+#   cache:
+#     key: "${CI_COMMIT_REF_SLUG}"
+#     paths:
+#       - node_modules/
+#       - $HOME/.npm/
+#       - $HOME/.cache/
+#   only:
+#     - production
 
 deploy-master:
   tags:
@@ -138,16 +139,60 @@ deploy-pre-production:
   only:
     - pre-production
 
-deploy-production:
+# deploy-production:
+#   tags:
+#     - sokrates-runner-multitenant-frontend
+#   stage: deploy-production
+#   dependencies:
+#     - build-production
+#   when: manual # MANUAL DEPLOY
+#   script:
+#     - aws s3 rm s3://admissionnextprod --recursive --profile production
+#     - aws s3 cp dist/ s3://admissionnextprod --recursive --profile production
+#     - aws cloudfront create-invalidation --distribution-id=E1VK9I1Q1GQH1D --paths "/*" --profile production
+#   only:
+#     - production
+
+deploy-production-v2:
   tags:
-    - sokrates-runner-multitenant-frontend
-  stage: deploy-production
-  dependencies:
-    - build-production
-  when: manual # MANUAL DEPLOY
+    - sokrates-runner-admission-frontend
+  stage: deploy-production-v2
+  when: manual # MANUAL DEPLOY,
   script:
-    - aws s3 rm s3://admissionnextprod --recursive --profile production
-    - aws s3 cp dist/ s3://admissionnextprod --recursive --profile production
-    - aws cloudfront create-invalidation --distribution-id=E1VK9I1Q1GQH1D --paths "/*" --profile production
+    - cd $HOME/deploy_admission
+    - terraform init
+    - terraform apply -auto-approve
+    - sleep 30
+    - |
+      set -e
+      trap 'echo "SSH Error. Stopping instance..."; terraform destroy -auto-approve' ERR
+      ssh -i "../sokrates-internal.pem" -o StrictHostKeyChecking=no ec2-user@$(terraform output -raw instance_ip) <<EOF
+        set -e
+        trap "exit 1" ERR
+        cd repository/sokrates-admission-frontend
+        git checkout production
+        git stash
+        git pull
+        nvm use 14
+        rm -Rf dist/
+        npm install
+        npm i @ng-icons/core@13.3.0 @ng-icons/heroicons@13.3.0 @ng-icons/feather-icons@13.3.0
+        npm install @angular/cli@12.1.4
+        npm install ng-apexcharts@1.5.12
+        npm install ngx-scanner-qrcode@1.6.3
+        npm install @angular-devkit/build-angular@12.1.4
+        npm install @angular/cdk@12.1.4
+        npm install sweetalert2@11.1.9
+        npm install @sweetalert2/ngx-sweetalert2@10.0.0
+        npx ng lint
+        nvm use 14
+        npm run build-prod
+        aws s3 rm s3://admissionnextprod --recursive --profile production
+        aws s3 cp dist/ s3://admissionnextprod --recursive --profile production
+        aws cloudfront create-invalidation --distribution-id=E1VK9I1Q1GQH1D --paths "/*" --profile production
+        exit
+      EOF
+    - echo "Deploy Success. Stopping instance..."
+    - terraform destroy -auto-approve
   only:
     - production
