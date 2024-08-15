@@ -187,6 +187,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
       this.paymentData = null;
 
       if (this.currentStep === 'Registration Payment') {
+        this.getCurrentStep();
         await this.checkPaymentIntegration();
       }
 
