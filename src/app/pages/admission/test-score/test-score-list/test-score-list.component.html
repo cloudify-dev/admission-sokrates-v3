@@ -57,6 +57,7 @@
             [isDisabled]="!paramForm.get('school_level_id').value"
             [schoolLevelId]="paramForm.get('school_level_id').value"
             [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
+            [isUsedForRead]="true"
             [schoolLocationId]="paramForm.get('school_location_id').value">
           </skr-select-batch>
         </div>
