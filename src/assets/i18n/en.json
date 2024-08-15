@@ -650,6 +650,7 @@
     },
     "admission": {
       "agreement": "Agreement",
+      "student_registration": "Student Registration",
       "admission": "Admission",
       "batch": "Batch",
       "master_discount": "Master Discount",

@@ -197,6 +197,7 @@ import { MasterDiscountListComponent } from './discount/master-discount-list/mas
 import { DiscountComponent } from './discount/discount.component';
 import { MappingDiscountComponent } from './discount/mapping-discount/mapping-discount.component';
 import { SelectBatchTargetModule } from '../../@core/components/select-batch-target/select-batch-target.module';
+import { StudentRegistrationComponent } from './student-registration/student-registration.component';
 
 LOAD_WASM().subscribe();
 
@@ -264,6 +265,7 @@ LOAD_WASM().subscribe();
     AllCandidateWaitingListComponent,
     WaitingListAddComponent,
     WaitingListListComponent,
+    StudentRegistrationComponent,
   ],
   providers: [
     FileService,
