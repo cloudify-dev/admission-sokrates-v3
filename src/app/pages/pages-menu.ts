@@ -16,6 +16,13 @@ export const MENU_ITEMS: MenuItem[] = [
     icon: 'person-add-outline',
   },
   {
+    title: 'Candidate Profiles',
+    link: '/pages/admission/candidate-profiles',
+    key: 'admission.candidate_profiles',
+    task: 'ADMISSION_PARENT_REGISTRATION',
+    icon: 'people-outline',
+  },
+  {
     title: 'Batch',
     link: '/pages/admission/batch',
     key: 'admission.batch',

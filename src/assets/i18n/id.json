@@ -623,6 +623,7 @@
     "admission": {
       "agreement": "Persetujuan",
       "student_registration": "Pendaftaran Siswa",
+      "candidate_profiles": "Profil Kandidat",
       "admission": "Admisi",
       "batch": "Gelombang",
       "test_criteria": "Kriteria Tes",
