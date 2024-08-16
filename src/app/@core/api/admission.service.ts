@@ -531,6 +531,10 @@ export class AdmissionService {
     return this.apiService.post(this.service, `/v1/student/student-select`, params);
   }
 
+  studentSelectOptionParent(): Observable<ApiModel<Student[]>> {
+    return this.apiService.get(this.service, `/v1/student/student-select/parent`);
+  }
+
   // General data
   getReligions(params: any = null): Observable<ApiModel<ReligionModel[]>> {
     return this.apiService.get(this.service, '/v1/general/religion-list', params);

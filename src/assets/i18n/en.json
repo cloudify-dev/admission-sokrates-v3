@@ -3008,6 +3008,7 @@
             "school_level" : "School Level",
             "required_school_level" : "School Level is required",
             "destination_school": "School Destination",
+            "select_student": "Select Student",
             "required_destination_school" : "School Destination is required",
             "candidate_name" : "Candidate Name",
             "school_origin" : "School Origin",

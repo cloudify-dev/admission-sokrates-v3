@@ -28,6 +28,7 @@ export class StudentRegistrationComponent implements OnInit {
     page: false,
     internal: false,
     profile: false,
+    students: false,
   };
 
   subscriber = {
@@ -63,6 +64,7 @@ export class StudentRegistrationComponent implements OnInit {
 
   ngOnInit(): void {
     this.me();
+    this.getStudentsNgSelect();
     this.initInternalForm();
   }
 
@@ -93,67 +95,36 @@ export class StudentRegistrationComponent implements OnInit {
       destination_school_level_id: new FormControl(null, Validators.required),
       destination_school_location_id: new FormControl(null, Validators.required),
       batch_id: new FormControl(null, Validators.required),
-      label: new FormControl(null), // ini buat ng-select
+      label: new FormControl(null), // ini buat ng-select school destinations
+      student_name: new FormControl(null), // ini buat ng-select students
     });
   }
 
-  onSelectCandidate(item: any): void {
-    this.selected.splice(0, this.selected.length);
-    this.selected.push(...item.selected);
-  }
+  getStudentsNgSelect(): void {
+    if (this.subscriber.students) {
+      this.subscriber.students.unsubscribe();
+    }
 
-  onChangeAcademicYear(item: any): void {
-    this.internalForm.controls['academic_year'].markAsTouched();
-    this.internalForm.controls['academic_year'].setValue(item ? item.academic_year_val : null);
+    this.loading.students = true;
 
-    this.internalForm.controls['school_location_id'].setValue(null);
-    this.internalForm.controls['school_level_id'].setValue(null);
-
-    this.internalForm.controls['batch_id'].setValue(null);
-    this.internalForm.controls['destination_school_level_id'].setValue(null);
-    this.internalForm.controls['destination_school_location_id'].setValue(null);
-    this.internalForm.controls['label'].setValue(null);
-    this.item = null;
-
-    this.ref.detectChanges();
-  }
-
-  onChangeSchoolLevelAndLocation(item: any): void {
-    this.internalForm.controls['school_location_id'].markAsTouched();
-    this.internalForm.controls['school_location_id'].setValue(item ? +item.school_location_id : null);
-
-    this.internalForm.controls['school_level_id'].markAsTouched();
-    this.internalForm.controls['school_level_id'].setValue(item ? +item.school_level_id : null);
-
-    this.destinations = [];
-    this.students = [];
-    this.selected = [];
-    this.item = null;
-
-    this.internalForm.controls['destination_school_level_id'].setValue(null);
-    this.internalForm.controls['destination_school_location_id'].setValue(null);
-    this.internalForm.controls['batch_id'].setValue(null);
-    this.internalForm.controls['label'].setValue(null);
-
-    this.ref.detectChanges();
-
-    this.getStudentInternal();
-  }
-
-  onChangeDestinationSchool(item: any): void {
-    this.internalForm.controls['destination_school_level_id'].markAsTouched();
-    this.internalForm.controls['destination_school_level_id'].setValue(item ? +item.school_level_id : null);
-
-    this.internalForm.controls['destination_school_location_id'].markAsTouched();
-    this.internalForm.controls['destination_school_location_id'].setValue(item ? +item.school_location_id : null);
-
-    this.internalForm.controls['label'].markAsTouched();
-    this.internalForm.controls['label'].setValue(item ? item.label : null);
-
-    this.internalForm.controls['batch_id'].markAsTouched();
-    this.internalForm.controls['batch_id'].setValue(item ? +item.batch_id : null);
-
-    this.ref.detectChanges();
+    this.subscriber.students = this.admissionService
+      .studentSelectOptionParent()
+      .subscribe(
+        (res) => {
+          if (res.status) {
+            this.students = res.data;
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.students = false;
+          this.ref.detectChanges();
+        },
+        (err) => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.students = false;
+          this.ref.detectChanges();
+        },
+      );
   }
 
   getStudentInternal(): void {
@@ -200,6 +171,36 @@ export class StudentRegistrationComponent implements OnInit {
           this.ref.detectChanges();
         },
       );
+  }
+
+  onChangeStudent(item: any) {
+    this.internalForm.controls['student_name'].markAsTouched();
+    this.internalForm.controls['student_name'].setValue(item ? item.student_name : null);
+
+    this.internalForm.controls['academic_year'].markAsTouched();
+    this.internalForm.controls['academic_year'].setValue(item ? +item.academic_year : null);
+
+    this.internalForm.controls['school_level_id'].markAsTouched();
+    this.internalForm.controls['school_level_id'].setValue(item ? +item.school_level_id : null);
+
+    this.internalForm.controls['school_location_id'].markAsTouched();
+    this.internalForm.controls['school_location_id'].setValue(item ? +item.school_location_id : null);
+  }
+
+  onChangeDestinationSchool(item: any): void {
+    this.internalForm.controls['destination_school_level_id'].markAsTouched();
+    this.internalForm.controls['destination_school_level_id'].setValue(item ? +item.school_level_id : null);
+
+    this.internalForm.controls['destination_school_location_id'].markAsTouched();
+    this.internalForm.controls['destination_school_location_id'].setValue(item ? +item.school_location_id : null);
+
+    this.internalForm.controls['label'].markAsTouched();
+    this.internalForm.controls['label'].setValue(item ? item.label : null);
+
+    this.internalForm.controls['batch_id'].markAsTouched();
+    this.internalForm.controls['batch_id'].setValue(item ? +item.batch_id : null);
+
+    this.ref.detectChanges();
   }
 
   toggleExpandRow(row: any) {
