@@ -74,6 +74,13 @@ const routes: Routes = [
     },
   },
   {
+    path: 'candidate-profiles',
+    loadChildren: () => import('./candidate-profiles/candidate-profiles.module')
+      .then(m => m.CandidateProfilesModule),
+    // loadChildren: () => import('./candidate/candidate-detail/candidate-detail.module')
+    //   .then(m => m.CandidateDetailModule),
+  },
+  {
     path: 'agreement',
     component: AgreementComponent,
     children: [

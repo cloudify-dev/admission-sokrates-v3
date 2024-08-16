@@ -1,0 +1,59 @@
+<nb-alert *ngIf="error" [closable]="false" [textContent]="error" status="danger"> </nb-alert>
+
+<ng-container *ngIf="stepDetail && (stepDetail.step_notes !== null && stepDetail.step_notes !== '')">
+  <div class="d-flex align-items-center justify-content-center flex-column mt-1 mb-4">
+    <div class="mb-2" style="font-weight: bold; font-size: 16pt; text-align: center">
+      {{ stepDetail.step_name }} Notes
+    </div>
+
+    <div style="text-align: center">
+      {{ stepDetail.step_notes }}
+    </div>
+  </div>
+</ng-container>
+
+<nb-card *ngIf="!error" [nbSpinner]="loading.profile" nbSpinnerSize="giant">
+  <nb-card-body>
+    <div class="content-registration d-flex justify-content-center align-items-center flex-column">
+      <ng-container *ngIf="candidate.status.current_status === 'registration_unfilled'">
+        <h5 class="">Please fill in your registration form!</h5>
+
+        <button class="" nbButton status="success" (click)="onClickRegistrationPage()">Go to registration page</button>
+      </ng-container>
+
+      <ng-container *ngIf="candidate.status.current_status !== 'registration_unfilled'">
+        <nb-icon icon="done-all-outline" pack="eva" status="success" style="font-size: 5em"></nb-icon>
+        <h5 class="mt-3">Thank You for Registering!</h5>
+        <p *ngIf="maxStep === 1">You have completed your registration data.</p>
+        <p *ngIf="maxStep > 1">You have completed your registration data, please forward to the next step.</p>
+        <button (click)="onClickNextStep()" *ngIf="maxStep > 1" nbButton status="success" type="button">
+          Next Step
+        </button>
+      </ng-container>
+    </div>
+  </nb-card-body>
+</nb-card>
+
+<ng-template #agreementModal let-c="close" let-d="dismiss">
+  <div [nbSpinner]="loading.view" class="modal-content" nbSpinnerSize="giant">
+    <div class="modal-header">
+      <button (click)="closeModalAgreement()" aria-label="Close" class="close" type="button">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+    <div class="modal-body" (scroll)="scrollingAgreementModal($event)">
+      <div [innerHTML]="agreementContent"></div>
+    </div>
+    <div class="modal-footer">
+      <div class="row float-right">
+        <div class="col-md-12">
+          <button (click)="decisionAgreement(true)"
+                  [disabled]="!isSubmitEnabled"
+                  [nbSpinner]="loading.agreement"
+                  nbButton
+                  status="success">{{ 'main.understand' | translate }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>

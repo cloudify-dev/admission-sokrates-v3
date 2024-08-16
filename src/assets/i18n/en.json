@@ -651,6 +651,7 @@
     "admission": {
       "agreement": "Agreement",
       "student_registration": "Student Registration",
+      "candidate_profiles": "Candidate Profiles",
       "admission": "Admission",
       "batch": "Batch",
       "master_discount": "Master Discount",

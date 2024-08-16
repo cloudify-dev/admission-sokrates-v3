@@ -160,6 +160,7 @@ deploy-master-v2:
   tags:
     - sokrates-runner-admission-frontend
   stage: deploy-master-v2
+  when: manual # MANUAL DEPLOY,
   script:
     - cd $HOME/deploy_admission
     - terraform init

@@ -115,6 +115,10 @@ export class AdmissionService {
     return this.apiService.get(this.service, '/v1/candidates/me');
   }
 
+  getCandidateChildren(data: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, '/v1/candidates/check-children', data);
+  }
+
   candidateInternalCreate(data: any): Observable<ApiModel<any>> {
     return this.apiService.put(this.service, '/v1/candidates/registration/internal', data);
   }

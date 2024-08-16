@@ -28,8 +28,8 @@ export const environment = {
     // secure: false,
   },
   notification: {
-    onesignal : {
-      appId : 'fa7c78c7-1af1-4b43-a84a-413d8c78a6a0',
+    onesignal: {
+      appId: 'fa7c78c7-1af1-4b43-a84a-413d8c78a6a0',
       safari_web_id: 'web.onesignal.auto.1a1cd43f-104c-4ac2-b069-e07775f1eeb9',
     },
   },
