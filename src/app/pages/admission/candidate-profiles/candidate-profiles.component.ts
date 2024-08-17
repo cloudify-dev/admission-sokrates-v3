@@ -213,7 +213,7 @@ export class CandidateProfilesComponent implements OnInit {
     this.subscription.candidate_children = this.admissionService.getCandidateChildren(data).subscribe(
       async (res) => {
         if (res.status) {
-          this.siblings = res.data.candidates;
+          this.siblings = res.data;
         } else {
           this.tabs.forEach((item) => {
             item.disabled = true;
