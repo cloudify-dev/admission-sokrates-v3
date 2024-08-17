@@ -623,6 +623,7 @@
     "admission": {
       "agreement": "Persetujuan",
       "student_registration": "Pendaftaran Siswa",
+      "candidate_profiles": "Profil Kandidat",
       "admission": "Admisi",
       "batch": "Gelombang",
       "test_criteria": "Kriteria Tes",
@@ -2969,6 +2970,7 @@
             "school_level": "Jenjang Pendidikan",
             "required_school_level": "Jenjang Pendidikan tidak boleh kosong",
             "destination_school": "Sekolah Tujuan",
+            "select_student": "Pilih Siswa",
             "required_destination_school": "Sekolah Tujuan tidak boleh kosong",
             "candidate_name": "Nama Kandidat",
             "school_origin": "Asal Sekolah",
@@ -2979,7 +2981,9 @@
             "add_internal": "Tambah Internal",
             "select_destination_school": "Pilih Sekolah Tujuan",
             "male": "Laki-Laki",
-            "female": "Perempuan"
+            "female": "Perempuan",
+            "select_batch": "Pilih Gelombang",
+            "register": "Daftar"
           },
           "external": {
             "add_external": "Tambah Eksternal",

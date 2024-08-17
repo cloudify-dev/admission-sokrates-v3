@@ -1,0 +1,310 @@
+<ng-container *ngIf="!loading.me && !loading.candidate_children">
+  <nb-card *ngIf="!authService.userPermission[permissions.parent_registration] || profile.roles.includes('SUPERADMIN')">
+    <nb-card-body>
+      <div>Please login as a parent to view this page!</div>
+    </nb-card-body>
+  </nb-card>
+
+  <nb-card
+    *ngIf="authService.userPermission[permissions.parent_registration]"
+    [nbSpinner]="loading.me || loading.siblings || loading.step || loading.batch_detail"
+    nbSpinnerSize="giant"
+  >
+    <nb-card-body>
+      <div *ngIf="siblings.length > 1 || isParent; then thenBlock; else elseBlock"></div>
+    </nb-card-body>
+  </nb-card>
+
+  <ng-template #thenBlock>
+    <div class="row">
+      <div class="col-md-12">
+        <nb-tabset #tabset (changeTab)="onChangeParentTab($event)" fullWidth>
+          <nb-tab
+            *ngFor="let sibling of siblings; let index = index"
+            [tabId]="sibling.candidate_id"
+            [tabIndex]="index"
+            [tabTitle]="sibling.candidate_name"
+            responsive
+            tabIcon="person-outline"
+            style="padding: 0 !important; margin: 0 !important;"
+          >
+            <!-- <button
+              *ngIf="isParent"
+              [nbContextMenuTrigger]="'hover'"
+              [nbContextMenu]="menuItems"
+              class="my-3"
+              nbButton
+              nbContextMenuTag="menu"
+              status="success"
+            >
+              {{ 'main.add' | translate }} {{ 'menu.admission.candidate' | translate }}
+            </button> -->
+
+            <ng-container *ngIf="!loading.step && !loading.batch_detail && this.candidate">
+              <nb-tabset #childrenTab (changeTab)="onChangeChildrenTab($event)" fullWidth style="padding: 0 !important; margin: 0 !important;">
+                <nb-tab
+                  [disabled]="tabs[0].disabled || isWaitingList"
+                  [tabIcon]="tabs[0].icon"
+                  [tabTitle]="tabs[0].title"
+                  responsive
+                  style="padding: 0 !important; margin: 0 !important;"
+                >
+                  <skr-information-profile
+                    *ngIf="authService.userPermission[permissions.profile]"
+                    [candidate]="candidate"
+                    [batchDetail]="batchDetail"
+                  >
+                  </skr-information-profile>
+                </nb-tab>
+
+                <nb-tab
+                  [disabled]="tabs[1].disabled || isWaitingList"
+                  [tabIcon]="tabs[1].icon"
+                  [tabTitle]="tabs[1].title"
+                  responsive
+                  [active]="candidate.status.current_status === 'registration_unfilled'"
+                >
+                  <skr-information-registration
+                    [candidate]="candidate"
+                    [currentStep]="currentStep"
+                    [agreementSteps]="agreementSteps"
+                    [tabset]="childrenTab"
+                    [isSuperadmin]="isSuperadmin"
+                    [batchDetail]="batchDetail"
+                  >
+                  </skr-information-registration>
+                </nb-tab>
+
+                <nb-tab
+                  [disabled]="tabs[2].disabled || isWaitingList"
+                  [tabIcon]="tabs[2].icon"
+                  [tabTitle]="tabs[2].title"
+                  responsive
+                  [active]="
+                    candidate.status.current_status === 'payment_registration_waiting' ||
+                    candidate.status.current_status === 'payment_registration_confirmation_waiting'
+                  "
+                >
+                  <skr-information-registration-payment
+                    [candidate]="candidate"
+                    [currentStep]="currentStep"
+                    [batchDetail]="batchDetail"
+                    [agreementSteps]="agreementSteps"
+                  >
+                  </skr-information-registration-payment>
+                </nb-tab>
+
+                <nb-tab
+                  [disabled]="tabs[3].disabled || isWaitingList"
+                  [tabIcon]="tabs[3].icon"
+                  [tabTitle]="tabs[3].title"
+                  responsive
+                >
+                  <skr-information-test-schedule
+                    [candidate]="candidate"
+                    [currentStep]="currentStep"
+                    [batchDetail]="batchDetail"
+                    [agreementSteps]="agreementSteps"
+                  >
+                  </skr-information-test-schedule>
+                </nb-tab>
+
+                <nb-tab
+                  [disabled]="tabs[4].disabled || isWaitingList"
+                  [tabIcon]="tabs[4].icon"
+                  [tabTitle]="tabs[4].title"
+                  responsive
+                >
+                  <skr-information-test-result
+                    [candidate]="candidate"
+                    [currentStep]="currentStep"
+                    [batchDetail]="batchDetail"
+                    [agreementSteps]="agreementSteps"
+                  >
+                  </skr-information-test-result>
+                </nb-tab>
+
+                <nb-tab
+                  [disabled]="tabs[5].disabled || isWaitingList"
+                  [tabIcon]="tabs[5].icon"
+                  [tabTitle]="tabs[5].title"
+                  responsive
+                >
+                  <skr-information-store
+                    [candidate]="candidate"
+                    [currentStep]="currentStep"
+                    [batchDetail]="batchDetail"
+                  >
+                  </skr-information-store>
+                </nb-tab>
+
+                <nb-tab
+                  [disabled]="tabs[6].disabled || isWaitingList"
+                  [tabIcon]="tabs[6].icon"
+                  [tabTitle]="tabs[6].title"
+                  responsive
+                >
+                  <skr-information-final-payment
+                    [candidate]="candidate"
+                    [currentStep]="currentStep"
+                    [batchDetail]="batchDetail"
+                    [agreementSteps]="agreementSteps"
+                  >
+                  </skr-information-final-payment>
+                </nb-tab>
+
+                <nb-tab
+                  [disabled]="tabs[7].disabled || isWaitingList"
+                  [tabIcon]="tabs[7].icon"
+                  [tabTitle]="tabs[7].title"
+                  responsive
+                  [batchDetail]="batchDetail"
+                >
+                  <skr-information-file [candidate]="candidate" [currentStep]="currentStep"> </skr-information-file>
+                </nb-tab>
+              </nb-tabset>
+            </ng-container>
+          </nb-tab>
+        </nb-tabset>
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #elseBlock>
+    <div class="row">
+      <div class="col-md-12">
+        <button
+          *ngIf="isParent"
+          [nbContextMenuTrigger]="'hover'"
+          [nbContextMenu]="menuItems"
+          class="my-3"
+          nbButton
+          nbContextMenuTag="menu"
+          status="success"
+        >
+          {{ 'main.add' | translate }} {{ 'menu.admission.candidate' | translate }}
+        </button>
+
+        <ng-container *ngIf="!loading.step && !loading.batch_detail">
+          <nb-tabset #tabset (changeTab)="onChangeChildrenTab($event)" fullWidth>
+            <nb-tab
+              [disabled]="tabs[0].disabled || isWaitingList"
+              [tabIcon]="tabs[0].icon"
+              [tabTitle]="tabs[0].title"
+              responsive
+            >
+              <skr-information-profile
+                *ngIf="authService.userPermission[permissions.profile]"
+                [candidate]="candidate"
+                [batchDetail]="batchDetail"
+              >
+              </skr-information-profile>
+            </nb-tab>
+
+            <nb-tab
+              [disabled]="tabs[1].disabled || isWaitingList"
+              [tabIcon]="tabs[1].icon"
+              [tabTitle]="tabs[1].title"
+              responsive
+              [active]="candidate.status.current_status === 'registration_unfilled'"
+            >
+              <skr-information-registration
+                [candidate]="candidate"
+                [agreementSteps]="agreementSteps"
+                [currentStep]="currentStep"
+                [tabset]="tabset"
+                [isSuperadmin]="isSuperadmin"
+                [batchDetail]="batchDetail"
+              >
+              </skr-information-registration>
+            </nb-tab>
+
+            <nb-tab
+              [disabled]="tabs[2].disabled || isWaitingList"
+              [tabIcon]="tabs[2].icon"
+              [tabTitle]="tabs[2].title"
+              responsive
+              [active]="
+                candidate.status.current_status === 'payment_registration_waiting' ||
+                candidate.status.current_status === 'payment_registration_confirmation_waiting'
+              "
+            >
+              <skr-information-registration-payment
+                [candidate]="candidate"
+                [currentStep]="currentStep"
+                [batchDetail]="batchDetail"
+                [agreementSteps]="agreementSteps"
+              >
+              </skr-information-registration-payment>
+            </nb-tab>
+
+            <nb-tab
+              [disabled]="tabs[3].disabled || isWaitingList"
+              [tabIcon]="tabs[3].icon"
+              [tabTitle]="tabs[3].title"
+              responsive
+            >
+              <skr-information-test-schedule
+                [candidate]="candidate"
+                [currentStep]="currentStep"
+                [batchDetail]="batchDetail"
+                [agreementSteps]="agreementSteps"
+              >
+              </skr-information-test-schedule>
+            </nb-tab>
+
+            <nb-tab
+              [disabled]="tabs[4].disabled || isWaitingList"
+              [tabIcon]="tabs[4].icon"
+              [tabTitle]="tabs[4].title"
+              responsive
+            >
+              <skr-information-test-result
+                [candidate]="candidate"
+                [currentStep]="currentStep"
+                [batchDetail]="batchDetail"
+                [agreementSteps]="agreementSteps"
+              >
+              </skr-information-test-result>
+            </nb-tab>
+
+            <nb-tab
+              [disabled]="tabs[5].disabled || isWaitingList"
+              [tabIcon]="tabs[5].icon"
+              [tabTitle]="tabs[5].title"
+              responsive
+            >
+              <skr-information-store [candidate]="candidate" [currentStep]="currentStep" [batchDetail]="batchDetail">
+              </skr-information-store>
+            </nb-tab>
+
+            <nb-tab
+              [disabled]="tabs[6].disabled || isWaitingList"
+              [tabIcon]="tabs[6].icon"
+              [tabTitle]="tabs[6].title"
+              responsive
+            >
+              <skr-information-final-payment
+                [candidate]="candidate"
+                [currentStep]="currentStep"
+                [batchDetail]="batchDetail"
+                [agreementSteps]="agreementSteps"
+              >
+              </skr-information-final-payment>
+            </nb-tab>
+
+            <nb-tab
+              [disabled]="tabs[7].disabled || isWaitingList"
+              [tabIcon]="tabs[7].icon"
+              [tabTitle]="tabs[7].title"
+              responsive
+            >
+              <skr-information-file [candidate]="candidate" [currentStep]="currentStep" [batchDetail]="batchDetail">
+              </skr-information-file>
+            </nb-tab>
+          </nb-tabset>
+        </ng-container>
+      </div>
+    </div>
+  </ng-template>
+</ng-container>

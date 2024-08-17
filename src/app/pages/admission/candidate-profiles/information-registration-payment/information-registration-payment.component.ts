@@ -1,0 +1,649 @@
+import {
+  Component,
+  OnInit,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Input,
+  OnChanges,
+  SimpleChanges, ViewChild,
+  AfterViewInit,
+} from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { NbToastRef, NbToastrService } from '@nebular/theme';
+import { FileService } from '../../../../@core/utils/file.service';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { code } from '../../../../@core/data/code';
+import { DomSanitizer } from '@angular/platform-browser';
+import { NgbModal, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
+import swal from 'sweetalert2';
+
+@Component({
+  selector: 'skr-information-registration-payment',
+  templateUrl: './information-registration-payment.component.html',
+  styleUrls: ['./information-registration-payment.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class InformationRegistrationPaymentComponent implements OnInit, OnChanges, AfterViewInit {
+
+  @ViewChild('modalSlipPayment') modalSlipPayment;
+  @ViewChild('agreementModal') agreementModal: any;
+  @Input() candidate = null;
+  @Input() currentStep = null;
+  @Input() batchDetail = null;
+  @Input() agreementSteps = {};
+
+  subscription = {
+    profile: null,
+    submit: null,
+    detail: null,
+  };
+
+  loading = {
+    profile: false,
+    submit: false,
+    detail: false,
+    upload: false,
+    agreement: false,
+  };
+
+  form: FormGroup;
+
+  status = null;
+  currentStatus = null;
+  error = null;
+  candidateId = null;
+  data = null;
+  safeURL = null;
+  modalRef;
+
+  isPaymentGateway = false;
+  isPaymentGatewayLoaded = false;
+  integrations: any[];
+  isPayLoading = false;
+  paymentData: any[] = null;
+
+  fileObject = null;
+
+  file = {
+    name: null,
+    type: null,
+  };
+
+  itemPayment = null;
+
+  stepDetail = null;
+
+  method = {
+    cash: false,
+    bank_transfer: false,
+    online: false,
+  };
+
+  loaded = false;
+
+  agreementContent = null;
+  selectedAgreementData = null;
+
+  ngbModalOptions: NgbModalOptions = {
+    backdrop : 'static',
+    keyboard : false,
+    size: 'xl',
+  };
+
+  isSubmitEnabled: boolean = false;
+  agreementLoaded = false;
+
+  constructor(
+    private sanitizer: DomSanitizer,
+    private router: Router,
+    private route: ActivatedRoute,
+    private admissionService: AdmissionService,
+    private fileService: FileService,
+    private toastr: NbToastrService,
+    private ref: ChangeDetectorRef,
+    private modal: NgbModal,
+  ) { }
+
+  ngOnInit(): void {
+    // kalau load registration_payment pertama kali, code ini bikin formnya lagi, jadinya hasilnya itu semuanya null. sekarang dicomment aja dulu biar tau kalau ini bikin ngebug
+    // this.initForm();
+  }
+
+  ngAfterViewInit(): void {
+    // Pastikan bahwa view sudah terload sempurna
+
+    this.loadAgreementContent();
+
+    this.candidateId = this.candidate.candidate.candidate_id;
+
+    this.loaded = true;
+
+    if (this.agreementLoaded) {
+      const modalBody = this.agreementModal.elementRef.nativeElement.ownerDocument.querySelector('.modal-body');
+
+      if (modalBody && modalBody.scrollHeight <= modalBody.clientHeight) {
+        this.isSubmitEnabled = true;
+      }
+    }
+
+    this.ref.detectChanges();
+  }
+
+  async loadAgreementContent() {
+    if (this.agreementSteps['Registration Payment'] && this.agreementSteps['Registration Payment'].length > 0) {
+      this.modal.dismissAll();
+      this.agreementContent = this.agreementSteps['Registration Payment'][0].agreement_content;
+      this.selectedAgreementData = this.agreementSteps['Registration Payment'][0];
+      this.modalRef = this.modal.open(this.agreementModal, this.ngbModalOptions);
+
+      this.loading.agreement = false;
+      this.agreementLoaded = true;
+
+      if (this.agreementLoaded) {
+        setTimeout(() => {
+          const modalBody = this.agreementModal.elementRef.nativeElement.ownerDocument.querySelector('.modal-body');
+
+          if (modalBody && modalBody.scrollHeight <= modalBody.clientHeight) {
+            this.isSubmitEnabled = true;
+          }
+          this.ref.detectChanges();
+        }, 1000);
+      }
+    }
+
+    this.ref.detectChanges();
+  }
+
+  getCurrentStep() {
+    this.stepDetail = this.batchDetail.registration_steps.find(
+      (step: any) => step.step_name === 'Registration Payment',
+    );
+
+    // strip html tags buat step_notes
+    if (this.stepDetail) {
+      if (this.stepDetail.step_notes) {
+        this.stepDetail.step_notes = this.stepDetail.step_notes.replace(/<\/?[^>]+(>|$)/g, '');
+      }
+    }
+  }
+
+  async ngOnChanges(changes: SimpleChanges): Promise<void> {
+    if (!this.candidate) {
+      return;
+    }
+
+    if (
+      changes.candidate
+      || changes.currentStep
+      || this.candidate
+    ) {
+      // cukup dari sini aja bikin formnya lagi
+      this.initForm();
+
+      this.isPaymentGateway = false;
+      this.isPaymentGatewayLoaded = false;
+      this.isPayLoading = false;
+      this.paymentData = null;
+
+      if (this.currentStep === 'Registration Payment') {
+        this.getCurrentStep();
+        await this.checkPaymentIntegration();
+      }
+
+      // Eko, 17 April 2024 : trigger ambil data integrations payment di finance service
+
+      this.form.controls['batch_registration_payment_amount'].setValue(this.candidate.candidate.
+        batch_registration_payment_amount);
+      this.form.controls['registration_payment_amount'].setValue(this.candidate.candidate.batch_registration_payment_amount);
+      this.form.controls['batch_registration_payment_date'].setValue(this.candidate.candidate.batch_registration_payment_date);
+
+      this.currentStatus = this.candidate.status.current_status;
+      this.processNextStep();
+    }
+  }
+
+  async checkPaymentIntegration() {
+    this
+        .admissionService
+        .checkPaymentIntegration()
+        .subscribe(res => {
+          if (res.status) {
+            this.data = res.data;
+            const isEmpty = Object.keys(this.data).length === 0;
+            if (!isEmpty) {
+              this.isPaymentGateway = true;
+              this.integrations = Object.values(this.data);
+            }
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.detail = false;
+          this.isPaymentGatewayLoaded = true;
+          this.ref.detectChanges();
+        }, err => {
+          this.error = code.error.internal_server_error;
+          this.toastr.danger(this.error, code.error.error);
+          this.loading.detail = false;
+          this.isPaymentGatewayLoaded = true;
+          this.ref.detectChanges();
+        });
+  }
+
+  async processNextStep(): Promise<void> {
+    this.candidateId = this.candidate.candidate.candidate_id;
+    const currentStep = this.candidate.steps.findIndex(i => i.step_name === 'Registration Payment');
+    if (this.candidate.steps[currentStep] !== undefined && this.candidate.steps[currentStep].disable) {
+      this.router.navigate(['./'], { relativeTo: this.route });
+    } else {
+      if (this.currentStep === 'Registration Payment') {
+        this.getRegistrationPayment();
+      }
+    }
+
+    if (this.loaded) {
+      if (this.agreementSteps['Registration Payment'] && this.agreementSteps['Registration Payment'].length > 0) {
+        await this.loadAgreementContent();
+      }
+    }
+  }
+
+  scrollingAgreementModal(event: any): void {
+    const target = event.target;
+    const atBottom = target.scrollHeight - target.scrollTop === target.clientHeight;
+    this.isSubmitEnabled = atBottom;
+  }
+
+  initForm(): void {
+    this.form = new FormGroup({
+      batch_registration_payment_amount: new FormControl(null),
+      batch_registration_payment_date: new FormControl(null),
+
+      payment_id: new FormControl(null),
+      registration_payment_method: new FormControl(null, Validators.required),
+      registration_payment_amount: new FormControl({ value: null, disabled: true }, Validators.required),
+      registration_payment_date: new FormControl(null, Validators.required),
+      registration_payment_notes: new FormControl(null),
+      // BANK TRANSFER
+      registration_payment_slip: new FormControl(null),
+      registration_payment_slip_pathfile: new FormControl(null, Validators.required),
+      registration_payment_holder_name: new FormControl(null, Validators.required),
+      registration_payment_account_number: new FormControl(null, Validators.required),
+      // CASH
+      registration_payment_name: new FormControl(null, Validators.required),
+    });
+  }
+
+  onChangePaymentMethod(item: any): void {
+    this.form.controls['registration_payment_method'].setValue(item);
+
+    this.form.controls['registration_payment_slip_pathfile'].setValidators(Validators.required);
+    this.form.controls['registration_payment_slip_pathfile'].updateValueAndValidity();
+
+    this.form.controls['registration_payment_holder_name'].setValidators(Validators.required);
+    this.form.controls['registration_payment_holder_name'].updateValueAndValidity();
+
+    this.form.controls['registration_payment_account_number'].setValidators(Validators.required);
+    this.form.controls['registration_payment_account_number'].updateValueAndValidity();
+
+    this.form.controls['registration_payment_name'].setValidators(Validators.required);
+    this.form.controls['registration_payment_name'].updateValueAndValidity();
+
+    if (item && item === 'Cash') {
+      this.method.cash = true;
+      this.method.online = false;
+      this.method.bank_transfer = false;
+      this.form.controls['registration_payment_slip_pathfile'].clearValidators();
+      this.form.controls['registration_payment_slip_pathfile'].setValidators(null);
+      this.form.controls['registration_payment_slip_pathfile'].setErrors(null);
+      this.form.controls['registration_payment_slip_pathfile'].setValue(null);
+
+      this.form.controls['registration_payment_holder_name'].clearValidators();
+      this.form.controls['registration_payment_holder_name'].setValidators(null);
+      this.form.controls['registration_payment_holder_name'].setErrors(null);
+      this.form.controls['registration_payment_holder_name'].setValue(null);
+
+      this.form.controls['registration_payment_account_number'].clearValidators();
+      this.form.controls['registration_payment_account_number'].setValidators(null);
+      this.form.controls['registration_payment_account_number'].setErrors(null);
+      this.form.controls['registration_payment_account_number'].setValue(null);
+    } else if (item && item === 'Bank Transfer') {
+      this.method.cash = false;
+      this.method.online = false;
+      this.method.bank_transfer = true;
+      this.form.controls['registration_payment_name'].clearValidators();
+      this.form.controls['registration_payment_name'].setValidators(null);
+      this.form.controls['registration_payment_name'].setErrors(null);
+      this.form.controls['registration_payment_name'].setValue(null);
+    } else if (item && item === 'Online') {
+      this.method.cash = false;
+      this.method.online = true;
+      this.method.bank_transfer = false;
+    }
+
+    this.ref.detectChanges();
+  }
+
+  getRegistrationPayment(): void {
+    if (this.subscription.detail) {
+      this.subscription.detail.unsubscribe();
+    }
+
+    this.loading.detail = true;
+    this.subscription.detail =
+      this
+        .admissionService
+        .candidateRegistrationPayment(this.candidateId)
+        .subscribe(res => {
+          if (res.status) {
+            this.data = res.data;
+            if (this.data) {
+              this.status = res.data.registration_payment_confirmation;
+              this.itemPayment = res.data;
+              this.patchValue();
+            }
+          } else {
+            // this.error = res.message;
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.detail = false;
+          this.ref.detectChanges();
+        }, err => {
+          this.error = code.error.internal_server_error;
+          this.toastr.danger(this.error, code.error.error);
+          this.loading.detail = false;
+          this.ref.detectChanges();
+        });
+  }
+
+  patchValue(): void {
+    this.form.patchValue({
+
+      payment_id: this.data ? this.data.payment_id : null,
+      registration_payment_method: this.data ? this.data.registration_payment_method : null,
+      registration_payment_name: this.data ? this.data.registration_payment_holder_name : null,
+      registration_payment_amount: this.data ? this.data.registration_payment_amount : null,
+      registration_payment_date: this.data ? new Date(this.data.registration_payment_date) : null,
+      registration_payment_notes: this.data ? this.data.registration_payment_notes : null,
+
+      registration_payment_slip: this.data ? this.data.registration_payment_slip : null,
+      // registration_payment_slip_pathfile: this.data.registration_payment_slip_pathfile || '',
+      registration_payment_holder_name: this.data ? this.data.registration_payment_holder_name : null,
+      registration_payment_account_number: this.data ? this.data.registration_payment_account_number : null,
+    });
+
+    this.safeURL = this.form.value.registration_payment_slip;
+
+    if (this.candidate.status.current_status === 'payment_registration_confirmation_waiting' || this.status === true) {
+      this.form.controls['registration_payment_method'].disable();
+      this.form.controls['registration_payment_name'].disable();
+      this.form.controls['registration_payment_amount'].disable();
+      this.form.controls['registration_payment_date'].disable();
+      this.form.controls['registration_payment_notes'].disable();
+      this.form.controls['registration_payment_slip_pathfile'].disable();
+      this.form.controls['registration_payment_holder_name'].disable();
+      this.form.controls['registration_payment_account_number'].disable();
+    }
+  }
+
+  async onUploadPaymentSlip(s3) {
+    let toast: NbToastRef | null = null;
+    if (this.file) {
+      toast = this.toastr.info(code.info.running_in_background, 'Uploading Candidate Files', {
+        destroyByClick: false,
+        duration: 0,
+        icon: 'square',
+        toastClass: 'bg-none',
+        hasIcon: true,
+      });
+    }
+
+    let isError = false;
+    try {
+      await this.fileService
+        .uploadFile(
+          s3,
+          this.fileObject,
+        )
+        .toPromise();
+    } catch (e) {
+      isError = true;
+      this.loading.upload = false;
+      toast.close();
+      this.toastr.danger(code.error.file_upload_error, code.error.error);
+    }
+
+    if (!isError) {
+      this.toastr.success(code.success.file_upload_succeed, code.success.success);
+      window.location.reload();
+      this.loading.upload = false;
+      toast.close();
+      this.ref.detectChanges();
+    }
+  }
+
+  createPayment(): void {
+    if (this.subscription.submit) {
+      this.subscription.submit.unsubscribe();
+    }
+
+    delete this.form.value.registration_payment_slip_pathfile;
+
+    this.loading.submit = true;
+    this.subscription.submit =
+      this
+        .admissionService
+        .submitRegistrationPayment(this.candidateId, {
+          candidate_id: this.candidate.candidate.candidate_id,
+          registration_payment_amount: this.form.value.batch_registration_payment_amount,
+          registration_payment_slip_pathfile: this.form.value.registration_payment_method === 'Bank Transfer' ? this.file : null,
+          ...this.form.value,
+        })
+        .subscribe(async res => {
+          if (res.status) {
+            this.toastr.success(code.success.data_saved, code.success.success);
+            if (res.data.s3) {
+              await this.onUploadPaymentSlip(res.data.s3);
+            } else {
+              window.location.reload();
+            }
+          } else {
+            // this.error = res.message;
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.submit = false;
+          this.ref.detectChanges();
+        }, err => {
+          this.error = code.error.internal_server_error;
+          this.toastr.danger(this.error, code.error.error);
+          this.loading.submit = false;
+          this.ref.detectChanges();
+        });
+  }
+
+  onChangeFile(item): void {
+    if (item) {
+      const file = item.target.files[0];
+      this.fileObject = file;
+      const fileName = file.name.split('.');
+      const type = fileName[fileName.length - 1];
+      fileName.pop();
+      this.file = {
+        name: file.name,
+        type: file.type,
+      };
+      this.safeURL = this.sanitizer.bypassSecurityTrustResourceUrl(URL.createObjectURL(file));
+    }
+  }
+
+  onSubmit(): void {
+    this.createPayment();
+  }
+
+  onClickImage(): void {
+    if (this.status !== null) {
+      return;
+    }
+    this.modalRef = this.modal.open(this.modalSlipPayment, {
+      centered: true,
+      scrollable: true,
+      size: 'xl',
+    });
+  }
+
+  async getCandidateProfile(): Promise<void> {
+    this
+        .admissionService
+        .candidateDetail(this.candidateId)
+        .subscribe(res => {
+          if (res.status) {
+            this.candidate = res.data;
+            this.currentStatus = this.candidate.status.current_status;
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.ref.detectChanges();
+        }, err => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.ref.detectChanges();
+        });
+  }
+
+  paymentGatewayPay(integration: any) {
+    this.isPayLoading = true;
+    this
+        .admissionService
+        .createPaymentGateway(this.candidateId, {
+          code: integration.code,
+          amount: this.candidate.candidate.batch_registration_payment_amount,
+          candidate_name: this.candidate.candidate.candidate_name,
+          payment_name: 'Registration Payment',
+        })
+        .subscribe(async res => {
+          if (res.status) {
+            // this.toastr.success('Waiting for Payment');
+            // this.registrationPaymentStatus(res.data);
+            // window.open(res.data.pay_url, '_blank');
+            // this.processNextStep();
+            swal.fire({
+              icon: 'success',
+              title: 'Information',
+              text: 'Waiting for Payment',
+              confirmButtonText: 'OK',
+              allowOutsideClick: false,
+            }).then(async (result2) => {
+              if (result2.isConfirmed) {
+                await this.getCandidateProfile();
+                await this.processNextStep();
+                await this.checkPaymentIntegration();
+                window.open(res.data.pay_url, '_blank');
+              }
+            });
+            this.isPayLoading = false;
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+            this.isPayLoading = false;
+          }
+        }, err => {
+          this.toastr.danger(this.error, code.error.error);
+          this.isPayLoading = false;
+        });
+        this.ref.detectChanges();
+  }
+
+  registrationPaymentStatus(data: any) {
+    let isCreated = false;
+    this.isPayLoading = false;
+
+    // Menggunakan pendekatan Promise-based
+    this.admissionService.registrationPaymentStatus(this.candidateId, data)
+        .toPromise()
+        .then((res) => {
+            if (res.status) {
+                isCreated = true;
+                this.paymentData = res.data;
+
+                location.reload();
+
+            } else {
+                this.toastr.danger(res.message, code.error.error);
+            }
+        })
+        .catch((err) => {
+            this.toastr.danger(this.error, code.error.error);
+            this.isPayLoading = false;
+        });
+}
+
+
+
+  openPaymentGatewayPay(data: any) {
+    window.open(data.registration_payment_slip_pathfile, '_blank');
+    location.reload();
+  }
+
+  getCandidateDetail() {
+    this.admissionService.candidateDetail(this.candidateId).subscribe({
+      next: (res) => {
+        if (res.status) {
+          this.candidate = res.data;
+
+          this.agreementContent = null;
+          this.selectedAgreementData = null;
+          this.agreementSteps = {};
+          this.ref.detectChanges();
+          this.candidate.steps.forEach((step) => {
+            if (step.agreements && step.agreements.length > 0) {
+              if (!this.agreementSteps[step.step_name]) {
+                this.agreementSteps[step.step_name] = [];
+              }
+              step.agreements.forEach((agreement) => {
+                this.agreementSteps[step.step_name].push(agreement);
+              });
+            }
+          });
+          this.ref.detectChanges();
+        }
+      },
+      error: (err) => {
+        // kalo ada error
+        console.error(err);
+        this.toastr.danger(err.message);
+      },
+      complete: async () => {
+        // Kode yang dijalankan setelah subscription selesai
+        this.modal.dismissAll();
+        await this.processNextStep();
+      },
+    });
+  }
+
+  closeModalAgreement(): void {
+    this.getCandidateDetail();
+  }
+
+  decisionAgreement(data: boolean) {
+    this.loading.agreement = true;
+    this.isSubmitEnabled = false;
+
+    this.ref.detectChanges();
+
+    this.admissionService.decisionAgreement(this.candidateId, data, this.selectedAgreementData).subscribe({
+      next: (res) => {
+        if (res.status) {
+          this.getCandidateDetail();
+          this.agreementLoaded = false;
+          this.ref.detectChanges();
+        }
+      },
+      error: (err) => {
+        console.error(err);
+        this.toastr.danger(err.message);
+      },
+      complete: () => {
+
+      },
+    });
+  }
+
+}
