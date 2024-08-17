@@ -164,7 +164,8 @@ export class CandidateProfilesComponent implements OnInit {
       (res) => {
         if (res.status) {
           this.profile = res.data;
-          this.isParent = res.data.roles.includes('ORANGTUA');
+          // sementara ini asumsinya kalo ga ada roles ya berarti parent
+          this.isParent = !res.data.roles || res.data.roles.includes('ORANGTUA');
           this.isSuperadmin = res.data.roles.includes('SUPERADMIN');
 
           this.getCandidateChildren();
