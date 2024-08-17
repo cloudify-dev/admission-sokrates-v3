@@ -37,6 +37,16 @@
                 </label>
                 <ng-select
                   (change)="onChangeDestinationSchool($event)"
+                  formControlName="batch_id"
+                  [items]="batches"
+                  [loading]="loading.batches"
+                  bindLabel="batch_name"
+                  bindValue="batch_id"
+                  placeholder="{{ 'other.menu_admission.candidate.add.internal.select_batch' | translate }}"
+                >
+                </ng-select>
+                <!-- <ng-select
+                  (change)="onChangeDestinationSchool($event)"
                   formControlName="label"
                   [items]="destinations"
                   [loading]="loading.internal"
@@ -59,14 +69,14 @@
                   >
                     {{ 'other.menu_admission.candidate.add.internal.required_destination_school' | translate }}
                   </small>
-                </ng-container>
+                </ng-container> -->
               </div>
             </div>
           </div>
         </div>
 
         <ng-container *ngIf="internalForm.controls['destination_school_level_id'].value">
-          <div class="row">
+          <!-- <div class="row">
             <div class="col-md-12">
               <div>
                 <ngx-datatable
@@ -208,7 +218,7 @@
                 </ngx-datatable>
               </div>
             </div>
-          </div>
+          </div> -->
           <div class="row mt-3">
             <div class="col-md-12">
               <div>
@@ -229,15 +239,16 @@
                   class="float-left"
                   nbButton
                   status="warning"
+                  [disabled]="loading.save"
                   type="button"
                 >
                   {{ 'main.cancel' | translate }}
                 </button>
+                &nbsp;
                 <button
                   (confirm)="onSubmitInternalForm()"
-                  [disabled]="internalForm.invalid || selected.length === 0"
+                  [disabled]="internalForm.invalid || loading.save"
                   [nbSpinner]="loading.save"
-                  class="float-right"
                   [swal]="{
                     title: 'main.confirmation' | translate,
                     text:
@@ -255,7 +266,7 @@
                   nbButton
                   status="success"
                 >
-                  {{ 'main.save' | translate }}
+                  {{ 'other.menu_admission.candidate.add.internal.register' | translate }}
                 </button>
               </div>
             </div>

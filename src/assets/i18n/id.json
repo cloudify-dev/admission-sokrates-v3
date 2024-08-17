@@ -2981,7 +2981,9 @@
             "add_internal": "Tambah Internal",
             "select_destination_school": "Pilih Sekolah Tujuan",
             "male": "Laki-Laki",
-            "female": "Perempuan"
+            "female": "Perempuan",
+            "select_batch": "Pilih Gelombang",
+            "register": "Daftar"
           },
           "external": {
             "add_external": "Tambah Eksternal",

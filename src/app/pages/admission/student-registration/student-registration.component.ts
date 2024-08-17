@@ -29,6 +29,7 @@ export class StudentRegistrationComponent implements OnInit {
     internal: false,
     profile: false,
     students: false,
+    batches: false,
   };
 
   subscriber = {
@@ -36,6 +37,7 @@ export class StudentRegistrationComponent implements OnInit {
     save: null,
     internal: null,
     me: null,
+    batches: null,
   };
 
   internalForm: FormGroup;
@@ -52,6 +54,8 @@ export class StudentRegistrationComponent implements OnInit {
   destinations = [];
 
   profile = null;
+
+  batches = [];
 
   constructor(
     private router: Router,
@@ -113,6 +117,27 @@ export class StudentRegistrationComponent implements OnInit {
         (res) => {
           if (res.status) {
             this.students = res.data;
+            // formatnya harusnya kaya gini :
+            // [
+            //   {
+            //     "student_id": "1508",
+            //     "nis": "4891",
+            //     "student_name": "MATTHEW WILLIAM HADIYANTO",
+            //     "email": "matthew_william_1@sokrates.co.id",
+            //     "gender": "M",
+            //     "date_of_birth": "2013-02-06T17:00:00.000Z",
+            //     "class_name": "6A",
+            //     "academic_year": "2024-2025",
+            //     "yl_desc": "VI",
+            //     "school_address": "Jalan Puri Kembang Barat Raya-Blok M, Puri Indah, Jakarta Barat 11610",
+            //     "school_short_address": "SD Notredame Puri",
+            //     "school_location_id": "2",
+            //     "school_level_id": "2",
+            //     "year_level_id": "10",
+            //     "school_level_relation_id": "14",
+            //     "selected": false
+            //   }
+            // ]
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
@@ -174,6 +199,7 @@ export class StudentRegistrationComponent implements OnInit {
   }
 
   onChangeStudent(item: any) {
+    this.selected = [];
     this.internalForm.controls['student_name'].markAsTouched();
     this.internalForm.controls['student_name'].setValue(item ? item.student_name : null);
 
@@ -185,6 +211,35 @@ export class StudentRegistrationComponent implements OnInit {
 
     this.internalForm.controls['school_location_id'].markAsTouched();
     this.internalForm.controls['school_location_id'].setValue(item ? +item.school_location_id : null);
+
+    this.selected.push(item);
+
+    this.getAvailableBatch(item);
+    this.ref.detectChanges();
+  }
+
+  getAvailableBatch(item: any): void {
+    if (this.subscriber.batches) {
+      this.subscriber.batches.unsubscribe();
+    }
+
+    this.loading.batches = true;
+    this.ref.detectChanges();
+    this.subscriber.batches = this.admissionService.getAvailableBatchInternalParent(item).subscribe((res) => {
+      this.loading.batches = false;
+      this.ref.detectChanges();
+      if (res.status) {
+        this.batches = res.data;
+      } else {
+        this.toastr.danger(res.message, code.error.error);
+      }
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.toastr.danger(err.message, code.error.error);
+        this.ref.detectChanges();
+      },
+    );
   }
 
   onChangeDestinationSchool(item: any): void {
@@ -195,10 +250,13 @@ export class StudentRegistrationComponent implements OnInit {
     this.internalForm.controls['destination_school_location_id'].setValue(item ? +item.school_location_id : null);
 
     this.internalForm.controls['label'].markAsTouched();
-    this.internalForm.controls['label'].setValue(item ? item.label : null);
+    this.internalForm.controls['label'].setValue(item ? item.batch_name : null);
 
     this.internalForm.controls['batch_id'].markAsTouched();
     this.internalForm.controls['batch_id'].setValue(item ? +item.batch_id : null);
+
+    this.internalForm.controls['academic_year'].markAsTouched();
+    this.internalForm.controls['academic_year'].setValue(item ? item.academic_year : null);
 
     this.ref.detectChanges();
   }
@@ -216,7 +274,7 @@ export class StudentRegistrationComponent implements OnInit {
       this.subscriber.save.unsubscribe();
     }
 
-    this.loading.save = false;
+    this.loading.save = true;
 
     this.subscriber.save = this.admissionService
       .candidateInternalCreate({
@@ -226,9 +284,11 @@ export class StudentRegistrationComponent implements OnInit {
       .subscribe(
         (response) => {
           if (response.status) {
+            this.loading.save = false;
             this.toastr.success(code.success.data_saved, code.success.success);
             this.router.navigate(['../'], { relativeTo: this.route });
           } else {
+            this.loading.save = false;
             this.error = response.message;
 
             swal.fire({
