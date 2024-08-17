@@ -11,7 +11,7 @@
     nbSpinnerSize="giant"
   >
     <nb-card-body>
-      <div *ngIf="siblings.length > 1; then thenBlock; else elseBlock"></div>
+      <div *ngIf="siblings.length > 1 || isParent; then thenBlock; else elseBlock"></div>
     </nb-card-body>
   </nb-card>
 
@@ -28,7 +28,7 @@
             tabIcon="person-outline"
             style="padding: 0 !important; margin: 0 !important;"
           >
-            <button
+            <!-- <button
               *ngIf="isParent"
               [nbContextMenuTrigger]="'hover'"
               [nbContextMenu]="menuItems"
@@ -38,7 +38,7 @@
               status="success"
             >
               {{ 'main.add' | translate }} {{ 'menu.admission.candidate' | translate }}
-            </button>
+            </button> -->
 
             <ng-container *ngIf="!loading.step && !loading.batch_detail && this.candidate">
               <nb-tabset #childrenTab (changeTab)="onChangeChildrenTab($event)" fullWidth style="padding: 0 !important; margin: 0 !important;">
