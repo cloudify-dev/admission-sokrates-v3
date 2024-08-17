@@ -81,6 +81,10 @@ export class AdmissionService {
     return this.apiService.post(this.service, '/v1/batches/student-internal/parent', body);
   }
 
+  getAvailableBatchInternalParent(body: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, '/v1/batches/student-internal/parent/available-batch', body);
+  }
+
   /**
    * BATCH [END]
    * @param params
@@ -525,6 +529,10 @@ export class AdmissionService {
 
   studentSelectOption(params: Object): Observable<ApiModel<Student[]>> {
     return this.apiService.post(this.service, `/v1/student/student-select`, params);
+  }
+
+  studentSelectOptionParent(): Observable<ApiModel<Student[]>> {
+    return this.apiService.get(this.service, `/v1/student/student-select/parent`);
   }
 
   // General data
