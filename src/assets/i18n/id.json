@@ -2693,6 +2693,10 @@
       }
     },
     "menu_admission": {
+      "ppdb_registration_parent": {
+        "no_candidates_found": "Data Kandidat Tidak Ditemukan!",
+        "start_registration_process": "Anda dapat memulai proses registrasi di sini:"
+      },
       "agreement": {
         "list": {
           "title": "Judul Dokumen",
