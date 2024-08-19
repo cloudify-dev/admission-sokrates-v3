@@ -25,13 +25,13 @@ import { DropzoneModule } from 'ngx-dropzone-wrapper';
 import { NgxDropzoneModule } from 'ngx-dropzone';
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { QrCodeModule } from 'ng-qrcode';
-import { CandidateProfilesRoutingModule } from './candidate-profiles-routing.module';
+import { RegisterPpdbParentRoutingModule } from './register-ppdb-parent-routing.module';
 import { InformationRegistrationPaymentComponent } from './information-registration-payment/information-registration-payment.component';
 import { InformationTestScheduleComponent } from './information-test-schedule/information-test-schedule.component';
 import { InformationTestResultComponent } from './information-test-result/information-test-result.component';
 import { InformationProfileAchievementEditComponent } from './information-profile/information-profile-achievement/information-profile-achievement-edit/information-profile-achievement-edit.component';
 import { InformationProfileSiblingsEditComponent } from './information-profile/information-profile-siblings/information-profile-siblings-edit/information-profile-siblings-edit.component';
-import { CandidateProfilesComponent } from './candidate-profiles.component';
+import { RegisterPpdbParentComponent } from './register-ppdb-parent.component';
 import { InformationProfileComponent } from './information-profile/information-profile.component';
 import { InformationFinalPaymentComponent } from './information-final-payment/information-final-payment.component';
 import { InformationFileComponent } from './information-file/information-file.component';
@@ -60,10 +60,18 @@ import { SelectRegencyModule } from '../../../@theme/components/select-options/s
 import { SelectSubdistrictModule } from '../../../@theme/components/select-options/select-subdistrict/select-subdistrict.module';
 import { SelectVillageModule } from '../../../@theme/components/select-options/select-village/select-village.module';
 import { SelectMasterDiscountModule } from '../../../@core/components/select-master-discount/select-master-discount.module';
+import { FatherParentFormComponent } from './registration/external/external-form-template/parent-profile-form/form-template/father-parent-form/father-parent-form.component';
+import { GuardianParentFormComponent } from './registration/external/external-form-template/parent-profile-form/form-template/guardian-parent-form/guardian-parent-form.component';
+import { MotherParentFormComponent } from './registration/external/external-form-template/parent-profile-form/form-template/mother-parent-form/mother-parent-form.component';
+import { ParentProfileFormComponent } from './registration/external/external-form-template/parent-profile-form/parent-profile-form.component';
+import { SiblingProfileFormComponent } from './registration/external/external-form-template/sibling-profile-form/sibling-profile-form.component';
+import { StudentProfileFormComponent } from './registration/external/external-form-template/student-profile-form/student-profile-form.component';
+import { InternalRegistrationComponent } from './registration/internal/internal-registration.component';
+import { ExternalRegistrationComponent } from './registration/external/external-registration.component';
 
 @NgModule({
   declarations: [
-    CandidateProfilesComponent,
+    RegisterPpdbParentComponent,
     InformationProfileComponent,
     InformationRegistrationComponent,
     InformationStoreComponent,
@@ -80,10 +88,18 @@ import { SelectMasterDiscountModule } from '../../../@core/components/select-mas
     InformationTestResultComponent,
     InformationTestScheduleComponent,
     InformationRegistrationPaymentComponent,
+    FatherParentFormComponent,
+    GuardianParentFormComponent,
+    MotherParentFormComponent,
+    ParentProfileFormComponent,
+    SiblingProfileFormComponent,
+    StudentProfileFormComponent,
+    InternalRegistrationComponent,
+    ExternalRegistrationComponent
   ],
   imports: [
     CommonModule,
-    CandidateProfilesRoutingModule,
+    RegisterPpdbParentRoutingModule,
     NbDateFnsDateModule.forChild({
       formatOptions: { useAdditionalWeekYearTokens: true, useAdditionalDayOfYearTokens: true },
       parseOptions: { useAdditionalWeekYearTokens: true, useAdditionalDayOfYearTokens: true },
@@ -125,4 +141,4 @@ import { SelectMasterDiscountModule } from '../../../@core/components/select-mas
   ],
   providers: [FileService, CkeditorService, AdmissionService, StoreNewService],
 })
-export class CandidateProfilesModule { }
+export class RegisterPpdbParentModule { }

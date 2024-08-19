@@ -54,7 +54,6 @@ import { MappingDiscountComponent } from './discount/mapping-discount/mapping-di
 import { WaitingListListComponent } from './waiting_list/waiting-list/waiting-list-list.component';
 import { WaitingListAddComponent } from './waiting_list/waiting-list-add/waiting-list-add.component';
 import { WaitingListComponent } from './waiting_list/waiting-list.component';
-import { StudentRegistrationComponent } from './student-registration/student-registration.component';
 
 // ICON LIHAT EVA ICONS
 const routes: Routes = [
@@ -64,19 +63,9 @@ const routes: Routes = [
     pathMatch: 'full',
   },
   {
-    path: 'student-registration',
-    component: StudentRegistrationComponent,
-    data: {
-      breadcrumb: {
-        label: 'menu.admission.student_registration',
-        info: 'person-add-outline',
-      },
-    },
-  },
-  {
-    path: 'candidate-profiles',
-    loadChildren: () => import('./candidate-profiles/candidate-profiles.module')
-      .then(m => m.CandidateProfilesModule),
+    path: 'registration/ppdb/parent',
+    loadChildren: () => import('./register-ppdb-parent/register-ppdb-parent.module')
+      .then(m => m.RegisterPpdbParentModule),
     // loadChildren: () => import('./candidate/candidate-detail/candidate-detail.module')
     //   .then(m => m.CandidateDetailModule),
   },
