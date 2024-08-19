@@ -727,7 +727,7 @@ export class BatchEditComponent implements OnInit {
 
   isFinalPayment(): boolean {
     const steps = this.onGetRegistrationStep().value;
-    const index = steps.findIndex((i) => i.step_name === 'Final Payment' && i.checked === true);
+    const index = steps.findIndex((i) => i.step_name === 'Final Payment' && ( i.checked === true || (i.step_order && i.step_order > 0)));
     return index !== -1;
   }
 
