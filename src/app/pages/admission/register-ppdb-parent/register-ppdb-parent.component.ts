@@ -211,8 +211,6 @@ export class RegisterPpdbParentComponent implements OnInit {
       this.subscription.candidate_children.unsubscribe();
     }
 
-    console.log('this.profile', this.profile);
-
     const data = {
       profile: this.profile,
     };
@@ -222,8 +220,6 @@ export class RegisterPpdbParentComponent implements OnInit {
       async (res) => {
         if (res.status) {
           this.siblings = res.data;
-
-          console.log('this.siblings', this.siblings);
         } else {
           this.tabs.forEach((item) => {
             item.disabled = true;
