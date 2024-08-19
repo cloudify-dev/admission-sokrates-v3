@@ -95,7 +95,7 @@ import { ExternalRegistrationComponent } from './registration/external/external-
     SiblingProfileFormComponent,
     StudentProfileFormComponent,
     InternalRegistrationComponent,
-    ExternalRegistrationComponent
+    ExternalRegistrationComponent,
   ],
   imports: [
     CommonModule,
