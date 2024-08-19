@@ -286,7 +286,7 @@ export class InternalRegistrationComponent implements OnInit {
           if (response.status) {
             this.loading.save = false;
             this.toastr.success(code.success.data_saved, code.success.success);
-            this.router.navigate(['../'], { relativeTo: this.route });
+            this.router.navigate(['pages/admission/registration/ppdb/parent'], { relativeTo: this.route });
           } else {
             this.loading.save = false;
             this.error = response.message;
