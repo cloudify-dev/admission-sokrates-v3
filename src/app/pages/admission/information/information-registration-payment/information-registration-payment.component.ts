@@ -168,6 +168,12 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     // }
   }
 
+  decodeHtmlEntities(text: string): string {
+    const textarea = document.createElement('textarea');
+    textarea.innerHTML = text;
+    return textarea.value;
+  }
+
   async ngOnChanges(changes: SimpleChanges): Promise<void> {
     if (!this.candidate) {
       return;

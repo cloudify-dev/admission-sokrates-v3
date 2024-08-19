@@ -308,6 +308,12 @@ export class BatchEditComponent implements OnInit {
     return this.batchForm.controls['registration_steps'] as FormArray;
   }
 
+  decodeHtmlEntities(text: string): string {
+    const textarea = document.createElement('textarea');
+    textarea.innerHTML = text;
+    return textarea.value;
+  }
+
   pushRegistrationStep(steps: any = null): void {
     if (steps) {
       this.onGetRegistrationStep().controls.forEach((control) => {
@@ -320,7 +326,7 @@ export class BatchEditComponent implements OnInit {
             batch_step_id: steps[index].batch_step_id,
             step_name: steps[index].step_name,
             step_order: steps[index].step_order,
-            step_notes: steps[index].step_notes,
+            step_notes: this.decodeHtmlEntities(steps[index].step_notes),
           });
         }
       });

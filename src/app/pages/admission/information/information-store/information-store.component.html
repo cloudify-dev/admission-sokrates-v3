@@ -6,7 +6,7 @@
       {{ stepDetail.step_name }} Notes
     </div>
 
-    <div style="text-align: center" [innerHTML]="stepDetail.step_notes"></div>
+    <div style="text-align: center" [innerHTML]="decodeHtmlEntities(stepDetail.step_notes)"></div>
   </div>
 </ng-container>
 
