@@ -170,11 +170,17 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     this.stepDetail = this.batchDetail.registration_steps.find((step: any) => step.step_name === 'Final Payment');
 
     // strip html tags buat step_notes
-    if (this.stepDetail) {
-      if (this.stepDetail.step_notes) {
-        this.stepDetail.step_notes = this.stepDetail.step_notes.replace(/<\/?[^>]+(>|$)/g, '');
-      }
-    }
+    // if (this.stepDetail) {
+    //   if (this.stepDetail.step_notes) {
+    //     this.stepDetail.step_notes = this.stepDetail.step_notes.replace(/<\/?[^>]+(>|$)/g, '');
+    //   }
+    // }
+  }
+
+  decodeHtmlEntities(text: string): string {
+    const textarea = document.createElement('textarea');
+    textarea.innerHTML = text;
+    return textarea.value;
   }
 
   async ngOnChanges(changes: SimpleChanges): Promise<void> {

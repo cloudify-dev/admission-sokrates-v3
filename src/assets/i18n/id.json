@@ -623,7 +623,7 @@
     "admission": {
       "agreement": "Persetujuan",
       "student_registration": "Pendaftaran Siswa",
-      "candidate_profiles": "Profil Kandidat",
+      "register_ppdb_parent": "Register PPDB",
       "admission": "Admisi",
       "batch": "Gelombang",
       "test_criteria": "Kriteria Tes",
@@ -2964,7 +2964,7 @@
         },
         "add": {
           "internal": {
-            "internal_registration": "Registrasi Internal",
+            "internal_registration": "Registrasi Kandidat Internal",
             "academic_year": "Tahun Ajaran",
             "required_academic_year": "Tahun Ajaran tidak boleh kosong",
             "school_level": "Jenjang Pendidikan",
@@ -2986,6 +2986,7 @@
             "register": "Daftar"
           },
           "external": {
+            "external_registration": "Registrasi Kandidat Eksternal",
             "add_external": "Tambah Eksternal",
             "primary_contact": "Kontak Utama?",
             "choose_validation": "Anda harus memilih salah satu!",

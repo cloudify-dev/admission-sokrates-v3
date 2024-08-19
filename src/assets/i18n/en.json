@@ -651,7 +651,7 @@
     "admission": {
       "agreement": "Agreement",
       "student_registration": "Student Registration",
-      "candidate_profiles": "Candidate Profiles",
+      "register_ppdb_parent": "PPDB Registration",
       "admission": "Admission",
       "batch": "Batch",
       "master_discount": "Master Discount",
@@ -3002,7 +3002,7 @@
         },
         "add": {
           "internal": {
-            "internal_registration": "Internal Registration",
+            "internal_registration": "Internal Candidate Registration",
             "academic_year": "Academic Year",
             "required_academic_year" : "Academic Year is required",
             "school_level" : "School Level",
@@ -3024,6 +3024,7 @@
             "register": "Register"
           },
           "external" : {
+            "external_registration": "External Candidate Registration",
             "add_external": "Add External",
             "primary_contact": "Primary Contact?",
             "choose_validation": "You need to choose something!",

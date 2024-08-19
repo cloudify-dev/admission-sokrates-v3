@@ -11,13 +11,35 @@
     nbSpinnerSize="giant"
   >
     <nb-card-body>
-      <div *ngIf="siblings.length > 1 || isParent; then thenBlock; else elseBlock"></div>
+      <ng-container *ngIf="siblings.length > 0">
+        <div *ngIf="siblings.length > 1 || isParent; then thenBlock; else elseBlock"></div>
+      </ng-container>
+
+      <ng-container *ngIf="siblings.length === 0">
+        <div class="row">
+          <div class="col-md-12">Data not found!</div>
+        </div>
+      </ng-container>
     </nb-card-body>
   </nb-card>
 
   <ng-template #thenBlock>
     <div class="row">
       <div class="col-md-12">
+        <div>
+          <button
+            nbButton
+            status="success"
+            type="button"
+            [nbContextMenu]="dropdownAddCandidate"
+            nbContextMenuTrigger="hover"
+            nbContextMenuTag="add-candidate-menu"
+            class="mr-2"
+          >
+            {{ 'other.menu_admission.candidate.list.all_candidate.add_candidate' | translate }}
+          </button>
+        </div>
+
         <nb-tabset #tabset (changeTab)="onChangeParentTab($event)" fullWidth>
           <nb-tab
             *ngFor="let sibling of siblings; let index = index"
@@ -26,7 +48,7 @@
             [tabTitle]="sibling.candidate_name"
             responsive
             tabIcon="person-outline"
-            style="padding: 0 !important; margin: 0 !important;"
+            style="padding: 0 !important"
           >
             <!-- <button
               *ngIf="isParent"
@@ -41,13 +63,18 @@
             </button> -->
 
             <ng-container *ngIf="!loading.step && !loading.batch_detail && this.candidate">
-              <nb-tabset #childrenTab (changeTab)="onChangeChildrenTab($event)" fullWidth style="padding: 0 !important; margin: 0 !important;">
+              <nb-tabset
+                #childrenTab
+                (changeTab)="onChangeChildrenTab($event)"
+                fullWidth
+                style="padding: 0 !important; margin: 0 !important"
+              >
                 <nb-tab
                   [disabled]="tabs[0].disabled || isWaitingList"
                   [tabIcon]="tabs[0].icon"
                   [tabTitle]="tabs[0].title"
                   responsive
-                  style="padding: 0 !important; margin: 0 !important;"
+                  style="padding: 0 !important; margin: 0 !important"
                 >
                   <skr-information-profile
                     *ngIf="authService.userPermission[permissions.profile]"

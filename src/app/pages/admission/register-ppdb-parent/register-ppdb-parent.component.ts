@@ -10,16 +10,21 @@ import Swal from 'sweetalert2';
 import { LocalStorageService } from '../../../@core/utils/local-storage.service';
 
 @Component({
-  selector: 'skr-candidate-profiles',
-  templateUrl: './candidate-profiles.component.html',
-  styleUrls: ['./candidate-profiles.component.scss'],
+  selector: 'skr-register-ppdb-parent',
+  templateUrl: './register-ppdb-parent.component.html',
+  styleUrls: ['./register-ppdb-parent.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CandidateProfilesComponent implements OnInit {
+export class RegisterPpdbParentComponent implements OnInit {
   @ViewChild('tabset') singleProfile: NbTabsetComponent;
   @ViewChild('childrenTab') doubleProfile: NbTabsetComponent;
 
-  localStorageName = 'client.admission_candidate_profile';
+  localStorageName = 'client.admission_register_ppdb_parent';
+
+  dropdownAddCandidate = [
+    { title: 'Internal' },
+    { title: 'External' },
+  ];
 
   permissions = {
     information: PERMISSION_ADMISSION_INFORMATION,
@@ -188,14 +193,14 @@ export class CandidateProfilesComponent implements OnInit {
     this.nbMenuService
       .onItemClick()
       .pipe(
-        filter(({ tag }) => tag === 'menu'),
+        filter(({ tag }) => tag === 'add-candidate-menu'),
         map(({ item: { title } }) => title),
       )
       .subscribe((res) => {
         if (res === 'Internal') {
-          this.router.navigate(['/pages/admission/internal-parent'], { relativeTo: this.route });
+          this.router.navigate(['/pages/admission/registration/ppdb/parent/add/internal'], { relativeTo: this.route });
         } else {
-          this.router.navigate(['/pages/admission/registration'], { relativeTo: this.route });
+          this.router.navigate(['/pages/admission/registration/ppdb/parent/add/external'], { relativeTo: this.route });
         }
       });
   }

@@ -435,6 +435,12 @@ export class BatchListComponent implements OnInit {
     });
   }
 
+  decodeHtmlEntities(text: string): string {
+    const textarea = document.createElement('textarea');
+    textarea.innerHTML = text;
+    return textarea.value;
+  }
+
   onGetRegistrationStep(): FormArray {
     return this.batchForm.controls['registration_steps'] as FormArray;
   }
