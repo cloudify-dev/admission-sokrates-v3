@@ -317,7 +317,7 @@ export class BatchEditComponent implements OnInit {
   pushRegistrationStep(steps: any = null): void {
     if (steps) {
       this.onGetRegistrationStep().controls.forEach((control) => {
-        const index = steps.findIndex((step) => step.step_name === control.get('step_name').value);
+        const index = steps.findIndex((step) => step.step_name === control.value.step_name);
         if (index !== -1) {
           control.get('step_order').enable();
           control.get('step_notes').enable();
