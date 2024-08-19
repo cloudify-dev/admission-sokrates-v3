@@ -322,7 +322,7 @@
                             <div [textContent]="onGetRegistrationStep().at(stepIdx).value['step_name']">-</div>
                           </td>
                           <td class="text-center">
-                            <div [textContent]="onGetRegistrationStep().at(stepIdx).value['step_notes']">-</div>
+                            <div [innerHTML]="decodeHtmlEntities(onGetRegistrationStep().at(stepIdx).value['step_notes'])">-</div>
                           </td>
                         </tr>
                       </ng-container>

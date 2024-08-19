@@ -77,6 +77,12 @@ export class InformationStoreComponent implements OnInit, OnChanges {
     // }
   }
 
+  decodeHtmlEntities(text: string): string {
+    const textarea = document.createElement('textarea');
+    textarea.innerHTML = text;
+    return textarea.value;
+  }
+
   initForm(): void {
     this.form = new FormGroup({
       school_level_id: new FormControl(null, Validators.required),
