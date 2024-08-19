@@ -5,14 +5,9 @@ import {
   Output,
   EventEmitter,
   Input,
-  ChangeDetectorRef,
 } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
-import { NbToastrService } from '@nebular/theme';
-import * as moment from 'moment';
-import { code } from '../../../../../../../../../@core/data/code';
-import { GeneralService } from '../../../../../../../../../@core/api/general.service';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import moment from 'moment';
 
 @Component({
   selector: 'skr-guardian-parent-form',

@@ -11,8 +11,8 @@ import { InformationTestResultComponent } from './information-test-result/inform
 import { InformationFinalPaymentComponent } from './information-final-payment/information-final-payment.component';
 import { InformationFileComponent } from './information-file/information-file.component';
 import { InformationStoreComponent } from './information-store/information-store.component';
-import { InternalRegistrationComponent } from './registration/internal/internal-registration.component';
-import { ExternalRegistrationComponent } from './registration/external/external-registration.component';
+import { InternalRegistrationComponent } from './internal-integration/internal-registration.component';
+import { ExternalRegistrationComponent } from './external-registration/external-registration.component';
 
 const routes: Routes = [
   {
@@ -23,26 +23,6 @@ const routes: Routes = [
         path: '',
         component: InformationProfileComponent,
         redirectTo: 'profile',
-      },
-      {
-        path: 'add/internal',
-        component: InternalRegistrationComponent,
-        data: {
-          breadcrumb: {
-            label: 'other.menu_admission.candidate.add.internal.internal_registration',
-            info: 'person-add-outline',
-          },
-        },
-      },
-      {
-        path: 'add/external',
-        component: ExternalRegistrationComponent,
-        data: {
-          breadcrumb: {
-            label: 'other.menu_admission.candidate.add.external.external_registration',
-            info: 'person-add-outline',
-          },
-        },
       },
       {
         path: 'profile',
@@ -121,6 +101,26 @@ const routes: Routes = [
       breadcrumb: {
         label: 'Registration Information',
         info: 'person-outline',
+      },
+    },
+  },
+  {
+    path: 'add/internal',
+    component: InternalRegistrationComponent,
+    data: {
+      breadcrumb: {
+        label: 'other.menu_admission.candidate.add.internal.internal_registration',
+        info: 'person-add-outline',
+      },
+    },
+  },
+  {
+    path: 'add/external',
+    component: ExternalRegistrationComponent,
+    data: {
+      breadcrumb: {
+        label: 'other.menu_admission.candidate.add.external.external_registration',
+        info: 'person-add-outline',
       },
     },
   },

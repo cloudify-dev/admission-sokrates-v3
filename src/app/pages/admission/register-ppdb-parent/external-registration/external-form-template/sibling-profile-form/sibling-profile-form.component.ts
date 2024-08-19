@@ -10,12 +10,11 @@ import {
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, NavigationEnd, Router, RoutesRecognized } from '@angular/router';
 import { NbToastrService } from '@nebular/theme';
-import * as moment from 'moment';
-import { AdmissionService } from '../../../../../../../@core/api/admission.service';
-import { code } from '../../../../../../../@core/data/code';
-import { LocalStorageService } from '../../../../../../../@core/utils/local-storage.service';
-import { AuthService } from '../../../../../../../@core/api/auth.service';
 import swal from 'sweetalert2';
+import { AdmissionService } from '../../../../../../@core/api/admission.service';
+import { AuthService } from '../../../../../../@core/api/auth.service';
+import { code } from '../../../../../../@core/data/code';
+import { LocalStorageService } from '../../../../../../@core/utils/local-storage.service';
 
 @Component({
   selector: 'skr-sibling-profile-form',

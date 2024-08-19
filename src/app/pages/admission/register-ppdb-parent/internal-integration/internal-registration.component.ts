@@ -4,10 +4,10 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { NbToastrService } from '@nebular/theme';
 import { SortType } from '@swimlane/ngx-datatable';
 import swal from 'sweetalert2';
-import { AdmissionService } from '../../../../../@core/api/admission.service';
-import { AuthService } from '../../../../../@core/api/auth.service';
-import { code } from '../../../../../@core/data/code';
-import { PERMISSION_ADMISSION_INTERNAL, PERMISSION_ADMISSION_PARENT_REGISTRATION } from '../../../../../@core/data/permissions';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { AuthService } from '../../../../@core/api/auth.service';
+import { code } from '../../../../@core/data/code';
+import { PERMISSION_ADMISSION_INTERNAL, PERMISSION_ADMISSION_PARENT_REGISTRATION } from '../../../../@core/data/permissions';
 
 @Component({
   selector: 'skr-internal-registration',

@@ -5,11 +5,8 @@ import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import 'sweetalert2/src/sweetalert2.scss';
 import Swal from 'sweetalert2';
 import { TranslateService } from '@ngx-translate/core';
-import {
-  PERMISSION_ADMISSION_REGISTRATION,
-  PERMISSION_ADMISSION_REGISTRATION_SIBLING,
-} from '../../../../../@core/data/permissions';
-import { AuthService } from '../../../../../@core/api/auth.service';
+import { AuthService } from '../../../../@core/api/auth.service';
+import { PERMISSION_ADMISSION_REGISTRATION_SIBLING, PERMISSION_ADMISSION_REGISTRATION } from '../../../../@core/data/permissions';
 
 @Component({
   selector: 'skr-external-registration',
@@ -31,9 +28,9 @@ export class ExternalRegistrationComponent implements OnInit {
   primaryContactForm: FormGroup;
 
   error: null;
-  option;
+  option: any;
   totalChildren = null;
-  modalRef;
+  modalRef: any;
 
   constructor(
     private ref: ChangeDetectorRef,
@@ -50,7 +47,7 @@ export class ExternalRegistrationComponent implements OnInit {
     this.initRegistrationForm();
     this.initModal();
     this.router.events.subscribe((res) => {
-      if (res instanceof NavigationEnd && res.url !== '/pages/admission/candidate/add-external') {
+      if (res instanceof NavigationEnd && res.url !== '/pages/admission/registration/ppdb') {
         Swal.close();
       }
     });

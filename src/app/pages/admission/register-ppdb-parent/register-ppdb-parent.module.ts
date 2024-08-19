@@ -12,12 +12,17 @@ import {
   NbIconModule,
   NbInputModule,
   NbLayoutModule,
+  NbRadioModule,
   NbRouteTabsetModule,
+  NbSearchModule,
   NbSpinnerModule,
+  NbStepperModule,
   NbTabsetModule,
+  NbTimepickerModule,
+  NbToggleModule,
 } from '@nebular/theme';
 import { TranslateModule } from '@ngx-translate/core';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SweetAlert2Module } from '@sweetalert2/ngx-sweetalert2';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { DropzoneModule } from 'ngx-dropzone-wrapper';
@@ -60,14 +65,36 @@ import { SelectRegencyModule } from '../../../@theme/components/select-options/s
 import { SelectSubdistrictModule } from '../../../@theme/components/select-options/select-subdistrict/select-subdistrict.module';
 import { SelectVillageModule } from '../../../@theme/components/select-options/select-village/select-village.module';
 import { SelectMasterDiscountModule } from '../../../@core/components/select-master-discount/select-master-discount.module';
-import { FatherParentFormComponent } from './registration/external/external-form-template/parent-profile-form/form-template/father-parent-form/father-parent-form.component';
-import { GuardianParentFormComponent } from './registration/external/external-form-template/parent-profile-form/form-template/guardian-parent-form/guardian-parent-form.component';
-import { MotherParentFormComponent } from './registration/external/external-form-template/parent-profile-form/form-template/mother-parent-form/mother-parent-form.component';
-import { ParentProfileFormComponent } from './registration/external/external-form-template/parent-profile-form/parent-profile-form.component';
-import { SiblingProfileFormComponent } from './registration/external/external-form-template/sibling-profile-form/sibling-profile-form.component';
-import { StudentProfileFormComponent } from './registration/external/external-form-template/student-profile-form/student-profile-form.component';
-import { InternalRegistrationComponent } from './registration/internal/internal-registration.component';
-import { ExternalRegistrationComponent } from './registration/external/external-registration.component';
+import { FatherParentFormComponent } from './external-registration/external-form-template/parent-profile-form/form-template/father-parent-form/father-parent-form.component';
+import { GuardianParentFormComponent } from './external-registration/external-form-template/parent-profile-form/form-template/guardian-parent-form/guardian-parent-form.component';
+import { MotherParentFormComponent } from './external-registration/external-form-template/parent-profile-form/form-template/mother-parent-form/mother-parent-form.component';
+import { ParentProfileFormComponent } from './external-registration/external-form-template/parent-profile-form/parent-profile-form.component';
+import { SiblingProfileFormComponent } from './external-registration/external-form-template/sibling-profile-form/sibling-profile-form.component';
+import { StudentProfileFormComponent } from './external-registration/external-form-template/student-profile-form/student-profile-form.component';
+import { ExternalRegistrationComponent } from './external-registration/external-registration.component';
+import { InternalRegistrationComponent } from './internal-integration/internal-registration.component';
+import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
+import { NgApexchartsModule } from 'ng-apexcharts';
+import { DirectiveModule } from '../../../@core/directives/directive.module';
+import { AcademicYearCurrentModule } from '../../../@theme/components/select-options/academic-year-current/academic-year-current.module';
+import { AcademicYearModule } from '../../../@theme/components/select-options/academic-year/academic-year.module';
+import { SchoolLevelAndLocationFilteredModule } from '../../../@theme/components/select-options/school-level-and-location-filtered/school-level-and-location-filtered.module';
+import { SchoolLocationModule } from '../../../@theme/components/select-options/school-location/school-location.module';
+import { ProgressBarModule } from 'angular-progress-bar';
+import { NgxScannerQrcodeModule } from 'ngx-scanner-qrcode';
+import { AdmissionCandidateAllowGenerateNisModule } from '../../../@core/components/admission-candidate-allow-generate-nis/admission-candidate-allow-generate-nis.module';
+import { AdmissionCandidateExportExcelModule } from '../../../@core/components/admission-candidate-export-excel/admission-candidate-export-excel.module';
+import { AdmissionCandidateGenerateNisModule } from '../../../@core/components/admission-candidate-generate-nis/admission-candidate-generate-nis.module';
+import { AdmissionCandidatePaymentDetailModule } from '../../../@core/components/admission-candidate-payment-detail/admission-candidate-payment-detail.module';
+import { SelectAssessmentModule } from '../../../@core/components/select-assessment/select-assessment.module';
+import { SelectBatchAuthlessModule } from '../../../@core/components/select-batch-authless/select-batch-authless.module';
+import { SelectCriteriaModule } from '../../../@core/components/select-criteria/select-criteria.module';
+import { SelectSchoolLevelRelationAuthlessModule } from '../../../@core/components/select-school-level-relation-authless/select-school-level-relation-authless.module';
+import { SelectYearLevelBatchQuotaAuthlessModule } from '../../../@core/components/select-year-level-batch-quota-authless/select-year-level-batch-quota-authless.module';
+import { RoomModule } from '../../../@theme/components/select-options/room/room.module';
+import { SchoolLevelRelationModule } from '../../../@theme/components/select-options/school-level-relation/school-level-relation.module';
+import { StudentDataModule } from '../../../@theme/components/select-options/student/student.module';
+import { YearLevelModule } from '../../../@theme/components/select-options/year-level/year-level.module';
 
 @NgModule({
   declarations: [
@@ -138,6 +165,34 @@ import { ExternalRegistrationComponent } from './registration/external/external-
     SelectRegencyModule,
     SelectSubdistrictModule,
     SelectVillageModule,
+    NbSearchModule,
+    AcademicYearModule,
+    AcademicYearCurrentModule,
+    SchoolLevelAndLocationFilteredModule,
+    NbTimepickerModule,
+    CKEditorModule,
+    DirectiveModule,
+    SchoolLocationModule,
+    NbStepperModule,
+    NbRadioModule,
+    FormsModule,
+    NgApexchartsModule,
+    SchoolLevelRelationModule,
+    YearLevelModule,
+    SelectCriteriaModule,
+    StudentDataModule,
+    RoomModule,
+    SelectAssessmentModule,
+    ProgressBarModule,
+    AdmissionCandidateExportExcelModule,
+    NbToggleModule,
+    AdmissionCandidateGenerateNisModule,
+    NgxScannerQrcodeModule,
+    AdmissionCandidatePaymentDetailModule,
+    AdmissionCandidateAllowGenerateNisModule,
+    SelectSchoolLevelRelationAuthlessModule,
+    SelectBatchAuthlessModule,
+    SelectYearLevelBatchQuotaAuthlessModule,
   ],
   providers: [FileService, CkeditorService, AdmissionService, StoreNewService],
 })

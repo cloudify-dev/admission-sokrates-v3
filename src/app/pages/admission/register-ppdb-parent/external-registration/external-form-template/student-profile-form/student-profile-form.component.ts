@@ -9,16 +9,16 @@ import {
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import * as moment from 'moment';
 import { NbToastrService } from '@nebular/theme';
-import { AcademicService } from '../../../../../../../@core/api/academic.service';
-import { code } from '../../../../../../../@core/data/code';
-import { AuthService } from '../../../../../../../@core/api/auth.service';
-import { PERMISSION_ADMISSION_REGISTRATION_SIBLING } from '../../../../../../../@core/data/permissions';
-import { AdmissionService } from '../../../../../../../@core/api/admission.service';
-import { ActivatedRoute, Router } from '@angular/router';
-import { LocalStorageService } from '../../../../../../../@core/utils/local-storage.service';
-import { loopingCompressImage, pureImageFileTypes, validateFiles } from '../../../../../../../@core/data/file';
+import { Router, ActivatedRoute } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { FileService } from '../../../../../../../@core/api/file.service';
+import { AcademicService } from '../../../../../../@core/api/academic.service';
+import { AdmissionService } from '../../../../../../@core/api/admission.service';
+import { AuthService } from '../../../../../../@core/api/auth.service';
+import { code } from '../../../../../../@core/data/code';
+import { pureImageFileTypes } from '../../../../../../@core/data/file';
+import { PERMISSION_ADMISSION_REGISTRATION_SIBLING } from '../../../../../../@core/data/permissions';
+import { FileService } from '../../../../../../@core/utils/file.service';
+import { LocalStorageService } from '../../../../../../@core/utils/local-storage.service';
 
 @Component({
   selector: 'skr-student-profile-form',
