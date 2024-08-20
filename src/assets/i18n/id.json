@@ -2969,9 +2969,9 @@
         "add": {
           "internal": {
             "internal_registration": "Registrasi Kandidat Internal",
-            "academic_year": "Tahun Ajaran",
+            "academic_year": "Tahun Ajaran Siswa",
             "required_academic_year": "Tahun Ajaran tidak boleh kosong",
-            "school_level": "Jenjang Pendidikan",
+            "school_level": "Jenjang Pendidikan Siswa",
             "required_school_level": "Jenjang Pendidikan tidak boleh kosong",
             "destination_school": "Sekolah Tujuan",
             "select_student": "Pilih Siswa",

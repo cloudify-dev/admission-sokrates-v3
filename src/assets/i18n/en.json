@@ -3007,9 +3007,9 @@
         "add": {
           "internal": {
             "internal_registration": "Internal Candidate Registration",
-            "academic_year": "Academic Year",
+            "academic_year": "Student Academic Year",
             "required_academic_year" : "Academic Year is required",
-            "school_level" : "School Level",
+            "school_level" : "Student School Level",
             "required_school_level" : "School Level is required",
             "destination_school": "School Destination",
             "select_student": "Select Student",
