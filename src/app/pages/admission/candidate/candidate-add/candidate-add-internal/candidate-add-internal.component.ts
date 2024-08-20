@@ -139,12 +139,6 @@ export class CandidateAddInternalComponent implements OnInit {
         (res) => {
           if (res.status) {
             this.destinations = res.data.destinations;
-            if (this.destinations) {
-              this.destinations = this.destinations.filter((i) => i.participant_category === 'Internal');
-              this.destinations.forEach((i) => {
-                i.label = `${i.school_location_name} - [${i.participant_category}] ${i.batch_name}`;
-              });
-            }
             this.students = res.data.students;
           } else {
             this.toastr.danger(res.message, code.error.error);
