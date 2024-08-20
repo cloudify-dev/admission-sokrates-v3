@@ -74,7 +74,7 @@ export class SelectSchoolLevelRelationAuthlessV2Component implements OnInit, OnC
     if (this.subscription.schools) {
       this.subscription.schools.unsubscribe();
     }
-    
+
     this.loading.schools = true;
     this.subscription.schools =
       this
