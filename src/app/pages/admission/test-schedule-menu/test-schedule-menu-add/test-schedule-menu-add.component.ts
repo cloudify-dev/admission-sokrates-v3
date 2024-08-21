@@ -285,6 +285,9 @@ export class TestScheduleMenuAddComponent implements OnInit {
         // Set rows to our new rows for display
         this.candidates = rows;
 
+        // eslint-disable-next-line no-console
+        console.log('this.candidates', this.candidates);
+
         this.loading.candidate = false;
 
         // detect changes
