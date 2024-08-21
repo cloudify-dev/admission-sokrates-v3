@@ -640,4 +640,8 @@ export class AdmissionService {
       responseType: 'blob',
     });
   }
+
+  deleteQuizDraft(params: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, '/v1/schedules/delete-quiz', params);
+  }
 }
