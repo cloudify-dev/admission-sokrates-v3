@@ -859,7 +859,8 @@
     "allow_generate_nis": "Allow Generate NIS",
     "understand": "I Understand",
     "agree": "I Agree",
-    "no_action": "No Action"
+    "no_action": "No Action",
+    "abort": "Abort"
   },
   "other": {
     "menu_progress_report": {

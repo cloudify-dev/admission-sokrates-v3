@@ -1,6 +1,6 @@
 import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild} from '@angular/core';
 import {FormControl, FormGroup} from '@angular/forms';
-import {debounceTime, map} from 'rxjs/operators';
+import {debounceTime, map, distinctUntilChanged} from 'rxjs/operators';
 import {SortDirection, SortType} from '@swimlane/ngx-datatable';
 import {PagedData, PageInfo, PageParam} from '../../../../@core/data/page';
 import {Observable} from 'rxjs';
@@ -52,6 +52,7 @@ export class CandidateReportListComponent implements OnInit {
   sortType = SortType;
   row = null;
   search: FormControl = new FormControl(null);
+  searchText = '';
 
   constructor(
     private toastr: NbToastrService,
@@ -63,6 +64,14 @@ export class CandidateReportListComponent implements OnInit {
   ngOnInit(): void {
     this.initForm();
     this.filter();
+    this.search.valueChanges
+      .pipe(
+        debounceTime(300),
+        distinctUntilChanged(),
+      )
+      .subscribe(value => {
+        this.searchFilter(value);
+      });
   }
 
   initForm(): void {
@@ -85,6 +94,12 @@ export class CandidateReportListComponent implements OnInit {
         .subscribe(res => {
           this.setPage(null, true);
         });
+  }
+
+  searchFilter(searchTerm: string): void {
+    this.searchText = searchTerm;
+    this.setPage(null, true);
+    this.ref.detectChanges();
   }
 
   onChangeAcademicYear(item: any): void {
@@ -179,7 +194,7 @@ export class CandidateReportListComponent implements OnInit {
   getReports(): Observable<PagedData<any>> {
     return this.admissionService.candidateReportList({
       ...PageParam.encode(this.pageParam),
-      search: this.form.value.search || null,
+      search: this.searchText || null,
       academic_year: this.form.value.academic_year || null,
       school_level_id: this.form.value.school_level_id || null,
       school_location_id: this.form.value.school_location_id || null,
@@ -204,6 +219,10 @@ export class CandidateReportListComponent implements OnInit {
           }
         }),
       );
+  }
+
+  getRowClass(row: any): string {
+    return row.current_status === 'canceled' ? 'row-canceled' : '';
   }
 
   onClickCancel(candidateId: number) {
