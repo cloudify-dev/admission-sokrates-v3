@@ -4,6 +4,8 @@
   </div>
 </div>
 
+
+
 <div class="row">
   <div class="col-md-9 col-12 mb-3 mb-md-0">
     <button nbButton
@@ -170,6 +172,18 @@
       <span>{{ value }}</span>
     </ng-template>
   </ngx-datatable-column>
+
+<ngx-datatable-column name="{{'Created At' | translate}}"
+                      prop="created_at"
+                      [flexGrow]="1"
+                      width="200"
+                      sortable="true"
+                      canAutoResize="true">
+  <ng-template let-value="value" ngx-datatable-cell-template>
+    <span>{{ value | date:'dd MMM yyyy HH:mm:ss' }}</span>
+  </ng-template>
+</ngx-datatable-column>
+
 
   <ngx-datatable-column name="{{'main.action' | translate}}"
                         prop="candidate_id"

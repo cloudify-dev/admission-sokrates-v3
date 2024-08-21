@@ -48,6 +48,7 @@ export class AllCandidateComponent implements OnInit, OnChanges {
 
   pageParam = new PageParam({
     sorts: [
+      { prop: 'created_at', dir: SortDirection.asc },
       {prop: 'school_location_name', dir: SortDirection.asc},
       {prop: 'username', dir: SortDirection.asc},
       {prop: 'contact', dir: SortDirection.asc},
