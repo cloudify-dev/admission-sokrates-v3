@@ -824,7 +824,8 @@
     "allow_generate_nis": "Ijinkan Generate NIS",
     "understand": "Saya Mengerti",
     "agree": "Saya Setuju",
-    "no_action": "Tidak Ada Opsi Tersedia"
+    "no_action": "Tidak Ada Opsi Tersedia",
+    "abort": "Batal"
   },
   "other": {
     "menu_progress_report": {
@@ -2968,10 +2969,10 @@
         },
         "add": {
           "internal": {
-            "internal_registration": "Registrasi Kandidat Internal",
-            "academic_year": "Tahun Ajaran",
+            "internal_registration": "Registrasi Internal",
+            "academic_year": "Tahun Ajaran Siswa",
             "required_academic_year": "Tahun Ajaran tidak boleh kosong",
-            "school_level": "Jenjang Pendidikan",
+            "school_level": "Jenjang Pendidikan Siswa",
             "required_school_level": "Jenjang Pendidikan tidak boleh kosong",
             "destination_school": "Sekolah Tujuan",
             "select_student": "Pilih Siswa",

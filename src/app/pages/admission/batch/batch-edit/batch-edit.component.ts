@@ -953,7 +953,7 @@ export class BatchEditComponent implements OnInit {
           ...this.batchForm.value,
           include_all_year_levels: this.includeAllYearLevels,
           ...this.batchQuotaForm.value,
-          registration_steps: this.batchForm.controls['registration_steps'].value.filter((i) => i.checked === true),
+          registration_steps: this.batchForm.controls['registration_steps'].value.filter((i) => ( i.checked === true || (i.step_order && i.step_order > 0))),
           added_final_payments: this.batchForm.controls['final_payments'].value.filter(
             (i) => i.fee_relation_id === null,
           ),

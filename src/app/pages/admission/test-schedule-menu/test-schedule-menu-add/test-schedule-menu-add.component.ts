@@ -1,17 +1,17 @@
-import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, TemplateRef} from '@angular/core';
-import {FormArray, FormControl, FormGroup, Validators} from '@angular/forms';
-import {ActivatedRoute, Router} from '@angular/router';
-import {NbDialogService, NbToastrService} from '@nebular/theme';
-import {AdmissionService} from '../../../../@core/api/admission.service';
-import {CkeditorService} from '../../../../@core/utils/ckeditor.service';
-import {code} from '../../../../@core/data/code';
-import {Observable} from 'rxjs';
-import {PagedData, PageInfo, PageParam} from '../../../../@core/data/page';
-import {map} from 'rxjs/operators';
-import {SortDirection, SortType} from '@swimlane/ngx-datatable';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, TemplateRef } from '@angular/core';
+import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { NbDialogService, NbToastrService } from '@nebular/theme';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { CkeditorService } from '../../../../@core/utils/ckeditor.service';
+import { code } from '../../../../@core/data/code';
+import { Observable } from 'rxjs';
+import { PagedData, PageInfo, PageParam } from '../../../../@core/data/page';
+import { map } from 'rxjs/operators';
+import { SortDirection, SortType } from '@swimlane/ngx-datatable';
 import swal from 'sweetalert2';
-import {AuthService} from '../../../../@core/api/auth.service';
-import {TenantService} from '../../../../@core/api/tenant.service';
+import { AuthService } from '../../../../@core/api/auth.service';
+import { TenantService } from '../../../../@core/api/tenant.service';
 
 @Component({
   selector: 'skr-test-schedule-menu-add',
@@ -22,14 +22,14 @@ import {TenantService} from '../../../../@core/api/tenant.service';
 export class TestScheduleMenuAddComponent implements OnInit {
 
   @ViewChild('tableCandidateList') table: any;
-  @ViewChild('quizListModal', {static: true}) quizListModal: TemplateRef<any>;
+  @ViewChild('quizListModal', { static: true }) quizListModal: TemplateRef<any>;
 
   pageParam = new PageParam({
     sorts: [
-      {prop: 'form_number', dir: SortDirection.asc},
-      {prop: 'candidate_name', dir: SortDirection.asc},
-      {prop: 'gender', dir: SortDirection.asc},
-      {prop: 'date_of_birth', dir: SortDirection.asc},
+      { prop: 'form_number', dir: SortDirection.asc },
+      { prop: 'candidate_name', dir: SortDirection.asc },
+      { prop: 'gender', dir: SortDirection.asc },
+      { prop: 'date_of_birth', dir: SortDirection.asc },
     ],
   });
 
@@ -158,6 +158,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
       this.candidates = [];
       this.selectedCandidates = [];
     }
+
     this.setPage(null, true);
   }
 
@@ -220,7 +221,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
       );
   }
 
-  setPageSort($event) {
+  setPageSort($event: any) {
     if (!$event) {
       return;
     }
@@ -231,7 +232,6 @@ export class TestScheduleMenuAddComponent implements OnInit {
   }
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
-
     if (!this.scheduleForm.controls['batch_id'].value) {
       return;
     }
@@ -267,7 +267,6 @@ export class TestScheduleMenuAddComponent implements OnInit {
         // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
 
-
         // create array to store data if missing
         if (!this.candidates || this.candidates.length === 0) {
           // length should be total count
@@ -297,6 +296,9 @@ export class TestScheduleMenuAddComponent implements OnInit {
   onSelectCandidate(items: any): void {
     this.selectedCandidates.splice(0, this.selectedCandidates.length);
     this.selectedCandidates.push(...items.selected);
+
+    // tslint:disable-next-line:no-console
+    console.log('this.selectedCandidates', this.selectedCandidates);
   }
 
   onChangeCriteria(item, index): void {
@@ -367,7 +369,16 @@ export class TestScheduleMenuAddComponent implements OnInit {
   }
 
   onCancel(): void {
-    this.router.navigate([`../`], {relativeTo: this.route});
+    this.admissionService.deleteQuizDraft(
+      {
+        quiz_ids: this.newQuizId,
+      })
+      .subscribe(res => {
+        this.router.navigate([`../`], { relativeTo: this.route });
+      }, err => {
+        this.router.navigate([`../`], { relativeTo: this.route });
+        this.ref.detectChanges();
+      });
   }
 
   checkDate(): boolean {
@@ -474,7 +485,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
           .subscribe(response => {
             this.loading.quiz[idx].save = false;
             if (response.status) {
-              this.dialogService.open(this.quizListModal, {hasScroll: true});
+              this.dialogService.open(this.quizListModal, { hasScroll: true });
             } else {
               this.toastr.danger(response.message, code.error.error);
             }
@@ -571,7 +582,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
   }
 
 
-    getTenantProductList(): void {
+  getTenantProductList(): void {
     if (this.subscription.tenant_products) {
       this.subscription.tenant_products.unsubscribe();
     }
