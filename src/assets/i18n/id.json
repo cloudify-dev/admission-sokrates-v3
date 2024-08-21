@@ -824,7 +824,8 @@
     "allow_generate_nis": "Ijinkan Generate NIS",
     "understand": "Saya Mengerti",
     "agree": "Saya Setuju",
-    "no_action": "Tidak Ada Opsi Tersedia"
+    "no_action": "Tidak Ada Opsi Tersedia",
+    "abort": "Batal"
   },
   "other": {
     "menu_progress_report": {

@@ -111,7 +111,7 @@
             width="250"
           >
             <ng-template let-value="value" ngx-datatable-cell-template>
-              {{ value }}
+              {{ value | currency:'IDR':'symbol-narrow':'1.0-0' }}
             </ng-template>
           </ngx-datatable-column>
 
@@ -124,7 +124,7 @@
             width="250"
           >
             <ng-template let-value="value" ngx-datatable-cell-template>
-              {{ value }}
+              {{ value | currency:'IDR':'symbol-narrow':'1.0-0' }}
             </ng-template>
           </ngx-datatable-column>
 
