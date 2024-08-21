@@ -61,6 +61,8 @@ export class FatherParentFormComponent implements OnInit {
   skipForm = false;
   provinces = [];
   subscriber = null;
+  clientUuid: string | null = null;
+  clientName: string | null = null;
 
   constructor(
     private generalService: GeneralService,
@@ -70,6 +72,13 @@ export class FatherParentFormComponent implements OnInit {
 
   ngOnInit(): void {
     this.initForm(this.primaryContact);
+    this.loadClientData();
+  }
+
+  loadClientData(): void {
+    this.clientUuid = localStorage.getItem('client.uuid');
+    this.clientName = localStorage.getItem('client.name');
+    this.ref.detectChanges();
   }
 
   initForm(isPrimary: any = null) {

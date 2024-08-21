@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, Output, EventEmitter, Input } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, Output, EventEmitter, Input, ChangeDetectorRef } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import * as moment from 'moment';
 
@@ -50,16 +50,27 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
   fatherForm: FormGroup;
   error = null;
   skipForm = false;
+  clientUuid: string | null = null;
+  clientName: string | null = null;
 
-  constructor() {}
+  constructor(
+    private ref: ChangeDetectorRef,
+  ) {}
 
   ngOnInit(): void {
     this.initForm(this.primaryContact);
+    this.loadClientData();
 
     // kalau data father ngga null, patch datanya
     if (this.candidateProfile.parents.father !== null) {
       this.patchFatherDataValue();
     }
+  }
+
+  loadClientData(): void {
+    this.clientUuid = localStorage.getItem('client.uuid');
+    this.clientName = localStorage.getItem('client.name');
+    this.ref.detectChanges();
   }
 
   initForm(isPrimary: any = null) {

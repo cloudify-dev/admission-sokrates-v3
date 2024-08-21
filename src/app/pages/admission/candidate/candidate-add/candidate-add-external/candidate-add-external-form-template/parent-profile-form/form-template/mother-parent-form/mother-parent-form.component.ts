@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, Output, EventEmitter, Input } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, Output, EventEmitter, Input, ChangeDetectorRef } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import * as moment from 'moment';
 
@@ -48,10 +48,22 @@ export class MotherParentFormComponent implements OnInit {
   error = null;
   skipForm = false;
 
-  constructor() {}
+  constructor(
+    private ref: ChangeDetectorRef,
+  ) {}
+
+  clientUuid: string | null = null;
+  clientName: string | null = null;
 
   ngOnInit(): void {
     this.initForm(this.primaryContact);
+    this.loadClientData();
+  }
+
+  loadClientData(): void {
+    this.clientUuid = localStorage.getItem('client.uuid');
+    this.clientName = localStorage.getItem('client.name');
+    this.ref.detectChanges();
   }
 
   initForm(isPrimary: any = null) {

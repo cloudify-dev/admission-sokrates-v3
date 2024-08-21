@@ -8,7 +8,7 @@
         </div>
       </div>
 
-      <div *ngIf="primaryContact !== 'Mother'" class="form-group">
+      <div *ngIf="primaryContact !== 'Mother' && (clientName !== 'Karunia Global School' || clientUuid !== 'a437e49f-cf4c-4c1b-ade3-6a3c85ff8a0e')" class="form-group">
         <nb-checkbox (checkedChange)="checkSkipForm($event)" [checked]="skipForm">
           Skip Mother Information Form
           <div class="font-weight-light font-italic">Lewati Formulir Informasi Ibu</div>
