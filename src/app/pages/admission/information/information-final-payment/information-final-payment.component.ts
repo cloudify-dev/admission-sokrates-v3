@@ -462,8 +462,15 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
 
             window.location.reload();
           } else {
-            this.error = res.message;
-            this.toastr.danger(this.error, code.error.error);
+            if (res.data && res.data.pop_up) {
+              swal.fire({
+                icon: 'error',
+                title: 'Oops...',
+                text: res.message,
+              });
+            } else {
+              this.toastr.danger(res.message, code.error.error);
+            }
           }
           this.loading.submit = false;
           this.ref.detectChanges();
