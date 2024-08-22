@@ -140,16 +140,16 @@ export class PagesComponent implements OnInit, AfterViewInit {
         const data = res.data;
 
         data.forEach(async item => {
-          // if (item.push_service === 'onesignal' && +item.product_id === 4) {
+          if (item.push_service === 'onesignal' && +item.product_id === 4) {
             // enable kalo mau dijalanin di local
-          if (item.push_service === 'onesignal_local' && +item.product_id === 4) {
+          // if (item.push_service === 'onesignal_local' && +item.product_id === 4) {
             this.oneSignal.init({
               appId: item.api_key.appId,
               safari_web_id: item.api_key.safari_web_id,
               autoRegister: true,
               serviceWorkerPath: 'OneSignalSDKWorker.js',
               // enable kalo mau jalanin di local
-              allowLocalhostAsSecureOrigin: true,
+              // allowLocalhostAsSecureOrigin: true,
               promptOptions: {
                 slidedown: {
                   prompts: [{
