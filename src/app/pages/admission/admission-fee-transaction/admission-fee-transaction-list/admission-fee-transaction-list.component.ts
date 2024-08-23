@@ -13,6 +13,7 @@ import {
   PERMISSION_ADMISSION_FEE_TRANSACTION_DELETE,
   PERMISSION_ADMISSION_FEE_TRANSACTION_EDIT,
   PERMISSION_ADMISSION_FEE_TRANSACTION_VIEW,
+  PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW,
 } from '../../../../@core/data/permissions';
 
 @Component({
@@ -39,6 +40,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
     view: PERMISSION_ADMISSION_FEE_TRANSACTION_VIEW,
     delete: PERMISSION_ADMISSION_FEE_TRANSACTION_DELETE,
     edit: PERMISSION_ADMISSION_FEE_TRANSACTION_EDIT,
+    numberView: PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW,
   };
 
   subscription = {
@@ -78,6 +80,13 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
   ngOnInit(): void {
     this.initForm();
     this.filter();
+  }
+
+  getRowStyle(row) {
+    if (row && row.current_status !== 'payment_final_confirmation_waiting' && row.current_status !== 'payment_final_waiting') {
+      return { 'background-color': 'red' };
+    }
+    return {};
   }
 
   filter(): void {
@@ -230,7 +239,6 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
   }
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
-
     if (reset) {
       // reset Page
       pageInfo = this.pageParam.resetPage(this.table.pageSize);
@@ -263,10 +271,8 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
           return;
         }
 
-
         // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
-
 
         // create array to store data if missing
         if (!this.rows || this.rows.length === 0) {
@@ -305,10 +311,27 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
     })
       .pipe(
         map(i => {
-
           if (i.status) {
+            // Sort data to prioritize 'payment_final_waiting' and 'payment_final_confirmation_waiting'
+            const sortedData = i.data.sort((a, b) => {
+              const statusOrder = ['payment_final_waiting', 'payment_final_confirmation_waiting'];
+              const aIndex = statusOrder.indexOf(a.current_status);
+              const bIndex = statusOrder.indexOf(b.current_status);
+
+              if (aIndex === -1 && bIndex === -1) {
+                return 0; // Both statuses are not in the priority list
+              }
+              if (aIndex === -1) {
+                return 1; // 'a' is not in the priority list, 'b' is
+              }
+              if (bIndex === -1) {
+                return -1; // 'b' is not in the priority list, 'a' is
+              }
+              return aIndex - bIndex; // Both are in the priority list, sort by their order
+            });
+
             return {
-              data: i.data,
+              data: sortedData,
               page: {
                 offset: i.meta.page.offset,
                 size: i.meta.page.size,
@@ -317,7 +340,6 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
               },
             };
           } else {
-
             this.error = i.message;
             this.toastr.danger(i.message, code.error.error);
           }
