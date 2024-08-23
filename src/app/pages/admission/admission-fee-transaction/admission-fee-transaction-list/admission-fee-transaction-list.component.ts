@@ -83,7 +83,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
   }
 
   getRowStyle(row) {
-    if (row.current_status !== 'payment_final_confirmation_waiting' && row.current_status !== 'payment_final_waiting') {
+    if (row && row.current_status !== 'payment_final_confirmation_waiting' && row.current_status !== 'payment_final_waiting') {
       return { 'background-color': 'red' };
     }
     return {};
@@ -239,7 +239,6 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
   }
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
-
     if (reset) {
       // reset Page
       pageInfo = this.pageParam.resetPage(this.table.pageSize);
@@ -272,10 +271,8 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
           return;
         }
 
-
         // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
-
 
         // create array to store data if missing
         if (!this.rows || this.rows.length === 0) {
@@ -343,7 +340,6 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
               },
             };
           } else {
-
             this.error = i.message;
             this.toastr.danger(i.message, code.error.error);
           }

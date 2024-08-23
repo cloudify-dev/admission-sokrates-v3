@@ -73,7 +73,7 @@
             frozenLeft="true"
           >
             <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
-              <div [ngStyle]="getRowStyle(row)">
+              <div>
               {{ value }}
               </div>
             </ng-template>
@@ -104,7 +104,7 @@
             width="250"
           >
             <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-              <div [ngStyle]="getRowStyle(row)">
+              <div>
                 <ng-container [ngSwitch]="value">
                   <span *ngSwitchCase="'registration_unfilled'">Registration Unfilled</span>
                   <span *ngSwitchCase="'payment_registration_waiting'">Waiting Registration Payment</span>
@@ -118,7 +118,7 @@
                   <span *ngSwitchCase="'completed'">Completed</span>
                   <span *ngSwitchCase="'deleted'">Deleted</span>
                   <span *ngSwitchCase="'canceled'">Canceled</span>
-                  <span *ngSwitchDefault>{{ value }}</span>
+                  <span *ngSwitchDefault>Unknown Status : {{ value }}</span>
                 </ng-container>
               </div>
             </ng-template>
@@ -133,7 +133,7 @@
             width="250"
           >
             <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
-              <div [ngStyle]="getRowStyle(row)">
+              <div>
                 {{ value }}
               </div>
             </ng-template>
@@ -148,7 +148,7 @@
             width="250"
           >
             <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
-              <div [ngStyle]="getRowStyle(row)">
+              <div>
                 {{ row.numberView ? (value | currency:'IDR':'symbol-narrow':'1.0-0') : ('Rp. ' + '*'.repeat(value.toString().length - 1) + value.toString().slice(-1)) }}
               </div>
             </ng-template>
@@ -163,7 +163,7 @@
             width="250"
           >
             <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
-              <div [ngStyle]="getRowStyle(row)">
+              <div>
                 {{ row.numberView ? (value | currency:'IDR':'symbol-narrow':'1.0-0') : ('Rp. ' + '*'.repeat(value.toString().length - 1) + value.toString().slice(-1)) }}
               </div>
             </ng-template>
@@ -178,7 +178,7 @@
             width="250"
           >
             <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
-              <div [ngStyle]="getRowStyle(row)">
+              <div>
                 <div class="form-row">
                   <div class="col-md-6">
                   {{ value ? 'Paid' : 'Unpaid' }}
