@@ -70,9 +70,12 @@
             prop="school_location_name"
             sortable="false"
             width="250"
+            frozenLeft="true"
           >
-            <ng-template let-value="value" ngx-datatable-cell-template>
+            <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
+              <div [ngStyle]="getRowStyle(row)">
               {{ value }}
+              </div>
             </ng-template>
           </ngx-datatable-column>
 
@@ -83,9 +86,41 @@
             prop="candidate_name"
             sortable="true"
             width="250"
+            frozenLeft="true"
           >
             <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-              {{ value }}
+              <div [ngStyle]="getRowStyle(row)">
+                {{ value }}
+              </div>
+            </ng-template>
+          </ngx-datatable-column>
+
+          <ngx-datatable-column
+            [flexGrow]="1"
+            canAutoResize="true"
+            name="{{ 'other.menu_admission.candidate.list.all_candidate.current_status' | translate }}"
+            prop="current_status"
+            sortable="true"
+            width="250"
+          >
+            <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+              <div [ngStyle]="getRowStyle(row)">
+                <ng-container [ngSwitch]="value">
+                  <span *ngSwitchCase="'registration_unfilled'">Registration Unfilled</span>
+                  <span *ngSwitchCase="'payment_registration_waiting'">Waiting Registration Payment</span>
+                  <span *ngSwitchCase="'payment_registration_confirmation_waiting'">Waiting Registration Payment Confirmation</span>
+                  <span *ngSwitchCase="'test_schedule_none'">Test Schedule None</span>
+                  <span *ngSwitchCase="'test_schedule_waiting'">Waiting Test Schedule</span>
+                  <span *ngSwitchCase="'test_result_failed'">Test Result Failed</span>
+                  <span *ngSwitchCase="'payment_final_waiting'">Waiting Final Payment</span>
+                  <span *ngSwitchCase="'payment_final_confirmation_waiting'">Waiting Final Payment Confirmation</span>
+                  <span *ngSwitchCase="'nis_waiting'">Waiting NIS</span>
+                  <span *ngSwitchCase="'completed'">Completed</span>
+                  <span *ngSwitchCase="'deleted'">Deleted</span>
+                  <span *ngSwitchCase="'canceled'">Canceled</span>
+                  <span *ngSwitchDefault>{{ value }}</span>
+                </ng-container>
+              </div>
             </ng-template>
           </ngx-datatable-column>
 
@@ -97,8 +132,10 @@
             sortable="true"
             width="250"
           >
-            <ng-template let-value="value" ngx-datatable-cell-template>
-              {{ value }}
+            <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
+              <div [ngStyle]="getRowStyle(row)">
+                {{ value }}
+              </div>
             </ng-template>
           </ngx-datatable-column>
 
@@ -111,7 +148,9 @@
             width="250"
           >
             <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
-              {{ row.numberView ? (value | currency:'IDR':'symbol-narrow':'1.0-0') : ('Rp. ' + '*'.repeat(value.toString().length - 1) + value.toString().slice(-1)) }}
+              <div [ngStyle]="getRowStyle(row)">
+                {{ row.numberView ? (value | currency:'IDR':'symbol-narrow':'1.0-0') : ('Rp. ' + '*'.repeat(value.toString().length - 1) + value.toString().slice(-1)) }}
+              </div>
             </ng-template>
           </ngx-datatable-column>
 
@@ -124,7 +163,9 @@
             width="250"
           >
             <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
-              {{ row.numberView ? (value | currency:'IDR':'symbol-narrow':'1.0-0') : ('Rp. ' + '*'.repeat(value.toString().length - 1) + value.toString().slice(-1)) }}
+              <div [ngStyle]="getRowStyle(row)">
+                {{ row.numberView ? (value | currency:'IDR':'symbol-narrow':'1.0-0') : ('Rp. ' + '*'.repeat(value.toString().length - 1) + value.toString().slice(-1)) }}
+              </div>
             </ng-template>
           </ngx-datatable-column>
 
@@ -136,11 +177,13 @@
             sortable="true"
             width="250"
           >
-            <ng-template let-value="value" ngx-datatable-cell-template>
-              <div class="form-row">
-                <div class="col-md-6">
+            <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
+              <div [ngStyle]="getRowStyle(row)">
+                <div class="form-row">
+                  <div class="col-md-6">
                   {{ value ? 'Paid' : 'Unpaid' }}
                 </div>
+              </div>
               </div>
             </ng-template>
           </ngx-datatable-column>
@@ -153,20 +196,26 @@
             prop="fee_relation_id"
             width="250"
           >
-            <ng-template let-value="value" let-row="row" let-rowIndex="rowIndex" ngx-datatable-cell-template>
-              <div>
-                <button
-                  (click)="onClickEdit(rowIndex)"
-                  class="mr-2"
-                  nbButton
-                  *ngIf="auth.userPermission[permissions.edit] && this.rows[rowIndex].status === false"
-                  size="small"
-                  status="warning"
-                >
-                  {{ 'main.edit' | translate }}
-                </button>
-              </div>
-            </ng-template>
+          <ng-template let-value="value" let-row="row" let-rowIndex="rowIndex" ngx-datatable-cell-template>
+            <div>
+              <button
+                (click)="onClickEdit(rowIndex)"
+                class="mr-2"
+                nbButton
+                *ngIf="auth.userPermission[permissions.edit] && this.rows[rowIndex].status === false"
+                size="small"
+                [disabled]="row.current_status !== 'payment_final_confirmation_waiting' 
+                && row.current_status !== 'payment_final_waiting'"
+                status="warning"
+                nbTooltip="Tombol aktif hanya ketika berstatus 'Final Payment Waiting'"
+                [nbTooltipDisabled]="row.current_status === 'payment_final_confirmation_waiting' 
+                || row.current_status === 'payment_final_waiting'"
+                nbTooltipStatus="primary"
+              >
+                {{ 'main.edit' | translate }}
+              </button>
+            </div>
+          </ng-template>
           </ngx-datatable-column>
         </ngx-datatable>
       </div>

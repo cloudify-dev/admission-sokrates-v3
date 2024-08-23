@@ -6,3 +6,7 @@ ngx-datatable {
 .ngx-datatable.scroll-vertical .datatable-body {
   overflow-x: hidden;
 }
+
+.ngx-datatable .datatable-body-row.row-red {
+  background-color: rgb(185, 6, 6) !important;
+}
