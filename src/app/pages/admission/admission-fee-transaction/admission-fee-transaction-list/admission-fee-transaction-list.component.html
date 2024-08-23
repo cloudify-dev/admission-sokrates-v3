@@ -149,7 +149,7 @@
           >
             <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
               <div>
-                {{ row.numberView ? (value | currency:'IDR':'symbol-narrow':'1.0-0') : ('Rp. ' + '*'.repeat(value.toString().length - 1) + value.toString().slice(-1)) }}
+                {{ auth.userPermission[permissions.numberView] ? (value | currency:'IDR':'symbol-narrow':'1.0-0') : ('Rp. ' + '*'.repeat(value.toString().length - 1) + value.toString().slice(-1)) }}
               </div>
             </ng-template>
           </ngx-datatable-column>
@@ -164,7 +164,7 @@
           >
             <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
               <div>
-                {{ row.numberView ? (value | currency:'IDR':'symbol-narrow':'1.0-0') : ('Rp. ' + '*'.repeat(value.toString().length - 1) + value.toString().slice(-1)) }}
+                {{ auth.userPermission[permissions.numberView] ? (value | currency:'IDR':'symbol-narrow':'1.0-0') : ('Rp. ' + '*'.repeat(value.toString().length - 1) + value.toString().slice(-1)) }}
               </div>
             </ng-template>
           </ngx-datatable-column>
