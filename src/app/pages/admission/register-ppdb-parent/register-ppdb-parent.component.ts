@@ -141,6 +141,7 @@ export class RegisterPpdbParentComponent implements OnInit {
   batchDetailStatus = null;
 
   profile = null;
+  schedules = null;
 
   constructor(
     private router: Router,
@@ -554,10 +555,27 @@ export class RegisterPpdbParentComponent implements OnInit {
   }
 
   disableStepsByCurrentCandidateStatus(steps: any): void {
+    const currentTime = new Date();
+
     this.tabs.forEach((tab) => {
       const index = steps.findIndex((step: any) => step.step_name === tab.title);
       if (index !== -1) {
         tab.disabled = steps[index].disable;
+      }
+
+      if (tab.title === 'Test Schedule') {
+        // Check if current time is less than the announcement time
+        if (this.schedules && this.schedules.length > 0) {
+          const announcementTime = new Date(this.schedules[0].announcement);
+          const localAnnouncementTime = new Date(announcementTime.toLocaleString('en-US', { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }));
+
+          if (currentTime < localAnnouncementTime) {
+            const finalPaymentIndex = steps.findIndex((step: any) => step.step_name === 'Final Payment');
+            if (finalPaymentIndex !== -1) {
+              steps[finalPaymentIndex].disable = true;
+            }
+          }
+        }
       }
     });
   }

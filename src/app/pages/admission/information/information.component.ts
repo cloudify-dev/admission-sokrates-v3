@@ -217,6 +217,7 @@ export class InformationComponent implements OnInit {
       async (res) => {
         if (res.status) {
           this.candidate = res.data;
+          this.schedules = res.data.schedules;
 
           if (this.candidate.status.current_status === 'waiting_list') {
             this.isWaitingList = true;
