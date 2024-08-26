@@ -243,6 +243,7 @@ export class CandidateProfilesComponent implements OnInit {
       async (res) => {
         if (res.status) {
           this.candidate = res.data;
+          this.schedules = res.data.schedules;
 
           if (this.candidate.status.current_status === 'waiting_list') {
             this.isWaitingList = true;
@@ -380,6 +381,7 @@ export class CandidateProfilesComponent implements OnInit {
       (res) => {
         if (res.status) {
           this.candidate = res.data;
+          this.schedules = res.data.schedules;
 
           this.agreementSteps = {};
           this.candidate.steps.forEach((step: any) => {
