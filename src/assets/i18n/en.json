@@ -651,7 +651,7 @@
     "admission": {
       "agreement": "Agreement",
       "student_registration": "Student Registration",
-      "candidate_profiles": "Candidate Profiles",
+      "register_ppdb_parent": "PPDB Registration",
       "admission": "Admission",
       "batch": "Batch",
       "master_discount": "Master Discount",
@@ -2732,6 +2732,10 @@
       }
     },
     "menu_admission" : {
+      "ppdb_registration_parent": {
+        "no_candidates_found": "No Candidates Data Found!",
+        "start_registration_process": "You can start the registration process here:"
+      },
       "agreement" : {
         "list" : {
           "title" : "Document Title",
@@ -3003,7 +3007,7 @@
         },
         "add": {
           "internal": {
-            "internal_registration": "Internal Registration",
+            "internal_registration": "Internal Candidate Registration",
             "academic_year": "Student Academic Year",
             "required_academic_year" : "Academic Year is required",
             "school_level" : "Student School Level",
@@ -3025,6 +3029,7 @@
             "register": "Register"
           },
           "external" : {
+            "external_registration": "External Candidate Registration",
             "add_external": "Add External",
             "primary_contact": "Primary Contact?",
             "choose_validation": "You need to choose something!",
