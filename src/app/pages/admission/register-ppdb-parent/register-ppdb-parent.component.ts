@@ -566,8 +566,9 @@ export class RegisterPpdbParentComponent implements OnInit {
       }
 
       if (tab.title === 'Test Schedule') {
+        console.log(this.schedules);
         // Check if current time is less than the announcement time
-        if (this.schedules && this.schedules.length > 0) {
+        if (this.schedules && this.schedules.length > 0 && this.schedules[0] !== null) {
           const announcementTime = new Date(this.schedules[0].announcement);
           const localAnnouncementTime = new Date(announcementTime.toLocaleString('en-US', { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }));
 
