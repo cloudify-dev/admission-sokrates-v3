@@ -140,6 +140,7 @@ export class InformationComponent implements OnInit {
   localTime = null;
   isBatchOpened = false;
   batchDetailStatus = null;
+  schedules = null;
 
   constructor(
     private router: Router,
@@ -259,6 +260,7 @@ export class InformationComponent implements OnInit {
 
           // check siblings
           this.checkSiblings();
+
           const steps = res.data.steps;
           this.notes = res.data.notes;
 
@@ -353,6 +355,7 @@ export class InformationComponent implements OnInit {
       (res) => {
         if (res.status) {
           this.candidate = res.data;
+          this.schedules = res.data.schedules;
 
           this.agreementSteps = {};
           this.candidate.steps.forEach((step) => {
@@ -522,10 +525,27 @@ export class InformationComponent implements OnInit {
   }
 
   disableStepsByCurrentCandidateStatus(steps: any): void {
+    const currentTime = new Date();
+
     this.tabs.forEach((tab) => {
       const index = steps.findIndex((step: any) => step.step_name === tab.title);
       if (index !== -1) {
         tab.disabled = steps[index].disable;
+      }
+
+      if (tab.title === 'Test Schedule') {
+        // Check if current time is less than the announcement time
+        if (this.schedules && this.schedules.length > 0) {
+          const announcementTime = new Date(this.schedules[0].announcement);
+          const localAnnouncementTime = new Date(announcementTime.toLocaleString('en-US', { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }));
+
+          if (currentTime < localAnnouncementTime) {
+            const finalPaymentIndex = steps.findIndex((step: any) => step.step_name === 'Final Payment');
+            if (finalPaymentIndex !== -1) {
+              steps[finalPaymentIndex].disable = true;
+            }
+          }
+        }
       }
     });
   }
