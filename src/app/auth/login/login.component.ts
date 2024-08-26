@@ -38,7 +38,6 @@ export class LoginComponent implements OnInit, OnDestroy {
     custom_url_name: null,
     setting: {
       logo: null,
-      showAllSchool: true,
     },
     is_deleted: false,
   };
@@ -239,7 +238,6 @@ export class LoginComponent implements OnInit, OnDestroy {
       (res) => {
         if (res.status) {
           this.hostname = res.data;
-          this.hostname.setting.showAllSchool = true; //  Jika sudah ada di hostname setting maka line ini dihilangkan
 
           this.logoUrl = this.configService.initLogo(this.hostname.tenant_uuid, this.hostname?.setting?.logo);
 
