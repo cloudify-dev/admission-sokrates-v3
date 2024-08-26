@@ -22,7 +22,6 @@ export class SelectSchoolLevelRelationAuthlessV2Component implements OnInit, OnC
   @Input() schoolLocationId = null;
   @Input() setTimer = 0;
   @Input() tenantUuid = null;
-  @Input() showAllSchool = true;
 
   @Output() schoolLevelRelationChanged = new EventEmitter();
 
@@ -81,7 +80,6 @@ export class SelectSchoolLevelRelationAuthlessV2Component implements OnInit, OnC
         .admissionService
         .getAdmissionAuthlessFilteredSchoolLevelAndLocations({
           tenant_uuid: this.tenantUuid,
-          showAllSchool: this.showAllSchool,
         })
         .subscribe(res => {
           if (res.status) {
