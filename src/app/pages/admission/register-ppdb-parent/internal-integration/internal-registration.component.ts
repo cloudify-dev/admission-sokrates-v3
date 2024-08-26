@@ -4,18 +4,18 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { NbToastrService } from '@nebular/theme';
 import { SortType } from '@swimlane/ngx-datatable';
 import swal from 'sweetalert2';
-import { AdmissionService } from '../../../@core/api/admission.service';
-import { AuthService } from '../../../@core/api/auth.service';
-import { code } from '../../../@core/data/code';
-import { PERMISSION_ADMISSION_INTERNAL, PERMISSION_ADMISSION_PARENT_REGISTRATION } from '../../../@core/data/permissions';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { AuthService } from '../../../../@core/api/auth.service';
+import { code } from '../../../../@core/data/code';
+import { PERMISSION_ADMISSION_INTERNAL, PERMISSION_ADMISSION_PARENT_REGISTRATION } from '../../../../@core/data/permissions';
 
 @Component({
-  selector: 'skr-student-registration',
-  templateUrl: './student-registration.component.html',
-  styleUrls: ['./student-registration.component.scss'],
+  selector: 'skr-internal-registration',
+  templateUrl: './internal-registration.component.html',
+  styleUrls: ['./internal-registration.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class StudentRegistrationComponent implements OnInit {
+export class InternalRegistrationComponent implements OnInit {
   @ViewChild('tableCandidateList') table: any;
 
   permissions = {
@@ -286,7 +286,7 @@ export class StudentRegistrationComponent implements OnInit {
           if (response.status) {
             this.loading.save = false;
             this.toastr.success(code.success.data_saved, code.success.success);
-            this.router.navigate(['../'], { relativeTo: this.route });
+            this.router.navigate(['pages/admission/registration/ppdb/parent'], { relativeTo: this.route });
           } else {
             this.loading.save = false;
             this.error = response.message;

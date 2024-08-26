@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
-import { CandidateProfilesComponent } from './candidate-profiles.component';
+import { RegisterPpdbParentComponent } from './register-ppdb-parent.component';
 import { InformationProfileComponent } from './information-profile/information-profile.component';
 import { InformationRegistrationComponent } from './information-registration/information-registration.component';
 import {
@@ -11,11 +11,13 @@ import { InformationTestResultComponent } from './information-test-result/inform
 import { InformationFinalPaymentComponent } from './information-final-payment/information-final-payment.component';
 import { InformationFileComponent } from './information-file/information-file.component';
 import { InformationStoreComponent } from './information-store/information-store.component';
+import { InternalRegistrationComponent } from './internal-integration/internal-registration.component';
+import { ExternalRegistrationComponent } from './external-registration/external-registration.component';
 
 const routes: Routes = [
   {
     path: '',
-    component: CandidateProfilesComponent,
+    component: RegisterPpdbParentComponent,
     children: [
       {
         path: '',
@@ -102,11 +104,31 @@ const routes: Routes = [
       },
     },
   },
+  {
+    path: 'add/internal',
+    component: InternalRegistrationComponent,
+    data: {
+      breadcrumb: {
+        label: 'other.menu_admission.candidate.add.internal.internal_registration',
+        info: 'person-add-outline',
+      },
+    },
+  },
+  {
+    path: 'add/external',
+    component: ExternalRegistrationComponent,
+    data: {
+      breadcrumb: {
+        label: 'other.menu_admission.candidate.add.external.external_registration',
+        info: 'person-add-outline',
+      },
+    },
+  },
 ];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
 })
-export class CandidateProfilesRoutingModule {
+export class RegisterPpdbParentRoutingModule {
 }
