@@ -3007,7 +3007,7 @@
         },
         "add": {
           "internal": {
-            "internal_registration": "Internal Registration",
+            "internal_registration": "Internal Candidate Registration",
             "academic_year": "Student Academic Year",
             "required_academic_year" : "Academic Year is required",
             "school_level" : "Student School Level",
