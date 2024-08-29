@@ -314,7 +314,7 @@
                               {{ onGetYearLevels().at(yearLevelIndex).get('year_level_name').value }}
                             </td>
                             <td class="text-center align-middle">
-                              <nb-toggle formControlName="year_level_is_closed">
+                              <nb-toggle formControlName="year_level_is_closed" (checkedChange)="onChangeYearLevelIsClosed($event, yearLevelIndex)">
                                 {{ onGetYearLevels().at(yearLevelIndex).get('year_level_is_closed').value ? 'Yes' : 'No' }}
                               </nb-toggle>
                             </td>

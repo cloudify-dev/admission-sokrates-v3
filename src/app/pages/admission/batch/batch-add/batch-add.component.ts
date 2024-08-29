@@ -174,6 +174,17 @@ export class BatchAddComponent implements OnInit {
     }
   }
 
+  onChangeYearLevelIsClosed(event: any, yearLevelIndex: number) {
+    const yearLevel = this.onGetYearLevels().at(yearLevelIndex);
+    if (event) {
+      yearLevel.get('registration_max').disable();
+      yearLevel.get('accepted_max').disable();
+    } else {
+      yearLevel.get('registration_max').enable();
+      yearLevel.get('accepted_max').enable();
+    }
+  }
+
   onChangeIncludeAcceptedQuota(isChecked: any) {
     if (isChecked) {
       if (this.batchForm.get('include_all_year_levels').value) {
@@ -719,8 +730,8 @@ export class BatchAddComponent implements OnInit {
         let index = 0;
         for (const yearLevelForm of this.onGetYearLevels().value) {
           if (
-            this.onGetYearLevels().at(index).get('registration_max').value < 0 ||
-            this.onGetYearLevels().at(index).get('registration_max').value === null
+            !this.onGetYearLevels().at(index).get('registration_max').disabled && (this.onGetYearLevels().at(index).get('registration_max').value < 0 ||
+            this.onGetYearLevels().at(index).get('registration_max').value === null)
           ) {
             allowSubmit = false;
             break;
