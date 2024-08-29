@@ -1,12 +1,12 @@
 <ng-container *ngIf="!loading.me && !loading.candidate_children">
-  <nb-card *ngIf="!authService.userPermission[permissions.parent_registration] || profile.roles.includes('SUPERADMIN')">
+  <nb-card *ngIf="!profile.roles.includes('ORANGTUA')">
     <nb-card-body>
       <div>Please login as a parent to view this page!</div>
     </nb-card-body>
   </nb-card>
 
   <nb-card
-    *ngIf="authService.userPermission[permissions.parent_registration]"
+    *ngIf="profile.roles.includes('ORANGTUA') && authService.userPermission[permissions.parent_registration]"
     [nbSpinner]="loading.me || loading.siblings || loading.step || loading.batch_detail"
     nbSpinnerSize="giant"
   >

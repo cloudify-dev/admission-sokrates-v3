@@ -28,6 +28,9 @@ export class ParentProfileFormComponent implements OnInit {
   @Input()
   primaryContact: any = null;
 
+  @Input()
+  parentCandidateProfile: any = null;
+
   @Output()
   onNext = new EventEmitter();
 
@@ -91,6 +94,8 @@ export class ParentProfileFormComponent implements OnInit {
         salary_range: new FormControl(null),
         gender: new FormControl('M'),
         parent_type: new FormControl('Father'),
+        parent_id: new FormControl(null),
+        user_uuid: new FormControl(null),
       }),
       mother: this.fb.group({
         parent_name: new FormControl(null),
@@ -121,6 +126,8 @@ export class ParentProfileFormComponent implements OnInit {
         salary_range: new FormControl(null),
         gender: new FormControl('F'),
         parent_type: new FormControl('Mother'),
+        parent_id: new FormControl(null),
+        user_uuid: new FormControl(null),
       }),
       guardian: this.fb.group({
         parent_name: new FormControl(null),
@@ -151,6 +158,8 @@ export class ParentProfileFormComponent implements OnInit {
         salary_range: new FormControl(null),
         gender: new FormControl(null),
         parent_type: new FormControl('Guardian'),
+        parent_id: new FormControl(null),
+        user_uuid: new FormControl(null),
       }),
     });
   }
