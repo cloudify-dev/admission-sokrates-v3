@@ -205,6 +205,7 @@ export class SiblingProfileFormComponent implements OnInit {
       this.subscription.submit.unsubscribe();
     }
 
+    this.loading.submit = true;
     this.subscription.submit = this.admissionService.candidateExternalParentCreate(this.registrationForm.value).subscribe(
       (res) => {
         if (res.status) {
