@@ -106,6 +106,7 @@ export class BatchAddComponent implements OnInit {
 
       registration_max: new FormControl(null, Validators.required),
       accepted_max: new FormControl({ value: null, disabled: true }, Validators.required),
+      year_level_is_closed: new FormControl(null),
 
       start_datetime: new FormControl(null, Validators.required),
       end_datetime: new FormControl(null, Validators.required),
@@ -264,6 +265,7 @@ export class BatchAddComponent implements OnInit {
       year_level_id: new FormControl(null),
       year_level_name: new FormControl(null),
       registration_max: new FormControl({ value: null, disabled: true }, Validators.required),
+      year_level_is_closed: new FormControl(false),
       accepted_max: new FormControl({ value: null, disabled: true }, Validators.required),
     });
   }

@@ -2875,7 +2875,8 @@
           "action": "Action",
           "year_level_name": "Year Level Name",
           "toggle_all_year_levels": "Include All Year Levels",
-          "toggle_fp_year_levels": "Set Final Payment per Year Levels"
+          "toggle_fp_year_levels": "Set Final Payment per Year Levels",
+          "year_level_not_open": "Not Open"
         },
         "edit": {
           "edit_data": "Edit Data",
