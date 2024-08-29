@@ -349,8 +349,6 @@ export class StudentProfileFormComponent implements OnInit {
   }
 
   async onSubmit(): Promise<void> {
-
-
     this.loading.upload = true;
 
     // for (const index of Object.keys(this.onGetStudent().value)) {
@@ -371,6 +369,7 @@ export class StudentProfileFormComponent implements OnInit {
       this.subscription.submit.unsubscribe();
     }
 
+    this.loading.submit = true;
     this.subscription.submit =
       this
         .admissionService
