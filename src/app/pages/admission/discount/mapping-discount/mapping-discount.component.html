@@ -173,7 +173,7 @@
             <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
               <ng-container *ngIf="!value">
                 <button nbButton
-                        (click)="onAddDiscount(row)"
+                        (click)="getCandidateFeeRelation(row)"
                         status="success"
                         size="small">
                   ADD DISCOUNT
@@ -181,7 +181,7 @@
               </ng-container>
               <ng-container *ngIf="value">
                 <button nbButton
-                        (click)="onAddDiscount(row, true)"
+                        (click)="onAddDiscount(row)"
                         status="warning"
                         size="small">
                   EDIT DISCOUNT
@@ -210,50 +210,81 @@
 
 </skr-admission-candidate-export-excel>
 
-<ng-template #modalTableAddDiscount let-c="close" let-d="dismiss">
+<ng-template #modalTableShowFeeRelation let-c="close" let-d="dismiss">
   <div class="modal-header">
-    <h5 class="modal-title">{{ (this.editing === false ? 'other.menu_admission.master_discount.list.add_master_discount' : 'other.menu_admission.master_discount.list.edit_master_discount' ) | translate }}</h5>
+    <h5
+      class="modal-title">{{ (this.editing === false ? 'other.menu_admission.master_discount.list.add_master_discount' : 'other.menu_admission.master_discount.list.edit_master_discount') | translate }}</h5>
     <button (click)="d('dismiss')" aria-label="Close" class="close" type="button">
       <span aria-hidden="true">&times;</span>
     </button>
   </div>
   <ng-container>
     <div class="modal-body">
-      <div class="row" *ngIf="!this.loading.discountList && discounts.length === 0">
+      <div class="row" *ngIf="!this.loading.relation && !feeRelations">
         <div class="col-md-12">
           <span>{{ error.no_data_found | translate }}</span>
         </div>
       </div>
-      <div class="row" *ngIf="!this.loading.discountList && discounts.length > 0">
+      <div class="row">
         <div class="col-md-12">
-          <div class="table-responsive">
+          <div class="table-responsive overflow-hidden">
             <table class="table table-bordered">
-              <thead class="thead-dark text-center">
+              <thead class="text-center thead-dark">
               <tr>
-                <th>
-                  <nb-checkbox
-                    (checkedChange)="onCheckAllDiscount($event)"
-                    [checked]="allDiscountChecked">
-                  </nb-checkbox>
-                </th>
-                <th>{{ 'other.menu_admission.master_discount.discount_name' | translate }}</th>
-                <th>{{ 'other.menu_admission.master_discount.discount_type' | translate }}</th>
-                <th>{{ 'other.menu_admission.master_discount.discount_value' | translate }}</th>
+                <th>Name Of Payment</th>
+                <th>Amount</th>
+                <th>Payment</th>
+                <th>Remaining</th>
+                <th>Due Date</th>
+                <th>Action</th>
               </tr>
               </thead>
+
               <tbody class="text-center">
-              <tr *ngFor="let discount of discounts; let index = index">
-                <td>
-                  <nb-checkbox
-                    (checkedChange)="onCheckDiscount($event, index)"
-                    [checked]="discount.checked">
-                  </nb-checkbox>
-                </td>
-                <td>{{ discount.discount_name }}</td>
-                <td>{{ (discount.discount_type === "true" ? 'other.menu_admission.master_discount.percentage' : 'other.menu_admission.master_discount.nominal')  | translate }}</td>
-                <td>{{ discount.discount_type === "false" ? 'IDR ' : null }}{{ discount.discount_value }}{{ discount.discount_type === "true" ? ' %' : null }}</td>
+              <ng-container *ngIf="feeRelations">
+                <tr *ngFor="let feeRelation of feeRelations; let feeIndex = index">
+                  <td>{{ feeRelation.fee_name }}</td>
+                  <td>Rp.{{ feeRelation.fee_amount | number }}</td>
+                  <td>Rp.{{ feeRelation.payment | number }}</td>
+                  <td>Rp.{{ feeRelation.remaining | number }}</td>
+                  <td>{{ feeRelation.due_date | date : 'dd LLLL yyyy' }}</td>
+                  <td>
+                    <ng-container *ngIf="feeRelation.discounts.length === 0">
+                      <button nbButton
+                              (click)="onAddDiscount(feeIndex, false)"
+                              status="success"
+                              size="small">
+                        ADD DISCOUNT
+                      </button>
+                    </ng-container>
+                    <ng-container *ngIf="feeRelation.discounts.length > 0">
+                      <button nbButton
+                              (click)="onAddDiscount(feeIndex, true, feeRelation.discounts)"
+                              status="success"
+                              size="small">
+                        EDIT DISCOUNT
+                      </button>
+                    </ng-container>
+                  </td>
+                </tr>
+              </ng-container>
+
+              <tr *ngIf="!feeRelations">
+                <td class="font-weight-bold" colspan="6">{{ 'No Data' | translate }}</td>
               </tr>
               </tbody>
+
+              <tfoot *ngIf="feeRelations" class="text-center">
+              <tr>
+                <td colspan="6">
+                  <div class="row">
+                    <div class="col-md-3">{{ 'Total Remaining' | translate }}</div>
+                    <div class="col-md-1">:</div>
+                    <div class="col-md-2">Rp.{{ totalRemaining | number }}</div>
+                  </div>
+                </td>
+              </tr>
+              </tfoot>
             </table>
           </div>
         </div>
@@ -266,11 +297,65 @@
             status="warning">{{ 'main.cancel' | translate }}
     </button>
     <button (click)="addDiscount()"
-            [disabled]="(selectedDiscounts.length < 1 && !this.editing) || this.loading.submit "
+            [disabled]="this.loading.submit"
             nbButton
             [nbSpinner]="this.loading.submit"
             nbSpinnerSize="small"
             status="success">{{ 'main.submit' | translate }}
     </button>
   </div>
+</ng-template>
+
+<ng-template #modalTableAddDiscount let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h5
+      class="modal-title">{{ 'SELECT_DISCOUNT' | translate }}</h5>
+    <button (click)="d('dismiss')" aria-label="Close" class="close" type="button">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+  <ng-container>
+    <div class="modal-body">
+      <div class="row">
+        <div class="col-md-12">
+          <table class="table table-bordered">
+            <thead class="thead-dark text-center">
+            <tr>
+              <th></th>
+              <th>{{ 'other.menu_admission.master_discount.discount_name' | translate }}</th>
+              <th>{{ 'other.menu_admission.master_discount.discount_type' | translate }}</th>
+              <th>{{ 'other.menu_admission.master_discount.discount_value' | translate }}</th>
+            </tr>
+            </thead>
+            <tbody class="text-center">
+            <tr *ngFor="let discount of discounts; let index = index">
+              <td>
+                <nb-checkbox
+                  (checkedChange)="onCheckDiscount($event, index)"
+                  [checked]="discount.checked">
+                </nb-checkbox>
+              </td>
+              <td>{{ discount.discount_name }}</td>
+              <td>{{ (discount.discount_type === "true" ? 'other.menu_admission.master_discount.percentage' : 'other.menu_admission.master_discount.nominal')  | translate }}</td>
+              <td>{{ discount.discount_type === "false" ? 'IDR ' : null }}{{ discount.discount_value }}{{ discount.discount_type === "true" ? ' %' : null }}</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer d-flex justify-content-between">
+      <button (click)="c('close')"
+              nbButton
+              status="warning">{{ 'main.cancel' | translate }}
+      </button>
+      <button (click)="onAddDiscountToFee(activeFeeIndex); c('close')"
+              [disabled]="(tempDiscountOrder.length < 1 && !this.editing) || this.loading.submit "
+              nbButton
+              [nbSpinner]="this.loading.submit"
+              nbSpinnerSize="small"
+              status="success">{{ 'main.save' | translate }}
+      </button>
+    </div>
+  </ng-container>
 </ng-template>

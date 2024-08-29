@@ -115,6 +115,10 @@ export class AdmissionService {
     return this.apiService.put(this.service, `/v1/candidates/discounts`, body);
   }
 
+  candidateFeeDiscountCreate(body: any): Observable<ApiModel<any>> {
+    return this.apiService.put(this.service, `/v1/candidates/fee-discounts`, body);
+  }
+
   candidateMe(): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, '/v1/candidates/me');
   }
@@ -189,8 +193,8 @@ export class AdmissionService {
     return this.apiService.put(this.service, `/v1/candidates/${candidateId}/payments/registration`, data);
   }
 
-  candidateFeeRelation(candidateId: number): Observable<ApiModel<any>> {
-    return this.apiService.get(this.service, `/v1/candidates/${candidateId}/payments/fee-relation`);
+  candidateFeeRelation(candidateId: number, discount = null): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, `/v1/candidates/${candidateId}/payments/fee-relation`, discount);
   }
 
   candidateFinalPayment(candidateId: number): Observable<ApiModel<any>> {
