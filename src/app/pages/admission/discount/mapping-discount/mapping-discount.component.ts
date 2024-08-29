@@ -299,8 +299,6 @@ export class MappingDiscountComponent implements OnInit {
         this.discounts = response.data;
         if (edit === true) {
           feeSelectedDiscount.forEach((i) => {
-            console.log(i);
-            console.log(this.discounts);
             const index = this.discounts.findIndex((j) => +i === +j.discount_id);
             this.discounts[index].checked = index !== -1;
             if (this.discounts[index].checked === true) {
