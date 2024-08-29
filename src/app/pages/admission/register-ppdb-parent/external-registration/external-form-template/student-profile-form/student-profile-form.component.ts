@@ -374,7 +374,7 @@ export class StudentProfileFormComponent implements OnInit {
     this.subscription.submit =
       this
         .admissionService
-        .candidateExternalCreate(this.registrationForm.value)
+        .candidateExternalParentCreate(this.registrationForm.value)
         .subscribe(res => {
           if (res.status) {
             this.toastr.success('Successfully Add New External Candidate!', 'Success');

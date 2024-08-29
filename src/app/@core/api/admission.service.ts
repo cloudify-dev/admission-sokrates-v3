@@ -119,6 +119,10 @@ export class AdmissionService {
     return this.apiService.get(this.service, '/v1/candidates/me');
   }
 
+  parentCandidateMe(): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, '/v1/candidates/parent/me');
+  }
+
   getCandidateChildren(data: any): Observable<ApiModel<any>> {
     return this.apiService.post(this.service, '/v1/candidates/check-children', data);
   }
@@ -129,6 +133,10 @@ export class AdmissionService {
 
   candidateExternalCreate(data: AdmissionCandidateModel): Observable<ApiModel<any>> {
     return this.apiService.put(this.service, '/v1/candidates/registration/external', data);
+  }
+  
+  candidateExternalParentCreate(data: AdmissionCandidateModel): Observable<ApiModel<any>> {
+    return this.apiService.put(this.service, '/v1/candidates/registration/external/parent', data);
   }
 
   candidateExternalRegisterPpdbCreate(data: any): Observable<ApiModel<any>> {
