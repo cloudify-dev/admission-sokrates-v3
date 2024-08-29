@@ -17,6 +17,7 @@ import { code } from '../../../../@core/data/code';
 import { ConfigService } from '../../../../@core/utils/config.service';
 import { AuthService } from '../../../../@core/api/auth.service';
 import { timer } from 'rxjs';
+import { FormArray } from '@angular/forms';
 
 
 @Component({
@@ -90,6 +91,9 @@ export class YearLevelFilteredComponent implements OnInit, OnChanges {
   @Input()
   setTimer = 0;
 
+  @Input()
+  yearLevels: FormArray = new FormArray([]);
+
   @Output()
   yearLevelChanged = new EventEmitter();
 
@@ -147,12 +151,21 @@ export class YearLevelFilteredComponent implements OnInit, OnChanges {
     })
       .subscribe(async res => {
         if (res.status) {
-
-          this.items = res.data;
-
           // bypass ini digunakan pada saat mengisi formulir add external candidate dari register ppdb
           if (!this.bypassUserAccess) {
             this.items = await this.authService.filterItemsByUserAccess(res.data);
+          }
+
+          if (this.yearLevels) {
+            this.items = [];
+            const closedYearLevels = this.yearLevels.controls.filter(yl => yl.value.year_level_is_closed);
+
+            const closedYearLevelIds = closedYearLevels.map(cyl => +cyl.value.year_level_id);
+            res.data.forEach(item => {
+              if (closedYearLevelIds.indexOf(+item.year_level_id) === -1) {
+                this.items.push(item);
+              }
+            });
           }
 
           if (this.withUnallocated) {
@@ -162,9 +175,9 @@ export class YearLevelFilteredComponent implements OnInit, OnChanges {
             });
           }
 
-          if (!this.yearLevelId) {
-            this.onCheckLocalStorage();
-          } else {
+          // if (!this.yearLevelId) {
+          //   this.onCheckLocalStorage();
+          // } else {
             let yearLevel = null;
             if (this.groupByPathway) {
               yearLevel = this.items
@@ -175,7 +188,7 @@ export class YearLevelFilteredComponent implements OnInit, OnChanges {
             if (yearLevel) {
               this.selectedItem = yearLevel;
             }
-          }
+          // }
         } else {
           this.toastr.danger(res.message, code.error.error);
         }

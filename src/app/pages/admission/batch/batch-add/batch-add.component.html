@@ -290,6 +290,9 @@
                         <th style="width: 30%">
                           {{ 'other.menu_admission.batch.add.year_level_name' | translate }}
                         </th>
+                        <th style="width: 30%">
+                          {{ 'other.menu_admission.batch.add.year_level_not_open' | translate }}
+                        </th>
                         <th>
                           {{ 'other.menu_admission.batch.add.registration_max_quota' | translate }}
                           <span class="text-danger">*</span>
@@ -311,12 +314,19 @@
                               {{ onGetYearLevels().at(yearLevelIndex).get('year_level_name').value }}
                             </td>
                             <td class="text-center align-middle">
+                              <nb-toggle formControlName="year_level_is_closed">
+                                {{ onGetYearLevels().at(yearLevelIndex).get('year_level_is_closed').value ? 'Yes' : 'No' }}
+                              </nb-toggle>
+                            </td>
+                            <td class="text-center align-middle">
                               <div>
                                 <input
                                   nbInput
                                   fullWidth
                                   type="number"
                                   formControlName="registration_max"
+                                  [attr.disabled]="onGetYearLevels().at(yearLevelIndex).get('year_level_is_closed').value ? 'disabled' : null"
+                                  [readOnly]="onGetYearLevels().at(yearLevelIndex).get('year_level_is_closed').value"
                                   placeholder="Input {{
                                     'other.menu_admission.batch.add.registration_max_quota' | translate
                                   }}"
@@ -332,7 +342,8 @@
                                 <ng-container
                                   *ngIf="
                                     onGetYearLevels().at(yearLevelIndex).get('registration_max').touched &&
-                                    !onGetYearLevels().at(yearLevelIndex).get('registration_max').value
+                                    (!onGetYearLevels().at(yearLevelIndex).get('registration_max').value && onGetYearLevels().at(yearLevelIndex).get('registration_max').value !== 0) &&
+                                    !onGetYearLevels().at(yearLevelIndex).get('year_level_is_closed').value
                                   "
                                 >
                                   <small class="form-text text-danger">
@@ -365,6 +376,8 @@
                                     fullWidth
                                     type="number"
                                     formControlName="accepted_max"
+                                    [attr.disabled]="onGetYearLevels().at(yearLevelIndex).get('year_level_is_closed').value ? 'disabled' : null"
+                                    [readOnly]="onGetYearLevels().at(yearLevelIndex).get('year_level_is_closed').value"
                                     placeholder="Input {{
                                       'other.menu_admission.batch.add.accepted_max_quota' | translate
                                     }}"
@@ -396,7 +409,8 @@
                                       onGetYearLevels().at(yearLevelIndex).get('accepted_max').touched &&
                                       (!onGetYearLevels().at(yearLevelIndex).get('accepted_max').value ||
                                         onGetYearLevels().at(yearLevelIndex).get('accepted_max').value >
-                                          onGetYearLevels().at(yearLevelIndex).get('registration_max').value)
+                                          onGetYearLevels().at(yearLevelIndex).get('registration_max').value) &&
+                                          !onGetYearLevels().at(yearLevelIndex).get('year_level_is_closed').value
                                     "
                                   >
                                     <small class="form-text text-danger">
@@ -850,6 +864,7 @@
                             <skr-select-year-level-filtered
                               (yearLevelChanged)="onChangeFinalPaymentYearLevel(index,$event)"
                               [schoolLevelId]="batchForm.controls['school_level_id'].value"
+                              [yearLevels]="onGetYearLevels()"
                               [schoolLocationId]="batchForm.controls['school_location_id'].value">
                             </skr-select-year-level-filtered>
                           </td>
