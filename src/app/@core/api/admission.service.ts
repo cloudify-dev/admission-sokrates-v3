@@ -32,7 +32,7 @@ export class AdmissionService {
     private configService: ConfigService,
     private apiService: ApiService,
     private localStorageService: LocalStorageService,
-  ) {}
+  ) { }
 
   /**
    * BATCH [START]
@@ -134,7 +134,7 @@ export class AdmissionService {
   candidateExternalCreate(data: AdmissionCandidateModel): Observable<ApiModel<any>> {
     return this.apiService.put(this.service, '/v1/candidates/registration/external', data);
   }
-  
+
   candidateExternalParentCreate(data: AdmissionCandidateModel): Observable<ApiModel<any>> {
     return this.apiService.put(this.service, '/v1/candidates/registration/external/parent', data);
   }
