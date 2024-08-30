@@ -57,7 +57,7 @@ export class AdmissionService {
   }
 
   batchFiltered(params: any): Observable<ApiModel<AdmissionBatchModel[]>> {
-    return this.apiService.get(this.service, '/v1/batches/filtered', params);
+    return this.apiService.post(this.service, '/v1/batches/filtered', params);
   }
 
   batchAuthlessFiltered(params: any): Observable<ApiModel<AdmissionBatchModel[]>> {

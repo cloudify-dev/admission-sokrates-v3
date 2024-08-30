@@ -63,6 +63,9 @@ export class SelectBatchComponent implements OnInit, OnChanges {
   @Input()
   setTimer = 0;
 
+  @Input()
+  filterStartEndDatetime = false;
+
   @Output()
   batchChanged = new EventEmitter();
 
@@ -78,7 +81,7 @@ export class SelectBatchComponent implements OnInit, OnChanges {
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.setTimer = +this.setTimer * 1000;
@@ -105,6 +108,7 @@ export class SelectBatchComponent implements OnInit, OnChanges {
         school_location_id: this.schoolLocationId,
         status: this.status,
         step_name: this.stepName,
+        filter_start_end_datetime: this.filterStartEndDatetime,
       })
       .subscribe(
         (res) => {
