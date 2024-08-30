@@ -44,9 +44,10 @@ export class MappingDiscountComponent implements OnInit {
 
   loading = {
     candidateList: false,
-    discountList: false,
+    discountList: [],
     submit: false,
     relation: false,
+    save_discount: [],
   };
 
   subscriber = {
@@ -85,6 +86,9 @@ export class MappingDiscountComponent implements OnInit {
   editing = false;
 
   discountCandidate = null;
+
+  summary = false;
+  activeFeeRelation = null;
 
   tempDiscountOrder = [];
   activeFeeIndex = null;
@@ -211,10 +215,13 @@ export class MappingDiscountComponent implements OnInit {
   }
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
+    if (!this.paramForm.controls['academic_year'].value) {
+      return;
+    }
 
     if (reset) {
       // reset Page
-      pageInfo = this.pageParam.resetPage(this.table.pageSize);
+      pageInfo = this.pageParam.resetPage(20);
       this.rows = [];
       this.cache = [];
     }
@@ -265,7 +272,6 @@ export class MappingDiscountComponent implements OnInit {
         this.ref.detectChanges();
       }, error => {
         this.loading.candidateList = false;
-
         // detect changes
         this.ref.detectChanges();
       });
@@ -283,8 +289,12 @@ export class MappingDiscountComponent implements OnInit {
     this.router.navigate([`./information/${row.candidate_id}/profile`], { relativeTo: this.route });
   }
 
-  onAddDiscount(feeIndex, edit = false, feeSelectedDiscount = null) {
-    this.loading.discountList = true;
+  onAddDiscount(feeIndex, feeRelation, edit = false, feeSelectedDiscount = null) {
+    this.loading.discountList[feeIndex] = true;
+    this.summary = false;
+    this.tempDiscountOrder = [];
+
+    this.activeFeeRelation = feeRelation;
 
     this.editing = edit;
     this.activeFeeIndex = feeIndex;
@@ -302,18 +312,19 @@ export class MappingDiscountComponent implements OnInit {
             const index = this.discounts.findIndex((j) => +i === +j.discount_id);
             this.discounts[index].checked = index !== -1;
             if (this.discounts[index].checked === true) {
+              this.discounts[index].order = this.tempDiscountOrder.length;
               this.tempDiscountOrder.push(this.discounts[index]);
             }
           });
         }
         this.modalRef = this.modal.open(this.modalTableAddDiscount, {
           ariaLabelledBy: 'modal-basic-title',
-          size: 'md',
+          size: 'lg',
           centered: true,
         });
         this.ref.detectChanges();
       }
-      this.loading.discountList = false;
+      this.loading.discountList[feeIndex] = false;
       this.ref.detectChanges();
     }, error => {
       this.error.list = error.message;
@@ -325,8 +336,10 @@ export class MappingDiscountComponent implements OnInit {
   onCheckDiscount(item, index: number): void {
     this.discounts[index].checked = item;
     if (item === true) {
+      this.discounts[index].order = this.tempDiscountOrder.length;
       this.tempDiscountOrder.push(this.discounts[index]);
     } else {
+      this.discounts[index].order = null;
       const tempDiscountIndex = this.tempDiscountOrder.indexOf(this.discounts[index]);
       this.tempDiscountOrder.splice(tempDiscountIndex, 1);
     }
@@ -337,7 +350,21 @@ export class MappingDiscountComponent implements OnInit {
     this.modal.dismissAll();
   }
 
+  onOpenSummary() {
+    this.activeFeeRelation.after_discount = this.activeFeeRelation.fee_amount;
+
+    this.tempDiscountOrder.forEach(discount => {
+      if (discount.discount_type === false) {
+        this.activeFeeRelation.after_discount = this.activeFeeRelation.after_discount - discount.discount_value;
+      } else {
+        this.activeFeeRelation.after_discount = this.activeFeeRelation.after_discount * (1 - discount.discount_value / 100);
+      }
+    });
+    this.summary = true;
+  }
+
   onAddDiscountToFee(feeIndex) {
+    this.loading.save_discount[feeIndex] = true;
     this.subscriber.discount_list = this.admissionService.candidateFeeDiscountCreate(
       {
         candidate_id: this.candidateId,
@@ -349,52 +376,25 @@ export class MappingDiscountComponent implements OnInit {
         this.tempDiscountOrder = [];
         this.toastr.success(code.success.data_saved, code.success.success);
         this.close();
-        this.getCandidateFeeRelation(this.discountCandidate);
-        // this.setPage(null, true);
-        this.ref.detectChanges();
+        this.getCandidateFeeRelation(this.discountCandidate, true);
       }
-      this.loading.submit = false;
+      this.loading.save_discount[feeIndex] = false;
       this.ref.detectChanges();
     }, error => {
-      this.loading.submit = false;
+      this.loading.save_discount[feeIndex] = false;
       this.error.list = error.message;
       this.toastr.danger(error.message, code.error.error);
       this.ref.detectChanges();
     });
   }
 
-  addDiscount() {
-    this.loading.submit = true;
-    // console.log({
-    //   candidate_id: this.candidateId,
-    //   discounts: this.selectedDiscounts,
-    // });
-    // this.subscriber.discount_list = this.admissionService.candidateDiscountCreate(
-    //   {
-    //     candidate_id: this.candidateId,
-    //     discounts: this.selectedDiscounts,
-    //   },
-    // ).subscribe(response => {
-    //   if (response.status) {
-    //     this.candidateId = null;
-    //     this.selectedDiscounts = [];
-    //     this.allDiscountChecked = false;
-    //     this.toastr.success(code.success.data_saved, code.success.success);
-    //     this.close();
-    //     this.setPage(null, true);
-    //     this.ref.detectChanges();
-    //   }
-      this.loading.submit = false;
-    //   this.ref.detectChanges();
-    // }, error => {
-    //   this.loading.submit = false;
-    //   this.error.list = error.message;
-    //   this.toastr.danger(error.message, code.error.error);
-    //   this.ref.detectChanges();
-    // });
+  clearDiscount() {
+    this.summary = false;
   }
 
-  getCandidateFeeRelation(row): void {
+  getCandidateFeeRelation(row, edit = false): void {
+    this.editing = edit;
+    this.summary = false;
     if (this.subscriber.relation) {
       this.subscriber.relation.unsubscribe();
     }
