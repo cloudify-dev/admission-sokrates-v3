@@ -39,12 +39,12 @@ build-branch:
       - dist
     untracked: false
     expire_in: 1 hour
-  cache:
-    key: "${CI_COMMIT_REF_SLUG}"
-    paths:
-      - node_modules/
-      - $HOME/.npm/
-      - $HOME/.cache/
+  # cache:
+  #   key: "${CI_COMMIT_REF_SLUG}"
+  #   paths:
+  #     - node_modules/
+  #     - $HOME/.npm/
+  #     - $HOME/.cache/
   except:
     - pre-production
     - production
