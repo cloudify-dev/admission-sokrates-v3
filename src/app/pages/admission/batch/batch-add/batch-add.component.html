@@ -949,7 +949,7 @@
               </button>
               <button
                 (confirm)="onSubmit()"
-                [disabled]="batchForm.invalid || batchQuotaForm.invalid || !validation.date"
+                [disabled]="batchForm.invalid || batchQuotaForm.invalid || !validation.date || loading.save"
                 [nbSpinner]="loading.save"
                 [swal]="{
                   title: 'main.confirmation' | translate,
