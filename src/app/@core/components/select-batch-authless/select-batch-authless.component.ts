@@ -66,6 +66,9 @@ export class SelectBatchAuthlessComponent implements OnInit, OnChanges {
   @Input()
   tenantUuid = null;
 
+  @Input()
+  filterStartEndDatetime = false;
+
   @Output()
   batchChanged = new EventEmitter();
 
@@ -81,7 +84,7 @@ export class SelectBatchAuthlessComponent implements OnInit, OnChanges {
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.setTimer = +this.setTimer * 1000;
@@ -106,6 +109,7 @@ export class SelectBatchAuthlessComponent implements OnInit, OnChanges {
         tenant_uuid: this.tenantUuid,
         school_level_id: this.schoolLevelId,
         school_location_id: this.schoolLocationId,
+        filter_start_end_datetime: this.filterStartEndDatetime,
       })
       .subscribe(
         (res) => {
