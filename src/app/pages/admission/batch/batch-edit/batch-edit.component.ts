@@ -945,7 +945,7 @@ export class BatchEditComponent implements OnInit {
         let index = 0;
         for (const yearLevelForm of this.onGetYearLevels().value) {
           if (
-            (!this.onGetYearLevels().at(index).get('registration_max').disabled || !this.onGetYearLevels().at(index).get('accepted_max').disabled) &&
+            (!this.onGetYearLevels().at(index).get('year_level_is_closed').value) &&
             this.onGetYearLevels().at(index).get('accepted_max').value === null ||
             this.onGetYearLevels().at(index).get('accepted_max').value < 0 ||
             this.onGetYearLevels().at(index).get('accepted_max').value >
