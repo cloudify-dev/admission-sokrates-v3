@@ -7,7 +7,7 @@ import {PagedData, PageInfo, PageParam} from '../../../../@core/data/page';
 import {SortDirection, SortType} from '@swimlane/ngx-datatable';
 import {Observable, Subscription} from 'rxjs';
 import {ActivatedRoute, Router} from '@angular/router';
-import {map} from 'rxjs/operators';
+import {debounceTime, map} from 'rxjs/operators';
 import {
   PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_ADD,
   PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_EDIT, PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_EXPORT_EXCEL,
@@ -90,6 +90,7 @@ export class TestScheduleMenuListComponent implements OnInit {
   subscription = {
     tenant_products: null,
     me: null,
+    search: null,
   };
 
   tenantProducts = null;
@@ -108,6 +109,7 @@ export class TestScheduleMenuListComponent implements OnInit {
 
   ngOnInit(): void {
     this.initParamForm();
+    this.filter();
     this.me();
   }
 
@@ -128,6 +130,20 @@ export class TestScheduleMenuListComponent implements OnInit {
             this.toastr.danger(res.message, code.error.error);
           }
           this.ref.detectChanges();
+        });
+  }
+
+  filter(): void {
+    if (this.subscription.search) {
+      this.subscription.search.unsubscribe();
+    }
+    this.subscription.search =
+      this
+        .search
+        .valueChanges
+        .pipe(debounceTime(1000))
+        .subscribe(res => {
+          this.setPage(null, true);
         });
   }
 
@@ -196,6 +212,7 @@ export class TestScheduleMenuListComponent implements OnInit {
       academic_year: this.paramForm.controls['academic_year'].value,
       school_level_id: this.paramForm.controls['school_level_id'].value,
       school_location_id: this.paramForm.controls['school_location_id'].value,
+      batch_id: this.paramForm.controls['batch_id'].value,
     })
       .pipe(
         map(i => {
