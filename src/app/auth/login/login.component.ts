@@ -516,7 +516,7 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     try {
       setTimeout(() => {
-        this.getFilteredYearLevels(data);
+        this.getFilteredYearLevels(data, index);
       }, 100);
     } catch (error) {
       console.error(error);
@@ -524,12 +524,12 @@ export class LoginComponent implements OnInit, OnDestroy {
     }
   }
 
-  getFilteredYearLevels(data: any) {
+  getFilteredYearLevels(data: any, index: number) {
     this.admissionService.getFilteredYearLevelsAuthless(data)
       .subscribe(
         async (res) => {
           if (res.status) {
-            this.yearLevels = res.data;
+            this.yearLevels[index] = res.data;
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
@@ -917,15 +917,42 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   onYearLevelChange(index: number, event: any) {
     const studentForm = this.onGetStudent().at(index) as FormGroup;
-    if (studentForm) {
+    if (typeof event === 'undefined') {
       if (!studentForm.contains('selected_year_level_id')) {
         studentForm.addControl('selected_year_level_id', new FormControl(null));
       }
-      studentForm.get('selected_year_level_id').setValue(event.year_level_id);
+      studentForm.get('selected_year_level_id').setValue(null);
+      studentForm.get('selected_year_level_id').disable();
 
+      this.onGetStudent()
+        .at(index)
+          .get('enroll_year_level_id')
+          .setValue(null);
+      this.onGetStudent()
+        .at(index)
+          .get('enroll_year_level_id').disable();
       this.ref.detectChanges();
     } else {
-      console.error('Form siswa tidak ditemukan pada indeks:', index);
+      if (studentForm) {
+        if (!studentForm.contains('selected_year_level_id')) {
+          studentForm.addControl('selected_year_level_id', new FormControl(null));
+        }
+        studentForm.get('selected_year_level_id').enable();
+        studentForm.get('selected_year_level_id').setValue(event.year_level_id);
+
+        this.onGetStudent()
+        .at(index)
+          .get('enroll_year_level_id').enable();
+
+        this.onGetStudent()
+        .at(index)
+          .get('enroll_year_level_id')
+          .setValue(event.year_level_id);
+
+        this.ref.detectChanges();
+      } else {
+        console.error('Form siswa tidak ditemukan pada indeks:', index);
+      }
     }
   }
 }

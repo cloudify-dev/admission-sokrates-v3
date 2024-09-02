@@ -69,6 +69,9 @@ export class SelectBatchAuthlessComponent implements OnInit, OnChanges {
   @Input()
   filterStartEndDatetime = false;
 
+  @Input()
+  yearLevelId = null;
+
   @Output()
   batchChanged = new EventEmitter();
 
@@ -110,6 +113,7 @@ export class SelectBatchAuthlessComponent implements OnInit, OnChanges {
         school_level_id: this.schoolLevelId,
         school_location_id: this.schoolLocationId,
         filter_start_end_datetime: this.filterStartEndDatetime,
+        year_level_id: this.yearLevelId,
       })
       .subscribe(
         (res) => {
@@ -174,7 +178,8 @@ export class SelectBatchAuthlessComponent implements OnInit, OnChanges {
       changes.schoolLocationId ||
       changes.status ||
       changes.stepName ||
-      changes.filterBatchId
+      changes.filterBatchId ||
+      changes.yearLevelId
     ) {
       this.getBatches();
     }
