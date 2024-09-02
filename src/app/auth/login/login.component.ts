@@ -763,7 +763,7 @@ export class LoginComponent implements OnInit, OnDestroy {
       enroll_year_level_id: new FormControl(null, Validators.required),
       enable_year_level_batch_quota: new FormControl(false),
       candidate_name: new FormControl(null, Validators.required),
-      timer: new FormControl(0),
+      timer: new FormControl(100),
     });
   }
 
