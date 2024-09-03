@@ -136,6 +136,7 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
         enroll_school_location_id: this.candidateProfile
           ? this.candidateProfile.candidate.enroll_school_location_id
           : null,
+        enroll_year_level_id: this.candidateProfile ? this.candidateProfile.candidate.enroll_year_level_id : null,
       });
   }
 
