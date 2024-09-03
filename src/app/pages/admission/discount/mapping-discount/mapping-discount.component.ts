@@ -16,6 +16,8 @@ import { SortDirection, SortType } from '@swimlane/ngx-datatable';
 import { FinanceService } from '../../../../@core/api/finance.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import swal from 'sweetalert2';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'skr-mapping-discount',
@@ -99,6 +101,7 @@ export class MappingDiscountComponent implements OnInit {
     public authService: AuthService,
     public admissionService: AdmissionService,
     public financeService: FinanceService,
+    private translate: TranslateService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private modal: NgbModal,
@@ -291,10 +294,10 @@ export class MappingDiscountComponent implements OnInit {
 
   onAddDiscount(feeIndex, feeRelation, edit = false, feeSelectedDiscount = null) {
     this.loading.discountList[feeIndex] = true;
-    this.summary = false;
     this.tempDiscountOrder = [];
 
     this.activeFeeRelation = feeRelation;
+    this.activeFeeRelation.after_discount = feeRelation.fee_amount;
 
     this.editing = edit;
     this.activeFeeIndex = feeIndex;
@@ -309,14 +312,16 @@ export class MappingDiscountComponent implements OnInit {
         this.discounts = response.data;
         if (edit === true) {
           feeSelectedDiscount.forEach((i) => {
-            const index = this.discounts.findIndex((j) => +i === +j.discount_id);
+            const index = this.discounts.findIndex((j) => +i.discount_id === +j.discount_id);
             this.discounts[index].checked = index !== -1;
             if (this.discounts[index].checked === true) {
               this.discounts[index].order = this.tempDiscountOrder.length;
               this.tempDiscountOrder.push(this.discounts[index]);
             }
           });
+          this.calculateDiscount();
         }
+
         this.modalRef = this.modal.open(this.modalTableAddDiscount, {
           ariaLabelledBy: 'modal-basic-title',
           size: 'lg',
@@ -343,6 +348,15 @@ export class MappingDiscountComponent implements OnInit {
       const tempDiscountIndex = this.tempDiscountOrder.indexOf(this.discounts[index]);
       this.tempDiscountOrder.splice(tempDiscountIndex, 1);
     }
+
+    let counter = 0;
+    this.tempDiscountOrder.forEach((discount) => {
+      if (discount !== null) {
+        discount.order = counter++;
+      }
+    });
+
+    this.calculateDiscount();
   }
 
 
@@ -350,7 +364,7 @@ export class MappingDiscountComponent implements OnInit {
     this.modal.dismissAll();
   }
 
-  onOpenSummary() {
+  calculateDiscount() {
     this.activeFeeRelation.after_discount = this.activeFeeRelation.fee_amount;
 
     this.tempDiscountOrder.forEach(discount => {
@@ -360,41 +374,52 @@ export class MappingDiscountComponent implements OnInit {
         this.activeFeeRelation.after_discount = this.activeFeeRelation.after_discount * (1 - discount.discount_value / 100);
       }
     });
-    this.summary = true;
   }
 
   onAddDiscountToFee(feeIndex) {
-    this.loading.save_discount[feeIndex] = true;
-    this.subscriber.discount_list = this.admissionService.candidateFeeDiscountCreate(
-      {
-        candidate_id: this.candidateId,
-        fee_relation_id: this.feeRelations[feeIndex].fee_relation_id,
-        discounts: this.tempDiscountOrder,
-      },
-    ).subscribe(response => {
-      if (response.status) {
-        this.tempDiscountOrder = [];
-        this.toastr.success(code.success.data_saved, code.success.success);
-        this.close();
-        this.getCandidateFeeRelation(this.discountCandidate, true);
-      }
-      this.loading.save_discount[feeIndex] = false;
-      this.ref.detectChanges();
-    }, error => {
-      this.loading.save_discount[feeIndex] = false;
-      this.error.list = error.message;
-      this.toastr.danger(error.message, code.error.error);
-      this.ref.detectChanges();
-    });
-  }
-
-  clearDiscount() {
-    this.summary = false;
+      this.translate.get([
+        'other.menu_admission.mapping_discount.discount',
+        'other.menu_admission.mapping_discount.confirm_save_discount_text',
+      ]).subscribe(translations => {
+        swal.fire({
+          icon: 'warning',
+          title: translations['other.menu_admission.mapping_discount.discount'],
+          text: translations['other.menu_admission.mapping_discount.confirm_save_discount_text'],
+          showCancelButton: true,
+          confirmButtonText: 'Yes',
+          allowOutsideClick: false,
+        }).then(async (result) => {
+          if (result.isConfirmed) {
+            this.modalRef.close('modalTableAddDiscount');
+            this.loading.save_discount[feeIndex] = true;
+            this.subscriber.discount_list = this.admissionService.candidateFeeDiscountCreate(
+              {
+                candidate_id: this.candidateId,
+                fee_relation_id: this.feeRelations[feeIndex].fee_relation_id,
+                discounts: this.tempDiscountOrder,
+              },
+            ).subscribe(response => {
+              if (response.status) {
+                this.tempDiscountOrder = [];
+                this.toastr.success(code.success.data_saved, code.success.success);
+                this.close();
+                this.getCandidateFeeRelation(this.discountCandidate, true);
+              }
+              this.loading.save_discount[feeIndex] = false;
+              this.ref.detectChanges();
+            }, error => {
+              this.loading.save_discount[feeIndex] = false;
+              this.error.list = error.message;
+              this.toastr.danger(error.message, code.error.error);
+              this.ref.detectChanges();
+            });
+          }
+        });
+      });
   }
 
   getCandidateFeeRelation(row, edit = false): void {
     this.editing = edit;
-    this.summary = false;
     if (this.subscriber.relation) {
       this.subscriber.relation.unsubscribe();
     }
@@ -405,7 +430,7 @@ export class MappingDiscountComponent implements OnInit {
     this.subscriber.relation =
       this
         .admissionService
-        .candidateFeeRelation(this.candidateId, {discount: true})
+        .candidateFeeRelation(this.candidateId, { discount: true })
         .subscribe(res => {
           if (res.status) {
             this.feeRelations = res.data?.fees || [];

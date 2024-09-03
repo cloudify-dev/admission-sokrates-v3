@@ -3322,6 +3322,15 @@
           "discount_value_max": "Discount Value Maximum Value is 100%",
           "discount_value_pattern": "Discount Value must be number(s)"
         }
+      },
+      "mapping_discount": {
+        "select_discount": "Select Discount",
+        "amount_after_discount": "Amount After Discount",
+        "amount_before_discount": "Amount Before Discount",
+        "add_discount": "Add Discount",
+        "edit_discount": "Edit Discount",
+        "discount": "Discount",
+        "confirm_save_discount_text": "Are you sure you want to save these discounts for the candidate?"
       }
     },
     "introduce_sokrates_next": {
