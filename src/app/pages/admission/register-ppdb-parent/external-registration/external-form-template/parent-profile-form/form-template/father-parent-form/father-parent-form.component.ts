@@ -11,6 +11,7 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { NbToastrService } from '@nebular/theme';
 import * as moment from 'moment';
 import { GeneralService } from '../../../../../../../../@core/api/general.service';
+import { Router, ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'skr-father-parent-form',
@@ -65,9 +66,8 @@ export class FatherParentFormComponent implements OnInit {
   subscriber = null;
 
   constructor(
-    private generalService: GeneralService,
-    private toastr: NbToastrService,
-    private ref: ChangeDetectorRef,
+    private router: Router,
+    private route: ActivatedRoute,
   ) { }
 
   ngOnInit(): void {
@@ -239,5 +239,9 @@ export class FatherParentFormComponent implements OnInit {
 
   onClickPrev(): void {
     this.onPrev.emit(null);
+  }
+
+  onCancel(): void {
+    this.router.navigate(['/pages/admission/registration/ppdb/parent'], { relativeTo: this.route });
   }
 }
