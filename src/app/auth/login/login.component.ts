@@ -651,7 +651,7 @@ export class LoginComponent implements OnInit, OnDestroy {
       // enroll_school_location_id: new FormControl(null, Validators.required),
       // batch_id: new FormControl({ value: null, disabled: true }, Validators.required),
       total_child: new FormControl(null, [Validators.required, Validators.max(5), Validators.min(1)]),
-      captcha: new FormControl(null, [Validators.required]),
+      captcha: new FormControl(null),
     });
   }
 
@@ -832,8 +832,7 @@ export class LoginComponent implements OnInit, OnDestroy {
             swal
               .fire({
                 title: 'Success',
-                html:
-                htmlContent,
+                html: htmlContent,
                 icon: 'success',
                 confirmButtonColor: '#3085d6',
                 allowOutsideClick: false,

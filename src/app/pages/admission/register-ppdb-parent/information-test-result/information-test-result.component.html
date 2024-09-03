@@ -6,9 +6,7 @@
       {{ stepDetail.step_name }} Notes
     </div>
 
-    <div style="text-align: center">
-      {{ stepDetail.step_notes }}
-    </div>
+    <div style="text-align: center" [innerHTML]="decodeHtmlEntities(stepDetail.step_notes)"></div>
   </div>
 </ng-container>
 
@@ -93,6 +91,7 @@
                   [schoolLocationId]="form.controls['school_location_id'].value"
                   [isUsedForRead]="true"
                   [status]="candidate?.candidate?.participant_category"
+                  [filterStartEndDatetime]="true"
                 >
                 </skr-select-batch>
               </div>

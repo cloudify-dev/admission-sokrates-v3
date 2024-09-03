@@ -417,12 +417,10 @@
                                 Email is invalid!
                               </small>
                             </ng-container>
-                            <ng-container *ngIf="emailExists" >
-                              <small *ngIf="emailExists" class="form-text text-danger">
-                                Email is already taken!
-                              </small>
+                            <ng-container *ngIf="emailExists">
+                              <small *ngIf="emailExists" class="form-text text-danger"> Email is already taken! </small>
                             </ng-container>
-<!-- ... existing code ... -->
+                            <!-- ... existing code ... -->
                           </div>
 
                           <div class="col-12 form-control-group mt-2">
@@ -558,70 +556,6 @@
                                 class="form-text text-danger"
                               >
                                 You can only input up to 5 total candidates!
-                              </small>
-                            </ng-container>
-                          </div>
-
-                          <div class="col-12 mt-2">
-                            <nb-card
-                              [nbSpinner]="loading.captcha"
-                              class="form-control-group text-center mb-0"
-                              nbSpinnerMessage=""
-                              nbSpinnerSize="large"
-                              nbSpinnerStatus="primary"
-                            >
-                              <nb-card-body>
-                                <ng-container *ngIf="!loading.captcha">
-                                  <ng-container *ngIf="!captcha.svg">
-                                    <small class="form-text text-danger">Captcha error</small>
-                                  </ng-container>
-
-                                  <ng-container *ngIf="captcha.svg">
-                                    <div [innerHTML]="captcha.svg" class="captcha"></div>
-                                  </ng-container>
-
-                                  <small (click)="captchaRefresh()" class="form-text text-info cursor-pointer">
-                                    Refresh captcha
-                                  </small>
-                                </ng-container>
-                              </nb-card-body>
-                            </nb-card>
-                          </div>
-
-                          <div class="col-12 form-control-group mt-3">
-                            <label class="d-none" for="captcha-register">Captcha</label>
-                            <input
-                              [autocomplete]="'off'"
-                              [ngClass]="{
-                                'is-invalid':
-                                  formRegister.get('captcha').invalid && this.formRegister.get('captcha').touched
-                              }"
-                              aria-describedby="captchaHelp"
-                              class="form-control"
-                              formControlName="captcha"
-                              fullWidth
-                              id="captcha-register"
-                              nbInput
-                              placeholder="Enter Captcha"
-                              shape="rectangle"
-                              tabindex="3"
-                              pattern="^[a-zA-Z0-9]{4}$"
-                            />
-
-                            <ng-container *ngIf="this.formRegister.get('captcha').untouched">
-                              <small class="form-text text-muted" id="captchaHelp"
-                                >Please type the CAPTCHA what you see above.</small
-                              >
-                            </ng-container>
-
-                            <ng-container
-                              *ngIf="formRegister.get('captcha').invalid && this.formRegister.get('captcha').touched"
-                            >
-                              <small
-                                *ngIf="formRegister.get('captcha').errors.required"
-                                class="form-text invalid-feedback"
-                              >
-                                Captcha is required
                               </small>
                             </ng-container>
                           </div>
@@ -803,6 +737,7 @@
                   [isDisabled]="!onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
                   [quotaReached]="true"
                   [tenantUuid]="this.hostname.tenant_uuid"
+                  [filterStartEndDatetime]="true"
                 >
                 </skr-select-batch-authless>
 
@@ -894,12 +829,78 @@
           </ng-container>
         </div>
       </form>
+
+      <div class="row" [formGroup]="formRegister">
+        <div class="col-md-12">
+          <div class="d-flex flex-column justify-content-center align-items-center">
+            <div class="col-md-4 p-3 mt-3" style="background-color: whitesmoke; border-radius: 1rem">
+              <div class="mt-2">
+                <nb-card
+                  [nbSpinner]="loading.captcha"
+                  class="form-control-group text-center mb-0"
+                  nbSpinnerMessage=""
+                  nbSpinnerSize="large"
+                  nbSpinnerStatus="primary"
+                >
+                  <nb-card-body>
+                    <ng-container *ngIf="!loading.captcha">
+                      <ng-container *ngIf="!captcha.svg">
+                        <small class="form-text text-danger">Captcha error</small>
+                      </ng-container>
+
+                      <ng-container *ngIf="captcha.svg">
+                        <div [innerHTML]="captcha.svg" class="captcha"></div>
+                      </ng-container>
+
+                      <small (click)="captchaRefresh()" class="form-text text-info cursor-pointer">
+                        Refresh captcha
+                      </small>
+                    </ng-container>
+                  </nb-card-body>
+                </nb-card>
+              </div>
+
+              <div class="form-control-group mt-3">
+                <label class="d-none" for="captcha-register">Captcha</label>
+                <input
+                  [autocomplete]="'off'"
+                  [ngClass]="{
+                    'is-invalid': !formRegister.get('captcha').value && this.formRegister.get('captcha').touched
+                  }"
+                  aria-describedby="captchaHelp"
+                  class="form-control"
+                  formControlName="captcha"
+                  fullWidth
+                  id="captcha-register"
+                  nbInput
+                  placeholder="Enter Captcha"
+                  shape="rectangle"
+                  tabindex="3"
+                  pattern="^[a-zA-Z0-9]{4}$"
+                />
+
+                <ng-container *ngIf="this.formRegister.get('captcha').untouched">
+                  <small class="form-text text-muted" id="captchaHelp"
+                    >Please type the CAPTCHA that you see above.</small
+                  >
+                </ng-container>
+
+                <ng-container *ngIf="!formRegister.get('captcha').value && this.formRegister.get('captcha').touched">
+                  <small class="form-text invalid-feedback"> Captcha is required </small>
+                </ng-container>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="modal-footer">
       <button
         (click)="onSubmitRegister()"
-        [disabled]="loading.register || formRegister.invalid || studentForm.invalid"
+        [disabled]="
+          loading.register || formRegister.invalid || studentForm.invalid || !formRegister.get('captcha').value
+        "
         [nbSpinner]="loading.register"
         nbButton
         nbSpinnerStatus="info"
@@ -914,33 +915,33 @@
 
 <ng-template #templateVerifyMFA let-modal let-close="close">
   <div class="modal-header">
-    <h5 class="modal-title">Enter Your {{this.mfa}}</h5>
+    <h5 class="modal-title">Enter Your {{ this.mfa }}</h5>
   </div>
 
   <ng-container>
     <div class="modal-body">
       <div class="row">
         <div class="col-md-5 form-group">
-          <label>{{ 'ENTER YOUR PIN'}}
+          <label
+            >{{ 'ENTER YOUR PIN' }}
             <span class="ml-2" style="cursor: pointer">
-                  <i *ngIf="this.type === 'password'" (click)="onHideOrShowPin()" class="fa fa-eye-slash"
-                     aria-hidden="true"></i>
-                  <i *ngIf="this.type === 'text'" (click)="onHideOrShowPin()" class="fa fa-eye"
-                     aria-hidden="true"></i>
-                </span>
+              <i
+                *ngIf="this.type === 'password'"
+                (click)="onHideOrShowPin()"
+                class="fa fa-eye-slash"
+                aria-hidden="true"
+              ></i>
+              <i *ngIf="this.type === 'text'" (click)="onHideOrShowPin()" class="fa fa-eye" aria-hidden="true"></i>
+            </span>
           </label>
-          <input [(ngModel)]="token" class="form-control" [type]="type"
-                 type="text">
+          <input [(ngModel)]="token" class="form-control" [type]="type" type="text" />
         </div>
       </div>
     </div>
   </ng-container>
   <div class="modal-footer">
-    <button [disabled]="!token || loading.mfa"
-            (click)="onVerifySecret()"
-            class="btn btn-success button-sokrates">
-
-      <ng-container *ngIf="loading.mfa"><i class='fa fa-fw fa-spinner fa-spin'></i></ng-container>&nbsp;Login
+    <button [disabled]="!token || loading.mfa" (click)="onVerifySecret()" class="btn btn-success button-sokrates">
+      <ng-container *ngIf="loading.mfa"><i class="fa fa-fw fa-spinner fa-spin"></i></ng-container>&nbsp;Login
     </button>
     <!--    <button (click)="onVerifySecret()" class="btn button-sokrates btn-green" type="button">LOGIN</button>-->
   </div>
