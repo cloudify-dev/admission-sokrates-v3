@@ -42,39 +42,6 @@
             </div>
 
             <div class="form-group">
-              <skr-select-batch
-                [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
-                [batchId]="onGetStudent().at(studentIdx).get('batch_id').value"
-                (batchChanged)="onChangeBatch($event, studentIdx)"
-                [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
-                [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
-                [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
-                [status]="'External'"
-                [isDisabled]="!onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
-                [quotaReached]="true"
-                [filterStartEndDatetime]="true"
-              >
-              </skr-select-batch>
-
-              <ng-container
-                *ngIf="
-                  onGetStudent().at(studentIdx).get('batch_id').touched &&
-                  onGetStudent().at(studentIdx).get('batch_id').invalid
-                "
-              >
-                <small
-                  *ngIf="onGetStudent().at(studentIdx).get('batch_id').errors['required']"
-                  class="form-text text-danger"
-                >
-                  {{
-                    'other.menu_admission.candidate.add.external.student_profile.registration_batch_required'
-                      | translate
-                  }}
-                </small>
-              </ng-container>
-            </div>
-
-            <div class="form-group">
               <div class="text-uppercase">
                 <label class="label"> Year Level <span class="text-danger">*</span> </label>
                 <br />
@@ -104,6 +71,40 @@
                   class="form-text text-danger"
                 >
                   {{ 'other.menu_admission.candidate.add.external.student_profile.year_level_required' | translate }}
+                </small>
+              </ng-container>
+            </div>
+
+            <div class="form-group">
+              <skr-select-batch
+                [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
+                [batchId]="onGetStudent().at(studentIdx).get('batch_id').value"
+                (batchChanged)="onChangeBatch($event, studentIdx)"
+                [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
+                [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
+                [yearLevelId]="onGetStudent().at(studentIdx).get('enroll_year_level_id').value"
+                [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
+                [status]="'External'"
+                [isDisabled]="!onGetStudent().at(studentIdx).get('enroll_school_level_id').value || !onGetStudent().at(studentIdx).get('enroll_year_level_id').value"
+                [quotaReached]="true"
+                [filterStartEndDatetime]="true"
+              >
+              </skr-select-batch>
+
+              <ng-container
+                *ngIf="
+                  onGetStudent().at(studentIdx).get('batch_id').touched &&
+                  onGetStudent().at(studentIdx).get('batch_id').invalid
+                "
+              >
+                <small
+                  *ngIf="onGetStudent().at(studentIdx).get('batch_id').errors['required']"
+                  class="form-text text-danger"
+                >
+                  {{
+                    'other.menu_admission.candidate.add.external.student_profile.registration_batch_required'
+                      | translate
+                  }}
                 </small>
               </ng-container>
             </div>
