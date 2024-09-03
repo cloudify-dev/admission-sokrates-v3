@@ -132,6 +132,12 @@ export class InformationTestResultComponent implements OnInit, OnChanges, AfterV
     }
   }
 
+  decodeHtmlEntities(text: string): string {
+    const textarea = document.createElement('textarea');
+    textarea.innerHTML = text;
+    return textarea.value;
+  }
+
   async processNextStep(): Promise<void> {
     this.candidateId = this.candidate.candidate.candidate_id;
     const currentStep = this.candidate.steps.findIndex((i) => i.step_name === 'Test Result');
