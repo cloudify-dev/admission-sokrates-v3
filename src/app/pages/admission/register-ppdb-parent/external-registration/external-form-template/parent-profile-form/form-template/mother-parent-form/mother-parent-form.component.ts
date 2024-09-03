@@ -1,5 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy, Output, EventEmitter, Input } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { Router, ActivatedRoute } from '@angular/router';
 import * as moment from 'moment';
 
 @Component({
@@ -51,7 +52,10 @@ export class MotherParentFormComponent implements OnInit {
   error = null;
   skipForm = false;
 
-  constructor() { }
+  constructor(
+    private router: Router,
+    private route: ActivatedRoute,
+  ) { }
 
   ngOnInit(): void {
     this.initForm(this.primaryContact);
@@ -224,5 +228,9 @@ export class MotherParentFormComponent implements OnInit {
 
   onClickPrev(): void {
     this.onPrev.emit(null);
+  }
+
+  onCancel(): void {
+    this.router.navigate(['/pages/admission/registration/ppdb/parent'], { relativeTo: this.route });
   }
 }
