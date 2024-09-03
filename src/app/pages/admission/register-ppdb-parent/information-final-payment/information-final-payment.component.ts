@@ -138,6 +138,12 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     this.ref.detectChanges();
   }
 
+  decodeHtmlEntities(text: string): string {
+    const textarea = document.createElement('textarea');
+    textarea.innerHTML = text;
+    return textarea.value;
+  }
+
   async loadAgreementContent() {
     if (this.agreementSteps['Final Payment'] && this.agreementSteps['Final Payment'].length > 0) {
       this.agreementContent = this.agreementSteps['Final Payment'][0].agreement_content;

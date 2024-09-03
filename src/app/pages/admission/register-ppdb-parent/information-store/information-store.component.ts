@@ -96,6 +96,12 @@ export class InformationStoreComponent implements OnInit, OnChanges {
     }
   }
 
+  decodeHtmlEntities(text: string): string {
+    const textarea = document.createElement('textarea');
+    textarea.innerHTML = text;
+    return textarea.value;
+  }
+
   processNextStep(): void {
     this.candidateId = this.candidate.candidate.candidate_id;
     const currentStep = this.candidate.steps.findIndex((i) => i.step_name === 'Test Result');
