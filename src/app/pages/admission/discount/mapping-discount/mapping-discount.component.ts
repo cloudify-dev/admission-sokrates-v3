@@ -42,7 +42,7 @@ export class MappingDiscountComponent implements OnInit {
   sortType = SortType;
 
   loading = {
-    candidateList: false,
+    candidateList: 0,
     discountList: false,
     submit: false,
   };
@@ -200,7 +200,6 @@ export class MappingDiscountComponent implements OnInit {
   }
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
-
     if (reset) {
       // reset Page
       pageInfo = this.pageParam.resetPage(this.table.pageSize);
@@ -218,13 +217,13 @@ export class MappingDiscountComponent implements OnInit {
     this.cache[this.pageParam.page_number] = true;
 
     // counter of pages loading
-    this.loading.candidateList = true;
+    this.loading.candidateList++;
     this.ref.detectChanges();
 
     this.getCandidateList()
       .subscribe(pagedData => {
         if (!pagedData) {
-          this.loading.candidateList = false;
+          this.loading.candidateList--;
           this.ref.detectChanges();
           return;
         }
@@ -248,13 +247,14 @@ export class MappingDiscountComponent implements OnInit {
         // Set rows to our new rows for display
         this.rows = rows;
 
-        this.loading.candidateList = false;
+        this.loading.candidateList--;
 
         // detect changes
         this.ref.detectChanges();
       }, error => {
-        this.loading.candidateList = false;
+        this.cache[this.pageParam.page_number] = false;
 
+        this.loading.candidateList--;
         // detect changes
         this.ref.detectChanges();
       });

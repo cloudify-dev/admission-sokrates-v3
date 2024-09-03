@@ -40,7 +40,7 @@ export class MasterDiscountListComponent implements OnInit {
     save: false,
     delete: {},
     edit: false,
-    page: false,
+    page: 0,
     buttonStatus: {},
     buttonEdit: {},
     checkParticipant: {},
@@ -158,6 +158,7 @@ export class MasterDiscountListComponent implements OnInit {
     if (!$event) {
       return;
     }
+
     // set sorting
     this.pageParam.sorts = $event.sorts;
     // get data & reset page
@@ -182,7 +183,7 @@ export class MasterDiscountListComponent implements OnInit {
     this.cache[this.pageParam.page_number] = true;
 
     // counter of pages loading
-    this.loading.page = true;
+    this.loading.page++;
     this.ref.detectChanges();
 
     if (this.subscription.list) {
@@ -192,7 +193,7 @@ export class MasterDiscountListComponent implements OnInit {
     this.subscription.list = this.getMasterDiscounts().subscribe(
       (pagedData) => {
         if (!pagedData) {
-          this.loading.page = false;
+          this.loading.page--;
           this.ref.detectChanges();
           return;
         }
@@ -215,13 +216,15 @@ export class MasterDiscountListComponent implements OnInit {
         // Set rows to our new rows for display
         this.rows = rows;
 
-        this.loading.page = false;
+        this.loading.page--;
 
         // detect changes
         this.ref.detectChanges();
       },
       (error) => {
-        this.loading.page = false;
+        this.cache[this.pageParam.page_number] = false;
+
+        this.loading.page--;
         // detect changes
         this.ref.detectChanges();
       },

@@ -33,7 +33,7 @@ export class PageParam {
     if (!pageInfo) {
       return;
     }
-    this.size = 20; // selalu ambil 20 data
+    this.size = 15;
     if (virtualization) {
       this.page_number = pageInfo.offset;
     } else {
@@ -42,7 +42,7 @@ export class PageParam {
     this.offset = this.size * this.page_number;
   }
 
-  resetPage?(pageSize: number = 10): PageInfo {
+  resetPage?(pageSize: number = 15): PageInfo {
     this.total_elements = 0;
     this.page_number = 0;
 
