@@ -64,7 +64,7 @@ export class MasterDiscountListComponent implements OnInit {
 
   error = null;
   rows: Array<any> = [];
-  cache = {};
+  cache = [];
   sortType = SortType;
   search: FormControl = new FormControl(null);
   searchSubscription: Subscription;
@@ -170,27 +170,29 @@ export class MasterDiscountListComponent implements OnInit {
       // reset Page
       pageInfo = this.pageParam.resetPage(this.table.pageSize);
       this.rows = [];
-      this.cache = {};
+      this.cache = [];
     }
 
     // current page number is determined by last call to setPage
     this.pageParam.fromPageInfo(pageInfo);
 
+    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
+    if (tempRows.some(value => !value) && this.loading.page === 0) {
+      this.cache[this.pageParam.page_number] = false;
+    }
+
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
       return;
     }
+
     this.cache[this.pageParam.page_number] = true;
 
     // counter of pages loading
     this.loading.page++;
     this.ref.detectChanges();
 
-    if (this.subscription.list) {
-      this.subscription.list.unsubscribe();
-    }
-
-    this.subscription.list = this.getMasterDiscounts().subscribe(
+    this.getMasterDiscounts().subscribe(
       (pagedData) => {
         if (!pagedData) {
           this.loading.page--;
@@ -223,7 +225,6 @@ export class MasterDiscountListComponent implements OnInit {
       },
       (error) => {
         this.cache[this.pageParam.page_number] = false;
-
         this.loading.page--;
         // detect changes
         this.ref.detectChanges();

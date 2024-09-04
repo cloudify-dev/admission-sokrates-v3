@@ -68,7 +68,7 @@ export class MappingDiscountComponent implements OnInit {
   paramForm: FormGroup;
   search: FormControl = new FormControl(null);
   rows: Array<any> = [];
-  cache = {};
+  cache = [];
   open = false;
   candidateId = null;
   modalRef;
@@ -210,6 +210,11 @@ export class MappingDiscountComponent implements OnInit {
     // current page number is determined by last call to setPage
     this.pageParam.fromPageInfo(pageInfo);
 
+    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
+    if (tempRows.some(value => !value) && this.loading.candidateList === 0) {
+      this.cache[this.pageParam.page_number] = false;
+    }
+
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
       return;
@@ -230,7 +235,6 @@ export class MappingDiscountComponent implements OnInit {
 
         // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
-
 
         // create array to store data if missing
         if (!this.rows || this.rows.length === 0) {
@@ -253,7 +257,6 @@ export class MappingDiscountComponent implements OnInit {
         this.ref.detectChanges();
       }, error => {
         this.cache[this.pageParam.page_number] = false;
-
         this.loading.candidateList--;
         // detect changes
         this.ref.detectChanges();

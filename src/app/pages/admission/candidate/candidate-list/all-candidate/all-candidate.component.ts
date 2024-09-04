@@ -6,19 +6,19 @@ import {
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import {FormControl, FormGroup} from '@angular/forms';
-import {NbMenuService, NbToastRef, NbToastrService} from '@nebular/theme';
-import {ActivatedRoute, Router} from '@angular/router';
-import {AuthService} from '../../../../../@core/api/auth.service';
-import {debounceTime, filter, map} from 'rxjs/operators';
-import {PagedData, PageInfo, PageParam} from '../../../../../@core/data/page';
-import {SortDirection, SortType} from '@swimlane/ngx-datatable';
-import {Observable} from 'rxjs';
-import {AdmissionService} from '../../../../../@core/api/admission.service';
-import {code} from '../../../../../@core/data/code';
-import {AdmissionCandidateModel} from '../../../../../@core/data/admission-candidate';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
-import {FileService} from '../../../../../@core/utils/file.service';
+import { FormControl, FormGroup } from '@angular/forms';
+import { NbMenuService, NbToastRef, NbToastrService } from '@nebular/theme';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AuthService } from '../../../../../@core/api/auth.service';
+import { debounceTime, filter, map } from 'rxjs/operators';
+import { PagedData, PageInfo, PageParam } from '../../../../../@core/data/page';
+import { SortDirection, SortType } from '@swimlane/ngx-datatable';
+import { Observable } from 'rxjs';
+import { AdmissionService } from '../../../../../@core/api/admission.service';
+import { code } from '../../../../../@core/data/code';
+import { AdmissionCandidateModel } from '../../../../../@core/data/admission-candidate';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { FileService } from '../../../../../@core/utils/file.service';
 import {
   PERMISSION_ADMISSION_CANDIDATE_CANCEL,
   PERMISSION_ADMISSION_CANDIDATE_DELETE,
@@ -49,20 +49,20 @@ export class AllCandidateComponent implements OnInit, OnChanges {
   pageParam = new PageParam({
     sorts: [
       { prop: 'created_at', dir: SortDirection.asc },
-      {prop: 'school_location_name', dir: SortDirection.asc},
-      {prop: 'username', dir: SortDirection.asc},
-      {prop: 'contact', dir: SortDirection.asc},
-      {prop: 'candidate_name', dir: SortDirection.asc},
-      {prop: 'gender', dir: SortDirection.asc},
-      {prop: 'date_of_birth', dir: SortDirection.asc},
-      {prop: 'current_status', dir: SortDirection.asc},
-      {prop: 'participant_category', dir: SortDirection.asc},
+      { prop: 'school_location_name', dir: SortDirection.asc },
+      { prop: 'username', dir: SortDirection.asc },
+      { prop: 'contact', dir: SortDirection.asc },
+      { prop: 'candidate_name', dir: SortDirection.asc },
+      { prop: 'gender', dir: SortDirection.asc },
+      { prop: 'date_of_birth', dir: SortDirection.asc },
+      { prop: 'current_status', dir: SortDirection.asc },
+      { prop: 'participant_category', dir: SortDirection.asc },
     ],
   });
 
   dropdownAddCandidate = [
-    {title: 'Internal'},
-    {title: 'External'},
+    { title: 'Internal' },
+    { title: 'External' },
   ];
 
   permissions = {
@@ -87,7 +87,7 @@ export class AllCandidateComponent implements OnInit, OnChanges {
     page: false,
     view: false,
     delete: {},
-    allCandidateList: false,
+    allCandidateList: 0,
     upload: false,
     cancel: {},
     file: false,
@@ -107,7 +107,7 @@ export class AllCandidateComponent implements OnInit, OnChanges {
   error = null;
   candidateId = null;
   rows: Array<any> = [];
-  cache = {};
+  cache = [];
   sortType = SortType;
   staffId = null;
   modalRef;
@@ -221,7 +221,6 @@ export class AllCandidateComponent implements OnInit, OnChanges {
   }
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
-
     if (
       !this.academic_year
       || !this.activeTab
@@ -231,18 +230,18 @@ export class AllCandidateComponent implements OnInit, OnChanges {
     }
 
     if (reset) {
-      let tableData = null;
-      if (typeof this.table !== 'undefined') {
-        // reset Page
-        tableData = this.table.pageSize;
-      }
-      pageInfo = this.pageParam.resetPage(tableData);
+      pageInfo = this.pageParam.resetPage(this.table.pageSize);
       this.rows = [];
       this.cache = [];
     }
 
     // current page number is determined by last call to setPage
     this.pageParam.fromPageInfo(pageInfo);
+
+    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
+    if (tempRows.some(value => !value) && this.loading.allCandidateList === 0) {
+      this.cache[this.pageParam.page_number] = false;
+    }
 
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
@@ -251,51 +250,47 @@ export class AllCandidateComponent implements OnInit, OnChanges {
     this.cache[this.pageParam.page_number] = true;
 
     // counter of pages loading
-    this.loading.allCandidateList = true;
+    this.loading.allCandidateList++;
     this.ref.detectChanges();
 
-    if (this.subscription.list) {
-      this.subscription.list.unsubscribe();
-    }
 
-    this.subscription.list =
-      this
-        .getAllCandidates()
-        .subscribe(pagedData => {
-          if (!pagedData) {
-            this.loading.allCandidateList = false;
-            this.ref.detectChanges();
-            return;
-          }
-
-          // update total count
-          this.pageParam.total_elements = pagedData.page.total_elements;
-
-
-          // create array to store data if missing
-          if (!this.rows || this.rows.length === 0) {
-            // length should be total count
-            this.rows = new Array<AdmissionCandidateModel>(pagedData.page.total_elements || 0);
-          }
-
-          // calc starting index
-          const start = pagedData.page.offset - pagedData.page.size;
-          // add new items in correct position
-          const rows = [...this.rows];
-          // Insert new rows into correct position
-          rows.splice(start, pagedData.page.size, ...pagedData.data);
-          // Set rows to our new rows for display
-          this.rows = rows;
-
-          this.loading.allCandidateList = false;
-
-          // detect changes
+    this.getAllCandidates()
+      .subscribe(pagedData => {
+        if (!pagedData) {
+          this.loading.allCandidateList--;
           this.ref.detectChanges();
-        }, error => {
-          this.loading.allCandidateList = false;
-          // detect changes
-          this.ref.detectChanges();
-        });
+          return;
+        }
+
+        // update total count
+        this.pageParam.total_elements = pagedData.page.total_elements;
+
+
+        // create array to store data if missing
+        if (!this.rows || this.rows.length === 0) {
+          // length should be total count
+          this.rows = new Array<AdmissionCandidateModel>(pagedData.page.total_elements || 0);
+        }
+
+        // calc starting index
+        const start = pagedData.page.offset - pagedData.page.size;
+        // add new items in correct position
+        const rows = [...this.rows];
+        // Insert new rows into correct position
+        rows.splice(start, pagedData.page.size, ...pagedData.data);
+        // Set rows to our new rows for display
+        this.rows = rows;
+
+        this.loading.allCandidateList--;
+
+        // detect changes
+        this.ref.detectChanges();
+      }, error => {
+        this.cache[this.pageParam.page_number] = false;
+        this.loading.allCandidateList--;
+        // detect changes
+        this.ref.detectChanges();
+      });
   }
 
   toggleExpandRow(row) {
@@ -407,15 +402,15 @@ export class AllCandidateComponent implements OnInit, OnChanges {
   }
 
   onAddInternalCandidate(): void {
-    this.router.navigate(['./add-internal'], {relativeTo: this.route});
+    this.router.navigate(['./add-internal'], { relativeTo: this.route });
   }
 
   onAddExternalCandidate(): void {
-    this.router.navigate(['../registration'], {relativeTo: this.route});
+    this.router.navigate(['../registration'], { relativeTo: this.route });
   }
 
   onDetailCandidate(row): void {
-    this.router.navigate([`./information/${row.candidate_id}/profile`], {relativeTo: this.route});
+    this.router.navigate([`./information/${row.candidate_id}/profile`], { relativeTo: this.route });
   }
 
   getFiles(candidateId: number): void {

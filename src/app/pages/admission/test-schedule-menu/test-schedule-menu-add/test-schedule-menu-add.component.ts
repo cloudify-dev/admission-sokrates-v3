@@ -33,7 +33,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
     ],
   });
 
-  cache = {};
+  cache = [];
   sortType = SortType;
 
   loading = {

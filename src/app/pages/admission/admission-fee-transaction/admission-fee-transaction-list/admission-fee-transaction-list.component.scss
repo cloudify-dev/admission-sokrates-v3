@@ -1,10 +1,18 @@
 ngx-datatable {
   min-height: 10rem;
-  height: calc(100vh - 4 * 4.5rem);
+  height: calc(100vh - 4 * 4.7rem);
 }
 
 .ngx-datatable.scroll-vertical .datatable-body {
   overflow-x: hidden;
+}
+
+.ngx-datatable.fixed-header .datatable-header .datatable-header-inner .datatable-header-cell {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: normal !important;
+  text-align: center !important;
+  vertical-align: middle !important;
 }
 
 .ngx-datatable .datatable-body .datatable-body-row.row-red {
