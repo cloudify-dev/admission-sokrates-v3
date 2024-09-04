@@ -449,8 +449,6 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
           if (res.status) {
             this.toastr.success(code.success.data_saved, code.success.success);
             if (res.data.s3) {
-              // console.log('sebelum ',this.fileObject);
-
               // Mendapatkan ekstensi file dari tipe file
               const fileExtension = this.fileObject.type.split('/')[1];
               const newFileName = `${res.data.file.name}.${fileExtension}`;
@@ -465,8 +463,6 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
               this.fileObject = renamedFile;
 
               this.safeURL = this.sanitizer.bypassSecurityTrustResourceUrl(URL.createObjectURL(this.fileObject));
-
-              // console.log('setelah ',this.fileObject);
 
               await this.onUploadPaymentSlip(res.data.s3);
             } else {
