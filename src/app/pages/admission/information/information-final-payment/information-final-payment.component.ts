@@ -457,6 +457,21 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
           if (res.status) {
             this.toastr.success(code.success.data_saved, code.success.success);
             if (res.data.s3) {
+              // Mendapatkan ekstensi file dari tipe file
+              const fileExtension = this.fileObject.type.split('/')[1];
+              const newFileName = `${res.data.file.name}.${fileExtension}`;
+
+              this.file = {
+                name: res.data.file.name,
+                type: this.fileObject.type,
+              };
+
+              const renamedFile = new File([this.fileObject], newFileName, { type: this.fileObject.type });
+
+              this.fileObject = renamedFile;
+
+              this.safeURL = this.sanitizer.bypassSecurityTrustResourceUrl(URL.createObjectURL(this.fileObject));
+
               await this.onUploadPaymentSlip(res.data.s3);
             }
 
