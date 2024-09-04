@@ -134,13 +134,29 @@ export class BatchEditComponent implements OnInit {
   }
 
   onChangeYearLevelIsClosed(event: any, yearLevelIndex: number) {
-    const yearLevel = this.onGetYearLevels().at(yearLevelIndex);
+    this.onGetYearLevels().at(yearLevelIndex).get('year_level_is_closed').setValue(event);
     if (event) {
-      yearLevel.get('registration_max').disable();
-      yearLevel.get('accepted_max').disable();
+      let indexAccepted = 0;
+      this.onGetYearLevels().value.forEach((yearLevel: any) => {
+        if (yearLevel.year_level_is_closed) {
+          this.onGetYearLevels().at(indexAccepted).get('registration_max').disable();
+          if (this.batchForm.get('accepted_max').value) {
+            this.onGetYearLevels().at(indexAccepted).get('accepted_max').disable();
+          }
+        }
+        indexAccepted++;
+      });
     } else {
-      yearLevel.get('registration_max').enable();
-      yearLevel.get('accepted_max').enable();
+      let indexAccepted = 0;
+      this.onGetYearLevels().value.forEach((yearLevel: any) => {
+        if (!yearLevel.year_level_is_closed) {
+          this.onGetYearLevels().at(indexAccepted).get('registration_max').enable();
+          if (this.batchForm.get('accepted_max').value) {
+            this.onGetYearLevels().at(indexAccepted).get('accepted_max').enable();
+          }
+        }
+        indexAccepted++;
+      });
     }
   }
 
