@@ -93,15 +93,16 @@
                     <td>Rp.{{ feeRelation.remaining | number }}</td>
                     <td>{{ feeRelation.due_date | date : 'dd LLLL yyyy' }}</td>
                     <td class="font-weight-bold">
-                      <span *ngIf="feeRelation.remaining === feeRelation.fee_amount" class="text-danger">{{
+                      <span *ngIf="+feeRelation.remaining === +feeRelation.fee_amount" class="text-danger">{{
                         'Unpaid'
                       }}</span>
                       <span
-                        *ngIf="feeRelation.remaining < feeRelation.fee_amount && feeRelation.remaining > 0"
+                        *ngIf="+feeRelation.remaining < +feeRelation.fee_amount && +feeRelation.remaining > 0 && +feeRelation.fee_amount > 0"
                         class="text-danger"
                         >{{ 'Partially Paid' }}</span
                       >
-                      <span *ngIf="feeRelation.remaining === 0" class="text-success">{{ 'Paid' }}</span>
+                      <span *ngIf="+feeRelation.remaining === 0 && +feeRelation.fee_amount > 0" class="text-success">{{ 'Paid' }}</span>
+                      <span *ngIf="+feeRelation.remaining === 0 && +feeRelation.fee_amount === 0 && +feeRelation.payment > 0" class="text-success">{{ 'Paid' }}</span>
                     </td>
                   </tr>
                 </ng-container>
