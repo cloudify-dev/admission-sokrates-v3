@@ -114,7 +114,10 @@ export class LoginComponent implements OnInit, OnDestroy {
   delayTime = 0;
 
   yearLevels = [];
+  yearLevelsFiltered = [];
   selectedYearLevel = null;
+
+  batches = [];
 
   emailExists: boolean = false;
 
@@ -531,6 +534,7 @@ export class LoginComponent implements OnInit, OnDestroy {
         async (res) => {
           if (res.status) {
             this.yearLevels[index] = res.data;
+            this.yearLevelsFiltered[index] = res.data;
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
@@ -595,6 +599,23 @@ export class LoginComponent implements OnInit, OnDestroy {
       .get('batch_id')
       .setValue(item ? +item.batch_id : null);
 
+    if (this.batches[index] && this.batches[index].length > 0) {
+      this.batches[index].forEach((batch: any) => {
+        if (+batch.batch_id === +item.batch_id) {
+          if (batch.year_levels.length > 0) {
+            // kalo ada year levelnya, maka filter this.yearLevels[index] dengan batch.year_levels
+            // dimana hanya year_level_id yang sama dan status is_closed false
+            const filteredYearLevels = this.yearLevels[index].filter((yearLevel: any) => {
+              return batch.year_levels.some((batchYearLevel: any) => +batchYearLevel.year_level_id === +yearLevel.year_level_id && batchYearLevel.is_closed === false);
+            });
+            this.yearLevelsFiltered[index] = filteredYearLevels;
+          } else {
+            this.yearLevelsFiltered[index] = this.yearLevels[index];
+          }
+        }
+      });
+    }
+
     if (item) {
       if (item.year_levels.length > 0) {
         this.onGetStudent().at(index).get('enable_year_level_batch_quota').setValue(true);
@@ -607,6 +628,22 @@ export class LoginComponent implements OnInit, OnDestroy {
       this.onGetStudent().at(index).get('enable_year_level_batch_quota').setValue(false);
       this.onGetStudent().at(index).get('enroll_year_level_id').disable();
     }
+
+    this.ref.detectChanges();
+  }
+
+  onGetBatches(index: number, item: any) {
+    if (this.batches.length === 0) {
+      this.batches.push(item);
+    } else {
+      // cek apakah batches pada index tersebut sudah ada atau belum
+      if (!this.batches[index]) {
+        this.batches.push(item);
+      } else {
+        this.batches[index] = item;
+      }
+    }
+    this.ref.detectChanges();
   }
 
   onChangeYearLevel(index: number, item: any) {
