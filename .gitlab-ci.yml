@@ -18,7 +18,7 @@ build-branch:
   before_script :
     - nvm use 12
   script:
-    - whoami
+    # - whoami
     # - rm -rf node_modules
     # - rm package-lock.json
     - npm install

@@ -195,7 +195,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
       fee_relation_id: this.row.fee_relation_id,
       student_name: this.row.candidate_name,
       fee_name: this.row.fee_name,
-      total_fee: this.row.fee_amount,
+      total_fee: this.row.fee_amount ? this.row.fee_amount : 0,
       total_payment: this.row.final_payment_amount,
       candidate_id: this.row.candidate_id,
     });
