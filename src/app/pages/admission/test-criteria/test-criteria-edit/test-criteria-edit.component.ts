@@ -227,10 +227,10 @@ export class TestCriteriaEditComponent implements OnInit {
             if (!this.isSafeToDelete) {
               if (tag === 'assessment') {
                 swalTitle = 'Assessment is Scheduled!';
-                swalText = `Assessment ${res.data[0].assessment_name} is already scheduled!`
+                swalText = `Assessment ${res.data[0].assessment_name} is already scheduled!`;
               } else if (tag === 'criteria') {
                 swalTitle = 'Criteria is Scheduled!';
-                swalText = `Criteria ${res.data[0].criteria_name} is already scheduled!`
+                swalText = `Criteria ${res.data[0].criteria_name} is already scheduled!`;
               } else {
                 this.toastr.danger('No tags matches!', code.error.error);
                 reject('No tags matches!');
@@ -279,7 +279,7 @@ export class TestCriteriaEditComponent implements OnInit {
           this.loading.criteria_check_schedule = false;
           this.ref.detectChanges();
           reject(err);  // Reject the promise if an error occurs
-        }
+        },
       );
     });
   }
