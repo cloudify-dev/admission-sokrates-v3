@@ -9,6 +9,13 @@ export const MENU_ITEMS: MenuItem[] = [
     icon: 'file-text-outline',
   },
   {
+    title: 'Registration Form',
+    link: '/pages/admission/registration-form',
+    key: 'admission.registration_form',
+    task: 'ADMISSION_AGREEMENT_VIEW',
+    icon: 'file-text-outline',
+  },
+  {
     title: 'Register PPDB Parent',
     link: '/pages/admission/registration/ppdb/parent',
     key: 'admission.register_ppdb_parent',
