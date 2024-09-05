@@ -923,6 +923,10 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.type = this.type === 'password' ? 'text' : 'password';
   }
 
+  onOtpChange(item) {
+    this.token = item;
+  }
+
   onVerifySecret() {
     this.loading.mfa = true;
     this.authService.verifyMFA(this.token, this.mfa, this.formLogin.value.username, this.formLogin.value.password).subscribe(
