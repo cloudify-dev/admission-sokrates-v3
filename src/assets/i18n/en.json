@@ -3279,7 +3279,8 @@
         "score": "Score",
         "result": "Result",
         "no_candidate_found": "No Candidate Found",
-        "red_message_tooltip": "This color means data not saved yet"
+        "red_message_tooltip": "This color means data not saved yet",
+        "comment": "Give comment"
       },
       "admission_fee_transaction": {
         "fee_name": "Fee Name",
