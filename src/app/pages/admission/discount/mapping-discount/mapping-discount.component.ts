@@ -274,7 +274,8 @@ export class MappingDiscountComponent implements OnInit {
         // detect changes
         this.ref.detectChanges();
       }, error => {
-        this.cache[this.pageParam.page_number] = false;this.loading.candidateList--;
+        this.cache[this.pageParam.page_number] = false;
+        this.loading.candidateList--;
         // detect changes
         this.ref.detectChanges();
       });
