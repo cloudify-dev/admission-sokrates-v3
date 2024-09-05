@@ -349,6 +349,10 @@ export class AdmissionService {
     return this.apiService.put(this.service, '/v1/criterias/existing', params);
   }
 
+  criteriaCheck(params: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, '/v1/criterias/check', params);
+  }
+
   /**
    * TEST CRITERIA [END]
    */
