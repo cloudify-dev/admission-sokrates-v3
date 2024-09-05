@@ -45,7 +45,7 @@ export class MappingDiscountComponent implements OnInit {
   sortType = SortType;
 
   loading = {
-    candidateList: false,
+    candidateList: 0,
     discountList: [],
     submit: false,
     relation: false,
@@ -74,7 +74,7 @@ export class MappingDiscountComponent implements OnInit {
   paramForm: FormGroup;
   search: FormControl = new FormControl(null);
   rows: Array<any> = [];
-  cache = {};
+  cache = [];
   open = false;
   candidateId = null;
   modalRef;
@@ -218,10 +218,6 @@ export class MappingDiscountComponent implements OnInit {
   }
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
-    if (!this.paramForm.controls['academic_year'].value) {
-      return;
-    }
-
     if (reset) {
       // reset Page
       pageInfo = this.pageParam.resetPage(20);
@@ -232,6 +228,11 @@ export class MappingDiscountComponent implements OnInit {
     // current page number is determined by last call to setPage
     this.pageParam.fromPageInfo(pageInfo);
 
+    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
+    if (tempRows.some(value => !value) && this.loading.candidateList === 0) {
+      this.cache[this.pageParam.page_number] = false;
+    }
+
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
       return;
@@ -239,20 +240,19 @@ export class MappingDiscountComponent implements OnInit {
     this.cache[this.pageParam.page_number] = true;
 
     // counter of pages loading
-    this.loading.candidateList = true;
+    this.loading.candidateList++;
     this.ref.detectChanges();
 
     this.getCandidateList()
       .subscribe(pagedData => {
         if (!pagedData) {
-          this.loading.candidateList = false;
+          this.loading.candidateList--;
           this.ref.detectChanges();
           return;
         }
 
         // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
-
 
         // create array to store data if missing
         if (!this.rows || this.rows.length === 0) {
@@ -269,12 +269,12 @@ export class MappingDiscountComponent implements OnInit {
         // Set rows to our new rows for display
         this.rows = rows;
 
-        this.loading.candidateList = false;
+        this.loading.candidateList--;
 
         // detect changes
         this.ref.detectChanges();
       }, error => {
-        this.loading.candidateList = false;
+        this.cache[this.pageParam.page_number] = false;this.loading.candidateList--;
         // detect changes
         this.ref.detectChanges();
       });

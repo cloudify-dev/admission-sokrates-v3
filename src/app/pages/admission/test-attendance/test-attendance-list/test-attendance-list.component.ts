@@ -28,7 +28,7 @@ export class TestAttendanceListComponent implements OnInit {
   paramForm: FormGroup;
 
   loading = {
-    table: false,
+    table: 0,
     save: false,
   };
 
@@ -58,7 +58,7 @@ export class TestAttendanceListComponent implements OnInit {
   };
 
   rows: Array<any> = [];
-  cache = {};
+  cache = [];
   sortType = SortType;
   modal: NbDialogRef<any>;
 
@@ -165,18 +165,18 @@ export class TestAttendanceListComponent implements OnInit {
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
 
     if (reset) {
-      let tableData = null;
-      if (typeof this.table !== 'undefined') {
-        // reset Page
-        tableData = this.table.pageSize;
-      }
-      pageInfo = this.pageParam.resetPage(tableData);
+      pageInfo = this.pageParam.resetPage(this.table.pageSize);
       this.rows = [];
       this.cache = [];
     }
 
     // current page number is determined by last call to setPage
     this.pageParam.fromPageInfo(pageInfo);
+
+    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
+    if (tempRows.some(value => !value) && this.loading.table === 0) {
+      this.cache[this.pageParam.page_number] = false;
+    }
 
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
@@ -185,7 +185,7 @@ export class TestAttendanceListComponent implements OnInit {
     this.cache[this.pageParam.page_number] = true;
 
     // counter of pages loading
-    this.loading.table = true;
+    this.loading.table++;
     this.ref.detectChanges();
 
     if (this.subscriber.table) {
@@ -197,7 +197,7 @@ export class TestAttendanceListComponent implements OnInit {
         .getAttendanceList()
         .subscribe(pagedData => {
           if (!pagedData) {
-            this.loading.table = false;
+            this.loading.table--;
             this.ref.detectChanges();
             return;
           }
@@ -221,12 +221,13 @@ export class TestAttendanceListComponent implements OnInit {
           // Set rows to our new rows for display
           this.rows = rows;
 
-          this.loading.table = false;
+          this.loading.table--;
 
           // detect changes
           this.ref.detectChanges();
         }, error => {
-          this.loading.table = false;
+          this.cache[this.pageParam.page_number] = false;
+          this.loading.table--;
           // detect changes
           this.ref.detectChanges();
         });

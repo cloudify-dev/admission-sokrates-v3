@@ -4,8 +4,6 @@
   </div>
 </div>
 
-
-
 <div class="row">
   <div class="col-md-9 col-12 mb-3 mb-md-0">
     <button nbButton
@@ -43,7 +41,7 @@
   class="material expandable mt-3"
   [rows]="rows"
   [scrollbarH]="true"
-  [loadingIndicator]="loading.allCandidateList"
+  [loadingIndicator]="loading.allCandidateList > 0"
   [headerHeight]="40"
   [scrollbarV]="true"
   columnMode="force"

@@ -48,7 +48,7 @@ export class TestScheduleMenuListComponent implements OnInit {
 
   loading = {
     announcement: {},
-    table: false,
+    table: 0,
     export_excel: false,
     detail: false,
     delete: {},
@@ -75,7 +75,7 @@ export class TestScheduleMenuListComponent implements OnInit {
   row = null;
 
   rows: Array<any> = [];
-  cache = {};
+  cache = [];
   sortType = SortType;
 
   paramForm: FormGroup;
@@ -253,7 +253,12 @@ export class TestScheduleMenuListComponent implements OnInit {
     }
 
     // current page number is determined by last call to setPage
-    this.pageParam.fromPageInfo(pageInfo, true);
+    this.pageParam.fromPageInfo(pageInfo);
+
+    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
+    if (tempRows.some(value => !value) && this.loading.table === 0) {
+      this.cache[this.pageParam.page_number] = false;
+    }
 
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
@@ -262,13 +267,13 @@ export class TestScheduleMenuListComponent implements OnInit {
     this.cache[this.pageParam.page_number] = true;
 
     // counter of pages loading
-    this.loading.table = true;
+    this.loading.table++;
     this.ref.detectChanges();
 
     this.getSchedules()
       .subscribe(pagedData => {
         if (!pagedData) {
-          this.loading.table = false;
+          this.loading.table--;
           this.ref.detectChanges();
           return;
         }
@@ -292,12 +297,13 @@ export class TestScheduleMenuListComponent implements OnInit {
         // Set rows to our new rows for display
         this.rows = rows;
 
-        this.loading.table = false;
+        this.loading.table--;
 
         // detect changes
         this.ref.detectChanges();
       }, error => {
-        this.loading.table = false;
+        this.cache[this.pageParam.page_number] = false;
+        this.loading.table--;
         // detect changes
         this.ref.detectChanges();
       });

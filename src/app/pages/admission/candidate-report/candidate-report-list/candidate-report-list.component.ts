@@ -1,14 +1,14 @@
-import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild} from '@angular/core';
-import {FormControl, FormGroup} from '@angular/forms';
-import {debounceTime, map, distinctUntilChanged} from 'rxjs/operators';
-import {SortDirection, SortType} from '@swimlane/ngx-datatable';
-import {PagedData, PageInfo, PageParam} from '../../../../@core/data/page';
-import {Observable} from 'rxjs';
-import {code} from '../../../../@core/data/code';
-import {NbToastrService} from '@nebular/theme';
-import {AdmissionService} from '../../../../@core/api/admission.service';
-import {AuthService} from '../../../../@core/api/auth.service';
-import {PERMISSION_ADMISSION_CANDIDATE_REPORT_VIEW} from '../../../../@core/data/permissions';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { FormControl, FormGroup } from '@angular/forms';
+import { debounceTime, map, distinctUntilChanged } from 'rxjs/operators';
+import { SortDirection, SortType } from '@swimlane/ngx-datatable';
+import { PagedData, PageInfo, PageParam } from '../../../../@core/data/page';
+import { Observable } from 'rxjs';
+import { code } from '../../../../@core/data/code';
+import { NbToastrService } from '@nebular/theme';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { AuthService } from '../../../../@core/api/auth.service';
+import { PERMISSION_ADMISSION_CANDIDATE_REPORT_VIEW } from '../../../../@core/data/permissions';
 
 @Component({
   selector: 'skr-candidate-report-list',
@@ -22,10 +22,10 @@ export class CandidateReportListComponent implements OnInit {
 
   pageParam = new PageParam({
     sorts: [
-      {prop: 'school_location_name', dir: SortDirection.asc},
-      {prop: 'batch_name', dir: SortDirection.asc},
-      {prop: 'start_datetime', dir: SortDirection.asc},
-      {prop: 'end_datetime', dir: SortDirection.asc},
+      { prop: 'school_location_name', dir: SortDirection.asc },
+      { prop: 'batch_name', dir: SortDirection.asc },
+      { prop: 'start_datetime', dir: SortDirection.asc },
+      { prop: 'end_datetime', dir: SortDirection.asc },
     ],
   });
 
@@ -41,14 +41,14 @@ export class CandidateReportListComponent implements OnInit {
 
   loading = {
     cancel: {},
-    table: false,
+    table: 0,
   };
 
   form: FormGroup;
 
   error = null;
   rows: Array<any> = [];
-  cache = {};
+  cache = [];
   sortType = SortType;
   row = null;
   search: FormControl = new FormControl(null);
@@ -59,7 +59,8 @@ export class CandidateReportListComponent implements OnInit {
     private ref: ChangeDetectorRef,
     private admissionService: AdmissionService,
     public auth: AuthService,
-  ) { }
+  ) {
+  }
 
   ngOnInit(): void {
     this.initForm();
@@ -133,11 +134,16 @@ export class CandidateReportListComponent implements OnInit {
       // reset Page
       pageInfo = this.pageParam.resetPage(this.table.pageSize);
       this.rows = [];
-      this.cache = {};
+      this.cache = [];
     }
 
     // current page number is determined by last call to setPage
     this.pageParam.fromPageInfo(pageInfo);
+
+    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
+    if (tempRows.some(value => !value) && this.loading.table === 0) {
+      this.cache[this.pageParam.page_number] = false;
+    }
 
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
@@ -146,24 +152,19 @@ export class CandidateReportListComponent implements OnInit {
     this.cache[this.pageParam.page_number] = true;
 
     // counter of pages loading
-    this.loading.table = true;
+    this.loading.table++;
     this.ref.detectChanges();
 
-    if (this.subscription.table) {
-      this.subscription.table.unsubscribe();
-    }
-
-    this.subscription.table = this.getReports()
+    this.getReports()
       .subscribe(pagedData => {
         if (!pagedData) {
-          this.loading.table = false;
+          this.loading.table--;
           this.ref.detectChanges();
           return;
         }
 
         // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
-
 
         // create array to store data if missing
         if (!this.rows || this.rows.length === 0) {
@@ -180,12 +181,14 @@ export class CandidateReportListComponent implements OnInit {
         // Set rows to our new rows for display
         this.rows = rows;
 
-        this.loading.table = false;
+        this.loading.table--;
 
         // detect changes
         this.ref.detectChanges();
       }, error => {
-        this.loading.table = false;
+        this.cache[this.pageParam.page_number] = false;
+
+        this.loading.table--;
         // detect changes
         this.ref.detectChanges();
       });

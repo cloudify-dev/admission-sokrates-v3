@@ -60,7 +60,7 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
 
   loading = {
     view: false,
-    finalPaymentList: false,
+    finalPaymentList: 0,
     payment: false,
   };
 
@@ -78,7 +78,7 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
 
   rows: Array<any> = [];
 
-  cache = {};
+  cache = [];
 
   sortType = SortType;
 
@@ -218,13 +218,13 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
     this.cache[this.pageParam.page_number] = true;
 
     // counter of pages loading
-    this.loading.finalPaymentList = true;
+    this.loading.finalPaymentList++;
     this.ref.detectChanges();
 
     this.getFinalPayments()
       .subscribe(pagedData => {
         if (!pagedData) {
-          this.loading.finalPaymentList = false;
+          this.loading.finalPaymentList--;
           this.ref.detectChanges();
           return;
         }
@@ -248,12 +248,13 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
         // Set rows to our new rows for display
         this.rows = rows;
 
-        this.loading.finalPaymentList = false;
+        this.loading.finalPaymentList--;
 
         // detect changes
         this.ref.detectChanges();
       }, error => {
-        this.loading.finalPaymentList = false;
+        this.cache[this.pageParam.page_number] = false;
+        this.loading.finalPaymentList--;
         // detect changes
         this.ref.detectChanges();
       });

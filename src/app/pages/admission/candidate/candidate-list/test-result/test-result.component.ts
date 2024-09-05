@@ -56,7 +56,7 @@ export class TestResultComponent implements OnInit, OnChanges {
 
   rows: Array<any> = [];
 
-  cache = {};
+  cache = [];
 
   sortType = SortType;
 
@@ -66,7 +66,7 @@ export class TestResultComponent implements OnInit, OnChanges {
 
   loading = {
     view: false,
-    testResultList: false,
+    testResultList: 0,
   };
 
   subscription = {
@@ -204,6 +204,11 @@ export class TestResultComponent implements OnInit, OnChanges {
     // current page number is determined by last call to setPage
     this.pageParam.fromPageInfo(pageInfo);
 
+    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
+    if (tempRows.some(value => !value) && this.loading.testResultList === 0) {
+      this.cache[this.pageParam.page_number] = false;
+    }
+
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
       return;
@@ -211,13 +216,13 @@ export class TestResultComponent implements OnInit, OnChanges {
     this.cache[this.pageParam.page_number] = true;
 
     // counter of pages loading
-    this.loading.testResultList = true;
+    this.loading.testResultList++;
     this.ref.detectChanges();
 
     this.getTestResults()
       .subscribe(pagedData => {
         if (!pagedData) {
-          this.loading.testResultList = false;
+          this.loading.testResultList--;
           this.ref.detectChanges();
           return;
         }
@@ -242,12 +247,13 @@ export class TestResultComponent implements OnInit, OnChanges {
         // Set rows to our new rows for display
         this.rows = rows;
 
-        this.loading.testResultList = false;
+        this.loading.testResultList--;
 
         // detect changes
         this.ref.detectChanges();
       }, error => {
-        this.loading.testResultList = false;
+        this.cache[this.pageParam.page_number] = false;
+        this.loading.testResultList--;
 
         // detect changes
         this.ref.detectChanges();
