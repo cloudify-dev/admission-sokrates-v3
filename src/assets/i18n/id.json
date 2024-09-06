@@ -2837,7 +2837,8 @@
           "action": "Aksi",
           "year_level_name": "Tingkat Sekolah",
           "toggle_all_year_levels": "Termasuk Semua Tingkat Sekolah",
-          "toggle_fp_year_levels": "Set Pembayaran per Jenjang"
+          "toggle_fp_year_levels": "Set Pembayaran per Jenjang",
+          "year_level_not_open": "Tidak Terbuka"
         },
         "edit": {
           "edit_data": "Sunting Data",

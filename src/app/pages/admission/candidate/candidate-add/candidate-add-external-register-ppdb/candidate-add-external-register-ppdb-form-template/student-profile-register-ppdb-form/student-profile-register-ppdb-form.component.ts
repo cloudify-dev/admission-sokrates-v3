@@ -103,6 +103,8 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
   enableSiblingForm = false;
   delayTime = 0;
 
+  batches = [];
+
   constructor(
     private academicService: AcademicService,
     private toastr: NbToastrService,
@@ -136,6 +138,7 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
         enroll_school_location_id: this.candidateProfile
           ? this.candidateProfile.candidate.enroll_school_location_id
           : null,
+        enroll_year_level_id: this.candidateProfile ? this.candidateProfile.candidate.enroll_year_level_id : null,
       });
   }
 
@@ -384,5 +387,19 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
         this.ref.detectChanges();
       },
     );
+  }
+
+  onGetBatches(index: number, item: any) {
+    if (this.batches.length === 0) {
+      this.batches.push(item);
+    } else {
+      // cek apakah batches pada index tersebut sudah ada atau belum
+      if (!this.batches[index]) {
+        this.batches.push(item);
+      } else {
+        this.batches[index] = item;
+      }
+    }
+    this.ref.detectChanges();
   }
 }
