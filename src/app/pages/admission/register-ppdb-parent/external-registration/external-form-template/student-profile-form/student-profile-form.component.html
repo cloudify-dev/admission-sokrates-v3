@@ -49,10 +49,9 @@
                 (batches)="onGetBatches(studentIdx, $event)"
                 [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
                 [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
-                [yearLevelId]="onGetStudent().at(studentIdx).get('enroll_year_level_id').value"
                 [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
                 [status]="'External'"
-                [isDisabled]="!onGetStudent().at(studentIdx).get('enroll_school_level_id').value || !onGetStudent().at(studentIdx).get('enroll_year_level_id').value"
+                [isDisabled]="!onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
                 [quotaReached]="true"
                 [filterStartEndDatetime]="true"
               >
@@ -92,6 +91,7 @@
                 "
                 [batches]="batches"
                 [batchId]="onGetStudent().at(studentIdx).get('batch_id').value"
+                [studentIndex]="studentIdx"
                 [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
                 [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
               >
