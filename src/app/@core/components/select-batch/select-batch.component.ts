@@ -72,6 +72,9 @@ export class SelectBatchComponent implements OnInit, OnChanges {
   @Output()
   batchChanged = new EventEmitter();
 
+  @Output()
+  batches = new EventEmitter();
+
   loading = false;
   subscriber = null;
 
@@ -118,6 +121,7 @@ export class SelectBatchComponent implements OnInit, OnChanges {
         (res) => {
           if (res.status) {
             this.items = res.data;
+            this.batches.emit(this.items);
             if (this.filterBatchId) {
               const index = this.items.findIndex((i) => +i.batch_id === this.filterBatchId);
 

@@ -94,6 +94,15 @@ export class YearLevelFilteredComponent implements OnInit, OnChanges {
   @Input()
   yearLevels: FormArray = new FormArray([]);
 
+  @Input()
+  batches = [];
+
+  @Input()
+  batchId = null;
+
+  @Input()
+  studentIndex = null;
+
   @Output()
   yearLevelChanged = new EventEmitter();
 
@@ -166,6 +175,20 @@ export class YearLevelFilteredComponent implements OnInit, OnChanges {
                 this.items.push(item);
               }
             });
+          }
+
+          // logic ini untuk filter year level berdasarkan batch id yang di pilih
+          // dan mendeteksi year level id mana yang dibuka dan mana yang ditutup
+          // jika year level id ditutup, maka year level id tersebut tidak di tampilkan
+          if (this.batchId && this.batches.length > 0 && this.studentIndex !== null) {
+            const selectedBatch = this.batches[this.studentIndex].filter(batch => +batch.batch_id === +this.batchId);
+            const yearLevelsSelectedBatch = selectedBatch[0].year_levels;
+
+            if (yearLevelsSelectedBatch.length > 0) {
+              // jika ada yearLevels, maka filter items dengan yearLevels year_level_id yang sama dan is_closed false
+              // dan year level id yang ditutup tidak di tampilkan
+              this.items = this.items.filter(item => yearLevelsSelectedBatch.some(yl => +yl.year_level_id === +item.year_level_id && !yl.is_closed));
+            }
           }
 
           if (this.withUnallocated) {
@@ -268,7 +291,9 @@ export class YearLevelFilteredComponent implements OnInit, OnChanges {
       changes.yearLevelId ||
       changes.isDisabled ||
       changes.isMultiplePeriod ||
-      changes.periodIds
+      changes.periodIds ||
+      changes.batches ||
+      changes.batchId
     ) {
       this.getFilteredYearLevels();
     }
