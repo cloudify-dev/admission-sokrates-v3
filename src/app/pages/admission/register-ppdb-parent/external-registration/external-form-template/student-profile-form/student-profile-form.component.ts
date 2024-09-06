@@ -117,6 +117,8 @@ export class StudentProfileFormComponent implements OnInit {
 
   heading = null;
 
+  batches = [];
+
   constructor(
     private academicService: AcademicService,
     private toastr: NbToastrService,
@@ -390,6 +392,20 @@ export class StudentProfileFormComponent implements OnInit {
           this.loading.submit = false;
           this.ref.detectChanges();
         });
+  }
+
+  onGetBatches(index: number, item: any) {
+    if (this.batches.length === 0) {
+      this.batches.push(item);
+    } else {
+      // cek apakah batches pada index tersebut sudah ada atau belum
+      if (!this.batches[index]) {
+        this.batches.push(item);
+      } else {
+        this.batches[index] = item;
+      }
+    }
+    this.ref.detectChanges();
   }
 }
 

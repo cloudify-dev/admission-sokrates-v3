@@ -106,6 +106,7 @@ export class BatchAddComponent implements OnInit {
 
       registration_max: new FormControl(null, Validators.required),
       accepted_max: new FormControl({ value: null, disabled: true }, Validators.required),
+      year_level_is_closed: new FormControl(null),
 
       start_datetime: new FormControl(null, Validators.required),
       end_datetime: new FormControl(null, Validators.required),
@@ -173,6 +174,35 @@ export class BatchAddComponent implements OnInit {
     }
   }
 
+  onChangeYearLevelIsClosed(event: any, yearLevelIndex: number) {
+    this.onGetYearLevels().at(yearLevelIndex).get('year_level_is_closed').setValue(event);
+    this.ref.detectChanges();
+    if (event) {
+      let indexAccepted = 0;
+      this.onGetYearLevels().value.forEach((yearLevel: any) => {
+        if (yearLevel.year_level_is_closed) {
+          this.onGetYearLevels().at(indexAccepted).get('registration_max').disable();
+          // if (this.batchForm.get('accepted_max').value) {
+            this.onGetYearLevels().at(indexAccepted).get('accepted_max').disable();
+          // }
+        }
+        indexAccepted++;
+      });
+    } else {
+      let indexAccepted = 0;
+      this.onGetYearLevels().value.forEach((yearLevel: any) => {
+        if (!yearLevel.year_level_is_closed) {
+          this.onGetYearLevels().at(indexAccepted).get('registration_max').enable();
+          if (this.batchForm.get('accepted_max').value) {
+            this.onGetYearLevels().at(indexAccepted).get('accepted_max').enable();
+          }
+        }
+        indexAccepted++;
+      });
+    }
+    this.ref.detectChanges();
+  }
+
   onChangeIncludeAcceptedQuota(isChecked: any) {
     if (isChecked) {
       if (this.batchForm.get('include_all_year_levels').value) {
@@ -180,7 +210,11 @@ export class BatchAddComponent implements OnInit {
 
         let indexAccepted = 0;
         this.onGetYearLevels().value.forEach((yearLevel: any) => {
-          this.onGetYearLevels().at(indexAccepted).get('accepted_max').enable();
+          if (yearLevel.year_level_is_closed) {
+            this.onGetYearLevels().at(indexAccepted).get('accepted_max').disable();
+          } else {
+            this.onGetYearLevels().at(indexAccepted).get('accepted_max').enable();
+          }
           indexAccepted++;
         });
       } else {
@@ -264,6 +298,7 @@ export class BatchAddComponent implements OnInit {
       year_level_id: new FormControl(null),
       year_level_name: new FormControl(null),
       registration_max: new FormControl({ value: null, disabled: true }, Validators.required),
+      year_level_is_closed: new FormControl(false),
       accepted_max: new FormControl({ value: null, disabled: true }, Validators.required),
     });
   }
@@ -692,6 +727,7 @@ export class BatchAddComponent implements OnInit {
         let index = 0;
         for (const yearLevelForm of this.onGetYearLevels().value) {
           if (
+            (!this.onGetYearLevels().at(index).get('registration_max').disabled || !this.onGetYearLevels().at(index).get('accepted_max').disabled) &&
             this.onGetYearLevels().at(index).get('accepted_max').value === null ||
             this.onGetYearLevels().at(index).get('accepted_max').value < 0 ||
             this.onGetYearLevels().at(index).get('accepted_max').value >
@@ -717,8 +753,8 @@ export class BatchAddComponent implements OnInit {
         let index = 0;
         for (const yearLevelForm of this.onGetYearLevels().value) {
           if (
-            this.onGetYearLevels().at(index).get('registration_max').value < 0 ||
-            this.onGetYearLevels().at(index).get('registration_max').value === null
+            (!this.onGetYearLevels().at(index).get('registration_max').disabled || !this.onGetYearLevels().at(index).get('accepted_max').disabled) && (this.onGetYearLevels().at(index).get('registration_max').value < 0 ||
+            this.onGetYearLevels().at(index).get('registration_max').value === null)
           ) {
             allowSubmit = false;
             break;
