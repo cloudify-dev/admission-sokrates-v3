@@ -11,6 +11,7 @@
     "moduleResolution": "node",
     "experimentalDecorators": true,
     "target": "es2015",
+    "strict": false,
     "strictNullChecks": false,
     "types": ["mathjax"],
     "typeRoots": [
