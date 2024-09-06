@@ -42,44 +42,11 @@
             </div>
 
             <div class="form-group">
-              <div class="text-uppercase">
-                <label class="label"> Year Level <span class="text-danger">*</span> </label>
-                <br />
-                <label class="font-italic"> Tingkat Sekolah </label>
-              </div>
-
-              <skr-select-year-level-filtered
-                [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
-                (yearLevelChanged)="onChangeYearLevel(studentIdx, $event)"
-                [isDisabled]="
-                  onGetStudent().at(studentIdx).get('enroll_school_level_id').value == null &&
-                  onGetStudent().at(studentIdx).get('enroll_school_location_id').value == null
-                "
-                [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
-                [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
-              >
-              </skr-select-year-level-filtered>
-
-              <ng-container
-                *ngIf="
-                  onGetStudent().at(studentIdx).get('enroll_year_level_id').touched &&
-                  onGetStudent().at(studentIdx).get('enroll_year_level_id').invalid
-                "
-              >
-                <small
-                  *ngIf="onGetStudent().at(studentIdx).get('enroll_year_level_id').errors['required']"
-                  class="form-text text-danger"
-                >
-                  {{ 'other.menu_admission.candidate.add.external.student_profile.year_level_required' | translate }}
-                </small>
-              </ng-container>
-            </div>
-
-            <div class="form-group">
               <skr-select-batch
                 [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
                 [batchId]="onGetStudent().at(studentIdx).get('batch_id').value"
                 (batchChanged)="onChangeBatch($event, studentIdx)"
+                (batches)="onGetBatches(studentIdx, $event)"
                 [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
                 [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
                 [yearLevelId]="onGetStudent().at(studentIdx).get('enroll_year_level_id').value"
@@ -105,6 +72,42 @@
                     'other.menu_admission.candidate.add.external.student_profile.registration_batch_required'
                       | translate
                   }}
+                </small>
+              </ng-container>
+            </div>
+
+            <div class="form-group" *ngIf="onGetStudent().at(studentIdx).get('batch_id').value">
+              <div class="text-uppercase">
+                <label class="label"> Year Level <span class="text-danger">*</span> </label>
+                <br />
+                <label class="font-italic"> Tingkat Sekolah </label>
+              </div>
+
+              <skr-select-year-level-filtered
+                [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
+                (yearLevelChanged)="onChangeYearLevel(studentIdx, $event)"
+                [isDisabled]="
+                  onGetStudent().at(studentIdx).get('enroll_school_level_id').value == null &&
+                  onGetStudent().at(studentIdx).get('enroll_school_location_id').value == null
+                "
+                [batches]="batches"
+                [batchId]="onGetStudent().at(studentIdx).get('batch_id').value"
+                [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
+                [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
+              >
+              </skr-select-year-level-filtered>
+
+              <ng-container
+                *ngIf="
+                  onGetStudent().at(studentIdx).get('enroll_year_level_id').touched &&
+                  onGetStudent().at(studentIdx).get('enroll_year_level_id').invalid
+                "
+              >
+                <small
+                  *ngIf="onGetStudent().at(studentIdx).get('enroll_year_level_id').errors['required']"
+                  class="form-text text-danger"
+                >
+                  {{ 'other.menu_admission.candidate.add.external.student_profile.year_level_required' | translate }}
                 </small>
               </ng-container>
             </div>
