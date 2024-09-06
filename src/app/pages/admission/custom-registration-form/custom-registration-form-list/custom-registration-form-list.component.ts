@@ -29,12 +29,12 @@ import {NgbModal, NgbModalOptions} from '@ng-bootstrap/ng-bootstrap';
 import {CkeditorService} from '../../../../@core/utils/ckeditor.service';
 
 @Component({
-  selector: 'skr-registration-form-list',
-  templateUrl: './registration-form-list.component.html',
-  styleUrls: ['./registration-form-list.component.scss'],
+  selector: 'skr-custom-registration-form-list',
+  templateUrl: './custom-registration-form-list.component.html',
+  styleUrls: ['./custom-registration-form-list.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RegistrationFormListComponent implements OnInit {
+export class CustomRegistrationFormListComponent implements OnInit {
   @ViewChild('modalAddNewAgreement') modalAddNewAgreement: any;
   @ViewChild('modalEditAgreement') modalEditAgreement: any;
   @ViewChild('tableAgreementList') table: any;
@@ -357,15 +357,6 @@ export class RegistrationFormListComponent implements OnInit {
       console.error(err);
       this.toastr.danger(code.error.internal_server_error, code.error.error);
     }
-  }
-
-  onClickAddAgreement(): void {
-    this.loading.submit = false;
-    this.ref.detectChanges();
-    this.addNewAgreementForm.reset();
-    this.modalRef = this.modal.open(this.modalAddNewAgreement, {
-      size: 'xl',
-    });
   }
 
   openModalEditAgreement(id: number): void {

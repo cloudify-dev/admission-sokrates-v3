@@ -197,11 +197,13 @@ import { MasterDiscountListComponent } from './discount/master-discount-list/mas
 import { DiscountComponent } from './discount/discount.component';
 import { MappingDiscountComponent } from './discount/mapping-discount/mapping-discount.component';
 import { SelectBatchTargetModule } from '../../@core/components/select-batch-target/select-batch-target.module';
-import { RegistrationFormComponent } from './registration-form/registration-form.component';
-import { RegistrationFormListComponent } from './registration-form/registration-form-list/registration-form-list.component';
-import {
-  RegistrationFormAddComponent
-} from './registration-form/registration-form-add/registration-form-add.component';
+import { CustomRegistrationFormAddComponent } from './custom-registration-form/custom-registration-form-add/custom-registration-form-add.component';
+import { CustomRegistrationFormComponent } from './custom-registration-form/custom-registration-form.component';
+import { CustomRegistrationFormListComponent } from './custom-registration-form/custom-registration-form-list/custom-registration-form-list.component';
+import { CustomParentProfileFormComponent } from './custom-registration-form/custom-registration-form-add/custom-parent-profile-form/custom-parent-profile-form.component';
+import { CustomFatherParentFormComponent } from './custom-registration-form/custom-registration-form-add/custom-parent-profile-form/custom-form-template/custom-father-parent-form/custom-father-parent-form.component';
+import { CustomMotherParentFormComponent } from './custom-registration-form/custom-registration-form-add/custom-parent-profile-form/custom-form-template/custom-mother-parent-form/custom-mother-parent-form.component';
+import { CustomGuardianParentFormComponent } from './custom-registration-form/custom-registration-form-add/custom-parent-profile-form/custom-form-template/custom-guardian-parent-form/custom-guardian-parent-form.component';
 
 LOAD_WASM().subscribe();
 
@@ -229,6 +231,13 @@ LOAD_WASM().subscribe();
     CandidateReportComponent,
     CandidateReportListComponent,
     CompletedComponent,
+    CustomFatherParentFormComponent,
+    CustomGuardianParentFormComponent,
+    CustomMotherParentFormComponent,
+    CustomParentProfileFormComponent,
+    CustomRegistrationFormAddComponent,
+    CustomRegistrationFormComponent,
+    CustomRegistrationFormListComponent,
     DiscountComponent,
     FatherParentFormComponent,
     FatherParentRegisterPpdbFormComponent,
@@ -243,9 +252,6 @@ LOAD_WASM().subscribe();
     ParentProfileFormComponent,
     ParentProfileRegisterPpdbFormComponent,
     RegistrationComponent,
-    RegistrationFormAddComponent,
-    RegistrationFormComponent,
-    RegistrationFormListComponent,
     RegistrationPaymentComponent,
     SiblingProfileFormComponent,
     SiblingProfileRegisterPpdbFormComponent,
