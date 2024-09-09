@@ -1,6 +1,7 @@
 import { Injectable, NgZone } from '@angular/core';
 import { SwUpdate } from '@angular/service-worker';
 import { Subscription, interval } from 'rxjs';
+import Swal from 'sweetalert2';
 
 @Injectable({ providedIn: 'root' })
 export class NewVersionCheckerService {
@@ -10,7 +11,7 @@ export class NewVersionCheckerService {
 
     constructor(
         private swUpdate: SwUpdate,
-        private zone: NgZone
+        private zone: NgZone,
     ) {
         this.checkForUpdate();
     }
@@ -26,12 +27,31 @@ export class NewVersionCheckerService {
                 try {
                     await this.swUpdate.checkForUpdate();
                     this.isNewVersionAvailable = this.swUpdate.isEnabled;
-                    console.log(this.isNewVersionAvailable ? 'A new version is available.' : 'Already on the latest version.');
+                    if (this.isNewVersionAvailable) {
+                        this.showUpdateAlert();
+                    } else {
+                        console.info('Already on the latest version.');
+                    }
                 } catch (error) {
                     console.error('Failed to check for updates:', error);
                 }
             });
-        })
+        });
+    }
+
+    showUpdateAlert(): void {
+        Swal.fire({
+            title: 'New Version Available',
+            text: 'A new version of the application is available. Reload to update?',
+            icon: 'info',
+            showCancelButton: true,
+            confirmButtonText: 'Reload',
+            cancelButtonText: 'Later',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                this.applyUpdate();
+            }
+        });
     }
 
     applyUpdate(): void {

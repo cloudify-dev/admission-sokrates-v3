@@ -36,6 +36,7 @@ import {adapterFactory} from 'angular-calendar/date-adapters/date-fns';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import {InactiveTenantComponent} from './inactive-tenant/inactive-tenant.component';
 import { ServiceWorkerModule } from '@angular/service-worker';
+import { NewVersionCheckerComponent } from './@core/components/updater/updater.component';
 
 
 export function createTranslateLoader(http: HttpClient) {
@@ -46,6 +47,7 @@ export function createTranslateLoader(http: HttpClient) {
   declarations: [
     AppComponent,
     InactiveTenantComponent,
+    NewVersionCheckerComponent,
   ],
   imports: [
     BrowserModule,
