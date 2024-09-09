@@ -160,9 +160,11 @@ export class TestCriteriaEditComponent implements OnInit {
     if (this.isSafeToDelete) {
       const criteria = this.onGetCriteria().at(criteriaIndex !== null ? criteriaIndex : this.onGetCriteria().length - 1).value;
       const index = this.criteria.update.findIndex(i => +i.criteria_id === +criteria.criteria_id);
+
       if (index !== -1) {
         this.criteria.update.splice(index, 1);
       }
+
       this.criteria.delete.push(criteria);
       this.onGetCriteria().removeAt(criteriaIndex !== null ? criteriaIndex : this.onGetCriteria().length - 1);
     }
@@ -178,11 +180,14 @@ export class TestCriteriaEditComponent implements OnInit {
   onPopAssessments(index: number) {
     if (this.isSafeToDelete) {
       const assessment = this.onGetAssessments(index).at(this.onGetAssessments(index).length - 1).value;
+
       const assessmentIndex = this.assessment.update.findIndex(i => +i.assessment_id === +assessment.assessment_id);
 
       if (assessmentIndex !== -1) {
         this.assessment.delete.push(assessment);
         this.assessment.update.splice(assessmentIndex, 1);
+        this.onGetAssessments(index).removeAt(this.onGetAssessments(index).length - 1);
+      } else {
         this.onGetAssessments(index).removeAt(this.onGetAssessments(index).length - 1);
       }
     }
