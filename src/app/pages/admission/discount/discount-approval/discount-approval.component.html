@@ -79,6 +79,19 @@
           [sorts]="this.pageParam.sorts"
           (page)="setPage($event)">
           Column Templates
+
+          <ngx-datatable-column [checkboxable]="true"
+                                [headerCheckboxable]="true"
+                                [flexGrow]="0.5"
+                                class="align-middle"
+                                name=""
+                                canAutoResize="false"
+                                prop="candidate_id"
+                                sortable="false">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+            </ng-template>
+          </ngx-datatable-column>
+
           <ngx-datatable-column name="{{'other.menu_admission.test_score.school_level' | translate}}"
                                 prop="school_location_name"
                                 [flexGrow]="1"
@@ -115,51 +128,41 @@
             </ng-template>
           </ngx-datatable-column>
 
-          <ngx-datatable-column name="{{'other.menu_admission.test_attendance.gender' | translate}}"
-                                prop="gender"
-                                [flexGrow]="1"
-                                width="100"
-                                sortable="true"
-                                canAutoResize="true">
-            <ng-template let-value="value" ngx-datatable-cell-template>
-              <span>{{ value }}</span>
-            </ng-template>
-          </ngx-datatable-column>
-
-<!--          <ngx-datatable-column name="{{'other.menu_admission.test_attendance.dob' | translate}}"-->
-<!--                                prop="date_of_birth"-->
-<!--                                [flexGrow]="1"-->
-<!--                                width="150"-->
-<!--                                sortable="true"-->
-<!--                                canAutoResize="true">-->
-<!--            <ng-template let-value="value" ngx-datatable-cell-template>-->
-<!--              <span>{{ value | date:'dd LLLL yyyy' }}</span>-->
-<!--            </ng-template>-->
-<!--          </ngx-datatable-column>-->
-
           <ngx-datatable-column
-            name="{{'other.menu_admission.candidate.list.all_candidate.current_status' | translate}}"
-            prop="current_status_label"
+            name="{{'other.menu_admission.candidate.list.all_candidate.total_fee' | translate}}"
+            prop="total_remaining"
             [flexGrow]="1"
             width="150"
             sortable="true"
             canAutoResize="true">
             <ng-template let-value="value" ngx-datatable-cell-template>
-              <span>{{ value }}</span>
+              <span>Rp.{{ value | number }}</span>
             </ng-template>
           </ngx-datatable-column>
 
-<!--          <ngx-datatable-column-->
-<!--            name="{{'other.menu_admission.candidate.list.registration.participant_category' | translate}}"-->
-<!--            prop="participant_category"-->
-<!--            [flexGrow]="1"-->
-<!--            width="180"-->
-<!--            sortable="true"-->
-<!--            canAutoResize="true">-->
-<!--            <ng-template let-value="value" ngx-datatable-cell-template>-->
-<!--              <span>{{ value }}</span>-->
-<!--            </ng-template>-->
-<!--          </ngx-datatable-column>-->
+          <ngx-datatable-column
+            name="{{'other.menu_admission.candidate.list.all_candidate.total_fee_before_discount' | translate}}"
+            prop="total_remaining_before_discount"
+            [flexGrow]="1"
+            width="150"
+            sortable="true"
+            canAutoResize="true">
+            <ng-template let-value="value" ngx-datatable-cell-template>
+              <span>Rp.{{ value | number }}</span>
+            </ng-template>
+          </ngx-datatable-column>
+
+          <!--          <ngx-datatable-column-->
+          <!--            name="{{'other.menu_admission.candidate.list.registration.participant_category' | translate}}"-->
+          <!--            prop="participant_category"-->
+          <!--            [flexGrow]="1"-->
+          <!--            width="180"-->
+          <!--            sortable="true"-->
+          <!--            canAutoResize="true">-->
+          <!--            <ng-template let-value="value" ngx-datatable-cell-template>-->
+          <!--              <span>{{ value }}</span>-->
+          <!--            </ng-template>-->
+          <!--          </ngx-datatable-column>-->
 
           <ngx-datatable-column name="{{'main.action' | translate}}"
                                 prop="discount_id"
@@ -168,22 +171,12 @@
                                 [sortable]="false"
                                 canAutoResize="true">
             <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-              <ng-container *ngIf="!value">
-                <button nbButton
-                        (click)="getCandidateFeeRelation(row)"
-                        status="success"
-                        size="small">
-                  ADD DISCOUNT
-                </button>
-              </ng-container>
-              <ng-container *ngIf="value">
-                <button nbButton
-                        (click)="getCandidateFeeRelation(row, true)"
-                        status="warning"
-                        size="small">
-                  EDIT DISCOUNT
-                </button>
-              </ng-container>
+              <button nbButton
+                      (click)="getCandidateFeeRelation(row)"
+                      status="success"
+                      size="small">
+                {{'other.menu_admission.candidate.list.discount_approval.open_detail' | translate}}
+              </button>
             </ng-template>
           </ngx-datatable-column>
         </ngx-datatable>
@@ -233,7 +226,6 @@
                 <th>{{ 'other.menu_admission.mapping_discount.amount_after_discount' | translate }}</th>
                 <th>{{ 'other.menu_admission.candidate.list.completed.payment' | translate }}</th>
                 <th>{{ 'other.menu_admission.candidate.list.completed.due_date' | translate }}</th>
-                <th>{{ 'main.action' | translate }}</th>
               </tr>
               </thead>
 
@@ -241,32 +233,10 @@
               <ng-container *ngIf="feeRelations">
                 <tr *ngFor="let feeRelation of feeRelations; let feeIndex = index">
                   <td>{{ feeRelation.fee_name }}</td>
+                  <td>Rp.{{ feeRelation.before_discount | number }}</td>
                   <td>Rp.{{ feeRelation.fee_amount | number }}</td>
-                  <td>Rp.{{ feeRelation.after_discounts | number }}</td>
                   <td>Rp.{{ feeRelation.payment | number }}</td>
                   <td>{{ feeRelation.due_date | date : 'dd LLLL yyyy' }}</td>
-                  <td>
-                    <ng-container *ngIf="feeRelation.discounts.length === 0">
-                      <button [disabled]="this.loading.save_discount[feeIndex]"
-                              nbButton
-                              [nbSpinner]="this.loading.save_discount[feeIndex]"
-                              (click)="onAddDiscount(feeIndex, feeRelation,false)"
-                              status="success"
-                              size="small">
-                        {{ 'other.menu_admission.mapping_discount.add_discount' | translate }}
-                      </button>
-                    </ng-container>
-                    <ng-container *ngIf="feeRelation.discounts.length > 0">
-                      <button [disabled]="this.loading.save_discount[feeIndex]"
-                              nbButton
-                              [nbSpinner]="this.loading.save_discount[feeIndex]"
-                              (click)="onAddDiscount(feeIndex, feeRelation,true, feeRelation.discounts)"
-                              status="warning"
-                              size="small">
-                        {{ 'other.menu_admission.mapping_discount.edit_discount' | translate }}
-                      </button>
-                    </ng-container>
-                  </td>
                 </tr>
               </ng-container>
 
@@ -295,11 +265,13 @@
   <div class="modal-footer d-flex justify-content-between">
     <button (click)="c('close')"
             nbButton
-            status="warning">{{ 'main.cancel' | translate }}
+            status="danger">
+      {{'other.menu_admission.candidate.list.discount_approval.reject' | translate}}
     </button>
     <button (click)="c('close')"
             nbButton
-            status="success">{{ 'main.submit' | translate }}
+            status="success">
+      {{'other.menu_admission.candidate.list.discount_approval.approve' | translate}}
     </button>
   </div>
 </ng-template>
@@ -332,7 +304,7 @@
                   <ng-container *ngIf="activeFeeRelation">
                     <tr>
                       <td>{{ activeFeeRelation.fee_name }}</td>
-                      <td>Rp.{{ activeFeeRelation.fee_amount | number }}</td>
+                      <td>Rp.{{ activeFeeRelation.before_discount | number }}</td>
                       <td>Rp.{{ activeFeeRelation.after_discount | number }}</td>
                     </tr>
                   </ng-container>
@@ -384,3 +356,4 @@
     </div>
   </ng-container>
 </ng-template>
+

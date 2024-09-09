@@ -297,7 +297,7 @@ export class DiscountApprovalComponent implements OnInit {
     this.tempDiscountOrder = [];
 
     this.activeFeeRelation = feeRelation;
-    this.activeFeeRelation.after_discount = feeRelation.fee_amount;
+    this.activeFeeRelation.after_discount = feeRelation.before_discount;
 
     this.editing = edit;
     this.activeFeeIndex = feeIndex;
@@ -365,7 +365,7 @@ export class DiscountApprovalComponent implements OnInit {
   }
 
   calculateDiscount() {
-    this.activeFeeRelation.after_discount = this.activeFeeRelation.fee_amount;
+    this.activeFeeRelation.after_discount = this.activeFeeRelation.before_discount;
 
     this.tempDiscountOrder.forEach(discount => {
       if (discount.discount_type === false) {
@@ -377,45 +377,45 @@ export class DiscountApprovalComponent implements OnInit {
   }
 
   onAddDiscountToFee(feeIndex) {
-      this.translate.get([
-        'other.menu_admission.mapping_discount.discount',
-        'other.menu_admission.mapping_discount.confirm_save_discount_text',
-      ]).subscribe(translations => {
-        swal.fire({
-          icon: 'warning',
-          title: translations['other.menu_admission.mapping_discount.discount'],
-          text: translations['other.menu_admission.mapping_discount.confirm_save_discount_text'],
-          showCancelButton: true,
-          confirmButtonText: 'Yes',
-          allowOutsideClick: false,
-        }).then(async (result) => {
-          if (result.isConfirmed) {
-            this.modalRef.close('modalTableAddDiscount');
-            this.loading.save_discount[feeIndex] = true;
-            this.subscriber.discount_list = this.admissionService.candidateFeeDiscountCreate(
-              {
-                candidate_id: this.candidateId,
-                fee_relation_id: this.feeRelations[feeIndex].fee_relation_id,
-                discounts: this.tempDiscountOrder,
-              },
-            ).subscribe(response => {
-              if (response.status) {
-                this.tempDiscountOrder = [];
-                this.toastr.success(code.success.data_saved, code.success.success);
-                this.close();
-                this.getCandidateFeeRelation(this.discountCandidate, true);
-              }
-              this.loading.save_discount[feeIndex] = false;
-              this.ref.detectChanges();
-            }, error => {
-              this.loading.save_discount[feeIndex] = false;
-              this.error.list = error.message;
-              this.toastr.danger(error.message, code.error.error);
-              this.ref.detectChanges();
-            });
-          }
-        });
+    this.translate.get([
+      'other.menu_admission.mapping_discount.discount',
+      'other.menu_admission.mapping_discount.confirm_save_discount_text',
+    ]).subscribe(translations => {
+      swal.fire({
+        icon: 'warning',
+        title: translations['other.menu_admission.mapping_discount.discount'],
+        text: translations['other.menu_admission.mapping_discount.confirm_save_discount_text'],
+        showCancelButton: true,
+        confirmButtonText: 'Yes',
+        allowOutsideClick: false,
+      }).then(async (result) => {
+        if (result.isConfirmed) {
+          this.modalRef.close('modalTableAddDiscount');
+          this.loading.save_discount[feeIndex] = true;
+          this.subscriber.discount_list = this.admissionService.candidateFeeDiscountCreate(
+            {
+              candidate_id: this.candidateId,
+              fee_relation_id: this.feeRelations[feeIndex].fee_relation_id,
+              discounts: this.tempDiscountOrder,
+            },
+          ).subscribe(response => {
+            if (response.status) {
+              this.tempDiscountOrder = [];
+              this.toastr.success(code.success.data_saved, code.success.success);
+              this.close();
+              this.getCandidateFeeRelation(this.discountCandidate, true);
+            }
+            this.loading.save_discount[feeIndex] = false;
+            this.ref.detectChanges();
+          }, error => {
+            this.loading.save_discount[feeIndex] = false;
+            this.error.list = error.message;
+            this.toastr.danger(error.message, code.error.error);
+            this.ref.detectChanges();
+          });
+        }
       });
+    });
   }
 
   getCandidateFeeRelation(row, edit = false): void {
@@ -463,4 +463,7 @@ export class DiscountApprovalComponent implements OnInit {
           this.ref.detectChanges();
         });
   }
+
+
 }
+

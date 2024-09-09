@@ -2914,7 +2914,9 @@
             "uploaded_by": "Uploaded By",
             "files": "Files",
             "candidate_files": "Candidate Files",
-            "candidate_has_no_file": "Candidate has no files!"
+            "candidate_has_no_file": "Candidate has no files!",
+            "total_fee": "Total Fee",
+            "total_fee_before_discount": "Total Fee Before Discount"
           },
           "registration" : {
             "registration" : "Registration",
@@ -3005,6 +3007,11 @@
             "restore_admission_process" : "Restore Admission Process for ",
             "show_all_candidate_list": "Show all candidates who have canceled the registration",
             "restore_student": "Restore Student"
+          },
+          "discount_approval": {
+            "open_detail": "Buka Detail",
+            "reject": "Reject",
+            "approve": "Approve"
           }
         },
         "add": {
