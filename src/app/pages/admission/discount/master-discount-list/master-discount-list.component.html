@@ -79,7 +79,7 @@
         canAutoResize="true"
       >
         <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-          <span>{{ (value === "true" ? 'other.menu_admission.master_discount.percentage' : 'other.menu_admission.master_discount.nominal')  | translate }}</span>
+          <span>{{ (value === true ? 'other.menu_admission.master_discount.percentage' : 'other.menu_admission.master_discount.nominal')  | translate }}</span>
         </ng-template>
       </ngx-datatable-column>
       <ngx-datatable-column

@@ -3285,6 +3285,15 @@
           "discount_value_max": "Nilai Diskon Maksimal 100%",
           "discount_value_pattern": "Nilai Diskon harus Berbentuk Angka"
         }
+      },
+      "mapping_discount": {
+        "select_discount": "Pilih Diskon",
+        "amount_after_discount": "Jumlah Sesudah Diskon",
+        "amount_before_discount": "Jumlah Sebelum Diskon",
+        "add_discount": "Tambah Diskon",
+        "edit_discount": "Rubah Diskon",
+        "discount": "Diskon",
+        "confirm_save_discount_text": "Apakah Anda yakin ingin menyimpan diskon-diskon ini untuk kandidat ini?"
       }
     },
     "introduce_sokrates_next": {
