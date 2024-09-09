@@ -5,7 +5,7 @@ import { Subscription, interval } from 'rxjs';
 @Injectable({ providedIn: 'root' })
 export class NewVersionCheckerService {
     isNewVersionAvailable: boolean = false;
-    intervalSource = interval(15 * 60 * 1000); // every 15 mins
+    intervalSource = interval(1 * 60 * 1000); // every 1 minute
     intervalSubscription: Subscription;
 
     constructor(
