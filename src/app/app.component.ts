@@ -16,7 +16,8 @@ import {AuthService} from './@core/api/auth.service';
 
 @Component({
   selector: 'skr-app',
-  template: `<router-outlet></router-outlet>`,
+  // template: '`<router-outlet></router-outlet>`',
+  templateUrl: './app.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppComponent implements OnInit {
