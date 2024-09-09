@@ -87,6 +87,7 @@
     "moment": "^2.29.1",
     "nebular-icons": "^1.1.0",
     "ng-apexcharts": "^1.5.12",
+    "ng-otp-input": "^1.8.1",
     "ng-qrcode": "^5.2.0",
     "ng2-pdf-viewer": "^7.0.1",
     "ngb-modal": "^2.0.3",

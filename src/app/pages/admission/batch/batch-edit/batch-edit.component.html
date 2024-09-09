@@ -272,6 +272,9 @@
                     <th style="width: 30%">
                       {{ 'other.menu_admission.batch.add.year_level_name' | translate }}
                     </th>
+                    <th style="width: 30%">
+                      {{ 'other.menu_admission.batch.add.year_level_not_open' | translate }}
+                    </th>
                     <th>
                       {{ 'other.menu_admission.batch.add.registration_max_quota' | translate }}
                       <span class="text-danger">*</span>
@@ -293,12 +296,19 @@
                           {{ onGetYearLevels().at(yearLevelIndex).get('year_level_name').value }}
                         </td>
                         <td class="text-center align-middle">
+                          <nb-toggle [disabled]="isFinalPaymentYearLevel" formControlName="year_level_is_closed" (checkedChange)="onChangeYearLevelIsClosed($event, yearLevelIndex)">
+                            {{ onGetYearLevels().at(yearLevelIndex).get('year_level_is_closed').value ? 'Yes' : 'No' }}
+                          </nb-toggle>
+                        </td>
+                        <td class="text-center align-middle">
                           <div>
                             <input
                               nbInput
                               fullWidth
                               type="number"
                               formControlName="registration_max"
+                              [attr.disabled]="onGetYearLevels().at(yearLevelIndex).get('year_level_is_closed').value ? 'disabled' : null"
+                              [readOnly]="onGetYearLevels().at(yearLevelIndex).get('year_level_is_closed').value"
                               placeholder="Input {{
                                 'other.menu_admission.batch.add.registration_max_quota' | translate
                               }}"
@@ -313,8 +323,9 @@
                           <div>
                             <ng-container
                               *ngIf="
-                                onGetYearLevels().at(yearLevelIndex).get('registration_max').touched &&
-                                !onGetYearLevels().at(yearLevelIndex).get('registration_max').value
+                                (onGetYearLevels().at(yearLevelIndex).get('registration_max').touched &&
+                                !onGetYearLevels().at(yearLevelIndex).get('registration_max').value ) &&
+                                !onGetYearLevels().at(yearLevelIndex).get('year_level_is_closed').value
                               "
                             >
                               <small class="form-text text-danger">
@@ -347,6 +358,8 @@
                                 fullWidth
                                 type="number"
                                 formControlName="accepted_max"
+                                [attr.disabled]="onGetYearLevels().at(yearLevelIndex).get('year_level_is_closed').value ? 'disabled' : null"
+                                [readOnly]="onGetYearLevels().at(yearLevelIndex).get('year_level_is_closed').value"
                                 placeholder="Input {{
                                   'other.menu_admission.batch.add.accepted_max_quota' | translate
                                 }}"
@@ -378,7 +391,7 @@
                                   onGetYearLevels().at(yearLevelIndex).get('accepted_max').touched &&
                                   (!onGetYearLevels().at(yearLevelIndex).get('accepted_max').value ||
                                     onGetYearLevels().at(yearLevelIndex).get('accepted_max').value >
-                                      onGetYearLevels().at(yearLevelIndex).get('registration_max').value)
+                                      onGetYearLevels().at(yearLevelIndex).get('registration_max').value) && !onGetYearLevels().at(yearLevelIndex).get('year_level_is_closed').value
                                 "
                               >
                                 <small class="form-text text-danger">
@@ -753,8 +766,8 @@
               <span class="text-danger">*</span></label
             >
             <div class="form-group">
-              <button (click)="addFinalPayment()" nbButton size="small" status="success">Add Final Payment</button>
-              <button (click)="openPaymentCategoryModal()" nbButton size="small" status="success" class="ml-3">
+              <button (click)="addFinalPayment()" nbButton size="small" status="success" [disabled]="isFinalPaymentYearLevel">Add Final Payment</button>
+              <button (click)="openPaymentCategoryModal()" nbButton size="small" status="success" class="ml-3" [disabled]="isFinalPaymentYearLevel">
                 Add Payment Category
               </button>
             </div>

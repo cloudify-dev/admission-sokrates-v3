@@ -23,6 +23,7 @@ build-branch:
     # - rm package-lock.json
     - npm install
     - npm i @ng-icons/core@13.3.0 @ng-icons/heroicons@13.3.0 @ng-icons/feather-icons@13.3.0
+    - npm install ng-otp-input@1.8.1
     - npm install @angular/cli@12.1.4
     - npm install ng-apexcharts@1.5.12
     - npm install ngx-scanner-qrcode@1.6.3
