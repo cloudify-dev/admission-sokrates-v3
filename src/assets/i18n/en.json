@@ -646,7 +646,8 @@
     "discount": {
       "discount": "Discount",
       "master_discount": "Master Discount",
-      "mapping_discount": "Mapping Discount"
+      "mapping_discount": "Mapping Discount",
+      "discount_approval": "Discount Approval"
     },
     "admission": {
       "agreement": "Agreement",
