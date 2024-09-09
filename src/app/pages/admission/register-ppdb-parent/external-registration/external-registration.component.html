@@ -24,13 +24,15 @@
           </nb-card-body>
         </nb-card>
 
-        <skr-parent-profile-form
-          (onNext)="onClickNext($event, 'parent_profile')"
-          (onTotalChildren)="onGetTotalChildren($event)"
-          *ngIf="primaryContactForm.controls['primary_contact'].value !== null"
-          [primaryContact]="primaryContactForm.controls['primary_contact'].value"
-        >
-        </skr-parent-profile-form>
+        <ng-container *ngIf="!loading.parent_candidate_detail">
+          <skr-parent-profile-form
+            (onNext)="onClickNext($event, 'parent_profile')"
+            (onTotalChildren)="onGetTotalChildren($event)"
+            [primaryContact]="primaryContactForm.controls['primary_contact'].value"
+            [parentCandidateProfile]="parentCandidateProfile"
+          >
+          </skr-parent-profile-form>
+        </ng-container>
       </nb-step>
 
       <nb-step
@@ -60,6 +62,8 @@
           [registrationForm]="registrationForm"
           *ngIf="totalChildren !== null"
           [totalChildren]="totalChildren"
+          [profile]="profile"
+          [candidateProfile]="candidateProfile"
         >
         </skr-student-profile-form>
       </nb-step>

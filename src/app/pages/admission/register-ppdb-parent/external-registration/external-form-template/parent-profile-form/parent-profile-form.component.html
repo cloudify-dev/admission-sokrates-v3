@@ -13,7 +13,11 @@
             [stepControl]="parentProfileForm.get('father')"
             label="{{ 'other.menu_admission.candidate.add.external.parent_profile.father' | translate }}"
           >
-            <skr-father-parent-form [primaryContact]="primaryContact" (onNext)="onClickNext($event, 'father')">
+            <skr-father-parent-form
+              [primaryContact]="primaryContact"
+              [parentCandidateProfile]="parentCandidateProfile"
+              (onNext)="onClickNext($event, 'father')"
+            >
             </skr-father-parent-form>
           </nb-step>
 
@@ -23,6 +27,7 @@
           >
             <skr-mother-parent-form
               [primaryContact]="primaryContact"
+              [parentCandidateProfile]="parentCandidateProfile"
               (onNext)="onClickNext($event, 'mother')"
               (onPrev)="onClickPrev('mother')"
             >
@@ -35,6 +40,7 @@
           >
             <skr-guardian-parent-form
               [primaryContact]="primaryContact"
+              [parentCandidateProfile]="parentCandidateProfile"
               (onNext)="onClickNext($event, 'guardian')"
               (onPrev)="onClickPrev('guardian')"
             >
@@ -49,7 +55,11 @@
             [stepControl]="parentProfileForm.get('mother')"
             label="{{ 'other.menu_admission.candidate.add.external.parent_profile.mother' | translate }}"
           >
-            <skr-mother-parent-form [primaryContact]="primaryContact" (onNext)="onClickNext($event, 'mother')">
+            <skr-mother-parent-form
+              [primaryContact]="primaryContact"
+              [parentCandidateProfile]="parentCandidateProfile"
+              (onNext)="onClickNext($event, 'mother')"
+            >
             </skr-mother-parent-form>
           </nb-step>
 
@@ -59,6 +69,7 @@
           >
             <skr-father-parent-form
               [primaryContact]="primaryContact"
+              [parentCandidateProfile]="parentCandidateProfile"
               (onNext)="onClickNext($event, 'father')"
               (onPrev)="onClickPrev('father')"
             >
@@ -71,6 +82,7 @@
           >
             <skr-guardian-parent-form
               [primaryContact]="primaryContact"
+              [parentCandidateProfile]="parentCandidateProfile"
               [parentProfileForm]="parentProfileForm"
               (onNext)="onClickNext($event, 'guardian')"
               (onPrev)="onClickPrev('guardian')"

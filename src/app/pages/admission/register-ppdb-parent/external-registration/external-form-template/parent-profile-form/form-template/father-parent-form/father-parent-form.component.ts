@@ -11,6 +11,7 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { NbToastrService } from '@nebular/theme';
 import * as moment from 'moment';
 import { GeneralService } from '../../../../../../../../@core/api/general.service';
+import { Router, ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'skr-father-parent-form',
@@ -21,6 +22,9 @@ import { GeneralService } from '../../../../../../../../@core/api/general.servic
 export class FatherParentFormComponent implements OnInit {
   @Input()
   primaryContact: any = null;
+
+  @Input()
+  parentCandidateProfile: any = null;
 
   @Output()
   onNext = new EventEmitter();
@@ -62,13 +66,19 @@ export class FatherParentFormComponent implements OnInit {
   subscriber = null;
 
   constructor(
-    private generalService: GeneralService,
-    private toastr: NbToastrService,
-    private ref: ChangeDetectorRef,
+    private router: Router,
+    private route: ActivatedRoute,
   ) { }
 
   ngOnInit(): void {
     this.initForm(this.primaryContact);
+
+    if (this.parentCandidateProfile.father !== null) {
+      // kalau data mother ngga null, patch datanya
+      this.patchFatherDataValue();
+    } else {
+      this.skipForm = true;
+    }
   }
 
   initForm(isPrimary: any = null) {
@@ -107,6 +117,8 @@ export class FatherParentFormComponent implements OnInit {
         salary_range: new FormControl(null),
         date_of_birth_label: new FormControl(null),
         passport_expiry_date_label: new FormControl(null),
+        parent_id: new FormControl(null),
+        user_uuid: new FormControl(null),
       });
     } else {
       this.fatherForm = new FormGroup({
@@ -138,8 +150,47 @@ export class FatherParentFormComponent implements OnInit {
         salary_range: new FormControl(null),
         date_of_birth_label: new FormControl(null),
         passport_expiry_date_label: new FormControl(null),
+        parent_id: new FormControl(null),
+        user_uuid: new FormControl(null),
       });
     }
+  }
+
+  patchFatherDataValue() {
+    this.fatherForm.patchValue({
+      parent_name: this.parentCandidateProfile.father.parent_name,
+      cellular_number: this.parentCandidateProfile.father.cellular_number,
+      address: this.parentCandidateProfile.father.address,
+      religion_id: this.parentCandidateProfile.father.religion_id,
+      place_of_birth: this.parentCandidateProfile.father.place_of_birth,
+      date_of_birth: this.parentCandidateProfile.father.date_of_birth ? moment(new Date(this.parentCandidateProfile.father.date_of_birth)) : null,
+      date_of_birth_label: this.parentCandidateProfile.father.date_of_birth ? moment(new Date(this.parentCandidateProfile.father.date_of_birth)).format('MMM DD, YYYY') : null,
+      nationality_id: this.parentCandidateProfile.father.nationality_id,
+      identification_number: this.parentCandidateProfile.father.identification_number,
+      passport_number: this.parentCandidateProfile.father.passport_number,
+      passport_expiry_date: this.parentCandidateProfile.father.passport_expiry_date ? moment(new Date(this.parentCandidateProfile.father.passport_expiry_date)) : null,
+      passport_expiry_date_label: this.parentCandidateProfile.father.passport_expiry_date ? moment(new Date(this.parentCandidateProfile.father.passport_expiry_date)).format('MMM DD, YYYY') : null,
+      kitas_number: this.parentCandidateProfile.father.kitas_number,
+      kitas_expiry_date: this.parentCandidateProfile.father.kitas_expiry_date ? moment(new Date(this.parentCandidateProfile.father.kitas_expiry_date)) : null,
+      education: this.parentCandidateProfile.father.education,
+      phone_number: this.parentCandidateProfile.father.phone_number,
+      neighbourhood_number: this.parentCandidateProfile.father.neighbourhood_number,
+      hamlet_number: this.parentCandidateProfile.father.hamlet_number,
+      province_id: this.parentCandidateProfile.father.province_id,
+      regency_id: this.parentCandidateProfile.father.regency_id,
+      subdistrict_id: this.parentCandidateProfile.father.subdistrict_id,
+      village_id: this.parentCandidateProfile.father.village_id,
+      urban_village: this.parentCandidateProfile.father.urban_village,
+      sub_district: this.parentCandidateProfile.father.sub_district,
+      postal_code: this.parentCandidateProfile.father.postal_code,
+      employment_company: this.parentCandidateProfile.father.employment_company,
+      job_title: this.parentCandidateProfile.father.job_title,
+      salary_range: this.parentCandidateProfile.father.salary_range,
+      gender: 'M',
+      parent_type: 'Father',
+      parent_id: this.parentCandidateProfile.father.parent_id,
+      user_uuid: this.parentCandidateProfile.father.user_uuid,
+    });
   }
 
   onChangeProvince(item: any): void {
@@ -188,5 +239,9 @@ export class FatherParentFormComponent implements OnInit {
 
   onClickPrev(): void {
     this.onPrev.emit(null);
+  }
+
+  onCancel(): void {
+    this.router.navigate(['/pages/admission/registration/ppdb/parent'], { relativeTo: this.route });
   }
 }

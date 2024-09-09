@@ -117,6 +117,8 @@ export class StudentProfileFormComponent implements OnInit {
 
   heading = null;
 
+  batches = [];
+
   constructor(
     private academicService: AcademicService,
     private toastr: NbToastrService,
@@ -349,8 +351,6 @@ export class StudentProfileFormComponent implements OnInit {
   }
 
   async onSubmit(): Promise<void> {
-
-
     this.loading.upload = true;
 
     // for (const index of Object.keys(this.onGetStudent().value)) {
@@ -371,10 +371,11 @@ export class StudentProfileFormComponent implements OnInit {
       this.subscription.submit.unsubscribe();
     }
 
+    this.loading.submit = true;
     this.subscription.submit =
       this
         .admissionService
-        .candidateExternalCreate(this.registrationForm.value)
+        .candidateExternalParentCreate(this.registrationForm.value)
         .subscribe(res => {
           if (res.status) {
             this.toastr.success('Successfully Add New External Candidate!', 'Success');
@@ -390,6 +391,20 @@ export class StudentProfileFormComponent implements OnInit {
           this.loading.submit = false;
           this.ref.detectChanges();
         });
+  }
+
+  onGetBatches(index: number, item: any) {
+    if (this.batches.length === 0) {
+      this.batches.push(item);
+    } else {
+      // cek apakah batches pada index tersebut sudah ada atau belum
+      if (!this.batches[index]) {
+        this.batches.push(item);
+      } else {
+        this.batches[index] = item;
+      }
+    }
+    this.ref.detectChanges();
   }
 }
 

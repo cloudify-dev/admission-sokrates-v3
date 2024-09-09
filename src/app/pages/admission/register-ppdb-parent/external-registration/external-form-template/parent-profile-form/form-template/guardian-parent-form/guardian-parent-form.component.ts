@@ -22,6 +22,9 @@ export class GuardianParentFormComponent implements OnInit {
   @Input()
   parentProfileForm: FormGroup = null;
 
+  @Input()
+  parentCandidateProfile: any = null;
+
   @Output()
   onNext = new EventEmitter();
 
@@ -74,6 +77,12 @@ export class GuardianParentFormComponent implements OnInit {
 
   ngOnInit(): void {
     this.initForm();
+
+    if (this.parentCandidateProfile.guardian !== null) {
+      this.patchGuardianDataValue();
+    } else {
+      this.skipForm = true;
+    }
   }
 
   initForm(): void {
@@ -109,6 +118,45 @@ export class GuardianParentFormComponent implements OnInit {
       date_of_birth_label: new FormControl(null),
       gender: new FormControl(null),
       passport_expiry_date_label: new FormControl(null),
+      parent_id: new FormControl(null),
+      user_uuid: new FormControl(null),
+    });
+  }
+
+  patchGuardianDataValue() {
+    this.guardianForm.patchValue({
+      parent_name: this.parentCandidateProfile.guardian.parent_name,
+      cellular_number: this.parentCandidateProfile.guardian.cellular_number,
+      address: this.parentCandidateProfile.guardian.address,
+      religion_id: this.parentCandidateProfile.guardian.religion_id,
+      place_of_birth: this.parentCandidateProfile.guardian.place_of_birth,
+      date_of_birth: this.parentCandidateProfile.guardian.date_of_birth ? moment(new Date(this.parentCandidateProfile.guardian.date_of_birth)) : null,
+      date_of_birth_label: this.parentCandidateProfile.guardian.date_of_birth ? moment(new Date(this.parentCandidateProfile.guardian.date_of_birth)).format('MMM DD, YYYY') : null,
+      nationality_id: this.parentCandidateProfile.guardian.nationality_id,
+      identification_number: this.parentCandidateProfile.guardian.identification_number,
+      passport_number: this.parentCandidateProfile.guardian.passport_number,
+      passport_expiry_date: this.parentCandidateProfile.guardian.passport_expiry_date ? moment(new Date(this.parentCandidateProfile.guardian.passport_expiry_date)) : null,
+      passport_expiry_date_label: this.parentCandidateProfile.guardian.passport_expiry_date ? moment(new Date(this.parentCandidateProfile.guardian.passport_expiry_date)).format('MMM DD, YYYY') : null,
+      kitas_number: this.parentCandidateProfile.guardian.kitas_number,
+      kitas_expiry_date: this.parentCandidateProfile.guardian.kitas_expiry_date ? moment(new Date(this.parentCandidateProfile.guardian.kitas_expiry_date)) : null,
+      education: this.parentCandidateProfile.guardian.education,
+      phone_number: this.parentCandidateProfile.guardian.phone_number,
+      neighbourhood_number: this.parentCandidateProfile.guardian.neighbourhood_number,
+      hamlet_number: this.parentCandidateProfile.guardian.hamlet_number,
+      province_id: this.parentCandidateProfile.guardian.province_id,
+      regency_id: this.parentCandidateProfile.guardian.regency_id,
+      subdistrict_id: this.parentCandidateProfile.guardian.subdistrict_id,
+      village_id: this.parentCandidateProfile.guardian.village_id,
+      urban_village: this.parentCandidateProfile.guardian.urban_village,
+      sub_district: this.parentCandidateProfile.guardian.sub_district,
+      postal_code: this.parentCandidateProfile.guardian.postal_code,
+      employment_company: this.parentCandidateProfile.guardian.employment_company,
+      job_title: this.parentCandidateProfile.guardian.job_title,
+      salary_range: this.parentCandidateProfile.guardian.salary_range,
+      gender: this.parentCandidateProfile.guardian.gender === 'MALE' ? 'M' : 'F',
+      parent_type: 'Guardian',
+      parent_id: this.parentCandidateProfile.guardian.parent_id,
+      user_uuid: this.parentCandidateProfile.guardian.user_uuid,
     });
   }
 

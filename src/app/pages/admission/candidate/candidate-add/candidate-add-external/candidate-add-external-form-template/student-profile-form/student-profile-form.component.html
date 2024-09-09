@@ -47,6 +47,7 @@
               <skr-select-batch
                 [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
                 [batchId]="onGetStudent().at(studentIdx).get('batch_id').value"
+                (batches)="onGetBatches(studentIdx, $event)"
                 (batchChanged)="onChangeBatch($event, studentIdx)"
                 [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
                 [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
@@ -64,7 +65,7 @@
               </ng-container>
             </div>
 
-            <div class="form-group">
+            <div class="form-group" *ngIf="onGetStudent().at(studentIdx).get('batch_id').value">
               <div class="text-uppercase">
                 <label class="label">
                   Year Level <span class="text-danger">*</span>
@@ -81,6 +82,9 @@
                 [isDisabled]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value == null  &&
                                   onGetStudent().at(studentIdx).get('enroll_school_location_id').value == null"
                 [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
+                [batches]="batches"
+                [batchId]="onGetStudent().at(studentIdx).get('batch_id').value"
+                [studentIndex]="studentIdx"
                 [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value">
               </skr-select-year-level-filtered>
 

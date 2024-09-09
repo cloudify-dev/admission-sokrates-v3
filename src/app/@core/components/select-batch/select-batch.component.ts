@@ -66,8 +66,14 @@ export class SelectBatchComponent implements OnInit, OnChanges {
   @Input()
   filterStartEndDatetime = false;
 
+  @Input()
+  yearLevelId = null;
+
   @Output()
   batchChanged = new EventEmitter();
+
+  @Output()
+  batches = new EventEmitter();
 
   loading = false;
   subscriber = null;
@@ -109,11 +115,13 @@ export class SelectBatchComponent implements OnInit, OnChanges {
         status: this.status,
         step_name: this.stepName,
         filter_start_end_datetime: this.filterStartEndDatetime,
+        year_level_id: this.yearLevelId,
       })
       .subscribe(
         (res) => {
           if (res.status) {
             this.items = res.data;
+            this.batches.emit(this.items);
             if (this.filterBatchId) {
               const index = this.items.findIndex((i) => +i.batch_id === this.filterBatchId);
 
@@ -177,7 +185,8 @@ export class SelectBatchComponent implements OnInit, OnChanges {
       changes.schoolLocationId ||
       changes.status ||
       changes.stepName ||
-      changes.filterBatchId
+      changes.filterBatchId ||
+      changes.yearLevelId
     ) {
       this.getBatches();
     }
