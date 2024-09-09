@@ -156,7 +156,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.interval = setInterval(() => {
       this.captchaRefresh();
     }, 300000); // dalam milisecond: ke menit jadinya 300000/60000 = 5 menit
-    
+
     // await this.startWebSocket();
 
     this.subscription.loading_full = this.authService.loadingFull.subscribe((res) => {
@@ -175,7 +175,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     // console.log('lewatin subscription loading full');
     // console.log('this.webSocketService', this.webSocketService);
     // console.log('this.webSocketService.readyState()', this.webSocketService.readyState());
-    
+
     // if (this.webSocketService && this.webSocketService.readyState() === 1) {
     //   console.log('Disconnect and reconnect');
     //   this.webSocketService.close();
@@ -731,7 +731,7 @@ export class LoginComponent implements OnInit, OnDestroy {
       .get('enroll_year_level_id')
       .setValue(item ? +item.year_level_id : null);
 
-      // await this.startWebSocket();
+    // await this.startWebSocket();
   }
 
   onInputCandidateName(candidateName: string) {
