@@ -4,17 +4,27 @@
     <nb-stepper
       #stepper
       class="stepper-medium"
-      disableStepNavigation
       linear="true">
       <nb-step label="{{ 'other.menu_admission.candidate.add.external.parent_profile.parent_profile' | translate }}">
 
-<!--        (onNext)="onClickNext($event, 'parent_profile')"-->
-<!--        (onTotalChildren)="onGetTotalChildren($event)"-->
-<!--        *ngIf="primaryContactForm.controls['primary_contact'].value !== null"-->
-<!--        [primaryContact]="primaryContactForm.controls['primary_contact'].value"-->
+        <!--        (onNext)="onClickNext($event, 'parent_profile')"-->
+        <!--        (onTotalChildren)="onGetTotalChildren($event)"-->
+        <!--        *ngIf="primaryContactForm.controls['primary_contact'].value !== null"-->
+        <!--        [primaryContact]="primaryContactForm.controls['primary_contact'].value"-->
 
         <skr-custom-parent-profile-form>
         </skr-custom-parent-profile-form>
+      </nb-step>
+
+      <nb-step label="{{ 'other.menu_admission.candidate.add.external.student_profile.student_profile' | translate }}">
+
+        <!--        (onNext)="onClickNext($event, 'parent_profile')"-->
+        <!--        (onTotalChildren)="onGetTotalChildren($event)"-->
+        <!--        *ngIf="primaryContactForm.controls['primary_contact'].value !== null"-->
+        <!--        [primaryContact]="primaryContactForm.controls['primary_contact'].value"-->
+
+        <skr-custom-student-profile-form>
+        </skr-custom-student-profile-form>
       </nb-step>
 
       <!--      <nb-step [stepControl]="registrationForm.get('student_profile')"-->

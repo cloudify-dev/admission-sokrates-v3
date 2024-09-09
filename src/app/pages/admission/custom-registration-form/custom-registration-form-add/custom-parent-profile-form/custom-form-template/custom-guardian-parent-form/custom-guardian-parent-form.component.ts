@@ -52,9 +52,9 @@ export class CustomGuardianParentFormComponent implements OnInit {
 
   checkForm(type) {
     if (type === 'address') {
-      return this.formSetting.slice(12, 16).some((form) => form.toggle);
+      return this.formSetting.slice(13, 17).some((form) => form.toggle);
     } else if (type === 'employment') {
-      return this.formSetting.slice(17, 19).some((form) => form.toggle);
+      return this.formSetting.slice(18, 20).some((form) => form.toggle);
     }
   }
 
