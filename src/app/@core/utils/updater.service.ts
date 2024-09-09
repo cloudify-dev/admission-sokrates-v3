@@ -14,6 +14,9 @@ export class NewVersionCheckerService {
         private zone: NgZone,
     ) {
         this.checkForUpdate();
+        this.swUpdate.activated.subscribe(() => {
+            this.isNewVersionAvailable = false;
+        });
     }
 
     checkForUpdate(): void {
@@ -26,12 +29,10 @@ export class NewVersionCheckerService {
             this.intervalSubscription = this.intervalSource.subscribe(async () => {
                 try {
                     await this.swUpdate.checkForUpdate();
-                    this.isNewVersionAvailable = this.swUpdate.isEnabled;
-                    if (this.isNewVersionAvailable) {
+                    this.swUpdate.available.subscribe(() => {
+                        this.isNewVersionAvailable = true;
                         this.showUpdateAlert();
-                    } else {
-                        console.info('Already on the latest version.');
-                    }
+                    });
                 } catch (error) {
                     console.error('Failed to check for updates:', error);
                 }
@@ -55,7 +56,6 @@ export class NewVersionCheckerService {
     }
 
     applyUpdate(): void {
-        // Reload the page to update to the latest version after the new version is activated
         this.swUpdate.activateUpdate()
             .then(() => document.location.reload())
             .catch(error => console.error('Failed to apply updates:', error));
