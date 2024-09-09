@@ -298,7 +298,7 @@ export class MappingDiscountComponent implements OnInit {
     this.tempDiscountOrder = [];
 
     this.activeFeeRelation = feeRelation;
-    this.activeFeeRelation.after_discount = feeRelation.fee_amount;
+    this.activeFeeRelation.after_discount = feeRelation.before_discount;
 
     this.editing = edit;
     this.activeFeeIndex = feeIndex;
@@ -366,7 +366,7 @@ export class MappingDiscountComponent implements OnInit {
   }
 
   calculateDiscount() {
-    this.activeFeeRelation.after_discount = this.activeFeeRelation.fee_amount;
+    this.activeFeeRelation.after_discount = this.activeFeeRelation.before_discount;
 
     this.tempDiscountOrder.forEach(discount => {
       if (discount.discount_type === false) {

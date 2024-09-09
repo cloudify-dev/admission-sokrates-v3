@@ -241,8 +241,8 @@
               <ng-container *ngIf="feeRelations">
                 <tr *ngFor="let feeRelation of feeRelations; let feeIndex = index">
                   <td>{{ feeRelation.fee_name }}</td>
+                  <td>Rp.{{ feeRelation.before_discount | number }}</td>
                   <td>Rp.{{ feeRelation.fee_amount | number }}</td>
-                  <td>Rp.{{ feeRelation.after_discounts | number }}</td>
                   <td>Rp.{{ feeRelation.payment | number }}</td>
                   <td>{{ feeRelation.due_date | date : 'dd LLLL yyyy' }}</td>
                   <td>
@@ -332,7 +332,7 @@
                   <ng-container *ngIf="activeFeeRelation">
                     <tr>
                       <td>{{ activeFeeRelation.fee_name }}</td>
-                      <td>Rp.{{ activeFeeRelation.fee_amount | number }}</td>
+                      <td>Rp.{{ activeFeeRelation.before_discount | number }}</td>
                       <td>Rp.{{ activeFeeRelation.after_discount | number }}</td>
                     </tr>
                   </ng-container>
