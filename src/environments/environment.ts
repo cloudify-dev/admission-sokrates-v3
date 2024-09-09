@@ -45,7 +45,7 @@ export const environment = {
     // secure: false,
 
     url: 'localhost:8087',
-    secure: false
+    secure: false,
     // url: 'p2rjmfud81.execute-api.ap-southeast-1.amazonaws.com/dev',
     // url: 'p2rjmfud81.execute-api.ap-southeast-1.amazonaws.com/dev',
     // secure: true
