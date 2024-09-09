@@ -11,7 +11,7 @@ import { InformationTestResultComponent } from './information-test-result/inform
 import { InformationFinalPaymentComponent } from './information-final-payment/information-final-payment.component';
 import { InformationFileComponent } from './information-file/information-file.component';
 import { InformationStoreComponent } from './information-store/information-store.component';
-import { InternalRegistrationComponent } from './internal-integration/internal-registration.component';
+import { InternalRegistrationComponent } from './internal-registration/internal-registration.component';
 import { ExternalRegistrationComponent } from './external-registration/external-registration.component';
 
 const routes: Routes = [

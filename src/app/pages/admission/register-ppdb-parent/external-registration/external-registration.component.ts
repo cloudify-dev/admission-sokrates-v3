@@ -5,8 +5,11 @@ import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import 'sweetalert2/src/sweetalert2.scss';
 import Swal from 'sweetalert2';
 import { TranslateService } from '@ngx-translate/core';
+import { AdmissionService } from '../../../../@core/api/admission.service';
 import { AuthService } from '../../../../@core/api/auth.service';
+import { code } from '../../../../@core/data/code';
 import { PERMISSION_ADMISSION_REGISTRATION_SIBLING, PERMISSION_ADMISSION_REGISTRATION } from '../../../../@core/data/permissions';
+import { LocalStorageService } from '../../../../@core/utils/local-storage.service';
 
 @Component({
   selector: 'skr-external-registration',
@@ -16,6 +19,8 @@ import { PERMISSION_ADMISSION_REGISTRATION_SIBLING, PERMISSION_ADMISSION_REGISTR
 })
 export class ExternalRegistrationComponent implements OnInit {
   @ViewChild('stepper') stepper: NbStepperComponent;
+
+  localStorageName = 'client.admission_candidate_profile';
 
   options = ['Father', 'Mother'];
 
@@ -31,6 +36,20 @@ export class ExternalRegistrationComponent implements OnInit {
   option: any;
   totalChildren = null;
   modalRef: any;
+  parentCandidateProfile = null;
+  profile = null;
+
+  subscription = {
+    submit: null,
+    parentCandidateMe: null,
+    detail: null,
+    me: null,
+  };
+
+  loading = {
+    parent_candidate_detail: false,
+    profile: false,
+  };
 
   constructor(
     private ref: ChangeDetectorRef,
@@ -40,12 +59,14 @@ export class ExternalRegistrationComponent implements OnInit {
     private fb: FormBuilder,
     private translate: TranslateService,
     public authService: AuthService,
-  ) { }
+    private localStorageService: LocalStorageService,
+    private admissionService: AdmissionService,
+  ) {}
 
   ngOnInit(): void {
     this.initPrimaryContactForm();
     this.initRegistrationForm();
-    this.initModal();
+    this.parentCandidateMe();
     this.router.events.subscribe((res) => {
       if (res instanceof NavigationEnd && res.url !== '/pages/admission/registration/ppdb') {
         Swal.close();
@@ -91,6 +112,8 @@ export class ExternalRegistrationComponent implements OnInit {
           salary_range: new FormControl(null),
           gender: new FormControl('Male'),
           parent_type: new FormControl('Father'),
+          parent_id: new FormControl(null),
+          user_uuid: new FormControl(null),
         }),
         mother: this.fb.group({
           parent_name: new FormControl(null),
@@ -121,6 +144,8 @@ export class ExternalRegistrationComponent implements OnInit {
           salary_range: new FormControl(null),
           gender: new FormControl('Female'),
           parent_type: new FormControl('Mother'),
+          parent_id: new FormControl(null),
+          user_uuid: new FormControl(null),
         }),
         guardian: this.fb.group({
           parent_name: new FormControl(null),
@@ -151,6 +176,8 @@ export class ExternalRegistrationComponent implements OnInit {
           job_title: new FormControl(null),
           salary_range: new FormControl(null),
           parent_type: new FormControl('Guardian'),
+          parent_id: new FormControl(null),
+          user_uuid: new FormControl(null),
         }),
       }),
       student_profile: this.fb.group({
@@ -166,7 +193,49 @@ export class ExternalRegistrationComponent implements OnInit {
     }
   }
 
-  onGetTotalChildren(data): void {
+  parentCandidateMe(): void {
+    if (this.subscription.parentCandidateMe) {
+      this.subscription.parentCandidateMe.unsubscribe();
+    }
+
+    this.loading.parent_candidate_detail = true;
+
+    this.subscription.detail = this.admissionService.parentCandidateMe().subscribe(
+      (res) => {
+        if (res.status) {
+          this.parentCandidateProfile = res.data;
+
+          // kalau belum ada data ortu, tampilin pop up primary contact
+          if (this.parentCandidateProfile.father === null && this.parentCandidateProfile.mother === null) {
+            this.initModal();
+          } else if (this.parentCandidateProfile.father === null) {
+            // kalau data ayah null, tampilin data ibu duluan
+            // asumsinya data ibu ngga null
+            this.primaryContactForm.controls['primary_contact'].setValue('Mother');
+          } else if (this.parentCandidateProfile.mother === null) {
+            // kalau data ibu null, tampilin data ayah duluan
+            // asumsinya data ayah ngga null
+            this.primaryContactForm.controls['primary_contact'].setValue('Father');
+          } else {
+            // kalau data ayah dan ibu ngga null, by default set ke father aja primary contaactnya
+            this.primaryContactForm.controls['primary_contact'].setValue('Father');
+          }
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+
+        this.loading.parent_candidate_detail = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.loading.parent_candidate_detail = false;
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.ref.detectChanges();
+      },
+    );
+  }
+
+  onGetTotalChildren(data: any): void {
     this.totalChildren = data.total_children;
     this.ref.detectChanges();
   }
@@ -206,7 +275,7 @@ export class ExternalRegistrationComponent implements OnInit {
     }, 10);
   }
 
-  onClickNext(data, step): void {
+  onClickNext(data: any, step: string): void {
     if (step === 'parent_profile') {
       this.registrationForm.get('parent_profile').patchValue(data);
     } else if (step === 'student_profile') {
@@ -219,7 +288,7 @@ export class ExternalRegistrationComponent implements OnInit {
     this.stepper.next();
   }
 
-  onClickPrev(step): void {
+  onClickPrev(step: string): void {
     if (step === 'parent_profile') {
     } else if (step === 'student_profile') {
     } else if (step === 'sibling_profile') {
