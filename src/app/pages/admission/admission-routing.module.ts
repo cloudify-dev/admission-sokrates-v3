@@ -54,6 +54,7 @@ import { MappingDiscountComponent } from './discount/mapping-discount/mapping-di
 import { WaitingListListComponent } from './waiting_list/waiting-list/waiting-list-list.component';
 import { WaitingListAddComponent } from './waiting_list/waiting-list-add/waiting-list-add.component';
 import { WaitingListComponent } from './waiting_list/waiting-list.component';
+import { DiscountApprovalComponent } from './discount/discount-approval/discount-approval.component';
 
 // ICON LIHAT EVA ICONS
 const routes: Routes = [
@@ -130,6 +131,12 @@ const routes: Routes = [
   {
     path: 'discount',
     component: DiscountComponent,
+    data: {
+      breadcrumb: {
+        label: 'menu.discount.discount',
+        info: 'percent-outline',
+      },
+    },
     children: [
       {
         path: 'master',
@@ -151,13 +158,17 @@ const routes: Routes = [
           },
         },
       },
-    ],
-    data: {
-      breadcrumb: {
-        label: 'menu.discount.discount',
-        info: 'percent-outline',
+      {
+        path: 'approval',
+        component: DiscountApprovalComponent,
+        data: {
+          breadcrumb: {
+            label: 'menu.discount.discount_approval',
+            info: 'checkmark-square-outline',
+          },
+        },
       },
-    },
+    ],
   },
   {
     path: 'candidate',

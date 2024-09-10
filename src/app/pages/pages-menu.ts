@@ -112,6 +112,12 @@ export const MENU_ITEMS: MenuItem[] = [
         key: 'mapping_discount',
         // task: 'SCHOOL_CALENDAR_VIEW',
       },
+      {
+        title: 'Discount Approval',
+        link: '/pages/admission/discount/approval',
+        key: 'discount_approval',
+        // task: 'SCHOOL_CALENDAR_VIEW',
+      },
     ],
   },
   // {

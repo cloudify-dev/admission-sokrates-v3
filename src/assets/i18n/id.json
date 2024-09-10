@@ -2876,7 +2876,9 @@
             "uploaded_by": "Diunggah Oleh",
             "files": "File-File",
             "candidate_files": "File Kandidat",
-            "candidate_has_no_file": "Kandidat tidak mempunyai file!"
+            "candidate_has_no_file": "Kandidat tidak mempunyai file!",
+            "total_fee": "Total Biaya",
+            "total_fee_before_discount": "Total Biaya Sebelum Diskon"
           },
           "registration": {
             "registration": "Pendaftaran",
@@ -2967,6 +2969,15 @@
             "restore_admission_process": "Pulihkan Proses Admisi untuk ",
             "show_all_candidate_list": "Menampilkan semua kandidat yang membatalkan pendaftaran",
             "restore_student": "Kembalikan Kandidat"
+          },
+          "discount_approval": {
+            "detail": "Detail",
+            "detail_discount": "Detail Diskon",
+            "reject": "Tolak",
+            "approve": "Setujui",
+            "approved": "DISETUJUI",
+            "rejected": "DITOLAK",
+            "unapproved": "BELUM DISETUJUI"
           }
         },
         "add": {
