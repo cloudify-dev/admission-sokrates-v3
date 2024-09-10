@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
 import {
   PERMISSION_ADMISSION_CANDIDATE_EXPORT,
   PERMISSION_ADMISSION_CANDIDATE_VIEW,
@@ -25,7 +25,7 @@ import { TranslateService } from '@ngx-translate/core';
   styleUrls: ['./discount-approval.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DiscountApprovalComponent implements OnInit {
+export class DiscountApprovalComponent implements OnInit, OnDestroy {
   @ViewChild('tableCandidateList') table: any;
   @ViewChild('modalTableAddDiscount') modalTableAddDiscount: any;
   @ViewChild('modalTableShowFeeRelation') modalTableShowFeeRelation: any;
@@ -109,6 +109,10 @@ export class DiscountApprovalComponent implements OnInit {
   ngOnInit(): void {
     this.initParamForm();
     this.filter();
+  }
+
+  ngOnDestroy() {
+    this.modal.dismissAll();
   }
 
   filter(): void {
@@ -225,6 +229,7 @@ export class DiscountApprovalComponent implements OnInit {
       pageInfo = this.pageParam.resetPage(20);
       this.rows = [];
       this.cache = [];
+      this.selectedCandidates = [];
     }
 
     // current page number is determined by last call to setPage

@@ -241,7 +241,7 @@
               <ng-container *ngIf="feeRelations">
                 <tr *ngFor="let feeRelation of feeRelations; let feeIndex = index">
                   <td>{{ feeRelation.fee_name }}</td>
-                  <td>Rp.{{ feeRelation.before_discount | number }}</td>
+                  <td>Rp.{{ feeRelation.before_discount || 0 | number }}</td>
                   <td>Rp.{{ feeRelation.fee_amount | number }} <br>
                     <ng-container *ngIf="feeRelation.all_approved === 'true' && feeRelation.discounts.length > 0">
                       <label class="text-success">{{'other.menu_admission.candidate.list.discount_approval.approved' | translate}}</label>
@@ -257,7 +257,7 @@
                   <td>{{ feeRelation.due_date | date : 'dd LLLL yyyy' }}</td>
                   <td>
                     <ng-container *ngIf="feeRelation.discounts.length === 0">
-                      <button [disabled]="this.loading.save_discount[feeIndex]"
+                      <button [disabled]="this.loading.save_discount[feeIndex] || feeRelation.before_discount === 0 || !feeRelation.before_discount"
                               nbButton
                               [nbSpinner]="this.loading.save_discount[feeIndex]"
                               (click)="onAddDiscount(feeIndex, feeRelation,false)"
@@ -267,7 +267,7 @@
                       </button>
                     </ng-container>
                     <ng-container *ngIf="feeRelation.discounts.length > 0">
-                      <button [disabled]="this.loading.save_discount[feeIndex]"
+                      <button [disabled]="this.loading.save_discount[feeIndex] || feeRelation.before_discount === 0 || !feeRelation.before_discount"
                               nbButton
                               [nbSpinner]="this.loading.save_discount[feeIndex]"
                               (click)="onAddDiscount(feeIndex, feeRelation,true, feeRelation.discounts)"
@@ -387,7 +387,6 @@
               status="warning">{{ 'main.cancel' | translate }}
       </button>
       <button (click)="onAddDiscountToFee(activeFeeIndex)"
-              [disabled]="tempDiscountOrder.length === activeFeeRelation.discounts.length"
               nbButton
               status="success">{{ 'main.save' | translate }}
       </button>
