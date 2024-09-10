@@ -2942,7 +2942,8 @@
             "paid": "Paid",
             "waiting_for_verification": "Waiting for Verification",
             "accept": "Accept",
-            "reject": "Reject"
+            "reject": "Reject",
+            "payment_item": "Payment Item"
           },
           "test_schedule" : {
             "test_schedule" : "Test Schedule",

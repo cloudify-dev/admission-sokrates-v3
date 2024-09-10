@@ -328,7 +328,8 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
             this.isCompleted = res.data?.is_completed || false;
             this.totalRemaining = res.data?.total_remaining || 0;
             this.feeRelations.forEach(item => {
-              item.payment = item.fee_amount - item.remaining;
+              // item.payment = item.fee_amount - item.remaining;
+              item.payment = item.total_payment;
               if (+item.fee_amount === 0 || item.fee_amount === null) {
                 this.isContainingDonation = true;
               }

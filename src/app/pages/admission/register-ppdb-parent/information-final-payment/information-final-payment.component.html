@@ -93,7 +93,7 @@
                     <td>Rp.{{ feeRelation.remaining | number }}</td>
                     <td>{{ feeRelation.due_date | date : 'dd LLLL yyyy' }}</td>
                     <td class="font-weight-bold">
-                      <span *ngIf="+feeRelation.remaining === +feeRelation.fee_amount" class="text-danger">{{
+                      <span *ngIf="+feeRelation.remaining === +feeRelation.fee_amount && +feeRelation.payment === 0" class="text-danger">{{
                         'Unpaid'
                       }}</span>
                       <span

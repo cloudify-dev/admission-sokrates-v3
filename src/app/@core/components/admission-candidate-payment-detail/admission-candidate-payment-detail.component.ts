@@ -131,7 +131,8 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
 
             if (this.items.fee_relation.length > 0) {
               this.items.fee_relation.forEach(item => {
-                item.payment = item.fee_amount - item.remaining;
+                // item.payment = item.fee_amount - item.remaining;
+                item.payment = item.total_payment;
               });
             }
 
