@@ -3009,9 +3009,13 @@
             "restore_student": "Restore Student"
           },
           "discount_approval": {
-            "open_detail": "Buka Detail",
+            "detail": "Detail",
+            "detail_discount": "Discount Detail",
             "reject": "Reject",
-            "approve": "Approve"
+            "approve": "Approve",
+            "approved": "APPROVED",
+            "rejected": "REJECTED",
+            "unapproved": "UNAPPROVED"
           }
         },
         "add": {

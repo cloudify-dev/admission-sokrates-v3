@@ -242,7 +242,17 @@
                 <tr *ngFor="let feeRelation of feeRelations; let feeIndex = index">
                   <td>{{ feeRelation.fee_name }}</td>
                   <td>Rp.{{ feeRelation.before_discount | number }}</td>
-                  <td>Rp.{{ feeRelation.fee_amount | number }}</td>
+                  <td>Rp.{{ feeRelation.fee_amount | number }} <br>
+                    <ng-container *ngIf="feeRelation.all_approved === 'true' && feeRelation.discounts.length > 0">
+                      <label class="text-success">{{'other.menu_admission.candidate.list.discount_approval.approved' | translate}}</label>
+                    </ng-container>
+                    <ng-container *ngIf="feeRelation.all_approved === 'false'">
+                      <label class="text-danger">{{'other.menu_admission.candidate.list.discount_approval.rejected' | translate}}</label>
+                    </ng-container>
+                    <ng-container *ngIf="feeRelation.all_approved === 'unapproved'">
+                      <label class="text-warning">{{'other.menu_admission.candidate.list.discount_approval.unapproved' | translate}}</label>
+                    </ng-container>
+                  </td>
                   <td>Rp.{{ feeRelation.payment | number }}</td>
                   <td>{{ feeRelation.due_date | date : 'dd LLLL yyyy' }}</td>
                   <td>

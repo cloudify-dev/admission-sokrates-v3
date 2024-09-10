@@ -2970,9 +2970,13 @@
             "restore_student": "Kembalikan Kandidat"
           },
           "discount_approval": {
-            "open_detail": "Buka Detail",
+            "detail": "Detail",
+            "detail_discount": "Detail Diskon",
             "reject": "Tolak",
-            "approve": "Setujui"
+            "approve": "Setujui",
+            "approved": "DISETUJUI",
+            "rejected": "DITOLAK",
+            "unapproved": "BELUM DISETUJUI"
           }
         },
         "add": {
