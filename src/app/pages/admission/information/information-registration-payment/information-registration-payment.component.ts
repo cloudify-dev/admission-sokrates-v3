@@ -29,6 +29,7 @@ import { ConfigService } from '../../../../@core/utils/config.service';
 export class InformationRegistrationPaymentComponent implements OnInit, OnChanges, AfterViewInit {
 
   @ViewChild('modalSlipPayment') modalSlipPayment;
+  @ViewChild('paymentDetail') paymentDetail;
   @ViewChild('agreementModal') agreementModal: any;
   @Input() candidate = null;
   @Input() currentStep = null;
@@ -39,6 +40,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     profile: null,
     submit: null,
     detail: null,
+    history: null,
   };
 
   loading = {
@@ -47,11 +49,13 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     detail: false,
     upload: false,
     agreement: false,
+    history: false,
   };
 
   form: FormGroup;
 
   status = null;
+  history = null;
   currentStatus = null;
   error = null;
   candidateId = null;
@@ -64,6 +68,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
   integrations: any[];
   isPayLoading = false;
   paymentData: any[] = null;
+  dataDetail = null;
 
   fileObject = null;
 
@@ -171,7 +176,6 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     //   }
     // }
   }
-
   decodeHtmlEntities(text: string): string {
     const textarea = document.createElement('textarea');
     textarea.innerHTML = text;
@@ -257,6 +261,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     } else {
       if (this.currentStep === 'Registration Payment') {
         this.getRegistrationPayment();
+        this.getRegistrationPaymentHistory();
       }
     }
 
@@ -372,6 +377,34 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
         this.ref.detectChanges();
       },
     );
+  }
+
+  getRegistrationPaymentHistory(): void {
+    if (this.subscription.history) {
+      this.subscription.history.unsubscribe();
+    }
+    this.subscription.history =
+      this
+        .admissionService
+        .candidateRegistrationPaymentHistory(this.candidateId)
+        .subscribe(res => {
+          if (res.status) {
+            this.data = res.data;
+            if (this.data) {
+              this.history = res.data;
+            }
+          } else {
+            // this.error = res.message;
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.detail = false;
+          this.ref.detectChanges();
+        }, err => {
+          this.error = code.error.internal_server_error;
+          this.toastr.danger(this.error, code.error.error);
+          this.loading.detail = false;
+          this.ref.detectChanges();
+        });
   }
 
   patchValue(): void {
@@ -530,7 +563,14 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
       size: 'xl',
     });
   }
-
+  openDetail(data): void {
+    this.dataDetail = data;
+    this.modalRef = this.modal.open(this.paymentDetail, {
+      centered: true,
+      scrollable: true,
+      size: 'lg',
+    });
+  }
   async getCandidateProfile(): Promise<void> {
     this
         .admissionService
