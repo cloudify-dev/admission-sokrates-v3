@@ -9,7 +9,7 @@ import {
   ViewChild,
   AfterViewInit,
 } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormControl, FormGroup, Validators, FormArray } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NbToastRef, NbToastrService } from '@nebular/theme';
 import { AdmissionService } from '../../../../@core/api/admission.service';
@@ -99,8 +99,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
 
   isSubmitEnabled: boolean = false;
   agreementLoaded = false;
-
-
+  isContainingDonation = false;
 
   constructor(
     private sanitizer: DomSanitizer,
@@ -220,6 +219,8 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       final_payment_account_number: new FormControl(null, Validators.required),
       // CASH
       final_payment_name: new FormControl(null, Validators.required),
+      // Multiple payment items
+      final_payment_item: new FormArray([]),
     });
   }
 
@@ -267,6 +268,11 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     this.form.controls['final_payment_name'].setValidators(Validators.required);
     this.form.controls['final_payment_name'].updateValueAndValidity();
 
+    if (this.isContainingDonation) {
+      this.form.controls['final_payment_item'].setValidators(Validators.required);
+      this.form.controls['final_payment_item'].updateValueAndValidity();
+    }
+
     if (item && item === 'Cash') {
       this.form.controls['final_payment_slip_pathfile'].clearValidators();
       this.form.controls['final_payment_slip_pathfile'].setValidators(null);
@@ -290,6 +296,25 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     }
   }
 
+  onCheckboxItemPaymentChange(event: any, item: any): void {
+    const formArray: FormArray = this.form.get('final_payment_item') as FormArray;
+
+    if (event.target.checked) {
+      formArray.push(new FormControl(item));
+    } else {
+      const index = formArray.controls.findIndex((ctrl: FormControl) => ctrl.value === item);
+      if (index > -1) {
+        formArray.removeAt(index);
+      }
+    }
+
+    // Update final_payment_amount based on selected items
+    const totalAmount = formArray.controls.reduce((acc, ctrl) => acc + +ctrl.value.fee_amount, 0);
+    this.form.controls['final_payment_amount'].setValue(totalAmount);
+
+    this.ref.detectChanges();
+  }
+
   getCandidateFeeRelation(): void {
     if (this.subscription.relation) {
       this.subscription.relation.unsubscribe();
@@ -307,6 +332,9 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
             this.totalRemaining = res.data?.total_remaining || 0;
             this.feeRelations.forEach(item => {
               item.payment = item.fee_amount - item.remaining;
+              if (+item.fee_amount === 0 || item.fee_amount === null) {
+                this.isContainingDonation = true;
+              }
             });
 
             if (res.data?.total_remaining < 1) {
@@ -595,7 +623,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   }
 
   onSubmit(): void {
-    if (this.form.value.final_payment_amount > this.totalRemaining) {
+    if (this.form.value.final_payment_amount > this.totalRemaining && !this.isContainingDonation) {
       swal.fire('Warning!', 'Final payment amount exceeds the remaining payment!', 'warning');
       return;
     }
