@@ -6,14 +6,17 @@
   .Pending {
     color: orange;
   }
+
   .paymentDetailTable td:nth-child(2){
     padding-right: 10px;
     padding-left: 10px;
     text-align: center;
   }
+
   .Accepted {
     color: green;
   }
+  
 .modal-body {
     overflow-y: auto;
 }
