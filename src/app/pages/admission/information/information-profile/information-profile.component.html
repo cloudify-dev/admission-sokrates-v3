@@ -31,7 +31,24 @@
             <label class="mb-0 mb-md-3 text-secondary"> Enrollment Status </label>
           </div>
           <div class="col-md-8">
-            <p class="font-weight-bold">{{ candidate ? candidate.candidate.enrollment_status : '-' }}</p>
+            <div>
+              <ng-container [ngSwitch]="candidate ? candidate.status.current_status : '-'">
+                <span *ngSwitchCase="'registration_unfilled'">Registration Unfilled</span>
+                <span *ngSwitchCase="'payment_registration_waiting'">Waiting Registration Payment</span>
+                <span *ngSwitchCase="'payment_registration_confirmation_waiting'">Waiting Registration Payment Confirmation</span>
+                <span *ngSwitchCase="'test_schedule_none'">Test Schedule None</span>
+                <span *ngSwitchCase="'test_schedule_waiting'">Waiting Test Schedule</span>
+                <span *ngSwitchCase="'test_result_failed'">Test Result Failed</span>
+                <span *ngSwitchCase="'test_result_waiting'">Waiting Test Result</span>
+                <span *ngSwitchCase="'payment_final_waiting'">Waiting Final Payment</span>
+                <span *ngSwitchCase="'payment_final_confirmation_waiting'">Waiting Final Payment Confirmation</span>
+                <span *ngSwitchCase="'nis_waiting'">Waiting NIS</span>
+                <span *ngSwitchCase="'completed'">Completed</span>
+                <span *ngSwitchCase="'deleted'">Deleted</span>
+                <span *ngSwitchCase="'canceled'">Canceled</span>
+                <span *ngSwitchDefault>Unknown Status : {{ candidate ? candidate.status.current_status : '-' }}</span>
+              </ng-container>
+            </div>
           </div>
         </div>
       </div>
