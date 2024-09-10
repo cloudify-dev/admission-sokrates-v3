@@ -261,6 +261,9 @@ export class AdmissionService {
   candidatesAllowGenerateNIS(candidates: any): Observable<ApiModel<any>> {
     return this.apiService.patch(this.service, `/v1/candidates/all/allowGenerateNis`, candidates);
   }
+  candidateRegistrationPaymentHistory(candidateId: number): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, `/v1/candidates/${candidateId}/payments/registration/history`);
+  }
   /**
    * CANDIDATE [END]
    */
