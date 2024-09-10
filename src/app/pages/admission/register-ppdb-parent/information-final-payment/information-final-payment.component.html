@@ -148,6 +148,7 @@
                 <th>Payment Date</th>
                 <th>Payment Notes</th>
                 <th>Payment Status</th>
+                <th>Payment Items</th>
                 <th></th>
               </tr>
               </thead>
@@ -185,6 +186,16 @@
                     <span *ngIf="finalPayment.confirmed === true && finalPayment.rejected === null" class="text-success">{{ 'Paid' | translate }}</span>
                     <span *ngIf="finalPayment.rejected === true && finalPayment.confirmed === null" class="text-danger">{{ 'Rejected' | translate }}</span>
                     <span *ngIf="finalPayment.confirmed === null && finalPayment.rejected === null" class="text-warning"><i>{{ 'Waiting for Verification' | translate }}</i></span>
+                  </td>
+                  <td>
+                    <div *ngIf="finalPayment.final_payment_items && finalPayment.final_payment_items.length > 0">
+                      <div *ngFor="let item of finalPayment.final_payment_items">
+                        {{ item.fee_name }} - Rp.{{ item.fee_amount | number }}
+                      </div>
+                    </div>
+                    <div *ngIf="!finalPayment.final_payment_items || finalPayment.final_payment_items.length === 0">
+                      <span class="text-success">General Payment</span>
+                    </div>
                   </td>
                   <td>
                     <button *ngIf="finalPayment.confirmed === null && finalPayment.rejected === null && finalPayment.is_payment_gateway" (click)="paymentGatewayPay(finalPayment.final_payment_slip_pathfile)" class="btn btn-primary button-sokrates payment-connect">
@@ -260,6 +271,20 @@
           </div>
 
           <ng-container *ngIf="form.controls['final_payment_method'].value">
+            <div *ngIf="isContainingDonation">
+              <div class="form-group">
+                <label class="label">Pilih item pembayaran</label>
+                <div *ngFor="let feeRelation of feeRelations">
+                  <nb-checkbox
+                    [value]="feeRelation"
+                    (change)="onCheckboxItemPaymentChange($event, feeRelation)"
+                    [disabled]="feeRelation.remaining <= 0 && feeRelation.fee_amount > 0"
+                  >
+                    {{ feeRelation.fee_name }} - Rp.{{ feeRelation.fee_amount | number }}
+                  </nb-checkbox>
+                </div>
+              </div>
+            </div>
             <div *ngIf="form.controls['final_payment_method'].value === 'Bank Transfer'" class="form-group">
               <label class="label">NAMA AKUN PEMBAYAR <span class="text-danger">*</span></label> <br />
               <label class="label"
