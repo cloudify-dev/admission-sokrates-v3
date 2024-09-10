@@ -229,6 +229,7 @@ export class DiscountApprovalComponent implements OnInit, OnDestroy {
       pageInfo = this.pageParam.resetPage(20);
       this.rows = [];
       this.cache = [];
+      this.selectedCandidates = [];
     }
 
     // current page number is determined by last call to setPage
