@@ -351,8 +351,6 @@ export class StudentProfileFormComponent implements OnInit {
   }
 
   async onSubmit(): Promise<void> {
-
-
     this.loading.upload = true;
 
     // for (const index of Object.keys(this.onGetStudent().value)) {
@@ -373,10 +371,11 @@ export class StudentProfileFormComponent implements OnInit {
       this.subscription.submit.unsubscribe();
     }
 
+    this.loading.submit = true;
     this.subscription.submit =
       this
         .admissionService
-        .candidateExternalCreate(this.registrationForm.value)
+        .candidateExternalParentCreate(this.registrationForm.value)
         .subscribe(res => {
           if (res.status) {
             this.toastr.success('Successfully Add New External Candidate!', 'Success');

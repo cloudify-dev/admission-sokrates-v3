@@ -1,5 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy, Output, EventEmitter, Input } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { Router, ActivatedRoute } from '@angular/router';
 import * as moment from 'moment';
 
 @Component({
@@ -11,6 +12,9 @@ import * as moment from 'moment';
 export class MotherParentFormComponent implements OnInit {
   @Input()
   primaryContact: any = null;
+
+  @Input()
+  parentCandidateProfile: any = null;
 
   @Output()
   onNext = new EventEmitter();
@@ -48,10 +52,20 @@ export class MotherParentFormComponent implements OnInit {
   error = null;
   skipForm = false;
 
-  constructor() { }
+  constructor(
+    private router: Router,
+    private route: ActivatedRoute,
+  ) { }
 
   ngOnInit(): void {
     this.initForm(this.primaryContact);
+
+    if (this.parentCandidateProfile.mother !== null) {
+      // kalau data mother ngga null, patch datanya
+      this.patchMotherDataValue();
+    } else {
+      this.skipForm = true;
+    }
   }
 
   initForm(isPrimary: any = null) {
@@ -90,6 +104,8 @@ export class MotherParentFormComponent implements OnInit {
         salary_range: new FormControl(null),
         date_of_birth_label: new FormControl(null),
         passport_expiry_date_label: new FormControl(null),
+        parent_id: new FormControl(null),
+        user_uuid: new FormControl(null),
       });
     } else {
       this.motherForm = new FormGroup({
@@ -123,8 +139,47 @@ export class MotherParentFormComponent implements OnInit {
         salary_range: new FormControl(null),
         date_of_birth_label: new FormControl(null),
         passport_expiry_date_label: new FormControl(null),
+        parent_id: new FormControl(null),
+        user_uuid: new FormControl(null),
       });
     }
+  }
+
+  patchMotherDataValue() {
+    this.motherForm.patchValue({
+      parent_name: this.parentCandidateProfile.mother.parent_name,
+      cellular_number: this.parentCandidateProfile.mother.cellular_number,
+      address: this.parentCandidateProfile.mother.address,
+      religion_id: this.parentCandidateProfile.mother.religion_id,
+      place_of_birth: this.parentCandidateProfile.mother.place_of_birth,
+      date_of_birth: this.parentCandidateProfile.mother.date_of_birth ? moment(new Date(this.parentCandidateProfile.mother.date_of_birth)) : null,
+      date_of_birth_label: this.parentCandidateProfile.mother.date_of_birth ? moment(new Date(this.parentCandidateProfile.mother.date_of_birth)).format('MMM DD, YYYY') : null,
+      nationality_id: this.parentCandidateProfile.mother.nationality_id,
+      identification_number: this.parentCandidateProfile.mother.identification_number,
+      passport_number: this.parentCandidateProfile.mother.passport_number,
+      passport_expiry_date: this.parentCandidateProfile.mother.passport_expiry_date ? moment(new Date(this.parentCandidateProfile.mother.passport_expiry_date)) : null,
+      passport_expiry_date_label: this.parentCandidateProfile.mother.passport_expiry_date ? moment(new Date(this.parentCandidateProfile.mother.passport_expiry_date)).format('MMM DD, YYYY') : null,
+      kitas_number: this.parentCandidateProfile.mother.kitas_number,
+      kitas_expiry_date: this.parentCandidateProfile.mother.kitas_expiry_date ? moment(new Date(this.parentCandidateProfile.mother.kitas_expiry_date)) : null,
+      education: this.parentCandidateProfile.mother.education,
+      phone_number: this.parentCandidateProfile.mother.phone_number,
+      neighbourhood_number: this.parentCandidateProfile.mother.neighbourhood_number,
+      hamlet_number: this.parentCandidateProfile.mother.hamlet_number,
+      province_id: this.parentCandidateProfile.mother.province_id,
+      regency_id: this.parentCandidateProfile.mother.regency_id,
+      subdistrict_id: this.parentCandidateProfile.mother.subdistrict_id,
+      village_id: this.parentCandidateProfile.mother.village_id,
+      urban_village: this.parentCandidateProfile.mother.urban_village,
+      sub_district: this.parentCandidateProfile.mother.sub_district,
+      postal_code: this.parentCandidateProfile.mother.postal_code,
+      employment_company: this.parentCandidateProfile.mother.employment_company,
+      job_title: this.parentCandidateProfile.mother.job_title,
+      salary_range: this.parentCandidateProfile.mother.salary_range,
+      gender: 'F',
+      parent_type: 'Mother',
+      parent_id: this.parentCandidateProfile.mother.parent_id,
+      user_uuid: this.parentCandidateProfile.mother.user_uuid,
+    });
   }
 
   onChangeProvince(item: any): void {
@@ -173,5 +228,9 @@ export class MotherParentFormComponent implements OnInit {
 
   onClickPrev(): void {
     this.onPrev.emit(null);
+  }
+
+  onCancel(): void {
+    this.router.navigate(['/pages/admission/registration/ppdb/parent'], { relativeTo: this.route });
   }
 }

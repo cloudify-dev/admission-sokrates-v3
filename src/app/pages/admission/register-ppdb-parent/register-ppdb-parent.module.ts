@@ -72,7 +72,7 @@ import { ParentProfileFormComponent } from './external-registration/external-for
 import { SiblingProfileFormComponent } from './external-registration/external-form-template/sibling-profile-form/sibling-profile-form.component';
 import { StudentProfileFormComponent } from './external-registration/external-form-template/student-profile-form/student-profile-form.component';
 import { ExternalRegistrationComponent } from './external-registration/external-registration.component';
-import { InternalRegistrationComponent } from './internal-integration/internal-registration.component';
+import { InternalRegistrationComponent } from './internal-registration/internal-registration.component';
 import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
 import { NgApexchartsModule } from 'ng-apexcharts';
 import { DirectiveModule } from '../../../@core/directives/directive.module';

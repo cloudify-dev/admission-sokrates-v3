@@ -1,12 +1,12 @@
 <ng-container *ngIf="!loading.me && !loading.candidate_children">
-  <nb-card *ngIf="!authService.userPermission[permissions.parent_registration] || profile.roles.includes('SUPERADMIN')">
+  <nb-card *ngIf="!profile.roles.includes('ORANGTUA')">
     <nb-card-body>
       <div>Please login as a parent to view this page!</div>
     </nb-card-body>
   </nb-card>
 
   <nb-card
-    *ngIf="authService.userPermission[permissions.parent_registration]"
+    *ngIf="profile.roles.includes('ORANGTUA') && authService.userPermission[permissions.parent_registration]"
     [nbSpinner]="loading.me || loading.siblings || loading.step || loading.batch_detail"
     nbSpinnerSize="giant"
   >
@@ -156,6 +156,10 @@
                   [tabIcon]="tabs[3].icon"
                   [tabTitle]="tabs[3].title"
                   responsive
+                  [active]="
+                    candidate.status.current_status === 'test_schedule_none' ||
+                    candidate.status.current_status === 'test_schedule_waiting'
+                  "
                 >
                   <skr-information-test-schedule
                     [candidate]="candidate"
@@ -171,6 +175,10 @@
                   [tabIcon]="tabs[4].icon"
                   [tabTitle]="tabs[4].title"
                   responsive
+                  [active]="
+                    candidate.status.current_status === 'test_result_failed' ||
+                    candidate.status.current_status === 'test_result_waiting'
+                  "
                 >
                   <skr-information-test-result
                     [candidate]="candidate"
@@ -186,6 +194,11 @@
                   [tabIcon]="tabs[5].icon"
                   [tabTitle]="tabs[5].title"
                   responsive
+                  [active]="
+                    candidate.status.current_status === 'store_waiting' ||
+                    candidate.status.current_status === 'store_ordered' ||
+                    candidate.status.current_status === 'store_purchased'
+                  "
                 >
                   <skr-information-store
                     [candidate]="candidate"
@@ -200,6 +213,10 @@
                   [tabIcon]="tabs[6].icon"
                   [tabTitle]="tabs[6].title"
                   responsive
+                  [active]="
+                    candidate.status.current_status === 'payment_final_waiting' ||
+                    candidate.status.current_status === 'payment_final_confirmation_waiting'
+                  "
                 >
                   <skr-information-final-payment
                     [candidate]="candidate"
@@ -300,6 +317,10 @@
               [tabIcon]="tabs[3].icon"
               [tabTitle]="tabs[3].title"
               responsive
+              [active]="
+                candidate.status.current_status === 'test_schedule_none' ||
+                candidate.status.current_status === 'test_schedule_waiting'
+              "
             >
               <skr-information-test-schedule
                 [candidate]="candidate"
@@ -315,6 +336,10 @@
               [tabIcon]="tabs[4].icon"
               [tabTitle]="tabs[4].title"
               responsive
+              [active]="
+                candidate.status.current_status === 'test_result_failed' ||
+                candidate.status.current_status === 'test_result_waiting'
+              "
             >
               <skr-information-test-result
                 [candidate]="candidate"
@@ -330,6 +355,11 @@
               [tabIcon]="tabs[5].icon"
               [tabTitle]="tabs[5].title"
               responsive
+              [active]="
+                candidate.status.current_status === 'store_waiting' ||
+                candidate.status.current_status === 'store_ordered' ||
+                candidate.status.current_status === 'store_purchased'
+              "
             >
               <skr-information-store [candidate]="candidate" [currentStep]="currentStep" [batchDetail]="batchDetail">
               </skr-information-store>
@@ -340,6 +370,10 @@
               [tabIcon]="tabs[6].icon"
               [tabTitle]="tabs[6].title"
               responsive
+              [active]="
+                candidate.status.current_status === 'payment_final_waiting' ||
+                candidate.status.current_status === 'payment_final_confirmation_waiting'
+              "
             >
               <skr-information-final-payment
                 [candidate]="candidate"

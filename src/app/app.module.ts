@@ -35,6 +35,8 @@ import {CalendarModule, DateAdapter} from 'angular-calendar';
 import {adapterFactory} from 'angular-calendar/date-adapters/date-fns';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import {InactiveTenantComponent} from './inactive-tenant/inactive-tenant.component';
+import { ServiceWorkerModule } from '@angular/service-worker';
+import { NewVersionCheckerComponent } from './@core/components/updater/updater.component';
 
 
 export function createTranslateLoader(http: HttpClient) {
@@ -45,6 +47,7 @@ export function createTranslateLoader(http: HttpClient) {
   declarations: [
     AppComponent,
     InactiveTenantComponent,
+    NewVersionCheckerComponent,
   ],
   imports: [
     BrowserModule,
@@ -83,6 +86,13 @@ export function createTranslateLoader(http: HttpClient) {
     NgbModule,
     NbLayoutModule,
     NbCardModule,
+    ServiceWorkerModule.register('/ngsw-worker.js', {enabled: true, registrationStrategy: 'registerImmediately'}),
+    // ServiceWorkerModule.register('ngsw-worker.js', {
+    //   enabled: true,
+    //   // Register the ServiceWorker as soon as the app is stable
+    //   // or after 30 seconds (whichever comes first).
+    //   registrationStrategy: 'registerWhenStable:30000'
+    // }),
   ],
   bootstrap: [AppComponent],
   providers: [ScrollbarHelper,
