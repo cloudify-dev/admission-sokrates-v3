@@ -165,7 +165,7 @@
           <ngx-datatable-column name="Date"
                                 prop="registration_payment_date"
                                 [flexGrow]="1"
-                                width="100"
+                                width="30"
                                 canAutoResize="true">
           </ngx-datatable-column>
 
@@ -190,7 +190,7 @@
                                 canAutoResize="true">
             <ng-template ngx-datatable-cell-template let-row="row" style="text-align: center;">
               <div style="display: flex; justify-content: center; align-items: center; height: 100%;">
-                <nb-icon (click)="openDetail(row)" icon="file" pack="eva" style="font-size: 1em; color: gray;"></nb-icon>
+                <nb-icon (click)="openDetail(row)" icon="clipboard" pack="eva" style="font-size: 1.5em; color: gray;"></nb-icon>
               </div>
             </ng-template>
           </ngx-datatable-column>
