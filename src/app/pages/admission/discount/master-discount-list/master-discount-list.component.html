@@ -59,10 +59,22 @@
       (page)="setPage($event)"
       columnMode="force">
       <ngx-datatable-column
+        name="{{ 'other.menu_admission.master_discount.school_location' | translate }}"
+        prop="school_location_name"
+        [flexGrow]="1"
+        [sortable]="false"
+        [width]="100"
+        canAutoResize="true"
+      >
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          {{ value }}
+        </ng-template>
+      </ngx-datatable-column>
+      <ngx-datatable-column
         name="{{ 'other.menu_admission.master_discount.discount_name' | translate }}"
         prop="discount_name"
         [flexGrow]="1"
-        sortable="false"
+        [sortable]="true"
         [width]="100"
         canAutoResize="true"
       >
@@ -74,7 +86,7 @@
         name="{{ 'other.menu_admission.master_discount.discount_type' | translate }}"
         prop="discount_type"
         [flexGrow]="1"
-        sortable="true"
+        [sortable]="true"
         [width]="100"
         canAutoResize="true"
       >
@@ -86,19 +98,18 @@
         name="{{ 'other.menu_admission.master_discount.discount_value' | translate }}"
         prop="discount_value"
         [flexGrow]="1"
-        sortable="true"
+        [sortable]="true"
         [width]="100"
-        canAutoResize="true"
-      >
-        <ng-template let-value="value" ngx-datatable-cell-template>
-          <span>{{ value }}</span>
+        canAutoResize="true">
+        <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+          <span>{{ this.row.discount_type === false ? 'Rp.' : null }}{{ value | number }}{{ this.row.discount_type === true ? '%' : null }}</span>
         </ng-template>
       </ngx-datatable-column>
       <ngx-datatable-column
         name="{{ 'main.action' | translate }}"
         prop="discount_id"
         [flexGrow]="1"
-        sortable="true"
+        [sortable]="false"
         [width]="100"
         canAutoResize="true"
       >
@@ -141,7 +152,7 @@
 
 <ng-template #templateAddMasterDiscount let-modal let-close="close">
   <div class="modal-header">
-    <h5 class="modal-title">{{ 'other.menu_admission.master_discount.add.add' | translate }}</h5>
+    <h5 class="modal-title">{{ (this.editing ? 'other.menu_admission.master_discount.add.edit' : 'other.menu_admission.master_discount.add.add') | translate }}</h5>
   </div>
 
   <ng-container>
@@ -149,11 +160,12 @@
       <form [formGroup]="masterDiscountForm">
         <div class="row form-group">
           <div class="col-md-5">
-            <label>{{ 'other.menu_admission.master_discount.discount_name' | translate }} <span
+            <label>{{ 'other.menu_admission.master_discount.school_location' | translate }} <span
               class="text-danger">*</span></label>
             <div>
               <skr-select-school-level-and-location-filtered
                 [usingLocalStorage]="false"
+                [schoolLocationId]="masterDiscountForm.controls['school_location_id'].value"
                 (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)">
               </skr-select-school-level-and-location-filtered>
               <ng-container

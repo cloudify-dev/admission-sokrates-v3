@@ -152,6 +152,11 @@ export class SchoolLevelAndLocationFilteredComponent implements OnInit, OnChange
                   +school_location.school_location_id === +this.schoolLocationId,
               );
               this.onChangeSelected();
+            } else if (this.schoolLocationId) {
+              this.selectedItem = this.items.find(
+                (school_location) =>
+                  +school_location.school_location_id === +this.schoolLocationId,
+              );
             } else {
               this.onCheckLocalStorage();
             }

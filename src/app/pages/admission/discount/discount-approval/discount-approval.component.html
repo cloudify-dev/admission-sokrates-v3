@@ -117,7 +117,7 @@
                                 name=""
                                 canAutoResize="false"
                                 prop="candidate_id"
-                                sortable="false">
+                                [sortable]="false">
             <ng-template let-value="value" ngx-datatable-cell-template>
             </ng-template>
           </ngx-datatable-column>
@@ -126,7 +126,7 @@
                                 prop="school_location_name"
                                 [flexGrow]="1"
                                 width="200"
-                                sortable="true"
+                                [sortable]="true"
                                 canAutoResize="true">
             <ng-template let-value="value" ngx-datatable-cell-template>
               {{ value }}
@@ -137,7 +137,7 @@
                                 prop="username"
                                 [flexGrow]="1"
                                 width="150"
-                                sortable="true"
+                                [sortable]="true"
                                 canAutoResize="true">
             <ng-template let-value="value" ngx-datatable-cell-template>
               {{ value }}
@@ -148,7 +148,7 @@
                                 prop="candidate_id"
                                 [flexGrow]="1"
                                 width="200"
-                                sortable="true"
+                                [sortable]="true"
                                 canAutoResize="true">
             <ng-template let-index="rowIndex" let-row="row" ngx-datatable-cell-template>
       <span (click)="onDetailCandidate(row)"
@@ -163,7 +163,7 @@
             prop="total_remaining"
             [flexGrow]="1"
             width="150"
-            sortable="true"
+            [sortable]="true"
             canAutoResize="true">
             <ng-template let-value="value" ngx-datatable-cell-template>
               <span>Rp.{{ value | number }}</span>
@@ -175,7 +175,7 @@
             prop="total_remaining_before_discount"
             [flexGrow]="1"
             width="150"
-            sortable="true"
+            [sortable]="true"
             canAutoResize="true">
             <ng-template let-value="value" ngx-datatable-cell-template>
               <span>Rp.{{ value | number }}</span>
