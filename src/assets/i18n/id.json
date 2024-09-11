@@ -3277,6 +3277,7 @@
         "academic_year_validation": "Silakan Pilih Tahun Ajaran"
       },
       "master_discount": {
+        "school_location": "Lokasi Sekolah",
         "discount_name": "Nama Diskon",
         "discount_type": "Tipe Diskon",
         "discount_value": "Nilai Diskon",
@@ -3291,6 +3292,7 @@
         },
         "add": {
           "add": "Tambah Master Diskon",
+          "edit": "Rubah Master Diskon",
           "discount_name_required": "Nama Diskon diperlukan",
           "discount_type_required": "Tipe Diskon diperlukan",
           "discount_value_required": "Nilai Diskon diperlukan",

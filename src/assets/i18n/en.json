@@ -3316,6 +3316,7 @@
         "academic_year_validation": "Please Select Academic Year"
       },
       "master_discount": {
+        "school_location": "School Location",
         "discount_name": "Discount Name",
         "discount_type": "Discount Type",
         "discount_value": "Discount Value",
@@ -3330,6 +3331,7 @@
         },
         "add": {
           "add": "Add Master Discount",
+          "edit": "Edit Master Discount",
           "discount_name_required": "Discount Name is Required",
           "discount_type_required": "Discount Type is Required",
           "discount_value_required": "Discount Value is Required",
