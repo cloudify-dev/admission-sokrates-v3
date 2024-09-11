@@ -565,6 +565,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
   }
   openDetail(data): void {
     this.dataDetail = data;
+    this.dataDetail.image = 'https://sokrates-multitenant-development-bucket.s3-ap-southeast-1.amazonaws.com/' + this.dataDetail.registration_payment_slip_pathfile;
     this.modalRef = this.modal.open(this.paymentDetail, {
       centered: true,
       scrollable: true,
