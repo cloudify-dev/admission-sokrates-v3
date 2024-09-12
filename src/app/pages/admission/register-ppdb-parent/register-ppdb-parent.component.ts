@@ -109,6 +109,7 @@ export class RegisterPpdbParentComponent implements OnInit {
     batch_detail: null,
     waiting_list: null,
     candidate_children: null,
+    check: null,
   };
 
   loading = {
@@ -118,6 +119,7 @@ export class RegisterPpdbParentComponent implements OnInit {
     batch_detail: false,
     waiting_list: false,
     candidate_children: false,
+    check: false,
   };
 
   roles = null;
@@ -142,6 +144,9 @@ export class RegisterPpdbParentComponent implements OnInit {
 
   profile = null;
   schedules = null;
+  isTestResultAvailable = false;
+  announcementDate = null;
+  isFinalPaymentAvailable = false;
 
   constructor(
     private router: Router,
@@ -255,6 +260,10 @@ export class RegisterPpdbParentComponent implements OnInit {
 
             this.getBatchStatus(this.candidate.candidate.batch_id);
             this.ref.detectChanges();
+          }
+
+          if (this.candidate.status.current_status === 'payment_final_waiting') {
+            this.checkTestResult(this.candidate.candidate.candidate_id);
           }
 
           this.agreementSteps = {};
@@ -376,6 +385,37 @@ export class RegisterPpdbParentComponent implements OnInit {
     );
   }
 
+  checkTestResult(candidateId: number): void {
+    if (this.subscription.check) {
+      this.subscription.check.unsubscribe();
+    }
+
+    this.loading.check = true;
+    this.subscription.check = this.admissionService.checkTestResult(candidateId).subscribe(
+      (res) => {
+        if (res.status) {
+          if (res.data) {
+            this.isTestResultAvailable = true;
+          }
+          this.announcementDate = res.data?.announcement_date;
+          // jika dapat announcement date, maka cek jam browser realtime apakah sudah lebih dari announcement date
+          const currentTime = new Date();
+          if (!this.announcementDate) {
+            this.isFinalPaymentAvailable = true;
+          }
+        }
+        this.loading.check = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.ref.detectChanges();
+        this.loading.check = false;
+        this.ref.detectChanges();
+      },
+    );
+  }
+
   getCandidateProfileByCandidateId(): void {
     if (this.subscription.step) {
       this.subscription.step.unsubscribe();
@@ -387,6 +427,10 @@ export class RegisterPpdbParentComponent implements OnInit {
         if (res.status) {
           this.candidate = res.data;
           this.schedules = res.data.schedules;
+
+          if (this.candidate.status.current_status === 'payment_final_waiting') {
+            this.checkTestResult(this.candidate.candidate.candidate_id);
+          }
 
           this.agreementSteps = {};
           this.candidate.steps.forEach((step: any) => {

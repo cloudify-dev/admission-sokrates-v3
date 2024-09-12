@@ -75,6 +75,7 @@ export class InformationTestResultComponent implements OnInit, OnChanges, AfterV
 
   isSubmitEnabled: boolean = false;
   agreementLoaded = false;
+  announcementDate = null;
 
   constructor(
     private router: Router,
@@ -224,6 +225,7 @@ export class InformationTestResultComponent implements OnInit, OnChanges, AfterV
         if (res.status) {
           this.status = res.data?.status;
           this.scores = res.data?.scores;
+          this.announcementDate = res.data?.announcement_date;
         }
         // else {
         //   this.error = res.message;
