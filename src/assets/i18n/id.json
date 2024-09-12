@@ -3307,6 +3307,9 @@
         "edit_discount": "Rubah Diskon",
         "discount": "Diskon",
         "confirm_save_discount_text": "Apakah Anda yakin ingin menyimpan diskon-diskon ini untuk kandidat ini?"
+      },
+      "discount_approval": {
+        "academic_year_school_location_validation": "Silahkan Pilih Tahun Ajaran dan Jenjang Pendidikan"
       }
     },
     "introduce_sokrates_next": {

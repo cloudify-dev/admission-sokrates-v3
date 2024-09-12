@@ -151,8 +151,6 @@ export class DiscountApprovalComponent implements OnInit, OnDestroy {
     this.paramForm.controls['school_level_name'].setValue(null);
     this.paramForm.controls['batch_id'].setValue(null);
     this.paramForm.controls['batch_name'].setValue(null);
-
-    this.setPage(null, true);
   }
 
   onChangeSchoolLevelAndLocation(item) {
@@ -220,7 +218,7 @@ export class DiscountApprovalComponent implements OnInit, OnDestroy {
   }
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
-    if (!this.paramForm.controls['academic_year'].value) {
+    if (!this.paramForm.controls['academic_year'].value && !this.paramForm.controls['school_location_id'].value) {
       return;
     }
 
