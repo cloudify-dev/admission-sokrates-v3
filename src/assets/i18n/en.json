@@ -3347,6 +3347,9 @@
         "edit_discount": "Edit Discount",
         "discount": "Discount",
         "confirm_save_discount_text": "Are you sure you want to save these discounts for the candidate?"
+      },
+      "discount_approval": {
+        "academic_year_school_location_validation": "Please Select Academic Year and School Level"
       }
     },
     "introduce_sokrates_next": {
