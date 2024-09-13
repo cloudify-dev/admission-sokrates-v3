@@ -45,6 +45,7 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges, Afte
     profile: null,
     me: null,
     tenant_products: null,
+    check_steps: null,
   };
 
   loading = {
@@ -202,33 +203,49 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges, Afte
       this.subscription.schedules.unsubscribe();
     }
 
+    if (this.subscription.check_steps) {
+      this.subscription.check_steps.unsubscribe();
+    }
+
     this.loading.schedules = true;
-    this.subscription.schedules = this.admissionService.candidateTestSchedules(candidateId).subscribe(
-      (res) => {
-        if (res.status) {
-          this.data = res.data;
-          this.schedules = this.data ? this.data.schedules : [];
-          this.schedules.forEach(function (part, index) {
-            part.start_time = new Date(part.start_date).toLocaleTimeString('it-IT');
-            part.end_time = new Date(part.end_date).toLocaleTimeString('it-IT');
-          }, this.schedules);
+    this.subscription.check_steps = this.admissionService.checkSteps(candidateId, 'test_schedule').subscribe(
+      (res1) => {
+        if (res1.status) {
+          this.subscription.schedules = this.admissionService.candidateTestSchedules(candidateId).subscribe(
+            (res) => {
+              if (res.status) {
+                this.data = res.data;
+                this.schedules = this.data ? this.data.schedules : [];
+                this.schedules.forEach(function (part, index) {
+                  part.start_time = new Date(part.start_date).toLocaleTimeString('it-IT');
+                  part.end_time = new Date(part.end_date).toLocaleTimeString('it-IT');
+                }, this.schedules);
 
-          if (this.schedules.length > 0) {
-            this.loadAgreementContent();
-          }
+                if (this.schedules.length > 0) {
+                  this.loadAgreementContent();
+                }
 
+              } else {
+                this.error = res.message;
+                this.toastr.danger(this.error, code.error.error);
+              }
+              this.loading.schedules = false;
+              this.ref.detectChanges();
+            },
+            (err) => {
+              this.error = code.error.internal_server_error;
+              this.toastr.danger(this.error, code.error.error);
+              this.loading.schedules = false;
+              this.ref.detectChanges();
+            },
+          );
         } else {
-          this.error = res.message;
-          this.toastr.danger(this.error, code.error.error);
+          window.location.reload();
         }
-        this.loading.schedules = false;
-        this.ref.detectChanges();
       },
       (err) => {
         this.error = code.error.internal_server_error;
         this.toastr.danger(this.error, code.error.error);
-        this.loading.schedules = false;
-        this.ref.detectChanges();
       },
     );
   }
