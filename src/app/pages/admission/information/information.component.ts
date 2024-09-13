@@ -111,6 +111,7 @@ export class InformationComponent implements OnInit {
     me: null,
     batch_detail: null,
     waiting_list: null,
+    check: null,
   };
 
   loading = {
@@ -119,6 +120,7 @@ export class InformationComponent implements OnInit {
     me: false,
     batch_detail: false,
     waiting_list: false,
+    check: false,
   };
 
   roles = null;
@@ -141,6 +143,9 @@ export class InformationComponent implements OnInit {
   isBatchOpened = false;
   batchDetailStatus = null;
   schedules = null;
+  announcementDate = null;
+  isFinalPaymentAvailable = false;
+  isTestResultAvailable = false;
 
   constructor(
     private router: Router,
@@ -224,6 +229,10 @@ export class InformationComponent implements OnInit {
 
             this.getBatchStatus(this.candidate.candidate.batch_id);
             this.ref.detectChanges();
+          }
+
+          if (this.candidate.status.current_status === 'payment_final_waiting') {
+            this.checkTestResult(this.candidate.candidate.candidate_id);
           }
 
           this.agreementSteps = {};
@@ -346,6 +355,37 @@ export class InformationComponent implements OnInit {
     );
   }
 
+  checkTestResult(candidateId: number): void {
+    if (this.subscription.check) {
+      this.subscription.check.unsubscribe();
+    }
+
+    this.loading.check = true;
+    this.subscription.check = this.admissionService.checkTestResult(candidateId).subscribe(
+      (res) => {
+        if (res.status) {
+          if (res.data) {
+            this.isTestResultAvailable = true;
+          }
+          this.announcementDate = res.data?.announcement_date;
+          // jika dapat announcement date, maka cek jam browser realtime apakah sudah lebih dari announcement date
+          const currentTime = new Date();
+          if (!this.announcementDate) {
+            this.isFinalPaymentAvailable = true;
+          }
+        }
+        this.loading.check = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.ref.detectChanges();
+        this.loading.check = false;
+        this.ref.detectChanges();
+      },
+    );
+  }
+
   getCandidateProfileByCandidateId(): void {
     if (this.subscription.step) {
       this.subscription.step.unsubscribe();
@@ -357,6 +397,10 @@ export class InformationComponent implements OnInit {
         if (res.status) {
           this.candidate = res.data;
           this.schedules = res.data.schedules;
+
+          if (this.candidate.status.current_status === 'payment_final_waiting') {
+            this.checkTestResult(this.candidate.candidate.candidate_id);
+          }
 
           this.agreementSteps = {};
           this.candidate.steps.forEach((step) => {

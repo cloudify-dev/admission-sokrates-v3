@@ -98,7 +98,8 @@
               <nb-tab [disabled]="tabs[4].disabled || isWaitingList" [tabIcon]="tabs[4].icon" [tabTitle]="tabs[4].title" responsive
                 [active]="
                   candidate.status.current_status === 'test_result_failed' ||
-                  candidate.status.current_status === 'test_result_waiting'
+                  candidate.status.current_status === 'test_result_waiting' ||
+                  (isTestResultAvailable && !isFinalPaymentAvailable)
                 "
               >
                 <skr-information-test-result
@@ -127,8 +128,9 @@
 
               <nb-tab [disabled]="tabs[6].disabled || isWaitingList" [tabIcon]="tabs[6].icon" [tabTitle]="tabs[6].title" responsive
                 [active]="
-                  candidate.status.current_status === 'payment_final_waiting' ||
-                  candidate.status.current_status === 'payment_final_confirmation_waiting'
+                  (candidate.status.current_status === 'payment_final_waiting' ||
+                  candidate.status.current_status === 'payment_final_confirmation_waiting') &&
+                  isFinalPaymentAvailable
                 "
               >
                 <skr-information-final-payment
@@ -238,7 +240,8 @@
           <nb-tab [disabled]="tabs[4].disabled || isWaitingList" [tabIcon]="tabs[4].icon" [tabTitle]="tabs[4].title" responsive
             [active]="
               candidate.status.current_status === 'test_result_failed' ||
-              candidate.status.current_status === 'test_result_waiting'
+              candidate.status.current_status === 'test_result_waiting' ||
+              (isTestResultAvailable && !isFinalPaymentAvailable)
             "
           >
             <skr-information-test-result
@@ -263,8 +266,9 @@
 
           <nb-tab [disabled]="tabs[6].disabled || isWaitingList" [tabIcon]="tabs[6].icon" [tabTitle]="tabs[6].title" responsive
             [active]="
-              candidate.status.current_status === 'payment_final_waiting' ||
-              candidate.status.current_status === 'payment_final_confirmation_waiting'
+              (candidate.status.current_status === 'payment_final_waiting' ||
+              candidate.status.current_status === 'payment_final_confirmation_waiting') &&
+              isFinalPaymentAvailable
             "
           >
             <skr-information-final-payment
