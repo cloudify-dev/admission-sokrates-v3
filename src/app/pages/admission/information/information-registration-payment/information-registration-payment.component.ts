@@ -40,6 +40,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     profile: null,
     submit: null,
     detail: null,
+    check_steps: null,
     history: null,
   };
 
@@ -353,28 +354,42 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
       this.subscription.detail.unsubscribe();
     }
 
+    if (this.subscription.check_steps) {
+      this.subscription.check_steps.unsubscribe();
+    }
+
     this.loading.detail = true;
-    this.subscription.detail = this.admissionService.candidateRegistrationPayment(this.candidateId).subscribe(
-      (res) => {
-        if (res.status) {
-          this.data = res.data;
-          if (this.data) {
-            this.status = res.data.registration_payment_confirmation;
-            this.itemPayment = res.data;
-            this.patchValue();
-          }
+
+    this.subscription.check_steps = this.admissionService.checkSteps(this.candidateId, 'registration_payment').subscribe(
+      (res1) => {
+        if (res1.status) {
+          this.subscription.detail =
+            this
+              .admissionService
+              .candidateRegistrationPayment(this.candidateId)
+              .subscribe(res => {
+                if (res.status) {
+                  this.data = res.data;
+                  if (this.data) {
+                    this.status = res.data.registration_payment_confirmation;
+                    this.itemPayment = res.data;
+                    this.patchValue();
+                  }
+                } else {
+                  // this.error = res.message;
+                  this.toastr.danger(res.message, code.error.error);
+                }
+                this.loading.detail = false;
+                this.ref.detectChanges();
+              }, err => {
+                this.error = code.error.internal_server_error;
+                this.toastr.danger(this.error, code.error.error);
+                this.loading.detail = false;
+                this.ref.detectChanges();
+              });
         } else {
-          // this.error = res.message;
-          this.toastr.danger(res.message, code.error.error);
+          window.location.reload();
         }
-        this.loading.detail = false;
-        this.ref.detectChanges();
-      },
-      (err) => {
-        this.error = code.error.internal_server_error;
-        this.toastr.danger(this.error, code.error.error);
-        this.loading.detail = false;
-        this.ref.detectChanges();
       },
     );
   }
