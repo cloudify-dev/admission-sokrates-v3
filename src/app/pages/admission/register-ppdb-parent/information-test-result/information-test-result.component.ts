@@ -228,7 +228,7 @@ export class InformationTestResultComponent implements OnInit, OnChanges, AfterV
 
     this.subscription.check_steps = this.admissionService.checkSteps(this.candidateId, 'test_result').subscribe(
       (res1) => {
-        if (res1.status) {
+        // if (res1.status) {
           this.subscription.check = this.admissionService.checkTestResult(this.candidateId).subscribe(
             (res) => {
               if (res.status) {
@@ -246,9 +246,9 @@ export class InformationTestResultComponent implements OnInit, OnChanges, AfterV
               this.ref.detectChanges();
             },
           );
-        } else {
-          window.location.reload();
-        }
+        // } else {
+        //   // window.location.reload();
+        // }
       },
     );
   }

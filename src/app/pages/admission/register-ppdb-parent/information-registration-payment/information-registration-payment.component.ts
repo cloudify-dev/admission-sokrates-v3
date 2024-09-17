@@ -344,7 +344,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
 
     this.subscription.check_steps = this.admissionService.checkSteps(this.candidateId, 'registration_payment').subscribe(
       (res1) => {
-        if (res1.status) {
+        // if (res1.status) {
           this.subscription.detail =
             this
               .admissionService
@@ -369,9 +369,9 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
                 this.loading.detail = false;
                 this.ref.detectChanges();
               });
-        } else {
-          window.location.reload();
-        }
+        // } else {
+        //   // window.location.reload();
+        // }
       },
     );
   }
