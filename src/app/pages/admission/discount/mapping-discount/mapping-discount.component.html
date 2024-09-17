@@ -170,6 +170,7 @@
             <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
               <ng-container *ngIf="!value">
                 <button nbButton
+                        *ngIf="authService.userPermission[permissions.add]"
                         (click)="getCandidateFeeRelation(row)"
                         status="success"
                         size="small">
@@ -178,6 +179,7 @@
               </ng-container>
               <ng-container *ngIf="value">
                 <button nbButton
+                        *ngIf="authService.userPermission[permissions.edit]"
                         (click)="getCandidateFeeRelation(row, true)"
                         status="warning"
                         size="small">
@@ -257,7 +259,7 @@
                   <td>{{ feeRelation.due_date | date : 'dd LLLL yyyy' }}</td>
                   <td>
                     <ng-container *ngIf="feeRelation.discounts.length === 0">
-                      <button [disabled]="this.loading.save_discount[feeIndex] || feeRelation.before_discount === 0 || !feeRelation.before_discount"
+                      <button [disabled]="this.loading.save_discount[feeIndex] || +feeRelation.before_discount === 0 || !feeRelation.before_discount"
                               nbButton
                               [nbSpinner]="this.loading.save_discount[feeIndex]"
                               (click)="onAddDiscount(feeIndex, feeRelation,false)"
@@ -267,7 +269,7 @@
                       </button>
                     </ng-container>
                     <ng-container *ngIf="feeRelation.discounts.length > 0">
-                      <button [disabled]="this.loading.save_discount[feeIndex] || feeRelation.before_discount === 0 || !feeRelation.before_discount"
+                      <button [disabled]="this.loading.save_discount[feeIndex] || +feeRelation.before_discount === 0 || !feeRelation.before_discount"
                               nbButton
                               [nbSpinner]="this.loading.save_discount[feeIndex]"
                               (click)="onAddDiscount(feeIndex, feeRelation,true, feeRelation.discounts)"

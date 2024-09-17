@@ -1,7 +1,9 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
 import {
-  PERMISSION_ADMISSION_CANDIDATE_EXPORT,
-  PERMISSION_ADMISSION_CANDIDATE_VIEW,
+  PERMISSION_ADMISSION_DISCOUNT_MAPPING_ADD,
+  PERMISSION_ADMISSION_DISCOUNT_MAPPING_DELETE,
+  PERMISSION_ADMISSION_DISCOUNT_MAPPING_EDIT,
+  PERMISSION_ADMISSION_DISCOUNT_MAPPING_VIEW,
 } from '../../../../@core/data/permissions';
 import { FormControl, FormGroup } from '@angular/forms';
 import { AdmissionService } from '../../../../@core/api/admission.service';
@@ -67,8 +69,10 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
   };
 
   permissions = {
-    view: PERMISSION_ADMISSION_CANDIDATE_VIEW,
-    export: PERMISSION_ADMISSION_CANDIDATE_EXPORT,
+    add: PERMISSION_ADMISSION_DISCOUNT_MAPPING_ADD,
+    edit: PERMISSION_ADMISSION_DISCOUNT_MAPPING_EDIT,
+    delete: PERMISSION_ADMISSION_DISCOUNT_MAPPING_DELETE,
+    view: PERMISSION_ADMISSION_DISCOUNT_MAPPING_VIEW,
   };
 
   paramForm: FormGroup;

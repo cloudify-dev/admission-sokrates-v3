@@ -96,7 +96,7 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     title: 'Discount',
     // link: '/pages/admission/discount',
-    // task: 'ADMISSION_CANDIDATE_REPORT_VIEW',
+    // task: 'ADMISSION_DISCOUNT',
     key: 'discount',
     icon: 'percent-outline',
     children: [
@@ -104,19 +104,19 @@ export const MENU_ITEMS: MenuItem[] = [
         title: 'Master Discount',
         link: '/pages/admission/discount/master',
         key: 'master_discount',
-        // task: 'SCHOOL_CALENDAR_VIEW',
+        task: 'ADMISSION_DISCOUNT_MASTER_VIEW',
       },
       {
         title: 'Mapping Discount',
         link: '/pages/admission/discount/mapping',
         key: 'mapping_discount',
-        // task: 'SCHOOL_CALENDAR_VIEW',
+        task: 'ADMISSION_DISCOUNT_MAPPING_VIEW',
       },
       {
         title: 'Discount Approval',
         link: '/pages/admission/discount/approval',
         key: 'discount_approval',
-        // task: 'SCHOOL_CALENDAR_VIEW',
+        task: 'ADMISSION_DISCOUNT_APPROVAL_VIEW',
       },
     ],
   },
