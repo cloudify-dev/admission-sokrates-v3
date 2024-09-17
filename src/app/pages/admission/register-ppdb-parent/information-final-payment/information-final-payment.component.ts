@@ -334,7 +334,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
 
     this.subscription.check_steps = this.admissionService.checkSteps(this.candidateId, 'final_payment').subscribe(
       (res1) => {
-        // if (res1.status) {
+        if (res1.status) {
           this.subscription.detail = this.admissionService.candidateFinalPayment(this.candidateId).subscribe(
             (res) => {
               if (res.status) {
@@ -375,10 +375,10 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
               this.ref.detectChanges();
             },
           );
-        // } else {
-        //   // tampilkan sweet alert error lalu ketika OK maka reload page
-        //   // window.location.reload();
-        // }
+        } else {
+          // tampilkan sweet alert error lalu ketika OK maka reload page
+          window.location.reload();
+        }
       },
       (err) => {
         this.error = code.error.internal_server_error;

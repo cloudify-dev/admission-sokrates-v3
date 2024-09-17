@@ -210,7 +210,7 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges, Afte
     this.loading.schedules = true;
     this.subscription.check_steps = this.admissionService.checkSteps(candidateId, 'test_schedule').subscribe(
       (res1) => {
-        // if (res1.status) {
+        if (res1.status) {
           this.subscription.schedules = this.admissionService.candidateTestSchedules(candidateId).subscribe(
             (res) => {
               if (res.status) {
@@ -239,9 +239,9 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges, Afte
               this.ref.detectChanges();
             },
           );
-        // } else {
-        //   // window.location.reload();
-        // }
+        } else {
+          window.location.reload();
+        }
       },
       (err) => {
         this.error = code.error.internal_server_error;
