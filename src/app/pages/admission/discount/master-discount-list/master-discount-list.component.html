@@ -165,6 +165,111 @@
             <div>
               <skr-select-school-level-and-location-filtered
                 [usingLocalStorage]="false"
+                (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)">
+              </skr-select-school-level-and-location-filtered>
+              <ng-container
+                *ngIf="masterDiscountForm.controls['discount_name'].touched && masterDiscountForm.controls['discount_name'].invalid"
+              >
+                <small class="form-text text-danger"
+                       *ngIf="masterDiscountForm.controls['discount_name'].errors['required']">
+                  {{ 'other.menu_admission.master_discount.add.discount_name_required' | translate }}
+                </small>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+        <div class="row form-group">
+          <div class="col-md-5">
+            <label>{{ 'other.menu_admission.master_discount.discount_name' | translate }} <span
+              class="text-danger">*</span></label>
+            <div>
+              <input formControlName="discount_name" fullWidth nbInput type="text">
+              <ng-container
+                *ngIf="masterDiscountForm.controls['discount_name'].touched && masterDiscountForm.controls['discount_name'].invalid"
+              >
+                <small class="form-text text-danger"
+                       *ngIf="masterDiscountForm.controls['discount_name'].errors['required']">
+                  {{ 'other.menu_admission.master_discount.add.discount_name_required' | translate }}
+                </small>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+        <div class="row form-group">
+          <div class="col-md-5">
+            <label>{{ 'other.menu_admission.master_discount.discount_type' | translate }} <span
+              class="text-danger">*</span></label>
+            <div>
+              <ng-select [items]="discounts"
+                         bindLabel="value"
+                         bindValue="id"
+                         formControlName="discount_type"
+                         placeholder="Select Year">
+
+              </ng-select>
+              <ng-container
+                *ngIf="masterDiscountForm.controls['discount_type'].touched && masterDiscountForm.controls['discount_type'].invalid"
+              >
+                <small class="form-text text-danger"
+                       *ngIf="masterDiscountForm.controls['discount_type'].errors['required']">
+                  {{ 'other.menu_admission.master_discount.add.discount_type_required' | translate }}
+                </small>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+        <div class="row form-group">
+          <div class="col-md-5">
+            <label>{{ 'other.menu_admission.master_discount.discount_value' | translate }} <span
+              class="text-danger">*</span></label>
+            <div>
+              <input formControlName="discount_value" fullWidth nbInput type="text">
+              <ng-container
+                *ngIf="masterDiscountForm.controls['discount_value'].touched && masterDiscountForm.controls['discount_value'].invalid"
+              >
+                <small class="form-text text-danger"
+                       *ngIf="masterDiscountForm.controls['discount_value'].errors['required']">
+                  {{ 'other.menu_admission.master_discount.add.discount_value_required' | translate }}
+                </small>
+                <small class="form-text text-danger"
+                       *ngIf="masterDiscountForm.controls['discount_value'].errors['max']">
+                  {{ 'other.menu_admission.master_discount.add.discount_value_max' | translate }}
+                </small>
+                <small class="form-text text-danger"
+                       *ngIf="masterDiscountForm.controls['discount_value'].errors['pattern']">
+                  {{ 'other.menu_admission.master_discount.add.discount_value_pattern' | translate }}
+                </small>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </ng-container>
+  <div class="modal-footer d-flex justify-content-between">
+    <button (click)="closeModal()"
+            nbButton
+            status="warning">{{ 'main.cancel' | translate }}</button>
+    <button (click)="submit()" nbButton [disabled]="this.masterDiscountForm.invalid"
+            status="success">{{ 'main.submit' | translate }}</button>
+  </div>
+</ng-template>
+
+<ng-template #templateEditMasterDiscount let-modal let-close="close">
+  <div class="modal-header">
+    <h5 class="modal-title">{{ (this.editing ? 'other.menu_admission.master_discount.add.edit' : 'other.menu_admission.master_discount.add.add') | translate }}</h5>
+  </div>
+
+  <ng-container>
+    <div class="modal-body">
+      <form [formGroup]="masterDiscountForm">
+        <div class="row form-group">
+          <div class="col-md-5">
+            <label>{{ 'other.menu_admission.master_discount.school_location' | translate }} <span
+              class="text-danger">*</span></label>
+            <div>
+              <skr-select-school-level-and-location-filtered
+                [usingLocalStorage]="false"
                 [schoolLocationId]="masterDiscountForm.controls['school_location_id'].value"
                 (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)">
               </skr-select-school-level-and-location-filtered>

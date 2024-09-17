@@ -26,6 +26,7 @@ import {
 export class MasterDiscountListComponent implements OnInit {
   @ViewChild('tableMasterDiscountList') table: any;
   @ViewChild('templateAddMasterDiscount') modalTemplateAddMasterDiscount: any;
+  @ViewChild('templateEditMasterDiscount') modalTemplateEditMasterDiscount: any;
 
   pageParam = new PageParam({
     sorts: [
@@ -262,7 +263,7 @@ export class MasterDiscountListComponent implements OnInit {
             this.masterDiscountForm.get('discount_type').patchValue(res.data.discount_type === 'true' ? true : false);
             this.masterDiscountForm.get('discount_value').patchValue(res.data.discount_value);
             this.editing = true;
-            this.modalRef = this.modal.open(this.modalTemplateAddMasterDiscount, {
+            this.modalRef = this.modal.open(this.modalTemplateEditMasterDiscount, {
               ariaLabelledBy: 'modal-basic-title',
               keyboard: false,
               backdrop: 'static',

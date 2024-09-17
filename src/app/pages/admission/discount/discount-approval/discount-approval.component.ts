@@ -1,8 +1,6 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
 import {
-  PERMISSION_ADMISSION_DISCOUNT_APPROVAL_ADD, PERMISSION_ADMISSION_DISCOUNT_APPROVAL_APPROVE,
-  PERMISSION_ADMISSION_DISCOUNT_APPROVAL_DELETE,
-  PERMISSION_ADMISSION_DISCOUNT_APPROVAL_EDIT,
+  PERMISSION_ADMISSION_DISCOUNT_APPROVAL_APPROVE,
   PERMISSION_ADMISSION_DISCOUNT_APPROVAL_VIEW,
 } from '../../../../@core/data/permissions';
 import { FormControl, FormGroup } from '@angular/forms';
