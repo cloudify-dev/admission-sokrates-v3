@@ -170,6 +170,7 @@
             <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
               <ng-container *ngIf="!value">
                 <button nbButton
+                        *ngIf="authService.userPermission[permissions.add]"
                         (click)="getCandidateFeeRelation(row)"
                         status="success"
                         size="small">
@@ -178,6 +179,7 @@
               </ng-container>
               <ng-container *ngIf="value">
                 <button nbButton
+                        *ngIf="authService.userPermission[permissions.edit]"
                         (click)="getCandidateFeeRelation(row, true)"
                         status="warning"
                         size="small">

@@ -1,7 +1,9 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
 import {
-  PERMISSION_ADMISSION_CANDIDATE_EXPORT,
-  PERMISSION_ADMISSION_CANDIDATE_VIEW,
+  PERMISSION_ADMISSION_DISCOUNT_APPROVAL_ADD, PERMISSION_ADMISSION_DISCOUNT_APPROVAL_APPROVE,
+  PERMISSION_ADMISSION_DISCOUNT_APPROVAL_DELETE,
+  PERMISSION_ADMISSION_DISCOUNT_APPROVAL_EDIT,
+  PERMISSION_ADMISSION_DISCOUNT_APPROVAL_VIEW,
 } from '../../../../@core/data/permissions';
 import { FormControl, FormGroup } from '@angular/forms';
 import { AdmissionService } from '../../../../@core/api/admission.service';
@@ -68,8 +70,8 @@ export class DiscountApprovalComponent implements OnInit, OnDestroy {
   };
 
   permissions = {
-    view: PERMISSION_ADMISSION_CANDIDATE_VIEW,
-    export: PERMISSION_ADMISSION_CANDIDATE_EXPORT,
+    view: PERMISSION_ADMISSION_DISCOUNT_APPROVAL_VIEW,
+    approve: PERMISSION_ADMISSION_DISCOUNT_APPROVAL_APPROVE,
   };
 
   paramForm: FormGroup;

@@ -7,15 +7,15 @@ import { PageInfo, PageParam } from '../../../../@core/data/page';
 import { ColumnMode, SortDirection, SortType } from '@swimlane/ngx-datatable';
 import { Subscription } from 'rxjs';
 import { map } from 'rxjs/operators';
-import {
-  PERMISSION_ADMISSION_BATCH_ADD,
-  PERMISSION_ADMISSION_BATCH_EDIT,
-  PERMISSION_ADMISSION_BATCH_REMOVE,
-  PERMISSION_ADMISSION_BATCH_VIEW,
-} from '../../../../@core/data/permissions';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { FinanceService } from '../../../../@core/api/finance.service';
 import swal from 'sweetalert2';
+import {
+  PERMISSION_ADMISSION_DISCOUNT_MASTER_ADD,
+  PERMISSION_ADMISSION_DISCOUNT_MASTER_DELETE,
+  PERMISSION_ADMISSION_DISCOUNT_MASTER_EDIT,
+  PERMISSION_ADMISSION_DISCOUNT_MASTER_VIEW,
+} from '../../../../@core/data/permissions';
 
 @Component({
   selector: 'skr-master-discount-list',
@@ -54,10 +54,10 @@ export class MasterDiscountListComponent implements OnInit {
   };
 
   permissions = {
-    add: PERMISSION_ADMISSION_BATCH_ADD,
-    edit: PERMISSION_ADMISSION_BATCH_EDIT,
-    delete: PERMISSION_ADMISSION_BATCH_REMOVE,
-    view: PERMISSION_ADMISSION_BATCH_VIEW,
+    add: PERMISSION_ADMISSION_DISCOUNT_MASTER_ADD,
+    edit: PERMISSION_ADMISSION_DISCOUNT_MASTER_EDIT,
+    delete: PERMISSION_ADMISSION_DISCOUNT_MASTER_DELETE,
+    view: PERMISSION_ADMISSION_DISCOUNT_MASTER_VIEW,
   };
 
   editing = false;

@@ -33,7 +33,7 @@
         <div class="col-md-3 mb-3 pl-0" *ngIf="paramForm.controls['academic_year'].value">
           <nb-form-field class="align-self-lg-end">
             <input
-              type="text"
+              type="text"f
               fullWidth
               nbInput
               [formControl]="search"
@@ -50,6 +50,7 @@
       <div *ngIf="paramForm.controls['academic_year'].value && paramForm.controls['school_location_id'].value && this.rows" class="row mt-3">
         <div class="col-md-1">
           <button nbButton
+                  *ngIf="authService.userPermission[permissions.approve]"
                   (click)="candidateApproval(false)"
                   [disabled]="this.loading.save_approval || !this.rows[0]?.allow_approval || this.selectedCandidates.length === 0"
                   [nbSpinner]="this.loading.save_approval"
@@ -62,6 +63,7 @@
         </div>
         <div class="col-md-1">
           <button nbButton
+                  *ngIf="authService.userPermission[permissions.approve]"
                   (click)="candidateApproval(true)"
                   [disabled]="this.loading.save_approval || !this.rows[0]?.allow_approval || this.selectedCandidates.length === 0"
                   [nbSpinner]="this.loading.save_approval"
@@ -300,6 +302,7 @@
     <button (click)="candidateApproval(false, this.candidateId)"
             [disabled]="this.loading.save_approval"
             [nbSpinner]="this.loading.save_approval"
+            *ngIf="authService.userPermission[permissions.approve]"
             nbButton
             status="danger">
       {{'other.menu_admission.candidate.list.discount_approval.reject' | translate}}
@@ -307,6 +310,7 @@
     <button (click)="candidateApproval(true, this.candidateId)"
             [disabled]="this.loading.save_approval"
             [nbSpinner]="this.loading.save_approval"
+            *ngIf="authService.userPermission[permissions.approve]"
             nbButton
             status="success">
       {{'other.menu_admission.candidate.list.discount_approval.approve' | translate}}
