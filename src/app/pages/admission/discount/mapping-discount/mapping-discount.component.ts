@@ -47,7 +47,7 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
   sortType = SortType;
 
   loading = {
-    candidateList: false,
+    candidateList: 0,
     discountList: [],
     submit: false,
     relation: false,
@@ -78,7 +78,7 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
   paramForm: FormGroup;
   search: FormControl = new FormControl(null);
   rows: Array<any> = [];
-  cache = {};
+  cache = [];
   open = false;
   candidateId = null;
   modalRef;
@@ -232,13 +232,19 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
 
     if (reset) {
       // reset Page
-      pageInfo = this.pageParam.resetPage(20);
+      pageInfo = this.pageParam.resetPage(this.table.pageSize);
       this.rows = [];
       this.cache = [];
     }
-
     // current page number is determined by last call to setPage
+
     this.pageParam.fromPageInfo(pageInfo);
+
+    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
+    console.log(tempRows);
+    if (tempRows.some(value => !value) && this.loading.candidateList === 0) {
+      this.cache[this.pageParam.page_number] = false;
+    }
 
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
@@ -247,13 +253,12 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
     this.cache[this.pageParam.page_number] = true;
 
     // counter of pages loading
-    this.loading.candidateList = true;
+    this.loading.candidateList++;
     this.ref.detectChanges();
-
     this.getCandidateList()
       .subscribe(pagedData => {
         if (!pagedData) {
-          this.loading.candidateList = false;
+          this.loading.candidateList--;
           this.ref.detectChanges();
           return;
         }
@@ -277,12 +282,12 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
         // Set rows to our new rows for display
         this.rows = rows;
 
-        this.loading.candidateList = false;
+        this.loading.candidateList--;
 
         // detect changes
         this.ref.detectChanges();
       }, error => {
-        this.loading.candidateList = false;
+        this.loading.candidateList--;
         // detect changes
         this.ref.detectChanges();
       });
@@ -310,10 +315,10 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
     this.editing = edit;
     this.activeFeeIndex = feeIndex;
 
-    this.candidateId = this.discountCandidate.candidate_id;
+    this.candidateId = this.discountCandidate.row.candidate_id;
     this.subscriber.discount_list = this.financeService.admissionDiscountSelectList(
       {
-        school_location_id: this.discountCandidate.enroll_school_location_id,
+        school_location_id: this.discountCandidate.row.enroll_school_location_id,
       },
     ).subscribe(response => {
       if (response.status) {
@@ -411,7 +416,8 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
               this.tempDiscountOrder = [];
               this.toastr.success(code.success.data_saved, code.success.success);
               this.close();
-              this.getCandidateFeeRelation(this.discountCandidate, true);
+              this.rows[this.discountCandidate.index] = undefined;
+              this.setPage(null);
             }
             this.loading.save_discount[feeIndex] = false;
             this.ref.detectChanges();
@@ -426,14 +432,14 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
     });
   }
 
-  getCandidateFeeRelation(row, edit = false): void {
+  getCandidateFeeRelation(row, rowIndex, edit = false): void {
     this.editing = edit;
     if (this.subscriber.relation) {
       this.subscriber.relation.unsubscribe();
     }
 
     this.candidateId = row.candidate_id;
-    this.discountCandidate = row;
+    this.discountCandidate = { row, index: rowIndex };
     this.loading.relation = true;
     this.subscriber.relation =
       this
