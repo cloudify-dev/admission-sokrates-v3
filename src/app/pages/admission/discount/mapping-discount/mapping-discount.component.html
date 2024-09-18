@@ -167,11 +167,11 @@
                                 width="150"
                                 [sortable]="false"
                                 canAutoResize="true">
-            <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+            <ng-template let-row="row" let-value="value" let-rowIndex="rowIndex" ngx-datatable-cell-template>
               <ng-container *ngIf="!value">
                 <button nbButton
                         *ngIf="authService.userPermission[permissions.add]"
-                        (click)="getCandidateFeeRelation(row)"
+                        (click)="getCandidateFeeRelation(row, rowIndex)"
                         status="success"
                         size="small">
                   ADD DISCOUNT
@@ -180,7 +180,7 @@
               <ng-container *ngIf="value">
                 <button nbButton
                         *ngIf="authService.userPermission[permissions.edit]"
-                        (click)="getCandidateFeeRelation(row, true)"
+                        (click)="getCandidateFeeRelation(row, rowIndex, true)"
                         status="warning"
                         size="small">
                   EDIT DISCOUNT
@@ -309,7 +309,7 @@
             nbButton
             status="warning">{{ 'main.cancel' | translate }}
     </button>
-    <button (click)="c('close')"
+    <button (click)="setPage(null);c('close')"
             nbButton
             status="success">{{ 'main.submit' | translate }}
     </button>

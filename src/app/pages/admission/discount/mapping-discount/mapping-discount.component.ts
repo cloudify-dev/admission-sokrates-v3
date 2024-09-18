@@ -228,12 +228,12 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
     if (reset) {
       // reset Page
-      pageInfo = this.pageParam.resetPage(20);
+      pageInfo = this.pageParam.resetPage(this.table.pageSize);
       this.rows = [];
       this.cache = [];
     }
-
     // current page number is determined by last call to setPage
+
     this.pageParam.fromPageInfo(pageInfo);
 
     const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
@@ -250,7 +250,6 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
     // counter of pages loading
     this.loading.candidateList++;
     this.ref.detectChanges();
-
     this.getCandidateList()
       .subscribe(pagedData => {
         if (!pagedData) {
@@ -311,10 +310,10 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
     this.editing = edit;
     this.activeFeeIndex = feeIndex;
 
-    this.candidateId = this.discountCandidate.candidate_id;
+    this.candidateId = this.discountCandidate.row.candidate_id;
     this.subscriber.discount_list = this.financeService.admissionDiscountSelectList(
       {
-        school_location_id: this.discountCandidate.enroll_school_location_id,
+        school_location_id: this.discountCandidate.row.enroll_school_location_id,
       },
     ).subscribe(response => {
       if (response.status) {
@@ -412,7 +411,8 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
               this.tempDiscountOrder = [];
               this.toastr.success(code.success.data_saved, code.success.success);
               this.close();
-              this.getCandidateFeeRelation(this.discountCandidate, true);
+              this.rows[this.discountCandidate.index] = undefined;
+              this.setPage(null);
             }
             this.loading.save_discount[feeIndex] = false;
             this.ref.detectChanges();
@@ -427,14 +427,14 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
     });
   }
 
-  getCandidateFeeRelation(row, edit = false): void {
+  getCandidateFeeRelation(row, rowIndex, edit = false): void {
     this.editing = edit;
     if (this.subscriber.relation) {
       this.subscriber.relation.unsubscribe();
     }
 
     this.candidateId = row.candidate_id;
-    this.discountCandidate = row;
+    this.discountCandidate = { row, index: rowIndex };
     this.loading.relation = true;
     this.subscriber.relation =
       this
