@@ -30,4 +30,12 @@ export const environment = {
     url: 'export.sokrates.xyz:4430',
     secure: true,
   },
+  system: {
+    url: 'system.api.sokrates.xyz',
+    secure: true,
+  },
+  client: {
+    url: 'CLIENT_API_URL',
+    secure: false,
+  },
 };

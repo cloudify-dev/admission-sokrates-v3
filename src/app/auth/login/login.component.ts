@@ -14,6 +14,8 @@ import { TranslateService } from '@ngx-translate/core';
 import { LocalStorageService } from './../../../app/@core/utils/local-storage.service';
 import { AdmissionService } from '../../@core/api/admission.service';
 import { debounceTime, switchMap } from 'rxjs/operators';
+// import { WebSocketService } from '../../@core/api/web-socket.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'skr-login',
@@ -121,6 +123,9 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   emailExists: boolean = false;
 
+  // wsMessages: Subscription;
+  // webSocketServiceOnOpen: Subscription;
+
   constructor(
     private ref: ChangeDetectorRef,
     private sanitizer: DomSanitizer,
@@ -135,10 +140,11 @@ export class LoginComponent implements OnInit, OnDestroy {
     private title: Title,
     private localStorageService: LocalStorageService,
     private admissionService: AdmissionService,
+    // private webSocketService: WebSocketService,
   ) {
   }
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     this.title.setTitle('Sokrates | Admission');
     this.initFormLogin();
     this.initFormRegister();
@@ -152,6 +158,8 @@ export class LoginComponent implements OnInit, OnDestroy {
       this.captchaRefresh();
     }, 300000); // dalam milisecond: ke menit jadinya 300000/60000 = 5 menit
 
+    // await this.startWebSocket();
+
     this.subscription.loading_full = this.authService.loadingFull.subscribe((res) => {
       this.loading.full = res;
       if (!this.loading.full) {
@@ -162,7 +170,67 @@ export class LoginComponent implements OnInit, OnDestroy {
     });
 
     this.authService.interceptAutoLogin();
+
+    // Validasi kalau keluar dari login dan websocket masih aktif,
+    // Segera di disconnect biar ga nyangkut
+    // console.log('lewatin subscription loading full');
+    // console.log('this.webSocketService', this.webSocketService);
+    // console.log('this.webSocketService.readyState()', this.webSocketService.readyState());
+
+    // if (this.webSocketService && this.webSocketService.readyState() === 1) {
+    //   console.log('Disconnect and reconnect');
+    //   this.webSocketService.close();
+    // }
   }
+
+  // async startWebSocket() {
+  //   console.log('this.webSocketService.readyState()', this.webSocketService.readyState());
+
+  //   if (this.webSocketService.readyState() === WebSocket.OPEN) {
+  //     this.webSocketService.close();
+  //   }
+
+  //   await this.webSocketService.connect();
+
+  //   this.webSocketServiceOnOpen = this.webSocketService.onOpen
+  //     .subscribe(async _ => {
+  //       if (this.webSocketService.readyState() === WebSocket.OPEN) {
+  //         console.log('CONNECTED OPEN');
+  //         await this.sendWSMessage('CONNECTED OPEN');
+  //         setTimeout(async () => {
+  //           await this.sendWSMessage('CONNECTED TIMEOUT OPEN');
+  //         }, 1500);
+
+  //         // await this.lmsDestroyOtherConnection();
+  //       }
+  //     });
+
+  //   this.webSocketService.onMessage
+  //     .subscribe(data => {
+  //       console.log('data', data);
+  //     });
+  // }
+
+  // sendWSMessage(message: any) {
+  //   return new Promise<void>(async (resolve, reject) => {
+  //     try {
+  //       const response = await this.webSocketService.send(message);
+
+  //       // if (response && response === 3) {
+  //       //   // Jika status disconnected, selalu atur untuk coba connect ulang ke websocket
+  //       //   // in case kalo websocketnya udah nyala
+  //       //   await this.startWebSocket();
+  //       // }
+
+  //       console.log('Data sent successfully:', message);
+  //       resolve(); // Mengembalikan promise dengan status berhasil
+  //     } catch (error) {
+  //       console.error('Error sending data:', error);
+  //       reject(error); // Mengembalikan promise dengan status error
+  //     }
+  //   });
+
+  // }
 
   checkEmailExists() {
     const email = this.formRegister.get('email').value;
@@ -184,6 +252,16 @@ export class LoginComponent implements OnInit, OnDestroy {
     if (this.subscription.loading_full) {
       this.subscription.loading_full.unsubscribe();
     }
+
+    // if (this.wsMessages) {
+    //   this.wsMessages.unsubscribe();
+    // }
+
+    // if (this.webSocketServiceOnOpen) {
+    //   this.webSocketServiceOnOpen.unsubscribe();
+    // }
+
+    // this.webSocketService.close();
   }
 
   selectPage(page: string) {
@@ -600,7 +678,7 @@ export class LoginComponent implements OnInit, OnDestroy {
       .setValue(item ? +item.batch_id : null);
 
     if (this.batches[index] && this.batches[index].length > 0) {
-      this.batches[index].forEach((batch: any) => {
+      this.batches[index].forEach(async (batch: any) => {
         if (+batch.batch_id === +item.batch_id) {
           if (batch.year_levels.length > 0) {
             // kalo ada year levelnya, maka filter this.yearLevels[index] dengan batch.year_levels
@@ -612,6 +690,8 @@ export class LoginComponent implements OnInit, OnDestroy {
           } else {
             this.yearLevelsFiltered[index] = this.yearLevels[index];
           }
+
+          // await this.startWebSocket();
         }
       });
     }
@@ -646,11 +726,13 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.ref.detectChanges();
   }
 
-  onChangeYearLevel(index: number, item: any) {
+  async onChangeYearLevel(index: number, item: any) {
     this.onGetStudent()
       .at(index)
       .get('enroll_year_level_id')
       .setValue(item ? +item.year_level_id : null);
+
+    // await this.startWebSocket();
   }
 
   onInputCandidateName(candidateName: string) {
@@ -816,17 +898,20 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     this.loading.register = true;
     this.subscription.register = this.authService
-      .registerPpdb({
+      .registerPpdbMonolith({
         key: this.captcha.key,
         tenant_uuid: this.hostname.tenant_uuid,
+        batch_participant_category: 'external',
         ...value,
         // registration_payment_is_first: this.isRegistrationPaymentFirstStep,
         captcha: this.formRegister.get('captcha').value.toUpperCase(),
       })
       .subscribe(
         async (res) => {
-          if (res.status) {
-            const registeredUsers = res.data.registered_users;
+          // monolit itu berdasarkan error === 0
+          if (res.error === 0) {
+            const result = res.result;
+            const registeredUsers = result.data.registered_users;
             let htmlContent = '';
             if (registeredUsers.length > 1) {
               const users = registeredUsers;
@@ -853,13 +938,13 @@ export class LoginComponent implements OnInit, OnDestroy {
             } else {
               htmlContent = '<table style="width: 100%;text-align: left;">' +
                 '<tr><td>Username</td><td>:<b> ' +
-                res.data.username +
+                result.data.username +
                 ' </b></td></tr>' +
                 '<tr><td>Phone number</td><td>:<b> ' +
-                res.data.phone_number +
+                result.data.phone_number +
                 ' </b></td></tr>' +
                 '<tr><td>Email</td><td>:<b> ' +
-                res.data.email +
+                result.data.email +
                 ' </b></td></tr>' +
                 '</table>' +
                 '<br>' +
@@ -893,7 +978,7 @@ export class LoginComponent implements OnInit, OnDestroy {
               allowEscapeKey: false,
             });
 
-            // this.toastr.danger(res.message, code.error.error);
+            // this.toastr.danger(result.message, code.error.error);
             this.formRegister.markAsUntouched();
             this.captchaRefresh();
           }
@@ -968,11 +1053,11 @@ export class LoginComponent implements OnInit, OnDestroy {
 
       this.onGetStudent()
         .at(index)
-          .get('enroll_year_level_id')
-          .setValue(null);
+        .get('enroll_year_level_id')
+        .setValue(null);
       this.onGetStudent()
         .at(index)
-          .get('enroll_year_level_id').disable();
+        .get('enroll_year_level_id').disable();
       this.ref.detectChanges();
     } else {
       if (studentForm) {
@@ -983,11 +1068,11 @@ export class LoginComponent implements OnInit, OnDestroy {
         studentForm.get('selected_year_level_id').setValue(event.year_level_id);
 
         this.onGetStudent()
-        .at(index)
+          .at(index)
           .get('enroll_year_level_id').enable();
 
         this.onGetStudent()
-        .at(index)
+          .at(index)
           .get('enroll_year_level_id')
           .setValue(event.year_level_id);
 

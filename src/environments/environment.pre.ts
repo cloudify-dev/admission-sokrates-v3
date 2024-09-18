@@ -4,27 +4,34 @@
  * Licensed under the MIT License. See License.txt in the project root for license information.
  */
 export const environment = {
-    local: false,
-    production: true,
-    api: {
-      url: 'api.pre.sokrates.co.id',
-      secure: true,
+  local: false,
+  production: true,
+  api: {
+    url: 'api.pre.sokrates.co.id',
+    secure: true,
+  },
+  spreadsheets: {
+    url: 'https://spreadsheets.sokrates.co.id',
+  },
+  notification: {
+    onesignal: {
+      appId: '70ebfe15-dff0-4a21-b04c-782c8c4d05dc',
+      safari_web_id: 'web.onesignal.auto.0860f031-816f-4b4e-9724-08fcd0b320db',
     },
-    spreadsheets: {
-      url: 'https://spreadsheets.sokrates.co.id',
-    },
-    notification: {
-      onesignal : {
-        appId : '70ebfe15-dff0-4a21-b04c-782c8c4d05dc',
-        safari_web_id: 'web.onesignal.auto.0860f031-816f-4b4e-9724-08fcd0b320db',
-      },
-    },
-    payportal: {
-      url: 'https://payportal-pre.sokrates.co.id',
-    },
-    pdf: {
-      url: 'export.sokrates.co.id',
-      secure: true,
-    },
-  };
-  
+  },
+  payportal: {
+    url: 'https://payportal-pre.sokrates.co.id',
+  },
+  pdf: {
+    url: 'export.sokrates.co.id',
+    secure: true,
+  },
+  system: {
+    url: 'system.api.pre.sokrates.xyz',
+    secure: true,
+  },
+  client: {
+    url: 'CLIENT_API_URL',
+    secure: true,
+  },
+};
