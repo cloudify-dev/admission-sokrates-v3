@@ -29,4 +29,12 @@ export const environment = {
     url: 'export.sokrates.co.id',
     secure: true,
   },
+  system: {
+    url: 'system.api.sokrates.co.id',
+    secure: true
+  },
+  client: {
+    url: 'CLIENT_API_URL',
+    secure: true
+  },
 };

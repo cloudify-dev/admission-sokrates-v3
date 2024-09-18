@@ -40,6 +40,7 @@ export class ConfigService {
     this.setPdfExportConfig('pdf.secure', this.config.pdf.secure);
     this.setUploadUrl(this.config.upload.url, this.config.upload.secure);
     this.setWebSocketUrl(this.config.webSocket.url, this.config.webSocket.secure);
+    this.setSystemUrl(this.config.system.url, this.config.system.secure);
   }
 
   setConfig(key: string, value: string | null) {
@@ -92,6 +93,26 @@ export class ConfigService {
     this.setConfig('web_socket.url', (
       (secure ? 'wss://' : 'ws://') + url
     ));
+  }
+
+  setSystemUrl(url: string, secure: boolean = false) {
+    this.setConfig('system.hostname', url);
+
+    if (url.includes('sokrates.xyz')) {
+      url += ':4430';
+    }
+
+    this.setConfig('system.url', this.setUrl(url, secure));
+    this.setConfig('system.secure', secure ? 'true' : 'false');
+  }
+
+  setClientUrl(url: string, secure: boolean = false) {
+    this.setConfig('client.url', this.setUrl(url, secure));
+    this.setConfig('client.secure', secure ? 'true' : 'false');
+  }
+
+  setClientHostname(hostname: string) {
+    this.setConfig('client.hostname', hostname);
   }
 
   getUploadUrl(product: string = null, url: string) {

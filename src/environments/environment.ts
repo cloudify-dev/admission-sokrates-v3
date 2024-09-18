@@ -50,4 +50,15 @@ export const environment = {
     // url: 'p2rjmfud81.execute-api.ap-southeast-1.amazonaws.com/dev',
     // secure: true
   },
+  system: {
+    // url: 'system.api.sokrates.xyz',
+    // secure: true,
+
+    url: 'system.sokrates.local',
+    secure: false
+  },
+  client: {
+    url: 'CLIENT_API_URL',
+    secure: false
+  },
 };

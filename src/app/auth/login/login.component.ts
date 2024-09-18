@@ -897,17 +897,20 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     this.loading.register = true;
     this.subscription.register = this.authService
-      .registerPpdb({
+      .registerPpdbMonolith({
         key: this.captcha.key,
         tenant_uuid: this.hostname.tenant_uuid,
+        batch_participant_category: 'external',
         ...value,
         // registration_payment_is_first: this.isRegistrationPaymentFirstStep,
         captcha: this.formRegister.get('captcha').value.toUpperCase(),
       })
       .subscribe(
         async (res) => {
-          if (res.status) {
-            const registeredUsers = res.data.registered_users;
+          // monolit itu berdasarkan error === 0
+          if (res.error === 0) {
+            const result = res.result;
+            const registeredUsers = result.data.registered_users;
             let htmlContent = '';
             if (registeredUsers.length > 1) {
               const users = registeredUsers;
@@ -934,13 +937,13 @@ export class LoginComponent implements OnInit, OnDestroy {
             } else {
               htmlContent = '<table style="width: 100%;text-align: left;">' +
                 '<tr><td>Username</td><td>:<b> ' +
-                res.data.username +
+                result.data.username +
                 ' </b></td></tr>' +
                 '<tr><td>Phone number</td><td>:<b> ' +
-                res.data.phone_number +
+                result.data.phone_number +
                 ' </b></td></tr>' +
                 '<tr><td>Email</td><td>:<b> ' +
-                res.data.email +
+                result.data.email +
                 ' </b></td></tr>' +
                 '</table>' +
                 '<br>' +
@@ -974,7 +977,7 @@ export class LoginComponent implements OnInit, OnDestroy {
               allowEscapeKey: false,
             });
 
-            // this.toastr.danger(res.message, code.error.error);
+            // this.toastr.danger(result.message, code.error.error);
             this.formRegister.markAsUntouched();
             this.captchaRefresh();
           }
