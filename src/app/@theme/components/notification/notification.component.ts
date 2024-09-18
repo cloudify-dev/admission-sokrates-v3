@@ -1,4 +1,5 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, Input } from '@angular/core';
+import { formatDistanceToNow } from 'date-fns';
 
 @Component({
   selector: 'skr-notification',
@@ -7,12 +8,23 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NotificationComponent implements OnInit {
+  @Input() notifications: any;
 
   data = [];
 
   constructor() { }
 
   ngOnInit(): void {
+  }
+
+  markAsRead(notification: any) {
+  }
+
+  markAllAsRead() {
+  }
+
+  getRelativeTime(timestamp: string): string {
+    return formatDistanceToNow(new Date(timestamp), { addSuffix: true });
   }
 
 }

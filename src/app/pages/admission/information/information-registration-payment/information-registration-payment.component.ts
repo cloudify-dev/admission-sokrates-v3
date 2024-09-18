@@ -40,8 +40,8 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     profile: null,
     submit: null,
     detail: null,
-    check_steps: null,
     history: null,
+    check_steps: null,
   };
 
   loading = {

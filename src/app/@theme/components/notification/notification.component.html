@@ -1,10 +1,24 @@
 <div *ngIf="data.length === 0" class="row">
-  <div class="col-md-12">
-    <span>You don't have any notifications right now</span>
+  <div *ngIf="notifications.length === 0" class="col-md-12 text-center">
+    <span class="text-muted">You don't have any notifications right now</span>
+  </div>
+  <div *ngIf="notifications.length > 0" class="col-md-12">
+    <div *ngFor="let notification of notifications" class="row mb-2 p-3 border rounded shadow-sm align-items-center cursor-pointer notification-card" (click)="markAsRead(notification)">
+      <div class="col-md-10">
+        <h5>{{ notification.title }}</h5>
+        <p>{{ notification.content }}</p>
+      </div>
+      <div class="col-md-2 text-muted text-right">
+        <small>{{ getRelativeTime(notification.notification_timestamp) }}</small>
+      </div>
+    </div>
   </div>
 </div>
 <div class="row border p-md-3 mt-3">
-  <div class="col-md-12 text-center">
+  <div class="col-md-6 text-center">
     <span class="cursor-pointer text-primary">View all notifications</span>
+  </div>
+  <div class="col-md-6 text-center">
+    <button class="btn btn-primary" (click)="markAllAsRead()">Mark all as read</button>
   </div>
 </div>
