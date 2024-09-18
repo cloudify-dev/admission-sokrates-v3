@@ -10,6 +10,7 @@ import * as moment from 'moment';
 import swal from 'sweetalert2';
 import { PaymentCategoryService } from '../../../../@core/api/payment-category.service';
 import { NgbModal, NgbModalRef, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'skr-batch-edit',
@@ -93,6 +94,7 @@ export class BatchEditComponent implements OnInit {
     public ckeditorService: CkeditorService,
     private paymentCategoryService: PaymentCategoryService,
     private modalService: NgbModal,
+    private translate: TranslateService,
   ) {}
 
   ngOnInit(): void {
@@ -859,6 +861,47 @@ export class BatchEditComponent implements OnInit {
     const currentStepOrder = currentStep.step_order;
 
     if (currentStepOrder) {
+      // check kalau currentStep.step_name === 'Test Schedule', maka currentStep.step_order tidak boleh lebih besar dari currentStep.step_name === 'Test Result'
+      if (currentStep.step_name === 'Test Schedule') {
+        const testResultIndex = steps.findIndex((i) => i.step_name === 'Test Result');
+        if (steps[testResultIndex].step_order !== null && +currentStepOrder > +steps[testResultIndex].step_order) {
+          swal
+            .fire({
+              title: 'Warning!',
+              text: this.translate.instant('other.menu_admission.batch.add.input_step_order_test_schedule_warning'),
+              icon: 'warning',
+              confirmButtonColor: '#3085d6',
+              confirmButtonText: 'OK',
+            })
+            .then((button) => {
+              if (button.isConfirmed) {
+                this.onGetRegistrationStep().at(index).get('step_order').setValue(null);
+                this.onGetRegistrationStep().at(testResultIndex).get('step_order').setValue(null);
+                this.ref.detectChanges();
+              }
+            });
+        }
+
+      } else if (currentStep.step_name === 'Test Result') {
+        const testScheduleIndex = steps.findIndex((i) => i.step_name === 'Test Schedule');
+        if (steps[testScheduleIndex].step_order !== null && +currentStepOrder < +steps[testScheduleIndex].step_order) {
+          swal
+            .fire({
+              title: 'Warning!',
+              text: this.translate.instant('other.menu_admission.batch.add.input_step_order_test_schedule_warning'),
+              icon: 'warning',
+              confirmButtonColor: '#3085d6',
+              confirmButtonText: 'OK',
+            }).then((button) => {
+              if (button.isConfirmed) {
+                this.onGetRegistrationStep().at(index).get('step_order').setValue(null);
+                this.onGetRegistrationStep().at(testScheduleIndex).get('step_order').setValue(null);
+                this.ref.detectChanges();
+              }
+            });
+        }
+      }
+
       const isDuplicate = steps.filter((i) => i.step_order === currentStepOrder).length > 1;
       if (isDuplicate) {
         swal
@@ -867,9 +910,7 @@ export class BatchEditComponent implements OnInit {
             text: `Step with order ${currentStepOrder}, already exists!`,
             icon: 'warning',
             confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#cc8800',
             confirmButtonText: 'OK',
-            reverseButtons: true,
           })
           .then((button) => {
             if (button.isConfirmed) {
