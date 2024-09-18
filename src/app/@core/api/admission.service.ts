@@ -656,4 +656,8 @@ export class AdmissionService {
       responseType: 'blob',
     });
   }
+
+  checkSteps(candidateId: number, step: string): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, `/v1/candidates/${candidateId}/check-steps/${step}`);
+  }
 }

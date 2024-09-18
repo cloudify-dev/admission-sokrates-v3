@@ -36,6 +36,7 @@ export class InformationTestResultComponent implements OnInit, OnChanges, AfterV
     check: null,
     batches: null,
     schools: null,
+    check_steps: null,
   };
 
   loading = {
@@ -75,6 +76,7 @@ export class InformationTestResultComponent implements OnInit, OnChanges, AfterV
 
   isSubmitEnabled: boolean = false;
   agreementLoaded = false;
+  announcementDate = null;
 
   constructor(
     private router: Router,
@@ -218,25 +220,35 @@ export class InformationTestResultComponent implements OnInit, OnChanges, AfterV
       this.subscription.check.unsubscribe();
     }
 
+    if (this.subscription.check_steps) {
+      this.subscription.check_steps.unsubscribe();
+    }
+
     this.loading.check = true;
-    this.subscription.check = this.admissionService.checkTestResult(this.candidateId).subscribe(
-      (res) => {
-        if (res.status) {
-          this.status = res.data?.status;
-          this.scores = res.data?.scores;
+
+    this.subscription.check_steps = this.admissionService.checkSteps(this.candidateId, 'test_result').subscribe(
+      (res1) => {
+        if (res1.status) {
+          this.subscription.check = this.admissionService.checkTestResult(this.candidateId).subscribe(
+            (res) => {
+              if (res.status) {
+                this.status = res.data?.status;
+                this.scores = res.data?.scores;
+                this.announcementDate = res.data?.announcement_date;
+              }
+              this.loading.check = false;
+              this.ref.detectChanges();
+            },
+            (err) => {
+              this.error = code.error.internal_server_error;
+              this.toastr.danger(this.error, code.error.error);
+              this.loading.check = false;
+              this.ref.detectChanges();
+            },
+          );
+        } else {
+          window.location.reload();
         }
-        // else {
-        //   this.error = res.message;
-        //   // this.toastr.danger(this.error, code.error.error);
-        // }
-        this.loading.check = false;
-        this.ref.detectChanges();
-      },
-      (err) => {
-        this.error = code.error.internal_server_error;
-        this.toastr.danger(this.error, code.error.error);
-        this.loading.check = false;
-        this.ref.detectChanges();
       },
     );
   }
