@@ -635,7 +635,8 @@
       "report": "Laporan",
       "candidate_report": "Laporan Kandidat",
       "register_ppdb": "Registrasi PPDB",
-      "waiting_list": "Kandidat Ditunda"
+      "waiting_list": "Kandidat Ditunda",
+      "comment": "Berikan Komentar"
     },
     "school_info": {
       "school_info": "Informasi Sekolah",
