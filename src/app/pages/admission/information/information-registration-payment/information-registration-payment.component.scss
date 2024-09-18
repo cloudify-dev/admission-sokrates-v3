@@ -1,4 +1,22 @@
   /* style.css atau dalam tag <style> di komponen HTML */
+  .Rejected {
+    color: red;
+  }
+
+  .Pending {
+    color: orange;
+  }
+
+  .paymentDetailTable td:nth-child(2) {
+    padding-right: 10px;
+    padding-left: 10px;
+    text-align: center;
+  }
+
+  .Accepted {
+    color: green;
+  }
+
 .modal-body {
     overflow-y: auto;
 }
@@ -23,3 +41,4 @@
         max-height: 600px;
     }
 }
+
