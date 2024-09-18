@@ -55,10 +55,10 @@ export const environment = {
     // secure: true,
 
     url: 'system.sokrates.local',
-    secure: false
+    secure: false,
   },
   client: {
     url: 'CLIENT_API_URL',
-    secure: false
+    secure: false,
   },
 };

@@ -31,10 +31,10 @@ export const environment = {
   },
   system: {
     url: 'system.api.pre.sokrates.xyz',
-    secure: true
+    secure: true,
   },
   client: {
     url: 'CLIENT_API_URL',
-    secure: true
+    secure: true,
   },
 };
