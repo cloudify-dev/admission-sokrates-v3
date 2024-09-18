@@ -241,7 +241,6 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
     this.pageParam.fromPageInfo(pageInfo);
 
     const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
-    console.log(tempRows);
     if (tempRows.some(value => !value) && this.loading.candidateList === 0) {
       this.cache[this.pageParam.page_number] = false;
     }
