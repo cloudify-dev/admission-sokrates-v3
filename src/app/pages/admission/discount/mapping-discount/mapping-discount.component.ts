@@ -286,8 +286,8 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
         // detect changes
         this.ref.detectChanges();
       }, error => {
-        this.loading.candidateList--;
-        // detect changes
+        this.cache[this.pageParam.page_number] = false;
+        this.loading.candidateList--;        // detect changes
         this.ref.detectChanges();
       });
   }
