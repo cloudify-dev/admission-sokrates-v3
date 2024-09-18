@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import {HttpClient, HttpHeaders} from '@angular/common/http';
 import { Router } from '@angular/router';
 import { ConfigService } from '../utils/config.service';
 import { ApiService } from './api.service';
@@ -238,8 +238,8 @@ export class AdmissionService {
     return this.apiService.delete(this.service, `/v1/candidates/${candidateId}`);
   }
 
-  cancelCandidate(candidateId: number): Observable<ApiModel<any>> {
-    return this.apiService.patch(this.service, `/v1/candidates/${candidateId}/cancel`);
+  cancelCandidate(candidateId: number, data: any = null): Observable<ApiModel<any>> {
+    return this.apiService.patch(this.service, `/v1/candidates/${candidateId}/cancel`, data);
   }
 
   restoreCandidate(candidateId: number): Observable<ApiModel<any>> {
