@@ -19,6 +19,8 @@ import {ROLE, RoleModel} from '../../../@core/data/roles';
 import {code} from '../../../@core/data/code';
 import {ConfigService} from '../../../@core/utils/config.service';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import { NotificationService } from '../../../@core/api/notification.service';
+import { interval } from 'rxjs';
 
 interface SwitchAccountData {
   error: string | null;
@@ -71,6 +73,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   products;
 
+  notifications = [];
+
   constructor(
     private ref: ChangeDetectorRef,
     private sidebarService: NbSidebarService,
@@ -85,6 +89,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private dialogService: NbDialogService,
     private configService: ConfigService,
     private modal: NgbModal,
+    private notificationService: NotificationService,
   ) {
 
     const tenantUuid = configService.getConfig('client.uuid');
@@ -178,6 +183,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
       .subscribe((event: LangChangeEvent) => { // Live reload
         this.translateMenu();
       });
+
+    this.getNotification();
+    // setiap 60 detik cek notifikasi
+    interval(60000).subscribe(() => this.getNotification());
   }
 
   private translateMenu(): void {
@@ -388,5 +397,13 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   closePopUp() {
     this.modal.dismissAll();
+  }
+
+  getNotification() {
+    this.notificationService.getNotification().subscribe((res) => {
+      if (res.status) {
+        this.notifications = res.data;
+      }
+    });
   }
 }

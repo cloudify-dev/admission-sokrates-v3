@@ -19,9 +19,11 @@
     <nb-action class="control-item"
                icon="email-outline"
                routerLink="/pages/private-message"></nb-action>
-    <nb-action [nbPopover]="notificationTemplate"
-               class="control-item"
-               icon="bell-outline">
+    <nb-action *ngIf="notifications.length > 0" [nbPopover]="notificationTemplate"
+                class="control-item"
+                icon="bell-outline"
+                [badgeText]="notifications.length"
+                badgeStatus="primary">
     </nb-action>
     <nb-action class="control-item" icon="globe-outline" [badgeText]="lang"
                [nbContextMenu]="langs"
@@ -48,7 +50,9 @@
     <nb-card-body>
       <nb-tabset fullWidth>
         <nb-tab tabTitle="Notifications">
-          <skr-notification></skr-notification>
+          <skr-notification
+            [notifications]="notifications"
+          ></skr-notification>
         </nb-tab>
         <nb-tab tabTitle="Messages">
           <skr-message></skr-message>
