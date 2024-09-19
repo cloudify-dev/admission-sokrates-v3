@@ -826,7 +826,11 @@
     "understand": "Saya Mengerti",
     "agree": "Saya Setuju",
     "no_action": "Tidak Ada Opsi Tersedia",
-    "abort": "Batal"
+    "abort": "Batal",
+    "invalid_file_format": "Format File Tidak Valid",
+    "only_allowed_png_jpg_jpeg": "Hanya diizinkan png, jpg, jpeg",
+    "file_size_too_large": "Ukuran File Terlalu Besar",
+    "file_size_must_not_exceed_2mb": "Ukuran File Tidak Boleh Lebih Dari 2MB"
   },
   "other": {
     "menu_progress_report": {
@@ -2950,7 +2954,8 @@
             "remaining": "Sisa",
             "due_date": "Batas Terakhir",
             "total_remaining": "Total Sisa",
-            "allow_generate_nis": "Ijinkan Generate NIS"
+            "allow_generate_nis": "Ijinkan Generate NIS",
+            "allow_generate_nis_confirmation": "Apakah anda yakin untuk mengijinkan kandidat ini untuk dihasilkan NIS?"
           },
           "completed": {
             "completed": "Lengkap",
