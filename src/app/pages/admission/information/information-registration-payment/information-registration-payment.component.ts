@@ -17,6 +17,7 @@ import { code } from '../../../../@core/data/code';
 import { DomSanitizer } from '@angular/platform-browser';
 import { NgbModal, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
 import swal from 'sweetalert2';
+import { environment } from '../../../../../environments/environment';
 import { AuthService } from '../../../../@core/api/auth.service';
 import { ConfigService } from '../../../../@core/utils/config.service';
 
@@ -580,7 +581,12 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
   }
   openDetail(data): void {
     this.dataDetail = data;
-    this.dataDetail.image = 'https://sokrates-multitenant-development-bucket.s3-ap-southeast-1.amazonaws.com/' + this.dataDetail.registration_payment_slip_pathfile;
+    // jika environment.production true, maka urlnya https://files.sokrates.co.id
+    if (environment.production) {
+      this.dataDetail.image = 'https://files.sokrates.co.id/' + this.dataDetail.registration_payment_slip_pathfile;
+    } else {
+      this.dataDetail.image = 'https://sokrates-multitenant-development-bucket.s3-ap-southeast-1.amazonaws.com/' + this.dataDetail.registration_payment_slip_pathfile;
+    }
     this.modalRef = this.modal.open(this.paymentDetail, {
       centered: true,
       scrollable: true,

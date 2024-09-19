@@ -2991,7 +2991,8 @@
             "remaining": "Remaining",
             "due_date": "Due Date",
             "total_remaining": "Total Remaining",
-            "allow_generate_nis": "Allow Generate NIS"
+            "allow_generate_nis": "Allow Generate NIS",
+            "allow_generate_nis_confirmation": "Are you sure to allow this candidate to be generated NIS?"
           },
           "completed" : {
             "completed" : "Completed",
