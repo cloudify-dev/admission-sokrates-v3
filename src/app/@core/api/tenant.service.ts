@@ -17,10 +17,20 @@ export class TenantService {
   ) {
   }
 
-  // tslint:disable:no-console
-
   lookup(origin: string): Observable<any> {
-    console.log('origin', origin);
+    // setup monolith
+    if (origin !== '') {
+      let cleanOrigin = origin.replace(/^https?:\/\//, '');
+      this.configService.setClientHostname(cleanOrigin);
+
+      // sebelum set config client url, pastikan untuk tambahin port 4430
+      if (cleanOrigin.includes('sokrates.xyz')) {
+        cleanOrigin += ':4430';
+      }
+
+      this.configService.setClientUrl(cleanOrigin, true);
+    }
+
     origin = encodeURIComponent(origin);
     const url = this.configService.getApiUrl(this.service, `${this.urlTenantHostnameV1}/lookup/${origin}`);
     return this.http.get<any>(url);
