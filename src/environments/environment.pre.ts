@@ -42,14 +42,4 @@ export const environment = {
     url: 'CLIENT_API_URL',
     secure: true,
   },
-  webSocket: {
-    // url: 'localhost:8081',
-    // secure: false,
-
-    url: 'websocketserver.sokrates.co.id',
-    secure: true,
-    // url: 'p2rjmfud81.execute-api.ap-southeast-1.amazonaws.com/dev',
-    // url: 'p2rjmfud81.execute-api.ap-southeast-1.amazonaws.com/dev',
-    // secure: true
-  },
 };
