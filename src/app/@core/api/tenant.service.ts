@@ -17,7 +17,10 @@ export class TenantService {
   ) {
   }
 
+  // tslint:disable:no-console
+
   lookup(origin: string): Observable<any> {
+    console.log('origin', origin);
     origin = encodeURIComponent(origin);
     const url = this.configService.getApiUrl(this.service, `${this.urlTenantHostnameV1}/lookup/${origin}`);
     return this.http.get<any>(url);

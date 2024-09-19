@@ -33,7 +33,7 @@ export const environment = {
     secure: true,
   },
   webSocket: {
-    url: 'websocketserver.sokrates.co.id:8000/lms',
+    url: 'websocketserver.sokrates.co.id',
     secure: true,
     // url: 'websocket.sokrates.co.id',
     // secure: true
