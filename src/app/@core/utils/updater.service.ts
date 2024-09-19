@@ -57,7 +57,7 @@ export class NewVersionCheckerService {
 
     applyUpdate(): void {
         this.swUpdate.activateUpdate()
-            .then(() => document.location.reload())
+            .then(() => window.location.href = window.location.href + '?reload=' + new Date().getTime())
             .catch(error => console.error('Failed to apply updates:', error));
     }
 }
