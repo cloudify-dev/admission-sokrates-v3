@@ -20,6 +20,8 @@ import swal from 'sweetalert2';
 import { environment } from '../../../../../environments/environment';
 import { AuthService } from '../../../../@core/api/auth.service';
 import { ConfigService } from '../../../../@core/utils/config.service';
+import { TranslateService } from '@ngx-translate/core';
+
 
 @Component({
   selector: 'skr-information-registration-payment',
@@ -114,6 +116,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     private modal: NgbModal,
     private authService: AuthService,
     private configService: ConfigService,
+    private translate: TranslateService,
   ) { }
 
   ngOnInit(): void {
@@ -553,6 +556,39 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
   onChangeFile(item): void {
     if (item) {
       const file = item.target.files[0];
+      const validFormats = ['image/jpeg', 'image/jpg', 'image/png', 'image/JPG', 'image/PNG', 'image/JPEG'];
+      const maxSize = 2 * 1024 * 1024; // 2MB
+
+      if (!validFormats.includes(file.type)) {
+        this.translate.get([
+          'main.invalid_file_format',
+          'main.only_allowed_png_jpg_jpeg',
+        ]).subscribe(translations => {
+          swal.fire({
+            icon: 'error',
+            title: translations['main.invalid_file_format'],
+            text: translations['main.only_allowed_png_jpg_jpeg'],
+          });
+        });
+        item.target.value = ''; // Bersihkan field input
+        return;
+      }
+
+      if (file.size > maxSize) {
+        this.translate.get([
+          'main.file_size_too_large',
+          'main.file_size_must_not_exceed_2mb',
+        ]).subscribe(translations => {
+          swal.fire({
+            icon: 'error',
+            title: translations['main.file_size_too_large'],
+            text: translations['main.file_size_must_not_exceed_2mb'],
+          });
+        });
+        item.target.value = ''; // Bersihkan field input
+        return;
+      }
+
       this.fileObject = file;
       const fileName = file.name.split('.');
       const type = fileName[fileName.length - 1];
