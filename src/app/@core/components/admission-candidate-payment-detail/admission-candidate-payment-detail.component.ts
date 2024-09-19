@@ -133,6 +133,8 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
 
               if (res.data.last_final_payment.confirmed === null && res.data.last_final_payment.rejected === null) {
                 this.lastPaymentNeedApproval = true;
+              } else {
+                this.lastPaymentNeedApproval = false;
               }
             }
 
