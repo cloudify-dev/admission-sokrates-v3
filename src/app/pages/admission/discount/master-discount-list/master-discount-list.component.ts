@@ -260,7 +260,7 @@ export class MasterDiscountListComponent implements OnInit {
             this.masterDiscountForm.get('discount_id').patchValue(discountId);
             this.masterDiscountForm.get('school_location_id').patchValue(res.data.school_location_id);
             this.masterDiscountForm.get('discount_name').patchValue(res.data.discount_name);
-            this.masterDiscountForm.get('discount_type').patchValue(res.data.discount_type === 'true' ? true : false);
+            this.masterDiscountForm.get('discount_type').patchValue(res.data.discount_type);
             this.masterDiscountForm.get('discount_value').patchValue(res.data.discount_value);
             this.editing = true;
             this.modalRef = this.modal.open(this.modalTemplateEditMasterDiscount, {

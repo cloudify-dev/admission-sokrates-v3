@@ -213,9 +213,9 @@
   <div class="modal-header">
     <h5
       class="modal-title">{{ (this.editing === false ? 'other.menu_admission.master_discount.list.add_master_discount' : 'other.menu_admission.master_discount.list.edit_master_discount') | translate }}</h5>
-    <button (click)="d('dismiss')" aria-label="Close" class="close" type="button">
-      <span aria-hidden="true">&times;</span>
-    </button>
+<!--    <button (click)="d('dismiss')" aria-label="Close" class="close" type="button">-->
+<!--      <span aria-hidden="true">&times;</span>-->
+<!--    </button>-->
   </div>
   <ng-container>
     <div class="modal-body">
@@ -307,11 +307,11 @@
   <div class="modal-footer d-flex justify-content-between">
     <button (click)="c('close')"
             nbButton
-            status="warning">{{ 'main.cancel' | translate }}
+            status="warning">{{ 'main.close' | translate }}
     </button>
-    <button (click)="setPage(null);c('close')"
+    <button (click)="c('close')"
             nbButton
-            status="success">{{ 'main.submit' | translate }}
+            status="success">{{ 'main.done' | translate }}
     </button>
   </div>
 </ng-template>

@@ -825,7 +825,8 @@
     "understand": "Saya Mengerti",
     "agree": "Saya Setuju",
     "no_action": "Tidak Ada Opsi Tersedia",
-    "abort": "Batal"
+    "abort": "Batal",
+    "done": "Selesai"
   },
   "other": {
     "menu_progress_report": {
