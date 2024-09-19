@@ -125,6 +125,13 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
 
             if (this.items.registration_payment.length > 0) {
               this.isPaymentGateway = res.data?.registration_payment.is_payment_gateway;
+
+              // registration payment
+              if (this.items.registration_payment && this.items.registration_payment.length > 0 && this.items.registration_payment[0].registration_payment_confirmation === null) {
+                this.lastPaymentNeedApproval = true;
+              } else if (this.items.registration_payment && this.items.registration_payment.length > 0 && this.items.registration_payment[0].registration_payment_confirmation !== null) {
+                this.lastPaymentNeedApproval = false;
+              }
             }
 
             if (res.data.last_final_payment) {
