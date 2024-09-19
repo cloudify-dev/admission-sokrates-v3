@@ -17,6 +17,7 @@ import { code } from '../../../../@core/data/code';
 import { DomSanitizer } from '@angular/platform-browser';
 import { NgbModal, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
 import swal from 'sweetalert2';
+import {environment} from '../../../../../environments/environment';
 
 @Component({
   selector: 'skr-information-registration-payment',
@@ -28,6 +29,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
 
   @ViewChild('modalSlipPayment') modalSlipPayment;
   @ViewChild('agreementModal') agreementModal: any;
+  @ViewChild('paymentDetail') paymentDetail;
   @Input() candidate = null;
   @Input() currentStep = null;
   @Input() batchDetail = null;
@@ -38,6 +40,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     submit: null,
     detail: null,
     check_steps: null,
+    history: null,
   };
 
   loading = {
@@ -46,18 +49,20 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     detail: false,
     upload: false,
     agreement: false,
+    history: false,
   };
 
   form: FormGroup;
 
   status = null;
+  history = null;
   currentStatus = null;
   error = null;
   candidateId = null;
   data = null;
   safeURL = null;
   modalRef;
-
+  dataDetail = null;
   isPaymentGateway = false;
   isPaymentGatewayLoaded = false;
   integrations: any[];
@@ -245,6 +250,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     } else {
       if (this.currentStep === 'Registration Payment') {
         this.getRegistrationPayment();
+        this.getRegistrationPaymentHistory();
       }
     }
 
@@ -374,6 +380,33 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
         }
       },
     );
+  }
+  getRegistrationPaymentHistory(): void {
+    if (this.subscription.history) {
+      this.subscription.history.unsubscribe();
+    }
+    this.subscription.history =
+      this
+        .admissionService
+        .candidateRegistrationPaymentHistory(this.candidateId)
+        .subscribe(res => {
+          if (res.status) {
+            this.data = res.data;
+            if (this.data) {
+              this.history = res.data;
+            }
+          } else {
+            // this.error = res.message;
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.detail = false;
+          this.ref.detectChanges();
+        }, err => {
+          this.error = code.error.internal_server_error;
+          this.toastr.danger(this.error, code.error.error);
+          this.loading.detail = false;
+          this.ref.detectChanges();
+        });
   }
 
   patchValue(): void {
@@ -532,7 +565,20 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
       size: 'xl',
     });
   }
-
+  openDetail(data): void {
+    this.dataDetail = data;
+    // jika environment.production true, maka urlnya https://files.sokrates.co.id
+    if (environment.production) {
+      this.dataDetail.image = 'https://files.sokrates.co.id/' + this.dataDetail.registration_payment_slip_pathfile;
+    } else {
+      this.dataDetail.image = 'https://sokrates-multitenant-development-bucket.s3-ap-southeast-1.amazonaws.com/' + this.dataDetail.registration_payment_slip_pathfile;
+    }
+    this.modalRef = this.modal.open(this.paymentDetail, {
+      centered: true,
+      scrollable: true,
+      size: 'lg',
+    });
+  }
   async getCandidateProfile(): Promise<void> {
     this
         .admissionService
