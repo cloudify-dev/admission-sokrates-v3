@@ -826,7 +826,11 @@
     "understand": "Saya Mengerti",
     "agree": "Saya Setuju",
     "no_action": "Tidak Ada Opsi Tersedia",
-    "abort": "Batal"
+    "abort": "Batal",
+    "invalid_file_format": "Format File Tidak Valid",
+    "only_allowed_png_jpg_jpeg": "Hanya diizinkan png, jpg, jpeg",
+    "file_size_too_large": "Ukuran File Terlalu Besar",
+    "file_size_must_not_exceed_2mb": "Ukuran File Tidak Boleh Lebih Dari 2MB"
   },
   "other": {
     "menu_progress_report": {
