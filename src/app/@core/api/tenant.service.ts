@@ -23,6 +23,10 @@ export class TenantService {
       let cleanOrigin = origin.replace(/^https?:\/\//, '');
       this.configService.setClientHostname(cleanOrigin);
 
+      if (cleanOrigin.includes('admission')) {
+        cleanOrigin = cleanOrigin.replace('admission', 'api');
+      }
+
       // sebelum set config client url, pastikan untuk tambahin port 4430
       if (cleanOrigin.includes('sokrates.xyz')) {
         cleanOrigin += ':4430';
