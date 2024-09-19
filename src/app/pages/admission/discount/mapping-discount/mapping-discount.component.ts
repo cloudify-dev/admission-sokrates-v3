@@ -225,7 +225,7 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
     this.setPage(null, true);
   }
 
-  setPage(pageInfo: PageInfo = null, reset: boolean = false) {
+  setPage(pageInfo: PageInfo = null, reset: boolean = false, openDetail = false) {
     if (reset) {
       // reset Page
       pageInfo = this.pageParam.resetPage(this.table.pageSize);
@@ -280,10 +280,13 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
 
         // detect changes
         this.ref.detectChanges();
+
+        if (openDetail) {
+          this.getCandidateFeeRelation(this.discountCandidate.row, true);
+        }
       }, error => {
         this.cache[this.pageParam.page_number] = false;
-        this.loading.candidateList--;
-        // detect changes
+        this.loading.candidateList--;        // detect changes
         this.ref.detectChanges();
       });
   }
@@ -412,7 +415,7 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
               this.toastr.success(code.success.data_saved, code.success.success);
               this.close();
               this.rows[this.discountCandidate.index] = undefined;
-              this.setPage(null);
+              this.setPage(null, false, true);
             }
             this.loading.save_discount[feeIndex] = false;
             this.ref.detectChanges();
