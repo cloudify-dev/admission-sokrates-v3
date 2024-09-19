@@ -2950,7 +2950,8 @@
             "remaining": "Sisa",
             "due_date": "Batas Terakhir",
             "total_remaining": "Total Sisa",
-            "allow_generate_nis": "Ijinkan Generate NIS"
+            "allow_generate_nis": "Ijinkan Generate NIS",
+            "allow_generate_nis_confirmation": "Apakah anda yakin untuk mengijinkan kandidat ini untuk dihasilkan NIS?"
           },
           "completed": {
             "completed": "Lengkap",
