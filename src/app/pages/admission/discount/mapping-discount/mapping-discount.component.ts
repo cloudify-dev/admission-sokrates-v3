@@ -253,7 +253,6 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
 
     // counter of pages loading
     this.loading.candidateList++;
-    this.ref.detectChanges();
     this.getCandidateList()
       .subscribe(pagedData => {
         if (!pagedData) {
