@@ -914,61 +914,77 @@ export class LoginComponent implements OnInit, OnDestroy {
 
           if (res.error === 0) {
             const result = res.result;
-            const registeredUsers = result.data.registered_users;
-            let htmlContent = '';
-            if (registeredUsers.length > 1) {
-              const users = registeredUsers;
-              htmlContent += '<table style="width: 100%;text-align: left;">';
-              users.forEach((user: any) => {
-                htmlContent += '<tr><td>Name</td><td>:<b> ' +
-                  user.name +
-                  ' </b></td></tr>' +
+
+            if (result.status === true) {
+              const registeredUsers = result.data.registered_users;
+              let htmlContent = '';
+              if (registeredUsers.length > 1) {
+                const users = registeredUsers;
+                htmlContent += '<table style="width: 100%;text-align: left;">';
+                users.forEach((user: any) => {
+                  htmlContent += '<tr><td>Name</td><td>:<b> ' +
+                    user.name +
+                    ' </b></td></tr>' +
+                    '<tr><td>Username</td><td>:<b> ' +
+                    user.username +
+                    ' </b></td></tr>' +
+                    '<tr><td>Email</td><td>:<b> ' +
+                    user.email +
+                    ' </b></td></tr>' +
+                    '<tr><td colspan="2">&nbsp;</td></tr>';
+                });
+
+                htmlContent += '</table>';
+
+                htmlContent += '<br>' +
+                  '<br>' +
+                  '<p>Please keep your Email or Form Number for login into registration temporary account</p>' +
+                  '<p class="font-weight-bold"><i>Harap menyimpan Email atau Nomor Formulir untuk masuk ke akun pendaftaran sementara</i></p>';
+              } else {
+                htmlContent = '<table style="width: 100%;text-align: left;">' +
                   '<tr><td>Username</td><td>:<b> ' +
-                  user.username +
+                  result.data.username +
+                  ' </b></td></tr>' +
+                  '<tr><td>Phone number</td><td>:<b> ' +
+                  result.data.phone_number +
                   ' </b></td></tr>' +
                   '<tr><td>Email</td><td>:<b> ' +
-                  user.email +
+                  result.data.email +
                   ' </b></td></tr>' +
-                  '<tr><td colspan="2">&nbsp;</td></tr>';
-              });
-
-              htmlContent += '</table>';
-
-              htmlContent += '<br>' +
-                '<br>' +
-                '<p>Please keep your Email or Form Number for login into registration temporary account</p>' +
-                '<p class="font-weight-bold"><i>Harap menyimpan Email atau Nomor Formulir untuk masuk ke akun pendaftaran sementara</i></p>';
+                  '</table>' +
+                  '<br>' +
+                  '<br>' +
+                  '<p>Please keep your Email or Form Number for login into registration temporary account</p>' +
+                  '<p class="font-weight-bold"><i>Harap menyimpan Email atau Nomor Formulir untuk masuk ke akun pendaftaran sementara</i></p>';
+              }
+              swal
+                .fire({
+                  title: 'Success',
+                  html: htmlContent,
+                  icon: 'success',
+                  confirmButtonColor: '#3085d6',
+                  allowOutsideClick: false,
+                  allowEscapeKey: false,
+                })
+                .then((resp: any) => {
+                  if (resp.value) {
+                    window.location.reload();
+                  }
+                });
             } else {
-              htmlContent = '<table style="width: 100%;text-align: left;">' +
-                '<tr><td>Username</td><td>:<b> ' +
-                result.data.username +
-                ' </b></td></tr>' +
-                '<tr><td>Phone number</td><td>:<b> ' +
-                result.data.phone_number +
-                ' </b></td></tr>' +
-                '<tr><td>Email</td><td>:<b> ' +
-                result.data.email +
-                ' </b></td></tr>' +
-                '</table>' +
-                '<br>' +
-                '<br>' +
-                '<p>Please keep your Email or Form Number for login into registration temporary account</p>' +
-                '<p class="font-weight-bold"><i>Harap menyimpan Email atau Nomor Formulir untuk masuk ke akun pendaftaran sementara</i></p>';
-            }
-            swal
-              .fire({
-                title: 'Success',
-                html: htmlContent,
-                icon: 'success',
+              swal.fire({
+                title: 'Error',
+                html: `<div>${res.message}</div>`,
+                icon: 'error',
                 confirmButtonColor: '#3085d6',
                 allowOutsideClick: false,
                 allowEscapeKey: false,
-              })
-              .then((resp: any) => {
-                if (resp.value) {
-                  window.location.reload();
-                }
               });
+
+              // this.toastr.danger(result.message, code.error.error);
+              this.formRegister.markAsUntouched();
+              this.captchaRefresh();
+            }
           } else {
             this.pageRegister.message = res.message;
 
