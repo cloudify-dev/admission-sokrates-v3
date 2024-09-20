@@ -909,6 +909,9 @@ export class LoginComponent implements OnInit, OnDestroy {
       .subscribe(
         async (res) => {
           // monolit itu berdasarkan error === 0
+          // tslint:disable-next-line:no-console
+          console.log('res', res);
+
           if (res.error === 0) {
             const result = res.result;
             const registeredUsers = result.data.registered_users;
@@ -987,6 +990,9 @@ export class LoginComponent implements OnInit, OnDestroy {
           this.ref.detectChanges();
         },
         (err) => {
+          // tslint:disable-next-line:no-console
+          console.log('err', err);
+
           swal.fire({
             title: code.error.error,
             html: `<div>${code.error.internal_server_error}</div>`,

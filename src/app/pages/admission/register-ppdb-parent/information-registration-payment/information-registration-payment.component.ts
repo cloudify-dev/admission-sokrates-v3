@@ -17,8 +17,8 @@ import { code } from '../../../../@core/data/code';
 import { DomSanitizer } from '@angular/platform-browser';
 import { NgbModal, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
 import swal from 'sweetalert2';
-import {environment} from '../../../../../environments/environment';
 import { TranslateService } from '@ngx-translate/core';
+import {environment} from '../../../../../environments/environment';
 
 @Component({
   selector: 'skr-information-registration-payment',
