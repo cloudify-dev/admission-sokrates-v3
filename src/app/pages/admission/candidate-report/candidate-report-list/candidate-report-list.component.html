@@ -116,7 +116,7 @@
           width="250">
           <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
             <div *ngIf="row.current_status !== 'canceled'">
-              <button (confirm)="onClickCancel(value)"
+              <button (confirm)="onClickCancel(value, $event)"
                       [swal]="{
                             title: 'main.confirmation' | translate,
                             text: ('other.menu_admission.candidate.list.all_candidate.cancel_admission_process' | translate) + (row.candidate_name) + ' ?',
@@ -126,7 +126,9 @@
                             cancelButtonColor: '#d33',
                             icon: 'warning',
                             cancelButtonText: 'main.abort' | translate,
-                            confirmButtonText: 'main.yes' | translate
+                            confirmButtonText: 'main.yes' | translate,
+                            input:'text',
+                            inputPlaceholder: 'Enter your cancellation reason'
                           }"
                       class="mr-2"
                       nbButton
