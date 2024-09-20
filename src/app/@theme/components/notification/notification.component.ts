@@ -1,8 +1,11 @@
 import { Component, OnInit, ChangeDetectionStrategy, Input, ChangeDetectorRef, TemplateRef, ViewChild } from '@angular/core';
 import { formatDistanceToNow } from 'date-fns';
 import { NotificationService } from '../../../@core/api/notification.service';
-import { NbToastrService, NbDialogService } from '@nebular/theme';
+import { NbToastrService, NbDialogService, NbDialogRef } from '@nebular/theme';
 import { AdmissionService } from '../../../@core/api/admission.service';
+import { Router } from '@angular/router';
+import {code} from '../../../@core/data/code';
+import swal from 'sweetalert2';
 @Component({
   selector: 'skr-notification',
   templateUrl: './notification.component.html',
@@ -11,18 +14,22 @@ import { AdmissionService } from '../../../@core/api/admission.service';
 })
 export class NotificationComponent implements OnInit {
   @ViewChild('modalPayment') modalPayment: TemplateRef<any>;
+  dialogRef: NbDialogRef<any>;
   @Input() notifications: any;
 
   data = [];
   loading = {
     openNotification: false,
     payment: false,
+    confirmation: false,
+    page: false,
   };
 
   subscription = {
     updateAsRead: null,
     openContent: null,
     payment: null,
+    confirmation: null,
   };
 
   items = {
@@ -41,6 +48,8 @@ export class NotificationComponent implements OnInit {
   };
   isFinalPayment = false;
 
+  registrationOnly = false;
+
 
   constructor(
     private notificationService: NotificationService,
@@ -48,6 +57,7 @@ export class NotificationComponent implements OnInit {
     private toastrService: NbToastrService,
     private admissionService: AdmissionService,
     private dialogService: NbDialogService,
+    private router: Router,
   ) { }
 
   ngOnInit(): void {
@@ -73,6 +83,7 @@ export class NotificationComponent implements OnInit {
           this.ref.detectChanges();
 
           const data = notification.data;
+          this.candidateId = data.candidate_id;
 
           // mulai routing ke halaman terkait berdasarkan data di variable notification
           // misalkan kalo menu Payment dan type final_payment, tampilkan modal payment detail
@@ -81,6 +92,14 @@ export class NotificationComponent implements OnInit {
             // tampilkan modal payment detail
             this.isFinalPayment = true;
             this.openPaymentDetail(data.candidate_id);
+            this.ref.detectChanges();
+          } else if (data.menu === 'payment' && data.type === 'registration_payment') {
+            this.registrationOnly = true;
+            this.isFinalPayment = false;
+            this.openPaymentDetail(data.candidate_id);
+            this.ref.detectChanges();
+          } else if (data.menu === 'registration' && data.type === 'new') {
+            this.router.navigate([`/pages/admission/candidate/information/${this.candidateId}/profile`]);
             this.ref.detectChanges();
           }
         } else {
@@ -166,12 +185,44 @@ export class NotificationComponent implements OnInit {
   }
 
   openModal(template: TemplateRef<any>) {
-    this.dialogService.open(template, { context: 'Additional data passed to dialog' });
+    this.dialogRef = this.dialogService.open(template, { context: 'Additional data passed to dialog' });
   }
 
   closeModal(tag: string, item) {
     if (tag === 'payment_detail') {
       this.open.payment_detail = !item;
     }
+  }
+
+  confirmPayment(confirm: boolean): void {
+    if (this.subscription.confirmation) {
+      this.subscription.confirmation.unsubscribe();
+    }
+
+    this.loading.confirmation = true;
+    this.subscription.confirmation =
+      this
+        .admissionService
+        .confirmPayment(
+          this.candidateId, {
+            is_final_payment: this.isFinalPayment,
+            confirmation: confirm,
+          })
+        .subscribe(res => {
+          if (res.status) {
+            this.toastrService.success(code.success.data_saved, code.success.success);
+            if (this.dialogRef) {
+              this.dialogRef.close();
+            }
+          } else {
+            this.toastrService.danger(res.message, code.error.error);
+          }
+          this.loading.confirmation = false;
+          this.ref.detectChanges();
+        }, err => {
+          this.toastrService.danger(code.error.internal_server_error, code.error.error);
+          this.loading.confirmation = false;
+          this.ref.detectChanges();
+        });
   }
 }
