@@ -257,7 +257,7 @@
       </ng-container>
 
       <!--      PAYMENT CONFIRMATION-->
-      <div *ngIf="confirmation && !isPaymentGateway && lastPaymentNeedApproval" class="row">
+      <div *ngIf="!isPaymentGateway && lastPaymentNeedApproval" class="row">
         <div class="col-md-12 align-items-center">
           <div class="text-center">
             <button (click)="confirmPayment(true)"
@@ -273,21 +273,6 @@
                     nbButton
                     size="small"
                     status="danger">{{ 'other.menu_admission.candidate.list.registration_payment.reject' | translate }}</button>
-          </div>
-        </div>
-      </div>
-
-      <!--      GENERATE NIS CONFIRMATION-->
-      <div style="padding-top: 30px;" *ngIf="items.total_final_payment > 0" class="row">
-        <div class="col-md-12 align-items-center">
-          <div class="text-center">
-            <button (click)="allowGenerateNIS(true)"
-                    [nbSpinner]="loading.confirmation"
-                    [disabled]="loading.confirmation"
-                    class="mr-2"
-                    nbButton
-                    size="small"
-                    status="warning">{{ 'other.menu_admission.candidate.list.final_payment.allow_generate_nis' | translate }}</button>
           </div>
         </div>
       </div>
