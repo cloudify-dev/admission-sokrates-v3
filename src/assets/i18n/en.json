@@ -860,7 +860,11 @@
     "understand": "I Understand",
     "agree": "I Agree",
     "no_action": "No Action",
-    "abort": "Abort"
+    "abort": "Abort",
+    "invalid_file_format": "Invalid File Format",
+    "only_allowed_png_jpg_jpeg": "Only allowed png, jpg, jpeg",
+    "file_size_too_large": "File Size Too Large",
+    "file_size_must_not_exceed_2mb": "File Size Must Not Exceed 2MB"
   },
   "other": {
     "menu_progress_report": {
@@ -2987,7 +2991,8 @@
             "remaining": "Remaining",
             "due_date": "Due Date",
             "total_remaining": "Total Remaining",
-            "allow_generate_nis": "Allow Generate NIS"
+            "allow_generate_nis": "Allow Generate NIS",
+            "allow_generate_nis_confirmation": "Are you sure to allow this candidate to be generated NIS?"
           },
           "completed" : {
             "completed" : "Completed",
