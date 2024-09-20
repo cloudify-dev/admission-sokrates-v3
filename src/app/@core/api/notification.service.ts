@@ -36,4 +36,8 @@ export class NotificationService {
         // dihardcode product id 4 dimana 4 adalah admission
         return this.apiService.get(this.service, `${this.urlNotificationV1}/get-user-notifications/4`, params, true, real);
     }
+
+    updateAsRead(data: any): Observable<ApiModel<any>> {
+        return this.apiService.post(this.service, `${this.urlNotificationV1}/update-as-read/4`, data);
+    }
 }

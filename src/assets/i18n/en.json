@@ -864,7 +864,9 @@
     "invalid_file_format": "Invalid File Format",
     "only_allowed_png_jpg_jpeg": "Only allowed png, jpg, jpeg",
     "file_size_too_large": "File Size Too Large",
-    "file_size_must_not_exceed_2mb": "File Size Must Not Exceed 2MB"
+    "file_size_must_not_exceed_2mb": "File Size Must Not Exceed 2MB",
+    "mark_all_as_read": "Mark All as Read",
+    "view_all_notifications": "View All Notifications"
   },
   "other": {
     "menu_progress_report": {

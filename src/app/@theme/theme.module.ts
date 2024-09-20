@@ -48,6 +48,7 @@ import {NgSelectModule} from '@ng-select/ng-select';
 import {RouterModule} from '@angular/router';
 import { NotificationComponent } from './components/notification/notification.component';
 import { MessageComponent } from './components/message/message.component';
+import { AdmissionCandidatePaymentDetailModule } from '../@core/components/admission-candidate-payment-detail/admission-candidate-payment-detail.module';
 
 const NB_MODULES = [
   NbLayoutModule,
