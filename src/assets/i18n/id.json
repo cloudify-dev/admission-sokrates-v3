@@ -830,7 +830,7 @@
     "invalid_file_format": "Format File Tidak Valid",
     "only_allowed_png_jpg_jpeg": "Hanya diizinkan png, jpg, jpeg",
     "file_size_too_large": "Ukuran File Terlalu Besar",
-    "file_size_must_not_exceed_2mb": "Ukuran File Tidak Boleh Lebih Dari 2MB"
+    "file_size_must_not_exceed_2mb": "Ukuran File Tidak Boleh Lebih Dari 2MB",
     "done": "Selesai"
   },
   "other": {
