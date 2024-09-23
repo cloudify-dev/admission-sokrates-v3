@@ -973,8 +973,8 @@ export class LoginComponent implements OnInit, OnDestroy {
                 });
             } else {
               swal.fire({
-                title: 'Error',
-                html: `<div>${res.message}</div>`,
+                title: 'Registration Failed!',
+                html: `<div>${result.message}</div>`,
                 icon: 'error',
                 confirmButtonColor: '#3085d6',
                 allowOutsideClick: false,
