@@ -1,7 +1,9 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
 import {
-  PERMISSION_ADMISSION_CANDIDATE_EXPORT,
-  PERMISSION_ADMISSION_CANDIDATE_VIEW,
+  PERMISSION_ADMISSION_DISCOUNT_MAPPING_ADD,
+  PERMISSION_ADMISSION_DISCOUNT_MAPPING_DELETE,
+  PERMISSION_ADMISSION_DISCOUNT_MAPPING_EDIT,
+  PERMISSION_ADMISSION_DISCOUNT_MAPPING_VIEW,
 } from '../../../../@core/data/permissions';
 import { FormControl, FormGroup } from '@angular/forms';
 import { AdmissionService } from '../../../../@core/api/admission.service';
@@ -25,7 +27,7 @@ import { TranslateService } from '@ngx-translate/core';
   styleUrls: ['./mapping-discount.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MappingDiscountComponent implements OnInit {
+export class MappingDiscountComponent implements OnInit, OnDestroy {
   @ViewChild('tableCandidateList') table: any;
   @ViewChild('modalTableAddDiscount') modalTableAddDiscount: any;
   @ViewChild('modalTableShowFeeRelation') modalTableShowFeeRelation: any;
@@ -45,7 +47,7 @@ export class MappingDiscountComponent implements OnInit {
   sortType = SortType;
 
   loading = {
-    candidateList: false,
+    candidateList: 0,
     discountList: [],
     submit: false,
     relation: false,
@@ -67,14 +69,16 @@ export class MappingDiscountComponent implements OnInit {
   };
 
   permissions = {
-    view: PERMISSION_ADMISSION_CANDIDATE_VIEW,
-    export: PERMISSION_ADMISSION_CANDIDATE_EXPORT,
+    add: PERMISSION_ADMISSION_DISCOUNT_MAPPING_ADD,
+    edit: PERMISSION_ADMISSION_DISCOUNT_MAPPING_EDIT,
+    delete: PERMISSION_ADMISSION_DISCOUNT_MAPPING_DELETE,
+    view: PERMISSION_ADMISSION_DISCOUNT_MAPPING_VIEW,
   };
 
   paramForm: FormGroup;
   search: FormControl = new FormControl(null);
   rows: Array<any> = [];
-  cache = {};
+  cache = [];
   open = false;
   candidateId = null;
   modalRef;
@@ -111,6 +115,10 @@ export class MappingDiscountComponent implements OnInit {
   ngOnInit(): void {
     this.initParamForm();
     this.filter();
+  }
+
+  ngOnDestroy() {
+    this.modal.dismissAll();
   }
 
   filter(): void {
@@ -217,20 +225,25 @@ export class MappingDiscountComponent implements OnInit {
     this.setPage(null, true);
   }
 
-  setPage(pageInfo: PageInfo = null, reset: boolean = false) {
+  setPage(pageInfo: PageInfo = null, reset: boolean = false, openDetail = false) {
     if (!this.paramForm.controls['academic_year'].value) {
       return;
     }
 
     if (reset) {
       // reset Page
-      pageInfo = this.pageParam.resetPage(20);
+      pageInfo = this.pageParam.resetPage(this.table.pageSize);
       this.rows = [];
       this.cache = [];
     }
-
     // current page number is determined by last call to setPage
+
     this.pageParam.fromPageInfo(pageInfo);
+
+    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
+    if (tempRows.some(value => !value) && this.loading.candidateList === 0) {
+      this.cache[this.pageParam.page_number] = false;
+    }
 
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
@@ -239,13 +252,11 @@ export class MappingDiscountComponent implements OnInit {
     this.cache[this.pageParam.page_number] = true;
 
     // counter of pages loading
-    this.loading.candidateList = true;
-    this.ref.detectChanges();
-
+    this.loading.candidateList++;
     this.getCandidateList()
       .subscribe(pagedData => {
         if (!pagedData) {
-          this.loading.candidateList = false;
+          this.loading.candidateList--;
           this.ref.detectChanges();
           return;
         }
@@ -269,13 +280,17 @@ export class MappingDiscountComponent implements OnInit {
         // Set rows to our new rows for display
         this.rows = rows;
 
-        this.loading.candidateList = false;
+        this.loading.candidateList--;
 
         // detect changes
         this.ref.detectChanges();
+
+        if (openDetail) {
+          this.getCandidateFeeRelation(this.discountCandidate.row, true);
+        }
       }, error => {
-        this.loading.candidateList = false;
-        // detect changes
+        this.cache[this.pageParam.page_number] = false;
+        this.loading.candidateList--;        // detect changes
         this.ref.detectChanges();
       });
   }
@@ -302,10 +317,10 @@ export class MappingDiscountComponent implements OnInit {
     this.editing = edit;
     this.activeFeeIndex = feeIndex;
 
-    this.candidateId = this.discountCandidate.candidate_id;
+    this.candidateId = this.discountCandidate.row.candidate_id;
     this.subscriber.discount_list = this.financeService.admissionDiscountSelectList(
       {
-        school_location_id: this.discountCandidate.enroll_school_location_id,
+        school_location_id: this.discountCandidate.row.enroll_school_location_id,
       },
     ).subscribe(response => {
       if (response.status) {
@@ -377,55 +392,56 @@ export class MappingDiscountComponent implements OnInit {
   }
 
   onAddDiscountToFee(feeIndex) {
-      this.translate.get([
-        'other.menu_admission.mapping_discount.discount',
-        'other.menu_admission.mapping_discount.confirm_save_discount_text',
-      ]).subscribe(translations => {
-        swal.fire({
-          icon: 'warning',
-          title: translations['other.menu_admission.mapping_discount.discount'],
-          text: translations['other.menu_admission.mapping_discount.confirm_save_discount_text'],
-          showCancelButton: true,
-          confirmButtonText: 'Yes',
-          allowOutsideClick: false,
-        }).then(async (result) => {
-          if (result.isConfirmed) {
-            this.modalRef.close('modalTableAddDiscount');
-            this.loading.save_discount[feeIndex] = true;
-            this.subscriber.discount_list = this.admissionService.candidateFeeDiscountCreate(
-              {
-                candidate_id: this.candidateId,
-                fee_relation_id: this.feeRelations[feeIndex].fee_relation_id,
-                discounts: this.tempDiscountOrder,
-              },
-            ).subscribe(response => {
-              if (response.status) {
-                this.tempDiscountOrder = [];
-                this.toastr.success(code.success.data_saved, code.success.success);
-                this.close();
-                this.getCandidateFeeRelation(this.discountCandidate, true);
-              }
-              this.loading.save_discount[feeIndex] = false;
-              this.ref.detectChanges();
-            }, error => {
-              this.loading.save_discount[feeIndex] = false;
-              this.error.list = error.message;
-              this.toastr.danger(error.message, code.error.error);
-              this.ref.detectChanges();
-            });
-          }
-        });
+    this.translate.get([
+      'other.menu_admission.mapping_discount.discount',
+      'other.menu_admission.mapping_discount.confirm_save_discount_text',
+    ]).subscribe(translations => {
+      swal.fire({
+        icon: 'warning',
+        title: translations['other.menu_admission.mapping_discount.discount'],
+        text: translations['other.menu_admission.mapping_discount.confirm_save_discount_text'],
+        showCancelButton: true,
+        confirmButtonText: 'Yes',
+        allowOutsideClick: false,
+      }).then(async (result) => {
+        if (result.isConfirmed) {
+          this.modalRef.close('modalTableAddDiscount');
+          this.loading.save_discount[feeIndex] = true;
+          this.subscriber.discount_list = this.admissionService.candidateFeeDiscountCreate(
+            {
+              candidate_id: this.candidateId,
+              fee_relation_id: this.feeRelations[feeIndex].fee_relation_id,
+              discounts: this.tempDiscountOrder,
+            },
+          ).subscribe(response => {
+            if (response.status) {
+              this.tempDiscountOrder = [];
+              this.toastr.success(code.success.data_saved, code.success.success);
+              this.close();
+              this.rows[this.discountCandidate.index] = undefined;
+              this.setPage(null, false, true);
+            }
+            this.loading.save_discount[feeIndex] = false;
+            this.ref.detectChanges();
+          }, error => {
+            this.loading.save_discount[feeIndex] = false;
+            this.error.list = error.message;
+            this.toastr.danger(error.message, code.error.error);
+            this.ref.detectChanges();
+          });
+        }
       });
+    });
   }
 
-  getCandidateFeeRelation(row, edit = false): void {
+  getCandidateFeeRelation(row, rowIndex, edit = false): void {
     this.editing = edit;
     if (this.subscriber.relation) {
       this.subscriber.relation.unsubscribe();
     }
 
     this.candidateId = row.candidate_id;
-    this.discountCandidate = row;
+    this.discountCandidate = { row, index: rowIndex };
     this.loading.relation = true;
     this.subscriber.relation =
       this
