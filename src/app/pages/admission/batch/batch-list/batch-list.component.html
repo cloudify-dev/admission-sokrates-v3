@@ -435,13 +435,25 @@
               <table class="table table-sm table-bordered">
                 <thead class="text-center thead-dark text-nowrap">
                   <tr>
-                    <th width="40%">{{ 'other.menu_admission.batch.list.payment' | translate }}</th>
-                    <th width="40%">{{ 'other.menu_admission.batch.list.due_date' | translate }}</th>
-                    <th width="20%">{{ 'other.menu_admission.batch.list.amount' | translate }}</th>
+                    <th *ngIf="batchDetail.final_payments_using_year_level" width="20%">
+                      {{ 'other.menu_admission.batch.add.year_level_name' | translate }}
+                    </th>
+                    <th [attr.width]="batchDetail.final_payments_using_year_level ? '30%' : '40%'">
+                      {{ 'other.menu_admission.batch.list.payment' | translate }}
+                    </th>
+                    <th [attr.width]="batchDetail.final_payments_using_year_level ? '30%' : '40%'">
+                      {{ 'other.menu_admission.batch.list.due_date' | translate }}
+                    </th>
+                    <th [attr.width]="batchDetail.final_payments_using_year_level ? '20%' : '20%'">
+                      {{ 'other.menu_admission.batch.list.amount' | translate }}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr class="text-center" *ngIf="batchForm.controls['registration_payment_date'].value && batchForm.controls['registration_payment_amount'].value">
+                    <td *ngIf="batchDetail.final_payments_using_year_level">
+                      All
+                    </td>
                     <td>{{ 'other.menu_admission.batch.list.registration_payment' | translate }}</td>
                     <td>
                       <div *ngIf="batchForm.controls['registration_payment_date'].value !== null">
@@ -457,6 +469,9 @@
                     </td>
                   </tr>
                   <tr *ngFor="let fee of batchForm.controls['final_payments'].value" class="text-center">
+                    <td *ngIf="batchDetail.final_payments_using_year_level">
+                      {{ batchDetail.school_location_name }}-<b>{{ fee.year_level_name }}</b>
+                    </td>
                     <td>{{ fee.fee_name }}</td>
                     <td>{{ fee.due_date | date: 'dd MMMM yyyy' : 'id' }}</td>
                     <td>{{ fee.fee_amount | currency: 'IDR' : 'symbol' : '1.0-0' : 'id' }}</td>
