@@ -16,6 +16,7 @@ import { AdmissionService } from '../../@core/api/admission.service';
 import { debounceTime, switchMap } from 'rxjs/operators';
 // import { WebSocketService } from '../../@core/api/web-socket.service';
 import { Subscription } from 'rxjs';
+import { NULL_EXPR } from '@angular/compiler/src/output/output_ast';
 
 @Component({
   selector: 'skr-login',
@@ -582,10 +583,9 @@ export class LoginComponent implements OnInit, OnDestroy {
     //   this.formRegister.get('enroll_school_location_id').setValue(item ? item.school_location_id : null);
     // }
 
-
-
     if (item) {
       this.onGetStudent().at(index).get('batch_id').enable();
+      this.onGetStudent().at(index).get('batch_id').setValue(null);
     } else {
       this.onGetStudent().at(index).get('batch_id').disable();
     }
@@ -603,6 +603,100 @@ export class LoginComponent implements OnInit, OnDestroy {
     } catch (error) {
       console.error(error);
       this.toastr.danger(error);
+    }
+  }
+
+  onChangeStudentBatch(index: number, item: any) {
+    this.onGetStudent()
+      .at(index)
+      .get('batch_id')
+      .markAsTouched();
+
+    this.onGetStudent()
+      .at(index)
+      .get('batch_id')
+      .setValue(item ? +item.batch_id : null);
+
+    if (this.batches[index] && this.batches[index].length > 0) {
+      this.batches[index].forEach(async (batch: any) => {
+        if (+batch.batch_id === +item.batch_id) {
+          if (batch.year_levels.length > 0) {
+            // kalo ada year levelnya, maka filter this.yearLevels[index] dengan batch.year_levels
+            // dimana hanya year_level_id yang sama dan status is_closed false
+            const filteredYearLevels = this.yearLevels[index].filter((yearLevel: any) => {
+              return batch.year_levels.some((batchYearLevel: any) => +batchYearLevel.year_level_id === +yearLevel.year_level_id && batchYearLevel.is_closed === false);
+            });
+            this.yearLevelsFiltered[index] = filteredYearLevels;
+          } else {
+            this.yearLevelsFiltered[index] = this.yearLevels[index];
+          }
+
+          // await this.startWebSocket();
+        }
+      });
+    }
+
+    if (item) {
+      if (item.year_levels.length > 0) {
+        this.onGetStudent().at(index).get('enable_year_level_batch_quota').setValue(true);
+        this.onGetStudent().at(index).get('enroll_year_level_id').enable();
+        // selalu buat year levelnya jadi null
+        this.onGetStudent().at(index).get('enroll_year_level_id').setValue(null);
+      } else {
+        this.onGetStudent().at(index).get('enable_year_level_batch_quota').setValue(false);
+        // this.onGetStudent().at(index).get('enroll_year_level_id').disable();
+      }
+    } else {
+      this.onGetStudent().at(index).get('enable_year_level_batch_quota').setValue(false);
+      this.onGetStudent().at(index).get('enroll_year_level_id').setValue(null);
+    }
+
+    this.ref.detectChanges();
+  }
+
+  onYearLevelChange(index: number, event: any) {
+    const studentForm = this.onGetStudent().at(index) as FormGroup;
+    this.onGetStudent()
+      .at(index)
+      .get('enroll_year_level_id')
+      .markAsTouched();
+
+    if (typeof event === 'undefined') {
+      if (!studentForm.contains('selected_year_level_id')) {
+        studentForm.addControl('selected_year_level_id', new FormControl(null));
+      }
+      studentForm.get('selected_year_level_id').setValue(null);
+      studentForm.get('selected_year_level_id').disable();
+
+      this.onGetStudent()
+        .at(index)
+        .get('enroll_year_level_id')
+        .setValue(null);
+      this.onGetStudent()
+        .at(index)
+        .get('enroll_year_level_id').disable();
+      this.ref.detectChanges();
+    } else {
+      if (studentForm) {
+        if (!studentForm.contains('selected_year_level_id')) {
+          studentForm.addControl('selected_year_level_id', new FormControl(null));
+        }
+        studentForm.get('selected_year_level_id').enable();
+        studentForm.get('selected_year_level_id').setValue(event.year_level_id);
+
+        this.onGetStudent()
+          .at(index)
+          .get('enroll_year_level_id').enable();
+
+        this.onGetStudent()
+          .at(index)
+          .get('enroll_year_level_id')
+          .setValue(event.year_level_id);
+
+        this.ref.detectChanges();
+      } else {
+        console.error('Form siswa tidak ditemukan pada indeks:', index);
+      }
     }
   }
 
@@ -671,47 +765,6 @@ export class LoginComponent implements OnInit, OnDestroy {
   //   }
   // }
 
-  onChangeStudentBatch(index: number, item: any) {
-    this.onGetStudent()
-      .at(index)
-      .get('batch_id')
-      .setValue(item ? +item.batch_id : null);
-
-    if (this.batches[index] && this.batches[index].length > 0) {
-      this.batches[index].forEach(async (batch: any) => {
-        if (+batch.batch_id === +item.batch_id) {
-          if (batch.year_levels.length > 0) {
-            // kalo ada year levelnya, maka filter this.yearLevels[index] dengan batch.year_levels
-            // dimana hanya year_level_id yang sama dan status is_closed false
-            const filteredYearLevels = this.yearLevels[index].filter((yearLevel: any) => {
-              return batch.year_levels.some((batchYearLevel: any) => +batchYearLevel.year_level_id === +yearLevel.year_level_id && batchYearLevel.is_closed === false);
-            });
-            this.yearLevelsFiltered[index] = filteredYearLevels;
-          } else {
-            this.yearLevelsFiltered[index] = this.yearLevels[index];
-          }
-
-          // await this.startWebSocket();
-        }
-      });
-    }
-
-    if (item) {
-      if (item.year_levels.length > 0) {
-        this.onGetStudent().at(index).get('enable_year_level_batch_quota').setValue(true);
-        this.onGetStudent().at(index).get('enroll_year_level_id').enable();
-      } else {
-        this.onGetStudent().at(index).get('enable_year_level_batch_quota').setValue(false);
-        this.onGetStudent().at(index).get('enroll_year_level_id').disable();
-      }
-    } else {
-      this.onGetStudent().at(index).get('enable_year_level_batch_quota').setValue(false);
-      this.onGetStudent().at(index).get('enroll_year_level_id').disable();
-    }
-
-    this.ref.detectChanges();
-  }
-
   onGetBatches(index: number, item: any) {
     if (this.batches.length === 0) {
       this.batches.push(item);
@@ -724,15 +777,6 @@ export class LoginComponent implements OnInit, OnDestroy {
       }
     }
     this.ref.detectChanges();
-  }
-
-  async onChangeYearLevel(index: number, item: any) {
-    this.onGetStudent()
-      .at(index)
-      .get('enroll_year_level_id')
-      .setValue(item ? +item.year_level_id : null);
-
-    // await this.startWebSocket();
   }
 
   onInputCandidateName(candidateName: string) {
@@ -910,7 +954,7 @@ export class LoginComponent implements OnInit, OnDestroy {
         async (res) => {
           // monolit itu berdasarkan error === 0
           // tslint:disable-next-line:no-console
-          console.log('res', res);
+          // console.log('res', res);
 
           if (res.error === 0) {
             const result = res.result;
@@ -1062,46 +1106,5 @@ export class LoginComponent implements OnInit, OnDestroy {
       err => {
         // this.toastr.error('[Social detail] Cannot access server endpoint!', 'Connection Error');
       });
-  }
-
-  onYearLevelChange(index: number, event: any) {
-    const studentForm = this.onGetStudent().at(index) as FormGroup;
-    if (typeof event === 'undefined') {
-      if (!studentForm.contains('selected_year_level_id')) {
-        studentForm.addControl('selected_year_level_id', new FormControl(null));
-      }
-      studentForm.get('selected_year_level_id').setValue(null);
-      studentForm.get('selected_year_level_id').disable();
-
-      this.onGetStudent()
-        .at(index)
-        .get('enroll_year_level_id')
-        .setValue(null);
-      this.onGetStudent()
-        .at(index)
-        .get('enroll_year_level_id').disable();
-      this.ref.detectChanges();
-    } else {
-      if (studentForm) {
-        if (!studentForm.contains('selected_year_level_id')) {
-          studentForm.addControl('selected_year_level_id', new FormControl(null));
-        }
-        studentForm.get('selected_year_level_id').enable();
-        studentForm.get('selected_year_level_id').setValue(event.year_level_id);
-
-        this.onGetStudent()
-          .at(index)
-          .get('enroll_year_level_id').enable();
-
-        this.onGetStudent()
-          .at(index)
-          .get('enroll_year_level_id')
-          .setValue(event.year_level_id);
-
-        this.ref.detectChanges();
-      } else {
-        console.error('Form siswa tidak ditemukan pada indeks:', index);
-      }
-    }
   }
 }
