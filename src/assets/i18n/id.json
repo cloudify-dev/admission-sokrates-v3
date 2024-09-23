@@ -830,7 +830,8 @@
     "invalid_file_format": "Format File Tidak Valid",
     "only_allowed_png_jpg_jpeg": "Hanya diizinkan png, jpg, jpeg",
     "file_size_too_large": "Ukuran File Terlalu Besar",
-    "file_size_must_not_exceed_2mb": "Ukuran File Tidak Boleh Lebih Dari 2MB"
+    "file_size_must_not_exceed_2mb": "Ukuran File Tidak Boleh Lebih Dari 2MB",
+    "done": "Selesai"
   },
   "other": {
     "menu_progress_report": {
@@ -2880,7 +2881,9 @@
             "uploaded_by": "Diunggah Oleh",
             "files": "File-File",
             "candidate_files": "File Kandidat",
-            "candidate_has_no_file": "Kandidat tidak mempunyai file!"
+            "candidate_has_no_file": "Kandidat tidak mempunyai file!",
+            "total_fee": "Total Biaya",
+            "total_fee_before_discount": "Total Biaya Sebelum Diskon"
           },
           "registration": {
             "registration": "Pendaftaran",
@@ -2972,6 +2975,15 @@
             "restore_admission_process": "Pulihkan Proses Admisi untuk ",
             "show_all_candidate_list": "Menampilkan semua kandidat yang membatalkan pendaftaran",
             "restore_student": "Kembalikan Kandidat"
+          },
+          "discount_approval": {
+            "detail": "Detail",
+            "detail_discount": "Detail Diskon",
+            "reject": "Tolak",
+            "approve": "Setujui",
+            "approved": "DISETUJUI",
+            "rejected": "DITOLAK",
+            "unapproved": "BELUM DISETUJUI"
           }
         },
         "add": {
@@ -3271,6 +3283,7 @@
         "academic_year_validation": "Silakan Pilih Tahun Ajaran"
       },
       "master_discount": {
+        "school_location": "Lokasi Sekolah",
         "discount_name": "Nama Diskon",
         "discount_type": "Tipe Diskon",
         "discount_value": "Nilai Diskon",
@@ -3285,12 +3298,25 @@
         },
         "add": {
           "add": "Tambah Master Diskon",
+          "edit": "Rubah Master Diskon",
           "discount_name_required": "Nama Diskon diperlukan",
           "discount_type_required": "Tipe Diskon diperlukan",
           "discount_value_required": "Nilai Diskon diperlukan",
           "discount_value_max": "Nilai Diskon Maksimal 100%",
           "discount_value_pattern": "Nilai Diskon harus Berbentuk Angka"
         }
+      },
+      "mapping_discount": {
+        "select_discount": "Pilih Diskon",
+        "amount_after_discount": "Jumlah Sesudah Diskon",
+        "amount_before_discount": "Jumlah Sebelum Diskon",
+        "add_discount": "Tambah Diskon",
+        "edit_discount": "Rubah Diskon",
+        "discount": "Diskon",
+        "confirm_save_discount_text": "Apakah Anda yakin ingin menyimpan diskon-diskon ini untuk kandidat ini?"
+      },
+      "discount_approval": {
+        "academic_year_school_location_validation": "Silahkan Pilih Tahun Ajaran dan Jenjang Pendidikan"
       }
     },
     "introduce_sokrates_next": {
