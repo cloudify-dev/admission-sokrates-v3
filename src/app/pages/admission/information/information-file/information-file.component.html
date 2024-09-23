@@ -1,29 +1,37 @@
 <nb-card [nbSpinner]="loading.list" nbSpinnerSize="giant">
   <nb-card-body>
     <div class="row">
-      <div class="col-md-6">
-        <div (change)="onFilesAdded($event)"
+      <div *ngFor="let type of documentTypes" class="col-md-6">
+        <h1>{{ type }}</h1>
+        <div (change)="onFilesAdded($event, type)"
              [accept]="'image/jpeg,image/jpg,image/png,.docx,.doc,.pdf'"
              [maxFileSize]="2000000" class="custom-dropzone"
              ngx-dropzone>
           <ngx-dropzone-label>
             <div>
-              <span>Click or drop photos here</span>
+              <span>Click or drop files here</span>
             </div>
           </ngx-dropzone-label>
-          <ngx-dropzone-image-preview *ngFor="let f of files" [file]="f"
+          <ngx-dropzone-image-preview *ngFor="let f of files[type]" [file]="f"
                                       [removable]="false"
                                       ngProjectAs="ngx-dropzone-preview">
             <ngx-dropzone-label>{{ f.name }}</ngx-dropzone-label>
           </ngx-dropzone-image-preview>
         </div>
         <span class="dropzone-file help-block">
-          {{'File Must be in one of these format (.doc, .docx, .pdf, .jpg, .jpeg)'| translate}}
+          {{'File must be in one of these formats (.doc, .docx, .pdf, .jpg, .jpeg)' | translate}}
         </span>
+        <div class="input-group mb-3 mt-3">
+          <input type="text" class="form-control" placeholder="File Name" aria-label="File name" aria-describedby="basic-addon2">
+          <div class="input-group-append">
+            <button class="btn btn-outline-secondary" type="button" (click)="submitFiles(type)">Submit</button>
+          </div>
+        </div>
         <br>
       </div>
 
-      <div class="col-md-6">
+
+      <div class="col-md-12 mt-2">
         <nb-card>
           <nb-card-body>
             <div *ngIf="data" class="table-responsive">

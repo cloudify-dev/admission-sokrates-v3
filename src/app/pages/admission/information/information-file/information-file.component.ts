@@ -42,6 +42,8 @@ export class InformationFileComponent implements OnInit, OnChanges {
 
   myFiles = [];
   staffs = [];
+  documentTypes: string[] = [];
+
 
   files = [];
   addedFiles = [];
@@ -66,6 +68,7 @@ export class InformationFileComponent implements OnInit, OnChanges {
     ) {
       if (this.currentStep === 'Files') {
         this.getFiles();
+        this.getFolderFiles();
       }
     }
   }
@@ -95,6 +98,29 @@ export class InformationFileComponent implements OnInit, OnChanges {
           this.loading.list = false;
           this.ref.detectChanges();
         });
+  }
+
+  getFolderFiles():void {
+    this.subscription.list =
+    this
+      .admissionService
+      .candidatesFolderList()
+      .subscribe(res => {
+        if (res.status) {
+          this.data = res.data;
+
+          this.documentTypes = res.data;
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.loading.list = false;
+        this.ref.detectChanges();
+      }, err => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.list = false;
+        this.ref.detectChanges();
+      });
+
   }
 
   onDeleteFile(filesId: number): void {
@@ -127,7 +153,7 @@ export class InformationFileComponent implements OnInit, OnChanges {
         });
   }
 
-  onFilesAdded(files) {
+  onFilesAdded(files,tipe_data) {
     this.files.push(...files.addedFiles);
     this.addedFiles.splice(0, this.addedFiles.length);
     for (const file of files.addedFiles) {
@@ -136,6 +162,7 @@ export class InformationFileComponent implements OnInit, OnChanges {
           name: file.name,
           type: file.type,
         },
+        tipe_data: tipe_data,
         is_uploaded_by_staff: false,
         staff_id: null,
       });
