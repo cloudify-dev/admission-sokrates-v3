@@ -406,4 +406,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
       }
     });
   }
+
+  onRead(data: any) {
+    this.notifications = data;
+    this.ref.detectChanges();
+  }
 }
