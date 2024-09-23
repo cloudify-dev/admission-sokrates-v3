@@ -100,7 +100,7 @@ export class InformationFileComponent implements OnInit, OnChanges {
         });
   }
 
-  getFolderFiles():void {
+  getFolderFiles(): void {
     this.subscription.list =
     this
       .admissionService
@@ -153,7 +153,7 @@ export class InformationFileComponent implements OnInit, OnChanges {
         });
   }
 
-  onFilesAdded(files,tipe_data) {
+  onFilesAdded(files, tipe_data) {
     this.files.push(...files.addedFiles);
     this.addedFiles.splice(0, this.addedFiles.length);
     for (const file of files.addedFiles) {
