@@ -52,6 +52,7 @@
         <nb-tab tabTitle="Notifications">
           <skr-notification
             [notifications]="notifications"
+            (onRead)="onRead($event)"
           ></skr-notification>
         </nb-tab>
         <nb-tab tabTitle="Messages">

@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, Input, ChangeDetectorRef, TemplateRef, ViewChild } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, Input, ChangeDetectorRef, TemplateRef, ViewChild, Output, EventEmitter } from '@angular/core';
 import { formatDistanceToNow } from 'date-fns';
 import { NotificationService } from '../../../@core/api/notification.service';
 import { NbToastrService, NbDialogService, NbDialogRef } from '@nebular/theme';
@@ -16,6 +16,7 @@ export class NotificationComponent implements OnInit {
   @ViewChild('modalPayment') modalPayment: TemplateRef<any>;
   dialogRef: NbDialogRef<any>;
   @Input() notifications: any;
+  @Output() onRead: EventEmitter<any> = new EventEmitter<any>();
 
   data = [];
   loading = {
@@ -84,21 +85,21 @@ export class NotificationComponent implements OnInit {
 
           const data = notification.data;
           this.candidateId = data.candidate_id;
-
+          this.onRead.emit(data);
           // mulai routing ke halaman terkait berdasarkan data di variable notification
           // misalkan kalo menu Payment dan type final_payment, tampilkan modal payment detail
 
-          if (data.menu === 'payment' && data.type === 'final_payment') {
+          if (data.menu === 'payment' && data.type === 'final_payment' && data.is_for_admin) {
             // tampilkan modal payment detail
             this.isFinalPayment = true;
             this.openPaymentDetail(data.candidate_id);
             this.ref.detectChanges();
-          } else if (data.menu === 'payment' && data.type === 'registration_payment') {
+          } else if (data.menu === 'payment' && data.type === 'registration_payment' && data.is_for_admin) {
             this.registrationOnly = true;
             this.isFinalPayment = false;
             this.openPaymentDetail(data.candidate_id);
             this.ref.detectChanges();
-          } else if (data.menu === 'registration' && data.type === 'new') {
+          } else if (data.menu === 'registration' && data.type === 'new' && data.is_for_admin) {
             this.router.navigate([`/pages/admission/candidate/information/${this.candidateId}/profile`]);
             this.ref.detectChanges();
           }
