@@ -2882,7 +2882,8 @@
           "year_level_name": "Year Level Name",
           "toggle_all_year_levels": "Include All Year Levels",
           "toggle_fp_year_levels": "Set Final Payment per Year Levels",
-          "year_level_not_open": "Not Open"
+          "year_level_not_open": "Not Open",
+          "input_step_order_test_schedule_warning": "Step Order for Test Schedule cannot be greater than Test Result"
         },
         "edit": {
           "edit_data": "Edit Data",
