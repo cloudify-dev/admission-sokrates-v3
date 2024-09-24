@@ -7,15 +7,15 @@ import { PageInfo, PageParam } from '../../../../@core/data/page';
 import { ColumnMode, SortDirection, SortType } from '@swimlane/ngx-datatable';
 import { Subscription } from 'rxjs';
 import { map } from 'rxjs/operators';
-import {
-  PERMISSION_ADMISSION_BATCH_ADD,
-  PERMISSION_ADMISSION_BATCH_EDIT,
-  PERMISSION_ADMISSION_BATCH_REMOVE,
-  PERMISSION_ADMISSION_BATCH_VIEW,
-} from '../../../../@core/data/permissions';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { FinanceService } from '../../../../@core/api/finance.service';
 import swal from 'sweetalert2';
+import {
+  PERMISSION_ADMISSION_DISCOUNT_MASTER_ADD,
+  PERMISSION_ADMISSION_DISCOUNT_MASTER_DELETE,
+  PERMISSION_ADMISSION_DISCOUNT_MASTER_EDIT,
+  PERMISSION_ADMISSION_DISCOUNT_MASTER_VIEW,
+} from '../../../../@core/data/permissions';
 
 @Component({
   selector: 'skr-master-discount-list',
@@ -26,6 +26,7 @@ import swal from 'sweetalert2';
 export class MasterDiscountListComponent implements OnInit {
   @ViewChild('tableMasterDiscountList') table: any;
   @ViewChild('templateAddMasterDiscount') modalTemplateAddMasterDiscount: any;
+  @ViewChild('templateEditMasterDiscount') modalTemplateEditMasterDiscount: any;
 
   pageParam = new PageParam({
     sorts: [
@@ -54,10 +55,10 @@ export class MasterDiscountListComponent implements OnInit {
   };
 
   permissions = {
-    add: PERMISSION_ADMISSION_BATCH_ADD,
-    edit: PERMISSION_ADMISSION_BATCH_EDIT,
-    delete: PERMISSION_ADMISSION_BATCH_REMOVE,
-    view: PERMISSION_ADMISSION_BATCH_VIEW,
+    add: PERMISSION_ADMISSION_DISCOUNT_MASTER_ADD,
+    edit: PERMISSION_ADMISSION_DISCOUNT_MASTER_EDIT,
+    delete: PERMISSION_ADMISSION_DISCOUNT_MASTER_DELETE,
+    view: PERMISSION_ADMISSION_DISCOUNT_MASTER_VIEW,
   };
 
   editing = false;
@@ -259,10 +260,10 @@ export class MasterDiscountListComponent implements OnInit {
             this.masterDiscountForm.get('discount_id').patchValue(discountId);
             this.masterDiscountForm.get('school_location_id').patchValue(res.data.school_location_id);
             this.masterDiscountForm.get('discount_name').patchValue(res.data.discount_name);
-            this.masterDiscountForm.get('discount_type').patchValue(res.data.discount_type === 'true' ? true : false);
+            this.masterDiscountForm.get('discount_type').patchValue(res.data.discount_type);
             this.masterDiscountForm.get('discount_value').patchValue(res.data.discount_value);
             this.editing = true;
-            this.modalRef = this.modal.open(this.modalTemplateAddMasterDiscount, {
+            this.modalRef = this.modal.open(this.modalTemplateEditMasterDiscount, {
               ariaLabelledBy: 'modal-basic-title',
               keyboard: false,
               backdrop: 'static',

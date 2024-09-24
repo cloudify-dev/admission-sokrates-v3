@@ -13,6 +13,7 @@ import {AdmissionService} from '../../api/admission.service';
 import {NbToastrService} from '@nebular/theme';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import swal from 'sweetalert2';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'skr-admission-candidate-payment-detail',
@@ -53,6 +54,7 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
   };
 
   isPaymentGateway = false;
+  lastPaymentNeedApproval = false;
 
   modalRef;
 
@@ -61,6 +63,7 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private modal: NgbModal,
+    private translate: TranslateService,
   ) { }
 
   ngOnInit(): void {
@@ -122,11 +125,24 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
 
             if (this.items.registration_payment.length > 0) {
               this.isPaymentGateway = res.data?.registration_payment.is_payment_gateway;
+
+              // registration payment
+              if (this.items.registration_payment && this.items.registration_payment.length > 0 && this.items.registration_payment[0].registration_payment_confirmation === null) {
+                this.lastPaymentNeedApproval = true;
+              } else if (this.items.registration_payment && this.items.registration_payment.length > 0 && this.items.registration_payment[0].registration_payment_confirmation !== null) {
+                this.lastPaymentNeedApproval = false;
+              }
             }
 
             if (res.data.last_final_payment) {
               this.items.hide = res.data.last_final_payment.confirmed !== null && res.data.last_final_payment.rejected !== null;
               this.isPaymentGateway = res.data?.last_final_payment.is_payment_gateway;
+
+              if (res.data.last_final_payment.confirmed === null && res.data.last_final_payment.rejected === null) {
+                this.lastPaymentNeedApproval = true;
+              } else {
+                this.lastPaymentNeedApproval = false;
+              }
             }
 
             if (this.items.fee_relation.length > 0) {
@@ -188,10 +204,11 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
   }
 
   allowGenerateNIS(decision: boolean) {
+    this.loading.confirmation = true;
     swal.fire({
       icon: 'warning',
       title: 'Information',
-      text: 'Are you sure to allow this candidate to be generated NIS?',
+      text: this.translate.instant('other.menu_admission.candidate.list.final_payment.allow_generate_nis_confirmation'),
       showCancelButton: true,
       confirmButtonText: 'Yes',
       allowOutsideClick: false,
@@ -208,11 +225,16 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
+          this.loading.confirmation = false;
           this.ref.detectChanges();
         }, err => {
           this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.confirmation = false;
           this.ref.detectChanges();
         });
+      } else {
+        this.loading.confirmation = false;
+        this.ref.detectChanges();
       }
     });
   }

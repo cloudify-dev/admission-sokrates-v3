@@ -187,7 +187,7 @@
                     <ng-container *ngFor="let column of columns; let index = index">
                       <th [colSpan]="column.assessments.length">{{ column.criteria_name }}</th>
                     </ng-container>
-                    <th class="align-middle" colspan="1" rowspan="2">
+                    <th class="align-middle" colspan="2" rowspan="2">
                       {{ 'other.menu_admission.test_score.result' | translate }}
                     </th>
                   </tr>
@@ -201,13 +201,13 @@
                   </tr>
                 </thead>
                 <tbody class="text-center">
-                  <tr *ngFor="let row of rows; let candidateIndex = index" class="text-center">
-                    <td>
+                  <tr class="col-md-12" *ngFor="let row of rows; let candidateIndex = index" class="text-center">
+                    <td class="col-md-4">
                       <div>{{ row.candidate_name }}</div>
                       <div>Year Level: {{ row.year_level_name }}</div>
                     </td>
                     <ng-container *ngFor="let score of row.scores; let scoreIndex = index">
-                      <td [ngClass]="{'red-background': score !== null && score.score_updated === false}">
+                      <td class="col-md-1" [ngClass]="{'red-background': score !== null && score.score_updated === false}">
                         <input
                           (change)="onChangeScore($event.target.value, candidateIndex, scoreIndex)"
                           [disabled]="score === null"
@@ -221,7 +221,7 @@
                         />
                       </td>
                     </ng-container>
-                    <td>
+                    <td class="col-md-2">
                       <ng-container *ngIf="yearLevelsOriginal.length === 0">
                         <ng-select
                           *ngIf="this.percentage < 100 || row.test_result === true"
@@ -234,7 +234,6 @@
                         >
                         </ng-select>
                       </ng-container>
-
                       <ng-container *ngIf="yearLevelsOriginal.length > 0">
                         <ng-select
                           *ngIf="
@@ -250,6 +249,18 @@
                         </ng-select>
                       </ng-container>
                     </td>
+                    <td class="col-md-5">
+                      <ng-container >
+                        <input style="max-width: none" class="col-md-12"
+                               nbInput
+                               (input)="onChangeComment($event, candidateIndex)"
+                               [(ngModel)]="row.notes"
+                               placeholder="{{ 'other.menu_admission.test_score.comment' | translate }}"
+                               type="text"
+                        />
+                      </ng-container>
+                    </td>
+
                   </tr>
                 </tbody>
               </table>

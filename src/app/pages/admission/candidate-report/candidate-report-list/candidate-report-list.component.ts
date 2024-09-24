@@ -225,7 +225,7 @@ export class CandidateReportListComponent implements OnInit {
     return row.current_status === 'canceled' ? 'row-canceled' : '';
   }
 
-  onClickCancel(candidateId: number) {
+  onClickCancel(candidateId: number, cancellation) {
     if (this.subscription.cancel) {
       this.subscription.cancel.unsubscribe();
     }
@@ -234,7 +234,7 @@ export class CandidateReportListComponent implements OnInit {
     this.subscription.cancel =
       this
         .admissionService
-        .cancelCandidate(candidateId)
+        .cancelCandidate(candidateId, {reason: cancellation})
         .subscribe(res => {
           if (res.status) {
             const index = this.rows.findIndex(row => +row.candidate_id === candidateId);

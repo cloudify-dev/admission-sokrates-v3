@@ -18,6 +18,7 @@ import { code } from '../../../../@core/data/code';
 import { DomSanitizer } from '@angular/platform-browser';
 import { NgbModal, NgbModalOptions, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import swal from 'sweetalert2';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'skr-information-final-payment',
@@ -40,6 +41,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     check: null,
     detail: null,
     relation: null,
+    check_steps: null,
   };
 
   loading = {
@@ -108,6 +110,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     private ref: ChangeDetectorRef,
     private toastr: NbToastrService,
     private modal: NgbModal,
+    private translate: TranslateService,
   ) {}
 
   ngOnInit(): void {
@@ -354,45 +357,63 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       this.subscription.detail.unsubscribe();
     }
 
+    if (this.subscription.check_steps) {
+      this.subscription.check_steps.unsubscribe();
+    }
+
     this.loading.detail = true;
-    this.subscription.detail = this.admissionService.candidateFinalPayment(this.candidateId).subscribe(
-      (res) => {
-        if (res.status) {
-          this.finalPayments = res.data.final_payments.sort();
-          this.status = res.data.status;
 
-          // validasi kalau ada final payment
-          if (res.data.last_final_payment) {
-            this.isWaiting =
-              res.data.last_final_payment.confirmed === null && res.data.last_final_payment.rejected === null;
-          } else {
-            // kalau ngga ada, isWaiting dibikin false
-            this.isWaiting = false;
-          }
+    this.subscription.check_steps = this.admissionService.checkSteps(this.candidateId, 'final_payment').subscribe(
+      (res1) => {
+        if (res1.status) {
+          this.subscription.detail = this.admissionService.candidateFinalPayment(this.candidateId).subscribe(
+            (res) => {
+              if (res.status) {
+                this.finalPayments = res.data.final_payments.sort();
+                this.status = res.data.status;
 
-          // valdiasi kalau final paymentnya sudah diacc (completed) atau masih nunggu diacc (waiting)
-          if (this.isCompleted || this.isWaiting) {
-            this.data = res.data.last_final_payment;
-            this.isDisabled = true;
-          } else {
-            // kalau ngga ada dua2nya dibuat null dulu existing data final paymentnya dan disablenya dibikin false
-            this.data = null;
-            this.isDisabled = false;
-          }
+                // validasi kalau ada final payment
+                if (res.data.last_final_payment) {
+                  this.isWaiting =
+                    res.data.last_final_payment.confirmed === null && res.data.last_final_payment.rejected === null;
+                } else {
+                  // kalau ngga ada, isWaiting dibikin false
+                  this.isWaiting = false;
+                }
 
-          this.patchValue();
+                // valdiasi kalau final paymentnya sudah diacc (completed) atau masih nunggu diacc (waiting)
+                if (this.isCompleted || this.isWaiting) {
+                  this.data = res.data.last_final_payment;
+                  this.isDisabled = true;
+                } else {
+                  // kalau ngga ada dua2nya dibuat null dulu existing data final paymentnya dan disablenya dibikin false
+                  this.data = null;
+                  this.isDisabled = false;
+                }
+
+                this.patchValue();
+              } else {
+                this.error = res.message;
+                this.toastr.danger(this.error, code.error.error);
+              }
+              this.loading.detail = false;
+              this.ref.detectChanges();
+            },
+            (err) => {
+              this.error = code.error.internal_server_error;
+              this.toastr.danger(this.error, code.error.error);
+              this.loading.detail = false;
+              this.ref.detectChanges();
+            },
+          );
         } else {
-          this.error = res.message;
-          this.toastr.danger(this.error, code.error.error);
+          // tampilkan sweet alert error lalu ketika OK maka reload page
+          window.location.reload();
         }
-        this.loading.detail = false;
-        this.ref.detectChanges();
       },
       (err) => {
         this.error = code.error.internal_server_error;
         this.toastr.danger(this.error, code.error.error);
-        this.loading.detail = false;
-        this.ref.detectChanges();
       },
     );
   }
@@ -607,6 +628,39 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   onChangeFile(item): void {
     if (item) {
       const file = item.target.files[0];
+      const validFormats = ['image/jpeg', 'image/jpg', 'image/png', 'image/JPG', 'image/PNG', 'image/JPEG'];
+      const maxSize = 2 * 1024 * 1024; // 2MB
+
+      if (!validFormats.includes(file.type)) {
+        this.translate.get([
+          'main.invalid_file_format',
+          'main.only_allowed_png_jpg_jpeg',
+        ]).subscribe(translations => {
+          swal.fire({
+            icon: 'error',
+            title: translations['main.invalid_file_format'],
+            text: translations['main.only_allowed_png_jpg_jpeg'],
+          });
+        });
+        item.target.value = ''; // Bersihkan field input
+        return;
+      }
+
+      if (file.size > maxSize) {
+        this.translate.get([
+          'main.file_size_too_large',
+          'main.file_size_must_not_exceed_2mb',
+        ]).subscribe(translations => {
+          swal.fire({
+            icon: 'error',
+            title: translations['main.file_size_too_large'],
+            text: translations['main.file_size_must_not_exceed_2mb'],
+          });
+        });
+        item.target.value = ''; // Bersihkan field input
+        return;
+      }
+
       this.fileObject = file;
       const fileName = file.name.split('.');
       const type = fileName[fileName.length - 1];

@@ -646,7 +646,8 @@
     "discount": {
       "discount": "Discount",
       "master_discount": "Master Discount",
-      "mapping_discount": "Mapping Discount"
+      "mapping_discount": "Mapping Discount",
+      "discount_approval": "Discount Approval"
     },
     "admission": {
       "agreement": "Agreement",
@@ -860,7 +861,12 @@
     "understand": "I Understand",
     "agree": "I Agree",
     "no_action": "No Action",
-    "abort": "Abort"
+    "abort": "Abort",
+    "invalid_file_format": "Invalid File Format",
+    "only_allowed_png_jpg_jpeg": "Only allowed png, jpg, jpeg",
+    "file_size_too_large": "File Size Too Large",
+    "file_size_must_not_exceed_2mb": "File Size Must Not Exceed 2MB",
+    "done": "Done"
   },
   "other": {
     "menu_progress_report": {
@@ -2913,7 +2919,9 @@
             "uploaded_by": "Uploaded By",
             "files": "Files",
             "candidate_files": "Candidate Files",
-            "candidate_has_no_file": "Candidate has no files!"
+            "candidate_has_no_file": "Candidate has no files!",
+            "total_fee": "Total Fee",
+            "total_fee_before_discount": "Total Fee Before Discount"
           },
           "registration" : {
             "registration" : "Registration",
@@ -2988,7 +2996,8 @@
             "remaining": "Remaining",
             "due_date": "Due Date",
             "total_remaining": "Total Remaining",
-            "allow_generate_nis": "Allow Generate NIS"
+            "allow_generate_nis": "Allow Generate NIS",
+            "allow_generate_nis_confirmation": "Are you sure to allow this candidate to be generated NIS?"
           },
           "completed" : {
             "completed" : "Completed",
@@ -3005,6 +3014,15 @@
             "restore_admission_process" : "Restore Admission Process for ",
             "show_all_candidate_list": "Show all candidates who have canceled the registration",
             "restore_student": "Restore Student"
+          },
+          "discount_approval": {
+            "detail": "Detail",
+            "detail_discount": "Discount Detail",
+            "reject": "Reject",
+            "approve": "Approve",
+            "approved": "APPROVED",
+            "rejected": "REJECTED",
+            "unapproved": "UNAPPROVED"
           }
         },
         "add": {
@@ -3281,7 +3299,8 @@
         "score": "Score",
         "result": "Result",
         "no_candidate_found": "No Candidate Found",
-        "red_message_tooltip": "This color means data not saved yet"
+        "red_message_tooltip": "This color means data not saved yet",
+        "comment": "Give comment"
       },
       "admission_fee_transaction": {
         "fee_name": "Fee Name",
@@ -3304,6 +3323,7 @@
         "academic_year_validation": "Please Select Academic Year"
       },
       "master_discount": {
+        "school_location": "School Location",
         "discount_name": "Discount Name",
         "discount_type": "Discount Type",
         "discount_value": "Discount Value",
@@ -3318,12 +3338,25 @@
         },
         "add": {
           "add": "Add Master Discount",
+          "edit": "Edit Master Discount",
           "discount_name_required": "Discount Name is Required",
           "discount_type_required": "Discount Type is Required",
           "discount_value_required": "Discount Value is Required",
           "discount_value_max": "Discount Value Maximum Value is 100%",
           "discount_value_pattern": "Discount Value must be number(s)"
         }
+      },
+      "mapping_discount": {
+        "select_discount": "Select Discount",
+        "amount_after_discount": "Amount After Discount",
+        "amount_before_discount": "Amount Before Discount",
+        "add_discount": "Add Discount",
+        "edit_discount": "Edit Discount",
+        "discount": "Discount",
+        "confirm_save_discount_text": "Are you sure you want to save these discounts for the candidate?"
+      },
+      "discount_approval": {
+        "academic_year_school_location_validation": "Please Select Academic Year and School Level"
       }
     },
     "introduce_sokrates_next": {
