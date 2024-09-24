@@ -19,7 +19,8 @@ import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {code} from '../../../../../@core/data/code';
 import {
   PERMISSION_ADMISSION_CANDIDATE_EXPORT,
-  PERMISSION_ADMISSION_CANDIDATE_GENERATE_NIS} from '../../../../../@core/data/permissions';
+  PERMISSION_ADMISSION_CANDIDATE_GENERATE_NIS,
+  PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW} from '../../../../../@core/data/permissions';
 
 @Component({
   selector: 'skr-final-payment',
@@ -56,6 +57,7 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
   permissions = {
     export: PERMISSION_ADMISSION_CANDIDATE_EXPORT,
     allow_generate_nis: PERMISSION_ADMISSION_CANDIDATE_GENERATE_NIS,
+    view_fee_transaction: PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW,
   };
 
   loading = {
