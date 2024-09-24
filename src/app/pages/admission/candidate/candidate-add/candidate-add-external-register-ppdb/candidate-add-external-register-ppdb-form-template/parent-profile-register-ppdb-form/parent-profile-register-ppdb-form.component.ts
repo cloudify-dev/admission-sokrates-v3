@@ -39,6 +39,9 @@ export class ParentProfileRegisterPpdbFormComponent implements OnInit {
   @Output()
   parentProfile = new EventEmitter();
 
+  @Output()
+  primaryData = new EventEmitter();
+
   error = null;
   cache: Array<boolean>;
 
@@ -93,6 +96,9 @@ export class ParentProfileRegisterPpdbFormComponent implements OnInit {
         salary_range: new FormControl(null),
         gender: new FormControl('M'),
         parent_type: new FormControl('Father'),
+        nationality_name: new FormControl(null),
+        village_name: new FormControl(null),
+        subdistrict_name: new FormControl(null),
       }),
       mother: this.fb.group({
         parent_name: new FormControl(null),
@@ -123,6 +129,9 @@ export class ParentProfileRegisterPpdbFormComponent implements OnInit {
         salary_range: new FormControl(null),
         gender: new FormControl('F'),
         parent_type: new FormControl('Mother'),
+        nationality_name: new FormControl(null),
+        village_name: new FormControl(null),
+        subdistrict_name: new FormControl(null),
       }),
       guardian: this.fb.group({
         parent_name: new FormControl(null),
@@ -153,6 +162,9 @@ export class ParentProfileRegisterPpdbFormComponent implements OnInit {
         salary_range: new FormControl(null),
         gender: new FormControl(null),
         parent_type: new FormControl('Guardian'),
+        nationality_name: new FormControl(null),
+        village_name: new FormControl(null),
+        subdistrict_name: new FormControl(null),
       }),
     });
   }
@@ -176,6 +188,10 @@ export class ParentProfileRegisterPpdbFormComponent implements OnInit {
   }
 
   onClickNext(data, step: any = null) {
+    const primary = this.primaryContact.toLowerCase();
+    if (step === primary) {
+      this.primaryData.emit(data);
+    }
     if (step === 'father') {
       this.parentProfileForm.get('father').patchValue(data);
     } else if (step === 'mother') {
