@@ -41,6 +41,11 @@ export class StudentProfileFormComponent implements OnInit {
   @Output()
   onPrev = new EventEmitter();
 
+  @Input()
+  primary: any = null;
+
+  @Input()
+  parentData: any = null;
   localStorageName = 'client.admission_candidate_profile';
 
   livingWiths = [
@@ -368,10 +373,23 @@ export class StudentProfileFormComponent implements OnInit {
     this.onGetStudent().at(index).get('nationality_id').setValue(item ? +item.nationality_id : null);
   }
 
-  checkSameAddress(checked: boolean) {
+  checkSameAddress(checked: boolean, index) {
     this.sameAddress = checked;
-  }
 
+    if (this.sameAddress) {
+      this.onGetStudent().at(index).get('neighbourhood_number').setValue(this.parentData.neighbourhood_number ? this.parentData.neighbourhood_number : null);
+      this.onGetStudent().at(index).get('urban_village').setValue(this.parentData.village_name ? this.parentData.village_name : null);
+      this.onGetStudent().at(index).get('sub_district').setValue(this.parentData.subdistrict_name ? this.parentData.subdistrict_name : null);
+      this.onGetStudent().at(index).get('address').setValue(this.parentData.address ? this.parentData.address : null);
+      this.onGetStudent().at(index).get('postal_code').setValue(this.parentData.postal_code ? this.parentData.postal_code : null);
+    } else {
+      this.onGetStudent().at(index).get('neighbourhood_number').setValue(null);
+      this.onGetStudent().at(index).get('urban_village').setValue(null);
+      this.onGetStudent().at(index).get('sub_district').setValue(null);
+      this.onGetStudent().at(index).get('address').setValue(null);
+      this.onGetStudent().at(index).get('postal_code').setValue(null);
+    }
+  }
   onCheckDateChange(index, tag, item): void {
     if (tag === 'date-of-birth') {
       this.onGetStudent().at(index).get('date_of_birth').markAsTouched();

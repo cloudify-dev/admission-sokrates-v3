@@ -33,7 +33,9 @@ export class CandidateAddExternalComponent implements OnInit {
   error: null;
   option;
   totalChildren = null;
+  parentData = null;
   modalRef;
+  primaryData = null;
 
   constructor(
     private ref: ChangeDetectorRef,
@@ -94,6 +96,9 @@ export class CandidateAddExternalComponent implements OnInit {
           salary_range: new FormControl(null),
           gender: new FormControl('Male'),
           parent_type: new FormControl('Father'),
+          nationality_name: new FormControl(null),
+          village_name: new FormControl(null),
+          subdistrict_name: new FormControl(null),
         }),
         mother: this.fb.group({
           parent_name: new FormControl(null),
@@ -124,6 +129,9 @@ export class CandidateAddExternalComponent implements OnInit {
           salary_range: new FormControl(null),
           gender: new FormControl('Female'),
           parent_type: new FormControl('Mother'),
+          nationality_name: new FormControl(null),
+          village_name: new FormControl(null),
+          subdistrict_name: new FormControl(null),
         }),
         guardian: this.fb.group({
           parent_name: new FormControl(null),
@@ -154,6 +162,9 @@ export class CandidateAddExternalComponent implements OnInit {
           job_title: new FormControl(null),
           salary_range: new FormControl(null),
           parent_type: new FormControl('Guardian'),
+          nationality_name: new FormControl(null),
+          village_name: new FormControl(null),
+          subdistrict_name: new FormControl(null),
         }),
       }),
       student_profile: this.fb.group({
@@ -173,7 +184,10 @@ export class CandidateAddExternalComponent implements OnInit {
     this.totalChildren = data.total_children;
     this.ref.detectChanges();
   }
-
+  setPrimaryData(data): void {
+    this.primaryData = data;
+    this.ref.detectChanges();
+  }
   initModal() {
     this.translate.get('other.menu_admission.candidate.add.external').subscribe((text) => {
       Swal.fire({
