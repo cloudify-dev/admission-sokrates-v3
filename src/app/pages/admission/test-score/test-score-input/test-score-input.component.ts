@@ -1,12 +1,12 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
-import { FormArray, FormControl, FormGroup } from '@angular/forms';
-import { AdmissionService } from '../../../../@core/api/admission.service';
-import { NbToastrService } from '@nebular/theme';
-import { ActivatedRoute, Router } from '@angular/router';
-import { code } from '../../../../@core/data/code';
-import { TranslateService } from '@ngx-translate/core';
-import { ProgressBarModule } from 'angular-progress-bar';
-import { AuthService } from '../../../../@core/api/auth.service';
+import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef} from '@angular/core';
+import {FormArray, FormControl, FormGroup} from '@angular/forms';
+import {AdmissionService} from '../../../../@core/api/admission.service';
+import {NbToastrService} from '@nebular/theme';
+import {ActivatedRoute, Router} from '@angular/router';
+import {code} from '../../../../@core/data/code';
+import {TranslateService} from '@ngx-translate/core';
+import {ProgressBarModule} from 'angular-progress-bar';
+import {AuthService} from '../../../../@core/api/auth.service';
 
 @Component({
   selector: 'skr-test-score-input',
@@ -32,8 +32,8 @@ export class TestScoreInputComponent implements OnInit {
 
   form: FormGroup;
   status = [
-    { label: 'PASS', value: true },
-    { label: 'NOT PASS', value: false },
+    {label: 'PASS', value: true},
+    {label: 'NOT PASS', value: false},
   ];
   data = [
     {
@@ -72,7 +72,8 @@ export class TestScoreInputComponent implements OnInit {
     private route: ActivatedRoute,
     private translate: TranslateService,
     private progressBar: ProgressBarModule,
-  ) {}
+  ) {
+  }
 
   ngOnInit(): void {
     this.initForm();
@@ -112,6 +113,11 @@ export class TestScoreInputComponent implements OnInit {
 
   onChangeScore(item: any, candidateIndex: number, scoreIndex: number): void {
     this.rows[candidateIndex].scores[scoreIndex].test_score = item;
+  }
+
+  onChangeComment(item: any, candidateIndex: number): void {
+    this.rows[candidateIndex].notes = item ? item.target.value : null;
+    return;
   }
 
   onChangeResult(item: any, candidateIndex: number): void {

@@ -753,8 +753,8 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   initTotalStudent(): void {
-    const remainingIndex = +this.formRegister.get('total_child').value - this.onGetStudent().length;
-
+    this.onRemoveAllStudent();
+    const remainingIndex = +this.formRegister.get('total_child').value;
     if (+this.formRegister.get('total_child').value !== null) {
       if (remainingIndex > 0) {
         for (let idx = 0; idx < +remainingIndex; idx++) {

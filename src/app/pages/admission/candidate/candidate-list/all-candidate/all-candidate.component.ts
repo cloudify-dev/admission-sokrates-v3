@@ -340,7 +340,7 @@ export class AllCandidateComponent implements OnInit, OnChanges {
     });
   }
 
-  onClickCancel(candidateId: number) {
+  onClickCancel(candidateId: number, cancellation: Event) {
     if (this.subscription.cancel) {
       this.subscription.cancel.unsubscribe();
     }
@@ -349,7 +349,9 @@ export class AllCandidateComponent implements OnInit, OnChanges {
     this.subscription.cancel =
       this
         .admissionService
-        .cancelCandidate(candidateId)
+        .cancelCandidate(candidateId,  {
+          reason: cancellation,
+        })
         .subscribe(res => {
           if (res.status) {
             const index = this.rows.findIndex(row => +row.candidate_id === candidateId);

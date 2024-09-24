@@ -1,7 +1,9 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
 import {
-  PERMISSION_ADMISSION_CANDIDATE_EXPORT,
-  PERMISSION_ADMISSION_CANDIDATE_VIEW,
+  PERMISSION_ADMISSION_DISCOUNT_MAPPING_ADD,
+  PERMISSION_ADMISSION_DISCOUNT_MAPPING_DELETE,
+  PERMISSION_ADMISSION_DISCOUNT_MAPPING_EDIT,
+  PERMISSION_ADMISSION_DISCOUNT_MAPPING_VIEW,
 } from '../../../../@core/data/permissions';
 import { FormControl, FormGroup } from '@angular/forms';
 import { AdmissionService } from '../../../../@core/api/admission.service';
@@ -16,6 +18,8 @@ import { SortDirection, SortType } from '@swimlane/ngx-datatable';
 import { FinanceService } from '../../../../@core/api/finance.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import swal from 'sweetalert2';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'skr-mapping-discount',
@@ -23,9 +27,10 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
   styleUrls: ['./mapping-discount.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MappingDiscountComponent implements OnInit {
+export class MappingDiscountComponent implements OnInit, OnDestroy {
   @ViewChild('tableCandidateList') table: any;
   @ViewChild('modalTableAddDiscount') modalTableAddDiscount: any;
+  @ViewChild('modalTableShowFeeRelation') modalTableShowFeeRelation: any;
 
   pageParam = new PageParam({
     sorts: [
@@ -42,14 +47,17 @@ export class MappingDiscountComponent implements OnInit {
   sortType = SortType;
 
   loading = {
-    candidateList: false,
-    discountList: false,
+    candidateList: 0,
+    discountList: [],
     submit: false,
+    relation: false,
+    save_discount: [],
   };
 
   subscriber = {
     discount_list: null,
     submit: null,
+    relation: null,
   };
 
   searchSubscription: Subscription;
@@ -61,22 +69,35 @@ export class MappingDiscountComponent implements OnInit {
   };
 
   permissions = {
-    view: PERMISSION_ADMISSION_CANDIDATE_VIEW,
-    export: PERMISSION_ADMISSION_CANDIDATE_EXPORT,
+    add: PERMISSION_ADMISSION_DISCOUNT_MAPPING_ADD,
+    edit: PERMISSION_ADMISSION_DISCOUNT_MAPPING_EDIT,
+    delete: PERMISSION_ADMISSION_DISCOUNT_MAPPING_DELETE,
+    view: PERMISSION_ADMISSION_DISCOUNT_MAPPING_VIEW,
   };
 
   paramForm: FormGroup;
   search: FormControl = new FormControl(null);
   rows: Array<any> = [];
-  cache = {};
+  cache = [];
   open = false;
   candidateId = null;
   modalRef;
 
+  feeRelations = [];
+  totalRemaining = 0;
+  isCompleted = false;
+  isTotallyPaid = false;
+
   discounts = [];
-  allDiscountChecked = false;
-  selectedDiscounts = [];
   editing = false;
+
+  discountCandidate = null;
+
+  summary = false;
+  activeFeeRelation = null;
+
+  tempDiscountOrder = [];
+  activeFeeIndex = null;
 
   constructor(
     private router: Router,
@@ -84,6 +105,7 @@ export class MappingDiscountComponent implements OnInit {
     public authService: AuthService,
     public admissionService: AdmissionService,
     public financeService: FinanceService,
+    private translate: TranslateService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private modal: NgbModal,
@@ -93,6 +115,10 @@ export class MappingDiscountComponent implements OnInit {
   ngOnInit(): void {
     this.initParamForm();
     this.filter();
+  }
+
+  ngOnDestroy() {
+    this.modal.dismissAll();
   }
 
   filter(): void {
@@ -199,7 +225,10 @@ export class MappingDiscountComponent implements OnInit {
     this.setPage(null, true);
   }
 
-  setPage(pageInfo: PageInfo = null, reset: boolean = false) {
+  setPage(pageInfo: PageInfo = null, reset: boolean = false, openDetail = false) {
+    if (!this.paramForm.controls['academic_year'].value) {
+      return;
+    }
 
     if (reset) {
       // reset Page
@@ -207,9 +236,14 @@ export class MappingDiscountComponent implements OnInit {
       this.rows = [];
       this.cache = [];
     }
-
     // current page number is determined by last call to setPage
+
     this.pageParam.fromPageInfo(pageInfo);
+
+    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
+    if (tempRows.some(value => !value) && this.loading.candidateList === 0) {
+      this.cache[this.pageParam.page_number] = false;
+    }
 
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
@@ -218,13 +252,11 @@ export class MappingDiscountComponent implements OnInit {
     this.cache[this.pageParam.page_number] = true;
 
     // counter of pages loading
-    this.loading.candidateList = true;
-    this.ref.detectChanges();
-
+    this.loading.candidateList++;
     this.getCandidateList()
       .subscribe(pagedData => {
         if (!pagedData) {
-          this.loading.candidateList = false;
+          this.loading.candidateList--;
           this.ref.detectChanges();
           return;
         }
@@ -248,14 +280,17 @@ export class MappingDiscountComponent implements OnInit {
         // Set rows to our new rows for display
         this.rows = rows;
 
-        this.loading.candidateList = false;
+        this.loading.candidateList--;
 
         // detect changes
         this.ref.detectChanges();
-      }, error => {
-        this.loading.candidateList = false;
 
-        // detect changes
+        if (openDetail) {
+          this.getCandidateFeeRelation(this.discountCandidate.row, true);
+        }
+      }, error => {
+        this.cache[this.pageParam.page_number] = false;
+        this.loading.candidateList--;        // detect changes
         this.ref.detectChanges();
       });
   }
@@ -272,50 +307,44 @@ export class MappingDiscountComponent implements OnInit {
     this.router.navigate([`./information/${row.candidate_id}/profile`], { relativeTo: this.route });
   }
 
-  onAddDiscount(row, edit = false) {
-    this.loading.discountList = true;
+  onAddDiscount(feeIndex, feeRelation, edit = false, feeSelectedDiscount = null) {
+    this.loading.discountList[feeIndex] = true;
+    this.tempDiscountOrder = [];
+
+    this.activeFeeRelation = feeRelation;
+    this.activeFeeRelation.after_discount = feeRelation.before_discount;
 
     this.editing = edit;
+    this.activeFeeIndex = feeIndex;
 
-    this.candidateId = row.candidate_id;
-    // this.discounts = [
-    //   {
-    //     discount_id: 1,
-    //     discount_name: 'nama1',
-    //     discount_type: 'true',
-    //     discount_value: 10,
-    //   },
-    //   {
-    //     discount_id: 2,
-    //     discount_name: 'nama2',
-    //     discount_type: 'true',
-    //     discount_value: 13,
-    //   },
-    // ];
+    this.candidateId = this.discountCandidate.row.candidate_id;
     this.subscriber.discount_list = this.financeService.admissionDiscountSelectList(
       {
-        school_location_id: row.enroll_school_location_id,
+        school_location_id: this.discountCandidate.row.enroll_school_location_id,
       },
     ).subscribe(response => {
       if (response.status) {
         this.discounts = response.data;
         if (edit === true) {
-          this.discounts.forEach((i) => {
-            const index = row.discount_id.findIndex((j) => +i.discount_id === +j);
-            i.checked = index !== -1 ? true : false;
+          feeSelectedDiscount.forEach((i) => {
+            const index = this.discounts.findIndex((j) => +i.discount_id === +j.discount_id);
+            this.discounts[index].checked = index !== -1;
+            if (this.discounts[index].checked === true) {
+              this.discounts[index].order = this.tempDiscountOrder.length;
+              this.tempDiscountOrder.push(this.discounts[index]);
+            }
           });
-          this.selectedDiscounts = this.discounts.filter(i => i.checked === true);
-          this.allDiscountChecked = this.discounts.length === this.discounts.filter(i => i.checked === true).length;
+          this.calculateDiscount();
         }
+
         this.modalRef = this.modal.open(this.modalTableAddDiscount, {
           ariaLabelledBy: 'modal-basic-title',
-          keyboard: false,
-          backdrop: 'static',
           size: 'lg',
+          centered: true,
         });
         this.ref.detectChanges();
       }
-      this.loading.discountList = false;
+      this.loading.discountList[feeIndex] = false;
       this.ref.detectChanges();
     }, error => {
       this.error.list = error.message;
@@ -324,50 +353,130 @@ export class MappingDiscountComponent implements OnInit {
     });
   }
 
-  onCheckAllDiscount(item): void {
-    this.discounts.forEach(i => i.checked = item);
-    this.selectedDiscounts = this.discounts.filter(i => i.checked === true);
-    this.allDiscountChecked = this.discounts.length === this.discounts.filter(i => i.checked === true).length;
-  }
-
   onCheckDiscount(item, index: number): void {
     this.discounts[index].checked = item;
-    this.selectedDiscounts = this.discounts.filter(i => i.checked === true);
-    this.allDiscountChecked = this.discounts.length === this.discounts.filter(i => i.checked === true).length;
+    if (item === true) {
+      this.discounts[index].order = this.tempDiscountOrder.length;
+      this.tempDiscountOrder.push(this.discounts[index]);
+    } else {
+      this.discounts[index].order = null;
+      const tempDiscountIndex = this.tempDiscountOrder.indexOf(this.discounts[index]);
+      this.tempDiscountOrder.splice(tempDiscountIndex, 1);
+    }
+
+    let counter = 0;
+    this.tempDiscountOrder.forEach((discount) => {
+      if (discount !== null) {
+        discount.order = counter++;
+      }
+    });
+
+    this.calculateDiscount();
   }
+
 
   close(): void {
     this.modal.dismissAll();
   }
 
-  addDiscount() {
-    this.loading.submit = true;
-    // console.log({
-    //   candidate_id: this.candidateId,
-    //   discounts: this.selectedDiscounts,
-    // });
-    this.subscriber.discount_list = this.admissionService.candidateDiscountCreate(
-      {
-        candidate_id: this.candidateId,
-        discounts: this.selectedDiscounts,
-      },
-    ).subscribe(response => {
-      if (response.status) {
-        this.candidateId = null;
-        this.selectedDiscounts = [];
-        this.allDiscountChecked = false;
-        this.toastr.success(code.success.data_saved, code.success.success);
-        this.close();
-        this.setPage(null, true);
-        this.ref.detectChanges();
+  calculateDiscount() {
+    this.activeFeeRelation.after_discount = this.activeFeeRelation.before_discount;
+
+    this.tempDiscountOrder.forEach(discount => {
+      if (discount.discount_type === false) {
+        this.activeFeeRelation.after_discount = this.activeFeeRelation.after_discount - discount.discount_value;
+      } else {
+        this.activeFeeRelation.after_discount = this.activeFeeRelation.after_discount * (1 - discount.discount_value / 100);
       }
-      this.loading.submit = false;
-      this.ref.detectChanges();
-    }, error => {
-      this.loading.submit = false;
-      this.error.list = error.message;
-      this.toastr.danger(error.message, code.error.error);
-      this.ref.detectChanges();
     });
+  }
+
+  onAddDiscountToFee(feeIndex) {
+    this.translate.get([
+      'other.menu_admission.mapping_discount.discount',
+      'other.menu_admission.mapping_discount.confirm_save_discount_text',
+    ]).subscribe(translations => {
+      swal.fire({
+        icon: 'warning',
+        title: translations['other.menu_admission.mapping_discount.discount'],
+        text: translations['other.menu_admission.mapping_discount.confirm_save_discount_text'],
+        showCancelButton: true,
+        confirmButtonText: 'Yes',
+        allowOutsideClick: false,
+      }).then(async (result) => {
+        if (result.isConfirmed) {
+          this.modalRef.close('modalTableAddDiscount');
+          this.loading.save_discount[feeIndex] = true;
+          this.subscriber.discount_list = this.admissionService.candidateFeeDiscountCreate(
+            {
+              candidate_id: this.candidateId,
+              fee_relation_id: this.feeRelations[feeIndex].fee_relation_id,
+              discounts: this.tempDiscountOrder,
+            },
+          ).subscribe(response => {
+            if (response.status) {
+              this.tempDiscountOrder = [];
+              this.toastr.success(code.success.data_saved, code.success.success);
+              this.close();
+              this.rows[this.discountCandidate.index] = undefined;
+              this.setPage(null, false, true);
+            }
+            this.loading.save_discount[feeIndex] = false;
+            this.ref.detectChanges();
+          }, error => {
+            this.loading.save_discount[feeIndex] = false;
+            this.error.list = error.message;
+            this.toastr.danger(error.message, code.error.error);
+            this.ref.detectChanges();
+          });
+        }
+      });
+    });
+  }
+
+  getCandidateFeeRelation(row, rowIndex, edit = false): void {
+    this.editing = edit;
+    if (this.subscriber.relation) {
+      this.subscriber.relation.unsubscribe();
+    }
+
+    this.candidateId = row.candidate_id;
+    this.discountCandidate = { row, index: rowIndex };
+    this.loading.relation = true;
+    this.subscriber.relation =
+      this
+        .admissionService
+        .candidateFeeRelation(this.candidateId, { discount: true })
+        .subscribe(res => {
+          if (res.status) {
+            this.feeRelations = res.data?.fees || [];
+            this.isCompleted = res.data?.is_completed || false;
+            this.totalRemaining = res.data?.total_remaining || 0;
+            this.feeRelations.forEach(item => {
+              item.payment = item.fee_amount - item.remaining;
+            });
+
+            if (res.data?.total_remaining < 1) {
+              this.isTotallyPaid = true;
+            }
+
+            this.modalRef = this.modal.open(this.modalTableShowFeeRelation, {
+              ariaLabelledBy: 'modal-basic-title',
+              keyboard: false,
+              backdrop: 'static',
+              fullscreen: true,
+              centered: true,
+              size: 'xl',
+            });
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.relation = false;
+          this.ref.detectChanges();
+        }, err => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.relation = false;
+          this.ref.detectChanges();
+        });
   }
 }
