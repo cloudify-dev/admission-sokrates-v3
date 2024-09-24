@@ -45,6 +45,14 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
 
   @Output()
   onPrev = new EventEmitter();
+  @Input()
+  primary: any = null;
+
+  @Input()
+  parentData: any = null;
+
+  village = null;
+  subdistrict = null;
 
   localStorageName = 'client.admission_candidate_profile';
 
@@ -225,7 +233,7 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
       regency_id: new FormControl(null),
       subdistrict_id: new FormControl(null),
       village_id: new FormControl(null),
-      urban_village: new FormControl(student ? student.urban_village : null),
+      urban_village: new FormControl(null),
       sub_district: new FormControl(student ? student.sub_district : null),
       postal_code: new FormControl(student ? student.postal_code : null),
 
@@ -320,8 +328,23 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
       .setValue(item ? +item.village_id : null);
   }
 
-  checkSameAddress(checked: boolean) {
+  checkSameAddress(checked: boolean, index) {
     this.sameAddress = checked;
+    if (this.sameAddress) {
+      this.village = this.parentData.village_id ? this.parentData.village_id : null;
+      this.subdistrict = this.parentData.subdistrict_id ? this.parentData.subdistrict_id : null;
+      this.onGetStudent().at(index).get('neighbourhood_number').setValue(this.parentData.neighbourhood_number ? this.parentData.neighbourhood_number : null);
+      this.onGetStudent().at(index).get('village_id').setValue(this.village);
+      this.onGetStudent().at(index).get('subdistrict_id').setValue(this.subdistrict);
+      this.onGetStudent().at(index).get('address').setValue(this.parentData.address ? this.parentData.address : null);
+      this.onGetStudent().at(index).get('postal_code').setValue(this.parentData.postal_code ? this.parentData.postal_code : null);
+    } else {
+      this.onGetStudent().at(index).get('neighbourhood_number').setValue(null);
+      // this.onGetStudent().at(index).get('village_id').setValue(null);
+      // this.onGetStudent().at(index).get('subdistrict_id').setValue(null);
+      this.onGetStudent().at(index).get('address').setValue(null);
+      this.onGetStudent().at(index).get('postal_code').setValue(null);
+    }
   }
 
   onCheckDateChange(index, tag, item): void {
