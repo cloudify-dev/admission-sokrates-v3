@@ -295,7 +295,6 @@
     <div class="modal-body">
       <div class="row">
         <div class="col-md-12">
-          <!-- Display row data -->
           <div class="form-group">
             <label class="label">{{ 'main.academic_year' | translate }}:</label>
             <p>{{ row.academic_year }}</p>
@@ -312,8 +311,14 @@
             <label class="label">{{ 'main.fee_amount' | translate }}:</label>
             <p>{{ row.fee_amount | currency:'IDR' }}</p>
           </div>
-          <!-- End of display row data -->
-
+          <div class="form-group">
+            <label class="label">{{ 'main.final_payment_amount' | translate }}</label>
+            <p>{{ row.final_payment_amount | currency:'IDR' }}</p>
+          </div>
+          <div class="form-group">
+            <label class="label">{{ 'main.remaining_amount' | translate }}</label>
+            <p>{{ (row.fee_amount - row.final_payment_amount) | currency:'IDR' }}</p>
+          </div>
           <div class="form-group">
             <label class="label">{{ 'other.menu_admission.admission_fee_transaction.installment_count' | translate }}</label>
             <input formControlName="installment_count" fullWidth nbInput placeholder="Installment Count" type="number" (change)="onInstallmentCountChange($event)" />
@@ -343,8 +348,8 @@
     <div class="modal-footer">
       <div class="row">
         <div class="col-md-12">
-          <button (click)="d('dismiss')" class="mr-3" nbButton status="warning">{{ 'main.cancel' | translate }}</button>
-          <button [disabled]="!formInstallment.valid" (click)="onSaveInstallment(); c('close')" nbButton status="success">{{ 'main.save' | translate }}</button>
+          <button [nbSpinner]="loading.installment" [disabled]="loading.installment" (click)="d('dismiss')" class="mr-3" nbButton status="warning">{{ 'main.cancel' | translate }}</button>
+          <button [nbSpinner]="loading.installment" [disabled]="!formInstallment.valid || loading.installment" (click)="onSaveInstallment()" nbButton status="success">{{ 'main.save' | translate }}</button>
         </div>
       </div>
     </div>

@@ -836,7 +836,12 @@
     "academic_year": "Tahun Ajaran",
     "candidate_name": "Nama Calon Siswa",
     "fee_name": "Nama Biaya",
-    "fee_amount": "Jumlah Biaya"
+    "fee_amount": "Jumlah Biaya",
+    "total_nominal_cannot_exceed_remaining_amount": "Jumlah Nominal Tidak Boleh Lebih Dari Sisa Biaya",
+    "remaining_amount": "Sisa Biaya",
+    "final_payment_amount": "Jumlah Pembayaran",
+    "installment_created": "Angsuran berhasil dibuat",
+    "installment_count_cannot_exceed_10": "Jumlah Angsuran Tidak Boleh Lebih Dari 10"
   },
   "other": {
     "menu_progress_report": {

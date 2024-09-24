@@ -16,6 +16,7 @@ import {
   PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW,
 } from '../../../../@core/data/permissions';
 import Swal from 'sweetalert2';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'skr-admission-fee-transaction-list',
@@ -51,6 +52,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
     save: null,
     detail: null,
     search: null,
+    installment: null,
   };
 
   loading = {
@@ -58,6 +60,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
     table: 0,
     save: false,
     detail: false,
+    installment: false,
   };
 
   form: FormGroup;
@@ -81,6 +84,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
     private admissionService: AdmissionService,
     public auth: AuthService,
     private fb: FormBuilder,
+    private translate: TranslateService,
   ) {
 
     this.formInstallment = this.fb.group({
@@ -364,6 +368,16 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
 
   onInstallmentCountChange(event: any): void {
     const count = event.target.value;
+    if (count > 10) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: this.translate.instant('main.installment_count_cannot_exceed_10'),
+      });
+      this.formInstallment.get('installment_count').setValue(null);
+      return;
+    }
+
     this.installments = Array.from({ length: count }, (_, i) => i);
     const installmentArray = this.formInstallment.get('installments') as FormArray;
     installmentArray.clear();
@@ -380,6 +394,13 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
   onClickCreateInstallment(rowIndex: number): void {
     this.installments = [];
     this.row = this.rows[rowIndex];
+
+    this.formInstallment.patchValue({
+      installment_count: null,
+    });
+
+    const installmentArray = this.formInstallment.get('installments') as FormArray;
+    installmentArray.clear();
 
     this.modalRef = this.modal.open(this.modalCreateInstallment, {
       centered: true,
@@ -412,16 +433,59 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
       return sum + nominalValue;
     }, 0);
 
-    if (control && this.row && totalNominal > parseInt(this.row.fee_amount, 10)) {
+    const remainingAmount = parseInt(this.row.fee_amount, 10) - parseInt(this.row.final_payment_amount, 10);
+
+    if (control && this.row && totalNominal > remainingAmount) {
       Swal.fire({
         icon: 'error',
         title: 'Error',
-        text: 'Total nominal tidak boleh lebih dari fee amount!',
+        text: this.translate.instant('main.total_nominal_cannot_exceed_remaining_amount'),
       });
       control.setValue(null);
 
       this.ref.detectChanges();
     }
+  }
+
+  onSaveInstallment(): void {
+    if (this.subscription.installment) {
+      this.subscription.installment.unsubscribe();
+    }
+
+    const data = {
+      ...this.formInstallment.value,
+      ...this.row,
+    };
+
+    this.loading.installment = true;
+    this.subscription.installment = this.admissionService.createInstallment(data).subscribe(res => {
+      if (res.status) {
+        Swal.fire({
+          icon: 'success',
+          title: 'Success',
+          text: this.translate.instant('main.installment_created'),
+        }).then((result) => {
+          if (result.isConfirmed) {
+            this.modalRef.close();
+            this.setPage(null, true);
+
+            this.ref.detectChanges();
+          }
+        });
+      } else {
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: res.message,
+        });
+      }
+      this.loading.installment = false;
+      this.ref.detectChanges();
+    }, err => {
+      this.toastr.danger(code.error.internal_server_error, code.error.error);
+      this.loading.installment = false;
+      this.ref.detectChanges();
+    });
   }
 
 }
