@@ -17,13 +17,27 @@ export const environment = {
     // secure: false,
   },
   notification: {
-    onesignal : {
-      appId : '70ebfe15-dff0-4a21-b04c-782c8c4d05dc',
+    onesignal: {
+      appId: '70ebfe15-dff0-4a21-b04c-782c8c4d05dc',
       safari_web_id: 'web.onesignal.auto.0860f031-816f-4b4e-9724-08fcd0b320db',
     },
   },
   pdf: {
     url: 'export.sokrates.xyz:4430',
     secure: true,
+  },
+  webSocket: {
+    // url: 'bitwarden.internal.sokrates.co.id:8081/lms',
+    // secure: true
+    url: 'p2rjmfud81.execute-api.ap-southeast-1.amazonaws.com/dev',
+    secure: true,
+  },
+  system: {
+    url: 'system.api.sokrates.xyz',
+    secure: true,
+  },
+  client: {
+    url: 'CLIENT_API_URL',
+    secure: false,
   },
 };

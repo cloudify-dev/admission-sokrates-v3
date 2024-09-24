@@ -38,7 +38,7 @@
 
                 <nb-card-footer class="text-center text-muted">
                   <small
-                  >Powered by&nbsp;<b><a href="https://sokrates.id" target="_blank">Sokrates</a></b></small
+                    >Powered by&nbsp;<b><a href="https://sokrates.id" target="_blank">Sokrates</a></b></small
                   >
                   <br />
                   <small>
@@ -104,7 +104,7 @@
                         </nb-form-field>
                       </div>
                       <small *ngIf="pageHostname.message !== null" class="form-text text-danger" id="fqdnHelp"
-                      >FQDN not found!</small
+                        >FQDN not found!</small
                       >
                     </div>
                   </form>
@@ -135,7 +135,7 @@
 
                           <ng-container *ngIf="this.formLogin.get('username').untouched">
                             <small class="form-text text-muted" id="usernameHelp"
-                            >We'll never share your email with anyone else.</small
+                              >We'll never share your email with anyone else.</small
                             >
                           </ng-container>
 
@@ -246,7 +246,7 @@
 
                           <ng-container *ngIf="this.formLogin.get('captcha').untouched">
                             <small class="form-text text-muted" id="captchaHelp"
-                            >Please type the CAPTCHA what you see above.</small
+                              >Please type the CAPTCHA what you see above.</small
                             >
                           </ng-container>
 
@@ -612,7 +612,7 @@
 
                   <nb-card-footer class="text-center text-muted">
                     <small
-                    >Powered by&nbsp;<b><a href="https://sokrates.id" target="_blank">Sokrates</a></b></small
+                      >Powered by&nbsp;<b><a href="https://sokrates.id" target="_blank">Sokrates</a></b></small
                     >
                     <br />
                     <small>
@@ -672,7 +672,7 @@
                 <div class="text-uppercase">
                   <h6>Informasi Registrasi Kandidat {{ studentIdx + 1 }}</h6>
                   <h7 class=""
-                  ><i>Candidate Registration Information {{ studentIdx + 1 }}</i></h7
+                    ><i>Candidate Registration Information {{ studentIdx + 1 }}</i></h7
                   >
                 </div>
               </div>
@@ -737,6 +737,7 @@
                     [items]="yearLevelsFiltered[studentIdx]"
                     bindLabel="description"
                     bindValue="year_level_id"
+                    formControlName="enroll_year_level_id"
                     placeholder="Pilih Tingkat Kelas"
                     [disabled]="!yearLevelsFiltered[studentIdx] || yearLevelsFiltered[studentIdx].length === 0"
                     (change)="onYearLevelChange(studentIdx, $event)"
@@ -749,12 +750,12 @@
 
                 <ng-container
                   *ngIf="
-                    onGetStudent().at(studentIdx).get('enroll_school_level_id').touched &&
-                    onGetStudent().at(studentIdx).get('enroll_school_level_id').invalid
+                    onGetStudent().at(studentIdx).get('enroll_year_level_id').touched &&
+                    onGetStudent().at(studentIdx).get('enroll_year_level_id').invalid
                   "
                 >
                   <small
-                    *ngIf="onGetStudent().at(studentIdx).get('enroll_school_level_id').errors['required']"
+                    *ngIf="onGetStudent().at(studentIdx).get('enroll_year_level_id').errors['required']"
                     class="form-text text-danger"
                   >
                     {{ 'other.menu_admission.candidate.add.internal.required_destination_school' | translate }}
@@ -930,8 +931,10 @@
       <div class="modal-body">
         <div class="row my-5">
           <div class="col-md-12 form-group d-flex justify-content-center">
-            <ng-otp-input (onInputChange)="onOtpChange($event)"
-                          [config]="{length:6, isPasswordInput: true, disableAutoFocus: false}">
+            <ng-otp-input
+              (onInputChange)="onOtpChange($event)"
+              [config]="{ length: 6, isPasswordInput: true, disableAutoFocus: false }"
+            >
             </ng-otp-input>
           </div>
         </div>
@@ -939,11 +942,12 @@
     </ng-container>
 
     <div class="modal-footer">
-      <button [disabled]="!token || token.length !== 6 || loading.mfa"
-              type="submit"
-              class="btn btn-success button-sokrates">
-
-        <ng-container *ngIf="loading.mfa"><i class='fa fa-fw fa-spinner fa-spin'></i></ng-container>&nbsp;Login
+      <button
+        [disabled]="!token || token.length !== 6 || loading.mfa"
+        type="submit"
+        class="btn btn-success button-sokrates"
+      >
+        <ng-container *ngIf="loading.mfa"><i class="fa fa-fw fa-spinner fa-spin"></i></ng-container>&nbsp;Login
       </button>
       <!--    <button (click)="onVerifySecret()" class="btn button-sokrates btn-green" type="button">LOGIN</button>-->
     </div>
