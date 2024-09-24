@@ -19,6 +19,7 @@ import {code} from '../../../../../@core/data/code';
 import {
   PERMISSION_ADMISSION_CANDIDATE_EXPORT,
   PERMISSION_ADMISSION_GENERATE_NIS,
+  PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW,
 } from '../../../../../@core/data/permissions';
 import {saveAs} from 'file-saver';
 
@@ -56,6 +57,7 @@ export class CompletedComponent implements OnInit, OnChanges {
   permissions = {
     export: PERMISSION_ADMISSION_CANDIDATE_EXPORT,
     generate_nis: PERMISSION_ADMISSION_GENERATE_NIS,
+    view_fee_transaction: PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW,
   };
 
   completedStatus = [
