@@ -941,7 +941,8 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     this.loading.register = true;
     this.subscription.register = this.authService
-      .registerPpdbMonolith({
+    .registerPpdb({
+      // .registerPpdbMonolith({ komen dulu karena masih error })
         key: this.captcha.key,
         tenant_uuid: this.hostname.tenant_uuid,
         batch_participant_category: 'external',
