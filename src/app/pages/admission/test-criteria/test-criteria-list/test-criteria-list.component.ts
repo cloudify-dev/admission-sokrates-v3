@@ -109,6 +109,7 @@ export class TestCriteriaListComponent implements OnInit {
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
 
     if (reset) {
+      this.loading.list = 0;
       // reset Page
       pageInfo = this.pageParam.resetPage(this.table.pageSize);
       this.rows = [];

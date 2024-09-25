@@ -203,6 +203,7 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
     }
 
     if (reset) {
+      this.loading.finalPaymentList = 0;
       // reset Page
       pageInfo = this.pageParam.resetPage(this.table.pageSize);
       this.rows = [];

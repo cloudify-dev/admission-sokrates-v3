@@ -165,6 +165,7 @@ export class TestAttendanceListComponent implements OnInit {
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
 
     if (reset) {
+      this.loading.table = 0;
       pageInfo = this.pageParam.resetPage(this.table.pageSize);
       this.rows = [];
       this.cache = [];

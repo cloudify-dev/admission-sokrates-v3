@@ -177,6 +177,7 @@ export class RegistrationComponent implements OnInit, OnChanges {
     }
 
     if (reset) {
+      this.loading.registrationList = 0;
       // reset Page
       pageInfo = this.pageParam.resetPage(this.table.pageSize);
       this.rows = [];
