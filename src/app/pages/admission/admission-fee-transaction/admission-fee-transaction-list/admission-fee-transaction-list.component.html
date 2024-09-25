@@ -137,7 +137,7 @@
           >
             <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
               <div>
-                {{ value }}
+                {{ value }}<span *ngIf="row.installment_description"> ({{ row.installment_description }})</span>
               </div>
             </ng-template>
           </ngx-datatable-column>
