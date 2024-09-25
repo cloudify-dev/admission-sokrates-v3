@@ -385,6 +385,11 @@ export class AuthService {
     return this.http.get<any>(url);
   }
 
+  validateCaptcha(data: any): Observable<any> {
+    const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/validate-captcha`);
+    return this.http.post<any>(url, data);
+  }
+
   login(data: any): Observable<any> {
     const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/login-admission/customer/auth/login-direct`);
     return this.http.post<any>(url, data);
