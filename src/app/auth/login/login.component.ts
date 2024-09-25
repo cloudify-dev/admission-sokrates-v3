@@ -55,6 +55,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     school: false,
     batch: false,
     mfa: false,
+    validate_captcha: false,
   };
 
   page = {
@@ -96,6 +97,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     schools: null,
     batches: null,
     register: null,
+    validate_captcha: null,
   };
 
   isFlipped: boolean = false;
@@ -940,15 +942,70 @@ export class LoginComponent implements OnInit, OnDestroy {
       ...this.studentForm.value,
     };
 
+    this.loading.validate_captcha = true;
+    this.subscription.validate_captcha = this.authService
+      // .registerPpdb({
+      .validateCaptcha({
+        key: this.captcha.key,
+        tenant_uuid: this.hostname.tenant_uuid,
+        captcha: this.formRegister.get('captcha').value.toUpperCase(),
+      })
+      .subscribe(
+        async (res) => {
+          if (res.status === true) {
+            this.loading.validate_captcha = false;
+            this.ref.detectChanges();
+
+            // jalanin proses registrasinya
+            this.registrationProcess(value);
+          } else {
+            swal.fire({
+              title: code.error.error,
+              html: `<div>${res.message}</div>`,
+              icon: 'error',
+              confirmButtonColor: '#3085d6',
+              allowOutsideClick: false,
+              allowEscapeKey: false,
+            });
+
+            this.loading.validate_captcha = false;
+            this.ref.detectChanges();
+
+            this.formRegister.markAsUntouched();
+            this.captchaRefresh();
+          }
+        },
+        (err) => {
+          // tslint:disable-next-line:no-console
+          // console.log('err', err);
+
+          swal.fire({
+            title: code.error.error,
+            html: `<div>${code.error.internal_server_error}</div>`,
+            icon: 'error',
+            confirmButtonColor: '#3085d6',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+          });
+
+          this.loading.validate_captcha = false;
+          this.ref.detectChanges();
+
+          this.formRegister.markAsUntouched();
+          this.captchaRefresh();
+        },
+      );
+  }
+
+  registrationProcess(value: any): void {
     this.loading.register = true;
     this.subscription.register = this.authService
+      // .registerPpdb({
       .registerPpdbMonolith({
-        key: this.captcha.key,
         tenant_uuid: this.hostname.tenant_uuid,
         batch_participant_category: 'external',
         ...value,
         // registration_payment_is_first: this.isRegistrationPaymentFirstStep,
-        captcha: this.formRegister.get('captcha').value.toUpperCase(),
       })
       .subscribe(
         async (res) => {
@@ -1051,7 +1108,7 @@ export class LoginComponent implements OnInit, OnDestroy {
         },
         (err) => {
           // tslint:disable-next-line:no-console
-          console.log('err', err);
+          // console.log('err', err);
 
           swal.fire({
             title: code.error.error,
