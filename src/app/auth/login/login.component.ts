@@ -933,8 +933,8 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   onSubmitRegister(): void {
-    if (this.subscription.register) {
-      this.subscription.register.unsubscribe();
+    if (this.subscription.validate_captcha) {
+      this.subscription.validate_captcha.unsubscribe();
     }
 
     const value = {
@@ -998,6 +998,10 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   registrationProcess(value: any): void {
+    if (this.subscription.register) {
+      this.subscription.register.unsubscribe();
+    }
+
     this.loading.register = true;
     this.subscription.register = this.authService
       // .registerPpdb({
