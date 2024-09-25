@@ -203,7 +203,7 @@ export class MappingDiscountComponent implements OnInit {
     if (reset) {
       this.loading.candidateList = 0;
       // reset Page
-      pageInfo = this.pageParam.resetPage(this.table.pageSize);
+      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
       this.rows = [];
       this.cache = [];
     }

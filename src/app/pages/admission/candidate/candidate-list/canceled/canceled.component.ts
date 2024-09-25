@@ -191,7 +191,7 @@ export class CanceledComponent implements OnInit, OnChanges {
       this.loading.canceledList = 0;
 
       // reset Page
-      pageInfo = this.pageParam.resetPage(this.table.pageSize);
+      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
       this.rows = [];
       this.cache = [];
     }
