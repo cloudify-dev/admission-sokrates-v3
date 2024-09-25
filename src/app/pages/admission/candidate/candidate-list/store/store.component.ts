@@ -177,6 +177,7 @@ export class StoreComponent implements OnInit, OnChanges {
     }
 
     if (reset) {
+      this.loading.storeList = 0;
       // reset Page
       pageInfo = this.pageParam.resetPage(this.table.pageSize);
       this.rows = [];

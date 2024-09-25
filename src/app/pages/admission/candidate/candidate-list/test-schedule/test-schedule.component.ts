@@ -192,6 +192,7 @@ export class TestScheduleComponent implements OnInit, OnChanges {
     }
 
     if (reset) {
+      this.loading.testScheduleList = 0;
       // reset Page
       pageInfo = this.pageParam.resetPage(this.table.pageSize);
       this.rows = [];

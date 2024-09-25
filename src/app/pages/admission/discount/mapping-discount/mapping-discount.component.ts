@@ -227,6 +227,7 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false, openDetail = false) {
     if (reset) {
+      this.loading.candidateList = 0;
       // reset Page
       pageInfo = this.pageParam.resetPage(this.table.pageSize);
       this.rows = [];
