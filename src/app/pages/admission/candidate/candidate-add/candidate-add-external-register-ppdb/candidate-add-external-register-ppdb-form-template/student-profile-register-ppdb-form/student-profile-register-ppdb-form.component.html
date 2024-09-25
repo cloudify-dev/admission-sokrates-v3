@@ -774,7 +774,7 @@
             </div>
 
             <div class="form-group">
-              <nb-checkbox (checkedChange)="checkSameAddress($event)" [checked]="sameAddress">
+              <nb-checkbox (checkedChange)="checkSameAddress($event, studentIdx)" [checked]="sameAddress">
                 Set this address information same as parent address
                 <div class="font-weight-light font-italic">Tetapkan informasi alamat yang sama dengan orang tua</div>
               </nb-checkbox>
@@ -875,6 +875,7 @@
                   (subdistrictChanged)="onChangeSubdistrict($event, studentIdx)"
                   [isDisabled]="!onGetStudent().at(studentIdx).get('regency_id').value"
                   [regency_id]="onGetStudent().at(studentIdx).get('regency_id').value"
+                  [subdistrict_id]="subdistrict"
                 >
                 </skr-select-subdistrict>
               </div>
@@ -890,6 +891,7 @@
                   (villageChanged)="onChangeVillage($event, studentIdx)"
                   [isDisabled]="!onGetStudent().at(studentIdx).get('subdistrict_id').value"
                   [subdistrict_id]="onGetStudent().at(studentIdx).get('subdistrict_id').value"
+                  [village_id]="village"
                 >
                 </skr-select-village>
               </div>
