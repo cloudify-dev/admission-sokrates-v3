@@ -258,7 +258,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
     if (reset) {
       // reset Page
-      pageInfo = this.pageParam.resetPage(this.table.pageSize);
+      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
       this.rows = [];
       this.cache = [];
     }

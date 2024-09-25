@@ -237,7 +237,7 @@ export class AgreementListComponent implements OnInit {
     if (reset) {
       this.loading.page = 0;
       // reset Page
-      pageInfo = this.pageParam.resetPage(this.table.pageSize);
+      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
       this.rows = [];
       this.cache = [];
     }

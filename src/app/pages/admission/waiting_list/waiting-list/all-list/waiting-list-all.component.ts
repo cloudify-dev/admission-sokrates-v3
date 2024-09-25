@@ -246,7 +246,7 @@ export class AllCandidateWaitingListComponent implements OnInit, OnChanges {
     }
 
     if (reset) {
-      pageInfo = this.pageParam.resetPage(this.table.pageSize);
+      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
       this.rows = [];
       this.cache = [];
     }

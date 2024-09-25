@@ -392,7 +392,7 @@ export class AdmissionReportListComponent implements OnInit {
 
     if (reset) {
       // reset Page
-      pageInfo = this.pageParam.resetPage(this.table.pageSize);
+      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
       this.rows = [];
       this.cache = [];
     }
