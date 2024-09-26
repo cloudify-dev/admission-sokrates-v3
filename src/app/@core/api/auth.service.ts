@@ -49,6 +49,20 @@ export class AuthService {
   ) {
   }
 
+  async httpOptionWithTokenMonolith(param = null) {
+    const token = await this.localStorageService.getItem(ConfigService.localStorage.token_monolith)
+      .toPromise();
+
+    return {
+      headers: new HttpHeaders({
+        // 'Content-Type':  'application/json',
+        'Authorization': 'Bearer ' + token,
+        // 'session': this.getSessionId() || '1'
+      }),
+      params: param,
+    };
+  }
+
   setToken(token: { token, expires_in }, real: boolean = false): Observable<string> {
     if (real) {
       return this.localStorageService.setItem(ConfigService.localStorage.token, token.token)
@@ -57,10 +71,15 @@ export class AuthService {
           b => this.localStorageService.setItem(ConfigService.localStorage.token_expires_in, token.expires_in),
         );
     }
+
     return this.localStorageService.setItem(ConfigService.localStorage.token, token.token)
       .pipe(
         a => this.localStorageService.setItem(ConfigService.localStorage.token_expires_in, token.expires_in),
       );
+  }
+
+  setTokenMonolith(token: { access_token: string }): Observable<string> {
+    return this.localStorageService.setItem(ConfigService.localStorage.token_monolith, token.access_token);
   }
 
   getToken(real: boolean = false): Observable<string> {
@@ -68,6 +87,10 @@ export class AuthService {
       return this.localStorageService.getItem(ConfigService.localStorage.token_real);
     }
     return this.localStorageService.getItem(ConfigService.localStorage.token);
+  }
+
+  getTokenMonolith(): Observable<string> {
+    return this.localStorageService.getItem(ConfigService.localStorage.token_monolith);
   }
 
   getTokenExpiresIn(): Observable<string> {
@@ -88,7 +111,6 @@ export class AuthService {
   getLanguage(): Observable<string> {
     return this.localStorageService.getItem('lang');
   }
-
 
   setUser(user: any, real: boolean = false): Observable<UserModel> {
     if (real) {
@@ -439,7 +461,6 @@ export class AuthService {
   }
 
   loginSelect(data: any, real: boolean = false): Observable<any> {
-
     // set student_ids string jadi array
     if (typeof data.user?.student_ids === 'string') {
       data.user.student_ids = data.user?.student_ids.split(';').map(i => +i);
@@ -451,6 +472,7 @@ export class AuthService {
         // set auth data
         await this.setLanguage(data.setting?.lang ? data.setting.lang : 'id', real);
         await this.setToken(data.token, real).toPromise();
+        await this.setTokenMonolith(data.token).toPromise();
         await this.setUser(data.user, real).toPromise();
         await this.setRoles(data.roles, real);
         await this.setProducts(data.products);

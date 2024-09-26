@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { NbThemeService } from '@nebular/theme';
+import { HttpHeaders } from '@angular/common/http';
+import { AuthService } from '../api/auth.service';
 
 @Injectable({
   providedIn: 'root',
@@ -8,8 +10,9 @@ import { NbThemeService } from '@nebular/theme';
 export class ConfigService {
   public static localStorage = {
     token: 'auth.token',
-    token_expires_in: 'auth.token_expires_in',
     token_real: 'auth.token_real',
+    token_monolith: 'auth.token_monolith',
+    token_expires_in: 'auth.token_expires_in',
   };
 
   config;
@@ -26,7 +29,9 @@ export class ConfigService {
     '120308',
   ];
 
-  constructor(private themeService: NbThemeService) {
+  constructor(
+    private themeService: NbThemeService,
+  ) {
     this.initConfig();
   }
 
