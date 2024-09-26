@@ -53,6 +53,9 @@ export class AuthService {
     const token = await this.localStorageService.getItem(ConfigService.localStorage.token_monolith)
       .toPromise();
 
+    // tslint:disable-next-line:no-console
+    console.log('token', token);
+
     return {
       headers: new HttpHeaders({
         // 'Content-Type':  'application/json',
