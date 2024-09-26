@@ -73,6 +73,8 @@ export class BatchListComponent implements OnInit {
   participants: Array<any>;
   batchDetail: any;
 
+  datatableHide = false;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -366,6 +368,7 @@ export class BatchListComponent implements OnInit {
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
     if (reset) {
+      this.datatableHide = true;
       this.loading.page = 0;
       // reset Page
       pageInfo = this.pageParam.resetPage(this.table?.pageSize);
@@ -419,10 +422,13 @@ export class BatchListComponent implements OnInit {
 
         this.loading.page--;
 
+        this.datatableHide = false;
         // detect changes
         this.ref.detectChanges();
       },
       (error) => {
+        this.datatableHide = false;
+
         this.cache[this.pageParam.page_number] = false;
         this.loading.page--;
         // detect changes

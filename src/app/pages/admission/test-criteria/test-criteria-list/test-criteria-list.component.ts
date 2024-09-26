@@ -56,6 +56,8 @@ export class TestCriteriaListComponent implements OnInit {
   paramForm: FormGroup;
   initialize = false;
 
+  datatableHide = false;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -109,6 +111,7 @@ export class TestCriteriaListComponent implements OnInit {
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
 
     if (reset) {
+      this.datatableHide = true;
       this.loading.list = 0;
       // reset Page
       pageInfo = this.pageParam.resetPage(this.table?.pageSize);
@@ -167,9 +170,12 @@ export class TestCriteriaListComponent implements OnInit {
 
         this.loading.list--;
 
+        this.datatableHide = false;
+
         // detect changes
         this.ref.detectChanges();
       }, error => {
+        this.datatableHide = false;
         this.cache[this.pageParam.page_number] = false;
         this.loading.list--;
         // detect changes

@@ -57,7 +57,7 @@
       </div>
     </div>
     <ng-container *ngIf="paramForm.controls['academic_year'].value">
-      <ng-container>
+      <ng-container *ngIf="!datatableHide">
         <ngx-datatable
           #tableCandidateList
           class="mt-3 material expandable"

@@ -112,6 +112,8 @@ export class AllCandidateComponent implements OnInit, OnChanges {
   staffId = null;
   modalRef;
 
+  datatableHide = false;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -230,6 +232,7 @@ export class AllCandidateComponent implements OnInit, OnChanges {
     }
 
     if (reset) {
+      this.datatableHide = true;
       this.loading.allCandidateList = 0;
 
       pageInfo = this.pageParam.resetPage(this.table?.pageSize);
@@ -285,9 +288,12 @@ export class AllCandidateComponent implements OnInit, OnChanges {
 
         this.loading.allCandidateList--;
 
+        this.datatableHide = false;
+
         // detect changes
         this.ref.detectChanges();
       }, error => {
+        this.datatableHide = false;
         this.cache[this.pageParam.page_number] = false;
         this.loading.allCandidateList--;
         // detect changes

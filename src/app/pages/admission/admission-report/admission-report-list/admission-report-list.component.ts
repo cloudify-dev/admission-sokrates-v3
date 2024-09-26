@@ -106,6 +106,8 @@ export class AdmissionReportListComponent implements OnInit {
   modal: NbDialogRef<any>;
   search: FormControl = new FormControl(null);
 
+  datatableHide = false;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -391,6 +393,7 @@ export class AdmissionReportListComponent implements OnInit {
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
 
     if (reset) {
+      this.datatableHide = true;
       // reset Page
       pageInfo = this.pageParam.resetPage(this.table?.pageSize);
       this.rows = [];
@@ -445,9 +448,13 @@ export class AdmissionReportListComponent implements OnInit {
 
           this.loading.table--;
 
+          this.datatableHide = false;
+
           // detect changes
           this.ref.detectChanges();
         }, error => {
+          this.datatableHide = false;
+
           this.loading.table--;
           // detect changes
           this.ref.detectChanges();

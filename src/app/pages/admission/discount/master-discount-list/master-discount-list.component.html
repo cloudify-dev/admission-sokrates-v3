@@ -39,87 +39,88 @@
     <!--    </div>-->
 
     <br /><br />
-
-    <ngx-datatable
-      #tableMasterDiscountList
-      class="material expandable"
-      [rows]="rows"
-      [loadingIndicator]="loading.page > 0"
-      [headerHeight]="40"
-      [scrollbarV]="true"
-      [scrollbarH]="false"
-      [footerHeight]="40"
-      [rowHeight]="40"
-      [externalPaging]="true"
-      [externalSorting]="true"
-      [sortType]="sortType.multi"
-      [count]="pageParam.total_elements"
-      [offset]="pageParam.page_number"
-      (sort)="setPageSort($event)"
-      [sorts]="pageParam.sorts"
-      (page)="setPage($event)"
-      columnMode="force">
-      <ngx-datatable-column
-        name="{{ 'other.menu_admission.master_discount.discount_name' | translate }}"
-        prop="discount_name"
-        [flexGrow]="1"
-        sortable="false"
-        [width]="100"
-        canAutoResize="true"
-      >
-        <ng-template let-value="value" ngx-datatable-cell-template>
-          {{ value }}
-        </ng-template>
-      </ngx-datatable-column>
-      <ngx-datatable-column
-        name="{{ 'other.menu_admission.master_discount.discount_type' | translate }}"
-        prop="discount_type"
-        [flexGrow]="1"
-        sortable="true"
-        [width]="100"
-        canAutoResize="true"
-      >
-        <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-          <span>{{ (value === "true" ? 'other.menu_admission.master_discount.percentage' : 'other.menu_admission.master_discount.nominal')  | translate }}</span>
-        </ng-template>
-      </ngx-datatable-column>
-      <ngx-datatable-column
-        name="{{ 'other.menu_admission.master_discount.discount_value' | translate }}"
-        prop="discount_value"
-        [flexGrow]="1"
-        sortable="true"
-        [width]="100"
-        canAutoResize="true"
-      >
-        <ng-template let-value="value" ngx-datatable-cell-template>
-          <span>{{ value }}</span>
-        </ng-template>
-      </ngx-datatable-column>
-      <ngx-datatable-column
-        name="{{ 'main.action' | translate }}"
-        prop="discount_id"
-        [flexGrow]="1"
-        sortable="true"
-        [width]="100"
-        canAutoResize="true"
-      >
-        <ng-template let-value="value" ngx-datatable-cell-template>
-          <div>
-            <button nbButton
-                    status="warning"
-                    size="small"
-                    class="mr-2"
-                    *ngIf="auth.userPermission[permissions.edit]"
-                    [nbSpinner]="!!loading.edit[value]"
-                    (click)="edit(value)">
-              {{'main.edit' | translate}}</button>
-            <button nbButton
-                    status="danger"
-                    size="small"
-                    *ngIf="auth.userPermission[permissions.delete]"
-                    class="mr-2"
-                    [nbSpinner]="!!loading.delete[value]"
-                    [swal]="{
+    <ng-container *ngIf="!datatableHide">
+      <ngx-datatable
+        #tableMasterDiscountList
+        class="material expandable"
+        [rows]="rows"
+        [loadingIndicator]="loading.page > 0"
+        [headerHeight]="40"
+        [scrollbarV]="true"
+        [scrollbarH]="false"
+        [footerHeight]="40"
+        [rowHeight]="40"
+        [externalPaging]="true"
+        [externalSorting]="true"
+        [sortType]="sortType.multi"
+        [count]="pageParam.total_elements"
+        [offset]="pageParam.page_number"
+        (sort)="setPageSort($event)"
+        [sorts]="pageParam.sorts"
+        (page)="setPage($event)"
+        columnMode="force">
+        <ngx-datatable-column
+          name="{{ 'other.menu_admission.master_discount.discount_name' | translate }}"
+          prop="discount_name"
+          [flexGrow]="1"
+          sortable="false"
+          [width]="100"
+          canAutoResize="true"
+        >
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{ value }}
+          </ng-template>
+        </ngx-datatable-column>
+        <ngx-datatable-column
+          name="{{ 'other.menu_admission.master_discount.discount_type' | translate }}"
+          prop="discount_type"
+          [flexGrow]="1"
+          sortable="true"
+          [width]="100"
+          canAutoResize="true"
+        >
+          <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+            <span>{{ (value === "true" ? 'other.menu_admission.master_discount.percentage' : 'other.menu_admission.master_discount.nominal')  | translate }}</span>
+          </ng-template>
+        </ngx-datatable-column>
+        <ngx-datatable-column
+          name="{{ 'other.menu_admission.master_discount.discount_value' | translate }}"
+          prop="discount_value"
+          [flexGrow]="1"
+          sortable="true"
+          [width]="100"
+          canAutoResize="true"
+        >
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <span>{{ value }}</span>
+          </ng-template>
+        </ngx-datatable-column>
+        <ngx-datatable-column
+          name="{{ 'main.action' | translate }}"
+          prop="discount_id"
+          [flexGrow]="1"
+          sortable="true"
+          [width]="100"
+          canAutoResize="true"
+        >
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <div>
+              <button nbButton
+                      status="warning"
+                      size="small"
+                      class="mr-2"
+                      *ngIf="auth.userPermission[permissions.edit]"
+                      [nbSpinner]="!!loading.edit[value]"
+                      (click)="edit(value)">
+                {{ 'main.edit' | translate }}
+              </button>
+              <button nbButton
+                      status="danger"
+                      size="small"
+                      *ngIf="auth.userPermission[permissions.delete]"
+                      class="mr-2"
+                      [nbSpinner]="!!loading.delete[value]"
+                      [swal]="{
                             title: 'main.confirmation' | translate,
                             text: ('other.menu_admission.master_discount.list.confirmation_delete' | translate),
                             showCloseButton: true,
@@ -130,13 +131,14 @@
                             cancelButtonText: 'main.cancel' | translate,
                             confirmButtonText: 'main.yes' | translate
                           }"
-                    (confirm)="delete(value)">
-              {{'main.delete' | translate}}
-            </button>
-          </div>
-        </ng-template>
-      </ngx-datatable-column>
-    </ngx-datatable>
+                      (confirm)="delete(value)">
+                {{ 'main.delete' | translate }}
+              </button>
+            </div>
+          </ng-template>
+        </ngx-datatable-column>
+      </ngx-datatable>
+    </ng-container>
   </nb-card-body>
 </nb-card>
 
@@ -239,8 +241,10 @@
   <div class="modal-footer d-flex justify-content-between">
     <button (click)="closeModal()"
             nbButton
-            status="warning">{{ 'main.cancel' | translate }}</button>
+            status="warning">{{ 'main.cancel' | translate }}
+    </button>
     <button (click)="submit()" nbButton [disabled]="this.masterDiscountForm.invalid"
-            status="success">{{ 'main.submit' | translate }}</button>
+            status="success">{{ 'main.submit' | translate }}
+    </button>
   </div>
 </ng-template>

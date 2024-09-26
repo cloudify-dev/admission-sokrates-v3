@@ -93,6 +93,8 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
   candidateId: number;
   discountDetails;
 
+  datatableHide = false
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -203,6 +205,7 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
     }
 
     if (reset) {
+      this.datatableHide = true;
       this.loading.finalPaymentList = 0;
       // reset Page
       pageInfo = this.pageParam.resetPage(this.table?.pageSize);
@@ -252,9 +255,12 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
 
         this.loading.finalPaymentList--;
 
+        this.datatableHide = true;
+
         // detect changes
         this.ref.detectChanges();
       }, error => {
+        this.datatableHide = false;
         this.cache[this.pageParam.page_number] = false;
         this.loading.finalPaymentList--;
         // detect changes

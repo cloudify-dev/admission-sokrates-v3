@@ -38,7 +38,7 @@
     </nb-form-field>
   </div>
 </div>
-<div *ngIf="this.rows">
+<ng-container *ngIf="!datatableHide">
   <ngx-datatable
   #tableFinalPaymentList
   (page)="setPage($event)"
@@ -212,7 +212,7 @@
     </ng-template>
   </ngx-datatable-column>
 </ngx-datatable>
-</div>
+</ng-container>
 
 
 <skr-admission-candidate-export-excel

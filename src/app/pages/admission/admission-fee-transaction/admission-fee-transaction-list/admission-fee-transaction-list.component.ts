@@ -69,6 +69,8 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
   row = null;
   search: FormControl = new FormControl(null);
 
+  datatableHide = false;
+
   constructor(
     private modal: NgbModal,
     private toastr: NbToastrService,
@@ -240,6 +242,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
     if (reset) {
+      this.datatableHide = true;
       // reset Page
       pageInfo = this.pageParam.resetPage(this.table?.pageSize);
       this.rows = [];
@@ -292,9 +295,12 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
         this.rows = rows;
         this.loading.table--;
 
+        this.datatableHide = false;
+
         // detect changes
         this.ref.detectChanges();
       }, error => {
+        this.datatableHide = false;
         this.cache[this.pageParam.page_number] = false;
         this.loading.table--;
         // detect changes

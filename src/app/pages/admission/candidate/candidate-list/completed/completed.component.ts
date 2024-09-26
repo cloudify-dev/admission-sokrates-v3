@@ -99,6 +99,8 @@ export class CompletedComponent implements OnInit, OnChanges {
   error = null;
   candidateId: number;
 
+  datatableHide = false;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -205,6 +207,7 @@ export class CompletedComponent implements OnInit, OnChanges {
     }
 
     if (reset) {
+      this.datatableHide = true;
       this.loading.table = 0;
       // reset Page
       pageInfo = this.pageParam.resetPage(this.table?.pageSize);
@@ -264,9 +267,12 @@ export class CompletedComponent implements OnInit, OnChanges {
 
         this.loading.table--;
 
+        this.datatableHide = false;
+
         // detect changes
         this.ref.detectChanges();
       }, error => {
+        this.datatableHide = false;
         this.cache[this.pageParam.page_number] = false;
         this.loading.table--;
         // detect changes

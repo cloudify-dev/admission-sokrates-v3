@@ -78,6 +78,8 @@ export class MappingDiscountComponent implements OnInit {
   selectedDiscounts = [];
   editing = false;
 
+  datatableHide = false;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -201,6 +203,7 @@ export class MappingDiscountComponent implements OnInit {
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
     if (reset) {
+      this.datatableHide = true;
       this.loading.candidateList = 0;
       // reset Page
       pageInfo = this.pageParam.resetPage(this.table?.pageSize);
@@ -254,9 +257,12 @@ export class MappingDiscountComponent implements OnInit {
 
         this.loading.candidateList--;
 
+        this.datatableHide = false;
+
         // detect changes
         this.ref.detectChanges();
       }, error => {
+        this.datatableHide = false;
         this.cache[this.pageParam.page_number] = false;
         this.loading.candidateList--;
         // detect changes

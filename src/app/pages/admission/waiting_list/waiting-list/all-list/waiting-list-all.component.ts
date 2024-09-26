@@ -127,6 +127,8 @@ export class AllCandidateWaitingListComponent implements OnInit, OnChanges {
   staffId = null;
   modalRef;
 
+  datatableHide = false;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -246,6 +248,7 @@ export class AllCandidateWaitingListComponent implements OnInit, OnChanges {
     }
 
     if (reset) {
+      this.datatableHide = true;
       pageInfo = this.pageParam.resetPage(this.table?.pageSize);
       this.rows = [];
       this.cache = [];
@@ -298,9 +301,12 @@ export class AllCandidateWaitingListComponent implements OnInit, OnChanges {
 
         this.loading.allCandidateList--;
 
+        this.datatableHide = false;
+
         // detect changes
         this.ref.detectChanges();
       }, error => {
+        this.datatableHide = false;
         this.cache[this.pageParam.page_number] = false;
         this.loading.allCandidateList--;
         // detect changes

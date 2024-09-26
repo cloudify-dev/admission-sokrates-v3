@@ -83,6 +83,8 @@ export class MasterDiscountListComponent implements OnInit {
     },
   ];
 
+  datatableHide = false;
+
   constructor(
     public auth: AuthService,
     private modal: NgbModal,
@@ -167,6 +169,7 @@ export class MasterDiscountListComponent implements OnInit {
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
     if (reset) {
+      this.datatableHide = true;
       this.loading.page = 0;
       // reset Page
       pageInfo = this.pageParam.resetPage(this.table?.pageSize);
@@ -221,10 +224,14 @@ export class MasterDiscountListComponent implements OnInit {
 
         this.loading.page--;
 
+        this.datatableHide = false;
+
         // detect changes
         this.ref.detectChanges();
       },
       (error) => {
+        this.datatableHide = false;
+
         this.cache[this.pageParam.page_number] = false;
         this.loading.page--;
         // detect changes

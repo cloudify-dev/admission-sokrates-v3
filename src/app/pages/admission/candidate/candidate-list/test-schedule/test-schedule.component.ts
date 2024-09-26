@@ -81,6 +81,8 @@ export class TestScheduleComponent implements OnInit, OnChanges {
 
   candidateId = null;
 
+  datatableHide = false;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -191,6 +193,7 @@ export class TestScheduleComponent implements OnInit, OnChanges {
     }
 
     if (reset) {
+      this.datatableHide = true;
       this.loading.testScheduleList = 0;
       // reset Page
       pageInfo = this.pageParam.resetPage(this.table?.pageSize);
@@ -245,9 +248,12 @@ export class TestScheduleComponent implements OnInit, OnChanges {
 
         this.loading.testScheduleList--;
 
+        this.datatableHide = false;
+
         // detect changes
         this.ref.detectChanges();
       }, error => {
+        this.datatableHide = false;
         this.cache[this.pageParam.page_number] = false;
 
         this.loading.testScheduleList--;
