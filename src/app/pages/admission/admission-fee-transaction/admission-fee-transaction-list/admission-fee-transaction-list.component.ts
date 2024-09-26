@@ -14,6 +14,7 @@ import {
   PERMISSION_ADMISSION_FEE_TRANSACTION_EDIT,
   PERMISSION_ADMISSION_FEE_TRANSACTION_VIEW,
   PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW,
+  PERMISSION_ADMISSION_FEE_TRANSACTION_CREATE_INSTALLMENT,
 } from '../../../../@core/data/permissions';
 import Swal from 'sweetalert2';
 import { TranslateService } from '@ngx-translate/core';
@@ -44,6 +45,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
     delete: PERMISSION_ADMISSION_FEE_TRANSACTION_DELETE,
     edit: PERMISSION_ADMISSION_FEE_TRANSACTION_EDIT,
     numberView: PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW,
+    createInstallment: PERMISSION_ADMISSION_FEE_TRANSACTION_CREATE_INSTALLMENT,
   };
 
   subscription = {
