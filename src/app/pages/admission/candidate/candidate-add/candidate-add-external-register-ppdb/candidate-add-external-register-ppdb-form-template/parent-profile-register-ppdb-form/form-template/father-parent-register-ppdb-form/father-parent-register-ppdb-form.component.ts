@@ -109,6 +109,9 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
         salary_range: new FormControl(null),
         date_of_birth_label: new FormControl(null),
         passport_expiry_date_label: new FormControl(null),
+        nationality_name: new FormControl(null),
+        village_name: new FormControl(null),
+        subdistrict_name: new FormControl(null),
       });
     } else {
       this.fatherForm = new FormGroup({
@@ -140,6 +143,9 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
         salary_range: new FormControl(null),
         date_of_birth_label: new FormControl(null),
         passport_expiry_date_label: new FormControl(null),
+        nationality_name: new FormControl(null),
+        village_name: new FormControl(null),
+        subdistrict_name: new FormControl(null),
       });
     }
   }
@@ -174,6 +180,9 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
       salary_range: this.candidateProfile.parents.father.salary_range,
       gender: 'M',
       parent_type: 'Father',
+      nationality_name: this.candidateProfile.parents.father.nationality_name,
+      village_name: this.candidateProfile.parents.father.village_name,
+      subdistrict_name: this.candidateProfile.parents.father.subdistrict_name,
     });
   }
 
@@ -187,10 +196,12 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
 
   onChangeSubdistrict(item: any): void {
     this.fatherForm.controls['subdistrict_id'].setValue(item ? +item.subdistrict_id : null);
+    this.fatherForm.controls['subdistrict_name'].setValue(item ? item.subdistrict_name : null);
   }
 
   onChangeVillage(item: any): void {
     this.fatherForm.controls['village_id'].setValue(item ? +item.village_id : null);
+    this.fatherForm.controls['village_name'].setValue(item ? item.village_name : null);
   }
 
   onChangeNationality(item): void {

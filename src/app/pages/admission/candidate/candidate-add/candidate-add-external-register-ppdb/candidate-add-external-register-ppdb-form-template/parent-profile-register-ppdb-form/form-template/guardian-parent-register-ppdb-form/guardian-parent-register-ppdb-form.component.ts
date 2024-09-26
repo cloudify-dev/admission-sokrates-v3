@@ -121,6 +121,9 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit {
       date_of_birth_label: new FormControl(null),
       gender: new FormControl(null),
       passport_expiry_date_label: new FormControl(null),
+      nationality_name: new FormControl(null),
+      village_name: new FormControl(null),
+      subdistrict_name: new FormControl(null),
     });
   }
 
@@ -154,6 +157,9 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit {
       salary_range: this.candidateProfile.parents.guardian.salary_range,
       gender: this.candidateProfile.parents.guardian.gender === 'MALE' ? 'M' : 'F',
       parent_type: 'Guardian',
+      nationality_name: this.candidateProfile.parents.guardian.nationality_name,
+      village_name: this.candidateProfile.parents.guardian.village_name,
+      subdistrict_name: this.candidateProfile.parents.guardian.subdistrict_name,
     });
   }
 
@@ -167,10 +173,12 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit {
 
   onChangeSubdistrict(item: any): void {
     this.guardianForm.controls['subdistrict_id'].setValue(item ? +item.subdistrict_id : null);
+    this.guardianForm.controls['subdistrict_name'].setValue(item ? item.subdistrict_name : null);
   }
 
   onChangeVillage(item: any): void {
     this.guardianForm.controls['village_id'].setValue(item ? +item.village_id : null);
+    this.guardianForm.controls['village_name'].setValue(item ? item.village_name : null);
   }
 
   onChangeNationality(item): void {

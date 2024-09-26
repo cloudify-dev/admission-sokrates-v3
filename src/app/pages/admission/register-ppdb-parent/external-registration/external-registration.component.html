@@ -28,6 +28,7 @@
           <skr-parent-profile-form
             (onNext)="onClickNext($event, 'parent_profile')"
             (onTotalChildren)="onGetTotalChildren($event)"
+            (primaryData)="setPrimaryData($event)"
             [primaryContact]="primaryContactForm.controls['primary_contact'].value"
             [parentCandidateProfile]="parentCandidateProfile"
           >
@@ -62,6 +63,8 @@
           [registrationForm]="registrationForm"
           *ngIf="totalChildren !== null"
           [totalChildren]="totalChildren"
+          [parentData]="primaryData"
+          [primary]="this.primaryContactForm.get('primary_contact').value"
           [profile]="profile"
           [candidateProfile]="candidateProfile"
         >

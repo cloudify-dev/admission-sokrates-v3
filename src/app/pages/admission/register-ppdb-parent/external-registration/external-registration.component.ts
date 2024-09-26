@@ -33,6 +33,7 @@ export class ExternalRegistrationComponent implements OnInit {
   primaryContactForm: FormGroup;
 
   error: null;
+  primaryData = null;
   option: any;
   totalChildren = null;
   modalRef: any;
@@ -239,7 +240,10 @@ export class ExternalRegistrationComponent implements OnInit {
     this.totalChildren = data.total_children;
     this.ref.detectChanges();
   }
-
+  setPrimaryData(data): void {
+    this.primaryData = data;
+    this.ref.detectChanges();
+  }
   initModal() {
     this.translate.get('other.menu_admission.candidate.add.external').subscribe((text) => {
       Swal.fire({

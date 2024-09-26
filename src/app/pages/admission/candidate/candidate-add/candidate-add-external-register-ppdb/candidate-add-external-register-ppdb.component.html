@@ -28,6 +28,7 @@
           <skr-parent-profile-register-ppdb-form
             (onNext)="onClickNext($event, 'parent_profile')"
             (onTotalChildren)="onGetTotalChildren($event)"
+            (primaryData)="setPrimaryData($event)"
             *ngIf="primaryContactForm.controls['primary_contact'].value !== null"
             [primaryContact]="primaryContactForm.controls['primary_contact'].value"
             [candidateProfile]="candidateProfile"
@@ -64,6 +65,8 @@
           *ngIf="totalChildren !== null"
           [totalChildren]="totalChildren"
           [profile]="profile"
+          [parentData]="primaryData"
+          [primary]="this.primaryContactForm.get('primary_contact').value"
           [candidateProfile]="candidateProfile"
           [candidateId]="candidateId"
         >
