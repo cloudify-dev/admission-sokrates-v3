@@ -403,6 +403,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.notificationService.getNotification().subscribe((res) => {
       if (res.status) {
         this.notifications = res.data;
+        this.ref.detectChanges();
       }
     });
   }

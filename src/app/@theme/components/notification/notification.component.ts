@@ -85,7 +85,7 @@ export class NotificationComponent implements OnInit {
 
           const data = notification.data;
           this.candidateId = data.candidate_id;
-          this.onRead.emit(data);
+          this.onRead.emit(this.notifications);
           // mulai routing ke halaman terkait berdasarkan data di variable notification
           // misalkan kalo menu Payment dan type final_payment, tampilkan modal payment detail
 
