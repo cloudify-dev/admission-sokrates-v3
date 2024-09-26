@@ -93,7 +93,7 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
   candidateId: number;
   discountDetails;
 
-  datatableHide = false
+  datatableHide = false;
 
   constructor(
     private router: Router,
