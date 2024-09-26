@@ -16,7 +16,7 @@ import {AdmissionService} from '../../../../../@core/api/admission.service';
 import {debounceTime, map} from 'rxjs/operators';
 import {AdmissionCandidateModel} from '../../../../../@core/data/admission-candidate';
 import {code} from '../../../../../@core/data/code';
-import {PERMISSION_ADMISSION_CANDIDATE_EXPORT} from '../../../../../@core/data/permissions';
+import {PERMISSION_ADMISSION_CANDIDATE_EXPORT, PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW} from '../../../../../@core/data/permissions';
 
 @Component({
   selector: 'skr-test-result',
@@ -52,6 +52,7 @@ export class TestResultComponent implements OnInit, OnChanges {
 
   permissions = {
     export: PERMISSION_ADMISSION_CANDIDATE_EXPORT,
+    view_fee_transaction: PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW,
   };
 
   rows: Array<any> = [];

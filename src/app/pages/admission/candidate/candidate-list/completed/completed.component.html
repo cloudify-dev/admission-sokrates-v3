@@ -169,7 +169,7 @@
                         [sortable]="false"
                         canAutoResize="true">
     <ng-template let-row="row" ngx-datatable-cell-template>
-      <div>
+      <div *ngIf="auth.userPermission[permissions.view_fee_transaction]">
         <button
           (click)="openModal('payment_detail', row.candidate_id);"
           *ngIf="row !== null"

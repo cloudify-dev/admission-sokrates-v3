@@ -131,6 +131,7 @@ export class SelectBatchAuthlessComponent implements OnInit, OnChanges {
 
             if (this.batchId) {
               this.item = this.items.find((i) => +i.batch_id === +this.batchId);
+              this.onChangeBatch(this.item);
             }
           } else {
             this.toastr.danger(res.message, code.error.error);
