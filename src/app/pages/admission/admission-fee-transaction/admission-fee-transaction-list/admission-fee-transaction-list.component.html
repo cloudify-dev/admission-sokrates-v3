@@ -135,7 +135,7 @@
           >
             <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
               <div>
-                {{ value }}
+                {{ value }}<span *ngIf="row.installment_description"> ({{ row.installment_description }})</span>
               </div>
             </ng-template>
           </ngx-datatable-column>
@@ -198,7 +198,7 @@
             width="250"
           >
           <ng-template let-value="value" let-row="row" let-rowIndex="rowIndex" ngx-datatable-cell-template>
-            <div>
+            <div class="d-flex justify-content-between">
               <button
                 (click)="onClickEdit(rowIndex)"
                 class="mr-2"
@@ -214,6 +214,20 @@
                 nbTooltipStatus="primary"
               >
                 {{ 'main.edit' | translate }}
+              </button>
+              <button
+                (click)="onClickCreateInstallment(rowIndex)"
+                class="mr-2"
+                nbButton
+                *ngIf="auth.userPermission[permissions.createInstallment]"
+                [disabled]="row.current_status !== 'payment_final_confirmation_waiting' 
+                && row.current_status !== 'payment_final_waiting' && row.current_status !== 'test_result_waiting'"
+                size="small"
+                status="info"
+                nbTooltip="Create Installment"
+                nbTooltipStatus="primary"
+              >
+                {{ 'main.create_installment' | translate }}
               </button>
             </div>
           </ng-template>
@@ -262,6 +276,79 @@
         <div class="col-md-12">
           <button (click)="d('dismiss')" class="mr-3" nbButton status="warning">{{ 'main.cancel' | translate }}</button>
           <button (click)="onSave(); c('close')" nbButton status="success">{{ 'main.save' | translate }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>
+<ng-template #modalCreateInstallment let-c="close" let-d="dismiss">
+  <div [formGroup]="formInstallment" class="modal-content">
+    <div class="modal-header">
+      <h5 class="modal-title">
+        {{ 'other.menu_admission.admission_fee_transaction.create_installment' | translate }}
+      </h5>
+      <button (click)="d('dismiss')" aria-label="Close" class="close" type="button">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="row">
+        <div class="col-md-12">
+          <div class="form-group">
+            <label class="label">{{ 'main.academic_year' | translate }}:</label>
+            <p>{{ row.academic_year }}</p>
+          </div>
+          <div class="form-group">
+            <label class="label">{{ 'main.candidate_name' | translate }}:</label>
+            <p>{{ row.candidate_name }}</p>
+          </div>
+          <div class="form-group">
+            <label class="label">{{ 'main.fee_name' | translate }}:</label>
+            <p>{{ row.fee_name }}</p>
+          </div>
+          <div class="form-group">
+            <label class="label">{{ 'main.fee_amount' | translate }}:</label>
+            <p>{{ row.fee_amount | currency:'IDR' }}</p>
+          </div>
+          <div class="form-group">
+            <label class="label">{{ 'main.final_payment_amount' | translate }}</label>
+            <p>{{ row.final_payment_amount | currency:'IDR' }}</p>
+          </div>
+          <div class="form-group">
+            <label class="label">{{ 'main.remaining_amount' | translate }}</label>
+            <p>{{ (row.fee_amount - row.final_payment_amount) | currency:'IDR' }}</p>
+          </div>
+          <div class="form-group">
+            <label class="label">{{ 'other.menu_admission.admission_fee_transaction.installment_count' | translate }}</label>
+            <input formControlName="installment_count" fullWidth nbInput placeholder="Installment Count" type="number" (change)="onInstallmentCountChange($event)" />
+          </div>
+          <div formArrayName="installments">
+            <div *ngFor="let installment of installments; let i = index" [formGroupName]="i" class="form-group">
+              <nb-card>
+                <nb-card-header>
+                  {{ 'other.menu_admission.admission_fee_transaction.installment' | translate }} {{ i + 1 }}
+                </nb-card-header>
+                <nb-card-body>
+                  <div class="form-group">
+                    <label class="label">{{ 'other.menu_admission.admission_fee_transaction.installment_nominal' | translate }}</label>
+                    <input [formControlName]="'installment_nominal_' + i" fullWidth nbInput placeholder="Nominal" type="text" (input)="onNominalChange($event, i)" />
+                  </div>
+                  <div class="form-group">
+                    <label class="label">{{ 'other.menu_admission.admission_fee_transaction.due_date' | translate }}</label>
+                    <input [formControlName]="'due_date_' + i" fullWidth nbInput placeholder="Due Date" type="date" />
+                  </div>
+                </nb-card-body>
+              </nb-card>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="row">
+        <div class="col-md-12">
+          <button [nbSpinner]="loading.installment" [disabled]="loading.installment" (click)="d('dismiss')" class="mr-3" nbButton status="warning">{{ 'main.cancel' | translate }}</button>
+          <button [nbSpinner]="loading.installment" [disabled]="!formInstallment.valid || loading.installment" (click)="onSaveInstallment()" nbButton status="success">{{ 'main.save' | translate }}</button>
         </div>
       </div>
     </div>
