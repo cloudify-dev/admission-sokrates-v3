@@ -259,7 +259,7 @@
                   <td>{{ feeRelation.due_date | date : 'dd LLLL yyyy' }}</td>
                   <td>
                     <ng-container *ngIf="feeRelation.discounts.length === 0">
-                      <button [disabled]="this.loading.save_discount[feeIndex] || +feeRelation.before_discount === 0 || !feeRelation.before_discount"
+                      <button [disabled]="this.loading.save_discount[feeIndex] || +feeRelation.before_discount === 0 || !feeRelation.before_discount || feeRelation.installment_description !== null"
                               nbButton
                               [nbSpinner]="this.loading.save_discount[feeIndex]"
                               (click)="onAddDiscount(feeIndex, feeRelation,false)"
@@ -269,7 +269,7 @@
                       </button>
                     </ng-container>
                     <ng-container *ngIf="feeRelation.discounts.length > 0">
-                      <button [disabled]="this.loading.save_discount[feeIndex] || +feeRelation.before_discount === 0 || !feeRelation.before_discount"
+                      <button [disabled]="this.loading.save_discount[feeIndex] || +feeRelation.before_discount === 0 || !feeRelation.before_discount || feeRelation.installment_description !== null"
                               nbButton
                               [nbSpinner]="this.loading.save_discount[feeIndex]"
                               (click)="onAddDiscount(feeIndex, feeRelation,true, feeRelation.discounts)"

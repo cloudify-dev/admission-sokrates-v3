@@ -831,7 +831,17 @@
     "only_allowed_png_jpg_jpeg": "Hanya diizinkan png, jpg, jpeg",
     "file_size_too_large": "Ukuran File Terlalu Besar",
     "file_size_must_not_exceed_2mb": "Ukuran File Tidak Boleh Lebih Dari 2MB",
-    "done": "Selesai"
+    "done": "Selesai",
+    "create_installment": "Buat Angsuran",
+    "academic_year": "Tahun Ajaran",
+    "candidate_name": "Nama Calon Siswa",
+    "fee_name": "Nama Biaya",
+    "fee_amount": "Jumlah Biaya",
+    "total_nominal_cannot_exceed_remaining_amount": "Jumlah Nominal Tidak Boleh Lebih Dari Sisa Biaya",
+    "remaining_amount": "Sisa Biaya",
+    "final_payment_amount": "Jumlah Pembayaran",
+    "installment_created": "Angsuran berhasil dibuat",
+    "installment_count_cannot_exceed_10": "Jumlah Angsuran Tidak Boleh Lebih Dari 10"
   },
   "other": {
     "menu_progress_report": {
@@ -3269,7 +3279,12 @@
         "total_payment": "Total Pembayaran",
         "edit_admission_fee_payment": "Sunting Pembayaran Biaya Admisi",
         "total_fee": "Total Biaya",
-        "remaining_payment": "Sisa Pembayaran"
+        "remaining_payment": "Sisa Pembayaran",
+        "create_installment": "Buat Angsuran",
+        "installment_count": "Jumlah Angsuran",
+        "installment_nominal": "Jumlah Angsuran",
+        "due_date": "Tanggal Jatuh Tempo",
+        "installment": "Angsuran"
       },
       "candidate_report": {
         "to": "Ke"

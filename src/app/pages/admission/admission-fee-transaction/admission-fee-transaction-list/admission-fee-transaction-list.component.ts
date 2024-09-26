@@ -1,7 +1,7 @@
 import {Component, OnInit, ChangeDetectionStrategy, ViewChild, ChangeDetectorRef} from '@angular/core';
 import {AuthService} from '../../../../@core/api/auth.service';
 import {AdmissionService} from '../../../../@core/api/admission.service';
-import {FormControl, FormGroup, Validators} from '@angular/forms';
+import {FormControl, FormGroup, Validators, FormBuilder, FormArray} from '@angular/forms';
 import {NbToastrService} from '@nebular/theme';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {code} from '../../../../@core/data/code';
@@ -14,7 +14,10 @@ import {
   PERMISSION_ADMISSION_FEE_TRANSACTION_EDIT,
   PERMISSION_ADMISSION_FEE_TRANSACTION_VIEW,
   PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW,
+  PERMISSION_ADMISSION_FEE_TRANSACTION_CREATE_INSTALLMENT,
 } from '../../../../@core/data/permissions';
+import Swal from 'sweetalert2';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'skr-admission-fee-transaction-list',
@@ -26,6 +29,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
 
   @ViewChild('tableAdmissionFeeTransactionList') table;
   @ViewChild('modalEditAdmissionFeePayment') modalEditAdmissionFeePayment;
+  @ViewChild('modalCreateInstallment') modalCreateInstallment;
 
   pageParam = new PageParam({
     sorts: [
@@ -41,6 +45,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
     delete: PERMISSION_ADMISSION_FEE_TRANSACTION_DELETE,
     edit: PERMISSION_ADMISSION_FEE_TRANSACTION_EDIT,
     numberView: PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW,
+    createInstallment: PERMISSION_ADMISSION_FEE_TRANSACTION_CREATE_INSTALLMENT,
   };
 
   subscription = {
@@ -49,6 +54,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
     save: null,
     detail: null,
     search: null,
+    installment: null,
   };
 
   loading = {
@@ -56,6 +62,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
     table: false,
     save: false,
     detail: false,
+    installment: false,
   };
 
   form: FormGroup;
@@ -69,13 +76,25 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
   row = null;
   search: FormControl = new FormControl(null);
 
+  formInstallment: FormGroup;
+  installments: any[] = [];
+
   constructor(
     private modal: NgbModal,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private admissionService: AdmissionService,
     public auth: AuthService,
-  ) { }
+    private fb: FormBuilder,
+    private translate: TranslateService,
+  ) {
+
+    this.formInstallment = this.fb.group({
+      installment_count: ['', Validators.required],
+      installments: this.fb.array([]),
+    });
+
+  }
 
   ngOnInit(): void {
     this.initForm();
@@ -345,6 +364,128 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
           }
         }),
       );
+  }
+
+  onInstallmentCountChange(event: any): void {
+    const count = event.target.value;
+    if (count > 10) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: this.translate.instant('main.installment_count_cannot_exceed_10'),
+      });
+      this.formInstallment.get('installment_count').setValue(null);
+      return;
+    }
+
+    this.installments = Array.from({ length: count }, (_, i) => i);
+    const installmentArray = this.formInstallment.get('installments') as FormArray;
+    installmentArray.clear();
+    for (let i = 0; i < count; i++) {
+      installmentArray.push(this.fb.group({
+        ['installment_nominal_' + i]: ['', Validators.required],
+        ['due_date_' + i]: ['', Validators.required],
+      }));
+    }
+
+    this.ref.detectChanges();
+  }
+
+  onClickCreateInstallment(rowIndex: number): void {
+    this.installments = [];
+    this.row = this.rows[rowIndex];
+
+    this.formInstallment.patchValue({
+      installment_count: null,
+    });
+
+    const installmentArray = this.formInstallment.get('installments') as FormArray;
+    installmentArray.clear();
+
+    this.modalRef = this.modal.open(this.modalCreateInstallment, {
+      centered: true,
+    });
+
+    this.ref.detectChanges();
+  }
+
+  formatCurrency(value: string): string {
+    if (!value) {
+      return '';
+    }
+    return 'Rp. ' + value.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  onNominalChange(event: any, index: number): void {
+    const value = event.target.value.replace(/[^0-9]/g, '');
+    const formattedValue = this.formatCurrency(value);
+    const controlName = 'installment_nominal_' + index;
+    const installmentArray = this.formInstallment.get('installments') as FormArray;
+    const control = installmentArray.at(index).get(controlName);
+    if (control) {
+      control.setValue(formattedValue, { emitEvent: false });
+    }
+
+    // Validasi jumlah nominal
+    const totalNominal = installmentArray.controls.reduce((sum, group) => {
+      const nominalControl = group.get(controlName);
+      const nominalValue = nominalControl ? parseInt(nominalControl.value.replace(/[^0-9]/g, ''), 10) : 0;
+      return sum + nominalValue;
+    }, 0);
+
+    const remainingAmount = parseInt(this.row.fee_amount, 10) - parseInt(this.row.final_payment_amount, 10);
+
+    if (control && this.row && totalNominal > remainingAmount) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: this.translate.instant('main.total_nominal_cannot_exceed_remaining_amount'),
+      });
+      control.setValue(null);
+
+      this.ref.detectChanges();
+    }
+  }
+
+  onSaveInstallment(): void {
+    if (this.subscription.installment) {
+      this.subscription.installment.unsubscribe();
+    }
+
+    const data = {
+      ...this.formInstallment.value,
+      ...this.row,
+    };
+
+    this.loading.installment = true;
+    this.subscription.installment = this.admissionService.createInstallment(data).subscribe(res => {
+      if (res.status) {
+        Swal.fire({
+          icon: 'success',
+          title: 'Success',
+          text: this.translate.instant('main.installment_created'),
+        }).then((result) => {
+          if (result.isConfirmed) {
+            this.modalRef.close();
+            this.setPage(null, true);
+
+            this.ref.detectChanges();
+          }
+        });
+      } else {
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: res.message,
+        });
+      }
+      this.loading.installment = false;
+      this.ref.detectChanges();
+    }, err => {
+      this.toastr.danger(code.error.internal_server_error, code.error.error);
+      this.loading.installment = false;
+      this.ref.detectChanges();
+    });
   }
 
 }

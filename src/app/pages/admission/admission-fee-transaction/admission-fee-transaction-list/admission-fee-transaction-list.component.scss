@@ -19,6 +19,10 @@ ngx-datatable {
   animation: skeleton-loading 1.5s infinite;
 }
 
+.modal-lg {
+  max-width: 90%;
+}
+
 @keyframes skeleton-loading {
   0% {
     background-position: 200% 0;
