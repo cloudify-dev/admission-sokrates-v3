@@ -82,6 +82,8 @@ export class StoreComponent implements OnInit, OnChanges {
   email = new FormControl(null, Validators.email);
   modalRef;
 
+  datatableHide = false;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -177,6 +179,7 @@ export class StoreComponent implements OnInit, OnChanges {
     }
 
     if (reset) {
+      this.datatableHide = true;
       this.loading.storeList = 0;
       // reset Page
       pageInfo = this.pageParam.resetPage(this.table?.pageSize);
@@ -230,9 +233,12 @@ export class StoreComponent implements OnInit, OnChanges {
 
         this.loading.storeList--;
 
+        this.datatableHide = false;
+
         // detect changes
         this.ref.detectChanges();
       }, error => {
+        this.datatableHide = false;
         this.cache[this.pageParam.page_number] = false;
 
         this.loading.storeList--;

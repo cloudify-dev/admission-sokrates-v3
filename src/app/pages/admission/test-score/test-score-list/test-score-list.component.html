@@ -123,93 +123,95 @@
           </div>
         </div>
       <div class="col-md-12">
-        <ngx-datatable
-          #testScoreList
-          class="material expandable"
-          [rows]="rows"
-          columnMode="force"
-          [loadingIndicator]="loading.table > 0"
-          [headerHeight]="40"
-          [scrollbarV]="true"
-          [scrollbarH]="true"
-          [footerHeight]="30"
-          [rowHeight]="50"
-          [externalPaging]="true"
-          [externalSorting]="true"
-          [sortType]="sortType.multi"
-          (page)="setPage($event)"
-          (sort)="setPageSort($event)"
-          [count]="pageParam.total_elements"
-          [sorts]="this.pageParam.sorts">
+        <ng-container *ngIf="!datatableHide">
+          <ngx-datatable
+            #testScoreList
+            class="material expandable"
+            [rows]="rows"
+            columnMode="force"
+            [loadingIndicator]="loading.table > 0"
+            [headerHeight]="40"
+            [scrollbarV]="true"
+            [scrollbarH]="true"
+            [footerHeight]="30"
+            [rowHeight]="50"
+            [externalPaging]="true"
+            [externalSorting]="true"
+            [sortType]="sortType.multi"
+            (page)="setPage($event)"
+            (sort)="setPageSort($event)"
+            [count]="pageParam.total_elements"
+            [sorts]="this.pageParam.sorts">
 
-          Column Templates
-          <ngx-datatable-column
-            [resizeable]="false"
-            [sortable]="false"
-            [draggable]="false"
-            width="50"
-            [flexGrow]="1"
-            [canAutoResize]="true" *skrColumnHideDesktop>
-            <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>
-              <a
-                [class.datatable-icon-right]="!expanded"
-                [class.datatable-icon-down]="expanded"
-                title="Expand/Collapse Row"
-                (click)="toggleExpandRow(row)"
-                class="desktop-hidden cursor-pointer">
-              </a>
-            </ng-template>
-          </ngx-datatable-column>
+            Column Templates
+            <ngx-datatable-column
+              [resizeable]="false"
+              [sortable]="false"
+              [draggable]="false"
+              width="50"
+              [flexGrow]="1"
+              [canAutoResize]="true" *skrColumnHideDesktop>
+              <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>
+                <a
+                  [class.datatable-icon-right]="!expanded"
+                  [class.datatable-icon-down]="expanded"
+                  title="Expand/Collapse Row"
+                  (click)="toggleExpandRow(row)"
+                  class="desktop-hidden cursor-pointer">
+                </a>
+              </ng-template>
+            </ngx-datatable-column>
 
-          <ngx-datatable-column name="{{'other.menu_admission.test_score.school_name' | translate}}"
-                                prop="school_name"
-                                [flexGrow]="1"
-                                sortable="true"
-                                width="300"
-                                canAutoResize="true">
-            <ng-template let-value="value" ngx-datatable-cell-template>
-              {{ value }}
-            </ng-template>
-          </ngx-datatable-column>
+            <ngx-datatable-column name="{{'other.menu_admission.test_score.school_name' | translate}}"
+                                  prop="school_name"
+                                  [flexGrow]="1"
+                                  sortable="true"
+                                  width="300"
+                                  canAutoResize="true">
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{ value }}
+              </ng-template>
+            </ngx-datatable-column>
 
-          <ngx-datatable-column name="{{'other.menu_admission.test_score.school_level' | translate}}"
-                                prop="school_level_name"
-                                [flexGrow]="1"
-                                sortable="true"
-                                width="300"
-                                canAutoResize="true">
-            <ng-template let-value="value" ngx-datatable-cell-template>
-              {{ value }}
-            </ng-template>
-          </ngx-datatable-column>
+            <ngx-datatable-column name="{{'other.menu_admission.test_score.school_level' | translate}}"
+                                  prop="school_level_name"
+                                  [flexGrow]="1"
+                                  sortable="true"
+                                  width="300"
+                                  canAutoResize="true">
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{ value }}
+              </ng-template>
+            </ngx-datatable-column>
 
-          <ngx-datatable-column name="{{'other.menu_admission.test_score.student_name' | translate}}"
-                                prop="candidate_name"
-                                [flexGrow]="1"
-                                sortable="true"
-                                width="300"
-                                canAutoResize="true">
-            <ng-template let-value="value" ngx-datatable-cell-template>
-              {{value}}
-            </ng-template>
-          </ngx-datatable-column>
+            <ngx-datatable-column name="{{'other.menu_admission.test_score.student_name' | translate}}"
+                                  prop="candidate_name"
+                                  [flexGrow]="1"
+                                  sortable="true"
+                                  width="300"
+                                  canAutoResize="true">
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                {{value}}
+              </ng-template>
+            </ngx-datatable-column>
 
-          <ngx-datatable-column name="{{'main.action' | translate}}"
-                                prop="test_score_id"
-                                [flexGrow]="1"
-                                width="150"
-                                [sortable]="false"
-                                canAutoResize="true">
-            <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-              <div>
-                <button (click)="onClickDetail(row)" class="mr-2" nbButton size="small" status="info">
-                  Detail
-                </button>
-              </div>
-            </ng-template>
-          </ngx-datatable-column>
+            <ngx-datatable-column name="{{'main.action' | translate}}"
+                                  prop="test_score_id"
+                                  [flexGrow]="1"
+                                  width="150"
+                                  [sortable]="false"
+                                  canAutoResize="true">
+              <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+                <div>
+                  <button (click)="onClickDetail(row)" class="mr-2" nbButton size="small" status="info">
+                    Detail
+                  </button>
+                </div>
+              </ng-template>
+            </ngx-datatable-column>
 
-        </ngx-datatable>
+          </ngx-datatable>
+        </ng-container>
       </div>
     </div>
 

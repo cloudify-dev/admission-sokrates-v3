@@ -83,6 +83,8 @@ export class RegistrationPaymentComponent implements OnInit, OnChanges {
   paramForm: FormGroup;
   candidateId: number;
 
+  datatableHide = false;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -192,6 +194,7 @@ export class RegistrationPaymentComponent implements OnInit, OnChanges {
     }
 
     if (reset) {
+      this.datatableHide = true;
       this.loading.registrationPaymentList = 0;
       // reset Page
       pageInfo = this.pageParam.resetPage(this.table?.pageSize);
@@ -246,9 +249,12 @@ export class RegistrationPaymentComponent implements OnInit, OnChanges {
 
         this.loading.registrationPaymentList--;
 
+        this.datatableHide = false;
+
         // detect changes
         this.ref.detectChanges();
       }, error => {
+        this.datatableHide = false;
         this.cache[this.pageParam.page_number] = false;
 
         this.loading.registrationPaymentList--;
@@ -274,7 +280,7 @@ export class RegistrationPaymentComponent implements OnInit, OnChanges {
     }
   }
 
-  closeModal(tag: string, item) {
+   closeModal(tag: string, item) {
     if (tag === 'export_excel') {
       this.open.export_excel = !item;
     } else if (tag === 'payment_detail') {

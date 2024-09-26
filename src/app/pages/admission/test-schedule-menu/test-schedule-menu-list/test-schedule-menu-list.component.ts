@@ -96,6 +96,8 @@ export class TestScheduleMenuListComponent implements OnInit {
   tenantProducts = null;
   profile = null;
 
+  datatableHide = false;
+
   constructor(
     private ref: ChangeDetectorRef,
     private admissionService: AdmissionService,
@@ -246,6 +248,7 @@ export class TestScheduleMenuListComponent implements OnInit {
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
     if (reset) {
+      this.datatableHide = true;
       this.loading.table = 0;
       // reset Page
       pageInfo = this.pageParam.resetPage(this.table?.pageSize);
@@ -300,9 +303,12 @@ export class TestScheduleMenuListComponent implements OnInit {
 
         this.loading.table--;
 
+        this.datatableHide = false;
+
         // detect changes
         this.ref.detectChanges();
       }, error => {
+        this.datatableHide = false;
         this.cache[this.pageParam.page_number] = false;
         this.loading.table--;
         // detect changes

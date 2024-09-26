@@ -36,8 +36,8 @@
         </div>
       </div>
     </div>
-
-    <ng-container>
+    <br>
+    <ng-container *ngIf="!datatableHide">
       <ngx-datatable
         #tableAdmissionCandidateReportList
         (page)="setPage($event)"

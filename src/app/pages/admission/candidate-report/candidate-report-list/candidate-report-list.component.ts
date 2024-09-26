@@ -54,6 +54,8 @@ export class CandidateReportListComponent implements OnInit {
   search: FormControl = new FormControl(null);
   searchText = '';
 
+  datatableHide = false;
+
   constructor(
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
@@ -131,6 +133,7 @@ export class CandidateReportListComponent implements OnInit {
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
 
     if (reset) {
+      this.datatableHide = true;
       this.loading.table = 0;
       // reset Page
       pageInfo = this.pageParam.resetPage(this.table?.pageSize);
@@ -184,9 +187,12 @@ export class CandidateReportListComponent implements OnInit {
 
         this.loading.table--;
 
+        this.datatableHide = false;
+
         // detect changes
         this.ref.detectChanges();
       }, error => {
+        this.datatableHide = false;
         this.cache[this.pageParam.page_number] = false;
 
         this.loading.table--;

@@ -99,6 +99,8 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
   tempDiscountOrder = [];
   activeFeeIndex = null;
 
+  datatableHide = false;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -227,6 +229,7 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false, openDetail = false) {
     if (reset) {
+      this.datatableHide = true;
       this.loading.candidateList = 0;
       // reset Page
       pageInfo = this.pageParam.resetPage(this.table?.pageSize);
@@ -278,6 +281,8 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
 
         this.loading.candidateList--;
 
+        this.datatableHide = false;
+
         // detect changes
         this.ref.detectChanges();
 
@@ -285,6 +290,7 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
           this.getCandidateFeeRelation(this.discountCandidate.row, true);
         }
       }, error => {
+        this.datatableHide = false;
         this.cache[this.pageParam.page_number] = false;
         this.loading.candidateList--;        // detect changes
         this.ref.detectChanges();

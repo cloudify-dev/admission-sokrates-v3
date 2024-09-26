@@ -78,6 +78,8 @@ export class CanceledComponent implements OnInit, OnChanges {
   error = null;
   formView: FormGroup;
 
+  datatableHide = false;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -188,6 +190,7 @@ export class CanceledComponent implements OnInit, OnChanges {
     }
 
     if (reset) {
+      this.datatableHide = true;
       this.loading.canceledList = 0;
 
       // reset Page
@@ -243,9 +246,12 @@ export class CanceledComponent implements OnInit, OnChanges {
 
         this.loading.canceledList--;
 
+        this.datatableHide = false;
+
         // detect changes
         this.ref.detectChanges();
       }, error => {
+        this.datatableHide = false;
         this.cache[this.pageParam.page_number] = false;
         this.loading.canceledList--;
 

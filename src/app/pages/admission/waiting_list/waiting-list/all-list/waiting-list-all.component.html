@@ -40,201 +40,202 @@
   </div>
 </div>
 
-<ngx-datatable
-  #tableAllCandidateList
-  class="material expandable mt-3"
-  [rows]="rows"
-  [scrollbarH]="true"
-  [loadingIndicator]="loading.allCandidateList > 0"
-  [headerHeight]="40"
-  [scrollbarV]="true"
-  columnMode="force"
-  [footerHeight]="30"
-  [rowHeight]="100"
-  [externalPaging]="true"
-  [externalSorting]="true"
-  [sortType]="sortType.multi"
-  [count]="pageParam.total_elements"
-  (sort)="setPageSort($event)"
-  [sorts]="this.pageParam.sorts"
-  (page)="setPage($event)">
+<ng-container *ngIf="!datatableHide">
+  <ngx-datatable
+    #tableAllCandidateList
+    class="material expandable mt-3"
+    [rows]="rows"
+    [scrollbarH]="true"
+    [loadingIndicator]="loading.allCandidateList > 0"
+    [headerHeight]="40"
+    [scrollbarV]="true"
+    columnMode="force"
+    [footerHeight]="30"
+    [rowHeight]="100"
+    [externalPaging]="true"
+    [externalSorting]="true"
+    [sortType]="sortType.multi"
+    [count]="pageParam.total_elements"
+    (sort)="setPageSort($event)"
+    [sorts]="this.pageParam.sorts"
+    (page)="setPage($event)">
 
-  Column Templates
-  <ngx-datatable-column
-    [resizeable]="false"
-    [sortable]="false"
-    [draggable]="false"
-    width="20"
-    [canAutoResize]="true" *skrColumnHideDesktop>
-    <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>
-      <a
-        [class.datatable-icon-right]="!expanded"
-        [class.datatable-icon-down]="expanded"
-        title="Expand/Collapse Row"
-        (click)="toggleExpandRow(row)"
-        class="desktop-hidden cursor-pointer">
-      </a>
-    </ng-template>
-  </ngx-datatable-column>
+    Column Templates
+    <ngx-datatable-column
+      [resizeable]="false"
+      [sortable]="false"
+      [draggable]="false"
+      width="20"
+      [canAutoResize]="true" *skrColumnHideDesktop>
+      <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>
+        <a
+          [class.datatable-icon-right]="!expanded"
+          [class.datatable-icon-down]="expanded"
+          title="Expand/Collapse Row"
+          (click)="toggleExpandRow(row)"
+          class="desktop-hidden cursor-pointer">
+        </a>
+      </ng-template>
+    </ngx-datatable-column>
 
-  <ngx-datatable-column name="{{'other.menu_admission.test_score.school_level' | translate}}"
-                        prop="school_location_name"
-                        [flexGrow]="1"
-                        width="200"
-                        sortable="true"
-                        canAutoResize="true">
-    <ng-template let-value="value" ngx-datatable-cell-template>
-      {{ value }}
-    </ng-template>
-  </ngx-datatable-column>
+    <ngx-datatable-column name="{{'other.menu_admission.test_score.school_level' | translate}}"
+                          prop="school_location_name"
+                          [flexGrow]="1"
+                          width="200"
+                          sortable="true"
+                          canAutoResize="true">
+      <ng-template let-value="value" ngx-datatable-cell-template>
+        {{ value }}
+      </ng-template>
+    </ngx-datatable-column>
 
-  <ngx-datatable-column name="Username"
-                        prop="username"
-                        [flexGrow]="1"
-                        width="150"
-                        sortable="true"
-                        canAutoResize="true">
-    <ng-template let-value="value" ngx-datatable-cell-template>
-      {{ value }}
-    </ng-template>
-  </ngx-datatable-column>
+    <ngx-datatable-column name="Username"
+                          prop="username"
+                          [flexGrow]="1"
+                          width="150"
+                          sortable="true"
+                          canAutoResize="true">
+      <ng-template let-value="value" ngx-datatable-cell-template>
+        {{ value }}
+      </ng-template>
+    </ngx-datatable-column>
 
-  <ngx-datatable-column name="{{'other.menu_admission.candidate.list.all_candidate.contact' | translate}}"
-                        prop="candidate_id"
-                        [flexGrow]="1"
-                        width="250"
-                        sortable="true"
-                        canAutoResize="true">
-    <ng-template let-value="value" ngx-datatable-cell-template>
-      <ng-container *ngFor="let row of rows">
-        <ng-container *ngIf="row?.candidate_id === value">
-          Email:<br>
-          <span>{{ row.email }}</span><br>
-          {{'other.menu_admission.candidate.list.all_candidate.phone' | translate}}:<br>
-          <span>{{ row.phone_number }}</span>
+    <ngx-datatable-column name="{{'other.menu_admission.candidate.list.all_candidate.contact' | translate}}"
+                          prop="candidate_id"
+                          [flexGrow]="1"
+                          width="250"
+                          sortable="true"
+                          canAutoResize="true">
+      <ng-template let-value="value" ngx-datatable-cell-template>
+        <ng-container *ngFor="let row of rows">
+          <ng-container *ngIf="row?.candidate_id === value">
+            Email:<br>
+            <span>{{ row.email }}</span><br>
+            {{'other.menu_admission.candidate.list.all_candidate.phone' | translate}}:<br>
+            <span>{{ row.phone_number }}</span>
+          </ng-container>
         </ng-container>
-      </ng-container>
-    </ng-template>
-  </ngx-datatable-column>
+      </ng-template>
+    </ngx-datatable-column>
 
-  <ngx-datatable-column name="{{'other.menu_admission.test_attendance.candidate_name' | translate}}"
-                        prop="candidate_id"
-                        [flexGrow]="1"
-                        width="150"
-                        sortable="true"
-                        canAutoResize="true">
-    <ng-template let-index="rowIndex" let-row="row" ngx-datatable-cell-template>
+    <ngx-datatable-column name="{{'other.menu_admission.test_attendance.candidate_name' | translate}}"
+                          prop="candidate_id"
+                          [flexGrow]="1"
+                          width="150"
+                          sortable="true"
+                          canAutoResize="true">
+      <ng-template let-index="rowIndex" let-row="row" ngx-datatable-cell-template>
       <span (click)="onDetailCandidate(row)"
             class="font-weight-bold cursor-pointer">
         {{ rows[index].candidate_name }}
       </span>
-    </ng-template>
-  </ngx-datatable-column>
+      </ng-template>
+    </ngx-datatable-column>
 
-  <ngx-datatable-column name="{{'other.menu_admission.test_attendance.gender' | translate}}"
-                        prop="gender"
-                        [flexGrow]="1"
-                        width="100"
-                        sortable="true"
-                        canAutoResize="true">
-    <ng-template let-value="value" ngx-datatable-cell-template>
-      <span>{{ value }}</span>
-    </ng-template>
-  </ngx-datatable-column>
+    <ngx-datatable-column name="{{'other.menu_admission.test_attendance.gender' | translate}}"
+                          prop="gender"
+                          [flexGrow]="1"
+                          width="100"
+                          sortable="true"
+                          canAutoResize="true">
+      <ng-template let-value="value" ngx-datatable-cell-template>
+        <span>{{ value }}</span>
+      </ng-template>
+    </ngx-datatable-column>
 
-  <ngx-datatable-column name="{{'other.menu_admission.test_attendance.dob' | translate}}"
-                        prop="date_of_birth"
-                        [flexGrow]="1"
-                        width="150"
-                        sortable="true"
-                        canAutoResize="true">
-    <ng-template let-value="value" ngx-datatable-cell-template>
-      <span>{{ value | date:'dd LLLL yyyy' }}</span>
-    </ng-template>
-  </ngx-datatable-column>
+    <ngx-datatable-column name="{{'other.menu_admission.test_attendance.dob' | translate}}"
+                          prop="date_of_birth"
+                          [flexGrow]="1"
+                          width="150"
+                          sortable="true"
+                          canAutoResize="true">
+      <ng-template let-value="value" ngx-datatable-cell-template>
+        <span>{{ value | date:'dd LLLL yyyy' }}</span>
+      </ng-template>
+    </ngx-datatable-column>
 
-  <ngx-datatable-column name="{{'other.menu_admission.candidate.list.all_candidate.current_status' | translate}}"
-                        prop="current_status_label"
-                        [flexGrow]="1"
-                        width="250"
-                        sortable="true"
-                        canAutoResize="true">
-    <ng-template let-value="value" ngx-datatable-cell-template>
-      <span>{{ value }}</span>
-    </ng-template>
-  </ngx-datatable-column>
+    <ngx-datatable-column name="{{'other.menu_admission.candidate.list.all_candidate.current_status' | translate}}"
+                          prop="current_status_label"
+                          [flexGrow]="1"
+                          width="250"
+                          sortable="true"
+                          canAutoResize="true">
+      <ng-template let-value="value" ngx-datatable-cell-template>
+        <span>{{ value }}</span>
+      </ng-template>
+    </ngx-datatable-column>
 
-  <ngx-datatable-column name="{{'other.menu_admission.waiting_list.all_list.assigned_by' | translate}}"
-                        prop="candidate_id"
-                        [flexGrow]="1"
-                        width="150"
-                        sortable="true"
-                        canAutoResize="true">
-    <ng-template let-index="rowIndex" let-row="row" ngx-datatable-cell-template>
+    <ngx-datatable-column name="{{'other.menu_admission.waiting_list.all_list.assigned_by' | translate}}"
+                          prop="candidate_id"
+                          [flexGrow]="1"
+                          width="150"
+                          sortable="true"
+                          canAutoResize="true">
+      <ng-template let-index="rowIndex" let-row="row" ngx-datatable-cell-template>
       <span
-            class="font-weight-bold cursor-pointer">
+        class="font-weight-bold cursor-pointer">
         {{ rows[index].waiting_list_assigned_by.name }}
       </span>
-    </ng-template>
-  </ngx-datatable-column>
+      </ng-template>
+    </ngx-datatable-column>
 
-  <ngx-datatable-column name="{{'other.menu_admission.waiting_list.all_list.batch_previous' | translate}}"
-                        prop="candidate_id"
-                        [flexGrow]="1"
-                        width="150"
-                        sortable="true"
-                        canAutoResize="true">
-    <ng-template let-index="rowIndex" let-row="row" ngx-datatable-cell-template>
+    <ngx-datatable-column name="{{'other.menu_admission.waiting_list.all_list.batch_previous' | translate}}"
+                          prop="candidate_id"
+                          [flexGrow]="1"
+                          width="150"
+                          sortable="true"
+                          canAutoResize="true">
+      <ng-template let-index="rowIndex" let-row="row" ngx-datatable-cell-template>
       <span (click)="onDetailBatch(rows[index].batch_details_previous.batch_id)"
             class="font-weight-bold cursor-pointer">
         {{ rows[index].batch_details_previous.batch_name }}
       </span>
-    </ng-template>
-  </ngx-datatable-column>
+      </ng-template>
+    </ngx-datatable-column>
 
-  <ngx-datatable-column name="{{'other.menu_admission.waiting_list.all_list.batch_target' | translate}}"
-                        prop="candidate_id"
-                        [flexGrow]="1"
-                        width="150"
-                        sortable="true"
-                        canAutoResize="true">
-    <ng-template let-index="rowIndex" let-row="row" ngx-datatable-cell-template>
+    <ngx-datatable-column name="{{'other.menu_admission.waiting_list.all_list.batch_target' | translate}}"
+                          prop="candidate_id"
+                          [flexGrow]="1"
+                          width="150"
+                          sortable="true"
+                          canAutoResize="true">
+      <ng-template let-index="rowIndex" let-row="row" ngx-datatable-cell-template>
       <span (click)="onDetailBatch(rows[index].batch_details_targets.batch_id)"
             class="font-weight-bold cursor-pointer">
         {{ rows[index].batch_details_targets.batch_name }}
       </span>
-    </ng-template>
-  </ngx-datatable-column>
+      </ng-template>
+    </ngx-datatable-column>
 
-  <ngx-datatable-column name="{{'other.menu_admission.candidate.list.all_candidate.participant_category' | translate}}"
-                        prop="participant_category"
-                        [flexGrow]="1"
-                        width="180"
-                        sortable="true"
-                        canAutoResize="true">
-    <ng-template let-value="value" ngx-datatable-cell-template>
-      <span>{{ value }}</span>
-    </ng-template>
-  </ngx-datatable-column>
+    <ngx-datatable-column name="{{'other.menu_admission.candidate.list.all_candidate.participant_category' | translate}}"
+                          prop="participant_category"
+                          [flexGrow]="1"
+                          width="180"
+                          sortable="true"
+                          canAutoResize="true">
+      <ng-template let-value="value" ngx-datatable-cell-template>
+        <span>{{ value }}</span>
+      </ng-template>
+    </ngx-datatable-column>
 
-  <ngx-datatable-column name="{{'main.action' | translate}}"
-                        prop="candidate_id"
-                        [flexGrow]="1"
-                        width="250"
-                        [sortable]="false"
-                        canAutoResize="true">
-    <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-      <div>
-        <button (click)="onClickFiles(value)" class="mr-2" nbButton size="small" status="info">
-          {{'other.menu_admission.candidate.list.all_candidate.files' | translate}}
-        </button>
-        <button nbButton
-                status="danger"
-                size="small"
-                *ngIf="auth.userPermission[permissions.delete] || auth.userPermission[permissions.delete_typo]"
-                class="mr-2"
-                [nbSpinner]="!!loading.delete[value]"
-                [swal]="{
+    <ngx-datatable-column name="{{'main.action' | translate}}"
+                          prop="candidate_id"
+                          [flexGrow]="1"
+                          width="250"
+                          [sortable]="false"
+                          canAutoResize="true">
+      <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+        <div>
+          <button (click)="onClickFiles(value)" class="mr-2" nbButton size="small" status="info">
+            {{'other.menu_admission.candidate.list.all_candidate.files' | translate}}
+          </button>
+          <button nbButton
+                  status="danger"
+                  size="small"
+                  *ngIf="auth.userPermission[permissions.delete] || auth.userPermission[permissions.delete_typo]"
+                  class="mr-2"
+                  [nbSpinner]="!!loading.delete[value]"
+                  [swal]="{
                             title: 'main.confirmation' | translate,
                             text: ('other.menu_admission.waiting_list.all_list.delete_confirmation' | translate) + (row.candidate_name),
                             showCloseButton: true,
@@ -245,13 +246,14 @@
                             cancelButtonText: 'main.cancel' | translate,
                             confirmButtonText: 'main.yes' | translate
                           }"
-                (confirm)="onClickDelete(row)">
-          {{'other.menu_admission.batch.list.delete' | translate}}
-        </button>
-      </div>
-    </ng-template>
-  </ngx-datatable-column>
-</ngx-datatable>
+                  (confirm)="onClickDelete(row)">
+            {{'other.menu_admission.batch.list.delete' | translate}}
+          </button>
+        </div>
+      </ng-template>
+    </ngx-datatable-column>
+  </ngx-datatable>
+</ng-container>
 
 <ng-template #modalViewFiles let-c="close" let-d="dismiss">
   <div [nbSpinner]="loading.file" class="modal-content"
