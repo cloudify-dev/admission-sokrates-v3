@@ -649,6 +649,10 @@
       "mapping_discount": "Mapping Discount",
       "discount_approval": "Discount Approval"
     },
+    "waiting_list": {
+      "waiting_list": "Waiting List",
+      "re_register_candidate": "Re-Register Candidate"
+    },
     "admission": {
       "agreement": "Agreement",
       "student_registration": "Student Registration",
