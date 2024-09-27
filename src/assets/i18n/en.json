@@ -3310,7 +3310,16 @@
         "result": "Result",
         "no_candidate_found": "No Candidate Found",
         "red_message_tooltip": "This color means data not saved yet",
-        "comment": "Give comment"
+        "comment": "Give comment",
+        "waiting_listed": "Waiting Listed",
+        "waiting_list_confirmation_title": "Add to Waiting List",
+        "waiting_list_confirmation_text": "Are you sure want to add this candidate to waiting list?",
+        "waiting_list_confirmation_button": "Yes",
+        "waiting_list_confirmation_cancel": "Cancel",
+        "waiting_list_confirmation_success": "Success",
+        "waiting_list_confirmation_success_text": "Candidate added to waiting list",
+        "waiting_list_confirmation_error_title": "Error",
+        "waiting_list_confirmation_error_text": "Candidate not added to waiting list"
       },
       "admission_fee_transaction": {
         "fee_name": "Fee Name",
