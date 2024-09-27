@@ -57,7 +57,7 @@ export class TestScheduleComponent implements OnInit, OnChanges {
 
   loading = {
     view: false,
-    testScheduleList: false,
+    testScheduleList: 0,
   };
 
   subscription = {
@@ -70,7 +70,7 @@ export class TestScheduleComponent implements OnInit, OnChanges {
   };
 
   rows: Array<any> = [];
-  cache = {};
+  cache = [];
   sortType = SortType;
   search: FormControl = new FormControl(null);
   searchSubscription: Subscription;
@@ -81,6 +81,8 @@ export class TestScheduleComponent implements OnInit, OnChanges {
   isFinalPaymentExist = false;
 
   candidateId = null;
+
+  datatableHide = false;
 
   constructor(
     private router: Router,
@@ -192,14 +194,21 @@ export class TestScheduleComponent implements OnInit, OnChanges {
     }
 
     if (reset) {
+      this.datatableHide = true;
+      this.loading.testScheduleList = 0;
       // reset Page
-      pageInfo = this.pageParam.resetPage(this.table.pageSize);
+      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
       this.rows = [];
       this.cache = [];
     }
 
     // current page number is determined by last call to setPage
     this.pageParam.fromPageInfo(pageInfo);
+
+    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
+    if (tempRows.some(value => !value) && this.loading.testScheduleList === 0) {
+      this.cache[this.pageParam.page_number] = false;
+    }
 
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
@@ -208,13 +217,13 @@ export class TestScheduleComponent implements OnInit, OnChanges {
     this.cache[this.pageParam.page_number] = true;
 
     // counter of pages loading
-    this.loading.testScheduleList = true;
+    this.loading.testScheduleList++;
     this.ref.detectChanges();
 
     this.getTestSchedules()
       .subscribe(pagedData => {
         if (!pagedData) {
-          this.loading.testScheduleList = false;
+          this.loading.testScheduleList--;
           this.ref.detectChanges();
           return;
         }
@@ -238,12 +247,17 @@ export class TestScheduleComponent implements OnInit, OnChanges {
         // Set rows to our new rows for display
         this.rows = rows;
 
-        this.loading.testScheduleList = false;
+        this.loading.testScheduleList--;
+
+        this.datatableHide = false;
 
         // detect changes
         this.ref.detectChanges();
       }, error => {
-        this.loading.testScheduleList = false;
+        this.datatableHide = false;
+        this.cache[this.pageParam.page_number] = false;
+
+        this.loading.testScheduleList--;
         // detect changes
         this.ref.detectChanges();
       });

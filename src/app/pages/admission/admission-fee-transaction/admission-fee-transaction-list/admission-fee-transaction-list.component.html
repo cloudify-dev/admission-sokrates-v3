@@ -1,48 +1,50 @@
 <nb-card *ngIf="auth.userPermission[permissions.view]">
   <nb-card-body>
-    <div class="row justify-content-end">
-      <div class="col-md-3">
-        <nb-form-field class="align-self-lg-end">
-          <input
-            fullWidth
-            nbInput
-            [formControl]="search"
-            placeholder="{{ 'other.menu_admission.batch.list.search' | translate }}"
-            type="text"
-          />
-          <button ghost nbButton nbSuffix>
-            <nb-icon [attr.aria-label]="'search data  '" [icon]="'search-outline'" pack="eva"> </nb-icon>
-          </button>
-        </nb-form-field>
+    <div class="col-md-12">
+      <div class="row justify-content-end">
+        <div class="col-md-3">
+          <nb-form-field class="align-self-lg-end">
+            <input
+              fullWidth
+              nbInput
+              [formControl]="search"
+              placeholder="{{ 'other.menu_admission.batch.list.search' | translate }}"
+              type="text"
+            />
+            <button ghost nbButton nbSuffix>
+              <nb-icon [attr.aria-label]="'search data  '" [icon]="'search-outline'" pack="eva"> </nb-icon>
+            </button>
+          </nb-form-field>
+        </div>
+      </div>
+      <div class="row mt-md-3">
+        <div class="col-md-3 mt-3 mt-md-0">
+          <skr-select-academic-year (academicYearChanged)="onChangeAcademicYear($event)"> </skr-select-academic-year>
+        </div>
+        <div class="col-md-3 mt-3 mt-md-0">
+          <skr-select-school-level-and-location-filtered
+            (schoolLevelAndLocationChanged)="onChangeSchoolLevelRelation($event)"
+            [academicYear]="form.controls['academic_year'].value"
+            [isDisabled]="!form.controls['academic_year'].value"
+          >
+          </skr-select-school-level-and-location-filtered>
+        </div>
+        <div class="col-md-3 mt-3 mt-md-0">
+          <skr-select-batch
+            (batchChanged)="onChangeBatch($event)"
+            [academicYear]="form.controls['academic_year'].value"
+            [isDisabled]="!form.controls['school_level_id'].value"
+            [schoolLevelId]="form.controls['school_level_id'].value"
+            [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
+            [schoolLocationId]="form.controls['school_location_id'].value"
+            [isUsedForRead]="true"
+          >
+          </skr-select-batch>
+        </div>
       </div>
     </div>
-    <div class="row mt-md-3">
-      <div class="col-md-3 mt-3 mt-md-0">
-        <skr-select-academic-year (academicYearChanged)="onChangeAcademicYear($event)"> </skr-select-academic-year>
-      </div>
-      <div class="col-md-3 mt-3 mt-md-0">
-        <skr-select-school-level-and-location-filtered
-          (schoolLevelAndLocationChanged)="onChangeSchoolLevelRelation($event)"
-          [academicYear]="form.controls['academic_year'].value"
-          [isDisabled]="!form.controls['academic_year'].value"
-        >
-        </skr-select-school-level-and-location-filtered>
-      </div>
-      <div class="col-md-3 mt-3 mt-md-0">
-        <skr-select-batch
-          (batchChanged)="onChangeBatch($event)"
-          [academicYear]="form.controls['academic_year'].value"
-          [isDisabled]="!form.controls['school_level_id'].value"
-          [schoolLevelId]="form.controls['school_level_id'].value"
-          [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
-          [schoolLocationId]="form.controls['school_location_id'].value"
-          [isUsedForRead]="true"
-        >
-        </skr-select-batch>
-      </div>
-    </div>
-    <div class="row mt-3">
-      <div class="col-md-12">
+    <br>
+    <ng-container *ngIf="!datatableHide">
         <ngx-datatable
           #tableAdmissionFeeTransactionList
           (page)="setPage($event)"
@@ -52,7 +54,7 @@
           [externalSorting]="true"
           [footerHeight]="40"
           [headerHeight]="40"
-          [loadingIndicator]="loading.table"
+          [loadingIndicator]="loading.table > 0"
           [offset]="pageParam.page_number"
           [rowHeight]="40"
           [rows]="rows"
@@ -205,11 +207,11 @@
                 nbButton
                 *ngIf="auth.userPermission[permissions.edit] && this.rows[rowIndex].status === false"
                 size="small"
-                [disabled]="row.current_status !== 'payment_final_confirmation_waiting' 
+                [disabled]="row.current_status !== 'payment_final_confirmation_waiting'
                 && row.current_status !== 'payment_final_waiting'"
                 status="warning"
                 nbTooltip="Tombol aktif hanya ketika berstatus 'Final Payment Waiting'"
-                [nbTooltipDisabled]="row.current_status === 'payment_final_confirmation_waiting' 
+                [nbTooltipDisabled]="row.current_status === 'payment_final_confirmation_waiting'
                 || row.current_status === 'payment_final_waiting'"
                 nbTooltipStatus="primary"
               >
@@ -220,7 +222,7 @@
                 class="mr-2"
                 nbButton
                 *ngIf="auth.userPermission[permissions.createInstallment]"
-                [disabled]="row.current_status !== 'payment_final_confirmation_waiting' 
+                [disabled]="row.current_status !== 'payment_final_confirmation_waiting'
                 && row.current_status !== 'payment_final_waiting' && row.current_status !== 'test_result_waiting'"
                 size="small"
                 status="info"
@@ -233,8 +235,7 @@
           </ng-template>
           </ngx-datatable-column>
         </ngx-datatable>
-      </div>
-    </div>
+    </ng-container>
   </nb-card-body>
 </nb-card>
 <ng-template #modalEditAdmissionFeePayment let-c="close" let-d="dismiss">
