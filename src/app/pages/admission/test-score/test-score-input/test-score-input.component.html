@@ -207,7 +207,10 @@
                       <div>Year Level: {{ row.year_level_name }}</div>
                     </td>
                     <ng-container *ngFor="let score of row.scores; let scoreIndex = index">
-                      <td class="col-md-1" [ngClass]="{'red-background': score !== null && score.score_updated === false}">
+                      <td *ngIf="score.is_waiting_list">
+                        <div>Waiting Listed</div>
+                      </td>
+                      <td class="col-md-1" *ngIf="!score.is_waiting_list" [ngClass]="{'red-background': score !== null && score.score_updated === false}">
                         <input
                           (change)="onChangeScore($event.target.value, candidateIndex, scoreIndex)"
                           [disabled]="score === null"
@@ -221,7 +224,8 @@
                         />
                       </td>
                     </ng-container>
-                    <td class="col-md-2">
+                    <td *ngIf="rows[candidateIndex].scores[0].is_waiting_list"></td>
+                    <td class="col-md-2" *ngIf="!rows[candidateIndex].scores[0].is_waiting_list">
                       <ng-container *ngIf="yearLevelsOriginal.length === 0">
                         <ng-select
                           *ngIf="this.percentage < 100 || row.test_result === true"
@@ -233,6 +237,7 @@
                           placeholder="{{ 'other.menu_admission.test_attendance.select_status' | translate }}"
                         >
                         </ng-select>
+                        <button class="btn btn-warning" *ngIf="this.percentage >= 100 && row.test_result !== true" (click)="onAddToWaitingList(candidateIndex)">Add to Waiting List</button>
                       </ng-container>
                       <ng-container *ngIf="yearLevelsOriginal.length > 0">
                         <ng-select
@@ -247,9 +252,11 @@
                           placeholder="{{ 'other.menu_admission.test_attendance.select_status' | translate }}"
                         >
                         </ng-select>
+                        <button class="btn btn-warning" *ngIf="row.candidate_year_level_is_full && row.test_result !== true" (click)="onAddToWaitingList(candidateIndex)">Add to Waiting List</button>
                       </ng-container>
                     </td>
-                    <td class="col-md-5">
+                    <td *ngIf="rows[candidateIndex].scores[0].is_waiting_list"></td>
+                    <td class="col-md-5" *ngIf="!rows[candidateIndex].scores[0].is_waiting_list">
                       <ng-container >
                         <input style="max-width: none" class="col-md-12"
                                nbInput

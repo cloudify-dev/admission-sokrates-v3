@@ -675,4 +675,8 @@ export class AdmissionService {
   checkSteps(candidateId: number, step: string): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `/v1/candidates/${candidateId}/check-steps/${step}`);
   }
+
+  addToWaitingList(data: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `/v1/waiting-list/test-result/candidates/add`, data);
+  }
 }
