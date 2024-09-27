@@ -64,12 +64,12 @@ export class CanceledComponent implements OnInit, OnChanges {
     view: false,
     buttonRestoreStudent: {},
     restore: {},
-    canceledList: false,
+    canceledList: 0,
   };
 
   rows: Array<any> = [];
 
-  cache = {};
+  cache = [];
   sortType = SortType;
   search: FormControl = new FormControl(null);
   searchSubscription: Subscription;
@@ -77,6 +77,8 @@ export class CanceledComponent implements OnInit, OnChanges {
   open = false;
   error = null;
   formView: FormGroup;
+
+  datatableHide = false;
 
   constructor(
     private router: Router,
@@ -188,14 +190,22 @@ export class CanceledComponent implements OnInit, OnChanges {
     }
 
     if (reset) {
+      this.datatableHide = true;
+      this.loading.canceledList = 0;
+
       // reset Page
-      pageInfo = this.pageParam.resetPage(this.table.pageSize);
+      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
       this.rows = [];
       this.cache = [];
     }
 
     // current page number is determined by last call to setPage
     this.pageParam.fromPageInfo(pageInfo);
+
+    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
+    if (tempRows.some(value => !value) && this.loading.canceledList === 0) {
+      this.cache[this.pageParam.page_number] = false;
+    }
 
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
@@ -204,13 +214,13 @@ export class CanceledComponent implements OnInit, OnChanges {
     this.cache[this.pageParam.page_number] = true;
 
     // counter of pages loading
-    this.loading.canceledList = true;
+    this.loading.canceledList++;
     this.ref.detectChanges();
 
     this.getCanceledList()
       .subscribe(pagedData => {
         if (!pagedData) {
-          this.loading.canceledList = false;
+          this.loading.canceledList--;
           this.ref.detectChanges();
           return;
         }
@@ -234,12 +244,16 @@ export class CanceledComponent implements OnInit, OnChanges {
         // Set rows to our new rows for display
         this.rows = rows;
 
-        this.loading.canceledList = false;
+        this.loading.canceledList--;
+
+        this.datatableHide = false;
 
         // detect changes
         this.ref.detectChanges();
       }, error => {
-        this.loading.canceledList = false;
+        this.datatableHide = false;
+        this.cache[this.pageParam.page_number] = false;
+        this.loading.canceledList--;
 
         // detect changes
         this.ref.detectChanges();
