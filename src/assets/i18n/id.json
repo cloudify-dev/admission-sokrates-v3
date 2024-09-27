@@ -3273,7 +3273,16 @@
         "score": "Nilai",
         "result": "Hasil",
         "no_candidate_found": "Tidak Ada Kandidat Ditemukan",
-        "red_message_tooltip": "Warna merah menunjukkan bahwa data belum disimpan."
+        "red_message_tooltip": "Warna merah menunjukkan bahwa data belum disimpan.",
+        "waiting_listed": "Ditunda",
+        "waiting_list_confirmation_title": "Tambahkan ke Daftar Ditunda",
+        "waiting_list_confirmation_text": "Apakah anda yakin ingin menambahkan kandidat ini ke daftar ditunda?",
+        "waiting_list_confirmation_button": "Ya",
+        "waiting_list_confirmation_cancel": "Batal",
+        "waiting_list_confirmation_success": "Berhasil",
+        "waiting_list_confirmation_success_text": "Kandidat ditambahkan ke daftar ditunda",
+        "waiting_list_confirmation_error_title": "Error",
+        "waiting_list_confirmation_error_text": "Kandidat tidak ditambahkan ke daftar ditunda"
       },
       "admission_fee_transaction": {
         "fee_name": "Nama Biaya",

@@ -430,14 +430,14 @@ export class TestScoreInputComponent implements OnInit {
   onAddToWaitingList(candidateIndex: number): void {
     // buat konfirmasi swal dulu
     Swal.fire({
-      title: 'Add to Waiting List',
-      text: 'Are you sure want to add this candidate to waiting list?',
+      title: this.translate.instant('other.menu_admission.test_score.waiting_list_confirmation_title'),
+      text: this.translate.instant('other.menu_admission.test_score.waiting_list_confirmation_text'),
       icon: 'warning',
       confirmButtonColor: '#3085d6',
-      confirmButtonText: 'Yes',
+      confirmButtonText: this.translate.instant('other.menu_admission.test_score.waiting_list_confirmation_button'),
       showCancelButton: true,
       cancelButtonColor: '#d33',
-      cancelButtonText: 'Cancel',
+      cancelButtonText: this.translate.instant('other.menu_admission.test_score.waiting_list_confirmation_cancel'),
     }).then((result) => {
       if (result.isConfirmed) {
         if (this.subscription.waitingList) {
@@ -446,11 +446,13 @@ export class TestScoreInputComponent implements OnInit {
         this.subscription.waitingList = this.admissionService.addToWaitingList(this.rows[candidateIndex]).subscribe((res) => {
           if (res.status) {
             // pop up swal, kalo pencet ok, refresh participants
-            Swal.fire('Success', 'Candidate added to waiting list', 'success').then(() => {
+            Swal.fire(this.translate.instant('other.menu_admission.test_score.waiting_list_confirmation_success'),
+            this.translate.instant('other.menu_admission.test_score.waiting_list_confirmation_success_text'), 'success').then(() => {
               this.getParticipants();
             });
           } else {
-            Swal.fire('Error', res.message, 'error');
+            Swal.fire(this.translate.instant('other.menu_admission.test_score.waiting_list_confirmation_error_title'),
+            res.message, 'error');
             }
           },
           (err) => {
