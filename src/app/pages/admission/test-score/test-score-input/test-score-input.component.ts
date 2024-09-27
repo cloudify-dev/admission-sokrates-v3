@@ -7,6 +7,7 @@ import {code} from '../../../../@core/data/code';
 import {TranslateService} from '@ngx-translate/core';
 import {ProgressBarModule} from 'angular-progress-bar';
 import {AuthService} from '../../../../@core/api/auth.service';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'skr-test-score-input',
@@ -28,6 +29,7 @@ export class TestScoreInputComponent implements OnInit {
     participant: null,
     save: null,
     me: null,
+    waitingList: null,
   };
 
   form: FormGroup;
@@ -423,5 +425,39 @@ export class TestScoreInputComponent implements OnInit {
           },
         );
     }
+  }
+
+  onAddToWaitingList(candidateIndex: number): void {
+    // buat konfirmasi swal dulu
+    Swal.fire({
+      title: 'Add to Waiting List',
+      text: 'Are you sure want to add this candidate to waiting list?',
+      icon: 'warning',
+      confirmButtonColor: '#3085d6',
+      confirmButtonText: 'Yes',
+      showCancelButton: true,
+      cancelButtonColor: '#d33',
+      cancelButtonText: 'Cancel',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        if (this.subscription.waitingList) {
+          this.subscription.waitingList.unsubscribe();
+        }
+        this.subscription.waitingList = this.admissionService.addToWaitingList(this.rows[candidateIndex]).subscribe((res) => {
+          if (res.status) {
+            // pop up swal, kalo pencet ok, refresh participants
+            Swal.fire('Success', 'Candidate added to waiting list', 'success').then(() => {
+              this.getParticipants();
+            });
+          } else {
+            Swal.fire('Error', res.message, 'error');
+            }
+          },
+          (err) => {
+            Swal.fire('Error', code.error.internal_server_error, 'error');
+          },
+        );
+      }
+    });
   }
 }
