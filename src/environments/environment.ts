@@ -12,10 +12,10 @@ export const environment = {
   local: true,
   production: false,
   api: {
-    url: 'api.sokrates.xyz',
-    secure: true,
-    // url: 'localhost:3000',
-    // secure: false,
+    // url: 'api.sokrates.xyz',
+    // secure: true,
+    url: 'localhost:3000',
+    secure: false,
   },
   spreadsheets: {
     url: 'http://localhost:3000',

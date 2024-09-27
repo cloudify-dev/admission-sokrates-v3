@@ -66,11 +66,27 @@ export const MENU_ITEMS: MenuItem[] = [
     icon: 'people-outline',
   },
   {
-    title: 'Waiting List',
-    link: '/pages/admission/waiting-list',
-    key: 'admission.waiting_list',
-    task: 'ADMISSION_WAITING_LIST_VIEW',
+    title: 'Transfer Candidate',
+    // link: '/pages/admission/waiting-list',
+    key: 'waiting_list',
+    // task: 'ADMISSION_WAITING_LIST_VIEW',
     icon: 'people-outline',
+    children: [
+      {
+        title: 'Waiting List',
+        link: '/pages/admission/waiting-list',
+        key: 'waiting_list',
+        task: 'ADMISSION_WAITING_LIST_VIEW',
+        // icon: 'people-outline',
+      },
+      {
+        title: 'Re-Register Candidate',
+        link: '/pages/admission/re-register-candidate',
+        key: 're_register_candidate',
+        task: 'ADMISSION_RE_REGISTER_CANDIDATE_VIEW',
+        // icon: 'people-outline',
+      },
+    ],
   },
   {
     title: 'Admission Fee Transaction',
