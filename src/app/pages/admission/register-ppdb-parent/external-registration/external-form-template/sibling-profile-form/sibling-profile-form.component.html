@@ -178,7 +178,7 @@
           <div class="form-group float-right">
             <button
               (click)="onClickPrev()"
-              [disabled]="loading.page"
+              [disabled]="loading.page || loading.submit"
               class="mr-3"
               nbButton
               status="warning"
@@ -188,8 +188,8 @@
             </button>
             <button
               (confirm)="onSubmit()"
-              [disabled]="loading.page || siblingForm.invalid"
-              [nbSpinner]="loading.page"
+              [disabled]="loading.page || siblingForm.invalid || loading.submit"
+              [nbSpinner]="loading.page || loading.submit"
               [swal]="{
                 title: 'main.confirmation' | translate,
                 text:

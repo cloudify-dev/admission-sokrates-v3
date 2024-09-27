@@ -222,7 +222,7 @@
                 class="mr-2"
                 nbButton
                 *ngIf="auth.userPermission[permissions.createInstallment]"
-                [disabled]="row.current_status !== 'payment_final_confirmation_waiting' 
+                [disabled]="row.current_status !== 'payment_final_confirmation_waiting'
                 && row.current_status !== 'payment_final_waiting' && row.current_status !== 'test_result_waiting'"
                 size="small"
                 status="info"

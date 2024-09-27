@@ -466,6 +466,7 @@ export class StudentProfileFormComponent implements OnInit {
       this.subscription.submit.unsubscribe();
     }
 
+    this.loading.submit = true;
     this.subscription.submit =
       (await this
         .admissionService
@@ -475,7 +476,7 @@ export class StudentProfileFormComponent implements OnInit {
             const result = res.result;
 
             if (result.status === true) {
-              this.toastr.success('Success Add New External Candidate', 'Success');
+              this.toastr.success('Successfully Add New External Candidate!', 'Success');
               let path = '';
               if (this.profile.roles.includes('SUPERADMIN')) {
                 path = `/pages/admission/candidate/information/${result.data.candidates[0].candidate_id}/profile`;
