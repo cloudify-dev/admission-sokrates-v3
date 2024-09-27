@@ -154,6 +154,11 @@ export class AdmissionService {
     return this.apiService.put(this.service, '/v1/candidates/registration/external/parent', data);
   }
 
+  async candidateExternalParentCreateMonolith(data: any): Promise<Observable<any>> {
+    const url = this.configService.getConfig('client.url').concat(`/customer/admission/registration/external/parent`);
+    return this.http.post<any>(url, data, await this.authService.httpOptionWithTokenMonolith());
+  }
+
   candidateExternalRegisterPpdbCreate(data: any): Observable<ApiModel<any>> {
     return this.apiService.put(this.service, '/v1/candidates/registration/external/register-ppdb', data);
   }

@@ -19,6 +19,7 @@ import { pureImageFileTypes } from '../../../../../../@core/data/file';
 import { PERMISSION_ADMISSION_REGISTRATION_SIBLING } from '../../../../../../@core/data/permissions';
 import { FileService } from '../../../../../../@core/utils/file.service';
 import { LocalStorageService } from '../../../../../../@core/utils/local-storage.service';
+import swal from 'sweetalert2';
 
 @Component({
   selector: 'skr-student-profile-form',
@@ -392,21 +393,45 @@ export class StudentProfileFormComponent implements OnInit {
 
     this.loading.submit = true;
     this.subscription.submit =
-      this
+      (await this
         .admissionService
-        .candidateExternalParentCreate(this.registrationForm.value)
+        .candidateExternalParentCreateMonolith(this.registrationForm.value))
         .subscribe(res => {
-          if (res.status) {
-            this.toastr.success('Successfully Add New External Candidate!', 'Success');
-            const path = 'pages/admission/registration/ppdb/parent';
-            this.router.navigate([path], { relativeTo: this.route });
-          } else {
-            this.toastr.danger(res.message, code.error.error);
+          if (res.error === 0) {
+            const result = res.result;
+
+            if (result.status === true) {
+              this.toastr.success('Successfully Add New External Candidate!', 'Success');
+              const path = 'pages/admission/registration/ppdb/parent';
+              this.router.navigate([path], { relativeTo: this.route });
+            } else {
+              // this.toastr.danger(result.message, code.error.error);
+
+              swal.fire({
+                title: 'Error',
+                html: `<div>${result.message}</div>`,
+                icon: 'error',
+                confirmButtonColor: '#3085d6',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+              });
+            }
           }
+
           this.loading.submit = false;
           this.ref.detectChanges();
         }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          // this.toastr.danger(code.error.internal_server_error, code.error.error);
+
+          swal.fire({
+            title: code.error.error,
+            html: `<div>${code.error.internal_server_error}</div>`,
+            icon: 'error',
+            confirmButtonColor: '#3085d6',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+          });
+
           this.loading.submit = false;
           this.ref.detectChanges();
         });
