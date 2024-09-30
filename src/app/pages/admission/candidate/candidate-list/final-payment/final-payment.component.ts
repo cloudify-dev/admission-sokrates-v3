@@ -256,7 +256,7 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
 
         this.loading.finalPaymentList--;
 
-        this.datatableHide = true;
+        this.datatableHide = false;
 
         // detect changes
         this.ref.detectChanges();
