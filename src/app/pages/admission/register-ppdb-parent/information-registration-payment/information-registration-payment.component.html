@@ -404,6 +404,7 @@
                 currentStatus !== 'payment_registration_waiting'
               "
               nbButton
+              [nbSpinner]="loading.submit"
               status="success"
             >
               {{ 'main.submit' | translate }}

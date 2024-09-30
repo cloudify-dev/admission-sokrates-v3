@@ -532,7 +532,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
           this.loading.submit = false;
           this.ref.detectChanges();
         }, err => {
-          this.error = code.error.internal_server_error;
+          // this.error = code.error.internal_server_error;
           this.toastr.danger(this.error, code.error.error);
           this.loading.submit = false;
           this.ref.detectChanges();
