@@ -92,8 +92,8 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   selectedAgreementData = null;
 
   ngbModalOptions: NgbModalOptions = {
-    backdrop : 'static',
-    keyboard : false,
+    backdrop: 'static',
+    keyboard: false,
     size: 'xl',
   };
 
@@ -112,7 +112,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     private toastr: NbToastrService,
     private modal: NgbModal,
     private translate: TranslateService,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.initForm();
@@ -226,31 +226,31 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
 
   async checkPaymentIntegration() {
     this
-        .admissionService
-        .checkPaymentIntegration()
-        .subscribe(res => {
-          if (res.status) {
-            this.data = res.data;
-            if (this.data) {
-              const isEmpty = Object.keys(this.data).length === 0;
-              if (!isEmpty) {
-                this.isPaymentGateway = true;
-                this.integrations = Object.values(this.data);
-              }
+      .admissionService
+      .checkPaymentIntegration()
+      .subscribe(res => {
+        if (res.status) {
+          this.data = res.data;
+          if (this.data) {
+            const isEmpty = Object.keys(this.data).length === 0;
+            if (!isEmpty) {
+              this.isPaymentGateway = true;
+              this.integrations = Object.values(this.data);
             }
-          } else {
-            this.toastr.danger(res.message, code.error.error);
           }
-          this.loading.detail = false;
-          this.isPaymentGatewayLoaded = true;
-          this.ref.detectChanges();
-        }, err => {
-          this.error = code.error.internal_server_error;
-          this.toastr.danger(this.error, code.error.error);
-          this.loading.detail = false;
-          this.isPaymentGatewayLoaded = true;
-          this.ref.detectChanges();
-        });
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.loading.detail = false;
+        this.isPaymentGatewayLoaded = true;
+        this.ref.detectChanges();
+      }, err => {
+        this.error = code.error.internal_server_error;
+        this.toastr.danger(this.error, code.error.error);
+        this.loading.detail = false;
+        this.isPaymentGatewayLoaded = true;
+        this.ref.detectChanges();
+      });
   }
 
   onChangePaymentMethod(item: any): void {
@@ -558,8 +558,8 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       showCancelButton: true,
       allowOutsideClick: false,
     }).then(async (result) => {
-        if (result.value) {
-            this
+      if (result.value) {
+        this
           .admissionService
           .createFinalPaymentGateway(this.candidateId, {
             code: integration.code,
@@ -610,10 +610,10 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
             this.isPayLoading = false;
             this.ref.detectChanges();
           });
-        } else {
-          this.isPayLoading = false;
-          this.ref.detectChanges();
-        }
+      } else {
+        this.isPayLoading = false;
+        this.ref.detectChanges();
+      }
     });
   }
 
@@ -704,20 +704,20 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
 
   async getCandidateProfile(): Promise<void> {
     this
-        .admissionService
-        .candidateDetail(this.candidateId)
-        .subscribe(res => {
-          if (res.status) {
-            this.candidate = res.data;
-            this.currentStatus = this.candidate.status.current_status;
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.ref.detectChanges();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.ref.detectChanges();
-        });
+      .admissionService
+      .candidateDetail(this.candidateId)
+      .subscribe(res => {
+        if (res.status) {
+          this.candidate = res.data;
+          this.currentStatus = this.candidate.status.current_status;
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.ref.detectChanges();
+      }, err => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.ref.detectChanges();
+      });
   }
 
   closeModalAgreement(): void {
