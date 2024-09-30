@@ -141,6 +141,11 @@ export class AdmissionService {
     return this.apiService.put(this.service, '/v1/candidates/registration/internal', data);
   }
 
+  async candidateInternalCreateMonolith(data: any): Promise<Observable<any>> {
+    const url = this.configService.getConfig('client.url').concat(`/customer/admission/registration/internal`);
+    return this.http.post<any>(url, data, await this.authService.httpOptionWithTokenMonolith());
+  }
+
   candidateExternalCreate(data: AdmissionCandidateModel): Observable<ApiModel<any>> {
     return this.apiService.put(this.service, '/v1/candidates/registration/external', data);
   }
