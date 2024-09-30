@@ -45,7 +45,7 @@ export class CandidateAddExternalComponent implements OnInit {
     private fb: FormBuilder,
     private translate: TranslateService,
     public authService: AuthService,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.initPrimaryContactForm();
