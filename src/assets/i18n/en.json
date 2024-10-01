@@ -3032,7 +3032,10 @@
             "canceled" : "Canceled",
             "restore_admission_process" : "Restore Admission Process for ",
             "show_all_candidate_list": "Show all candidates who have canceled the registration",
-            "restore_student": "Restore Student"
+            "restore_student": "Restore Student",
+            "cancelled_registration": "Candidate's Registration Process was Cancelled!",
+            "reason": "Reason",
+            "no_reason": "No reason"
           },
           "discount_approval": {
             "detail": "Detail",
