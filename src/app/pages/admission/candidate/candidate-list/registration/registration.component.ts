@@ -57,7 +57,7 @@ export class RegistrationComponent implements OnInit, OnChanges {
 
   rows: Array<any> = [];
 
-  cache = {};
+  cache = [];
 
   sortType = SortType;
 
@@ -66,7 +66,7 @@ export class RegistrationComponent implements OnInit, OnChanges {
 
   loading = {
     view: false,
-    registrationList: false,
+    registrationList: 0,
     resend: false,
   };
 
@@ -81,6 +81,8 @@ export class RegistrationComponent implements OnInit, OnChanges {
   candidateId: number;
   email = new FormControl(null, Validators.email);
   modalRef;
+
+  datatableHide = false;
 
   constructor(
     private router: Router,
@@ -177,14 +179,21 @@ export class RegistrationComponent implements OnInit, OnChanges {
     }
 
     if (reset) {
+      this.datatableHide = true;
+      this.loading.registrationList = 0;
       // reset Page
-      pageInfo = this.pageParam.resetPage(this.table.pageSize);
+      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
       this.rows = [];
       this.cache = [];
     }
 
     // current page number is determined by last call to setPage
     this.pageParam.fromPageInfo(pageInfo);
+
+    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
+    if (tempRows.some(value => !value) && this.loading.registrationList === 0) {
+      this.cache[this.pageParam.page_number] = false;
+    }
 
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
@@ -193,13 +202,13 @@ export class RegistrationComponent implements OnInit, OnChanges {
     this.cache[this.pageParam.page_number] = true;
 
     // counter of pages loading
-    this.loading.registrationList = true;
+    this.loading.registrationList++;
     this.ref.detectChanges();
 
     this.getRegistrations()
       .subscribe(pagedData => {
         if (!pagedData) {
-          this.loading.registrationList = false;
+          this.loading.registrationList--;
           this.ref.detectChanges();
           return;
         }
@@ -223,12 +232,17 @@ export class RegistrationComponent implements OnInit, OnChanges {
         // Set rows to our new rows for display
         this.rows = rows;
 
-        this.loading.registrationList = false;
+        this.loading.registrationList--;
+
+        this.datatableHide = false;
 
         // detect changes
         this.ref.detectChanges();
       }, error => {
-        this.loading.registrationList = false;
+        this.datatableHide = false;
+        this.cache[this.pageParam.page_number] = false;
+
+        this.loading.registrationList--;
 
         // detect changes
         this.ref.detectChanges();
