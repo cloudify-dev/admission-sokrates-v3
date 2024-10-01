@@ -33,7 +33,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
     ],
   });
 
-  cache = {};
+  cache = [];
   sortType = SortType;
 
   loading = {
@@ -240,7 +240,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
 
     if (reset) {
       // reset Page
-      pageInfo = this.pageParam.resetPage(this.table.pageSize);
+      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
       this.candidates = [];
       this.cache = [];
     }

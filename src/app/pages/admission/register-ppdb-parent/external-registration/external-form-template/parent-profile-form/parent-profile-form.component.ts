@@ -39,7 +39,8 @@ export class ParentProfileFormComponent implements OnInit {
 
   @Output()
   parentProfile = new EventEmitter();
-
+  @Output()
+  primaryData = new EventEmitter();
   error = null;
   cache: Array<boolean>;
 
@@ -96,6 +97,9 @@ export class ParentProfileFormComponent implements OnInit {
         parent_type: new FormControl('Father'),
         parent_id: new FormControl(null),
         user_uuid: new FormControl(null),
+        nationality_name: new FormControl(null),
+        village_name: new FormControl(null),
+        subdistrict_name: new FormControl(null),
       }),
       mother: this.fb.group({
         parent_name: new FormControl(null),
@@ -128,6 +132,9 @@ export class ParentProfileFormComponent implements OnInit {
         parent_type: new FormControl('Mother'),
         parent_id: new FormControl(null),
         user_uuid: new FormControl(null),
+        nationality_name: new FormControl(null),
+        village_name: new FormControl(null),
+        subdistrict_name: new FormControl(null),
       }),
       guardian: this.fb.group({
         parent_name: new FormControl(null),
@@ -160,6 +167,9 @@ export class ParentProfileFormComponent implements OnInit {
         parent_type: new FormControl('Guardian'),
         parent_id: new FormControl(null),
         user_uuid: new FormControl(null),
+        nationality_name: new FormControl(null),
+        village_name: new FormControl(null),
+        subdistrict_name: new FormControl(null),
       }),
     });
   }
@@ -185,6 +195,10 @@ export class ParentProfileFormComponent implements OnInit {
   }
 
   onClickNext(data, step: any = null) {
+    const primary = this.primaryContact.toLowerCase();
+    if (step === primary) {
+      this.primaryData.emit(data);
+    }
     if (step === 'father') {
       this.parentProfileForm.get('father').patchValue(data);
     } else if (step === 'mother') {

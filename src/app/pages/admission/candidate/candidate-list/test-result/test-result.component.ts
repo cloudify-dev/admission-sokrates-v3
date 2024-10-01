@@ -57,7 +57,7 @@ export class TestResultComponent implements OnInit, OnChanges {
 
   rows: Array<any> = [];
 
-  cache = {};
+  cache = [];
 
   sortType = SortType;
 
@@ -67,7 +67,7 @@ export class TestResultComponent implements OnInit, OnChanges {
 
   loading = {
     view: false,
-    testResultList: false,
+    testResultList: 0,
   };
 
   subscription = {
@@ -85,6 +85,8 @@ export class TestResultComponent implements OnInit, OnChanges {
   formView: FormGroup;
 
   candidateId = null;
+
+  datatableHide = false;
 
   constructor(
     private router: Router,
@@ -196,14 +198,21 @@ export class TestResultComponent implements OnInit, OnChanges {
     }
 
     if (reset) {
+      this.datatableHide = true;
+      this.loading.testResultList = 0;
       // reset Page
-      pageInfo = this.pageParam.resetPage(this.table.pageSize);
+      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
       this.rows = [];
       this.cache = [];
     }
 
     // current page number is determined by last call to setPage
     this.pageParam.fromPageInfo(pageInfo);
+
+    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
+    if (tempRows.some(value => !value) && this.loading.testResultList === 0) {
+      this.cache[this.pageParam.page_number] = false;
+    }
 
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
@@ -212,13 +221,13 @@ export class TestResultComponent implements OnInit, OnChanges {
     this.cache[this.pageParam.page_number] = true;
 
     // counter of pages loading
-    this.loading.testResultList = true;
+    this.loading.testResultList++;
     this.ref.detectChanges();
 
     this.getTestResults()
       .subscribe(pagedData => {
         if (!pagedData) {
-          this.loading.testResultList = false;
+          this.loading.testResultList--;
           this.ref.detectChanges();
           return;
         }
@@ -243,12 +252,16 @@ export class TestResultComponent implements OnInit, OnChanges {
         // Set rows to our new rows for display
         this.rows = rows;
 
-        this.loading.testResultList = false;
+        this.loading.testResultList--;
+
+        this.datatableHide = false;
 
         // detect changes
         this.ref.detectChanges();
       }, error => {
-        this.loading.testResultList = false;
+        this.datatableHide = false;
+        this.cache[this.pageParam.page_number] = false;
+        this.loading.testResultList--;
 
         // detect changes
         this.ref.detectChanges();
