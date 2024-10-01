@@ -766,8 +766,8 @@
               <span class="text-danger">*</span></label
             >
             <div class="form-group">
-              <button (click)="addFinalPayment()" nbButton size="small" status="success" [disabled]="isFinalPaymentYearLevel">Add Final Payment</button>
-              <button (click)="openPaymentCategoryModal()" nbButton size="small" status="success" class="ml-3" [disabled]="isFinalPaymentYearLevel">
+              <button (click)="addFinalPayment()" nbButton size="small" status="success" [disabled]="isFinalPaymentYearLevel || !isAllowedEditBatch">Add Final Payment</button>
+              <button (click)="openPaymentCategoryModal()" nbButton size="small" status="success" class="ml-3" [disabled]="isFinalPaymentYearLevel || !isAllowedEditBatch">
                 Add Payment Category
               </button>
             </div>
@@ -776,7 +776,7 @@
               <br />
               <nb-toggle
                 formControlName="final_payment_year_level"
-                [disabled]="isFinalPaymentYearLevel"
+                [disabled]="isFinalPaymentYearLevel || !isAllowedEditBatch"
                 (checkedChange)="onChangeFinalPaymentAllYearLevel($event)"
               >
                 {{ isFinalPaymentYearLevel ? 'Yes' : 'No' }}
@@ -851,7 +851,7 @@
                         <nb-datepicker #dueDate format="MMM dd, yyyy"> </nb-datepicker>
                       </td>
                       <td *ngIf="getFinalPayments().length > 1">
-                        <button [disabled]="isFinalPaymentYearLevel" (click)="removeFinalPayment(index)" nbButton size="tiny" status="danger">
+                        <button [disabled]="isFinalPaymentYearLevel || !isAllowedEditBatch" (click)="removeFinalPayment(index)" nbButton size="tiny" status="danger">
                           {{ 'Remove' | translate }}
                         </button>
                       </td>
@@ -883,7 +883,7 @@
           <div class="col-md-6">
             <div class="form-group">
               <label class="label">{{ 'other.menu_admission.batch.edit.accumulation' | translate }}</label> <br />
-              <nb-toggle formControlName="accumulation">
+              <nb-toggle [disabled]="!isAllowedEditBatch" formControlName="accumulation">
                 {{
                   batchForm.controls['accumulation'].value
                     ? ('other.menu_admission.batch.add.yes' | translate)

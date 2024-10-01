@@ -643,6 +643,12 @@ export class BatchEditComponent implements OnInit {
               this.onGetRegistrationStep().at(index).get('checked').enable();
               index++;
             });
+          } else {
+            this.getFinalPayments().controls.forEach((control) => {
+              control.get('fee').disable();
+              control.get('name').disable();
+              control.get('due_date').disable();
+            });
           }
 
           if (this.batch.is_agreement) {
