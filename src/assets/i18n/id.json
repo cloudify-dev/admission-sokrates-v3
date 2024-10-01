@@ -2985,7 +2985,10 @@
             "canceled": "Batal",
             "restore_admission_process": "Pulihkan Proses Admisi untuk ",
             "show_all_candidate_list": "Menampilkan semua kandidat yang membatalkan pendaftaran",
-            "restore_student": "Kembalikan Kandidat"
+            "restore_student": "Kembalikan Kandidat",
+            "cancelled_registration": "Proses Registrasi Kandidat ini telah Dibatalkan!",
+            "reason": "Alasan",
+            "no_reason": "Tidak ada alasan"
           },
           "discount_approval": {
             "detail": "Detail",
