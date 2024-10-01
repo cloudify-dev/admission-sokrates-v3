@@ -671,7 +671,9 @@
       "report": "Report",
       "candidate_report": "Candidate Report",
       "register_ppdb": "Register PPDB",
-      "waiting_list": "Waiting List"
+      "waiting_list": "Waiting List",
+      "re_register_candidate": "Re-Register Candidate",
+      "add_re_register_candidate": "Add Re-Register Candidate"
     },
     "school_info": {
       "school_info": "School Info",
