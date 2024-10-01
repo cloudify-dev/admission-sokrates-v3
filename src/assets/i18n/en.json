@@ -649,9 +649,10 @@
       "mapping_discount": "Mapping Discount",
       "discount_approval": "Discount Approval"
     },
-    "waiting_list": {
+    "transfer_candidate": {
       "waiting_list": "Waiting List",
-      "re_register_candidate": "Re-Register Candidate"
+      "re_register_candidate": "Re-Register Candidate",
+      "transfer_candidate": "Transfer Candidate"
     },
     "admission": {
       "agreement": "Agreement",

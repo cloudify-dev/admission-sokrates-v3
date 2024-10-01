@@ -68,7 +68,7 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     title: 'Transfer Candidate',
     // link: '/pages/admission/waiting-list',
-    key: 'waiting_list',
+    key: 'transfer_candidate',
     // task: 'ADMISSION_WAITING_LIST_VIEW',
     icon: 'people-outline',
     children: [

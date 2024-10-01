@@ -620,9 +620,10 @@
       "master_discount": "Master Diskon",
       "mapping_discount": "Pemetaan Diskon"
     },
-    "waiting_list": {
+    "transfer_candidate": {
       "waiting_list": "Kandidat Ditunda",
-      "re_register_candidate": "Pendaftaran Ulang Kandidat"
+      "re_register_candidate": "Pendaftaran Ulang Kandidat",
+      "transfer_candidate": "Transfer Kandidat"
     },
     "admission": {
       "agreement": "Persetujuan",
