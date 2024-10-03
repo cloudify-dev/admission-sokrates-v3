@@ -272,7 +272,6 @@ export class RegistrationPaymentComponent implements OnInit, OnChanges {
   }
 
   openModal(tag: string, candidateId = null): void {
-    console.log('tag', tag);
     if (tag === 'export_excel') {
       this.open.export_excel = !this.open.export_excel;
     } else if (tag === 'payment_detail') {
@@ -282,7 +281,6 @@ export class RegistrationPaymentComponent implements OnInit, OnChanges {
   }
 
   closeModal(tag: string, item: any) {
-    console.log('close', item);
     if (tag === 'export_excel') {
       this.open.export_excel = !item;
     } else if (tag === 'payment_detail') {
