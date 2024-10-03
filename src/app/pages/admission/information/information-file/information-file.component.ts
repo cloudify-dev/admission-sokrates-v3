@@ -12,6 +12,7 @@ import {NbToastRef, NbToastrService} from '@nebular/theme';
 import { AdmissionService } from '../../../../@core/api/admission.service';
 import { FileService } from '../../../../@core/utils/file.service';
 import {code} from '../../../../@core/data/code';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'skr-information-file',
@@ -47,6 +48,7 @@ export class InformationFileComponent implements OnInit, OnChanges {
 
   files = [];
   addedFiles = [];
+  imgUrl = [];
 
   constructor(
     private router: Router,
@@ -55,6 +57,7 @@ export class InformationFileComponent implements OnInit, OnChanges {
     private fileService: FileService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
+    private modalService: NgbModal
   ) { }
 
   ngOnInit(): void {
@@ -110,6 +113,17 @@ export class InformationFileComponent implements OnInit, OnChanges {
           this.data = res.data;
 
           this.documentTypes = res.data;
+
+          if(res.data){
+          this.documentTypes = res.data.map(folder => 
+            folder.toLowerCase() === 'others' ? 'Other Files' : folder
+          );
+        }
+
+          if (this.documentTypes.length === 0) {
+            this.documentTypes.push('Other Files');
+          }
+
         } else {
           this.toastr.danger(res.message, code.error.error);
         }
@@ -155,6 +169,7 @@ export class InformationFileComponent implements OnInit, OnChanges {
 
   onFilesAdded(files, tipe_data) {
     this.files.push(...files.addedFiles);
+    console.log(this.files, 'files');
     this.addedFiles.splice(0, this.addedFiles.length);
     for (const file of files.addedFiles) {
       this.addedFiles.push({
@@ -205,12 +220,15 @@ export class InformationFileComponent implements OnInit, OnChanges {
               let index = 0;
               for (const item of res.data) {
                 try {
+                  const trimmedUrl = this.trimSignedUrl(item.s3.signed_url);
                   await this.fileService
                     .uploadFile(
                       item.s3,
                       this.files[index],
                     )
                     .toPromise();
+                    this.files[index].url = trimmedUrl;
+                    this.imgUrl[tipe_data] = trimmedUrl;
                 } catch (e) {
                   isError = true;
                   this.loading.upload = false;
@@ -271,5 +289,22 @@ export class InformationFileComponent implements OnInit, OnChanges {
   onRemove(event) {
     this.files.splice(this.files.indexOf(event), 1);
   }
+
+  getFileName(url: string): string {
+    return url.split('/').pop() || '';
+  }
+
+  trimSignedUrl(url: string): string {
+    return url.split('?')[0];
+  }
+
+  isImage(url: string): boolean {
+    return url.match(/\.(jpeg|jpg|gif|png)$/) != null;
+  }
+
+  isPdf(url: string): boolean {
+    return url.match(/\.pdf$/) != null;
+  }
+
 
 }

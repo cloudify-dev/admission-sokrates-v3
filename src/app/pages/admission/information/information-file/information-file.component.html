@@ -1,34 +1,41 @@
 <nb-card [nbSpinner]="loading.list" nbSpinnerSize="giant">
   <nb-card-body>
     <div class="row">
-      <div *ngFor="let type of documentTypes" class="col-md-6">
-        <h1>{{ type }}</h1>
-        <div (change)="onFilesAdded($event, type)"
-             [accept]="'image/jpeg,image/jpg,image/png,.docx,.doc,.pdf'"
-             [maxFileSize]="2000000" class="custom-dropzone"
-             ngx-dropzone>
-          <ngx-dropzone-label>
-            <div>
+        <div *ngFor="let type of documentTypes; let typeIndex = index" class="col-md-3">
+          <h1>{{ type }}</h1>
+          <ngx-dropzone (change)="onFilesAdded($event, type)"
+                        [accept]="'image/jpeg,image/jpg,image/png,.docx,.doc,.pdf'"
+                        [maxFileSize]="2000000" class="custom-dropzone">
+            <ngx-dropzone-label>
+              
+              <img  [src]="imgUrl[type]" style="width: 200px; height: 200px; margin: 10px;">              
+              
+              <pdf-viewer [src]="imgUrl[type]" [render-text]="true" style="width: 100px; height: auto;"></pdf-viewer>
+
               <span>Click or drop files here</span>
-            </div>
+            <!-- Custom Preview Section -->
+            <!-- <div *ngFor="let f of files">
+              <div *ngIf="typeIndex == 0">
+                <pre>{{ files | json }}</pre>
+                <img [src]="f.url" alt="{{ getFileName(f.url) }}" style="max-width: 100px; height: auto; margin: 10px;">
+            
+              </div>
+              </div> -->
+              <!-- <ngx-dropzone-image-preview *ngIf="isImage(f.url)" [file]="f"></ngx-dropzone-image-preview> -->
+              <!-- <ng-container *ngIf="isImage(f.url)">
+                <img [src]="f.url" alt="{{ getFileName(f.url) }}" style="max-width: 100px; height: auto; margin: 10px;">
+              </ng-container>
+              <ng-container *ngIf="isPdf(f.url)">
+                <pdf-viewer [src]="f.url" [render-text]="true" style="display: block; width: 100px; height: auto; margin: 10px;"></pdf-viewer>
+              </ng-container> -->
+            <!-- </div> -->
           </ngx-dropzone-label>
-          <ngx-dropzone-image-preview *ngFor="let f of files[type]" [file]="f"
-                                      [removable]="false"
-                                      ngProjectAs="ngx-dropzone-preview">
-            <ngx-dropzone-label>{{ f.name }}</ngx-dropzone-label>
-          </ngx-dropzone-image-preview>
+          </ngx-dropzone>
+          <span class="dropzone-file help-block">
+            {{'File must be in one of these formats (.doc, .docx, .pdf, .jpg, .jpeg)' | translate}}
+          </span>
+          <br>
         </div>
-        <span class="dropzone-file help-block">
-          {{'File must be in one of these formats (.doc, .docx, .pdf, .jpg, .jpeg)' | translate}}
-        </span>
-        <div class="input-group mb-3 mt-3">
-          <input type="text" class="form-control" placeholder="File Name" aria-label="File name" aria-describedby="basic-addon2">
-          <div class="input-group-append">
-            <button class="btn btn-outline-secondary" type="button" (click)="submitFiles(type)">Submit</button>
-          </div>
-        </div>
-        <br>
-      </div>
 
 
       <div class="col-md-12 mt-2">
@@ -37,7 +44,7 @@
             <div *ngIf="data" class="table-responsive">
               <h5>My Files</h5>
               <ngx-datatable
-                #tableMyFiles
+                #tableMyFile
                 [count]="myFiles.length"
                 [externalPaging]="true"
                 [externalSorting]="true"
@@ -57,24 +64,27 @@
                   name="{{'#' | translate}}"
                   prop=""
                   sortable="false"
-                  width="250">
+                  width="100"
+                  maxWidth="100">
                   <ng-template let-value="rowIndex" ngx-datatable-cell-template>
                     {{ value + 1 }}
                   </ng-template>
                 </ngx-datatable-column>
 
                 <ngx-datatable-column
-                  [flexGrow]="1"
+                  [flexGrow]="3"
                   canAutoResize="true"
                   name="{{'Files' | translate}}"
                   prop="candidate_pathfile"
                   sortable="true"
-                  width="250">
+                  width="1000"
+                  maxWidth="1000">
                   <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
                     <a class="link text-info font-weight-bold"
                        href="{{ row.candidate_pathfile }}"
                        target="_blank">
-                      <span *ngIf="value">{{ value }}</span>
+                      <span *ngIf="value">{{ getFileName(row.candidate_pathfile) }}</span>
+                      <!-- <span *ngIf="value">{{ value }}</span> -->
                       <span *ngIf="!value">Preview</span>
                     </a>
                   </ng-template>
