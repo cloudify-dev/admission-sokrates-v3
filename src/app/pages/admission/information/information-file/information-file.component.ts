@@ -57,7 +57,7 @@ export class InformationFileComponent implements OnInit, OnChanges {
     private fileService: FileService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
-    private modalService: NgbModal
+    private modalService: NgbModal,
   ) { }
 
   ngOnInit(): void {
@@ -114,11 +114,11 @@ export class InformationFileComponent implements OnInit, OnChanges {
 
           this.documentTypes = res.data;
 
-          if(res.data){
-          this.documentTypes = res.data.map(folder => 
-            folder.toLowerCase() === 'others' ? 'Other Files' : folder
-          );
-        }
+            if  (res.data)  {
+            this.documentTypes = res.data.map(folder =>
+            folder.toLowerCase() === 'others' ? 'Other Files' : folder,
+            );
+          }
 
           if (this.documentTypes.length === 0) {
             this.documentTypes.push('Other Files');
@@ -169,7 +169,6 @@ export class InformationFileComponent implements OnInit, OnChanges {
 
   onFilesAdded(files, tipe_data) {
     this.files.push(...files.addedFiles);
-    console.log(this.files, 'files');
     this.addedFiles.splice(0, this.addedFiles.length);
     for (const file of files.addedFiles) {
       this.addedFiles.push({
