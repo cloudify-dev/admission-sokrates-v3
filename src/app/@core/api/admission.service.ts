@@ -297,6 +297,10 @@ export class AdmissionService {
   candidateRegistrationPaymentHistory(candidateId: number): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `/v1/candidates/${candidateId}/payments/registration/history`);
   }
+
+  candidatesFolderList(): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, `/v1/candidates/folderlist`);
+  }
   /**
    * CANDIDATE [END]
    */
