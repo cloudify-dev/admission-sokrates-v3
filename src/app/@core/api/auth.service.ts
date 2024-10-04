@@ -69,8 +69,6 @@ export class AuthService {
     if (real) {
       return this.localStorageService.getItem(ConfigService.localStorage.token_real);
     }
-    // tslint:disable-next-line:no-console
-    console.log('token get', this.localStorageService.getItem(ConfigService.localStorage.token));
     return this.localStorageService.getItem(ConfigService.localStorage.token);
   }
 
@@ -474,6 +472,7 @@ export class AuthService {
     return this.getToken()
       .pipe(
         switchMap(token => {
+          console.log('token CHECK', token);
 
           if (!token) {
             return new BehaviorSubject<boolean>(false);
