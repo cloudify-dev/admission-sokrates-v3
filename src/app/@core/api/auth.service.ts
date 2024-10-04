@@ -472,6 +472,7 @@ export class AuthService {
     return this.getToken()
       .pipe(
         switchMap(token => {
+          // tslint:disable-next-line:no-console
           console.log('token CHECK', token);
 
           if (!token) {
