@@ -50,6 +50,8 @@ export class AuthService {
   }
 
   setToken(token: { token, expires_in }, real: boolean = false): Observable<string> {
+    // tslint:disable-next-line:no-console
+    console.log('token', token);
     if (real) {
       return this.localStorageService.setItem(ConfigService.localStorage.token, token.token)
         .pipe(
@@ -67,6 +69,8 @@ export class AuthService {
     if (real) {
       return this.localStorageService.getItem(ConfigService.localStorage.token_real);
     }
+    // tslint:disable-next-line:no-console
+    console.log('token get', this.localStorageService.getItem(ConfigService.localStorage.token));
     return this.localStorageService.getItem(ConfigService.localStorage.token);
   }
 
