@@ -144,14 +144,14 @@ export class StudentProfileFormComponent implements OnInit {
     this.localStorageService.getItem(this.localStorageName)
       .subscribe(item => {
         this.candidateId = item;
-        this.candidateMe();
+        // this.candidateMe();
       });
     this.enableSiblingForm = this.authService.userPermission[PERMISSION_ADMISSION_REGISTRATION_SIBLING];
     this.initStudentForm();
     this.initParamForm();
     this.onPushStudent();
     this.initTotalStudent();
-    this.candidateMe();
+    // this.candidateMe();
     this.me();
   }
 

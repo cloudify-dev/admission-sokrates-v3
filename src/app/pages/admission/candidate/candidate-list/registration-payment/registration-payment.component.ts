@@ -6,19 +6,19 @@ import {
   ChangeDetectorRef,
   Input, OnChanges, SimpleChanges,
 } from '@angular/core';
-import {FormControl, FormGroup} from '@angular/forms';
-import {NbToastrService} from '@nebular/theme';
-import {ActivatedRoute, Router} from '@angular/router';
-import {AuthService} from '../../../../../@core/api/auth.service';
-import {PagedData, PageInfo, PageParam} from '../../../../../@core/data/page';
-import {SortDirection, SortType} from '@swimlane/ngx-datatable';
-import {Observable, Subscription} from 'rxjs';
-import {AdmissionService} from '../../../../../@core/api/admission.service';
-import {debounceTime, map} from 'rxjs/operators';
-import {AdmissionCandidateModel} from '../../../../../@core/data/admission-candidate';
-import {code} from '../../../../../@core/data/code';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
-import {PERMISSION_ADMISSION_CANDIDATE_EXPORT, PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW} from '../../../../../@core/data/permissions';
+import { FormControl, FormGroup } from '@angular/forms';
+import { NbToastrService } from '@nebular/theme';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AuthService } from '../../../../../@core/api/auth.service';
+import { PagedData, PageInfo, PageParam } from '../../../../../@core/data/page';
+import { SortDirection, SortType } from '@swimlane/ngx-datatable';
+import { Observable, Subscription } from 'rxjs';
+import { AdmissionService } from '../../../../../@core/api/admission.service';
+import { debounceTime, map } from 'rxjs/operators';
+import { AdmissionCandidateModel } from '../../../../../@core/data/admission-candidate';
+import { code } from '../../../../../@core/data/code';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { PERMISSION_ADMISSION_CANDIDATE_EXPORT, PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW } from '../../../../../@core/data/permissions';
 
 @Component({
   selector: 'skr-registration-payment',
@@ -41,13 +41,13 @@ export class RegistrationPaymentComponent implements OnInit, OnChanges {
 
   pageParam = new PageParam({
     sorts: [
-      {prop: 'school_location_name', dir: SortDirection.asc},
-      {prop: 'username', dir: SortDirection.asc},
-      {prop: 'candidate_name', dir: SortDirection.asc},
-      {prop: 'gender', dir: SortDirection.asc},
-      {prop: 'date_of_birth', dir: SortDirection.asc},
-      {prop: 'current_status', dir: SortDirection.asc},
-      {prop: 'participant_category', dir: SortDirection.asc},
+      { prop: 'school_location_name', dir: SortDirection.asc },
+      { prop: 'username', dir: SortDirection.asc },
+      { prop: 'candidate_name', dir: SortDirection.asc },
+      { prop: 'gender', dir: SortDirection.asc },
+      { prop: 'date_of_birth', dir: SortDirection.asc },
+      { prop: 'current_status', dir: SortDirection.asc },
+      { prop: 'participant_category', dir: SortDirection.asc },
     ],
   });
 
@@ -268,7 +268,7 @@ export class RegistrationPaymentComponent implements OnInit, OnChanges {
   }
 
   onDetailCandidate(row): void {
-    this.router.navigate([`./information/${row.candidate_id}/profile`], {relativeTo: this.route});
+    this.router.navigate([`./information/${row.candidate_id}/profile`], { relativeTo: this.route });
   }
 
   openModal(tag: string, candidateId = null): void {
@@ -280,7 +280,7 @@ export class RegistrationPaymentComponent implements OnInit, OnChanges {
     }
   }
 
-   closeModal(tag: string, item) {
+  closeModal(tag: string, item: any) {
     if (tag === 'export_excel') {
       this.open.export_excel = !item;
     } else if (tag === 'payment_detail') {
