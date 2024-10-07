@@ -421,8 +421,8 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges {
     this.getFiles(candidateId);
   }
 
-  addWaitingListCandidate(): void {
-    this.router.navigate(['./add-waiting-list'], {relativeTo: this.route});
+  addReRegisterCandidate(): void {
+    this.router.navigate(['./add-re-register-candidate'], {relativeTo: this.route});
   }
 
   onAddInternalCandidate(): void {

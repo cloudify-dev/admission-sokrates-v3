@@ -2755,6 +2755,9 @@
       }
     },
     "menu_admission" : {
+      "re_register_candidate": {
+        "add_re_register_candidate" :"Add Re-Register Candidate"
+      },
       "ppdb_registration_parent": {
         "no_candidates_found": "No Candidates Data Found!",
         "start_registration_process": "You can start the registration process here:"

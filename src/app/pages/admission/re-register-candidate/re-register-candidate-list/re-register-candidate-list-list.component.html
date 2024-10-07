@@ -63,7 +63,7 @@
                         [tabTitle]="('other.menu_admission.candidate.list.all_candidate.all_candidate' | translate)"
                         [responsive]="true"
                         tabId="all">
-                  <skr-all-waiting-list
+                  <skr-all-re-register-candidate-list
                     [academic_year]="paramForm.get('academic_year').value"
                     [activeTab]="activeTabId"
                     [batchName]="paramForm.get('batch_name').value"
@@ -72,7 +72,7 @@
                     [schoolLocationName]="paramForm.get('school_location_name').value"
                     [school_level_id]="paramForm.get('school_level_id').value"
                     [school_location_id]="paramForm.get('school_location_id').value">
-                  </skr-all-waiting-list>
+                  </skr-all-re-register-candidate-list>
                 </nb-tab>
   
                 <nb-tab *ngIf="activeTab['2']"
