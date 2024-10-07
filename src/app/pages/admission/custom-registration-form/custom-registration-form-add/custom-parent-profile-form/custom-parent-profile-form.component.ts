@@ -60,6 +60,12 @@ export class CustomParentProfileFormComponent implements OnInit {
     this.initParentProfileForm();
   }
 
+  parentFormSetting = [
+    {},
+    {},
+    {},
+  ];
+
   initParentProfileForm(): void {
     this.parentProfileForm = this.fb.group({
       father: this.fb.group({
@@ -177,13 +183,12 @@ export class CustomParentProfileFormComponent implements OnInit {
 
   onClickNext(data, step: any = null) {
     if (step === 'father') {
-      this.parentProfileForm.get('father').patchValue(data);
+      this.parentFormSetting[0] = data;
     } else if (step === 'mother') {
-      this.parentProfileForm.get('mother').patchValue(data);
+      this.parentFormSetting[1] = data;
     } else if (step === 'guardian') {
-      this.parentProfileForm.get('guardian').patchValue(data);
-      this.isSaveParent = true;
-      this.onClickStudentProfile();
+      this.parentFormSetting[2] = data;
+      this.onNext.emit(this.parentFormSetting);
     }
 
     this.scrollToTop();
@@ -200,40 +205,4 @@ export class CustomParentProfileFormComponent implements OnInit {
     this.stepper.previous();
   }
 
-  onClickStudentProfile(): void {
-    this.translate.get('other.menu_admission.candidate.add.external.parent_profile').subscribe(text => {
-      Swal.fire({
-        title: text.total_children,
-        input: 'number',
-        allowEscapeKey: false,
-        allowOutsideClick: false,
-        allowEnterKey: false,
-        confirmButtonColor: '#3085d6',
-        confirmButtonText: 'OK',
-        inputLabel: 'Input ' + text.total_children,
-        inputValue: 1,
-        inputAttributes: {
-          min: '1',
-          max: '5',
-          step: '1',
-        },
-        inputValidator: (value) => {
-          if (!value) {
-            return text.fill_validation;
-          } else if (+value < 1) {
-            return text.min_1_validation;
-          } else if (+value > 5) {
-            return text.max_5_validation;
-          }
-        },
-      }).then(btn => {
-        if (btn.isConfirmed) {
-          this.totalChildrenForm.controls['total_children'].setValue(+btn.value);
-          this.onTotalChildren.emit(this.totalChildrenForm.value);
-          this.onNext.emit(this.parentProfileForm.value);
-        }
-        this.ref.detectChanges();
-      });
-    });
-  }
 }

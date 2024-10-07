@@ -205,6 +205,7 @@ import { CustomFatherParentFormComponent } from './custom-registration-form/cust
 import { CustomMotherParentFormComponent } from './custom-registration-form/custom-registration-form-add/custom-parent-profile-form/custom-form-template/custom-mother-parent-form/custom-mother-parent-form.component';
 import { CustomGuardianParentFormComponent } from './custom-registration-form/custom-registration-form-add/custom-parent-profile-form/custom-form-template/custom-guardian-parent-form/custom-guardian-parent-form.component';
 import { CustomStudentProfileFormComponent } from './custom-registration-form/custom-registration-form-add/custom-student-profile-form/custom-student-profile-form.component';
+import { CustomSiblingProfileFormComponent } from './custom-registration-form/custom-registration-form-add/custom-sibling-profile-form/custom-sibling-profile-form.component';
 
 LOAD_WASM().subscribe();
 
@@ -240,6 +241,7 @@ LOAD_WASM().subscribe();
     CustomRegistrationFormComponent,
     CustomRegistrationFormListComponent,
     CustomStudentProfileFormComponent,
+    CustomSiblingProfileFormComponent,
     DiscountComponent,
     FatherParentFormComponent,
     FatherParentRegisterPpdbFormComponent,

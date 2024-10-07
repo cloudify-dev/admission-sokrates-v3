@@ -9,16 +9,13 @@ import {
 import {FormArray, FormControl, FormGroup, Validators} from '@angular/forms';
 import * as moment from 'moment';
 import {NbToastrService} from '@nebular/theme';
-import {AcademicService} from '../../../../../../../@core/api/academic.service';
-import {code} from '../../../../../../../@core/data/code';
-import {AuthService} from '../../../../../../../@core/api/auth.service';
-import {PERMISSION_ADMISSION_REGISTRATION_SIBLING} from '../../../../../../../@core/data/permissions';
-import {AdmissionService} from '../../../../../../../@core/api/admission.service';
+import {AuthService} from '../../../../../@core/api/auth.service';
+import {PERMISSION_ADMISSION_REGISTRATION_SIBLING} from '../../../../../@core/data/permissions';
+import {AdmissionService} from '../../../../../@core/api/admission.service';
 import {ActivatedRoute, Router} from '@angular/router';
-import {LocalStorageService} from '../../../../../../../@core/utils/local-storage.service';
-import {loopingCompressImage, pureImageFileTypes, validateFiles} from '../../../../../../../@core/data/file';
-import {TranslateService} from '@ngx-translate/core';
-import {FileService} from '../../../../../../../@core/api/file.service';
+import {pureImageFileTypes} from '../../../../../@core/data/file';
+import { code } from '../../../../../@core/data/code';
+import { LocalStorageService } from '../../../../../@core/utils/local-storage.service';
 
 @Component({
   selector: 'skr-custom-student-profile-form',
@@ -41,26 +38,41 @@ export class CustomStudentProfileFormComponent implements OnInit {
   onPrev = new EventEmitter();
 
   formSetting = [
-    {english: 'Father Name', indo: 'Nama Ayah', toggle: true, required: true, force: true},
-    {english: 'Cellular Number', indo: 'Nomor Handphone', toggle: true, required: true, force: true},
-    {english: 'Full Address', indo: 'Alamat Lengkap', toggle: true, required: true, force: true},
-    {english: 'Religion', indo: 'Agama', toggle: true, required: false},
-    {english: 'Place of Birth', indo: 'Tempat Lahir', toggle: true, required: false},
-    {english: 'Date of Birth', indo: 'Tanggal Lahir', toggle: true, required: false},
+    {english: 'School Destination', indo: 'Sekolah Tujuan', toggle: true, required: true, force: true},
+    {english: 'Year Level', indo: ' Tingkat Sekolah', toggle: true, required: true, force: true},
+    {english: 'Origin School', indo: 'Sekolah Asal', toggle: true, required: true, force: true},
+    {english: 'Student Full Name', indo: 'Nama Lengkap Siswa', toggle: true, required: true, force: true},
+    {english: 'Gender', indo: 'Jenis Kelamin', toggle: true, required: true, force: true},
+    {english: 'Place of Birth', indo: 'Tempat Lahir', toggle: true, required: true, force: true},
+    {english: 'Date of Birth', indo: 'Tanggal Lahir', toggle: true, required: true, force: true},
+    {english: 'BIRTH DATE CERTIFICATION NUMBER', indo: 'NOMOR REGISTRASI AKTA LAHIR', toggle: true, required: false},
+    {english: 'Religion', indo: 'Agama', toggle: true, required: true, force: true},
     {english: 'Nationality', indo: 'Kebanggasan', toggle: true, required: false},
     {english: 'Nationality ID', indo: 'Nomor Induk Kependudukan', toggle: true, required: false},
     {english: 'Passport Number', indo: 'Nomor Passport', toggle: true, required: false},
     {english: 'Passport Expiry Date', indo: 'Tanggal Kedaluwarsa Passport', toggle: true, required: false},
-    {english: 'Education', indo: 'Pendidikan', toggle: true, required: false},
+    {english: 'Living with', indo: 'Tinggal bersama dengan', toggle: true, required: false},
+    {english: 'Child Status', indo: 'Status Anak', toggle: true, required: false},
+    {english: 'Child Order', indo: 'Anak Ke', toggle: true, required: false},
+    {english: 'FROM NUMBER OF CHILD', indo: 'JUMLAH BERSAUDARA', toggle: true, required: false},
+    {english: 'TRANSPORT TO SCHOOL', indo: 'TRANSPORTASI KE SEKOLAH', toggle: true, required: false},
+    {english: 'DISTANCE TO SCHOOL', indo: 'JARAK KE SEKOLAH', toggle: true, required: false},
+    {english: 'ESTIMATED TIME TO SCHOOL', indo: 'PERKIRAAN WAKTU KE SEKOLAH', toggle: true, required: false},
+    {english: 'Special Conditions', indo: 'Berkebutuhan Khusus', toggle: true, required: false},
+    {english: 'KKS (KARTU KELUARGA SEJAHTERA) NUMBER', indo: 'NOMOR KKS (KARTU KELUARGA SEJAHTERA)', toggle: true, required: false},
+    {english: 'KPS (KARTU PERLINDUNGAN SOSIAL) / PKH (PROGRAM KELUARGA HARAPAN) RECEIVER', indo: 'PENERIMA KPS (KARTU PERLINDUNGAN SOSIAL) / PKH (PROGRAM KELUARGA HARAPAN)', toggle: true, required: false},
+    {english: 'KPS (KARTU PERLINDUNGAN SOSIAL) / PKH (PROGRAM KELUARGA HARAPAN) NUMBER', indo: 'NOMOR KPS (KARTU PERLINDUNGAN SOSIAL) / PKH (PROGRAM KELUARGA HARAPAN)', toggle: true, required: false},
+    {english: 'KIP (KARTU INDONESIA PINTAR) RECEIVER', indo: 'PENERIMA KIP (KARTU INDONESIA PINTAR)', toggle: true, required: false},
+    {english: 'KIP (KARTU INDONESIA PINTAR) NUMBER', indo: 'KIP (KARTU INDONESIA PINTAR) NUMBER', toggle: true, required: false},
+    {english: 'KIP (KARTU INDONESIA PINTAR) HOLDER NAME', indo: 'NAMA PEMEGANG KIP (KARTU INDONESIA PINTAR)', toggle: true, required: false},
     {english: 'Home Phone Number', indo: 'Nomor Telepon Rumah', toggle: true, required: false},
-    {english: 'Province', indo: 'Provinsi', toggle: true, required: false},
-    {english: 'Regency', indo: 'Kabupaten/Kota', toggle: true, required: false},
-    {english: 'Sub District', indo: 'Kecamatan', toggle: true, required: false},
+    {english: 'Cellular Number', indo: 'Nomor Handphone', toggle: true, required: false},
+    {english: 'Full Address', indo: 'Alamat Lengkap', toggle: true, required: false},
+    {english: 'NEIGHBOURHOOD NUMBER', indo: 'NOMOR RUKUN TETANGGA', toggle: true, required: false},
+    {english: 'HAMLET NUMBER', indo: 'NO RUKUN WARGA', toggle: true, required: false},
     {english: 'Village', indo: 'Kelurahan', toggle: true, required: false},
+    {english: 'Sub District', indo: 'Kecamatan', toggle: true, required: false},
     {english: 'Postcode', indo: 'Kode Pos', toggle: true, required: false},
-    {english: 'Company', indo: 'Perusahaan', toggle: true, required: false},
-    {english: 'Job Title', indo: 'Pekerjaan', toggle: true, required: false},
-    {english: 'Salary Range', indo: 'Kisaran Upah', toggle: true, required: false},
   ];
 
   localStorageName = 'client.admission_candidate_profile';
@@ -420,7 +432,7 @@ export class CustomStudentProfileFormComponent implements OnInit {
   // }
 
   onClickNext(): void {
-    this.onNext.emit(this.studentForm.value);
+    this.onNext.emit([this.formSetting]);
   }
 
   onClickPrev(): void {

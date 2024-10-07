@@ -408,12 +408,28 @@
         </div>
         <div class="col-md-3">
           <nb-toggle
-            [disabled]="formSetting[index]['force']"
+            [disabled]="!formSetting[index]['toggle'] || formSetting[index]['force']"
             [checked]="formSetting[index]['required']"
             (checkedChange)="onToggleFormArray($event, index, 'required')">{{ formSetting[index]['required'] ? 'Required' : 'Not Required' }}
           </nb-toggle>
         </div>
       </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="form-group col-md-12 text-center">
+      <button (click)="onClickPrev()"
+              class="mr-3"
+              nbButton
+              status="warning"
+              type="button">
+        {{ 'other.menu_admission.candidate.add.external.parent_profile.prev_step' | translate }}
+      </button>
+      <button (click)="onClickNext()"
+              nbButton
+              status="success">
+        {{ 'other.menu_admission.candidate.add.external.parent_profile.next_step' | translate }}
+      </button>
     </div>
   </div>
 </form>

@@ -644,4 +644,8 @@ export class AdmissionService {
       responseType: 'blob',
     });
   }
+
+  customFormCreate(data: any): Observable<ApiModel<any>> {
+    return this.apiService.put(this.service, '/v1/custom-form', data);
+  }
 }

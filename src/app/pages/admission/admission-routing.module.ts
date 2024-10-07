@@ -113,7 +113,7 @@ const routes: Routes = [
         component: CustomRegistrationFormListComponent,
         data: {
           breadcrumb: {
-            label: 'menu.admission.agreement',
+            label: 'menu.admission.registration_form',
             info: 'file-text-outline',
           },
         },
@@ -123,7 +123,7 @@ const routes: Routes = [
         component: CustomRegistrationFormAddComponent,
         data: {
           breadcrumb: {
-            label: 'menu.admission.agreement',
+            label: 'menu.admission.registration_form_add',
             info: 'file-text-outline',
           },
         },

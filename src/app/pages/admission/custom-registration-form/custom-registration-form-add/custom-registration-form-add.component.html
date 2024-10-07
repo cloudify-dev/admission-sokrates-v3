@@ -1,87 +1,59 @@
 <nb-card id="formContainer" *ngIf="authService.userPermission[permissions.registration]">
   <nb-card-body>
+    <div class="row">
+      <div class="col-md-6">
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label">
+              Custom Form Name <span class="text-danger">*</span>
+            </label>
+            <br>
+            <label class="font-italic">
+              Nama Formulir
+            </label>
+          </div>
 
-    <nb-stepper
-      #stepper
-      class="stepper-medium"
-      linear="true">
-      <nb-step label="{{ 'other.menu_admission.candidate.add.external.parent_profile.parent_profile' | translate }}">
+          <input nbInput
+                 fullWidth
+                 [(ngModel)]="customFormName"
+                 placeholder="{{'other.menu_admission.candidate.add.external.sibling_profile.input_full_name' | translate}}"
+                 type="text">
+        </div>
+      </div>
+    </div>
 
-        <!--        (onNext)="onClickNext($event, 'parent_profile')"-->
-        <!--        (onTotalChildren)="onGetTotalChildren($event)"-->
-        <!--        *ngIf="primaryContactForm.controls['primary_contact'].value !== null"-->
-        <!--        [primaryContact]="primaryContactForm.controls['primary_contact'].value"-->
+    <div class="row mt-2">
+      <div class="col-md-12">
+        <nb-stepper
+          #stepper
+          disableStepNavigation
+          class="stepper-medium"
+          linear="false">
+          <nb-step
+            label="{{ 'other.menu_admission.candidate.add.external.parent_profile.parent_profile' | translate }}">
+            <skr-custom-parent-profile-form
+              (onNext)="onSaveForm('parents', $event)">
+            </skr-custom-parent-profile-form>
+          </nb-step>
 
-        <skr-custom-parent-profile-form>
-        </skr-custom-parent-profile-form>
-      </nb-step>
+          <nb-step
+            label="{{ 'other.menu_admission.candidate.add.external.student_profile.student_profile' | translate }}">
+            <skr-custom-student-profile-form
+              (onNext)="onSaveForm('student', $event)"
+              (onPrev)="onClickPrev()">
+            </skr-custom-student-profile-form>
+          </nb-step>
 
-      <nb-step label="{{ 'other.menu_admission.candidate.add.external.student_profile.student_profile' | translate }}">
-
-        <!--        (onNext)="onClickNext($event, 'parent_profile')"-->
-        <!--        (onTotalChildren)="onGetTotalChildren($event)"-->
-        <!--        *ngIf="primaryContactForm.controls['primary_contact'].value !== null"-->
-        <!--        [primaryContact]="primaryContactForm.controls['primary_contact'].value"-->
-
-        <skr-custom-student-profile-form>
-        </skr-custom-student-profile-form>
-      </nb-step>
-
-      <!--      <nb-step [stepControl]="registrationForm.get('student_profile')"-->
-      <!--               label="{{ 'other.menu_admission.candidate.add.external.student_profile.student_profile' | translate }}">-->
-
-      <!--        <nb-card>-->
-      <!--          <nb-card-body>-->
-      <!--            <ul>-->
-      <!--              <li class="text-danger">-->
-      <!--                <span>Please keep your form number for login into registration temporary account</span> <br>-->
-      <!--                <small class="font-weight-bold font-italic">Harap menyimpan nomor formulir untuk masuk ke akun pendaftaran sementara</small>-->
-      <!--              </li>-->
-      <!--              <li class="text-danger mt-3">-->
-      <!--                <span>(*) Mandatory Field</span> <br>-->
-      <!--                <small class="font-weight-bold font-italic">(*) Wajib Diisi</small>-->
-      <!--              </li>-->
-      <!--            </ul>-->
-      <!--          </nb-card-body>-->
-      <!--        </nb-card>-->
-
-      <!--        <skr-student-profile-form (onNext)="onClickNext($event, 'student_profile')"-->
-      <!--                                  (onPrev)="onClickPrev('student_profile')"-->
-      <!--                                  [registrationForm]="registrationForm"-->
-      <!--                                  *ngIf="totalChildren !== null"-->
-      <!--                                  [totalChildren]="totalChildren">-->
-      <!--        </skr-student-profile-form>-->
-      <!--      </nb-step>-->
-
-      <!--      <nb-step [stepControl]="registrationForm.get('sibling_profile')"-->
-      <!--               *ngIf="authService.userPermission[permissions.sibling]"-->
-      <!--               label="{{ 'other.menu_admission.candidate.add.external.sibling_profile.sibling_profile' | translate }}">-->
-
-      <!--        <nb-card>-->
-      <!--          <nb-card-body>-->
-      <!--            <ul>-->
-      <!--              <li class="text-danger">-->
-      <!--                <span>Please keep your form number for login into registration temporary account</span> <br>-->
-      <!--                <small class="font-weight-bold font-italic">Harap menyimpan nomor formulir untuk masuk ke akun pendaftaran sementara</small>-->
-      <!--              </li>-->
-      <!--              <li class="text-danger mt-3">-->
-      <!--                <span>(*) Mandatory Field</span> <br>-->
-      <!--                <small class="font-weight-bold font-italic">(*) Wajib Diisi</small>-->
-      <!--              </li>-->
-      <!--            </ul>-->
-      <!--          </nb-card-body>-->
-      <!--        </nb-card>-->
-
-      <!--        <div *ngIf="registrationForm.get('student_profile').value.students.length > 0">-->
-      <!--          <skr-sibling-profile-form-->
-      <!--            (onPrev)="onClickPrev('sibling_profile')"-->
-      <!--            [registrationForm]="registrationForm">-->
-      <!--          </skr-sibling-profile-form>-->
-      <!--        </div>-->
-      <!--      </nb-step>-->
-
-    </nb-stepper>
-
+          <nb-step
+            label="{{ 'other.menu_admission.candidate.add.external.sibling_profile.sibling_profile' | translate }}">
+            <skr-custom-sibling-profile-form
+              [customFormName]="this.customFormName"
+              (onNext)="onSaveForm('sibling', $event)"
+              (onPrev)="onClickPrev()">
+            </skr-custom-sibling-profile-form>
+          </nb-step>
+        </nb-stepper>
+      </div>
+    </div>
   </nb-card-body>
-
 </nb-card>

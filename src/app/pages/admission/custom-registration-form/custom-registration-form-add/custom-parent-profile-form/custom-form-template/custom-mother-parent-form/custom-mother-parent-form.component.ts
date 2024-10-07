@@ -58,6 +58,11 @@ export class CustomMotherParentFormComponent implements OnInit {
   }
 
   onClickNext(): void {
-    this.onNext.emit();
+    this.onNext.emit(this.formSetting);
   }
+
+  onClickPrev(): void {
+    this.onPrev.emit(this.formSetting);
+  }
+
 }

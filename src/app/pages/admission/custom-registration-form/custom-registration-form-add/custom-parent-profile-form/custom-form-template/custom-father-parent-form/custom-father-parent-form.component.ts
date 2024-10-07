@@ -69,6 +69,6 @@ export class CustomFatherParentFormComponent implements OnInit {
   }
 
   onClickNext(): void {
-    this.onNext.emit();
+    this.onNext.emit(this.formSetting);
   }
 }
