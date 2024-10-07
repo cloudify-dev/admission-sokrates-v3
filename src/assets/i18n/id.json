@@ -2719,6 +2719,9 @@
       }
     },
     "menu_admission": {
+      "re_register_candidate": {
+        "add_re_register_candidate" :"Tambah Kandidat Pendaftaran Ulang"
+      },
       "ppdb_registration_parent": {
         "no_candidates_found": "Data Kandidat Tidak Ditemukan!",
         "start_registration_process": "Anda dapat memulai proses registrasi di sini:"
