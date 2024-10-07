@@ -51,7 +51,7 @@ export class AuthService {
 
   setToken(token: { token, expires_in }, real: boolean = false): Observable<string> {
     // tslint:disable-next-line:no-console
-    console.log('token', token);
+    // console.log('token', token);
     if (real) {
       return this.localStorageService.setItem(ConfigService.localStorage.token, token.token)
         .pipe(
@@ -478,7 +478,7 @@ export class AuthService {
       .pipe(
         switchMap(token => {
           // tslint:disable-next-line:no-console
-          console.log('token CHECK', token);
+          // console.log('token CHECK', token);
 
           if (!token) {
             return new BehaviorSubject<boolean>(false);

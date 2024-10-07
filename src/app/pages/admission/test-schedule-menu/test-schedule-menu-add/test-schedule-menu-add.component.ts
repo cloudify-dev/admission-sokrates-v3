@@ -300,7 +300,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
     this.selectedCandidates.push(...items.selected);
 
     // tslint:disable-next-line:no-console
-    console.log('this.selectedCandidates', this.selectedCandidates);
+    // console.log('this.selectedCandidates', this.selectedCandidates);
   }
 
   onChangeCriteria(item, index): void {
