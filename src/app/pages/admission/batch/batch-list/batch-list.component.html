@@ -39,184 +39,185 @@
     </div>
 
     <br /><br />
-    <ngx-datatable
-      #tableBatchList
-      class="material expandable"
-      [rows]="rows"
-      [loadingIndicator]="loading.page"
-      [headerHeight]="40"
-      [scrollbarV]="true"
-      [scrollbarH]="true"
-      [footerHeight]="40"
-      [rowHeight]="40"
-      [externalPaging]="true"
-      [externalSorting]="true"
-      [sortType]="sortType.multi"
-      [count]="pageParam.total_elements"
-      [offset]="pageParam.page_number"
-      (sort)="setPageSort($event)"
-      [sorts]="pageParam.sorts"
-      (page)="setPage($event)"
-      columnMode="force"
-    >
-      Column Templates
-      <ngx-datatable-column
-        [resizeable]="false"
-        [sortable]="false"
-        [draggable]="false"
-        width="50"
-        [flexGrow]="1"
-        [canAutoResize]="true"
-        *skrColumnHideDesktop
+    <ng-container *ngIf="!datatableHide">
+      <ngx-datatable
+        #tableBatchList
+        class="material expandable"
+        [rows]="rows"
+        [loadingIndicator]="loading.page > 0"
+        [headerHeight]="40"
+        [scrollbarV]="true"
+        [scrollbarH]="true"
+        [footerHeight]="40"
+        [rowHeight]="40"
+        [externalPaging]="true"
+        [externalSorting]="true"
+        [sortType]="sortType.multi"
+        [count]="pageParam.total_elements"
+        [offset]="pageParam.page_number"
+        (sort)="setPageSort($event)"
+        [sorts]="pageParam.sorts"
+        (page)="setPage($event)"
+        columnMode="force"
       >
-        <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>
-          <a
-            [class.datatable-icon-right]="!expanded"
-            [class.datatable-icon-down]="expanded"
-            title="Expand/Collapse Row"
-            (click)="toggleExpandRow(row)"
-            class="desktop-hidden cursor-pointer"
-          >
-          </a>
-        </ng-template>
-      </ngx-datatable-column>
-
-      <ngx-datatable-column
-        name="{{ 'other.menu_admission.batch.list.school_name' | translate }}"
-        prop="school_location_name"
-        [flexGrow]="1"
-        sortable="false"
-        width="250"
-        canAutoResize="true"
-      >
-        <ng-template let-value="value" ngx-datatable-cell-template>
-          {{ value }}
-        </ng-template>
-      </ngx-datatable-column>
-
-      <ngx-datatable-column
-        name="{{ 'other.menu_admission.batch.list.registration_batch' | translate }}"
-        prop="batch_name"
-        [flexGrow]="1"
-        sortable="true"
-        width="250"
-        canAutoResize="true"
-      >
-        <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-          [{{ row.participant_category }}] - {{ value }}
-        </ng-template>
-      </ngx-datatable-column>
-
-      <ngx-datatable-column
-        name="{{ 'other.menu_admission.batch.list.start_date' | translate }}"
-        prop="start_datetime"
-        [flexGrow]="1"
-        sortable="true"
-        width="250"
-        canAutoResize="true"
-      >
-        <ng-template let-value="value" ngx-datatable-cell-template>
-          <span>{{ value }}</span>
-        </ng-template>
-      </ngx-datatable-column>
-
-      <ngx-datatable-column
-        name="{{ 'other.menu_admission.batch.list.end_date' | translate }}"
-        prop="end_datetime"
-        [flexGrow]="1"
-        sortable="true"
-        width="250"
-        canAutoResize="true"
-      >
-        <ng-template let-value="value" ngx-datatable-cell-template>
-          <span>{{ value }}</span>
-        </ng-template>
-      </ngx-datatable-column>
-
-      <ngx-datatable-column
-        name="{{ 'other.menu_admission.batch.list.candidate_registered' | translate }}"
-        prop="candidate_registered"
-        [flexGrow]="1"
-        sortable="true"
-        width="250"
-        canAutoResize="true"
-      >
-        <ng-template let-value="value" ngx-datatable-cell-template>
-          <span>{{ value }}</span>
-        </ng-template>
-      </ngx-datatable-column>
-
-      <ngx-datatable-column
-        name="{{ 'other.menu_admission.batch.list.max_register' | translate }}"
-        prop="max_register"
-        [flexGrow]="1"
-        sortable="true"
-        width="250"
-        canAutoResize="true"
-      >
-        <ng-template let-value="value" ngx-datatable-cell-template>
-          <span>{{ value }}</span>
-        </ng-template>
-      </ngx-datatable-column>
-
-      <ngx-datatable-column
-        name="{{ 'other.menu_admission.batch.list.candidate_accepted' | translate }}"
-        prop="candidate_accepted"
-        [flexGrow]="1"
-        sortable="true"
-        width="250"
-        canAutoResize="true"
-      >
-        <ng-template let-value="value" ngx-datatable-cell-template>
-          <span>{{ value }}</span>
-        </ng-template>
-      </ngx-datatable-column>
-
-      <ngx-datatable-column
-        name="{{ 'other.menu_admission.batch.list.max_accepted' | translate }}"
-        prop="max_accepted"
-        [flexGrow]="1"
-        sortable="true"
-        width="250"
-        canAutoResize="true"
-      >
-        <ng-template let-value="value" ngx-datatable-cell-template>
-          <span>{{ value }}</span>
-        </ng-template>
-      </ngx-datatable-column>
-
-      <ngx-datatable-column
-        name="{{ 'other.menu_admission.batch.list.action' | translate }}"
-        prop="batch_id"
-        [flexGrow]="1"
-        width="300"
-        [sortable]="false"
-        canAutoResize="true"
-      >
-        <ng-template let-value="value" ngx-datatable-cell-template>
-          <div>
-            <button (click)="onClickBatchDetail(value)" class="mr-2" nbButton size="small" status="info">
-              {{ 'other.menu_admission.batch.list.detail' | translate }}
-            </button>
-            <button
-              nbButton
-              status="warning"
-              size="small"
-              *ngIf="auth.userPermission[permissions.edit]"
-              class="mr-2"
-              [nbSpinner]="!!loading.checkParticipant[value]"
-              (click)="onClickEdit(value)"
+        Column Templates
+        <ngx-datatable-column
+          [resizeable]="false"
+          [sortable]="false"
+          [draggable]="false"
+          width="50"
+          [flexGrow]="1"
+          [canAutoResize]="true"
+          *skrColumnHideDesktop
+        >
+          <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>
+            <a
+              [class.datatable-icon-right]="!expanded"
+              [class.datatable-icon-down]="expanded"
+              title="Expand/Collapse Row"
+              (click)="toggleExpandRow(row)"
+              class="desktop-hidden cursor-pointer"
             >
-              {{ 'other.menu_admission.batch.list.edit' | translate }}
-            </button>
-            <button
-              nbButton
-              *ngIf="auth.userPermission[permissions.delete]"
-              status="danger"
-              size="small"
-              class="mr-2"
-              (confirm)="onClickDelete(value)"
-              [swal]="{
+            </a>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column
+          name="{{ 'other.menu_admission.batch.list.school_name' | translate }}"
+          prop="school_location_name"
+          [flexGrow]="1"
+          sortable="false"
+          width="250"
+          canAutoResize="true"
+        >
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{ value }}
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column
+          name="{{ 'other.menu_admission.batch.list.registration_batch' | translate }}"
+          prop="batch_name"
+          [flexGrow]="1"
+          sortable="true"
+          width="250"
+          canAutoResize="true"
+        >
+          <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+            [{{ row.participant_category }}] - {{ value }}
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column
+          name="{{ 'other.menu_admission.batch.list.start_date' | translate }}"
+          prop="start_datetime"
+          [flexGrow]="1"
+          sortable="true"
+          width="250"
+          canAutoResize="true"
+        >
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <span>{{ value }}</span>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column
+          name="{{ 'other.menu_admission.batch.list.end_date' | translate }}"
+          prop="end_datetime"
+          [flexGrow]="1"
+          sortable="true"
+          width="250"
+          canAutoResize="true"
+        >
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <span>{{ value }}</span>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column
+          name="{{ 'other.menu_admission.batch.list.candidate_registered' | translate }}"
+          prop="candidate_registered"
+          [flexGrow]="1"
+          sortable="true"
+          width="250"
+          canAutoResize="true"
+        >
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <span>{{ value }}</span>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column
+          name="{{ 'other.menu_admission.batch.list.max_register' | translate }}"
+          prop="max_register"
+          [flexGrow]="1"
+          sortable="true"
+          width="250"
+          canAutoResize="true"
+        >
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <span>{{ value }}</span>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column
+          name="{{ 'other.menu_admission.batch.list.candidate_accepted' | translate }}"
+          prop="candidate_accepted"
+          [flexGrow]="1"
+          sortable="true"
+          width="250"
+          canAutoResize="true"
+        >
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <span>{{ value }}</span>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column
+          name="{{ 'other.menu_admission.batch.list.max_accepted' | translate }}"
+          prop="max_accepted"
+          [flexGrow]="1"
+          sortable="true"
+          width="250"
+          canAutoResize="true"
+        >
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <span>{{ value }}</span>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column
+          name="{{ 'other.menu_admission.batch.list.action' | translate }}"
+          prop="batch_id"
+          [flexGrow]="1"
+          width="300"
+          [sortable]="false"
+          canAutoResize="true"
+        >
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <div>
+              <button (click)="onClickBatchDetail(value)" class="mr-2" nbButton size="small" status="info">
+                {{ 'other.menu_admission.batch.list.detail' | translate }}
+              </button>
+              <button
+                nbButton
+                status="warning"
+                size="small"
+                *ngIf="auth.userPermission[permissions.edit]"
+                class="mr-2"
+                [nbSpinner]="!!loading.checkParticipant[value]"
+                (click)="onClickEdit(value)"
+              >
+                {{ 'other.menu_admission.batch.list.edit' | translate }}
+              </button>
+              <button
+                nbButton
+                *ngIf="auth.userPermission[permissions.delete]"
+                status="danger"
+                size="small"
+                class="mr-2"
+                (confirm)="onClickDelete(value)"
+                [swal]="{
                 title: 'main.confirmation' | translate,
                 text: 'other.menu_admission.batch.list.delete_confirmation' | translate,
                 showCloseButton: true,
@@ -228,14 +229,15 @@
                 confirmButtonText: 'main.yes' | translate,
                 reverseButtons: true
               }"
-              [nbSpinner]="!!loading.delete[value]"
-            >
-              {{ 'other.menu_admission.batch.list.delete' | translate }}
-            </button>
-          </div>
-        </ng-template>
-      </ngx-datatable-column>
-    </ngx-datatable>
+                [nbSpinner]="!!loading.delete[value]"
+              >
+                {{ 'other.menu_admission.batch.list.delete' | translate }}
+              </button>
+            </div>
+          </ng-template>
+        </ngx-datatable-column>
+      </ngx-datatable>
+    </ng-container>
   </nb-card-body>
 </nb-card>
 

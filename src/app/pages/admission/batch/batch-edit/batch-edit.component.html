@@ -234,10 +234,7 @@
               batchForm.controls['participant_category'].touched && batchForm.controls['participant_category'].invalid
             "
           >
-            <small
-              class="form-text text-danger"
-              *ngIf="batchForm.controls['participant_category'].errors['required']"
-            >
+            <small class="form-text text-danger" *ngIf="batchForm.controls['participant_category'].errors['required']">
               {{ 'other.menu_admission.batch.add.required_registration_participant' | translate }}
             </small>
           </ng-container>
@@ -296,7 +293,11 @@
                           {{ onGetYearLevels().at(yearLevelIndex).get('year_level_name').value }}
                         </td>
                         <td class="text-center align-middle">
-                          <nb-toggle [disabled]="isFinalPaymentYearLevel" formControlName="year_level_is_closed" (checkedChange)="onChangeYearLevelIsClosed($event, yearLevelIndex)">
+                          <nb-toggle
+                            [disabled]="isFinalPaymentYearLevel"
+                            formControlName="year_level_is_closed"
+                            (checkedChange)="onChangeYearLevelIsClosed($event, yearLevelIndex)"
+                          >
                             {{ onGetYearLevels().at(yearLevelIndex).get('year_level_is_closed').value ? 'Yes' : 'No' }}
                           </nb-toggle>
                         </td>
@@ -307,7 +308,11 @@
                               fullWidth
                               type="number"
                               formControlName="registration_max"
-                              [attr.disabled]="onGetYearLevels().at(yearLevelIndex).get('year_level_is_closed').value ? 'disabled' : null"
+                              [attr.disabled]="
+                                onGetYearLevels().at(yearLevelIndex).get('year_level_is_closed').value
+                                  ? 'disabled'
+                                  : null
+                              "
                               [readOnly]="onGetYearLevels().at(yearLevelIndex).get('year_level_is_closed').value"
                               placeholder="Input {{
                                 'other.menu_admission.batch.add.registration_max_quota' | translate
@@ -323,8 +328,8 @@
                           <div>
                             <ng-container
                               *ngIf="
-                                (onGetYearLevels().at(yearLevelIndex).get('registration_max').touched &&
-                                !onGetYearLevels().at(yearLevelIndex).get('registration_max').value ) &&
+                                onGetYearLevels().at(yearLevelIndex).get('registration_max').touched &&
+                                !onGetYearLevels().at(yearLevelIndex).get('registration_max').value &&
                                 !onGetYearLevels().at(yearLevelIndex).get('year_level_is_closed').value
                               "
                             >
@@ -358,7 +363,11 @@
                                 fullWidth
                                 type="number"
                                 formControlName="accepted_max"
-                                [attr.disabled]="onGetYearLevels().at(yearLevelIndex).get('year_level_is_closed').value ? 'disabled' : null"
+                                [attr.disabled]="
+                                  onGetYearLevels().at(yearLevelIndex).get('year_level_is_closed').value
+                                    ? 'disabled'
+                                    : null
+                                "
                                 [readOnly]="onGetYearLevels().at(yearLevelIndex).get('year_level_is_closed').value"
                                 placeholder="Input {{
                                   'other.menu_admission.batch.add.accepted_max_quota' | translate
@@ -391,7 +400,8 @@
                                   onGetYearLevels().at(yearLevelIndex).get('accepted_max').touched &&
                                   (!onGetYearLevels().at(yearLevelIndex).get('accepted_max').value ||
                                     onGetYearLevels().at(yearLevelIndex).get('accepted_max').value >
-                                      onGetYearLevels().at(yearLevelIndex).get('registration_max').value) && !onGetYearLevels().at(yearLevelIndex).get('year_level_is_closed').value
+                                      onGetYearLevels().at(yearLevelIndex).get('registration_max').value) &&
+                                  !onGetYearLevels().at(yearLevelIndex).get('year_level_is_closed').value
                                 "
                               >
                                 <small class="form-text text-danger">
@@ -504,7 +514,11 @@
             </div>
             <div class="row">
               <div class="col-md-12">
-                <nb-toggle [disabled]="!isAllowedEditBatch" formControlName="agreement_document" (checkedChange)="onChangeIncludeAgreementDocument($event)">
+                <nb-toggle
+                  [disabled]="!isAllowedEditBatch"
+                  formControlName="agreement_document"
+                  (checkedChange)="onChangeIncludeAgreementDocument($event)"
+                >
                   {{ batchForm.controls['agreement_document'].value ? 'Yes' : 'No' }}
                 </nb-toggle>
               </div>
@@ -677,31 +691,76 @@
                             <table class="table table-bordered">
                               <thead class="thead-dark text-center">
                                 <tr>
-                                  <th>{{'other.menu_admission.agreement.list.title' | translate}}</th>
+                                  <th>{{ 'other.menu_admission.agreement.list.title' | translate }}</th>
                                   <th></th>
                                 </tr>
                               </thead>
                               <tbody>
                                 <tr *ngFor="let doc of agreementData">
-                                  <td *ngIf="getDetailedAgreementStepDocument(step.get('step_name').value, doc.agreement_master_id)">{{ doc.agreement_title }}</td>
-                                  <td *ngIf="getDetailedAgreementStepDocument(step.get('step_name').value, doc.agreement_master_id)">
-                                    <button [disabled]="!isAllowedEditBatch" *ngIf="(agreementData.length > 0) && onGetRegistrationStep().at(stepIndex).get('checked').value === true" (click)="deleteAgreementDocument(step.get('step_name').value, doc.agreement_master_id)" nbButton size="small" status="danger">
+                                  <td
+                                    *ngIf="
+                                      getDetailedAgreementStepDocument(
+                                        step.get('step_name').value,
+                                        doc.agreement_master_id
+                                      )
+                                    "
+                                  >
+                                    {{ doc.agreement_title }}
+                                  </td>
+                                  <td
+                                    *ngIf="
+                                      getDetailedAgreementStepDocument(
+                                        step.get('step_name').value,
+                                        doc.agreement_master_id
+                                      )
+                                    "
+                                  >
+                                    <button
+                                      [disabled]="!isAllowedEditBatch"
+                                      *ngIf="
+                                        agreementData.length > 0 &&
+                                        onGetRegistrationStep().at(stepIndex).get('checked').value === true
+                                      "
+                                      (click)="
+                                        deleteAgreementDocument(step.get('step_name').value, doc.agreement_master_id)
+                                      "
+                                      nbButton
+                                      size="small"
+                                      status="danger"
+                                    >
                                       Delete
                                     </button>
                                   </td>
                                 </tr>
                               </tbody>
-                              </table>
+                            </table>
                           </div>
                           <br /><br />
                           <div class="col-md-12">
-                            <button *ngIf="(agreementData.length > 0) && onGetRegistrationStep().at(stepIndex).get('checked').value === true" nbButton status="success"
+                            <button
+                              *ngIf="
+                                agreementData.length > 0 &&
+                                onGetRegistrationStep().at(stepIndex).get('checked').value === true
+                              "
+                              nbButton
+                              status="success"
                               size="small"
                               class="mr-2"
                               [disabled]="!isAllowedEditBatch"
                               [nbSpinner]="!!loading.add.agreement[step.get('step_name').value]"
-                              (click)="openModalAddDocument(step.get('step_name').value)">{{'other.menu_admission.agreement.list.add' | translate}}</button>
-                            <small *ngIf="(agreementData.length < 1) && onGetRegistrationStep().at(stepIndex).get('checked').value === true" class="form-text text-danger" id="noDocument">{{'other.menu_admission.agreement.list.no_document' | translate}}</small>
+                              (click)="openModalAddDocument(step.get('step_name').value)"
+                            >
+                              {{ 'other.menu_admission.agreement.list.add' | translate }}
+                            </button>
+                            <small
+                              *ngIf="
+                                agreementData.length < 1 &&
+                                onGetRegistrationStep().at(stepIndex).get('checked').value === true
+                              "
+                              class="form-text text-danger"
+                              id="noDocument"
+                              >{{ 'other.menu_admission.agreement.list.no_document' | translate }}</small
+                            >
                           </div>
                         </div>
                       </td>
@@ -766,8 +825,23 @@
               <span class="text-danger">*</span></label
             >
             <div class="form-group">
-              <button (click)="addFinalPayment()" nbButton size="small" status="success" [disabled]="isFinalPaymentYearLevel">Add Final Payment</button>
-              <button (click)="openPaymentCategoryModal()" nbButton size="small" status="success" class="ml-3" [disabled]="isFinalPaymentYearLevel">
+              <button
+                (click)="addFinalPayment()"
+                nbButton
+                size="small"
+                status="success"
+                [disabled]="isFinalPaymentYearLevel || !isAllowedEditBatch"
+              >
+                Add Final Payment
+              </button>
+              <button
+                (click)="openPaymentCategoryModal()"
+                nbButton
+                size="small"
+                status="success"
+                class="ml-3"
+                [disabled]="isFinalPaymentYearLevel || !isAllowedEditBatch"
+              >
                 Add Payment Category
               </button>
             </div>
@@ -776,7 +850,7 @@
               <br />
               <nb-toggle
                 formControlName="final_payment_year_level"
-                [disabled]="isFinalPaymentYearLevel"
+                [disabled]="isFinalPaymentYearLevel || !isAllowedEditBatch"
                 (checkedChange)="onChangeFinalPaymentAllYearLevel($event)"
               >
                 {{ isFinalPaymentYearLevel ? 'Yes' : 'No' }}
@@ -806,6 +880,7 @@
                           formControlName="fee"
                           fullWidth
                           nbInput
+                          [readOnly]="!isAllowedEditBatch"
                           (ngModelChange)="calculateTotalFee()"
                           placeholder="{{ 'other.menu_admission.batch.edit.input_fee' | translate }}"
                           type="number"
@@ -819,6 +894,7 @@
                           bindValue="category_name"
                           formControlName="name"
                           id="fee-name"
+                          [readonly]="!isAllowedEditBatch"
                           placeholder="{{ 'menu.setting_school_fee.select_category' | translate }}"
                         >
                         </ng-select>
@@ -830,18 +906,20 @@
                       </td>
                       <td *ngIf="isFinalPaymentYearLevel">
                         <skr-select-year-level-filtered
-                          (yearLevelChanged)="onChangeFinalPaymentYearLevel(index,$event)"
+                          (yearLevelChanged)="onChangeFinalPaymentYearLevel(index, $event)"
                           [schoolLevelId]="batch.school_level_id"
                           [usingLocalStorage]="false"
                           [yearLevelId]="getYearLevelId(index)"
                           [isReadOnly]="isFinalPaymentYearLevel"
-                          [schoolLocationId]="batch.school_location_id">
+                          [schoolLocationId]="batch.school_location_id"
+                        >
                         </skr-select-year-level-filtered>
                       </td>
                       <td>
                         <input
                           (keydown)="(false)"
                           [nbDatepicker]="dueDate"
+                          [readOnly]="!isAllowedEditBatch"
                           autocomplete="off"
                           formControlName="due_date"
                           fullWidth
@@ -851,7 +929,13 @@
                         <nb-datepicker #dueDate format="MMM dd, yyyy"> </nb-datepicker>
                       </td>
                       <td *ngIf="getFinalPayments().length > 1">
-                        <button [disabled]="isFinalPaymentYearLevel" (click)="removeFinalPayment(index)" nbButton size="tiny" status="danger">
+                        <button
+                          [disabled]="isFinalPaymentYearLevel || !isAllowedEditBatch"
+                          (click)="removeFinalPayment(index)"
+                          nbButton
+                          size="tiny"
+                          status="danger"
+                        >
                           {{ 'Remove' | translate }}
                         </button>
                       </td>
@@ -883,7 +967,7 @@
           <div class="col-md-6">
             <div class="form-group">
               <label class="label">{{ 'other.menu_admission.batch.edit.accumulation' | translate }}</label> <br />
-              <nb-toggle formControlName="accumulation">
+              <nb-toggle [disabled]="!isAllowedEditBatch" formControlName="accumulation">
                 {{
                   batchForm.controls['accumulation'].value
                     ? ('other.menu_admission.batch.add.yes' | translate)
@@ -1010,52 +1094,85 @@
   <div [nbSpinner]="loading.view" class="modal-content" nbSpinnerSize="giant">
     <div class="modal-header">
       <h5 class="font-weight-bold">
-        {{'other.menu_admission.agreement.list.add' | translate}} - {{ activeModalAddDocumentStep }}
+        {{ 'other.menu_admission.agreement.list.add' | translate }} - {{ activeModalAddDocumentStep }}
       </h5>
-      <button (click)="closeModalAddDocument(activeModalAddDocumentStep)" aria-label="Close" class="close" type="button">
+      <button
+        (click)="closeModalAddDocument(activeModalAddDocumentStep)"
+        aria-label="Close"
+        class="close"
+        type="button"
+      >
         <span aria-hidden="true">&times;</span>
       </button>
     </div>
     <div class="modal-body">
       <div class="row form-group">
-      <table class="table table-bordered">
-        <thead class="thead-dark text-center">
-          <tr>
-            <th></th>
-            <th>{{'other.menu_admission.agreement.list.title' | translate}}</th>
-            <th>{{'other.menu_admission.agreement.list.created_at' | translate}}</th>
-            <th>{{'other.menu_admission.agreement.list.created_by' | translate}}</th>
-            <th>{{'other.menu_admission.agreement.list.updated_at' | translate}}</th>
-            <th>{{'other.menu_admission.agreement.list.updated_by' | translate}}</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let doc of agreementData; let docIndex = index;">
-            <td *ngIf="!getDetailedAgreementStepDocument(activeModalAddDocumentStep, doc.agreement_master_id)">
-              <nb-checkbox class="input-group" (change)="onChangeAddDocument($event, doc, activeModalAddDocumentStep, docIndex)">
-              </nb-checkbox>
-            </td>
-            <td *ngIf="!getDetailedAgreementStepDocument(activeModalAddDocumentStep, doc.agreement_master_id)" class="text-center align-middle">{{ doc.agreement_title }}</td>
-            <td *ngIf="!getDetailedAgreementStepDocument(activeModalAddDocumentStep, doc.agreement_master_id)" class="text-center align-middle">{{ doc.created_at | date:'dd LLLL yyyy H:m:s' }}</td>
-            <td *ngIf="!getDetailedAgreementStepDocument(activeModalAddDocumentStep, doc.agreement_master_id)" class="text-center align-middle">{{ doc.created_by_name }}</td>
-            <td *ngIf="!getDetailedAgreementStepDocument(activeModalAddDocumentStep, doc.agreement_master_id)" class="text-center align-middle">{{ doc.updated_at | date:'dd LLLL yyyy H:m:s' }}</td>
-            <td *ngIf="!getDetailedAgreementStepDocument(activeModalAddDocumentStep, doc.agreement_master_id)" class="text-center align-middle">{{ doc.updated_by_name }}</td>
-            <td *ngIf="!getDetailedAgreementStepDocument(activeModalAddDocumentStep, doc.agreement_master_id)">
-              <button
-                nbButton
-                (click)="openModalViewDocument(doc.agreement_master_id)"
-                [nbSpinner]="!!loading.edit[doc.agreement_master_id]"
-                size="small"
-                status="success"
+        <table class="table table-bordered">
+          <thead class="thead-dark text-center">
+            <tr>
+              <th></th>
+              <th>{{ 'other.menu_admission.agreement.list.title' | translate }}</th>
+              <th>{{ 'other.menu_admission.agreement.list.created_at' | translate }}</th>
+              <th>{{ 'other.menu_admission.agreement.list.created_by' | translate }}</th>
+              <th>{{ 'other.menu_admission.agreement.list.updated_at' | translate }}</th>
+              <th>{{ 'other.menu_admission.agreement.list.updated_by' | translate }}</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let doc of agreementData; let docIndex = index">
+              <td *ngIf="!getDetailedAgreementStepDocument(activeModalAddDocumentStep, doc.agreement_master_id)">
+                <nb-checkbox
+                  class="input-group"
+                  (change)="onChangeAddDocument($event, doc, activeModalAddDocumentStep, docIndex)"
+                >
+                </nb-checkbox>
+              </td>
+              <td
+                *ngIf="!getDetailedAgreementStepDocument(activeModalAddDocumentStep, doc.agreement_master_id)"
+                class="text-center align-middle"
               >
-              View
-             </button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+                {{ doc.agreement_title }}
+              </td>
+              <td
+                *ngIf="!getDetailedAgreementStepDocument(activeModalAddDocumentStep, doc.agreement_master_id)"
+                class="text-center align-middle"
+              >
+                {{ doc.created_at | date : 'dd LLLL yyyy H:m:s' }}
+              </td>
+              <td
+                *ngIf="!getDetailedAgreementStepDocument(activeModalAddDocumentStep, doc.agreement_master_id)"
+                class="text-center align-middle"
+              >
+                {{ doc.created_by_name }}
+              </td>
+              <td
+                *ngIf="!getDetailedAgreementStepDocument(activeModalAddDocumentStep, doc.agreement_master_id)"
+                class="text-center align-middle"
+              >
+                {{ doc.updated_at | date : 'dd LLLL yyyy H:m:s' }}
+              </td>
+              <td
+                *ngIf="!getDetailedAgreementStepDocument(activeModalAddDocumentStep, doc.agreement_master_id)"
+                class="text-center align-middle"
+              >
+                {{ doc.updated_by_name }}
+              </td>
+              <td *ngIf="!getDetailedAgreementStepDocument(activeModalAddDocumentStep, doc.agreement_master_id)">
+                <button
+                  nbButton
+                  (click)="openModalViewDocument(doc.agreement_master_id)"
+                  [nbSpinner]="!!loading.edit[doc.agreement_master_id]"
+                  size="small"
+                  status="success"
+                >
+                  View
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
     <div class="modal-footer">
       <div class="row float-right">
@@ -1064,11 +1181,15 @@
                   nbButton
                   status="danger">{{ 'main.cancel' | translate }}</button>
           &nbsp; -->
-          <button (click)="submitStepAgreement(activeModalAddDocumentStep)"
-                  nbButton
-                  [disabled]=""
-                  [nbSpinner]="loading.submit"
-                  status="success">OK</button>
+          <button
+            (click)="submitStepAgreement(activeModalAddDocumentStep)"
+            nbButton
+            [disabled]=""
+            [nbSpinner]="loading.submit"
+            status="success"
+          >
+            OK
+          </button>
         </div>
       </div>
     </div>
@@ -1079,7 +1200,7 @@
   <div [nbSpinner]="loading.view" class="modal-content" nbSpinnerSize="giant">
     <div class="modal-header">
       <h5 class="font-weight-bold">
-        {{'other.menu_admission.agreement.list.edit' | translate}}
+        {{ 'other.menu_admission.agreement.list.edit' | translate }}
       </h5>
       <button (click)="closeModalEditAgreement(agreementMasterId)" aria-label="Close" class="close" type="button">
         <span aria-hidden="true">&times;</span>
@@ -1090,43 +1211,38 @@
         <div class="col-12">
           <div class="form-group">
             <label class="label">
-              {{ 'other.menu_admission.agreement.add.title' | translate }} <span
-              class="text-danger">*</span>
+              {{ 'other.menu_admission.agreement.add.title' | translate }} <span class="text-danger">*</span>
             </label>
             <div class="row">
               <div class="col-md-8">
-                <input nbInput fullWidth
-                disabled
-                readonly
-                       type="text"
-                       formControlName="title">
+                <input nbInput fullWidth disabled readonly type="text" formControlName="title" />
               </div>
             </div>
           </div>
           <div class="form-group">
             <label class="label">
-              {{ 'other.menu_admission.agreement.add.content' | translate }} <span
-              class="text-danger">*</span>
+              {{ 'other.menu_admission.agreement.add.content' | translate }} <span class="text-danger">*</span>
             </label>
             <div class="row">
               <div class="col-md-12">
-              <ckeditor
-                          (ready)="ckeditorService.onDisabled($event)"
-                          [editor]="ckeditorService.editor"
-                          formControlName="agreement_content">
-                        </ckeditor>
+                <ckeditor
+                  (ready)="ckeditorService.onDisabled($event)"
+                  [editor]="ckeditorService.editor"
+                  formControlName="agreement_content"
+                >
+                </ckeditor>
               </div>
             </div>
           </div>
-    </div>
-    </form>
+        </div>
+      </form>
     </div>
     <div class="modal-footer">
       <div class="row float-right">
         <div class="col-md-12">
-          <button (click)="closeModalEditAgreement(agreementMasterId)"
-                  nbButton
-                  status="danger">{{ 'main.close' | translate }}</button>
+          <button (click)="closeModalEditAgreement(agreementMasterId)" nbButton status="danger">
+            {{ 'main.close' | translate }}
+          </button>
         </div>
       </div>
     </div>

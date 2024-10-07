@@ -8,10 +8,10 @@ import {
   Output,
   OnChanges, SimpleChanges, EventEmitter,
 } from '@angular/core';
-import {code} from '../../data/code';
-import {AdmissionService} from '../../api/admission.service';
-import {NbToastrService} from '@nebular/theme';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import { code } from '../../data/code';
+import { AdmissionService } from '../../api/admission.service';
+import { NbToastrService } from '@nebular/theme';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import swal from 'sweetalert2';
 import { TranslateService } from '@ngx-translate/core';
 
@@ -72,7 +72,7 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.open || changes.candidateId) {
-      if (this.open === true)  {
+      if (this.open === true) {
         if (!this.candidateId) {
           return;
         }
@@ -174,9 +174,9 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
         .admissionService
         .confirmPayment(
           this.candidateId, {
-            is_final_payment: this.isFinalPayment,
-            confirmation: confirm,
-          })
+          is_final_payment: this.isFinalPayment,
+          confirmation: confirm,
+        })
         .subscribe(res => {
           if (res.status) {
             this.confirmed.emit({
@@ -214,23 +214,23 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
     }).then(async (result) => {
       if (result.isConfirmed) {
         this
-        .admissionService
-        .candidateAllowGenerateNIS(
-          this.candidateId)
-        .subscribe(res => {
-          if (res.status) {
-            this.toastr.success(code.success.data_saved, code.success.success);
-            this.modal.dismissAll();
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.loading.confirmation = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.confirmation = false;
-          this.ref.detectChanges();
-        });
+          .admissionService
+          .candidateAllowGenerateNIS(
+            this.candidateId)
+          .subscribe(res => {
+            if (res.status) {
+              this.toastr.success(code.success.data_saved, code.success.success);
+              this.modal.dismissAll();
+            } else {
+              this.toastr.danger(res.message, code.error.error);
+            }
+            this.loading.confirmation = false;
+            this.ref.detectChanges();
+          }, err => {
+            this.toastr.danger(code.error.internal_server_error, code.error.error);
+            this.loading.confirmation = false;
+            this.ref.detectChanges();
+          });
       } else {
         this.loading.confirmation = false;
         this.ref.detectChanges();

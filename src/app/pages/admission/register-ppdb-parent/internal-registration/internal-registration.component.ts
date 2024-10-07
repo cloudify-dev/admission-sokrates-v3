@@ -233,8 +233,8 @@ export class InternalRegistrationComponent implements OnInit {
       } else {
         this.toastr.danger(res.message, code.error.error);
       }
-        this.ref.detectChanges();
-      },
+      this.ref.detectChanges();
+    },
       (err) => {
         this.toastr.danger(err.message, code.error.error);
         this.ref.detectChanges();
