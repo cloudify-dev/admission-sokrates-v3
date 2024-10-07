@@ -202,6 +202,7 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges {
       school_level_id: this.school_level_id,
       batch_id: this.batch_id,
       step: 'All',
+      action: 're-register',
     })
       .pipe(
         map(i => {
