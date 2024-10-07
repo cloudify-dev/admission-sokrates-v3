@@ -156,7 +156,7 @@ export class InformationComponent implements OnInit {
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
     private localStorageService: LocalStorageService,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.check();
@@ -221,6 +221,8 @@ export class InformationComponent implements OnInit {
     this.subscription.step = this.admissionService.candidateMe().subscribe(
       async (res) => {
         if (res.status) {
+          this.loading.step = false;
+
           this.candidate = res.data;
           this.schedules = res.data.schedules;
 
@@ -271,6 +273,10 @@ export class InformationComponent implements OnInit {
           // check siblings
           this.checkSiblings();
 
+          if (this.candidate.status.current_status === 'canceled') {
+            return;
+          }
+
           const steps = res.data.steps;
           this.notes = res.data.notes;
 
@@ -284,10 +290,6 @@ export class InformationComponent implements OnInit {
           this.disableStepsByCandidateStatusAvailable(steps);
           // disable step by candidate current status
           this.disableStepsByCurrentCandidateStatus(steps);
-          // handle notes
-          if (!this.isWaitingList) {
-            this.batchNotesNotification();
-          }
 
           // pertama cek dulu apakah batchnya punya registration_payment step 1
           if (this.isRegistrationPaymentFirstStepExist) {
@@ -386,7 +388,7 @@ export class InformationComponent implements OnInit {
           });
           this.toastr.danger(res.message, code.error.error);
         }
-        this.loading.step = false;
+
         this.ref.detectChanges();
       },
       (err) => {
@@ -441,6 +443,8 @@ export class InformationComponent implements OnInit {
     this.subscription.step = this.admissionService.candidateDetail(this.candidateId).subscribe(
       (res) => {
         if (res.status) {
+          this.loading.step = false;
+
           this.candidate = res.data;
           this.schedules = res.data.schedules;
 
@@ -478,6 +482,10 @@ export class InformationComponent implements OnInit {
             this.isRegistrationPaymentFirstStepExist = false;
           }
 
+          if (this.candidate.status.current_status === 'canceled') {
+            return;
+          }
+
           this.localStorageService.setItem(this.localStorageName, this.candidateId);
           const steps = res.data.steps;
           this.notes = res.data.notes;
@@ -488,8 +496,6 @@ export class InformationComponent implements OnInit {
           this.disableStepsByCandidateStatusAvailable(steps);
           // disable step by candidate current status
           this.disableStepsByCurrentCandidateStatus(steps);
-          // handle notes
-          this.batchNotesNotification();
 
           // pertama cek dulu apakah batchnya punya registration_payment step 1
           if (this.isRegistrationPaymentFirstStepExist) {
@@ -588,7 +594,7 @@ export class InformationComponent implements OnInit {
           });
           this.toastr.danger(res.message, code.error.error);
         }
-        this.loading.step = false;
+
         this.ref.detectChanges();
       },
       (err) => {
@@ -613,6 +619,11 @@ export class InformationComponent implements OnInit {
           this.batchDetail.registration_steps.sort((a, b) => a.step_order - b.step_order);
           // Urutkan tabs berdasarkan registration_steps
           this.sortTabsByRegistrationSteps();
+
+          // handle notes
+          if (!this.isWaitingList && this.candidate.status.current_status !== 'canceled') {
+            this.batchNotesNotification();
+          }
         } else {
           this.toastr.danger(response.message, code.error.error);
         }
@@ -652,18 +663,18 @@ export class InformationComponent implements OnInit {
         return this.candidate.status.current_status === 'registration_unfilled';
       case 'Registration Payment':
         return this.candidate.status.current_status === 'payment_registration_waiting' ||
-               this.candidate.status.current_status === 'payment_registration_confirmation_waiting';
+          this.candidate.status.current_status === 'payment_registration_confirmation_waiting';
       case 'Test Schedule':
         return this.candidate.status.current_status === 'test_schedule_none' ||
-               this.candidate.status.current_status === 'test_schedule_waiting';
+          this.candidate.status.current_status === 'test_schedule_waiting';
       case 'Test Result':
         return this.candidate.status.current_status === 'test_result_failed' ||
-               this.candidate.status.current_status === 'test_result_waiting' ||
-               (this.isTestResultAvailable && !this.isFinalPaymentAvailable);
+          this.candidate.status.current_status === 'test_result_waiting' ||
+          (this.isTestResultAvailable && !this.isFinalPaymentAvailable);
       case 'Final Payment':
         return (this.candidate.status.current_status === 'payment_final_waiting' ||
-                this.candidate.status.current_status === 'payment_final_confirmation_waiting') &&
-               this.isFinalPaymentAvailable;
+          this.candidate.status.current_status === 'payment_final_confirmation_waiting') &&
+          this.isFinalPaymentAvailable;
       default:
         return false;
     }
