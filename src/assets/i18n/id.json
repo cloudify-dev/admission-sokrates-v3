@@ -831,7 +831,17 @@
     "only_allowed_png_jpg_jpeg": "Hanya diizinkan png, jpg, jpeg",
     "file_size_too_large": "Ukuran File Terlalu Besar",
     "file_size_must_not_exceed_2mb": "Ukuran File Tidak Boleh Lebih Dari 2MB",
-    "done": "Selesai"
+    "done": "Selesai",
+    "create_installment": "Buat Angsuran",
+    "academic_year": "Tahun Ajaran",
+    "candidate_name": "Nama Calon Siswa",
+    "fee_name": "Nama Biaya",
+    "fee_amount": "Jumlah Biaya",
+    "total_nominal_cannot_exceed_remaining_amount": "Jumlah Nominal Tidak Boleh Lebih Dari Sisa Biaya",
+    "remaining_amount": "Sisa Biaya",
+    "final_payment_amount": "Jumlah Pembayaran",
+    "installment_created": "Angsuran berhasil dibuat",
+    "installment_count_cannot_exceed_10": "Jumlah Angsuran Tidak Boleh Lebih Dari 10"
   },
   "other": {
     "menu_progress_report": {
@@ -2844,7 +2854,8 @@
           "year_level_name": "Tingkat Sekolah",
           "toggle_all_year_levels": "Termasuk Semua Tingkat Sekolah",
           "toggle_fp_year_levels": "Set Pembayaran per Jenjang",
-          "year_level_not_open": "Tidak Terbuka"
+          "year_level_not_open": "Tidak Terbuka",
+          "input_step_order_test_schedule_warning": "Urutan Langkah untuk Jadwal Tes tidak boleh lebih besar dari Hasil Tes"
         },
         "edit": {
           "edit_data": "Sunting Data",
@@ -2975,7 +2986,10 @@
             "canceled": "Batal",
             "restore_admission_process": "Pulihkan Proses Admisi untuk ",
             "show_all_candidate_list": "Menampilkan semua kandidat yang membatalkan pendaftaran",
-            "restore_student": "Kembalikan Kandidat"
+            "restore_student": "Kembalikan Kandidat",
+            "cancelled_registration": "Proses Registrasi Kandidat ini telah Dibatalkan!",
+            "reason": "Alasan",
+            "no_reason": "Tidak ada alasan"
           },
           "discount_approval": {
             "detail": "Detail",
@@ -3269,7 +3283,12 @@
         "total_payment": "Total Pembayaran",
         "edit_admission_fee_payment": "Sunting Pembayaran Biaya Admisi",
         "total_fee": "Total Biaya",
-        "remaining_payment": "Sisa Pembayaran"
+        "remaining_payment": "Sisa Pembayaran",
+        "create_installment": "Buat Angsuran",
+        "installment_count": "Jumlah Angsuran",
+        "installment_nominal": "Jumlah Angsuran",
+        "due_date": "Tanggal Jatuh Tempo",
+        "installment": "Angsuran"
       },
       "candidate_report": {
         "to": "Ke"

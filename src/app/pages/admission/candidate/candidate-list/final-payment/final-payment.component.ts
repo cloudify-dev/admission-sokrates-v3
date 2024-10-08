@@ -19,7 +19,8 @@ import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {code} from '../../../../../@core/data/code';
 import {
   PERMISSION_ADMISSION_CANDIDATE_EXPORT,
-  PERMISSION_ADMISSION_CANDIDATE_GENERATE_NIS} from '../../../../../@core/data/permissions';
+  PERMISSION_ADMISSION_CANDIDATE_GENERATE_NIS,
+  PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW} from '../../../../../@core/data/permissions';
 
 @Component({
   selector: 'skr-final-payment',
@@ -56,11 +57,12 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
   permissions = {
     export: PERMISSION_ADMISSION_CANDIDATE_EXPORT,
     allow_generate_nis: PERMISSION_ADMISSION_CANDIDATE_GENERATE_NIS,
+    view_fee_transaction: PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW,
   };
 
   loading = {
     view: false,
-    finalPaymentList: false,
+    finalPaymentList: 0,
     payment: false,
   };
 
@@ -78,7 +80,7 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
 
   rows: Array<any> = [];
 
-  cache = {};
+  cache = [];
 
   sortType = SortType;
 
@@ -92,6 +94,8 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
   modalRef;
   candidateId: number;
   discountDetails;
+
+  datatableHide = false;
 
   constructor(
     private router: Router,
@@ -203,8 +207,10 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
     }
 
     if (reset) {
+      this.datatableHide = true;
+      this.loading.finalPaymentList = 0;
       // reset Page
-      pageInfo = this.pageParam.resetPage(this.table.pageSize);
+      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
       this.rows = [];
       this.cache = [];
     }
@@ -219,13 +225,13 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
     this.cache[this.pageParam.page_number] = true;
 
     // counter of pages loading
-    this.loading.finalPaymentList = true;
+    this.loading.finalPaymentList++;
     this.ref.detectChanges();
 
     this.getFinalPayments()
       .subscribe(pagedData => {
         if (!pagedData) {
-          this.loading.finalPaymentList = false;
+          this.loading.finalPaymentList--;
           this.ref.detectChanges();
           return;
         }
@@ -249,12 +255,16 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
         // Set rows to our new rows for display
         this.rows = rows;
 
-        this.loading.finalPaymentList = false;
+        this.loading.finalPaymentList--;
+
+        this.datatableHide = false;
 
         // detect changes
         this.ref.detectChanges();
       }, error => {
-        this.loading.finalPaymentList = false;
+        this.datatableHide = false;
+        this.cache[this.pageParam.page_number] = false;
+        this.loading.finalPaymentList--;
         // detect changes
         this.ref.detectChanges();
       });

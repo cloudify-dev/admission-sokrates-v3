@@ -1,6 +1,6 @@
 <nb-alert *ngIf="error" [closable]="false" [textContent]="error" status="danger"> </nb-alert>
 
-<ng-container *ngIf="stepDetail && (stepDetail.step_notes !== null && stepDetail.step_notes !== '')">
+<ng-container *ngIf="stepDetail && stepDetail.step_notes !== null && stepDetail.step_notes !== ''">
   <div class="d-flex align-items-center justify-content-center flex-column mt-1 mb-4">
     <div class="mb-2" style="font-weight: bold; font-size: 16pt; text-align: center">
       {{ stepDetail.step_name }} Notes
@@ -88,7 +88,37 @@
                 <ng-container *ngIf="feeRelations">
                   <tr *ngFor="let feeRelation of feeRelations">
                     <td>{{ feeRelation.fee_name }}</td>
-                    <td>Rp.{{ feeRelation.fee_amount | number }}</td>
+                    <td>
+                      <span *ngIf="feeRelation.discounts.length === 0">Rp.{{ feeRelation.fee_amount | number }}</span>
+                      <ng-container *ngIf="feeRelation.discounts.length > 0">
+                        <div class="mt-2 text-left">
+                          <strong>Before Discount:</strong> Rp.{{ feeRelation.before_discount | number }}
+                        </div>
+                        <div class="mt-2 text-left">
+                          <strong>Discounts:</strong>
+                          <ul class="list-unstyled">
+                            <li *ngFor="let discount of feeRelation.discounts; let i = index">
+                              <span
+                                >{{ i + 1 }}. {{ discount.discount_name }}:
+                                <span *ngIf="discount.discount_type">-{{ discount.discount_value }}%</span>
+                                <span *ngIf="!discount.discount_type">-Rp.{{ discount.discount_value | number }}</span>
+                              </span>
+                            </li>
+                          </ul>
+                          <div class="mt-2 text-left">
+                            <strong>Total Discount:</strong> -Rp.{{ feeRelation.total_discount | number }}
+                          </div>
+                          <div class="mt-2 text-left">
+                            <strong>After Discount:</strong>
+                            <span class="text-success"
+                              ><strong
+                                >Rp.{{ feeRelation.before_discount - feeRelation.total_discount | number }}</strong
+                              ></span
+                            >
+                          </div>
+                        </div>
+                      </ng-container>
+                    </td>
                     <td>Rp.{{ feeRelation.payment | number }}</td>
                     <td>Rp.{{ feeRelation.remaining | number }}</td>
                     <td>{{ feeRelation.due_date | date : 'dd LLLL yyyy' }}</td>
@@ -97,12 +127,24 @@
                         'Unpaid'
                       }}</span>
                       <span
-                        *ngIf="+feeRelation.remaining < +feeRelation.fee_amount && +feeRelation.remaining > 0 && +feeRelation.fee_amount > 0"
+                        *ngIf="
+                          +feeRelation.remaining < +feeRelation.fee_amount &&
+                          +feeRelation.remaining > 0 &&
+                          +feeRelation.fee_amount > 0
+                        "
                         class="text-danger"
                         >{{ 'Partially Paid' }}</span
                       >
-                      <span *ngIf="+feeRelation.remaining === 0 && +feeRelation.fee_amount > 0" class="text-success">{{ 'Paid' }}</span>
-                      <span *ngIf="+feeRelation.remaining === 0 && +feeRelation.fee_amount === 0 && +feeRelation.payment > 0" class="text-success">{{ 'Paid' }}</span>
+                      <span *ngIf="+feeRelation.remaining === 0 && +feeRelation.fee_amount > 0" class="text-success">{{
+                        'Paid'
+                      }}</span>
+                      <span
+                        *ngIf="
+                          +feeRelation.remaining === 0 && +feeRelation.fee_amount === 0 && +feeRelation.payment > 0
+                        "
+                        class="text-success"
+                        >{{ 'Paid' }}</span
+                      >
                     </td>
                   </tr>
                 </ng-container>
@@ -141,53 +183,66 @@
           <div class="table-responsive">
             <table class="table table-bordered">
               <thead class="text-center thead-dark">
-              <tr>
-                <th>Payment Method</th>
-                <th>Payment Name</th>
-                <th>Payment Amount</th>
-                <th>Payment Date</th>
-                <th>Payment Notes</th>
-                <th>Payment Status</th>
-                <th>Payment Items</th>
+                <tr>
+                  <th>Payment Method</th>
+                  <th>Payment Name</th>
+                  <th>Payment Amount</th>
+                  <th>Payment Date</th>
+                  <th>Payment Notes</th>
+                  <th>Payment Status</th>
+                  <th>Payment Items</th>
                 <th></th>
-              </tr>
+                </tr>
               </thead>
-              <tbody class="text-center" >
-              <ng-container *ngIf="finalPayments">
-                <tr *ngFor="let finalPayment of finalPayments">
-                  <td>{{ finalPayment.final_payment_method }}</td>
-                  <td>
-                    <ng-container *ngIf="finalPayment.final_payment_method === 'Bank Transfer'">
-                      {{ finalPayment.final_holder_deposito_name }} ({{ finalPayment.final_bank_account_number }})
-                      &nbsp;<a
-                               [href]="finalPayment.final_payment_slip"
-                               class="text-success font-weight-bold text-decoration-none"
-                               target="_blank">{{ 'Preview' }}</a>
-                    </ng-container>
-                    <ng-container *ngIf="finalPayment.final_payment_method === 'Cash'">
-                      {{ finalPayment.final_holder_deposito_name }}
-                    </ng-container>
-                    <ng-container *ngIf="finalPayment.is_payment_gateway">
-                      <span *ngIf="finalPayment.confirmed">
-                        {{ finalPayment.payment_method }} - {{ finalPayment.payment_channel }}
-                        <br />at {{ finalPayment.paid_at | date:'dd-MM-yyyy HH:mm:ss' }}
-                      </span>
-                      <span *ngIf="!finalPayment.confirmed && !finalPayment.rejected">
-                        {{ finalPayment.final_payment_method }}
-                      </span>
-                    </ng-container>
-                  </td>
-                  <td>Rp.{{ finalPayment.final_payment_amount | number }}</td>
-                  <td>{{ finalPayment.final_payment_date | date: 'dd LLLL yyyy' }}</td>
-                  <td>{{ finalPayment.final_payment_notes }}</td>
-                  <td class="font-weight-bold">
-
-<!--                      <span *ngIf="finalPayment.confirmed === false" class="text-danger">{{ 'Unpaid' | translate }}</span>-->
-                    <span *ngIf="finalPayment.confirmed === true && finalPayment.rejected === null" class="text-success">{{ 'Paid' | translate }}</span>
-                    <span *ngIf="finalPayment.rejected === true && finalPayment.confirmed === null" class="text-danger">{{ 'Rejected' | translate }}</span>
-                    <span *ngIf="finalPayment.confirmed === null && finalPayment.rejected === null" class="text-warning"><i>{{ 'Waiting for Verification' | translate }}</i></span>
-                  </td>
-                  <td>
+              <tbody class="text-center">
+                <ng-container *ngIf="finalPayments">
+                  <tr *ngFor="let finalPayment of finalPayments">
+                    <td>{{ finalPayment.final_payment_method }}</td>
+                    <td>
+                      <ng-container *ngIf="finalPayment.final_payment_method === 'Bank Transfer'">
+                        {{ finalPayment.final_holder_deposito_name }} ({{ finalPayment.final_bank_account_number }})
+                        &nbsp;<a
+                          [href]="finalPayment.final_payment_slip"
+                          class="text-success font-weight-bold text-decoration-none"
+                          target="_blank"
+                          >{{ 'Preview' }}</a
+                        >
+                      </ng-container>
+                      <ng-container *ngIf="finalPayment.final_payment_method === 'Cash'">
+                        {{ finalPayment.final_holder_deposito_name }}
+                      </ng-container>
+                      <ng-container *ngIf="finalPayment.is_payment_gateway">
+                        <span *ngIf="finalPayment.confirmed">
+                          {{ finalPayment.payment_method }} - {{ finalPayment.payment_channel }} <br />at
+                          {{ finalPayment.paid_at | date : 'dd-MM-yyyy HH:mm:ss' }}
+                        </span>
+                        <span *ngIf="!finalPayment.confirmed && !finalPayment.rejected">
+                          {{ finalPayment.final_payment_method }}
+                        </span>
+                      </ng-container>
+                    </td>
+                    <td>Rp.{{ finalPayment.final_payment_amount | number }}</td>
+                    <td>{{ finalPayment.final_payment_date | date : 'dd LLLL yyyy' }}</td>
+                    <td>{{ finalPayment.final_payment_notes }}</td>
+                    <td class="font-weight-bold">
+                      <!--                      <span *ngIf="finalPayment.confirmed === false" class="text-danger">{{ 'Unpaid' | translate }}</span>-->
+                      <span
+                        *ngIf="finalPayment.confirmed === true && finalPayment.rejected === null"
+                        class="text-success"
+                        >{{ 'Paid' | translate }}</span
+                      >
+                      <span
+                        *ngIf="finalPayment.rejected === true && finalPayment.confirmed === null"
+                        class="text-danger"
+                        >{{ 'Rejected' | translate }}</span
+                      >
+                      <span
+                        *ngIf="finalPayment.confirmed === null && finalPayment.rejected === null"
+                        class="text-warning"
+                        ><i>{{ 'Waiting for Verification' | translate }}</i></span
+                      >
+                    </td>
+                    <td>
                     <div *ngIf="finalPayment.final_payment_items && finalPayment.final_payment_items.length > 0">
                       <div *ngFor="let item of finalPayment.final_payment_items">
                         {{ item.fee_name }} - Rp.{{ item.fee_amount | number }}
@@ -198,13 +253,28 @@
                     </div>
                   </td>
                   <td>
-                    <button *ngIf="finalPayment.confirmed === null && finalPayment.rejected === null && finalPayment.is_payment_gateway" (click)="paymentGatewayPay(finalPayment.final_payment_slip_pathfile)" class="btn btn-primary button-sokrates payment-connect">
-                      <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
-                    </button>
-                    <br />
-                    <span *ngIf="finalPayment.confirmed === null && finalPayment.rejected === null && finalPayment.is_payment_gateway">Expiry time : {{ finalPayment.expiry_date | date:'dd-MM-yyyy HH:mm:ss' }}</span>
-                  </td>
-                </tr>
+                      <button
+                        *ngIf="
+                          finalPayment.confirmed === null &&
+                          finalPayment.rejected === null &&
+                          finalPayment.is_payment_gateway
+                        "
+                        (click)="paymentGatewayPay(finalPayment.final_payment_slip_pathfile)"
+                        class="btn btn-primary button-sokrates payment-connect"
+                      >
+                        <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
+                      </button>
+                      <br />
+                      <span
+                        *ngIf="
+                          finalPayment.confirmed === null &&
+                          finalPayment.rejected === null &&
+                          finalPayment.is_payment_gateway
+                        "
+                        >Expiry time : {{ finalPayment.expiry_date | date : 'dd-MM-yyyy HH:mm:ss' }}</span
+                      >
+                    </td>
+                  </tr>
                 </ng-container>
               </tbody>
             </table>
@@ -214,26 +284,38 @@
       <ng-container>
         <skr-status-loading [show]="!isPaymentGatewayLoaded" class="mt-3"></skr-status-loading>
       </ng-container>
-      <ng-container *ngIf="isPaymentGateway && isPaymentGatewayLoaded && !isTotallyPaid && currentStatus === 'payment_final_waiting'">
+      <ng-container
+        *ngIf="
+          isPaymentGateway && isPaymentGatewayLoaded && !isTotallyPaid && currentStatus === 'payment_final_waiting'
+        "
+      >
         <div class="row">
           <ng-container *ngFor="let integration of integrations">
             <div class="col-md-3 mb-4">
               <div class="card payment-card">
                 <div class="card-header">
-                  <img style="max-width: 100%; max-height: 100px; height: auto; width: auto;" [src]="integration.logo_url">
+                  <img
+                    style="max-width: 100%; max-height: 100px; height: auto; width: auto"
+                    [src]="integration.logo_url"
+                  />
                 </div>
                 <div class="card-body">
-                  (<b>{{ integration.code }}</b>) {{ integration.name }}
+                  (<b>{{ integration.code }}</b
+                  >) {{ integration.name }}
                   <p>{{ integration.description }}</p>
                 </div>
                 <div class="card-footer">
-                    <ng-container *ngIf="integration.status === true">
-                      <ng-container *ngIf="integration.connected">
-                        <button [nbSpinner]="isPayLoading" (click)="paymentGatewayFinalPaymentPay(integration)" class="btn btn-primary button-sokrates payment-connect">
-                          <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
-                        </button>
-                      </ng-container>
+                  <ng-container *ngIf="integration.status === true">
+                    <ng-container *ngIf="integration.connected">
+                      <button
+                        [nbSpinner]="isPayLoading"
+                        (click)="paymentGatewayFinalPaymentPay(integration)"
+                        class="btn btn-primary button-sokrates payment-connect"
+                      >
+                        <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
+                      </button>
                     </ng-container>
+                  </ng-container>
                 </div>
               </div>
             </div>
@@ -520,11 +602,15 @@
     <div class="modal-footer">
       <div class="row float-right">
         <div class="col-md-12">
-          <button (click)="decisionAgreement(true)"
-                  [disabled]="!isSubmitEnabled"
-                  [nbSpinner]="loading.agreement"
-                  nbButton
-                  status="success">{{ 'main.understand' | translate }}</button>
+          <button
+            (click)="decisionAgreement(true)"
+            [disabled]="!isSubmitEnabled"
+            [nbSpinner]="loading.agreement"
+            nbButton
+            status="success"
+          >
+            {{ 'main.understand' | translate }}
+          </button>
         </div>
       </div>
     </div>

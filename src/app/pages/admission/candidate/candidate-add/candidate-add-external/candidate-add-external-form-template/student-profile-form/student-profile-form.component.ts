@@ -12,7 +12,7 @@ import {NbToastrService} from '@nebular/theme';
 import {AcademicService} from '../../../../../../../@core/api/academic.service';
 import {code} from '../../../../../../../@core/data/code';
 import {AuthService} from '../../../../../../../@core/api/auth.service';
-import {PERMISSION_ADMISSION_REGISTRATION_SIBLING} from '../../../../../../../@core/data/permissions';
+import {PERMISSION_ADMISSION_ADMIN_REGISTRATION, PERMISSION_ADMISSION_REGISTRATION_SIBLING} from '../../../../../../../@core/data/permissions';
 import {AdmissionService} from '../../../../../../../@core/api/admission.service';
 import {ActivatedRoute, Router} from '@angular/router';
 import {LocalStorageService} from '../../../../../../../@core/utils/local-storage.service';
@@ -40,6 +40,11 @@ export class StudentProfileFormComponent implements OnInit {
   @Output()
   onPrev = new EventEmitter();
 
+  @Input()
+  primary: any = null;
+
+  @Input()
+  parentData: any = null;
   localStorageName = 'client.admission_candidate_profile';
 
   livingWiths = [
@@ -139,14 +144,14 @@ export class StudentProfileFormComponent implements OnInit {
     this.localStorageService.getItem(this.localStorageName)
       .subscribe(item => {
         this.candidateId = item;
-        this.candidateMe();
+        // this.candidateMe();
       });
     this.enableSiblingForm = this.authService.userPermission[PERMISSION_ADMISSION_REGISTRATION_SIBLING];
     this.initStudentForm();
     this.initParamForm();
     this.onPushStudent();
     this.initTotalStudent();
-    this.candidateMe();
+    // this.candidateMe();
     this.me();
   }
 
@@ -348,10 +353,23 @@ export class StudentProfileFormComponent implements OnInit {
     this.onGetStudent().at(index).get('nationality_id').setValue(item ? +item.nationality_id : null);
   }
 
-  checkSameAddress(checked: boolean) {
+  checkSameAddress(checked: boolean, index) {
     this.sameAddress = checked;
-  }
 
+    if (this.sameAddress) {
+      this.onGetStudent().at(index).get('neighbourhood_number').setValue(this.parentData.neighbourhood_number ? this.parentData.neighbourhood_number : null);
+      this.onGetStudent().at(index).get('urban_village').setValue(this.parentData.village_name ? this.parentData.village_name : null);
+      this.onGetStudent().at(index).get('sub_district').setValue(this.parentData.subdistrict_name ? this.parentData.subdistrict_name : null);
+      this.onGetStudent().at(index).get('address').setValue(this.parentData.address ? this.parentData.address : null);
+      this.onGetStudent().at(index).get('postal_code').setValue(this.parentData.postal_code ? this.parentData.postal_code : null);
+    } else {
+      this.onGetStudent().at(index).get('neighbourhood_number').setValue(null);
+      this.onGetStudent().at(index).get('urban_village').setValue(null);
+      this.onGetStudent().at(index).get('sub_district').setValue(null);
+      this.onGetStudent().at(index).get('address').setValue(null);
+      this.onGetStudent().at(index).get('postal_code').setValue(null);
+    }
+  }
   onCheckDateChange(index, tag, item): void {
     if (tag === 'date-of-birth') {
       this.onGetStudent().at(index).get('date_of_birth').markAsTouched();
@@ -428,10 +446,15 @@ export class StudentProfileFormComponent implements OnInit {
       this.subscription.submit.unsubscribe();
     }
 
+    const data = {
+      ...this.registrationForm.value,
+      permission_admission_admin_registration: this.authService.userPermission[PERMISSION_ADMISSION_ADMIN_REGISTRATION],
+    };
+
     this.subscription.submit =
       this
         .admissionService
-        .candidateExternalCreate(this.registrationForm.value)
+        .candidateExternalCreate(data)
         .subscribe(res => {
           if (res.status) {
             this.toastr.success('Success Add New External Candidate', 'Success');

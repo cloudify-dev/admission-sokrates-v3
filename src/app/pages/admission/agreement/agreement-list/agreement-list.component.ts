@@ -53,7 +53,7 @@ export class AgreementListComponent implements OnInit {
     view: false,
     submit: false,
     delete: {},
-    page: false,
+    page: 0,
     buttonStatus: {},
     buttonEdit: {},
     edit: {},
@@ -76,7 +76,7 @@ export class AgreementListComponent implements OnInit {
 
   error = null;
   rows: Array<any> = [];
-  cache = {};
+  cache = [];
   sortType = SortType;
   search: FormControl = new FormControl(null);
   searchSubscription: Subscription;
@@ -95,7 +95,6 @@ export class AgreementListComponent implements OnInit {
     size: 'xl',
   };
 
-
   open = {
     edit_master: false,
   };
@@ -103,6 +102,8 @@ export class AgreementListComponent implements OnInit {
   agreementMasterId = null;
 
   agreementCurrentContent = null;
+
+  datatableHide = false;
 
   constructor(
     private router: Router,
@@ -235,14 +236,21 @@ export class AgreementListComponent implements OnInit {
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
 
     if (reset) {
+      this.datatableHide = true;
+      this.loading.page = 0;
       // reset Page
-      pageInfo = this.pageParam.resetPage(this.table.pageSize);
+      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
       this.rows = [];
-      this.cache = {};
+      this.cache = [];
     }
 
     // current page number is determined by last call to setPage
     this.pageParam.fromPageInfo(pageInfo);
+
+    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
+    if (tempRows.some(value => !value) && this.loading.page === 0) {
+      this.cache[this.pageParam.page_number] = false;
+    }
 
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
@@ -251,24 +259,19 @@ export class AgreementListComponent implements OnInit {
     this.cache[this.pageParam.page_number] = true;
 
     // counter of pages loading
-    this.loading.page = true;
+    this.loading.page++;
     this.ref.detectChanges();
 
-    if (this.subscription.list) {
-      this.subscription.list.unsubscribe();
-    }
-
-    this.subscription.list = this.getAgreements()
+    this.getAgreements()
       .subscribe(pagedData => {
         if (!pagedData) {
-          this.loading.page = false;
+          this.loading.page--;
           this.ref.detectChanges();
           return;
         }
 
         // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
-
 
         // create array to store data if missing
         if (!this.rows || this.rows.length === 0) {
@@ -285,12 +288,16 @@ export class AgreementListComponent implements OnInit {
         // Set rows to our new rows for display
         this.rows = rows;
 
-        this.loading.page = false;
+        this.loading.page--;
+
+        this.datatableHide = false;
 
         // detect changes
         this.ref.detectChanges();
       }, error => {
-        this.loading.page = false;
+        this.datatableHide = false;
+        this.cache[this.pageParam.page_number] = false;
+        this.loading.page--;
         // detect changes
         this.ref.detectChanges();
       });

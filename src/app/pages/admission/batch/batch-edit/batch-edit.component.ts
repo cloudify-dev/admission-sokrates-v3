@@ -10,6 +10,7 @@ import * as moment from 'moment';
 import swal from 'sweetalert2';
 import { PaymentCategoryService } from '../../../../@core/api/payment-category.service';
 import { NgbModal, NgbModalRef, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'skr-batch-edit',
@@ -74,8 +75,8 @@ export class BatchEditComponent implements OnInit {
   agreementData = null;
 
   ngbModalOptions: NgbModalOptions = {
-    backdrop : 'static',
-    keyboard : false,
+    backdrop: 'static',
+    keyboard: false,
     size: 'xl',
   };
 
@@ -93,7 +94,8 @@ export class BatchEditComponent implements OnInit {
     public ckeditorService: CkeditorService,
     private paymentCategoryService: PaymentCategoryService,
     private modalService: NgbModal,
-  ) {}
+    private translate: TranslateService,
+  ) { }
 
   ngOnInit(): void {
     this.initBatchForm();
@@ -585,21 +587,21 @@ export class BatchEditComponent implements OnInit {
 
   newFinalPayment(step: any = null): FormGroup {
     if (this.isFinalPaymentYearLevel) {
-    return new FormGroup({
-      fee_relation_id: new FormControl(step ? step.fee_relation_id : null),
-      fee: new FormControl(step ? step.fee_amount : null, Validators.required),
-      name: new FormControl(step ? step.fee_name : null, Validators.required),
-      due_date: new FormControl(step ? new Date(step.due_date) : null, Validators.required),
-      year_level_id: new FormControl(step ? step.year_level_id : null, Validators.required),
-    });
-  } else {
-    return new FormGroup({
-      fee_relation_id: new FormControl(step ? step.fee_relation_id : null),
-      fee: new FormControl(step ? step.fee_amount : null, Validators.required),
-      name: new FormControl(step ? step.fee_name : null, Validators.required),
-      due_date: new FormControl(step ? new Date(step.due_date) : null, Validators.required),
-    });
-  }
+      return new FormGroup({
+        fee_relation_id: new FormControl(step ? step.fee_relation_id : null),
+        fee: new FormControl(step ? step.fee_amount : null, Validators.required),
+        name: new FormControl(step ? step.fee_name : null, Validators.required),
+        due_date: new FormControl(step ? new Date(step.due_date) : null, Validators.required),
+        year_level_id: new FormControl(step ? step.year_level_id : null, Validators.required),
+      });
+    } else {
+      return new FormGroup({
+        fee_relation_id: new FormControl(step ? step.fee_relation_id : null),
+        fee: new FormControl(step ? step.fee_amount : null, Validators.required),
+        name: new FormControl(step ? step.fee_name : null, Validators.required),
+        due_date: new FormControl(step ? new Date(step.due_date) : null, Validators.required),
+      });
+    }
   }
 
   getYearLevelName(yearLevelId: string): string {
@@ -642,6 +644,13 @@ export class BatchEditComponent implements OnInit {
               index++;
             });
           }
+          // else {
+          //   this.getFinalPayments().controls.forEach((control) => {
+          //     control.get('fee').disable();
+          //     control.get('name').disable();
+          //     control.get('due_date').disable();
+          //   });
+          // }
 
           if (this.batch.is_agreement) {
             this.isAgreementDocument = true;
@@ -761,14 +770,14 @@ export class BatchEditComponent implements OnInit {
         data && data.max_accepted !== null && data.max_accepted > 0
           ? data.max_accepted
           : data.max_accepted === 'Unlimited'
-          ? null
-          : null,
+            ? null
+            : null,
       accepted_quota:
         data && data.max_accepted !== null && data.max_accepted > 0
           ? true
           : data.max_accepted === 'Unlimited'
-          ? false
-          : false,
+            ? false
+            : false,
       // accepted_quota: data ? data.max_accepted !== null || data.max_accepted > 0 ? true : false : false || data.max_accepted === 'Unlimited' ? false : true,
     });
 
@@ -788,7 +797,7 @@ export class BatchEditComponent implements OnInit {
 
   isFinalPayment(): boolean {
     const steps = this.onGetRegistrationStep().value;
-    const index = steps.findIndex((i) => i.step_name === 'Final Payment' && ( i.checked === true || (i.step_order && i.step_order > 0)));
+    const index = steps.findIndex((i) => i.step_name === 'Final Payment' && (i.checked === true || (i.step_order && i.step_order > 0)));
     return index !== -1;
   }
 
@@ -859,6 +868,47 @@ export class BatchEditComponent implements OnInit {
     const currentStepOrder = currentStep.step_order;
 
     if (currentStepOrder) {
+      // check kalau currentStep.step_name === 'Test Schedule', maka currentStep.step_order tidak boleh lebih besar dari currentStep.step_name === 'Test Result'
+      if (currentStep.step_name === 'Test Schedule') {
+        const testResultIndex = steps.findIndex((i) => i.step_name === 'Test Result');
+        if (steps[testResultIndex].step_order !== null && +currentStepOrder > +steps[testResultIndex].step_order) {
+          swal
+            .fire({
+              title: 'Warning!',
+              text: this.translate.instant('other.menu_admission.batch.add.input_step_order_test_schedule_warning'),
+              icon: 'warning',
+              confirmButtonColor: '#3085d6',
+              confirmButtonText: 'OK',
+            })
+            .then((button) => {
+              if (button.isConfirmed) {
+                this.onGetRegistrationStep().at(index).get('step_order').setValue(null);
+                this.onGetRegistrationStep().at(testResultIndex).get('step_order').setValue(null);
+                this.ref.detectChanges();
+              }
+            });
+        }
+
+      } else if (currentStep.step_name === 'Test Result') {
+        const testScheduleIndex = steps.findIndex((i) => i.step_name === 'Test Schedule');
+        if (steps[testScheduleIndex].step_order !== null && +currentStepOrder < +steps[testScheduleIndex].step_order) {
+          swal
+            .fire({
+              title: 'Warning!',
+              text: this.translate.instant('other.menu_admission.batch.add.input_step_order_test_schedule_warning'),
+              icon: 'warning',
+              confirmButtonColor: '#3085d6',
+              confirmButtonText: 'OK',
+            }).then((button) => {
+              if (button.isConfirmed) {
+                this.onGetRegistrationStep().at(index).get('step_order').setValue(null);
+                this.onGetRegistrationStep().at(testScheduleIndex).get('step_order').setValue(null);
+                this.ref.detectChanges();
+              }
+            });
+        }
+      }
+
       const isDuplicate = steps.filter((i) => i.step_order === currentStepOrder).length > 1;
       if (isDuplicate) {
         swal
@@ -867,9 +917,7 @@ export class BatchEditComponent implements OnInit {
             text: `Step with order ${currentStepOrder}, already exists!`,
             icon: 'warning',
             confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#cc8800',
             confirmButtonText: 'OK',
-            reverseButtons: true,
           })
           .then((button) => {
             if (button.isConfirmed) {
@@ -965,7 +1013,7 @@ export class BatchEditComponent implements OnInit {
             this.onGetYearLevels().at(index).get('accepted_max').value === null ||
             this.onGetYearLevels().at(index).get('accepted_max').value < 0 ||
             this.onGetYearLevels().at(index).get('accepted_max').value >
-              this.onGetYearLevels().at(index).get('registration_max').value
+            this.onGetYearLevels().at(index).get('registration_max').value
           ) {
             this.isAcceptedMaxWarning = true;
             allowSubmit = false;
@@ -1016,9 +1064,10 @@ export class BatchEditComponent implements OnInit {
       this.subscription.save = this.admissionService
         .batchUpdate(this.batchForm.controls['batch_id'].value, {
           ...this.batchForm.value,
+          is_allowed_edit_batch: this.isAllowedEditBatch,
           include_all_year_levels: this.includeAllYearLevels,
           ...this.batchQuotaForm.value,
-          registration_steps: this.batchForm.controls['registration_steps'].value.filter((i) => ( i.checked === true || (i.step_order && i.step_order > 0))),
+          registration_steps: this.batchForm.controls['registration_steps'].value.filter((i) => (i.checked === true || (i.step_order && i.step_order > 0))),
           added_final_payments: this.batchForm.controls['final_payments'].value.filter(
             (i) => i.fee_relation_id === null,
           ),
@@ -1073,30 +1122,30 @@ export class BatchEditComponent implements OnInit {
 
   getAgreements() {
     try {
-        this.subscription.agreement = this.admissionService
-      .agreementListByStatus({status: 'PUBLISHED'})
-      .subscribe(
-        async (res) => {
-          if (res.status) {
-            this.agreementData = res.data;
-          } else if (res.data && res.data.pop_up) {
-            swal.fire({
-              title: 'Error!',
-              text: res.message,
-              icon: 'warning',
-              confirmButtonColor: '#3085d6',
-              confirmButtonText: 'OK',
-              allowOutsideClick: false,
-            });
-          }
+      this.subscription.agreement = this.admissionService
+        .agreementListByStatus({ status: 'PUBLISHED' })
+        .subscribe(
+          async (res) => {
+            if (res.status) {
+              this.agreementData = res.data;
+            } else if (res.data && res.data.pop_up) {
+              swal.fire({
+                title: 'Error!',
+                text: res.message,
+                icon: 'warning',
+                confirmButtonColor: '#3085d6',
+                confirmButtonText: 'OK',
+                allowOutsideClick: false,
+              });
+            }
 
-          this.ref.detectChanges();
-        },
-        (err) => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.ref.detectChanges();
-        },
-      );
+            this.ref.detectChanges();
+          },
+          (err) => {
+            this.toastr.danger(code.error.internal_server_error, code.error.error);
+            this.ref.detectChanges();
+          },
+        );
     } catch (err) {
       this.toastr.danger(code.error.internal_server_error, code.error.error);
     }
@@ -1135,38 +1184,38 @@ export class BatchEditComponent implements OnInit {
     this.ref.detectChanges();
 
     this.admissionService.loadAgreementMasterDetail(this.agreementMasterId)
-          .subscribe(response => {
-            if (response.status) {
-                this.modalService.dismissAll();
-                this.editAgreementForm.controls['title'].setValue(response.data.agreement_title);
-                this.editAgreementForm.controls['agreement_content'].setValue(response.data.agreement_content);
+      .subscribe(response => {
+        if (response.status) {
+          this.modalService.dismissAll();
+          this.editAgreementForm.controls['title'].setValue(response.data.agreement_title);
+          this.editAgreementForm.controls['agreement_content'].setValue(response.data.agreement_content);
 
-                this.modalRef = this.modalService.open(this.modalEditAgreement, this.ngbModalOptions);
-            } else {
-              this.loading.submit = false;
-              this.loading.edit[id] = false;
-              this.agreementMasterId = null;
-              if (response.data && response.data.pop_up) {
-                swal.fire({
-                  title: 'Error!',
-                  text: response.message,
-                  icon: 'warning',
-                  confirmButtonColor: '#3085d6',
-                  confirmButtonText: 'OK',
-                  allowOutsideClick: false,
-                });
-              } else {
-                this.toastr.danger(response.message, code.error.error);
-              }
-            }
-            this.ref.detectChanges();
-          }, err => {
-            this.toastr.danger(code.error.internal_server_error, code.error.error);
-            this.loading.submit = false;
-            this.loading.edit[id] = false;
-            this.agreementMasterId = null;
-            this.ref.detectChanges();
-          });
+          this.modalRef = this.modalService.open(this.modalEditAgreement, this.ngbModalOptions);
+        } else {
+          this.loading.submit = false;
+          this.loading.edit[id] = false;
+          this.agreementMasterId = null;
+          if (response.data && response.data.pop_up) {
+            swal.fire({
+              title: 'Error!',
+              text: response.message,
+              icon: 'warning',
+              confirmButtonColor: '#3085d6',
+              confirmButtonText: 'OK',
+              allowOutsideClick: false,
+            });
+          } else {
+            this.toastr.danger(response.message, code.error.error);
+          }
+        }
+        this.ref.detectChanges();
+      }, err => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.submit = false;
+        this.loading.edit[id] = false;
+        this.agreementMasterId = null;
+        this.ref.detectChanges();
+      });
   }
 
   closeModalEditAgreement(id: number) {

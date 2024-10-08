@@ -285,6 +285,8 @@ export class PagesComponent implements OnInit, AfterViewInit {
     this.authService.refresh()
       .subscribe((response) => {
         if (response.status) {
+          // tslint:disable-next-line:no-console
+          console.log('RESPONSE REFRESH', response.data);
           this.authService.setSokratesMultitenantData(response.data.sokrates_multitenant);
           this.authService.setToken(response.data.token);
           this.tokenIsRefreshing = false;

@@ -19,6 +19,7 @@ import {code} from '../../../../../@core/data/code';
 import {
   PERMISSION_ADMISSION_CANDIDATE_EXPORT,
   PERMISSION_ADMISSION_GENERATE_NIS,
+  PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW,
 } from '../../../../../@core/data/permissions';
 import {saveAs} from 'file-saver';
 
@@ -56,6 +57,7 @@ export class CompletedComponent implements OnInit, OnChanges {
   permissions = {
     export: PERMISSION_ADMISSION_CANDIDATE_EXPORT,
     generate_nis: PERMISSION_ADMISSION_GENERATE_NIS,
+    view_fee_transaction: PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW,
   };
 
   completedStatus = [
@@ -72,7 +74,7 @@ export class CompletedComponent implements OnInit, OnChanges {
   loading = {
     list: false,
     generate_nis: false,
-    table: false,
+    table: 0,
     download: {},
   };
 
@@ -90,7 +92,7 @@ export class CompletedComponent implements OnInit, OnChanges {
   };
 
   rows: Array<any> = [];
-  cache = {};
+  cache = [];
   sortType = SortType;
   search: FormControl = new FormControl(null);
 
@@ -98,6 +100,8 @@ export class CompletedComponent implements OnInit, OnChanges {
 
   error = null;
   candidateId: number;
+
+  datatableHide = false;
 
   constructor(
     private router: Router,
@@ -205,14 +209,21 @@ export class CompletedComponent implements OnInit, OnChanges {
     }
 
     if (reset) {
+      this.datatableHide = true;
+      this.loading.table = 0;
       // reset Page
-      pageInfo = this.pageParam.resetPage(this.table.pageSize);
+      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
       this.rows = [];
       this.cache = [];
     }
 
     // current page number is determined by last call to setPage
     this.pageParam.fromPageInfo(pageInfo);
+
+    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
+    if (tempRows.some(value => !value) && this.loading.table === 0) {
+      this.cache[this.pageParam.page_number] = false;
+    }
 
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
@@ -221,7 +232,7 @@ export class CompletedComponent implements OnInit, OnChanges {
     this.cache[this.pageParam.page_number] = true;
 
     // counter of pages loading
-    this.loading.table = true;
+    this.loading.table++;
     this.ref.detectChanges();
 
     if (this.subscription.table) {
@@ -232,7 +243,7 @@ export class CompletedComponent implements OnInit, OnChanges {
     this.gettable()
       .subscribe(pagedData => {
         if (!pagedData) {
-          this.loading.table = false;
+          this.loading.table--;
           this.ref.detectChanges();
           return;
         }
@@ -256,12 +267,16 @@ export class CompletedComponent implements OnInit, OnChanges {
         // Set rows to our new rows for display
         this.rows = rows;
 
-        this.loading.table = false;
+        this.loading.table--;
+
+        this.datatableHide = false;
 
         // detect changes
         this.ref.detectChanges();
       }, error => {
-        this.loading.table = false;
+        this.datatableHide = false;
+        this.cache[this.pageParam.page_number] = false;
+        this.loading.table--;
         // detect changes
         this.ref.detectChanges();
       });

@@ -40,4 +40,25 @@ export const environment = {
     url: 'export.sokrates.xyz:4430',
     secure: true,
   },
+  webSocket: {
+    // url: 'localhost:8081',
+    // secure: false,
+
+    url: 'localhost:8087',
+    secure: false,
+    // url: 'p2rjmfud81.execute-api.ap-southeast-1.amazonaws.com/dev',
+    // url: 'p2rjmfud81.execute-api.ap-southeast-1.amazonaws.com/dev',
+    // secure: true
+  },
+  system: {
+    // url: 'system.api.sokrates.xyz',
+    // secure: true,
+
+    url: 'system.sokrates.local',
+    secure: false,
+  },
+  client: {
+    url: 'CLIENT_API_URL',
+    secure: false,
+  },
 };

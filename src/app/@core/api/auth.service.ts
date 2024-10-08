@@ -1,15 +1,15 @@
-import {Injectable} from '@angular/core';
-import {HttpClient, HttpHeaders} from '@angular/common/http';
-import {ActivatedRoute, Router} from '@angular/router';
-import {from, Observable, Subject} from 'rxjs';
-import {map, switchMap} from 'rxjs/operators';
-import {BehaviorSubject} from 'rxjs/internal/BehaviorSubject';
-import {ConfigService} from '../utils/config.service';
-import {LocalStorageService} from '../utils/local-storage.service';
-import {ROLE, RoleModel} from '../data/roles';
-import {ApiModel} from '../data/api';
-import {ApiService} from './api.service';
-import {UserModel} from '../data/users';
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { ActivatedRoute, Router } from '@angular/router';
+import { from, Observable, Subject } from 'rxjs';
+import { map, switchMap } from 'rxjs/operators';
+import { BehaviorSubject } from 'rxjs/internal/BehaviorSubject';
+import { ConfigService } from '../utils/config.service';
+import { LocalStorageService } from '../utils/local-storage.service';
+import { ROLE, RoleModel } from '../data/roles';
+import { ApiModel } from '../data/api';
+import { ApiService } from './api.service';
+import { UserModel } from '../data/users';
 
 
 @Injectable({
@@ -50,6 +50,8 @@ export class AuthService {
   }
 
   setToken(token: { token, expires_in }, real: boolean = false): Observable<string> {
+    // tslint:disable-next-line:no-console
+    // console.log('token', token);
     if (real) {
       return this.localStorageService.setItem(ConfigService.localStorage.token, token.token)
         .pipe(
@@ -306,11 +308,11 @@ export class AuthService {
     }
 
     const results = items
-    .filter(i => {
-      return userAccess
-        .find(j => Number(j.school_location_id) === Number(i.school_location_id)
-          && Number(j.school_level_id) === Number(i.school_level_id));
-    });
+      .filter(i => {
+        return userAccess
+          .find(j => Number(j.school_location_id) === Number(i.school_location_id)
+            && Number(j.school_level_id) === Number(i.school_level_id));
+      });
 
     if (results.length === 0) {
       return items;
@@ -333,15 +335,15 @@ export class AuthService {
 
           return Object.assign({},
             ...roles.map(role => ({
-                [role]: this._uniqueUserAccess(rolesPermissions
-                  .filter(i => i.role_name === role)
-                  .map(i => {
-                    return {
-                      school_location_id: i.school_location_id,
-                      school_level_id: i.school_level_id,
-                    };
-                  })),
-              }),
+              [role]: this._uniqueUserAccess(rolesPermissions
+                .filter(i => i.role_name === role)
+                .map(i => {
+                  return {
+                    school_location_id: i.school_location_id,
+                    school_level_id: i.school_level_id,
+                  };
+                })),
+            }),
             ));
         }),
       )
@@ -349,25 +351,25 @@ export class AuthService {
   }
 
   async saveLoginInfoToLocalStorage(data: any) {
-    this.localStorageService.setItem('auth.user.access', data.access).subscribe(response => {}, error => {
+    this.localStorageService.setItem('auth.user.access', data.access).subscribe(response => { }, error => {
       console.error(error);
     });
-    this.localStorageService.setItem('auth.user.permissions', data.permissions).subscribe(response => {}, error => {
+    this.localStorageService.setItem('auth.user.permissions', data.permissions).subscribe(response => { }, error => {
       console.error(error);
     });
-    this.localStorageService.setItem('auth.user.permission_roles', data.permissions_roles).subscribe(response => {}, error => {
+    this.localStorageService.setItem('auth.user.permission_roles', data.permissions_roles).subscribe(response => { }, error => {
       console.error(error);
     });
-    this.localStorageService.setItem('auth.user.roles', data.roles).subscribe(response => {}, error => {
+    this.localStorageService.setItem('auth.user.roles', data.roles).subscribe(response => { }, error => {
       console.error(error);
     });
-    this.localStorageService.setItem('auth.user.token', data.token).subscribe(response => {}, error => {
+    this.localStorageService.setItem('auth.user.token', data.token).subscribe(response => { }, error => {
       console.error(error);
     });
-    this.localStorageService.setItem('auth.user.token_next', data.token_next).subscribe(response => {}, error => {
+    this.localStorageService.setItem('auth.user.token_next', data.token_next).subscribe(response => { }, error => {
       console.error(error);
     });
-    this.localStorageService.setItem('auth.user.info', data.user).subscribe(response => {}, error => {
+    this.localStorageService.setItem('auth.user.info', data.user).subscribe(response => { }, error => {
       console.error(error);
     });
   }
@@ -383,6 +385,11 @@ export class AuthService {
   captcha(): Observable<any> {
     const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/captcha`);
     return this.http.get<any>(url);
+  }
+
+  validateCaptcha(data: any): Observable<any> {
+    const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/validate-captcha`);
+    return this.http.post<any>(url, data);
   }
 
   login(data: any): Observable<any> {
@@ -408,6 +415,10 @@ export class AuthService {
     return this.http.post<any>(url, data);
   }
 
+  registerPpdbMonolith(data: any): Observable<any> {
+    const url = this.configService.getConfig('client.url').concat(`/customer/authless/registration/ppdb`);
+    return this.http.post<any>(url, data);
+  }
 
   loginByToken(): Observable<any> {
     // return this.apiService.post(this.service, `${this.urlAuthV1}/login/token`);
@@ -466,6 +477,8 @@ export class AuthService {
     return this.getToken()
       .pipe(
         switchMap(token => {
+          // tslint:disable-next-line:no-console
+          // console.log('token CHECK', token);
 
           if (!token) {
             return new BehaviorSubject<boolean>(false);

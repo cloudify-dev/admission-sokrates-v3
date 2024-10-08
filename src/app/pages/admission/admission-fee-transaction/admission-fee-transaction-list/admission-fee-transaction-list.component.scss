@@ -1,10 +1,18 @@
 ngx-datatable {
   min-height: 10rem;
-  height: calc(100vh - 4 * 4.5rem);
+  height: calc(100vh - 4 * 5rem);
 }
 
 .ngx-datatable.scroll-vertical .datatable-body {
   overflow-x: hidden;
+}
+
+.ngx-datatable.fixed-header .datatable-header .datatable-header-inner .datatable-header-cell {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: normal !important;
+  text-align: center !important;
+  vertical-align: middle !important;
 }
 
 .ngx-datatable .datatable-body .datatable-body-row.row-red {
@@ -17,6 +25,10 @@ ngx-datatable {
   background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
   background-size: 200% 100%;
   animation: skeleton-loading 1.5s infinite;
+}
+
+.modal-lg {
+  max-width: 90%;
 }
 
 @keyframes skeleton-loading {

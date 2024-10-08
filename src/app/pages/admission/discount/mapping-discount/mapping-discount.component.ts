@@ -99,6 +99,8 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
   tempDiscountOrder = [];
   activeFeeIndex = null;
 
+  datatableHide = false;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -229,10 +231,11 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
     if (!this.paramForm.controls['academic_year'].value) {
       return;
     }
-
     if (reset) {
+      this.datatableHide = true;
+      this.loading.candidateList = 0;
       // reset Page
-      pageInfo = this.pageParam.resetPage(this.table.pageSize);
+      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
       this.rows = [];
       this.cache = [];
     }
@@ -253,6 +256,8 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
 
     // counter of pages loading
     this.loading.candidateList++;
+    this.ref.detectChanges();
+
     this.getCandidateList()
       .subscribe(pagedData => {
         if (!pagedData) {
@@ -263,7 +268,6 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
 
         // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
-
 
         // create array to store data if missing
         if (!this.rows || this.rows.length === 0) {
@@ -282,6 +286,8 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
 
         this.loading.candidateList--;
 
+        this.datatableHide = false;
+
         // detect changes
         this.ref.detectChanges();
 
@@ -289,8 +295,10 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
           this.getCandidateFeeRelation(this.discountCandidate.row, true);
         }
       }, error => {
+        this.datatableHide = false;
         this.cache[this.pageParam.page_number] = false;
-        this.loading.candidateList--;        // detect changes
+        this.loading.candidateList--;
+        // detect changes
         this.ref.detectChanges();
       });
   }

@@ -57,7 +57,7 @@ export class StoreComponent implements OnInit, OnChanges {
 
   rows: Array<any> = [];
 
-  cache = {};
+  cache = [];
 
   sortType = SortType;
 
@@ -66,7 +66,7 @@ export class StoreComponent implements OnInit, OnChanges {
 
   loading = {
     view: false,
-    storeList: false,
+    storeList: 0,
     resend: false,
   };
 
@@ -81,6 +81,8 @@ export class StoreComponent implements OnInit, OnChanges {
   candidateId: number;
   email = new FormControl(null, Validators.email);
   modalRef;
+
+  datatableHide = false;
 
   constructor(
     private router: Router,
@@ -177,8 +179,10 @@ export class StoreComponent implements OnInit, OnChanges {
     }
 
     if (reset) {
+      this.datatableHide = true;
+      this.loading.storeList = 0;
       // reset Page
-      pageInfo = this.pageParam.resetPage(this.table.pageSize);
+      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
       this.rows = [];
       this.cache = [];
     }
@@ -193,13 +197,13 @@ export class StoreComponent implements OnInit, OnChanges {
     this.cache[this.pageParam.page_number] = true;
 
     // counter of pages loading
-    this.loading.storeList = true;
+    this.loading.storeList++;
     this.ref.detectChanges();
 
     this.getCandidateListStoreStep()
       .subscribe(pagedData => {
         if (!pagedData) {
-          this.loading.storeList = false;
+          this.loading.storeList--;
           this.ref.detectChanges();
           return;
         }
@@ -207,6 +211,10 @@ export class StoreComponent implements OnInit, OnChanges {
         // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
 
+        const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
+    if (tempRows.some(value => !value) && this.loading.storeList === 0) {
+          this.cache[this.pageParam.page_number] = false;
+        }
 
         // create array to store data if missing
         if (!this.rows || this.rows.length === 0) {
@@ -223,12 +231,17 @@ export class StoreComponent implements OnInit, OnChanges {
         // Set rows to our new rows for display
         this.rows = rows;
 
-        this.loading.storeList = false;
+        this.loading.storeList--;
+
+        this.datatableHide = false;
 
         // detect changes
         this.ref.detectChanges();
       }, error => {
-        this.loading.storeList = false;
+        this.datatableHide = false;
+        this.cache[this.pageParam.page_number] = false;
+
+        this.loading.storeList--;
 
         // detect changes
         this.ref.detectChanges();

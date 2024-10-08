@@ -494,8 +494,12 @@ export class AdmissionService {
     return this.apiService.patch(this.service, `/v1/fee-relations/update`, params);
   }
 
+  createInstallment(data: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `/v1/fee-relations/create-installment`, data);
+  }
+
   admissionFeeTransactions(params, real: boolean = false): Observable<ApiModel<any>> {
-    return this.apiService.get(this.service, '/v1/fee-relations/paginated', params, true, real);
+    return this.apiService.get(this.service, '/v1/fee-relations', params, true, real);
   }
 
   // GET ACADEMIC YEAR KHUSUS ADMISSION

@@ -814,7 +814,7 @@
             </div>
 
             <div class="form-group">
-              <nb-checkbox (checkedChange)="checkSameAddress($event)" [checked]="sameAddress">
+              <nb-checkbox (checkedChange)="checkSameAddress($event, studentIdx)" [checked]="sameAddress">
                 Set this address information same as parent address
                 <div class="font-weight-light font-italic">Tetapkan informasi alamat yang sama dengan orang tua</div>
               </nb-checkbox>

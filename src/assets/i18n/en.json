@@ -866,7 +866,17 @@
     "only_allowed_png_jpg_jpeg": "Only allowed png, jpg, jpeg",
     "file_size_too_large": "File Size Too Large",
     "file_size_must_not_exceed_2mb": "File Size Must Not Exceed 2MB",
-    "done": "Done"
+    "done": "Done",
+    "create_installment": "Create Installment",
+    "academic_year": "Academic Year",
+    "candidate_name": "Candidate Name",
+    "fee_name": "Fee Name",
+    "fee_amount": "Fee Amount",
+    "total_nominal_cannot_exceed_remaining_amount": "Total nominal cannot exceed remaining amount",
+    "remaining_amount": "Remaining Amount",
+    "final_payment_amount": "Paid Amount",
+    "installment_created": "Installment created successfully",
+    "installment_count_cannot_exceed_10": "Installment count cannot exceed 10"
   },
   "other": {
     "menu_progress_report": {
@@ -2882,7 +2892,8 @@
           "year_level_name": "Year Level Name",
           "toggle_all_year_levels": "Include All Year Levels",
           "toggle_fp_year_levels": "Set Final Payment per Year Levels",
-          "year_level_not_open": "Not Open"
+          "year_level_not_open": "Not Open",
+          "input_step_order_test_schedule_warning": "Step Order for Test Schedule cannot be greater than Test Result"
         },
         "edit": {
           "edit_data": "Edit Data",
@@ -3013,7 +3024,10 @@
             "canceled" : "Canceled",
             "restore_admission_process" : "Restore Admission Process for ",
             "show_all_candidate_list": "Show all candidates who have canceled the registration",
-            "restore_student": "Restore Student"
+            "restore_student": "Restore Student",
+            "cancelled_registration": "Candidate's Registration Process was Cancelled!",
+            "reason": "Reason",
+            "no_reason": "No reason"
           },
           "discount_approval": {
             "detail": "Detail",
@@ -3308,7 +3322,12 @@
         "total_payment": "Total Payment",
         "edit_admission_fee_payment": "Edit Admission Fee Payment",
         "total_fee": "Total Fee",
-        "remaining_payment": "Remaining Payment"
+        "remaining_payment": "Remaining Payment",
+        "create_installment": "Create Installment",
+        "installment_count": "Installment Count",
+        "installment_nominal": "Installment Nominal",
+        "due_date": "Due Date",
+        "installment": "Installment"
       },
       "candidate_report": {
         "to": "To"
