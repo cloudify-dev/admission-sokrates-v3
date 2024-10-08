@@ -168,7 +168,7 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
         this.loading = true;
         this.candidateList = [];
         this.ref.detectChanges();
-        this.admissionService.getListWaitingListCandidate(this.internalForm.value).subscribe(
+        this.admissionService.getListReRegisterCandidate(this.internalForm.value).subscribe(
           (res: any) => {
             if (res.status) {
               this.candidateList = (res.data || []).map(candidate => ({
@@ -206,6 +206,8 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
                     .filter(candidate => candidate.selected === true)
                     .map(candidate => candidate.candidate_id),
                 filters: this.internalForm.value,
+                action: 're-register',
+                is_step_restart: true,
             };
             this.admissionService.postponeCandidate(submittedData).subscribe(
                 (res: any) => {
@@ -214,7 +216,7 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
                         this.submitLoading = false;
                         this.ref.detectChanges();
 
-                        this.router.navigate(['/pages/admission/waiting-list']);
+                        this.router.navigate(['/pages/admission/re-register-candidate']);
                     } else {
                         this.toastr.danger(res.message, code.error.error);
                         this.submitLoading = false;
