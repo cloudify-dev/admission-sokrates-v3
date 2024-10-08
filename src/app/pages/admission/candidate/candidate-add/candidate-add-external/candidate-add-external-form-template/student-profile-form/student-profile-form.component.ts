@@ -12,7 +12,7 @@ import { NbToastrService } from '@nebular/theme';
 import { AcademicService } from '../../../../../../../@core/api/academic.service';
 import { code } from '../../../../../../../@core/data/code';
 import { AuthService } from '../../../../../../../@core/api/auth.service';
-import { PERMISSION_ADMISSION_REGISTRATION_SIBLING } from '../../../../../../../@core/data/permissions';
+import { PERMISSION_ADMISSION_ADMIN_REGISTRATION, PERMISSION_ADMISSION_REGISTRATION_SIBLING } from '../../../../../../../@core/data/permissions';
 import { AdmissionService } from '../../../../../../../@core/api/admission.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LocalStorageService } from '../../../../../../../@core/utils/local-storage.service';
@@ -467,10 +467,16 @@ export class StudentProfileFormComponent implements OnInit {
     }
 
     this.loading.submit = true;
+
+    const data = {
+      ...this.registrationForm.value,
+      permission_admission_admin_registration: this.authService.userPermission[PERMISSION_ADMISSION_ADMIN_REGISTRATION],
+    };
+
     this.subscription.submit =
       (await this
         .admissionService
-        .candidateExternalCreateMonolith(this.registrationForm.value))
+        .candidateExternalCreateMonolith(data))
         .subscribe(res => {
           if (res.error === 0) {
             const result = res.result;
