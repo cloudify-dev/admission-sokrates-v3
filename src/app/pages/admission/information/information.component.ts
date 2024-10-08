@@ -144,7 +144,7 @@ export class InformationComponent implements OnInit {
   batchDetailStatus = null;
   schedules = null;
   announcementDate = null;
-  isFinalPaymentAvailable = false;
+  isFinalPaymentAvailable = true;
   isTestResultAvailable = false;
 
   constructor(
@@ -224,6 +224,12 @@ export class InformationComponent implements OnInit {
           this.loading.step = false;
 
           this.candidate = res.data;
+
+          // dikasih validasi ini karena ada checkTestResult
+          if (this.candidate.steps.find((step: any) => step.step_name === 'Test Result')) {
+            this.isFinalPaymentAvailable = false;
+          }
+
           this.schedules = res.data.schedules;
 
           if (this.candidate.status.current_status === 'waiting_list') {
@@ -414,7 +420,9 @@ export class InformationComponent implements OnInit {
           this.announcementDate = res.data?.announcement_date;
           // jika dapat announcement date, maka cek jam browser realtime apakah sudah lebih dari announcement date
           const currentTime = new Date();
-          if (!this.announcementDate) {
+          if (this.announcementDate) {
+            this.isFinalPaymentAvailable = false;
+          } else {
             this.isFinalPaymentAvailable = true;
           }
         }
@@ -446,6 +454,12 @@ export class InformationComponent implements OnInit {
           this.loading.step = false;
 
           this.candidate = res.data;
+
+          // dikasih validasi ini karena ada checkTestResult
+          if (this.candidate.steps.find((step: any) => step.step_name === 'Test Result')) {
+            this.isFinalPaymentAvailable = false;
+          }
+
           this.schedules = res.data.schedules;
 
           if (this.candidate.status.current_status === 'payment_final_waiting') {
