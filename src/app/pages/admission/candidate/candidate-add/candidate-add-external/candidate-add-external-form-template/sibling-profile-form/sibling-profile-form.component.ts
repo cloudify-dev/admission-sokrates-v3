@@ -210,7 +210,7 @@ export class SiblingProfileFormComponent implements OnInit {
     const data = {
       ...this.registrationForm.value,
       permission_admission_admin_registration: this.authService.userPermission[PERMISSION_ADMISSION_ADMIN_REGISTRATION],
-    }
+    };
 
     this.subscription.submit = this.admissionService.candidateExternalCreate(data).subscribe(
       (res) => {
