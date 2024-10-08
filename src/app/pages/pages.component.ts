@@ -277,8 +277,6 @@ export class PagesComponent implements OnInit, AfterViewInit {
   }
 
   refreshToken() {
-    // tslint:disable-next-line:no-console
-    console.log('INI MASUK KE REFRESH TOKENNNNNNN');
     if (this.tokenIsRefreshing) {
       return;
     }
