@@ -123,9 +123,11 @@
                     <td>Rp.{{ feeRelation.remaining | number }}</td>
                     <td>{{ feeRelation.due_date | date : 'dd LLLL yyyy' }}</td>
                     <td class="font-weight-bold">
-                      <span *ngIf="+feeRelation.remaining === +feeRelation.fee_amount && +feeRelation.payment === 0" class="text-danger">{{
-                        'Unpaid'
-                      }}</span>
+                      <span
+                        *ngIf="+feeRelation.remaining === +feeRelation.fee_amount && +feeRelation.payment === 0"
+                        class="text-danger"
+                        >{{ 'Unpaid' }}</span
+                      >
                       <span
                         *ngIf="
                           +feeRelation.remaining < +feeRelation.fee_amount &&
@@ -191,7 +193,7 @@
                   <th>Payment Notes</th>
                   <th>Payment Status</th>
                   <th>Payment Items</th>
-                <th></th>
+                  <th></th>
                 </tr>
               </thead>
               <tbody class="text-center">
@@ -243,16 +245,16 @@
                       >
                     </td>
                     <td>
-                    <div *ngIf="finalPayment.final_payment_items && finalPayment.final_payment_items.length > 0">
-                      <div *ngFor="let item of finalPayment.final_payment_items">
-                        {{ item.fee_name }} - Rp.{{ item.fee_amount | number }}
+                      <div *ngIf="finalPayment.final_payment_items && finalPayment.final_payment_items.length > 0">
+                        <div *ngFor="let item of finalPayment.final_payment_items">
+                          {{ item.fee_name }} - Rp.{{ item.fee_amount | number }}
+                        </div>
                       </div>
-                    </div>
-                    <div *ngIf="!finalPayment.final_payment_items || finalPayment.final_payment_items.length === 0">
-                      <span class="text-success">General Payment</span>
-                    </div>
-                  </td>
-                  <td>
+                      <div *ngIf="!finalPayment.final_payment_items || finalPayment.final_payment_items.length === 0">
+                        <span class="text-success">General Payment</span>
+                      </div>
+                    </td>
+                    <td>
                       <button
                         *ngIf="
                           finalPayment.confirmed === null &&

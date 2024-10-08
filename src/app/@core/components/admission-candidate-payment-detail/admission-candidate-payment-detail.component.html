@@ -111,10 +111,16 @@
                       <td>Rp.{{ item.remaining | number }}</td>
                       <td>{{ item.due_date | date : 'dd LLLL yyyy' }}</td>
                       <td>
-                        <span *ngIf="+item.remaining === +item.fee_amount && +item.fee_amount > 0" class="text-danger font-weight-bold">
+                        <span
+                          *ngIf="+item.remaining === +item.fee_amount && +item.fee_amount > 0"
+                          class="text-danger font-weight-bold"
+                        >
                           {{ 'other.menu_admission.candidate.list.registration_payment.unpaid' | translate }}
                         </span>
-                        <span *ngIf="+item.remaining === 0 && +item.fee_amount > 0" class="text-success font-weight-bold">
+                        <span
+                          *ngIf="+item.remaining === 0 && +item.fee_amount > 0"
+                          class="text-success font-weight-bold"
+                        >
                           {{ 'other.menu_admission.candidate.list.registration_payment.paid' | translate }}
                         </span>
                         <span
@@ -125,16 +131,15 @@
                             {{ 'Partially Paid' | translate }}
                           </i>
                         </span>
-                <span
-                  *ngIf="+item.payment === 0 && +item.fee_amount === 0"
-                  class="text-danger font-weight-bold">
-                  {{ 'other.menu_admission.candidate.list.registration_payment.unpaid' | translate }}
-                </span>
-                <span
-                  *ngIf="+item.payment > 0 && +item.fee_amount === 0"
-                  class="text-success font-weight-bold">
-                  {{ 'other.menu_admission.candidate.list.registration_payment.paid' | translate }}
-                </span>
+                        <span
+                          *ngIf="+item.payment === 0 && +item.fee_amount === 0"
+                          class="text-danger font-weight-bold"
+                        >
+                          {{ 'other.menu_admission.candidate.list.registration_payment.unpaid' | translate }}
+                        </span>
+                        <span *ngIf="+item.payment > 0 && +item.fee_amount === 0" class="text-success font-weight-bold">
+                          {{ 'other.menu_admission.candidate.list.registration_payment.paid' | translate }}
+                        </span>
                       </td>
                     </tr>
                   </tbody>
@@ -173,7 +178,7 @@
                     <th>{{ 'other.menu_admission.candidate.list.registration_payment.payment_notes' | translate }}</th>
                     <th>{{ 'other.menu_admission.candidate.list.registration_payment.payment_status' | translate }}</th>
                     <th>{{ 'other.menu_admission.candidate.list.registration_payment.payment_item' | translate }}</th>
-                </tr>
+                  </tr>
                 </thead>
                 <tbody class="text-center">
                   <tr *ngFor="let item of items.final_payment">
@@ -252,16 +257,16 @@
                       </span>
                     </td>
                     <td>
-                    <div *ngIf="item.final_payment_items && item.final_payment_items.length > 0">
-                      <div *ngFor="let item of item.final_payment_items">
-                        {{ item.fee_name }}
+                      <div *ngIf="item.final_payment_items && item.final_payment_items.length > 0">
+                        <div *ngFor="let item of item.final_payment_items">
+                          {{ item.fee_name }}
+                        </div>
                       </div>
-                    </div>
-                    <div *ngIf="!item.final_payment_items || item.final_payment_items.length === 0">
-                      General Payment
-                    </div>
-                  </td>
-                </tr>
+                      <div *ngIf="!item.final_payment_items || item.final_payment_items.length === 0">
+                        General Payment
+                      </div>
+                    </td>
+                  </tr>
                 </tbody>
               </table>
             </div>
