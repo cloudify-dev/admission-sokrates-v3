@@ -646,6 +646,10 @@ export class AdmissionService {
     return this.apiService.get(this.service, `/v1/waiting-list/candidates`, params);
   }
 
+  getListReRegisterCandidate(params: any): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, `/v1/re-register/candidates`, params);
+  }
+
   postponeCandidate(data: any): Observable<ApiModel<any>> {
     return this.apiService.post(this.service, `/v1/waiting-list/candidates/postpone`, data);
   }
