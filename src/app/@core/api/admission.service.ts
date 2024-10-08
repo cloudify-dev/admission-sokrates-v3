@@ -700,4 +700,8 @@ export class AdmissionService {
   addToWaitingList(data: any): Observable<ApiModel<any>> {
     return this.apiService.post(this.service, `/v1/waiting-list/test-result/candidates/add`, data);
   }
+
+  customFormCreate(data: any): Observable<ApiModel<any>> {
+    return this.apiService.put(this.service, '/v1/custom-form', data);
+  }
 }

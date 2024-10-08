@@ -1,0 +1,48 @@
+<form [formGroup]="parentProfileForm" id="parentFormContainer">
+  <!--  <skr-alert-introduce-sokrates-next-->
+  <!--    menu="Admission External Candidate Parent Profile"></skr-alert-introduce-sokrates-next>-->
+
+  <nb-alert *ngIf="error"
+            [closable]="false"
+            [textContent]="error"
+            status="danger">
+  </nb-alert>
+
+  <ng-container *ngIf="!error">
+    <nb-card>
+      <nb-card-body>
+        <nb-stepper
+          #parentProfileStepper
+          disableStepNavigation
+          [linear]="linearMode">
+          <nb-step [stepControl]="parentProfileForm.get('father')"
+                   label="{{ 'other.menu_admission.candidate.add.external.parent_profile.father' | translate }}">
+            <skr-custom-father-parent-form
+              [primaryContact]="primaryContact"
+              (onNext)="onClickNext($event, 'father')">
+            </skr-custom-father-parent-form>
+          </nb-step>
+
+          <nb-step [stepControl]="parentProfileForm.get('mother')"
+                   label="{{ 'other.menu_admission.candidate.add.external.parent_profile.mother' | translate }}">
+            <skr-custom-mother-parent-form
+              [primaryContact]="primaryContact"
+              (onNext)="onClickNext($event, 'mother')"
+              (onPrev)="onClickPrev('mother')">
+            </skr-custom-mother-parent-form>
+          </nb-step>
+
+          <nb-step [stepControl]="parentProfileForm.get('guardian')"
+                   label="{{ 'other.menu_admission.candidate.add.external.parent_profile.guardian' | translate }}">
+            <skr-custom-guardian-parent-form
+              [primaryContact]="primaryContact"
+              (onNext)="onClickNext($event, 'guardian')"
+              (onPrev)="onClickPrev('guardian')">
+            </skr-custom-guardian-parent-form>
+          </nb-step>
+        </nb-stepper>
+      </nb-card-body>
+    </nb-card>
+  </ng-container>
+</form>
+
