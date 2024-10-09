@@ -552,6 +552,20 @@
                             <span class="font-weight-bold">{{
                               onGetRegistrationStep().at(stepIndex).get('step_name').value
                             }}</span>
+                            <!--Registration-->
+                            <ng-container
+                              *ngIf="!loading.init &&
+                                    onGetRegistrationStep().at(stepIndex).get('checked').value === true &&
+                                    onGetRegistrationStep().at(stepIndex).get('step_name').value ===
+                                      'Registration'">
+                              <div [formGroup]="batchForm" class="row">
+                                <div class="col-md-12">
+                                  <label class="label">
+                                    {{'other.menu_admission.batch.add.registration_form' | translate}} <span class="text-danger">*</span></label>
+                                  <input formControlName="custom_form_name" fullWidth nbInput type="text" />
+                                </div>
+                              </div>
+                            </ng-container>
                             <!--                        Registration Payment-->
                             <ng-container
                               *ngIf="

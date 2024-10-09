@@ -1,0 +1,11 @@
+<ng-select (change)="onChangeCustomForm($event)"
+           [(ngModel)]="item"
+           [disabled]="isDisabled"
+           [items]="items"
+           [loading]="loading"
+           [multiple]="isMultiple "
+           [placeholder]="placeholder"
+           bindLabel="custom_registration_form_name">
+</ng-select>
+<pre>{{this.item | json}}</pre>
+<!--trigger-->

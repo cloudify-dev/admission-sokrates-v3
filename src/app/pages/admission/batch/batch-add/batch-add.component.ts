@@ -113,6 +113,8 @@ export class BatchAddComponent implements OnInit {
       start_time: new FormControl(null, Validators.required),
       end_time: new FormControl(null, Validators.required),
 
+      custom_form_id: new FormControl(null, Validators.required),
+
       registration_steps: new FormArray([]),
 
       registration_payment_date: new FormControl(null),
@@ -366,6 +368,11 @@ export class BatchAddComponent implements OnInit {
 
     this.batchForm.controls['school_location_id'].setValue(null);
     this.batchForm.controls['school_level_id'].setValue(null);
+  }
+
+  onChangeCustomForm(item): void {
+    this.batchForm.controls['custom_form_id'].markAsTouched();
+    this.batchForm.controls['custom_form_id'].setValue(item ? item.custom_registration_form_id : null);
   }
 
   onChangeSchoolLevelAndLocation(item): void {
