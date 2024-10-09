@@ -57,7 +57,7 @@
               <div class="form-group" *ngIf="formSetting[1]['toggle']">
                 <div class="text-uppercase">
                   <label class="label">
-                    Full Name <span class="text-danger">*</span>
+                    Full Name <span class="text-danger" *ngIf="formSetting[1]['required']">*</span>
                   </label>
                   <br>
                   <label class="font-italic">
@@ -66,7 +66,6 @@
                 </div>
 
                 <input nbInput
-                       disabled
                        fullWidth
                        placeholder="{{'other.menu_admission.candidate.add.external.sibling_profile.input_full_name' | translate}}"
                        type="text"
@@ -83,7 +82,7 @@
               <div class="form-group" *ngIf="formSetting[2]['toggle']">
                 <div class="text-uppercase">
                   <label class="label">
-                    Gender
+                    Gender <span class="text-danger" *ngIf="formSetting[2]['required']">*</span>
                   </label>
                   <br>
                   <label class="font-italic">
@@ -103,7 +102,7 @@
                 <div class="form-group col-md-6" *ngIf="formSetting[3]['toggle']">
                   <div class="text-uppercase">
                     <label class="label">
-                      Place of Birth
+                      Place of Birth <span class="text-danger" *ngIf="formSetting[3]['required']">*</span>
                     </label>
                     <br>
                     <label class="font-italic">
@@ -111,7 +110,6 @@
                     </label>
                   </div>
                   <input nbInput
-                         disabled
                          fullWidth
                          size="small"
                          type="text"
@@ -122,7 +120,7 @@
                 <div class="form-group col-md-6" *ngIf="formSetting[4]['toggle']">
                   <div class="text-uppercase">
                     <label class="label">
-                      Date of Birth
+                      Date of Birth <span class="text-danger" *ngIf="formSetting[4]['required']">*</span>
                     </label>
                     <br>
                     <label class="font-italic">
@@ -131,7 +129,6 @@
                   </div>
 
                   <input nbInput
-                         disabled
                          fullWidth
                          size="small" type="text"
                          placeholder="{{'other.menu_admission.candidate.add.external.parent_profile.input_dob' | translate}}"
@@ -177,7 +174,6 @@
         </div>
       </ng-container>
       <div class="row">
-        <pre>{{this.customFormName | json}}</pre>
         <div class="form-group col-md-12 text-center">
           <button (click)="onClickPrev()"
                   [disabled]="loading.submit"

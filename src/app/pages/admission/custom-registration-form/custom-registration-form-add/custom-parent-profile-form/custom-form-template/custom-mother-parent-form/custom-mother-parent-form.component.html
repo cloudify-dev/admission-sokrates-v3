@@ -50,7 +50,7 @@
       <div class="form-group" *ngIf="formSetting[2]['toggle']">
         <div class="text-uppercase">
           <label class="label">
-            Full Address <span *ngIf="formSetting[1]['required']" class="text-danger">*</span>
+            Full Address <span *ngIf="formSetting[2]['required']" class="text-danger">*</span>
           </label>
           <br />
           <label class="font-italic"> Alamat Lengkap </label>
@@ -70,7 +70,7 @@
 
       <div class="form-group" *ngIf="formSetting[3]['toggle']">
         <div class="text-uppercase">
-          <label class="label"> Religion </label>
+          <label class="label"> Religion <span *ngIf="formSetting[3]['required']" class="text-danger">*</span></label>
           <br />
           <label class="font-italic"> Agama </label>
         </div>
@@ -83,7 +83,7 @@
       <div class="row d-flex justify-content-between">
         <div class="form-group col-md-6" *ngIf="formSetting[4]['toggle']">
           <div class="text-uppercase">
-            <label class="label"> Place of Birth </label>
+            <label class="label"> Place of Birth <span *ngIf="formSetting[4]['required']" class="text-danger">*</span></label>
             <br />
             <label class="font-italic"> Tempat Lahir </label>
           </div>
@@ -99,7 +99,7 @@
 
         <div class="form-group col-md-6" *ngIf="formSetting[5]['toggle']">
           <div class="text-uppercase">
-            <label class="label"> Date of Birth </label>
+            <label class="label"> Date of Birth <span *ngIf="formSetting[5]['required']" class="text-danger">*</span></label>
             <br />
             <label class="font-italic"> Tanggal Lahir </label>
           </div>
@@ -124,7 +124,7 @@
 
       <div class="form-group" *ngIf="formSetting[6]['toggle']">
         <div class="text-uppercase">
-          <label class="label"> Nationality </label>
+          <label class="label"> Nationality <span *ngIf="formSetting[6]['required']" class="text-danger">*</span></label>
           <br />
           <label class="font-italic"> Kebangsaan </label>
         </div>
@@ -138,7 +138,7 @@
 
       <div class="form-group" *ngIf="formSetting[7]['toggle']">
         <div class="text-uppercase">
-          <label class="label"> Nationality ID </label>
+          <label class="label"> Nationality ID <span *ngIf="formSetting[7]['required']" class="text-danger">*</span></label>
           <br />
           <label class="font-italic"> Nomor Induk Kependudukan </label>
         </div>
@@ -157,7 +157,7 @@
       <div class="row d-flex justify-content-between">
         <div class="form-group col-md-6" *ngIf="formSetting[8]['toggle']">
           <div class="text-uppercase">
-            <label class="label"> Passport Number </label>
+            <label class="label"> Passport Number <span *ngIf="formSetting[8]['required']" class="text-danger">*</span></label>
             <br />
             <label class="font-italic"> Nomor Paspor </label>
           </div>
@@ -175,7 +175,7 @@
 
         <div class="form-group col-md-6" *ngIf="formSetting[9]['toggle']">
           <div class="text-uppercase">
-            <label class="label"> Passport Expiry Date </label>
+            <label class="label"> Passport Expiry Date <span *ngIf="formSetting[9]['required']" class="text-danger">*</span></label>
             <br />
             <label class="font-italic"> Tanggal Masa Paspor Berakhir </label>
           </div>
@@ -202,7 +202,7 @@
 
       <div class="form-group" *ngIf="formSetting[10]['toggle']">
         <div class="text-uppercase">
-          <label class="label"> Education </label>
+          <label class="label"> Education <span *ngIf="formSetting[10]['required']" class="text-danger">*</span></label>
           <br />
           <label class="font-italic"> Pendidikan </label>
         </div>
@@ -220,7 +220,7 @@
 
       <div class="form-group" *ngIf="formSetting[11]['toggle']">
         <div class="text-uppercase">
-          <label class="label"> Home Phone Number </label>
+          <label class="label"> Home Phone Number <span *ngIf="formSetting[11]['required']" class="text-danger">*</span></label>
           <br />
           <label class="font-italic"> Nomor Telepon Rumah </label>
         </div>
@@ -250,7 +250,7 @@
       <ng-container>
         <div class="form-group" *ngIf="formSetting[12]['toggle']">
           <div class="text-uppercase">
-            <label class="label"> Province </label>
+            <label class="label"> Province <span *ngIf="formSetting[12]['required']" class="text-danger">*</span></label>
             <br />
             <label class="font-italic"> Provinsi </label>
           </div>
@@ -260,7 +260,7 @@
 
         <div class="form-group" *ngIf="formSetting[13]['toggle']">
           <div class="text-uppercase">
-            <label class="label"> Regency </label>
+            <label class="label"> Regency <span *ngIf="formSetting[13]['required']" class="text-danger">*</span></label>
             <br />
             <label class="font-italic"> Kabupaten/Kota </label>
           </div>
@@ -271,7 +271,7 @@
 
         <div class="form-group" *ngIf="formSetting[14]['toggle']">
           <div class="text-uppercase">
-            <label class="label"> Sub District </label>
+            <label class="label"> Sub District <span *ngIf="formSetting[14]['required']" class="text-danger">*</span></label>
             <br />
             <label class="font-italic"> Kecamatan </label>
           </div>
@@ -282,7 +282,7 @@
 
         <div class="form-group" *ngIf="formSetting[15]['toggle']">
           <div class="text-uppercase">
-            <label class="label"> Village </label>
+            <label class="label"> Village <span *ngIf="formSetting[15]['required']" class="text-danger">*</span></label>
             <br />
             <label class="font-italic"> Kelurahan </label>
           </div>
@@ -294,7 +294,7 @@
 
       <div class="form-group" *ngIf="formSetting[16]['toggle']">
         <div class="text-uppercase">
-          <label class="label"> Postal Code </label>
+          <label class="label"> Postal Code <span *ngIf="formSetting[16]['required']" class="text-danger">*</span></label>
           <br />
           <label class="font-italic"> Kode Pos </label>
         </div>
@@ -321,7 +321,7 @@
 
       <div class="form-group" *ngIf="formSetting[17]['toggle']">
         <div class="text-uppercase">
-          <label class="label"> Company </label>
+          <label class="label"> Company <span *ngIf="formSetting[17]['required']" class="text-danger">*</span></label>
           <br />
           <label class="font-italic"> Perusahaan </label>
         </div>
@@ -339,7 +339,7 @@
 
       <div class="form-group" *ngIf="formSetting[18]['toggle']">
         <div class="text-uppercase">
-          <label class="label"> Job Title </label>
+          <label class="label"> Job Title <span *ngIf="formSetting[18]['required']" class="text-danger">*</span></label>
           <br />
           <label class="font-italic"> Pekerjaan </label>
         </div>
@@ -355,7 +355,7 @@
 
       <div class="form-group" *ngIf="formSetting[19]['toggle']">
         <div class="text-uppercase">
-          <label class="label"> Salary Range </label>
+          <label class="label"> Salary Range <span *ngIf="formSetting[19]['required']" class="text-danger">*</span></label>
           <br />
           <label class="font-italic"> Kisaran Upah </label>
         </div>

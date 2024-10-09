@@ -31,6 +31,9 @@ export class CustomStudentProfileFormComponent implements OnInit {
   @Input()
   totalChildren: any = null;
 
+  @Input()
+  studentsForm: any =  [];
+
   @Output()
   onNext = new EventEmitter();
 
@@ -178,6 +181,15 @@ export class CustomStudentProfileFormComponent implements OnInit {
     this.initTotalStudent();
     this.candidateMe();
     this.me();
+    if (this.studentsForm) {
+      for (const [key, value] of this.studentsForm.entries()) {
+        // @ts-ignore
+        this.formSetting[key].toggle = value.toggle;
+        // @ts-ignore
+        this.formSetting[key].required = value.required;
+      }
+    }
+
   }
 
   onToggleFormArray(event, index, type) {
@@ -246,13 +258,6 @@ export class CustomStudentProfileFormComponent implements OnInit {
   }
 
   patchValue(): void {
-    this.onGetStudent().at(0).patchValue({
-      batch_id: this.candidateProfile ? this.candidateProfile.candidate.batch_id : null,
-      candidate_name: this.candidateProfile ? this.candidateProfile.candidate.candidate_name : null,
-      phone_number: this.candidateProfile ? this.candidateProfile.candidate.phone_number : null,
-      enroll_school_level_id: this.candidateProfile ? this.candidateProfile.candidate.enroll_school_level_id : null,
-      enroll_school_location_id: this.candidateProfile ? this.candidateProfile.candidate.enroll_school_location_id : null,
-    });
   }
 
   initStudentForm(): void {
@@ -291,49 +296,48 @@ export class CustomStudentProfileFormComponent implements OnInit {
 
   onNewStudent(student: any = null): FormGroup {
     return new FormGroup({
-      'enroll_school_level_id': new FormControl(student ? student.enroll_school_level_id : null, Validators.required),
-      'enroll_school_location_id': new FormControl(student ? student.enroll_school_location_id : null, Validators.required),
-      'batch_id': new FormControl(student ? student.batch_id : null, Validators.required),
-      'enroll_year_level_id': new FormControl(student ? student.enroll_year_level_id : null, Validators.required),
-      'origin_school': new FormControl(student ? student.origin_school : null, Validators.required),
-      'candidate_name': new FormControl(student ? student.candidate_name : null, Validators.required),
-      'gender': new FormControl(student ? student.gender : null, Validators.required),
-      'place_of_birth': new FormControl(student ? student.place_of_birth : null, Validators.required),
-      'date_of_birth': new FormControl(student ? student.date_of_birth : null, Validators.required),
-      'birth_certification_number': new FormControl(student ? student.birth_certification_number : null),
-      'religion_id': new FormControl(student ? student.religion_id : null, Validators.required),
-      'nationality_id': new FormControl(109),
-      'identification_number': new FormControl(student ? student.identification_number : null),
-      'passport_number': new FormControl(student ? student.passport_number : null),
-      'passport_expiry_date': new FormControl(student ? student.expiry_date : null),
-      'living_with': new FormControl(student ? student.living_with : null),
-      'child_status': new FormControl(student ? student.child_status : null),
-      'child_order': new FormControl(student ? student.child_order : null),
-      'number_of_child': new FormControl(student ? student.number_of_child : null),
-      'transport_to_school': new FormControl(student ? student.transport_to_school : null),
-      'distance_to_school': new FormControl(student ? student.distance_to_school : null),
-      'estimated_time_to_school': new FormControl(student ? student.estimated_time_to_school : null),
-      'special_conditions': new FormControl(student ? student.special_conditions : null),
-      'kks_number': new FormControl(student ? student.kks_number : null),
-      'kps_pkh_number': new FormControl(student ? student.kps_kph_number : null),
-      'kps_kph_receiver': new FormControl(student ? student.kps_kph_receiver : null),
-      'kip_receiver': new FormControl(student ? student.kip_receiver : null),
-      'kip_number': new FormControl(student ? student.kip_number : null),
-      'kip_holder_name': new FormControl(student ? student.kip_holder_name : null),
-      'phone_number': new FormControl(student ? student.phone_number : null, [Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/)]),
-      'cellular_number': new FormControl(student ? student.cellular_number : null, [Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/)]),
-      'address': new FormControl(student ? student.address : null),
-      'neighbourhood_number': new FormControl(student ? student.neighbourhood_number : null),
-      'hamlet_number': new FormControl(student ? student.hamlet_number : null),
-      'urban_village': new FormControl(student ? student.urban_village : null),
-      'sub_district': new FormControl(student ? student.sub_district : null),
-      'postal_code': new FormControl(student ? student.postal_code : null),
-      'discount_proof': new FormControl(student ? student.discount_proof : null),
-      'discount_id': new FormControl(student ? student.discount_id : []),
-
-      'date_of_birth_label': new FormControl(student ? moment(new Date(student.date_of_birth)).format('MMM, DD YYYY') : null, Validators.required),
-      'passport_expiry_date_label': new FormControl(student ? moment(new Date(student.passport_expiry_date)).format('MMM, DD YYYY') : null),
-      'timer': new FormControl(0),
+      'enroll_school_level_id': new FormControl({value: student ? student.enroll_school_level_id : null, disabled: true}, Validators.required),
+      'enroll_school_location_id': new FormControl({value: student ? student.enroll_school_location_id : null, disabled: true}, Validators.required),
+      'batch_id': new FormControl({value: student ? student.batch_id : null, disabled: true}, Validators.required),
+      'enroll_year_level_id': new FormControl({value: student ? student.enroll_year_level_id : null, disabled: true}, Validators.required),
+      'origin_school': new FormControl({value: student ? student.origin_school : null, disabled: true}, Validators.required),
+      'candidate_name': new FormControl({value: student ? student.candidate_name : null, disabled: true}, Validators.required),
+      'gender': new FormControl({value: student ? student.gender : null, disabled: true}, Validators.required),
+      'place_of_birth': new FormControl({value: student ? student.place_of_birth : null, disabled: true}, Validators.required),
+      'date_of_birth': new FormControl({value: student ? student.date_of_birth : null, disabled: true}, Validators.required),
+      'birth_certification_number': new FormControl({value: student ? student.birth_certification_number : null, disabled: true}),
+      'religion_id': new FormControl({value: student ? student.religion_id : null, disabled: true}, Validators.required),
+      'nationality_id': new FormControl({value: 109, disabled: true}),
+      'identification_number': new FormControl({value: student ? student.identification_number : null, disabled: true}),
+      'passport_number': new FormControl({value: student ? student.passport_number : null, disabled: true}),
+      'passport_expiry_date': new FormControl({value: student ? student.expiry_date : null, disabled: true}),
+      'living_with': new FormControl({value: student ? student.living_with : null, disabled: true}),
+      'child_status': new FormControl({value: student ? student.child_status : null, disabled: true}),
+      'child_order': new FormControl({value: student ? student.child_order : null, disabled: true}),
+      'number_of_child': new FormControl({value: student ? student.number_of_child : null, disabled: true}),
+      'transport_to_school': new FormControl({value: student ? student.transport_to_school : null, disabled: true}),
+      'distance_to_school': new FormControl({value: student ? student.distance_to_school : null, disabled: true}),
+      'estimated_time_to_school': new FormControl({value: student ? student.estimated_time_to_school : null, disabled: true}),
+      'special_conditions': new FormControl({value: student ? student.special_conditions : null, disabled: true}),
+      'kks_number': new FormControl({value: student ? student.kks_number : null, disabled: true}),
+      'kps_pkh_number': new FormControl({value: student ? student.kps_kph_number : null, disabled: true}),
+      'kps_kph_receiver': new FormControl({value: student ? student.kps_kph_receiver : null, disabled: true}),
+      'kip_receiver': new FormControl({value: student ? student.kip_receiver : null, disabled: true}),
+      'kip_number': new FormControl({value: student ? student.kip_number : null, disabled: true}),
+      'kip_holder_name': new FormControl({value: student ? student.kip_holder_name : null, disabled: true}),
+      'phone_number': new FormControl({value: student ? student.phone_number : null, disabled: true}, [Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/)]),
+      'cellular_number': new FormControl({value: student ? student.cellular_number : null, disabled: true}, [Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/)]),
+      'address': new FormControl({value: student ? student.address : null, disabled: true}),
+      'neighbourhood_number': new FormControl({value: student ? student.neighbourhood_number : null, disabled: true}),
+      'hamlet_number': new FormControl({value: student ? student.hamlet_number : null, disabled: true}),
+      'urban_village': new FormControl({value: student ? student.urban_village : null, disabled: true}),
+      'sub_district': new FormControl({value: student ? student.sub_district : null, disabled: true}),
+      'postal_code': new FormControl({value: student ? student.postal_code : null, disabled: true}),
+      'discount_proof': new FormControl({value: student ? student.discount_proof : null, disabled: true}),
+      'discount_id': new FormControl({value: student ? student.discount_id : [], disabled: true}),
+      'date_of_birth_label': new FormControl({value: student ? moment(new Date(student.date_of_birth)).format('MMM, DD YYYY') : null, disabled: true}, Validators.required),
+      'passport_expiry_date_label': new FormControl({value: student ? moment(new Date(student.passport_expiry_date)).format('MMM, DD YYYY') : null, disabled: true}),
+      'timer': new FormControl({value: 0, disabled: true}),
     });
   }
 
