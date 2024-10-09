@@ -8,9 +8,8 @@ import {
   ChangeDetectorRef,
 } from '@angular/core';
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute, NavigationEnd, Router, RoutesRecognized } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { NbToastrService } from '@nebular/theme';
-import * as moment from 'moment';
 import { AdmissionService } from '../../../../../@core/api/admission.service';
 import { code } from '../../../../../@core/data/code';
 import { LocalStorageService } from '../../../../../@core/utils/local-storage.service';
@@ -29,6 +28,9 @@ export class CustomSiblingProfileFormComponent implements OnInit {
 
   @Input()
   customFormName = null;
+
+  @Input()
+  siblingsForm: any =  [];
 
   @Output()
   onNext = new EventEmitter();
@@ -87,6 +89,15 @@ export class CustomSiblingProfileFormComponent implements OnInit {
     });
     this.me();
     this.initSiblingForm();
+
+    if (this.siblingsForm) {
+      for (const [key, value] of this.siblingsForm.entries()) {
+        // @ts-ignore
+        this.formSetting[key].toggle = value.toggle;
+        // @ts-ignore
+        this.formSetting[key].required = value.required;
+      }
+    }
   }
 
   formSetting = [
@@ -124,15 +135,15 @@ export class CustomSiblingProfileFormComponent implements OnInit {
 
   onNewSibling(sibling: any = null): FormGroup {
     return new FormGroup({
-      student_id: new FormControl(sibling ? sibling.student_id : null),
-      full_name: new FormControl(sibling ? sibling.full_name : null, Validators.required),
-      gender: new FormControl(sibling ? sibling.gender : null),
-      place_of_birth: new FormControl(sibling ? sibling.place_of_birth : null),
-      date_of_birth: new FormControl(sibling ? sibling.date_of_birth : null),
-      religion_id: new FormControl(sibling ? sibling.religion_id : null),
-      enroll_school_level_id: new FormControl(sibling ? sibling.enroll_school_level_id : null),
-      enroll_school_location_id: new FormControl(sibling ? sibling.enroll_school_location_id : null),
-      nis: new FormControl(sibling ? sibling.nis : null),
+      student_id: new FormControl({value: sibling ? sibling.student_id : null, disabled: true}),
+      full_name: new FormControl({value: sibling ? sibling.full_name : null, disabled: true}, Validators.required),
+      gender: new FormControl({value: sibling ? sibling.gender : null, disabled: true}),
+      place_of_birth: new FormControl({value: sibling ? sibling.place_of_birth : null, disabled: true}),
+      date_of_birth: new FormControl({value: sibling ? sibling.date_of_birth : null, disabled: true}),
+      religion_id: new FormControl({value: sibling ? sibling.religion_id : null, disabled: true}),
+      enroll_school_level_id: new FormControl({value: sibling ? sibling.enroll_school_level_id : null, disabled: true}),
+      enroll_school_location_id: new FormControl({value: sibling ? sibling.enroll_school_location_id : null, disabled: true}),
+      nis: new FormControl({value: sibling ? sibling.nis : null, disabled: true}),
     });
   }
 

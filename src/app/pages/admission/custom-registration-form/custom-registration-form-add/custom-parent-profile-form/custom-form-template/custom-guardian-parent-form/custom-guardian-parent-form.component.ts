@@ -5,7 +5,6 @@ import {
   Output,
   EventEmitter,
   Input} from '@angular/core';
-
 @Component({
   selector: 'skr-custom-guardian-parent-form',
   templateUrl: './custom-guardian-parent-form.component.html',
@@ -15,6 +14,9 @@ import {
 export class CustomGuardianParentFormComponent implements OnInit {
   @Input()
   primaryContact: any = null;
+
+  @Input()
+  parentForm: any = null;
 
   @Output()
   onNext = new EventEmitter();
@@ -48,7 +50,16 @@ export class CustomGuardianParentFormComponent implements OnInit {
 
   constructor() {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    if (this.parentForm) {
+      for (const [key, value] of this.parentForm.entries()) {
+        // @ts-ignore
+        this.formSetting[key].toggle = value.toggle;
+        // @ts-ignore
+        this.formSetting[key].required = value.required;
+      }
+    }
+  }
 
   checkForm(type) {
     if (type === 'address') {

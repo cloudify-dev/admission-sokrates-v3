@@ -19,6 +19,7 @@
                    label="{{ 'other.menu_admission.candidate.add.external.parent_profile.father' | translate }}">
             <skr-custom-father-parent-form
               [primaryContact]="primaryContact"
+              [parentForm]="formSetting[0] || null"
               (onNext)="onClickNext($event, 'father')">
             </skr-custom-father-parent-form>
           </nb-step>
@@ -27,6 +28,7 @@
                    label="{{ 'other.menu_admission.candidate.add.external.parent_profile.mother' | translate }}">
             <skr-custom-mother-parent-form
               [primaryContact]="primaryContact"
+              [parentForm]="formSetting[1] || null"
               (onNext)="onClickNext($event, 'mother')"
               (onPrev)="onClickPrev('mother')">
             </skr-custom-mother-parent-form>
@@ -36,6 +38,7 @@
                    label="{{ 'other.menu_admission.candidate.add.external.parent_profile.guardian' | translate }}">
             <skr-custom-guardian-parent-form
               [primaryContact]="primaryContact"
+              [parentForm]="formSetting[2] || null"
               (onNext)="onClickNext($event, 'guardian')"
               (onPrev)="onClickPrev('guardian')">
             </skr-custom-guardian-parent-form>

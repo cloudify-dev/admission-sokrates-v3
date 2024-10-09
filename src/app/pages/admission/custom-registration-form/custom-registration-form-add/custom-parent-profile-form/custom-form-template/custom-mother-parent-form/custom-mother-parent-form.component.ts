@@ -1,6 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, Output, EventEmitter, Input, ChangeDetectorRef } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
-import * as moment from 'moment';
+import { Component, OnInit, ChangeDetectionStrategy, Output, EventEmitter, Input } from '@angular/core';
 
 @Component({
   selector: 'skr-custom-mother-parent-form',
@@ -11,6 +9,9 @@ import * as moment from 'moment';
 export class CustomMotherParentFormComponent implements OnInit {
   @Input()
   primaryContact: any = null;
+
+  @Input()
+  parentForm: any = null;
 
   @Output()
   onNext = new EventEmitter();
@@ -43,7 +44,16 @@ export class CustomMotherParentFormComponent implements OnInit {
 
   constructor() {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    if (this.parentForm) {
+      for (const [key, value] of this.parentForm.entries()) {
+        // @ts-ignore
+        this.formSetting[key].toggle = value.toggle;
+        // @ts-ignore
+        this.formSetting[key].required = value.required;
+      }
+    }
+  }
 
   checkForm(type) {
     if (type === 'address') {

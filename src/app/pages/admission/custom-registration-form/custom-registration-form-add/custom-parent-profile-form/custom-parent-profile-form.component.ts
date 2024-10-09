@@ -28,6 +28,9 @@ export class CustomParentProfileFormComponent implements OnInit {
   @Input()
   primaryContact: any =  null;
 
+  @Input()
+  formSetting: any =  [];
+
   @Output()
   onNext = new EventEmitter();
 
@@ -46,25 +49,20 @@ export class CustomParentProfileFormComponent implements OnInit {
   totalChildrenForm: FormGroup;
   isSaveParent: Boolean = false;
 
+  parentFormSetting = [
+    {},
+    {},
+    {},
+  ];
+
   constructor(
-    private ref: ChangeDetectorRef,
-    private router: Router,
-    private route: ActivatedRoute,
-    private toastr: NbToastrService,
     private fb: FormBuilder,
-    private translate: TranslateService,
   ) { }
 
   ngOnInit(): void {
     this.initTotalChildrenForm();
     this.initParentProfileForm();
   }
-
-  parentFormSetting = [
-    {},
-    {},
-    {},
-  ];
 
   initParentProfileForm(): void {
     this.parentProfileForm = this.fb.group({

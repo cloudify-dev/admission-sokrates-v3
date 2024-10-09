@@ -5,13 +5,7 @@ import {
   Output,
   EventEmitter,
   Input,
-  ChangeDetectorRef,
 } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
-import * as moment from 'moment';
-import { NbToastrService } from '@nebular/theme';
-import { code } from '../../../../../../../@core/data/code';
-import { GeneralService } from '../../../../../../../@core/api/general.service';
 
 @Component({
   selector: 'skr-custom-father-parent-form',
@@ -22,6 +16,9 @@ import { GeneralService } from '../../../../../../../@core/api/general.service';
 export class CustomFatherParentFormComponent implements OnInit {
   @Input()
   primaryContact: any = null;
+
+  @Input()
+  parentForm: any = null;
 
   @Output()
   onNext = new EventEmitter();
@@ -52,9 +49,20 @@ export class CustomFatherParentFormComponent implements OnInit {
     {english: 'Salary Range', indo: 'Kisaran Upah', toggle: true, required: false},
   ];
 
-  constructor() {}
+  constructor() {
+  }
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    if (this.parentForm) {
+      for (const [key, value] of this.parentForm.entries()) {
+        // @ts-ignore
+        this.formSetting[key].toggle = value.toggle;
+        // @ts-ignore
+        this.formSetting[key].required = value.required;
+
+      }
+    }
+  }
 
   checkForm(type) {
     if (type === 'address') {

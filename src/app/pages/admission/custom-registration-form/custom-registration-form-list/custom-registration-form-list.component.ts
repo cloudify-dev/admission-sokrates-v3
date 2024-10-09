@@ -18,7 +18,6 @@ import {SortDirection, SortType} from '@swimlane/ngx-datatable';
 import {Observable, Subscription} from 'rxjs';
 import {map} from 'rxjs/operators';
 import Swal from 'sweetalert2/dist/sweetalert2.js';
-import * as moment from 'moment';
 import {
   PERMISSION_ADMISSION_AGREEMENT_ADD,
   PERMISSION_ADMISSION_AGREEMENT_EDIT,
@@ -35,9 +34,7 @@ import {CkeditorService} from '../../../../@core/utils/ckeditor.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CustomRegistrationFormListComponent implements OnInit {
-  @ViewChild('modalAddNewAgreement') modalAddNewAgreement: any;
-  @ViewChild('modalEditAgreement') modalEditAgreement: any;
-  @ViewChild('tableAgreementList') table: any;
+  @ViewChild('tableCustomForm') table: any;
   @ViewChild('editor') editorRef: any;
 
   pageParam = new PageParam({
@@ -53,13 +50,13 @@ export class CustomRegistrationFormListComponent implements OnInit {
     view: false,
     submit: false,
     delete: {},
-    page: false,
+    page: 0,
     buttonStatus: {},
     buttonEdit: {},
     edit: {},
   };
 
-  tagging = [];
+  datatableHide = false;
 
   subscription = {
     list: null,
@@ -199,15 +196,11 @@ export class CustomRegistrationFormListComponent implements OnInit {
     this.setPage(null, true);
   }
 
-  getAgreements(): Observable<PagedData<AdmissionAgreementModel>> {
+  getCustomFormList(): Observable<PagedData<AdmissionAgreementModel>> {
     try {
-      return this.admissionService.agreementList({
+      return this.admissionService.customFormList({
         ...PageParam.encode(this.pageParam),
         search: this.search.value,
-        academic_year: this.paramForm.value.academic_year || null,
-        school_level_id: this.paramForm.value.school_level_id || null,
-        school_location_id: this.paramForm.value.school_location_id || null,
-        batch_id: this.paramForm.value.batch_id || null,
       })
         .pipe(
           map(i => {
@@ -235,14 +228,21 @@ export class CustomRegistrationFormListComponent implements OnInit {
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
 
     if (reset) {
+      this.datatableHide = true;
+      this.loading.page = 0;
       // reset Page
-      pageInfo = this.pageParam.resetPage(this.table.pageSize);
+      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
       this.rows = [];
       this.cache = {};
     }
 
     // current page number is determined by last call to setPage
     this.pageParam.fromPageInfo(pageInfo);
+
+    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
+    if (tempRows.some(value => !value) && this.loading.page === 0) {
+      this.cache[this.pageParam.page_number] = false;
+    }
 
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
@@ -251,17 +251,13 @@ export class CustomRegistrationFormListComponent implements OnInit {
     this.cache[this.pageParam.page_number] = true;
 
     // counter of pages loading
-    this.loading.page = true;
+    this.loading.page++;
     this.ref.detectChanges();
 
-    if (this.subscription.list) {
-      this.subscription.list.unsubscribe();
-    }
-
-    this.subscription.list = this.getAgreements()
+    this.getCustomFormList()
       .subscribe(pagedData => {
         if (!pagedData) {
-          this.loading.page = false;
+          this.loading.page--;
           this.ref.detectChanges();
           return;
         }
@@ -285,12 +281,17 @@ export class CustomRegistrationFormListComponent implements OnInit {
         // Set rows to our new rows for display
         this.rows = rows;
 
-        this.loading.page = false;
+        this.loading.page--;
+
+        this.datatableHide = false;
 
         // detect changes
         this.ref.detectChanges();
       }, error => {
-        this.loading.page = false;
+        this.datatableHide = false;
+
+        this.cache[this.pageParam.page_number] = false;
+        this.loading.page--;
         // detect changes
         this.ref.detectChanges();
       });
@@ -305,280 +306,34 @@ export class CustomRegistrationFormListComponent implements OnInit {
     // get data & reset page
     this.setPage(null, true);
   }
-
-  toggleExpandRow(row) {
-    this.table.rowDetail.toggleExpandRow(row);
+  onClickEdit(value) {
+    this.router.navigate([`./edit/${value}`], { relativeTo: this.route });
   }
 
-  onClickDelete(id: number): void {
-    try {
-      this.loading.delete = true;
-      this.ref.detectChanges();
-      Swal.fire({
-        title: 'Confirmation',
-        text: 'Are you sure want to delete this data ?',
-        icon: 'warning',
-        showCancelButton: true,
-        showCloseButton: false,
-        cancelButtonColor: '#cc8800',
-        confirmButtonColor: '#3085d6',
-        cancelButtonText: 'Cancel',
-        confirmButtonText: 'OK',
-        allowOutsideClick: false,
-      }).then(res => {
-        if (res.isConfirmed) {
-          this.admissionService.deleteAgreementById(id)
-          .subscribe(response => {
-            if (response.status) {
-              Swal.fire({
-                title: 'Information!',
-                text: 'Data deleted successfully',
-                icon: 'success',
-                confirmButtonColor: '#3085d6',
-                confirmButtonText: 'OK',
-                allowOutsideClick: false,
-              }).then(res2 => {
-                if (res2.isConfirmed) {
-                  this.setPage(null, true);
-                }
-              });
-            } else {
-              this.loading.delete = false;
-              this.toastr.danger(response.message, code.error.error);
-            }
-            this.ref.detectChanges();
-          }, err => {
-            this.toastr.danger(code.error.internal_server_error, code.error.error);
-            this.ref.detectChanges();
-          });
-        }
-      });
-    } catch (err) {
-      console.error(err);
-      this.toastr.danger(code.error.internal_server_error, code.error.error);
-    }
+  onClickDelete(value): void {
+    this.loading.delete[value] = true;
+    this.admissionService
+      .customFormDelete(
+        value,
+      ).subscribe(
+        (res) => {
+          if (res.status) {
+            this.toastr.success(code.success.data_saved, code.success.success);
+            this.setPage(null, true);
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.delete[value] = false;
+          this.ref.detectChanges();
+        },
+        (err) => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.delete[value] = false;
+          this.ref.detectChanges();
+        },
+      );
+
   }
 
-  openModalEditAgreement(id: number): void {
-    this.loading.edit[id] = true;
-    this.agreementMasterId = id;
-    this.ref.detectChanges();
-
-    this.admissionService.loadAgreementMasterDetail(this.agreementMasterId)
-          .subscribe(response => {
-            if (response.status) {
-                this.editAgreementForm.controls['title'].setValue(response.data.agreement_title);
-                this.editAgreementForm.controls['agreement_content'].setValue(response.data.agreement_content);
-
-                this.editTempValueForm.controls['title'].setValue(response.data.agreement_title);
-                this.editTempValueForm.controls['agreement_content'].setValue(response.data.agreement_content);
-
-                this.modalRef = this.modal.open(this.modalEditAgreement, this.ngbModalOptions);
-            } else {
-              this.loading.submit = false;
-              this.loading.edit[id] = false;
-              this.agreementMasterId = null;
-              if (response.data && response.data.pop_up) {
-                Swal.fire({
-                  title: 'Error!',
-                  text: response.message,
-                  icon: 'warning',
-                  confirmButtonColor: '#3085d6',
-                  confirmButtonText: 'OK',
-                  allowOutsideClick: false,
-                });
-              } else {
-                this.toastr.danger(response.message, code.error.error);
-              }
-            }
-            this.ref.detectChanges();
-          }, err => {
-            this.toastr.danger(code.error.internal_server_error, code.error.error);
-            this.loading.submit = false;
-            this.loading.edit[id] = false;
-            this.agreementMasterId = null;
-            this.ref.detectChanges();
-          });
-  }
-
-  submitAddNewAgreement(): void {
-    this.loading.submit = true;
-    this.ref.detectChanges();
-
-    this.admissionService.addNewAgreement(this.addNewAgreementForm.value)
-          .subscribe(response => {
-            if (response.status) {
-              this.modal.dismissAll();
-              Swal.fire({
-                title: 'Information!',
-                text: 'Data inserted successfully',
-                icon: 'success',
-                confirmButtonColor: '#3085d6',
-                confirmButtonText: 'OK',
-                allowOutsideClick: false,
-              }).then(res2 => {
-                if (res2.isConfirmed) {
-                  this.setPage(null, true);
-                }
-              });
-            } else {
-              this.loading.submit = false;
-              if (response.data && response.data.pop_up) {
-                Swal.fire({
-                  title: 'Error!',
-                  text: response.message,
-                  icon: 'warning',
-                  confirmButtonColor: '#3085d6',
-                  confirmButtonText: 'OK',
-                  allowOutsideClick: false,
-                });
-              } else {
-                this.toastr.danger(response.message, code.error.error);
-              }
-            }
-            this.ref.detectChanges();
-          }, err => {
-            this.toastr.danger(code.error.internal_server_error, code.error.error);
-            this.loading.submit = false;
-            this.ref.detectChanges();
-          });
-  }
-
-  submitEditAgreement(): void {
-    this.loading.submit = true;
-    this.ref.detectChanges();
-
-    if (
-      this.editTempValueForm.controls['title'].value === this.editAgreementForm.controls['title'].value
-      &&
-      this.editTempValueForm.controls['agreement_content'].value === this.editAgreementForm.controls['agreement_content'].value
-    ) {
-      // kalo nilainya sama ga ada yang berubah, mending jangan hit API. takut nyepam. rugi dong
-      Swal.fire({
-        title: 'Information!',
-        text: 'No changes detected. Skip to update data.',
-        icon: 'warning',
-        confirmButtonColor: '#3085d6',
-        confirmButtonText: 'OK',
-        allowOutsideClick: false,
-      });
-      this.loading.submit = false;
-      this.ref.detectChanges();
-    } else {
-    this.admissionService.submitEditAgreement(this.agreementMasterId, this.editAgreementForm.value)
-          .subscribe(response => {
-            if (response.status) {
-              this.modal.dismissAll();
-              Swal.fire({
-                title: 'Information!',
-                text: 'Data updated successfully',
-                icon: 'success',
-                confirmButtonColor: '#3085d6',
-                confirmButtonText: 'OK',
-                allowOutsideClick: false,
-              }).then(res2 => {
-                if (res2.isConfirmed) {
-                  this.loading.edit[this.agreementMasterId] = false;
-                  this.loading.submit = false;
-                  this.agreementMasterId = null;
-                  this.open.edit_master = null;
-                  this.modal.dismissAll();
-
-                  this.setPage(null, true);
-                }
-              });
-            } else {
-              this.loading.submit = false;
-              if (response.data && response.data.pop_up) {
-                Swal.fire({
-                  title: 'Error!',
-                  text: response.message,
-                  icon: 'warning',
-                  confirmButtonColor: '#3085d6',
-                  confirmButtonText: 'OK',
-                  allowOutsideClick: false,
-                });
-              } else {
-                this.toastr.danger(response.message, code.error.error);
-              }
-            }
-            this.ref.detectChanges();
-          }, err => {
-            this.toastr.danger(code.error.internal_server_error, code.error.error);
-            this.loading.submit = false;
-            this.ref.detectChanges();
-          });
-        }
-  }
-
-
-  closeModal(tag: string, item: any) {
-    if (tag === 'edit_master') {
-      this.loading.edit[item] = false;
-      this.agreementMasterId = null;
-      this.open.edit_master = !item;
-      this.modal.dismissAll();
-    } else if (tag === 'modal_mention') {
-      this.modalMentionRef.dismiss();
-    }
-
-    this.ref.detectChanges();
-  }
-
-  openModal(tag: string, id = null): void {
-    if (tag === 'edit_master') {
-      this.agreementMasterId = id;
-      this.open.edit_master = !this.open.edit_master;
-    }
-  }
-
-  confirmed(item): void {
-    this.setPage(null, true);
-    this.ref.detectChanges();
-  }
-
-  onInputChange(event: CKEditor5.Editor) {
-    if (event.data && event.data === '@') {
-      this.admissionService.getAgreementTemplateTagging()
-      .subscribe(response => {
-        if (response.status) {
-          this.tagging = response.data;
-        }
-      }, err => {
-        this.toastr.danger(code.error.internal_server_error, code.error.error);
-        this.ref.detectChanges();
-      });
-    }
-
-    this.agreementCurrentContent = event;
-
-    this.ref.detectChanges();
-    return event;
-  }
-
-  onChangeTagging(event) {
-
-    if (!event.target.value) {
-      return null;
-    }
-
-    const editor = this.agreementCurrentContent.srcElement.ckeditorInstance; // Pastikan Anda memiliki akses ke instance editor CKEditor
-    const model = editor.model;
-    const selection = model.document.selection;
-    const insertPosition = selection.getFirstPosition(); // Mendapatkan posisi kursor saat ini
-
-    model.change(writer => {
-      // Menghapus seleksi saat ini jika ada
-      if (!selection.isCollapsed) {
-        writer.remove(selection.getFirstRange());
-      }
-      // Menambahkan teks dari opsi yang dipilih ke posisi kursor
-      writer.insertText(event.target.value, insertPosition);
-    });
-
-    this.tagging = [];
-
-    this.ref.detectChanges();
-  }
 
 }

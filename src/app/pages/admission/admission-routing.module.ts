@@ -77,6 +77,7 @@ import { ReRegisterCandidateListAddComponent } from './re-register-candidate/re-
 import { CustomRegistrationFormComponent } from './custom-registration-form/custom-registration-form.component';
 import { CustomRegistrationFormListComponent } from './custom-registration-form/custom-registration-form-list/custom-registration-form-list.component';
 import { CustomRegistrationFormAddComponent } from './custom-registration-form/custom-registration-form-add/custom-registration-form-add.component';
+import {CustomRegistrationFormEditComponent} from './custom-registration-form/custom-registration-form-edit/custom-registration-form-edit.component';
 
 // ICON LIHAT EVA ICONS
 const routes: Routes = [
@@ -125,6 +126,16 @@ const routes: Routes = [
       {
         path: 'add',
         component: CustomRegistrationFormAddComponent,
+        data: {
+          breadcrumb: {
+            label: 'menu.admission.registration_form_add',
+            info: 'file-text-outline',
+          },
+        },
+      },
+      {
+        path: 'edit/:form_id',
+        component: CustomRegistrationFormEditComponent,
         data: {
           breadcrumb: {
             label: 'menu.admission.registration_form_add',
