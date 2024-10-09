@@ -705,7 +705,7 @@ export class BatchEditComponent implements OnInit {
           ? null
           : null,
 
-      custom_form_name: data?.custom_registration_form_name ? data.custom_registration_form_name: 'Default Form',
+      custom_form_name: data?.custom_registration_form_name ? data.custom_registration_form_name : 'Default Form',
 
       accepted_quota:
         data && data.max_accepted !== null && data.max_accepted > 0

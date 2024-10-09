@@ -86,12 +86,9 @@ export class SelectCustomFormComponent implements OnInit, OnChanges {
         .subscribe(res => {
           if (res.status) {
             this.items.push(...res.data);
-            console.log(99999, this.formId);
             if (this.formId) {
-              console.log(2193, this.formId);
               const formIdSelected = this.items.find((customForms) => +customForms.custom_registration_form_id === +this.formId);
               if (formIdSelected) {
-                console.log(932, formIdSelected);
                 this.item = formIdSelected;
                 this.onChangeCustomForm(this.item);
               }
