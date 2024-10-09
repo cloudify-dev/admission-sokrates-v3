@@ -20,6 +20,8 @@
 
   nb-menu .menu-item a.active, nb-menu .menu-item > .menu-items > .menu-item a.active {
     font-weight: bold;
+    padding-left: 1.25rem !important;
+    background-color: rgb(23, 103, 149) !important;
   }
 
   .layout nb-layout-header {
