@@ -26,6 +26,7 @@
 
         <ng-container *ngIf="!loading.candidate_detail">
           <skr-parent-profile-register-ppdb-form
+            [formSetting]="formSettingParents"
             (onNext)="onClickNext($event, 'parent_profile')"
             (onTotalChildren)="onGetTotalChildren($event)"
             *ngIf="primaryContactForm.controls['primary_contact'].value !== null"

@@ -52,8 +52,13 @@ export class CandidateAddExternalRegisterPpdbComponent implements OnInit {
 
   loading = {
     candidate_detail: false,
+    form_detail: false,
     profile: false,
   };
+
+  formSettingParents = [];
+  formSettingStudent = [];
+  formSettingSibling = [];
 
   constructor(
     private ref: ChangeDetectorRef,
@@ -80,6 +85,33 @@ export class CandidateAddExternalRegisterPpdbComponent implements OnInit {
         Swal.close();
       }
     });
+  }
+
+
+  getFormData(): void {
+    this.loading.form_detail = true;
+    this.admissionService
+      .customFormDetail(
+        this.candidateProfile.candidate.custom_form_id,
+      ).subscribe(
+      (res) => {
+        if (res.status) {
+          // this.customFormName = res.data.form_name;
+          this.formSettingParents = [res.data.form_setting[0], res.data.form_setting[1], res.data.form_setting[2]];
+          this.formSettingStudent = res.data.form_setting[3];
+          this.formSettingSibling = res.data.form_setting[4];
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.loading.form_detail = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.form_detail = false;
+        this.ref.detectChanges();
+      },
+    );
   }
 
   initPrimaryContactForm(): void {
@@ -258,6 +290,7 @@ export class CandidateAddExternalRegisterPpdbComponent implements OnInit {
                 this.primaryContactForm.controls['primary_contact'].setValue('Mother');
               }
             }
+            this.getFormData();
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
