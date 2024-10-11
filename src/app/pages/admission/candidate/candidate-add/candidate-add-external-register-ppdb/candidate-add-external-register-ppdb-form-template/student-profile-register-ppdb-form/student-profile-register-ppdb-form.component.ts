@@ -40,6 +40,9 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
   @Input()
   candidateId: any = null;
 
+  @Input()
+  formSettings: any = [];
+
   @Output()
   onNext = new EventEmitter();
 
@@ -47,6 +50,47 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
   onPrev = new EventEmitter();
 
   localStorageName = 'client.admission_candidate_profile';
+
+  formSetting = [
+    {english: 'School Destination', indo: 'Sekolah Tujuan', toggle: true, required: true, force: true},
+    {english: 'Year Level', indo: ' Tingkat Sekolah', toggle: true, required: true, force: true},
+    {english: 'Origin School', indo: 'Sekolah Asal', toggle: true, required: true, force: true},
+    {english: 'Student Full Name', indo: 'Nama Lengkap Siswa', toggle: true, required: true, force: true},
+    {english: 'Gender', indo: 'Jenis Kelamin', toggle: true, required: true, force: true},
+    {english: 'Place of Birth', indo: 'Tempat Lahir', toggle: true, required: true, force: true},
+    {english: 'Date of Birth', indo: 'Tanggal Lahir', toggle: true, required: true, force: true},
+    {english: 'BIRTH DATE CERTIFICATION NUMBER', indo: 'NOMOR REGISTRASI AKTA LAHIR', toggle: true, required: false},
+    {english: 'Religion', indo: 'Agama', toggle: true, required: true, force: true},
+    {english: 'Nationality', indo: 'Kebanggasan', toggle: true, required: false},
+    {english: 'Nationality ID', indo: 'Nomor Induk Kependudukan', toggle: true, required: false},
+    {english: 'Passport Number', indo: 'Nomor Passport', toggle: true, required: false},
+    {english: 'Passport Expiry Date', indo: 'Tanggal Kedaluwarsa Passport', toggle: true, required: false},
+    {english: 'Living with', indo: 'Tinggal bersama dengan', toggle: true, required: false},
+    {english: 'Child Status', indo: 'Status Anak', toggle: true, required: false},
+    {english: 'Child Order', indo: 'Anak Ke', toggle: true, required: false},
+    {english: 'FROM NUMBER OF CHILD', indo: 'JUMLAH BERSAUDARA', toggle: true, required: false},
+    {english: 'TRANSPORT TO SCHOOL', indo: 'TRANSPORTASI KE SEKOLAH', toggle: true, required: false},
+    {english: 'DISTANCE TO SCHOOL', indo: 'JARAK KE SEKOLAH', toggle: true, required: false},
+    {english: 'ESTIMATED TIME TO SCHOOL', indo: 'PERKIRAAN WAKTU KE SEKOLAH', toggle: true, required: false},
+    {english: 'Special Conditions', indo: 'Berkebutuhan Khusus', toggle: true, required: false},
+    {english: 'KKS (KARTU KELUARGA SEJAHTERA) NUMBER', indo: 'NOMOR KKS (KARTU KELUARGA SEJAHTERA)', toggle: true, required: false},
+    {english: 'KPS (KARTU PERLINDUNGAN SOSIAL) / PKH (PROGRAM KELUARGA HARAPAN) RECEIVER', indo: 'PENERIMA KPS (KARTU PERLINDUNGAN SOSIAL) / PKH (PROGRAM KELUARGA HARAPAN)', toggle: true, required: false},
+    {english: 'KPS (KARTU PERLINDUNGAN SOSIAL) / PKH (PROGRAM KELUARGA HARAPAN) NUMBER', indo: 'NOMOR KPS (KARTU PERLINDUNGAN SOSIAL) / PKH (PROGRAM KELUARGA HARAPAN)', toggle: true, required: false},
+    {english: 'KIP (KARTU INDONESIA PINTAR) RECEIVER', indo: 'PENERIMA KIP (KARTU INDONESIA PINTAR)', toggle: true, required: false},
+    {english: 'KIP (KARTU INDONESIA PINTAR) NUMBER', indo: 'KIP (KARTU INDONESIA PINTAR) NUMBER', toggle: true, required: false},
+    {english: 'KIP (KARTU INDONESIA PINTAR) HOLDER NAME', indo: 'NAMA PEMEGANG KIP (KARTU INDONESIA PINTAR)', toggle: true, required: false},
+    {english: 'Home Phone Number', indo: 'Nomor Telepon Rumah', toggle: true, required: false},
+    {english: 'Cellular Number', indo: 'Nomor Handphone', toggle: true, required: false},
+    {english: 'Full Address', indo: 'Alamat Lengkap', toggle: true, required: false},
+    {english: 'NEIGHBOURHOOD NUMBER', indo: 'NOMOR RUKUN TETANGGA', toggle: true, required: false},
+    {english: 'HAMLET NUMBER', indo: 'NO RUKUN WARGA', toggle: true, required: false},
+    {english: 'Province', indo: 'Provinsi', toggle: true, required: false},
+    {english: 'Regency', indo: 'Kabupaten/Kota', toggle: true, required: false},
+    {english: 'Village', indo: 'Kelurahan', toggle: true, required: false},
+    {english: 'Sub District', indo: 'Kecamatan', toggle: true, required: false},
+    {english: 'Postcode', indo: 'Kode Pos', toggle: true, required: false},
+  ];
+
 
   livingWiths = [
     { living_with: 'Father' },
@@ -123,7 +167,32 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
     this.initParamForm();
     this.onPushStudent();
     this.initTotalStudent();
+
+    if (this.formSettings) {
+      for (const [key, value] of this.formSettings.entries()) {
+        // @ts-ignore
+        this.formSetting[key].toggle = value.toggle;
+        // @ts-ignore
+        this.formSetting[key].required = value.required;
+      }
+      // this.addValidators();
+    }
   }
+
+  // addValidators() {
+  //   for (const student of this.onGetStudent().controls) {
+  //     // console.log(student);
+  //     // for (const [key, value] of this.formSetting.entries()) {
+  //     //   const controlKeys = Object.keys(this.student.controls);
+  //     //   if (value.toggle) {
+  //     //     if (value.required) {
+  //     //       this.student.get(controlKeys[key]).setValidators(Validators.required);
+  //     //       this.student.get(controlKeys[key]).updateValueAndValidity();
+  //     //     }
+  //     //   }
+  //     // }
+  //   }
+  // }
 
   patchValue(): void {
     this.onGetStudent()
@@ -178,11 +247,6 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
   onNewStudent(student: any = null): FormGroup {
     return new FormGroup({
       enroll_school_level_id: new FormControl(student ? student.enroll_school_level_id : null, Validators.required),
-      enroll_school_location_id: new FormControl(
-        student ? student.enroll_school_location_id : null,
-        Validators.required,
-      ),
-      batch_id: new FormControl(student ? student.batch_id : null, Validators.required),
       enroll_year_level_id: new FormControl(student ? student.enroll_year_level_id : null, Validators.required),
       origin_school: new FormControl(student ? student.origin_school : null, Validators.required),
       candidate_name: new FormControl(student ? student.candidate_name : null, Validators.required),
@@ -204,8 +268,8 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
       estimated_time_to_school: new FormControl(student ? student.estimated_time_to_school : null),
       special_conditions: new FormControl(student ? student.special_conditions : null),
       kks_number: new FormControl(student ? student.kks_number : null),
-      kps_pkh_number: new FormControl(student ? student.kps_kph_number : null),
       kps_kph_receiver: new FormControl(student ? student.kps_kph_receiver : null),
+      kps_pkh_number: new FormControl(student ? student.kps_kph_number : null),
       kip_receiver: new FormControl(student ? student.kip_receiver : null),
       kip_number: new FormControl(student ? student.kip_number : null),
       kip_holder_name: new FormControl(student ? student.kip_holder_name : null),
@@ -220,11 +284,18 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
       hamlet_number: new FormControl(student ? student.hamlet_number : null),
       province_id: new FormControl(null),
       regency_id: new FormControl(null),
-      subdistrict_id: new FormControl(null),
       village_id: new FormControl(null),
+      subdistrict_id: new FormControl(null),
+      postal_code: new FormControl(student ? student.postal_code : null),
+
       urban_village: new FormControl(student ? student.urban_village : null),
       sub_district: new FormControl(student ? student.sub_district : null),
-      postal_code: new FormControl(student ? student.postal_code : null),
+
+      batch_id: new FormControl(student ? student.batch_id : null, Validators.required),
+      enroll_school_location_id: new FormControl(
+        student ? student.enroll_school_location_id : null,
+        Validators.required,
+      ),
 
       date_of_birth_label: new FormControl(
         student ? moment(new Date(student.date_of_birth)).format('MMM, DD YYYY') : null,

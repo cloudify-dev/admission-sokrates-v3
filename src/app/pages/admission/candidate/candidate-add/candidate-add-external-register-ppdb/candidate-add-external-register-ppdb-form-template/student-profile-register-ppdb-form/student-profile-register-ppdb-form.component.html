@@ -11,7 +11,7 @@
               </div>
             </div>
 
-            <div class="form-group">
+            <div class="form-group" *ngIf="formSetting[0]['toggle']">
               <div class="text-uppercase">
                 <label class="label"> School Destination <span class="text-danger">*</span> </label>
                 <br />
@@ -42,7 +42,7 @@
               </ng-container>
             </div>
 
-            <div class="form-group">
+            <div class="form-group" *ngIf="formSetting[1]['toggle']">
               <skr-select-batch-authless
                 [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
                 [batchId]="onGetStudent().at(studentIdx).get('batch_id').value"
@@ -76,7 +76,7 @@
               </ng-container>
             </div>
 
-            <div class="form-group">
+            <div class="form-group" *ngIf="formSetting[2]['toggle']">
               <div class="text-uppercase">
                 <label class="label"> Year Level <span class="text-danger">*</span> </label>
                 <br />
@@ -111,7 +111,7 @@
               </ng-container>
             </div>
 
-            <div class="form-group">
+            <div class="form-group" *ngIf="formSetting[3]['toggle']">
               <div class="text-uppercase">
                 <label class="label"> Origin School <span class="text-danger">*</span> </label>
                 <br />
@@ -150,7 +150,7 @@
               </div>
             </div>
 
-            <div class="form-group">
+            <div class="form-group" *ngIf="formSetting[4]['toggle']">
               <div class="text-uppercase">
                 <label class="label"> Student Full Name <span class="text-danger">*</span> </label>
                 <br />
@@ -184,7 +184,7 @@
               </ng-container>
             </div>
 
-            <div class="form-group">
+            <div class="form-group" *ngIf="formSetting[5]['toggle']">
               <div class="text-uppercase">
                 <label class="label"> Gender <span class="text-danger">*</span> </label>
                 <br />
@@ -218,7 +218,7 @@
             </div>
 
             <div class="row justify-content-between">
-              <div class="form-group col-md-6">
+              <div class="form-group col-md-6" *ngIf="formSetting[6]['toggle']">
                 <div class="text-uppercase">
                   <label class="label"> Place of Birth <span class="text-danger">*</span> </label>
                   <br />
@@ -248,7 +248,7 @@
                 </ng-container>
               </div>
 
-              <div class="form-group col-md-6">
+              <div class="form-group col-md-6" *ngIf="formSetting[7]['toggle']">
                 <div class="text-uppercase">
                   <label class="label"> Date of Birth <span class="text-danger">*</span> </label>
                   <br />
@@ -289,7 +289,7 @@
               </div>
             </div>
 
-            <div class="form-group">
+            <div class="form-group" *ngIf="formSetting[8]['toggle']">
               <div class="text-uppercase">
                 <label class="label"> BIRTH DATE CERTIFICATION NUMBER </label>
                 <br />
@@ -308,7 +308,7 @@
               />
             </div>
 
-            <div class="form-group">
+            <div class="form-group" *ngIf="formSetting[9]['toggle']">
               <div class="text-uppercase">
                 <label class="label"> Religion <span class="text-danger">*</span> </label>
                 <br />
@@ -335,7 +335,7 @@
               </ng-container>
             </div>
 
-            <div class="form-group">
+            <div class="form-group" *ngIf="formSetting[10]['toggle']">
               <div class="text-uppercase">
                 <label class="label"> Nationality </label>
                 <br />
@@ -349,7 +349,7 @@
               </skr-select-nationality>
             </div>
 
-            <div class="form-group">
+            <div class="form-group" *ngIf="formSetting[11]['toggle']">
               <div class="text-uppercase">
                 <label class="label"> Nationality ID </label>
                 <br />
@@ -368,7 +368,7 @@
             </div>
 
             <div class="row justify-content-between">
-              <div class="form-group col-md-6">
+              <div class="form-group col-md-6" *ngIf="formSetting[12]['toggle']">
                 <div class="text-uppercase">
                   <label class="label"> Passport Number </label>
                   <br />
@@ -386,7 +386,7 @@
                 />
               </div>
 
-              <div class="form-group col-md-6">
+              <div class="form-group col-md-6" *ngIf="formSetting[13]['toggle']">
                 <div class="text-uppercase">
                   <label class="label"> Passport Expiry Date </label>
                   <br />
@@ -415,7 +415,7 @@
               </div>
             </div>
 
-            <div class="form-group">
+            <div class="form-group" *ngIf="formSetting[14]['toggle']">
               <div class="text-uppercase">
                 <label class="label"> Living with </label>
                 <br />
@@ -434,7 +434,7 @@
               </ng-select>
             </div>
 
-            <div class="form-group">
+            <div class="form-group" *ngIf="formSetting[15]['toggle']">
               <div class="text-uppercase">
                 <label class="label"> Child Status </label>
                 <br />
@@ -454,7 +454,7 @@
             </div>
 
             <div class="row justify-content-between">
-              <div class="form-group col-md-6">
+              <div class="form-group col-md-6" *ngIf="formSetting[16]['toggle']">
                 <div class="text-uppercase">
                   <label class="label"> Child Order </label>
                   <br />
@@ -472,7 +472,7 @@
                 />
               </div>
 
-              <div class="form-group col-md-6">
+              <div class="form-group col-md-6" *ngIf="formSetting[17]['toggle']">
                 <div class="text-uppercase">
                   <label class="label"> FROM NUMBER OF CHILD </label>
                   <br />
@@ -492,7 +492,7 @@
               </div>
             </div>
 
-            <div class="form-group">
+            <div class="form-group" *ngIf="formSetting[18]['toggle']">
               <div class="text-uppercase">
                 <label class="label"> TRANSPORT TO SCHOOL </label>
                 <br />
@@ -512,7 +512,7 @@
             </div>
 
             <div class="row justify-content-between">
-              <div class="form-group col-md-6">
+              <div class="form-group col-md-6" *ngIf="formSetting[19]['toggle']">
                 <div class="text-uppercase">
                   <label class="label"> DISTANCE TO SCHOOL </label>
                   <br />
@@ -534,7 +534,7 @@
                 </nb-form-field>
               </div>
 
-              <div class="form-group col-md-6">
+              <div class="form-group col-md-6" *ngIf="formSetting[19]['toggle']">
                 <div class="text-uppercase">
                   <label class="label"> ESTIMATED TIME TO SCHOOL </label>
                   <br />
@@ -558,7 +558,7 @@
               </div>
             </div>
 
-            <div class="form-group">
+            <div class="form-group" *ngIf="formSetting[20]['toggle']">
               <div class="text-uppercase">
                 <label class="label"> Special Conditions </label>
                 <br />
@@ -577,7 +577,7 @@
               </ng-select>
             </div>
 
-            <div class="form-group">
+            <div class="form-group" *ngIf="formSetting[21]['toggle']">
               <div class="text-uppercase">
                 <label class="label"> KKS (KARTU KELUARGA SEJAHTERA) NUMBER </label>
                 <br />
@@ -593,7 +593,7 @@
               />
             </div>
 
-            <div class="form-group">
+            <div class="form-group" *ngIf="formSetting[22]['toggle']">
               <div class="text-uppercase">
                 <label class="label"> KPS (KARTU PERLINDUNGAN SOSIAL) / PKH (PROGRAM KELUARGA HARAPAN) RECEIVER </label>
                 <br />
@@ -614,7 +614,7 @@
               </ng-select>
             </div>
 
-            <div class="form-group">
+            <div class="form-group" *ngIf="formSetting[23]['toggle']">
               <div class="text-uppercase">
                 <label class="label"> KPS (KARTU PERLINDUNGAN SOSIAL) / PKH (PROGRAM KELUARGA HARAPAN) NUMBER </label>
                 <br />
@@ -634,7 +634,7 @@
               />
             </div>
 
-            <div class="form-group">
+            <div class="form-group" *ngIf="formSetting[24]['toggle']">
               <div class="text-uppercase">
                 <label class="label"> KIP (KARTU INDONESIA PINTAR) RECEIVER </label>
                 <br />
@@ -653,7 +653,7 @@
               </ng-select>
             </div>
 
-            <div class="form-group">
+            <div class="form-group" *ngIf="formSetting[25]['toggle']">
               <div class="text-uppercase">
                 <label class="label"> KIP (KARTU INDONESIA PINTAR) NUMBER </label>
                 <br />
@@ -671,7 +671,7 @@
               />
             </div>
 
-            <div class="form-group">
+            <div class="form-group" *ngIf="formSetting[26]['toggle']">
               <div class="text-uppercase">
                 <label class="label"> KIP (KARTU INDONESIA PINTAR) HOLDER NAME </label>
                 <br />
@@ -696,7 +696,7 @@
               </div>
             </div>
 
-            <div class="form-group">
+            <div class="form-group" *ngIf="formSetting[27]['toggle']">
               <div class="text-uppercase">
                 <label class="label"> Home Phone Number </label>
                 <br />
@@ -728,7 +728,7 @@
               </ng-container>
             </div>
 
-            <div class="form-group">
+            <div class="form-group" *ngIf="formSetting[28]['toggle']">
               <div class="text-uppercase">
                 <label class="label"> Cellular Number </label>
                 <br />
@@ -760,21 +760,23 @@
               </ng-container>
             </div>
 
-            <div class="form-group mt-5">
+            <div class="form-group mt-5"
+                 *ngIf="formSetting[29]['toggle'] || formSetting[30]['toggle'] || formSetting[31]['toggle'] || formSetting[32]['toggle'] || formSetting[33]['toggle'] || formSetting[34]['toggle'] || formSetting[35]['toggle']">>
               <div class="text-uppercase">
                 <h6>STUDENT ADDRESS INFORMATION</h6>
                 <h6 class="font-italic">INFORMASI ALAMAT SISWA</h6>
               </div>
             </div>
 
-            <div class="form-group">
+            <div class="form-group"
+                 *ngIf="formSetting[29]['toggle'] || formSetting[30]['toggle'] || formSetting[31]['toggle'] || formSetting[32]['toggle'] || formSetting[33]['toggle'] || formSetting[34]['toggle'] || formSetting[35]['toggle']">>
               <nb-checkbox (checkedChange)="checkSameAddress($event)" [checked]="sameAddress">
                 Set this address information same as parent address
                 <div class="font-weight-light font-italic">Tetapkan informasi alamat yang sama dengan orang tua</div>
               </nb-checkbox>
             </div>
 
-            <div class="form-group">
+            <div class="form-group" *ngIf="formSetting[29]['toggle']">
               <div class="text-uppercase">
                 <label class="label"> Full Address </label>
                 <br />
@@ -794,7 +796,7 @@
             </div>
 
             <div class="row justify-content-between">
-              <div class="form-group col-md-6">
+              <div class="form-group col-md-6" *ngIf="formSetting[30]['toggle']">
                 <div class="text-uppercase">
                   <label class="label"> NEIGHBOURHOOD NUMBER </label>
                   <br />
@@ -812,7 +814,7 @@
                 />
               </div>
 
-              <div class="form-group col-md-6">
+              <div class="form-group col-md-6" *ngIf="formSetting[31]['toggle']">
                 <div class="text-uppercase">
                   <label class="label"> HAMLET NUMBER </label>
                   <br />
@@ -833,7 +835,7 @@
             </div>
 
             <ng-container *ngIf="+onGetStudent().at(studentIdx).get('nationality_id').value === 109">
-              <div class="form-group">
+              <div class="form-group" *ngIf="formSetting[32]['toggle']">
                 <div class="text-uppercase">
                   <label class="label"> Province </label>
                   <br />
@@ -843,7 +845,7 @@
                 <skr-select-province (provinceChanged)="onChangeProvince($event, studentIdx)"> </skr-select-province>
               </div>
 
-              <div class="form-group">
+              <div class="form-group" *ngIf="formSetting[33]['toggle']">
                 <div class="text-uppercase">
                   <label class="label"> Regency </label>
                   <br />
@@ -858,7 +860,7 @@
                 </skr-select-regency>
               </div>
 
-              <div class="form-group">
+              <div class="form-group" *ngIf="formSetting[34]['toggle']">
                 <div class="text-uppercase">
                   <label class="label"> Sub District </label>
                   <br />
@@ -873,7 +875,7 @@
                 </skr-select-subdistrict>
               </div>
 
-              <div class="form-group">
+              <div class="form-group" *ngIf="formSetting[35]['toggle']">
                 <div class="text-uppercase">
                   <label class="label"> Village </label>
                   <br />
@@ -890,7 +892,7 @@
             </ng-container>
 
             <ng-container *ngIf="+onGetStudent().at(studentIdx).get('nationality_id').value !== 109">
-              <div class="form-group">
+              <div class="form-group" *ngIf="formSetting[34]['toggle']">
                 <div class="text-uppercase">
                   <label class="label"> Sub District </label>
                   <br />
@@ -908,7 +910,7 @@
                 />
               </div>
 
-              <div class="form-group">
+              <div class="form-group" *ngIf="formSetting[35]['toggle']">
                 <div class="text-uppercase">
                   <label class="label"> Village </label>
                   <br />
@@ -927,7 +929,7 @@
               </div>
             </ng-container>
 
-            <div class="form-group">
+            <div class="form-group"  *ngIf="formSetting[36]['toggle']">
               <div class="text-uppercase">
                 <label class="label"> Postal Code </label>
                 <br />

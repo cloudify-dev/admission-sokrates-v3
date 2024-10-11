@@ -117,7 +117,6 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit {
         this.formSetting[key].toggle = value.toggle;
         // @ts-ignore
         this.formSetting[key].required = value.required;
-
       }
     }
 
@@ -241,5 +240,13 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit {
 
   onClickPrev(): void {
     this.onPrev.emit(null);
+  }
+
+  checkForm(type) {
+    if (type === 'address') {
+      return this.formSetting.slice(13, 17).some((form) => form.toggle);
+    } else if (type === 'employment') {
+      return this.formSetting.slice(18, 20).some((form) => form.toggle);
+    }
   }
 }
