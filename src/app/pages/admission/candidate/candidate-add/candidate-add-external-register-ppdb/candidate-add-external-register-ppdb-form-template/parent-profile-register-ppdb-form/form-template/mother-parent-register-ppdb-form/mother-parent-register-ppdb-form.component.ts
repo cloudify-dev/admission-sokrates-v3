@@ -15,11 +15,37 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit {
   @Input()
   candidateProfile: any = null;
 
+  @Input()
+  formSettings: any = null;
+
   @Output()
   onNext = new EventEmitter();
 
   @Output()
   onPrev = new EventEmitter();
+
+  formSetting = [
+    {english: 'Mother Name', indo: 'Nama Ibu', toggle: true, required: true, force: true},
+    {english: 'Cellular Number', indo: 'Nomor Handphone', toggle: true, required: true, force: true},
+    {english: 'Full Address', indo: 'Alamat Lengkap', toggle: true, required: true, force: true},
+    {english: 'Religion', indo: 'Agama', toggle: true, required: false},
+    {english: 'Place of Birth', indo: 'Tempat Lahir', toggle: true, required: false},
+    {english: 'Date of Birth', indo: 'Tanggal Lahir', toggle: true, required: false},
+    {english: 'Nationality', indo: 'Kebanggasan', toggle: true, required: false},
+    {english: 'Nationality ID', indo: 'Nomor Induk Kependudukan', toggle: true, required: false},
+    {english: 'Passport Number', indo: 'Nomor Passport', toggle: true, required: false},
+    {english: 'Passport Expiry Date', indo: 'Tanggal Kedaluwarsa Passport', toggle: true, required: false},
+    {english: 'Education', indo: 'Pendidikan', toggle: true, required: false},
+    {english: 'Home Phone Number', indo: 'Nomor Telepon Rumah', toggle: true, required: false},
+    {english: 'Province', indo: 'Provinsi', toggle: true, required: false},
+    {english: 'Regency', indo: 'Kabupaten/Kota', toggle: true, required: false},
+    {english: 'Sub District', indo: 'Kecamatan', toggle: true, required: false},
+    {english: 'Village', indo: 'Kelurahan', toggle: true, required: false},
+    {english: 'Postcode', indo: 'Kode Pos', toggle: true, required: false},
+    {english: 'Company', indo: 'Perusahaan', toggle: true, required: false},
+    {english: 'Job Title', indo: 'Pekerjaan', toggle: true, required: false},
+    {english: 'Salary Range', indo: 'Kisaran Upah', toggle: true, required: false},
+  ];
 
   salaryRanges = [
     { salary_range: '< Rp 1.000.000' },
@@ -60,6 +86,15 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit {
   ngOnInit(): void {
     this.initForm(this.primaryContact);
     this.loadClientData();
+
+    if (this.formSetting) {
+      for (const [key, value] of this.formSetting.entries()) {
+        // @ts-ignore
+        this.formSetting[key].toggle = value.toggle;
+        // @ts-ignore
+        this.formSetting[key].required = value.required;
+      }
+    }
 
     if (this.candidateProfile.parents.mother !== null) {
       // kalau data mother ngga null, patch datanya

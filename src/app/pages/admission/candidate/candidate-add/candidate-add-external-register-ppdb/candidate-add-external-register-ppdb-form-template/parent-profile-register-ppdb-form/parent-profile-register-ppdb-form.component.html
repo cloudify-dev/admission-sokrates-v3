@@ -14,6 +14,7 @@
             label="{{ 'other.menu_admission.candidate.add.external.parent_profile.father' | translate }}"
           >
             <skr-father-parent-register-ppdb-form
+              [formSettings]="formSetting[0] || null"
               [primaryContact]="primaryContact"
               [candidateProfile]="candidateProfile"
               (onNext)="onClickNext($event, 'father')"
@@ -26,6 +27,7 @@
             label="{{ 'other.menu_admission.candidate.add.external.parent_profile.mother' | translate }}"
           >
             <skr-mother-parent-register-ppdb-form
+              [formSettings]="formSetting[1] || null"
               [primaryContact]="primaryContact"
               [candidateProfile]="candidateProfile"
               (onNext)="onClickNext($event, 'mother')"
@@ -39,6 +41,7 @@
             label="{{ 'other.menu_admission.candidate.add.external.parent_profile.guardian' | translate }}"
           >
             <skr-guardian-parent-register-ppdb-form
+              [formSettings]="formSetting[2] || null"
               [primaryContact]="primaryContact"
               [candidateProfile]="candidateProfile"
               (onNext)="onClickNext($event, 'guardian')"

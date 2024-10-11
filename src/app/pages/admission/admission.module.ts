@@ -198,6 +198,7 @@ import { CustomGuardianParentFormComponent } from './custom-registration-form/cu
 import { CustomStudentProfileFormComponent } from './custom-registration-form/custom-registration-form-add/custom-student-profile-form/custom-student-profile-form.component';
 import { CustomSiblingProfileFormComponent } from './custom-registration-form/custom-registration-form-add/custom-sibling-profile-form/custom-sibling-profile-form.component';
 import {CustomRegistrationFormEditComponent} from './custom-registration-form/custom-registration-form-edit/custom-registration-form-edit.component';
+import {SelectCustomFormModule} from '../../@core/components/select-custom-form/select-custom-form.module';
 
 LOAD_WASM().subscribe();
 
@@ -321,8 +322,8 @@ LOAD_WASM().subscribe();
     NgApexchartsModule,
     DropzoneModule,
     NbDateFnsDateModule.forChild({
-      parseOptions: { useAdditionalWeekYearTokens: true, useAdditionalDayOfYearTokens: true },
-      formatOptions: { useAdditionalWeekYearTokens: true, useAdditionalDayOfYearTokens: true },
+      parseOptions: {useAdditionalWeekYearTokens: true, useAdditionalDayOfYearTokens: true},
+      formatOptions: {useAdditionalWeekYearTokens: true, useAdditionalDayOfYearTokens: true},
     }),
     SchoolLevelRelationModule,
     YearLevelFilteredModule,
@@ -365,6 +366,7 @@ LOAD_WASM().subscribe();
     SelectMasterDiscountModule,
     AdmissionCandidateDiscountApprovalModule,
     SelectBatchTargetModule,
+    SelectCustomFormModule,
   ],
 })
 export class AdmissionModule { }
