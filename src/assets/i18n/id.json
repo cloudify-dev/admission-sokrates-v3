@@ -3286,6 +3286,10 @@
           "discount_value_max": "Nilai Diskon Maksimal 100%",
           "discount_value_pattern": "Nilai Diskon harus Berbentuk Angka"
         }
+      },
+      "custom_registration_form": {
+        "custom_registration_form_name": "Nama Formulir Pendaftaran",
+        "created_at": "Waktu Dibuat"
       }
     },
     "introduce_sokrates_next": {

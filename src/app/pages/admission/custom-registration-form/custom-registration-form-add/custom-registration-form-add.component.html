@@ -22,37 +22,42 @@
       </div>
     </div>
 
+
     <div class="row mt-2">
       <div class="col-md-12">
-        <nb-stepper
-          #stepper
-          disableStepNavigation
-          class="stepper-medium"
-          linear="false">
-          <nb-step
-            label="{{ 'other.menu_admission.candidate.add.external.parent_profile.parent_profile' | translate }}">
-            <skr-custom-parent-profile-form
-              (onNext)="onSaveForm('parents', $event)">
-            </skr-custom-parent-profile-form>
-          </nb-step>
+        <nb-card>
+          <nb-card-body>
+            <nb-stepper
+              #stepper
+              disableStepNavigation
+              class="stepper-medium"
+              linear="false">
+              <nb-step
+                label="{{ 'other.menu_admission.candidate.add.external.parent_profile.parent_profile' | translate }}">
+                <skr-custom-parent-profile-form
+                  (onNext)="onSaveForm('parents', $event)">
+                </skr-custom-parent-profile-form>
+              </nb-step>
 
-          <nb-step
-            label="{{ 'other.menu_admission.candidate.add.external.student_profile.student_profile' | translate }}">
-            <skr-custom-student-profile-form
-              (onNext)="onSaveForm('student', $event)"
-              (onPrev)="onClickPrev()">
-            </skr-custom-student-profile-form>
-          </nb-step>
+              <nb-step
+                label="{{ 'other.menu_admission.candidate.add.external.student_profile.student_profile' | translate }}">
+                <skr-custom-student-profile-form
+                  (onNext)="onSaveForm('student', $event)"
+                  (onPrev)="onClickPrev()">
+                </skr-custom-student-profile-form>
+              </nb-step>
 
-          <nb-step
-            label="{{ 'other.menu_admission.candidate.add.external.sibling_profile.sibling_profile' | translate }}">
-            <skr-custom-sibling-profile-form
-              [customFormName]="this.customFormName"
-              (onNext)="onSaveForm('sibling', $event)"
-              (onPrev)="onClickPrev()">
-            </skr-custom-sibling-profile-form>
-          </nb-step>
-        </nb-stepper>
+              <nb-step
+                label="{{ 'other.menu_admission.candidate.add.external.sibling_profile.sibling_profile' | translate }}">
+                <skr-custom-sibling-profile-form
+                  [customFormName]="this.customFormName"
+                  (onNext)="onSaveForm('sibling', $event)"
+                  (onPrev)="onClickPrev()">
+                </skr-custom-sibling-profile-form>
+              </nb-step>
+            </nb-stepper>
+          </nb-card-body>
+        </nb-card>
       </div>
     </div>
   </nb-card-body>

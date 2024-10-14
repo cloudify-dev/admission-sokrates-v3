@@ -3324,6 +3324,10 @@
           "discount_value_max": "Discount Value Maximum Value is 100%",
           "discount_value_pattern": "Discount Value must be number(s)"
         }
+      },
+      "custom_registration_form": {
+        "custom_registration_form_name": "Custom Registration Form Name",
+        "created_at": "Created At"
       }
     },
     "introduce_sokrates_next": {
