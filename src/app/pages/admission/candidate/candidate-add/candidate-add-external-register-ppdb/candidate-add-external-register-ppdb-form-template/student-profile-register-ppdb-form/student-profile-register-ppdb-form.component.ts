@@ -224,24 +224,6 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
     }
   }
 
-  checkValidity() {
-    for (let i = 0; i < this.onGetStudent().length; i++) {
-      const formGroup = this.onGetStudent().at(i) as FormGroup;
-
-      for (const [key, value] of this.formSetting.entries()) {
-        const controlKeys = Object.keys(formGroup.controls);
-        // if (value.toggle) {
-        //   if (value.required) {
-            // formGroup.get(controlKeys[key]).setValidators(Validators.required);
-            // formGroup.get(controlKeys[key]).updateValueAndValidity();
-            console.log(controlKeys[key]);
-            console.log(formGroup.get(controlKeys[key]).errors);
-        //   }
-        // }
-      }
-    }
-  }
-
   patchValue(): void {
     this.onGetStudent()
       .at(0)
@@ -442,7 +424,6 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
     for (const [key, value] of this.formSetting.entries()) {
       const controlKeys = Object.keys(formGroup.controls);
       if (checked === true && (key === 29 || key === 30 || key === 31 || key === 32 || key === 33 || key === 34 || key === 35 || key === 36)) {
-        console.log(key);
         formGroup.get(controlKeys[key]).clearValidators();
         formGroup.get(controlKeys[key]).updateValueAndValidity();
       } else {
