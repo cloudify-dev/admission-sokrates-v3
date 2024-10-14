@@ -123,7 +123,6 @@ export class CandidateAddExternalRegisterPpdbComponent implements OnInit {
       );
     } else {
       if (this.openModal) {
-        console.log('masuk')
         this.initModal();
       }
     }
