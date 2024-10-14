@@ -87,13 +87,14 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit {
     this.initForm(this.primaryContact);
     this.loadClientData();
 
-    if (this.formSetting) {
-      for (const [key, value] of this.formSetting.entries()) {
+    if (this.formSettings) {
+      for (const [key, value] of this.formSettings.entries()) {
         // @ts-ignore
         this.formSetting[key].toggle = value.toggle;
         // @ts-ignore
         this.formSetting[key].required = value.required;
       }
+      this.addValidators(this.primaryContact);
     }
 
     if (this.candidateProfile.parents.mother !== null) {
@@ -101,6 +102,21 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit {
       this.patchMotherDataValue();
     }
   }
+
+  addValidators(isPrimary: any = null) {
+    if (isPrimary === 'Mother') {
+      for (const [key, value] of this.formSetting.entries()) {
+        const controlKeys = Object.keys(this.motherForm.controls);
+        if (value.toggle) {
+          if (value.required) {
+            this.motherForm.get(controlKeys[key]).setValidators(Validators.required);
+            this.motherForm.get(controlKeys[key]).updateValueAndValidity();
+          }
+        }
+      }
+    }
+  }
+
 
   loadClientData(): void {
     this.clientUuid = localStorage.getItem('client.uuid');
@@ -124,29 +140,29 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit {
         identification_number: new FormControl(null),
         passport_number: new FormControl(null),
         passport_expiry_date: new FormControl(null),
-        kitas_number: new FormControl(null),
-        kitas_expiry_date: new FormControl(null),
         education: new FormControl(null),
         phone_number: new FormControl(null, [
           Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/),
         ]),
-        neighbourhood_number: new FormControl(null),
-        hamlet_number: new FormControl(null),
         province_id: new FormControl(null),
         regency_id: new FormControl(null),
         subdistrict_id: new FormControl(null),
         village_id: new FormControl(null),
-        urban_village: new FormControl(null),
-        sub_district: new FormControl(null),
         postal_code: new FormControl(null),
         employment_company: new FormControl(null),
         job_title: new FormControl(null),
         salary_range: new FormControl(null),
+        neighbourhood_number: new FormControl(null),
+        hamlet_number: new FormControl(null),
+        urban_village: new FormControl(null),
+        sub_district: new FormControl(null),
         date_of_birth_label: new FormControl(null),
         passport_expiry_date_label: new FormControl(null),
         nationality_name: new FormControl(null),
         village_name: new FormControl(null),
         subdistrict_name: new FormControl(null),
+        kitas_number: new FormControl(null),
+        kitas_expiry_date: new FormControl(null),
       });
     } else {
       this.motherForm = new FormGroup({
@@ -271,5 +287,13 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit {
 
   onClickPrev(): void {
     this.onPrev.emit(null);
+  }
+
+  checkForm(type) {
+    if (type === 'address') {
+      return this.formSetting.slice(12, 16).some((form) => form.toggle);
+    } else if (type === 'employment') {
+      return this.formSetting.slice(17, 19).some((form) => form.toggle);
+    }
   }
 }

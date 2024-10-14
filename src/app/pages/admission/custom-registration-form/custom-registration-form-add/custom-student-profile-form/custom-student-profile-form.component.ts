@@ -73,6 +73,8 @@ export class CustomStudentProfileFormComponent implements OnInit {
     {english: 'Full Address', indo: 'Alamat Lengkap', toggle: true, required: false},
     {english: 'NEIGHBOURHOOD NUMBER', indo: 'NOMOR RUKUN TETANGGA', toggle: true, required: false},
     {english: 'HAMLET NUMBER', indo: 'NO RUKUN WARGA', toggle: true, required: false},
+    {english: 'Province', indo: 'Provinsi', toggle: true, required: false},
+    {english: 'Regency', indo: 'Kabupaten/Kota', toggle: true, required: false},
     {english: 'Village', indo: 'Kelurahan', toggle: true, required: false},
     {english: 'Sub District', indo: 'Kecamatan', toggle: true, required: false},
     {english: 'Postcode', indo: 'Kode Pos', toggle: true, required: false},

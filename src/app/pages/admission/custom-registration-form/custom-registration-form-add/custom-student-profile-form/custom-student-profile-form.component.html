@@ -708,7 +708,7 @@
             </div>
 
             <div class="form-group mt-5"
-                 *ngIf="formSetting[29]['toggle'] || formSetting[30]['toggle'] || formSetting[31]['toggle'] || formSetting[32]['toggle'] || formSetting[33]['toggle'] || formSetting[34]['toggle']">
+                 *ngIf="formSetting[29]['toggle'] || formSetting[30]['toggle'] || formSetting[31]['toggle'] || formSetting[32]['toggle'] || formSetting[33]['toggle'] || formSetting[34]['toggle'] || formSetting[35]['toggle']">
               <div class="text-uppercase">
                 <h6>
                   STUDENT ADDRESS INFORMATION
@@ -720,7 +720,7 @@
             </div>
 
             <div class="form-group"
-                 *ngIf="formSetting[29]['toggle'] || formSetting[30]['toggle'] || formSetting[31]['toggle'] || formSetting[32]['toggle'] || formSetting[33]['toggle'] || formSetting[34]['toggle']">
+                 *ngIf="formSetting[29]['toggle'] || formSetting[30]['toggle'] || formSetting[31]['toggle'] || formSetting[32]['toggle'] || formSetting[33]['toggle'] || formSetting[34]['toggle'] || formSetting[35]['toggle']">
               <nb-checkbox
                 (checkedChange)="checkSameAddress($event)"
                 [checked]="sameAddress">
@@ -790,7 +790,33 @@
             <div class="form-group" *ngIf="formSetting[32]['toggle']">
               <div class="text-uppercase">
                 <label class="label">
-                  Village <span class="text-danger" *ngIf="formSetting[32]['required']">*</span>
+                  Province <span class="text-danger" *ngIf="formSetting[32]['required']">*</span>
+                </label>
+                <br>
+                <label class="font-italic">
+                  Provinsi
+                </label>
+              </div>
+
+              <skr-select-province [isDisabled]="true"></skr-select-province>
+            </div>
+
+            <div class="form-group" *ngIf="formSetting[33]['toggle']">
+              <div class="text-uppercase">
+                <label class="label"> Regency <span *ngIf="formSetting[33]['required']" class="text-danger">*</span></label>
+                <br />
+                <label class="font-italic"> Kabupaten/Kota </label>
+              </div>
+
+              <skr-select-regency [isDisabled]="true">
+              </skr-select-regency>
+            </div>
+
+
+            <div class="form-group" *ngIf="formSetting[34]['toggle']">
+              <div class="text-uppercase">
+                <label class="label">
+                  Village <span class="text-danger" *ngIf="formSetting[34]['required']">*</span>
                 </label>
                 <br>
                 <label class="font-italic">
@@ -805,10 +831,10 @@
                      type="text">
             </div>
 
-            <div class="form-group" *ngIf="formSetting[33]['toggle']">
+            <div class="form-group" *ngIf="formSetting[35]['toggle']">
               <div class="text-uppercase">
                 <label class="label">
-                  Sub District <span class="text-danger" *ngIf="formSetting[33]['required']">*</span>
+                  Sub District <span class="text-danger" *ngIf="formSetting[35]['required']">*</span>
                 </label>
                 <br>
                 <label class="font-italic">
@@ -823,10 +849,10 @@
                      type="text">
             </div>
 
-            <div class="form-group" *ngIf="formSetting[34]['toggle']">
+            <div class="form-group" *ngIf="formSetting[36]['toggle']">
               <div class="text-uppercase">
                 <label class="label">
-                  Postal Code <span class="text-danger" *ngIf="formSetting[34]['required']">*</span>
+                  Postal Code <span class="text-danger" *ngIf="formSetting[36]['required']">*</span>
                 </label>
                 <br>
                 <label class="font-italic">

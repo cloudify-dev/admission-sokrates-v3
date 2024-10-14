@@ -32,11 +32,22 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit {
   @Input()
   candidateId: any = null;
 
+  @Input()
+  formSettings: any = [];
+
   @Output()
   onNext = new EventEmitter();
 
   @Output()
   onPrev = new EventEmitter();
+
+  formSetting = [
+    {english: 'Student ID', indo: 'NIS Siswa', toggle: true, required: true, force: true},
+    {english: 'Full Name', indo: 'Nama Lengkap', toggle: true, required: true, force: true},
+    {english: 'Gender', indo: 'Jenis Kelamin', toggle: true, required: false, force: false},
+    {english: 'Place of Birth', indo: 'Tempat Lahir', toggle: true, required: false, force: false},
+    {english: 'Date of Birth', indo: 'Tanggal Lahir', toggle: true, required: false, force: false},
+  ];
 
   localStorageName = 'client.admission_candidate_profile';
 
