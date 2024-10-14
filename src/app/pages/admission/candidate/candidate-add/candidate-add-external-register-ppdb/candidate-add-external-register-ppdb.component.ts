@@ -94,8 +94,8 @@ export class CandidateAddExternalRegisterPpdbComponent implements OnInit {
 
 
   getFormData(): void {
-    this.loading.form_detail = true;
     if (this.candidateProfile.candidate.custom_form_id) {
+      this.loading.form_detail = true;
       this.admissionService
         .customFormDetail(
           this.candidateProfile.candidate.custom_form_id,
@@ -123,6 +123,7 @@ export class CandidateAddExternalRegisterPpdbComponent implements OnInit {
       );
     } else {
       if (this.openModal) {
+        console.log('masuk')
         this.initModal();
       }
     }
@@ -253,7 +254,6 @@ export class CandidateAddExternalRegisterPpdbComponent implements OnInit {
         (res) => {
           if (res.status) {
             this.candidateProfile = res.data;
-            this.getFormData();
 
             // kalau belum ada data ortu, tampilin pop up primary contact
             if (this.candidateProfile.parents.father === null && this.candidateProfile.parents.mother === null) {
@@ -305,6 +305,7 @@ export class CandidateAddExternalRegisterPpdbComponent implements OnInit {
                 this.primaryContactForm.controls['primary_contact'].setValue('Mother');
               }
             }
+            this.getFormData();
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
@@ -323,7 +324,6 @@ export class CandidateAddExternalRegisterPpdbComponent implements OnInit {
         (res) => {
           if (res.status) {
             this.candidateProfile = res.data;
-            this.getFormData();
 
             // kalau belum ada data ortu, tampilin pop up primary contact
             if (this.candidateProfile.parents.father === null && this.candidateProfile.parents.mother === null) {
@@ -375,6 +375,7 @@ export class CandidateAddExternalRegisterPpdbComponent implements OnInit {
                 this.primaryContactForm.controls['primary_contact'].setValue('Mother');
               }
             }
+            this.getFormData();
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
