@@ -3359,6 +3359,10 @@
       },
       "discount_approval": {
         "academic_year_school_location_validation": "Silahkan Pilih Tahun Ajaran dan Jenjang Pendidikan"
+      },
+      "custom_registration_form": {
+        "custom_registration_form_name": "Nama Formulir Pendaftaran",
+        "created_at": "Waktu Dibuat"
       }
     },
     "introduce_sokrates_next": {

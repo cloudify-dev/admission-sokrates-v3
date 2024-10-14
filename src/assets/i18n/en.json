@@ -3398,6 +3398,10 @@
       },
       "discount_approval": {
         "academic_year_school_location_validation": "Please Select Academic Year and School Level"
+      },
+      "custom_registration_form": {
+        "custom_registration_form_name": "Custom Registration Form Name",
+        "created_at": "Created At"
       }
     },
     "introduce_sokrates_next": {
