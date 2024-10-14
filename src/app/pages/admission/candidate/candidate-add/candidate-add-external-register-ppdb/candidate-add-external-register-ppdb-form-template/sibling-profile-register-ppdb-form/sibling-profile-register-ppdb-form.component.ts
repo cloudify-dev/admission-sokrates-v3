@@ -92,6 +92,32 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit {
   ngOnInit(): void {
     this.me();
     this.initSiblingForm();
+
+    if (this.formSettings) {
+      for (const [key, value] of this.formSettings.entries()) {
+        // @ts-ignore
+        this.formSetting[key].toggle = value.toggle;
+        // @ts-ignore
+        this.formSetting[key].required = value.required;
+      }
+      this.addValidators();
+    }
+  }
+
+  addValidators() {
+    for (let i = 0; i < this.onGetSibling(this.siblingForm).length; i++) {
+      const formGroup = this.onGetSibling(this.siblingForm).at(i) as FormGroup;
+
+      for (const [key, value] of this.formSetting.entries()) {
+        const controlKeys = Object.keys(formGroup.controls);
+        if (value.toggle) {
+          if (value.required) {
+            formGroup.get(controlKeys[key]).setValidators(Validators.required);
+            formGroup.get(controlKeys[key]).updateValueAndValidity();
+          }
+        }
+      }
+    }
   }
 
   me(): void {
@@ -148,6 +174,8 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit {
     this.onGetSibling(form).push(
       this.onNewSibling(sibling),
     );
+
+    this.addValidators();
   }
 
   onPopSibling(form: FormGroup): void {
