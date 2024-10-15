@@ -20,7 +20,7 @@ import { code } from '../../../../../@core/data/code';
 import {
   PERMISSION_ADMISSION_CANDIDATE_EXPORT,
   PERMISSION_ADMISSION_CANDIDATE_GENERATE_NIS,
-  PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW
+  PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW,
 } from '../../../../../@core/data/permissions';
 
 @Component({
