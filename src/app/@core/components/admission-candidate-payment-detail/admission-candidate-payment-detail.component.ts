@@ -116,6 +116,7 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
         .candidatePaymentDetail(candidateId)
         .subscribe(res => {
           if (res.status) {
+            // console.log('res.data payment detail modal', res.data);
 
             this.items.registration_payment = res.data?.registration_payment ? [res.data?.registration_payment] : [];
             this.items.final_payment = res.data?.final_payments || [];
@@ -134,16 +135,17 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
               }
             }
 
-            if (res.data.last_final_payment) {
-              this.items.hide = res.data.last_final_payment.confirmed !== null && res.data.last_final_payment.rejected !== null;
-              this.isPaymentGateway = res.data?.last_final_payment.is_payment_gateway;
+            // comment dulu untuk last final payment ini karena tidak diperlukan
+            // if (res.data.last_final_payment) {
+            //   this.items.hide = res.data.last_final_payment.confirmed !== null && res.data.last_final_payment.rejected !== null;
+            //   this.isPaymentGateway = res.data?.last_final_payment.is_payment_gateway;
 
-              if (res.data.last_final_payment.confirmed === null && res.data.last_final_payment.rejected === null) {
-                this.lastPaymentNeedApproval = true;
-              } else {
-                this.lastPaymentNeedApproval = false;
-              }
-            }
+            //   if (res.data.last_final_payment.confirmed === null && res.data.last_final_payment.rejected === null) {
+            //     this.lastPaymentNeedApproval = true;
+            //   } else {
+            //     this.lastPaymentNeedApproval = false;
+            //   }
+            // }
 
             if (this.items.fee_relation.length > 0) {
               this.items.fee_relation.forEach(item => {
@@ -164,7 +166,7 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
         });
   }
 
-  confirmPayment(confirm: boolean): void {
+  confirmPayment(confirm: boolean, finalPaymentItem = null): void {
     if (this.subscription.confirmation) {
       this.subscription.confirmation.unsubscribe();
     }
@@ -176,6 +178,7 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
         .confirmPayment(
           this.candidateId, {
           is_final_payment: this.isFinalPayment,
+          final_payment_record: finalPaymentItem,
           confirmation: confirm,
         })
         .subscribe(res => {
