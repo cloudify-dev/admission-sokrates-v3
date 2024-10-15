@@ -207,8 +207,11 @@
                       <div>Year Level: {{ row.year_level_name }}</div>
                     </td>
                     <ng-container *ngFor="let score of row.scores; let scoreIndex = index">
-                      <td class="col-md-1" [ngClass]="{'red-background': score !== null && score.score_updated === false}">
+                      <td *ngFor="let criteria of criteriaColumnIndexMapping" 
+                          [attr.colspan]="criteria.index === scoreIndex ? 1 : 0" 
+                          [ngClass]="{'red-background': score !== null && score.score_updated === false && criteria.criteria_id === score.criteria_id}">
                         <input
+                          *ngIf="criteria.criteria_id === score.criteria_id"
                           (change)="onChangeScore($event.target.value, candidateIndex, scoreIndex)"
                           [disabled]="score === null"
                           [ngModel]="score ? score.test_score : null"
