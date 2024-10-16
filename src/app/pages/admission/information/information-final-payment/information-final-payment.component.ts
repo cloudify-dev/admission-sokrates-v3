@@ -370,6 +370,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
             this.feeRelations = res.data?.fees || [];
             // this.isCompleted = res.data?.is_completed || false;
             this.totalRemaining = res.data?.total_remaining || 0;
+
             this.feeRelations.forEach(item => {
               // item.payment = item.fee_amount - item.remaining;
               item.payment = item.total_payment;
@@ -539,9 +540,6 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       }
     });
 
-    // console.log('countCheckedPayments', countCheckedPayments);
-    // console.log('countPaidPayments', countPaidPayments);
-
     if (+countPaidPayments === this.feeRelations.length) {
       this.isCompleted = true;
     } else if (+countCheckedPayments === this.feeRelations.length) {
@@ -618,13 +616,15 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
 
     delete this.form.value.final_payment_slip_pathfile;
 
+    const data = {
+      ...this.form.value,
+      final_payment_slip_pathfile: this.form.value.final_payment_method === 'Bank Transfer' ? this.file : null,
+      candidate_id: this.candidateId,
+    };
+
     this.loading.submit = true;
     this.subscription.submit = this.admissionService
-      .submitFinalPayment(this.candidateId, {
-        ...this.form.value,
-        final_payment_slip_pathfile: this.form.value.final_payment_method === 'Bank Transfer' ? this.file : null,
-        candidate_id: this.candidateId,
-      })
+      .submitFinalPayment(this.candidateId, data)
       .subscribe(
         async (res) => {
           if (res.status) {
@@ -745,10 +745,73 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   }
 
   onSubmit(): void {
-    if (this.form.value.final_payment_amount > this.totalRemaining && !this.isContainingDonation) {
-      swal.fire('Warning!', 'Final payment amount exceeds the remaining payment!', 'warning');
+    // validasi kalau ada dipilih 2 pembayaran, tapi amountnya hanya cukup untuk 1 pembayaran aja
+    // misal SPP: 3 jt + DPP: 2 jt = 5 jt
+    // pilih dua2nya, kemudian amountnya itu 2 jt
+    // 2 jt bakal masuk ke SPP duluan dan gk akan cukup buat DPP
+    const newPaymentItems = [];
+    let totalFinalPaymentAmount = +this.form.value.final_payment_amount;
+    let totalRemaining = 0;
+    let finalPaymentAmountNotEnough = false;
+    let loopCount = 0;
+    for (const finalPaymentItem of this.form.value.final_payment_item) {
+      // kalau fee amount = 0, langsung break aja karena itu sumbangan
+      // gk perlu validasi ini
+      if (+finalPaymentItem.fee_amount === 0) {
+        break;
+      }
+
+      totalRemaining += finalPaymentItem.remaining;
+
+      // tambahin loopCount, ini buat validasi
+      loopCount++;
+
+      // kurangin amount yg diinput sama fee amountnya
+      totalFinalPaymentAmount -= finalPaymentItem.fee_amount;
+
+      // kalau udah abis atau bahkan kurang dari 0, push fee yang lagi dicek sekarang
+      // dipush karena masih cukup sampai fee yang lagi dicek sekarang
+      // tapi setelah dipush, langsung break
+      if (totalFinalPaymentAmount <= 0) {
+        newPaymentItems.push(finalPaymentItem);
+        finalPaymentAmountNotEnough = true; // sebagai penanda/flag aja
+        break;
+      } else {
+        newPaymentItems.push(finalPaymentItem);
+      }
+    }
+
+    // kalau misalkan panjang array final_payment_item itu = loopCount, berarti payment amountnya masih cukup
+    // kalau gk sama berarti payment amountnya gk cukup
+    if (this.form.value.final_payment_item.length !== loopCount && finalPaymentAmountNotEnough) {
+      swal.fire('Warning!', `Final payment amount is not enough for ${this.form.value.final_payment_item.length} payments!\nPlease check the amount and the checked payments again!`, 'warning');
       return;
     }
+
+    if (this.form.value.final_payment_item.length === 1) { // validasi kalau panjang array final payment items = 1
+      // bypass validasi ini untuk fee_amount = 0
+      if (this.form.value.final_payment_item[0].fee_amount > 0 && +this.form.value.final_payment_amount === 0) {
+        swal.fire('Warning!', 'Please fill in more than Rp0 of final payment amount!', 'warning');
+        return;
+      } else if (+this.form.value.final_payment_amount > +totalRemaining) {
+        swal.fire('Warning!', 'Final payment amount exceeds the remaining payment!', 'warning');
+        return;
+      }
+    } else if (this.form.value.final_payment_item.length > 1) { // kalau lebih dari 1 payment item berarti pasti bukan sumbangan
+      if (+this.form.value.final_payment_amount === 0) {
+        swal.fire('Warning!', 'Please fill in more than Rp0 of final payment amount!', 'warning');
+        return;
+      }
+      else if (+this.form.value.final_payment_amount > +totalRemaining) {
+        swal.fire('Warning!', 'Final payment amount exceeds the remaining payment!', 'warning');
+        return;
+      }
+    } else {
+      swal.fire('Error!', 'Something went wrong', 'error');
+      return;
+    }
+
+    // kalau lolos semua validasi, masuk ke create payment
     this.createPayment();
   }
 

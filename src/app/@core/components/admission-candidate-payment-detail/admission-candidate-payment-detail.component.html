@@ -51,7 +51,7 @@
                       </div>
                     </div>
                   </td>
-                  <td>Rp.{{ item.registration_payment_amount | number }}</td>
+                  <td>Rp{{ item.registration_payment_amount | number }}</td>
                   <td>{{ item.registration_payment_date | date : 'dd LLLL yyyy' }}</td>
                   <td>{{ item.registration_payment_notes }}</td>
                   <td>
@@ -106,24 +106,33 @@
                   <tbody class="text-center">
                     <tr *ngFor="let item of items.fee_relation">
                       <td>{{ item.fee_name }}</td>
-                      <td>Rp.{{ item.fee_amount | number }}</td>
-                      <td>Rp.{{ item.payment | number }}</td>
-                      <td>Rp.{{ item.remaining | number }}</td>
+                      <td>Rp{{ item.fee_amount | number }}</td>
+                      <td>Rp{{ item.payment | number }}</td>
+                      <td>Rp{{ item.remaining | number }}</td>
                       <td>{{ item.due_date | date : 'dd LLLL yyyy' }}</td>
                       <td>
                         <span
-                          *ngIf="+item.remaining === +item.fee_amount && !item.is_confirmed"
+                          *ngIf="
+                            (+item.fee_amount > 0 && +item.remaining === +item.fee_amount) ||
+                            (+item.fee_amount === 0 && !item.is_confirmed)
+                          "
                           class="text-danger font-weight-bold"
                         >
                           {{ 'other.menu_admission.candidate.list.registration_payment.unpaid' | translate }}
                         </span>
 
-                        <span *ngIf="+item.remaining === 0 && item.is_confirmed" class="text-success font-weight-bold">
+                        <span
+                          *ngIf="
+                            (+item.fee_amount > 0 && +item.remaining === 0) ||
+                            (+item.fee_amount === 0 && item.is_confirmed)
+                          "
+                          class="text-success font-weight-bold"
+                        >
                           {{ 'other.menu_admission.candidate.list.registration_payment.paid' | translate }}
                         </span>
 
                         <span
-                          *ngIf="+item.remaining < +item.fee_amount && +item.remaining > 0"
+                          *ngIf="+item.remaining < +item.fee_amount && +item.remaining > 0 && +item.fee_amount > 0"
                           class="text-danger font-weight-bold"
                         >
                           <i>
@@ -146,7 +155,7 @@
                     >{{ 'other.menu_admission.candidate.list.final_payment.total_remaining' | translate }}:</label
                   >
                 </div>
-                <div class="col-md-6">Rp. {{ items.total_remaining | number }}</div>
+                <div class="col-md-6">Rp {{ items.total_remaining | number }}</div>
               </div>
             </div>
           </div>
@@ -221,7 +230,7 @@
                         </div>
                       </div>
                     </td>
-                    <td style="vertical-align: middle">Rp.{{ item.final_payment_amount | number }}</td>
+                    <td style="vertical-align: middle">Rp{{ item.final_payment_amount | number }}</td>
                     <td style="vertical-align: middle">{{ item.final_payment_date | date : 'dd LLLL yyyy' }}</td>
                     <!-- <td>{{ item.final_payment_notes }}</td> -->
                     <td style="vertical-align: middle">
@@ -244,9 +253,11 @@
                       >
                         {{ 'Rejected' | translate }}
                       </span>
+
                       <span *ngIf="item.confirmed && item.rejected === null" class="text-success font-weight-bold">
                         {{ 'other.menu_admission.candidate.list.registration_payment.paid' | translate }}
                       </span>
+
                       <span
                         *ngIf="item.confirmed === null && item.rejected === null"
                         class="text-warning font-weight-bold"
@@ -256,7 +267,9 @@
                             'other.menu_admission.candidate.list.registration_payment.waiting_for_verification'
                               | translate
                           }}
+
                           <br /><br />
+
                           <button
                             *ngIf="item.confirmed === null && item.rejected === null && item.is_payment_gateway"
                             (click)="openPaymentGatewayPay(item.final_payment_slip_pathfile)"
@@ -330,6 +343,17 @@
         <div class="col-md-12 align-items-center">
           <div class="text-center">
             <button
+              (click)="confirmPayment(false)"
+              [nbSpinner]="loading.confirmation"
+              [disabled]="loading.confirmation"
+              nbButton
+              size="small"
+              status="danger"
+            >
+              {{ 'other.menu_admission.candidate.list.registration_payment.reject' | translate }}
+            </button>
+
+            <button
               (click)="confirmPayment(true)"
               [nbSpinner]="loading.confirmation"
               [disabled]="loading.confirmation"
@@ -339,16 +363,6 @@
               status="success"
             >
               {{ 'other.menu_admission.candidate.list.registration_payment.accept' | translate }}
-            </button>
-            <button
-              (click)="confirmPayment(false)"
-              [nbSpinner]="loading.confirmation"
-              [disabled]="loading.confirmation"
-              nbButton
-              size="small"
-              status="danger"
-            >
-              {{ 'other.menu_admission.candidate.list.registration_payment.reject' | translate }}
             </button>
           </div>
         </div>

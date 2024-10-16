@@ -201,37 +201,21 @@
       <ng-template let-row="row" let-index="index" ngx-datatable-cell-template>
         <div
           *ngIf="
-            row.final_payment.length > 0 &&
-            row.final_payment[0].confirmed === null &&
-            row.final_payment[0].rejected === null &&
+            (row?.waiting_for_verification_final_payments.length > 0 || row?.confirmed_final_payments.length > 0) &&
             auth.userPermission[permissions.view_fee_transaction]
           "
         >
           <button
             (click)="openModal('payment_detail', row.candidate_id)"
-            *ngIf="row?.final_payment[0]?.confirmed === null && row?.final_payment[0]?.rejected === null"
             class="mr-2"
             nbButton
             size="small"
-            status="warning"
-          >
-            {{ 'other.menu_admission.candidate.list.registration_payment.payment_detail' | translate }}
-          </button>
-        </div>
-        <div
-          *ngIf="
-            row.confirmed_final_payment.length > 0 &&
-            row.final_payment.length < 1 &&
-            auth.userPermission[permissions.view_fee_transaction]
-          "
-        >
-          <button
-            (click)="openModal('payment_detail', row.candidate_id)"
-            *ngIf="row?.final_payment[0]?.confirmed === null && row?.final_payment[0]?.rejected === null"
-            class="mr-2"
-            nbButton
-            size="small"
-            status="info"
+            status="{{
+              row.waiting_for_verification_final_payments.length > 0 &&
+              auth.userPermission[permissions.view_fee_transaction]
+                ? 'warning'
+                : 'info'
+            }}"
           >
             {{ 'other.menu_admission.candidate.list.registration_payment.payment_detail' | translate }}
           </button>

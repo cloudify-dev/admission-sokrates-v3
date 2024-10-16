@@ -67,7 +67,6 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
   ) { }
 
   ngOnInit(): void {
-
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -153,10 +152,10 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
                 item.payment = item.total_payment;
               });
             }
-
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
+
           this.loading.payment = false;
           this.ref.detectChanges();
         }, err => {
@@ -171,35 +170,52 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
       this.subscription.confirmation.unsubscribe();
     }
 
-    this.loading.confirmation = true;
-    this.subscription.confirmation =
-      this
-        .admissionService
-        .confirmPayment(
-          this.candidateId, {
-          is_final_payment: this.isFinalPayment,
-          final_payment_record: finalPaymentItem,
-          confirmation: confirm,
-        })
-        .subscribe(res => {
-          if (res.status) {
-            this.confirmed.emit({
-              candidate_id: this.candidateId,
+    swal.fire({
+      title: this.translate.instant('main.confirmation'),
+      text: this.translate.instant('Are you sure?'),
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#cc8800',
+      confirmButtonText: this.translate.instant('OK'),
+      cancelButtonText: this.translate.instant('main.cancel'),
+      reverseButtons: true,
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.loading.confirmation = true;
+        this.subscription.confirmation =
+          this
+            .admissionService
+            .confirmPayment(
+              this.candidateId, {
               is_final_payment: this.isFinalPayment,
+              final_payment_record: finalPaymentItem,
               confirmation: confirm,
+            })
+            .subscribe(res => {
+              if (res.status) {
+                this.confirmed.emit({
+                  candidate_id: this.candidateId,
+                  is_final_payment: this.isFinalPayment,
+                  confirmation: confirm,
+                  tag: 'payment_detail',
+                });
+
+                this.toastr.success(code.success.data_saved, code.success.success);
+                this.modal.dismissAll();
+              } else {
+                this.toastr.danger(res.message, code.error.error);
+              }
+
+              this.loading.confirmation = false;
+              this.ref.detectChanges();
+            }, err => {
+              this.toastr.danger(code.error.internal_server_error, code.error.error);
+              this.loading.confirmation = false;
+              this.ref.detectChanges();
             });
-            this.toastr.success(code.success.data_saved, code.success.success);
-            this.modal.dismissAll();
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.loading.confirmation = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.confirmation = false;
-          this.ref.detectChanges();
-        });
+      }
+    });
   }
 
   openPaymentGatewayPay(data: any) {
@@ -228,6 +244,7 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
             } else {
               this.toastr.danger(res.message, code.error.error);
             }
+
             this.loading.confirmation = false;
             this.ref.detectChanges();
           }, err => {
@@ -241,5 +258,4 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
       }
     });
   }
-
 }

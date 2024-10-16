@@ -88,10 +88,10 @@
                   <tr *ngFor="let feeRelation of feeRelations">
                     <td>{{ feeRelation.fee_name }}</td>
                     <td>
-                      <span *ngIf="feeRelation.discounts.length === 0">Rp.{{ feeRelation.fee_amount | number }}</span>
+                      <span *ngIf="feeRelation.discounts.length === 0">Rp{{ feeRelation.fee_amount | number }}</span>
                       <ng-container *ngIf="feeRelation.discounts.length > 0">
                         <div class="mt-2 text-left">
-                          <strong>Before Discount:</strong> Rp.{{ feeRelation.before_discount | number }}
+                          <strong>Before Discount:</strong> Rp{{ feeRelation.before_discount | number }}
                         </div>
                         <div class="mt-2 text-left">
                           <strong>Discounts:</strong>
@@ -100,31 +100,33 @@
                               <span
                                 >{{ i + 1 }}. {{ discount.discount_name }}:
                                 <span *ngIf="discount.discount_type">-{{ discount.discount_value }}%</span>
-                                <span *ngIf="!discount.discount_type">-Rp.{{ discount.discount_value | number }}</span>
+                                <span *ngIf="!discount.discount_type">-Rp{{ discount.discount_value | number }}</span>
                               </span>
                             </li>
                           </ul>
                           <div class="mt-2 text-left">
-                            <strong>Total Discount:</strong> -Rp.{{ feeRelation.total_discount | number }}
+                            <strong>Total Discount:</strong> -Rp{{ feeRelation.total_discount | number }}
                           </div>
                           <div class="mt-2 text-left">
                             <strong>After Discount:</strong>
                             <span class="text-success"
                               ><strong
-                                >Rp.{{ feeRelation.before_discount - feeRelation.total_discount | number }}</strong
+                                >Rp{{ feeRelation.before_discount - feeRelation.total_discount | number }}</strong
                               ></span
                             >
                           </div>
                         </div>
                       </ng-container>
                     </td>
-                    <td>Rp.{{ feeRelation.payment | number }}</td>
-                    <td>Rp.{{ feeRelation.remaining | number }}</td>
+                    <td>Rp{{ feeRelation.payment | number }}</td>
+                    <td>Rp{{ feeRelation.remaining | number }}</td>
                     <td>{{ feeRelation.due_date | date : 'dd LLLL yyyy' }}</td>
                     <td class="font-weight-bold">
                       <span
                         *ngIf="
-                          (+feeRelation.fee_amount > 0 && +feeRelation.remaining === 0 && !feeRelation.is_paid) ||
+                          (+feeRelation.fee_amount > 0 &&
+                            +feeRelation.remaining === +feeRelation.fee_amount &&
+                            !feeRelation.is_paid) ||
                           (+feeRelation.fee_amount === 0 && !feeRelation.is_paid)
                         "
                         class="text-danger"
@@ -154,13 +156,16 @@
 
               <tfoot *ngIf="feeRelations" class="text-center">
                 <tr>
-                  <td colspan="6">
-                    <div class="row">
-                      <div class="col-md-3">{{ 'Total Remaining' | translate }}</div>
-                      <div class="col-md-1">:</div>
-                      <div class="col-md-2">Rp.{{ totalRemaining | number }}</div>
-                    </div>
+                  <td colspan="3" style="border-right: none !important">
+                    {{ 'Total Remaining' | translate }}
                   </td>
+                  <!-- <td style="border-left: none !important; border-right: none !important">&nbsp;</td>
+                  <td style="border-left: none !important; border-right: none !important">&nbsp;</td> -->
+                  <td style="border-left: none !important; border-right: none !important">
+                    Rp{{ totalRemaining | number }}
+                  </td>
+                  <td style="border-left: none !important; border-right: none !important">&nbsp;</td>
+                  <td style="border-left: none !important">&nbsp;</td>
                 </tr>
               </tfoot>
             </table>
@@ -169,15 +174,9 @@
       </div>
 
       <div class="row">
-        <div class="col-md-4">
-          <div class="form-group">
-            <label class="label">Payment</label>
-          </div>
-        </div>
-      </div>
-
-      <div class="row">
         <div class="col-md-12">
+          <label class="label">Payment History</label>
+
           <div class="table-responsive">
             <table class="table table-bordered">
               <thead class="text-center thead-dark">
@@ -192,7 +191,16 @@
                   <th style="vertical-align: middle">Action</th>
                 </tr>
               </thead>
+
               <tbody class="text-center">
+                <ng-container *ngIf="!loading.detail && finalPayments.length === 0">
+                  <tr>
+                    <td style="vertical-align: middle" colspan="8">
+                      {{ 'No payments have been made yet!' | translate }}
+                    </td>
+                  </tr>
+                </ng-container>
+
                 <ng-container *ngIf="!loading.detail && finalPayments.length > 0">
                   <tr *ngFor="let finalPayment of finalPayments">
                     <td style="vertical-align: middle">{{ finalPayment.final_payment_method }}</td>
@@ -219,7 +227,7 @@
                         </span>
                       </ng-container>
                     </td>
-                    <td style="vertical-align: middle">Rp.{{ finalPayment.final_payment_amount | number }}</td>
+                    <td style="vertical-align: middle">Rp{{ finalPayment.final_payment_amount | number }}</td>
                     <td style="vertical-align: middle">
                       {{ finalPayment.final_payment_date | date : 'dd LLLL yyyy' }}
                     </td>
@@ -245,7 +253,7 @@
                     <td style="vertical-align: middle">
                       <div *ngIf="finalPayment.final_payment_items && finalPayment.final_payment_items.length > 0">
                         <div *ngFor="let item of finalPayment.final_payment_items">
-                          {{ item.fee_name }} - Rp.{{ item.fee_amount | number }}
+                          {{ item.fee_name }} - Rp{{ item.fee_amount | number }}
                         </div>
                       </div>
                       <div *ngIf="!finalPayment.final_payment_items || finalPayment.final_payment_items.length === 0">
@@ -389,7 +397,7 @@
                 >
                   {{ feeRelation.fee_name }}
                   <span *ngIf="feeRelation.remaining > 0">
-                    - {{ 'other.menu_admission.admission_fee_transaction.remaining_payment' | translate }} = Rp.{{
+                    - {{ 'other.menu_admission.admission_fee_transaction.remaining_payment' | translate }} = Rp{{
                       feeRelation.remaining | number
                     }}</span
                   >
@@ -567,7 +575,7 @@
                   [nbSpinner]="loading.submit"
                   [swal]="{
                     title: 'main.confirmation' | translate,
-                    text: 'Are you sure to submit this payment?' | translate,
+                    text: 'Are you sure you want to submit this payment?' | translate,
                     showCloseButton: true,
                     showCancelButton: true,
                     icon: 'warning',

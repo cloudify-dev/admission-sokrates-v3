@@ -180,7 +180,7 @@
             class="mr-2"
             nbButton
             size="small"
-            status="info"
+            status="warning"
           >
             {{ 'other.menu_admission.candidate.list.registration_payment.payment_detail' | translate }}
           </button>
@@ -189,6 +189,7 @@
     </ngx-datatable-column>
   </ngx-datatable>
 </ng-container>
+
 <skr-admission-candidate-export-excel
   (close)="closeModal('export_excel', $event)"
   [academicYear]="academic_year"

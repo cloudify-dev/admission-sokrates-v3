@@ -255,8 +255,6 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
         // Set rows to our new rows for display
         this.rows = rows;
 
-        // console.log('this.rows', this.rows);
-
         this.loading.finalPaymentList--;
 
         this.datatableHide = false;
@@ -294,7 +292,7 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
     }
   }
 
-  closeModal(tag: string, item) {
+  closeModal(tag: string, item: any) {
     if (tag === 'export_excel') {
       this.open.export_excel = !item;
     } else if (tag === 'payment_detail') {
@@ -307,7 +305,12 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
     }
   }
 
-  confirmed(item): void {
+  confirmed(item: any): void {
+    if (item.tag) {
+      // true karena awal buka pop up pasti selalu true
+      // pas diclose nanti bakal berubah jadi false
+      this.closeModal(item.tag, true);
+    }
     this.setPage(null, true);
   }
 }
