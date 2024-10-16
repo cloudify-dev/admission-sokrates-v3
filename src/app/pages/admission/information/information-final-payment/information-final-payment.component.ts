@@ -801,8 +801,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       if (+this.form.value.final_payment_amount === 0) {
         swal.fire('Warning!', 'Please fill in more than Rp0 of final payment amount!', 'warning');
         return;
-      }
-      else if (+this.form.value.final_payment_amount > +totalRemaining) {
+      } else if (+this.form.value.final_payment_amount > +totalRemaining) {
         swal.fire('Warning!', 'Final payment amount exceeds the remaining payment!', 'warning');
         return;
       }
