@@ -348,6 +348,8 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       }
     }
 
+    this.patchValue();
+
     // Update final_payment_amount based on selected items
     const totalAmount = formArray.controls.reduce((acc, ctrl) => acc + +ctrl.value.remaining, 0);
     this.form.controls['final_payment_amount'].setValue(totalAmount);
@@ -578,7 +580,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     // }
   }
 
-  async onUploadPaymentSlip(s3) {
+  async onUploadPaymentSlip(s3: any) {
     let toast: NbToastRef | null = null;
     if (this.fileObject) {
       toast = this.toastr.info(code.info.running_in_background, 'Uploading Candidate Files', {
@@ -814,7 +816,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     this.createPayment();
   }
 
-  onChangeFile(item): void {
+  onChangeFile(item: any): void {
     if (item) {
       const file = item.target.files[0];
       const validFormats = ['image/jpeg', 'image/jpg', 'image/png', 'image/JPG', 'image/PNG', 'image/JPEG'];

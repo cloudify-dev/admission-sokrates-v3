@@ -223,7 +223,6 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
   }
 
   allowGenerateNIS(decision: boolean) {
-    this.loading.confirmation = true;
     swal.fire({
       icon: 'warning',
       title: 'Information',
@@ -233,6 +232,8 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
       allowOutsideClick: false,
     }).then(async (result) => {
       if (result.isConfirmed) {
+        this.loading.confirmation = true;
+
         this
           .admissionService
           .candidateAllowGenerateNIS(
