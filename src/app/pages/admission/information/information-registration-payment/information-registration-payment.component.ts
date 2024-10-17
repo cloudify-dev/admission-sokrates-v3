@@ -615,6 +615,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
       size: 'xl',
     });
   }
+
   openDetail(data): void {
     this.dataDetail = data;
     // jika environment.production true, maka urlnya https://files.sokrates.co.id

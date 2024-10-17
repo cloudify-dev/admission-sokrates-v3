@@ -232,8 +232,7 @@
       <div class="col-md-2"></div>
     </div>
     <div *ngIf="!isPaymentGateway && isPaymentGatewayLoaded" [formGroup]="form" class="row mt-3">
-      <div class="col-md-3">&nbsp;</div>
-
+      <div class="col-md-3"></div>
       <div class="paymentForm col-md-6" *ngIf="!history || history[0].payment_status === 'Rejected'">
         <div class="form-group">
           <label class="label">METODE PEMBAYARAN <span class="text-danger">*</span></label>
@@ -251,7 +250,6 @@
           >
           </skr-select-admission-payment-methods>
         </div>
-
         <ng-container *ngIf="form.controls['registration_payment_method'].value">
           <div *ngIf="form.controls['registration_payment_method'].value === 'Bank Transfer'" class="form-group">
             <label class="label">NAMA AKUN PEMBAYAR <span class="text-danger">*</span></label
@@ -386,16 +384,28 @@
           <div class="form-group float-right">
             <button
               *ngIf="method.online"
-              (click)="onSubmit()"
+              (confirm)="onSubmit()"
               [disabled]="!form.controls['registration_payment_date'].value"
               nbButton
               status="success"
+              [swal]="{
+                title: 'main.confirmation' | translate,
+                text: 'Are you sure you want to submit this payment?' | translate,
+                showCloseButton: true,
+                showCancelButton: true,
+                icon: 'warning',
+                cancelButtonColor: '#cc8800',
+                confirmButtonColor: '#3085d6',
+                confirmButtonText: 'OK' | translate,
+                cancelButtonText: 'main.cancel' | translate,
+                reverseButtons: true
+              }"
             >
               {{ 'main.submit' | translate }}
             </button>
             <button
               *ngIf="!method.online"
-              (click)="onSubmit()"
+              (confirm)="onSubmit()"
               [disabled]="
                 +form.controls['registration_payment_amount'].value !==
                   +form.controls['batch_registration_payment_amount'].value ||
@@ -404,34 +414,45 @@
                 currentStatus !== 'payment_registration_waiting'
               "
               nbButton
-              [nbSpinner]="loading.submit"
               status="success"
+              [nbSpinner]="loading.submit"
+              [swal]="{
+                title: 'main.confirmation' | translate,
+                text: 'Are you sure you want to submit this payment?' | translate,
+                showCloseButton: true,
+                showCancelButton: true,
+                icon: 'warning',
+                cancelButtonColor: '#cc8800',
+                confirmButtonColor: '#3085d6',
+                confirmButtonText: 'OK' | translate,
+                cancelButtonText: 'main.cancel' | translate,
+                reverseButtons: true
+              }"
             >
               {{ 'main.submit' | translate }}
             </button>
             <!-- <button
-                (click)="onSubmitCheck()"
-                [disabled]="
-                  +form.controls['registration_payment_amount'].value !==
-                    +form.controls['batch_registration_payment_amount'].value ||
-                  loading.submit ||
-                  form.invalid ||
-                  currentStatus !== 'payment_registration_waiting' ||
-                  status === false ||
-                  (status === null && data) ||
-                  (status === true && data)
-                "
-                nbButton
-                status="success"
-              >
-                {{ 'main.submit' | translate }}
-              </button> -->
+              (click)="onSubmitCheck()"
+              [disabled]="
+                +form.controls['registration_payment_amount'].value !==
+                  +form.controls['batch_registration_payment_amount'].value ||
+                loading.submit ||
+                form.invalid ||
+                currentStatus !== 'payment_registration_waiting' ||
+                status === false ||
+                (status === null && data) ||
+                (status === true && data)
+              "
+              nbButton
+              status="success"
+            >
+              {{ 'main.submit' | translate }}
+            </button> -->
           </div>
         </ng-container>
       </div>
-
-      <div class="col-md-3">&nbsp;</div>
     </div>
+    <div class="col-md-3"></div>
   </nb-card-body>
 </nb-card>
 

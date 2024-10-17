@@ -2937,7 +2937,8 @@
             "paid": "Sudah Dibayar",
             "waiting_for_verification": "Menunggu Verifikasi",
             "accept": "Terima",
-            "reject": "Tolak"
+            "reject": "Tolak",
+            "payment_item": "Item Pembayaran"
           },
           "test_schedule": {
             "test_schedule": "Jadwal Tes",

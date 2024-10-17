@@ -8,16 +8,16 @@ import {
   Output,
   OnChanges, SimpleChanges, EventEmitter,
 } from '@angular/core';
-import {code} from '../../data/code';
-import {AdmissionService} from '../../api/admission.service';
-import {NbToastrService} from '@nebular/theme';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import { code } from '../../data/code';
+import { AdmissionService } from '../../api/admission.service';
+import { NbToastrService } from '@nebular/theme';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import swal from 'sweetalert2';
-import {PagedData, PageInfo, PageParam} from '../../../@core/data/page';
-import {SortDirection, SortType} from '@swimlane/ngx-datatable';
-import {FormControl, FormGroup, Validators, FormBuilder} from '@angular/forms';
-import {debounceTime, map} from 'rxjs/operators';
-import {Observable} from 'rxjs';
+import { PagedData, PageInfo, PageParam } from '../../../@core/data/page';
+import { SortDirection, SortType } from '@swimlane/ngx-datatable';
+import { FormControl, FormGroup, Validators, FormBuilder } from '@angular/forms';
+import { debounceTime, map } from 'rxjs/operators';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'skr-admission-candidate-allow-generate-nis',
@@ -46,10 +46,10 @@ export class AdmissionCandidateAllowGenerateNisComponent implements OnInit, OnCh
 
   pageParam = new PageParam({
     sorts: [
-      {prop: 'school_location_name', dir: SortDirection.asc},
-      {prop: 'batch_name', dir: SortDirection.asc},
-      {prop: 'start_datetime', dir: SortDirection.asc},
-      {prop: 'end_datetime', dir: SortDirection.asc},
+      { prop: 'school_location_name', dir: SortDirection.asc },
+      { prop: 'batch_name', dir: SortDirection.asc },
+      { prop: 'start_datetime', dir: SortDirection.asc },
+      { prop: 'end_datetime', dir: SortDirection.asc },
     ],
   });
 
@@ -145,7 +145,7 @@ export class AdmissionCandidateAllowGenerateNisComponent implements OnInit, OnCh
 
     this.loading.payment = true;
 
-    this.subscription.payment = this.admissionService.candidatesPaymentDetail({
+    this.subscription.payment = this.admissionService.admissionFeeTransactions({
       academic_year: this.academicYear || null,
       school_level_id: this.schoolLevelId || null,
       school_location_id: this.schoolLocationId || null,
@@ -153,20 +153,20 @@ export class AdmissionCandidateAllowGenerateNisComponent implements OnInit, OnCh
     }).
       subscribe(i => {
 
-          if (i.status) {
-            this.feeRelations = i.data;
-          } else {
+        if (i.status) {
+          this.feeRelations = i.data;
+        } else {
 
-            this.error = i.message;
-            this.toastr.danger(i.message, code.error.error);
-          }
-          this.loading.payment = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.payment = false;
-          this.ref.detectChanges();
-        });
+          this.error = i.message;
+          this.toastr.danger(i.message, code.error.error);
+        }
+        this.loading.payment = false;
+        this.ref.detectChanges();
+      }, err => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.payment = false;
+        this.ref.detectChanges();
+      });
   }
 
   onCheckAllColumn(event): void {
@@ -175,7 +175,7 @@ export class AdmissionCandidateAllowGenerateNisComponent implements OnInit, OnCh
         this.feeRelations.forEach(i => i.is_checked = event);
         this.allColumnChecked = event;
         this.isAllowSubmit = event;
-      this.ref.detectChanges();
+        this.ref.detectChanges();
       }
     } catch (err) {
       console.error(err);
@@ -228,25 +228,25 @@ export class AdmissionCandidateAllowGenerateNisComponent implements OnInit, OnCh
     }).then(async (result) => {
       if (result.isConfirmed) {
         this
-        .admissionService
-        .candidatesAllowGenerateNIS(
-          this.feeRelations)
-        .subscribe(res => {
-          if (res.status) {
-            this.toastr.success(code.success.data_saved, code.success.success);
-            this.close.emit(true);
-            this.confirmed.emit(true);
-            this.modal.dismissAll();
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.loading.page = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.loading.page = false;
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.ref.detectChanges();
-        });
+          .admissionService
+          .candidatesAllowGenerateNIS(
+            this.feeRelations)
+          .subscribe(res => {
+            if (res.status) {
+              this.toastr.success(code.success.data_saved, code.success.success);
+              this.close.emit(true);
+              this.confirmed.emit(true);
+              this.modal.dismissAll();
+            } else {
+              this.toastr.danger(res.message, code.error.error);
+            }
+            this.loading.page = false;
+            this.ref.detectChanges();
+          }, err => {
+            this.loading.page = false;
+            this.toastr.danger(code.error.internal_server_error, code.error.error);
+            this.ref.detectChanges();
+          });
       }
     });
   }

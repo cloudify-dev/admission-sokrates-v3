@@ -1,14 +1,14 @@
-import {Component, OnInit, ChangeDetectionStrategy, ViewChild, ChangeDetectorRef} from '@angular/core';
-import {AuthService} from '../../../../@core/api/auth.service';
-import {AdmissionService} from '../../../../@core/api/admission.service';
-import {FormControl, FormGroup, Validators, FormBuilder, FormArray} from '@angular/forms';
-import {NbToastrService} from '@nebular/theme';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
-import {code} from '../../../../@core/data/code';
-import {PagedData, PageInfo, PageParam} from '../../../../@core/data/page';
-import {Observable} from 'rxjs';
-import {debounceTime, map} from 'rxjs/operators';
-import {SortDirection, SortType} from '@swimlane/ngx-datatable';
+import { Component, OnInit, ChangeDetectionStrategy, ViewChild, ChangeDetectorRef } from '@angular/core';
+import { AuthService } from '../../../../@core/api/auth.service';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { FormControl, FormGroup, Validators, FormBuilder, FormArray } from '@angular/forms';
+import { NbToastrService } from '@nebular/theme';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { code } from '../../../../@core/data/code';
+import { PagedData, PageInfo, PageParam } from '../../../../@core/data/page';
+import { Observable } from 'rxjs';
+import { debounceTime, map } from 'rxjs/operators';
+import { SortDirection, SortType } from '@swimlane/ngx-datatable';
 import {
   PERMISSION_ADMISSION_FEE_TRANSACTION_DELETE,
   PERMISSION_ADMISSION_FEE_TRANSACTION_EDIT,
@@ -33,10 +33,10 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
 
   pageParam = new PageParam({
     sorts: [
-      {prop: 'school_location_name', dir: SortDirection.asc},
-      {prop: 'batch_name', dir: SortDirection.asc},
-      {prop: 'start_datetime', dir: SortDirection.asc},
-      {prop: 'end_datetime', dir: SortDirection.asc},
+      { prop: 'school_location_name', dir: SortDirection.asc },
+      { prop: 'batch_name', dir: SortDirection.asc },
+      { prop: 'start_datetime', dir: SortDirection.asc },
+      { prop: 'end_datetime', dir: SortDirection.asc },
     ],
   });
 
@@ -131,22 +131,22 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
       school_location_id: new FormControl(null),
       batch_id: new FormControl(null),
       payment_id: new FormControl(null, Validators.required),
-      student_name: new FormControl({value: null, disabled: true}, Validators.required),
-      fee_name: new FormControl({value: null, disabled: true}, Validators.required),
+      student_name: new FormControl({ value: null, disabled: true }, Validators.required),
+      fee_name: new FormControl({ value: null, disabled: true }, Validators.required),
       total_fee: new FormControl(null, Validators.required),
-      total_payment: new FormControl({value: null, disabled: true}, Validators.required),
-      remaining_payment: new FormControl({value: null, disabled: true}, Validators.required),
+      total_payment: new FormControl({ value: null, disabled: true }, Validators.required),
+      remaining_payment: new FormControl({ value: null, disabled: true }, Validators.required),
     });
 
     this.formEdit = new FormGroup({
-      school_fee_student_relation_id: new FormControl({value: null}, Validators.required),
-      fee_relation_id: new FormControl({value: null}, Validators.required),
-      student_name: new FormControl({value: null}, Validators.required),
-      fee_name: new FormControl({value: null}, Validators.required),
+      school_fee_student_relation_id: new FormControl({ value: null }, Validators.required),
+      fee_relation_id: new FormControl({ value: null }, Validators.required),
+      student_name: new FormControl({ value: null }, Validators.required),
+      fee_name: new FormControl({ value: null }, Validators.required),
       total_fee: new FormControl(null, Validators.required),
-      total_payment: new FormControl({value: null}, Validators.required),
-      remaining_payment: new FormControl({value: null}, Validators.required),
-      candidate_id: new FormControl({value: null}, Validators.required),
+      total_payment: new FormControl({ value: null }, Validators.required),
+      remaining_payment: new FormControl({ value: null }, Validators.required),
+      candidate_id: new FormControl({ value: null }, Validators.required),
     });
   }
 
