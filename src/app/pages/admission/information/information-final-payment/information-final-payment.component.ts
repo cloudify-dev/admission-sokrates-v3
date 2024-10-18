@@ -792,12 +792,14 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
 
     if (this.form.value.final_payment_item.length === 1) { // validasi kalau panjang array final payment items = 1
       // bypass validasi ini untuk fee_amount = 0
-      if (this.form.value.final_payment_item[0].fee_amount > 0 && +this.form.value.final_payment_amount === 0) {
-        swal.fire('Warning!', 'Please fill in more than Rp0 of final payment amount!', 'warning');
-        return;
-      } else if (+this.form.value.final_payment_amount > +totalRemaining) {
-        swal.fire('Warning!', 'Final payment amount exceeds the remaining payment!', 'warning');
-        return;
+      if (this.form.value.final_payment_item[0].fee_amount > 0) {
+        if (+this.form.value.final_payment_amount === 0) {
+          swal.fire('Warning!', 'Please fill in more than Rp0 of final payment amount!', 'warning');
+          return;
+        } else if (+this.form.value.final_payment_amount > +totalRemaining) {
+          swal.fire('Warning!', 'Final payment amount exceeds the remaining payment!', 'warning');
+          return;
+        }
       }
     } else if (this.form.value.final_payment_item.length > 1) { // kalau lebih dari 1 payment item berarti pasti bukan sumbangan
       if (+this.form.value.final_payment_amount === 0) {
