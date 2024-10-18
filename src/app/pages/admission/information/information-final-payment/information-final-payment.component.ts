@@ -44,6 +44,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     detail: null,
     relation: null,
     check_steps: null,
+    payment_slip: null,
   };
 
   loading = {
@@ -63,6 +64,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   error = null;
   errorGetData = false;
   data = null;
+  paymentSlipData = null;
   safeURL = null;
   modalRef;
 
@@ -584,8 +586,9 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     // }
   }
 
-  async onUploadPaymentSlip(s3: any) {
+  async onUploadPaymentSlip(s3: any): Promise<any> {
     let toast: NbToastRef | null = null;
+
     if (this.fileObject) {
       toast = this.toastr.info(code.info.running_in_background, 'Uploading Candidate Files', {
         destroyByClick: false,
@@ -597,63 +600,119 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     }
 
     let isError = false;
+    let uploadedFileStatus = null;
+
     try {
-      await this.fileService.uploadFile(s3, this.fileObject).toPromise();
+      uploadedFileStatus = await this.fileService.uploadS3Sync(s3.signed_url, this.fileObject);
+
+      if (!uploadedFileStatus) {
+        isError = true;
+        this.loading.upload = false;
+        toast.close();
+        // this.toastr.danger(code.error.file_upload_error, code.error.error);
+      }
     } catch (e) {
       isError = true;
       this.loading.upload = false;
       toast.close();
-      this.toastr.danger(code.error.file_upload_error, code.error.error);
+      // this.toastr.danger(code.error.file_upload_error, code.error.error);
+      return isError;
     }
 
     if (!isError) {
-      this.toastr.success(code.success.file_upload_succeed, code.success.success);
-      window.location.reload();
+      // this.toastr.success(code.success.file_upload_succeed, code.success.success);
       this.loading.upload = false;
       toast.close();
       this.ref.detectChanges();
     }
+
+    return isError;
   }
 
-  createPayment(): void {
-    if (this.subscription.submit) {
-      this.subscription.submit.unsubscribe();
+  async getPreSignedUrlPaymentSlip(): Promise<boolean> {
+    if (this.subscription.payment_slip) {
+      this.subscription.payment_slip.unsubscribe();
     }
 
     delete this.form.value.final_payment_slip_pathfile;
 
-    const data = {
-      ...this.form.value,
-      final_payment_slip_pathfile: this.form.value.final_payment_method === 'Bank Transfer' ? this.file : null,
-      candidate_id: this.candidateId,
-    };
+    return new Promise((resolve, reject) => {
+      this.subscription.payment_slip = this.admissionService
+        .getPreSignedUrlPaymentSlip(this.candidateId, {
+          tag: 'final_payment',
+          final_payment_method: this.form.value.final_payment_method,
+          final_payment_slip_pathfile: this.form.value.final_payment_method === 'Bank Transfer' ? this.file : null,
+        })
+        .subscribe(
+          async (res) => {
+            if (res.status) {
+              if (res.data.s3 && res.data.file) {
+                // Mendapatkan ekstensi file dari tipe file
+                const fileExtension = this.fileObject.type.split('/')[1];
+                const newFileName = `${res.data.file.name}.${fileExtension}`;
 
-    this.loading.submit = true;
+                this.file = {
+                  name: res.data.file.name,
+                  type: this.fileObject.type,
+                };
+
+                const renamedFile = new File([this.fileObject], newFileName, { type: this.fileObject.type });
+
+                this.fileObject = renamedFile;
+
+                this.safeURL = this.sanitizer.bypassSecurityTrustResourceUrl(URL.createObjectURL(this.fileObject));
+
+                const isUploadStatusError = await this.onUploadPaymentSlip(res.data.s3);
+
+                // kalau isUploadStatusError = true berarti uploadnya error
+                if (isUploadStatusError) {
+                  this.toastr.danger('Failed to upload file!', code.error.error);
+                  reject('Failed to upload file!');
+                } else {
+                  this.paymentSlipData = res.data;
+                }
+              } else {
+                this.toastr.danger('Failed to get pre-signed url!', code.error.error);
+                reject('Failed to get pre-signed url!');
+              }
+
+              resolve(true); // Resolve the promise when the operation completes successfully
+            } else {
+              this.toastr.danger(res.message, code.error.error);
+              reject('Failed to get pre-signed url!');
+            }
+          },
+          (error) => {
+            reject(error); // Reject the promise if an error occurs
+          },
+        );
+    });
+  }
+
+  async createPayment(): Promise<void> {
+    // get pre signed url dulu
+    const preSignedUrlPaymentSlip = await this.getPreSignedUrlPaymentSlip();
+    // const preSignedUrlPaymentSlip = await this.fileService.uploadFileS3(this.file, 'date/teacher-journal');
+
+    if (preSignedUrlPaymentSlip !== true) {
+      return;
+    }
+
+    // baru lanjut ke sini
+    if (this.subscription.submit) {
+      this.subscription.submit.unsubscribe();
+    }
+
     this.subscription.submit = this.admissionService
-      .submitFinalPayment(this.candidateId, data)
+      .submitFinalPayment(this.candidateId, {
+        ...this.form.value,
+        final_payment_slip_pathfile: this.form.value.final_payment_method === 'Bank Transfer' ? this.paymentSlipData.s3.path : null,
+        candidate_id: this.candidateId,
+      })
       .subscribe(
         async (res) => {
           if (res.status) {
             this.toastr.success(code.success.data_saved, code.success.success);
-            if (res.data.s3) {
-              // Mendapatkan ekstensi file dari tipe file
-              const fileExtension = this.fileObject.type.split('/')[1];
-              const newFileName = `${res.data.file.name}.${fileExtension}`;
-
-              this.file = {
-                name: res.data.file.name,
-                type: this.fileObject.type,
-              };
-
-              const renamedFile = new File([this.fileObject], newFileName, { type: this.fileObject.type });
-
-              this.fileObject = renamedFile;
-
-              this.safeURL = this.sanitizer.bypassSecurityTrustResourceUrl(URL.createObjectURL(this.fileObject));
-
-              await this.onUploadPaymentSlip(res.data.s3);
-            }
-
             window.location.reload();
           } else {
             this.errorGetData = false;
