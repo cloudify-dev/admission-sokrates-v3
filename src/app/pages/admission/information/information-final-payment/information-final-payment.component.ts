@@ -528,7 +528,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
           },
           (error) => {
             reject(error); // Reject the promise if an error occurs
-          }
+          },
         );
     });
   }
