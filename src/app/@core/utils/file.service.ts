@@ -1,10 +1,11 @@
-import {Injectable} from '@angular/core';
-import {S3Model} from '../data/s3';
-import {HttpClient} from '@angular/common/http';
-import {Observable} from 'rxjs';
+import { Injectable } from '@angular/core';
+import { S3Model } from '../data/s3';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { NbToastrService } from '@nebular/theme';
 import Swal from 'sweetalert2';
-import {ApiService} from '../api/api.service';
+import { ApiService } from '../api/api.service';
+import { environment } from '../../../environments/environment';
 
 @Injectable()
 export class FileService {
@@ -26,8 +27,8 @@ export class FileService {
    */
   urlToFile(url: string, filename: string, mimeType: string): Promise<Response | File> {
     return (fetch(url)
-        .then(res => res.blob())
-        .then(blob => new File([blob], filename, {type: mimeType}))
+      .then(res => res.blob())
+      .then(blob => new File([blob], filename, { type: mimeType }))
     );
   }
 
@@ -52,32 +53,56 @@ export class FileService {
   }
 
   downloadFile(url: string): Observable<Blob> {
-    return this.http.get(url, {responseType: 'blob'});
+    return this.http.get(url, { responseType: 'blob' });
   }
 
   async uploadS3Sync(signedUrl: string, file: File, hideNotification = false) {
     let isSuccess = false;
-    const options = {headers: {'Content-Type': file.type, 'x-amz-acl': 'public-read'}};
-    await this.http.put<any>(signedUrl, file, options)
-      .toPromise()
-      .then(res => {
-        if (!hideNotification) {
-          this.toastrService.success(file.name, 'File success to upload');
+
+    if (!environment.local) {
+      const options = { headers: { 'Content-Type': file.type, 'x-amz-acl': 'public-read' } };
+      await this.http.put<any>(signedUrl, file, options)
+        .toPromise()
+        .then(res => {
           isSuccess = true;
-        }
-      })
-      .catch(err => {
-        if (!hideNotification) {
-          this.toastrService.danger(file.name, 'File failed to upload');
+
+          if (!hideNotification) {
+            this.toastrService.success(file.name, 'File success to upload');
+          }
+        })
+        .catch(err => {
           isSuccess = false;
-        }
-      });
+
+          if (!hideNotification) {
+            this.toastrService.danger(file.name, 'File failed to upload');
+          }
+        });
+    } else {
+      await this.http.put<any>(signedUrl, file)
+        .toPromise()
+        .then(res => {
+          isSuccess = true;
+
+          if (!hideNotification) {
+            this.toastrService.success(file.name, 'File success to upload');
+          }
+        })
+        .catch(err => {
+          isSuccess = false;
+
+          if (!hideNotification) {
+            this.toastrService.danger(file.name, 'File failed to upload');
+          }
+        });
+    }
+
     return isSuccess;
   }
 
   getFilesSignedUrls(data): Observable<any> {
     return this.apiService.post(this.service, `/image-upload/v1`, data);
   }
+
   async uploadFilesS3(files: File[], path: string, secure = false): Promise<any> {
     Swal.fire({
       title: 'Uploading Files',
@@ -98,14 +123,10 @@ export class FileService {
           url: res['url'],
           status: res['status'],
         };
-        // tslint:disable-next-line: no-console
-        console.log('uf', uploadedFile);
         uploadedFiles.push(uploadedFile);
       }
       return uploadedFiles;
     } catch (e) {
-      // tslint:disable-next-line: no-console
-      console.log(e);
     } finally {
       Swal.close();
     }
@@ -119,10 +140,9 @@ export class FileService {
         path: path,
         secure: file.type.includes('application/vnd.openxmlformats-officedocument') || file.type.includes('application/pdf') ? false : secure,
       };
+
       await this.getFilesSignedUrls(value)
         .subscribe(async response => {
-          // tslint:disable-next-line: no-console
-          console.log('res', response);
           file['url'] = response.data.url.substring(0, response.data.url.search(/\?/));
           file['path'] = response.data.path;
           file['status'] = await this.uploadS3Sync(response.data.url, file);
