@@ -59,42 +59,43 @@ export class FileService {
   async uploadS3Sync(signedUrl: string, file: File, hideNotification = false) {
     let isSuccess = false;
 
-    if (!environment.local) {
-      const options = { headers: { 'Content-Type': file.type, 'x-amz-acl': 'public-read' } };
-      await this.http.put<any>(signedUrl, file, options)
-        .toPromise()
-        .then(res => {
-          isSuccess = true;
+    // coba dilepas dulu yang ada optionsnya
+    // if (!environment.local) {
+    //   const options = { headers: { 'Content-Type': file.type, 'x-amz-acl': 'public-read' } };
+    //   await this.http.put<any>(signedUrl, file, options)
+    //     .toPromise()
+    //     .then(res => {
+    //       isSuccess = true;
 
-          if (!hideNotification) {
-            this.toastrService.success(file.name, 'File success to upload');
-          }
-        })
-        .catch(err => {
-          isSuccess = false;
+    //       if (!hideNotification) {
+    //         this.toastrService.success(file.name, 'File success to upload');
+    //       }
+    //     })
+    //     .catch(err => {
+    //       isSuccess = false;
 
-          if (!hideNotification) {
-            this.toastrService.danger(file.name, 'File failed to upload');
-          }
-        });
-    } else {
-      await this.http.put<any>(signedUrl, file)
-        .toPromise()
-        .then(res => {
-          isSuccess = true;
+    //       if (!hideNotification) {
+    //         this.toastrService.danger(file.name, 'File failed to upload');
+    //       }
+    //     });
+    // } else {
+    await this.http.put<any>(signedUrl, file)
+      .toPromise()
+      .then(res => {
+        isSuccess = true;
 
-          if (!hideNotification) {
-            this.toastrService.success(file.name, 'File success to upload');
-          }
-        })
-        .catch(err => {
-          isSuccess = false;
+        if (!hideNotification) {
+          this.toastrService.success(file.name, 'File success to upload');
+        }
+      })
+      .catch(err => {
+        isSuccess = false;
 
-          if (!hideNotification) {
-            this.toastrService.danger(file.name, 'File failed to upload');
-          }
-        });
-    }
+        if (!hideNotification) {
+          this.toastrService.danger(file.name, 'File failed to upload');
+        }
+      });
+    // }
 
     return isSuccess;
   }
