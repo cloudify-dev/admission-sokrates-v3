@@ -94,6 +94,12 @@ export const MENU_ITEMS: MenuItem[] = [
     icon: 'file-text-outline',
   },
   {
+    title: 'Final Payment Report',
+    link: '/pages/admission/final-payment-report',
+    key: 'admission.final_payment_report',
+    icon: 'file-text-outline',
+  },
+  {
     title: 'Discount',
     // link: '/pages/admission/discount',
     // task: 'ADMISSION_DISCOUNT',

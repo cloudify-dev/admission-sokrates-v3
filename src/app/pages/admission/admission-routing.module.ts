@@ -55,6 +55,8 @@ import { WaitingListListComponent } from './waiting_list/waiting-list/waiting-li
 import { WaitingListAddComponent } from './waiting_list/waiting-list-add/waiting-list-add.component';
 import { WaitingListComponent } from './waiting_list/waiting-list.component';
 import { DiscountApprovalComponent } from './discount/discount-approval/discount-approval.component';
+import { FinalPaymentReportComponent } from './final-payment-report/final-payment-report.component';
+import { FinalPaymentListComponent } from './final-payment-report/final-payment-report-list/final-payment-report-list.component';
 
 // ICON LIHAT EVA ICONS
 const routes: Routes = [
@@ -493,6 +495,28 @@ const routes: Routes = [
         data: {
           breadcrumb: {
             label: 'menu.admission.candidate_report',
+            info: 'file-text-outline',
+          },
+        },
+      },
+    ],
+  },
+  {
+    path: 'final-payment-report',
+    component: FinalPaymentReportComponent,
+    data: {
+      breadcrumb: {
+        label: 'Final Payment Report',
+        info: 'file-text-outline',
+      },
+    },
+    children: [
+      {
+        path: '',
+        component: FinalPaymentListComponent,
+        data: {
+          breadcrumb: {
+            label: 'Final Payment Report',
             info: 'file-text-outline',
           },
         },

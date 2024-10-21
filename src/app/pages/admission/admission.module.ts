@@ -198,6 +198,8 @@ import { DiscountComponent } from './discount/discount.component';
 import { MappingDiscountComponent } from './discount/mapping-discount/mapping-discount.component';
 import { SelectBatchTargetModule } from '../../@core/components/select-batch-target/select-batch-target.module';
 import { DiscountApprovalComponent } from './discount/discount-approval/discount-approval.component';
+import { FinalPaymentListComponent } from './final-payment-report/final-payment-report-list/final-payment-report-list.component';
+import { FinalPaymentReportComponent } from './final-payment-report/final-payment-report.component';
 
 LOAD_WASM().subscribe();
 
@@ -266,6 +268,8 @@ LOAD_WASM().subscribe();
     WaitingListAddComponent,
     WaitingListListComponent,
     DiscountApprovalComponent,
+    FinalPaymentReportComponent,
+    FinalPaymentListComponent,
   ],
   providers: [
     FileService,
