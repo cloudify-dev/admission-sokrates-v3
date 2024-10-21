@@ -17,8 +17,9 @@ import { code } from '../../../../@core/data/code';
 import { DomSanitizer } from '@angular/platform-browser';
 import { NgbModal, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
 import swal from 'sweetalert2';
-import { TranslateService } from '@ngx-translate/core';
 import { environment } from '../../../../../environments/environment';
+import { TranslateService } from '@ngx-translate/core';
+
 
 @Component({
   selector: 'skr-information-registration-payment',
@@ -29,8 +30,8 @@ import { environment } from '../../../../../environments/environment';
 export class InformationRegistrationPaymentComponent implements OnInit, OnChanges, AfterViewInit {
 
   @ViewChild('modalSlipPayment') modalSlipPayment;
-  @ViewChild('agreementModal') agreementModal: any;
   @ViewChild('paymentDetail') paymentDetail;
+  @ViewChild('agreementModal') agreementModal: any;
   @Input() candidate = null;
   @Input() currentStep = null;
   @Input() batchDetail = null;
@@ -40,8 +41,8 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     profile: null,
     submit: null,
     detail: null,
-    check_steps: null,
     history: null,
+    check_steps: null,
   };
 
   loading = {
@@ -63,12 +64,13 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
   data = null;
   safeURL = null;
   modalRef;
-  dataDetail = null;
+
   isPaymentGateway = false;
   isPaymentGatewayLoaded = false;
   integrations: any[];
   isPayLoading = false;
   paymentData: any[] = null;
+  dataDetail = null;
 
   fileObject = null;
 
@@ -138,12 +140,6 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     this.ref.detectChanges();
   }
 
-  decodeHtmlEntities(text: string): string {
-    const textarea = document.createElement('textarea');
-    textarea.innerHTML = text;
-    return textarea.value;
-  }
-
   async loadAgreementContent() {
     if (this.agreementSteps['Registration Payment'] && this.agreementSteps['Registration Payment'].length > 0) {
       this.modal.dismissAll();
@@ -175,11 +171,16 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     );
 
     // strip html tags buat step_notes
-    if (this.stepDetail) {
-      if (this.stepDetail.step_notes) {
-        this.stepDetail.step_notes = this.stepDetail.step_notes.replace(/<\/?[^>]+(>|$)/g, '');
-      }
-    }
+    // if (this.stepDetail) {
+    //   if (this.stepDetail.step_notes) {
+    //     this.stepDetail.step_notes = this.stepDetail.step_notes.replace(/<\/?[^>]+(>|$)/g, '');
+    //   }
+    // }
+  }
+  decodeHtmlEntities(text: string): string {
+    const textarea = document.createElement('textarea');
+    textarea.innerHTML = text;
+    return textarea.value;
   }
 
   async ngOnChanges(changes: SimpleChanges): Promise<void> {
@@ -532,7 +533,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
           this.loading.submit = false;
           this.ref.detectChanges();
         }, err => {
-          // this.error = code.error.internal_server_error;
+          this.error = code.error.internal_server_error;
           this.toastr.danger(this.error, code.error.error);
           this.loading.submit = false;
           this.ref.detectChanges();

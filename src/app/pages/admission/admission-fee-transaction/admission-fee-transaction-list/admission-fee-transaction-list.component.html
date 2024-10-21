@@ -3,6 +3,32 @@
     <div class="col-md-12">
       <div class="row justify-content-end">
         <div class="col-md-3">
+          <skr-select-academic-year (academicYearChanged)="onChangeAcademicYear($event)"> </skr-select-academic-year>
+        </div>
+
+        <div class="col-md-3">
+          <skr-select-school-level-and-location-filtered
+            (schoolLevelAndLocationChanged)="onChangeSchoolLevelRelation($event)"
+            [academicYear]="form.controls['academic_year'].value"
+            [isDisabled]="!form.controls['academic_year'].value"
+          >
+          </skr-select-school-level-and-location-filtered>
+        </div>
+
+        <div class="col-md-3">
+          <skr-select-batch
+            (batchChanged)="onChangeBatch($event)"
+            [academicYear]="form.controls['academic_year'].value"
+            [isDisabled]="!form.controls['school_level_id'].value"
+            [schoolLevelId]="form.controls['school_level_id'].value"
+            [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
+            [schoolLocationId]="form.controls['school_location_id'].value"
+            [isUsedForRead]="true"
+          >
+          </skr-select-batch>
+        </div>
+
+        <div class="col-md-3">
           <nb-form-field class="align-self-lg-end">
             <input
               fullWidth
@@ -17,188 +43,175 @@
           </nb-form-field>
         </div>
       </div>
-      <div class="row mt-md-3">
-        <div class="col-md-3 mt-3 mt-md-0">
-          <skr-select-academic-year (academicYearChanged)="onChangeAcademicYear($event)"> </skr-select-academic-year>
-        </div>
-        <div class="col-md-3 mt-3 mt-md-0">
-          <skr-select-school-level-and-location-filtered
-            (schoolLevelAndLocationChanged)="onChangeSchoolLevelRelation($event)"
-            [academicYear]="form.controls['academic_year'].value"
-            [isDisabled]="!form.controls['academic_year'].value"
-          >
-          </skr-select-school-level-and-location-filtered>
-        </div>
-        <div class="col-md-3 mt-3 mt-md-0">
-          <skr-select-batch
-            (batchChanged)="onChangeBatch($event)"
-            [academicYear]="form.controls['academic_year'].value"
-            [isDisabled]="!form.controls['school_level_id'].value"
-            [schoolLevelId]="form.controls['school_level_id'].value"
-            [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
-            [schoolLocationId]="form.controls['school_location_id'].value"
-            [isUsedForRead]="true"
-          >
-          </skr-select-batch>
-        </div>
-      </div>
     </div>
-    <br>
+
+    <br />
+
     <ng-container *ngIf="!datatableHide">
-        <ngx-datatable
-          #tableAdmissionFeeTransactionList
-          (page)="setPage($event)"
-          (sort)="setPageSort($event)"
-          [count]="pageParam.total_elements"
-          [externalPaging]="true"
-          [externalSorting]="true"
-          [footerHeight]="40"
-          [headerHeight]="40"
-          [loadingIndicator]="loading.table > 0"
-          [offset]="pageParam.page_number"
-          [rowHeight]="40"
-          [rows]="rows"
-          [scrollbarV]="true"
-          [scrollbarH]="true"
-          [sortType]="sortType.multi"
-          [sorts]="this.pageParam.sorts"
-          class="material expandable"
-          columnMode="force"
+      <ngx-datatable
+        #tableAdmissionFeeTransactionList
+        (page)="setPage($event)"
+        (sort)="setPageSort($event)"
+        [count]="pageParam.total_elements"
+        [externalPaging]="true"
+        [externalSorting]="true"
+        [footerHeight]="40"
+        [headerHeight]="40"
+        [loadingIndicator]="loading.table > 0"
+        [offset]="pageParam.page_number"
+        [rowHeight]="40"
+        [rows]="rows"
+        [scrollbarV]="true"
+        [scrollbarH]="true"
+        [sortType]="sortType.multi"
+        [sorts]="this.pageParam.sorts"
+        class="material expandable"
+        columnMode="force"
+      >
+        <ngx-datatable-column
+          [flexGrow]="1"
+          canAutoResize="true"
+          name="{{ 'other.menu_admission.test_schedule.list.school_name' | translate }}"
+          prop="school_location_name"
+          sortable="false"
+          width="250"
+          frozenLeft="true"
         >
-          <ngx-datatable-column
-            [flexGrow]="1"
-            canAutoResize="true"
-            name="{{ 'other.menu_admission.test_schedule.list.school_name' | translate }}"
-            prop="school_location_name"
-            sortable="false"
-            width="250"
-            frozenLeft="true"
-          >
-            <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
-              <div>
+          <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
+            <div>
               {{ value }}
-              </div>
-            </ng-template>
-          </ngx-datatable-column>
+            </div>
+          </ng-template>
+        </ngx-datatable-column>
 
-          <ngx-datatable-column
-            [flexGrow]="1"
-            canAutoResize="true"
-            name="{{ 'other.menu_admission.test_schedule.add.student_name' | translate }}"
-            prop="candidate_name"
-            sortable="true"
-            width="250"
-            frozenLeft="true"
-          >
-            <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-              <div [ngStyle]="getRowStyle(row)">
-                {{ value }}
-              </div>
-            </ng-template>
-          </ngx-datatable-column>
+        <ngx-datatable-column
+          [flexGrow]="1"
+          canAutoResize="true"
+          name="{{ 'other.menu_admission.test_schedule.add.student_name' | translate }}"
+          prop="candidate_name"
+          sortable="true"
+          width="250"
+          frozenLeft="true"
+        >
+          <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+            <div [ngStyle]="getRowStyle(row)">
+              {{ value }}
+            </div>
+          </ng-template>
+        </ngx-datatable-column>
 
-          <ngx-datatable-column
-            [flexGrow]="1"
-            canAutoResize="true"
-            name="{{ 'other.menu_admission.candidate.list.all_candidate.current_status' | translate }}"
-            prop="current_status"
-            sortable="true"
-            width="250"
-          >
-            <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-              <div>
-                <ng-container [ngSwitch]="value">
-                  <span *ngSwitchCase="'registration_unfilled'">Registration Unfilled</span>
-                  <span *ngSwitchCase="'payment_registration_waiting'">Waiting Registration Payment</span>
-                  <span *ngSwitchCase="'payment_registration_confirmation_waiting'">Waiting Registration Payment Confirmation</span>
-                  <span *ngSwitchCase="'test_schedule_none'">Test Schedule None</span>
-                  <span *ngSwitchCase="'test_schedule_waiting'">Waiting Test Schedule</span>
-                  <span *ngSwitchCase="'test_result_failed'">Test Result Failed</span>
-                  <span *ngSwitchCase="'test_result_waiting'">Waiting Test Result</span>
-                  <span *ngSwitchCase="'payment_final_waiting'">Waiting Final Payment</span>
-                  <span *ngSwitchCase="'payment_final_confirmation_waiting'">Waiting Final Payment Confirmation</span>
-                  <span *ngSwitchCase="'nis_waiting'">Waiting NIS</span>
-                  <span *ngSwitchCase="'completed'">Completed</span>
-                  <span *ngSwitchCase="'deleted'">Deleted</span>
-                  <span *ngSwitchCase="'canceled'">Canceled</span>
-                  <span *ngSwitchDefault>Unknown Status : {{ value }}</span>
-                </ng-container>
-              </div>
-            </ng-template>
-          </ngx-datatable-column>
+        <ngx-datatable-column
+          [flexGrow]="1"
+          canAutoResize="true"
+          name="{{ 'other.menu_admission.candidate.list.all_candidate.current_status' | translate }}"
+          prop="current_status"
+          sortable="true"
+          width="250"
+        >
+          <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+            <div>
+              <ng-container [ngSwitch]="value">
+                <span *ngSwitchCase="'registration_unfilled'">Registration Unfilled</span>
+                <span *ngSwitchCase="'payment_registration_waiting'">Waiting Registration Payment</span>
+                <span *ngSwitchCase="'payment_registration_confirmation_waiting'"
+                  >Waiting Registration Payment Confirmation</span
+                >
+                <span *ngSwitchCase="'test_schedule_none'">Test Schedule None</span>
+                <span *ngSwitchCase="'test_schedule_waiting'">Waiting Test Schedule</span>
+                <span *ngSwitchCase="'test_result_failed'">Test Result Failed</span>
+                <span *ngSwitchCase="'test_result_waiting'">Waiting Test Result</span>
+                <span *ngSwitchCase="'payment_final_waiting'">Waiting Final Payment</span>
+                <span *ngSwitchCase="'payment_final_confirmation_waiting'">Waiting Final Payment Confirmation</span>
+                <span *ngSwitchCase="'nis_waiting'">Waiting NIS</span>
+                <span *ngSwitchCase="'completed'">Completed</span>
+                <span *ngSwitchCase="'deleted'">Deleted</span>
+                <span *ngSwitchCase="'canceled'">Canceled</span>
+                <span *ngSwitchDefault>Unknown Status : {{ value }}</span>
+              </ng-container>
+            </div>
+          </ng-template>
+        </ngx-datatable-column>
 
-          <ngx-datatable-column
-            [flexGrow]="1"
-            canAutoResize="true"
-            name="{{ 'other.menu_admission.admission_fee_transaction.fee_name' | translate }}"
-            prop="fee_name"
-            sortable="true"
-            width="250"
-          >
-            <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
-              <div>
-                {{ value }}<span *ngIf="row.installment_description"> ({{ row.installment_description }})</span>
-              </div>
-            </ng-template>
-          </ngx-datatable-column>
+        <ngx-datatable-column
+          [flexGrow]="1"
+          canAutoResize="true"
+          name="{{ 'other.menu_admission.admission_fee_transaction.fee_name' | translate }}"
+          prop="fee_name"
+          sortable="true"
+          width="250"
+        >
+          <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
+            <div>
+              {{ value }}<span *ngIf="row.installment_description"> ({{ row.installment_description }})</span>
+            </div>
+          </ng-template>
+        </ngx-datatable-column>
 
-          <ngx-datatable-column
-            [flexGrow]="1"
-            canAutoResize="true"
-            name="{{ 'other.menu_admission.admission_fee_transaction.amount' | translate }}"
-            prop="fee_amount"
-            sortable="true"
-            width="250"
-          >
-            <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
-              <div>
-                {{ auth.userPermission[permissions.numberView] ? (value | currency:'IDR':'symbol-narrow':'1.0-0') : ('Rp. ' + '*'.repeat(value.toString().length - 1) + value.toString().slice(-1)) }}
-              </div>
-            </ng-template>
-          </ngx-datatable-column>
+        <ngx-datatable-column
+          [flexGrow]="1"
+          canAutoResize="true"
+          name="{{ 'other.menu_admission.admission_fee_transaction.amount' | translate }}"
+          prop="fee_amount"
+          sortable="true"
+          width="250"
+        >
+          <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
+            <div>
+              {{
+                auth.userPermission[permissions.numberView]
+                  ? (value | currency : 'IDR' : 'symbol-narrow' : '1.0-0')
+                  : 'Rp. ' + '*'.repeat(value.toString().length - 1) + value.toString().slice(-1)
+              }}
+            </div>
+          </ng-template>
+        </ngx-datatable-column>
 
-          <ngx-datatable-column
-            [flexGrow]="1"
-            canAutoResize="true"
-            name="{{ 'other.menu_admission.admission_fee_transaction.total_payment' | translate }}"
-            prop="final_payment_amount"
-            sortable="true"
-            width="250"
-          >
-            <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
-              <div>
-                {{ auth.userPermission[permissions.numberView] ? (value | currency:'IDR':'symbol-narrow':'1.0-0') : ('Rp. ' + '*'.repeat(value.toString().length - 1) + value.toString().slice(-1)) }}
-              </div>
-            </ng-template>
-          </ngx-datatable-column>
+        <ngx-datatable-column
+          [flexGrow]="1"
+          canAutoResize="true"
+          name="{{ 'other.menu_admission.admission_fee_transaction.total_payment' | translate }}"
+          prop="final_payment_amount"
+          sortable="true"
+          width="250"
+        >
+          <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
+            <div>
+              {{
+                auth.userPermission[permissions.numberView]
+                  ? (value | currency : 'IDR' : 'symbol-narrow' : '1.0-0')
+                  : 'Rp. ' + '*'.repeat(value.toString().length - 1) + value.toString().slice(-1)
+              }}
+            </div>
+          </ng-template>
+        </ngx-datatable-column>
 
-          <ngx-datatable-column
-            [flexGrow]="1"
-            canAutoResize="true"
-            name="{{ 'Status' | translate }}"
-            prop="status"
-            sortable="true"
-            width="250"
-          >
-            <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
-              <div>
-                <div class="form-row">
-                  <div class="col-md-6">
+        <ngx-datatable-column
+          [flexGrow]="1"
+          canAutoResize="true"
+          name="{{ 'Status' | translate }}"
+          prop="status"
+          sortable="true"
+          width="250"
+        >
+          <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
+            <div>
+              <div class="form-row">
+                <div class="col-md-6">
                   {{ value ? 'Paid' : 'Unpaid' }}
                 </div>
               </div>
-              </div>
-            </ng-template>
-          </ngx-datatable-column>
+            </div>
+          </ng-template>
+        </ngx-datatable-column>
 
-          <ngx-datatable-column
-            [flexGrow]="1"
-            [sortable]="false"
-            canAutoResize="true"
-            name="{{ 'main.action' | translate }}"
-            prop="fee_relation_id"
-            width="250"
-          >
+        <ngx-datatable-column
+          [flexGrow]="1"
+          [sortable]="false"
+          canAutoResize="true"
+          name="{{ 'main.action' | translate }}"
+          prop="fee_relation_id"
+          width="250"
+        >
           <ng-template let-value="value" let-row="row" let-rowIndex="rowIndex" ngx-datatable-cell-template>
             <div class="d-flex justify-content-between">
               <button
@@ -207,23 +220,31 @@
                 nbButton
                 *ngIf="auth.userPermission[permissions.edit] && this.rows[rowIndex].status === false"
                 size="small"
-                [disabled]="row.current_status !== 'payment_final_confirmation_waiting'
-                && row.current_status !== 'payment_final_waiting'"
+                [disabled]="
+                  row.current_status !== 'payment_final_confirmation_waiting' &&
+                  row.current_status !== 'payment_final_waiting'
+                "
                 status="warning"
                 nbTooltip="Tombol aktif hanya ketika berstatus 'Final Payment Waiting'"
-                [nbTooltipDisabled]="row.current_status === 'payment_final_confirmation_waiting'
-                || row.current_status === 'payment_final_waiting'"
+                [nbTooltipDisabled]="
+                  row.current_status === 'payment_final_confirmation_waiting' ||
+                  row.current_status === 'payment_final_waiting'
+                "
                 nbTooltipStatus="primary"
               >
                 {{ 'main.edit' | translate }}
               </button>
+
               <button
                 (click)="onClickCreateInstallment(rowIndex)"
                 class="mr-2"
                 nbButton
                 *ngIf="auth.userPermission[permissions.createInstallment]"
-                [disabled]="row.current_status !== 'payment_final_confirmation_waiting'
-                && row.current_status !== 'payment_final_waiting' && row.current_status !== 'test_result_waiting'"
+                [disabled]="
+                  row.current_status !== 'payment_final_confirmation_waiting' &&
+                  row.current_status !== 'payment_final_waiting' &&
+                  row.current_status !== 'test_result_waiting'
+                "
                 size="small"
                 status="info"
                 nbTooltip="Create Installment"
@@ -233,11 +254,12 @@
               </button>
             </div>
           </ng-template>
-          </ngx-datatable-column>
-        </ngx-datatable>
+        </ngx-datatable-column>
+      </ngx-datatable>
     </ng-container>
   </nb-card-body>
 </nb-card>
+
 <ng-template #modalEditAdmissionFeePayment let-c="close" let-d="dismiss">
   <div [formGroup]="formEdit" class="modal-content">
     <div class="modal-header">
@@ -309,19 +331,28 @@
           </div>
           <div class="form-group">
             <label class="label">{{ 'main.fee_amount' | translate }}:</label>
-            <p>{{ row.fee_amount | currency:'IDR' }}</p>
+            <p>{{ row.fee_amount | currency : 'IDR' }}</p>
           </div>
           <div class="form-group">
             <label class="label">{{ 'main.final_payment_amount' | translate }}</label>
-            <p>{{ row.final_payment_amount | currency:'IDR' }}</p>
+            <p>{{ row.final_payment_amount | currency : 'IDR' }}</p>
           </div>
           <div class="form-group">
             <label class="label">{{ 'main.remaining_amount' | translate }}</label>
-            <p>{{ (row.fee_amount - row.final_payment_amount) | currency:'IDR' }}</p>
+            <p>{{ row.fee_amount - row.final_payment_amount | currency : 'IDR' }}</p>
           </div>
           <div class="form-group">
-            <label class="label">{{ 'other.menu_admission.admission_fee_transaction.installment_count' | translate }}</label>
-            <input formControlName="installment_count" fullWidth nbInput placeholder="Installment Count" type="number" (change)="onInstallmentCountChange($event)" />
+            <label class="label">{{
+              'other.menu_admission.admission_fee_transaction.installment_count' | translate
+            }}</label>
+            <input
+              formControlName="installment_count"
+              fullWidth
+              nbInput
+              placeholder="Installment Count"
+              type="number"
+              (change)="onInstallmentCountChange($event)"
+            />
           </div>
           <div formArrayName="installments">
             <div *ngFor="let installment of installments; let i = index" [formGroupName]="i" class="form-group">
@@ -331,11 +362,22 @@
                 </nb-card-header>
                 <nb-card-body>
                   <div class="form-group">
-                    <label class="label">{{ 'other.menu_admission.admission_fee_transaction.installment_nominal' | translate }}</label>
-                    <input [formControlName]="'installment_nominal_' + i" fullWidth nbInput placeholder="Nominal" type="text" (input)="onNominalChange($event, i)" />
+                    <label class="label">{{
+                      'other.menu_admission.admission_fee_transaction.installment_nominal' | translate
+                    }}</label>
+                    <input
+                      [formControlName]="'installment_nominal_' + i"
+                      fullWidth
+                      nbInput
+                      placeholder="Nominal"
+                      type="text"
+                      (input)="onNominalChange($event, i)"
+                    />
                   </div>
                   <div class="form-group">
-                    <label class="label">{{ 'other.menu_admission.admission_fee_transaction.due_date' | translate }}</label>
+                    <label class="label">{{
+                      'other.menu_admission.admission_fee_transaction.due_date' | translate
+                    }}</label>
                     <input [formControlName]="'due_date_' + i" fullWidth nbInput placeholder="Due Date" type="date" />
                   </div>
                 </nb-card-body>
@@ -348,8 +390,25 @@
     <div class="modal-footer">
       <div class="row">
         <div class="col-md-12">
-          <button [nbSpinner]="loading.installment" [disabled]="loading.installment" (click)="d('dismiss')" class="mr-3" nbButton status="warning">{{ 'main.cancel' | translate }}</button>
-          <button [nbSpinner]="loading.installment" [disabled]="!formInstallment.valid || loading.installment" (click)="onSaveInstallment()" nbButton status="success">{{ 'main.save' | translate }}</button>
+          <button
+            [nbSpinner]="loading.installment"
+            [disabled]="loading.installment"
+            (click)="d('dismiss')"
+            class="mr-3"
+            nbButton
+            status="warning"
+          >
+            {{ 'main.cancel' | translate }}
+          </button>
+          <button
+            [nbSpinner]="loading.installment"
+            [disabled]="!formInstallment.valid || loading.installment"
+            (click)="onSaveInstallment()"
+            nbButton
+            status="success"
+          >
+            {{ 'main.save' | translate }}
+          </button>
         </div>
       </div>
     </div>
