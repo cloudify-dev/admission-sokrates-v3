@@ -230,6 +230,10 @@ export class AdmissionService {
     return this.apiService.put(this.service, `/v1/candidates/${candidateId}/paymentGateway/createFinalPayment`, data);
   }
 
+  getPreSignedUrlPaymentSlip(candidateId: number, data: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `/v1/candidates/${candidateId}/payments/slip`, data);
+  }
+
   candidateFiles(candidateId: number): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `/v1/candidates/${candidateId}/files`);
   }
