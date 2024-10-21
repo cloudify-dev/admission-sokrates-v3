@@ -206,7 +206,7 @@ export class InformationProfileStudentEditComponent implements OnInit {
       'school_location_name': new FormControl({value: null, disabled: true}, Validators.required),
       'school_name': new FormControl({value: null, disabled: true}),
       'enrollment_status': new FormControl(null),
-      'school_origin_name': new FormControl(null),
+      'school_origin_name': new FormControl(null, Validators.required),
       'email': new FormControl(null),
       'candidate_name': new FormControl(null, Validators.required),
       'gender': new FormControl(null, Validators.required),
