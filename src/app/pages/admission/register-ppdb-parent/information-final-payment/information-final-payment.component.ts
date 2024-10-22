@@ -77,6 +77,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   hasNotSubmitted = false;
   isDisabled = false;
   allChecked = false;
+  nullFinalPaymentItemsWaitingVerif = false;
   totalRemaining = 0;
 
   fileObject = null;
@@ -492,6 +493,18 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     //   final_payment_account_number: this.data ? this.data.final_bank_account_number : null,
     // });
 
+    // cek this.finalPayments apakah ada yang final_payment_items = null
+    // kalau ada, cek apakah final payment ini confirmed = null atau rejected = null
+    // kalau dua2nya null, set this.nullFinalPaymentItemsWaitingVerif = true
+    // tujuannya untuk disable metode pembayaran
+    this.finalPayments.forEach((finalPayment: any) => {
+      if (!finalPayment.final_payment_items) {
+        if (finalPayment.confirmed === null && finalPayment.rejected === null) {
+          this.nullFinalPaymentItemsWaitingVerif = true;
+        }
+      }
+    });
+
     // bedain yang paid sama yang checked biasa
     let countPaidPayments = 0;
     let countCheckedPayments = 0;
@@ -528,17 +541,19 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       // validasi juga untuk semua final payment terhadap fee relation
       // apakah masih menunggu verifikasi (confirmed === null && rejected === null)
       for (const finalPayment of this.finalPayments) {
-        const findFinalPaymentItem = finalPayment.final_payment_items.find((finalPaymentItem: any) => +finalPaymentItem.fee_relation_id === +feeRelation.fee_relation_id);
+        if (finalPayment.final_payment_items) {
+          const findFinalPaymentItem = finalPayment.final_payment_items.find((finalPaymentItem: any) => +finalPaymentItem.fee_relation_id === +feeRelation.fee_relation_id);
 
-        // kalau ketemu, cek lagi apakah masih menunggu verifikasi
-        // kalau masih nunggu, centang feeRelationnya dan disable
-        if (findFinalPaymentItem) {
-          if (finalPayment.confirmed === null && finalPayment.rejected === null) {
-            feeRelation.is_checked = true;
-            feeRelation.is_disabled = true;
-            feeRelation.is_paid = false;
-            countCheckedPayments++;
-            break;
+          // kalau ketemu, cek lagi apakah masih menunggu verifikasi
+          // kalau masih nunggu, centang feeRelationnya dan disable
+          if (findFinalPaymentItem) {
+            if (finalPayment.confirmed === null && finalPayment.rejected === null) {
+              feeRelation.is_checked = true;
+              feeRelation.is_disabled = true;
+              feeRelation.is_paid = false;
+              countCheckedPayments++;
+              break;
+            }
           }
         }
       }
