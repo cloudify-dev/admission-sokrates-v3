@@ -701,12 +701,15 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   }
 
   async createPayment(): Promise<void> {
-    // get pre signed url dulu
-    const preSignedUrlPaymentSlip = await this.getPreSignedUrlPaymentSlip();
-    // const preSignedUrlPaymentSlip = await this.fileService.uploadFileS3(this.file, 'date/teacher-journal');
+    // validasi untuk yang payment methodnya bank transfer,
+    // harus get pre signed url dulu
+    if (this.form.value.final_payment_method === 'Bank Transfer') {
+      const preSignedUrlPaymentSlip = await this.getPreSignedUrlPaymentSlip();
+      // const preSignedUrlPaymentSlip = await this.fileService.uploadFileS3(this.file, 'date/teacher-journal');
 
-    if (preSignedUrlPaymentSlip !== true) {
-      return;
+      if (preSignedUrlPaymentSlip !== true) {
+        return;
+      }
     }
 
     // baru lanjut ke sini
