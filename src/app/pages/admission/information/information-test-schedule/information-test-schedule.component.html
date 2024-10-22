@@ -42,7 +42,7 @@
                   <td>{{ schedule.agenda }}</td>
                   <td>{{ schedule.test_date }}</td>
                   <td>{{ schedule.start_time }} - {{ schedule.end_time }}</td>
-                  <td>{{ schedule.room }}</td>
+                  <td>{{ schedule.room_name }}</td>
                   <td *ngIf="!profile.roles.includes('SUPERADMIN')">
                     <ng-container *ngIf="!schedule.has_taken_attendance">
                       <button (click)="onClickQrCode(schedule)" nbButton size="small" status="success">QR Code</button>
