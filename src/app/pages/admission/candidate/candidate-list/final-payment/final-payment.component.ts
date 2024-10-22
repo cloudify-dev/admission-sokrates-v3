@@ -65,6 +65,7 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
     view: false,
     finalPaymentList: 0,
     payment: false,
+    page: false,
   };
 
   subscription = {
@@ -206,6 +207,8 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
       return;
     }
 
+    this.loading.page = true;
+
     if (reset) {
       this.datatableHide = true;
       this.loading.finalPaymentList = 0;
@@ -220,6 +223,7 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
 
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
+      this.loading.page = false;
       return;
     }
     this.cache[this.pageParam.page_number] = true;
@@ -231,6 +235,7 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
     this.getFinalPayments()
       .subscribe(pagedData => {
         if (!pagedData) {
+          this.loading.page = false;
           this.loading.finalPaymentList--;
           this.ref.detectChanges();
           return;
@@ -255,12 +260,14 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
         this.rows = rows;
 
         this.loading.finalPaymentList--;
+        this.loading.page = false;
 
         this.datatableHide = false;
 
         // detect changes
         this.ref.detectChanges();
       }, error => {
+        this.loading.page = false;
         this.datatableHide = false;
         this.cache[this.pageParam.page_number] = false;
         this.loading.finalPaymentList--;

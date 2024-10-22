@@ -353,7 +353,16 @@
         </div>
       </ng-container>
 
-      <div *ngIf="!isPaymentGateway && isPaymentGatewayLoaded && !isCompleted && !allChecked" class="row">
+      <div
+        *ngIf="
+          !isPaymentGateway &&
+          isPaymentGatewayLoaded &&
+          !isCompleted &&
+          !allChecked &&
+          !nullFinalPaymentItemsWaitingVerif
+        "
+        class="row"
+      >
         <div class="col-md-6">
           <div class="form-group">
             <div class="text-uppercase">

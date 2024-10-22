@@ -114,7 +114,7 @@ export class AdmissionCandidateAllowGenerateNisComponent implements OnInit, OnCh
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.open.currentValue) {
+    if (changes.open && changes.open.currentValue) {
       this.initModal();
       this.getCandidatePaymentDetail();
     }
