@@ -78,7 +78,7 @@ const admissionColumns = [
   {
     column_name: 'Cellular Number',
     is_checked: false,
-  }
+  },
 ];
 
 export default admissionColumns;
