@@ -231,6 +231,8 @@ export class AllCandidateComponent implements OnInit, OnChanges {
       return;
     }
 
+    this.loading.page = true;
+
     if (reset) {
       this.datatableHide = true;
       this.loading.allCandidateList = 0;
@@ -250,6 +252,7 @@ export class AllCandidateComponent implements OnInit, OnChanges {
 
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
+      this.loading.page = false;
       return;
     }
     this.cache[this.pageParam.page_number] = true;
@@ -264,6 +267,7 @@ export class AllCandidateComponent implements OnInit, OnChanges {
         if (!pagedData) {
           this.loading.allCandidateList--;
           this.ref.detectChanges();
+          this.loading.page = false;
           return;
         }
 
@@ -287,12 +291,14 @@ export class AllCandidateComponent implements OnInit, OnChanges {
         this.rows = rows;
 
         this.loading.allCandidateList--;
+        this.loading.page = false;
 
         this.datatableHide = false;
 
         // detect changes
         this.ref.detectChanges();
       }, error => {
+        this.loading.page = false;
         this.datatableHide = false;
         this.cache[this.pageParam.page_number] = false;
         this.loading.allCandidateList--;
@@ -352,7 +358,7 @@ export class AllCandidateComponent implements OnInit, OnChanges {
     this.subscription.cancel =
       this
         .admissionService
-        .cancelCandidate(candidateId,  {
+        .cancelCandidate(candidateId, {
           reason: cancellation,
         })
         .subscribe(res => {
@@ -494,9 +500,9 @@ export class AllCandidateComponent implements OnInit, OnChanges {
           .admissionService
           .uploadCandidateFiles(
             this.candidateId, {
-              candidate_id: this.candidateId,
-              files: this.addedFiles,
-            })
+            candidate_id: this.candidateId,
+            files: this.addedFiles,
+          })
           .subscribe(async res => {
             if (res.status) {
               let isError = false;

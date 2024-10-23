@@ -66,6 +66,7 @@ export class RegistrationPaymentComponent implements OnInit, OnChanges {
     view: false,
     registrationPaymentList: 0,
     payment: false,
+    page: false,
   };
 
   subscription = {
@@ -193,6 +194,8 @@ export class RegistrationPaymentComponent implements OnInit, OnChanges {
       return;
     }
 
+    this.loading.page = true;
+
     if (reset) {
       this.datatableHide = true;
       this.loading.registrationPaymentList = 0;
@@ -212,6 +215,7 @@ export class RegistrationPaymentComponent implements OnInit, OnChanges {
 
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
+      this.loading.page = false;
       return;
     }
     this.cache[this.pageParam.page_number] = true;
@@ -223,6 +227,7 @@ export class RegistrationPaymentComponent implements OnInit, OnChanges {
     this.getRegistrationPayments()
       .subscribe(pagedData => {
         if (!pagedData) {
+          this.loading.page = false;
           this.loading.registrationPaymentList--;
           this.ref.detectChanges();
           return;
@@ -248,12 +253,14 @@ export class RegistrationPaymentComponent implements OnInit, OnChanges {
         this.rows = rows;
 
         this.loading.registrationPaymentList--;
+        this.loading.page = false;
 
         this.datatableHide = false;
 
         // detect changes
         this.ref.detectChanges();
       }, error => {
+        this.loading.page = false;
         this.datatableHide = false;
         this.cache[this.pageParam.page_number] = false;
 
