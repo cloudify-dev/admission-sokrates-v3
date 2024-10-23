@@ -75,6 +75,10 @@ const admissionColumns = [
     column_name: 'School Origin',
     is_checked: false,
   },
+  {
+    column_name: 'Cellular Number',
+    is_checked: false,
+  }
 ];
 
 export default admissionColumns;
