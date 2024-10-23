@@ -482,6 +482,12 @@ export class AdmissionService {
     return this.apiService.get(this.service, '/v1/reports/payment', params, true, real);
   }
 
+  finalPaymentExportExcel(params: any): any {
+    return this.apiService.get(this.service, '/v1/reports/payment/excel', params, true, false, {
+      responseType: 'blob',
+    });
+  }
+
   /**
    *  PAYMENT REPORT [END]
    */

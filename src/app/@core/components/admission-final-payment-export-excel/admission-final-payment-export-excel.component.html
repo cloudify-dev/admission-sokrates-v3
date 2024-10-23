@@ -1,0 +1,34 @@
+<ng-template #modalExportExcel let-c="close" let-d="dismiss">
+  <div [nbSpinner]="loading" class="modal-content" nbSpinnerSize="giant">
+    <div class="modal-header">
+      <h5 class="modal-title">Choose Column</h5>
+      <button (click)="closeModal()" aria-label="Close" class="close" type="button">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="row">
+        <div class="col-md-12">
+          <nb-checkbox (checkedChange)="onCheckAllColumn($event)" [checked]="allColumnChecked">All Column</nb-checkbox>
+          <div class="row p-md-3">
+            <div *ngFor="let column of columns; let index = index" class="col-md-6">
+              <nb-checkbox (checkedChange)="onCheckColumn($event, index)" [checked]="column.is_checked">{{
+                column.column_name
+              }}</nb-checkbox>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="row">
+        <div class="col-md-12">
+          <button (click)="closeModal()" class="mr-3" nbButton status="warning">{{ 'main.cancel' | translate }}</button>
+          <button (click)="onExportExcel(); closeModal()" nbButton status="success">
+            {{ 'main.export_excel' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>

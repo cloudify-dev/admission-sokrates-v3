@@ -19,6 +19,8 @@ import { PERMISSION_ADMISSION_CANDIDATE_REPORT_VIEW } from '../../../../@core/da
 export class FinalPaymentListComponent implements OnInit {
 
   @ViewChild('tableAdmissionPaymentReportList') table;
+  @ViewChild('modalExportExcel') modalExportExcel: any;
+
 
   pageParam = new PageParam({
     sorts: [
@@ -56,6 +58,8 @@ export class FinalPaymentListComponent implements OnInit {
 
   form: FormGroup;
 
+  open = false;
+
   error = null;
   rows: Array<any> = [];
   cache = [];
@@ -63,6 +67,13 @@ export class FinalPaymentListComponent implements OnInit {
   row = null;
   search: FormControl = new FormControl(null);
   searchText = '';
+  items = [
+    { label: 'Unpaid', value: 'unpaid' },
+    { label: 'Partially Paid', value: 'partially_paid' },
+    { label: 'Paid', value: 'paid' }
+  ];
+
+  payment_total: number = 0;
 
   datatableHide = false;
 
@@ -94,6 +105,7 @@ export class FinalPaymentListComponent implements OnInit {
       school_location_id: new FormControl(null),
       start_date: new FormControl(null),
       end_date: new FormControl(null),
+      payment_status: new FormControl(null),
     });
   }
 
@@ -142,6 +154,13 @@ export class FinalPaymentListComponent implements OnInit {
     const formattedDate = this.formatDate(endDate);
     this.form.controls['end_date'].setValue(formattedDate ? formattedDate : null);
     this.setPage(null, true);
+  }
+
+  onChangeSelected(event: any): void {
+    // Handle the change event
+    this.form.controls['payment_status'].setValue(event ? event.value : null);
+    this.setPage(null, true);
+    // console.log('Selected:', event);
   }
 
   formatDate(date: any): string {
@@ -210,6 +229,11 @@ export class FinalPaymentListComponent implements OnInit {
           this.rows = new Array<any>(pagedData.page.total_elements || 0);
         }
 
+        if (pagedData.data && pagedData.data.length > 0) {
+          this.payment_total = pagedData.data[0].payment_total;
+        }
+
+
         // calc starting index
         const start = pagedData.page.offset - pagedData.page.size;
         // add new items in correct position
@@ -246,6 +270,7 @@ export class FinalPaymentListComponent implements OnInit {
       school_location_id: this.form.value.school_location_id || null,
       start_date: this.form.value.start_date || null,
       end_date: this.form.value.end_date || null,
+      payment_status: this.form.value.payment_status || null,
     })
       .pipe(
         map(i => {
@@ -271,5 +296,38 @@ export class FinalPaymentListComponent implements OnInit {
   getRowClass(row: any): string {
     return row.current_status === 'canceled' ? 'row-canceled' : '';
   }
+
+  formatRupiah(nStr: number | string): string {
+    if (nStr === null) {
+      return 'Rp. 0';
+    }
+    nStr = nStr.toString();
+    let x = nStr.split(',');
+    let x1 = x[0];
+    let x2 = x.length > 1 ? ',' + x[1] : '';
+    const rgx = /(\d+)(\d{3})/;
+    while (rgx.test(x1)) {
+      x1 = x1.replace(rgx, '$1' + '.' + '$2');
+    }
+    return 'Rp. ' + x1 + x2;
+  }
+
+
+  formatString(value: string): string {
+    if (!value) {
+      return '-';
+    }
+    return value.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+  }
+
+  openModal(): void {
+    this.open = !this.open;
+  }
+
+  closeModal(item) {
+    this.open = !item;
+  }
+
+
 
 }

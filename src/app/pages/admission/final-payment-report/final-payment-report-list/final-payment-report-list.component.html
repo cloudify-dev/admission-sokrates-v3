@@ -1,7 +1,10 @@
 <nb-card *ngIf="auth.userPermission[permissions.view]">
   <nb-card-body>
     <div class="col-md-12">
-      <div class="row justify-content-end">
+      <div class="row justify-content-between">
+        <div class="col-md-5 mt-2" style="font-size: 20px;">
+          Total Payment : {{formatRupiah(this.payment_total)}}
+          </div>
         <div class="col-md-3">
           <nb-form-field class="align-self-lg-end">
             <input
@@ -64,6 +67,22 @@
             (dateChange)="onChangeEndDate($event)">
           </nb-datepicker>
         </div>
+        <div class="col-md-3 mt-3 mt-md-3">
+          <ng-select (change)="onChangeSelected($event)"
+                     [(ngModel)]="item"
+                     [items]="items"
+                     [placeholder]="'Select Payment Status'"
+                     bindLabel="label"
+                     bindValue="value">
+          </ng-select>
+        </div>
+
+        <div class="col-md-3 mt-3 mt-md-3">
+          <button nbButton
+          (click)="openModal()"
+          status="success">{{ 'main.export_excel' | translate }}</button>
+        </div>
+
       </div>
     </div>
     <br>
@@ -89,18 +108,18 @@
       [rowClass]="getRowClass"
       class="material expandable"
       columnMode="force">
-  
+
       <ngx-datatable-column
-        [flexGrow]="1"
-        canAutoResize="true"
-        name="Candidate Name"
-        prop="candidate_name"
-        sortable="true"
-        width="250">
-        <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-          {{ value }}
-        </ng-template>
-      </ngx-datatable-column>
+      [flexGrow]="1"
+      canAutoResize="true"
+      name="School Location"
+      prop="school_location_name"
+      sortable="true"
+      width="250">
+      <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+        {{ value }}
+      </ng-template>
+    </ngx-datatable-column>
   
       <ngx-datatable-column
         [flexGrow]="1"
@@ -117,8 +136,8 @@
       <ngx-datatable-column
         [flexGrow]="1"
         canAutoResize="true"
-        name="School Location"
-        prop="school_location_name"
+        name="Candidate Name"
+        prop="candidate_name"
         sortable="true"
         width="250">
         <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
@@ -129,68 +148,80 @@
       <ngx-datatable-column
         [flexGrow]="1"
         canAutoResize="true"
-        name="School Level"
-        prop="school_level_name"
+        name="Fee Name"
+        prop="fee_name"
         sortable="true"
         width="250">
         <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-          {{ value }}
+          {{ value ? formatString(value) : '-' }}
         </ng-template>
       </ngx-datatable-column>
   
       <ngx-datatable-column
         [flexGrow]="1"
         canAutoResize="true"
-        name="Fee Final"
-        prop="fee_final"
+        name="Fee Amount"
+        prop="fee_amount"
         sortable="true"
         width="250">
         <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-          {{ value || '-' }}
+          {{ value ? formatRupiah(value) : '-' }}
         </ng-template>
       </ngx-datatable-column>
   
       <ngx-datatable-column
         [flexGrow]="1"
         canAutoResize="true"
-        name="Total Final Payment"
-        prop="total_final_payment"
+        name="Payment Amount"
+        prop="payment_amount"
         sortable="true"
         width="250">
         <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-          {{ value || '-' }}
+          {{ value ? formatRupiah(value) : '-' }}
         </ng-template>
       </ngx-datatable-column>
   
       <ngx-datatable-column
         [flexGrow]="1"
         canAutoResize="true"
-        name="Outstanding Final"
-        prop="outstanding_final"
+        name="Outstanding Amount"
+        prop="outstanding_amount"
         sortable="true"
         width="250">
         <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-          {{ value || '-' }}
+          {{ value ? formatRupiah(value) : '-' }}
         </ng-template>
       </ngx-datatable-column>
   
       <ngx-datatable-column
         [flexGrow]="1"
         canAutoResize="true"
-        name="Final Payment Status"
-        prop="final_payment_status"
+        name="Payment Status"
+        prop="payment_status"
         sortable="true"
         width="250">
         <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-          {{ value }}
+          {{ value ? formatString(value) : '-' }}
         </ng-template>
       </ngx-datatable-column>
-  
+
+      <ngx-datatable-column
+      [flexGrow]="1"
+      canAutoResize="true"
+      name="Payment Deadline"
+      prop="fee_deadline"
+      sortable="true"
+      width="250">
+      <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+        {{ value ? (value | date:'MM/dd/yyyy') : '-' }}
+      </ng-template>
+    </ngx-datatable-column>
+
       <ngx-datatable-column
         [flexGrow]="1"
         canAutoResize="true"
-        name="Final Payment Date"
-        prop="final_payment_date"
+        name="Payment Date"
+        prop="payment_date"
         sortable="true"
         width="250">
         <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
@@ -198,67 +229,21 @@
         </ng-template>
       </ngx-datatable-column>
 
-      <ngx-datatable-column
-      [flexGrow]="1"
-      canAutoResize="true"
-      name="Fee Registration"
-      prop="fee_registration"
-      sortable="true"
-      width="250">
-      <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-        {{ value || '-' }}
-      </ng-template>
-    </ngx-datatable-column>
-
-    <ngx-datatable-column
-      [flexGrow]="1"
-      canAutoResize="true"
-      name="Total Registration Payment"
-      prop="registration_payment_amount"
-      sortable="true"
-      width="250">
-      <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-        {{ value || '-' }}
-      </ng-template>
-    </ngx-datatable-column>
-
-    <ngx-datatable-column
-      [flexGrow]="1"
-      canAutoResize="true"
-      name="Outstanding Registration"
-      prop="outstanding_registration"
-      sortable="true"
-      width="250">
-      <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-        {{ value || '-' }}
-      </ng-template>
-    </ngx-datatable-column>
-
-    <ngx-datatable-column
-      [flexGrow]="1"
-      canAutoResize="true"
-      name="Registration Payment Status"
-      prop="registration_payment_status"
-      sortable="true"
-      width="250">
-      <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-        {{ value }}
-      </ng-template>
-    </ngx-datatable-column>
-
-    <ngx-datatable-column
-      [flexGrow]="1"
-      canAutoResize="true"
-      name="Registration Payment Date"
-      prop="registration_payment_date"
-      sortable="true"
-      width="250">
-      <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-        {{ value ? (value | date:'MM/dd/yyyy') : '-' }}
-      </ng-template>
-    </ngx-datatable-column>
   
     </ngx-datatable>
     </ng-container>
   </nb-card-body>
 </nb-card>
+
+
+<skr-admission-final-payment-export-excel
+  (close)="closeModal($event)"
+  [academicYear]="form.get('academic_year').value"
+  [open]="open"
+  [schoolLevelId]="form.get('school_level_id').value"
+  [schoolLocationId]="form.get('school_location_id').value"
+  [startDate]="form.get('start_date').value"
+  [endDate]="form.get('end_date').value"
+  [paymentStatus]="form.get('payment_status').value"
+  [totalPayment] = "formatRupiah(this.payment_total)">
+</skr-admission-final-payment-export-excel>

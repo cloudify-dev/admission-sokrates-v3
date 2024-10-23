@@ -200,6 +200,7 @@ import { SelectBatchTargetModule } from '../../@core/components/select-batch-tar
 import { DiscountApprovalComponent } from './discount/discount-approval/discount-approval.component';
 import { FinalPaymentListComponent } from './final-payment-report/final-payment-report-list/final-payment-report-list.component';
 import { FinalPaymentReportComponent } from './final-payment-report/final-payment-report.component';
+import { AdmissionFinalPaymentExportExcelModule } from '../../@core/components/admission-final-payment-export-excel/admission-final-payment-export-excel.module';
 
 LOAD_WASM().subscribe();
 
@@ -328,6 +329,7 @@ LOAD_WASM().subscribe();
     NgxDropzoneModule,
     ProgressBarModule,
     AdmissionCandidateExportExcelModule,
+    AdmissionFinalPaymentExportExcelModule,
     NbToggleModule,
     AdmissionCandidateGenerateNisModule,
     QrCodeModule,
