@@ -121,8 +121,6 @@ export class FileService {
       };
       await this.getFilesSignedUrls(value)
         .subscribe(async response => {
-          // tslint:disable-next-line: no-console
-          console.log('res', response);
           file['url'] = response.data.url.substring(0, response.data.url.search(/\?/));
           file['path'] = response.data.path;
           file['status'] = await this.uploadS3Sync(response.data.url, file);
