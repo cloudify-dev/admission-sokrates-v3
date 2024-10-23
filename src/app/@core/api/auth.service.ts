@@ -664,6 +664,10 @@ export class AuthService {
     return this.apiService.post(this.service, `${this.urlAuthV1}/monolith/customer/user/settings`, params);
   }
 
+  generateEncryptedToken(params: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `${this.urlAuthV1}/generate-encrypted-token`, params);
+  }
+
   // authless
   checkEmailExists(email: string) {
     const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/register/check-email`);

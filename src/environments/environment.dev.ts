@@ -40,4 +40,11 @@ export const environment = {
     url: 'CLIENT_API_URL',
     secure: false,
   },
+  payportal: {
+    url: 'https://payportal.sokrates.xyz',
+  },
+  pdf: {
+    url: 'export.sokrates.xyz:4430',
+    secure: true,
+  },
 };
