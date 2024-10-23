@@ -32,6 +32,10 @@ export const environment = {
       safari_web_id: 'web.onesignal.auto.1a1cd43f-104c-4ac2-b069-e07775f1eeb9',
     },
   },
+  pdf: {
+    url: 'export.sokrates.co.id',
+    secure: true,
+  },
   webSocket: {
     // url: 'localhost:8081',
     // secure: false,
@@ -56,9 +60,5 @@ export const environment = {
   payportal: {
     // url: 'http://localhost:4200',
     url: 'https://payportal.sokrates.xyz',
-  },
-  pdf: {
-    url: 'export.sokrates.xyz:4430',
-    secure: true,
   },
 };
