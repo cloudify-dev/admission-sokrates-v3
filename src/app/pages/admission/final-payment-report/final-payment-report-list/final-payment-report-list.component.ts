@@ -70,7 +70,7 @@ export class FinalPaymentListComponent implements OnInit {
   items = [
     { label: 'Unpaid', value: 'unpaid' },
     { label: 'Partially Paid', value: 'partially_paid' },
-    { label: 'Paid', value: 'paid' }
+    { label: 'Paid', value: 'paid' },
   ];
 
   payment_total: number = 0;
@@ -302,9 +302,9 @@ export class FinalPaymentListComponent implements OnInit {
       return 'Rp. 0';
     }
     nStr = nStr.toString();
-    let x = nStr.split(',');
+    const x = nStr.split(',');
     let x1 = x[0];
-    let x2 = x.length > 1 ? ',' + x[1] : '';
+    const x2 = x.length > 1 ? ',' + x[1] : '';
     const rgx = /(\d+)(\d{3})/;
     while (rgx.test(x1)) {
       x1 = x1.replace(rgx, '$1' + '.' + '$2');
