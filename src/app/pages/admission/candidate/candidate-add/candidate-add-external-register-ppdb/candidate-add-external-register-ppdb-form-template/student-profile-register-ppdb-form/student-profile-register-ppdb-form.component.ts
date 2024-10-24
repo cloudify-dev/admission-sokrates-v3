@@ -444,6 +444,8 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
       this.onGetStudent().at(studentFormIndex).get('address').setValue(null);
       this.onGetStudent().at(studentFormIndex).get('postal_code').setValue(null);
     }
+    
+    const formGroup = this.onGetStudent().at(studentFormIndex) as FormGroup;
 
     for (const [key, value] of this.formSetting.entries()) {
       const controlKeys = Object.keys(formGroup.controls);
