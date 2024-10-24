@@ -5,11 +5,13 @@ import {
   Input,
   ChangeDetectorRef,
   Output,
-  EventEmitter, OnChanges, SimpleChanges,
+  EventEmitter,
+  OnChanges,
+  SimpleChanges,
 } from '@angular/core';
-import {AdmissionService} from '../../api/admission.service';
-import {NbToastrService} from '@nebular/theme';
-import {code} from '../../data/code';
+import { AdmissionService } from '../../api/admission.service';
+import { NbToastrService } from '@nebular/theme';
+import { code } from '../../data/code';
 
 @Component({
   selector: 'skr-select-custom-form',
@@ -36,12 +38,7 @@ export class SelectCustomFormComponent implements OnInit, OnChanges {
   loading = false;
   subscriber = null;
 
-  items = [
-    {
-      custom_registration_form_name: 'Default Form',
-      custom_registration_form_id: -1,
-    },
-  ];
+  items = [];
   item = null;
 
   error = null;
@@ -50,8 +47,7 @@ export class SelectCustomFormComponent implements OnInit, OnChanges {
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
-  ) {
-  }
+  ) {}
 
   ngOnInit(): void {
     this.getCustomForms();
@@ -79,15 +75,22 @@ export class SelectCustomFormComponent implements OnInit, OnChanges {
     }
 
     this.loading = true;
-    this.subscriber =
-      this
-        .admissionService
-        .customFormList({size: 9999, offset: 0, sorts: '[]', search: null})
-        .subscribe(res => {
+    this.subscriber = this.admissionService
+      .customFormList({ size: 9999, offset: 0, sorts: '[]', search: null })
+      .subscribe(
+        (res) => {
           if (res.status) {
-            this.items.push(...res.data);
+            this.items = [
+              {
+                custom_registration_form_name: 'Default Form',
+                custom_registration_form_id: -1,
+              },
+              ...res.data,
+            ];
             if (this.formId) {
-              const formIdSelected = this.items.find((customForms) => +customForms.custom_registration_form_id === +this.formId);
+              const formIdSelected = this.items.find(
+                (customForms) => +customForms.custom_registration_form_id === +this.formId,
+              );
               if (formIdSelected) {
                 this.item = formIdSelected;
                 this.onChangeCustomForm(this.item);
@@ -99,23 +102,20 @@ export class SelectCustomFormComponent implements OnInit, OnChanges {
 
           this.loading = false;
           this.ref.detectChanges();
-        }, err => {
+        },
+        (err) => {
           this.loading = false;
           this.toastr.danger(code.error.internal_server_error, code.error.error);
           this.ref.detectChanges();
-        });
+        },
+      );
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     this.item = null;
     this.items = [];
 
-    if (
-      changes.isDisabled
-      || changes.custom_registration_form_id
-      || changes.form_id
-      || changes.formId
-    ) {
+    if (changes.isDisabled || changes.custom_registration_form_id || changes.form_id || changes.formId) {
       this.getCustomForms();
     }
   }
