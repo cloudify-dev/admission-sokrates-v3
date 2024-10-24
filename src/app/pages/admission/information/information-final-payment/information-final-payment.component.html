@@ -315,9 +315,24 @@
 
       <ng-container
         *ngIf="
-          isPaymentGateway && isPaymentGatewayLoaded && !isTotallyPaid && currentStatus === 'payment_final_waiting'
+          isPaymentGateway &&
+          isPaymentGatewayLoaded &&
+          !isTotallyPaid &&
+          (currentStatus === 'payment_final_waiting' || currentStatus === 'payment_final_confirmation_waiting')
         "
       >
+        <div class="row">
+          <div class="col-md-12">
+            <div class="text-uppercase">
+              <label class="label"> Metode Pembayaran <span class="text-danger">*</span> </label>
+              <br />
+              <label class="label">
+                <i>Payment Method <span class="text-danger">*</span> </i></label
+              >
+            </div>
+          </div>
+        </div>
+
         <div class="row">
           <ng-container *ngFor="let integration of integrations">
             <div class="col-md-3 mb-4">
@@ -340,10 +355,10 @@
                     <ng-container *ngIf="integration.connected">
                       <button
                         [nbSpinner]="isPayLoading"
-                        (click)="paymentGatewayFinalPaymentPay(integration)"
+                        (click)="onClickPayPaymentGateway(integration)"
                         class="btn btn-primary button-sokrates payment-connect"
                       >
-                        <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
+                        {{ 'PAY' | translate }}
                       </button>
                     </ng-container>
                   </ng-container>
@@ -659,6 +674,88 @@
             status="success"
           >
             {{ 'main.understand' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #modalPaymentGateway let-c="close" let-d="dismiss" [formGroup]="form">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="font-weight-bold">Payment - {{ paymentGatewayChosen.code }}</div>
+      <button (click)="d('dismiss')" aria-label="Close" class="close" type="button">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="row">
+        <div class="col-md-12">
+          <div class="form-group">
+            <label class="label">Pilih item pembayaran</label>
+            <div *ngFor="let feeRelation of feeRelations">
+              <nb-checkbox
+                [value]="feeRelation"
+                (checkedChange)="onCheckboxItemPaymentChange($event, feeRelation)"
+                [disabled]="
+                  (feeRelation.remaining <= 0 && feeRelation.fee_amount > 0) || feeRelation.is_disabled || isDisabled
+                "
+                [checked]="feeRelation.is_checked"
+              >
+                {{ feeRelation.fee_name }}
+                <span *ngIf="feeRelation.remaining > 0">
+                  - {{ 'other.menu_admission.admission_fee_transaction.remaining_payment' | translate }} = Rp{{
+                    feeRelation.remaining | number
+                  }}</span
+                >
+              </nb-checkbox>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="text-uppercase">
+              <label class="label"> Jumlah Pembayaran <span class="text-danger">*</span> </label><br />
+              <label class="label">
+                <i> Payment Amount <span class="text-danger">*</span> </i></label
+              >
+            </div>
+
+            <div>
+              <input
+                formControlName="final_payment_amount"
+                fullWidth
+                nbInput
+                placeholder="Input Payment Amount"
+                type="number"
+              />
+
+              <ng-container
+                *ngIf="form.controls['final_payment_amount'].touched && form.controls['final_payment_amount'].invalid"
+              >
+                <small *ngIf="form.controls['final_payment_amount'].errors['required']" class="form-text text-danger">
+                  Payment amount is Required
+                </small>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <div class="row float-right">
+        <div class="col-md-12">
+          <button (click)="d('dismiss')" class="mr-2" nbButton status="danger">{{ 'main.close' | translate }}</button>
+
+          <button
+            type="submit"
+            [nbSpinner]="isPayLoading"
+            (click)="onSubmit(true)"
+            class="btn btn-primary button-sokrates payment-connect"
+          >
+            {{ 'PAY' | translate }}
           </button>
         </div>
       </div>

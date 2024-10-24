@@ -29,13 +29,14 @@ import { ConfigService } from '../../../../@core/utils/config.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InformationFinalPaymentComponent implements OnInit, OnChanges, AfterViewInit {
-  @ViewChild('modalSlipPayment') modalSlipPayment;
+  @ViewChild('modalSlipPayment') modalSlipPayment: any;
+  @ViewChild('agreementModal') agreementModal: any;
+  @ViewChild('modalPaymentGateway') modalPaymentGateway: any;
+
   @Input() candidate = null;
   @Input() currentStep = null;
   @Input() batchDetail = null;
   @Input() agreementSteps = {};
-
-  @ViewChild('agreementModal') agreementModal: any;
 
   subscription = {
     profile: null,
@@ -81,6 +82,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   allChecked = false;
   nullFinalPaymentItemsWaitingVerif = false;
   totalRemaining = 0;
+  paymentGatewayChosen = null;
 
   fileObject = null;
   stepDetail = null;
@@ -123,7 +125,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     private authService: AuthService,
     private configService: ConfigService,
     private translate: TranslateService,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.initForm();
@@ -757,100 +759,122 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       );
   }
 
-  paymentGatewayFinalPaymentPay(integration: any): void {
-    this.isPayLoading = true;
-    swal.fire({
-      title: 'Input Amount',
-      text: 'Final Payment',
-      input: 'number',
-      showCancelButton: true,
-      allowOutsideClick: false,
-    }).then(async (result) => {
-        if (result && result.value) {
-          if (integration && integration.snap_payment) {
-            this
-          .admissionService
-          .createFinalPaymentGateway(this.candidateId, {
-            code: integration.code,
-            amount: result.value,
-            candidate_name: this.candidate.candidate.candidate_name,
-            payment_name: 'Final Payment',
-          })
-          .subscribe(async res => {
-            if (res.status) {
-              // this.toastr.success('Waiting for Payment');
+  onClickPayPaymentGateway(integration: any): void {
+    this.paymentGatewayChosen = integration;
+
+    this.modalRef = this.modal.open(this.modalPaymentGateway, {
+      centered: true,
+      scrollable: true,
+      size: 'xl',
+    });
+  }
+
+  paymentGatewayFinalPaymentPay(): void {
+    // if (result && result.value) {
+    if (this.paymentGatewayChosen && this.paymentGatewayChosen.snap_payment) {
+      this
+        .admissionService
+        .createFinalPaymentGateway(this.candidateId, {
+          code: this.paymentGatewayChosen.code,
+          amount: +this.form.value.final_payment_amount,
+          candidate_name: this.candidate.candidate.candidate_name,
+          payment_name: 'Final Payment',
+        })
+        .subscribe(async res => {
+          if (res.status) {
+            // this.toastr.success('Waiting for Payment');
+            swal.fire({
+              icon: 'success',
+              title: 'Information',
+              text: 'Waiting for Payment',
+              confirmButtonText: 'OK',
+              allowOutsideClick: false,
+            }).then(async (result2) => {
+              if (result2.isConfirmed) {
+                await this.getCandidateProfile();
+                await this.getFinalPayment();
+                window.open(res.data.pay_url, '_blank');
+              }
+            });
+            this.isPayLoading = false;
+            this.ref.detectChanges();
+          } else {
+            this.errorGetData = false;
+            this.isPayLoading = false;
+            this.ref.detectChanges();
+
+            if (res.message.includes('Can not pay more than billed amount')) {
               swal.fire({
-                icon: 'success',
-                title: 'Information',
-                text: 'Waiting for Payment',
+                icon: 'info',
+                title: 'Warning',
+                text: res.message,
                 confirmButtonText: 'OK',
                 allowOutsideClick: false,
               }).then(async (result2) => {
                 if (result2.isConfirmed) {
-                  await this.getCandidateProfile();
                   await this.getFinalPayment();
-                  window.open(res.data.pay_url, '_blank');
                 }
               });
-              this.isPayLoading = false;
-              this.ref.detectChanges();
             } else {
-              this.errorGetData = false;
-              this.isPayLoading = false;
-              this.ref.detectChanges();
-
-              if (res.message.includes('Can not pay more than billed amount')) {
-                swal.fire({
-                  icon: 'info',
-                  title: 'Warning',
-                  text: res.message,
-                  confirmButtonText: 'OK',
-                  allowOutsideClick: false,
-                }).then(async (result2) => {
-                  if (result2.isConfirmed) {
-                    await this.getFinalPayment();
-                  }
-                });
-              } else {
-                this.toastr.danger(res.message, code.error.error);
-              }
+              this.toastr.danger(res.message, code.error.error);
             }
-          }, err => {
-            this.errorGetData = false;
-            this.toastr.danger(this.error, code.error.error);
-            this.isPayLoading = false;
-            this.ref.detectChanges();
-          });
-        } else {
-          if (+result.value > +this.totalRemaining) {
-            swal.fire('Warning!', 'Final payment amount exceeds the remaining payment!', 'warning');
-            this.isPayLoading = false;
-            this.ref.detectChanges();
-          } else {
-            this.authService.generateEncryptedToken({
-              code: integration.code,
-              amount: result.value,
-              candidate_name: this.candidate.candidate.candidate_name,
-              candidate_id: this.candidateId,
-              payment_name: 'Admission-Final Payment for ' + this.candidate.candidate.candidate_name,
-            }).subscribe(res => {
-              if (res.status) {
-                const urlPayportal = this.configService.getConfig('payportal.url');
-                window.open(urlPayportal + '/?token=' + res.data.encrypted_token, '_blank');
-                this.isPayLoading = false;
-                this.ref.detectChanges();
-              }
-            });
           }
-        }
-        } else {
+        }, err => {
+          this.errorGetData = false;
+          this.toastr.danger(this.error, code.error.error);
           this.isPayLoading = false;
           this.ref.detectChanges();
-        }
-    });
+        });
+    } else {
+      if (+this.form.value.final_payment_amount > +this.totalRemaining) {
+        swal.fire('Warning!', 'Final payment amount exceeds the remaining payment!', 'warning');
+        this.isPayLoading = false;
+        this.ref.detectChanges();
+      } else {
+        // loop dan ambil data fee_name
+        const feeNames = [];
+        this.form.value.final_payment_item.forEach((finalPaymentItem: any) => {
+          feeNames.push(finalPaymentItem.fee_name);
+        });
+
+        const feeNamesConcat = feeNames.join(', ');
+
+        // masuk ke api
+        this.authService.generateEncryptedToken({
+          code: this.paymentGatewayChosen.code,
+          amount: +this.form.value.final_payment_amount,
+          candidate_name: this.candidate.candidate.candidate_name,
+          candidate_id: this.candidateId,
+          payment_name: 'Admission - ' + this.candidate.candidate.candidate_name + ' - Final Payment untuk ' + feeNamesConcat,
+          final_payment_items: this.form.value.final_payment_item,
+        }).subscribe(res => {
+          if (res.status) {
+            const urlPayportal = this.configService.getConfig('payportal.url');
+            window.open(urlPayportal + '/?token=' + res.data.encrypted_token, '_blank');
+            this.isPayLoading = false;
+            this.ref.detectChanges();
+          }
+        });
+      }
+    }
+    // } else {
+    //   this.isPayLoading = false;
+    //   this.ref.detectChanges();
+    // }
+
+    // this.isPayLoading = true;
+    // swal.fire({
+    //   title: 'Input Amount',
+    //   text: 'Final Payment',
+    //   input: 'number',
+    //   showCancelButton: true,
+    //   allowOutsideClick: false,
+    // }).then(async (result) => {
+
+    // });
   }
 
-  onSubmit(): void {
+  onSubmit(isPaymentGateway = false): void {
     // validasi kalau ada dipilih 2 pembayaran, tapi amountnya hanya cukup untuk 1 pembayaran aja
     // misal SPP: 3 jt + DPP: 2 jt = 5 jt
     // pilih dua2nya, kemudian amountnya itu 2 jt
@@ -919,7 +943,12 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     }
 
     // kalau lolos semua validasi, masuk ke create payment
-    this.createPayment();
+    if (!isPaymentGateway) {
+      this.createPayment();
+    } else if (isPaymentGateway) {
+      this.paymentGatewayFinalPaymentPay();
+    }
+
   }
 
   onChangeFile(item: any): void {
@@ -976,6 +1005,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     if (this.status !== null) {
       return;
     }
+
     this.modalRef = this.modal.open(this.modalSlipPayment, {
       centered: true,
       scrollable: true,
