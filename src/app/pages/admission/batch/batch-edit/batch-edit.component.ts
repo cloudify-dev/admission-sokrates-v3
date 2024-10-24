@@ -186,6 +186,8 @@ export class BatchEditComponent implements OnInit {
       registration_max: new FormControl(null, Validators.required),
       accepted_max: new FormControl(null),
 
+      custom_form_name: new FormControl({ value: null, disabled: true }, Validators.required),
+
       registration_steps: new FormArray([]),
 
       registration_payment_date_label: new FormControl(null),
@@ -772,6 +774,8 @@ export class BatchEditComponent implements OnInit {
           : data.max_accepted === 'Unlimited'
             ? null
             : null,
+
+      custom_form_name: data?.custom_registration_form_name ? data.custom_registration_form_name : 'Default Form',
       accepted_quota:
         data && data.max_accepted !== null && data.max_accepted > 0
           ? true
