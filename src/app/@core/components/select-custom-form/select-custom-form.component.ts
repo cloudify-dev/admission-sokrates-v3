@@ -95,6 +95,12 @@ export class SelectCustomFormComponent implements OnInit, OnChanges {
                 this.item = formIdSelected;
                 this.onChangeCustomForm(this.item);
               }
+            } else {
+              this.item = -1;
+              this.onChangeCustomForm({
+                custom_registration_form_name: 'Default Form',
+                custom_registration_form_id: -1,
+              });
             }
           } else {
             this.toastr.danger(res.message, code.error.error);
