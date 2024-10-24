@@ -80,6 +80,9 @@ export class SchoolLevelAndLocationFilteredComponent implements OnInit, OnChange
   @Input()
   usingLocalStorage = true;
 
+  @Input()
+  isReadOnly = false;
+
   @Output()
   schoolLevelAndLocationChanged = new EventEmitter();
 
