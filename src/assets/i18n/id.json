@@ -2870,6 +2870,7 @@
           "toggle_fp_year_levels": "Set Pembayaran per Jenjang",
           "year_level_not_open": "Tidak Terbuka",
           "input_step_order_test_schedule_warning": "Urutan Langkah untuk Jadwal Tes tidak boleh lebih besar dari Hasil Tes"
+          "registration_form": "Formulir Pendaftaran"
         },
         "edit": {
           "edit_data": "Sunting Data",
