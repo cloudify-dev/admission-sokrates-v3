@@ -53,8 +53,15 @@ export class CandidateAddExternalRegisterPpdbComponent implements OnInit {
 
   loading = {
     candidate_detail: false,
+    form_detail: false,
     profile: false,
   };
+
+  openModal = false;
+
+  formSettingParents = [];
+  formSettingStudent = [];
+  formSettingSibling = [];
 
   constructor(
     private ref: ChangeDetectorRef,
@@ -69,18 +76,57 @@ export class CandidateAddExternalRegisterPpdbComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.initPrimaryContactForm();
+    this.initRegistrationForm();
+
     this.localStorageService.getItem(this.localStorageName).subscribe((item) => {
       this.candidateId = item;
       this.candidateMe();
       this.me();
     });
-    this.initPrimaryContactForm();
-    this.initRegistrationForm();
+
+
     this.router.events.subscribe((res) => {
       if (res instanceof NavigationEnd && res.url !== '/pages/admission/candidate/add-external') {
         Swal.close();
       }
     });
+  }
+
+
+  getFormData(): void {
+    if (this.candidateProfile.candidate.custom_form_id) {
+      this.loading.form_detail = true;
+      this.admissionService
+        .customFormDetail(
+          this.candidateProfile.candidate.custom_form_id,
+        ).subscribe(
+        (res) => {
+          if (res.status) {
+            // this.customFormName = res.data.form_name;
+            this.formSettingParents = [res.data.form_setting[0], res.data.form_setting[1], res.data.form_setting[2]];
+            this.formSettingStudent = res.data.form_setting[3];
+            this.formSettingSibling = res.data.form_setting[4];
+            if (this.openModal) {
+              this.initModal();
+            }
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.form_detail = false;
+          this.ref.detectChanges();
+        },
+        (err) => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.form_detail = false;
+          this.ref.detectChanges();
+        },
+      );
+    } else {
+      if (this.openModal) {
+        this.initModal();
+      }
+    }
   }
 
   initPrimaryContactForm(): void {
@@ -220,7 +266,7 @@ export class CandidateAddExternalRegisterPpdbComponent implements OnInit {
 
             // kalau belum ada data ortu, tampilin pop up primary contact
             if (this.candidateProfile.parents.father === null && this.candidateProfile.parents.mother === null) {
-              this.initModal();
+              this.openModal = true;
             } else if (this.candidateProfile.parents.father === null) {
               // kalau data ayah null, tampilin data ibu duluan
               // asumsinya data ibu ngga null
@@ -268,6 +314,7 @@ export class CandidateAddExternalRegisterPpdbComponent implements OnInit {
                 this.primaryContactForm.controls['primary_contact'].setValue('Mother');
               }
             }
+            this.getFormData();
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
@@ -289,7 +336,7 @@ export class CandidateAddExternalRegisterPpdbComponent implements OnInit {
 
             // kalau belum ada data ortu, tampilin pop up primary contact
             if (this.candidateProfile.parents.father === null && this.candidateProfile.parents.mother === null) {
-              this.initModal();
+              this.openModal = true;
             } else if (this.candidateProfile.parents.father === null) {
               // kalau data ayah null, tampilin data ibu duluan
               // asumsinya data ibu ngga null
@@ -337,6 +384,7 @@ export class CandidateAddExternalRegisterPpdbComponent implements OnInit {
                 this.primaryContactForm.controls['primary_contact'].setValue('Mother');
               }
             }
+            this.getFormData();
           } else {
             this.toastr.danger(res.message, code.error.error);
           }

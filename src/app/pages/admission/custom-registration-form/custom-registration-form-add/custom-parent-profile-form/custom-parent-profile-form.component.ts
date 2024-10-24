@@ -1,0 +1,206 @@
+import {
+  Component,
+  EventEmitter,
+  OnInit,
+  ChangeDetectionStrategy,
+  Output,
+  ViewChild,
+  ChangeDetectorRef, Input,
+} from '@angular/core';
+import {NbStepperComponent, NbToastrService} from '@nebular/theme';
+import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
+import {ActivatedRoute, NavigationEnd, Router} from '@angular/router';
+import Swal from 'sweetalert2';
+import {TranslateService} from '@ngx-translate/core';
+import {filter} from 'rxjs/operators';
+
+
+@Component({
+  selector: 'skr-custom-parent-profile-form',
+  templateUrl: './custom-parent-profile-form.component.html',
+  styleUrls: ['./custom-parent-profile-form.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class CustomParentProfileFormComponent implements OnInit {
+
+  @ViewChild('parentProfileStepper') stepper: NbStepperComponent;
+
+  @Input()
+  primaryContact: any =  null;
+
+  @Input()
+  formSetting: any =  [];
+
+  @Output()
+  onNext = new EventEmitter();
+
+  @Output()
+  onTotalChildren = new EventEmitter();
+
+  @Output()
+  parentProfile = new EventEmitter();
+
+  error = null;
+  cache: Array<boolean>;
+
+  linearMode = true;
+
+  parentProfileForm: FormGroup;
+  totalChildrenForm: FormGroup;
+  isSaveParent: Boolean = false;
+
+  parentFormSetting = [
+    {},
+    {},
+    {},
+  ];
+
+  constructor(
+    private fb: FormBuilder,
+  ) { }
+
+  ngOnInit(): void {
+    this.initTotalChildrenForm();
+    this.initParentProfileForm();
+  }
+
+  initParentProfileForm(): void {
+    this.parentProfileForm = this.fb.group({
+      father: this.fb.group({
+        parent_name: new FormControl(null),
+        cellular_number: new FormControl(null),
+        address: new FormControl(null),
+        religion_id: new FormControl(null),
+        place_of_birth: new FormControl(null),
+        date_of_birth: new FormControl(null),
+        nationality_id: new FormControl(null),
+        identification_number: new FormControl(null),
+        passport_number: new FormControl(null),
+        passport_expiry_date: new FormControl(null),
+        kitas_number: new FormControl(null),
+        kitas_expiry_date: new FormControl(null),
+        education: new FormControl(null),
+        phone_number: new FormControl(null),
+        neighbourhood_number: new FormControl(null),
+        hamlet_number: new FormControl(null),
+        province_id: new FormControl(null),
+        regency_id: new FormControl(null),
+        subdistrict_id: new FormControl(null),
+        village_id: new FormControl(null),
+        urban_village: new FormControl(null),
+        sub_district: new FormControl(null),
+        postal_code: new FormControl(null),
+        employment_company: new FormControl(null),
+        job_title: new FormControl(null),
+        salary_range: new FormControl(null),
+        gender: new FormControl('M'),
+        parent_type: new FormControl('Father'),
+      }),
+      mother: this.fb.group({
+        parent_name: new FormControl(null),
+        cellular_number: new FormControl(null),
+        address: new FormControl(null),
+        religion_id: new FormControl(null),
+        place_of_birth: new FormControl(null),
+        date_of_birth: new FormControl(null),
+        nationality_id: new FormControl(null),
+        identification_number: new FormControl(null),
+        passport_number: new FormControl(null),
+        passport_expiry_date: new FormControl(null),
+        kitas_number: new FormControl(null),
+        kitas_expiry_date: new FormControl(null),
+        education: new FormControl(null),
+        phone_number: new FormControl(null),
+        neighbourhood_number: new FormControl(null),
+        hamlet_number: new FormControl(null),
+        province_id: new FormControl(null),
+        regency_id: new FormControl(null),
+        subdistrict_id: new FormControl(null),
+        village_id: new FormControl(null),
+        urban_village: new FormControl(null),
+        sub_district: new FormControl(null),
+        postal_code: new FormControl(null),
+        employment_company: new FormControl(null),
+        job_title: new FormControl(null),
+        salary_range: new FormControl(null),
+        gender: new FormControl('F'),
+        parent_type: new FormControl('Mother'),
+      }),
+      guardian: this.fb.group({
+        parent_name: new FormControl(null),
+        cellular_number: new FormControl(null),
+        address: new FormControl(null),
+        religion_id: new FormControl(null),
+        place_of_birth: new FormControl(null),
+        date_of_birth: new FormControl(null),
+        nationality_id: new FormControl(null),
+        identification_number: new FormControl(null),
+        passport_number: new FormControl(null),
+        passport_expiry_date: new FormControl(null),
+        kitas_number: new FormControl(null),
+        kitas_expiry_date: new FormControl(null),
+        education: new FormControl(null),
+        phone_number: new FormControl(null),
+        neighbourhood_number: new FormControl(null),
+        hamlet_number: new FormControl(null),
+        province_id: new FormControl(null),
+        regency_id: new FormControl(null),
+        subdistrict_id: new FormControl(null),
+        village_id: new FormControl(null),
+        urban_village: new FormControl(null),
+        sub_district: new FormControl(null),
+        postal_code: new FormControl(null),
+        employment_company: new FormControl(null),
+        job_title: new FormControl(null),
+        salary_range: new FormControl(null),
+        gender: new FormControl(null),
+        parent_type: new FormControl('Guardian'),
+      }),
+    });
+  }
+
+  initTotalChildrenForm(): void {
+    this.totalChildrenForm = new FormGroup({
+      total_children: new FormControl( null, {
+        validators: [
+          Validators.required,
+        ],
+      }),
+    });
+  }
+
+  private scrollToTop(): void {
+    const element = document.getElementById('parentFormContainer');
+    setTimeout(function () {
+      element.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    }, 10);
+  }
+
+  onClickNext(data, step: any = null) {
+    if (step === 'father') {
+      this.parentFormSetting[0] = data;
+    } else if (step === 'mother') {
+      this.parentFormSetting[1] = data;
+    } else if (step === 'guardian') {
+      this.parentFormSetting[2] = data;
+      this.onNext.emit(this.parentFormSetting);
+    }
+
+    this.scrollToTop();
+    this.stepper.next();
+  }
+
+  onClickPrev(step: any = null) {
+    if (step === 'father') {
+    } else if (step === 'mother') {
+    } else if (step === 'guardian') {
+    }
+
+    this.scrollToTop();
+    this.stepper.previous();
+  }
+
+}

@@ -30,6 +30,9 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit {
   @Input()
   candidateProfile: any = null;
 
+  @Input()
+  formSettings: any = null;
+
   @Output()
   onNext = new EventEmitter();
 
@@ -50,6 +53,31 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit {
     nationalities: null,
     religions: null,
   };
+
+
+  formSetting = [
+    {english: 'Guardian Name', indo: 'Nama Wali', toggle: true, required: true, force: true},
+    {english: 'Gender', indo: 'Jenis Kelamin', toggle: true, required: true, force: true},
+    {english: 'Cellular Number', indo: 'Nomor Handphone', toggle: true, required: true, force: true},
+    {english: 'Full Address', indo: 'Alamat Lengkap', toggle: true, required: true, force: true},
+    {english: 'Religion', indo: 'Agama', toggle: true, required: false},
+    {english: 'Place of Birth', indo: 'Tempat Lahir', toggle: true, required: false},
+    {english: 'Date of Birth', indo: 'Tanggal Lahir', toggle: true, required: false},
+    {english: 'Nationality', indo: 'Kebanggasan', toggle: true, required: false},
+    {english: 'Nationality ID', indo: 'Nomor Induk Kependudukan', toggle: true, required: false},
+    {english: 'Passport Number', indo: 'Nomor Passport', toggle: true, required: false},
+    {english: 'Passport Expiry Date', indo: 'Tanggal Kedaluwarsa Passport', toggle: true, required: false},
+    {english: 'Education', indo: 'Pendidikan', toggle: true, required: false},
+    {english: 'Home Phone Number', indo: 'Nomor Telepon Rumah', toggle: true, required: false},
+    {english: 'Province', indo: 'Provinsi', toggle: true, required: false},
+    {english: 'Regency', indo: 'Kabupaten/Kota', toggle: true, required: false},
+    {english: 'Sub District', indo: 'Kecamatan', toggle: true, required: false},
+    {english: 'Village', indo: 'Kelurahan', toggle: true, required: false},
+    {english: 'Postcode', indo: 'Kode Pos', toggle: true, required: false},
+    {english: 'Company', indo: 'Perusahaan', toggle: true, required: false},
+    {english: 'Job Title', indo: 'Pekerjaan', toggle: true, required: false},
+    {english: 'Salary Range', indo: 'Kisaran Upah', toggle: true, required: false},
+  ];
 
   educations = [
     { education: 'None' },
@@ -82,6 +110,15 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit {
 
   ngOnInit(): void {
     this.initForm();
+
+    if (this.formSettings) {
+      for (const [key, value] of this.formSettings.entries()) {
+        // @ts-ignore
+        this.formSetting[key].toggle = value.toggle;
+        // @ts-ignore
+        this.formSetting[key].required = value.required;
+      }
+    }
 
     if (this.candidateProfile.parents.guardian !== null) {
       this.patchGuardianDataValue();
@@ -211,5 +248,13 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit {
 
   onClickPrev(): void {
     this.onPrev.emit(null);
+  }
+
+  checkForm(type) {
+    if (type === 'address') {
+      return this.formSetting.slice(13, 17).some((form) => form.toggle);
+    } else if (type === 'employment') {
+      return this.formSetting.slice(18, 20).some((form) => form.toggle);
+    }
   }
 }

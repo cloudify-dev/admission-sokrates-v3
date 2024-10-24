@@ -679,4 +679,24 @@ export class AdmissionService {
   checkSteps(candidateId: number, step: string): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `/v1/candidates/${candidateId}/check-steps/${step}`);
   }
+
+  customFormCreate(data: any): Observable<ApiModel<any>> {
+    return this.apiService.put(this.service, '/v1/custom-form', data);
+  }
+
+  customFormUpdate(formId, data: any): Observable<ApiModel<any>> {
+    return this.apiService.patch(this.service, `/v1/custom-form/${formId}`, data);
+  }
+
+  customFormDetail(formId): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, `/v1/custom-form/${formId}`);
+  }
+
+  customFormList(params: any, real: boolean = false): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, '/v1/custom-form', params, true, real);
+  }
+
+  customFormDelete(formId): Observable<ApiModel<any>> {
+    return this.apiService.delete(this.service, `/v1/custom-form/${formId}`);
+  }
 }
