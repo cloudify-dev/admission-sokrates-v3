@@ -78,6 +78,8 @@ import { CustomRegistrationFormComponent } from './custom-registration-form/cust
 import { CustomRegistrationFormListComponent } from './custom-registration-form/custom-registration-form-list/custom-registration-form-list.component';
 import { CustomRegistrationFormAddComponent } from './custom-registration-form/custom-registration-form-add/custom-registration-form-add.component';
 import {CustomRegistrationFormEditComponent} from './custom-registration-form/custom-registration-form-edit/custom-registration-form-edit.component';
+import { FinalPaymentReportComponent } from './final-payment-report/final-payment-report.component';
+import { FinalPaymentListComponent } from './final-payment-report/final-payment-report-list/final-payment-report-list.component';
 
 // ICON LIHAT EVA ICONS
 const routes: Routes = [
@@ -578,6 +580,28 @@ const routes: Routes = [
         data: {
           breadcrumb: {
             label: 'menu.admission.candidate_report',
+            info: 'file-text-outline',
+          },
+        },
+      },
+    ],
+  },
+  {
+    path: 'final-payment-report',
+    component: FinalPaymentReportComponent,
+    data: {
+      breadcrumb: {
+        label: 'Final Payment Report',
+        info: 'file-text-outline',
+      },
+    },
+    children: [
+      {
+        path: '',
+        component: FinalPaymentListComponent,
+        data: {
+          breadcrumb: {
+            label: 'Final Payment Report',
             info: 'file-text-outline',
           },
         },

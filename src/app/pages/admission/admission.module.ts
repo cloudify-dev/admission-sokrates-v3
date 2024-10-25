@@ -199,6 +199,9 @@ import { CustomStudentProfileFormComponent } from './custom-registration-form/cu
 import { CustomSiblingProfileFormComponent } from './custom-registration-form/custom-registration-form-add/custom-sibling-profile-form/custom-sibling-profile-form.component';
 import {CustomRegistrationFormEditComponent} from './custom-registration-form/custom-registration-form-edit/custom-registration-form-edit.component';
 import {SelectCustomFormModule} from '../../@core/components/select-custom-form/select-custom-form.module';
+import { FinalPaymentListComponent } from './final-payment-report/final-payment-report-list/final-payment-report-list.component';
+import { FinalPaymentReportComponent } from './final-payment-report/final-payment-report.component';
+import { AdmissionFinalPaymentExportExcelModule } from '../../@core/components/admission-final-payment-export-excel/admission-final-payment-export-excel.module';
 
 LOAD_WASM().subscribe();
 
@@ -281,6 +284,8 @@ LOAD_WASM().subscribe();
     ReRegisterCandidateListAddComponent,
     AllReRegisterCandidateListComponent,
     ReRegisterCandidateListListComponent,
+    FinalPaymentReportComponent,
+    FinalPaymentListComponent,
   ],
   providers: [
     FileService,
@@ -339,6 +344,7 @@ LOAD_WASM().subscribe();
     NgxDropzoneModule,
     ProgressBarModule,
     AdmissionCandidateExportExcelModule,
+    AdmissionFinalPaymentExportExcelModule,
     NbToggleModule,
     AdmissionCandidateGenerateNisModule,
     QrCodeModule,

@@ -674,6 +674,7 @@
       "test_schedule": "Test Schedule",
       "test_score": "Test Score",
       "waiting_list": "Waiting List",
+      "final_payment_report": "Final Payment Report",
       "re_register_candidate": "Re-Register Candidate",
       "add_re_register_candidate": "Add Re-Register Candidate"
     },

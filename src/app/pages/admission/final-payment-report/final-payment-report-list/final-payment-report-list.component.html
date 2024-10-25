@@ -1,0 +1,249 @@
+<nb-card *ngIf="auth.userPermission[permissions.view]">
+  <nb-card-body>
+    <div class="col-md-12">
+      <div class="row justify-content-between">
+        <div class="col-md-5 mt-2" style="font-size: 20px;">
+          Total Payment : {{formatRupiah(this.payment_total)}}
+          </div>
+        <div class="col-md-3">
+          <nb-form-field class="align-self-lg-end">
+            <input
+              [formControl]="search"
+              fullWidth
+              nbInput
+              placeholder="{{'other.menu_admission.batch.list.search' | translate}}"
+              type="text">
+            <button ghost nbButton nbSuffix>
+              <nb-icon [attr.aria-label]="'search data  '"
+                       [icon]="'search-outline'"
+                       pack="eva">
+              </nb-icon>
+            </button>
+          </nb-form-field>
+        </div>
+      </div>
+      <div class="row mt-3">
+        <div class="col-md-3">
+          <skr-select-academic-year
+            (academicYearChanged)="onChangeAcademicYear($event)">
+
+          </skr-select-academic-year>
+        </div>
+        <div class="col-md-3 mt-3 mt-md-0">
+          <skr-select-school-level-and-location-filtered
+            (schoolLevelAndLocationChanged)="onChangeSchoolLevelRelation($event)"
+            [academicYear]="form.controls['academic_year'].value"
+            [isDisabled]="!form.controls['academic_year'].value">
+
+          </skr-select-school-level-and-location-filtered>
+        </div>
+        <div class="col-md-3 mt-3 mt-md-0">
+          <input (keydown)="false"
+                 [nbDatepicker]="startDatePicker"
+                 [formControlName]="start_date"
+                 fullWidth
+                 nbInput
+                 placeholder="Start Date"
+                 type="text">
+          <nb-datepicker
+            #startDatePicker
+            format="yyyy-MM-dd"
+            (dateChange)="onChangeStartDate($event)">
+          </nb-datepicker>
+        </div>
+        
+        <div class="col-md-3 mt-3 mt-md-0">
+          <input (keydown)="false"
+                 [nbDatepicker]="endDatePicker"
+                 [formControlName]="end_date"
+                 (click)="onChangeEndDate($event)"
+                 fullWidth
+                 nbInput
+                 placeholder="End Date"
+                 type="text">
+          <nb-datepicker
+            #endDatePicker
+            format="yyyy-MM-dd"
+            (dateChange)="onChangeEndDate($event)">
+          </nb-datepicker>
+        </div>
+        <div class="col-md-3 mt-3 mt-md-3">
+          <ng-select (change)="onChangeSelected($event)"
+                     [(ngModel)]="item"
+                     [items]="items"
+                     [placeholder]="'Select Payment Status'"
+                     bindLabel="label"
+                     bindValue="value">
+          </ng-select>
+        </div>
+
+        <div class="col-md-3 mt-3 mt-md-3">
+          <button nbButton
+          (click)="openModal()"
+          status="success">{{ 'main.export_excel' | translate }}</button>
+        </div>
+
+      </div>
+    </div>
+    <br>
+    <ng-container *ngIf="!datatableHide">
+      <ngx-datatable
+      #tableAdmissionPaymentReportList
+      (page)="setPage($event)"
+      (sort)="setPageSort($event)"
+      [count]="pageParam.total_elements"
+      [externalPaging]="true"
+      [externalSorting]="true"
+      [footerHeight]="40"
+      [headerHeight]="40"
+      [loadingIndicator]="loading.table > 0"
+      [offset]="pageParam.page_number"
+      [rowHeight]="40"
+      [rows]="rows"
+      [columns]="columns"
+      [scrollbarV]="true"
+      [scrollbarH]="true"
+      [sortType]="'multi'"
+      [sorts]="pageParam.sorts"
+      [rowClass]="getRowClass"
+      class="material expandable"
+      columnMode="force">
+
+      <ngx-datatable-column
+      [flexGrow]="1"
+      canAutoResize="true"
+      name="School Location"
+      prop="school_location_name"
+      sortable="true"
+      width="250">
+      <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+        {{ value }}
+      </ng-template>
+    </ngx-datatable-column>
+  
+      <ngx-datatable-column
+        [flexGrow]="1"
+        canAutoResize="true"
+        name="Batch Name"
+        prop="batch_name"
+        sortable="true"
+        width="250">
+        <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+          {{ value }}
+        </ng-template>
+      </ngx-datatable-column>
+  
+      <ngx-datatable-column
+        [flexGrow]="1"
+        canAutoResize="true"
+        name="Candidate Name"
+        prop="candidate_name"
+        sortable="true"
+        width="250">
+        <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+          {{ value }}
+        </ng-template>
+      </ngx-datatable-column>
+  
+      <ngx-datatable-column
+        [flexGrow]="1"
+        canAutoResize="true"
+        name="Fee Name"
+        prop="fee_name"
+        sortable="true"
+        width="250">
+        <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+          {{ value ? formatString(value) : '-' }}
+        </ng-template>
+      </ngx-datatable-column>
+  
+      <ngx-datatable-column
+        [flexGrow]="1"
+        canAutoResize="true"
+        name="Fee Amount"
+        prop="fee_amount"
+        sortable="true"
+        width="250">
+        <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+          {{ value ? formatRupiah(value) : '-' }}
+        </ng-template>
+      </ngx-datatable-column>
+  
+      <ngx-datatable-column
+        [flexGrow]="1"
+        canAutoResize="true"
+        name="Payment Amount"
+        prop="payment_amount"
+        sortable="true"
+        width="250">
+        <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+          {{ value ? formatRupiah(value) : '-' }}
+        </ng-template>
+      </ngx-datatable-column>
+  
+      <ngx-datatable-column
+        [flexGrow]="1"
+        canAutoResize="true"
+        name="Outstanding Amount"
+        prop="outstanding_amount"
+        sortable="true"
+        width="250">
+        <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+          {{ value ? formatRupiah(value) : '-' }}
+        </ng-template>
+      </ngx-datatable-column>
+  
+      <ngx-datatable-column
+        [flexGrow]="1"
+        canAutoResize="true"
+        name="Payment Status"
+        prop="payment_status"
+        sortable="true"
+        width="250">
+        <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+          {{ value ? formatString(value) : '-' }}
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column
+      [flexGrow]="1"
+      canAutoResize="true"
+      name="Payment Deadline"
+      prop="fee_deadline"
+      sortable="true"
+      width="250">
+      <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+        {{ value ? (value | date:'MM/dd/yyyy') : '-' }}
+      </ng-template>
+    </ngx-datatable-column>
+
+      <ngx-datatable-column
+        [flexGrow]="1"
+        canAutoResize="true"
+        name="Payment Date"
+        prop="payment_date"
+        sortable="true"
+        width="250">
+        <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+          {{ value ? (value | date:'MM/dd/yyyy') : '-' }}
+        </ng-template>
+      </ngx-datatable-column>
+
+  
+    </ngx-datatable>
+    </ng-container>
+  </nb-card-body>
+</nb-card>
+
+
+<skr-admission-final-payment-export-excel
+  (close)="closeModal($event)"
+  [academicYear]="form.get('academic_year').value"
+  [open]="open"
+  [schoolLevelId]="form.get('school_level_id').value"
+  [schoolLocationId]="form.get('school_location_id').value"
+  [startDate]="form.get('start_date').value"
+  [endDate]="form.get('end_date').value"
+  [paymentStatus]="form.get('payment_status').value"
+  [totalPayment] = "formatRupiah(this.payment_total)">
+</skr-admission-final-payment-export-excel>
