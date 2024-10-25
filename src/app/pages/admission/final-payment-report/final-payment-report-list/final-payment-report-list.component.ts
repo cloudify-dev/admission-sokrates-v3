@@ -192,6 +192,7 @@ export class FinalPaymentListComponent implements OnInit {
       pageInfo = this.pageParam.resetPage(this.table?.pageSize);
       this.rows = [];
       this.cache = [];
+      this.payment_total = 0;
     }
 
     // current page number is determined by last call to setPage
