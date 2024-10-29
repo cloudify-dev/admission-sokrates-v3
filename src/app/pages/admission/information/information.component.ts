@@ -147,6 +147,10 @@ export class InformationComponent implements OnInit {
   isFinalPaymentAvailable = true;
   isTestResultAvailable = false;
 
+  activeTabIndex: number = 0;
+  currentStepParams: string = '';
+  currentStepFlag: boolean = false;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -162,7 +166,21 @@ export class InformationComponent implements OnInit {
     this.check();
     this.initContextMenu();
     this.getParams();
+
+    this.route.queryParams.subscribe(params => {
+      if (params.step_name) {
+        if (params.step_name === 'Final Payment') {
+          this.currentStepParams = 'Final Payment';
+        }
+        else if(params.step_name == 'Registration Payment') {
+          this.currentStepParams = 'Registration Payment';
+        }
+      }
+    });
   }
+
+
+  
 
   check(): void {
     this.authService.check().subscribe(
@@ -673,6 +691,8 @@ export class InformationComponent implements OnInit {
 
   isActiveTab(stepName: string): boolean {
     switch (stepName) {
+      case 'Profile':
+        return this.currentStep === 'Profile';
       case 'Registration':
         return this.candidate.status.current_status === 'registration_unfilled';
       case 'Registration Payment':
@@ -802,6 +822,21 @@ export class InformationComponent implements OnInit {
 
   onChangeChildrenTab(tab: any): void {
     this.currentStep = tab.tabTitle;
+    if (this.currentStepParams && !this.currentStepFlag) {
+      const tabToActivate = this.tabs.find(tab => tab.title === this.currentStep);
+      if (tabToActivate) {
+        this.doubleProfile.selectTab(tabToActivate);
+      }
+      this.currentStep = this.currentStepParams;
+      this.currentStepFlag = true;
+      if (this.currentStepParams === 'Final Payment') {
+        this.isFinalPaymentAvailable = true;
+        this.candidate.status.current_status = 'payment_final_waiting';
+      }
+      else if (this,this.currentStepParams === 'Registration Payment')  {
+        this.candidate.status.current_status = 'payment_registration_waiting';
+      }
+    }
   }
 
   async getBatchStatus(batchId: number): Promise<void> {

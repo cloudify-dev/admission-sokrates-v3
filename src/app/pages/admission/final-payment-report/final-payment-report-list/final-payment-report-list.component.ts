@@ -9,6 +9,7 @@ import { NbToastrService } from '@nebular/theme';
 import { AdmissionService } from '../../../../@core/api/admission.service';
 import { AuthService } from '../../../../@core/api/auth.service';
 import { PERMISSION_ADMISSION_CANDIDATE_REPORT_VIEW } from '../../../../@core/data/permissions';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'skr-final-payment-report-list',
@@ -82,6 +83,8 @@ export class FinalPaymentListComponent implements OnInit {
     private ref: ChangeDetectorRef,
     private admissionService: AdmissionService,
     public auth: AuthService,
+    private router: Router,
+    private route: ActivatedRoute
   ) {
   }
 
@@ -329,6 +332,21 @@ export class FinalPaymentListComponent implements OnInit {
     this.open = !item;
   }
 
+  onActivate(event: any): void {
+    let feeName = null;
+    if(event.row.fee_name == 'registration'){
+      feeName = 'Registration Payment';
+    }
+    else if(event.row.fee_name == 'final'){
+      feeName = 'Final Payment';
+    }
+    if (event.type === 'click' && event.row) {
+      this.router.navigate([`../candidate/information/${event.row.candidate_id}/profile`], { 
+        relativeTo: this.route,
+        queryParams: { step_name: feeName } 
+      });
+    }
+  }
 
 
 }
