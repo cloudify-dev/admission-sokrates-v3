@@ -40,6 +40,7 @@
                   [disabled]="tabs[0].disabled || isWaitingList"
                   [tabIcon]="tabs[0].icon"
                   [tabTitle]="tabs[0].title"
+                  [active]="isActiveTab('Profile')"
                   responsive
                 >
                   <skr-information-profile
@@ -167,10 +168,11 @@
               [disabled]="tabs[0].disabled || isWaitingList"
               [tabIcon]="tabs[0].icon"
               [tabTitle]="tabs[0].title"
+              [active]="false"
               responsive
             >
               <skr-information-profile
-                *ngIf="authService.userPermission[permissions.profile]"
+                *ngIf="authService.userPermission[permissions.profile] && currentStep === 'Profile'"
                 [candidate]="candidate"
                 [batchDetail]="batchDetail"
               >

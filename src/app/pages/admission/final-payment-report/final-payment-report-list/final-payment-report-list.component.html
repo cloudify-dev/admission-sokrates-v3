@@ -107,7 +107,8 @@
       [sorts]="pageParam.sorts"
       [rowClass]="getRowClass"
       class="material expandable"
-      columnMode="force">
+      columnMode="force"
+      (activate)="onActivate($event)">
 
       <ngx-datatable-column
       [flexGrow]="1"
