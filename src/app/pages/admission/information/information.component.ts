@@ -831,7 +831,7 @@ export class InformationComponent implements OnInit {
       if (this.currentStepParams === 'Final Payment') {
         this.isFinalPaymentAvailable = true;
         this.candidate.status.current_status = 'payment_final_waiting';
-      } else if (this,this.currentStepParams === 'Registration Payment')  {
+      } else if (this, this.currentStepParams === 'Registration Payment')  {
         this.candidate.status.current_status = 'payment_registration_waiting';
       }
     }
