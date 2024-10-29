@@ -826,36 +826,33 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
           this.ref.detectChanges();
         });
     } else {
-      if (+this.form.value.final_payment_amount > +this.totalRemaining) {
-        swal.fire('Warning!', 'Final payment amount exceeds the remaining payment!', 'warning');
-        this.isPayLoading = false;
-        this.ref.detectChanges();
-      } else {
-        // loop dan ambil data fee_name
-        const feeNames = [];
-        this.form.value.final_payment_item.forEach((finalPaymentItem: any) => {
-          feeNames.push(finalPaymentItem.fee_name);
-        });
+      // loop dan ambil data fee_name
+      const feeNames = [];
+      this.form.value.final_payment_item.forEach((finalPaymentItem: any) => {
+        feeNames.push(finalPaymentItem.fee_name);
+      });
 
-        const feeNamesConcat = feeNames.join(', ');
+      const feeNamesConcat = feeNames.join(', ');
 
-        // masuk ke api
-        this.authService.generateEncryptedToken({
-          code: this.paymentGatewayChosen.code,
-          amount: +this.form.value.final_payment_amount,
-          candidate_name: this.candidate.candidate.candidate_name,
-          candidate_id: this.candidateId,
-          payment_name: 'Admission - ' + this.candidate.candidate.candidate_name + ' - Final Payment untuk ' + feeNamesConcat,
-          final_payment_items: this.form.value.final_payment_item,
-        }).subscribe(res => {
-          if (res.status) {
-            const urlPayportal = this.configService.getConfig('payportal.url');
-            window.open(urlPayportal + '/?token=' + res.data.encrypted_token, '_blank');
-            this.isPayLoading = false;
-            this.ref.detectChanges();
-          }
-        });
-      }
+      // masuk ke api
+      this.authService.generateEncryptedToken({
+        code: this.paymentGatewayChosen.code,
+        amount: +this.form.value.final_payment_amount,
+        candidate_name: this.candidate.candidate.candidate_name,
+        candidate_id: this.candidateId,
+        user_uuid: this.candidate.candidate.user_uuid,
+        payment_name: 'Admission - ' + this.candidate.candidate.candidate_name + ' - Final Payment untuk ' + feeNamesConcat,
+        payment_source: 'Admission',
+        product: 'payportal',
+        final_payment_items: this.form.value.final_payment_item,
+      }).subscribe(res => {
+        if (res.status) {
+          const urlPayportal = this.configService.getConfig('payportal.url');
+          window.open(urlPayportal + '/?token=' + res.data.encrypted_token, '_blank');
+          this.isPayLoading = false;
+          this.ref.detectChanges();
+        }
+      });
     }
     // } else {
     //   this.isPayLoading = false;
@@ -925,7 +922,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
           swal.fire('Warning!', 'Please fill in more than Rp0 of final payment amount!', 'warning');
           return;
         } else if (+this.form.value.final_payment_amount > +totalRemaining) {
-          swal.fire('Warning!', 'Final payment amount exceeds the remaining payment!', 'warning');
+          swal.fire('Warning!', 'Final payment amount exceeds the remaining payment! test', 'warning');
           return;
         }
       }
@@ -934,7 +931,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
         swal.fire('Warning!', 'Please fill in more than Rp0 of final payment amount!', 'warning');
         return;
       } else if (+this.form.value.final_payment_amount > +totalRemaining) {
-        swal.fire('Warning!', 'Final payment amount exceeds the remaining payment!', 'warning');
+        swal.fire('Warning!', 'Final payment amount exceeds the remaining payment! test 2', 'warning');
         return;
       }
     } else {
@@ -948,7 +945,6 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     } else if (isPaymentGateway) {
       this.paymentGatewayFinalPaymentPay();
     }
-
   }
 
   onChangeFile(item: any): void {

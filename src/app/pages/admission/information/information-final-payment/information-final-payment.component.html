@@ -214,14 +214,17 @@
                           >{{ 'Preview' }}</a
                         >
                       </ng-container>
+
                       <ng-container *ngIf="finalPayment.final_payment_method === 'Cash'">
                         {{ finalPayment.final_holder_deposito_name }}
                       </ng-container>
+
                       <ng-container *ngIf="finalPayment.is_payment_gateway">
                         <span *ngIf="finalPayment.confirmed">
                           {{ finalPayment.payment_method }} - {{ finalPayment.payment_channel }} <br />at
                           {{ finalPayment.paid_at | date : 'dd-MM-yyyy HH:mm:ss' }}
                         </span>
+
                         <span *ngIf="!finalPayment.confirmed && !finalPayment.rejected">
                           {{ finalPayment.final_payment_method }}
                         </span>
@@ -239,11 +242,20 @@
                         class="text-success"
                         >{{ 'Paid' | translate }}</span
                       >
+
                       <span
                         *ngIf="finalPayment.rejected === true && finalPayment.confirmed === null"
                         class="text-danger"
-                        >{{ 'Rejected' | translate }}</span
                       >
+                        <span *ngIf="finalPayment.is_expired">
+                          {{ 'Expired' | translate }}
+                        </span>
+
+                        <span *ngIf="!finalPayment.is_expired">
+                          {{ 'Rejected' | translate }}
+                        </span>
+                      </span>
+
                       <span
                         *ngIf="finalPayment.confirmed === null && finalPayment.rejected === null"
                         class="text-warning"
@@ -270,13 +282,15 @@
                         "
                       >
                         <button
+                          nbButton
+                          status="primary"
                           *ngIf="
                             finalPayment.confirmed === null &&
                             finalPayment.rejected === null &&
                             finalPayment.is_payment_gateway
                           "
                           (click)="paymentGatewayPay(finalPayment.final_payment_slip_pathfile)"
-                          class="btn btn-primary button-sokrates payment-connect"
+                          class=""
                         >
                           <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
                         </button>
@@ -337,7 +351,7 @@
           <ng-container *ngFor="let integration of integrations">
             <div class="col-md-3 mb-4">
               <div class="card payment-card">
-                <div class="card-header">
+                <div class="card-header text-center">
                   <img
                     style="max-width: 100%; max-height: 100px; height: auto; width: auto"
                     [src]="integration.logo_url"
@@ -351,17 +365,21 @@
                 </div>
 
                 <div class="card-footer">
-                  <ng-container *ngIf="integration.status === true">
-                    <ng-container *ngIf="integration.connected">
-                      <button
-                        [nbSpinner]="isPayLoading"
-                        (click)="onClickPayPaymentGateway(integration)"
-                        class="btn btn-primary button-sokrates payment-connect"
-                      >
-                        {{ 'PAY' | translate }}
-                      </button>
+                  <div class="float-md-right">
+                    <ng-container *ngIf="integration.status === true">
+                      <ng-container *ngIf="integration.connected">
+                        <button
+                          nbButton
+                          status="primary"
+                          [nbSpinner]="isPayLoading"
+                          (click)="onClickPayPaymentGateway(integration)"
+                          class=""
+                        >
+                          {{ 'PAY' | translate }}
+                        </button>
+                      </ng-container>
                     </ng-container>
-                  </ng-container>
+                  </div>
                 </div>
               </div>
             </div>
@@ -749,12 +767,7 @@
         <div class="col-md-12">
           <button (click)="d('dismiss')" class="mr-2" nbButton status="danger">{{ 'main.close' | translate }}</button>
 
-          <button
-            type="submit"
-            [nbSpinner]="isPayLoading"
-            (click)="onSubmit(true)"
-            class="btn btn-primary button-sokrates payment-connect"
-          >
+          <button nbButton status="primary" type="submit" [nbSpinner]="isPayLoading" (click)="onSubmit(true)" class="">
             {{ 'PAY' | translate }}
           </button>
         </div>
