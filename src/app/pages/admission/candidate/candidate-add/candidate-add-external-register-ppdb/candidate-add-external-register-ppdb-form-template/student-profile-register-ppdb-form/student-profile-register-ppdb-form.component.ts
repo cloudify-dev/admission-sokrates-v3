@@ -427,26 +427,26 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
       .setValue(item ? +item.village_id : null);
   }
 
-  checkSameAddress(checked: boolean, index) {
+  checkSameAddress(checked: boolean, studentFormIndex) {
     this.sameAddress = checked;
     if (this.sameAddress) {
       this.village = this.parentData.village_id ? this.parentData.village_id : null;
       this.subdistrict = this.parentData.subdistrict_id ? this.parentData.subdistrict_id : null;
-      this.onGetStudent().at(index).get('neighbourhood_number').setValue(this.parentData.neighbourhood_number ? this.parentData.neighbourhood_number : null);
-      this.onGetStudent().at(index).get('village_id').setValue(this.village);
-      this.onGetStudent().at(index).get('subdistrict_id').setValue(this.subdistrict);
-      this.onGetStudent().at(index).get('address').setValue(this.parentData.address ? this.parentData.address : null);
-      this.onGetStudent().at(index).get('postal_code').setValue(this.parentData.postal_code ? this.parentData.postal_code : null);
+      this.onGetStudent().at(studentFormIndex).get('neighbourhood_number').setValue(this.parentData.neighbourhood_number ? this.parentData.neighbourhood_number : null);
+      this.onGetStudent().at(studentFormIndex).get('village_id').setValue(this.village);
+      this.onGetStudent().at(studentFormIndex).get('subdistrict_id').setValue(this.subdistrict);
+      this.onGetStudent().at(studentFormIndex).get('address').setValue(this.parentData.address ? this.parentData.address : null);
+      this.onGetStudent().at(studentFormIndex).get('postal_code').setValue(this.parentData.postal_code ? this.parentData.postal_code : null);
     } else {
-      this.onGetStudent().at(index).get('neighbourhood_number').setValue(null);
+      this.onGetStudent().at(studentFormIndex).get('neighbourhood_number').setValue(null);
       // this.onGetStudent().at(index).get('village_id').setValue(null);
       // this.onGetStudent().at(index).get('subdistrict_id').setValue(null);
-      this.onGetStudent().at(index).get('address').setValue(null);
-      this.onGetStudent().at(index).get('postal_code').setValue(null);
+      this.onGetStudent().at(studentFormIndex).get('address').setValue(null);
+      this.onGetStudent().at(studentFormIndex).get('postal_code').setValue(null);
     }
 
 
-    const formGroup = this.onGetStudent().at(index) as FormGroup;
+    const formGroup = this.onGetStudent().at(studentFormIndex) as FormGroup;
 
     for (const [key, value] of this.formSetting.entries()) {
       const controlKeys = Object.keys(formGroup.controls);
