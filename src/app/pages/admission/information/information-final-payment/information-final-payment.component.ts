@@ -523,7 +523,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
         countCheckedPayments++;
       } else if (+feeRelation.fee_amount === 0) { // kalau donasi, cek dulu apakah sudah ada payment slipnya dan statusnya sudah confirmed
         for (const confirmedFinalPayment of this.confirmedFinalPayments) {
-          if (confirmedFinalPayment.final_payment_items.length === 1) { // panjang final_payment_items untuk donasi sudah pasti 1
+          if (confirmedFinalPayment.final_payment_items && confirmedFinalPayment.final_payment_items.length === 1) { // panjang final_payment_items untuk donasi sudah pasti 1
             if (+confirmedFinalPayment.final_payment_items[0].school_fee_student_relation_id === +feeRelation.school_fee_student_relation_id) {
               if (confirmedFinalPayment.final_payment_slip) {
                 feeRelation.is_checked = true;
