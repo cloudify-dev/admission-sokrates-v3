@@ -171,8 +171,7 @@ export class InformationComponent implements OnInit {
       if (params.step_name) {
         if (params.step_name === 'Final Payment') {
           this.currentStepParams = 'Final Payment';
-        }
-        else if(params.step_name == 'Registration Payment') {
+        } else if (params.step_name === 'Registration Payment') {
           this.currentStepParams = 'Registration Payment';
         }
       }
@@ -180,7 +179,7 @@ export class InformationComponent implements OnInit {
   }
 
 
-  
+
 
   check(): void {
     this.authService.check().subscribe(
@@ -823,7 +822,7 @@ export class InformationComponent implements OnInit {
   onChangeChildrenTab(tab: any): void {
     this.currentStep = tab.tabTitle;
     if (this.currentStepParams && !this.currentStepFlag) {
-      const tabToActivate = this.tabs.find(tab => tab.title === this.currentStep);
+      const tabToActivate = this.tabs.find(tabItem => tabItem.title === this.currentStep);
       if (tabToActivate) {
         this.doubleProfile.selectTab(tabToActivate);
       }
@@ -832,8 +831,7 @@ export class InformationComponent implements OnInit {
       if (this.currentStepParams === 'Final Payment') {
         this.isFinalPaymentAvailable = true;
         this.candidate.status.current_status = 'payment_final_waiting';
-      }
-      else if (this,this.currentStepParams === 'Registration Payment')  {
+      } else if (this,this.currentStepParams === 'Registration Payment')  {
         this.candidate.status.current_status = 'payment_registration_waiting';
       }
     }

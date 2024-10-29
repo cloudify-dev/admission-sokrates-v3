@@ -84,7 +84,7 @@ export class FinalPaymentListComponent implements OnInit {
     private admissionService: AdmissionService,
     public auth: AuthService,
     private router: Router,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
   ) {
   }
 
@@ -334,16 +334,15 @@ export class FinalPaymentListComponent implements OnInit {
 
   onActivate(event: any): void {
     let feeName = null;
-    if(event.row.fee_name == 'registration'){
+    if  (event.row.fee_name === 'registration') {
       feeName = 'Registration Payment';
-    }
-    else if(event.row.fee_name == 'final'){
+    } else if (event.row.fee_name === 'final')  {
       feeName = 'Final Payment';
     }
     if (event.type === 'click' && event.row) {
-      this.router.navigate([`../candidate/information/${event.row.candidate_id}/profile`], { 
+      this.router.navigate([`../candidate/information/${event.row.candidate_id}/profile`], {
         relativeTo: this.route,
-        queryParams: { step_name: feeName } 
+        queryParams: { step_name: feeName },
       });
     }
   }
