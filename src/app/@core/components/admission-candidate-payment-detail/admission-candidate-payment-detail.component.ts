@@ -30,6 +30,7 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
   @Input() isFinalPayment = false;
   @Input() confirmation = false;
   @Input() registrationOnly = false;
+  @Input() currentStatus = null;
 
   @Output() close = new EventEmitter();
   @Output() confirmed = new EventEmitter();
@@ -188,7 +189,7 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
             .admissionService
             .confirmPayment(
               this.candidateId, {
-              is_final_payment: this.isFinalPayment,
+              is_final_payment: ( this.isFinalPayment || ( this.currentStatus === 'nis_waiting' && this.items.total_remaining > 0 ) ),
               final_payment_record: finalPaymentItem,
               confirmation: confirm,
             })
