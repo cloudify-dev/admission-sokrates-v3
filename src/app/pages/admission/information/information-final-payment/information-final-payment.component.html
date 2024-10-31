@@ -315,7 +315,8 @@
 
       <ng-container
         *ngIf="
-          isPaymentGateway && isPaymentGatewayLoaded && !isTotallyPaid && currentStatus === 'payment_final_waiting'
+          ( isPaymentGateway && isPaymentGatewayLoaded && !isTotallyPaid && currentStatus === 'payment_final_waiting' ) || 
+          (currentStatus === 'nis_waiting' && totalRemaining > 0)
         "
       >
         <div class="row">
