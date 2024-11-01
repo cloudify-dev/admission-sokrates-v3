@@ -541,6 +541,12 @@ export class AdmissionService {
     return this.apiService.get(this.service, '/v1/fee-relations', params, true, real);
   }
 
+  admissionFeeTransactionExportExcel(params, real: boolean = false): any {
+    return this.apiService.get(this.service, '/v1/fee-relations/excel', params, true, real, {
+      responseType: 'blob',
+    });
+  }
+
   // GET ACADEMIC YEAR KHUSUS ADMISSION
   getAdmissionAcademicYears(params: any = null, real: boolean = false): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, '/v1/academic/select-academic-year', params, true, real);

@@ -1,7 +1,7 @@
 <nb-card *ngIf="auth.userPermission[permissions.view]">
   <nb-card-body>
     <div class="col-md-12">
-      <div class="row justify-content-end">
+      <div class="row justify-content-start">
         <div class="col-md-3">
           <skr-select-academic-year (academicYearChanged)="onChangeAcademicYear($event)"> </skr-select-academic-year>
         </div>
@@ -42,6 +42,23 @@
             </button>
           </nb-form-field>
         </div>
+
+        <div class="col-md-3 mt-3">
+          <ng-select (change)="onChangeSelected($event)"
+                     [(ngModel)]="item"
+                     [items]="items"
+                     [placeholder]="'Select Payment Status'"
+                     bindLabel="label"
+                     bindValue="value">
+          </ng-select>
+        </div>
+
+        <div class="col-md-3 mt-3">
+          <button nbButton
+          (click)="openModal()"
+          status="success">{{ 'main.export_excel' | translate }}</button>
+        </div>
+
       </div>
     </div>
 
@@ -414,3 +431,13 @@
     </div>
   </div>
 </ng-template>
+
+<skr-admission-fee-transaction-export-excel
+  (close)="closeModal($event)"
+  [academicYear]="form.get('academic_year').value"
+  [open]="open"
+  [schoolLevelId]="form.get('school_level_id').value"
+  [schoolLocationId]="form.get('school_location_id').value"
+  [batchId]="form.get('batch_id').value"
+  [paymentStatus]="form.get('payment_status').value">
+</skr-admission-fee-transaction-export-excel>

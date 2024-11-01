@@ -202,6 +202,7 @@ import {SelectCustomFormModule} from '../../@core/components/select-custom-form/
 import { FinalPaymentListComponent } from './final-payment-report/final-payment-report-list/final-payment-report-list.component';
 import { FinalPaymentReportComponent } from './final-payment-report/final-payment-report.component';
 import { AdmissionFinalPaymentExportExcelModule } from '../../@core/components/admission-final-payment-export-excel/admission-final-payment-export-excel.module';
+import { AdmissionFeeTransactionExportExcelModule } from '../../@core/components/admission-fee-transaction-export-excel/admission-fee-transaction-export-excel.module';
 
 LOAD_WASM().subscribe();
 
@@ -373,6 +374,7 @@ LOAD_WASM().subscribe();
     AdmissionCandidateDiscountApprovalModule,
     SelectBatchTargetModule,
     SelectCustomFormModule,
+    AdmissionFeeTransactionExportExcelModule,
   ],
 })
 export class AdmissionModule { }
