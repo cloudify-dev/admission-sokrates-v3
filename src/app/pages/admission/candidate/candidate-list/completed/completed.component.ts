@@ -104,6 +104,8 @@ export class CompletedComponent implements OnInit, OnChanges {
 
   datatableHide = false;
 
+  currentStatus = null;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -297,15 +299,19 @@ export class CompletedComponent implements OnInit, OnChanges {
     this.router.navigate([`./information/${row.candidate_id}/profile`], { relativeTo: this.route });
   }
 
-  openModal(tag: string, candidateId = null): void {
+  openModal(tag: string, candidateId = null, currentStatus = null): void {
+    this.currentStatus = null;
     if (tag === 'export_excel') {
       this.open.export_excel = !this.open.export_excel;
     } else if (tag === 'generate_nis') {
       this.open.generate_nis = !this.open.generate_nis;
     } else if (tag === 'payment_detail') {
+      this.currentStatus = currentStatus;
       this.candidateId = candidateId;
       this.open.payment_detail = !this.open.payment_detail;
     }
+
+    this.ref.detectChanges();
   }
 
   closeModal(tag: string, item) {

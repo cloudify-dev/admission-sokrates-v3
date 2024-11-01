@@ -340,7 +340,8 @@
                             Pay before:
 
                             <div style="font-weight: bold">
-                              {{ finalPayment.expiry_date | date : 'MMMM dd, yyyy' }} at {{ finalPayment.expiry_date | date : 'HH:mm:ss' }}
+                              {{ finalPayment.expiry_date | date : 'MMMM dd, yyyy' }} at
+                              {{ finalPayment.expiry_date | date : 'HH:mm:ss' }}
                             </div>
                           </div>
 
@@ -381,10 +382,11 @@
 
       <ng-container
         *ngIf="
-          isPaymentGateway &&
-          isPaymentGatewayLoaded &&
-          !isTotallyPaid &&
-          (currentStatus === 'payment_final_waiting' || currentStatus === 'payment_final_confirmation_waiting')
+          (isPaymentGateway &&
+            isPaymentGatewayLoaded &&
+            !isTotallyPaid &&
+            (currentStatus === 'payment_final_waiting' || currentStatus === 'payment_final_confirmation_waiting')) ||
+          (currentStatus === 'nis_waiting' && totalRemaining > 0)
         "
       >
         <div class="row">
