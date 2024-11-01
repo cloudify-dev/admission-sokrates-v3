@@ -120,7 +120,15 @@
                     </td>
                     <td>Rp{{ feeRelation.payment | number }}</td>
                     <td>Rp{{ feeRelation.remaining | number }}</td>
-                    <td>{{ feeRelation.due_date | date : 'dd LLLL yyyy' }}</td>
+                    <td>
+                      <span *ngIf="translate.currentLang === 'en'">
+                        {{ feeRelation.due_date | date : 'LLLL dd, yyyy' }}
+                      </span>
+
+                      <span *ngIf="translate.currentLang === 'id'">
+                        {{ feeRelation.due_date | date : 'dd LLLL yyyy' : DATE_PIPE_DEFAULT_OPTIONS : 'id_ID' }}
+                      </span>
+                    </td>
                     <td class="font-weight-bold">
                       <span
                         *ngIf="
@@ -221,8 +229,16 @@
 
                       <ng-container *ngIf="finalPayment.is_payment_gateway">
                         <span *ngIf="finalPayment.confirmed">
-                          {{ finalPayment.payment_method }} - {{ finalPayment.payment_channel }} <br />at
-                          {{ finalPayment.paid_at | date : 'dd-MM-yyyy HH:mm:ss' }}
+                          {{ finalPayment.payment_method }} - {{ finalPayment.payment_channel }} <br />
+
+                          <span *ngIf="translate.currentLang === 'en'">
+                            at {{ finalPayment.paid_at | date : 'LLLL dd, yyyy' }}
+                          </span>
+
+                          <span *ngIf="translate.currentLang === 'id'">
+                            pada
+                            {{ finalPayment.paid_at | date : 'dd LLLL yyyy' : DATE_PIPE_DEFAULT_OPTIONS : 'id_ID' }}
+                          </span>
                         </span>
 
                         <span *ngIf="!finalPayment.confirmed && !finalPayment.rejected">
@@ -232,7 +248,15 @@
                     </td>
                     <td style="vertical-align: middle">Rp{{ finalPayment.final_payment_amount | number }}</td>
                     <td style="vertical-align: middle">
-                      {{ finalPayment.final_payment_date | date : 'dd LLLL yyyy' }}
+                      <span *ngIf="translate.currentLang === 'en'">
+                        {{ finalPayment.final_payment_date | date : 'LLLL dd, yyyy' }}
+                      </span>
+
+                      <span *ngIf="translate.currentLang === 'id'">
+                        {{
+                          finalPayment.final_payment_date | date : 'dd LLLL yyyy' : DATE_PIPE_DEFAULT_OPTIONS : 'id_ID'
+                        }}
+                      </span>
                     </td>
                     <td style="vertical-align: middle">{{ finalPayment.final_payment_notes }}</td>
                     <td style="vertical-align: middle" class="font-weight-bold">
@@ -259,8 +283,15 @@
                       <span
                         *ngIf="finalPayment.confirmed === null && finalPayment.rejected === null"
                         class="text-warning"
-                        ><i>{{ 'Waiting for Verification' | translate }}</i></span
                       >
+                        <span *ngIf="finalPayment.is_payment_gateway">
+                          <i>{{ 'Waiting for Payment' | translate }}</i>
+                        </span>
+
+                        <span *ngIf="!finalPayment.is_payment_gateway">
+                          <i>{{ 'Waiting for Verification' | translate }}</i>
+                        </span>
+                      </span>
                     </td>
                     <td style="vertical-align: middle">
                       <div *ngIf="finalPayment.final_payment_items && finalPayment.final_payment_items.length > 0">
@@ -289,20 +320,41 @@
                             finalPayment.rejected === null &&
                             finalPayment.is_payment_gateway
                           "
-                          (click)="paymentGatewayPay(finalPayment.final_payment_slip_pathfile)"
-                          class=""
+                          (click)="paymentGatewayPay(finalPayment)"
+                          class="mb-2"
+                          [nbSpinner]="isPayLoading"
                         >
-                          <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
+                          {{ 'PAY' | translate }}
                         </button>
+
                         <br />
-                        <span
+
+                        <div
                           *ngIf="
                             finalPayment.confirmed === null &&
                             finalPayment.rejected === null &&
                             finalPayment.is_payment_gateway
                           "
-                          >Expiry time : {{ finalPayment.expiry_date | date : 'dd-MM-yyyy HH:mm:ss' }}</span
                         >
+                          <div *ngIf="translate.currentLang === 'en'">
+                            Pay before:
+
+                            <div style="font-weight: bold">
+                              {{ finalPayment.expiry_date | date : 'MMMM dd, yyyy' }} at {{ finalPayment.expiry_date | date : 'HH:mm:ss' }}
+                            </div>
+                          </div>
+
+                          <div *ngIf="translate.currentLang === 'id'">
+                            Bayar sebelum:
+
+                            <div style="font-weight: bold">
+                              {{
+                                finalPayment.expiry_date
+                                  | date : 'dd MMMM yyyy pukul HH:mm:ss' : DATE_PIPE_DEFAULT_OPTIONS : 'id_ID'
+                              }}
+                            </div>
+                          </div>
+                        </div>
                       </div>
 
                       <div

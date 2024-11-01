@@ -771,6 +771,8 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
 
   paymentGatewayFinalPaymentPay(): void {
     // if (result && result.value) {
+    this.isPayLoading = true;
+
     if (this.paymentGatewayChosen && this.paymentGatewayChosen.snap_payment) {
       this
         .admissionService
@@ -847,9 +849,22 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
         final_payment_items: this.form.value.final_payment_item,
       }).subscribe(res => {
         if (res.status) {
-          const urlPayportal = this.configService.getConfig('payportal.url');
-          window.open(urlPayportal + '/?token=' + res.data.encrypted_token, '_blank');
           this.isPayLoading = false;
+
+          swal.fire({
+            icon: 'info',
+            title: 'Attention!',
+            text: 'You will be redirected to payportal. Please continue your payment there.',
+            confirmButtonText: 'OK',
+            allowOutsideClick: false,
+          }).then((result) => {
+            if (result.isConfirmed) {
+              const urlPayportal = this.configService.getConfig('payportal.url');
+              window.open(urlPayportal + '/?token=' + res.data.encrypted_token, '_blank');
+              window.location.reload();
+            }
+          });
+
           this.ref.detectChanges();
         }
       });
@@ -1009,22 +1024,79 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     });
   }
 
-  async paymentGatewayPay(url: string): Promise<void> {
-    // window.open(url, '_blank');
-    await this.getCandidateProfile();
-    await this.getFinalPayment();
+  async paymentGatewayPay(finalPayment: any): Promise<void> {
+    this.isPayLoading = true;
 
-    this.finalPayments.forEach((payment) => {
-      if (payment.confirmed && payment.final_payment_slip_pathfile === url) {
-        swal.fire(
-          'Warning!',
-          'This payment already paid!',
-          'warning',
-        );
-      } else if (payment.confirmed === null && payment.rejected === null && payment.final_payment_slip_pathfile === url) {
-        window.open(url, '_blank');
+    if (finalPayment.final_payment_slip_pathfile) {
+      const url = finalPayment.final_payment_slip_pathfile;
+      // window.open(url, '_blank');
+      await this.getCandidateProfile();
+      await this.getFinalPayment();
+
+      for (const payment of this.finalPayments) {
+        if (payment.confirmed && payment.final_payment_slip_pathfile === url) {
+          swal.fire(
+            'Warning!',
+            'This payment already paid!',
+            'warning',
+          );
+
+          break;
+        } else if (payment.confirmed === null && payment.rejected === null && payment.final_payment_slip_pathfile === url) {
+          window.open(url, '_blank');
+          break;
+        }
       }
-    });
+    } else if (finalPayment.is_payment_gateway) {
+      if (finalPayment.final_payment_method === 'XENDIT') {
+        for (const payment of this.finalPayments) {
+          if (payment.confirmed) {
+            swal.fire(
+              'Warning!',
+              'This payment already paid!',
+              'warning',
+            );
+
+            break;
+          } else if (payment.confirmed === null && payment.rejected === null) {
+            // kalau ketemu, redirect ke payportal
+            this.authService.generateEncryptedToken({
+              finalPayment,
+            }).subscribe(res => {
+              if (res.status) {
+                swal.fire({
+                  icon: 'info',
+                  title: 'Attention!',
+                  text: 'You will be redirected to payportal. Please continue your payment there.',
+                  confirmButtonText: 'OK',
+                  showCancelButton: true,
+                  allowOutsideClick: false,
+                  reverseButtons: true,
+                }).then((result) => {
+                  this.isPayLoading = false;
+
+                  if (result.isConfirmed) {
+                    const urlPayportal = this.configService.getConfig('payportal.url');
+
+                    let paymentGatewayMethod = null;
+                    if (finalPayment.payment_gateway_method === 'VIRTUAL ACCOUNT') {
+                      paymentGatewayMethod = 'va';
+                    }
+
+                    window.open(urlPayportal + `/payment/${paymentGatewayMethod}/${+finalPayment.transactions_xendit_id}/?token=` + res.data.encrypted_token, '_blank');
+                    window.location.reload();
+                  }
+                });
+
+                this.ref.detectChanges();
+              }
+            });
+
+            break;
+          }
+        }
+      }
+    }
   }
 
   async getCandidateProfile(): Promise<void> {
