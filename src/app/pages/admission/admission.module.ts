@@ -372,7 +372,7 @@ LOAD_WASM().subscribe();
     }),
     SelectBatchTargetModule,
     SelectCustomFormModule,
-    AdmissionFeeTransactionExportExcelModule
+    AdmissionFeeTransactionExportExcelModule,
   ],
 })
 export class AdmissionModule {
