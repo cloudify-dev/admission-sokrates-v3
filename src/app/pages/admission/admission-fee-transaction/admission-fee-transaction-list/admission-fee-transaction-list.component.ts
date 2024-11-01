@@ -40,6 +40,12 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
     ],
   });
 
+  items = [
+    { label: 'Unpaid', value: 'unpaid' },
+    { label: 'Paid', value: 'paid' },
+  ];
+
+
   permissions = {
     view: PERMISSION_ADMISSION_FEE_TRANSACTION_VIEW,
     delete: PERMISSION_ADMISSION_FEE_TRANSACTION_DELETE,
@@ -69,6 +75,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
   formEdit: FormGroup;
   modalRef;
 
+  open = false;
   error = null;
   rows: Array<any> = [];
   cache = [];
@@ -136,6 +143,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
       total_fee: new FormControl(null, Validators.required),
       total_payment: new FormControl({ value: null, disabled: true }, Validators.required),
       remaining_payment: new FormControl({ value: null, disabled: true }, Validators.required),
+      payment_status: new FormControl(null),
     });
 
     this.formEdit = new FormGroup({
@@ -171,6 +179,12 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
     this.form.controls['batch_id'].setValue(item ? +item.batch_id : null);
     this.setPage(null, true);
   }
+
+  onChangeSelected(event: any): void {
+    this.form.controls['payment_status'].setValue(event ? event.value : null);
+    this.setPage(null, true);
+  }
+
 
   onClickEdit(rowId: number): void {
     this.row = this.rows[rowId];
@@ -335,6 +349,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
       school_level_id: this.form.value.school_level_id || null,
       school_location_id: this.form.value.school_location_id || null,
       batch_id: this.form.value.batch_id || null,
+      payment_status: this.form.value.payment_status || null,
     })
       .pipe(
         map(i => {
@@ -495,5 +510,14 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
       this.ref.detectChanges();
     });
   }
+
+  openModal(): void {
+    this.open = !this.open;
+  }
+
+  closeModal(item) {
+    this.open = !item;
+  }
+
 
 }

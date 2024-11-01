@@ -209,6 +209,7 @@ import { CustomStudentProfileFormComponent } from './custom-registration-form/cu
 import { CustomSiblingProfileFormComponent } from './custom-registration-form/custom-registration-form-add/custom-sibling-profile-form/custom-sibling-profile-form.component';
 import {CustomRegistrationFormEditComponent} from './custom-registration-form/custom-registration-form-edit/custom-registration-form-edit.component';
 import {SelectCustomFormModule} from '../../@core/components/select-custom-form/select-custom-form.module';
+import { AdmissionFeeTransactionExportExcelModule } from '../../@core/components/admission-fee-transaction-export-excel/admission-fee-transaction-export-excel.module';
 
 LOAD_WASM().subscribe();
 
@@ -371,6 +372,7 @@ LOAD_WASM().subscribe();
     }),
     SelectBatchTargetModule,
     SelectCustomFormModule,
+    AdmissionFeeTransactionExportExcelModule
   ],
 })
 export class AdmissionModule {
