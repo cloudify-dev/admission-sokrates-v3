@@ -262,7 +262,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
             }
           }
 
-          // harus panggil fungsi ini di sini supaya bisa cek apakah VA BCA aktif 
+          // harus panggil fungsi ini di sini supaya bisa cek apakah VA BCA aktif
           this.getCandidateFeeRelation();
         } else {
           this.errorGetData = true;
