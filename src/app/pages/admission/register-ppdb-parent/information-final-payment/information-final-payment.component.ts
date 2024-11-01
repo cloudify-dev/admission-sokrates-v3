@@ -19,6 +19,8 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { NgbModal, NgbModalOptions, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import swal from 'sweetalert2';
 import { TranslateService } from '@ngx-translate/core';
+import { AuthService } from '../../../../@core/api/auth.service';
+import { ConfigService } from '../../../../@core/utils/config.service';
 
 @Component({
   selector: 'skr-information-final-payment',
@@ -67,6 +69,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   modalRef;
 
   feeRelations = [];
+  feeRelationHistory = [];
   finalPayments = [];
   confirmedFinalPayments = [];
   waitingForVerificationFinalPayments = [];
@@ -93,6 +96,8 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   integrations: any[];
   isPayLoading: boolean = false;
   isTotallyPaid = false;
+  isVAActive = false;
+  bankCode = '';
 
   loaded = false;
 
@@ -118,6 +123,8 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     private ref: ChangeDetectorRef,
     private toastr: NbToastrService,
     private modal: NgbModal,
+    private authService: AuthService,
+    private configService: ConfigService,
     private translate: TranslateService,
   ) { }
 
@@ -201,7 +208,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       } else {
         this.currentStatus = this.candidate.status.current_status;
         if (this.currentStep === 'Final Payment') {
-          this.getCandidateFeeRelation();
+          // this.getCandidateFeeRelation(); // ini dipanggil setelah cek payment integration
           // this.getFinalPayment();
           await this.checkPaymentIntegration();
           if (this.loaded && this.agreementSteps && this.agreementSteps['Final Payment'] && this.agreementSteps['Final Payment'].length > 0) {
@@ -245,6 +252,18 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
               this.integrations = Object.values(this.data);
             }
           }
+
+          // cek apakah payment gateway VA BCA aktif atau tidak
+          for (const integration of this.integrations) {
+            if (integration.code === 'BCA' && integration.connected) {
+              this.isVAActive = true;
+              this.bankCode = integration.code;
+              break;
+            }
+          }
+
+          // harus panggil fungsi ini di sini supaya bisa cek apakah VA BCA aktif 
+          this.getCandidateFeeRelation();
         } else {
           this.errorGetData = true;
           this.toastr.danger(res.message, code.error.error);
@@ -365,14 +384,20 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       this.subscription.relation.unsubscribe();
     }
 
+    const query = {
+      is_va_active: this.isVAActive,
+      bank_code: this.bankCode,
+    };
+
     this.loading.relation = true;
     this.subscription.relation =
       this
         .admissionService
-        .candidateFeeRelation(this.candidateId)
+        .candidateFeeRelation(this.candidateId, null, query)
         .subscribe(async res => {
           if (res.status) {
             this.feeRelations = res.data?.fees || [];
+            this.feeRelationHistory = res.data?.school_fee_history_data || [];
             // this.isCompleted = res.data?.is_completed || false;
             this.totalRemaining = res.data?.total_remaining || 0;
 
@@ -420,7 +445,13 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     this.subscription.check_steps = this.admissionService.checkSteps(this.candidateId, 'final_payment').subscribe(
       async (res1) => {
         if (res1.status) {
-          this.subscription.detail = this.admissionService.candidateFinalPayment(this.candidateId).subscribe(
+          const body = {
+            is_va_active: this.isVAActive,
+            bank_code: this.bankCode,
+            school_fee_history_data: this.feeRelationHistory,
+          };
+
+          this.subscription.detail = this.admissionService.candidateFinalPayment(this.candidateId, body).subscribe(
             async (res) => {
               if (res.status) {
                 this.finalPayments = res.data.final_payments.length > 0 ? res.data.final_payments.sort() : [];
@@ -519,7 +550,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
         countCheckedPayments++;
       } else if (+feeRelation.fee_amount === 0) { // kalau donasi, cek dulu apakah sudah ada payment slipnya dan statusnya sudah confirmed
         for (const confirmedFinalPayment of this.confirmedFinalPayments) {
-          if (confirmedFinalPayment.final_payment_items.length === 1) { // panjang final_payment_items untuk donasi sudah pasti 1
+          if (confirmedFinalPayment.final_payment_items && confirmedFinalPayment.final_payment_items.length === 1) { // panjang final_payment_items untuk donasi sudah pasti 1
             if (+confirmedFinalPayment.final_payment_items[0].school_fee_student_relation_id === +feeRelation.school_fee_student_relation_id) {
               if (confirmedFinalPayment.final_payment_slip) {
                 feeRelation.is_checked = true;
@@ -701,12 +732,15 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   }
 
   async createPayment(): Promise<void> {
-    // get pre signed url dulu
-    const preSignedUrlPaymentSlip = await this.getPreSignedUrlPaymentSlip();
-    // const preSignedUrlPaymentSlip = await this.fileService.uploadFileS3(this.file, 'date/teacher-journal');
+    // validasi untuk yang payment methodnya bank transfer,
+    // harus get pre signed url dulu
+    if (this.form.value.final_payment_method === 'Bank Transfer') {
+      const preSignedUrlPaymentSlip = await this.getPreSignedUrlPaymentSlip();
+      // const preSignedUrlPaymentSlip = await this.fileService.uploadFileS3(this.file, 'date/teacher-journal');
 
-    if (preSignedUrlPaymentSlip !== true) {
-      return;
+      if (preSignedUrlPaymentSlip !== true) {
+        return;
+      }
     }
 
     // baru lanjut ke sini
@@ -759,60 +793,83 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       showCancelButton: true,
       allowOutsideClick: false,
     }).then(async (result) => {
-      if (result.value) {
-        this
-          .admissionService
-          .createFinalPaymentGateway(this.candidateId, {
-            code: integration.code,
-            amount: result.value,
-            candidate_name: this.candidate.candidate.candidate_name,
-            payment_name: 'Final Payment',
-          })
-          .subscribe(async res => {
-            if (res.status) {
-              // this.toastr.success('Waiting for Payment');
-              swal.fire({
-                icon: 'success',
-                title: 'Information',
-                text: 'Waiting for Payment',
-                confirmButtonText: 'OK',
-                allowOutsideClick: false,
-              }).then(async (result2) => {
-                if (result2.isConfirmed) {
-                  await this.getCandidateProfile();
-                  await this.getFinalPayment();
-                  window.open(res.data.pay_url, '_blank');
-                }
-              });
-              this.isPayLoading = false;
-              this.ref.detectChanges();
-            } else {
-              this.errorGetData = false;
-              this.isPayLoading = false;
-              this.ref.detectChanges();
-
-              if (res.message.includes('Can not pay more than billed amount')) {
+      if (result && result.value) {
+        if (integration && integration.snap_payment) {
+          this
+            .admissionService
+            .createFinalPaymentGateway(this.candidateId, {
+              code: integration.code,
+              amount: result.value,
+              candidate_name: this.candidate.candidate.candidate_name,
+              payment_name: 'Final Payment',
+            })
+            .subscribe(async res => {
+              if (res.status) {
+                // this.toastr.success('Waiting for Payment');
                 swal.fire({
-                  icon: 'info',
-                  title: 'Warning',
-                  text: res.message,
+                  icon: 'success',
+                  title: 'Information',
+                  text: 'Waiting for Payment',
                   confirmButtonText: 'OK',
                   allowOutsideClick: false,
                 }).then(async (result2) => {
                   if (result2.isConfirmed) {
+                    await this.getCandidateProfile();
                     await this.getFinalPayment();
+                    window.open(res.data.pay_url, '_blank');
                   }
                 });
+                this.isPayLoading = false;
+                this.ref.detectChanges();
               } else {
-                this.toastr.danger(res.message, code.error.error);
+                this.errorGetData = false;
+                this.isPayLoading = false;
+                this.ref.detectChanges();
+
+                if (res.message.includes('Can not pay more than billed amount')) {
+                  swal.fire({
+                    icon: 'info',
+                    title: 'Warning',
+                    text: res.message,
+                    confirmButtonText: 'OK',
+                    allowOutsideClick: false,
+                  }).then(async (result2) => {
+                    if (result2.isConfirmed) {
+                      await this.getFinalPayment();
+                    }
+                  });
+                } else {
+                  this.toastr.danger(res.message, code.error.error);
+                }
               }
-            }
-          }, err => {
-            this.errorGetData = false;
-            this.toastr.danger(this.error, code.error.error);
+            }, err => {
+              this.errorGetData = false;
+              this.toastr.danger(this.error, code.error.error);
+              this.isPayLoading = false;
+              this.ref.detectChanges();
+            });
+        } else {
+          if (+result.value > +this.totalRemaining) {
+            swal.fire('Warning!', 'Final payment amount exceeds the remaining payment!', 'warning');
             this.isPayLoading = false;
             this.ref.detectChanges();
-          });
+          } else {
+            this.authService.generateEncryptedToken({
+              code: integration.code,
+              amount: result.value,
+              candidate_name: this.candidate.candidate.candidate_name,
+              candidate_id: this.candidateId,
+              payment_name: 'Admission-Final Payment for ' + this.candidate.candidate.candidate_name,
+            }).subscribe(res => {
+              if (res.status) {
+                const urlPayportal = this.configService.getConfig('payportal.url');
+                window.open(urlPayportal + '/?token=' + res.data.encrypted_token, '_blank');
+                this.isPayLoading = false;
+                this.ref.detectChanges();
+              }
+            });
+          }
+        }
       } else {
         this.isPayLoading = false;
         this.ref.detectChanges();
