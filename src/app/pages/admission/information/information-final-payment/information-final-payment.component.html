@@ -89,7 +89,7 @@
                 <ng-container *ngIf="feeRelations">
                   <tr *ngFor="let feeRelation of feeRelations">
                     <td>{{ feeRelation.fee_name }}</td>
-                    <td *ngIf="isVAActive" style="font-weight: bold">{{ feeRelation.va_bca_number }}</td>
+                    <td *ngIf="isVAActive" style="font-weight: bold">{{ feeRelation.va_number }}</td>
                     <td *ngIf="isVAActive" style="font-weight: bold">{{ feeRelation.bank_code }}</td>
                     <td>
                       <span *ngIf="feeRelation.discounts.length === 0">Rp{{ feeRelation.fee_amount | number }}</span>
