@@ -731,7 +731,7 @@ export class BatchEditComponent implements OnInit {
     this.onChangeIncludeAllYearLevel(this.batchForm.get('include_all_year_levels').value);
   }
 
-  patchValue(data): void {
+  patchValue(data: any): void {
     this.batchForm.patchValue({
       academic_year: data ? data.academic_year : null,
 
@@ -783,6 +783,8 @@ export class BatchEditComponent implements OnInit {
             ? false
             : false,
       // accepted_quota: data ? data.max_accepted !== null || data.max_accepted > 0 ? true : false : false || data.max_accepted === 'Unlimited' ? false : true,
+
+      accumulation: data.accumulation ? data.accumulation : false,
     });
 
     if (data?.max_accepted === 'Unlimited') {
