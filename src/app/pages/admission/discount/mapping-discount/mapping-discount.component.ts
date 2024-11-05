@@ -111,8 +111,7 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private modal: NgbModal,
-  ) {
-  }
+  ) {}
 
   ngOnInit(): void {
     this.initParamForm();
@@ -127,14 +126,9 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
     if (this.searchSubscription) {
       this.searchSubscription.unsubscribe();
     }
-    this.searchSubscription =
-      this
-        .search
-        .valueChanges
-        .pipe(debounceTime(1000))
-        .subscribe(res => {
-          this.setPage(null, true);
-        });
+    this.searchSubscription = this.search.valueChanges.pipe(debounceTime(1000)).subscribe((res) => {
+      this.setPage(null, true);
+    });
   }
 
   initParamForm() {
@@ -186,18 +180,18 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
   }
 
   getCandidateList(): Observable<PagedData<AdmissionCandidateModel>> {
-    return this.admissionService.candidateList({
-      ...PageParam.encode(this.pageParam),
-      search: this.search.value,
-      academic_year: this.paramForm.value.academic_year,
-      school_location_id: this.paramForm.value.school_location_id,
-      school_level_id: this.paramForm.value.school_level_id,
-      batch_id: this.paramForm.value.batch_id,
-      step: 'Discount',
-    })
+    return this.admissionService
+      .candidateList({
+        ...PageParam.encode(this.pageParam),
+        search: this.search.value,
+        academic_year: this.paramForm.value.academic_year,
+        school_location_id: this.paramForm.value.school_location_id,
+        school_level_id: this.paramForm.value.school_level_id,
+        batch_id: this.paramForm.value.batch_id,
+        step: 'Discount',
+      })
       .pipe(
-        map(i => {
-
+        map((i) => {
           if (i.status) {
             return {
               data: i.data,
@@ -209,7 +203,6 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
               },
             };
           } else {
-
             this.error.list = i.message;
             this.toastr.danger(i.message, code.error.error);
           }
@@ -240,8 +233,8 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
 
     this.pageParam.fromPageInfo(pageInfo);
 
-    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
-    if (tempRows.some(value => !value) && this.loading.candidateList === 0) {
+    const tempRows = this.rows.slice(this.pageParam.offset, this.pageParam.size * (this.pageParam.page_number + 1));
+    if (tempRows.some((value) => !value) && this.loading.candidateList === 0) {
       this.cache[this.pageParam.page_number] = false;
     }
 
@@ -253,8 +246,8 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
 
     // counter of pages loading
     this.loading.candidateList++;
-    this.getCandidateList()
-      .subscribe(pagedData => {
+    this.getCandidateList().subscribe(
+      (pagedData) => {
         if (!pagedData) {
           this.loading.candidateList--;
           this.ref.detectChanges();
@@ -289,12 +282,14 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
         if (openDetail) {
           this.getCandidateFeeRelation(this.discountCandidate.row, true);
         }
-      }, error => {
+      },
+      (error) => {
         this.datatableHide = false;
         this.cache[this.pageParam.page_number] = false;
         this.loading.candidateList--;        // detect changes
         this.ref.detectChanges();
-      });
+      },
+    );
   }
 
   openModal(): void {
@@ -320,39 +315,42 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
     this.activeFeeIndex = feeIndex;
 
     this.candidateId = this.discountCandidate.row.candidate_id;
-    this.subscriber.discount_list = this.financeService.admissionDiscountSelectList(
-      {
+    this.subscriber.discount_list = this.financeService
+      .admissionDiscountSelectList({
         school_location_id: this.discountCandidate.row.enroll_school_location_id,
-      },
-    ).subscribe(response => {
-      if (response.status) {
-        this.discounts = response.data;
-        if (edit === true) {
-          feeSelectedDiscount.forEach((i) => {
-            const index = this.discounts.findIndex((j) => +i.discount_id === +j.discount_id);
-            this.discounts[index].checked = index !== -1;
-            if (this.discounts[index].checked === true) {
-              this.discounts[index].order = this.tempDiscountOrder.length;
-              this.tempDiscountOrder.push(this.discounts[index]);
+      })
+      .subscribe(
+        (response) => {
+          if (response.status) {
+            this.discounts = response.data;
+            if (edit === true) {
+              feeSelectedDiscount.forEach((i) => {
+                const index = this.discounts.findIndex((j) => +i.discount_id === +j.discount_id);
+                this.discounts[index].checked = index !== -1;
+                if (this.discounts[index].checked === true) {
+                  this.discounts[index].order = this.tempDiscountOrder.length;
+                  this.tempDiscountOrder.push(this.discounts[index]);
+                }
+              });
+              this.calculateDiscount();
             }
-          });
-          this.calculateDiscount();
-        }
 
-        this.modalRef = this.modal.open(this.modalTableAddDiscount, {
-          ariaLabelledBy: 'modal-basic-title',
-          size: 'lg',
-          centered: true,
-        });
-        this.ref.detectChanges();
-      }
-      this.loading.discountList[feeIndex] = false;
-      this.ref.detectChanges();
-    }, error => {
-      this.error.list = error.message;
-      this.toastr.danger(error.message, code.error.error);
-      this.ref.detectChanges();
-    });
+            this.modalRef = this.modal.open(this.modalTableAddDiscount, {
+              ariaLabelledBy: 'modal-basic-title',
+              size: 'lg',
+              centered: true,
+            });
+            this.ref.detectChanges();
+          }
+          this.loading.discountList[feeIndex] = false;
+          this.ref.detectChanges();
+        },
+        (error) => {
+          this.error.list = error.message;
+          this.toastr.danger(error.message, code.error.error);
+          this.ref.detectChanges();
+        },
+      );
   }
 
   onCheckDiscount(item, index: number): void {
@@ -376,7 +374,6 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
     this.calculateDiscount();
   }
 
-
   close(): void {
     this.modal.dismissAll();
   }
@@ -384,56 +381,66 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
   calculateDiscount() {
     this.activeFeeRelation.after_discount = this.activeFeeRelation.before_discount;
 
-    this.tempDiscountOrder.forEach(discount => {
+    this.tempDiscountOrder.forEach((discount) => {
       if (discount.discount_type === false) {
         this.activeFeeRelation.after_discount = this.activeFeeRelation.after_discount - discount.discount_value;
       } else {
-        this.activeFeeRelation.after_discount = this.activeFeeRelation.after_discount * (1 - discount.discount_value / 100);
+        this.activeFeeRelation.after_discount =
+          this.activeFeeRelation.after_discount * (1 - discount.discount_value / 100);
       }
     });
   }
 
   onAddDiscountToFee(feeIndex) {
-    this.translate.get([
-      'other.menu_admission.mapping_discount.discount',
-      'other.menu_admission.mapping_discount.confirm_save_discount_text',
-    ]).subscribe(translations => {
-      swal.fire({
-        icon: 'warning',
-        title: translations['other.menu_admission.mapping_discount.discount'],
-        text: translations['other.menu_admission.mapping_discount.confirm_save_discount_text'],
-        showCancelButton: true,
-        confirmButtonText: 'Yes',
-        allowOutsideClick: false,
-      }).then(async (result) => {
-        if (result.isConfirmed) {
-          this.modalRef.close('modalTableAddDiscount');
-          this.loading.save_discount[feeIndex] = true;
-          this.subscriber.discount_list = this.admissionService.candidateFeeDiscountCreate(
-            {
-              candidate_id: this.candidateId,
-              fee_relation_id: this.feeRelations[feeIndex].fee_relation_id,
-              discounts: this.tempDiscountOrder,
-            },
-          ).subscribe(response => {
-            if (response.status) {
-              this.tempDiscountOrder = [];
-              this.toastr.success(code.success.data_saved, code.success.success);
-              this.close();
-              this.rows[this.discountCandidate.index] = undefined;
-              this.setPage(null, false, true);
+    this.translate
+      .get([
+        'other.menu_admission.mapping_discount.discount',
+        'other.menu_admission.mapping_discount.confirm_save_discount_text',
+      ])
+      .subscribe((translations) => {
+        swal
+          .fire({
+            icon: 'warning',
+            title: translations['other.menu_admission.mapping_discount.discount'],
+            text: translations['other.menu_admission.mapping_discount.confirm_save_discount_text'],
+            showCancelButton: true,
+            confirmButtonText: 'Yes',
+            allowOutsideClick: false,
+          })
+          .then(async (result) => {
+            if (result.isConfirmed) {
+              this.modalRef.close('modalTableAddDiscount');
+              this.loading.save_discount[feeIndex] = true;
+              this.subscriber.discount_list = this.admissionService
+                .candidateFeeDiscountCreate({
+                  candidate_id: this.candidateId,
+                  fee_relation_id: this.feeRelations[feeIndex].fee_relation_id,
+                  discounts: this.tempDiscountOrder,
+                  school_location_id: this.feeRelations[feeIndex].school_location_id,
+                  payment_category_id: this.feeRelations[feeIndex].payment_category_id,
+                })
+                .subscribe(
+                  (response) => {
+                    if (response.status) {
+                      this.tempDiscountOrder = [];
+                      this.toastr.success(code.success.data_saved, code.success.success);
+                      this.close();
+                      this.rows[this.discountCandidate.index] = undefined;
+                      this.setPage(null, false, true);
+                    }
+                    this.loading.save_discount[feeIndex] = false;
+                    this.ref.detectChanges();
+                  },
+                  (error) => {
+                    this.loading.save_discount[feeIndex] = false;
+                    this.error.list = error.message;
+                    this.toastr.danger(error.message, code.error.error);
+                    this.ref.detectChanges();
+                  },
+                );
             }
-            this.loading.save_discount[feeIndex] = false;
-            this.ref.detectChanges();
-          }, error => {
-            this.loading.save_discount[feeIndex] = false;
-            this.error.list = error.message;
-            this.toastr.danger(error.message, code.error.error);
-            this.ref.detectChanges();
           });
-        }
       });
-    });
   }
 
   getCandidateFeeRelation(row, rowIndex, edit = false): void {
@@ -445,16 +452,15 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
     this.candidateId = row.candidate_id;
     this.discountCandidate = { row, index: rowIndex };
     this.loading.relation = true;
-    this.subscriber.relation =
-      this
-        .admissionService
-        .candidateFeeRelation(this.candidateId, { discount: true })
-        .subscribe(res => {
+    this.subscriber.relation = this.admissionService
+      .candidateFeeRelation(this.candidateId, { discount: true })
+      .subscribe(
+        (res) => {
           if (res.status) {
             this.feeRelations = res.data?.fees || [];
             this.isCompleted = res.data?.is_completed || false;
             this.totalRemaining = res.data?.total_remaining || 0;
-            this.feeRelations.forEach(item => {
+            this.feeRelations.forEach((item) => {
               item.payment = item.fee_amount - item.remaining;
             });
 
@@ -475,10 +481,12 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
           }
           this.loading.relation = false;
           this.ref.detectChanges();
-        }, err => {
+        },
+        (err) => {
           this.toastr.danger(code.error.internal_server_error, code.error.error);
           this.loading.relation = false;
           this.ref.detectChanges();
-        });
+        },
+      );
   }
 }

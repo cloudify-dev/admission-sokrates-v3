@@ -358,6 +358,7 @@ export class DiscountApprovalComponent implements OnInit, OnDestroy {
     this.admissionService.candidateFeeDiscountApproval(
       {
         candidate_ids: candidateId ? this.selectedCandidates : this.selectedCandidates.map(candidate => candidate.candidate_id),
+        school_location_id: this.paramForm.controls['school_location_id'].value,
         approval: approval,
       },
     ).subscribe(response => {
