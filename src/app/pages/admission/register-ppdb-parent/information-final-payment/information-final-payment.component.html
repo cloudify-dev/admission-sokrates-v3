@@ -75,8 +75,8 @@
               <thead class="text-center thead-dark">
                 <tr>
                   <th>Name Of Payment</th>
-                  <th *ngIf="isVAActive">Virtual Account Number</th>
-                  <th *ngIf="isVAActive">Bank Name</th>
+                  <th *ngIf="isVaActive">Virtual Account Number</th>
+                  <th *ngIf="isVaActive">Bank Name</th>
                   <th>Amount</th>
                   <th>Payment</th>
                   <th>Remaining</th>
@@ -89,8 +89,8 @@
                 <ng-container *ngIf="feeRelations">
                   <tr *ngFor="let feeRelation of feeRelations">
                     <td>{{ feeRelation.fee_name }}</td>
-                    <td *ngIf="isVAActive" style="font-weight: bold">{{ feeRelation.va_bca_number }}</td>
-                    <td *ngIf="isVAActive" style="font-weight: bold">{{ feeRelation.bank_code }}</td>
+                    <td *ngIf="isVaActive" style="font-weight: bold">{{ feeRelation.va_number }}</td>
+                    <td *ngIf="isVaActive" style="font-weight: bold">{{ feeRelation.bank_code }}</td>
                     <td>
                       <span *ngIf="feeRelation.discounts.length === 0">Rp{{ feeRelation.fee_amount | number }}</span>
                       <ng-container *ngIf="feeRelation.discounts.length > 0">
@@ -154,13 +154,13 @@
                 </ng-container>
 
                 <tr *ngIf="!feeRelations">
-                  <td class="font-weight-bold" [colSpan]="isVAActive ? 8 : 6">{{ 'No Data' | translate }}</td>
+                  <td class="font-weight-bold" [colSpan]="isVaActive ? 8 : 6">{{ 'No Data' | translate }}</td>
                 </tr>
               </tbody>
 
               <tfoot *ngIf="feeRelations" class="text-center">
                 <tr>
-                  <td [colSpan]="isVAActive ? 5 : 3" style="border-right: none !important">
+                  <td [colSpan]="isVaActive ? 5 : 3" style="border-right: none !important">
                     {{ 'Total Remaining' | translate }}
                   </td>
                   <!-- <td style="border-left: none !important; border-right: none !important">&nbsp;</td>

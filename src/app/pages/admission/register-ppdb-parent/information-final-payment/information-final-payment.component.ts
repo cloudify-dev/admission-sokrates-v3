@@ -96,7 +96,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   integrations: any[];
   isPayLoading: boolean = false;
   isTotallyPaid = false;
-  isVAActive = false;
+  isVaActive = false;
   bankCode = '';
 
   loaded = false;
@@ -256,7 +256,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
           // cek apakah payment gateway VA BCA aktif atau tidak
           for (const integration of this.integrations) {
             if (integration.code === 'BCA' && integration.connected) {
-              this.isVAActive = true;
+              this.isVaActive = true;
               this.bankCode = integration.code;
               break;
             }
@@ -385,7 +385,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     }
 
     const query = {
-      is_va_active: this.isVAActive,
+      is_va_active: this.isVaActive,
       bank_code: this.bankCode,
     };
 
@@ -446,7 +446,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       async (res1) => {
         if (res1.status) {
           const body = {
-            is_va_active: this.isVAActive,
+            is_va_active: this.isVaActive,
             bank_code: this.bankCode,
             school_fee_history_data: this.feeRelationHistory,
           };
