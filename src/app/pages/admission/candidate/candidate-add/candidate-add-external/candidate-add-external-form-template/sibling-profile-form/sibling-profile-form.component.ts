@@ -74,7 +74,7 @@ export class SiblingProfileFormComponent implements OnInit {
     private ref: ChangeDetectorRef,
     private localStorageService: LocalStorageService,
     public authService: AuthService,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.localStorageService.getItem(this.localStorageName).subscribe((item) => {
@@ -200,7 +200,7 @@ export class SiblingProfileFormComponent implements OnInit {
     this.onPrev.emit(null);
   }
 
-  onSubmit(): void {
+  async onSubmit(): Promise<void> {
     this.registrationForm.get('sibling_profile').setValue(this.siblingForm.value);
 
     if (this.subscription.submit) {
@@ -212,28 +212,32 @@ export class SiblingProfileFormComponent implements OnInit {
       permission_admission_admin_registration: this.authService.userPermission[PERMISSION_ADMISSION_ADMIN_REGISTRATION],
     };
 
-    this.subscription.submit = this.admissionService.candidateExternalCreate(data).subscribe(
+    this.subscription.submit = (await this.admissionService.candidateExternalCreateMonolith(data)).subscribe(
       (res) => {
-        if (res.status) {
-          this.toastr.success('Success Add New External Candidate', 'Success');
-          if (this.profile.roles.includes('SUPERADMIN') || this.profile.roles === 'SUPERADMIN' || this.authService.userPermission[PERMISSION_ADMISSION_ADMIN_REGISTRATION]) {
-            this.router.navigate([`../candidate/information/${res.data.candidates[0].candidate_id}/profile`], {
-              relativeTo: this.route,
-            });
-          } else {
-            this.router.navigate(['../information/profile'], { relativeTo: this.route });
-          }
-        } else {
-          // this.toastr.danger(res.message, code.error.error);
+        if (res.error === 0) {
+          const result = res.result;
 
-          swal.fire({
-            title: 'Error',
-            html: `<div>${res.message}</div>`,
-            icon: 'error',
-            confirmButtonColor: '#3085d6',
-            allowOutsideClick: false,
-            allowEscapeKey: false,
-          });
+          if (result.status === true) {
+            this.toastr.success('Success Add New External Candidate', 'Success');
+            if (this.profile.roles.includes('SUPERADMIN')) {
+              this.router.navigate([`../candidate/information/${result.data.candidates[0].candidate_id}/profile`], {
+                relativeTo: this.route,
+              });
+            } else {
+              this.router.navigate(['../information/profile'], { relativeTo: this.route });
+            }
+          } else {
+            // this.toastr.danger(result.message, code.error.error);
+
+            swal.fire({
+              title: 'Error',
+              html: `<div>${result.message}</div>`,
+              icon: 'error',
+              confirmButtonColor: '#3085d6',
+              allowOutsideClick: false,
+              allowEscapeKey: false,
+            });
+          }
         }
 
         this.loading.submit = false;
