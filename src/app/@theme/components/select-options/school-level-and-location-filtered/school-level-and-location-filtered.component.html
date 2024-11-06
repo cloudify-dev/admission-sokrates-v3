@@ -13,6 +13,7 @@
   placeholder="{{
     (all ? 'other.school_setting_academic.form.all' : 'other.school_setting_academic.form.select') | translate
   }} {{ placeholder | translate }}"
+  [readonly]="isReadOnly"
 >
   <ng-template let-item="item" ng-optgroup-tmp>
     {{ item.school_name || 'Unnamed group' }}

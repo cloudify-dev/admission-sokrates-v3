@@ -64,6 +64,8 @@ export class AuthService {
   }
 
   setToken(token: { token, expires_in }, real: boolean = false): Observable<string> {
+    // tslint:disable-next-line:no-console
+    // console.log('token', token);
     if (real) {
       return this.localStorageService.setItem(ConfigService.localStorage.token, token.token)
         .pipe(
@@ -407,6 +409,11 @@ export class AuthService {
     return this.http.get<any>(url);
   }
 
+  validateCaptcha(data: any): Observable<any> {
+    const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/validate-captcha`);
+    return this.http.post<any>(url, data);
+  }
+
   login(data: any): Observable<any> {
     const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/login-admission/customer/auth/login-direct`);
     return this.http.post<any>(url, data);
@@ -492,6 +499,8 @@ export class AuthService {
     return this.getToken()
       .pipe(
         switchMap(token => {
+          // tslint:disable-next-line:no-console
+          // console.log('token CHECK', token);
 
           if (!token) {
             return new BehaviorSubject<boolean>(false);
@@ -675,6 +684,10 @@ export class AuthService {
 
   userLanguageSetting(params: any): Observable<ApiModel<any>> {
     return this.apiService.post(this.service, `${this.urlAuthV1}/monolith/customer/user/settings`, params);
+  }
+
+  generateEncryptedToken(params: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `${this.urlAuthV1}/generate-encrypted-token`, params);
   }
 
   // authless

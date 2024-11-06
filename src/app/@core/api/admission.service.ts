@@ -237,6 +237,10 @@ export class AdmissionService {
     return this.apiService.put(this.service, `/v1/candidates/${candidateId}/paymentGateway/createFinalPayment`, data);
   }
 
+  getPreSignedUrlPaymentSlip(candidateId: number, data: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `/v1/candidates/${candidateId}/payments/slip`, data);
+  }
+
   candidateFiles(candidateId: number): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `/v1/candidates/${candidateId}/files`);
   }
@@ -681,5 +685,25 @@ export class AdmissionService {
 
   checkSteps(candidateId: number, step: string): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `/v1/candidates/${candidateId}/check-steps/${step}`);
+  }
+
+  customFormCreate(data: any): Observable<ApiModel<any>> {
+    return this.apiService.put(this.service, '/v1/custom-form', data);
+  }
+
+  customFormUpdate(formId, data: any): Observable<ApiModel<any>> {
+    return this.apiService.patch(this.service, `/v1/custom-form/${formId}`, data);
+  }
+
+  customFormDetail(formId): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, `/v1/custom-form/${formId}`);
+  }
+
+  customFormList(params: any, real: boolean = false): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, '/v1/custom-form', params, true, real);
+  }
+
+  customFormDelete(formId): Observable<ApiModel<any>> {
+    return this.apiService.delete(this.service, `/v1/custom-form/${formId}`);
   }
 }

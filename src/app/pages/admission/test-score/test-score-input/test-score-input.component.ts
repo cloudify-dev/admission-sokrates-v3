@@ -63,6 +63,7 @@ export class TestScoreInputComponent implements OnInit {
   acceptedCount = 0;
   yearLevelsOriginal = [];
   yearLevels = [[], []];
+  criteriaColumnIndexMapping = [];
 
   constructor(
     private ref: ChangeDetectorRef,
@@ -302,6 +303,9 @@ export class TestScoreInputComponent implements OnInit {
       return;
     }
 
+    this.criteriaColumnIndexMapping = [];
+    this.ref.detectChanges();
+
     if (this.subscription.participant) {
       this.subscription.participant.unsubscribe();
     }
@@ -312,6 +316,14 @@ export class TestScoreInputComponent implements OnInit {
           this.batchData = res.data?.batchData || [];
           this.rows = res.data?.rows || [];
           this.columns = res.data?.columns || [];
+
+          // mapping urutan columns
+          res.data?.columns.forEach((column, index) => {
+            this.criteriaColumnIndexMapping.push({
+              criteria_id: column.criteria_id,
+              index,
+            });
+          });
 
           if (this.batchData[0].max_accepted !== null && this.batchData[0].max_accepted > 0) {
             this.acceptedCount = this.batchData[0].accepted;

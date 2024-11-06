@@ -640,14 +640,28 @@
     <div class="modal-body">
       <div class="row" style="text-align: center">
         <div class="col">
-          <h1>{{ this.popUpMessage }}</h1>
+          <nb-icon icon="minus-circle-outline" pack="eva" status="danger" style="font-size: 5em"></nb-icon>
+        </div>
+      </div>
+
+      <br />
+
+      <div class="row" style="text-align: center">
+        <div class="col">
+          <h2>{{ this.popUpMessage }}</h2>
         </div>
       </div>
 
       <div class="row" style="text-align: center">
         <div class="col">
-          <h3>Please contact school administration.</h3>
+          <h5>Please contact school administration.</h5>
         </div>
+      </div>
+    </div>
+
+    <div class="modal-body">
+      <div style="text-align: center">
+        <button nbButton status="success" (click)="closePopUp()" type="button" size="large">OK</button>
       </div>
     </div>
   </div>

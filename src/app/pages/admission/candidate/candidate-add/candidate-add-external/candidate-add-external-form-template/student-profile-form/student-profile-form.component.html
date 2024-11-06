@@ -26,13 +26,12 @@
                 </label>
               </div>
 
-              <skr-select-school-level-relation-authless
-                (schoolLevelRelationChanged)="onChangeSchoolLevelAndLocation(studentIdx, $event)"
-                [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
+              <skr-select-school-level-and-location-filtered
+                (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation(studentIdx, $event)"
                 [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
                 [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value">
 
-              </skr-select-school-level-relation-authless>
+              </skr-select-school-level-and-location-filtered>
 
               <ng-container *ngIf="onGetStudent().at(studentIdx).get('enroll_school_level_id').touched
                             && onGetStudent().at(studentIdx).get('enroll_school_level_id').invalid">

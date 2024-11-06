@@ -45,4 +45,7 @@ export const environment = {
     url: 'CLIENT_API_URL',
     secure: true,
   },
+  payportal: {
+    url: 'https://payportal.sokrates.co.id',
+  },
 };

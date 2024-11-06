@@ -12,13 +12,13 @@ import { NbToastrService } from '@nebular/theme';
 import { AcademicService } from '../../../../../../../@core/api/academic.service';
 import { code } from '../../../../../../../@core/data/code';
 import { AuthService } from '../../../../../../../@core/api/auth.service';
-import { PERMISSION_ADMISSION_REGISTRATION_SIBLING } from '../../../../../../../@core/data/permissions';
+import { PERMISSION_ADMISSION_ADMIN_REGISTRATION, PERMISSION_ADMISSION_REGISTRATION_SIBLING } from '../../../../../../../@core/data/permissions';
 import { AdmissionService } from '../../../../../../../@core/api/admission.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LocalStorageService } from '../../../../../../../@core/utils/local-storage.service';
-import { loopingCompressImage, pureImageFileTypes, validateFiles } from '../../../../../../../@core/data/file';
-import { TranslateService } from '@ngx-translate/core';
-import { FileService } from '../../../../../../../@core/api/file.service';
+// import { loopingCompressImage, pureImageFileTypes, validateFiles } from '../../../../../../../@core/data/file';
+// import { TranslateService } from '@ngx-translate/core';
+// import { FileService } from '../../../../../../../@core/api/file.service';
 import swal from 'sweetalert2';
 
 @Component({
@@ -116,9 +116,9 @@ export class StudentProfileFormComponent implements OnInit {
 
 
   maximumFileSize = 5000000;
-  allowedFileTypes = [
-    ...pureImageFileTypes,
-  ];
+  // allowedFileTypes = [
+  //   ...pureImageFileTypes,
+  // ];
 
   files = [];
 
@@ -134,8 +134,8 @@ export class StudentProfileFormComponent implements OnInit {
     private route: ActivatedRoute,
     private localStorageService: LocalStorageService,
     private admissionService: AdmissionService,
-    private fileService: FileService,
-    private translateService: TranslateService,
+    // private fileService: FileService,
+    // private translateService: TranslateService,
     public authService: AuthService,
   ) {
   }
@@ -145,14 +145,14 @@ export class StudentProfileFormComponent implements OnInit {
     this.localStorageService.getItem(this.localStorageName)
       .subscribe(item => {
         this.candidateId = item;
-        this.candidateMe();
+        // this.candidateMe();
       });
     this.enableSiblingForm = this.authService.userPermission[PERMISSION_ADMISSION_REGISTRATION_SIBLING];
     this.initStudentForm();
     this.initParamForm();
     this.onPushStudent();
     this.initTotalStudent();
-    this.candidateMe();
+    // this.candidateMe();
     this.me();
   }
 
@@ -446,6 +446,11 @@ export class StudentProfileFormComponent implements OnInit {
     if (this.subscription.submit) {
       this.subscription.submit.unsubscribe();
     }
+
+    const data = {
+      ...this.registrationForm.value,
+      permission_admission_admin_registration: this.authService.userPermission[PERMISSION_ADMISSION_ADMIN_REGISTRATION],
+    };
 
     this.subscription.submit =
       (await this

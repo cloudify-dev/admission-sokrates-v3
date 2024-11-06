@@ -9,7 +9,7 @@ import {
   ViewChild,
   AfterViewInit,
 } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormControl, FormGroup, Validators, FormArray } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NbToastRef, NbToastrService } from '@nebular/theme';
 import { AdmissionService } from '../../../../@core/api/admission.service';
@@ -19,6 +19,8 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { NgbModal, NgbModalOptions, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import swal from 'sweetalert2';
 import { TranslateService } from '@ngx-translate/core';
+import { AuthService } from '../../../../@core/api/auth.service';
+import { ConfigService } from '../../../../@core/utils/config.service';
 
 @Component({
   selector: 'skr-information-final-payment',
@@ -42,6 +44,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     detail: null,
     relation: null,
     check_steps: null,
+    payment_slip: null,
   };
 
   loading = {
@@ -59,17 +62,24 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   currentStatus = null;
   status = null;
   error = null;
+  errorGetData = false;
   data = null;
+  paymentSlipData = null;
   safeURL = null;
   modalRef;
 
   feeRelations = [];
   finalPayments = [];
+  confirmedFinalPayments = [];
+  waitingForVerificationFinalPayments = [];
 
   candidateId: number = null;
   isCompleted = false;
   isWaiting = false;
+  hasNotSubmitted = false;
   isDisabled = false;
+  allChecked = false;
+  nullFinalPaymentItemsWaitingVerif = false;
   totalRemaining = 0;
 
   fileObject = null;
@@ -92,15 +102,14 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   selectedAgreementData = null;
 
   ngbModalOptions: NgbModalOptions = {
-    backdrop : 'static',
-    keyboard : false,
+    backdrop: 'static',
+    keyboard: false,
     size: 'xl',
   };
 
   isSubmitEnabled: boolean = false;
   agreementLoaded = false;
-
-
+  isContainingDonation = false;
 
   constructor(
     private sanitizer: DomSanitizer,
@@ -111,6 +120,8 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     private ref: ChangeDetectorRef,
     private toastr: NbToastrService,
     private modal: NgbModal,
+    private authService: AuthService,
+    private configService: ConfigService,
     private translate: TranslateService,
   ) {}
 
@@ -195,7 +206,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
         this.currentStatus = this.candidate.status.current_status;
         if (this.currentStep === 'Final Payment') {
           this.getCandidateFeeRelation();
-          this.getFinalPayment();
+          // this.getFinalPayment();
           await this.checkPaymentIntegration();
           if (this.loaded && this.agreementSteps && this.agreementSteps['Final Payment'] && this.agreementSteps['Final Payment'].length > 0) {
             await this.loadAgreementContent();
@@ -219,36 +230,40 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       final_payment_account_number: new FormControl(null, Validators.required),
       // CASH
       final_payment_name: new FormControl(null, Validators.required),
+      // Multiple payment items
+      final_payment_item: new FormArray([]),
     });
   }
 
   async checkPaymentIntegration() {
     this
-        .admissionService
-        .checkPaymentIntegration()
-        .subscribe(res => {
-          if (res.status) {
-            this.data = res.data;
-            if (this.data) {
-              const isEmpty = Object.keys(this.data).length === 0;
-              if (!isEmpty) {
-                this.isPaymentGateway = true;
-                this.integrations = Object.values(this.data);
-              }
+      .admissionService
+      .checkPaymentIntegration()
+      .subscribe(res => {
+        if (res.status) {
+          this.data = res.data;
+          if (this.data) {
+            const isEmpty = Object.keys(this.data).length === 0;
+            if (!isEmpty) {
+              this.isPaymentGateway = true;
+              this.integrations = Object.values(this.data);
             }
-          } else {
-            this.toastr.danger(res.message, code.error.error);
           }
-          this.loading.detail = false;
-          this.isPaymentGatewayLoaded = true;
-          this.ref.detectChanges();
-        }, err => {
-          this.error = code.error.internal_server_error;
-          this.toastr.danger(this.error, code.error.error);
-          this.loading.detail = false;
-          this.isPaymentGatewayLoaded = true;
-          this.ref.detectChanges();
-        });
+        } else {
+          this.errorGetData = true;
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.loading.detail = false;
+        this.isPaymentGatewayLoaded = true;
+        this.ref.detectChanges();
+      }, err => {
+        this.errorGetData = true;
+        this.error = code.error.internal_server_error;
+        this.toastr.danger(this.error, code.error.error);
+        this.loading.detail = false;
+        this.isPaymentGatewayLoaded = true;
+        this.ref.detectChanges();
+      });
   }
 
   onChangePaymentMethod(item: any): void {
@@ -265,6 +280,11 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
 
     this.form.controls['final_payment_name'].setValidators(Validators.required);
     this.form.controls['final_payment_name'].updateValueAndValidity();
+
+    if (this.isContainingDonation) {
+      this.form.controls['final_payment_item'].setValidators(Validators.required);
+      this.form.controls['final_payment_item'].updateValueAndValidity();
+    }
 
     if (item && item === 'Cash') {
       this.form.controls['final_payment_slip_pathfile'].clearValidators();
@@ -289,6 +309,61 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     }
   }
 
+  onCheckboxItemPaymentChange(checked: any, item: any): void {
+    const formArray: FormArray = this.form.get('final_payment_item') as FormArray;
+
+    const findFeeRelationIndex = this.feeRelations.findIndex((feeRelation: any) => +feeRelation.school_fee_student_relation_id === +item.school_fee_student_relation_id);
+
+    if (findFeeRelationIndex > -1) {
+      this.feeRelations[findFeeRelationIndex].is_checked = checked;
+    }
+
+    if (checked) {
+      // kalau yang dicentang itu sebuah payment yang jumlah bayarnya 0 rupiah,
+      // disable semua paymentnya kecuali payment yang jumlah bayarnya 0 rupiah tersebut
+      if (+item.fee_amount === 0) {
+        this.feeRelations.forEach((feeRelation: any) => {
+          if (+feeRelation.school_fee_student_relation_id !== +item.school_fee_student_relation_id) {
+            // uncheck semua payment kecuali yang bayarnya 0 rupiah itu
+            feeRelation.is_checked = false;
+            feeRelation.is_disabled = true;
+          } else {
+            feeRelation.is_disabled = false;
+          }
+        });
+
+        formArray.clear();
+      }
+
+      formArray.push(new FormControl(item));
+    } else {
+      const index = formArray.controls.findIndex((ctrl: FormControl) => ctrl.value === item);
+      if (index > -1) {
+        formArray.removeAt(index);
+
+        // kalau yang dicentang itu sebuah payment yang jumlah bayarnya 0 rupiah,
+        // enable semua paymentnya dengan menyesuaikan validasi dari html-nya.
+        if (+item.fee_amount === 0) {
+          this.feeRelations.forEach((feeRelation: any) => {
+            if (feeRelation.remaining <= 0 && feeRelation.fee_amount > 0) { // validasi ini ngikutin yang ada di html-nya
+              feeRelation.is_disabled = true;
+            } else {
+              feeRelation.is_disabled = false;
+            }
+          });
+        }
+      }
+    }
+
+    this.patchValue();
+
+    // Update final_payment_amount based on selected items
+    const totalAmount = formArray.controls.reduce((acc, ctrl) => acc + +ctrl.value.remaining, 0);
+    this.form.controls['final_payment_amount'].setValue(totalAmount);
+
+    this.ref.detectChanges();
+  }
+
   getCandidateFeeRelation(): void {
     if (this.subscription.relation) {
       this.subscription.relation.unsubscribe();
@@ -299,24 +374,36 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       this
         .admissionService
         .candidateFeeRelation(this.candidateId)
-        .subscribe(res => {
+        .subscribe(async res => {
           if (res.status) {
             this.feeRelations = res.data?.fees || [];
-            this.isCompleted = res.data?.is_completed || false;
+            // this.isCompleted = res.data?.is_completed || false;
             this.totalRemaining = res.data?.total_remaining || 0;
+
             this.feeRelations.forEach(item => {
-              item.payment = item.fee_amount - item.remaining;
+              // item.payment = item.fee_amount - item.remaining;
+              item.payment = item.total_payment;
+              if (+item.fee_amount === 0 || item.fee_amount === null) {
+                this.isContainingDonation = true;
+              }
+
+              item.is_checked = false;
+              item.is_disabled = (item.remaining <= 0 && item.fee_amount > 0);
             });
 
             if (res.data?.total_remaining < 1) {
               this.isTotallyPaid = true;
             }
+
+            this.getFinalPayment();
           } else {
+            this.errorGetData = true;
             this.toastr.danger(res.message, code.error.error);
           }
           this.loading.relation = false;
           this.ref.detectChanges();
         }, err => {
+          this.errorGetData = true;
           this.toastr.danger(code.error.internal_server_error, code.error.error);
           this.loading.relation = false;
           this.ref.detectChanges();
@@ -335,35 +422,39 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     this.loading.detail = true;
 
     this.subscription.check_steps = this.admissionService.checkSteps(this.candidateId, 'final_payment').subscribe(
-      (res1) => {
+      async (res1) => {
         if (res1.status) {
           this.subscription.detail = this.admissionService.candidateFinalPayment(this.candidateId).subscribe(
-            (res) => {
+            async (res) => {
               if (res.status) {
-                this.finalPayments = res.data.final_payments.sort();
+                this.finalPayments = res.data.final_payments.length > 0 ? res.data.final_payments.sort() : [];
+                this.confirmedFinalPayments = res.data.confirmed_final_payments.length > 0 ? res.data.confirmed_final_payments.sort() : [];
                 this.status = res.data.status;
 
                 // validasi kalau ada final payment
-                if (res.data.last_final_payment) {
-                  this.isWaiting =
-                    res.data.last_final_payment.confirmed === null && res.data.last_final_payment.rejected === null;
-                } else {
-                  // kalau ngga ada, isWaiting dibikin false
-                  this.isWaiting = false;
-                }
+                // if (res.data.last_final_payment) {
+                //   this.isWaiting =
+                //     res.data.last_final_payment.confirmed === null && res.data.last_final_payment.rejected === null;
+                // } else {
+                //   // kalau ngga ada, isWaiting dibikin false
+                //   this.isWaiting = false;
+                // }
+
+                this.waitingForVerificationFinalPayments = res.data.waiting_for_verification_final_payments;
 
                 // valdiasi kalau final paymentnya sudah diacc (completed) atau masih nunggu diacc (waiting)
-                if (this.isCompleted || this.isWaiting) {
-                  this.data = res.data.last_final_payment;
-                  this.isDisabled = true;
-                } else {
-                  // kalau ngga ada dua2nya dibuat null dulu existing data final paymentnya dan disablenya dibikin false
-                  this.data = null;
-                  this.isDisabled = false;
-                }
+                // if (this.isCompleted || this.isWaiting) {
+                //   this.data = res.data.last_final_payment;
+                //   this.isDisabled = true;
+                // } else {
+                // kalau ngga ada dua2nya dibuat null dulu existing data final paymentnya dan disablenya dibikin false
+                this.data = null;
+                // this.isDisabled = false;
+                // }
 
                 this.patchValue();
               } else {
+                this.errorGetData = true;
                 this.error = res.message;
                 this.toastr.danger(this.error, code.error.error);
               }
@@ -371,6 +462,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
               this.ref.detectChanges();
             },
             (err) => {
+              this.errorGetData = true;
               this.error = code.error.internal_server_error;
               this.toastr.danger(this.error, code.error.error);
               this.loading.detail = false;
@@ -390,46 +482,128 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   }
 
   patchValue(): void {
-    this.safeURL = this.data ? this.data.final_payment_slip : null;
+    // this.safeURL = this.data ? this.data.final_payment_slip : null;
 
-    this.form.patchValue({
-      final_payment_method: this.data ? this.data.final_payment_method : null,
-      final_payment_name: this.data ? this.data.final_holder_deposito_name : null,
-      final_payment_amount: this.data ? this.data.final_payment_amount : null,
-      final_payment_date: this.data ? new Date(this.data.final_payment_date) : null,
-      final_payment_notes: this.data ? this.data.final_payment_notes : null,
+    // this.form.patchValue({
+    //   final_payment_method: this.data ? this.data.final_payment_method : null,
+    //   final_payment_name: this.data ? this.data.final_holder_deposito_name : null,
+    //   final_payment_amount: this.data ? this.data.final_payment_amount : null,
+    //   final_payment_date: this.data ? new Date(this.data.final_payment_date) : null,
+    //   final_payment_notes: this.data ? this.data.final_payment_notes : null,
 
-      final_payment_slip: this.data ? this.data.final_payment_slip : null,
-      // final_payment_slip_pathfile: this.data ? this.data.final_payment_slip_pathfile : null,
-      final_payment_holder_name: this.data ? this.data.final_holder_deposito_name : null,
-      final_payment_account_number: this.data ? this.data.final_bank_account_number : null,
+    //   final_payment_slip: this.data ? this.data.final_payment_slip : null,
+    //   // final_payment_slip_pathfile: this.data ? this.data.final_payment_slip_pathfile : null,
+    //   final_payment_holder_name: this.data ? this.data.final_holder_deposito_name : null,
+    //   final_payment_account_number: this.data ? this.data.final_bank_account_number : null,
+    // });
+
+    // cek this.finalPayments apakah ada yang final_payment_items = null
+    // kalau ada, cek apakah final payment ini confirmed = null atau rejected = null
+    // kalau dua2nya null, set this.nullFinalPaymentItemsWaitingVerif = true
+    // tujuannya untuk disable metode pembayaran
+    this.finalPayments.forEach((finalPayment: any) => {
+      if (!finalPayment.final_payment_items) {
+        if (finalPayment.confirmed === null && finalPayment.rejected === null) {
+          this.nullFinalPaymentItemsWaitingVerif = true;
+        }
+      }
     });
 
-    // kalau udah selesai (completed) atau misalkan memang sengaja didisable, buat formnya disabled juga
-    if (this.isCompleted || this.isDisabled) {
-      this.form.controls['final_payment_method'].disable();
-      this.form.controls['final_payment_name'].disable();
-      this.form.controls['final_payment_amount'].disable();
-      this.form.controls['final_payment_date'].disable();
-      this.form.controls['final_payment_notes'].disable();
-      this.form.controls['final_payment_slip_pathfile'].disable();
-      this.form.controls['final_payment_holder_name'].disable();
-      this.form.controls['final_payment_account_number'].disable();
-    } else {
-      // jangan lupa buat dienable kalau misalkan ngga masuk ke kondisi di atas
-      this.form.controls['final_payment_method'].enable();
-      this.form.controls['final_payment_name'].enable();
-      this.form.controls['final_payment_amount'].enable();
-      this.form.controls['final_payment_date'].enable();
-      this.form.controls['final_payment_notes'].enable();
-      this.form.controls['final_payment_slip_pathfile'].enable();
-      this.form.controls['final_payment_holder_name'].enable();
-      this.form.controls['final_payment_account_number'].enable();
+    // bedain yang paid sama yang checked biasa
+    let countPaidPayments = 0;
+    let countCheckedPayments = 0;
+    this.feeRelations.forEach((feeRelation: any) => {
+      // kalau bukan donasi dan remainingnya udah 0, berarti udah lunas.
+      // dibikin centang aja dan harus didisable
+      if (+feeRelation.fee_amount > 0 && +feeRelation.remaining === 0) {
+        feeRelation.is_checked = true;
+        feeRelation.is_disabled = true;
+        feeRelation.is_paid = true;
+        countPaidPayments++;
+        countCheckedPayments++;
+      } else if (+feeRelation.fee_amount === 0) { // kalau donasi, cek dulu apakah sudah ada payment slipnya dan statusnya sudah confirmed
+        for (const confirmedFinalPayment of this.confirmedFinalPayments) {
+          if (confirmedFinalPayment.final_payment_items && confirmedFinalPayment.final_payment_items.length === 1) { // panjang final_payment_items untuk donasi sudah pasti 1
+            if (+confirmedFinalPayment.final_payment_items[0].school_fee_student_relation_id === +feeRelation.school_fee_student_relation_id) {
+              if (confirmedFinalPayment.final_payment_slip) {
+                feeRelation.is_checked = true;
+                feeRelation.is_disabled = true;
+                feeRelation.is_paid = true;
+                countCheckedPayments++;
+                countPaidPayments++;
+                break;
+              } else {
+                feeRelation.is_paid = false;
+              }
+            }
+          }
+        }
+      } else {
+        feeRelation.is_paid = false;
+      }
+
+      // validasi juga untuk semua final payment terhadap fee relation
+      // apakah masih menunggu verifikasi (confirmed === null && rejected === null)
+      for (const finalPayment of this.finalPayments) {
+        if (finalPayment.final_payment_items) {
+          const findFinalPaymentItem = finalPayment.final_payment_items.find((finalPaymentItem: any) => +finalPaymentItem.fee_relation_id === +feeRelation.fee_relation_id);
+
+          // kalau ketemu, cek lagi apakah masih menunggu verifikasi
+          // kalau masih nunggu, centang feeRelationnya dan disable
+          if (findFinalPaymentItem) {
+            if (finalPayment.confirmed === null && finalPayment.rejected === null) {
+              feeRelation.is_checked = true;
+              feeRelation.is_disabled = true;
+              feeRelation.is_paid = false;
+              countCheckedPayments++;
+              break;
+            }
+          }
+        }
+      }
+    });
+
+    if (+countPaidPayments === this.feeRelations.length) {
+      this.isCompleted = true;
+    } else if (+countCheckedPayments === this.feeRelations.length) {
+      this.allChecked = true;
     }
+
+    // set status isWaiting
+    this.isWaiting = this.waitingForVerificationFinalPayments.length > 0;
+
+    // kalau misalkan isCompleted = false dan isWaiting = false, berarti belum disubmit lagi paymentnya dan msh ada sisa pembayaran.
+    // logikanya kalau udah completed semua, maka gk mungkin ada yang waiting for verification atau sebaliknya
+    if (!this.isCompleted && !this.isWaiting) {
+      this.hasNotSubmitted = true;
+    }
+
+    // kalau udah selesai (completed) atau misalkan memang sengaja didisable, buat formnya disabled juga
+    // if (this.isCompleted || this.isDisabled) {
+    //   this.form.controls['final_payment_method'].disable();
+    //   this.form.controls['final_payment_name'].disable();
+    //   this.form.controls['final_payment_amount'].disable();
+    //   this.form.controls['final_payment_date'].disable();
+    //   this.form.controls['final_payment_notes'].disable();
+    //   this.form.controls['final_payment_slip_pathfile'].disable();
+    //   this.form.controls['final_payment_holder_name'].disable();
+    //   this.form.controls['final_payment_account_number'].disable();
+    // } else {
+    //   // jangan lupa buat dienable kalau misalkan ngga masuk ke kondisi di atas
+    //   this.form.controls['final_payment_method'].enable();
+    //   this.form.controls['final_payment_name'].enable();
+    //   this.form.controls['final_payment_amount'].enable();
+    //   this.form.controls['final_payment_date'].enable();
+    //   this.form.controls['final_payment_notes'].enable();
+    //   this.form.controls['final_payment_slip_pathfile'].enable();
+    //   this.form.controls['final_payment_holder_name'].enable();
+    //   this.form.controls['final_payment_account_number'].enable();
+    // }
   }
 
-  async onUploadPaymentSlip(s3) {
+  async onUploadPaymentSlip(s3: any): Promise<any> {
     let toast: NbToastRef | null = null;
+
     if (this.fileObject) {
       toast = this.toastr.info(code.info.running_in_background, 'Uploading Candidate Files', {
         destroyByClick: false,
@@ -441,63 +615,125 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     }
 
     let isError = false;
+    let uploadedFileStatus = null;
+
     try {
-      await this.fileService.uploadFile(s3, this.fileObject).toPromise();
+      uploadedFileStatus = await this.fileService.uploadS3Sync(s3.signed_url, this.fileObject);
+
+      if (!uploadedFileStatus) {
+        isError = true;
+        this.loading.upload = false;
+        toast.close();
+        // this.toastr.danger(code.error.file_upload_error, code.error.error);
+      }
     } catch (e) {
       isError = true;
       this.loading.upload = false;
       toast.close();
-      this.toastr.danger(code.error.file_upload_error, code.error.error);
+      // this.toastr.danger(code.error.file_upload_error, code.error.error);
+      return isError;
     }
 
     if (!isError) {
-      this.toastr.success(code.success.file_upload_succeed, code.success.success);
-      window.location.reload();
+      // this.toastr.success(code.success.file_upload_succeed, code.success.success);
       this.loading.upload = false;
       toast.close();
       this.ref.detectChanges();
     }
+
+    return isError;
   }
 
-  createPayment(): void {
-    if (this.subscription.submit) {
-      this.subscription.submit.unsubscribe();
+  async getPreSignedUrlPaymentSlip(): Promise<boolean> {
+    if (this.subscription.payment_slip) {
+      this.subscription.payment_slip.unsubscribe();
     }
 
     delete this.form.value.final_payment_slip_pathfile;
 
-    this.loading.submit = true;
+    return new Promise((resolve, reject) => {
+      this.subscription.payment_slip = this.admissionService
+        .getPreSignedUrlPaymentSlip(this.candidateId, {
+          tag: 'final_payment',
+          final_payment_method: this.form.value.final_payment_method,
+          final_payment_slip_pathfile: this.form.value.final_payment_method === 'Bank Transfer' ? this.file : null,
+        })
+        .subscribe(
+          async (res) => {
+            if (res.status) {
+              if (res.data.s3 && res.data.file) {
+                // Mendapatkan ekstensi file dari tipe file
+                const fileExtension = this.fileObject.type.split('/')[1];
+                const newFileName = `${res.data.file.name}.${fileExtension}`;
+
+                this.file = {
+                  name: res.data.file.name,
+                  type: this.fileObject.type,
+                };
+
+                const renamedFile = new File([this.fileObject], newFileName, { type: this.fileObject.type });
+
+                this.fileObject = renamedFile;
+
+                this.safeURL = this.sanitizer.bypassSecurityTrustResourceUrl(URL.createObjectURL(this.fileObject));
+
+                const isUploadStatusError = await this.onUploadPaymentSlip(res.data.s3);
+
+                // kalau isUploadStatusError = true berarti uploadnya error
+                if (isUploadStatusError) {
+                  this.toastr.danger('Failed to upload file!', code.error.error);
+                  reject('Failed to upload file!');
+                } else {
+                  this.paymentSlipData = res.data;
+                }
+              } else {
+                this.toastr.danger('Failed to get pre-signed url!', code.error.error);
+                reject('Failed to get pre-signed url!');
+              }
+
+              resolve(true); // Resolve the promise when the operation completes successfully
+            } else {
+              this.toastr.danger(res.message, code.error.error);
+              reject('Failed to get pre-signed url!');
+            }
+          },
+          (error) => {
+            reject(error); // Reject the promise if an error occurs
+          },
+        );
+    });
+  }
+
+  async createPayment(): Promise<void> {
+    // validasi untuk yang payment methodnya bank transfer,
+    // harus get pre signed url dulu
+    if (this.form.value.final_payment_method === 'Bank Transfer') {
+      const preSignedUrlPaymentSlip = await this.getPreSignedUrlPaymentSlip();
+      // const preSignedUrlPaymentSlip = await this.fileService.uploadFileS3(this.file, 'date/teacher-journal');
+
+      if (preSignedUrlPaymentSlip !== true) {
+        return;
+      }
+    }
+
+    // baru lanjut ke sini
+    if (this.subscription.submit) {
+      this.subscription.submit.unsubscribe();
+    }
+
     this.subscription.submit = this.admissionService
       .submitFinalPayment(this.candidateId, {
         ...this.form.value,
-        final_payment_slip_pathfile: this.form.value.final_payment_method === 'Bank Transfer' ? this.file : null,
+        final_payment_slip_pathfile: this.form.value.final_payment_method === 'Bank Transfer' ? this.paymentSlipData.s3.path : null,
         candidate_id: this.candidateId,
       })
       .subscribe(
         async (res) => {
           if (res.status) {
             this.toastr.success(code.success.data_saved, code.success.success);
-            if (res.data.s3) {
-              // Mendapatkan ekstensi file dari tipe file
-              const fileExtension = this.fileObject.type.split('/')[1];
-              const newFileName = `${res.data.file.name}.${fileExtension}`;
-
-              this.file = {
-                name: res.data.file.name,
-                type: this.fileObject.type,
-              };
-
-              const renamedFile = new File([this.fileObject], newFileName, { type: this.fileObject.type });
-
-              this.fileObject = renamedFile;
-
-              this.safeURL = this.sanitizer.bypassSecurityTrustResourceUrl(URL.createObjectURL(this.fileObject));
-
-              await this.onUploadPaymentSlip(res.data.s3);
-            }
-
             window.location.reload();
           } else {
+            this.errorGetData = false;
             if (res.data && res.data.pop_up) {
               swal.fire({
                 icon: 'error',
@@ -512,6 +748,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
           this.ref.detectChanges();
         },
         (err) => {
+          this.errorGetData = false;
           this.error = code.error.internal_server_error;
           this.toastr.danger(this.error, code.error.error);
           this.loading.submit = false;
@@ -529,7 +766,8 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       showCancelButton: true,
       allowOutsideClick: false,
     }).then(async (result) => {
-        if (result.value) {
+        if (result && result.value) {
+          if (integration && integration.snap_payment) {
             this
           .admissionService
           .createFinalPaymentGateway(this.candidateId, {
@@ -557,6 +795,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
               this.isPayLoading = false;
               this.ref.detectChanges();
             } else {
+              this.errorGetData = false;
               this.isPayLoading = false;
               this.ref.detectChanges();
 
@@ -577,10 +816,33 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
               }
             }
           }, err => {
+            this.errorGetData = false;
             this.toastr.danger(this.error, code.error.error);
             this.isPayLoading = false;
             this.ref.detectChanges();
           });
+        } else {
+          if (+result.value > +this.totalRemaining) {
+            swal.fire('Warning!', 'Final payment amount exceeds the remaining payment!', 'warning');
+            this.isPayLoading = false;
+            this.ref.detectChanges();
+          } else {
+            this.authService.generateEncryptedToken({
+              code: integration.code,
+              amount: result.value,
+              candidate_name: this.candidate.candidate.candidate_name,
+              candidate_id: this.candidateId,
+              payment_name: 'Admission-Final Payment for ' + this.candidate.candidate.candidate_name,
+            }).subscribe(res => {
+              if (res.status) {
+                const urlPayportal = this.configService.getConfig('payportal.url');
+                window.open(urlPayportal + '/?token=' + res.data.encrypted_token, '_blank');
+                this.isPayLoading = false;
+                this.ref.detectChanges();
+              }
+            });
+          }
+        }
         } else {
           this.isPayLoading = false;
           this.ref.detectChanges();
@@ -589,14 +851,78 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   }
 
   onSubmit(): void {
-    if (this.form.value.final_payment_amount > this.totalRemaining) {
-      swal.fire('Warning!', 'Final payment amount exceeds the remaining payment!', 'warning');
+    // validasi kalau ada dipilih 2 pembayaran, tapi amountnya hanya cukup untuk 1 pembayaran aja
+    // misal SPP: 3 jt + DPP: 2 jt = 5 jt
+    // pilih dua2nya, kemudian amountnya itu 2 jt
+    // 2 jt bakal masuk ke SPP duluan dan gk akan cukup buat DPP
+    const newPaymentItems = [];
+    let totalFinalPaymentAmount = +this.form.value.final_payment_amount;
+    let totalRemaining = 0;
+    let finalPaymentAmountNotEnough = false;
+    let loopCount = 0;
+    for (const finalPaymentItem of this.form.value.final_payment_item) {
+      // kalau fee amount = 0, langsung break aja karena itu sumbangan
+      // gk perlu validasi ini
+      if (+finalPaymentItem.fee_amount === 0) {
+        break;
+      }
+
+      totalRemaining += finalPaymentItem.remaining;
+
+      // tambahin loopCount, ini buat validasi
+      loopCount++;
+
+      // kurangin amount yg diinput sama fee amountnya
+      totalFinalPaymentAmount -= finalPaymentItem.fee_amount;
+
+      // kalau udah abis atau bahkan kurang dari 0, push fee yang lagi dicek sekarang
+      // dipush karena masih cukup sampai fee yang lagi dicek sekarang
+      // tapi setelah dipush, langsung break
+      if (totalFinalPaymentAmount <= 0) {
+        newPaymentItems.push(finalPaymentItem);
+        finalPaymentAmountNotEnough = true; // sebagai penanda/flag aja
+        break;
+      } else {
+        newPaymentItems.push(finalPaymentItem);
+      }
+    }
+
+    // kalau misalkan panjang array final_payment_item itu = loopCount, berarti payment amountnya masih cukup
+    // kalau gk sama berarti payment amountnya gk cukup
+    if (this.form.value.final_payment_item.length !== loopCount && finalPaymentAmountNotEnough) {
+      swal.fire('Warning!', `Final payment amount is not enough for ${this.form.value.final_payment_item.length} payments!\nPlease check the amount and the checked payments again!`, 'warning');
       return;
     }
+
+    if (this.form.value.final_payment_item.length === 1) { // validasi kalau panjang array final payment items = 1
+      // bypass validasi ini untuk fee_amount = 0
+      if (this.form.value.final_payment_item[0].fee_amount > 0) {
+        if (+this.form.value.final_payment_amount === 0) {
+          swal.fire('Warning!', 'Please fill in more than Rp0 of final payment amount!', 'warning');
+          return;
+        } else if (+this.form.value.final_payment_amount > +totalRemaining) {
+          swal.fire('Warning!', 'Final payment amount exceeds the remaining payment!', 'warning');
+          return;
+        }
+      }
+    } else if (this.form.value.final_payment_item.length > 1) { // kalau lebih dari 1 payment item berarti pasti bukan sumbangan
+      if (+this.form.value.final_payment_amount === 0) {
+        swal.fire('Warning!', 'Please fill in more than Rp0 of final payment amount!', 'warning');
+        return;
+      } else if (+this.form.value.final_payment_amount > +totalRemaining) {
+        swal.fire('Warning!', 'Final payment amount exceeds the remaining payment!', 'warning');
+        return;
+      }
+    } else {
+      swal.fire('Error!', 'Something went wrong', 'error');
+      return;
+    }
+
+    // kalau lolos semua validasi, masuk ke create payment
     this.createPayment();
   }
 
-  onChangeFile(item): void {
+  onChangeFile(item: any): void {
     if (item) {
       const file = item.target.files[0];
       const validFormats = ['image/jpeg', 'image/jpg', 'image/png', 'image/JPG', 'image/PNG', 'image/JPEG'];
@@ -607,6 +933,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
           'main.invalid_file_format',
           'main.only_allowed_png_jpg_jpeg',
         ]).subscribe(translations => {
+          this.errorGetData = false;
           swal.fire({
             icon: 'error',
             title: translations['main.invalid_file_format'],
@@ -622,6 +949,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
           'main.file_size_too_large',
           'main.file_size_must_not_exceed_2mb',
         ]).subscribe(translations => {
+          this.errorGetData = false;
           swal.fire({
             icon: 'error',
             title: translations['main.file_size_too_large'],
@@ -675,20 +1003,22 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
 
   async getCandidateProfile(): Promise<void> {
     this
-        .admissionService
-        .candidateDetail(this.candidateId)
-        .subscribe(res => {
-          if (res.status) {
-            this.candidate = res.data;
-            this.currentStatus = this.candidate.status.current_status;
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.ref.detectChanges();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.ref.detectChanges();
-        });
+      .admissionService
+      .candidateDetail(this.candidateId)
+      .subscribe(res => {
+        if (res.status) {
+          this.candidate = res.data;
+          this.currentStatus = this.candidate.status.current_status;
+        } else {
+          this.errorGetData = true;
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.ref.detectChanges();
+      }, err => {
+        this.errorGetData = true;
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.ref.detectChanges();
+      });
   }
 
   closeModalAgreement(): void {
@@ -716,10 +1046,14 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
             }
           });
           this.ref.detectChanges();
+        } else {
+          this.errorGetData = true;
+          this.toastr.danger(res.message, code.error.error);
         }
       },
       error: (err) => {
         // kalo ada error
+        this.errorGetData = true;
         console.error(err);
         this.toastr.danger(err.message);
       },

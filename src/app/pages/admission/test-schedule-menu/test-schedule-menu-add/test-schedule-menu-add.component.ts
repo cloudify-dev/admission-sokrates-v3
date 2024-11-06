@@ -300,7 +300,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
     this.selectedCandidates.push(...items.selected);
 
     // tslint:disable-next-line:no-console
-    console.log('this.selectedCandidates', this.selectedCandidates);
+    // console.log('this.selectedCandidates', this.selectedCandidates);
   }
 
   onChangeCriteria(item, index): void {
@@ -323,33 +323,34 @@ export class TestScheduleMenuAddComponent implements OnInit {
   onChangeRoom(item, index): void {
     this.onGetScheduleForms().at(index).get('room_id').setValue(item ? +item.room_id : null);
 
+    // COMMENT DULU YANG BERKAITAN DENGAN LMS TEACHER
     // Mulai cek ke BE apakah quiznya sudah ada atau belum.
 
-    this
-      .admissionService
-      .checkQuiz(index, {
-        ...this.scheduleForm.value,
-        candidates: this.selectedCandidates,
-      })
-      .subscribe(res => {
-        if (res.status) {
-          let quizId = null;
-          let isExist = false;
-          if (res.data !== 'none') {
-            quizId = res.data.quiz_id;
-            isExist = true;
-          }
+    // this
+    //   .admissionService
+    //   .checkQuiz(index, {
+    //     ...this.scheduleForm.value,
+    //     candidates: this.selectedCandidates,
+    //   })
+    //   .subscribe(res => {
+    //     if (res.status) {
+    //       let quizId = null;
+    //       let isExist = false;
+    //       if (res.data !== 'none') {
+    //         quizId = res.data.quiz_id;
+    //         isExist = true;
+    //       }
 
-          this.loading.quizIds[index].isExist = isExist;
-          this.loading.quizIds[index].quizId = quizId;
-        } else {
-          this.toastr.danger(res.message, code.error.error);
-        }
-      }, err => {
-        this.toastr.danger(code.error.internal_server_error, code.error.error);
-        this.loading.quiz[index].save = false;
-        this.ref.detectChanges();
-      });
+    //       this.loading.quizIds[index].isExist = isExist;
+    //       this.loading.quizIds[index].quizId = quizId;
+    //     } else {
+    //       this.toastr.danger(res.message, code.error.error);
+    //     }
+    //   }, err => {
+    //     this.toastr.danger(code.error.internal_server_error, code.error.error);
+    //     this.loading.quiz[index].save = false;
+    //     this.ref.detectChanges();
+    //   });
   }
 
   async onEditQuiz(index: number): Promise<void> {

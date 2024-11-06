@@ -19,6 +19,8 @@ import { NgbModal, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
 import swal from 'sweetalert2';
 import { environment } from '../../../../../environments/environment';
 import { TranslateService } from '@ngx-translate/core';
+import { AuthService } from '../../../../@core/api/auth.service';
+import { ConfigService } from '../../../../@core/utils/config.service';
 
 
 @Component({
@@ -113,6 +115,8 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     private ref: ChangeDetectorRef,
     private modal: NgbModal,
     private translate: TranslateService,
+    private authService: AuthService,
+    private configService: ConfigService,
   ) { }
 
   ngOnInit(): void {
@@ -602,6 +606,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
       size: 'xl',
     });
   }
+
   openDetail(data): void {
     this.dataDetail = data;
     // jika environment.production true, maka urlnya https://files.sokrates.co.id
@@ -636,44 +641,60 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
 
   paymentGatewayPay(integration: any) {
     this.isPayLoading = true;
-    this
-      .admissionService
-      .createPaymentGateway(this.candidateId, {
-        code: integration.code,
-        amount: this.candidate.candidate.batch_registration_payment_amount,
-        candidate_name: this.candidate.candidate.candidate_name,
-        payment_name: 'Registration Payment',
-      })
-      .subscribe(async res => {
-        if (res.status) {
-          // this.toastr.success('Waiting for Payment');
-          // this.registrationPaymentStatus(res.data);
-          // window.open(res.data.pay_url, '_blank');
-          // this.processNextStep();
-          swal.fire({
-            icon: 'success',
-            title: 'Information',
-            text: 'Waiting for Payment',
-            confirmButtonText: 'OK',
-            allowOutsideClick: false,
-          }).then(async (result2) => {
-            if (result2.isConfirmed) {
-              await this.getCandidateProfile();
-              await this.processNextStep();
-              await this.checkPaymentIntegration();
-              window.open(res.data.pay_url, '_blank');
+
+    if (integration && integration.snap_payment) {
+      this
+          .admissionService
+          .createPaymentGateway(this.candidateId, {
+            code: integration.code,
+            amount: this.candidate.candidate.batch_registration_payment_amount,
+            candidate_name: this.candidate.candidate.candidate_name,
+            payment_name: 'Registration Payment',
+          })
+          .subscribe(async res => {
+            if (res.status) {
+              // this.toastr.success('Waiting for Payment');
+              // this.registrationPaymentStatus(res.data);
+              // window.open(res.data.pay_url, '_blank');
+              // this.processNextStep();;
+              swal.fire({
+                icon: 'success',
+                title: 'Information',
+                text: 'Waiting for Payment',
+                confirmButtonText: 'OK',
+                allowOutsideClick: false,
+              }).then(async (result2) => {
+                if (result2.isConfirmed) {
+                  await this.getCandidateProfile();
+                  await this.processNextStep();
+                  await this.checkPaymentIntegration();
+                  window.open(res.data.pay_url, '_blank');
+                }
+              });
+              this.isPayLoading = false;
+            } else {
+              this.toastr.danger(res.message, code.error.error);
+              this.isPayLoading = false;
             }
+          }, err => {
+            this.toastr.danger(this.error, code.error.error);
+            this.isPayLoading = false;
           });
-          this.isPayLoading = false;
-        } else {
-          this.toastr.danger(res.message, code.error.error);
-          this.isPayLoading = false;
-        }
-      }, err => {
-        this.toastr.danger(this.error, code.error.error);
-        this.isPayLoading = false;
-      });
-    this.ref.detectChanges();
+          this.ref.detectChanges();
+      } else {
+        this.authService.generateEncryptedToken({
+          code: integration.code,
+          amount: this.candidate.candidate.batch_registration_payment_amount,
+          candidate_id: this.candidateId,
+          candidate_name: this.candidate.candidate.candidate_name,
+          payment_name: 'Admission-Registration Payment for ' + this.candidate.candidate.candidate_name,
+        }).subscribe(res => {
+          if (res.status) {
+            const urlPayportal = this.configService.getConfig('payportal.url');
+            window.open(urlPayportal + '/?token=' + res.data.encrypted_token, '_blank');
+          }
+        });
+      }
   }
 
   registrationPaymentStatus(data: any) {

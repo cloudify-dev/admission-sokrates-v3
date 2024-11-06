@@ -32,11 +32,22 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit {
   @Input()
   candidateId: any = null;
 
+  @Input()
+  formSettings: any = [];
+
   @Output()
   onNext = new EventEmitter();
 
   @Output()
   onPrev = new EventEmitter();
+
+  formSetting = [
+    {english: 'Student ID', indo: 'NIS Siswa', toggle: true, required: true, force: true},
+    {english: 'Full Name', indo: 'Nama Lengkap', toggle: true, required: true, force: true},
+    {english: 'Gender', indo: 'Jenis Kelamin', toggle: true, required: false, force: false},
+    {english: 'Place of Birth', indo: 'Tempat Lahir', toggle: true, required: false, force: false},
+    {english: 'Date of Birth', indo: 'Tanggal Lahir', toggle: true, required: false, force: false},
+  ];
 
   localStorageName = 'client.admission_candidate_profile';
 
@@ -81,6 +92,32 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit {
   ngOnInit(): void {
     this.me();
     this.initSiblingForm();
+
+    if (this.formSettings) {
+      for (const [key, value] of this.formSettings.entries()) {
+        // @ts-ignore
+        this.formSetting[key].toggle = value.toggle;
+        // @ts-ignore
+        this.formSetting[key].required = value.required;
+      }
+      this.addValidators();
+    }
+  }
+
+  addValidators() {
+    for (let i = 0; i < this.onGetSibling(this.siblingForm).length; i++) {
+      const formGroup = this.onGetSibling(this.siblingForm).at(i) as FormGroup;
+
+      for (const [key, value] of this.formSetting.entries()) {
+        const controlKeys = Object.keys(formGroup.controls);
+        if (value.toggle) {
+          if (value.required) {
+            formGroup.get(controlKeys[key]).setValidators(Validators.required);
+            formGroup.get(controlKeys[key]).updateValueAndValidity();
+          }
+        }
+      }
+    }
   }
 
   me(): void {
@@ -137,6 +174,8 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit {
     this.onGetSibling(form).push(
       this.onNewSibling(sibling),
     );
+
+    this.addValidators();
   }
 
   onPopSibling(form: FormGroup): void {
