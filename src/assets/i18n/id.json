@@ -621,20 +621,22 @@
       "mapping_discount": "Pemetaan Diskon"
     },
     "admission": {
-      "agreement": "Persetujuan",
-      "student_registration": "Pendaftaran Siswa",
-      "register_ppdb_parent": "Register PPDB",
       "admission": "Admisi",
-      "batch": "Gelombang",
-      "test_criteria": "Kriteria Tes",
-      "test_schedule": "Jadwal Tes",
-      "test_attendance": "Kehadiran Tes",
-      "test_score": "Hasil Tes",
-      "candidate": "Kandidat",
       "admission_fee_transaction": "Transaksi Biaya Admisi",
-      "report": "Laporan",
+      "agreement": "Persetujuan",
+      "batch": "Gelombang",
+      "candidate": "Kandidat",
       "candidate_report": "Laporan Kandidat",
       "register_ppdb": "Registrasi PPDB",
+      "register_ppdb_parent": "Register PPDB",
+      "registration_form": "Formulir Registrasi",
+      "registration_form_add": "Tambah Formulir",
+      "report": "Laporan",
+      "student_registration": "Pendaftaran Siswa",
+      "test_attendance": "Kehadiran Tes",
+      "test_criteria": "Kriteria Tes",
+      "test_schedule": "Jadwal Tes",
+      "test_score": "Hasil Tes",
       "waiting_list": "Kandidat Ditunda",
       "comment": "Berikan Komentar"
     },
@@ -2855,7 +2857,8 @@
           "toggle_all_year_levels": "Termasuk Semua Tingkat Sekolah",
           "toggle_fp_year_levels": "Set Pembayaran per Jenjang",
           "year_level_not_open": "Tidak Terbuka",
-          "input_step_order_test_schedule_warning": "Urutan Langkah untuk Jadwal Tes tidak boleh lebih besar dari Hasil Tes"
+          "input_step_order_test_schedule_warning": "Urutan Langkah untuk Jadwal Tes tidak boleh lebih besar dari Hasil Tes",
+          "registration_form": "Formulir Pendaftaran"
         },
         "edit": {
           "edit_data": "Sunting Data",
@@ -2923,7 +2926,8 @@
             "paid": "Sudah Dibayar",
             "waiting_for_verification": "Menunggu Verifikasi",
             "accept": "Terima",
-            "reject": "Tolak"
+            "reject": "Tolak",
+            "payment_item": "Item Pembayaran"
           },
           "test_schedule": {
             "test_schedule": "Jadwal Tes",
@@ -2985,7 +2989,10 @@
             "canceled": "Batal",
             "restore_admission_process": "Pulihkan Proses Admisi untuk ",
             "show_all_candidate_list": "Menampilkan semua kandidat yang membatalkan pendaftaran",
-            "restore_student": "Kembalikan Kandidat"
+            "restore_student": "Kembalikan Kandidat",
+            "cancelled_registration": "Proses Registrasi Kandidat ini telah Dibatalkan!",
+            "reason": "Alasan",
+            "no_reason": "Tidak ada alasan"
           },
           "discount_approval": {
             "detail": "Detail",
@@ -3333,6 +3340,10 @@
       },
       "discount_approval": {
         "academic_year_school_location_validation": "Silahkan Pilih Tahun Ajaran dan Jenjang Pendidikan"
+      },
+      "custom_registration_form": {
+        "custom_registration_form_name": "Nama Formulir Pendaftaran",
+        "created_at": "Waktu Dibuat"
       }
     },
     "introduce_sokrates_next": {

@@ -5,19 +5,19 @@ import {
   ViewChild,
   ChangeDetectorRef, Input, OnChanges, SimpleChanges,
 } from '@angular/core';
-import {FormControl, Validators} from '@angular/forms';
-import {NbToastrService} from '@nebular/theme';
-import {ActivatedRoute, Router} from '@angular/router';
-import {AuthService} from '../../../../../@core/api/auth.service';
-import {PagedData, PageInfo, PageParam} from '../../../../../@core/data/page';
-import {SortDirection, SortType} from '@swimlane/ngx-datatable';
-import {Observable, Subscription} from 'rxjs';
-import {AdmissionService} from '../../../../../@core/api/admission.service';
-import {debounceTime, map} from 'rxjs/operators';
-import {AdmissionCandidateModel} from '../../../../../@core/data/admission-candidate';
-import {code} from '../../../../../@core/data/code';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
-import {PERMISSION_ADMISSION_CANDIDATE_EXPORT} from '../../../../../@core/data/permissions';
+import { FormControl, Validators } from '@angular/forms';
+import { NbToastrService } from '@nebular/theme';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AuthService } from '../../../../../@core/api/auth.service';
+import { PagedData, PageInfo, PageParam } from '../../../../../@core/data/page';
+import { SortDirection, SortType } from '@swimlane/ngx-datatable';
+import { Observable, Subscription } from 'rxjs';
+import { AdmissionService } from '../../../../../@core/api/admission.service';
+import { debounceTime, map } from 'rxjs/operators';
+import { AdmissionCandidateModel } from '../../../../../@core/data/admission-candidate';
+import { code } from '../../../../../@core/data/code';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { PERMISSION_ADMISSION_CANDIDATE_EXPORT } from '../../../../../@core/data/permissions';
 
 @Component({
   selector: 'skr-store',
@@ -41,13 +41,13 @@ export class StoreComponent implements OnInit, OnChanges {
 
   pageParam = new PageParam({
     sorts: [
-      {prop: 'school_level_name', dir: SortDirection.asc},
-      {prop: 'username', dir: SortDirection.asc},
-      {prop: 'candidate_name', dir: SortDirection.asc},
-      {prop: 'gender', dir: SortDirection.asc},
-      {prop: 'date_of_birth', dir: SortDirection.asc},
-      {prop: 'current_status', dir: SortDirection.asc},
-      {prop: 'participant_category', dir: SortDirection.asc},
+      { prop: 'school_level_name', dir: SortDirection.asc },
+      { prop: 'username', dir: SortDirection.asc },
+      { prop: 'candidate_name', dir: SortDirection.asc },
+      { prop: 'gender', dir: SortDirection.asc },
+      { prop: 'date_of_birth', dir: SortDirection.asc },
+      { prop: 'current_status', dir: SortDirection.asc },
+      { prop: 'participant_category', dir: SortDirection.asc },
     ],
   });
 
@@ -68,6 +68,7 @@ export class StoreComponent implements OnInit, OnChanges {
     view: false,
     storeList: 0,
     resend: false,
+    page: false,
   };
 
   subscription = {
@@ -178,6 +179,8 @@ export class StoreComponent implements OnInit, OnChanges {
       return;
     }
 
+    this.loading.page = true;
+
     if (reset) {
       this.datatableHide = true;
       this.loading.storeList = 0;
@@ -192,6 +195,7 @@ export class StoreComponent implements OnInit, OnChanges {
 
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
+      this.loading.page = false;
       return;
     }
     this.cache[this.pageParam.page_number] = true;
@@ -203,6 +207,7 @@ export class StoreComponent implements OnInit, OnChanges {
     this.getCandidateListStoreStep()
       .subscribe(pagedData => {
         if (!pagedData) {
+          this.loading.page = false;
           this.loading.storeList--;
           this.ref.detectChanges();
           return;
@@ -212,7 +217,7 @@ export class StoreComponent implements OnInit, OnChanges {
         this.pageParam.total_elements = pagedData.page.total_elements;
 
         const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
-    if (tempRows.some(value => !value) && this.loading.storeList === 0) {
+        if (tempRows.some(value => !value) && this.loading.storeList === 0) {
           this.cache[this.pageParam.page_number] = false;
         }
 
@@ -232,12 +237,14 @@ export class StoreComponent implements OnInit, OnChanges {
         this.rows = rows;
 
         this.loading.storeList--;
+        this.loading.page = false;
 
         this.datatableHide = false;
 
         // detect changes
         this.ref.detectChanges();
       }, error => {
+        this.loading.page = false;
         this.datatableHide = false;
         this.cache[this.pageParam.page_number] = false;
 
@@ -271,8 +278,8 @@ export class StoreComponent implements OnInit, OnChanges {
         .admissionService
         .resendEmail(
           this.candidateId, {
-            email: this.email.value,
-          })
+          email: this.email.value,
+        })
         .subscribe(res => {
           if (res.status) {
             this.modal.dismissAll();
@@ -290,7 +297,7 @@ export class StoreComponent implements OnInit, OnChanges {
   }
 
   onDetailCandidate(row): void {
-    this.router.navigate([`./information/${row.candidate_id}/profile`], {relativeTo: this.route});
+    this.router.navigate([`./information/${row.candidate_id}/profile`], { relativeTo: this.route });
   }
 
   openModal(): void {

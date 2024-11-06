@@ -384,16 +384,28 @@
           <div class="form-group float-right">
             <button
               *ngIf="method.online"
-              (click)="onSubmit()"
+              (confirm)="onSubmit()"
               [disabled]="!form.controls['registration_payment_date'].value"
               nbButton
               status="success"
+              [swal]="{
+                title: 'main.confirmation' | translate,
+                text: 'Are you sure you want to submit this payment?' | translate,
+                showCloseButton: true,
+                showCancelButton: true,
+                icon: 'warning',
+                cancelButtonColor: '#cc8800',
+                confirmButtonColor: '#3085d6',
+                confirmButtonText: 'OK' | translate,
+                cancelButtonText: 'main.cancel' | translate,
+                reverseButtons: true
+              }"
             >
               {{ 'main.submit' | translate }}
             </button>
             <button
               *ngIf="!method.online"
-              (click)="onSubmit()"
+              (confirm)="onSubmit()"
               [disabled]="
                 +form.controls['registration_payment_amount'].value !==
                   +form.controls['batch_registration_payment_amount'].value ||
@@ -404,6 +416,18 @@
               nbButton
               status="success"
               [nbSpinner]="loading.submit"
+              [swal]="{
+                title: 'main.confirmation' | translate,
+                text: 'Are you sure you want to submit this payment?' | translate,
+                showCloseButton: true,
+                showCancelButton: true,
+                icon: 'warning',
+                cancelButtonColor: '#cc8800',
+                confirmButtonColor: '#3085d6',
+                confirmButtonText: 'OK' | translate,
+                cancelButtonText: 'main.cancel' | translate,
+                reverseButtons: true
+              }"
             >
               {{ 'main.submit' | translate }}
             </button>
