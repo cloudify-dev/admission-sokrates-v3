@@ -198,7 +198,7 @@ export class SiblingProfileFormComponent implements OnInit {
     this.onPrev.emit(null);
   }
 
-  onSubmit(): void {
+  async onSubmit(): Promise<void> {
     this.registrationForm.get('sibling_profile').setValue(this.siblingForm.value);
 
     if (this.subscription.submit) {
@@ -206,28 +206,27 @@ export class SiblingProfileFormComponent implements OnInit {
     }
 
     this.loading.submit = true;
-    this.subscription.submit = this.admissionService.candidateExternalParentCreate(this.registrationForm.value).subscribe(
+    this.subscription.submit = (await this.admissionService.candidateExternalParentCreateMonolith(this.registrationForm.value)).subscribe(
       (res) => {
-        if (res.status) {
-          this.toastr.success('Success Add New External Candidate', 'Success');
-          if (this.profile.roles.includes('SUPERADMIN') || this.profile.roles === 'SUPERADMIN') {
-            this.router.navigate([`../candidate/information/${res.data.candidates[0].candidate_id}/profile`], {
-              relativeTo: this.route,
-            });
-          } else {
-            this.router.navigate(['../information/profile'], { relativeTo: this.route });
-          }
-        } else {
-          // this.toastr.danger(res.message, code.error.error);
+        if (res.error === 0) {
+          const result = res.result;
 
-          swal.fire({
-            title: 'Error',
-            html: `<div>${res.message}</div>`,
-            icon: 'error',
-            confirmButtonColor: '#3085d6',
-            allowOutsideClick: false,
-            allowEscapeKey: false,
-          });
+          if (result.status === true) {
+            this.toastr.success('Successfully Add New External Candidate!', 'Success');
+            const path = 'pages/admission/registration/ppdb/parent';
+            this.router.navigate([path], { relativeTo: this.route });
+          } else {
+            // this.toastr.danger(result.message, code.error.error);
+
+            swal.fire({
+              title: 'Error',
+              html: `<div>${result.message}</div>`,
+              icon: 'error',
+              confirmButtonColor: '#3085d6',
+              allowOutsideClick: false,
+              allowEscapeKey: false,
+            });
+          }
         }
 
         this.loading.submit = false;

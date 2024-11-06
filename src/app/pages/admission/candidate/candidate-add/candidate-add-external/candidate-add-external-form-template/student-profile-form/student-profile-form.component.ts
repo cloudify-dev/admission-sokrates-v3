@@ -447,6 +447,8 @@ export class StudentProfileFormComponent implements OnInit {
       this.subscription.submit.unsubscribe();
     }
 
+    this.loading.submit = true;
+
     const data = {
       ...this.registrationForm.value,
       permission_admission_admin_registration: this.authService.userPermission[PERMISSION_ADMISSION_ADMIN_REGISTRATION],
@@ -455,13 +457,13 @@ export class StudentProfileFormComponent implements OnInit {
     this.subscription.submit =
       (await this
         .admissionService
-        .candidateExternalCreateMonolith(this.registrationForm.value))
+        .candidateExternalCreateMonolith(data))
         .subscribe(res => {
           if (res.error === 0) {
             const result = res.result;
 
             if (result.status === true) {
-              this.toastr.success('Success Add New External Candidate', 'Success');
+              this.toastr.success('Successfully Add New External Candidate!', 'Success');
               let path = '';
               if (this.profile.roles.includes('SUPERADMIN')) {
                 path = `/pages/admission/candidate/information/${result.data.candidates[0].candidate_id}/profile`;
