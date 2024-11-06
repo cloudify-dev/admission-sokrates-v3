@@ -9,6 +9,13 @@ export const MENU_ITEMS: MenuItem[] = [
     icon: 'file-text-outline',
   },
   {
+    title: 'Registration Form',
+    link: '/pages/admission/registration-form',
+    key: 'admission.registration_form',
+    task: 'ADMISSION_AGREEMENT_VIEW',
+    icon: 'file-text-outline',
+  },
+  {
     title: 'Register PPDB Parent',
     link: '/pages/admission/registration/ppdb/parent',
     key: 'admission.register_ppdb_parent',
@@ -79,19 +86,38 @@ export const MENU_ITEMS: MenuItem[] = [
     task: 'ADMISSION_FEE_TRANSACTION_VIEW',
     icon: 'percent-outline',
   },
+  // {
+  //   title: 'Report',
+  //   link: '/pages/admission/report',
+  //   key: 'admission.report',
+  //   task: 'ADMISSION_REPORT_VIEW',
+  //   icon: 'file-text-outline',
+  // },
+  // {
+  //   title: 'Candidate Report',
+  //   link: '/pages/admission/candidate-report',
+  //   key: 'admission.candidate_report',
+  //   task: 'ADMISSION_CANDIDATE_REPORT_VIEW',
+  //   icon: 'file-text-outline',
+  // },
   {
     title: 'Report',
-    link: '/pages/admission/report',
-    key: 'admission.report',
-    task: 'ADMISSION_REPORT_VIEW',
+    // key: 'admission.report',
     icon: 'file-text-outline',
-  },
-  {
-    title: 'Candidate Report',
-    link: '/pages/admission/candidate-report',
-    key: 'admission.candidate_report',
-    task: 'ADMISSION_CANDIDATE_REPORT_VIEW',
-    icon: 'file-text-outline',
+    children: [
+      {
+        title: 'Summary Report',
+        link: '/pages/admission/report',
+        // key: 'admission.current_report',
+        task: 'ADMISSION_REPORT_VIEW',
+      },
+      {
+        title: 'Candidate Report',
+        link: '/pages/admission/candidate-report',
+        // key: 'admission.candidate_report',
+        task: 'ADMISSION_CANDIDATE_REPORT_VIEW',
+      },
+    ],
   },
   {
     title: 'Discount',

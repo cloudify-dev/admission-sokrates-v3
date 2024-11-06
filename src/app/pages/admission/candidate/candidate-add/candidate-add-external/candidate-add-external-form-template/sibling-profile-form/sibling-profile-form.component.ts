@@ -16,6 +16,7 @@ import { code } from '../../../../../../../@core/data/code';
 import { LocalStorageService } from '../../../../../../../@core/utils/local-storage.service';
 import { AuthService } from '../../../../../../../@core/api/auth.service';
 import swal from 'sweetalert2';
+import { PERMISSION_ADMISSION_ADMIN_REGISTRATION } from '../../../../../../../@core/data/permissions';
 
 @Component({
   selector: 'skr-sibling-profile-form',
@@ -206,8 +207,12 @@ export class SiblingProfileFormComponent implements OnInit {
       this.subscription.submit.unsubscribe();
     }
 
-    this.loading.submit = true;
-    this.subscription.submit = (await this.admissionService.candidateExternalCreateMonolith(this.registrationForm.value)).subscribe(
+    const data = {
+      ...this.registrationForm.value,
+      permission_admission_admin_registration: this.authService.userPermission[PERMISSION_ADMISSION_ADMIN_REGISTRATION],
+    };
+
+    this.subscription.submit = (await this.admissionService.candidateExternalCreateMonolith(data)).subscribe(
       (res) => {
         if (res.error === 0) {
           const result = res.result;

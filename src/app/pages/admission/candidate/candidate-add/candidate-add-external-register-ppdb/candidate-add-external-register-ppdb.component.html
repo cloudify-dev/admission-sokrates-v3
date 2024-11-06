@@ -24,8 +24,9 @@
           </nb-card-body>
         </nb-card>
 
-        <ng-container *ngIf="!loading.candidate_detail">
+        <ng-container *ngIf="!loading.candidate_detail && !loading.form_detail">
           <skr-parent-profile-register-ppdb-form
+            [formSetting]="formSettingParents"
             (onNext)="onClickNext($event, 'parent_profile')"
             (onTotalChildren)="onGetTotalChildren($event)"
             (primaryData)="setPrimaryData($event)"
@@ -59,6 +60,7 @@
         </nb-card>
 
         <skr-student-profile-register-ppdb-form
+          [formSettings]="formSettingStudent"
           (onNext)="onClickNext($event, 'student_profile')"
           (onPrev)="onClickPrev('student_profile')"
           [registrationForm]="registrationForm"
@@ -97,6 +99,7 @@
 
         <div *ngIf="registrationForm.get('student_profile').value.students.length > 0">
           <skr-sibling-profile-register-ppdb-form
+            [formSettings]="formSettingSibling"
             (onPrev)="onClickPrev('sibling_profile')"
             [registrationForm]="registrationForm"
             [candidateProfile]="candidateProfile"

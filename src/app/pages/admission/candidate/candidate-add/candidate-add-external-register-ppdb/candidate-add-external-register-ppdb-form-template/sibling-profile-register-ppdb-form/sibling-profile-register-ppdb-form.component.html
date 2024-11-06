@@ -35,10 +35,10 @@
                 </div>
               </div>
 
-              <div *ngIf="onGetSibling(siblingForm).at(siblingIdx).get('full_name').value === null || onGetSibling(siblingForm).at(siblingIdx).get('full_name').value === ''" class="form-group">
+              <div *ngIf="(onGetSibling(siblingForm).at(siblingIdx).get('full_name').value === null || onGetSibling(siblingForm).at(siblingIdx).get('full_name').value === '') && formSetting[0]['toggle']" class="form-group">
                 <div class="text-uppercase">
                   <label class="label">
-                    Student ID <span class="text-danger">*</span>
+                    Student ID <span class="text-danger" *ngIf="formSetting[0]['required']">*</span>
                   </label>
                   <br>
                   <label class="font-italic">
@@ -59,10 +59,10 @@
 
               </div>
 
-              <div class="form-group">
+              <div class="form-group" *ngIf="formSetting[1]['toggle']">
                 <div class="text-uppercase">
                   <label class="label">
-                    Full Name <span class="text-danger">*</span>
+                    Full Name <span class="text-danger" *ngIf="formSetting[1]['required']">*</span>
                   </label>
                   <br>
                   <label class="font-italic">
@@ -83,10 +83,10 @@
                 </ng-container>
               </div>
 
-              <div class="form-group">
+              <div class="form-group"  *ngIf="formSetting[2]['toggle']">
                 <div class="text-uppercase">
                   <label class="label">
-                    Gender
+                    Gender <span class="text-danger" *ngIf="formSetting[2]['required']">*</span>
                   </label>
                   <br>
                   <label class="font-italic">
@@ -104,10 +104,10 @@
               </div>
 
               <div class="row justify-content-between">
-                <div class="form-group col-md-6">
+                <div class="form-group col-md-6" *ngIf="formSetting[3]['toggle']">
                   <div class="text-uppercase">
                     <label class="label">
-                      Place of Birth
+                      Place of Birth <span class="text-danger" *ngIf="formSetting[3]['required']">*</span>
                     </label>
                     <br>
                     <label class="font-italic">
@@ -121,10 +121,10 @@
                          formControlName="place_of_birth">
                 </div>
 
-                <div class="form-group col-md-6">
+                <div class="form-group col-md-6" *ngIf="formSetting[4]['toggle']">
                   <div class="text-uppercase">
                     <label class="label">
-                      Date of Birth
+                      Date of Birth <span class="text-danger" *ngIf="formSetting[4]['required']">*</span>
                     </label>
                     <br>
                     <label class="font-italic">

@@ -30,6 +30,9 @@ export class ParentProfileRegisterPpdbFormComponent implements OnInit {
   @Input()
   candidateProfile: any = null;
 
+  @Input()
+  formSetting: any =  [];
+
   @Output()
   onNext = new EventEmitter();
 

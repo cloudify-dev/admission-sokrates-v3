@@ -7,12 +7,12 @@ import {
   ViewChild, Output, EventEmitter, OnChanges, SimpleChanges,
 } from '@angular/core';
 import admissionColumns from '../../data/admission-columns';
-import {AdmissionService} from '../../api/admission.service';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import { AdmissionService } from '../../api/admission.service';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import swal from 'sweetalert2';
-import {saveAs} from 'file-saver';
-import {code} from '../../data/code';
-import {NbToastrService} from '@nebular/theme';
+import { saveAs } from 'file-saver';
+import { code } from '../../data/code';
+import { NbToastrService } from '@nebular/theme';
 
 @Component({
   selector: 'skr-admission-candidate-export-excel',
@@ -111,51 +111,51 @@ export class AdmissionCandidateExportExcelComponent implements OnInit, OnChanges
     if (this.isWaitingList) {
       this.loading = true;
       this.subscription =
-      this
-        .admissionService
-        .candidateWaitingListExportExcel({
-          academic_year: this.academicYear,
-          school_level_id: this.schoolLevelId,
-          school_location_id: this.schoolLocationId,
-          batch_id: this.batchId,
-          step: this.step,
-          columns: JSON.stringify(this.columns
-            .filter(i => i.is_checked === true)
-            .map(i => i.column_name)),
-        })
-        .subscribe(res => {
-          saveAs(res, `Sokrates - Waiting List - ${this.step}.xlsx`);
-          this.loading = false;
-          this.ref.markForCheck();
-        }, error => {
-          this.loading = false;
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.ref.markForCheck();
+        this
+          .admissionService
+          .candidateWaitingListExportExcel({
+            academic_year: this.academicYear,
+            school_level_id: this.schoolLevelId,
+            school_location_id: this.schoolLocationId,
+            batch_id: this.batchId,
+            step: this.step,
+            columns: JSON.stringify(this.columns
+              .filter(i => i.is_checked === true)
+              .map(i => i.column_name)),
+          })
+          .subscribe(res => {
+            saveAs(res, `Sokrates - Waiting List - ${this.step}.xlsx`);
+            this.loading = false;
+            this.ref.markForCheck();
+          }, error => {
+            this.loading = false;
+            this.toastr.danger(code.error.internal_server_error, code.error.error);
+            this.ref.markForCheck();
           });
     } else {
       this.loading = true;
       this.subscription =
-      this
-        .admissionService
-        .candidateExportExcel({
-          academic_year: this.academicYear,
-          school_level_id: this.schoolLevelId,
-          school_location_id: this.schoolLocationId,
-          batch_id: this.batchId,
-          step: this.step,
-          columns: JSON.stringify(this.columns
-            .filter(i => i.is_checked === true)
-            .map(i => i.column_name)),
-        })
-        .subscribe(res => {
-          saveAs(res, `Sokrates - Admission - ${this.step}.xlsx`);
-          this.loading = false;
-          this.ref.markForCheck();
-        }, error => {
-          this.loading = false;
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.ref.markForCheck();
-        });
+        this
+          .admissionService
+          .candidateExportExcel({
+            academic_year: this.academicYear,
+            school_level_id: this.schoolLevelId,
+            school_location_id: this.schoolLocationId,
+            batch_id: this.batchId,
+            step: this.step,
+            columns: JSON.stringify(this.columns
+              .filter(i => i.is_checked === true)
+              .map(i => i.column_name)),
+          })
+          .subscribe(res => {
+            saveAs(res, `Sokrates - Admission - ${this.step}.xlsx`);
+            this.loading = false;
+            this.ref.markForCheck();
+          }, error => {
+            this.loading = false;
+            this.toastr.danger(code.error.internal_server_error, code.error.error);
+            this.ref.markForCheck();
+          });
     }
   }
 
