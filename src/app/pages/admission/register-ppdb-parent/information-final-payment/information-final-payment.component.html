@@ -75,6 +75,8 @@
               <thead class="text-center thead-dark">
                 <tr>
                   <th>Name Of Payment</th>
+                  <th *ngIf="isVaActive">Virtual Account Number</th>
+                  <th *ngIf="isVaActive">Bank Name</th>
                   <th>Amount</th>
                   <th>Payment</th>
                   <th>Remaining</th>
@@ -87,6 +89,8 @@
                 <ng-container *ngIf="feeRelations">
                   <tr *ngFor="let feeRelation of feeRelations">
                     <td>{{ feeRelation.fee_name }}</td>
+                    <td *ngIf="isVaActive" style="font-weight: bold">{{ feeRelation.va_number }}</td>
+                    <td *ngIf="isVaActive" style="font-weight: bold">{{ feeRelation.bank_code }}</td>
                     <td>
                       <span *ngIf="feeRelation.discounts.length === 0">Rp{{ feeRelation.fee_amount | number }}</span>
                       <ng-container *ngIf="feeRelation.discounts.length > 0">
@@ -150,13 +154,13 @@
                 </ng-container>
 
                 <tr *ngIf="!feeRelations">
-                  <td class="font-weight-bold" colspan="6">{{ 'No Data' | translate }}</td>
+                  <td class="font-weight-bold" [colSpan]="isVaActive ? 8 : 6">{{ 'No Data' | translate }}</td>
                 </tr>
               </tbody>
 
               <tfoot *ngIf="feeRelations" class="text-center">
                 <tr>
-                  <td colspan="3" style="border-right: none !important">
+                  <td [colSpan]="isVaActive ? 5 : 3" style="border-right: none !important">
                     {{ 'Total Remaining' | translate }}
                   </td>
                   <!-- <td style="border-left: none !important; border-right: none !important">&nbsp;</td>
@@ -314,43 +318,45 @@
       </ng-container>
 
       <ng-container
-      *ngIf="
-      ( isPaymentGateway && isPaymentGatewayLoaded && !isTotallyPaid && currentStatus === 'payment_final_waiting' ) || 
-      (currentStatus === 'nis_waiting' && totalRemaining > 0)
-    "
+        *ngIf="
+          (isPaymentGateway && isPaymentGatewayLoaded && !isTotallyPaid && currentStatus === 'payment_final_waiting') ||
+          (currentStatus === 'nis_waiting' && totalRemaining > 0)
+        "
       >
         <div class="row">
           <ng-container *ngFor="let integration of integrations">
-            <div class="col-md-3 mb-4">
-              <div class="card payment-card">
-                <div class="card-header">
-                  <img
-                    style="max-width: 100%; max-height: 100px; height: auto; width: auto"
-                    [src]="integration.logo_url"
-                  />
-                </div>
+            <ng-container *ngIf="integration.code !== 'BCA'">
+              <div class="col-md-3 mb-4">
+                <div class="card payment-card">
+                  <div class="card-header">
+                    <img
+                      style="max-width: 100%; max-height: 100px; height: auto; width: auto"
+                      [src]="integration.logo_url"
+                    />
+                  </div>
 
-                <div class="card-body">
-                  (<b>{{ integration.code }}</b
-                  >) {{ integration.name }}
-                  <p>{{ integration.description }}</p>
-                </div>
+                  <div class="card-body">
+                    (<b>{{ integration.code }}</b
+                    >) {{ integration.name }}
+                    <p>{{ integration.description }}</p>
+                  </div>
 
-                <div class="card-footer">
-                  <ng-container *ngIf="integration.status === true">
-                    <ng-container *ngIf="integration.connected">
-                      <button
-                        [nbSpinner]="isPayLoading"
-                        (click)="paymentGatewayFinalPaymentPay(integration)"
-                        class="btn btn-primary button-sokrates payment-connect"
-                      >
-                        <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
-                      </button>
+                  <div class="card-footer">
+                    <ng-container *ngIf="integration.status === true">
+                      <ng-container *ngIf="integration.connected">
+                        <button
+                          [nbSpinner]="isPayLoading"
+                          (click)="paymentGatewayFinalPaymentPay(integration)"
+                          class="btn btn-primary button-sokrates payment-connect"
+                        >
+                          <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
+                        </button>
+                      </ng-container>
                     </ng-container>
-                  </ng-container>
+                  </div>
                 </div>
               </div>
-            </div>
+            </ng-container>
           </ng-container>
         </div>
       </ng-container>

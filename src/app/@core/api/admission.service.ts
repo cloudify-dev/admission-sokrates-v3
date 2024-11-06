@@ -222,12 +222,25 @@ export class AdmissionService {
     return this.apiService.put(this.service, `/v1/candidates/${candidateId}/payments/registration`, data);
   }
 
-  candidateFeeRelation(candidateId: number, discount = null): Observable<ApiModel<any>> {
-    return this.apiService.get(this.service, `/v1/candidates/${candidateId}/payments/fee-relation`, discount);
+  candidateFeeRelation(candidateId: number, discount = null, query = null): Observable<ApiModel<any>> {
+    let queryConcat = null;
+
+    if (!query) {
+      queryConcat = {
+        discount,
+      };
+    } else {
+      queryConcat = {
+        discount,
+        ...query,
+      };
+    }
+
+    return this.apiService.get(this.service, `/v1/candidates/${candidateId}/payments/fee-relation`, queryConcat);
   }
 
-  candidateFinalPayment(candidateId: number): Observable<ApiModel<any>> {
-    return this.apiService.get(this.service, `/v1/candidates/${candidateId}/payments/final`);
+  candidateFinalPayment(candidateId: number, body: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `/v1/candidates/${candidateId}/payments/final`, body);
   }
 
   candidatePaymentDetail(candidateId: number): Observable<ApiModel<any>> {
