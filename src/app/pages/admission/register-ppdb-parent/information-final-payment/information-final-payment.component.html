@@ -256,10 +256,11 @@
                     </td>
                     <td style="vertical-align: middle">
                       <div *ngIf="finalPayment.final_payment_items && finalPayment.final_payment_items.length > 0">
-                        <div *ngFor="let item of finalPayment.final_payment_items">
-                          {{ item.fee_name }}
-                          <span *ngIf="+item.fee_amount > 0"> - Rp{{ item.fee_amount | number }}</span>
-                        </div>
+                        {{ finalPayment.fee_names }}
+                        <!-- <div *ngFor="let item of finalPayment.final_payment_items">
+                          {{ item.fee_name }} -->
+                        <!-- <span *ngIf="+item.fee_amount > 0"> - Rp{{ item.fee_amount | number }}</span> -->
+                        <!-- </div> -->
                       </div>
                       <div *ngIf="!finalPayment.final_payment_items || finalPayment.final_payment_items.length === 0">
                         <span class="text-success">General Payment</span>

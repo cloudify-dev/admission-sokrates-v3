@@ -69,7 +69,6 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   modalRef;
 
   feeRelations = [];
-  feeRelationHistory = [];
   finalPayments = [];
   confirmedFinalPayments = [];
   waitingForVerificationFinalPayments = [];
@@ -397,7 +396,6 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
         .subscribe(async res => {
           if (res.status) {
             this.feeRelations = res.data?.fees || [];
-            this.feeRelationHistory = res.data?.school_fee_history_data || [];
             // this.isCompleted = res.data?.is_completed || false;
             this.totalRemaining = res.data?.total_remaining || 0;
 
@@ -448,7 +446,6 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
           const body = {
             is_va_active: this.isVaActive,
             bank_code: this.bankCode,
-            school_fee_history_data: this.feeRelationHistory,
           };
 
           this.subscription.detail = this.admissionService.candidateFinalPayment(this.candidateId, body).subscribe(
