@@ -269,39 +269,44 @@ export class InternalRegistrationComponent implements OnInit {
     this.router.navigate([`../`], { relativeTo: this.route });
   }
 
-  onSubmitInternalForm(): void {
+  async onSubmitInternalForm(): Promise<void> {
     if (this.subscriber.save) {
       this.subscriber.save.unsubscribe();
     }
 
     this.loading.save = true;
 
-    this.subscriber.save = this.admissionService
-      .candidateInternalCreate({
+    this.subscriber.save = (await this.admissionService
+      .candidateInternalCreateMonolith({
         ...this.internalForm.value,
         candidates: this.selected,
-      })
+      }))
       .subscribe(
         (response) => {
-          if (response.status) {
-            this.loading.save = false;
-            this.toastr.success(code.success.data_saved, code.success.success);
-            this.router.navigate(['pages/admission/registration/ppdb/parent'], { relativeTo: this.route });
-          } else {
-            this.loading.save = false;
-            this.error = response.message;
+          if (response.error === 0) {
+            const result = response.result;
 
-            swal.fire({
-              title: 'Error',
-              html: `<div>${response.message}</div>`,
-              icon: 'error',
-              confirmButtonColor: '#3085d6',
-              allowOutsideClick: false,
-              allowEscapeKey: false,
-            });
+            if (result.status === true) {
+              this.loading.save = false;
+              this.toastr.success(code.success.data_saved, code.success.success);
+              this.router.navigate(['pages/admission/registration/ppdb/parent'], { relativeTo: this.route });
+            } else {
+              this.loading.save = false;
+              this.error = result.message;
 
-            // this.toastr.danger(response.message);
+              swal.fire({
+                title: 'Error',
+                html: `<div>${result.message}</div>`,
+                icon: 'error',
+                confirmButtonColor: '#3085d6',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+              });
+
+              // this.toastr.danger(result.message);
+            }
           }
+
 
           this.loading.save = false;
           this.ref.detectChanges();
