@@ -16,9 +16,9 @@ import { PERMISSION_ADMISSION_ADMIN_REGISTRATION, PERMISSION_ADMISSION_REGISTRAT
 import { AdmissionService } from '../../../../../../../@core/api/admission.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LocalStorageService } from '../../../../../../../@core/utils/local-storage.service';
-// import {loopingCompressImage, pureImageFileTypes, validateFiles} from '../../../../../../../@core/data/file';
-// import {TranslateService} from '@ngx-translate/core';
-// import {FileService} from '../../../../../../../@core/api/file.service';
+// import { loopingCompressImage, pureImageFileTypes, validateFiles } from '../../../../../../../@core/data/file';
+// import { TranslateService } from '@ngx-translate/core';
+// import { FileService } from '../../../../../../../@core/api/file.service';
 import swal from 'sweetalert2';
 
 @Component({
@@ -114,6 +114,14 @@ export class StudentProfileFormComponent implements OnInit {
   candidateId = null;
   delayTime = 0;
 
+
+  maximumFileSize = 5000000;
+  // allowedFileTypes = [
+  //   ...pureImageFileTypes,
+  // ];
+
+  files = [];
+
   heading = null;
 
   batches = [];
@@ -126,6 +134,8 @@ export class StudentProfileFormComponent implements OnInit {
     private route: ActivatedRoute,
     private localStorageService: LocalStorageService,
     private admissionService: AdmissionService,
+    // private fileService: FileService,
+    // private translateService: TranslateService,
     public authService: AuthService,
   ) {
   }
