@@ -207,7 +207,7 @@ export class BatchEditComponent implements OnInit {
       payment_first: new FormControl(false),
 
       final_payments: new FormArray([]),
-      accumulation: new FormControl(false),
+      accumulation: new FormControl(true),
       accepted_quota: new FormControl(false),
       total_fee: new FormControl(0),
       include_all_year_levels: new FormControl({ value: false, disabled: true }),

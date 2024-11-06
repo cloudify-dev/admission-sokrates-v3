@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { ConfigService } from '../utils/config.service';
 import { ApiService } from './api.service';
@@ -18,6 +18,7 @@ import { NationalityModel } from '../data/nationality';
 import { ProvinceModel } from '../data/province';
 import { AdmissionAgreementModel } from '../data/admission-agreement';
 import { tap } from 'rxjs/operators';
+import { AuthService } from './auth.service';
 
 @Injectable({
   providedIn: 'root',
@@ -30,6 +31,7 @@ export class AdmissionService {
     private http: HttpClient,
     private router: Router,
     private configService: ConfigService,
+    private authService: AuthService,
     private apiService: ApiService,
     private localStorageService: LocalStorageService,
   ) { }
@@ -139,12 +141,27 @@ export class AdmissionService {
     return this.apiService.put(this.service, '/v1/candidates/registration/internal', data);
   }
 
+  async candidateInternalCreateMonolith(data: any): Promise<Observable<any>> {
+    const url = this.configService.getConfig('client.url').concat(`/customer/admission/registration/internal`);
+    return this.http.post<any>(url, data, await this.authService.httpOptionWithTokenMonolith());
+  }
+
   candidateExternalCreate(data: AdmissionCandidateModel): Observable<ApiModel<any>> {
     return this.apiService.put(this.service, '/v1/candidates/registration/external', data);
   }
 
+  async candidateExternalCreateMonolith(data: any): Promise<Observable<any>> {
+    const url = this.configService.getConfig('client.url').concat(`/customer/admission/registration/external`);
+    return this.http.post<any>(url, data, await this.authService.httpOptionWithTokenMonolith());
+  }
+
   candidateExternalParentCreate(data: AdmissionCandidateModel): Observable<ApiModel<any>> {
     return this.apiService.put(this.service, '/v1/candidates/registration/external/parent', data);
+  }
+
+  async candidateExternalParentCreateMonolith(data: any): Promise<Observable<any>> {
+    const url = this.configService.getConfig('client.url').concat(`/customer/admission/registration/external/parent`);
+    return this.http.post<any>(url, data, await this.authService.httpOptionWithTokenMonolith());
   }
 
   candidateExternalRegisterPpdbCreate(data: any): Observable<ApiModel<any>> {
