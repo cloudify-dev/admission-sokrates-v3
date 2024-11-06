@@ -6,19 +6,20 @@ import {
   Output,
   Input, ChangeDetectorRef,
 } from '@angular/core';
-import {FormArray, FormControl, FormGroup, Validators} from '@angular/forms';
+import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import * as moment from 'moment';
-import {NbToastrService} from '@nebular/theme';
-import {AcademicService} from '../../../../../../../@core/api/academic.service';
-import {code} from '../../../../../../../@core/data/code';
-import {AuthService} from '../../../../../../../@core/api/auth.service';
-import {PERMISSION_ADMISSION_ADMIN_REGISTRATION, PERMISSION_ADMISSION_REGISTRATION_SIBLING} from '../../../../../../../@core/data/permissions';
-import {AdmissionService} from '../../../../../../../@core/api/admission.service';
-import {ActivatedRoute, Router} from '@angular/router';
-import {LocalStorageService} from '../../../../../../../@core/utils/local-storage.service';
-import {loopingCompressImage, pureImageFileTypes, validateFiles} from '../../../../../../../@core/data/file';
-import {TranslateService} from '@ngx-translate/core';
-import {FileService} from '../../../../../../../@core/api/file.service';
+import { NbToastrService } from '@nebular/theme';
+import { AcademicService } from '../../../../../../../@core/api/academic.service';
+import { code } from '../../../../../../../@core/data/code';
+import { AuthService } from '../../../../../../../@core/api/auth.service';
+import { PERMISSION_ADMISSION_ADMIN_REGISTRATION, PERMISSION_ADMISSION_REGISTRATION_SIBLING } from '../../../../../../../@core/data/permissions';
+import { AdmissionService } from '../../../../../../../@core/api/admission.service';
+import { ActivatedRoute, Router } from '@angular/router';
+import { LocalStorageService } from '../../../../../../../@core/utils/local-storage.service';
+// import { loopingCompressImage, pureImageFileTypes, validateFiles } from '../../../../../../../@core/data/file';
+// import { TranslateService } from '@ngx-translate/core';
+// import { FileService } from '../../../../../../../@core/api/file.service';
+import swal from 'sweetalert2';
 
 @Component({
   selector: 'skr-student-profile-form',
@@ -48,45 +49,45 @@ export class StudentProfileFormComponent implements OnInit {
   localStorageName = 'client.admission_candidate_profile';
 
   livingWiths = [
-    {living_with: 'Father'},
-    {living_with: 'Mother'},
-    {living_with: 'Both Parents'},
-    {living_with: 'Guardian'},
-    {living_with: 'Dormitory'},
-    {living_with: 'Boarding House'},
+    { living_with: 'Father' },
+    { living_with: 'Mother' },
+    { living_with: 'Both Parents' },
+    { living_with: 'Guardian' },
+    { living_with: 'Dormitory' },
+    { living_with: 'Boarding House' },
   ];
 
   childStatus = [
-    {child_status: 'Biological Child'},
-    {child_status: 'Foster Child'},
-    {child_status: 'Step Child'},
+    { child_status: 'Biological Child' },
+    { child_status: 'Foster Child' },
+    { child_status: 'Step Child' },
   ];
 
   transports = [
-    {transport: 'On Foot'},
-    {transport: 'Motorcycle'},
-    {transport: 'Private Car'},
-    {transport: 'Bicycle'},
-    {transport: 'Public Transport (Angkot, Bus)'},
-    {transport: 'Train'},
-    {transport: 'Ojek'},
-    {transport: 'Other'},
+    { transport: 'On Foot' },
+    { transport: 'Motorcycle' },
+    { transport: 'Private Car' },
+    { transport: 'Bicycle' },
+    { transport: 'Public Transport (Angkot, Bus)' },
+    { transport: 'Train' },
+    { transport: 'Ojek' },
+    { transport: 'Other' },
   ];
 
   genders = [
-    {label: 'Male', value: 'M'},
-    {label: 'Female', value: 'F'},
+    { label: 'Male', value: 'M' },
+    { label: 'Female', value: 'F' },
   ];
 
   receivers = [
-    {receiver: 'Yes'},
-    {receiver: 'No'},
+    { receiver: 'Yes' },
+    { receiver: 'No' },
   ];
 
   conditions = [
-    {condition: 'No'},
-    {condition: 'Indigo'},
-    {transports: 'Hyperactive'},
+    { condition: 'No' },
+    { condition: 'Indigo' },
+    { transports: 'Hyperactive' },
   ];
 
   loading = {
@@ -115,9 +116,9 @@ export class StudentProfileFormComponent implements OnInit {
 
 
   maximumFileSize = 5000000;
-  allowedFileTypes = [
-    ...pureImageFileTypes,
-  ];
+  // allowedFileTypes = [
+  //   ...pureImageFileTypes,
+  // ];
 
   files = [];
 
@@ -133,8 +134,8 @@ export class StudentProfileFormComponent implements OnInit {
     private route: ActivatedRoute,
     private localStorageService: LocalStorageService,
     private admissionService: AdmissionService,
-    private fileService: FileService,
-    private translateService: TranslateService,
+    // private fileService: FileService,
+    // private translateService: TranslateService,
     public authService: AuthService,
   ) {
   }
@@ -446,32 +447,59 @@ export class StudentProfileFormComponent implements OnInit {
       this.subscription.submit.unsubscribe();
     }
 
+    this.loading.submit = true;
+
     const data = {
       ...this.registrationForm.value,
       permission_admission_admin_registration: this.authService.userPermission[PERMISSION_ADMISSION_ADMIN_REGISTRATION],
     };
 
     this.subscription.submit =
-      this
+      (await this
         .admissionService
-        .candidateExternalCreate(data)
+        .candidateExternalCreateMonolith(data))
         .subscribe(res => {
-          if (res.status) {
-            this.toastr.success('Success Add New External Candidate', 'Success');
-            let path = '';
-            if (this.profile.roles.includes('SUPERADMIN') || this.authService.userPermission[PERMISSION_ADMISSION_ADMIN_REGISTRATION]) {
-              path = `/pages/admission/candidate/information/${res.data.candidates[0].candidate_id}/profile`;
+          if (res.error === 0) {
+            const result = res.result;
+
+            if (result.status === true) {
+              this.toastr.success('Successfully Add New External Candidate!', 'Success');
+              let path = '';
+              if (this.profile.roles.includes('SUPERADMIN')) {
+                path = `/pages/admission/candidate/information/${result.data.candidates[0].candidate_id}/profile`;
+              } else {
+                path = '/pages/admission/information/profile';
+              }
+
+              this.router.navigate([path], { relativeTo: this.route });
             } else {
-              path = '/pages/admission/information/profile';
+              // this.toastr.danger(result.message, code.error.error);
+
+              swal.fire({
+                title: 'Error',
+                html: `<div>${result.message}</div>`,
+                icon: 'error',
+                confirmButtonColor: '#3085d6',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+              });
             }
-            this.router.navigate([path], {relativeTo: this.route});
-          } else {
-            this.toastr.danger(res.message, code.error.error);
           }
+
           this.loading.submit = false;
           this.ref.detectChanges();
         }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          // this.toastr.danger(code.error.internal_server_error, code.error.error);
+
+          swal.fire({
+            title: code.error.error,
+            html: `<div>${code.error.internal_server_error}</div>`,
+            icon: 'error',
+            confirmButtonColor: '#3085d6',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+          });
+
           this.loading.submit = false;
           this.ref.detectChanges();
         });

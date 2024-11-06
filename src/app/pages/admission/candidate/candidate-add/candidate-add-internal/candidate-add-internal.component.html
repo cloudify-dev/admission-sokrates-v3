@@ -255,6 +255,7 @@
               class="float-left"
               nbButton
               status="warning"
+              [disabled]="loading.save"
               type="button"
             >
               {{ 'main.cancel' | translate }}
@@ -262,7 +263,7 @@
 
             <button
               (confirm)="onSubmitInternalForm()"
-              [disabled]="internalForm.invalid || selected.length === 0"
+              [disabled]="internalForm.invalid || loading.save || selected.length === 0"
               [nbSpinner]="loading.save"
               class="float-right"
               [swal]="{

@@ -136,7 +136,7 @@ export class BatchAddComponent implements OnInit {
       payment_first: new FormControl(false),
 
       final_payments: new FormArray([]),
-      accumulation: new FormControl(false),
+      accumulation: new FormControl(true),
       accepted_quota: new FormControl(false),
       agreement_document: new FormControl(false),
       total_fee: new FormControl(0),
