@@ -408,7 +408,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
           if (res.status) {
             this.loading.fee_relation = false;
             this.allowManualPayment = res.data?.allow_manual_payment;
-            this.isVaNumberAvailable = res.data?.is_va_number_available
+            this.isVaNumberAvailable = res.data?.is_va_number_available;
             this.feeRelations = res.data?.fees || [];
             // this.isCompleted = res.data?.is_completed || false;
             this.totalRemaining = res.data?.total_remaining || 0;
