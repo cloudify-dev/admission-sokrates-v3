@@ -508,8 +508,8 @@ export class AdmissionService {
    *  CANDIDATE REPORT [END]
    */
 
-  getPaymentMethods(): Observable<ApiModel<any>> {
-    return this.apiService.get(this.service, '/v1/payments/method');
+  getPaymentMethods(params): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, '/v1/payments/method', params);
   }
 
   checkPaymentIntegration(): Observable<ApiModel<any>> {
