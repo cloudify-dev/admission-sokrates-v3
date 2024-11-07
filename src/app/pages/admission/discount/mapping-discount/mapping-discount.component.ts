@@ -418,6 +418,7 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
                   discounts: this.tempDiscountOrder,
                   school_location_id: this.feeRelations[feeIndex].school_location_id,
                   payment_category_id: this.feeRelations[feeIndex].payment_category_id,
+                  accumulation: this.feeRelations[feeIndex].accumulation,
                 })
                 .subscribe(
                   (response) => {
