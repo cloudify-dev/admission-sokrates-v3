@@ -39,6 +39,9 @@ export class SelectAdmissionPaymentMethodsComponent implements OnInit, OnChanges
   @Input()
   isNonVaActive = false;
 
+  @Input()
+  anyPaymentGatewayActive = false;
+
   @Output()
   methodChanged = new EventEmitter();
 
@@ -90,6 +93,7 @@ export class SelectAdmissionPaymentMethodsComponent implements OnInit, OnChanges
     const data = {
       is_va_number_available: this.isVaNumberAvailable,
       is_non_va_active: this.isNonVaActive,
+      any_payment_gateway_active: this.anyPaymentGatewayActive,
     };
 
     this.loading = true;

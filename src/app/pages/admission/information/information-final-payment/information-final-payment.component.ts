@@ -257,15 +257,17 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
             }
           }
 
-          // cek apakah payment gateway VA BCA aktif atau tidak
-          for (const integration of this.integrations) {
-            if (integration.code === 'BCA' && integration.connected) {
-              this.isVaActive = true;
-              this.bankCode = integration.code;
-            }
+          if (this.isPaymentGateway) {
+            // cek apakah payment gateway VA BCA aktif atau tidak
+            for (const integration of this.integrations) {
+              if (integration.code === 'BCA' && integration.connected) {
+                this.isVaActive = true;
+                this.bankCode = integration.code;
+              }
 
-            if (integration.code === 'XENDIT' && integration.connected) {
-              this.isNonVaActive = true;
+              if (integration.code === 'XENDIT' && integration.connected) {
+                this.isNonVaActive = true;
+              }
             }
           }
 

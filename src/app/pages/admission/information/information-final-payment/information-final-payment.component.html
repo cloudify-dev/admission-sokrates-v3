@@ -332,6 +332,8 @@
                   [methodName]="form.controls['final_payment_method'].value"
                   [allowManualPayment]="allowManualPayment"
                   [isVaNumberAvailable]="isVaNumberAvailable"
+                  [isNonVaActive]="isNonVaActive"
+                  [anyPaymentGatewayActive]="isPaymentGateway"
                 >
                 </skr-select-admission-payment-methods>
 
@@ -346,13 +348,7 @@
             </div>
           </div>
 
-          <ng-container
-            *ngIf="
-              ((isPaymentGatewayLoaded && !isTotallyPaid && currentStatus === 'payment_final_waiting') ||
-                (currentStatus === 'nis_waiting' && totalRemaining > 0)) &&
-              form.controls['final_payment_method'].value === 'Payment Gateway'
-            "
-          >
+          <ng-container *ngIf="form.controls['final_payment_method'].value === 'Payment Gateway'">
             <div class="row">
               <ng-container *ngFor="let integration of integrations">
                 <ng-container *ngIf="integration.code !== 'BCA'">
@@ -406,14 +402,7 @@
           </ng-container>
 
           <div
-            *ngIf="
-              this.allowManualPayment &&
-              isPaymentGatewayLoaded &&
-              !isCompleted &&
-              !allChecked &&
-              !nullFinalPaymentItemsWaitingVerif &&
-              form.controls['final_payment_method'].value !== 'Payment Gateway'
-            "
+            *ngIf="this.allowManualPayment && form.controls['final_payment_method'].value !== 'Payment Gateway'"
             class="row"
           >
             <div class="col-md-6">
