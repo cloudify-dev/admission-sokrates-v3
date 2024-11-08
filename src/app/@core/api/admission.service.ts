@@ -311,12 +311,17 @@ export class AdmissionService {
   candidatesAllowGenerateNIS(candidates: any): Observable<ApiModel<any>> {
     return this.apiService.patch(this.service, `/v1/candidates/all/allowGenerateNis`, candidates);
   }
+
   candidateRegistrationPaymentHistory(candidateId: number): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `/v1/candidates/${candidateId}/payments/registration/history`);
   }
 
   candidatesFolderList(): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `/v1/candidates/folderlist`);
+  }
+
+  candidateToggleAllowManualPayment(candidateId: number, data: any): Observable<ApiModel<any>> {
+    return this.apiService.patch(this.service, `/v1/candidates/${candidateId}/allow-manual-payment`, data);
   }
   /**
    * CANDIDATE [END]
@@ -526,8 +531,8 @@ export class AdmissionService {
    *  PAYMENT REPORT [END]
    */
 
-  getPaymentMethods(): Observable<ApiModel<any>> {
-    return this.apiService.get(this.service, '/v1/payments/method');
+  getPaymentMethods(params): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, '/v1/payments/method', params);
   }
 
   checkPaymentIntegration(): Observable<ApiModel<any>> {

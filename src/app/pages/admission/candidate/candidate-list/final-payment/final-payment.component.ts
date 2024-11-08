@@ -71,6 +71,7 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
   subscription = {
     list: null,
     payment: null,
+    toggle_allow_payment: {} as { [key: number]: Subscription | null },
   };
 
   open = {
@@ -259,6 +260,10 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
         // Set rows to our new rows for display
         this.rows = rows;
 
+        // this.rows.forEach((row: any) => {
+        //   row.allow_manual_payment = new FormControl(row.allow_manual_payment);
+        // });
+
         this.loading.finalPaymentList--;
         this.loading.page = false;
 
@@ -318,5 +323,71 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
       this.closeModal(item.tag, true);
     }
     this.setPage(null, true);
+  }
+
+  onToggleManualPayment(row: any, checked: any) {
+    const rowIndexClicked = this.rows.findIndex((rowData: any) => +rowData.candidate_id === +row.candidate_id);
+
+    if (rowIndexClicked !== -1) {
+      this.rows[rowIndexClicked].loading = true;
+    }
+
+    // Simpan nilai awal sebelum mencoba perubahan
+    const originalValue = row.allow_manual_payment;
+
+    // Optimistic UI: Tampilkan nilai baru sementara
+    row.allow_manual_payment = checked;
+
+    try {
+      if (this.subscription.toggle_allow_payment[+row.candidate_id]) {
+        this.subscription.toggle_allow_payment[+row.candidate_id].unsubscribe();
+      }
+
+      const data = {
+        allow_manual_payment: checked,
+      };
+
+      this.subscription.toggle_allow_payment[+row.candidate_id] = this.admissionService.candidateToggleAllowManualPayment(row.candidate_id, data).subscribe(
+        async (res) => {
+          if (res.status) {
+            if (rowIndexClicked !== -1) {
+              this.rows[rowIndexClicked].loading = false;
+            }
+
+            if (res.data.length === 0) {
+              this.error = 'Failed to update allow_manual_payment!';
+              this.toastr.danger(this.error, code.error.error);
+              row.allow_manual_payment = originalValue;
+            } else {
+              row.allow_manual_payment = res.data[0].allow_manual_payment;
+            }
+          } else {
+            if (rowIndexClicked !== -1) {
+              this.rows[rowIndexClicked].loading = false;
+            }
+
+            row.allow_manual_payment = originalValue;
+
+            this.toastr.danger(res.message, code.error.error);
+          }
+        },
+        (err) => {
+          this.error = code.error.internal_server_error;
+          this.toastr.danger(this.error, code.error.error);
+
+          if (rowIndexClicked !== -1) {
+            this.rows[rowIndexClicked].loading = false;
+          }
+
+          row.allow_manual_payment = originalValue;
+
+          this.ref.detectChanges();
+        },
+      );
+    } catch (error) {
+      // Jika API gagal, kembalikan nilai ke semula
+      row.allow_manual_payment = originalValue;
+      console.error('Gagal memperbarui pembayaran manual:', error);
+    }
   }
 }

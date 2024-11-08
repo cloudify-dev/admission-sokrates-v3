@@ -40,7 +40,6 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   subscription = {
     profile: null,
     submit: null,
-    check: null,
     detail: null,
     relation: null,
     check_steps: null,
@@ -50,10 +49,11 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   loading = {
     profile: false,
     submit: false,
-    check: false,
-    detail: false,
+    check_payment_integration: false,
+    fee_relation: true,
+    final_payment_detail: true,
+    status: true,
     upload: false,
-    relation: false,
     agreement: false,
   };
 
@@ -67,6 +67,8 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   paymentSlipData = null;
   safeURL = null;
   modalRef;
+  allowManualPayment = false;
+  isVaNumberAvailable = false;
 
   feeRelations = [];
   finalPayments = [];
@@ -96,6 +98,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   isPayLoading: boolean = false;
   isTotallyPaid = false;
   isVaActive = false;
+  isNonVaActive = false;
   bankCode = '';
 
   loaded = false;
@@ -207,8 +210,6 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       } else {
         this.currentStatus = this.candidate.status.current_status;
         if (this.currentStep === 'Final Payment') {
-          // this.getCandidateFeeRelation(); // ini dipanggil setelah cek payment integration
-          // this.getFinalPayment();
           await this.checkPaymentIntegration();
           if (this.loaded && this.agreementSteps && this.agreementSteps['Final Payment'] && this.agreementSteps['Final Payment'].length > 0) {
             await this.loadAgreementContent();
@@ -238,11 +239,15 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   }
 
   async checkPaymentIntegration() {
+    this.loading.check_payment_integration = true;
+
     this
       .admissionService
       .checkPaymentIntegration()
       .subscribe(res => {
         if (res.status) {
+          this.loading.check_payment_integration = false;
+
           this.data = res.data;
           if (this.data) {
             const isEmpty = Object.keys(this.data).length === 0;
@@ -252,29 +257,35 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
             }
           }
 
-          // cek apakah payment gateway VA BCA aktif atau tidak
-          for (const integration of this.integrations) {
-            if (integration.code === 'BCA' && integration.connected) {
-              this.isVaActive = true;
-              this.bankCode = integration.code;
-              break;
+          if (this.isPaymentGateway) {
+            // cek apakah payment gateway VA BCA aktif atau tidak
+            for (const integration of this.integrations) {
+              if (integration.code === 'BCA' && integration.connected) {
+                this.isVaActive = true;
+                this.bankCode = integration.code;
+              }
+
+              if (integration.code === 'XENDIT' && integration.connected) {
+                this.isNonVaActive = true;
+              }
             }
           }
 
           // harus panggil fungsi ini di sini supaya bisa cek apakah VA BCA aktif
           this.getCandidateFeeRelation();
         } else {
+          this.loading.check_payment_integration = false;
           this.errorGetData = true;
           this.toastr.danger(res.message, code.error.error);
         }
-        this.loading.detail = false;
+
         this.isPaymentGatewayLoaded = true;
         this.ref.detectChanges();
       }, err => {
         this.errorGetData = true;
         this.error = code.error.internal_server_error;
         this.toastr.danger(this.error, code.error.error);
-        this.loading.detail = false;
+        this.loading.check_payment_integration = false;
         this.isPaymentGatewayLoaded = true;
         this.ref.detectChanges();
       });
@@ -283,21 +294,23 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   onChangePaymentMethod(item: any): void {
     this.form.controls['final_payment_method'].setValue(item);
 
-    this.form.controls['final_payment_slip_pathfile'].setValidators(Validators.required);
-    this.form.controls['final_payment_slip_pathfile'].updateValueAndValidity();
-
-    this.form.controls['final_payment_holder_name'].setValidators(Validators.required);
-    this.form.controls['final_payment_holder_name'].updateValueAndValidity();
-
-    this.form.controls['final_payment_account_number'].setValidators(Validators.required);
-    this.form.controls['final_payment_account_number'].updateValueAndValidity();
-
-    this.form.controls['final_payment_name'].setValidators(Validators.required);
-    this.form.controls['final_payment_name'].updateValueAndValidity();
-
     if (this.isContainingDonation) {
       this.form.controls['final_payment_item'].setValidators(Validators.required);
       this.form.controls['final_payment_item'].updateValueAndValidity();
+    }
+
+    if (item && item !== 'Payment Gateway') {
+      this.form.controls['final_payment_slip_pathfile'].setValidators(Validators.required);
+      this.form.controls['final_payment_slip_pathfile'].updateValueAndValidity();
+
+      this.form.controls['final_payment_holder_name'].setValidators(Validators.required);
+      this.form.controls['final_payment_holder_name'].updateValueAndValidity();
+
+      this.form.controls['final_payment_account_number'].setValidators(Validators.required);
+      this.form.controls['final_payment_account_number'].updateValueAndValidity();
+
+      this.form.controls['final_payment_name'].setValidators(Validators.required);
+      this.form.controls['final_payment_name'].updateValueAndValidity();
     }
 
     if (item && item === 'Cash') {
@@ -388,13 +401,16 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       bank_code: this.bankCode,
     };
 
-    this.loading.relation = true;
+    this.loading.fee_relation = true;
     this.subscription.relation =
       this
         .admissionService
         .candidateFeeRelation(this.candidateId, null, query)
         .subscribe(async res => {
           if (res.status) {
+            this.loading.fee_relation = false;
+            this.allowManualPayment = res.data?.allow_manual_payment;
+            this.isVaNumberAvailable = res.data?.is_va_number_available;
             this.feeRelations = res.data?.fees || [];
             // this.isCompleted = res.data?.is_completed || false;
             this.totalRemaining = res.data?.total_remaining || 0;
@@ -416,15 +432,16 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
 
             this.getFinalPayment();
           } else {
+            this.loading.fee_relation = false;
             this.errorGetData = true;
             this.toastr.danger(res.message, code.error.error);
           }
-          this.loading.relation = false;
+
           this.ref.detectChanges();
         }, err => {
           this.errorGetData = true;
           this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.relation = false;
+          this.loading.fee_relation = false;
           this.ref.detectChanges();
         });
   }
@@ -438,7 +455,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       this.subscription.check_steps.unsubscribe();
     }
 
-    this.loading.detail = true;
+    this.loading.final_payment_detail = true;
 
     this.subscription.check_steps = this.admissionService.checkSteps(this.candidateId, 'final_payment').subscribe(
       async (res1) => {
@@ -478,18 +495,18 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
 
                 this.patchValue();
               } else {
+                this.loading.final_payment_detail = false;
                 this.errorGetData = true;
                 this.error = res.message;
                 this.toastr.danger(this.error, code.error.error);
               }
-              this.loading.detail = false;
               this.ref.detectChanges();
             },
             (err) => {
               this.errorGetData = true;
               this.error = code.error.internal_server_error;
               this.toastr.danger(this.error, code.error.error);
-              this.loading.detail = false;
+              this.loading.final_payment_detail = false;
               this.ref.detectChanges();
             },
           );
@@ -499,6 +516,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
         }
       },
       (err) => {
+        this.loading.final_payment_detail = false;
         this.error = code.error.internal_server_error;
         this.toastr.danger(this.error, code.error.error);
       },
@@ -506,21 +524,6 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   }
 
   patchValue(): void {
-    // this.safeURL = this.data ? this.data.final_payment_slip : null;
-
-    // this.form.patchValue({
-    //   final_payment_method: this.data ? this.data.final_payment_method : null,
-    //   final_payment_name: this.data ? this.data.final_holder_deposito_name : null,
-    //   final_payment_amount: this.data ? this.data.final_payment_amount : null,
-    //   final_payment_date: this.data ? new Date(this.data.final_payment_date) : null,
-    //   final_payment_notes: this.data ? this.data.final_payment_notes : null,
-
-    //   final_payment_slip: this.data ? this.data.final_payment_slip : null,
-    //   // final_payment_slip_pathfile: this.data ? this.data.final_payment_slip_pathfile : null,
-    //   final_payment_holder_name: this.data ? this.data.final_holder_deposito_name : null,
-    //   final_payment_account_number: this.data ? this.data.final_bank_account_number : null,
-    // });
-
     // cek this.finalPayments apakah ada yang final_payment_items = null
     // kalau ada, cek apakah final payment ini confirmed = null atau rejected = null
     // kalau dua2nya null, set this.nullFinalPaymentItemsWaitingVerif = true
@@ -602,27 +605,8 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       this.hasNotSubmitted = true;
     }
 
-    // kalau udah selesai (completed) atau misalkan memang sengaja didisable, buat formnya disabled juga
-    // if (this.isCompleted || this.isDisabled) {
-    //   this.form.controls['final_payment_method'].disable();
-    //   this.form.controls['final_payment_name'].disable();
-    //   this.form.controls['final_payment_amount'].disable();
-    //   this.form.controls['final_payment_date'].disable();
-    //   this.form.controls['final_payment_notes'].disable();
-    //   this.form.controls['final_payment_slip_pathfile'].disable();
-    //   this.form.controls['final_payment_holder_name'].disable();
-    //   this.form.controls['final_payment_account_number'].disable();
-    // } else {
-    //   // jangan lupa buat dienable kalau misalkan ngga masuk ke kondisi di atas
-    //   this.form.controls['final_payment_method'].enable();
-    //   this.form.controls['final_payment_name'].enable();
-    //   this.form.controls['final_payment_amount'].enable();
-    //   this.form.controls['final_payment_date'].enable();
-    //   this.form.controls['final_payment_notes'].enable();
-    //   this.form.controls['final_payment_slip_pathfile'].enable();
-    //   this.form.controls['final_payment_holder_name'].enable();
-    //   this.form.controls['final_payment_account_number'].enable();
-    // }
+    this.loading.final_payment_detail = false;
+    this.loading.status = false;
   }
 
   async onUploadPaymentSlip(s3: any): Promise<any> {
