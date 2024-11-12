@@ -360,12 +360,11 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       if (+item.fee_amount === 0 || (this.isVaActive && item.va_number && item.va_number !== '-')) {
         this.feeRelations.forEach((feeRelation: any) => {
           // cek dulu apakah ada feeRelation dengan nomor VA yang sama
-          if (this.isVaActive && feeRelation.va_number !== item.va_number) {
+          if (
+            (this.isVaActive && feeRelation.va_number !== item.va_number) ||
+            (+item.fee_amount === 0 && +feeRelation.school_fee_student_relation_id !== +item.school_fee_student_relation_id)
+          ) {
             // uncheck semua payment kecuali yang va-nya sama
-            feeRelation.is_checked = false;
-            feeRelation.is_disabled = true;
-          } else if (!this.isVaActive && +feeRelation.school_fee_student_relation_id !== +item.school_fee_student_relation_id) {
-            // uncheck semua payment kecuali yang bayarnya 0 rupiah itu
             feeRelation.is_checked = false;
             feeRelation.is_disabled = true;
           } else {
@@ -373,7 +372,11 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
           }
         });
 
-        // formArray.clear();
+        // kalau fee_amount === 0 harus clear array supaya hanya
+        // form yang isi fee_amount = 0 itu saja yang ada
+        if (+item.fee_amount === 0) {
+          formArray.clear();
+        }
       }
 
       formArray.push(new FormControl(item));
@@ -384,7 +387,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
 
         // kalau masih ada nomor VA yang sama di formnya, jgn dienable untuk checkbox lainnya
         for (const form of formArray.controls) {
-          if (form.value.va_number === item.va_number) {
+          if (form.value.va_number === item.va_number && form.value.va_number !== '-') {
             this.isVaFormIncluded = true;
             break;
           }
@@ -410,7 +413,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     // kalau ada nomor VA, set final_payment_account_number jadi nomor VA-nya dan name jadi VA
     // harus didisable fieldnya
     for (const form of formArray.controls) {
-      if (form.value.va_number === item.va_number) {
+      if (form.value.va_number === item.va_number && form.value.va_number !== '-') {
         this.isVaFormIncluded = true;
         break;
       }
