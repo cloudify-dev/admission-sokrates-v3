@@ -195,7 +195,10 @@
                     </th>
 
                     <!-- khusus untuk final payment aja -->
-                    <th style="vertical-align: middle" *ngIf="isFinalPayment || ( currentStatus === 'nis_waiting' && items.total_remaining > 0 )">
+                    <th
+                      style="vertical-align: middle"
+                      *ngIf="isFinalPayment || (currentStatus === 'nis_waiting' && items.total_remaining > 0)"
+                    >
                       {{ 'Action' | translate }}
                     </th>
                   </tr>
@@ -283,17 +286,22 @@
                     </td>
                     <td style="vertical-align: middle">
                       <div *ngIf="item.final_payment_items && item.final_payment_items.length > 0">
-                        <div *ngFor="let item of item.final_payment_items">
+                        <!-- <div *ngFor="let item of item.final_payment_items">
                           {{ item.fee_name }}
-                        </div>
+                        </div> -->
+                        <div>{{ item.fee_names }}</div>
                       </div>
+
                       <div *ngIf="!item.final_payment_items || item.final_payment_items.length === 0">
                         General Payment
                       </div>
                     </td>
 
                     <!-- khusus untuk final payment aja -->
-                    <td style="vertical-align: middle; text-align: center" *ngIf="isFinalPayment || ( currentStatus === 'nis_waiting' && items.total_remaining > 0 )">
+                    <td
+                      style="vertical-align: middle; text-align: center"
+                      *ngIf="isFinalPayment || (currentStatus === 'nis_waiting' && items.total_remaining > 0)"
+                    >
                       <div
                         *ngIf="item.confirmed === null && item.rejected === null"
                         class="d-flex flex-column align-items-center justify-content-center"
