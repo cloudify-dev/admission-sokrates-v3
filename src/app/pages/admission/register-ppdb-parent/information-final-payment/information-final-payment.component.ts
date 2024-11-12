@@ -329,7 +329,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       this.form.controls['final_payment_account_number'].clearValidators();
       this.form.controls['final_payment_account_number'].setValidators(null);
       this.form.controls['final_payment_account_number'].setErrors(null);
-      this.form.controls['final_payment_account_number'].setValue(null);
+      // this.form.controls['final_payment_account_number'].setValue(null);
     } else if (item && item === 'Bank Transfer') {
       this.form.controls['final_payment_name'].clearValidators();
       this.form.controls['final_payment_name'].setValidators(null);
@@ -421,12 +421,14 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
 
     if (this.isVaFormIncluded) {
       this.form.controls['final_payment_holder_name'].setValue('VIRTUAL ACCOUNT');
+      this.form.controls['final_payment_name'].setValue(`VIRTUAL ACCOUNT (${item.va_number})`); // buat cash
       // this.form.controls['final_payment_holder_name'].disable();
       this.form.controls['final_payment_account_number'].setValue(item.va_number);
       // this.form.controls['final_payment_account_number'].disable();
       this.form.controls['is_account_va'].setValue(true);
     } else {
       this.form.controls['final_payment_holder_name'].setValue(null);
+      this.form.controls['final_payment_name'].setValue(null); // buat cash
       // this.form.controls['final_payment_holder_name'].enable();
       this.form.controls['final_payment_account_number'].setValue(null);
       // this.form.controls['final_payment_account_number'].enable();

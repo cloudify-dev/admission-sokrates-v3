@@ -480,11 +480,13 @@
 
                   <div>
                     <input
+                      class="{{ isVaFormIncluded ? 'read-only' : '' }}"
                       formControlName="final_payment_name"
                       fullWidth
                       nbInput
                       placeholder="Input Payment Name"
                       type="text"
+                      [readOnly]="isVaFormIncluded"
                     />
 
                     <ng-container
