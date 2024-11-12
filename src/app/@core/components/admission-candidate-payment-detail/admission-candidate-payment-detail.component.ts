@@ -116,8 +116,6 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
         .candidatePaymentDetail(candidateId)
         .subscribe(res => {
           if (res.status) {
-            // console.log('res.data payment detail modal', res.data);
-
             this.items.registration_payment = res.data?.registration_payment ? [res.data?.registration_payment] : [];
             this.items.final_payment = res.data?.final_payments || [];
             this.items.fee_relation = res.data?.fees || [];
