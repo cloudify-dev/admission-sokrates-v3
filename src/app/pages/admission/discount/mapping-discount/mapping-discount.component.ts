@@ -316,6 +316,7 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
 
     this.activeFeeRelation = feeRelation;
     this.activeFeeRelation.after_discount = feeRelation.before_discount;
+    this.activeFeeRelation.total_payment = feeRelation.total_payment;
 
     this.editing = edit;
     this.activeFeeIndex = feeIndex;
@@ -377,7 +378,10 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.calculateDiscount();
+    const temp = this.calculateDiscount();
+    if (this.discounts[index].checked) {
+      this.discounts[index].success = temp;
+    }
   }
 
   close(): void {
@@ -395,6 +399,19 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
           this.activeFeeRelation.after_discount * (1 - discount.discount_value / 100);
       }
     });
+  }
+
+  calculateLiveDiscount(discount) {
+      if (discount.discount_type === false) {
+        if (this.activeFeeRelation.after_discount - discount.discount_value - this.activeFeeRelation.total_payment < 0) {
+          return true;
+        }
+      } else {
+        if ((this.activeFeeRelation.after_discount * (1 - discount.discount_value / 100)) - this.activeFeeRelation.total_payment < 0) {
+          return true;
+        }
+      }
+      return false;
   }
 
   onAddDiscountToFee(feeIndex) {
@@ -434,6 +451,8 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
                       this.close();
                       this.rows[this.discountCandidate.index] = undefined;
                       this.setPage(null, false, true);
+                    } else {
+                      this.toastr.danger(response.message, code.error.error);
                     }
                     this.loading.save_discount[feeIndex] = false;
                     this.ref.detectChanges();
