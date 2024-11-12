@@ -782,8 +782,6 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
 
     this.loading.submit = true;
 
-    console.log('this.form.value', this.form.value);
-
     this.subscription.submit = this.admissionService
       .submitFinalPayment(this.candidateId, {
         ...this.form.value,
