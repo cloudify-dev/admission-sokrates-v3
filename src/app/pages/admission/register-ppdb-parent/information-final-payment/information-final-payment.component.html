@@ -318,14 +318,20 @@
                 >
               </div>
 
-              <div *ngIf="loading.fee_relation || loading.check_payment_integration" class="mb-3">
+              <div
+                *ngIf="loading.fee_relation || loading.check_payment_integration || loading.final_payment_detail"
+                class="mb-3"
+              >
                 <skr-status-loading
-                  [show]="loading.fee_relation || loading.check_payment_integration"
+                  [show]="loading.fee_relation || loading.check_payment_integration || loading.final_payment_detail"
                   [text]="'Loading payment methods'"
                 ></skr-status-loading>
               </div>
 
-              <div *ngIf="!loading.fee_relation && !loading.check_payment_integration" class="form-group">
+              <div
+                *ngIf="!loading.fee_relation && !loading.check_payment_integration && !loading.final_payment_detail"
+                class="form-group"
+              >
                 <skr-select-admission-payment-methods
                   (methodChanged)="onChangePaymentMethod($event)"
                   [isDisabled]="isDisabled && form.controls['final_payment_method'].value"
@@ -437,11 +443,13 @@
                     ><i>BANK ACCOUNT HOLDER NAME <span class="text-danger">*</span></i></label
                   >
                   <input
+                    class="{{ isVaFormIncluded ? 'read-only' : '' }}"
                     formControlName="final_payment_holder_name"
                     fullWidth
                     nbInput
                     placeholder="{{ 'Bank Account Holder Name' | translate }}"
                     type="text"
+                    [readOnly]="isVaFormIncluded"
                   />
                 </div>
 
@@ -452,11 +460,13 @@
                   >
 
                   <input
+                    class="{{ isVaFormIncluded ? 'read-only' : '' }}"
                     formControlName="final_payment_account_number"
                     fullWidth
                     nbInput
                     placeholder="{{ 'Bank Account Number' | translate }}"
-                    type="number"
+                    type="text"
+                    [readOnly]="isVaFormIncluded"
                   />
                 </div>
 

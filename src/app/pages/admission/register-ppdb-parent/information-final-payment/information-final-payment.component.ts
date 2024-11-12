@@ -69,6 +69,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   modalRef;
   allowManualPayment = false;
   isVaNumberAvailable = false;
+  isVaFormIncluded = false;
 
   feeRelations = [];
   finalPayments = [];
@@ -233,6 +234,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       final_payment_account_number: new FormControl(null, Validators.required),
       // CASH
       final_payment_name: new FormControl(null, Validators.required),
+      is_account_va: new FormControl(false),
       // Multiple payment items
       final_payment_item: new FormArray([]),
     });
@@ -345,12 +347,24 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       this.feeRelations[findFeeRelationIndex].is_checked = checked;
     }
 
+    // reset valuenya dulu
+    this.isVaFormIncluded = false;
+
     if (checked) {
       // kalau yang dicentang itu sebuah payment yang jumlah bayarnya 0 rupiah,
       // disable semua paymentnya kecuali payment yang jumlah bayarnya 0 rupiah tersebut
-      if (+item.fee_amount === 0) {
+
+      // cek juga kalau misalkan this.isVaActive = true, berarti nanti harus ngecek apakah sudah ada nomor VA atau belum.
+      // validasinya sama seperti fee_amount = 0
+
+      if (+item.fee_amount === 0 || (this.isVaActive && item.va_number && item.va_number !== '-')) {
         this.feeRelations.forEach((feeRelation: any) => {
-          if (+feeRelation.school_fee_student_relation_id !== +item.school_fee_student_relation_id) {
+          // cek dulu apakah ada feeRelation dengan nomor VA yang sama
+          if (this.isVaActive && feeRelation.va_number !== item.va_number) {
+            // uncheck semua payment kecuali yang va-nya sama
+            feeRelation.is_checked = false;
+            feeRelation.is_disabled = true;
+          } else if (!this.isVaActive && +feeRelation.school_fee_student_relation_id !== +item.school_fee_student_relation_id) {
             // uncheck semua payment kecuali yang bayarnya 0 rupiah itu
             feeRelation.is_checked = false;
             feeRelation.is_disabled = true;
@@ -359,7 +373,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
           }
         });
 
-        formArray.clear();
+        // formArray.clear();
       }
 
       formArray.push(new FormControl(item));
@@ -368,9 +382,17 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       if (index > -1) {
         formArray.removeAt(index);
 
+        // kalau masih ada nomor VA yang sama di formnya, jgn dienable untuk checkbox lainnya
+        for (const form of formArray.controls) {
+          if (form.value.va_number === item.va_number) {
+            this.isVaFormIncluded = true;
+            break;
+          }
+        }
+
         // kalau yang dicentang itu sebuah payment yang jumlah bayarnya 0 rupiah,
         // enable semua paymentnya dengan menyesuaikan validasi dari html-nya.
-        if (+item.fee_amount === 0) {
+        if (+item.fee_amount === 0 || (this.isVaActive && item.va_number && item.va_number !== '-' && !this.isVaFormIncluded)) {
           this.feeRelations.forEach((feeRelation: any) => {
             if (feeRelation.remaining <= 0 && feeRelation.fee_amount > 0) { // validasi ini ngikutin yang ada di html-nya
               feeRelation.is_disabled = true;
@@ -383,6 +405,30 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     }
 
     this.patchValue();
+
+    // cek lagi setelah patchValue
+    // kalau ada nomor VA, set final_payment_account_number jadi nomor VA-nya dan name jadi VA
+    // harus didisable fieldnya
+    for (const form of formArray.controls) {
+      if (form.value.va_number === item.va_number) {
+        this.isVaFormIncluded = true;
+        break;
+      }
+    }
+
+    if (this.isVaFormIncluded) {
+      this.form.controls['final_payment_holder_name'].setValue('VIRTUAL ACCOUNT');
+      // this.form.controls['final_payment_holder_name'].disable();
+      this.form.controls['final_payment_account_number'].setValue(item.va_number);
+      // this.form.controls['final_payment_account_number'].disable();
+      this.form.controls['is_account_va'].setValue(true);
+    } else {
+      this.form.controls['final_payment_holder_name'].setValue(null);
+      // this.form.controls['final_payment_holder_name'].enable();
+      this.form.controls['final_payment_account_number'].setValue(null);
+      // this.form.controls['final_payment_account_number'].enable();
+      this.form.controls['is_account_va'].setValue(false);
+    }
 
     // Update final_payment_amount based on selected items
     const totalAmount = formArray.controls.reduce((acc, ctrl) => acc + +ctrl.value.remaining, 0);
@@ -728,6 +774,8 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     if (this.subscription.submit) {
       this.subscription.submit.unsubscribe();
     }
+
+    this.loading.submit = true;
 
     this.subscription.submit = this.admissionService
       .submitFinalPayment(this.candidateId, {
