@@ -126,7 +126,7 @@ export class AllCandidateComponent implements OnInit, OnChanges {
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
     private fileService: FileService,
-    private authService : AuthService,
+    private authService: AuthService,
   ) {
   }
 
