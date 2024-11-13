@@ -620,6 +620,10 @@ export class AuthService {
     return this.apiService.post(this.service, `${this.urlAuthV1}/account/change-password`, param);
   }
 
+  resetCandidatePassword(param: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `${this.urlAuthV1}/users/reset-candidate-password`, param);
+  }
+
   userPermissionGet(): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `${this.urlAuthV1}/login-admission/customer/auth/user-permissions`);
 
