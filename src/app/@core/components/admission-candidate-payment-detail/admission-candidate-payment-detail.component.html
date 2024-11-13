@@ -364,8 +364,8 @@
           <div class="text-center">
             <button
               (click)="confirmPayment(false)"
-              [nbSpinner]="loading.confirmation"
-              [disabled]="loading.confirmation"
+              [nbSpinner]="loading.reject"
+              [disabled]="loading.confirmation || loading.reject"
               nbButton
               size="small"
               status="danger"
@@ -375,8 +375,8 @@
 
             <button
               (click)="confirmPayment(true)"
-              [nbSpinner]="loading.confirmation"
-              [disabled]="loading.confirmation"
+              [nbSpinner]="loading.confirm"
+              [disabled]="loading.confirmation || loading.confirm"
               class="ml-2"
               nbButton
               size="small"
