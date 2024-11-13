@@ -76,6 +76,7 @@ export class AllCandidateComponent implements OnInit, OnChanges {
     search: null,
     update: null,
     delete: null,
+    reset: null,
     upload: null,
     cancel: null,
     file: null,
@@ -90,6 +91,7 @@ export class AllCandidateComponent implements OnInit, OnChanges {
     allCandidateList: 0,
     upload: false,
     cancel: {},
+    reset: {},
     file: false,
     delete_file: null,
   };
@@ -124,6 +126,7 @@ export class AllCandidateComponent implements OnInit, OnChanges {
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
     private fileService: FileService,
+    private authService: AuthService,
   ) {
   }
 
@@ -583,4 +586,36 @@ export class AllCandidateComponent implements OnInit, OnChanges {
   closeModal(item) {
     this.open = !item;
   }
+
+  onClickReset(candidateId: number, usernameRow: string, dob: string, participant_category: string): void {
+    if (this.subscription.reset) {
+      this.subscription.reset.unsubscribe();
+    }
+
+    this.loading.reset[candidateId] = true;
+
+    const resetPasswordPayload = {
+      participant_category: participant_category,
+      date_of_birth: dob,
+      username: usernameRow,
+    };
+
+    this.subscription.cancel =
+      this.authService
+        .resetCandidatePassword(resetPasswordPayload)
+        .subscribe(res => {
+          if (res.status) {
+            this.toastr.success(code.success.data_updated, code.success.success);
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.reset[candidateId] = false;
+          this.ref.detectChanges();
+        }, err => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.reset[candidateId] = false;
+          this.ref.detectChanges();
+        });
+  }
+
 }

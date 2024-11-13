@@ -2819,7 +2819,8 @@
           "max_accepted": "Max. Accepted Candidate",
           "candidate_registered": "Registered Candidate",
           "candidate_accepted": "Accepted Candidate",
-          "batch_quota_detail": "Batch Quota Detail"
+          "batch_quota_detail": "Batch Quota Detail",
+          "reset_password": "Reset Password"
         },
         "add": {
           "new_batch": "Add New Batch",
@@ -2933,6 +2934,7 @@
             "all_candidate": "All Candidate",
             "cancel_admission_process": "Cancel Admission Process for ",
             "delete_admission_process": "Delete Admission Process for ",
+            "reset_password": "Reset Password for ",
             "add_candidate": "Add Candidate",
             "show_all_candidate_list": "Show all candidate list",
             "contact": "Contact",
