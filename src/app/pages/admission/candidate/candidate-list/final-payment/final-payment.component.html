@@ -61,7 +61,7 @@
         [scrollbarV]="true"
         columnMode="force"
         [footerHeight]="30"
-        [rowHeight]="40"
+        [rowHeight]="110"
         [externalPaging]="true"
         [externalSorting]="true"
         [sortType]="sortType.multi"
@@ -210,27 +210,55 @@
           canAutoResize="true"
         >
           <ng-template let-row="row" let-index="index" ngx-datatable-cell-template>
-            <div
-              *ngIf="
-                (row?.waiting_for_verification_final_payments.length > 0 || row?.confirmed_final_payments.length > 0) &&
-                auth.userPermission[permissions.view_fee_transaction]
-              "
-            >
-              <button
-                (click)="openModal('payment_detail', row.candidate_id)"
-                class="mr-2"
-                nbButton
-                size="small"
-                status="{{
-                  row.waiting_for_verification_final_payments.length > 0 &&
+            <div class="d-flex flex-column align-items-center justify-content-center">
+              <div>
+                {{ 'Allow Manual Payment' | translate }}
+              </div>
+
+              <div>
+                <skr-status-loading [show]="row.loading" [text]="'Loading'"></skr-status-loading>
+
+                <nb-toggle
+                  *ngIf="!row.loading"
+                  status="basic"
+                  [disabled]="row.loading"
+                  [checked]="row.allow_manual_payment"
+                  (checkedChange)="onToggleManualPayment(row, $event)"
+                >
+                  <span *ngIf="row.allow_manual_payment">
+                    {{ 'main.yes' | translate }}
+                  </span>
+
+                  <span *ngIf="!row.allow_manual_payment">
+                    {{ 'main.no' | translate }}
+                  </span>
+                </nb-toggle>
+              </div>
+
+              <div
+                *ngIf="
+                  (row?.waiting_for_verification_final_payments.length > 0 ||
+                    row?.confirmed_final_payments.length > 0) &&
                   auth.userPermission[permissions.view_fee_transaction]
-                    ? 'warning'
-                    : 'info'
-                }}"
+                "
               >
-                {{ 'other.menu_admission.candidate.list.registration_payment.payment_detail' | translate }}
-              </button>
+                <button
+                  (click)="openModal('payment_detail', row.candidate_id)"
+                  class=""
+                  nbButton
+                  size="small"
+                  status="{{
+                    row.waiting_for_verification_final_payments.length > 0 &&
+                    auth.userPermission[permissions.view_fee_transaction]
+                      ? 'warning'
+                      : 'info'
+                  }}"
+                >
+                  {{ 'other.menu_admission.candidate.list.registration_payment.payment_detail' | translate }}
+                </button>
+              </div>
             </div>
+
             <!--      <div div *ngIf="row?.need_discount_validation === true">-->
             <!--        <button-->
             <!--            (click)="openModal('discount_approval', row.candidate_id)"-->
