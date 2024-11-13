@@ -113,7 +113,42 @@
                   <tbody class="text-center">
                     <tr *ngFor="let item of items.fee_relation">
                       <td>{{ item.fee_name }}</td>
-                      <td>Rp{{ item.total_amount | number }}</td>
+                      <td>
+                        <span *ngIf="item.discounts.length === 0"
+                          >Rp{{ item.total_amount | number }}</span
+                        >
+                        <ng-container *ngIf="item.discounts.length > 0">
+                          <div class="text-left">
+                            <strong>Before Discount:</strong> Rp{{ item.before_discount | number }}
+                          </div>
+
+                          <div class="mt-2 text-left">
+                            <strong>Discounts:</strong>
+                            <ul class="list-unstyled">
+                              <li class="default-fs" *ngFor="let discount of item.discounts; let i = index">
+                                <span
+                                  >{{ i + 1 }}. {{ discount.discount_name }}:
+                                  <span *ngIf="discount.discount_type">-{{ discount.discount_value }}%</span>
+                                  <span *ngIf="!discount.discount_type">-Rp{{ discount.discount_value | number }}</span>
+                                </span>
+                              </li>
+                            </ul>
+
+                            <div class="mt-2 text-left">
+                              <strong>Total Discount: </strong> -Rp{{ item.total_discount | number }}
+                            </div>
+
+                            <div class="mt-2 text-left">
+                              <strong>After Discount: </strong>
+                              <span class="text-success"
+                                ><strong
+                                  >Rp{{ item.before_discount - item.total_discount | number }}</strong
+                                ></span
+                              >
+                            </div>
+                          </div>
+                        </ng-container>
+                      </td>
                       <td>Rp{{ item.payment | number }}</td>
                       <td>Rp{{ item.remaining | number }}</td>
                       <td>{{ item.due_date | date : 'dd LLLL yyyy' }}</td>
