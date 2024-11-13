@@ -122,7 +122,6 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
             this.items.registration_payment = res.data?.registration_payment ? [res.data?.registration_payment] : [];
             this.items.final_payment = res.data?.final_payments || [];
             this.items.fee_relation = res.data?.fees || [];
-            console.log('items.fee_relation', this.items.fee_relation);
             this.items.total_final_payment = res.data?.total_final_payment || 0;
             this.items.total_remaining = res.data?.total_remaining || 0;
 
