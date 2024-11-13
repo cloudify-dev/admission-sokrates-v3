@@ -126,7 +126,7 @@ export class AllCandidateComponent implements OnInit, OnChanges {
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
     private fileService: FileService,
-    private authService : AuthService,
+    private authService : AuthService
   ) {
   }
 
@@ -591,15 +591,15 @@ export class AllCandidateComponent implements OnInit, OnChanges {
     if (this.subscription.reset) {
       this.subscription.reset.unsubscribe();
     }
-  
+
     this.loading.reset[candidateId] = true;
-  
+
     const resetPasswordPayload = {
       participant_category: participant_category,
       date_of_birth: dob,
-      username: usernameRow
+      username: usernameRow,
     };
-  
+
     this.subscription.cancel =
       this.authService
         .resetCandidatePassword(resetPasswordPayload)
