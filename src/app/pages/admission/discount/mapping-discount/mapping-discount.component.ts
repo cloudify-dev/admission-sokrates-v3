@@ -401,7 +401,7 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
           return true;
         }
       } else {
-        if ((this.activeFeeRelation.after_discount * (1 - discount.discount_value / 100)) - this.activeFeeRelation.total_payment < 0) {
+        if ((this.activeFeeRelation.after_discount * (1 - discount.discount_value / 100)) - this.activeFeeRelation.total_payment < 0 && this.activeFeeRelation.after_discount > 0) {
           return true;
         }
       }
