@@ -1,25 +1,34 @@
 /* style.css atau dalam tag <style> di komponen HTML */
 .modal-body {
     overflow-y: auto;
-}
-
-/* Layar kecil */
-@media (max-width: 599px) {
+  }
+  
+  /* Layar kecil */
+  @media (max-width: 599px) {
     .modal-body {
-        max-height: 200px;
+      max-height: 200px;
     }
-}
-
-/* Layar sedang */
-@media (min-width: 600px) and (max-width: 1199px) {
+  }
+  
+  /* Layar sedang */
+  @media (min-width: 600px) and (max-width: 1199px) {
     .modal-body {
-        max-height: 400px;
+      max-height: 400px;
     }
-}
-
-/* Layar besar */
-@media (min-width: 1200px) {
+  }
+  
+  /* Layar besar */
+  @media (min-width: 1200px) {
     .modal-body {
-        max-height: 600px;
+      max-height: 600px;
     }
-}
+  }
+  
+  .read-only {
+    background-color: #e4e9f2 !important;
+  }
+  
+  .default-fs {
+    font-size: 10pt;
+  }
+  

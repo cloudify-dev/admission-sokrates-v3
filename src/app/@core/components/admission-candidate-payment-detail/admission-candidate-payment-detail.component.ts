@@ -52,6 +52,7 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
   loading = {
     confirmation: false,
     payment: false,
+    generate_nis: false,
   };
 
   isPaymentGateway = false;
@@ -164,14 +165,22 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
         });
   }
 
-  confirmPayment(confirm: boolean, finalPaymentItem = null): void {
+  confirmPayment(confirm: boolean, finalPaymentItem = null, index = -1): void {
     if (this.subscription.confirmation) {
       this.subscription.confirmation.unsubscribe();
     }
 
+    let approvalWord = '';
+
+    if (confirm) {
+      approvalWord = 'confirm';
+    } else {
+      approvalWord = 'reject';
+    }
+
     swal.fire({
       title: this.translate.instant('main.confirmation'),
-      text: this.translate.instant('Are you sure?'),
+      text: this.translate.instant(`Are you sure you want to ${approvalWord} this payment?`),
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#3085d6',
@@ -182,12 +191,19 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
     }).then((result) => {
       if (result.isConfirmed) {
         this.loading.confirmation = true;
+
+        if (confirm && index !== -1) {
+          this.items.final_payment[index].loading_confirm = true;
+        } else {
+          this.items.final_payment[index].loading_reject = true;
+        }
+
         this.subscription.confirmation =
           this
             .admissionService
             .confirmPayment(
               this.candidateId, {
-              is_final_payment: ( this.isFinalPayment || ( this.currentStatus === 'nis_waiting' && this.items.total_remaining > 0 ) ),
+              is_final_payment: (this.isFinalPayment || (this.currentStatus === 'nis_waiting' && this.items.total_remaining > 0)),
               final_payment_record: finalPaymentItem,
               confirmation: confirm,
             })
@@ -206,9 +222,21 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
                 this.toastr.danger(res.message, code.error.error);
               }
 
+              if (confirm && index !== -1) {
+                this.items.final_payment[index].loading_confirm = false;
+              } else {
+                this.items.final_payment[index].loading_reject = false;
+              }
+
               this.loading.confirmation = false;
               this.ref.detectChanges();
             }, err => {
+              if (confirm && index !== -1) {
+                this.items.final_payment[index].loading_confirm = false;
+              } else {
+                this.items.final_payment[index].loading_reject = false;
+              }
+
               this.toastr.danger(code.error.internal_server_error, code.error.error);
               this.loading.confirmation = false;
               this.ref.detectChanges();
@@ -231,7 +259,7 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
       allowOutsideClick: false,
     }).then(async (result) => {
       if (result.isConfirmed) {
-        this.loading.confirmation = true;
+        this.loading.generate_nis = true;
 
         this
           .admissionService
@@ -245,15 +273,15 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
               this.toastr.danger(res.message, code.error.error);
             }
 
-            this.loading.confirmation = false;
+            this.loading.generate_nis = false;
             this.ref.detectChanges();
           }, err => {
             this.toastr.danger(code.error.internal_server_error, code.error.error);
-            this.loading.confirmation = false;
+            this.loading.generate_nis = false;
             this.ref.detectChanges();
           });
       } else {
-        this.loading.confirmation = false;
+        this.loading.generate_nis = false;
         this.ref.detectChanges();
       }
     });

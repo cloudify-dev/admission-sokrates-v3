@@ -4,7 +4,13 @@
       <h5 class="modal-title">
         {{ 'other.menu_admission.candidate.list.registration_payment.payment_detail' | translate }}
       </h5>
-      <button (click)="closeModal()" aria-label="Close" class="close" type="button">
+      <button
+        (click)="closeModal()"
+        aria-label="Close"
+        class="close"
+        type="button"
+        [disabled]="loading.confirmation || loading.generate_nis"
+      >
         <span aria-hidden="true">&times;</span>
       </button>
     </div>
@@ -107,15 +113,16 @@
                   <tbody class="text-center">
                     <tr *ngFor="let item of items.fee_relation">
                       <td>{{ item.fee_name }}</td>
-                      <td>Rp{{ item.fee_amount | number }}</td>
+                      <td>Rp{{ item.total_amount | number }}</td>
                       <td>Rp{{ item.payment | number }}</td>
                       <td>Rp{{ item.remaining | number }}</td>
                       <td>{{ item.due_date | date : 'dd LLLL yyyy' }}</td>
                       <td>
+                        <!-- validasi by fee_amount karena bisa ada diskon. kalau fee_amount = 0 berarti kemungkinan ada total_amount > 0 yang dikasih diskon sampai 0 atau memang no bill. harus validasi juga pakai total_amount buat bedain mana yang no bill dan mana yang diskon -->
                         <span
                           *ngIf="
-                            (+item.fee_amount > 0 && +item.remaining === +item.fee_amount) ||
-                            (+item.fee_amount === 0 && !item.is_confirmed)
+                            (+item.total_amount > 0 && +item.remaining === +item.fee_amount && item.fee_amount !== 0) ||
+                            (+item.total_amount === 0 && !item.is_confirmed)
                           "
                           class="text-danger font-weight-bold"
                         >
@@ -124,8 +131,8 @@
 
                         <span
                           *ngIf="
-                            (+item.fee_amount > 0 && +item.remaining === 0) ||
-                            (+item.fee_amount === 0 && item.is_confirmed)
+                            (+item.total_amount > 0 && +item.remaining === 0) ||
+                            (+item.total_amount === 0 && item.is_confirmed)
                           "
                           class="text-success font-weight-bold"
                         >
@@ -133,7 +140,7 @@
                         </span>
 
                         <span
-                          *ngIf="+item.remaining < +item.fee_amount && +item.remaining > 0 && +item.fee_amount > 0"
+                          *ngIf="+item.remaining < +item.fee_amount && +item.remaining > 0 && +item.total_amount > 0"
                           class="text-danger font-weight-bold"
                         >
                           <i>
@@ -205,7 +212,7 @@
                 </thead>
 
                 <tbody class="text-center">
-                  <tr *ngFor="let item of items.final_payment">
+                  <tr *ngFor="let item of items.final_payment; let index = index">
                     <td style="vertical-align: middle">
                       <div class="row">
                         <div class="col-md-12">
@@ -307,9 +314,11 @@
                         class="d-flex flex-column align-items-center justify-content-center"
                       >
                         <button
-                          (click)="confirmPayment(true, item)"
-                          [nbSpinner]="loading.confirmation"
-                          [disabled]="loading.confirmation"
+                          (click)="confirmPayment(true, item, index)"
+                          [nbSpinner]="item.loading_confirm"
+                          [disabled]="
+                            item.loading_confirm || item.loading_reject || loading.generate_nis || loading.confirmation
+                          "
                           class="mb-1"
                           nbButton
                           size="small"
@@ -319,9 +328,11 @@
                         </button>
 
                         <button
-                          (click)="confirmPayment(false, item)"
-                          [nbSpinner]="loading.confirmation"
-                          [disabled]="loading.confirmation"
+                          (click)="confirmPayment(false, item, index)"
+                          [nbSpinner]="item.loading_reject"
+                          [disabled]="
+                            item.loading_confirm || item.loading_reject || loading.generate_nis || loading.confirmation
+                          "
                           nbButton
                           size="small"
                           status="danger"
@@ -383,8 +394,8 @@
           <div class="text-center">
             <button
               (click)="allowGenerateNIS(true)"
-              [nbSpinner]="loading.confirmation"
-              [disabled]="loading.confirmation"
+              [nbSpinner]="loading.generate_nis"
+              [disabled]="loading.confirmation || loading.generate_nis"
               class="mr-2"
               nbButton
               size="small"
@@ -396,10 +407,18 @@
         </div>
       </div>
     </div>
+
     <div class="modal-footer">
       <div class="row">
         <div class="col-md-12">
-          <button (click)="closeModal()" nbButton status="danger">{{ 'main.close' | translate }}</button>
+          <button
+            (click)="closeModal()"
+            nbButton
+            status="danger"
+            [disabled]="loading.confirmation || loading.generate_nis"
+          >
+            {{ 'main.close' | translate }}
+          </button>
         </div>
       </div>
     </div>
