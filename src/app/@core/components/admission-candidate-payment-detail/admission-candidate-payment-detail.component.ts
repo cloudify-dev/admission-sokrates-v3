@@ -51,6 +51,8 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
 
   loading = {
     confirmation: false,
+    confirm: false,
+    reject: false,
     payment: false,
     generate_nis: false,
   };
@@ -192,10 +194,18 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
       if (result.isConfirmed) {
         this.loading.confirmation = true;
 
-        if (confirm && index !== -1) {
-          this.items.final_payment[index].loading_confirm = true;
-        } else {
-          this.items.final_payment[index].loading_reject = true;
+        if (confirm) {
+          this.loading.confirm = true;
+
+          if (index !== -1) {
+            this.items.final_payment[index].loading_confirm = true;
+          }
+        } else if (!confirm) {
+          this.loading.reject = true;
+
+          if (index !== -1) {
+            this.items.final_payment[index].loading_reject = true;
+          }
         }
 
         this.subscription.confirmation =
@@ -217,24 +227,40 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
                 });
 
                 this.toastr.success(code.success.data_saved, code.success.success);
-                this.modal.dismissAll();
+                // this.modal.dismissAll();
               } else {
                 this.toastr.danger(res.message, code.error.error);
               }
 
-              if (confirm && index !== -1) {
-                this.items.final_payment[index].loading_confirm = false;
-              } else {
-                this.items.final_payment[index].loading_reject = false;
+              if (confirm) {
+                this.loading.confirm = false;
+
+                if (index !== -1) {
+                  this.items.final_payment[index].loading_confirm = false;
+                }
+              } else if (!confirm) {
+                this.loading.reject = false;
+
+                if (index !== -1) {
+                  this.items.final_payment[index].loading_reject = false;
+                }
               }
 
               this.loading.confirmation = false;
               this.ref.detectChanges();
             }, err => {
-              if (confirm && index !== -1) {
-                this.items.final_payment[index].loading_confirm = false;
-              } else {
-                this.items.final_payment[index].loading_reject = false;
+              if (confirm) {
+                this.loading.confirm = false;
+
+                if (index !== -1) {
+                  this.items.final_payment[index].loading_confirm = false;
+                }
+              } else if (!confirm) {
+                this.loading.reject = false;
+
+                if (index !== -1) {
+                  this.items.final_payment[index].loading_reject = false;
+                }
               }
 
               this.toastr.danger(code.error.internal_server_error, code.error.error);
