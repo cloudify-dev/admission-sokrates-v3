@@ -50,6 +50,11 @@
         </nb-form-field>
       </div>
     </div>
+
+    <div class="mt-3">
+      <skr-status-loading [show]="datatableHide && loading.finalPaymentList > 0" class=""></skr-status-loading>
+    </div>
+
     <ng-container *ngIf="!datatableHide">
       <ngx-datatable
         #tableFinalPaymentList
