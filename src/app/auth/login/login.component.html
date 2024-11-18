@@ -959,9 +959,12 @@
       <button
         [disabled]="!token || token.length !== 6 || loading.mfa"
         type="submit"
-        class="btn btn-success button-sokrates"
+        nbButton
+        status="success"
+        nbSpinnerStatus="info"
+        [nbSpinner]="loading.mfa"
       >
-        <ng-container *ngIf="loading.mfa"><i class="fa fa-fw fa-spinner fa-spin"></i></ng-container>&nbsp;Login
+        Login
       </button>
       <!--    <button (click)="onVerifySecret()" class="btn button-sokrates btn-green" type="button">LOGIN</button>-->
     </div>
