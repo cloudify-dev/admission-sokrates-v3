@@ -254,7 +254,7 @@
                       <label class="text-warning">{{'other.menu_admission.candidate.list.discount_approval.unapproved' | translate}}</label>
                     </ng-container>
                   </td>
-                  <td>Rp.{{ feeRelation.payment | number }}</td>
+                  <td>Rp.{{ feeRelation.total_payment | number }}</td>
                   <td>{{ feeRelation.due_date | date : 'dd LLLL yyyy' }}</td>
                   <td>
                     <ng-container *ngIf="feeRelation.discounts.length === 0">
@@ -366,6 +366,7 @@
                 <tr *ngFor="let discount of discounts; let index = index">
                   <td>
                     <nb-checkbox
+                      [disabled]="calculateLiveDiscount(discount) && !discount.checked"
                       (checkedChange)="onCheckDiscount($event, index)"
                       [checked]="discount.checked">
                       <ng-container *ngIf="discount.checked">{{ discount.order + 1 }}</ng-container>
