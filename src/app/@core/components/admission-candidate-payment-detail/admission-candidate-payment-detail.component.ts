@@ -227,6 +227,7 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
                 });
 
                 this.toastr.success(code.success.data_saved, code.success.success);
+                this.getPaymentDetail(this.candidateId);
                 // this.modal.dismissAll();
               } else {
                 this.toastr.danger(res.message, code.error.error);
