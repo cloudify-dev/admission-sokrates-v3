@@ -247,6 +247,7 @@
               candidate?.status?.current_status === 'payment_registration_confirmation_waiting' || status === true
             "
             [methodName]="form.controls['registration_payment_method'].value"
+            [allowManualPayment]="true"
           >
           </skr-select-admission-payment-methods>
         </div>
