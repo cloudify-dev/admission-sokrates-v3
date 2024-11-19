@@ -149,7 +149,7 @@ export class FinalPaymentListComponent implements OnInit {
 
   onChangeStartDate(startDate: any): void {
     const formattedDate = this.formatDate(startDate);
-    if(formattedDate) {
+    if (formattedDate) {
       this.form.controls['start_date'].setValue(formattedDate ? formattedDate : null);
       this.setPage(null, true);
     }
@@ -157,7 +157,7 @@ export class FinalPaymentListComponent implements OnInit {
 
   onChangeEndDate(endDate: any): void {
     const formattedDate = this.formatDate(endDate);
-    if(formattedDate) {
+    if (formattedDate) {
       this.form.controls['end_date'].setValue(formattedDate ? formattedDate : null);
       this.setPage(null, true);
     }
