@@ -355,14 +355,14 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       // disable semua paymentnya kecuali payment yang jumlah bayarnya 0 rupiah tersebut
 
       // cek juga kalau misalkan this.isVaActive = true, berarti nanti harus ngecek apakah sudah ada nomor VA atau belum.
-      // validasinya sama seperti fee_amount = 0
+      // validasinya sama seperti total_amount = 0
 
-      if (+item.fee_amount === 0 || (this.isVaActive && item.va_number && item.va_number !== '-')) {
+      if (+item.total_amount === 0 || (this.isVaActive && item.va_number && item.va_number !== '-')) {
         this.feeRelations.forEach((feeRelation: any) => {
           // cek dulu apakah ada feeRelation dengan nomor VA yang sama
           if (
             (this.isVaActive && feeRelation.va_number !== item.va_number) ||
-            (+item.fee_amount === 0 && +feeRelation.school_fee_student_relation_id !== +item.school_fee_student_relation_id)
+            (+item.total_amount === 0 && +feeRelation.school_fee_student_relation_id !== +item.school_fee_student_relation_id)
           ) {
             // uncheck semua payment kecuali yang va-nya sama
             feeRelation.is_checked = false;
@@ -372,9 +372,9 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
           }
         });
 
-        // kalau fee_amount === 0 harus clear array supaya hanya
-        // form yang isi fee_amount = 0 itu saja yang ada
-        if (+item.fee_amount === 0) {
+        // kalau total_amount === 0 harus clear array supaya hanya
+        // form yang isi total_amount = 0 itu saja yang ada
+        if (+item.total_amount === 0) {
           formArray.clear();
         }
       }
@@ -395,9 +395,9 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
 
         // kalau yang dicentang itu sebuah payment yang jumlah bayarnya 0 rupiah,
         // enable semua paymentnya dengan menyesuaikan validasi dari html-nya.
-        if (+item.fee_amount === 0 || (this.isVaActive && item.va_number && item.va_number !== '-' && !this.isVaFormIncluded)) {
+        if (+item.total_amount === 0 || (this.isVaActive && item.va_number && item.va_number !== '-' && !this.isVaFormIncluded)) {
           this.feeRelations.forEach((feeRelation: any) => {
-            if (feeRelation.remaining <= 0 && feeRelation.fee_amount > 0) { // validasi ini ngikutin yang ada di html-nya
+            if (feeRelation.remaining <= 0 && feeRelation.total_amount > 0) { // validasi ini ngikutin yang ada di html-nya
               feeRelation.is_disabled = true;
             } else {
               feeRelation.is_disabled = false;
@@ -420,8 +420,8 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     }
 
     if (this.isVaFormIncluded) {
-      this.form.controls['final_payment_holder_name'].setValue('VIRTUAL ACCOUNT');
-      this.form.controls['final_payment_name'].setValue(`VIRTUAL ACCOUNT (${item.va_number})`); // buat cash
+      this.form.controls['final_payment_holder_name'].setValue(`VIRTUAL ACCOUNT ${this.bankCode}`);
+      this.form.controls['final_payment_name'].setValue(`VIRTUAL ACCOUNT ${this.bankCode} (${item.va_number})`); // buat cash
       // this.form.controls['final_payment_holder_name'].disable();
       this.form.controls['final_payment_account_number'].setValue(item.va_number);
       // this.form.controls['final_payment_account_number'].disable();
@@ -467,13 +467,15 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
             this.totalRemaining = res.data?.total_remaining || 0;
 
             this.feeRelations.forEach(item => {
-              // item.payment = item.fee_amount - item.remaining;
+              // item.payment = item.total_amount - item.remaining;
               item.payment = item.total_payment;
-              if (+item.fee_amount === 0 || item.fee_amount === null) {
+              if (+item.total_amount === 0 || item.total_amount === null) {
                 this.isContainingDonation = true;
               }
 
               item.is_checked = false;
+
+              // pakai fee_amount karena sudah dihitung diskon
               item.is_disabled = (item.remaining <= 0 && item.fee_amount > 0);
             });
 
@@ -593,13 +595,13 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     this.feeRelations.forEach((feeRelation: any) => {
       // kalau bukan donasi dan remainingnya udah 0, berarti udah lunas.
       // dibikin centang aja dan harus didisable
-      if (+feeRelation.fee_amount > 0 && +feeRelation.remaining === 0) {
+      if (+feeRelation.total_amount > 0 && +feeRelation.remaining === 0) {
         feeRelation.is_checked = true;
         feeRelation.is_disabled = true;
         feeRelation.is_paid = true;
         countPaidPayments++;
         countCheckedPayments++;
-      } else if (+feeRelation.fee_amount === 0) { // kalau donasi, cek dulu apakah sudah ada payment slipnya dan statusnya sudah confirmed
+      } else if (+feeRelation.total_amount === 0) { // kalau donasi, cek dulu apakah sudah ada payment slipnya dan statusnya sudah confirmed
         for (const confirmedFinalPayment of this.confirmedFinalPayments) {
           if (confirmedFinalPayment.final_payment_items && confirmedFinalPayment.final_payment_items.length === 1) { // panjang final_payment_items untuk donasi sudah pasti 1
             if (+confirmedFinalPayment.final_payment_items[0].school_fee_student_relation_id === +feeRelation.school_fee_student_relation_id) {
@@ -771,6 +773,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       // const preSignedUrlPaymentSlip = await this.fileService.uploadFileS3(this.file, 'date/teacher-journal');
 
       if (preSignedUrlPaymentSlip !== true) {
+        this.loading.submit = false;
         return;
       }
     }
@@ -779,8 +782,6 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     if (this.subscription.submit) {
       this.subscription.submit.unsubscribe();
     }
-
-    this.loading.submit = true;
 
     this.subscription.submit = this.admissionService
       .submitFinalPayment(this.candidateId, {
@@ -791,9 +792,21 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       .subscribe(
         async (res) => {
           if (res.status) {
-            this.toastr.success(code.success.data_saved, code.success.success);
-            window.location.reload();
+            this.loading.submit = false;
+
+            swal.fire({
+              icon: 'success',
+              title: 'Success!',
+              text: 'Data has been successfully saved!',
+            }).then(async (result2) => {
+              if (result2.isConfirmed) {
+                window.location.reload();
+              }
+            });
+
+            // this.toastr.success(code.success.data_saved, code.success.success);
           } else {
+            this.loading.submit = false;
             this.errorGetData = false;
             if (res.data && res.data.pop_up) {
               swal.fire({
@@ -805,7 +818,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
               this.toastr.danger(res.message, code.error.error);
             }
           }
-          this.loading.submit = false;
+
           this.ref.detectChanges();
         },
         (err) => {
@@ -912,6 +925,8 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   }
 
   onSubmit(): void {
+    this.loading.submit = true;
+
     // validasi kalau ada dipilih 2 pembayaran, tapi amountnya hanya cukup untuk 1 pembayaran aja
     // misal SPP: 3 jt + DPP: 2 jt = 5 jt
     // pilih dua2nya, kemudian amountnya itu 2 jt
@@ -924,7 +939,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     for (const finalPaymentItem of this.form.value.final_payment_item) {
       // kalau fee amount = 0, langsung break aja karena itu sumbangan
       // gk perlu validasi ini
-      if (+finalPaymentItem.fee_amount === 0) {
+      if (+finalPaymentItem.total_amount === 0) {
         break;
       }
 
@@ -934,7 +949,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       loopCount++;
 
       // kurangin amount yg diinput sama fee amountnya
-      totalFinalPaymentAmount -= finalPaymentItem.fee_amount;
+      totalFinalPaymentAmount -= finalPaymentItem.total_amount;
 
       // kalau udah abis atau bahkan kurang dari 0, push fee yang lagi dicek sekarang
       // dipush karena masih cukup sampai fee yang lagi dicek sekarang
@@ -952,30 +967,36 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     // kalau gk sama berarti payment amountnya gk cukup
     if (this.form.value.final_payment_item.length !== loopCount && finalPaymentAmountNotEnough) {
       swal.fire('Warning!', `Final payment amount is not enough for ${this.form.value.final_payment_item.length} payments!\nPlease check the amount and the checked payments again!`, 'warning');
+      this.loading.submit = false;
       return;
     }
 
     if (this.form.value.final_payment_item.length === 1) { // validasi kalau panjang array final payment items = 1
-      // bypass validasi ini untuk fee_amount = 0
-      if (this.form.value.final_payment_item[0].fee_amount > 0) {
+      // bypass validasi ini untuk total_amount = 0
+      if (this.form.value.final_payment_item[0].total_amount > 0) {
         if (+this.form.value.final_payment_amount === 0) {
           swal.fire('Warning!', 'Please fill in more than Rp0 of final payment amount!', 'warning');
+          this.loading.submit = false;
           return;
         } else if (+this.form.value.final_payment_amount > +totalRemaining) {
           swal.fire('Warning!', 'Final payment amount exceeds the remaining payment!', 'warning');
+          this.loading.submit = false;
           return;
         }
       }
     } else if (this.form.value.final_payment_item.length > 1) { // kalau lebih dari 1 payment item berarti pasti bukan sumbangan
       if (+this.form.value.final_payment_amount === 0) {
         swal.fire('Warning!', 'Please fill in more than Rp0 of final payment amount!', 'warning');
+        this.loading.submit = false;
         return;
       } else if (+this.form.value.final_payment_amount > +totalRemaining) {
         swal.fire('Warning!', 'Final payment amount exceeds the remaining payment!', 'warning');
+        this.loading.submit = false;
         return;
       }
     } else {
       swal.fire('Error!', 'Something went wrong', 'error');
+      this.loading.submit = false;
       return;
     }
 

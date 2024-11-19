@@ -54,7 +54,10 @@
             <skr-status-loading [show]="loading.fee_relation" [text]="'Loading final payments'"></skr-status-loading>
           </div>
 
-          <div *ngIf="!loading.fee_relation && feeRelations.length > 0" class="table-responsive overflow-hidden">
+          <div
+            *ngIf="!loading.fee_relation && !loading.status && feeRelations.length > 0"
+            class="table-responsive overflow-hidden"
+          >
             <table class="table table-bordered">
               <thead class="text-center thead-dark">
                 <tr>
@@ -75,15 +78,16 @@
                   <td *ngIf="isVaActive" style="font-weight: bold">{{ feeRelation.va_number }}</td>
                   <td *ngIf="isVaActive" style="font-weight: bold">{{ feeRelation.bank_code }}</td>
                   <td>
-                    <span *ngIf="feeRelation.discounts.length === 0">Rp{{ feeRelation.fee_amount | number }}</span>
+                    <span *ngIf="feeRelation.discounts.length === 0">Rp{{ feeRelation.total_amount | number }}</span>
                     <ng-container *ngIf="feeRelation.discounts.length > 0">
-                      <div class="mt-2 text-left">
+                      <div class="text-left">
                         <strong>Before Discount:</strong> Rp{{ feeRelation.before_discount | number }}
                       </div>
+
                       <div class="mt-2 text-left">
                         <strong>Discounts:</strong>
                         <ul class="list-unstyled">
-                          <li *ngFor="let discount of feeRelation.discounts; let i = index">
+                          <li class="default-fs" *ngFor="let discount of feeRelation.discounts; let i = index">
                             <span
                               >{{ i + 1 }}. {{ discount.discount_name }}:
                               <span *ngIf="discount.discount_type">-{{ discount.discount_value }}%</span>
@@ -91,11 +95,13 @@
                             </span>
                           </li>
                         </ul>
+
                         <div class="mt-2 text-left">
-                          <strong>Total Discount:</strong> -Rp{{ feeRelation.total_discount | number }}
+                          <strong>Total Discount: </strong> -Rp{{ feeRelation.total_discount | number }}
                         </div>
+
                         <div class="mt-2 text-left">
-                          <strong>After Discount:</strong>
+                          <strong>After Discount: </strong>
                           <span class="text-success"
                             ><strong
                               >Rp{{ feeRelation.before_discount - feeRelation.total_discount | number }}</strong
@@ -109,12 +115,14 @@
                   <td>Rp{{ feeRelation.remaining | number }}</td>
                   <td>{{ feeRelation.due_date | date : 'dd LLLL yyyy' }}</td>
                   <td class="font-weight-bold">
+                    <!-- validasi by fee_amount karena bisa ada diskon. kalau fee_amount = 0 berarti kemungkinan ada total_amount > 0 yang dikasih diskon sampai 0 atau memang no bill. harus validasi juga pakai total_amount buat bedain mana yang no bill dan mana yang diskon -->
                     <span
                       *ngIf="
-                        (+feeRelation.fee_amount > 0 &&
+                        (+feeRelation.total_amount > 0 &&
                           +feeRelation.remaining === +feeRelation.fee_amount &&
+                          +feeRelation.fee_amount > 0 &&
                           !feeRelation.is_paid) ||
-                        (+feeRelation.fee_amount === 0 && !feeRelation.is_paid)
+                        (+feeRelation.total_amount === 0 && !feeRelation.is_paid)
                       "
                       class="text-danger"
                       >{{ 'Unpaid' }}</span
@@ -124,7 +132,7 @@
                       *ngIf="
                         +feeRelation.remaining < +feeRelation.fee_amount &&
                         +feeRelation.remaining > 0 &&
-                        +feeRelation.fee_amount > 0 &&
+                        +feeRelation.total_amount > 0 &&
                         !feeRelation.is_paid
                       "
                       class="text-danger"
@@ -170,7 +178,7 @@
             ></skr-status-loading>
           </div>
 
-          <div *ngIf="!loading.final_payment_detail" class="table-responsive">
+          <div *ngIf="!loading.final_payment_detail && !loading.status" class="table-responsive">
             <table class="table table-bordered">
               <thead class="text-center thead-dark">
                 <tr>
@@ -248,7 +256,7 @@
                         {{ finalPayment.fee_names }}
                         <!-- <div *ngFor="let item of finalPayment.final_payment_items">
                           {{ item.fee_name }} -->
-                        <!-- <span *ngIf="+item.fee_amount > 0"> - Rp{{ item.fee_amount | number }}</span> -->
+                        <!-- <span *ngIf="+item.total_amount > 0"> - Rp{{ item.total_amount | number }}</span> -->
                         <!-- </div> -->
                       </div>
                       <div *ngIf="!finalPayment.final_payment_items || finalPayment.final_payment_items.length === 0">
@@ -329,7 +337,12 @@
               </div>
 
               <div
-                *ngIf="!loading.fee_relation && !loading.check_payment_integration && !loading.final_payment_detail"
+                *ngIf="
+                  !loading.fee_relation &&
+                  !loading.check_payment_integration &&
+                  !loading.final_payment_detail &&
+                  !loading.status
+                "
                 class="form-group"
               >
                 <skr-select-admission-payment-methods
@@ -421,7 +434,7 @@
                       [value]="feeRelation"
                       (checkedChange)="onCheckboxItemPaymentChange($event, feeRelation)"
                       [disabled]="
-                        (feeRelation.remaining <= 0 && feeRelation.fee_amount > 0) ||
+                        (feeRelation.remaining <= 0 && feeRelation.total_amount > 0) ||
                         feeRelation.is_disabled ||
                         isDisabled
                       "
