@@ -40,6 +40,10 @@
       </div>
     </div>
 
+    <div class="mt-3">
+      <skr-status-loading [show]="datatableHide && loading.testResultList > 0" class=""></skr-status-loading>
+    </div>
+
     <ngx-datatable
       #tableTestResultList
       class="material expandable mt-3"

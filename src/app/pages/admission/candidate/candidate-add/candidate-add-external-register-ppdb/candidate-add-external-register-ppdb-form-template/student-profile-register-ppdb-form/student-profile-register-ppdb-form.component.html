@@ -11,74 +11,83 @@
               </div>
             </div>
 
-            <div class="form-group" *ngIf="formSetting[0]['toggle']">
-              <div class="text-uppercase">
-                <label class="label"> School Destination <span *ngIf="formSetting[0]['required']"
-                                                               class="text-danger">*</span> </label>
-                <br />
-                <label class="font-italic"> Sekolah Tujuan </label>
+            <div *ngIf="formSetting[0]['toggle']">
+              <div class="form-group">
+                <div class="text-uppercase">
+                  <label class="label">
+                    School Destination <span *ngIf="formSetting[0]['required']" class="text-danger">*</span>
+                  </label>
+                  <br />
+                  <label class="font-italic"> Sekolah Tujuan </label>
+                </div>
+
+                <skr-select-school-level-and-location-filtered
+                  (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation(studentIdx, $event)"
+                  [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
+                  [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
+                  [isReadOnly]="true"
+                >
+                </skr-select-school-level-and-location-filtered>
+
+                <ng-container
+                  *ngIf="
+                    onGetStudent().at(studentIdx).get('enroll_school_level_id').touched &&
+                    onGetStudent().at(studentIdx).get('enroll_school_level_id').invalid
+                  "
+                >
+                  <small
+                    *ngIf="onGetStudent().at(studentIdx).get('enroll_school_level_id').errors['required']"
+                    class="form-text text-danger"
+                  >
+                    {{ 'other.menu_admission.candidate.add.internal.required_destination_school' | translate }}
+                  </small>
+                </ng-container>
               </div>
 
-              <skr-select-school-level-and-location-filtered
-                (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation(studentIdx, $event)"
-                [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
-                [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
-                [isReadOnly]="true"
-              >
-              </skr-select-school-level-and-location-filtered>
-
-              <ng-container
-                *ngIf="
-                  onGetStudent().at(studentIdx).get('enroll_school_level_id').touched &&
-                  onGetStudent().at(studentIdx).get('enroll_school_level_id').invalid
-                "
-              >
-                <small
-                  *ngIf="onGetStudent().at(studentIdx).get('enroll_school_level_id').errors['required']"
-                  class="form-text text-danger"
+              <div class="form-group">
+                <skr-select-batch-authless
+                  [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
+                  [batchId]="onGetStudent().at(studentIdx).get('batch_id').value"
+                  (batchChanged)="onChangeBatch($event, studentIdx)"
+                  (batches)="onGetBatches(studentIdx, $event)"
+                  [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
+                  [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
+                  [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
+                  [status]="'External'"
+                  [quotaReached]="true"
+                  [tenantUuid]="profile.tenant_uuid"
+                  [isReadOnly]="true"
+                  [filterStartEndDatetime]="true"
                 >
-                  {{ 'other.menu_admission.candidate.add.internal.required_destination_school' | translate }}
-                </small>
-              </ng-container>
+                </skr-select-batch-authless>
 
-              <skr-select-batch-authless
-                [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
-                [batchId]="onGetStudent().at(studentIdx).get('batch_id').value"
-                (batchChanged)="onChangeBatch($event, studentIdx)"
-                (batches)="onGetBatches(studentIdx, $event)"
-                [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
-                [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
-                [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
-                [status]="'External'"
-                [quotaReached]="true"
-                [tenantUuid]="profile.tenant_uuid"
-                [isReadOnly]="true"
-                [filterStartEndDatetime]="true"
-              >
-              </skr-select-batch-authless>
-
-              <ng-container
-                *ngIf="
-                  onGetStudent().at(studentIdx).get('batch_id').touched &&
-                  onGetStudent().at(studentIdx).get('batch_id').invalid
-                "
-              >
-                <small
-                  *ngIf="onGetStudent().at(studentIdx).get('batch_id').errors['required']"
-                  class="form-text text-danger"
+                <ng-container
+                  *ngIf="
+                    onGetStudent().at(studentIdx).get('batch_id').touched &&
+                    onGetStudent().at(studentIdx).get('batch_id').invalid
+                  "
                 >
-                  {{
-                    'other.menu_admission.candidate.add.external.student_profile.registration_batch_required'
-                      | translate
-                  }}
-                </small>
-              </ng-container>
+                  <small
+                    *ngIf="onGetStudent().at(studentIdx).get('batch_id').errors['required']"
+                    class="form-text text-danger"
+                  >
+                    {{
+                      'other.menu_admission.candidate.add.external.student_profile.registration_batch_required'
+                        | translate
+                    }}
+                  </small>
+                </ng-container>
+              </div>
             </div>
 
-            <div class="form-group" *ngIf="onGetStudent().at(studentIdx).get('batch_id').value && formSetting[1]['toggle']">
+            <div
+              class="form-group"
+              *ngIf="onGetStudent().at(studentIdx).get('batch_id').value && formSetting[1]['toggle']"
+            >
               <div class="text-uppercase">
-                <label class="label"> Year Level <span *ngIf="formSetting[1]['required']"
-                                                       class="text-danger">*</span> </label>
+                <label class="label">
+                  Year Level <span *ngIf="formSetting[1]['required']" class="text-danger">*</span>
+                </label>
                 <br />
                 <label class="font-italic"> Tingkat Sekolah </label>
               </div>
@@ -118,8 +127,9 @@
 
             <div class="form-group" *ngIf="formSetting[2]['toggle']">
               <div class="text-uppercase">
-                <label class="label"> Origin School <span *ngIf="formSetting[2]['required']"
-                                                          class="text-danger">*</span> </label>
+                <label class="label">
+                  Origin School <span *ngIf="formSetting[2]['required']" class="text-danger">*</span>
+                </label>
                 <br />
                 <label class="font-italic"> Sekolah Asal </label>
               </div>
@@ -160,8 +170,9 @@
               <div class="text-uppercase">
                 <label class="label"> Student Full Name <span class="text-danger">*</span> </label>
                 <br />
-                <label class="font-italic"> Nama Lengkap Siswa <span *ngIf="formSetting[3]['required']"
-                                                                     class="text-danger">*</span></label>
+                <label class="font-italic">
+                  Nama Lengkap Siswa <span *ngIf="formSetting[3]['required']" class="text-danger">*</span></label
+                >
               </div>
 
               <input
@@ -193,8 +204,9 @@
 
             <div class="form-group" *ngIf="formSetting[4]['toggle']">
               <div class="text-uppercase">
-                <label class="label"> Gender <span *ngIf="formSetting[4]['required']"
-                                                   class="text-danger">*</span></label>
+                <label class="label">
+                  Gender <span *ngIf="formSetting[4]['required']" class="text-danger">*</span></label
+                >
                 <br />
                 <label class="font-italic"> Jenis Kelamin </label>
               </div>
@@ -228,8 +240,9 @@
             <div class="row justify-content-between">
               <div class="form-group col-md-6" *ngIf="formSetting[5]['toggle']">
                 <div class="text-uppercase">
-                  <label class="label"> Place of Birth <span *ngIf="formSetting[5]['required']"
-                                                             class="text-danger">*</span></label>
+                  <label class="label">
+                    Place of Birth <span *ngIf="formSetting[5]['required']" class="text-danger">*</span></label
+                  >
                   <br />
                   <label class="font-italic"> Tempat Lahir </label>
                 </div>
@@ -259,8 +272,9 @@
 
               <div class="form-group col-md-6" *ngIf="formSetting[6]['toggle']">
                 <div class="text-uppercase">
-                  <label class="label"> Date of Birth <span *ngIf="formSetting[6]['required']"
-                                                            class="text-danger">*</span></label>
+                  <label class="label">
+                    Date of Birth <span *ngIf="formSetting[6]['required']" class="text-danger">*</span></label
+                  >
                   <br />
                   <label class="font-italic"> Tanggal Lahir </label>
                 </div>
@@ -301,8 +315,10 @@
 
             <div class="form-group" *ngIf="formSetting[7]['toggle']">
               <div class="text-uppercase">
-                <label class="label"> BIRTH DATE CERTIFICATION NUMBER <span *ngIf="formSetting[7]['required']"
-                                                                            class="text-danger">*</span></label>
+                <label class="label">
+                  BIRTH DATE CERTIFICATION NUMBER
+                  <span *ngIf="formSetting[7]['required']" class="text-danger">*</span></label
+                >
                 <br />
                 <label class="font-italic"> NOMOR REGISTRASI AKTA LAHIR </label>
               </div>
@@ -321,8 +337,9 @@
 
             <div class="form-group" *ngIf="formSetting[8]['toggle']">
               <div class="text-uppercase">
-                <label class="label"> Religion <span *ngIf="formSetting[8]['required']"
-                                                     class="text-danger">*</span></label>
+                <label class="label">
+                  Religion <span *ngIf="formSetting[8]['required']" class="text-danger">*</span></label
+                >
                 <br />
                 <label class="font-italic"> Agama </label>
               </div>
@@ -349,8 +366,9 @@
 
             <div class="form-group" *ngIf="formSetting[9]['toggle']">
               <div class="text-uppercase">
-                <label class="label"> Nationality <span *ngIf="formSetting[9]['required']"
-                                                        class="text-danger">*</span></label>
+                <label class="label">
+                  Nationality <span *ngIf="formSetting[9]['required']" class="text-danger">*</span></label
+                >
                 <br />
                 <label class="font-italic"> Kebangsaan </label>
               </div>
@@ -364,8 +382,9 @@
 
             <div class="form-group" *ngIf="formSetting[10]['toggle']">
               <div class="text-uppercase">
-                <label class="label"> Nationality ID <span *ngIf="formSetting[10]['required']"
-                                                           class="text-danger">*</span></label>
+                <label class="label">
+                  Nationality ID <span *ngIf="formSetting[10]['required']" class="text-danger">*</span></label
+                >
                 <br />
                 <label class="font-italic"> Nomor Induk Kependudukan </label>
               </div>
@@ -384,8 +403,9 @@
             <div class="row justify-content-between">
               <div class="form-group col-md-6" *ngIf="formSetting[11]['toggle']">
                 <div class="text-uppercase">
-                  <label class="label"> Passport Number <span *ngIf="formSetting[11]['required']"
-                                                              class="text-danger">*</span></label>
+                  <label class="label">
+                    Passport Number <span *ngIf="formSetting[11]['required']" class="text-danger">*</span></label
+                  >
                   <br />
                   <label class="font-italic"> Nomor Paspor </label>
                 </div>
@@ -403,8 +423,9 @@
 
               <div class="form-group col-md-6" *ngIf="formSetting[12]['toggle']">
                 <div class="text-uppercase">
-                  <label class="label"> Passport Expiry Date <span *ngIf="formSetting[12]['required']"
-                                                                   class="text-danger">*</span></label>
+                  <label class="label">
+                    Passport Expiry Date <span *ngIf="formSetting[12]['required']" class="text-danger">*</span></label
+                  >
                   <br />
                   <label class="font-italic"> Tanggal Masa Paspor Berakhir </label>
                 </div>
@@ -433,8 +454,9 @@
 
             <div class="form-group" *ngIf="formSetting[13]['toggle']">
               <div class="text-uppercase">
-                <label class="label"> Living with <span *ngIf="formSetting[13]['required']"
-                                                        class="text-danger">*</span></label>
+                <label class="label">
+                  Living with <span *ngIf="formSetting[13]['required']" class="text-danger">*</span></label
+                >
                 <br />
                 <label class="font-italic"> Tinggal bersama dengan </label>
               </div>
@@ -453,8 +475,9 @@
 
             <div class="form-group" *ngIf="formSetting[14]['toggle']">
               <div class="text-uppercase">
-                <label class="label"> Child Status <span *ngIf="formSetting[14]['required']"
-                                                         class="text-danger">*</span></label>
+                <label class="label">
+                  Child Status <span *ngIf="formSetting[14]['required']" class="text-danger">*</span></label
+                >
                 <br />
                 <label class="font-italic"> Status Anak </label>
               </div>
@@ -474,8 +497,9 @@
             <div class="row justify-content-between">
               <div class="form-group col-md-6" *ngIf="formSetting[15]['toggle']">
                 <div class="text-uppercase">
-                  <label class="label"> Child Order <span *ngIf="formSetting[15]['required']"
-                                                          class="text-danger">*</span></label>
+                  <label class="label">
+                    Child Order <span *ngIf="formSetting[15]['required']" class="text-danger">*</span></label
+                  >
                   <br />
                   <label class="font-italic"> Anak Ke </label>
                 </div>
@@ -493,8 +517,9 @@
 
               <div class="form-group col-md-6" *ngIf="formSetting[16]['toggle']">
                 <div class="text-uppercase">
-                  <label class="label"> FROM NUMBER OF CHILD <span *ngIf="formSetting[16]['required']"
-                                                                   class="text-danger">*</span></label>
+                  <label class="label">
+                    FROM NUMBER OF CHILD <span *ngIf="formSetting[16]['required']" class="text-danger">*</span></label
+                  >
                   <br />
                   <label class="font-italic"> JUMLAH BERSAUDARA </label>
                 </div>
@@ -514,8 +539,9 @@
 
             <div class="form-group" *ngIf="formSetting[17]['toggle']">
               <div class="text-uppercase">
-                <label class="label"> TRANSPORT TO SCHOOL <span *ngIf="formSetting[17]['required']"
-                                                                class="text-danger">*</span></label>
+                <label class="label">
+                  TRANSPORT TO SCHOOL <span *ngIf="formSetting[17]['required']" class="text-danger">*</span></label
+                >
                 <br />
                 <label class="font-italic"> TRANSPORTASI KE SEKOLAH </label>
               </div>
@@ -535,8 +561,9 @@
             <div class="row justify-content-between">
               <div class="form-group col-md-6" *ngIf="formSetting[18]['toggle']">
                 <div class="text-uppercase">
-                  <label class="label"> DISTANCE TO SCHOOL <span *ngIf="formSetting[18]['required']"
-                                                                 class="text-danger">*</span></label>
+                  <label class="label">
+                    DISTANCE TO SCHOOL <span *ngIf="formSetting[18]['required']" class="text-danger">*</span></label
+                  >
                   <br />
                   <label class="font-italic"> JARAK KE SEKOLAH </label>
                 </div>
@@ -558,8 +585,10 @@
 
               <div class="form-group col-md-6" *ngIf="formSetting[19]['toggle']">
                 <div class="text-uppercase">
-                  <label class="label"> ESTIMATED TIME TO SCHOOL <span *ngIf="formSetting[19]['required']"
-                                                                       class="text-danger">*</span></label>
+                  <label class="label">
+                    ESTIMATED TIME TO SCHOOL
+                    <span *ngIf="formSetting[19]['required']" class="text-danger">*</span></label
+                  >
                   <br />
                   <label class="font-italic"> PERKIRAAN WAKTU KE SEKOLAH </label>
                 </div>
@@ -583,8 +612,9 @@
 
             <div class="form-group" *ngIf="formSetting[20]['toggle']">
               <div class="text-uppercase">
-                <label class="label"> Special Conditions <span *ngIf="formSetting[20]['required']"
-                                                               class="text-danger">*</span></label>
+                <label class="label">
+                  Special Conditions <span *ngIf="formSetting[20]['required']" class="text-danger">*</span></label
+                >
                 <br />
                 <label class="font-italic"> Berkebutuhan Khusus </label>
               </div>
@@ -603,8 +633,10 @@
 
             <div class="form-group" *ngIf="formSetting[21]['toggle']">
               <div class="text-uppercase">
-                <label class="label"> KKS (KARTU KELUARGA SEJAHTERA) NUMBER <span *ngIf="formSetting[21]['required']"
-                                                                                  class="text-danger">*</span></label>
+                <label class="label">
+                  KKS (KARTU KELUARGA SEJAHTERA) NUMBER
+                  <span *ngIf="formSetting[21]['required']" class="text-danger">*</span></label
+                >
                 <br />
                 <label class="font-italic"> NOMOR KKS (KARTU KELUARGA SEJAHTERA) </label>
               </div>
@@ -620,8 +652,10 @@
 
             <div class="form-group" *ngIf="formSetting[22]['toggle']">
               <div class="text-uppercase">
-                <label class="label"> KPS (KARTU PERLINDUNGAN SOSIAL) / PKH (PROGRAM KELUARGA HARAPAN) RECEIVER <span *ngIf="formSetting[22]['required']"
-                                                                                                                      class="text-danger">*</span></label>
+                <label class="label">
+                  KPS (KARTU PERLINDUNGAN SOSIAL) / PKH (PROGRAM KELUARGA HARAPAN) RECEIVER
+                  <span *ngIf="formSetting[22]['required']" class="text-danger">*</span></label
+                >
                 <br />
                 <label class="font-italic">
                   PENERIMA KPS (KARTU PERLINDUNGAN SOSIAL) / PKH (PROGRAM KELUARGA HARAPAN)
@@ -642,8 +676,10 @@
 
             <div class="form-group" *ngIf="formSetting[23]['toggle']">
               <div class="text-uppercase">
-                <label class="label"> KPS (KARTU PERLINDUNGAN SOSIAL) / PKH (PROGRAM KELUARGA HARAPAN) NUMBER <span *ngIf="formSetting[23]['required']"
-                                                                                                                    class="text-danger">*</span></label>
+                <label class="label">
+                  KPS (KARTU PERLINDUNGAN SOSIAL) / PKH (PROGRAM KELUARGA HARAPAN) NUMBER
+                  <span *ngIf="formSetting[23]['required']" class="text-danger">*</span></label
+                >
                 <br />
                 <label class="font-italic">
                   NOMOR KPS (KARTU PERLINDUNGAN SOSIAL) / PKH (PROGRAM KELUARGA HARAPAN)
@@ -663,8 +699,10 @@
 
             <div class="form-group" *ngIf="formSetting[24]['toggle']">
               <div class="text-uppercase">
-                <label class="label"> KIP (KARTU INDONESIA PINTAR) RECEIVER <span *ngIf="formSetting[24]['required']"
-                                                                                  class="text-danger">*</span></label>
+                <label class="label">
+                  KIP (KARTU INDONESIA PINTAR) RECEIVER
+                  <span *ngIf="formSetting[24]['required']" class="text-danger">*</span></label
+                >
                 <br />
                 <label class="font-italic"> PENERIMA KIP (KARTU INDONESIA PINTAR) </label>
               </div>
@@ -683,8 +721,10 @@
 
             <div class="form-group" *ngIf="formSetting[25]['toggle']">
               <div class="text-uppercase">
-                <label class="label"> KIP (KARTU INDONESIA PINTAR) NUMBER <span *ngIf="formSetting[25]['required']"
-                                                                                class="text-danger">*</span></label>
+                <label class="label">
+                  KIP (KARTU INDONESIA PINTAR) NUMBER
+                  <span *ngIf="formSetting[25]['required']" class="text-danger">*</span></label
+                >
                 <br />
                 <label class="font-italic"> NOMOR KIP (KARTU INDONESIA PINTAR) </label>
               </div>
@@ -702,8 +742,10 @@
 
             <div class="form-group" *ngIf="formSetting[26]['toggle']">
               <div class="text-uppercase">
-                <label class="label"> KIP (KARTU INDONESIA PINTAR) HOLDER NAME <span *ngIf="formSetting[26]['required']"
-                                                                                     class="text-danger">*</span></label>
+                <label class="label">
+                  KIP (KARTU INDONESIA PINTAR) HOLDER NAME
+                  <span *ngIf="formSetting[26]['required']" class="text-danger">*</span></label
+                >
                 <br />
                 <label class="font-italic"> NAMA PEMEGANG KIP (KARTU INDONESIA PINTAR) </label>
               </div>
@@ -719,9 +761,8 @@
               />
             </div>
 
-            <div class="form-group mt-5"
-                 *ngIf="formSetting[27]['toggle'] || formSetting[28]['toggle']">
-            <div class="text-uppercase">
+            <div class="form-group mt-5" *ngIf="formSetting[27]['toggle'] || formSetting[28]['toggle']">
+              <div class="text-uppercase">
                 <h6>STUDENT CONTACT INFORMATION</h6>
                 <h6 class="font-italic">INFORMASI KONTAK SISWA</h6>
               </div>
@@ -729,8 +770,9 @@
 
             <div class="form-group" *ngIf="formSetting[27]['toggle']">
               <div class="text-uppercase">
-                <label class="label"> Home Phone Number <span *ngIf="formSetting[27]['required']"
-                                                              class="text-danger">*</span></label>
+                <label class="label">
+                  Home Phone Number <span *ngIf="formSetting[27]['required']" class="text-danger">*</span></label
+                >
                 <br />
                 <label class="font-italic"> Nomor Telepon Rumah </label>
               </div>
@@ -762,8 +804,9 @@
 
             <div class="form-group" *ngIf="formSetting[28]['toggle']">
               <div class="text-uppercase">
-                <label class="label"> Cellular Number <span *ngIf="formSetting[28]['required']"
-                                                            class="text-danger">*</span></label>
+                <label class="label">
+                  Cellular Number <span *ngIf="formSetting[28]['required']" class="text-danger">*</span></label
+                >
                 <br />
                 <label class="font-italic"> Nomor Handphone </label>
               </div>
@@ -793,16 +836,38 @@
               </ng-container>
             </div>
 
-            <div class="form-group mt-5"
-                 *ngIf="formSetting[29]['toggle'] || formSetting[30]['toggle'] || formSetting[31]['toggle'] || formSetting[32]['toggle'] || formSetting[33]['toggle'] || formSetting[34]['toggle'] || formSetting[35]['toggle'] || formSetting[36]['toggle']">
+            <div
+              class="form-group mt-5"
+              *ngIf="
+                formSetting[29]['toggle'] ||
+                formSetting[30]['toggle'] ||
+                formSetting[31]['toggle'] ||
+                formSetting[32]['toggle'] ||
+                formSetting[33]['toggle'] ||
+                formSetting[34]['toggle'] ||
+                formSetting[35]['toggle'] ||
+                formSetting[36]['toggle']
+              "
+            >
               <div class="text-uppercase">
                 <h6>STUDENT ADDRESS INFORMATION</h6>
                 <h6 class="font-italic">INFORMASI ALAMAT SISWA</h6>
               </div>
             </div>
 
-            <div class="form-group"
-                 *ngIf="formSetting[29]['toggle'] || formSetting[30]['toggle'] || formSetting[31]['toggle'] || formSetting[32]['toggle'] || formSetting[33]['toggle'] || formSetting[34]['toggle'] || formSetting[35]['toggle'] || formSetting[36]['toggle']">
+            <div
+              class="form-group"
+              *ngIf="
+                formSetting[29]['toggle'] ||
+                formSetting[30]['toggle'] ||
+                formSetting[31]['toggle'] ||
+                formSetting[32]['toggle'] ||
+                formSetting[33]['toggle'] ||
+                formSetting[34]['toggle'] ||
+                formSetting[35]['toggle'] ||
+                formSetting[36]['toggle']
+              "
+            >
               <nb-checkbox (checkedChange)="checkSameAddress($event, studentIdx)" [checked]="sameAddress">
                 Set this address information same as parent address
                 <div class="font-weight-light font-italic">Tetapkan informasi alamat yang sama dengan orang tua</div>
@@ -812,8 +877,9 @@
             <div *ngIf="!sameAddress">
               <div class="form-group" *ngIf="formSetting[29]['toggle']">
                 <div class="text-uppercase">
-                  <label class="label"> Full Address <span *ngIf="formSetting[29]['required']"
-                                                           class="text-danger">*</span></label>
+                  <label class="label">
+                    Full Address <span *ngIf="formSetting[29]['required']" class="text-danger">*</span></label
+                  >
                   <br />
                   <label class="font-italic"> Alamat Lengkap </label>
                 </div>
@@ -823,8 +889,8 @@
                   fullWidth
                   nbInput
                   placeholder="{{
-                  'other.menu_admission.candidate.add.external.parent_profile.input_full_address' | translate
-                }}"
+                    'other.menu_admission.candidate.add.external.parent_profile.input_full_address' | translate
+                  }}"
                   rows="3"
                   type="text"
                 ></textarea>
@@ -833,8 +899,9 @@
               <div class="row justify-content-between">
                 <div class="form-group col-md-6" *ngIf="formSetting[30]['toggle']">
                   <div class="text-uppercase">
-                    <label class="label"> NEIGHBOURHOOD NUMBER <span *ngIf="formSetting[30]['required']"
-                                                                     class="text-danger">*</span></label>
+                    <label class="label">
+                      NEIGHBOURHOOD NUMBER <span *ngIf="formSetting[30]['required']" class="text-danger">*</span></label
+                    >
                     <br />
                     <label class="font-italic"> NOMOR RUKUN TETANGGA </label>
                   </div>
@@ -843,8 +910,9 @@
                     fullWidth
                     nbInput
                     placeholder="{{
-                    'other.menu_admission.candidate.add.external.student_profile.input_neighbourhood_number' | translate
-                  }}"
+                      'other.menu_admission.candidate.add.external.student_profile.input_neighbourhood_number'
+                        | translate
+                    }}"
                     size="small"
                     type="number"
                   />
@@ -852,8 +920,9 @@
 
                 <div class="form-group col-md-6" *ngIf="formSetting[31]['toggle']">
                   <div class="text-uppercase">
-                    <label class="label"> HAMLET NUMBER <span *ngIf="formSetting[31]['required']"
-                                                              class="text-danger">*</span></label>
+                    <label class="label">
+                      HAMLET NUMBER <span *ngIf="formSetting[31]['required']" class="text-danger">*</span></label
+                    >
                     <br />
                     <label class="font-italic"> NO RUKUN WARGA </label>
                   </div>
@@ -863,8 +932,8 @@
                     fullWidth
                     nbInput
                     placeholder="{{
-                    'other.menu_admission.candidate.add.external.student_profile.input_hamlet_number' | translate
-                  }}"
+                      'other.menu_admission.candidate.add.external.student_profile.input_hamlet_number' | translate
+                    }}"
                     size="small"
                     type="number"
                   />
@@ -874,8 +943,9 @@
               <ng-container *ngIf="+onGetStudent().at(studentIdx).get('nationality_id').value === 109">
                 <div class="form-group" *ngIf="formSetting[32]['toggle']">
                   <div class="text-uppercase">
-                    <label class="label"> Province <span *ngIf="formSetting[32]['required']"
-                                                         class="text-danger">*</span></label>
+                    <label class="label">
+                      Province <span *ngIf="formSetting[32]['required']" class="text-danger">*</span></label
+                    >
                     <br />
                     <label class="font-italic"> Provinsi </label>
                   </div>
@@ -885,8 +955,9 @@
 
                 <div class="form-group" *ngIf="formSetting[33]['toggle']">
                   <div class="text-uppercase">
-                    <label class="label"> Regency <span *ngIf="formSetting[33]['required']"
-                                                        class="text-danger">*</span></label>
+                    <label class="label">
+                      Regency <span *ngIf="formSetting[33]['required']" class="text-danger">*</span></label
+                    >
                     <br />
                     <label class="font-italic"> Kabupaten/Kota </label>
                   </div>
@@ -901,44 +972,47 @@
 
                 <div class="form-group" *ngIf="formSetting[34]['toggle']">
                   <div class="text-uppercase">
-                    <label class="label"> Sub District <span *ngIf="formSetting[34]['required']"
-                                                             class="text-danger">*</span></label>
+                    <label class="label">
+                      Sub District <span *ngIf="formSetting[34]['required']" class="text-danger">*</span></label
+                    >
                     <br />
                     <label class="font-italic"> Kecamatan </label>
                   </div>
 
-                <skr-select-subdistrict
-                  (subdistrictChanged)="onChangeSubdistrict($event, studentIdx)"
-                  [isDisabled]="!onGetStudent().at(studentIdx).get('regency_id').value"
-                  [regency_id]="onGetStudent().at(studentIdx).get('regency_id').value"
-                  [subdistrict_id]="subdistrict"
-                >
-                </skr-select-subdistrict>
-              </div>
+                  <skr-select-subdistrict
+                    (subdistrictChanged)="onChangeSubdistrict($event, studentIdx)"
+                    [isDisabled]="!onGetStudent().at(studentIdx).get('regency_id').value"
+                    [regency_id]="onGetStudent().at(studentIdx).get('regency_id').value"
+                    [subdistrict_id]="subdistrict"
+                  >
+                  </skr-select-subdistrict>
+                </div>
 
                 <div class="form-group" *ngIf="formSetting[35]['toggle']">
                   <div class="text-uppercase">
-                    <label class="label"> Village <span *ngIf="formSetting[35]['required']"
-                                                        class="text-danger">*</span></label>
+                    <label class="label">
+                      Village <span *ngIf="formSetting[35]['required']" class="text-danger">*</span></label
+                    >
                     <br />
                     <label class="font-italic"> Kelurahan </label>
                   </div>
 
-                <skr-select-village
-                  (villageChanged)="onChangeVillage($event, studentIdx)"
-                  [isDisabled]="!onGetStudent().at(studentIdx).get('subdistrict_id').value"
-                  [subdistrict_id]="onGetStudent().at(studentIdx).get('subdistrict_id').value"
-                  [village_id]="village"
-                >
-                </skr-select-village>
-              </div>
-            </ng-container>
+                  <skr-select-village
+                    (villageChanged)="onChangeVillage($event, studentIdx)"
+                    [isDisabled]="!onGetStudent().at(studentIdx).get('subdistrict_id').value"
+                    [subdistrict_id]="onGetStudent().at(studentIdx).get('subdistrict_id').value"
+                    [village_id]="village"
+                  >
+                  </skr-select-village>
+                </div>
+              </ng-container>
 
               <ng-container *ngIf="+onGetStudent().at(studentIdx).get('nationality_id').value !== 109">
                 <div class="form-group" *ngIf="formSetting[34]['toggle']">
                   <div class="text-uppercase">
-                    <label class="label"> Sub District <span *ngIf="formSetting[34]['required']"
-                                                             class="text-danger">*</span></label>
+                    <label class="label">
+                      Sub District <span *ngIf="formSetting[34]['required']" class="text-danger">*</span></label
+                    >
                     <br />
                     <label class="font-italic"> Kecamatan </label>
                   </div>
@@ -948,16 +1022,17 @@
                     fullWidth
                     nbInput
                     placeholder="{{
-                    'other.menu_admission.candidate.add.external.parent_profile.input_sub_district' | translate
-                  }}"
+                      'other.menu_admission.candidate.add.external.parent_profile.input_sub_district' | translate
+                    }}"
                     type="text"
                   />
                 </div>
 
                 <div class="form-group" *ngIf="formSetting[35]['toggle']">
                   <div class="text-uppercase">
-                    <label class="label"> Village <span *ngIf="formSetting[35]['required']"
-                                                        class="text-danger">*</span></label>
+                    <label class="label">
+                      Village <span *ngIf="formSetting[35]['required']" class="text-danger">*</span></label
+                    >
                     <br />
                     <label class="font-italic"> Kelurahan </label>
                   </div>
@@ -967,17 +1042,18 @@
                     fullWidth
                     nbInput
                     placeholder="{{
-                    'other.menu_admission.candidate.add.external.parent_profile.input_village' | translate
-                  }}"
+                      'other.menu_admission.candidate.add.external.parent_profile.input_village' | translate
+                    }}"
                     type="text"
                   />
                 </div>
               </ng-container>
 
-              <div class="form-group"  *ngIf="formSetting[36]['toggle']">
+              <div class="form-group" *ngIf="formSetting[36]['toggle']">
                 <div class="text-uppercase">
-                  <label class="label"> Postal Code <span *ngIf="formSetting[36]['required']"
-                                                          class="text-danger">*</span></label>
+                  <label class="label">
+                    Postal Code <span *ngIf="formSetting[36]['required']" class="text-danger">*</span></label
+                  >
                   <br />
                   <label class="font-italic"> Kode Pos </label>
                 </div>
@@ -987,8 +1063,8 @@
                   fullWidth
                   nbInput
                   placeholder="{{
-                  'other.menu_admission.candidate.add.external.parent_profile.input_postal_code' | translate
-                }}"
+                    'other.menu_admission.candidate.add.external.parent_profile.input_postal_code' | translate
+                  }}"
                   type="text"
                 />
               </div>

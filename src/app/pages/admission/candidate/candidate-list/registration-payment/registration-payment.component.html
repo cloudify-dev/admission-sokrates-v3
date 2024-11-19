@@ -40,6 +40,10 @@
       </div>
     </div>
 
+    <div class="mt-3">
+      <skr-status-loading [show]="datatableHide && loading.registrationPaymentList > 0" class=""></skr-status-loading>
+    </div>
+
     <ng-container *ngIf="!datatableHide">
       <ngx-datatable
         #tableAllCandidateList
