@@ -497,6 +497,8 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
       this.subscription.submit.unsubscribe();
     }
 
+    this.loading.submit = true;
+
     const data = {
       candidate_id: this.candidateId,
       candidate_status: this.candidateProfile.status,

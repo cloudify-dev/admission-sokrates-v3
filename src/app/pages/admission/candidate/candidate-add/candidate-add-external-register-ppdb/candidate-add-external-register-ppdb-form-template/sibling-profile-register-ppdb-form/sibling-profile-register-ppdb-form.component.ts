@@ -6,14 +6,14 @@ import {
   Input,
   Output, ChangeDetectorRef,
 } from '@angular/core';
-import {FormArray, FormControl, FormGroup, Validators} from '@angular/forms';
-import {ActivatedRoute, NavigationEnd, Router, RoutesRecognized} from '@angular/router';
-import {NbToastrService} from '@nebular/theme';
+import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { ActivatedRoute, NavigationEnd, Router, RoutesRecognized } from '@angular/router';
+import { NbToastrService } from '@nebular/theme';
 import * as moment from 'moment';
-import {AdmissionService} from '../../../../../../../@core/api/admission.service';
-import {code} from '../../../../../../../@core/data/code';
-import {LocalStorageService} from '../../../../../../../@core/utils/local-storage.service';
-import {AuthService} from '../../../../../../../@core/api/auth.service';
+import { AdmissionService } from '../../../../../../../@core/api/admission.service';
+import { code } from '../../../../../../../@core/data/code';
+import { LocalStorageService } from '../../../../../../../@core/utils/local-storage.service';
+import { AuthService } from '../../../../../../../@core/api/auth.service';
 
 @Component({
   selector: 'skr-sibling-profile-register-ppdb-form',
@@ -42,18 +42,18 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit {
   onPrev = new EventEmitter();
 
   formSetting = [
-    {english: 'Student ID', indo: 'NIS Siswa', toggle: true, required: true, force: true},
-    {english: 'Full Name', indo: 'Nama Lengkap', toggle: true, required: true, force: true},
-    {english: 'Gender', indo: 'Jenis Kelamin', toggle: true, required: false, force: false},
-    {english: 'Place of Birth', indo: 'Tempat Lahir', toggle: true, required: false, force: false},
-    {english: 'Date of Birth', indo: 'Tanggal Lahir', toggle: true, required: false, force: false},
+    { english: 'Student ID', indo: 'NIS Siswa', toggle: true, required: true, force: true },
+    { english: 'Full Name', indo: 'Nama Lengkap', toggle: true, required: true, force: true },
+    { english: 'Gender', indo: 'Jenis Kelamin', toggle: true, required: false, force: false },
+    { english: 'Place of Birth', indo: 'Tempat Lahir', toggle: true, required: false, force: false },
+    { english: 'Date of Birth', indo: 'Tanggal Lahir', toggle: true, required: false, force: false },
   ];
 
   localStorageName = 'client.admission_candidate_profile';
 
   loading = {
-    page : false,
-    searchStudent : false,
+    page: false,
+    searchStudent: false,
     submit: false,
   };
 
@@ -63,12 +63,12 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit {
   };
 
   saving = {
-    page : false,
+    page: false,
   };
 
   genders = [
-    {label: 'Male', value: 'M'},
-    {label: 'Female', value: 'F'},
+    { label: 'Male', value: 'M' },
+    { label: 'Female', value: 'F' },
   ];
 
   siblingForm: FormGroup;
@@ -141,7 +141,7 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit {
 
   initSiblingForm(): void {
     this.siblingForm = new FormGroup({
-      siblings : new FormArray([
+      siblings: new FormArray([
         this.onNewSibling(),
       ]),
     });
@@ -210,7 +210,7 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit {
     }
   }
 
-  onCheckDateChange( index, form,  tag, item): void {
+  onCheckDateChange(index, form, tag, item): void {
     // if (tag === 'date-of-birth') {
     //   this.onGetSibling(form).at(index).get('date_of_birth').markAsTouched();
     //   this.onGetSibling(form).at(index).get('date_of_birth').setValue(moment(new Date(item)).format('MMM DD, YYYY'));
@@ -227,6 +227,8 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit {
     if (this.subscription.submit) {
       this.subscription.submit.unsubscribe();
     }
+
+    this.loading.submit = true;
 
     const data = {
       candidate_id: this.candidateId,
