@@ -137,7 +137,6 @@ export const MENU_ITEMS: MenuItem[] = [
         title: 'Final Payment Report',
         link: '/pages/admission/final-payment-report',
         key: 'admission.final_payment_report',
-        icon: 'file-text-outline',
       },
     ],
   },

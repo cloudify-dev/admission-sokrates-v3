@@ -270,7 +270,7 @@ export class FinalPaymentListComponent implements OnInit {
 
 
   getReports(): Observable<PagedData<any>> {
-    return this.admissionService.paymenteReportList({
+    return this.admissionService.paymentReportList({
       ...PageParam.encode(this.pageParam),
       search: this.searchText || null,
       academic_year: this.form.value.academic_year || null,
