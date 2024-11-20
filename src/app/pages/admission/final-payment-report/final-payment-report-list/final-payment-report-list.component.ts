@@ -149,14 +149,18 @@ export class FinalPaymentListComponent implements OnInit {
 
   onChangeStartDate(startDate: any): void {
     const formattedDate = this.formatDate(startDate);
-    this.form.controls['start_date'].setValue(formattedDate ? formattedDate : null);
-    this.setPage(null, true);
+    if (formattedDate) {
+      this.form.controls['start_date'].setValue(formattedDate ? formattedDate : null);
+      this.setPage(null, true);
+    }
   }
 
   onChangeEndDate(endDate: any): void {
     const formattedDate = this.formatDate(endDate);
-    this.form.controls['end_date'].setValue(formattedDate ? formattedDate : null);
-    this.setPage(null, true);
+    if (formattedDate) {
+      this.form.controls['end_date'].setValue(formattedDate ? formattedDate : null);
+      this.setPage(null, true);
+    }
   }
 
   onChangeSelected(event: any): void {
