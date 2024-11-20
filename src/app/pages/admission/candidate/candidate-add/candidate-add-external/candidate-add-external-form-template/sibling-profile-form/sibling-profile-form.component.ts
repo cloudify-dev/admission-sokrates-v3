@@ -207,6 +207,8 @@ export class SiblingProfileFormComponent implements OnInit {
       this.subscription.submit.unsubscribe();
     }
 
+    this.loading.submit = true;
+
     const data = {
       ...this.registrationForm.value,
       permission_admission_admin_registration: this.authService.userPermission[PERMISSION_ADMISSION_ADMIN_REGISTRATION],

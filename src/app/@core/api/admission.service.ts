@@ -222,12 +222,25 @@ export class AdmissionService {
     return this.apiService.put(this.service, `/v1/candidates/${candidateId}/payments/registration`, data);
   }
 
-  candidateFeeRelation(candidateId: number, discount = null): Observable<ApiModel<any>> {
-    return this.apiService.get(this.service, `/v1/candidates/${candidateId}/payments/fee-relation`, discount);
+  candidateFeeRelation(candidateId: number, discount = null, query = null): Observable<ApiModel<any>> {
+    let queryConcat = null;
+
+    if (!query) {
+      queryConcat = {
+        discount,
+      };
+    } else {
+      queryConcat = {
+        discount,
+        ...query,
+      };
+    }
+
+    return this.apiService.get(this.service, `/v1/candidates/${candidateId}/payments/fee-relation`, queryConcat);
   }
 
-  candidateFinalPayment(candidateId: number): Observable<ApiModel<any>> {
-    return this.apiService.get(this.service, `/v1/candidates/${candidateId}/payments/final`);
+  candidateFinalPayment(candidateId: number, body: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `/v1/candidates/${candidateId}/payments/final`, body);
   }
 
   candidatePaymentDetail(candidateId: number): Observable<ApiModel<any>> {
@@ -298,8 +311,13 @@ export class AdmissionService {
   candidatesAllowGenerateNIS(candidates: any): Observable<ApiModel<any>> {
     return this.apiService.patch(this.service, `/v1/candidates/all/allowGenerateNis`, candidates);
   }
+
   candidateRegistrationPaymentHistory(candidateId: number): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `/v1/candidates/${candidateId}/payments/registration/history`);
+  }
+
+  candidateToggleAllowManualPayment(candidateId: number, data: any): Observable<ApiModel<any>> {
+    return this.apiService.patch(this.service, `/v1/candidates/${candidateId}/allow-manual-payment`, data);
   }
   /**
    * CANDIDATE [END]
@@ -495,8 +513,8 @@ export class AdmissionService {
    *  CANDIDATE REPORT [END]
    */
 
-  getPaymentMethods(): Observable<ApiModel<any>> {
-    return this.apiService.get(this.service, '/v1/payments/method');
+  getPaymentMethods(params): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, '/v1/payments/method', params);
   }
 
   checkPaymentIntegration(): Observable<ApiModel<any>> {

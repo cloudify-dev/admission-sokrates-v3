@@ -1,11 +1,11 @@
 <ng-select
+  #selectAdmissionPaymentMethods
   (change)="onChangeSelected($event)"
   [(ngModel)]="item"
   [disabled]="isDisabled"
   [items]="items"
   [loading]="loading"
-  bindValue="method_name"
   placeholder="Select Payment Method"
-  bindLabel="method_name">
-
+  bindLabel="method_name"
+>
 </ng-select>
