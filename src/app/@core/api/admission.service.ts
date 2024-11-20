@@ -478,7 +478,7 @@ export class AdmissionService {
    *  PAYMENT REPORT [START]
    */
 
-  paymenteReportList(params: any, real: boolean = false): Observable<ApiModel<any>> {
+  paymentReportList(params: any, real: boolean = false): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, '/v1/reports/payment', params, true, real);
   }
 
