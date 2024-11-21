@@ -234,7 +234,9 @@
 
                       <ng-container *ngIf="finalPayment.is_payment_gateway">
                         <span *ngIf="finalPayment.confirmed">
-                          <!-- {{ finalPayment.payment_method }} - {{ finalPayment.payment_channel }} <br />
+                          {{ finalPayment.payment_method }} - {{ finalPayment.payment_channel }}
+                          
+                          <!-- <br />
 
                           <span *ngIf="translate.currentLang === 'en'">
                             at {{ finalPayment.paid_at | date : 'LLLL dd, yyyy' }}
