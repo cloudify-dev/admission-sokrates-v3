@@ -34,7 +34,11 @@
               class="justify-content-center align-items-center h-100 d-flex flex-column"
             >
               <nb-icon icon="clock-outline" pack="eva" status="warning" style="font-size: 5em"></nb-icon>
-              <p class="text-warning mt-5">Waiting for final payment confirmation!</p>
+              <p class="text-warning mt-5">
+                <span *ngIf="isPaymentGateway"> Waiting for payment! </span>
+
+                <span *ngIf="!isPaymentGateway"> Waiting for final payment confirmation! </span>
+              </p>
             </div>
 
             <div
@@ -230,7 +234,7 @@
 
                       <ng-container *ngIf="finalPayment.is_payment_gateway">
                         <span *ngIf="finalPayment.confirmed">
-                          {{ finalPayment.payment_method }} - {{ finalPayment.payment_channel }} <br />
+                          <!-- {{ finalPayment.payment_method }} - {{ finalPayment.payment_channel }} <br />
 
                           <span *ngIf="translate.currentLang === 'en'">
                             at {{ finalPayment.paid_at | date : 'LLLL dd, yyyy' }}
@@ -239,7 +243,7 @@
                           <span *ngIf="translate.currentLang === 'id'">
                             pada
                             {{ finalPayment.paid_at | date : 'dd LLLL yyyy' : DATE_PIPE_DEFAULT_OPTIONS : 'id_ID' }}
-                          </span>
+                          </span> -->
                         </span>
 
                         <span *ngIf="!finalPayment.confirmed && !finalPayment.rejected">
@@ -272,13 +276,17 @@
                         *ngIf="finalPayment.rejected === true && finalPayment.confirmed === null"
                         class="text-danger"
                       >
-                        <span *ngIf="finalPayment.is_expired">
+                        <span *ngIf="finalPayment.is_cancelled">
+                          {{ 'Cancelled' | translate }}
+                        </span>
+
+                        <span *ngIf="finalPayment.is_expired && !finalPayment.is_cancelled">
                           {{ 'Expired' | translate }}
                         </span>
 
-                        <span *ngIf="!finalPayment.is_expired">
+                        <ng-container *ngIf="!finalPayment.is_expired && !finalPayment.is_cancelled">
                           {{ 'Rejected' | translate }}
-                        </span>
+                        </ng-container>
                       </span>
 
                       <span
@@ -324,7 +332,7 @@
                           "
                           (click)="paymentGatewayPay(finalPayment)"
                           class="mb-2"
-                          [nbSpinner]="isPayLoading"
+                          [nbSpinner]="loading.payment_history"
                         >
                           {{ 'PAY' | translate }}
                         </button>
@@ -460,7 +468,7 @@
                               <button
                                 nbButton
                                 status="primary"
-                                [nbSpinner]="isPayLoading"
+                                [nbSpinner]="loading.payment_gateway"
                                 (click)="onClickPayPaymentGateway(integration)"
                                 class=""
                               >
@@ -859,7 +867,14 @@
         <div class="col-md-12">
           <button (click)="d('dismiss')" class="mr-2" nbButton status="danger">{{ 'main.close' | translate }}</button>
 
-          <button nbButton status="primary" type="submit" [nbSpinner]="isPayLoading" (click)="onSubmit(true)" class="">
+          <button
+            nbButton
+            status="primary"
+            type="submit"
+            [nbSpinner]="loading.payment_submit"
+            (click)="onSubmit(true)"
+            class=""
+          >
             {{ 'PAY' | translate }}
           </button>
         </div>

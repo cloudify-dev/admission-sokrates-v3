@@ -56,6 +56,9 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     status: true,
     upload: false,
     agreement: false,
+    payment_history: false,
+    payment_gateway: false,
+    payment_submit: false,
   };
 
   form: FormGroup;
@@ -98,7 +101,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   isPaymentGateway = false;
   isPaymentGatewayLoaded = false;
   integrations: any[];
-  isPayLoading: boolean = false;
+  // isPayLoading: boolean = false;
   isTotallyPaid = false;
   isVaActive = false;
   isNonVaActive = false;
@@ -844,8 +847,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   }
 
   paymentGatewayFinalPaymentPay(): void {
-    // if (result && result.value) {
-    this.isPayLoading = true;
+    this.loading.payment_submit = true;
 
     if (this.paymentGatewayChosen && this.paymentGatewayChosen.snap_payment) {
       this
@@ -867,16 +869,18 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
               allowOutsideClick: false,
             }).then(async (result2) => {
               if (result2.isConfirmed) {
+                this.loading.payment_submit = false;
+                this.ref.detectChanges();
                 await this.getCandidateProfile();
                 await this.getFinalPayment();
                 window.open(res.data.pay_url, '_blank');
               }
             });
-            this.isPayLoading = false;
+
             this.ref.detectChanges();
           } else {
             this.errorGetData = false;
-            this.isPayLoading = false;
+            this.loading.payment_submit = false;
             this.ref.detectChanges();
 
             if (res.message.includes('Can not pay more than billed amount')) {
@@ -888,17 +892,21 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
                 allowOutsideClick: false,
               }).then(async (result2) => {
                 if (result2.isConfirmed) {
+                  this.loading.payment_submit = false;
+                  this.ref.detectChanges();
                   await this.getFinalPayment();
                 }
               });
             } else {
+              this.loading.payment_submit = false;
               this.toastr.danger(res.message, code.error.error);
+              this.ref.detectChanges();
             }
           }
         }, err => {
           this.errorGetData = false;
           this.toastr.danger(this.error, code.error.error);
-          this.isPayLoading = false;
+          this.loading.payment_submit = false;
           this.ref.detectChanges();
         });
     } else {
@@ -923,24 +931,32 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
         final_payment_items: this.form.value.final_payment_item,
       }).subscribe(res => {
         if (res.status) {
-          this.isPayLoading = false;
-
           swal.fire({
             icon: 'info',
             title: 'Attention!',
             text: 'You will be redirected to payportal. Please continue your payment there.',
             confirmButtonText: 'OK',
             allowOutsideClick: false,
+            showCancelButton: true,
+            reverseButtons: true,
           }).then((result) => {
             if (result.isConfirmed) {
               const urlPayportal = this.configService.getConfig('payportal.url');
               window.open(urlPayportal + '/?token=' + res.data.encrypted_token, '_blank');
               window.location.reload();
+              this.modal.dismissAll();
             }
+
+            this.loading.payment_submit = false;
+            this.ref.detectChanges();
           });
 
           this.ref.detectChanges();
         }
+      }, err => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.payment_submit = false;
+        this.ref.detectChanges();
       });
     }
     // } else {
@@ -997,6 +1013,12 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       } else {
         newPaymentItems.push(finalPaymentItem);
       }
+    }
+
+    // cek apakah ada item yang mau dibayar atau tidak
+    if (this.form.value.final_payment_item.length === 0) {
+      swal.fire('Warning!', `Please choose which categories you want to pay!`, 'warning');
+      return;
     }
 
     // kalau misalkan panjang array final_payment_item itu = loopCount, berarti payment amountnya masih cukup
@@ -1107,7 +1129,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
   }
 
   async paymentGatewayPay(finalPayment: any): Promise<void> {
-    this.isPayLoading = true;
+    this.loading.payment_history = true;
 
     if (finalPayment.final_payment_slip_pathfile) {
       const url = finalPayment.final_payment_slip_pathfile;
@@ -1117,6 +1139,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
 
       for (const payment of this.finalPayments) {
         if (payment.confirmed && payment.final_payment_slip_pathfile === url) {
+          this.loading.payment_history = false;
           swal.fire(
             'Warning!',
             'This payment already paid!',
@@ -1133,6 +1156,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       if (finalPayment.final_payment_method === 'XENDIT') {
         for (const payment of this.finalPayments) {
           if (payment.confirmed) {
+            this.loading.payment_history = false;
             swal.fire(
               'Warning!',
               'This payment already paid!',
@@ -1155,9 +1179,10 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
                   allowOutsideClick: false,
                   reverseButtons: true,
                 }).then((result) => {
-                  this.isPayLoading = false;
-
                   if (result.isConfirmed) {
+                    this.loading.payment_history = false;
+                    this.ref.detectChanges();
+
                     const urlPayportal = this.configService.getConfig('payportal.url');
 
                     let paymentGatewayMethod = null;
@@ -1167,11 +1192,18 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
 
                     window.open(urlPayportal + `/payment/${paymentGatewayMethod}/${+finalPayment.transactions_xendit_id}/?token=` + res.data.encrypted_token, '_blank');
                     window.location.reload();
+                  } else {
+                    this.loading.payment_history = false;
+                    this.ref.detectChanges();
                   }
                 });
 
                 this.ref.detectChanges();
               }
+            }, err => {
+              this.toastr.danger(code.error.internal_server_error, code.error.error);
+              this.loading.payment_history = false;
+              this.ref.detectChanges();
             });
 
             break;
