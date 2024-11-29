@@ -423,10 +423,10 @@ export class TestScheduleMenuEditComponent implements OnInit {
     announcementDate.setHours(announcementTime.getHours());
     announcementDate.setMinutes(announcementTime.getMinutes());
 
-    if (!(announcementDate.getTime() >= startDate.getTime() && announcementDate.getTime() <= endDate.getTime())) {
+    if (!(announcementDate.getTime() > startDate.getTime())) {
       swal.fire({
         title: 'Warning!',
-        text: 'Announcement Date exceeds batch start date or end date range',
+        text: 'Announcement Date must be after the batch start date',
         icon: 'warning',
         confirmButtonColor: '#3085d6',
         confirmButtonText: 'OK',
@@ -438,10 +438,10 @@ export class TestScheduleMenuEditComponent implements OnInit {
       const testDate = new Date(schedules[i].test_date);
       const startTime = schedules[i].start_time.split(':');
       const date = new Date(testDate.getFullYear(), testDate.getMonth(), testDate.getDate(), +startTime[0], +startTime[1]);
-      if (!(date.getTime() >= startDate.getTime() && date.getTime() <= endDate.getTime())) {
+      if (!(testDate.getTime() >= startDate.getTime())) {
         swal.fire({
           title: 'Warning!',
-          text: `Test Date at row (${i + 1}) exceeds batch start date or end date range!`,
+          text: `Test Date at row (${i + 1}) must be after the batch start date!`,
           icon: 'warning',
           confirmButtonColor: '#3085d6',
           confirmButtonText: 'OK',
