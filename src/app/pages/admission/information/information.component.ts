@@ -473,7 +473,8 @@ export class InformationComponent implements OnInit {
           this.candidate = res.data;
 
           // dikasih validasi ini karena ada checkTestResult
-          if (this.candidate.steps.find((step: any) => step.step_name === 'Test Result')) {
+          if (this.candidate.steps.find((step: any) => step.step_name === 'Test Result') && (this.candidate.status.current_status === 'test_result_failed' ||
+            this.candidate.status.current_status === 'test_result_waiting')) {
             this.isFinalPaymentAvailable = false;
           }
 
