@@ -56,6 +56,7 @@ export class InternalRegistrationComponent implements OnInit {
   profile = null;
 
   batches = [];
+  schoolDestinations = [];
 
   constructor(
     private router: Router,
@@ -99,7 +100,8 @@ export class InternalRegistrationComponent implements OnInit {
       destination_school_level_id: new FormControl(null, Validators.required),
       destination_school_location_id: new FormControl(null, Validators.required),
       batch_id: new FormControl(null, Validators.required),
-      label: new FormControl(null), // ini buat ng-select school destinations
+      label_batch: new FormControl(null), // ini buat ng-select batch
+      label_school_destination: new FormControl(null), // ini buat ng-select school destinations
       student_name: new FormControl(null), // ini buat ng-select students
     });
   }
@@ -229,7 +231,8 @@ export class InternalRegistrationComponent implements OnInit {
       this.loading.batches = false;
       this.ref.detectChanges();
       if (res.status) {
-        this.batches = res.data;
+        this.batches = res.data.batches;
+        this.schoolDestinations = res.data.school_destinations;
       } else {
         this.toastr.danger(res.message, code.error.error);
       }
@@ -249,8 +252,21 @@ export class InternalRegistrationComponent implements OnInit {
     this.internalForm.controls['destination_school_location_id'].markAsTouched();
     this.internalForm.controls['destination_school_location_id'].setValue(item ? +item.school_location_id : null);
 
-    this.internalForm.controls['label'].markAsTouched();
-    this.internalForm.controls['label'].setValue(item ? item.batch_name : null);
+    this.internalForm.controls['label_school_destination'].markAsTouched();
+    this.internalForm.controls['label_school_destination'].setValue(item ? item.school_short_name : null);
+
+    this.filterBatchBySchoolLocationId(item);
+
+    this.ref.detectChanges();
+  }
+
+  filterBatchBySchoolLocationId(schoolLocationItem: any) {
+    this.batches = this.batches.filter((batch: any) => +batch.school_location_id === +schoolLocationItem.school_location_id);
+  }
+
+  onChangeBatch(item: any): void {
+    this.internalForm.controls['label_batch'].markAsTouched();
+    this.internalForm.controls['label_batch'].setValue(item ? item.batch_name : null);
 
     this.internalForm.controls['batch_id'].markAsTouched();
     this.internalForm.controls['batch_id'].setValue(item ? +item.batch_id : null);
