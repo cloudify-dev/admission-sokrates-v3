@@ -9,11 +9,11 @@ import {
   Output,
   ViewChild,
 } from '@angular/core';
-import {NbSelectComponent, NbToastrService} from '@nebular/theme';
-import {AdmissionService} from '../../../../@core/api/admission.service';
-import {code} from '../../../../@core/data/code';
-import {ConfigService} from '../../../../@core/utils/config.service';
-import {timer} from 'rxjs';
+import { NbSelectComponent, NbToastrService } from '@nebular/theme';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { code } from '../../../../@core/data/code';
+import { ConfigService } from '../../../../@core/utils/config.service';
+import { timer } from 'rxjs';
 
 @Component({
   selector: 'skr-select-religion',
@@ -96,6 +96,7 @@ export class ReligionComponent implements OnInit, OnChanges {
     if (this.isDisabled) {
       return;
     }
+    
     this.loading = true;
 
     if (this.subscriber) {
@@ -109,7 +110,7 @@ export class ReligionComponent implements OnInit, OnChanges {
 
           if (this.religion_id) {
             this.selectedItem = this.items.find(t => +t.religion_id === +this.religion_id);
-            this.religionChanged.emit(this.selectedItem);
+            this.onChangeSelected();
             this.ref.detectChanges();
           } else {
             this.onCheckLocalStorage();
@@ -139,8 +140,7 @@ export class ReligionComponent implements OnInit, OnChanges {
 
     const val_json = JSON.parse(val);
 
-    this.selectedItem = this.items
-      .find(religion => +religion.religion_id === +val_json.religion_id);
+    this.selectedItem = this.items.find(religion => +religion.religion_id === +val_json.religion_id);
 
     if (!this.selectedItem) {
       this.loading = false;
@@ -162,17 +162,15 @@ export class ReligionComponent implements OnInit, OnChanges {
     }));
   }
 
-  ngOnChanges(changes): void {
-    if (changes.religion_id && this.religion_id) {
-      if (this.items.length > 0) {
+  ngOnChanges(changes: any): void {
+    if (changes.religion_id) {
+      if (this.items.length > 0 && this.religion_id !== null) {
         this.selectedItem = this.items.find(i => +i.religion_id === +this.religion_id);
-        this.religionChanged.emit(this.selectedItem);
+        this.onChangeSelected();
       } else {
-        this.getReligion();
+        this.onCheckLocalStorage();
       }
-      return;
     }
-    this.religionChanged.emit(null);
   }
 
 }

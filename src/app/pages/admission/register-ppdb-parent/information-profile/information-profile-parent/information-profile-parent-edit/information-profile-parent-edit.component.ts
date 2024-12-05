@@ -26,9 +26,34 @@ export class InformationProfileParentEditComponent implements OnInit {
 
   parentForm: FormGroup;
 
-  educations = ['SMA', 'S1'];
+  educations = [
+    { education: 'None' },
+    { education: 'SD' },
+    { education: 'SMP' },
+    { education: 'SMA' },
+    { education: 'D3' },
+    { education: 'D4/S1' },
+    { education: 'S2' },
+    { education: 'S3' },
+  ];
 
-  salaries = ['< Rp. 1.000.000', 'Rp. 1.000.000 - Rp. 3.000.000', 'Rp. 3.000.000 - Rp. 5.000.000', '> Rp. 5.000.000'];
+  salaries = [
+    { salary_range: '< Rp 1.000.000' },
+    { salary_range: 'Rp 1.000.000 - Rp. 3.000.000' },
+    { salary_range: 'Rp 3.000.000 - Rp. 5.000.000' },
+    { salary_range: '> Rp. 5.000.000' },
+  ];
+
+  genders = [
+    {
+      label: 'Male',
+      value: 'M',
+    },
+    {
+      label: 'Female',
+      value: 'F',
+    },
+  ];
 
   parents = {
     father: null,
@@ -44,7 +69,7 @@ export class InformationProfileParentEditComponent implements OnInit {
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.getParams();
@@ -119,9 +144,9 @@ export class InformationProfileParentEditComponent implements OnInit {
       father: new FormGroup({
         email: new FormControl(null, [Validators.required, Validators.email]),
         parent_name: new FormControl(null, Validators.required),
-        religion_id: new FormControl(null, Validators.required),
-        place_of_birth: new FormControl(null, Validators.required),
-        date_of_birth: new FormControl(null, Validators.required),
+        religion_id: new FormControl(null),
+        place_of_birth: new FormControl(null),
+        date_of_birth: new FormControl(null),
         identification_number: new FormControl(null),
         nationality_id: new FormControl(109),
         passport_number: new FormControl(null),
@@ -130,7 +155,7 @@ export class InformationProfileParentEditComponent implements OnInit {
         kitas_expiry_date: new FormControl(null),
         education: new FormControl(null),
         phone_number: new FormControl(null),
-        cellular_number: new FormControl(null),
+        cellular_number: new FormControl(null, Validators.required),
         address: new FormControl(null, Validators.required),
         neighbourhood_number: new FormControl(null),
         hamlet_number: new FormControl(null),
@@ -138,9 +163,9 @@ export class InformationProfileParentEditComponent implements OnInit {
         regency_id: new FormControl(null),
         subdistrict_id: new FormControl(null),
         village_id: new FormControl(null),
-        urban_village: new FormControl(null, Validators.required),
-        sub_district: new FormControl(null, Validators.required),
-        postal_code: new FormControl(null, Validators.required),
+        urban_village: new FormControl(null),
+        sub_district: new FormControl(null),
+        postal_code: new FormControl(null),
         employment_company: new FormControl(null),
         job_title: new FormControl(null),
         salary_range: new FormControl(null),
@@ -148,9 +173,9 @@ export class InformationProfileParentEditComponent implements OnInit {
       mother: new FormGroup({
         email: new FormControl(null, [Validators.required, Validators.email]),
         parent_name: new FormControl(null, Validators.required),
-        religion_id: new FormControl(null, Validators.required),
-        place_of_birth: new FormControl(null, Validators.required),
-        date_of_birth: new FormControl(null, Validators.required),
+        religion_id: new FormControl(null),
+        place_of_birth: new FormControl(null),
+        date_of_birth: new FormControl(null),
         identification_number: new FormControl(null),
         nationality_id: new FormControl(109),
         passport_number: new FormControl(null),
@@ -159,7 +184,7 @@ export class InformationProfileParentEditComponent implements OnInit {
         kitas_expiry_date: new FormControl(null),
         education: new FormControl(null),
         phone_number: new FormControl(null),
-        cellular_number: new FormControl(null),
+        cellular_number: new FormControl(null, Validators.required),
         address: new FormControl(null, Validators.required),
         neighbourhood_number: new FormControl(null),
         hamlet_number: new FormControl(null),
@@ -167,9 +192,9 @@ export class InformationProfileParentEditComponent implements OnInit {
         regency_id: new FormControl(null),
         subdistrict_id: new FormControl(null),
         village_id: new FormControl(null),
-        urban_village: new FormControl(null, Validators.required),
-        sub_district: new FormControl(null, Validators.required),
-        postal_code: new FormControl(null, Validators.required),
+        urban_village: new FormControl(null),
+        sub_district: new FormControl(null),
+        postal_code: new FormControl(null),
         employment_company: new FormControl(null),
         job_title: new FormControl(null),
         salary_range: new FormControl(null),
@@ -177,6 +202,7 @@ export class InformationProfileParentEditComponent implements OnInit {
       guardian: new FormGroup({
         email: new FormControl(null, [Validators.email]),
         parent_name: new FormControl(null),
+        gender: new FormControl(null),
         religion_id: new FormControl(null),
         place_of_birth: new FormControl(null),
         date_of_birth: new FormControl(null),
@@ -212,7 +238,7 @@ export class InformationProfileParentEditComponent implements OnInit {
         email: this.parents.father ? this.parents.father.email : null,
         parent_name: this.parents.father ? this.parents.father.parent_name : null,
         religion_id: this.parents.father ? this.parents.father.religion_id : null,
-        date_of_birth: this.parents.father ? new Date(this.parents.father.date_of_birth) : null,
+        date_of_birth: this.parents.father.date_of_birth ? new Date(this.parents.father.date_of_birth) : null,
         place_of_birth: this.parents.father ? this.parents.father.place_of_birth : null,
         nationality_id: this.parents.father ? this.parents.father.nationality_id : null,
         identification_number: this.parents.father ? this.parents.father.identification_number : null,
@@ -231,9 +257,13 @@ export class InformationProfileParentEditComponent implements OnInit {
         village_id: this.parents.father ? this.parents.father.village_id : null,
         cellular_number: this.parents.father ? this.parents.father.cellular_number : null,
         neighbourhood_number: this.parents.father ? this.parents.father.neighbourhood_number : null,
-        kitas_expiry_date: this.parents.father ? new Date(this.parents.father.kitas_expiry_date) : null,
+        kitas_expiry_date: this.parents.father.kitas_expiry_date
+          ? new Date(this.parents.father.kitas_expiry_date)
+          : null,
         kitas_number: this.parents.father ? this.parents.father.kitas_number : null,
-        passport_expiry_date: this.parents.father ? new Date(this.parents.father.passport_expiry_date) : null,
+        passport_expiry_date: this.parents.father.passport_expiry_date
+          ? new Date(this.parents.father.passport_expiry_date)
+          : null,
         passport_number: this.parents.father ? this.parents.father.passport_number : null,
         phone_number: this.parents.father ? this.parents.father.phone_number : null,
       });
@@ -243,7 +273,7 @@ export class InformationProfileParentEditComponent implements OnInit {
         email: this.parents.mother ? this.parents.mother.email : null,
         parent_name: this.parents.mother ? this.parents.mother.parent_name : null,
         religion_id: this.parents.mother ? this.parents.mother.religion_id : null,
-        date_of_birth: this.parents.mother ? new Date(this.parents.mother.date_of_birth) : null,
+        date_of_birth: this.parents.mother.date_of_birth ? new Date(this.parents.mother.date_of_birth) : null,
         place_of_birth: this.parents.mother ? this.parents.mother.place_of_birth : null,
         nationality_id: this.parents.mother ? this.parents.mother.nationality_id : null,
         identification_number: this.parents.mother ? this.parents.mother.identification_number : null,
@@ -262,9 +292,13 @@ export class InformationProfileParentEditComponent implements OnInit {
         village_id: this.parents.mother ? this.parents.mother.village_id : null,
         cellular_number: this.parents.mother ? this.parents.mother.cellular_number : null,
         neighbourhood_number: this.parents.mother ? this.parents.mother.neighbourhood_number : null,
-        kitas_expiry_date: this.parents.mother ? new Date(this.parents.mother.kitas_expiry_date) : null,
+        kitas_expiry_date: this.parents.mother.kitas_expiry_date
+          ? new Date(this.parents.mother.kitas_expiry_date)
+          : null,
         kitas_number: this.parents.mother ? this.parents.mother.kitas_number : null,
-        passport_expiry_date: this.parents.mother ? new Date(this.parents.mother.passport_expiry_date) : null,
+        passport_expiry_date: this.parents.mother.passport_expiry_date
+          ? new Date(this.parents.mother.passport_expiry_date)
+          : null,
         passport_number: this.parents.mother ? this.parents.mother.passport_number : null,
         phone_number: this.parents.mother ? this.parents.mother.phone_number : null,
       });
@@ -273,8 +307,9 @@ export class InformationProfileParentEditComponent implements OnInit {
       this.parentForm.get('guardian').patchValue({
         email: this.parents.guardian ? this.parents.guardian.email : null,
         parent_name: this.parents.guardian ? this.parents.guardian.parent_name : null,
+        gender: this.parents.guardian ? (this.parents.guardian.gender === 'FEMALE' ? 'F' : 'M') : null,
         religion_id: this.parents.guardian ? this.parents.guardian.religion_id : null,
-        date_of_birth: this.parents.guardian ? new Date(this.parents.guardian.date_of_birth) : null,
+        date_of_birth: this.parents.guardian.date_of_birth ? new Date(this.parents.guardian.date_of_birth) : null,
         place_of_birth: this.parents.guardian ? this.parents.guardian.place_of_birth : null,
         nationality_id: this.parents.guardian ? this.parents.guardian.nationality_id : null,
         identification_number: this.parents.guardian ? this.parents.guardian.identification_number : null,
@@ -293,9 +328,13 @@ export class InformationProfileParentEditComponent implements OnInit {
         village_id: this.parents.guardian ? this.parents.guardian.village_id : null,
         cellular_number: this.parents.guardian ? this.parents.guardian.cellular_number : null,
         neighbourhood_number: this.parents.guardian ? this.parents.guardian.neighbourhood_number : null,
-        kitas_expiry_date: this.parents.guardian ? new Date(this.parents.guardian.kitas_expiry_date) : null,
+        kitas_expiry_date: this.parents.guardian.kitas_expiry_date
+          ? new Date(this.parents.guardian.kitas_expiry_date)
+          : null,
         kitas_number: this.parents.guardian ? this.parents.guardian.kitas_number : null,
-        passport_expiry_date: this.parents.guardian ? new Date(this.parents.guardian.passport_expiry_date) : null,
+        passport_expiry_date: this.parents.guardian.passport_expiry_date
+          ? new Date(this.parents.guardian.passport_expiry_date)
+          : null,
         passport_number: this.parents.guardian ? this.parents.guardian.passport_number : null,
         phone_number: this.parents.guardian ? this.parents.guardian.phone_number : null,
       });
@@ -348,29 +387,22 @@ export class InformationProfileParentEditComponent implements OnInit {
 
   onChangeProvince(item: any, parentType: string): void {
     this.parentForm
-        .get(parentType)
-        .get('province_id')
-        .setValue(item ? +item.province_id : null);
+      .get(parentType)
+      .get('province_id')
+      .setValue(item ? +item.province_id : null);
   }
 
   onChangeRegency(item: any, parentType: string): void {
-    this.parentForm
-        .get(parentType)
-        .get('regency_id')
-        .setValue(item ? +item.regency_id : null);
+    this.parentForm.get(parentType).get('regency_id').setValue(item ? +item.regency_id : null);
   }
 
   onChangeSubdistrict(item: any, parentType: string): void {
-    this.parentForm
-        .get(parentType)
-        .get('subdistrict_id')
-        .setValue(item ? +item.subdistrict_id : null);
+    this.parentForm.get(parentType).get('subdistrict_id').setValue(item ? +item.subdistrict_id : null);
+    this.parentForm.get(parentType).get('sub_district').setValue(item ? item.subdistrict_name : null);
   }
 
   onChangeVillage(item: any, parentType: string): void {
-    this.parentForm
-        .get(parentType)
-        .get('village_id')
-        .setValue(item ? +item.village_id : null);
+    this.parentForm.get(parentType).get('village_id').setValue(item ? +item.village_id : null);
+    this.parentForm.get(parentType).get('urban_village').setValue(item ? item.village_name : null);
   }
 }

@@ -45,7 +45,7 @@ export class SchoolLevelAndLocationFilteredComponent implements OnInit, OnChange
   size = 'medium';
 
   @Input()
-  placeholder = 'other.school_setting_academic.form.school_level';
+  placeholder = 'other.menu_admission.batch.add.school_location';
 
   @Input()
   all = false;
@@ -103,7 +103,7 @@ export class SchoolLevelAndLocationFilteredComponent implements OnInit, OnChange
     private localStorageService: LocalStorageService,
     private authService: AuthService,
     private config: ConfigService,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     if (this.location === true) {

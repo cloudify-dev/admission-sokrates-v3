@@ -839,6 +839,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       input: 'number',
       showCancelButton: true,
       allowOutsideClick: false,
+      reverseButtons: true,
     }).then(async (result) => {
       if (result && result.value) {
         if (integration && integration.snap_payment) {

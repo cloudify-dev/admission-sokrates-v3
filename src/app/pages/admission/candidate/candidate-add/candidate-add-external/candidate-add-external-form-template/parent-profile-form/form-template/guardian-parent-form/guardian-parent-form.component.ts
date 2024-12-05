@@ -115,8 +115,6 @@ export class GuardianParentFormComponent implements OnInit {
       gender: new FormControl(null),
       passport_expiry_date_label: new FormControl(null),
       nationality_name: new FormControl(null),
-      village_name: new FormControl(null),
-      subdistrict_name: new FormControl(null),
     });
   }
 
@@ -130,12 +128,12 @@ export class GuardianParentFormComponent implements OnInit {
 
   onChangeSubdistrict(item: any): void {
     this.guardianForm.controls['subdistrict_id'].setValue(item ? +item.subdistrict_id : null);
-    this.guardianForm.controls['subdistrict_name'].setValue(item ? item.subdistrict_name : null);
+    this.guardianForm.controls['sub_district'].setValue(item ? item.subdistrict_name : null);
   }
 
   onChangeVillage(item: any): void {
     this.guardianForm.controls['village_id'].setValue(item ? +item.village_id : null);
-    this.guardianForm.controls['village_name'].setValue(item ? item.village_name : null);
+    this.guardianForm.controls['urban_village'].setValue(item ? item.village_name : null);
   }
 
   onChangeNationality(item): void {
