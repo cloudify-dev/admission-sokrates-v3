@@ -423,6 +423,7 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
             showCancelButton: true,
             confirmButtonText: 'Yes',
             allowOutsideClick: false,
+            reverseButtons: true,
           })
           .then(async (result) => {
             if (result.isConfirmed) {

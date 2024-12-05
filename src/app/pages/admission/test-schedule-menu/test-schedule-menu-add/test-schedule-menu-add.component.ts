@@ -141,6 +141,8 @@ export class TestScheduleMenuAddComponent implements OnInit {
   }
 
   onChangeBatch(item): void {
+    this.scheduleForm.controls['batch_id'].markAsTouched();
+
     if (item) {
       this.scheduleForm.patchValue({
         batch_id: item.batch_id,
@@ -469,6 +471,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
       showCancelButton: true,
       showCloseButton: true,
       allowOutsideClick: false,
+      reverseButtons: true,
     });
 
     if (res.isConfirmed) {

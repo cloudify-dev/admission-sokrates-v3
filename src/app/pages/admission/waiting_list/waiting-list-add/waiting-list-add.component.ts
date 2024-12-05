@@ -112,6 +112,7 @@ export class WaitingListAddComponent implements OnInit, OnChanges {
             cancelButtonColor: '#d33',
             confirmButtonText: translations['other.menu_admission.waiting_list.add.yes'],
             cancelButtonText: translations['other.menu_admission.waiting_list.add.cancel'],
+            reverseButtons: true,
           }).then((result) => {
             if (result.isConfirmed) {
               this.postponeCandidate();

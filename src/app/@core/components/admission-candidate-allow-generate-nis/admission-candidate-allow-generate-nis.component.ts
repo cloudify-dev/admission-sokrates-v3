@@ -225,6 +225,7 @@ export class AdmissionCandidateAllowGenerateNisComponent implements OnInit, OnCh
       showCancelButton: true,
       confirmButtonText: 'Yes',
       allowOutsideClick: false,
+      reverseButtons: true,
     }).then(async (result) => {
       if (result.isConfirmed) {
         this

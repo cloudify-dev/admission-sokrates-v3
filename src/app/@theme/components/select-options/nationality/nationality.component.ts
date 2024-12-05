@@ -9,11 +9,11 @@ import {
   Output,
   ViewChild,
 } from '@angular/core';
-import {NbSelectComponent, NbToastrService} from '@nebular/theme';
-import {AdmissionService} from '../../../../@core/api/admission.service';
-import {code} from '../../../../@core/data/code';
-import {ConfigService} from '../../../../@core/utils/config.service';
-import {timer} from 'rxjs';
+import { NbSelectComponent, NbToastrService } from '@nebular/theme';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { code } from '../../../../@core/data/code';
+import { ConfigService } from '../../../../@core/utils/config.service';
+import { timer } from 'rxjs';
 
 @Component({
   selector: 'skr-select-nationality',
@@ -110,7 +110,7 @@ export class NationalityComponent implements OnInit, OnChanges {
 
           if (this.nationality_id) {
             this.selectedItem = this.items.find(t => +t.nationality_id === +this.nationality_id);
-            this.nationalityChanged.emit(this.selectedItem);
+            this.onChangeSelected();
             this.ref.detectChanges();
           } else {
             this.onCheckLocalStorage();
@@ -163,17 +163,17 @@ export class NationalityComponent implements OnInit, OnChanges {
     }));
   }
 
-  ngOnChanges(changes): void {
-    if (changes.nationality_id && this.nationality_id) {
-      if (this.items.length > 0) {
+  ngOnChanges(changes: any): void {
+    if (changes.nationality_id) {
+      if (this.items.length > 0 && this.nationality_id !== null) {
         this.selectedItem = this.items.find(i => +i.nationality_id === +this.nationality_id);
-        this.nationalityChanged.emit(this.selectedItem);
+        this.onChangeSelected();
       } else {
         this.getNationality();
       }
-      return;
+
+      this.onCheckLocalStorage();
     }
-    this.nationalityChanged.emit(null);
   }
 
 }

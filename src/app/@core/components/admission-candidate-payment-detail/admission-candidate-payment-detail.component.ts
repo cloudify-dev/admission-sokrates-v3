@@ -284,6 +284,7 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
       showCancelButton: true,
       confirmButtonText: 'Yes',
       allowOutsideClick: false,
+      reverseButtons: true,
     }).then(async (result) => {
       if (result.isConfirmed) {
         this.loading.generate_nis = true;

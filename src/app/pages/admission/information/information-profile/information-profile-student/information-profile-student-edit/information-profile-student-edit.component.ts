@@ -1,11 +1,11 @@
-import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef} from '@angular/core';
-import {ActivatedRoute, Router} from '@angular/router';
-import {FormControl, FormGroup, Validators} from '@angular/forms';
-import {NbToastrService} from '@nebular/theme';
-import {AdmissionService} from '../../../../../../@core/api/admission.service';
-import {code} from '../../../../../../@core/data/code';
-import {pureImageFileTypes} from '../../../../../../@core/data/file';
-// import {loopingCompressImage, pureImageFileTypes, validateFiles} from '../../../../../../@core/data/file';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { NbToastrService } from '@nebular/theme';
+import { AdmissionService } from '../../../../../../@core/api/admission.service';
+import { code } from '../../../../../../@core/data/code';
+import { loopingCompressImage, pureImageFileTypes, validateFiles } from '../../../../../../@core/data/file';
+import { FileService } from '../../../../../../@core/api/file.service';
 
 @Component({
   selector: 'skr-information-profile-student-edit',
@@ -14,7 +14,6 @@ import {pureImageFileTypes} from '../../../../../../@core/data/file';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InformationProfileStudentEditComponent implements OnInit {
-
   error = null;
   candidate_id = null;
 
@@ -33,10 +32,10 @@ export class InformationProfileStudentEditComponent implements OnInit {
 
   enrollmentStatus = [
     {
-      enrollment_status : 'Normal',
+      enrollment_status: 'Normal',
     },
     {
-      enrollment_status : 'Transfer',
+      enrollment_status: 'Transfer',
     },
   ];
 
@@ -52,12 +51,12 @@ export class InformationProfileStudentEditComponent implements OnInit {
   ];
 
   livingWiths = [
-    {
-      living_with: 'Father',
-    },
-    {
-      living_with: 'Mother',
-    },
+    { living_with: 'Father' },
+    { living_with: 'Mother' },
+    { living_with: 'Both Parents' },
+    { living_with: 'Guardian' },
+    { living_with: 'Dormitory' },
+    { living_with: 'Boarding House' },
   ];
 
   childStatus = [
@@ -73,15 +72,14 @@ export class InformationProfileStudentEditComponent implements OnInit {
   ];
 
   transports = [
-    {
-      transport: 'On Foot',
-    },
-    {
-      transport: 'Motorcycle',
-    },
-    {
-      transport: 'Car',
-    },
+    { transport: 'On Foot' },
+    { transport: 'Motorcycle' },
+    { transport: 'Private Car' },
+    { transport: 'Bicycle' },
+    { transport: 'Public Transport (Angkot, Bus)' },
+    { transport: 'Train' },
+    { transport: 'Ojek' },
+    { transport: 'Other' },
   ];
 
   conditions = [
@@ -92,7 +90,7 @@ export class InformationProfileStudentEditComponent implements OnInit {
       condition: 'Indigo',
     },
     {
-      transports: 'Hyperactive',
+      condition: 'Hyperactive',
     },
   ];
 
@@ -112,9 +110,7 @@ export class InformationProfileStudentEditComponent implements OnInit {
   deletedExistingFile = null;
 
   maximumFileSize = 5000000;
-  allowedFileTypes = [
-    ...pureImageFileTypes,
-  ];
+  allowedFileTypes = [...pureImageFileTypes];
   files = null;
 
   heading = null;
@@ -134,7 +130,7 @@ export class InformationProfileStudentEditComponent implements OnInit {
   }
 
   getParams(): void {
-    this.route.params.subscribe(params => {
+    this.route.params.subscribe((params) => {
       const candidateId = +params.candidate_id;
       candidateId ? this.getCandidateDetailById(candidateId) : this.getCandidateDetailByUuid();
     });
@@ -146,26 +142,25 @@ export class InformationProfileStudentEditComponent implements OnInit {
     }
 
     this.loading.profile = true;
-    this.subscription.profile =
-      this
-        .admissionService
-        .candidateDetail(candidateId)
-        .subscribe(res => {
-          if (res.status) {
-            this.student = res.data.candidate;
-            this.patchValue();
-          } else {
-            this.error = res.message;
-            this.toastr.danger(this.error, code.error.error);
-          }
-          this.loading.profile = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.error = code.error.internal_server_error;
+    this.subscription.profile = this.admissionService.candidateDetail(candidateId).subscribe(
+      (res) => {
+        if (res.status) {
+          this.student = res.data.candidate;
+          this.patchValue();
+        } else {
+          this.error = res.message;
           this.toastr.danger(this.error, code.error.error);
-          this.loading.profile = false;
-          this.ref.detectChanges();
-        });
+        }
+        this.loading.profile = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.error = code.error.internal_server_error;
+        this.toastr.danger(this.error, code.error.error);
+        this.loading.profile = false;
+        this.ref.detectChanges();
+      },
+    );
   }
 
   getCandidateDetailByUuid(): void {
@@ -174,74 +169,82 @@ export class InformationProfileStudentEditComponent implements OnInit {
     }
 
     this.loading.profile = true;
-    this.subscription.profile =
-      this
-        .admissionService
-        .candidateMe()
-        .subscribe(res => {
-          if (res.status) {
-            this.student = res.data.candidate;
-            this.patchValue();
-          } else {
-            this.error = res.message;
-            this.toastr.danger(this.error, code.error.error);
-          }
-          this.loading.profile = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.error = code.error.internal_server_error;
+    this.subscription.profile = this.admissionService.candidateMe().subscribe(
+      (res) => {
+        if (res.status) {
+          this.student = res.data.candidate;
+          this.patchValue();
+        } else {
+          this.error = res.message;
           this.toastr.danger(this.error, code.error.error);
-          this.loading.profile = false;
-          this.ref.detectChanges();
-        });
+        }
+        this.loading.profile = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.error = code.error.internal_server_error;
+        this.toastr.danger(this.error, code.error.error);
+        this.loading.profile = false;
+        this.ref.detectChanges();
+      },
+    );
   }
-
 
   initStudentForm(): void {
     this.studentForm = new FormGroup({
-      'form_number': new FormControl({value: null, disabled: true}, Validators.required),
-      'enroll_school_level_id': new FormControl(null, Validators.required),
-      'school_level_name': new FormControl({value: null, disabled: true}, Validators.required),
-      'enroll_school_location_id': new FormControl(null, Validators.required),
-      'school_location_name': new FormControl({value: null, disabled: true}, Validators.required),
-      'school_name': new FormControl({value: null, disabled: true}),
-      'enrollment_status': new FormControl(null),
-      'school_origin_name': new FormControl(null, Validators.required),
-      'email': new FormControl(null),
-      'candidate_name': new FormControl(null, Validators.required),
-      'gender': new FormControl(null, Validators.required),
-      'place_of_birth': new FormControl(null, Validators.required),
-      'date_of_birth': new FormControl(null, Validators.required),
-      'birth_certificate_number': new FormControl(null),
-      'religion_id': new FormControl(null, Validators.required),
-      'nationality_id': new FormControl(null, Validators.required),
-      'identification_number': new FormControl(null),
-      'passport_number': new FormControl(null),
-      'passport_expiry_date': new FormControl(null),
-      'kitas_number': new FormControl(null),
-      'kitas_expiry_date': new FormControl(null),
-      'living_with': new FormControl(null),
-      'child_status': new FormControl(null),
-      'child_order': new FormControl(null),
-      'number_of_child': new FormControl(null),
-      'transport_to_school': new FormControl(null),
-      'distance_to_school': new FormControl({value: null, disabled: true}),
-      'estimated_time_to_school': new FormControl({value: null, disabled: true}),
-      'special_conditions': new FormControl(null),
-      'kks_number': new FormControl(null),
-      'kps_pkh_number': new FormControl(null),
-      'kps_pkh_receiver': new FormControl(null),
-      'kip_receiver': new FormControl(null),
-      'kip_number': new FormControl(null),
-      'kip_holder_name': new FormControl(null),
-      'phone_number': new FormControl(null),
-      'cellular_number': new FormControl(null),
-      'address': new FormControl(null),
-      'neighbourhood_number': new FormControl(null),
-      'hamlet_number': new FormControl(null),
-      'urban_village': new FormControl(null),
-      'sub_district': new FormControl(null),
-      'postal_code': new FormControl(null),
+      form_number: new FormControl({ value: null, disabled: true }, Validators.required),
+      enroll_school_level_id: new FormControl(null, Validators.required),
+      school_level_name: new FormControl({ value: null, disabled: true }, Validators.required),
+      enroll_school_location_id: new FormControl(null, Validators.required),
+      school_location_name: new FormControl({ value: null, disabled: true }, Validators.required),
+      school_name: new FormControl({ value: null, disabled: true }),
+      enrollment_status: new FormControl(null),
+      origin_school: new FormControl(null, Validators.required),
+      email: new FormControl(null),
+      candidate_name: new FormControl(null, Validators.required),
+      gender: new FormControl(null, Validators.required),
+      place_of_birth: new FormControl(null, Validators.required),
+      date_of_birth: new FormControl(null, Validators.required),
+      birth_certificate_number: new FormControl(null),
+      religion_id: new FormControl(null, Validators.required),
+      nationality_id: new FormControl(null, Validators.required),
+      identification_number: new FormControl(null),
+      passport_number: new FormControl(null),
+      passport_expiry_date: new FormControl(null),
+      kitas_number: new FormControl(null),
+      kitas_expiry_date: new FormControl(null),
+      living_with: new FormControl(null),
+      child_status: new FormControl(null),
+      child_order: new FormControl(null),
+      number_of_child: new FormControl(null),
+      transport_to_school: new FormControl(null),
+      distance_to_school: new FormControl({ value: null, disabled: true }),
+      estimated_time_to_school: new FormControl({ value: null, disabled: true }),
+      special_conditions: new FormControl(null),
+      kks_number: new FormControl(null),
+      kps_pkh_number: new FormControl(null),
+      kps_pkh_receiver: new FormControl(null),
+      kip_receiver: new FormControl(null),
+      kip_number: new FormControl(null),
+      kip_holder_name: new FormControl(null),
+      phone_number: new FormControl(null),
+      cellular_number: new FormControl(null),
+      address: new FormControl(null),
+      neighbourhood_number: new FormControl(null),
+      hamlet_number: new FormControl(null),
+      province_id: new FormControl(null),
+      regency_id: new FormControl(null),
+      subdistrict_id: new FormControl(null),
+      village_id: new FormControl(null),
+      urban_village: new FormControl(null),
+      sub_district: new FormControl(null),
+      postal_code: new FormControl(null),
+      discount_id: new FormControl([]),
+      discount_proof: new FormControl(null),
+      deleted_files: new FormControl(null),
+      village_name: new FormControl(null),
+      subdistrict_name: new FormControl(null),
+      candidate_sibling_group: new FormControl(null),
     });
   }
 
@@ -249,24 +252,24 @@ export class InformationProfileStudentEditComponent implements OnInit {
     this.studentForm.patchValue({
       school_name: this.student.school_name,
       kks_number: this.student.kks_number,
-      kps_pkh_receiver: this.student.kps_pkh_receiver ? 'Yes' : 'No',
-      kps_pkh_number: this.student.kps_pkh_number ? 'Yes' : 'No',
-      kip_receiver: this.student.kip_receiver ? 'Yes' : 'No',
+      kps_pkh_receiver: this.student.kps_pkh_receiver ? 'Yes' : this.student.kps_pkh_receiver === null ? null : 'No',
+      kps_pkh_number: this.student.kps_pkh_number,
+      kip_receiver: this.student.kip_receiver ? 'Yes' : this.student.kip_receiver === null ? null : 'No',
       kip_number: this.student.kip_number,
       kip_holder_name: this.student.kip_holder_name,
       form_number: this.student.form_number,
       school_destination_name: this.student.school_destination_name,
-      enroll_school_level_id : this.student.enroll_school_level_id,
-      school_level_name : this.student.school_level_name,
-      enroll_school_location_id : this.student.enroll_school_location_id,
-      school_location_name : this.student.school_location_name,
-      enrollment_status : this.student.enrollment_status,
-      school_origin_name : this.student.origin_school,
+      enroll_school_level_id: this.student.enroll_school_level_id,
+      school_level_name: this.student.school_level_name,
+      enroll_school_location_id: this.student.enroll_school_location_id,
+      school_location_name: this.student.school_location_name,
+      enrollment_status: this.student.enrollment_status,
+      origin_school: this.student.origin_school,
       email: this.student.email,
       candidate_name: this.student.candidate_name,
       gender: this.student.gender === 'MALE' ? 'M' : this.student.gender === 'FEMALE' ? 'F' : null,
       place_of_birth: this.student.place_of_birth,
-      date_of_birth: this.student ? new Date(this.student.date_of_birth) : null,
+      date_of_birth: this.student.date_of_birth ? new Date(this.student.date_of_birth) : null,
       child_order: this.student.child_order,
       child_status: this.student.child_status,
       number_of_child: this.student.number_of_child,
@@ -283,21 +286,27 @@ export class InformationProfileStudentEditComponent implements OnInit {
       cellular_number: this.student.cellular_number,
       phone_number: this.student.phone_number,
       address: this.student.address,
-      passport_expiry_date: this.student ? new Date(this.student.passport_expiry_date) : null,
+      passport_expiry_date: this.student.passport_expiry_date ? new Date(this.student.passport_expiry_date) : null,
       passport_number: this.student.passport_number,
-      kitas_expiry_date: this.student ? new Date(this.student.kitas_expiry_date) : null,
+      kitas_expiry_date: this.student.kitas_expiry_date ? new Date(this.student.kitas_expiry_date) : null,
       kitas_number: this.student.kitas_number,
       birth_certificate_number: this.student.birth_certificate_number,
       sub_district: this.student.sub_district,
       postal_code: this.student.postal_code,
       special_conditions: this.student.special_conditions,
+      candidate_sibling_group: this.student.candidate_sibling_group,
+      discount_id: this.student.discount_id,
+      discount_proof: this.student.discount_proof,
     });
+
     if (this.student.discount_proof.discount_proof) {
       this.discountProofExist = true;
     }
+
     this.studentForm.controls['email'].markAsTouched();
     this.studentForm.controls['religion_id'].markAsTouched();
     this.studentForm.controls['nationality_id'].markAsTouched();
+
     if (this.student.transport_to_school) {
       this.studentForm.controls['distance_to_school'].enable();
       this.studentForm.controls['estimated_time_to_school'].enable();
@@ -305,10 +314,13 @@ export class InformationProfileStudentEditComponent implements OnInit {
       this.studentForm.controls['distance_to_school'].disable();
       this.studentForm.controls['estimated_time_to_school'].disable();
     }
+
+    this.onChangeKpsPkhReceiver(this.studentForm.get('kps_pkh_receiver').value);
+    this.onChangeKipReceiver(this.studentForm.get('kip_receiver').value);
   }
 
   onCancel(): void {
-    this.router.navigate(['../../profile'], {relativeTo: this.route});
+    this.router.navigate(['../../profile'], { relativeTo: this.route });
   }
 
   async onSubmit() {
@@ -322,7 +334,6 @@ export class InformationProfileStudentEditComponent implements OnInit {
     //   this.studentForm.get('discount_proof').setValue(s3path[0].image_path);
     // }
 
-
     this.loading.upload = false;
 
     if (this.subscription.save) {
@@ -330,11 +341,10 @@ export class InformationProfileStudentEditComponent implements OnInit {
     }
 
     this.loading.save = true;
-    this.subscription.save =
-      this
-        .admissionService
-        .candidateUpdate(this.student.candidate_id, this.studentForm.value)
-        .subscribe(res => {
+    this.subscription.save = this.admissionService
+      .candidateUpdate(this.student.candidate_id, this.studentForm.value)
+      .subscribe(
+        (res) => {
           if (res.status) {
             this.toastr.success(code.success.data_updated, code.success.success);
             this.onCancel();
@@ -346,11 +356,13 @@ export class InformationProfileStudentEditComponent implements OnInit {
           }
           this.loading.save = false;
           this.ref.detectChanges();
-        }, err => {
+        },
+        (err) => {
           this.toastr.danger(code.error.internal_server_error, code.error.error);
           this.loading.save = false;
           this.ref.detectChanges();
-        });
+        },
+      );
   }
 
   onChangeTransportToSchool(item): void {
@@ -363,12 +375,48 @@ export class InformationProfileStudentEditComponent implements OnInit {
     }
   }
 
-  onChangeReligion(item): void {
+  onChangeReligion(item: any): void {
     this.studentForm.controls['religion_id'].setValue(item ? item.religion_id : null);
   }
 
-  onChangeNationality(item): void {
+  onChangeNationality(item: any): void {
     this.studentForm.controls['nationality_id'].setValue(item ? item.nationality_id : null);
+  }
+
+  onChangeProvince(item: any): void {
+    this.studentForm.controls['province_id'].setValue(item ? +item.province_id : null);
+  }
+
+  onChangeRegency(item: any): void {
+    this.studentForm.controls['regency_id'].setValue(item ? +item.regency_id : null);
+  }
+
+  onChangeSubdistrict(item: any): void {
+    this.studentForm.controls['subdistrict_id'].setValue(item ? +item.subdistrict_id : null);
+    this.studentForm.controls['sub_district'].setValue(item ? item.subdistrict_name : null);
+  }
+
+  onChangeVillage(item: any): void {
+    this.studentForm.controls['village_id'].setValue(item ? +item.village_id : null);
+    this.studentForm.controls['urban_village'].setValue(item ? item.village_name : null);
+  }
+
+  onChangeKpsPkhReceiver(item: any): void {
+    if (item === 'Yes') {
+      this.studentForm.get('kps_pkh_number').enable();
+    } else {
+      this.studentForm.get('kps_pkh_number').disable();
+    }
+  }
+
+  onChangeKipReceiver(item: any): void {
+    if (item === 'Yes') {
+      this.studentForm.get('kip_number').enable();
+      this.studentForm.get('kip_holder_name').enable();
+    } else {
+      this.studentForm.get('kip_number').disable();
+      this.studentForm.get('kip_holder_name').disable();
+    }
   }
 
   // onChangeDiscountId(item): void {
