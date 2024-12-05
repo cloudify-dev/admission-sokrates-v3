@@ -383,11 +383,22 @@ export class StudentProfileFormComponent implements OnInit {
   onChangeProvince(item: any, index: number): void {
     this.onGetStudent()
       .at(index).get('province_id').setValue(item ? +item.province_id : null);
+
+    this.onGetStudent().at(index).get('regency_id').setValue(null);
+    this.onGetStudent().at(index).get('subdistrict_id').setValue(null);
+    this.onGetStudent().at(index).get('sub_district').setValue(null);
+    this.onGetStudent().at(index).get('village_id').setValue(null);
+    this.onGetStudent().at(index).get('urban_village').setValue(null);
   }
 
   onChangeRegency(item: any, index: number): void {
     this.onGetStudent()
       .at(index).get('regency_id').setValue(item ? +item.regency_id : null);
+
+    this.onGetStudent().at(index).get('subdistrict_id').setValue(null);
+    this.onGetStudent().at(index).get('sub_district').setValue(null);
+    this.onGetStudent().at(index).get('village_id').setValue(null);
+    this.onGetStudent().at(index).get('urban_village').setValue(null);
   }
 
   onChangeSubdistrict(item: any, index: number): void {
@@ -395,6 +406,9 @@ export class StudentProfileFormComponent implements OnInit {
       .at(index).get('subdistrict_id').setValue(item ? +item.subdistrict_id : null);
     this.onGetStudent()
       .at(index).get('sub_district').setValue(item ? item.subdistrict_name : null);
+
+    this.onGetStudent().at(index).get('village_id').setValue(null);
+    this.onGetStudent().at(index).get('urban_village').setValue(null);
   }
 
   onChangeVillage(item: any, index: number): void {

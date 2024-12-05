@@ -120,15 +120,29 @@ export class GuardianParentFormComponent implements OnInit {
 
   onChangeProvince(item: any): void {
     this.guardianForm.controls['province_id'].setValue(item ? +item.province_id : null);
+
+    this.guardianForm.controls['regency_id'].setValue(null);
+    this.guardianForm.controls['subdistrict_id'].setValue(null);
+    this.guardianForm.controls['sub_district'].setValue(null);
+    this.guardianForm.controls['village_id'].setValue(null);
+    this.guardianForm.controls['urban_village'].setValue(null);
   }
 
   onChangeRegency(item: any): void {
     this.guardianForm.controls['regency_id'].setValue(item ? +item.regency_id : null);
+
+    this.guardianForm.controls['subdistrict_id'].setValue(null);
+    this.guardianForm.controls['sub_district'].setValue(null);
+    this.guardianForm.controls['village_id'].setValue(null);
+    this.guardianForm.controls['urban_village'].setValue(null);
   }
 
   onChangeSubdistrict(item: any): void {
     this.guardianForm.controls['subdistrict_id'].setValue(item ? +item.subdistrict_id : null);
     this.guardianForm.controls['sub_district'].setValue(item ? item.subdistrict_name : null);
+
+    this.guardianForm.controls['village_id'].setValue(null);
+    this.guardianForm.controls['urban_village'].setValue(null);
   }
 
   onChangeVillage(item: any): void {
