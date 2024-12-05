@@ -126,7 +126,7 @@ export class TestCriteriaAddFromExistingComponent implements OnInit {
       cancelButtonText: 'Cancel',
       confirmButtonText: 'OK',
       allowOutsideClick: false,
-      reverseButtons: true
+      reverseButtons: true,
     }).then(res => {
       if (res.isConfirmed) {
         this.onSave();

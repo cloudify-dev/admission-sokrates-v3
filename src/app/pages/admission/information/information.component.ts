@@ -828,7 +828,7 @@ export class InformationComponent implements OnInit {
               allowOutsideClick: false,
               allowEscapeKey: false,
               allowEnterKey: false,
-              reverseButtons: true
+              reverseButtons: true,
             }).then((result) => {
               if (result.isConfirmed) {
                 this.admissionService.continueWaitingList(this.candidateId).subscribe((res2) => {

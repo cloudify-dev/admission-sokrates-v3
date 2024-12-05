@@ -96,7 +96,7 @@ export class ReligionComponent implements OnInit, OnChanges {
     if (this.isDisabled) {
       return;
     }
-    
+
     this.loading = true;
 
     if (this.subscriber) {
