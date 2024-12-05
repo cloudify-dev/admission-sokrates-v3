@@ -8,7 +8,6 @@
 
 <nb-card *ngIf="!loading.profile && !error">
   <nb-card-body>
-    {{ parentForm.get('guardian').value | json }}
     <div [formGroup]="parentForm" class="row">
       <div class="col-6 mb-4" formGroupName="father">
         <div class="form-group mb-2">
@@ -397,7 +396,7 @@
             </div>
 
             <skr-select-province
-              [province_id]="parents.father.province_id ? +parents.father.province_id : null"
+              [province_id]="parents.father ? +parents.father.province_id : null"
               [localStorageName]="'client.father_edit_profile.province'"
               (provinceChanged)="onChangeProvince($event, 'father')"
             >
@@ -415,7 +414,7 @@
               (regencyChanged)="onChangeRegency($event, 'father')"
               [isDisabled]="!parentForm.get('father').get('province_id').value"
               [province_id]="parentForm.get('father').get('province_id').value"
-              [regency_id]="parents.father.regency_id ? +parents.father.regency_id : null"
+              [regency_id]="parents.father ? +parents.father.regency_id : null"
               [localStorageName]="'client.father_edit_profile.regency'"
             >
             </skr-select-regency>
@@ -432,7 +431,7 @@
               (subdistrictChanged)="onChangeSubdistrict($event, 'father')"
               [isDisabled]="!parentForm.get('father').get('regency_id').value"
               [regency_id]="parentForm.get('father').get('regency_id').value"
-              [subdistrict_id]="parents.father.subdistrict_id ? +parents.father.subdistrict_id : null"
+              [subdistrict_id]="parents.father ? +parents.father.subdistrict_id : null"
               [localStorageName]="'client.father_edit_profile.subdistrict'"
             >
             </skr-select-subdistrict>
@@ -449,7 +448,7 @@
               (villageChanged)="onChangeVillage($event, 'father')"
               [isDisabled]="!parentForm.get('father').get('subdistrict_id').value"
               [subdistrict_id]="parentForm.get('father').get('subdistrict_id').value"
-              [village_id]="parents.father.village_id ? +parents.father.village_id : null"
+              [village_id]="parents.father ? +parents.father.village_id : null"
               [localStorageName]="'client.father_edit_profile.village'"
             >
             </skr-select-village>
@@ -956,7 +955,7 @@
             </div>
 
             <skr-select-province
-              [province_id]="parents.mother.province_id ? +parents.mother.province_id : null"
+              [province_id]="parents.mother ? +parents.mother.province_id : null"
               [localStorageName]="'client.mother_edit_profile.province'"
               (provinceChanged)="onChangeProvince($event, 'mother')"
             >
@@ -974,7 +973,7 @@
               (regencyChanged)="onChangeRegency($event, 'mother')"
               [isDisabled]="!parentForm.get('mother').get('province_id').value"
               [province_id]="parentForm.get('mother').get('province_id').value"
-              [regency_id]="parents.mother.regency_id ? +parents.mother.regency_id : null"
+              [regency_id]="parents.mother ? +parents.mother.regency_id : null"
               [localStorageName]="'client.mother_edit_profile.regency'"
             >
             </skr-select-regency>
@@ -991,7 +990,7 @@
               (subdistrictChanged)="onChangeSubdistrict($event, 'mother')"
               [isDisabled]="!parentForm.get('mother').get('regency_id').value"
               [regency_id]="parentForm.get('mother').get('regency_id').value"
-              [subdistrict_id]="parents.mother.subdistrict_id ? +parents.mother.subdistrict_id : null"
+              [subdistrict_id]="parents.mother ? +parents.mother.subdistrict_id : null"
               [localStorageName]="'client.mother_edit_profile.subdistrict'"
             >
             </skr-select-subdistrict>
@@ -1008,7 +1007,7 @@
               (villageChanged)="onChangeVillage($event, 'mother')"
               [isDisabled]="!parentForm.get('mother').get('subdistrict_id').value"
               [subdistrict_id]="parentForm.get('mother').get('subdistrict_id').value"
-              [village_id]="parents.mother.village_id ? +parents.mother.village_id : null"
+              [village_id]="parents.mother ? +parents.mother.village_id : null"
               [localStorageName]="'client.mother_edit_profile.village'"
             >
             </skr-select-village>
@@ -1508,7 +1507,7 @@
             </div>
 
             <skr-select-province
-              [province_id]="parents.guardian.province_id ? +parents.guardian.province_id : null"
+              [province_id]="parents.guardian ? +parents.guardian.province_id : null"
               [localStorageName]="'client.guardian_edit_profile.province'"
               (provinceChanged)="onChangeProvince($event, 'guardian')"
             >
@@ -1526,7 +1525,7 @@
               (regencyChanged)="onChangeRegency($event, 'guardian')"
               [isDisabled]="!parentForm.get('guardian').get('province_id').value"
               [province_id]="parentForm.get('guardian').get('province_id').value"
-              [regency_id]="parents.guardian.regency_id ? +parents.guardian.regency_id : null"
+              [regency_id]="parents.guardian ? +parents.guardian.regency_id : null"
               [localStorageName]="'client.guardian_edit_profile.regency'"
             >
             </skr-select-regency>
@@ -1543,7 +1542,7 @@
               (subdistrictChanged)="onChangeSubdistrict($event, 'guardian')"
               [isDisabled]="!parentForm.get('guardian').get('regency_id').value"
               [regency_id]="parentForm.get('guardian').get('regency_id').value"
-              [subdistrict_id]="parents.guardian.subdistrict_id ? +parents.guardian.subdistrict_id : null"
+              [subdistrict_id]="parents.guardian ? +parents.guardian.subdistrict_id : null"
               [localStorageName]="'client.guardian_edit_profile.subdistrict'"
             >
             </skr-select-subdistrict>
@@ -1560,7 +1559,7 @@
               (villageChanged)="onChangeVillage($event, 'guardian')"
               [isDisabled]="!parentForm.get('guardian').get('subdistrict_id').value"
               [subdistrict_id]="parentForm.get('guardian').get('subdistrict_id').value"
-              [village_id]="parents.guardian.village_id ? +parents.guardian.village_id : null"
+              [village_id]="parents.guardian ? +parents.guardian.village_id : null"
               [localStorageName]="'client.guardian_edit_profile.village'"
             >
             </skr-select-village>

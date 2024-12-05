@@ -143,15 +143,29 @@ export class MotherParentFormComponent implements OnInit {
 
   onChangeProvince(item: any): void {
     this.motherForm.controls['province_id'].setValue(item ? +item.province_id : null);
+
+    this.motherForm.controls['regency_id'].setValue(null);
+    this.motherForm.controls['subdistrict_id'].setValue(null);
+    this.motherForm.controls['sub_district'].setValue(null);
+    this.motherForm.controls['village_id'].setValue(null);
+    this.motherForm.controls['urban_village'].setValue(null);
   }
 
   onChangeRegency(item: any): void {
     this.motherForm.controls['regency_id'].setValue(item ? +item.regency_id : null);
+
+    this.motherForm.controls['subdistrict_id'].setValue(null);
+    this.motherForm.controls['sub_district'].setValue(null);
+    this.motherForm.controls['village_id'].setValue(null);
+    this.motherForm.controls['urban_village'].setValue(null);
   }
 
   onChangeSubdistrict(item: any): void {
     this.motherForm.controls['subdistrict_id'].setValue(item ? +item.subdistrict_id : null);
     this.motherForm.controls['sub_district'].setValue(item ? item.subdistrict_name : null);
+
+    this.motherForm.controls['village_id'].setValue(null);
+    this.motherForm.controls['urban_village'].setValue(null);
   }
 
   onChangeVillage(item: any): void {
