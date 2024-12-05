@@ -8,7 +8,6 @@
 
 <nb-card *ngIf="!loading.profile && !error">
   <nb-card-body>
-    {{ parentForm.get('guardian').value | json }}
     <div [formGroup]="parentForm" class="row">
       <div class="col-6 mb-4" formGroupName="father">
         <div class="form-group mb-2">
