@@ -98,7 +98,7 @@
       [headerHeight]="40"
       [loadingIndicator]="loading.table > 0"
       [offset]="pageParam.page_number"
-      [rowHeight]="40"
+      [rowHeight]="80"
       [rows]="rows"
       [columns]="columns"
       [scrollbarV]="true"
@@ -157,6 +157,66 @@
           {{ value ? formatString(value) : '-' }}
         </ng-template>
       </ngx-datatable-column>
+
+            <ngx-datatable-column name="Category" [flexGrow]="1" prop="fee_details" width="150">
+        <ng-template let-row="row" ngx-datatable-cell-template>
+          <div *ngIf="row.fee_name === 'final' && row.fee_details.length > 0; else noDetails">
+            <div *ngFor="let fee of row.fee_details">{{ fee.category || '-' }}</div>
+          </div>
+          <ng-template #noDetails>
+            <div>Registration</div>
+          </ng-template>
+        </ng-template>
+      </ngx-datatable-column>
+      
+      <ngx-datatable-column name="Total Fee" [flexGrow]="1" prop="fee_details" width="150">
+        <ng-template let-row="row" ngx-datatable-cell-template>
+          <div *ngIf="row.fee_name === 'final' && row.fee_details.length > 0; else registrationFeeAmount">
+            <div *ngFor="let fee of row.fee_details">{{ fee.total_fee ? formatRupiah(fee.total_fee) : '-' }}</div>
+          </div>
+          <ng-template #registrationFeeAmount>
+            <div *ngIf="row.fee_name === 'registration'; else noDetails">
+              <div>{{ row.fee_amount ? formatRupiah(row.fee_amount) : '-' }}</div>
+            </div>
+          </ng-template>
+          <ng-template #noDetails>
+            <div>-</div>
+          </ng-template>
+        </ng-template>
+      </ngx-datatable-column>
+      
+      <ngx-datatable-column name="Total Payment" [flexGrow]="1" prop="fee_details" width="150">
+        <ng-template let-row="row" ngx-datatable-cell-template>
+          <div *ngIf="row.fee_name === 'final' && row.fee_details.length > 0; else registrationPaymentAmount">
+            <div *ngFor="let fee of row.fee_details">{{ fee.total_payment ? formatRupiah(fee.total_payment) : '-' }}</div>
+          </div>
+          <ng-template #registrationPaymentAmount>
+            <div *ngIf="row.fee_name === 'registration'; else noDetails">
+              <div>{{ row.payment_amount ? formatRupiah(row.payment_amount) : '-' }}</div>
+            </div>
+          </ng-template>
+          <ng-template #noDetails>
+            <div>-</div>
+          </ng-template>
+        </ng-template>
+      </ngx-datatable-column>
+      
+      <ngx-datatable-column name="Due Date" [flexGrow]="1" prop="fee_details" width="150">
+        <ng-template let-row="row" ngx-datatable-cell-template>
+          <div *ngIf="row.fee_name === 'final' && row.fee_details.length > 0; else registrationPaymentDeadline">
+            <div *ngFor="let fee of row.fee_details">{{ fee.due_date ? (fee.due_date | date: 'MM/dd/yyyy') : '-' }}</div>
+          </div>
+          <ng-template #registrationPaymentDeadline>
+            <div *ngIf="row.fee_name === 'registration'; else noDetails">
+              <div>{{ row.fee_deadline ? (row.fee_deadline | date:'MM/dd/yyyy') : '-' }}</div>
+            </div>          
+          </ng-template>
+          <ng-template #noDetails>
+            <div>-</div>
+          </ng-template>
+        </ng-template>
+      </ngx-datatable-column>
+      
   
       <ngx-datatable-column
         [flexGrow]="1"
@@ -206,7 +266,7 @@
         </ng-template>
       </ngx-datatable-column>
 
-      <ngx-datatable-column
+      <!-- <ngx-datatable-column
       [flexGrow]="1"
       canAutoResize="true"
       name="Payment Deadline"
@@ -216,9 +276,9 @@
       <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
         {{ value ? (value | date:'MM/dd/yyyy') : '-' }}
       </ng-template>
-    </ngx-datatable-column>
+    </ngx-datatable-column> -->
 
-      <ngx-datatable-column
+      <!-- <ngx-datatable-column
         [flexGrow]="1"
         canAutoResize="true"
         name="Payment Date"
@@ -228,7 +288,26 @@
         <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
           {{ value ? (value | date:'MM/dd/yyyy') : '-' }}
         </ng-template>
+      </ngx-datatable-column> -->
+
+      <ngx-datatable-column name="Payment Date" [flexGrow]="1" prop="fee_details" width="150">
+        <ng-template let-row="row" ngx-datatable-cell-template>
+          <div *ngIf="row.fee_name === 'final' && row.fee_details.length > 0; else noDetails">
+            <div *ngFor="let fee of row.fee_details">
+              {{ fee.payment_date ? (fee.payment_date | date: 'MM/dd/yyyy') : '-' }}
+            </div>
+            <div *ngIf="row.fee_name === 'registration'; else noDetails">
+              {{ row.payment_date ? (row.payment_date | date: 'MM/dd/yyyy') : '-' }}
+          </div>
+          </div>
+          <ng-template #noDetails>
+            <div>-</div>
+          </ng-template>
+        </ng-template>
       </ngx-datatable-column>
+      
+      
+    
 
   
     </ngx-datatable>
