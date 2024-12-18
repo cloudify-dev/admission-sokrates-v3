@@ -37,7 +37,7 @@ export const environment = {
     url: 'http://localhost:4300',
     // url: 'https://payportal.sokrates.xyz',
   },
-  pdf: {
+  export: {
     url: 'export.sokrates.xyz:4430',
     secure: true,
   },

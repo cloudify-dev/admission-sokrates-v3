@@ -22,7 +22,7 @@ export const environment = {
   payportal: {
     url: 'https://payportal-pre.sokrates.co.id',
   },
-  pdf: {
+  export: {
     url: 'export.sokrates.co.id',
     secure: true,
   },

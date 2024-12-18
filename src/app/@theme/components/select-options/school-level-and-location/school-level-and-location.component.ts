@@ -42,7 +42,7 @@ export class SchoolLevelAndLocationComponent implements OnInit, OnChanges {
   isDisabled = false;
 
   @Output()
-  open = new EventEmitter<any>();
+  open = new EventEmitter();
 
   @Output()
   schoolLevelAndLocationChanged = new EventEmitter();
@@ -143,11 +143,11 @@ export class SchoolLevelAndLocationComponent implements OnInit, OnChanges {
 
   }
 
-  onOpen() {
-    if (this.selectedItem) {
-      const keys = Object.keys(this.selectedItem);
-      this.open.emit(keys);
-    }
-  }
+  // onOpen() {
+  //   if (this.selectedItem) {
+  //     const keys = Object.keys(this.selectedItem);
+  //     this.open.emit(keys);
+  //   }
+  // }
 
 }

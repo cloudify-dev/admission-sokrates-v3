@@ -79,6 +79,29 @@ export class ApiService {
       );
   }
 
+  postExport(url: string, body: any = {}, options: {
+    responseType?: 'arraybuffer' | 'blob' | 'json' | 'text',
+  } = {}): Observable<any> {
+    const apiUrl = this.configService.getExportUrl(url);
+
+    return this.localStorageService.getItem(ConfigService.localStorage.token)
+      .pipe(
+        switchMap(token => {
+          if (!token) {
+            return new BehaviorSubject<boolean>(false);
+          }
+
+          // @ts-ignore
+          return this.http.post<any>(apiUrl, body, {
+            headers: new HttpHeaders({
+              'Authorization': 'Bearer ' + token,
+            }),
+            ...options,
+          });
+        }),
+      );
+  }
+
   patch(service: string, url: string, body: any = {}, auth = true): Observable<any> {
     const apiUrl = this.configService.getApiUrl(service, url);
 
