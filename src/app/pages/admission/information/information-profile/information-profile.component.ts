@@ -138,8 +138,6 @@ export class InformationProfileComponent implements OnInit {
       this.socket.disconnect();
     }
 
-    console.log('export url', this.configService.getConfig('export.url'));
-
     this.socket = io(this.configService.getConfig('export.url'), {
       reconnection: false,
     });
