@@ -166,6 +166,8 @@ export class InformationProfileComponent implements OnInit {
           this.socket.disconnect();
           this.toastr.success('Download success', 'Success');
 
+          // reset timer jadi 5 detik lagi
+          this.exitTimer = 5;
           this.runTimer();
         });
     });
