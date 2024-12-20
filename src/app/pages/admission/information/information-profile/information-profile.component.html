@@ -151,19 +151,15 @@
       <span>{{ progress.word }}</span>
     </div>
 
-    <div *ngIf="progress.word === 'Success!'" class="mt-3 text-left">
+    <div *ngIf="progress.is_done" class="mt-3 text-left">
       <span>This pop up closes in {{ exitTimer }} second(s)</span>
     </div>
 
     <div class="mt-3 text-right">
       <button nbButton status="{{ progress.word === 'Success!' ? 'success' : 'warning' }}" (click)="cancelExportPdf()">
-        <div *ngIf="progress.word === 'Success!'">
-          Done
-        </div>
+        <div *ngIf="progress.word === 'Success!'">Done</div>
 
-        <div *ngIf="progress.word !== 'Success!'">
-          Cancel
-        </div>
+        <div *ngIf="progress.word !== 'Success!'">Cancel</div>
       </button>
     </div>
   </div>

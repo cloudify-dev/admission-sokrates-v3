@@ -21,9 +21,26 @@
             {{ 'other.menu_admission.candidate.list.all_candidate.add_candidate' | translate }}
           </button>
 
-          <button nbButton *ngIf="auth.userPermission[permissions.export]" (click)="openModal()" status="success">
+          <button
+            nbButton
+            *ngIf="auth.userPermission[permissions.export]"
+            (click)="openModal()"
+            status="success"
+            class="mr-2"
+          >
             {{ 'main.export_excel' | translate }}
           </button>
+
+          <div *ngIf="batch_id">
+            <button
+              nbButton
+              *ngIf="auth.userPermission[permissions.export]"
+              (click)="onExportPDFCandidateProfilePerBatch()"
+              status="success"
+            >
+              {{ 'main.export_pdf' | translate }}
+            </button>
+          </div>
 
           <div style="margin-left: 0.5rem">
             {{ 'other.menu_admission.candidate.list.all_candidate.show_all_candidate_list' | translate }}
@@ -542,3 +559,38 @@
   step="All"
 >
 </skr-admission-candidate-export-excel>
+
+<!-- Create modal to show export PDF progress -->
+<ng-template #templateModalExportPdf let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title">Export {{ exportTypeFile }}</h5>
+  </div>
+  <div class="modal-body text-center">
+    <div class="progress">
+      <div
+        class="progress-bar progress-bar-striped progress-bar-animated"
+        role="progressbar"
+        [style.width]="progress.percentage + '%'"
+        [attr.aria-valuenow]="progress.completed"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      ></div>
+      <span class="progress-text">{{ progress.percentage.toFixed(2) }}%</span>
+    </div>
+    <div class="mt-3 text-left">
+      <span>{{ progress.word }}</span>
+    </div>
+
+    <div *ngIf="progress.is_done" class="mt-3 text-left">
+      <span>This pop up closes in {{ exitTimer }} second(s)</span>
+    </div>
+
+    <div class="mt-3 text-right">
+      <button nbButton status="{{ progress.word === 'Success!' ? 'success' : 'warning' }}" (click)="cancelExportPdf()">
+        <div *ngIf="progress.word === 'Success!'">Done</div>
+
+        <div *ngIf="progress.word !== 'Success!'">Cancel</div>
+      </button>
+    </div>
+  </div>
+</ng-template>

@@ -169,7 +169,7 @@
     "name": "name",
     "description": "description",
     "action": "Action",
-    "export_excel": "Export To Excel",
+    "export_excel": "Export to Excel",
     "next": "next",
     "prev": "prev",
     "submit": "submit",
@@ -214,7 +214,8 @@
     "remaining_amount": "Remaining Amount",
     "final_payment_amount": "Paid Amount",
     "installment_created": "Installment created successfully",
-    "installment_count_cannot_exceed_10": "Installment count cannot exceed 10"
+    "installment_count_cannot_exceed_10": "Installment count cannot exceed 10",
+    "export_pdf": "Export to PDF"
   },
   "other": {
     "menu_admission": {

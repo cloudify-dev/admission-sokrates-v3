@@ -305,8 +305,13 @@ export class AdmissionService {
   }
 
   exportPDFCandidateProfile(candidateId: number, data: any) {
-    // const requestUrl = this.configService.getExportUrl(`/admission/candidates/${candidateId}/profile/pdf`);
     return this.apiService.postExport(`/admission/candidates/${candidateId}/profile/pdf`, data, {
+      responseType: 'blob' as 'json',
+    });
+  }
+
+  exportPDFCandidateProfileBulkBatch(batchId: number, data: any) {
+    return this.apiService.postExport(`/admission/candidates/pdf/bulk/batch/${batchId}`, data, {
       responseType: 'blob' as 'json',
     });
   }

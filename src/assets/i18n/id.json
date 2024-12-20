@@ -116,7 +116,8 @@
     "remaining_amount": "Sisa Biaya",
     "final_payment_amount": "Jumlah Pembayaran",
     "installment_created": "Angsuran berhasil dibuat",
-    "installment_count_cannot_exceed_10": "Jumlah Angsuran Tidak Boleh Lebih Dari 10"
+    "installment_count_cannot_exceed_10": "Jumlah Angsuran Tidak Boleh Lebih Dari 10",
+    "export_pdf": "Ekspor ke PDF"
   },
   "other": {
     "menu_admission": {
