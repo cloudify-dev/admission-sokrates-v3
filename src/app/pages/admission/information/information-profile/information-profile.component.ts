@@ -46,6 +46,7 @@ export class InformationProfileComponent implements OnInit {
     total: 0,
     completed: 0,
     word: '',
+    is_done: false,
   };
 
   socket = null;
@@ -123,6 +124,7 @@ export class InformationProfileComponent implements OnInit {
       total: 0,
       completed: 0,
       word: 'Fetching Data...',
+      is_done: false,
     };
 
     this.exportTypeFile = 'PDF';
