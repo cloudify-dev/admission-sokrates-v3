@@ -6,10 +6,11 @@
 
 <div class="row">
   <div class="col-md-12">
-    <div class="row">
+    <div class="row" *ngIf="loading.allCandidateList === 0">
       <div class="col-md-9 col-12 mb-3 mb-md-0">
         <div class="d-flex align-items-center">
           <button
+            *ngIf="loading.allCandidateList === 0"
             nbButton
             status="success"
             type="button"
@@ -27,16 +28,17 @@
             (click)="openModal()"
             status="success"
             class="mr-2"
+            [disabled]="rows.length === 0"
           >
             {{ 'main.export_excel' | translate }}
           </button>
 
-          <div *ngIf="batch_id">
+          <div *ngIf="auth.userPermission[permissions.export] && batch_id">
             <button
               nbButton
-              *ngIf="auth.userPermission[permissions.export]"
               (click)="onExportPDFCandidateProfilePerBatch()"
               status="success"
+              [disabled]="rows.length === 0"
             >
               {{ 'main.export_pdf' | translate }}
             </button>
