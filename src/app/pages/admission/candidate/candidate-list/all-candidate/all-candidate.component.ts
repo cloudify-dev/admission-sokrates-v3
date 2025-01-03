@@ -150,7 +150,6 @@ export class AllCandidateComponent implements OnInit, OnChanges {
 
     if (changes.isMobile && !changes.isMobile.firstChange) {
       this.table.rowDetail.collapseAllRows();
-      console.log('this.rows', this.rows);
     }
   }
 
