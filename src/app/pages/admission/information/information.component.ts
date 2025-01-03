@@ -7,7 +7,7 @@ import {
   AfterContentInit,
   AfterViewInit,
 } from '@angular/core';
-import { NbMenuService, NbTabComponent, NbTabsetComponent, NbToastrService } from '@nebular/theme';
+import { NbMediaBreakpointsService, NbMenuService, NbTabComponent, NbTabsetComponent, NbThemeService, NbToastrService } from '@nebular/theme';
 import { ActivatedRoute, Router } from '@angular/router';
 import Swal from 'sweetalert2';
 import { AdmissionService } from '../../../@core/api/admission.service';
@@ -146,6 +146,7 @@ export class InformationComponent implements OnInit {
   announcementDate = null;
   isFinalPaymentAvailable = true;
   isTestResultAvailable = false;
+  isMobile: boolean = false;
 
   constructor(
     private router: Router,
@@ -156,12 +157,20 @@ export class InformationComponent implements OnInit {
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
     private localStorageService: LocalStorageService,
+    private breakpointService: NbMediaBreakpointsService,
+    private themeService: NbThemeService,
   ) { }
 
   ngOnInit(): void {
     this.check();
     this.initContextMenu();
     this.getParams();
+
+    const breakpoints = this.breakpointService.getBreakpointsMap();
+    this.themeService.onMediaQueryChange().subscribe(([oldBreakpoint, newBreakpoint]) => {
+      this.isMobile = newBreakpoint.width < breakpoints.md;
+      this.ref.detectChanges();
+    });
   }
 
   check(): void {

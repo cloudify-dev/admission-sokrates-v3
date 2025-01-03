@@ -41,6 +41,7 @@ export class CompletedComponent implements OnInit, OnChanges {
   @Input() schoolLevelName = null;
   @Input() batch_id: any = null;
   @Input() batchName = null;
+  @Input() isMobile = false;
 
   pageParam = new PageParam({
     sorts: [
@@ -62,7 +63,7 @@ export class CompletedComponent implements OnInit, OnChanges {
 
   completedStatus = [
     {
-      label: 'Wait For Generate',
+      label: 'Waiting For Generate NIS',
       value: 'nis_waiting',
     },
     {
@@ -134,6 +135,9 @@ export class CompletedComponent implements OnInit, OnChanges {
       }
     }
 
+    if (changes.isMobile && !changes.isMobile.firstChange) {
+      this.table.rowDetail.collapseAllRows();
+    }
   }
 
   filter(): void {
@@ -291,7 +295,7 @@ export class CompletedComponent implements OnInit, OnChanges {
         });
   }
 
-  toggleExpandRow(row) {
+  toggleExpandRow(row: any) {
     this.table.rowDetail.toggleExpandRow(row);
   }
 

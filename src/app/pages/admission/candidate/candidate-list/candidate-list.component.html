@@ -2,11 +2,11 @@
   <nb-card-body [formGroup]="paramForm">
     <div class="col-md-12">
       <div class="row">
-        <div class="col-md-3 pl-0">
+        <div class="col-md-{{ !isMobile ? 3 : 12 }} pl-0 {{ !isMobile ? '' : 'pr-0' }} mt-3">
           <skr-select-academic-year (academicYearChanged)="onChangeAcademicYear($event)"> </skr-select-academic-year>
         </div>
 
-        <div class="col-md-3 pl-0">
+        <div class="col-md-{{ !isMobile ? 3 : 12 }} pl-0 {{ !isMobile ? '' : 'pr-0' }} mt-3">
           <skr-select-school-level-and-location-filtered
             [isDisabled]="!paramForm.get('academic_year').value"
             [academicYear]="paramForm.get('academic_year').value"
@@ -16,7 +16,7 @@
           </skr-select-school-level-and-location-filtered>
         </div>
 
-        <div class="col-md-3 pl-0">
+        <div class="col-md-{{ !isMobile ? 3 : 12 }} pl-0 {{ !isMobile ? '' : 'pr-0' }} mt-3">
           <skr-select-batch
             (batchChanged)="onChangeBatch($event)"
             [academicYear]="paramForm.controls['academic_year'].value"
@@ -47,183 +47,208 @@
       </div>
 
       <ng-container *ngIf="!loading.batch_step">
-        <div class="row">
-          <div *ngIf="!init" class="col-md-12">
-            <nb-tabset (changeTab)="onChangeTab($event)">
-              <nb-tab
-                *ngIf="activeTab['1']"
-                [tabTitle]="'other.menu_admission.candidate.list.all_candidate.all_candidate' | translate"
-                [responsive]="true"
-                tabId="all"
+        <div *ngIf="!init">
+          <nb-tabset (changeTab)="onChangeTab($event)">
+            <nb-tab
+              *ngIf="activeTab['1']"
+              [tabTitle]="'other.menu_admission.candidate.list.all_candidate.all_candidate' | translate"
+              [responsive]="true"
+              tabId="all"
+              class="pl-{{ !isMobile ? 2 : 1 }} pr-{{ !isMobile ? 2 : 1 }}"
+              style="overflow-x: hidden;"
+            >
+              <skr-all-candidate
+                [academic_year]="paramForm.get('academic_year').value"
+                [activeTab]="activeTabId"
+                [batchName]="paramForm.get('batch_name').value"
+                [batch_id]="paramForm.get('batch_id').value"
+                [schoolLevelName]="paramForm.get('school_level_name').value"
+                [schoolLocationName]="paramForm.get('school_location_name').value"
+                [school_level_id]="paramForm.get('school_level_id').value"
+                [school_location_id]="paramForm.get('school_location_id').value"
+                [isMobile]="isMobile"
               >
-                <skr-all-candidate
-                  [academic_year]="paramForm.get('academic_year').value"
-                  [activeTab]="activeTabId"
-                  [batchName]="paramForm.get('batch_name').value"
-                  [batch_id]="paramForm.get('batch_id').value"
-                  [schoolLevelName]="paramForm.get('school_level_name').value"
-                  [schoolLocationName]="paramForm.get('school_location_name').value"
-                  [school_level_id]="paramForm.get('school_level_id').value"
-                  [school_location_id]="paramForm.get('school_location_id').value"
-                >
-                </skr-all-candidate>
-              </nb-tab>
+              </skr-all-candidate>
+            </nb-tab>
 
-              <nb-tab
-                *ngIf="activeTab['2']"
-                [tabTitle]="'other.menu_admission.candidate.list.registration.registration' | translate"
-                [responsive]="true"
-                tabId="registration"
+            <nb-tab
+              *ngIf="activeTab['2']"
+              [tabTitle]="'other.menu_admission.candidate.list.registration.registration' | translate"
+              [responsive]="true"
+              tabId="registration"
+              class="pl-{{ !isMobile ? 2 : 1 }} pr-{{ !isMobile ? 2 : 1 }}"
+              style="overflow-x: hidden;"
+            >
+              <skr-registration
+                [academic_year]="paramForm.get('academic_year').value"
+                [activeTab]="activeTabId"
+                [batchName]="paramForm.get('batch_name').value"
+                [batch_id]="paramForm.get('batch_id').value"
+                [schoolLevelName]="paramForm.get('school_level_name').value"
+                [schoolLocationName]="paramForm.get('school_location_name').value"
+                [school_level_id]="paramForm.get('school_level_id').value"
+                [school_location_id]="paramForm.get('school_location_id').value"
+                [isMobile]="isMobile"
               >
-                <skr-registration
-                  [academic_year]="paramForm.get('academic_year').value"
-                  [activeTab]="activeTabId"
-                  [batchName]="paramForm.get('batch_name').value"
-                  [batch_id]="paramForm.get('batch_id').value"
-                  [schoolLevelName]="paramForm.get('school_level_name').value"
-                  [schoolLocationName]="paramForm.get('school_location_name').value"
-                  [school_level_id]="paramForm.get('school_level_id').value"
-                  [school_location_id]="paramForm.get('school_location_id').value"
-                >
-                </skr-registration>
-              </nb-tab>
+              </skr-registration>
+            </nb-tab>
 
-              <nb-tab
-                *ngIf="activeTab['3']"
-                [tabTitle]="'other.menu_admission.candidate.list.registration_payment.registration_payment' | translate"
-                [responsive]="true"
-                tabId="registration_payment"
+            <nb-tab
+              *ngIf="activeTab['3']"
+              [tabTitle]="'other.menu_admission.candidate.list.registration_payment.registration_payment' | translate"
+              [responsive]="true"
+              tabId="registration_payment"
+              class="pl-{{ !isMobile ? 2 : 1 }} pr-{{ !isMobile ? 2 : 1 }}"
+              style="overflow-x: hidden;"
+            >
+              <skr-registration-payment
+                [academic_year]="paramForm.get('academic_year').value"
+                [activeTab]="activeTabId"
+                [batchName]="paramForm.get('batch_name').value"
+                [batch_id]="paramForm.get('batch_id').value"
+                [schoolLevelName]="paramForm.get('school_level_name').value"
+                [schoolLocationName]="paramForm.get('school_location_name').value"
+                [school_level_id]="paramForm.get('school_level_id').value"
+                [school_location_id]="paramForm.get('school_location_id').value"
+                [isMobile]="isMobile"
               >
-                <skr-registration-payment
-                  [academic_year]="paramForm.get('academic_year').value"
-                  [activeTab]="activeTabId"
-                  [batchName]="paramForm.get('batch_name').value"
-                  [batch_id]="paramForm.get('batch_id').value"
-                  [schoolLevelName]="paramForm.get('school_level_name').value"
-                  [schoolLocationName]="paramForm.get('school_location_name').value"
-                  [school_level_id]="paramForm.get('school_level_id').value"
-                  [school_location_id]="paramForm.get('school_location_id').value"
-                >
-                </skr-registration-payment>
-              </nb-tab>
+              </skr-registration-payment>
+            </nb-tab>
 
-              <nb-tab
-                *ngIf="activeTab['4']"
-                [tabTitle]="'other.menu_admission.candidate.list.test_schedule.test_schedule' | translate"
-                [responsive]="true"
-                tabId="test_schedule"
+            <nb-tab
+              *ngIf="activeTab['4']"
+              [tabTitle]="'other.menu_admission.candidate.list.test_schedule.test_schedule' | translate"
+              [responsive]="true"
+              tabId="test_schedule"
+              class="pl-{{ !isMobile ? 2 : 1 }} pr-{{ !isMobile ? 2 : 1 }}"
+              style="overflow-x: hidden;"
+            >
+              <skr-test-schedule
+                [academic_year]="paramForm.get('academic_year').value"
+                [activeTab]="activeTabId"
+                [batchName]="paramForm.get('batch_name').value"
+                [batch_id]="paramForm.get('batch_id').value"
+                [schoolLevelName]="paramForm.get('school_level_name').value"
+                [schoolLocationName]="paramForm.get('school_location_name').value"
+                [school_level_id]="paramForm.get('school_level_id').value"
+                [school_location_id]="paramForm.get('school_location_id').value"
+                [isMobile]="isMobile"
               >
-                <skr-test-schedule
-                  [academic_year]="paramForm.get('academic_year').value"
-                  [activeTab]="activeTabId"
-                  [batchName]="paramForm.get('batch_name').value"
-                  [batch_id]="paramForm.get('batch_id').value"
-                  [schoolLevelName]="paramForm.get('school_level_name').value"
-                  [schoolLocationName]="paramForm.get('school_location_name').value"
-                  [school_level_id]="paramForm.get('school_level_id').value"
-                  [school_location_id]="paramForm.get('school_location_id').value"
-                >
-                </skr-test-schedule>
-              </nb-tab>
+              </skr-test-schedule>
+            </nb-tab>
 
-              <nb-tab
-                *ngIf="activeTab['5']"
-                [tabTitle]="'other.menu_admission.candidate.list.test_result.test_result' | translate"
-                [responsive]="true"
-                tabId="test_result"
+            <nb-tab
+              *ngIf="activeTab['5']"
+              [tabTitle]="'other.menu_admission.candidate.list.test_result.test_result' | translate"
+              [responsive]="true"
+              tabId="test_result"
+              class="pl-{{ !isMobile ? 2 : 1 }} pr-{{ !isMobile ? 2 : 1 }}"
+              style="overflow-x: hidden;"
+            >
+              <skr-test-result
+                [academic_year]="paramForm.get('academic_year').value"
+                [activeTab]="activeTabId"
+                [batchName]="paramForm.get('batch_name').value"
+                [batch_id]="paramForm.get('batch_id').value"
+                [schoolLevelName]="paramForm.get('school_level_name').value"
+                [schoolLocationName]="paramForm.get('school_location_name').value"
+                [school_level_id]="paramForm.get('school_level_id').value"
+                [school_location_id]="paramForm.get('school_location_id').value"
+                [isMobile]="isMobile"
               >
-                <skr-test-result
-                  [academic_year]="paramForm.get('academic_year').value"
-                  [activeTab]="activeTabId"
-                  [batchName]="paramForm.get('batch_name').value"
-                  [batch_id]="paramForm.get('batch_id').value"
-                  [schoolLevelName]="paramForm.get('school_level_name').value"
-                  [schoolLocationName]="paramForm.get('school_location_name').value"
-                  [school_level_id]="paramForm.get('school_level_id').value"
-                  [school_location_id]="paramForm.get('school_location_id').value"
-                >
-                </skr-test-result>
-              </nb-tab>
+              </skr-test-result>
+            </nb-tab>
 
-              <nb-tab
-                *ngIf="activeTab['6']"
-                [tabTitle]="'other.menu_admission.candidate.list.store.store' | translate"
-                [responsive]="true"
-                tabId="store"
+            <nb-tab
+              *ngIf="activeTab['6']"
+              [tabTitle]="'other.menu_admission.candidate.list.store.store' | translate"
+              [responsive]="true"
+              tabId="store"
+              class="pl-{{ !isMobile ? 2 : 1 }} pr-{{ !isMobile ? 2 : 1 }}"
+              style="overflow-x: hidden;"
+            >
+              <skr-store
+                [academic_year]="paramForm.get('academic_year').value"
+                [activeTab]="activeTabId"
+                [batchName]="paramForm.get('batch_name').value"
+                [batch_id]="paramForm.get('batch_id').value"
+                [schoolLevelName]="paramForm.get('school_level_name').value"
+                [schoolLocationName]="paramForm.get('school_location_name').value"
+                [school_level_id]="paramForm.get('school_level_id').value"
+                [school_location_id]="paramForm.get('school_location_id').value"
+                [isMobile]="isMobile"
               >
-                <skr-store
-                  [academic_year]="paramForm.get('academic_year').value"
-                  [activeTab]="activeTabId"
-                  [batchName]="paramForm.get('batch_name').value"
-                  [batch_id]="paramForm.get('batch_id').value"
-                  [schoolLevelName]="paramForm.get('school_level_name').value"
-                  [schoolLocationName]="paramForm.get('school_location_name').value"
-                  [school_level_id]="paramForm.get('school_level_id').value"
-                  [school_location_id]="paramForm.get('school_location_id').value"
-                >
-                </skr-store>
-              </nb-tab>
+              </skr-store>
+            </nb-tab>
 
-              <nb-tab
-                *ngIf="activeTab['7']"
-                [tabTitle]="'other.menu_admission.candidate.list.final_payment.final_payment' | translate"
-                [responsive]="true"
-                tabId="final_payment"
+            <nb-tab
+              *ngIf="activeTab['7']"
+              [tabTitle]="'other.menu_admission.candidate.list.final_payment.final_payment' | translate"
+              [responsive]="true"
+              tabId="final_payment"
+              class="pl-{{ !isMobile ? 2 : 1 }} pr-{{ !isMobile ? 2 : 1 }}"
+              style="overflow-x: hidden;"
+            >
+              <skr-final-payment
+                [academic_year]="paramForm.get('academic_year').value"
+                [activeTab]="activeTabId"
+                [batchName]="paramForm.get('batch_name').value"
+                [batch_id]="paramForm.get('batch_id').value"
+                [schoolLevelName]="paramForm.get('school_level_name').value"
+                [schoolLocationName]="paramForm.get('school_location_name').value"
+                [school_level_id]="paramForm.get('school_level_id').value"
+                [school_location_id]="paramForm.get('school_location_id').value"
+                [isMobile]="isMobile"
               >
-                <skr-final-payment
-                  [academic_year]="paramForm.get('academic_year').value"
-                  [activeTab]="activeTabId"
-                  [batchName]="paramForm.get('batch_name').value"
-                  [batch_id]="paramForm.get('batch_id').value"
-                  [schoolLevelName]="paramForm.get('school_level_name').value"
-                  [schoolLocationName]="paramForm.get('school_location_name').value"
-                  [school_level_id]="paramForm.get('school_level_id').value"
-                  [school_location_id]="paramForm.get('school_location_id').value"
-                >
-                </skr-final-payment>
-              </nb-tab>
+              </skr-final-payment>
+            </nb-tab>
 
-              <nb-tab
-                *ngIf="activeTab['8']"
-                [tabIcon]="'checkmark-square-2-outline'"
-                [tabTitle]="'other.menu_admission.candidate.list.completed.completed' | translate"
-                [responsive]="true"
-                tabId="completed"
+            <nb-tab
+              *ngIf="activeTab['8']"
+              [tabIcon]="'checkmark-square-2-outline'"
+              [tabTitle]="'other.menu_admission.candidate.list.completed.completed' | translate"
+              [responsive]="true"
+              tabId="completed"
+              class="pl-{{ !isMobile ? 2 : 1 }} pr-{{ !isMobile ? 2 : 1 }}"
+              style="overflow-x: hidden;"
+            >
+              <skr-completed
+                [academic_year]="paramForm.get('academic_year').value"
+                [activeTab]="activeTabId"
+                [batchName]="paramForm.get('batch_name').value"
+                [batch_id]="paramForm.get('batch_id').value"
+                [schoolLevelName]="paramForm.get('school_level_name').value"
+                [schoolLocationName]="paramForm.get('school_location_name').value"
+                [school_level_id]="paramForm.get('school_level_id').value"
+                [school_location_id]="paramForm.get('school_location_id').value"
+                [isMobile]="isMobile"
               >
-                <skr-completed
-                  [academic_year]="paramForm.get('academic_year').value"
-                  [activeTab]="activeTabId"
-                  [batchName]="paramForm.get('batch_name').value"
-                  [batch_id]="paramForm.get('batch_id').value"
-                  [schoolLevelName]="paramForm.get('school_level_name').value"
-                  [schoolLocationName]="paramForm.get('school_location_name').value"
-                  [school_level_id]="paramForm.get('school_level_id').value"
-                  [school_location_id]="paramForm.get('school_location_id').value"
-                >
-                </skr-completed>
-              </nb-tab>
+              </skr-completed>
+            </nb-tab>
 
-              <nb-tab
-                *ngIf="activeTab['9']"
-                [tabIcon]="'close-square-outline'"
-                [tabTitle]="'other.menu_admission.candidate.list.canceled.canceled' | translate"
-                [responsive]="true"
-                tabId="canceled"
+            <nb-tab
+              *ngIf="activeTab['9']"
+              [tabIcon]="'close-square-outline'"
+              [tabTitle]="'other.menu_admission.candidate.list.canceled.canceled' | translate"
+              [responsive]="true"
+              tabId="canceled"
+              class="pl-{{ !isMobile ? 2 : 1 }} pr-{{ !isMobile ? 2 : 1 }}"
+              style="overflow-x: hidden;"
+            >
+              <skr-canceled
+                [academic_year]="paramForm.get('academic_year').value"
+                [activeTab]="activeTabId"
+                [batchName]="paramForm.get('batch_name').value"
+                [batch_id]="paramForm.get('batch_id').value"
+                [schoolLevelName]="paramForm.get('school_level_name').value"
+                [schoolLocationName]="paramForm.get('school_location_name').value"
+                [school_level_id]="paramForm.get('school_level_id').value"
+                [school_location_id]="paramForm.get('school_location_id').value"
+                [isMobile]="isMobile"
               >
-                <skr-canceled
-                  [academic_year]="paramForm.get('academic_year').value"
-                  [activeTab]="activeTabId"
-                  [batchName]="paramForm.get('batch_name').value"
-                  [batch_id]="paramForm.get('batch_id').value"
-                  [schoolLevelName]="paramForm.get('school_level_name').value"
-                  [schoolLocationName]="paramForm.get('school_location_name').value"
-                  [school_level_id]="paramForm.get('school_level_id').value"
-                  [school_location_id]="paramForm.get('school_location_id').value"
-                >
-                </skr-canceled>
-              </nb-tab>
-            </nb-tabset>
-          </div>
+              </skr-canceled>
+            </nb-tab>
+          </nb-tabset>
         </div>
       </ng-container>
     </ng-container>

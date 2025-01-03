@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { NbToastRef, NbToastrService } from '@nebular/theme';
+import { NbMediaBreakpointsService, NbThemeService, NbToastRef, NbToastrService } from '@nebular/theme';
 import { FileService } from '../../../../@core/utils/file.service';
 import { AdmissionService } from '../../../../@core/api/admission.service';
 import { code } from '../../../../@core/data/code';
@@ -104,6 +104,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
 
   isSubmitEnabled: boolean = false;
   agreementLoaded = false;
+  isMobile: boolean = false;
 
   constructor(
     private sanitizer: DomSanitizer,
@@ -117,11 +118,19 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
     private translate: TranslateService,
     private authService: AuthService,
     private configService: ConfigService,
+    private breakpointService: NbMediaBreakpointsService,
+    private themeService: NbThemeService,
   ) { }
 
   ngOnInit(): void {
     // kalau load registration_payment pertama kali, code ini bikin formnya lagi, jadinya hasilnya itu semuanya null. sekarang dicomment aja dulu biar tau kalau ini bikin ngebug
     // this.initForm();
+
+    const breakpoints = this.breakpointService.getBreakpointsMap();
+    this.themeService.onMediaQueryChange().subscribe(([oldBreakpoint, newBreakpoint]) => {
+      this.isMobile = newBreakpoint.width <= breakpoints.md;
+      this.ref.detectChanges();
+    });
   }
 
   ngAfterViewInit(): void {
