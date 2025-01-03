@@ -3,7 +3,7 @@ import { FormControl, FormGroup } from '@angular/forms';
 import { LocalStorageService } from '../../../../@core/utils/local-storage.service';
 import { AdmissionService } from '../../../../@core/api/admission.service';
 import { code } from '../../../../@core/data/code';
-import { NbToastrService } from '@nebular/theme';
+import { NbMediaBreakpointsService, NbThemeService, NbToastrService } from '@nebular/theme';
 import { AdmissionBatchStepModel } from '../../../../@core/data/admission-batch-step';
 import { PERMISSION_ADMISSION_CANDIDATE_VIEW } from '../../../../@core/data/permissions';
 import { AuthService } from '../../../../@core/api/auth.service';
@@ -57,6 +57,7 @@ export class CandidateListComponent implements OnInit {
   isSuperadmin = false;
 
   assetType: FormControl = new FormControl(null);
+  isMobile: boolean = false;
 
   constructor(
     private localStorageService: LocalStorageService,
@@ -66,11 +67,19 @@ export class CandidateListComponent implements OnInit {
     public authService: AuthService,
     private router: Router,
     private route: ActivatedRoute,
+    private breakpointService: NbMediaBreakpointsService,
+    private themeService: NbThemeService,
   ) { }
 
   ngOnInit(): void {
     this.initParamForm();
     this.check();
+
+    const breakpoints = this.breakpointService.getBreakpointsMap();
+    this.themeService.onMediaQueryChange().subscribe(([oldBreakpoint, newBreakpoint]) => {
+      this.isMobile = newBreakpoint.width < breakpoints.md;
+      this.ref.detectChanges();
+    });
   }
 
   check(): void {

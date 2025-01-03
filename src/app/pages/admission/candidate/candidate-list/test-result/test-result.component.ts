@@ -36,6 +36,7 @@ export class TestResultComponent implements OnInit, OnChanges {
   @Input() schoolLevelName = null;
   @Input() batch_id: any = null;
   @Input() batchName = null;
+  @Input() isMobile = false;
 
   pageParam = new PageParam({
     sorts: [
@@ -103,7 +104,6 @@ export class TestResultComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-
     if (
       changes.academic_year
       || changes.school_level_id
@@ -116,6 +116,9 @@ export class TestResultComponent implements OnInit, OnChanges {
       }
     }
 
+    if (changes.isMobile && !changes.isMobile.firstChange) {
+      this.table.rowDetail.collapseAllRows();
+    }
   }
 
   filter(): void {
@@ -275,7 +278,7 @@ export class TestResultComponent implements OnInit, OnChanges {
       });
   }
 
-  toggleExpandRow(row) {
+  toggleExpandRow(row: any) {
     this.table.rowDetail.toggleExpandRow(row);
   }
 

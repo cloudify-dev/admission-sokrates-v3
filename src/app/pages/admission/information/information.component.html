@@ -34,7 +34,12 @@
 
           <ng-container *ngIf="candidate !== null && candidate.status.current_status !== 'canceled'">
             <ng-container *ngIf="!loading.step && !loading.batch_detail">
-              <nb-tabset #childrenTab (changeTab)="onChangeChildrenTab($event)" fullWidth>
+              <nb-tabset
+                #childrenTab
+                (changeTab)="onChangeChildrenTab($event)"
+                fullWidth
+                style="overflow-x: auto !important; overflow-y: hidden !important"
+              >
                 <!-- Tab Profile di hardcode, sisanya dinamis sesuai urutan step_order -->
                 <nb-tab
                   [disabled]="tabs[0].disabled || isWaitingList"
@@ -42,6 +47,8 @@
                   [tabTitle]="tabs[0].title"
                   [active]="isActiveTab('Profile')"
                   responsive
+                  class="pl-{{ !isMobile ? 2 : 0 }} pr-{{ !isMobile ? 2 : 0 }}"
+                  style="overflow-x: hidden"
                 >
                   <skr-information-profile
                     *ngIf="authService.userPermission[permissions.profile]"
@@ -60,6 +67,8 @@
                   responsive
                   [active]="isActiveTab(step.step_name)"
                   [ngSwitch]="step.step_name"
+                  class="pl-{{ !isMobile ? 2 : 0 }} pr-{{ !isMobile ? 2 : 0 }}"
+                  style="overflow-x: hidden"
                 >
                   <skr-information-registration
                     *ngSwitchCase="'Registration'"
@@ -111,6 +120,8 @@
                   [tabIcon]="tabs[7].icon"
                   [tabTitle]="tabs[7].title"
                   responsive
+                  class="pl-{{ !isMobile ? 2 : 0 }} pr-{{ !isMobile ? 2 : 0 }}"
+                  style="overflow-x: hidden"
                 >
                   <skr-information-file [candidate]="candidate" [currentStep]="currentStep" [batchDetail]="batchDetail">
                   </skr-information-file>
@@ -170,6 +181,8 @@
               [tabTitle]="tabs[0].title"
               [active]="false"
               responsive
+              class="pl-{{ !isMobile ? 2 : 0 }} pr-{{ !isMobile ? 2 : 0 }}"
+              style="overflow-x: hidden"
             >
               <skr-information-profile
                 *ngIf="authService.userPermission[permissions.profile] && currentStep === 'Profile'"
@@ -188,6 +201,8 @@
               responsive
               [active]="isActiveTab(step.step_name)"
               [ngSwitch]="step.step_name"
+              class="pl-{{ !isMobile ? 2 : 0 }} pr-{{ !isMobile ? 2 : 0 }}"
+              style="overflow-x: hidden"
             >
               <skr-information-registration
                 *ngSwitchCase="'Registration'"
@@ -239,6 +254,8 @@
               [tabIcon]="tabs[7].icon"
               [tabTitle]="tabs[7].title"
               responsive
+              class="pl-{{ !isMobile ? 2 : 0 }} pr-{{ !isMobile ? 2 : 0 }}"
+              style="overflow-x: hidden"
             >
               <skr-information-file [candidate]="candidate" [currentStep]="currentStep" [batchDetail]="batchDetail">
               </skr-information-file>

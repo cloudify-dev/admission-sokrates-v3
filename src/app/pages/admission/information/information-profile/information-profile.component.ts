@@ -26,6 +26,7 @@ export class InformationProfileComponent implements OnInit {
   @ViewChild('templateModalExportPdf', { static: true }) templateModalExportPdf: NgbModalRef | undefined;
 
   @Input() candidate = null;
+  @Input() isMobile = false;
 
   exitTimer = 5;
 

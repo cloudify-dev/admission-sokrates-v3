@@ -154,82 +154,145 @@
       </div>
     </ng-container>
     <div *ngIf="!isPaymentGateway && isPaymentGatewayLoaded && history" style="display: flex">
-      <div class="col-md-2"></div>
-      <div class="col-md-8">
-        <ngx-datatable
-          [count]="history.length"
-          [rows]="history"
-          columnMode="force"
-          [loadingIndicator]="loading.history"
-          [headerHeight]="40"
-          [scrollbarV]="true"
-          [scrollbarH]="true"
-          [footerHeight]="30"
-          [rowHeight]="40"
-          [externalPaging]="true"
-          [externalSorting]="true"
-          class="material expandable mt-3"
+      <ng-container *ngIf="!isMobile">
+        <div class="col-md-2"></div>
+        <div class="col-md-8">
+          <ngx-datatable
+            [count]="history.length"
+            [rows]="history"
+            columnMode="force"
+            [loadingIndicator]="loading.history"
+            [headerHeight]="40"
+            [scrollbarV]="true"
+            [scrollbarH]="true"
+            [footerHeight]="0"
+            [rowHeight]="40"
+            [externalPaging]="true"
+            [externalSorting]="true"
+            class="material expandable mt-3"
+          >
+            <ngx-datatable-column
+              name="Holder Name"
+              prop="registration_payment_holder_name"
+              [flexGrow]="1"
+              width="50"
+              canAutoResize="true"
+            >
+            </ngx-datatable-column>
+
+            <ngx-datatable-column
+              name="Amount"
+              prop="registration_payment_amount"
+              [flexGrow]="1"
+              width="30"
+              canAutoResize="true"
+            >
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                <span> Rp. {{ value }} </span>
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column
+              name="Date"
+              prop="registration_payment_date"
+              [flexGrow]="1"
+              width="30"
+              canAutoResize="true"
+            >
+            </ngx-datatable-column>
+
+            <ngx-datatable-column name="Status" prop="payment_status" [flexGrow]="1" width="30" canAutoResize="true">
+              <ng-template let-value="value" ngx-datatable-cell-template>
+                <span
+                  style="font-weight: bold"
+                  [ngClass]="{
+                    Rejected: value === 'Rejected',
+                    Pending: value === 'Pending',
+                    Accepted: value === 'Accepted'
+                  }"
+                >
+                  {{ value }}
+                </span>
+              </ng-template>
+            </ngx-datatable-column>
+
+            <ngx-datatable-column name="Details" [flexGrow]="1" width="5" canAutoResize="true">
+              <ng-template ngx-datatable-cell-template let-row="row" style="text-align: center">
+                <div style="display: flex; justify-content: center; align-items: center; height: 100%">
+                  <nb-icon
+                    (click)="openDetail(row)"
+                    icon="file"
+                    pack="eva"
+                    style="font-size: 1.5em; color: gray"
+                  ></nb-icon>
+                </div>
+              </ng-template>
+            </ngx-datatable-column>
+          </ngx-datatable>
+        </div>
+        <div class="col-md-2"></div>
+      </ng-container>
+
+      <ng-container *ngIf="isMobile">
+        <div
+          *ngFor="let historyData of history; let historyDataIndex = index"
+          style="display: flex; align-items: center; justify-content: center; flex-direction: column; width: 100%"
         >
-          <ngx-datatable-column
-            name="Holder Name"
-            prop="registration_payment_holder_name"
-            [flexGrow]="1"
-            width="50"
-            canAutoResize="true"
-          >
-          </ngx-datatable-column>
+          <table style="width: 99%" class="mb-2">
+            <thead>
+              <tr>
+                <th [colSpan]="3">Payment {{ historyDataIndex + 1 }}</th>
+              </tr>
+            </thead>
 
-          <ngx-datatable-column
-            name="Amount"
-            prop="registration_payment_amount"
-            [flexGrow]="1"
-            width="30"
-            canAutoResize="true"
-          >
-            <ng-template let-value="value" ngx-datatable-cell-template>
-              <span> Rp. {{ value }} </span>
-            </ng-template>
-          </ngx-datatable-column>
-
-          <ngx-datatable-column
-            name="Date"
-            prop="registration_payment_date"
-            [flexGrow]="1"
-            width="30"
-            canAutoResize="true"
-          >
-          </ngx-datatable-column>
-
-          <ngx-datatable-column name="Status" prop="payment_status" [flexGrow]="1" width="30" canAutoResize="true">
-            <ng-template let-value="value" ngx-datatable-cell-template>
-              <span
-                style="font-weight: bold"
-                [ngClass]="{
-                  Rejected: value === 'Rejected',
-                  Pending: value === 'Pending',
-                  Accepted: value === 'Accepted'
-                }"
-              >
-                {{ value }}
-              </span>
-            </ng-template>
-          </ngx-datatable-column>
-          <ngx-datatable-column name="Details" [flexGrow]="1" width="5" canAutoResize="true">
-            <ng-template ngx-datatable-cell-template let-row="row" style="text-align: center">
-              <div style="display: flex; justify-content: center; align-items: center; height: 100%">
-                <nb-icon
-                  (click)="openDetail(row)"
-                  icon="file"
-                  pack="eva"
-                  style="font-size: 1.5em; color: gray"
-                ></nb-icon>
-              </div>
-            </ng-template>
-          </ngx-datatable-column>
-        </ngx-datatable>
-      </div>
-
-      <div class="col-md-2"></div>
+            <tbody>
+              <tr>
+                <td>Holder Name</td>
+                <td>:</td>
+                <td>{{ historyData.registration_payment_holder_name }}</td>
+              </tr>
+              <tr>
+                <td>Amount</td>
+                <td>:</td>
+                <td>Rp. {{ historyData.registration_payment_amount }}</td>
+              </tr>
+              <tr>
+                <td>Date</td>
+                <td>:</td>
+                <td>{{ historyData.registration_payment_date }}</td>
+              </tr>
+              <tr>
+                <td>Status</td>
+                <td>:</td>
+                <td
+                  style="font-weight: bold"
+                  [ngClass]="{
+                    Rejected: historyData.payment_status === 'Rejected',
+                    Pending: historyData.payment_status === 'Pending',
+                    Accepted: historyData.payment_status === 'Accepted'
+                  }"
+                >
+                  {{ historyData.payment_status }}
+                </td>
+              </tr>
+              <tr>
+                <td>Details</td>
+                <td>:</td>
+                <td>
+                  <div style="height: 100%">
+                    <nb-icon
+                      (click)="openDetail(historyData)"
+                      icon="file"
+                      pack="eva"
+                      style="font-size: 1.5em; color: gray"
+                    ></nb-icon>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </ng-container>
     </div>
     <div *ngIf="!isPaymentGateway && isPaymentGatewayLoaded" [formGroup]="form" class="row mt-3">
       <div class="col-md-3"></div>
@@ -543,7 +606,7 @@
             <td>Rejected Reason:</td>
           </tr>
           <tr *ngIf="dataDetail.payment_status === 'Pending'">
-            <td class="Pending">Please wait for your payment to be review</td>
+            <td class="Pending">Please wait for your payment to be reviewed</td>
           </tr>
           <tr *ngIf="dataDetail.payment_status === 'Accepted'">
             <td class="Accepted">Your payment has been accepted</td>

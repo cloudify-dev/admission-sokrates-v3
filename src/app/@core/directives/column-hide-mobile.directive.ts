@@ -1,12 +1,12 @@
-import {Directive, AfterContentChecked, TemplateRef, ViewContainerRef, Input} from '@angular/core';
+import { Directive, AfterContentChecked, TemplateRef, ViewContainerRef, Input } from '@angular/core';
 
-@Directive({selector: '[skrColumnHideMobile]'})
+@Directive({ selector: '[skrColumnHideMobile]' })
 export class ColumnHideMobileDirective implements AfterContentChecked {
 
   private _visible = false;
 
   constructor(private _templateRef: TemplateRef<any>,
-              private _viewContainer: ViewContainerRef) {
+    private _viewContainer: ViewContainerRef) {
 
   }
 

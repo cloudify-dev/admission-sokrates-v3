@@ -48,6 +48,7 @@ export class AllCandidateComponent implements OnInit, OnChanges {
   @Input() schoolLevelName = null;
   @Input() batch_id: any = null;
   @Input() batchName = null;
+  @Input() isMobile = false;
 
   pageParam = new PageParam({
     sorts: [
@@ -157,7 +158,6 @@ export class AllCandidateComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-
     if (
       changes.academic_year
       || changes.school_level_id
@@ -170,6 +170,9 @@ export class AllCandidateComponent implements OnInit, OnChanges {
       }
     }
 
+    if (changes.isMobile && !changes.isMobile.firstChange) {
+      this.table.rowDetail.collapseAllRows();
+    }
   }
 
   getCurrentUser(): void {
@@ -329,7 +332,7 @@ export class AllCandidateComponent implements OnInit, OnChanges {
       });
   }
 
-  toggleExpandRow(row) {
+  toggleExpandRow(row: any) {
     this.table.rowDetail.toggleExpandRow(row);
   }
 

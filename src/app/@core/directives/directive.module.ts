@@ -1,8 +1,8 @@
-import {NgModule} from '@angular/core';
-import {CommonModule} from '@angular/common';
-import {ColumnHideMobileDirective} from './column-hide-mobile.directive';
-import {ColumnHideDesktopDirective} from './column-hide-desktop.directive';
-import {AfterIfDirective} from './after-if.directive';
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ColumnHideMobileDirective } from './column-hide-mobile.directive';
+import { ColumnHideDesktopDirective } from './column-hide-desktop.directive';
+import { AfterIfDirective } from './after-if.directive';
 
 
 @NgModule({

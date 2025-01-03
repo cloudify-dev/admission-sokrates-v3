@@ -60,7 +60,7 @@
 
           <div
             *ngIf="!loading.fee_relation && !loading.status && feeRelations.length > 0"
-            class="table-responsive overflow-hidden"
+            class="table-responsive"
           >
             <table class="table table-bordered">
               <thead class="text-center thead-dark">
@@ -162,12 +162,12 @@
 
               <tfoot *ngIf="feeRelations.length > 0" class="text-center">
                 <tr>
-                  <td [colSpan]="isVaActive ? 5 : 3" style="border-right: none !important">
+                  <td [colSpan]="isVaActive ? 5 : 3" style="border-right: none !important; text-align: right; font-weight: bold;">
                     {{ 'Total Remaining' | translate }}
                   </td>
                   <!-- <td style="border-left: none !important; border-right: none !important">&nbsp;</td>
                   <td style="border-left: none !important; border-right: none !important">&nbsp;</td> -->
-                  <td style="border-left: none !important; border-right: none !important">
+                  <td style="border-left: none !important; border-right: none !important; font-weight: bold;">
                     Rp{{ totalRemaining | number }}
                   </td>
                   <td style="border-left: none !important; border-right: none !important">&nbsp;</td>

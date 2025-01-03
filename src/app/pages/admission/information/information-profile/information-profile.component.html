@@ -93,14 +93,24 @@
     <div class="row">
       <div class="col-md-12">
         <nb-tabset fullWidth>
-          <nb-tab tabId="1" tabTitle="Student Profile">
+          <nb-tab
+            tabId="1"
+            tabTitle="Student Profile"
+            class="pl-{{ !isMobile ? 2 : 0 }} pr-{{ !isMobile ? 2 : 0 }}"
+            style="overflow-x: hidden"
+          >
             <skr-information-profile-student
               [candidate]="candidate ? candidate.candidate : null"
               [status]="candidate ? candidate.status : null"
             >
             </skr-information-profile-student>
           </nb-tab>
-          <nb-tab tabId="2" tabTitle="Parent Profile">
+          <nb-tab
+            tabId="2"
+            tabTitle="Parent Profile"
+            class="pl-{{ !isMobile ? 2 : 0 }} pr-{{ !isMobile ? 2 : 0 }}"
+            style="overflow-x: hidden"
+          >
             <skr-information-profile-parent
               [candidate]="candidate ? candidate.candidate : null"
               [status]="candidate ? candidate.status : null"
@@ -115,7 +125,12 @@
             [siblings]="candidate ? candidate.siblings : []">
           </skr-information-profile-siblings>
         </nb-tab> -->
-          <nb-tab tabId="3" tabTitle="Achievement & Scholarship">
+          <nb-tab
+            tabId="3"
+            tabTitle="Achievement & Scholarship"
+            class="pl-{{ !isMobile ? 2 : 0 }} pr-{{ !isMobile ? 2 : 0 }}"
+            style="overflow-x: hidden"
+          >
             <skr-information-profile-achievement
               [achievements]="candidate ? candidate.achievements : []"
               [candidate]="candidate ? candidate.candidate : null"
