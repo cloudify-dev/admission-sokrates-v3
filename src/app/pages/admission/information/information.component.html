@@ -3,7 +3,7 @@
   [nbSpinner]="loading.me || loading.siblings || loading.step || loading.batch_detail"
   nbSpinnerSize="giant"
 >
-  <nb-card-body>
+  <nb-card-body class="p-1 m-0">
     <div *ngIf="siblings.length > 1; then thenBlock; else elseBlock"></div>
   </nb-card-body>
 </nb-card>
@@ -54,6 +54,7 @@
                     *ngIf="authService.userPermission[permissions.profile]"
                     [candidate]="candidate"
                     [batchDetail]="batchDetail"
+                    [isMobile]="isMobile"
                   >
                   </skr-information-profile>
                 </nb-tab>
@@ -78,6 +79,7 @@
                     [tabset]="childrenTab"
                     [isSuperadmin]="isSuperadmin"
                     [batchDetail]="batchDetail"
+                    [isMobile]="isMobile"
                   >
                   </skr-information-registration>
                   <skr-information-registration-payment
@@ -86,6 +88,7 @@
                     [currentStep]="currentStep"
                     [batchDetail]="batchDetail"
                     [agreementSteps]="agreementSteps"
+                    [isMobile]="isMobile"
                   >
                   </skr-information-registration-payment>
                   <skr-information-test-schedule
@@ -94,6 +97,7 @@
                     [currentStep]="currentStep"
                     [batchDetail]="batchDetail"
                     [agreementSteps]="agreementSteps"
+                    [isMobile]="isMobile"
                   >
                   </skr-information-test-schedule>
                   <skr-information-test-result
@@ -102,6 +106,7 @@
                     [currentStep]="currentStep"
                     [batchDetail]="batchDetail"
                     [agreementSteps]="agreementSteps"
+                    [isMobile]="isMobile"
                   >
                   </skr-information-test-result>
                   <skr-information-final-payment
@@ -110,6 +115,7 @@
                     [currentStep]="currentStep"
                     [batchDetail]="batchDetail"
                     [agreementSteps]="agreementSteps"
+                    [isMobile]="isMobile"
                   >
                   </skr-information-final-payment>
                 </nb-tab>
@@ -123,7 +129,12 @@
                   class="pl-{{ !isMobile ? 2 : 0 }} pr-{{ !isMobile ? 2 : 0 }}"
                   style="overflow-x: hidden"
                 >
-                  <skr-information-file [candidate]="candidate" [currentStep]="currentStep" [batchDetail]="batchDetail">
+                  <skr-information-file
+                    [candidate]="candidate"
+                    [currentStep]="currentStep"
+                    [batchDetail]="batchDetail"
+                    [isMobile]="isMobile"
+                  >
                   </skr-information-file>
                 </nb-tab>
               </nb-tabset>
@@ -188,6 +199,7 @@
                 *ngIf="authService.userPermission[permissions.profile] && currentStep === 'Profile'"
                 [candidate]="candidate"
                 [batchDetail]="batchDetail"
+                [isMobile]="isMobile"
               >
               </skr-information-profile>
             </nb-tab>
@@ -212,6 +224,7 @@
                 [tabset]="childrenTab"
                 [isSuperadmin]="isSuperadmin"
                 [batchDetail]="batchDetail"
+                [isMobile]="isMobile"
               >
               </skr-information-registration>
               <skr-information-registration-payment
@@ -220,6 +233,7 @@
                 [currentStep]="currentStep"
                 [batchDetail]="batchDetail"
                 [agreementSteps]="agreementSteps"
+                [isMobile]="isMobile"
               >
               </skr-information-registration-payment>
               <skr-information-test-schedule
@@ -228,6 +242,7 @@
                 [currentStep]="currentStep"
                 [batchDetail]="batchDetail"
                 [agreementSteps]="agreementSteps"
+                [isMobile]="isMobile"
               >
               </skr-information-test-schedule>
               <skr-information-test-result
@@ -236,6 +251,7 @@
                 [currentStep]="currentStep"
                 [batchDetail]="batchDetail"
                 [agreementSteps]="agreementSteps"
+                [isMobile]="isMobile"
               >
               </skr-information-test-result>
               <skr-information-final-payment
@@ -244,6 +260,7 @@
                 [currentStep]="currentStep"
                 [batchDetail]="batchDetail"
                 [agreementSteps]="agreementSteps"
+                [isMobile]="isMobile"
               >
               </skr-information-final-payment>
             </nb-tab>
@@ -257,7 +274,12 @@
               class="pl-{{ !isMobile ? 2 : 0 }} pr-{{ !isMobile ? 2 : 0 }}"
               style="overflow-x: hidden"
             >
-              <skr-information-file [candidate]="candidate" [currentStep]="currentStep" [batchDetail]="batchDetail">
+              <skr-information-file
+                [candidate]="candidate"
+                [currentStep]="currentStep"
+                [batchDetail]="batchDetail"
+                [isMobile]="isMobile"
+              >
               </skr-information-file>
             </nb-tab>
           </nb-tabset>

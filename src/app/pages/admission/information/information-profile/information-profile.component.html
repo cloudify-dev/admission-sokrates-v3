@@ -1,6 +1,6 @@
 <nb-alert *ngIf="error" [textContent]="error | translate" status="danger"></nb-alert>
 <nb-card *ngIf="!error" [nbSpinner]="loading.profile">
-  <nb-card-body>
+  <nb-card-body class="" style="border: none !important;">
     <div class="row">
       <div class="col-md-12">
         <button (click)="onExportPDF()" [nbSpinner]="loading.download" nbButton status="success">

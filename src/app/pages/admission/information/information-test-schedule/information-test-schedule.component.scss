@@ -1,26 +1,35 @@
 /* style.css atau dalam tag <style> di komponen HTML */
-.modal-body {
-  overflow-y: auto;
-}
+// .modal-body {
+//   overflow-y: auto;
+// }
 
 /* Layar kecil */
-@media (max-width: 599px) {
-    .modal-body {
-        max-height: 200px;
-    }
-}
+// @media (max-width: 599px) {
+//     .modal-body {
+//         max-height: 200px;
+//     }
+// }
 
 /* Layar sedang */
-@media (min-width: 600px) and (max-width: 1199px) {
-    .modal-body {
-        max-height: 400px;
-    }
-}
+// @media (min-width: 600px) and (max-width: 1199px) {
+//     .modal-body {
+//         max-height: 400px;
+//     }
+// }
 
 /* Layar besar */
-@media (min-width: 1200px) {
-    .modal-body {
-        max-height: 600px;
-    }
+// @media (min-width: 1200px) {
+//     .modal-body {
+//         max-height: 600px;
+//     }
+// }
+
+.table-candidate-info {
+  width: 100%;
+  border-collapse: collapse;
 }
 
+.table-candidate-info thead tr th,
+.table-candidate-info tbody tr td {
+  padding: 0.3rem;
+}
