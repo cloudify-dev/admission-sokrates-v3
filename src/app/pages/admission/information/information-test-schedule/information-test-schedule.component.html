@@ -1,6 +1,6 @@
 <nb-alert *ngIf="error" [closable]="false" [textContent]="error" status="danger"> </nb-alert>
 
-<ng-container *ngIf="stepDetail && (stepDetail.step_notes !== null && stepDetail.step_notes !== '')">
+<ng-container *ngIf="stepDetail && stepDetail.step_notes !== null && stepDetail.step_notes !== ''">
   <div class="d-flex align-items-center justify-content-center flex-column mt-1 mb-4">
     <div class="mb-2" style="font-weight: bold; font-size: 16pt; text-align: center">
       {{ stepDetail.step_name }} Notes
@@ -44,31 +44,74 @@
                   <td>{{ schedule.start_time }} - {{ schedule.end_time }}</td>
                   <td>{{ schedule.room_name }}</td>
                   <td *ngIf="!profile.roles.includes('SUPERADMIN')">
-                    <ng-container *ngIf="!schedule.has_taken_attendance">
-                      <button (click)="onClickQrCode(schedule)" nbButton size="small" status="success">QR Code</button>
+                    <ng-container *ngIf="!isMobile">
+                      <ng-container *ngIf="!schedule.has_taken_attendance">
+                        <button (click)="onClickQrCode(schedule)" nbButton size="small" status="success">
+                          QR Code
+                        </button>
+                      </ng-container>
+                      <ng-container *ngIf="schedule.has_taken_attendance && profile.user_uuid === data.user_uuid">
+                        <button (click)="onClickDoQuiz(schedule.quiz_id)" nbButton size="small" status="info">
+                          Do Quiz
+                        </button>
+                      </ng-container>
+                      <ng-container *ngIf="schedule.has_taken_attendance && profile.user_uuid !== data.user_uuid">
+                        <small>{{ 'main.no_action' | translate }}</small>
+                      </ng-container>
                     </ng-container>
-                    <ng-container *ngIf="schedule.has_taken_attendance && profile.user_uuid === data.user_uuid">
-                    <button (click)="onClickDoQuiz(schedule.quiz_id)" nbButton
+
+                    <ng-container *ngIf="isMobile">
+                      <div class="d-flex flex-column">
+                        <div *ngIf="!schedule.has_taken_attendance">
+                          <button (click)="onClickQrCode(schedule)" nbButton size="small" status="success" class="mb-2">
+                            QR Code
+                          </button>
+                        </div>
+                        <div *ngIf="schedule.has_taken_attendance && profile.user_uuid === data.user_uuid">
+                          <button
+                            (click)="onClickDoQuiz(schedule.quiz_id)"
+                            nbButton
                             size="small"
-                            status="info">
-                      Do Quiz
-                    </button>
-                  </ng-container>
-                  <ng-container *ngIf="schedule.has_taken_attendance && profile.user_uuid !== data.user_uuid">
-                    <small>{{ 'main.no_action' | translate }}</small>
-                  </ng-container>
+                            status="info"
+                            class="mb-2"
+                          >
+                            Do Quiz
+                          </button>
+                        </div>
+                        <div *ngIf="schedule.has_taken_attendance && profile.user_uuid !== data.user_uuid">
+                          <small>{{ 'main.no_action' | translate }}</small>
+                        </div>
+                      </div>
+                    </ng-container>
                   </td>
                   <td *ngIf="profile.roles.includes('SUPERADMIN')">
-                    <ng-container>
-                      <button (click)="onClickQrCode(schedule)" nbButton size="small" class="mr-3" status="success">
-                        QR Code
-                      </button>
+                    <ng-container *ngIf="!isMobile">
+                      <ng-container>
+                        <button (click)="onClickQrCode(schedule)" nbButton size="small" class="mr-3" status="success">
+                          QR Code
+                        </button>
+                      </ng-container>
+                      <ng-container>
+                        <button (click)="onClickDoQuiz(schedule.quiz_id)" nbButton size="small" status="info">
+                          Do Quiz
+                        </button>
+                      </ng-container>
                     </ng-container>
-                  <ng-container>
-                    <button (click)="onClickDoQuiz(schedule.quiz_id)" nbButton size="small" status="info">
-                      Do Quiz
-                    </button>
-                  </ng-container>
+
+                    <ng-container *ngIf="isMobile">
+                      <div class="d-flex flex-column">
+                        <div>
+                          <button (click)="onClickQrCode(schedule)" nbButton size="small" class="mb-2" status="success">
+                            QR Code
+                          </button>
+                        </div>
+                        <div>
+                          <button (click)="onClickDoQuiz(schedule.quiz_id)" nbButton size="small" status="info">
+                            Do Quiz
+                          </button>
+                        </div>
+                      </div>
+                    </ng-container>
                   </td>
                 </tr>
               </tbody>
@@ -102,36 +145,65 @@
 
 <ng-template #qrCode let-c="close" let-d="dismiss">
   <div class="modal-content">
+    <div class="modal-header">
+      <button
+        (click)="closeModal()"
+        aria-label="Close"
+        class="close"
+        type="button"
+        [disabled]="loading.confirmation || loading.generate_nis"
+      >
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+
     <div class="modal-body">
       <div class="row">
         <div class="col-md-12 text-center">
-          <qr-code margin="3" size="300" [value]="code"> </qr-code>
+          <qr-code margin="3" size="300" [value]="code"></qr-code>
         </div>
       </div>
 
-      <div class="row">
+      <div class="row form-group">
         <div class="col-md-12 text-center">
           <h3>Kartu Ujian Peserta</h3>
         </div>
       </div>
 
-      <div class="row">
-        <div class="col-md-6">
-          <div class="form-group">
-            <h6>{{ 'Form Code' | translate }}</h6>
+      <div class="row form-group">
+        <div class="col-md-12">
+          <div>
+            <table class="table-candidate-info">
+              <colgroup>
+                <col style="width: 9rem" />
+                <col style="width: 2%" />
+                <col />
+              </colgroup>
+              <tbody>
+                <tr>
+                  <td>{{ 'Form Code' | translate }}</td>
+                  <td class="text-center">:</td>
+                  <td>
+                    <span style="font-weight: bold">{{ data ? data.form_number : null }}</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>{{ 'Candidate Name' | translate }}</td>
+                  <td class="text-center">:</td>
+                  <td>
+                    <span style="font-weight: bold">{{ data ? data.candidate_name : null }}</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>{{ 'School Destination' | translate }}</td>
+                  <td class="text-center">:</td>
+                  <td>
+                    <span style="font-weight: bold">{{ data ? data.form_number : null }}</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-          <div class="form-group">
-            <h6>{{ 'Candidate Name' | translate }}</h6>
-          </div>
-          <div class="form-group">
-            <h6>{{ 'School Destination' | translate }}</h6>
-          </div>
-        </div>
-
-        <div class="col-md-6">
-          <div class="form-group">: {{ data ? data.form_number : null }}</div>
-          <div class="form-group">: {{ data ? data.candidate_name : null }}</div>
-          <div class="form-group">: {{ data ? data.school_level_name + ' - ' + data.school_name + ' - ' + data.year_level_name : null }}</div>
         </div>
       </div>
     </div>
@@ -151,11 +223,15 @@
     <div class="modal-footer">
       <div class="row float-right">
         <div class="col-md-12">
-          <button (click)="decisionAgreement(true)"
-                  [disabled]="!isSubmitEnabled"
-                  [nbSpinner]="loading.agreement"
-                  nbButton
-                  status="success">{{ 'main.understand' | translate }}</button>
+          <button
+            (click)="decisionAgreement(true)"
+            [disabled]="!isSubmitEnabled"
+            [nbSpinner]="loading.agreement"
+            nbButton
+            status="success"
+          >
+            {{ 'main.understand' | translate }}
+          </button>
         </div>
       </div>
     </div>

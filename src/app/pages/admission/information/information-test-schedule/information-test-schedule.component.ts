@@ -10,7 +10,7 @@ import {
   AfterViewInit,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { NbToastrService } from '@nebular/theme';
+import { NbMediaBreakpointsService, NbThemeService, NbToastrService } from '@nebular/theme';
 import { NgbModal, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
 import { AdmissionService } from '../../../../@core/api/admission.service';
 import { code } from '../../../../@core/data/code';
@@ -29,10 +29,12 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 export class InformationTestScheduleComponent implements OnInit, OnChanges, AfterViewInit {
   @ViewChild('qrCode') modalQrCode;
   @ViewChild('agreementModal') agreementModal: any;
+
   @Input() candidate = null;
   @Input() currentStep = null;
   @Input() batchDetail = null;
   @Input() agreementSteps = {};
+  @Input() isMobile = false;
 
   hostname = {
     tenant_uuid: null,
@@ -70,8 +72,8 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges, Afte
   selectedAgreementData = null;
 
   ngbModalOptions: NgbModalOptions = {
-    backdrop : 'static',
-    keyboard : false,
+    backdrop: 'static',
+    keyboard: false,
     size: 'xl',
   };
 
@@ -88,7 +90,7 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges, Afte
     private authService: AuthService,
     private tenantService: TenantService,
     private http: HttpClient,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.me();
@@ -276,9 +278,17 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges, Afte
 
   onClickQrCode(schedule: any): void {
     this.code = `${schedule.schedule_participant_id}#${schedule.schedule_criteria_id}#${schedule.criteria_id}#${schedule.schedule_id}#${schedule.start_date}#${schedule.end_date}`;
+    
     this.modalRef = this.modal.open(this.modalQrCode, {
       centered: true,
+      size: 'md',
+      keyboard: false,
+      scrollable: false,
     });
+  }
+
+  closeModal(): void {
+    this.modal.dismissAll();
   }
 
   async onClickDoQuiz(quiz_id: number) {
