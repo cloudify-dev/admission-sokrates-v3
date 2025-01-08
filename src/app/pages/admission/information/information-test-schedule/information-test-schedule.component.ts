@@ -278,7 +278,7 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges, Afte
 
   onClickQrCode(schedule: any): void {
     this.code = `${schedule.schedule_participant_id}#${schedule.schedule_criteria_id}#${schedule.criteria_id}#${schedule.schedule_id}#${schedule.start_date}#${schedule.end_date}`;
-    
+
     this.modalRef = this.modal.open(this.modalQrCode, {
       centered: true,
       size: 'md',
