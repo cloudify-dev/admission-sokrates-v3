@@ -316,7 +316,20 @@ export class TestScoreInputComponent implements OnInit {
       (res) => {
         if (res.status) {
           this.batchData = res.data?.batchData || [];
-          this.rows = res.data?.rows || [];
+
+          // Modifikasi rows untuk menangani scores yang kosong
+          this.rows = (res.data?.rows || []).map(row => {
+            if (!row.scores || row.scores.length === 0) {
+              row.scores = [{
+                is_waiting_list: false,
+                test_score: null,
+                score_updated: false,
+                criteria_id: this.columns[0]?.criteria_id, // ambil criteria_id pertama jika ada
+              }];
+            }
+            return row;
+          });
+
           this.columns = res.data?.columns || [];
 
           // mapping urutan columns
