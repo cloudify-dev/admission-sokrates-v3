@@ -277,8 +277,6 @@ export class MappingDiscountComponentV2 implements OnInit, OnDestroy {
         // Set rows to our new rows for display
         this.rows = rows;
 
-        console.log(rows);
-
         this.loading.candidateList--;
 
         this.datatableHide = false;
