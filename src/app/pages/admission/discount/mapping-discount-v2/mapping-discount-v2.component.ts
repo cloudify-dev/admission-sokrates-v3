@@ -27,7 +27,7 @@ import { TranslateService } from '@ngx-translate/core';
   styleUrls: ['./mapping-discount-v2.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MappingDiscountComponentV2 implements OnInit, OnDestroy {
+export class MappingDiscountV2Component implements OnInit, OnDestroy {
   @ViewChild('tableCandidateList') table: any;
   @ViewChild('modalTableAddDiscount') modalTableAddDiscount: any;
   @ViewChild('modalTableShowFeeRelation') modalTableShowFeeRelation: any;
