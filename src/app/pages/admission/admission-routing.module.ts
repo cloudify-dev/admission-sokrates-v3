@@ -75,6 +75,7 @@ import { CustomRegistrationFormComponent } from './custom-registration-form/cust
 import { CustomRegistrationFormListComponent } from './custom-registration-form/custom-registration-form-list/custom-registration-form-list.component';
 import { CustomRegistrationFormAddComponent } from './custom-registration-form/custom-registration-form-add/custom-registration-form-add.component';
 import {CustomRegistrationFormEditComponent} from './custom-registration-form/custom-registration-form-edit/custom-registration-form-edit.component';
+import { MappingDiscountComponentV2 } from './discount/mapping-discount-v2/mapping-discount-v2.component';
 
 // ICON LIHAT EVA ICONS
 const routes: Routes = [
@@ -210,6 +211,16 @@ const routes: Routes = [
         data: {
           breadcrumb: {
             label: 'menu.discount.mapping_discount',
+            info: 'settings-outline',
+          },
+        },
+      },
+      {
+        path: 'mapping-v2',
+        component: MappingDiscountComponentV2,
+        data: {
+          breadcrumb: {
+            label: 'menu.discount.mapping_discount_v2',
             info: 'settings-outline',
           },
         },

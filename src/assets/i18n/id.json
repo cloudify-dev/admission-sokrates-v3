@@ -618,7 +618,8 @@
     "discount": {
       "discount": "Diskon",
       "master_discount": "Master Diskon",
-      "mapping_discount": "Pemetaan Diskon"
+      "mapping_discount": "Pemetaan Diskon",
+      "mapping_discount_v2": "Pemetaan Diskon V2"
     },
     "admission": {
       "admission": "Admisi",

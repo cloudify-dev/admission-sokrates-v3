@@ -647,6 +647,7 @@
       "discount": "Discount",
       "master_discount": "Master Discount",
       "mapping_discount": "Mapping Discount",
+      "mapping_discount_v2": "Mapping Discount V2",
       "discount_approval": "Discount Approval"
     },
     "admission": {
@@ -657,6 +658,7 @@
       "candidate": "Candidate",
       "candidate_report": "Candidate Report",
       "mapping_discount": "Mapping Discount",
+      "mapping_discount_v2": "Mapping Discount V2",
       "master_discount": "Master Discount",
       "register_ppdb": "Register PPDB",
       "register_ppdb_parent": "PPDB Registration",

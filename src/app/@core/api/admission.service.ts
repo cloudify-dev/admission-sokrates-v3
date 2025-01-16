@@ -105,6 +105,10 @@ export class AdmissionService {
     return this.apiService.get(this.service, '/v1/candidates', params, true, real);
   }
 
+  candidateListV2(params: any, real: boolean = false): Observable<ApiModel<AdmissionCandidateModel[]>> {
+    return this.apiService.get(this.service, '/v1/candidates-v2', params, true, real);
+  }
+
   candidateDetail(candidateId: number): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `/v1/candidates/${candidateId}`);
   }
@@ -119,6 +123,10 @@ export class AdmissionService {
 
   candidateFeeDiscountCreate(body: any): Observable<ApiModel<any>> {
     return this.apiService.put(this.service, `/v1/candidates/fee-discounts`, body);
+  }
+
+  candidateFeeDiscountCreateV2(body: any): Observable<ApiModel<any>> {
+    return this.apiService.put(this.service, `/v1/candidates/fee-discounts-v2`, body);
   }
 
   candidateFeeDiscountApproval(body: any): Observable<ApiModel<any>> {
@@ -237,6 +245,23 @@ export class AdmissionService {
     }
 
     return this.apiService.get(this.service, `/v1/candidates/${candidateId}/payments/fee-relation`, queryConcat);
+  }
+
+  candidateFeeRelationV2(candidateId: number, discount = null, query = null): Observable<ApiModel<any>> {
+    let queryConcat = null;
+
+    if (!query) {
+      queryConcat = {
+        discount,
+      };
+    } else {
+      queryConcat = {
+        discount,
+        ...query,
+      };
+    }
+
+    return this.apiService.get(this.service, `/v1/candidates/${candidateId}/payments/fee-relation-v2`, queryConcat);
   }
 
   candidateFinalPayment(candidateId: number, body: any): Observable<ApiModel<any>> {

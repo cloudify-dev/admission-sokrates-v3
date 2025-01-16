@@ -209,6 +209,7 @@ import { CustomStudentProfileFormComponent } from './custom-registration-form/cu
 import { CustomSiblingProfileFormComponent } from './custom-registration-form/custom-registration-form-add/custom-sibling-profile-form/custom-sibling-profile-form.component';
 import {CustomRegistrationFormEditComponent} from './custom-registration-form/custom-registration-form-edit/custom-registration-form-edit.component';
 import {SelectCustomFormModule} from '../../@core/components/select-custom-form/select-custom-form.module';
+import { MappingDiscountComponentV2 } from './discount/mapping-discount-v2/mapping-discount-v2.component';
 
 LOAD_WASM().subscribe();
 
@@ -254,6 +255,7 @@ LOAD_WASM().subscribe();
     GuardianParentRegisterPpdbFormComponent,
     InternalParentComponent,
     MappingDiscountComponent,
+    MappingDiscountComponentV2,
     MasterDiscountListComponent,
     MotherParentFormComponent,
     MotherParentRegisterPpdbFormComponent,

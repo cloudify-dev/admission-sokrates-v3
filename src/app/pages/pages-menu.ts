@@ -139,6 +139,12 @@ export const MENU_ITEMS: MenuItem[] = [
         task: 'ADMISSION_DISCOUNT_MAPPING_VIEW',
       },
       {
+        title: 'Mapping Discount V2',
+        link: '/pages/admission/discount/mapping-v2',
+        key: 'mapping_discount_v2',
+        task: 'ADMISSION_DISCOUNT_MAPPING_VIEW',
+      },
+      {
         title: 'Discount Approval',
         link: '/pages/admission/discount/approval',
         key: 'discount_approval',
