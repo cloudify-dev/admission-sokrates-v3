@@ -650,6 +650,11 @@
       "mapping_discount_v2": "Mapping Discount V2",
       "discount_approval": "Discount Approval"
     },
+    "transfer_candidate": {
+      "waiting_list": "Waiting List",
+      "re_register_candidate": "Re-Register Candidate",
+      "transfer_candidate": "Transfer Candidate"
+    },
     "admission": {
       "admission": "Admission",
       "admission_fee_transaction": "Admission Fee Transaction",
@@ -670,7 +675,14 @@
       "test_criteria": "Test Criteria",
       "test_schedule": "Test Schedule",
       "test_score": "Test Score",
-      "waiting_list": "Waiting List"
+      "candidate": "Candidate",
+      "admission_fee_transaction": "Admission Fee Transaction",
+      "report": "Report",
+      "candidate_report": "Candidate Report",
+      "register_ppdb": "Register PPDB",
+      "waiting_list": "Waiting List",
+      "re_register_candidate": "Re-Register Candidate",
+      "add_re_register_candidate": "Add Re-Register Candidate"
     },
     "school_info": {
       "school_info": "School Info",
@@ -2751,7 +2763,10 @@
         }
       }
     },
-    "menu_admission": {
+    "menu_admission" : {
+      "re_register_candidate": {
+        "add_re_register_candidate" :"Add Re-Register Candidate"
+      },
       "ppdb_registration_parent": {
         "no_candidates_found": "No Candidates Data Found!",
         "start_registration_process": "You can start the registration process here:"
@@ -3319,7 +3334,16 @@
         "result": "Result",
         "no_candidate_found": "No Candidate Found",
         "red_message_tooltip": "This color means data not saved yet",
-        "comment": "Give comment"
+        "comment": "Give comment",
+        "waiting_listed": "Waiting Listed",
+        "waiting_list_confirmation_title": "Add to Waiting List",
+        "waiting_list_confirmation_text": "Are you sure want to add this candidate to waiting list?",
+        "waiting_list_confirmation_button": "Yes",
+        "waiting_list_confirmation_cancel": "Cancel",
+        "waiting_list_confirmation_success": "Success",
+        "waiting_list_confirmation_success_text": "Candidate added to waiting list",
+        "waiting_list_confirmation_error_title": "Error",
+        "waiting_list_confirmation_error_text": "Candidate not added to waiting list"
       },
       "admission_fee_transaction": {
         "fee_name": "Fee Name",

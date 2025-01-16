@@ -34,6 +34,7 @@ export class AdmissionCandidateExportExcelComponent implements OnInit, OnChanges
   @Input() step = null;
   @Input() open = false;
   @Input() isWaitingList = false;
+  @Input() action = null;
 
   @Output() close = new EventEmitter();
 
@@ -119,6 +120,7 @@ export class AdmissionCandidateExportExcelComponent implements OnInit, OnChanges
             school_location_id: this.schoolLocationId,
             batch_id: this.batchId,
             step: this.step,
+            action: this.action,
             columns: JSON.stringify(this.columns
               .filter(i => i.is_checked === true)
               .map(i => i.column_name)),
