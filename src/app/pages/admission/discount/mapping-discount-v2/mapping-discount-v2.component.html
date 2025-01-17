@@ -183,7 +183,7 @@
                   <button
                     nbButton
                     *ngIf="authService.userPermission[permissions.add]"
-                    (click)="getCandidateFeeRelation(row, rowIndex, false, true)"
+                    (click)="getCandidateFeeRelationV2(row, rowIndex, false, true)"
                     status="success"
                     size="small"
                   >
@@ -196,7 +196,7 @@
                   <button
                     nbButton
                     *ngIf="authService.userPermission[permissions.edit]"
-                    (click)="getCandidateFeeRelation(row, rowIndex, true, true)"
+                    (click)="getCandidateFeeRelationV2(row, rowIndex, true, true)"
                     status="warning"
                     size="small"
                   >
@@ -439,11 +439,9 @@
       </div>
 
       <div>
-        <ng-container *ngIf="addDiscountV2ModalOpened">
-          <button (click)="onAddDiscountToFee(activeFeeIndex, true)" nbButton status="success">
-            {{ 'main.save' | translate }} v2
-          </button>
-        </ng-container>
+        <button (click)="onAddDiscountToFee(activeFeeIndex, true)" nbButton status="success">
+          {{ 'main.save' | translate }} v2
+        </button>
       </div>
     </div>
   </ng-container>

@@ -619,7 +619,9 @@
       "discount": "Diskon",
       "master_discount": "Master Diskon",
       "mapping_discount": "Pemetaan Diskon",
-      "mapping_discount_v2": "Pemetaan Diskon V2"
+      "mapping_discount_v2": "Pemetaan Diskon V2",
+      "discount_approval": "Approval Diskon",
+      "discount_approval_v2": "Approval Diskon V2"
     },
     "transfer_candidate": {
       "waiting_list": "Kandidat Ditunda",

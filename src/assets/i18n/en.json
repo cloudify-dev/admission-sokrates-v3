@@ -648,7 +648,8 @@
       "master_discount": "Master Discount",
       "mapping_discount": "Mapping Discount",
       "mapping_discount_v2": "Mapping Discount V2",
-      "discount_approval": "Discount Approval"
+      "discount_approval": "Discount Approval",
+      "discount_approval_v2": "Discount Approval V2"
     },
     "transfer_candidate": {
       "waiting_list": "Waiting List",

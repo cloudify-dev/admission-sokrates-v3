@@ -133,6 +133,10 @@ export class AdmissionService {
     return this.apiService.post(this.service, `/v1/candidates/fee-discounts-approval`, body);
   }
 
+  candidateFeeDiscountApprovalV2(body: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `/v1/candidates/fee-discounts-approval-v2`, body);
+  }
+
   candidateMe(): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, '/v1/candidates/me');
   }
@@ -235,11 +239,11 @@ export class AdmissionService {
 
     if (!query) {
       queryConcat = {
-        discount,
+        ...discount,
       };
     } else {
       queryConcat = {
-        discount,
+        ...discount,
         ...query,
       };
     }
@@ -252,11 +256,11 @@ export class AdmissionService {
 
     if (!query) {
       queryConcat = {
-        discount,
+        ...discount,
       };
     } else {
       queryConcat = {
-        discount,
+        ...discount,
         ...query,
       };
     }

@@ -214,6 +214,7 @@ import { CustomSiblingProfileFormComponent } from './custom-registration-form/cu
 import {CustomRegistrationFormEditComponent} from './custom-registration-form/custom-registration-form-edit/custom-registration-form-edit.component';
 import {SelectCustomFormModule} from '../../@core/components/select-custom-form/select-custom-form.module';
 import { MappingDiscountV2Component } from './discount/mapping-discount-v2/mapping-discount-v2.component';
+import { DiscountApprovalV2Component } from './discount/discount-approval-v2/discount-approval-v2.component';
 
 
 LOAD_WASM().subscribe();
@@ -294,6 +295,7 @@ LOAD_WASM().subscribe();
     WaitingListComponent,
     WaitingListListComponent,
     DiscountApprovalComponent,
+    DiscountApprovalV2Component,
     ReRegisterCandidateListComponent,
     ReRegisterCandidateListAddComponent,
     AllReRegisterCandidateListComponent,

@@ -285,7 +285,7 @@ export class MappingDiscountV2Component implements OnInit, OnDestroy {
         this.ref.detectChanges();
 
         if (openDetail) {
-          this.getCandidateFeeRelation(this.discountCandidate.row, this.discountCandidate.index, true);
+          this.getCandidateFeeRelationV2(this.discountCandidate.row, this.discountCandidate.index, true);
         }
       },
       (error) => {
@@ -470,7 +470,7 @@ export class MappingDiscountV2Component implements OnInit, OnDestroy {
       });
   }
 
-  getCandidateFeeRelation(row, rowIndex, edit = false): void {
+  getCandidateFeeRelationV2(row, rowIndex, edit = false): void {
     this.editing = edit;
     if (this.subscriber.relation) {
       this.subscriber.relation.unsubscribe();

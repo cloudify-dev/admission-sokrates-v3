@@ -79,6 +79,7 @@ import { ReRegisterCandidateListComponent } from './re-register-candidate/re-reg
 import { ReRegisterCandidateListListComponent } from './re-register-candidate/re-register-candidate-list/re-register-candidate-list-list.component';
 import { ReRegisterCandidateListAddComponent } from './re-register-candidate/re-register-candidate-list-add/re-register-candidate-list-add.component';
 import { MappingDiscountV2Component } from './discount/mapping-discount-v2/mapping-discount-v2.component';
+import { DiscountApprovalV2Component } from './discount/discount-approval-v2/discount-approval-v2.component';
 
 // ICON LIHAT EVA ICONS
 const routes: Routes = [
@@ -234,6 +235,16 @@ const routes: Routes = [
         data: {
           breadcrumb: {
             label: 'menu.discount.discount_approval',
+            info: 'checkmark-square-outline',
+          },
+        },
+      },
+      {
+        path: 'approval-v2',
+        component: DiscountApprovalV2Component,
+        data: {
+          breadcrumb: {
+            label: 'menu.discount.discount_approval_v2',
             info: 'checkmark-square-outline',
           },
         },

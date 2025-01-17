@@ -166,6 +166,12 @@ export const MENU_ITEMS: MenuItem[] = [
         key: 'discount_approval',
         task: 'ADMISSION_DISCOUNT_APPROVAL_VIEW',
       },
+      {
+        title: 'Discount Approval V2',
+        link: '/pages/admission/discount/approval-v2',
+        key: 'discount_approval_v2',
+        task: 'ADMISSION_DISCOUNT_APPROVAL_VIEW',
+      },
     ],
   },
   // {
