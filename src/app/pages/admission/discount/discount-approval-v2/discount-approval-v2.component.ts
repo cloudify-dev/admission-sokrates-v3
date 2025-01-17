@@ -367,7 +367,7 @@ export class DiscountApprovalV2Component implements OnInit, OnDestroy {
         this.modal.dismissAll();
         this.setPage(null, true);
       }
-      
+
       this.loading.save_approval = false;
       this.ref.detectChanges();
     }, error => {
