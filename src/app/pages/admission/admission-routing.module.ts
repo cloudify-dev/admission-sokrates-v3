@@ -80,6 +80,9 @@ import { ReRegisterCandidateListListComponent } from './re-register-candidate/re
 import { ReRegisterCandidateListAddComponent } from './re-register-candidate/re-register-candidate-list-add/re-register-candidate-list-add.component';
 import { MappingDiscountV2Component } from './discount/mapping-discount-v2/mapping-discount-v2.component';
 import { DiscountApprovalV2Component } from './discount/discount-approval-v2/discount-approval-v2.component';
+import { CandidateV2ListComponent } from './candidate-v2/candidate-v2-list/candidate-v2-list.component';
+import { CandidateV2Component } from './candidate-v2/candidate-v2.component';
+import { CandidateV2AddInternalComponent } from './candidate-v2/candidate-v2-add/candidate-v2-add-internal/candidate-v2-add-internal.component';
 
 // ICON LIHAT EVA ICONS
 const routes: Routes = [
@@ -315,6 +318,85 @@ const routes: Routes = [
       {
         path: 'add-internal',
         component: CandidateAddInternalComponent,
+        data: {
+          breadcrumb: {
+            label: 'other.menu_admission.candidate.add.internal.add_internal',
+            info: 'plus-square-outline',
+          },
+        },
+      },
+    ],
+    data: {
+      breadcrumb: {
+        label: 'menu.admission.candidate',
+        info: 'people-outline',
+      },
+    },
+  },
+  {
+    path: 'candidate-v2',
+    component: CandidateV2Component,
+    children: [
+      {
+        path: '',
+        component: CandidateV2ListComponent,
+        data: {
+          breadcrumb: {
+            label: 'menu.admission.candidate_v2',
+            info: 'people-outline',
+          },
+        },
+      },
+      {
+        path: 'information/:candidate_id/student/edit',
+        component: InformationProfileStudentEditComponent,
+        data: {
+          breadcrumb: {
+            label: 'other.menu_admission.information.edit_student_profile',
+            info: 'edit-outline',
+          },
+        },
+      },
+      {
+        path: 'information/:candidate_id/parent/edit',
+        component: InformationProfileParentEditComponent,
+        data: {
+          breadcrumb: {
+            label: 'other.menu_admission.information.edit_parent_profile',
+            info: 'edit-outline',
+          },
+        },
+      },
+      {
+        path: 'information/:candidate_id/sibling/edit',
+        component: InformationProfileSiblingsEditComponent,
+        data: {
+          breadcrumb: {
+            label: 'other.menu_admission.information.edit_sibling_profile',
+            info: 'edit-outline',
+          },
+        },
+      },
+      {
+        path: 'information/:candidate_id/achievement/edit',
+        component: InformationProfileAchievementEditComponent,
+        data: {
+          breadcrumb: {
+            label: 'other.menu_admission.information.edit_sibling_profile',
+            info: 'edit-outline',
+          },
+        },
+      },
+      {
+        path: 'information/:candidate_id',
+        loadChildren: () => import('./information/information.module')
+          .then(m => m.InformationModule),
+        // loadChildren: () => import('./candidate/candidate-detail/candidate-detail.module')
+        //   .then(m => m.CandidateV2DetailModule),
+      },
+      {
+        path: 'add-internal',
+        component: CandidateV2AddInternalComponent,
         data: {
           breadcrumb: {
             label: 'other.menu_admission.candidate.add.internal.add_internal',

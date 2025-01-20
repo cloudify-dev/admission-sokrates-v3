@@ -73,6 +73,13 @@ export const MENU_ITEMS: MenuItem[] = [
     icon: 'people-outline',
   },
   {
+    title: 'Candidate V2',
+    link: '/pages/admission/candidate-v2',
+    key: 'admission.candidate-v2',
+    task: 'ADMISSION_CANDIDATE_VIEW',
+    icon: 'people-outline',
+  },
+  {
     title: 'Transfer Candidate',
     // link: '/pages/admission/waiting-list',
     key: 'transfer_candidate',

@@ -215,6 +215,11 @@ import {CustomRegistrationFormEditComponent} from './custom-registration-form/cu
 import {SelectCustomFormModule} from '../../@core/components/select-custom-form/select-custom-form.module';
 import { MappingDiscountV2Component } from './discount/mapping-discount-v2/mapping-discount-v2.component';
 import { DiscountApprovalV2Component } from './discount/discount-approval-v2/discount-approval-v2.component';
+import { CandidateV2AddExternalRegisterPpdbComponent } from './candidate-v2/candidate-v2-add/candidate-v2-add-external-register-ppdb/candidate-v2-add-external-register-ppdb.component';
+import { CandidateV2AddExternalComponent } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external.component';
+import { CandidateV2AddInternalComponent } from './candidate-v2/candidate-v2-add/candidate-v2-add-internal/candidate-v2-add-internal.component';
+import { CandidateV2ListComponent } from './candidate-v2/candidate-v2-list/candidate-v2-list.component';
+import { CandidateV2Component } from './candidate-v2/candidate-v2.component';
 
 
 LOAD_WASM().subscribe();
@@ -236,10 +241,15 @@ LOAD_WASM().subscribe();
     BatchListComponent,
     CanceledComponent,
     CandidateAddExternalComponent,
+    CandidateV2AddExternalComponent,
     CandidateAddExternalRegisterPpdbComponent,
+    CandidateV2AddExternalRegisterPpdbComponent,
     CandidateAddInternalComponent,
+    CandidateV2AddInternalComponent,
     CandidateComponent,
+    CandidateV2Component,
     CandidateListComponent,
+    CandidateV2ListComponent,
     CandidateReportComponent,
     CandidateReportListComponent,
     CompletedComponent,
