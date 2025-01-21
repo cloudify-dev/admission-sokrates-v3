@@ -348,7 +348,7 @@ const routes: Routes = [
         },
       },
       {
-        path: 'information/:candidate_id/student/edit',
+        path: 'information-v2/:candidate_id/student/edit',
         component: InformationProfileStudentEditComponent,
         data: {
           breadcrumb: {
@@ -358,7 +358,7 @@ const routes: Routes = [
         },
       },
       {
-        path: 'information/:candidate_id/parent/edit',
+        path: 'information-v2/:candidate_id/parent/edit',
         component: InformationProfileParentEditComponent,
         data: {
           breadcrumb: {
@@ -368,7 +368,7 @@ const routes: Routes = [
         },
       },
       {
-        path: 'information/:candidate_id/sibling/edit',
+        path: 'information-v2/:candidate_id/sibling/edit',
         component: InformationProfileSiblingsEditComponent,
         data: {
           breadcrumb: {
@@ -378,7 +378,7 @@ const routes: Routes = [
         },
       },
       {
-        path: 'information/:candidate_id/achievement/edit',
+        path: 'information-v2/:candidate_id/achievement/edit',
         component: InformationProfileAchievementEditComponent,
         data: {
           breadcrumb: {
@@ -388,9 +388,9 @@ const routes: Routes = [
         },
       },
       {
-        path: 'information/:candidate_id',
-        loadChildren: () => import('./information/information.module')
-          .then(m => m.InformationModule),
+        path: 'information-v2/:candidate_id',
+        loadChildren: () => import('./information-v2/information-v2.module')
+          .then(m => m.InformationV2Module),
         // loadChildren: () => import('./candidate/candidate-detail/candidate-detail.module')
         //   .then(m => m.CandidateV2DetailModule),
       },
@@ -407,7 +407,7 @@ const routes: Routes = [
     ],
     data: {
       breadcrumb: {
-        label: 'menu.admission.candidate',
+        label: 'menu.admission.candidate_v2',
         info: 'people-outline',
       },
     },
@@ -732,6 +732,16 @@ const routes: Routes = [
     path: 'information',
     loadChildren: () => import('./information/information.module')
       .then(m => m.InformationModule),
+    data: {
+      breadcrumb: {
+        skip: true,
+      },
+    },
+  },
+  {
+    path: 'information-v2',
+    loadChildren: () => import('./information-v2/information-v2.module')
+      .then(m => m.InformationV2Module),
     data: {
       breadcrumb: {
         skip: true,

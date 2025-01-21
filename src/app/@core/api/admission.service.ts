@@ -276,6 +276,10 @@ export class AdmissionService {
     return this.apiService.get(this.service, `/v1/candidates/${candidateId}/payments`);
   }
 
+  candidatePaymentDetailV2(candidateId: number): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, `/v1/candidates/${candidateId}/payments-v2`);
+  }
+
   // all candidates
   candidatesPaymentDetail(params: any, real: boolean = false): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, '/v1/fee-relations/paginated', params, true, real);
@@ -319,6 +323,10 @@ export class AdmissionService {
 
   confirmPayment(candidateId: number, data: any): Observable<ApiModel<any>> {
     return this.apiService.patch(this.service, `/v1/candidates/${candidateId}/payment`, data);
+  }
+
+  confirmPaymentV2(candidateId: number, data: any): Observable<ApiModel<any>> {
+    return this.apiService.patch(this.service, `/v1/candidates/${candidateId}/payment-v2`, data);
   }
 
   confirmDiscount(candidateId: number, data: any): Observable<ApiModel<any>> {

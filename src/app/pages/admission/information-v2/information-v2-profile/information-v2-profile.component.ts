@@ -13,12 +13,12 @@ import Swal from 'sweetalert2';
 import { ApiService } from '../../../../@core/api/api.service';
 
 @Component({
-  selector: 'skr-information-profile',
-  templateUrl: './information-profile.component.html',
-  styleUrls: ['./information-profile.component.scss'],
+  selector: 'skr-information-v2-profile',
+  templateUrl: './information-v2-profile.component.html',
+  styleUrls: ['./information-v2-profile.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class InformationProfileComponent implements OnInit {
+export class InformationV2ProfileComponent implements OnInit {
 
   @Input() candidate = null;
 

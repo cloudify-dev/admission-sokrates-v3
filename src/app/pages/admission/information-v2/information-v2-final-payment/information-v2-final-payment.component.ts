@@ -23,12 +23,12 @@ import { AuthService } from '../../../../@core/api/auth.service';
 import { ConfigService } from '../../../../@core/utils/config.service';
 
 @Component({
-  selector: 'skr-information-final-payment',
-  templateUrl: './information-final-payment.component.html',
-  styleUrls: ['./information-final-payment.component.scss'],
+  selector: 'skr-information-v2-final-payment',
+  templateUrl: './information-v2-final-payment.component.html',
+  styleUrls: ['./information-v2-final-payment.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class InformationFinalPaymentComponent implements OnInit, OnChanges, AfterViewInit {
+export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, AfterViewInit {
   @ViewChild('modalSlipPayment') modalSlipPayment;
   @Input() candidate = null;
   @Input() currentStep = null;
@@ -456,7 +456,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     this.subscription.relation =
       this
         .admissionService
-        .candidateFeeRelation(this.candidateId, null, query)
+        .candidateFeeRelationV2(this.candidateId, null, query)
         .subscribe(async res => {
           if (res.status) {
             this.loading.fee_relation = false;

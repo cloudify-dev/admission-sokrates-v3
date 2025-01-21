@@ -6,12 +6,12 @@ import { NgbModal, NgbModalRef, NgbModalOptions } from '@ng-bootstrap/ng-bootstr
 import { AdmissionService } from '../../../../@core/api/admission.service';
 
 @Component({
-  selector: 'skr-information-registration',
-  templateUrl: './information-registration.component.html',
-  styleUrls: ['./information-registration.component.scss'],
+  selector: 'skr-information-v2-registration',
+  templateUrl: './information-v2-registration.component.html',
+  styleUrls: ['./information-v2-registration.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class InformationRegistrationComponent implements OnInit, OnChanges, AfterViewInit {
+export class InformationV2RegistrationComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() tabset: NbTabsetComponent;
   @Input() candidate = null;
   @Input() isSuperadmin = null;

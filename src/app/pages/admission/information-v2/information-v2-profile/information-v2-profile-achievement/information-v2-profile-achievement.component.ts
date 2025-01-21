@@ -3,12 +3,12 @@ import {PERMISSION_ADMISSION_PROFILE_EDIT} from '../../../../../@core/data/permi
 import {AuthService} from '../../../../../@core/api/auth.service';
 
 @Component({
-  selector: 'skr-information-profile-achievement',
-  templateUrl: './information-profile-achievement.component.html',
-  styleUrls: ['./information-profile-achievement.component.scss'],
+  selector: 'skr-information-v2-profile-achievement',
+  templateUrl: './information-v2-profile-achievement.component.html',
+  styleUrls: ['./information-v2-profile-achievement.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class InformationProfileAchievementComponent implements OnInit {
+export class InformationV2ProfileAchievementComponent implements OnInit {
 
   @Input()
   candidate =  null;

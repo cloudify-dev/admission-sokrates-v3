@@ -214,10 +214,10 @@ export class SiblingProfileFormComponent implements OnInit {
       permission_admission_admin_registration: this.authService.userPermission[PERMISSION_ADMISSION_ADMIN_REGISTRATION],
     };
 
-    this.subscription.submit = (await this.admissionService.candidateExternalCreateMonolith(data)).subscribe(
+    this.subscription.submit = (await this.admissionService.candidateExternalCreate(data)).subscribe(
       (res) => {
-        if (res.error === 0) {
-          const result = res.result;
+        // if (res.error === 0) {
+          const result = res.data;
 
           if (result.status === true) {
             this.toastr.success('Success Add New External Candidate', 'Success');
@@ -240,7 +240,7 @@ export class SiblingProfileFormComponent implements OnInit {
               allowEscapeKey: false,
             });
           }
-        }
+        // }
 
         this.loading.submit = false;
         this.ref.detectChanges();

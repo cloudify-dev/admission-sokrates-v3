@@ -3,12 +3,12 @@ import {PERMISSION_ADMISSION_PROFILE_EDIT} from '../../../../../@core/data/permi
 import {AuthService} from '../../../../../@core/api/auth.service';
 
 @Component({
-  selector: 'skr-information-profile-siblings',
-  templateUrl: './information-profile-siblings.component.html',
-  styleUrls: ['./information-profile-siblings.component.scss'],
+  selector: 'skr-information-v2-profile-siblings',
+  templateUrl: './information-v2-profile-siblings.component.html',
+  styleUrls: ['./information-v2-profile-siblings.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class InformationProfileSiblingsComponent implements OnInit {
+export class InformationV2ProfileSiblingsComponent implements OnInit {
 
   @Input()
   candidate = null;

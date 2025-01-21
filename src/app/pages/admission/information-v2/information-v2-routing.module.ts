@@ -1,30 +1,30 @@
-import {NgModule} from '@angular/core';
-import {Routes, RouterModule} from '@angular/router';
-import { InformationComponent } from './information.component';
-import {InformationProfileComponent} from './information-profile/information-profile.component';
-import {InformationRegistrationComponent} from './information-registration/information-registration.component';
+import { NgModule } from '@angular/core';
+import { Routes, RouterModule } from '@angular/router';
+import { InformationV2Component } from './information-v2.component';
+import { InformationV2ProfileComponent } from './information-v2-profile/information-v2-profile.component';
+import { InformationV2RegistrationComponent } from './information-v2-registration/information-v2-registration.component';
 import {
-  InformationRegistrationPaymentComponent,
-} from './information-registration-payment/information-registration-payment.component';
-import {InformationTestScheduleComponent} from './information-test-schedule/information-test-schedule.component';
-import {InformationTestResultComponent} from './information-test-result/information-test-result.component';
-import {InformationFinalPaymentComponent} from './information-final-payment/information-final-payment.component';
-import {InformationFileComponent} from './information-file/information-file.component';
-import { InformationStoreComponent } from './information-store/information-store.component';
+  InformationV2RegistrationPaymentComponent,
+} from './information-v2-registration-payment/information-v2-registration-payment.component';
+import { InformationV2TestScheduleComponent } from './information-v2-test-schedule/information-v2-test-schedule.component';
+import { InformationV2TestResultComponent } from './information-v2-test-result/information-v2-test-result.component';
+import { InformationV2FinalPaymentComponent } from './information-v2-final-payment/information-v2-final-payment.component';
+import { InformationV2FileComponent } from './information-v2-file/information-v2-file.component';
+import { InformationV2StoreComponent } from './information-v2-store/information-v2-store.component';
 
 const routes: Routes = [
   {
     path: '',
-    component: InformationComponent,
-    children : [
+    component: InformationV2Component,
+    children: [
       {
         path: '',
-        component: InformationProfileComponent,
+        component: InformationV2ProfileComponent,
         redirectTo: 'profile',
       },
       {
         path: 'profile',
-        component: InformationProfileComponent,
+        component: InformationV2ProfileComponent,
         data: {
           breadcrumb: {
             skip: true,
@@ -33,7 +33,7 @@ const routes: Routes = [
       },
       {
         path: 'registration',
-        component: InformationRegistrationComponent,
+        component: InformationV2RegistrationComponent,
         data: {
           breadcrumb: {
             skip: true,
@@ -42,7 +42,7 @@ const routes: Routes = [
       },
       {
         path: 'registration-payment',
-        component: InformationRegistrationPaymentComponent,
+        component: InformationV2RegistrationPaymentComponent,
         data: {
           breadcrumb: {
             skip: true,
@@ -51,7 +51,7 @@ const routes: Routes = [
       },
       {
         path: 'test-schedule',
-        component: InformationTestScheduleComponent,
+        component: InformationV2TestScheduleComponent,
         data: {
           breadcrumb: {
             skip: true,
@@ -60,7 +60,7 @@ const routes: Routes = [
       },
       {
         path: 'test-result',
-        component: InformationTestResultComponent,
+        component: InformationV2TestResultComponent,
         data: {
           breadcrumb: {
             skip: true,
@@ -69,7 +69,7 @@ const routes: Routes = [
       },
       {
         path: 'store',
-        component: InformationStoreComponent,
+        component: InformationV2StoreComponent,
         data: {
           breadcrumb: {
             skip: true,
@@ -78,7 +78,7 @@ const routes: Routes = [
       },
       {
         path: 'final-payment',
-        component: InformationFinalPaymentComponent,
+        component: InformationV2FinalPaymentComponent,
         data: {
           breadcrumb: {
             skip: true,
@@ -87,7 +87,7 @@ const routes: Routes = [
       },
       {
         path: 'file',
-        component: InformationFileComponent,
+        component: InformationV2FileComponent,
         data: {
           breadcrumb: {
             skip: true,
@@ -108,5 +108,5 @@ const routes: Routes = [
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
 })
-  export class InformationRoutingModule {
+export class InformationRoutingModule {
 }

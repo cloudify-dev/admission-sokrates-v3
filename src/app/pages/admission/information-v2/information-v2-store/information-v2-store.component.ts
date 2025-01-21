@@ -19,12 +19,12 @@ import { StoreNewService } from '../../../../@core/api/store-new.service';
 import { code } from '../../../../@core/data/code';
 
 @Component({
-  selector: 'skr-information-store',
-  templateUrl: './information-store.component.html',
-  styleUrls: ['./information-store.component.scss'],
+  selector: 'skr-information-v2-store',
+  templateUrl: './information-v2-store.component.html',
+  styleUrls: ['./information-v2-store.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class InformationStoreComponent implements OnInit, OnChanges {
+export class InformationV2StoreComponent implements OnInit, OnChanges {
   @ViewChild('modalProductDetail') modalProductDetail: any;
 
   @Input() candidate = null;

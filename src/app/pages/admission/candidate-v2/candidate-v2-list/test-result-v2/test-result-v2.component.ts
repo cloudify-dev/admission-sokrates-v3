@@ -147,7 +147,7 @@ export class TestResultV2Component implements OnInit, OnChanges {
   }
 
   getTestResults(): Observable<PagedData<AdmissionCandidateModel>> {
-    return this.admissionService.candidateList({
+    return this.admissionService.candidateListV2({
       ...PageParam.encode(this.pageParam),
       search: this.search.value,
       academic_year: this.academic_year,
@@ -280,7 +280,7 @@ export class TestResultV2Component implements OnInit, OnChanges {
   }
 
   onDetailCandidate(row): void {
-    this.router.navigate([`./information/${row.candidate_id}/profile`], { relativeTo: this.route });
+    this.router.navigate([`./information-v2/${row.candidate_id}/profile`], { relativeTo: this.route });
   }
 
   openModal(tag: string, candidateId = null): void {

@@ -206,10 +206,10 @@ export class SiblingProfileFormComponent implements OnInit {
     }
 
     this.loading.submit = true;
-    this.subscription.submit = (await this.admissionService.candidateExternalParentCreateMonolith(this.registrationForm.value)).subscribe(
+    this.subscription.submit = (await this.admissionService.candidateExternalParentCreate(this.registrationForm.value)).subscribe(
       (res) => {
-        if (res.error === 0) {
-          const result = res.result;
+        // if (res.error === 0) {
+          const result = res.data;
 
           if (result.status === true) {
             this.toastr.success('Successfully Add New External Candidate!', 'Success');
@@ -227,7 +227,7 @@ export class SiblingProfileFormComponent implements OnInit {
               allowEscapeKey: false,
             });
           }
-        }
+        // }
 
         this.loading.submit = false;
         this.ref.detectChanges();

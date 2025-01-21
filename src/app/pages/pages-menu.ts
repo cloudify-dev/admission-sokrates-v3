@@ -75,7 +75,7 @@ export const MENU_ITEMS: MenuItem[] = [
   {
     title: 'Candidate V2',
     link: '/pages/admission/candidate-v2',
-    key: 'admission.candidate-v2',
+    key: 'admission.candidate_v2',
     task: 'ADMISSION_CANDIDATE_VIEW',
     icon: 'people-outline',
   },

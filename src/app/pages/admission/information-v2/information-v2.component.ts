@@ -19,12 +19,12 @@ import { PERMISSION_ADMISSION_INFORMATION, PERMISSION_ADMISSION_PROFILE_VIEW } f
 import { LocalStorageService } from '../../../@core/utils/local-storage.service';
 
 @Component({
-  selector: 'skr-information',
-  templateUrl: './information.component.html',
-  styleUrls: ['./information.component.scss'],
+  selector: 'skr-information-v2',
+  templateUrl: './information-v2.component.html',
+  styleUrls: ['./information-v2.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class InformationComponent implements OnInit {
+export class InformationV2Component implements OnInit {
   @ViewChild('tabset') singleProfile: NbTabsetComponent;
   @ViewChild('childrenTab') doubleProfile: NbTabsetComponent;
 
@@ -202,6 +202,7 @@ export class InformationComponent implements OnInit {
   getParams(): void {
     this.route.params.subscribe((params) => {
       this.candidateId = +params.candidate_id;
+      console.log('this.candidateId', this.candidateId);
       // di console.log itu hasilnya NaN, jadi tambahin validasi NaN
       if (!isNaN(this.candidateId || this.candidateId)) {
         this.checkSiblings();
@@ -454,6 +455,8 @@ export class InformationComponent implements OnInit {
           this.loading.step = false;
 
           this.candidate = res.data;
+
+          console.log('this.candidate', this.candidate);
 
           // dikasih validasi ini karena ada checkTestResult
           if (this.candidate.steps.find((step: any) => step.step_name === 'Test Result') && (this.candidate.status.current_status === 'test_result_failed' ||

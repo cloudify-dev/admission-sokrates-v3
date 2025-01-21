@@ -18,12 +18,12 @@ import { AdmissionService } from '../../../../@core/api/admission.service';
 import { NgbModal, NgbModalRef, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
-  selector: 'skr-information-test-result',
-  templateUrl: './information-test-result.component.html',
-  styleUrls: ['./information-test-result.component.scss'],
+  selector: 'skr-information-v2-test-result',
+  templateUrl: './information-v2-test-result.component.html',
+  styleUrls: ['./information-v2-test-result.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class InformationTestResultComponent implements OnInit, OnChanges, AfterViewInit {
+export class InformationV2TestResultComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() candidate = null;
   @Input() currentStep = null;
   @Input() batchDetail = null;

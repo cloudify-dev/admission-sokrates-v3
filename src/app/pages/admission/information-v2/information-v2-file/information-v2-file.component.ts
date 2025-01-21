@@ -14,12 +14,12 @@ import { FileService } from '../../../../@core/utils/file.service';
 import {code} from '../../../../@core/data/code';
 
 @Component({
-  selector: 'skr-information-file',
-  templateUrl: './information-file.component.html',
-  styleUrls: ['./information-file.component.scss'],
+  selector: 'skr-information-v2-file',
+  templateUrl: './information-v2-file.component.html',
+  styleUrls: ['./information-v2-file.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class InformationFileComponent implements OnInit, OnChanges {
+export class InformationV2FileComponent implements OnInit, OnChanges {
 
   @Input() candidate = null;
   @Input() currentStep = null;

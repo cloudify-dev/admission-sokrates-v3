@@ -21,12 +21,12 @@ import { BehaviorSubject } from 'rxjs/internal/BehaviorSubject';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 @Component({
-  selector: 'skr-information-test-schedule',
-  templateUrl: './information-test-schedule.component.html',
-  styleUrls: ['./information-test-schedule.component.scss'],
+  selector: 'skr-information-v2-test-schedule',
+  templateUrl: './information-v2-test-schedule.component.html',
+  styleUrls: ['./information-v2-test-schedule.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class InformationTestScheduleComponent implements OnInit, OnChanges, AfterViewInit {
+export class InformationV2TestScheduleComponent implements OnInit, OnChanges, AfterViewInit {
   @ViewChild('qrCode') modalQrCode;
   @ViewChild('agreementModal') agreementModal: any;
   @Input() candidate = null;

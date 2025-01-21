@@ -24,12 +24,12 @@ import { ConfigService } from '../../../../@core/utils/config.service';
 
 
 @Component({
-  selector: 'skr-information-registration-payment',
-  templateUrl: './information-registration-payment.component.html',
-  styleUrls: ['./information-registration-payment.component.scss'],
+  selector: 'skr-information-v2-registration-payment',
+  templateUrl: './information-v2-registration-payment.component.html',
+  styleUrls: ['./information-v2-registration-payment.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class InformationRegistrationPaymentComponent implements OnInit, OnChanges, AfterViewInit {
+export class InformationV2RegistrationPaymentComponent implements OnInit, OnChanges, AfterViewInit {
 
   @ViewChild('modalSlipPayment') modalSlipPayment;
   @ViewChild('paymentDetail') paymentDetail;

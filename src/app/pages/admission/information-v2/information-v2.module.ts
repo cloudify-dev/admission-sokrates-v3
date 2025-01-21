@@ -25,23 +25,7 @@ import { DropzoneModule } from 'ngx-dropzone-wrapper';
 import { NgxDropzoneModule } from 'ngx-dropzone';
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { QrCodeModule } from 'ng-qrcode';
-import { InformationRoutingModule } from './information-routing.module';
-import { InformationRegistrationPaymentComponent } from './information-registration-payment/information-registration-payment.component';
-import { InformationTestScheduleComponent } from './information-test-schedule/information-test-schedule.component';
-import { InformationTestResultComponent } from './information-test-result/information-test-result.component';
-import { InformationProfileAchievementEditComponent } from './information-profile/information-profile-achievement/information-profile-achievement-edit/information-profile-achievement-edit.component';
-import { InformationProfileSiblingsEditComponent } from './information-profile/information-profile-siblings/information-profile-siblings-edit/information-profile-siblings-edit.component';
-import { InformationComponent } from './information.component';
-import { InformationProfileComponent } from './information-profile/information-profile.component';
-import { InformationFinalPaymentComponent } from './information-final-payment/information-final-payment.component';
-import { InformationFileComponent } from './information-file/information-file.component';
-import { InformationProfileStudentComponent } from './information-profile/information-profile-student/information-profile-student.component';
-import { InformationProfileSiblingsComponent } from './information-profile/information-profile-siblings/information-profile-siblings.component';
-import { InformationProfileAchievementComponent } from './information-profile/information-profile-achievement/information-profile-achievement.component';
-import { InformationProfileParentComponent } from './information-profile/information-profile-parent/information-profile-parent.component';
-import { InformationRegistrationComponent } from './information-registration/information-registration.component';
-import { InformationProfileStudentEditComponent } from './information-profile/information-profile-student/information-profile-student-edit/information-profile-student-edit.component';
-import { InformationProfileParentEditComponent } from './information-profile/information-profile-parent/information-profile-parent-edit/information-profile-parent-edit.component';
+import { InformationRoutingModule } from './information-v2-routing.module';
 import { AlertIntroduceSokratesNextModule } from '../../../@core/components/alert-introduce-sokrates-next/alert-introduce-sokrates-next.module';
 import { ThemeModule } from '../../../@theme/theme.module';
 import { ReligionModule } from '../../../@theme/components/select-options/religion/religion.module';
@@ -53,33 +37,49 @@ import { FileService } from '../../../@core/utils/file.service';
 import { CkeditorService } from '../../../@core/utils/ckeditor.service';
 import { AdmissionService } from '../../../@core/api/admission.service';
 import { SelectAdmissionPaymentMethodsModule } from '../../../@core/components/select-admission-payment-methods/select-admission-payment-methods.module';
-import { InformationStoreComponent } from './information-store/information-store.component';
 import { StoreNewService } from '../../../@core/api/store-new.service';
 import { SelectProvinceModule } from '../../../@theme/components/select-options/select-province/select-province.module';
 import { SelectRegencyModule } from '../../../@theme/components/select-options/select-regency/select-regency.module';
 import { SelectSubdistrictModule } from '../../../@theme/components/select-options/select-subdistrict/select-subdistrict.module';
 import { SelectVillageModule } from '../../../@theme/components/select-options/select-village/select-village.module';
-import {SelectMasterDiscountModule} from '../../../@core/components/select-master-discount/select-master-discount.module';
+import { SelectMasterDiscountModule } from '../../../@core/components/select-master-discount/select-master-discount.module';
+import { InformationV2FileComponent } from './information-v2-file/information-v2-file.component';
+import { InformationV2FinalPaymentComponent } from './information-v2-final-payment/information-v2-final-payment.component';
+import { InformationV2ProfileAchievementComponent } from './information-v2-profile/information-v2-profile-achievement/information-v2-profile-achievement.component';
+import { InformationV2ProfileParentComponent } from './information-v2-profile/information-v2-profile-parent/information-v2-profile-parent.component';
+import { InformationV2ProfileSiblingsComponent } from './information-v2-profile/information-v2-profile-siblings/information-v2-profile-siblings.component';
+import { InformationV2ProfileStudentComponent } from './information-v2-profile/information-v2-profile-student/information-v2-profile-student.component';
+import { InformationV2RegistrationPaymentComponent } from './information-v2-registration-payment/information-v2-registration-payment.component';
+import { InformationV2RegistrationComponent } from './information-v2-registration/information-v2-registration.component';
+import { InformationV2StoreComponent } from './information-v2-store/information-v2-store.component';
+import { InformationV2TestResultComponent } from './information-v2-test-result/information-v2-test-result.component';
+import { InformationV2Component } from './information-v2.component';
+import { InformationProfileAchievementEditComponent } from './information-v2-profile/information-v2-profile-achievement/information-v2-profile-achievement-edit/information-profile-achievement-edit.component';
+import { InformationProfileParentEditComponent } from './information-v2-profile/information-v2-profile-parent/information-v2-profile-parent-edit/information-profile-parent-edit.component';
+import { InformationProfileSiblingsEditComponent } from './information-v2-profile/information-v2-profile-siblings/information-v2-profile-siblings-edit/information-profile-siblings-edit.component';
+import { InformationProfileStudentEditComponent } from './information-v2-profile/information-v2-profile-student/information-v2-profile-student-edit/information-profile-student-edit.component';
+import { InformationV2ProfileComponent } from './information-v2-profile/information-v2-profile.component';
+import { InformationV2TestScheduleComponent } from './information-v2-test-schedule/information-v2-test-schedule.component';
 
 @NgModule({
   declarations: [
-    InformationComponent,
-    InformationProfileComponent,
-    InformationRegistrationComponent,
-    InformationStoreComponent,
-    InformationFinalPaymentComponent,
-    InformationFileComponent,
-    InformationProfileStudentComponent,
-    InformationProfileParentComponent,
-    InformationProfileSiblingsComponent,
-    InformationProfileAchievementComponent,
+    InformationV2Component,
+    InformationV2ProfileComponent,
+    InformationV2RegistrationComponent,
+    InformationV2StoreComponent,
+    InformationV2FinalPaymentComponent,
+    InformationV2FileComponent,
+    InformationV2ProfileStudentComponent,
+    InformationV2ProfileParentComponent,
+    InformationV2ProfileSiblingsComponent,
+    InformationV2ProfileAchievementComponent,
     InformationProfileStudentEditComponent,
     InformationProfileParentEditComponent,
     InformationProfileSiblingsEditComponent,
     InformationProfileAchievementEditComponent,
-    InformationTestResultComponent,
-    InformationTestScheduleComponent,
-    InformationRegistrationPaymentComponent,
+    InformationV2TestResultComponent,
+    InformationV2TestScheduleComponent,
+    InformationV2RegistrationPaymentComponent,
   ],
   imports: [
     CommonModule,
@@ -118,11 +118,11 @@ import {SelectMasterDiscountModule} from '../../../@core/components/select-maste
     NbLayoutModule,
     SelectAdmissionPaymentMethodsModule,
     SelectMasterDiscountModule,
-  SelectProvinceModule,
+    SelectProvinceModule,
     SelectRegencyModule,
     SelectSubdistrictModule,
     SelectVillageModule,
   ],
   providers: [FileService, CkeditorService, AdmissionService, StoreNewService],
 })
-export class InformationModule {}
+export class InformationV2Module { }

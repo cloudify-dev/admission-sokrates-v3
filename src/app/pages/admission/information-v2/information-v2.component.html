@@ -42,12 +42,12 @@
                   [tabTitle]="tabs[0].title"
                   responsive
                 >
-                  <skr-information-profile
+                  <skr-information-v2-profile
                     *ngIf="authService.userPermission[permissions.profile]"
                     [candidate]="candidate"
                     [batchDetail]="batchDetail"
                   >
-                  </skr-information-profile>
+                  </skr-information-v2-profile>
                 </nb-tab>
 
                 <!-- Tabs Dinamis Berdasarkan step_order -->
@@ -60,7 +60,7 @@
                   [active]="isActiveTab(step.step_name)"
                   [ngSwitch]="step.step_name"
                 >
-                  <skr-information-registration
+                  <skr-information-v2-registration
                     *ngSwitchCase="'Registration'"
                     [candidate]="candidate"
                     [currentStep]="currentStep"
@@ -69,39 +69,39 @@
                     [isSuperadmin]="isSuperadmin"
                     [batchDetail]="batchDetail"
                   >
-                  </skr-information-registration>
-                  <skr-information-registration-payment
+                  </skr-information-v2-registration>
+                  <skr-information-v2-registration-payment
                     *ngSwitchCase="'Registration Payment'"
                     [candidate]="candidate"
                     [currentStep]="currentStep"
                     [batchDetail]="batchDetail"
                     [agreementSteps]="agreementSteps"
                   >
-                  </skr-information-registration-payment>
-                  <skr-information-test-schedule
+                  </skr-information-v2-registration-payment>
+                  <skr-information-v2-test-schedule
                     *ngSwitchCase="'Test Schedule'"
                     [candidate]="candidate"
                     [currentStep]="currentStep"
                     [batchDetail]="batchDetail"
                     [agreementSteps]="agreementSteps"
                   >
-                  </skr-information-test-schedule>
-                  <skr-information-test-result
+                  </skr-information-v2-test-schedule>
+                  <skr-information-v2-test-result
                     *ngSwitchCase="'Test Result'"
                     [candidate]="candidate"
                     [currentStep]="currentStep"
                     [batchDetail]="batchDetail"
                     [agreementSteps]="agreementSteps"
                   >
-                  </skr-information-test-result>
-                  <skr-information-final-payment
+                  </skr-information-v2-test-result>
+                  <skr-information-v2-final-payment
                     *ngSwitchCase="'Final Payment'"
                     [candidate]="candidate"
                     [currentStep]="currentStep"
                     [batchDetail]="batchDetail"
                     [agreementSteps]="agreementSteps"
                   >
-                  </skr-information-final-payment>
+                  </skr-information-v2-final-payment>
                 </nb-tab>
 
                 <!-- Tab File di hardcode -->
@@ -111,8 +111,8 @@
                   [tabTitle]="tabs[7].title"
                   responsive
                 >
-                  <skr-information-file [candidate]="candidate" [currentStep]="currentStep" [batchDetail]="batchDetail">
-                  </skr-information-file>
+                  <skr-information-v2-file [candidate]="candidate" [currentStep]="currentStep" [batchDetail]="batchDetail">
+                  </skr-information-v2-file>
                 </nb-tab>
               </nb-tabset>
             </ng-container>
@@ -169,12 +169,12 @@
               [tabTitle]="tabs[0].title"
               responsive
             >
-              <skr-information-profile
+              <skr-information-v2-profile
                 *ngIf="authService.userPermission[permissions.profile]"
                 [candidate]="candidate"
                 [batchDetail]="batchDetail"
               >
-              </skr-information-profile>
+              </skr-information-v2-profile>
             </nb-tab>
 
             <!-- Tabs Dinamis Berdasarkan step_order -->
@@ -187,7 +187,7 @@
               [active]="isActiveTab(step.step_name)"
               [ngSwitch]="step.step_name"
             >
-              <skr-information-registration
+              <skr-information-v2-registration
                 *ngSwitchCase="'Registration'"
                 [candidate]="candidate"
                 [currentStep]="currentStep"
@@ -196,39 +196,39 @@
                 [isSuperadmin]="isSuperadmin"
                 [batchDetail]="batchDetail"
               >
-              </skr-information-registration>
-              <skr-information-registration-payment
+              </skr-information-v2-registration>
+              <skr-information-v2-registration-payment
                 *ngSwitchCase="'Registration Payment'"
                 [candidate]="candidate"
                 [currentStep]="currentStep"
                 [batchDetail]="batchDetail"
                 [agreementSteps]="agreementSteps"
               >
-              </skr-information-registration-payment>
-              <skr-information-test-schedule
+              </skr-information-v2-registration-payment>
+              <skr-information-v2-test-schedule
                 *ngSwitchCase="'Test Schedule'"
                 [candidate]="candidate"
                 [currentStep]="currentStep"
                 [batchDetail]="batchDetail"
                 [agreementSteps]="agreementSteps"
               >
-              </skr-information-test-schedule>
-              <skr-information-test-result
+              </skr-information-v2-test-schedule>
+              <skr-information-v2-test-result
                 *ngSwitchCase="'Test Result'"
                 [candidate]="candidate"
                 [currentStep]="currentStep"
                 [batchDetail]="batchDetail"
                 [agreementSteps]="agreementSteps"
               >
-              </skr-information-test-result>
-              <skr-information-final-payment
+              </skr-information-v2-test-result>
+              <skr-information-v2-final-payment
                 *ngSwitchCase="'Final Payment'"
                 [candidate]="candidate"
                 [currentStep]="currentStep"
                 [batchDetail]="batchDetail"
                 [agreementSteps]="agreementSteps"
               >
-              </skr-information-final-payment>
+              </skr-information-v2-final-payment>
             </nb-tab>
 
             <!-- Tab File di hardcode -->
@@ -238,8 +238,8 @@
               [tabTitle]="tabs[7].title"
               responsive
             >
-              <skr-information-file [candidate]="candidate" [currentStep]="currentStep" [batchDetail]="batchDetail">
-              </skr-information-file>
+              <skr-information-v2-file [candidate]="candidate" [currentStep]="currentStep" [batchDetail]="batchDetail">
+              </skr-information-v2-file>
             </nb-tab>
           </nb-tabset>
         </ng-container>

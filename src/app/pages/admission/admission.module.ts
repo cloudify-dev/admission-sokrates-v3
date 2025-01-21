@@ -220,6 +220,16 @@ import { CandidateV2AddExternalComponent } from './candidate-v2/candidate-v2-add
 import { CandidateV2AddInternalComponent } from './candidate-v2/candidate-v2-add/candidate-v2-add-internal/candidate-v2-add-internal.component';
 import { CandidateV2ListComponent } from './candidate-v2/candidate-v2-list/candidate-v2-list.component';
 import { CandidateV2Component } from './candidate-v2/candidate-v2.component';
+import { AllCandidateV2Component } from './candidate-v2/candidate-v2-list/all-candidate-v2/all-candidate-v2.component';
+import { CanceledV2Component } from './candidate-v2/candidate-v2-list/canceled-v2/canceled-v2.component';
+import { CompletedV2Component } from './candidate-v2/candidate-v2-list/completed-v2/completed-v2.component';
+import { FinalPaymentV2Component } from './candidate-v2/candidate-v2-list/final-payment-v2/final-payment-v2.component';
+import { RegistrationPaymentV2Component } from './candidate-v2/candidate-v2-list/registration-payment-v2/registration-payment-v2.component';
+import { RegistrationV2Component } from './candidate-v2/candidate-v2-list/registration-v2/registration-v2.component';
+import { StoreV2Component } from './candidate-v2/candidate-v2-list/store-v2/store-v2.component';
+import { TestResultV2Component } from './candidate-v2/candidate-v2-list/test-result-v2/test-result-v2.component';
+import { TestScheduleV2Component } from './candidate-v2/candidate-v2-list/test-schedule-v2/test-schedule-v2.component';
+import { AdmissionCandidatePaymentDetailV2Module } from '../../@core/components/admission-candidate-payment-detail-v2/admission-candidate-payment-detail-v2.module';
 
 
 LOAD_WASM().subscribe();
@@ -234,12 +244,14 @@ LOAD_WASM().subscribe();
     AgreementComponent,
     AgreementListComponent,
     AllCandidateComponent,
+    AllCandidateV2Component,
     AllCandidateWaitingListComponent,
     BatchAddComponent,
     BatchComponent,
     BatchEditComponent,
     BatchListComponent,
     CanceledComponent,
+    CanceledV2Component,
     CandidateAddExternalComponent,
     CandidateV2AddExternalComponent,
     CandidateAddExternalRegisterPpdbComponent,
@@ -253,6 +265,7 @@ LOAD_WASM().subscribe();
     CandidateReportComponent,
     CandidateReportListComponent,
     CompletedComponent,
+    CompletedV2Component,
     CustomFatherParentFormComponent,
     CustomGuardianParentFormComponent,
     CustomMotherParentFormComponent,
@@ -267,6 +280,7 @@ LOAD_WASM().subscribe();
     FatherParentFormComponent,
     FatherParentRegisterPpdbFormComponent,
     FinalPaymentComponent,
+    FinalPaymentV2Component,
     GuardianParentFormComponent,
     GuardianParentRegisterPpdbFormComponent,
     InternalParentComponent,
@@ -278,10 +292,13 @@ LOAD_WASM().subscribe();
     ParentProfileFormComponent,
     ParentProfileRegisterPpdbFormComponent,
     RegistrationComponent,
+    RegistrationV2Component,
     RegistrationPaymentComponent,
+    RegistrationPaymentV2Component,
     SiblingProfileFormComponent,
     SiblingProfileRegisterPpdbFormComponent,
     StoreComponent,
+    StoreV2Component,
     StudentProfileFormComponent,
     StudentProfileRegisterPpdbFormComponent,
     TestAttendanceComponent,
@@ -293,7 +310,9 @@ LOAD_WASM().subscribe();
     TestCriteriaEditComponent,
     TestCriteriaListComponent,
     TestResultComponent,
+    TestResultV2Component,
     TestScheduleComponent,
+    TestScheduleV2Component,
     TestScheduleMenuAddComponent,
     TestScheduleMenuComponent,
     TestScheduleMenuEditComponent,
@@ -373,6 +392,7 @@ LOAD_WASM().subscribe();
     QrCodeModule,
     NgxScannerQrcodeModule,
     AdmissionCandidatePaymentDetailModule,
+    AdmissionCandidatePaymentDetailV2Module,
     AdmissionCandidateAllowGenerateNisModule,
     SelectSchoolLevelRelationAuthlessModule,
     SelectBatchAuthlessModule,
