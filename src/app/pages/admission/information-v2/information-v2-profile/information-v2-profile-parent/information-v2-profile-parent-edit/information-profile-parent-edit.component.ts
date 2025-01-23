@@ -11,7 +11,7 @@ import { code } from '../../../../../../@core/data/code';
   styleUrls: ['./information-profile-parent-edit.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class InformationProfileParentEditComponent implements OnInit {
+export class InformationV2ProfileParentEditComponent implements OnInit {
   loading = {
     profile: false,
     save: false,

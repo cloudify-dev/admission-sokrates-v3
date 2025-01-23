@@ -341,7 +341,7 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
   onCheckboxItemPaymentChange(checked: any, item: any): void {
     const formArray: FormArray = this.form.get('final_payment_item') as FormArray;
 
-    const findFeeRelationIndex = this.feeRelations.findIndex((feeRelation: any) => +feeRelation.school_fee_student_relation_id === +item.school_fee_student_relation_id);
+    const findFeeRelationIndex = this.feeRelations.findIndex((feeRelation: any) => +feeRelation.admission_fee_transaction_id === +item.admission_fee_transaction_id);
 
     if (findFeeRelationIndex > -1) {
       this.feeRelations[findFeeRelationIndex].is_checked = checked;
@@ -362,7 +362,7 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
           // cek dulu apakah ada feeRelation dengan nomor VA yang sama
           if (
             (this.isVaActive && feeRelation.va_number !== item.va_number) ||
-            (+item.total_amount === 0 && +feeRelation.school_fee_student_relation_id !== +item.school_fee_student_relation_id)
+            (+item.total_amount === 0 && +feeRelation.admission_fee_transaction_id !== +item.admission_fee_transaction_id)
           ) {
             // uncheck semua payment kecuali yang va-nya sama
             feeRelation.is_checked = false;
@@ -518,7 +518,7 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
             bank_code: this.bankCode,
           };
 
-          this.subscription.detail = this.admissionService.candidateFinalPayment(this.candidateId, body).subscribe(
+          this.subscription.detail = this.admissionService.candidateFinalPaymentV2(this.candidateId, body).subscribe(
             async (res) => {
               if (res.status) {
                 this.finalPayments = res.data.final_payments.length > 0 ? res.data.final_payments.sort() : [];
@@ -604,7 +604,7 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
       } else if (+feeRelation.total_amount === 0) { // kalau donasi, cek dulu apakah sudah ada payment slipnya dan statusnya sudah confirmed
         for (const confirmedFinalPayment of this.confirmedFinalPayments) {
           if (confirmedFinalPayment.final_payment_items && confirmedFinalPayment.final_payment_items.length === 1) { // panjang final_payment_items untuk donasi sudah pasti 1
-            if (+confirmedFinalPayment.final_payment_items[0].school_fee_student_relation_id === +feeRelation.school_fee_student_relation_id) {
+            if (+confirmedFinalPayment.final_payment_items[0].admission_fee_transaction_id === +feeRelation.admission_fee_transaction_id) {
               if (confirmedFinalPayment.final_payment_slip) {
                 feeRelation.is_checked = true;
                 feeRelation.is_disabled = true;

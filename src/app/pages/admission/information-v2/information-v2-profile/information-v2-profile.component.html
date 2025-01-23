@@ -92,19 +92,19 @@
       <div class="col-md-12">
         <nb-tabset fullWidth>
           <nb-tab tabId="1" tabTitle="Student Profile">
-            <skr-information-profile-student
+            <skr-information-v2-profile-student
               [candidate]="candidate ? candidate.candidate : null"
               [status]="candidate ? candidate.status : null"
             >
-            </skr-information-profile-student>
+            </skr-information-v2-profile-student>
           </nb-tab>
           <nb-tab tabId="2" tabTitle="Parent Profile">
-            <skr-information-profile-parent
+            <skr-information-v2-profile-parent
               [candidate]="candidate ? candidate.candidate : null"
               [status]="candidate ? candidate.status : null"
               [parents]="candidate ? candidate.parents : null"
             >
-            </skr-information-profile-parent>
+            </skr-information-v2-profile-parent>
           </nb-tab>
           <!-- <nb-tab tabId="3" tabTitle="Siblings">
           <skr-information-profile-siblings
@@ -114,13 +114,13 @@
           </skr-information-profile-siblings>
         </nb-tab> -->
           <nb-tab tabId="3" tabTitle="Achievement & Scholarship">
-            <skr-information-profile-achievement
+            <skr-information-v2-profile-achievement
               [achievements]="candidate ? candidate.achievements : []"
               [candidate]="candidate ? candidate.candidate : null"
               [status]="candidate ? candidate.status : null"
               [scholarships]="candidate ? candidate.scholarships : []"
             >
-            </skr-information-profile-achievement>
+            </skr-information-v2-profile-achievement>
           </nb-tab>
         </nb-tabset>
       </div>

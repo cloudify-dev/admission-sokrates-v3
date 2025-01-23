@@ -11,7 +11,7 @@ import {code} from '../../../../../../@core/data/code';
   styleUrls: ['./information-profile-achievement-edit.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class InformationProfileAchievementEditComponent implements OnInit {
+export class InformationV2ProfileAchievementEditComponent implements OnInit {
 
   loading = {
     profile: false,

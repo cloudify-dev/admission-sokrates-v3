@@ -13,7 +13,7 @@ import {FileService} from '../../../../../../@core/api/file.service';
   styleUrls: ['./information-profile-student-edit.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class InformationProfileStudentEditComponent implements OnInit {
+export class InformationV2ProfileStudentEditComponent implements OnInit {
 
   error = null;
   candidate_id = null;

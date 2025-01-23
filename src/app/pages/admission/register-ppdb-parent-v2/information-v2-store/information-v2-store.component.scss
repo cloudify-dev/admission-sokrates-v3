@@ -1,0 +1,73 @@
+:host {
+  display: block;
+}
+
+.square-image {
+  position: relative;
+  width: 100%;
+  padding-bottom: 100%;
+  overflow: hidden;
+}
+
+.square-image img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* Ensure the entire image is covered, maintaining aspect ratio */
+}
+
+.input-file {
+  border: solid #cccccc 1px;
+  width: 115px;
+  height: 115px;
+  border-radius: 0.5rem;
+  background-color: #f2f5f6;
+  margin: auto;
+}
+
+.active {
+  background-color: #fafafa;
+  cursor: pointer;
+  box-shadow: 0 4px 8px 0 rgba(41, 41, 41, 0.1), 0 6px 20px 0 rgba(104, 104, 104, 0.19);
+  border-radius: 0.5rem;
+  background-clip: padding-box;
+  border: solid #cccccc 1px;
+}
+
+.etalase-active {
+  background-color: #fafafa;
+  cursor: pointer;
+  box-shadow: 0 4px 8px 0 rgba(102, 102, 102, 0.1), 0 6px 20px 0 rgba(126, 126, 126, 0.19) inset;
+  font-weight: bold;
+}
+
+.etalase:hover {
+  cursor: pointer;
+  box-shadow: 0 4px 8px 0 rgba(58, 58, 58, 0.2), 0 6px 20px 0 rgba(39, 39, 39, 0.19) inset;
+  font-weight: bold;
+}
+
+.card:hover {
+  cursor: pointer;
+  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);
+}
+
+.card-footer:hover {
+  cursor: pointer;
+  background-color: #d1d1d1;
+  font-weight: bold;
+}
+
+/*.carousel {*/
+/*  position: relative;*/
+/*  width: 100%;*/
+/*  padding-bottom: 30%;*/
+/*  overflow: hidden;*/
+/*}*/
+
+/*.carousel img{*/
+/*  position: absolute;*/
+/*  width: 100%;*/
+/*  height: 100%;*/
+/*  object-fit: contain; !* Ensure the entire image is covered, maintaining aspect ratio *!*/
+/*}*/

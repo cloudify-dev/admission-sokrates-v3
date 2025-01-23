@@ -11,7 +11,7 @@ import {AdmissionService} from '../../../../../../@core/api/admission.service';
   styleUrls: ['./information-profile-siblings-edit.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class InformationProfileSiblingsEditComponent implements OnInit {
+export class InformationV2ProfileSiblingsEditComponent implements OnInit {
 
   loading = {
     profile: false,

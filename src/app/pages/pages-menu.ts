@@ -23,6 +23,13 @@ export const MENU_ITEMS: MenuItem[] = [
     icon: 'people-outline',
   },
   {
+    title: 'Register PPDB Parent V2',
+    link: '/pages/admission/registration/ppdb/parent-v2',
+    key: 'admission.register_ppdb_parent_v2',
+    task: 'ADMISSION_PARENT_REGISTRATION',
+    icon: 'people-outline',
+  },
+  {
     title: 'Batch',
     link: '/pages/admission/batch',
     key: 'admission.batch',

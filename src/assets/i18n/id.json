@@ -631,6 +631,7 @@
     "admission": {
       "admission": "Admisi",
       "admission_fee_transaction": "Transaksi Biaya Admisi",
+      "admission_fee_transaction_v2": "Transaksi Biaya Admisi V2",
       "agreement": "Persetujuan",
       "batch": "Gelombang",
       "candidate": "Kandidat",
@@ -638,6 +639,7 @@
       "candidate_report": "Laporan Kandidat",
       "register_ppdb": "Registrasi PPDB",
       "register_ppdb_parent": "Register PPDB",
+      "register_ppdb_parent_v2": "Register PPDB V2",
       "registration_form": "Formulir Registrasi",
       "registration_form_add": "Tambah Formulir",
       "report": "Laporan",

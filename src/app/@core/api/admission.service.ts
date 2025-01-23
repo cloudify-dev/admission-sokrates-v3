@@ -272,6 +272,10 @@ export class AdmissionService {
     return this.apiService.post(this.service, `/v1/candidates/${candidateId}/payments/final`, body);
   }
 
+  candidateFinalPaymentV2(candidateId: number, body: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `/v1/candidates/${candidateId}/payments/final-v2`, body);
+  }
+
   candidatePaymentDetail(candidateId: number): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `/v1/candidates/${candidateId}/payments`);
   }
@@ -562,6 +566,10 @@ export class AdmissionService {
     return this.apiService.get(this.service, `/v1/payments/${id}`);
   }
 
+  getAdmissionFeeDetailPaymentV2(id: number): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, `/v1/payments-v2/${id}`);
+  }
+
   updateAdmissionFeePayment(id: number): Observable<ApiModel<any>> {
     return this.apiService.patch(this.service, `/v1/payments/${id}`);
   }
@@ -576,6 +584,10 @@ export class AdmissionService {
 
   admissionFeeTransactions(params, real: boolean = false): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, '/v1/fee-relations', params, true, real);
+  }
+
+  admissionFeeTransactionsV2(params, real: boolean = false): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, '/v1/fee-relations-v2', params, true, real);
   }
 
   // GET ACADEMIC YEAR KHUSUS ADMISSION

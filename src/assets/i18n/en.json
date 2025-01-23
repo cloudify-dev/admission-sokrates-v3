@@ -659,6 +659,7 @@
     "admission": {
       "admission": "Admission",
       "admission_fee_transaction": "Admission Fee Transaction",
+      "admission_fee_transaction_v2": "Admission Fee Transaction V2",
       "agreement": "Agreement",
       "batch": "Batch",
       "candidate": "Candidate",
@@ -669,6 +670,7 @@
       "master_discount": "Master Discount",
       "register_ppdb": "Register PPDB",
       "register_ppdb_parent": "PPDB Registration",
+      "register_ppdb_parent_v2": "PPDB Registration V2",
       "registration_form": "Registration Form",
       "registration_form_add": "Add Custom Form",
       "report": "Report",

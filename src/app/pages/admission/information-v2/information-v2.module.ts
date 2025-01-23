@@ -54,10 +54,10 @@ import { InformationV2RegistrationComponent } from './information-v2-registratio
 import { InformationV2StoreComponent } from './information-v2-store/information-v2-store.component';
 import { InformationV2TestResultComponent } from './information-v2-test-result/information-v2-test-result.component';
 import { InformationV2Component } from './information-v2.component';
-import { InformationProfileAchievementEditComponent } from './information-v2-profile/information-v2-profile-achievement/information-v2-profile-achievement-edit/information-profile-achievement-edit.component';
-import { InformationProfileParentEditComponent } from './information-v2-profile/information-v2-profile-parent/information-v2-profile-parent-edit/information-profile-parent-edit.component';
-import { InformationProfileSiblingsEditComponent } from './information-v2-profile/information-v2-profile-siblings/information-v2-profile-siblings-edit/information-profile-siblings-edit.component';
-import { InformationProfileStudentEditComponent } from './information-v2-profile/information-v2-profile-student/information-v2-profile-student-edit/information-profile-student-edit.component';
+import { InformationV2ProfileAchievementEditComponent } from './information-v2-profile/information-v2-profile-achievement/information-v2-profile-achievement-edit/information-profile-achievement-edit.component';
+import { InformationV2ProfileParentEditComponent } from './information-v2-profile/information-v2-profile-parent/information-v2-profile-parent-edit/information-profile-parent-edit.component';
+import { InformationV2ProfileSiblingsEditComponent } from './information-v2-profile/information-v2-profile-siblings/information-v2-profile-siblings-edit/information-profile-siblings-edit.component';
+import { InformationV2ProfileStudentEditComponent } from './information-v2-profile/information-v2-profile-student/information-v2-profile-student-edit/information-profile-student-edit.component';
 import { InformationV2ProfileComponent } from './information-v2-profile/information-v2-profile.component';
 import { InformationV2TestScheduleComponent } from './information-v2-test-schedule/information-v2-test-schedule.component';
 
@@ -73,10 +73,10 @@ import { InformationV2TestScheduleComponent } from './information-v2-test-schedu
     InformationV2ProfileParentComponent,
     InformationV2ProfileSiblingsComponent,
     InformationV2ProfileAchievementComponent,
-    InformationProfileStudentEditComponent,
-    InformationProfileParentEditComponent,
-    InformationProfileSiblingsEditComponent,
-    InformationProfileAchievementEditComponent,
+    InformationV2ProfileStudentEditComponent,
+    InformationV2ProfileParentEditComponent,
+    InformationV2ProfileSiblingsEditComponent,
+    InformationV2ProfileAchievementEditComponent,
     InformationV2TestResultComponent,
     InformationV2TestScheduleComponent,
     InformationV2RegistrationPaymentComponent,
