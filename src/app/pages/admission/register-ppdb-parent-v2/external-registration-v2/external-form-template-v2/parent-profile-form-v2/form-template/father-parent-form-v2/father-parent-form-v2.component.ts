@@ -198,18 +198,6 @@ export class FatherParentFormV2Component implements OnInit {
       village_name: this.parentCandidateProfile.father.village_name,
       subdistrict_name: this.parentCandidateProfile.father.subdistrict_name,
     });
-
-    console.log('this.fatherForm.value v2', this.fatherForm.value);
-
-    const invalidControls = Object.keys(this.fatherForm.controls).filter(key => {
-      return this.fatherForm.get(key)?.invalid;
-    });
-
-    console.log('Invalid Controls and Their Values:');
-    invalidControls.forEach(key => {
-      const control = this.fatherForm.get(key);
-      console.log(`Control: ${key}, Value: ${control?.value}`);
-    });
   }
 
   onChangeProvince(item: any): void {
