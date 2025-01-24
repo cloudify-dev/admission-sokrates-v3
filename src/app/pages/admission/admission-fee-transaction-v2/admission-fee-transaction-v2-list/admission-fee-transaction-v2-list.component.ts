@@ -144,6 +144,7 @@ export class AdmissionFeeTransactionV2ListComponent implements OnInit {
       student_name: new FormControl({ value: null }, Validators.required),
       fee_name: new FormControl({ value: null }, Validators.required),
       total_fee: new FormControl(null, Validators.required),
+      total_fee_before: new FormControl(null, Validators.required),
       total_payment: new FormControl({ value: null }, Validators.required),
       remaining_payment: new FormControl({ value: null }, Validators.required),
       candidate_id: new FormControl({ value: null }, Validators.required),
@@ -182,33 +183,31 @@ export class AdmissionFeeTransactionV2ListComponent implements OnInit {
     });
   }
 
-  getDetail(paymentId: number): void {
+  // getDetail(paymentId: number): void {
+  //   if (this.subscription.detail) {
+  //     this.subscription.detail.unsubscribe();
+  //   }
 
-
-    if (this.subscription.detail) {
-      this.subscription.detail.unsubscribe();
-    }
-
-    this.loading.detail = true;
-    this.subscription.detail =
-      this
-        .admissionService
-        .getAdmissionFeeDetailPayment(paymentId)
-        .subscribe(res => {
-          if (res.status) {
-            this.row = res.data;
-            this.patchValue();
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.loading.detail = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.detail = false;
-          this.ref.detectChanges();
-        });
-  }
+  //   this.loading.detail = true;
+  //   this.subscription.detail =
+  //     this
+  //       .admissionService
+  //       .getAdmissionFeeDetailPayment(paymentId)
+  //       .subscribe(res => {
+  //         if (res.status) {
+  //           this.row = res.data;
+  //           this.patchValue();
+  //         } else {
+  //           this.toastr.danger(res.message, code.error.error);
+  //         }
+  //         this.loading.detail = false;
+  //         this.ref.detectChanges();
+  //       }, err => {
+  //         this.toastr.danger(code.error.internal_server_error, code.error.error);
+  //         this.loading.detail = false;
+  //         this.ref.detectChanges();
+  //       });
+  // }
 
   patchValue(): void {
     this.formEdit.patchValue({
@@ -217,6 +216,7 @@ export class AdmissionFeeTransactionV2ListComponent implements OnInit {
       student_name: this.row.candidate_name,
       fee_name: this.row.fee_name,
       total_fee: this.row.fee_amount ? this.row.fee_amount : 0,
+      total_fee_before: this.row.fee_amount_before ? this.row.fee_amount_before : 0,
       total_payment: this.row.final_payment_amount,
       candidate_id: this.row.candidate_id,
     });
@@ -231,7 +231,7 @@ export class AdmissionFeeTransactionV2ListComponent implements OnInit {
     this.subscription.save =
       this
         .admissionService
-        .updateFeeRelation(this.formEdit.value)
+        .updateFeeRelationV2(this.formEdit.value)
         .subscribe(res => {
           if (res.status) {
             this.toastr.success(code.success.data_updated, code.success.success);

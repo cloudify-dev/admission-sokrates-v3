@@ -451,11 +451,13 @@ export class MappingDiscountV2Component implements OnInit, OnDestroy {
                       this.toastr.success(code.success.data_saved, code.success.success);
                       this.close();
                       this.rows[this.discountCandidate.index] = undefined;
+                      this.loading.save_discount[feeIndex] = false;
                       this.setPage(null, false, true);
                     } else {
+                      this.loading.save_discount[feeIndex] = false;
                       this.toastr.danger(response.message, code.error.error);
                     }
-                    this.loading.save_discount[feeIndex] = false;
+
                     this.ref.detectChanges();
                   },
                   (error) => {

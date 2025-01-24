@@ -116,6 +116,13 @@ export const MENU_ITEMS: MenuItem[] = [
     task: 'ADMISSION_FEE_TRANSACTION_VIEW',
     icon: 'percent-outline',
   },
+  {
+    title: 'Admission Fee Transaction V2',
+    link: '/pages/admission/admission-fee-transaction-v2',
+    key: 'admission.admission_fee_transaction_v2',
+    task: 'ADMISSION_FEE_TRANSACTION_VIEW',
+    icon: 'percent-outline',
+  },
   // {
   //   title: 'Report',
   //   link: '/pages/admission/report',

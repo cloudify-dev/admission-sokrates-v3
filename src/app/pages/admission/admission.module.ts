@@ -230,6 +230,8 @@ import { StoreV2Component } from './candidate-v2/candidate-v2-list/store-v2/stor
 import { TestResultV2Component } from './candidate-v2/candidate-v2-list/test-result-v2/test-result-v2.component';
 import { TestScheduleV2Component } from './candidate-v2/candidate-v2-list/test-schedule-v2/test-schedule-v2.component';
 import { AdmissionCandidatePaymentDetailV2Module } from '../../@core/components/admission-candidate-payment-detail-v2/admission-candidate-payment-detail-v2.module';
+import { AdmissionFeeTransactionV2ListComponent } from './admission-fee-transaction-v2/admission-fee-transaction-v2-list/admission-fee-transaction-v2-list.component';
+import { AdmissionFeeTransactionV2Component } from './admission-fee-transaction-v2/admission-fee-transaction-v2.component';
 
 
 LOAD_WASM().subscribe();
@@ -238,7 +240,9 @@ LOAD_WASM().subscribe();
   declarations: [
     AdmissionComponent,
     AdmissionFeeTransactionComponent,
+    AdmissionFeeTransactionV2Component,
     AdmissionFeeTransactionListComponent,
+    AdmissionFeeTransactionV2ListComponent,
     AdmissionReportComponent,
     AdmissionReportListComponent,
     AgreementComponent,

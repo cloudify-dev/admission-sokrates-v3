@@ -578,6 +578,10 @@ export class AdmissionService {
     return this.apiService.patch(this.service, `/v1/fee-relations/update`, params);
   }
 
+  updateFeeRelationV2(params: any): Observable<ApiModel<any>> {
+    return this.apiService.patch(this.service, `/v1/fee-relations/update-v2`, params);
+  }
+
   createInstallment(data: any): Observable<ApiModel<any>> {
     return this.apiService.post(this.service, `/v1/fee-relations/create-installment`, data);
   }
