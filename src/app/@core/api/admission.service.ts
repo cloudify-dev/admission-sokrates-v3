@@ -835,8 +835,4 @@ export class AdmissionService {
   customFormDelete(formId): Observable<ApiModel<any>> {
     return this.apiService.delete(this.service, `/v1/custom-form/${formId}`);
   }
-
-  addToWaitingList(data: any): Observable<ApiModel<any>> {
-    return this.apiService.post(this.service, `/v1/waiting-list/test-result/candidates/add`, data);
-  }
 }
