@@ -162,13 +162,13 @@
 <!--          </ngx-datatable-column>-->
 
           <ngx-datatable-column name="{{'main.action' | translate}}"
-                                prop="discount_id"
+                                prop="filtered_discount_ids"
                                 [flexGrow]="1"
                                 width="150"
                                 [sortable]="false"
                                 canAutoResize="true">
             <ng-template let-row="row" let-value="value" let-rowIndex="rowIndex" ngx-datatable-cell-template>
-              <ng-container *ngIf="!value">
+              <ng-container *ngIf="!value || value.length === 0">
                 <button nbButton
                         *ngIf="authService.userPermission[permissions.add]"
                         (click)="getCandidateFeeRelation(row, rowIndex)"
@@ -177,7 +177,7 @@
                   ADD DISCOUNT
                 </button>
               </ng-container>
-              <ng-container *ngIf="value">
+              <ng-container *ngIf="value && value.length > 0">
                 <button nbButton
                         *ngIf="authService.userPermission[permissions.edit]"
                         (click)="getCandidateFeeRelation(row, rowIndex, true)"

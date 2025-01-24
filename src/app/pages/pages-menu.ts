@@ -23,6 +23,13 @@ export const MENU_ITEMS: MenuItem[] = [
     icon: 'people-outline',
   },
   {
+    title: 'Register PPDB Parent V2',
+    link: '/pages/admission/registration/ppdb/parent-v2',
+    key: 'admission.register_ppdb_parent_v2',
+    task: 'ADMISSION_PARENT_REGISTRATION',
+    icon: 'people-outline',
+  },
+  {
     title: 'Batch',
     link: '/pages/admission/batch',
     key: 'admission.batch',
@@ -73,6 +80,13 @@ export const MENU_ITEMS: MenuItem[] = [
     icon: 'people-outline',
   },
   {
+    title: 'Candidate V2',
+    link: '/pages/admission/candidate-v2',
+    key: 'admission.candidate_v2',
+    task: 'ADMISSION_CANDIDATE_VIEW',
+    icon: 'people-outline',
+  },
+  {
     title: 'Transfer Candidate',
     // link: '/pages/admission/waiting-list',
     key: 'transfer_candidate',
@@ -99,6 +113,13 @@ export const MENU_ITEMS: MenuItem[] = [
     title: 'Admission Fee Transaction',
     link: '/pages/admission/admission-fee-transaction',
     key: 'admission.admission_fee_transaction',
+    task: 'ADMISSION_FEE_TRANSACTION_VIEW',
+    icon: 'percent-outline',
+  },
+  {
+    title: 'Admission Fee Transaction V2',
+    link: '/pages/admission/admission-fee-transaction-v2',
+    key: 'admission.admission_fee_transaction_v2',
     task: 'ADMISSION_FEE_TRANSACTION_VIEW',
     icon: 'percent-outline',
   },
@@ -160,9 +181,21 @@ export const MENU_ITEMS: MenuItem[] = [
         task: 'ADMISSION_DISCOUNT_MAPPING_VIEW',
       },
       {
+        title: 'Mapping Discount V2',
+        link: '/pages/admission/discount/mapping-v2',
+        key: 'mapping_discount_v2',
+        task: 'ADMISSION_DISCOUNT_MAPPING_VIEW',
+      },
+      {
         title: 'Discount Approval',
         link: '/pages/admission/discount/approval',
         key: 'discount_approval',
+        task: 'ADMISSION_DISCOUNT_APPROVAL_VIEW',
+      },
+      {
+        title: 'Discount Approval V2',
+        link: '/pages/admission/discount/approval-v2',
+        key: 'discount_approval_v2',
         task: 'ADMISSION_DISCOUNT_APPROVAL_VIEW',
       },
     ],

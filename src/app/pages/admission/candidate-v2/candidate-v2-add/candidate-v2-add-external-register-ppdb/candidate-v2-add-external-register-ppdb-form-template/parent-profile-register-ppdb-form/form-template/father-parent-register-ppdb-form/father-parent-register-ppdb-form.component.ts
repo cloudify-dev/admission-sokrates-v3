@@ -1,0 +1,301 @@
+import {
+  Component,
+  OnInit,
+  ChangeDetectionStrategy,
+  Output,
+  EventEmitter,
+  Input,
+  ChangeDetectorRef,
+} from '@angular/core';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import * as moment from 'moment';
+
+@Component({
+  selector: 'skr-father-parent-register-ppdb-form',
+  templateUrl: './father-parent-register-ppdb-form.component.html',
+  styleUrls: ['./father-parent-register-ppdb-form.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class FatherParentRegisterPpdbFormComponent implements OnInit {
+  @Input()
+  primaryContact: any = null;
+
+  @Input()
+  candidateProfile: any = null;
+
+  @Input()
+  formSettings: any = null;
+
+  @Output()
+  onNext = new EventEmitter();
+
+  @Output()
+  onPrev = new EventEmitter();
+
+  formSetting = [
+    { english: 'Father Name', indo: 'Nama Ayah', toggle: true, required: true, force: true },
+    { english: 'Cellular Number', indo: 'Nomor Handphone', toggle: true, required: true, force: true },
+    { english: 'Full Address', indo: 'Alamat Lengkap', toggle: true, required: true, force: true },
+    { english: 'Religion', indo: 'Agama', toggle: true, required: false },
+    { english: 'Place of Birth', indo: 'Tempat Lahir', toggle: true, required: false },
+    { english: 'Date of Birth', indo: 'Tanggal Lahir', toggle: true, required: false },
+    { english: 'Nationality', indo: 'Kebanggasan', toggle: true, required: false },
+    { english: 'Nationality ID', indo: 'Nomor Induk Kependudukan', toggle: true, required: false },
+    { english: 'Passport Number', indo: 'Nomor Passport', toggle: true, required: false },
+    { english: 'Passport Expiry Date', indo: 'Tanggal Kedaluwarsa Passport', toggle: true, required: false },
+    { english: 'Education', indo: 'Pendidikan', toggle: true, required: false },
+    { english: 'Home Phone Number', indo: 'Nomor Telepon Rumah', toggle: true, required: false },
+    { english: 'Province', indo: 'Provinsi', toggle: true, required: false },
+    { english: 'Regency', indo: 'Kabupaten/Kota', toggle: true, required: false },
+    { english: 'Sub District', indo: 'Kecamatan', toggle: true, required: false },
+    { english: 'Village', indo: 'Kelurahan', toggle: true, required: false },
+    { english: 'Postcode', indo: 'Kode Pos', toggle: true, required: false },
+    { english: 'Company', indo: 'Perusahaan', toggle: true, required: false },
+    { english: 'Job Title', indo: 'Pekerjaan', toggle: true, required: false },
+    { english: 'Salary Range', indo: 'Kisaran Upah', toggle: true, required: false },
+  ];
+
+  salaryRanges = [
+    { salary_range: '< Rp 1.000.000' },
+    { salary_range: 'Rp 1.000.000 - Rp. 3.000.000' },
+    { salary_range: 'Rp 3.000.000 - Rp. 5.000.000' },
+    { salary_range: '> Rp. 5.000.000' },
+  ];
+
+  educations = [
+    { education: 'None' },
+    { education: 'SD' },
+    { education: 'SMP' },
+    { education: 'SMA' },
+    { education: 'D3' },
+    { education: 'D4/S1' },
+    { education: 'S2' },
+    { education: 'S3' },
+  ];
+
+  loading = {
+    page: false,
+  };
+
+  saving = {
+    page: false,
+  };
+
+  fatherForm: FormGroup;
+  error = null;
+  skipForm = false;
+  clientUuid: string | null = null;
+  clientName: string | null = null;
+
+  constructor(private ref: ChangeDetectorRef) {}
+
+  ngOnInit(): void {
+    this.initForm(this.primaryContact);
+    this.loadClientData();
+    if (this.formSettings) {
+      for (const [key, value] of this.formSettings.entries()) {
+        // @ts-ignore
+        this.formSetting[key].toggle = value.toggle;
+        // @ts-ignore
+        this.formSetting[key].required = value.required;
+      }
+      this.addValidators(this.primaryContact);
+    }
+
+    // kalau data father ngga null, patch datanya
+    if (this.candidateProfile.parents.father !== null) {
+      this.patchFatherDataValue();
+    }
+  }
+
+  addValidators(isPrimary: any = null) {
+    if (isPrimary === 'Father') {
+      for (const [key, value] of this.formSetting.entries()) {
+        const controlKeys = Object.keys(this.fatherForm.controls);
+        if (value.toggle) {
+          if (value.required) {
+            this.fatherForm.get(controlKeys[key]).setValidators(Validators.required);
+            this.fatherForm.get(controlKeys[key]).updateValueAndValidity();
+          }
+        }
+      }
+    }
+  }
+
+  loadClientData(): void {
+    this.clientUuid = localStorage.getItem('client.uuid');
+    this.clientName = localStorage.getItem('client.name');
+    this.ref.detectChanges();
+  }
+
+  initForm(isPrimary: any = null) {
+    if (isPrimary === 'Father') {
+      this.fatherForm = new FormGroup({
+        parent_name: new FormControl(null, Validators.required),
+        cellular_number: new FormControl(null, [
+          Validators.required,
+          Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/),
+        ]),
+        address: new FormControl(null, Validators.required),
+        religion_id: new FormControl(null),
+        place_of_birth: new FormControl(null),
+        date_of_birth: new FormControl(null),
+        nationality_id: new FormControl(109),
+        identification_number: new FormControl(null),
+        passport_number: new FormControl(null),
+        passport_expiry_date: new FormControl(null),
+        education: new FormControl(null),
+        phone_number: new FormControl(null, [
+          Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/),
+        ]),
+        province_id: new FormControl(null),
+        regency_id: new FormControl(null),
+        subdistrict_id: new FormControl(null),
+        village_id: new FormControl(null),
+        postal_code: new FormControl(null),
+        employment_company: new FormControl(null),
+        job_title: new FormControl(null),
+        neighbourhood_number: new FormControl(null),
+        salary_range: new FormControl(null),
+        hamlet_number: new FormControl(null),
+        urban_village: new FormControl(null),
+        sub_district: new FormControl(null),
+        date_of_birth_label: new FormControl(null),
+        passport_expiry_date_label: new FormControl(null),
+        nationality_name: new FormControl(null),
+        village_name: new FormControl(null),
+        subdistrict_name: new FormControl(null),
+        kitas_number: new FormControl(null),
+        kitas_expiry_date: new FormControl(null),
+      });
+    } else {
+      this.fatherForm = new FormGroup({
+        parent_name: new FormControl(null),
+        cellular_number: new FormControl(null, [Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/)]),
+        address: new FormControl(null),
+        religion_id: new FormControl(null),
+        place_of_birth: new FormControl(null),
+        date_of_birth: new FormControl(null),
+        nationality_id: new FormControl(109),
+        identification_number: new FormControl(null),
+        passport_number: new FormControl(null),
+        passport_expiry_date: new FormControl(null),
+        kitas_number: new FormControl(null),
+        kitas_expiry_date: new FormControl(null),
+        education: new FormControl(null),
+        phone_number: new FormControl(null, [Validators.pattern(/^(\+62|62|0)([2-7]|9)\d(\d)?[2-9](\d){6,7}$/)]),
+        neighbourhood_number: new FormControl(null),
+        hamlet_number: new FormControl(null),
+        province_id: new FormControl(null),
+        regency_id: new FormControl(null),
+        subdistrict_id: new FormControl(null),
+        village_id: new FormControl(null),
+        urban_village: new FormControl(null),
+        sub_district: new FormControl(null),
+        postal_code: new FormControl(null),
+        employment_company: new FormControl(null),
+        job_title: new FormControl(null),
+        salary_range: new FormControl(null),
+        date_of_birth_label: new FormControl(null),
+        passport_expiry_date_label: new FormControl(null),
+        nationality_name: new FormControl(null),
+        village_name: new FormControl(null),
+        subdistrict_name: new FormControl(null),
+      });
+    }
+  }
+
+  patchFatherDataValue() {
+    this.fatherForm.patchValue({
+      parent_name: this.candidateProfile.parents.father.parent_name,
+      cellular_number: this.candidateProfile.parents.father.cellular_number,
+      address: this.candidateProfile.parents.father.address,
+      religion_id: this.candidateProfile.parents.father.religion_id,
+      place_of_birth: this.candidateProfile.parents.father.place_of_birth,
+      date_of_birth: this.candidateProfile.parents.father.date_of_birth,
+      nationality_id: this.candidateProfile.parents.father.nationality_id,
+      identification_number: this.candidateProfile.parents.father.identification_number,
+      passport_number: this.candidateProfile.parents.father.passport_number,
+      passport_expiry_date: this.candidateProfile.parents.father.passport_expiry_date,
+      kitas_number: this.candidateProfile.parents.father.kitas_number,
+      kitas_expiry_date: this.candidateProfile.parents.father.kitas_expiry_date,
+      education: this.candidateProfile.parents.father.education,
+      phone_number: this.candidateProfile.parents.father.phone_number,
+      neighbourhood_number: this.candidateProfile.parents.father.neighbourhood_number,
+      hamlet_number: this.candidateProfile.parents.father.hamlet_number,
+      province_id: this.candidateProfile.parents.father.province_id,
+      regency_id: this.candidateProfile.parents.father.regency_id,
+      subdistrict_id: this.candidateProfile.parents.father.subdistrict_id,
+      village_id: this.candidateProfile.parents.father.village_id,
+      urban_village: this.candidateProfile.parents.father.urban_village,
+      sub_district: this.candidateProfile.parents.father.sub_district,
+      postal_code: this.candidateProfile.parents.father.postal_code,
+      employment_company: this.candidateProfile.parents.father.employment_company,
+      job_title: this.candidateProfile.parents.father.job_title,
+      salary_range: this.candidateProfile.parents.father.salary_range,
+      gender: 'M',
+      parent_type: 'Father',
+      nationality_name: this.candidateProfile.parents.father.nationality_name,
+      village_name: this.candidateProfile.parents.father.village_name,
+      subdistrict_name: this.candidateProfile.parents.father.subdistrict_name,
+    });
+  }
+
+  onChangeProvince(item: any): void {
+    this.fatherForm.controls['province_id'].setValue(item ? +item.province_id : null);
+  }
+
+  onChangeRegency(item: any): void {
+    this.fatherForm.controls['regency_id'].setValue(item ? +item.regency_id : null);
+  }
+
+  onChangeSubdistrict(item: any): void {
+    this.fatherForm.controls['subdistrict_id'].setValue(item ? +item.subdistrict_id : null);
+    this.fatherForm.controls['subdistrict_name'].setValue(item ? item.subdistrict_name : null);
+  }
+
+  onChangeVillage(item: any): void {
+    this.fatherForm.controls['village_id'].setValue(item ? +item.village_id : null);
+    this.fatherForm.controls['village_name'].setValue(item ? item.village_name : null);
+  }
+
+  onChangeNationality(item): void {
+    this.fatherForm.controls['nationality_id'].setValue(item ? +item.nationality_id : null);
+  }
+
+  onChangeReligion(item): void {
+    this.fatherForm.controls['religion_id'].setValue(item ? +item.religion_id : null);
+  }
+
+  checkSkipForm(checked: boolean) {
+    this.skipForm = checked;
+  }
+
+  onCheckDateChange(tag, item): void {
+    if (tag === 'date-of-birth') {
+      this.fatherForm.controls['date_of_birth'].markAsTouched();
+      this.fatherForm.controls['date_of_birth'].setValue(moment(new Date(item)));
+      this.fatherForm.controls['date_of_birth_label'].setValue(moment(new Date(item)).format('MMM DD, YYYY'));
+    } else if (tag === 'passport-expiry-date') {
+      this.fatherForm.controls['passport_expiry_date'].markAsTouched();
+      this.fatherForm.controls['passport_expiry_date'].setValue(moment(new Date(item)));
+      this.fatherForm.controls['passport_expiry_date_label'].setValue(moment(new Date(item)).format('MMM DD, YYYY'));
+    }
+  }
+
+  onClickNext(): void {
+    this.onNext.emit(this.fatherForm.value);
+  }
+
+  onClickPrev(): void {
+    this.onPrev.emit(null);
+  }
+
+  checkForm(type) {
+    if (type === 'address') {
+      return this.formSetting.slice(12, 16).some((form) => form.toggle);
+    } else if (type === 'employment') {
+      return this.formSetting.slice(17, 19).some((form) => form.toggle);
+    }
+  }
+}

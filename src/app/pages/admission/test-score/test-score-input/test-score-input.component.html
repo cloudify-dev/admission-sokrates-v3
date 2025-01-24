@@ -208,28 +208,26 @@
                     </td>
                     <ng-container *ngFor="let score of row.scores; let scoreIndex = index">
                       <td *ngFor="let criteria of criteriaColumnIndexMapping" 
-                          [attr.colspan]="criteria.index === scoreIndex ? 1 : 0">
-                        <ng-container *ngIf="criteria.criteria_id === score.criteria_id">
-                          <ng-container *ngIf="score.is_waiting_list; else scoreInput">
-                            <div class="yellow-background">
-                              <strong>{{ 'other.menu_admission.test_score.waiting_listed' | translate }}</strong>
-                            </div>
-                          </ng-container>
-                          <ng-template #scoreInput>
-                            <input
-                              (change)="onChangeScore($event.target.value, candidateIndex, scoreIndex)"
-                              [disabled]="score === null"
-                              [ngModel]="score ? score.test_score : null"
-                              fullWidth
-                              max="100"
-                              min="0"
-                              nbInput
-                              placeholder="{{ 'other.menu_admission.test_score.input_score' | translate }}"
-                              type="number"
-                              [ngClass]="{'red-background': score !== null && score.score_updated === false}"
-                            />
-                          </ng-template>
-                        </ng-container>
+                          [attr.colspan]="criteria.index === scoreIndex ? 1 : 0"
+                          [ngClass]="{
+                            'red-background': score !== null && score.score_updated === false && criteria.criteria_id === score.criteria_id,
+                            'yellow-background': score.is_waiting_list
+                          }">
+                        <div *ngIf="score.is_waiting_list">
+                          <strong>{{ 'other.menu_admission.test_score.waiting_listed' | translate }}</strong>
+                        </div>
+                        <input
+                          *ngIf="!score.is_waiting_list && criteria.criteria_id === score.criteria_id"
+                          (change)="onChangeScore($event.target.value, candidateIndex, scoreIndex)"
+                          [disabled]="score === null"
+                          [ngModel]="score ? score.test_score : null"
+                          fullWidth
+                          max="100"
+                          min="0"
+                          nbInput
+                          placeholder="{{ 'other.menu_admission.test_score.input_score' | translate }}"
+                          type="number"
+                        />
                       </td>
                     </ng-container>
                     <td *ngIf="rows[candidateIndex].scores[0].is_waiting_list" [ngClass]="{'yellow-background': row.scores[0].is_waiting_list}"></td>

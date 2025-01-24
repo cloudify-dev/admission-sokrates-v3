@@ -71,15 +71,26 @@ import { WaitingListListComponent } from './waiting_list/waiting-list/waiting-li
 import { WaitingListAddComponent } from './waiting_list/waiting-list-add/waiting-list-add.component';
 import { WaitingListComponent } from './waiting_list/waiting-list.component';
 import { DiscountApprovalComponent } from './discount/discount-approval/discount-approval.component';
-import { ReRegisterCandidateListComponent } from './re-register-candidate/re-register-candidate-list.component';
-import { ReRegisterCandidateListListComponent } from './re-register-candidate/re-register-candidate-list/re-register-candidate-list-list.component';
-import { ReRegisterCandidateListAddComponent } from './re-register-candidate/re-register-candidate-list-add/re-register-candidate-list-add.component';
 import { CustomRegistrationFormComponent } from './custom-registration-form/custom-registration-form.component';
 import { CustomRegistrationFormListComponent } from './custom-registration-form/custom-registration-form-list/custom-registration-form-list.component';
 import { CustomRegistrationFormAddComponent } from './custom-registration-form/custom-registration-form-add/custom-registration-form-add.component';
 import {CustomRegistrationFormEditComponent} from './custom-registration-form/custom-registration-form-edit/custom-registration-form-edit.component';
 import { FinalPaymentReportComponent } from './final-payment-report/final-payment-report.component';
 import { FinalPaymentListComponent } from './final-payment-report/final-payment-report-list/final-payment-report-list.component';
+import { ReRegisterCandidateListComponent } from './re-register-candidate/re-register-candidate-list.component';
+import { ReRegisterCandidateListListComponent } from './re-register-candidate/re-register-candidate-list/re-register-candidate-list-list.component';
+import { ReRegisterCandidateListAddComponent } from './re-register-candidate/re-register-candidate-list-add/re-register-candidate-list-add.component';
+import { MappingDiscountV2Component } from './discount/mapping-discount-v2/mapping-discount-v2.component';
+import { DiscountApprovalV2Component } from './discount/discount-approval-v2/discount-approval-v2.component';
+import { CandidateV2ListComponent } from './candidate-v2/candidate-v2-list/candidate-v2-list.component';
+import { CandidateV2Component } from './candidate-v2/candidate-v2.component';
+import { CandidateV2AddInternalComponent } from './candidate-v2/candidate-v2-add/candidate-v2-add-internal/candidate-v2-add-internal.component';
+import { InformationV2ProfileAchievementEditComponent } from './register-ppdb-parent-v2/information-v2-profile/information-v2-profile-achievement/information-v2-profile-achievement-edit/information-profile-achievement-edit.component';
+import { InformationV2ProfileParentEditComponent } from './register-ppdb-parent-v2/information-v2-profile/information-v2-profile-parent/information-v2-profile-parent-edit/information-profile-parent-edit.component';
+import { InformationV2ProfileSiblingsEditComponent } from './register-ppdb-parent-v2/information-v2-profile/information-v2-profile-siblings/information-v2-profile-siblings-edit/information-profile-siblings-edit.component';
+import { InformationV2ProfileStudentEditComponent } from './register-ppdb-parent-v2/information-v2-profile/information-v2-profile-student/information-v2-profile-student-edit/information-profile-student-edit.component';
+import { AdmissionFeeTransactionV2Component } from './admission-fee-transaction-v2/admission-fee-transaction-v2.component';
+import { AdmissionFeeTransactionV2ListComponent } from './admission-fee-transaction-v2/admission-fee-transaction-v2-list/admission-fee-transaction-v2-list.component';
 
 // ICON LIHAT EVA ICONS
 const routes: Routes = [
@@ -92,6 +103,13 @@ const routes: Routes = [
     path: 'registration/ppdb/parent',
     loadChildren: () => import('./register-ppdb-parent/register-ppdb-parent.module')
       .then(m => m.RegisterPpdbParentModule),
+    // loadChildren: () => import('./candidate/candidate-detail/candidate-detail.module')
+    //   .then(m => m.CandidateDetailModule),
+  },
+  {
+    path: 'registration/ppdb/parent-v2',
+    loadChildren: () => import('./register-ppdb-parent-v2/register-ppdb-parent-v2.module')
+      .then(m => m.RegisterPpdbParentV2Module),
     // loadChildren: () => import('./candidate/candidate-detail/candidate-detail.module')
     //   .then(m => m.CandidateDetailModule),
   },
@@ -220,11 +238,31 @@ const routes: Routes = [
         },
       },
       {
+        path: 'mapping-v2',
+        component: MappingDiscountV2Component,
+        data: {
+          breadcrumb: {
+            label: 'menu.discount.mapping_discount_v2',
+            info: 'settings-outline',
+          },
+        },
+      },
+      {
         path: 'approval',
         component: DiscountApprovalComponent,
         data: {
           breadcrumb: {
             label: 'menu.discount.discount_approval',
+            info: 'checkmark-square-outline',
+          },
+        },
+      },
+      {
+        path: 'approval-v2',
+        component: DiscountApprovalV2Component,
+        data: {
+          breadcrumb: {
+            label: 'menu.discount.discount_approval_v2',
             info: 'checkmark-square-outline',
           },
         },
@@ -306,6 +344,85 @@ const routes: Routes = [
     data: {
       breadcrumb: {
         label: 'menu.admission.candidate',
+        info: 'people-outline',
+      },
+    },
+  },
+  {
+    path: 'candidate-v2',
+    component: CandidateV2Component,
+    children: [
+      {
+        path: '',
+        component: CandidateV2ListComponent,
+        data: {
+          breadcrumb: {
+            label: 'menu.admission.candidate_v2',
+            info: 'people-outline',
+          },
+        },
+      },
+      {
+        path: 'information-v2/:candidate_id/student/edit',
+        component: InformationV2ProfileStudentEditComponent,
+        data: {
+          breadcrumb: {
+            label: 'other.menu_admission.information.edit_student_profile',
+            info: 'edit-outline',
+          },
+        },
+      },
+      {
+        path: 'information-v2/:candidate_id/parent/edit',
+        component: InformationV2ProfileParentEditComponent,
+        data: {
+          breadcrumb: {
+            label: 'other.menu_admission.information.edit_parent_profile',
+            info: 'edit-outline',
+          },
+        },
+      },
+      {
+        path: 'information-v2/:candidate_id/sibling/edit',
+        component: InformationV2ProfileSiblingsEditComponent,
+        data: {
+          breadcrumb: {
+            label: 'other.menu_admission.information.edit_sibling_profile',
+            info: 'edit-outline',
+          },
+        },
+      },
+      {
+        path: 'information-v2/:candidate_id/achievement/edit',
+        component: InformationV2ProfileAchievementEditComponent,
+        data: {
+          breadcrumb: {
+            label: 'other.menu_admission.information.edit_sibling_profile',
+            info: 'edit-outline',
+          },
+        },
+      },
+      {
+        path: 'information-v2/:candidate_id',
+        loadChildren: () => import('./information-v2/information-v2.module')
+          .then(m => m.InformationV2Module),
+        // loadChildren: () => import('./candidate/candidate-detail/candidate-detail.module')
+        //   .then(m => m.CandidateV2DetailModule),
+      },
+      {
+        path: 'add-internal',
+        component: CandidateV2AddInternalComponent,
+        data: {
+          breadcrumb: {
+            label: 'other.menu_admission.candidate.add.internal.add_internal',
+            info: 'plus-square-outline',
+          },
+        },
+      },
+    ],
+    data: {
+      breadcrumb: {
+        label: 'menu.admission.candidate_v2',
         info: 'people-outline',
       },
     },
@@ -565,6 +682,28 @@ const routes: Routes = [
     ],
   },
   {
+    path: 'admission-fee-transaction-v2',
+    component: AdmissionFeeTransactionV2Component,
+    data: {
+      breadcrumb: {
+        label: 'menu.admission.admission_fee_transaction_v2',
+        info: 'percent-outline',
+      },
+    },
+    children: [
+      {
+        path: '',
+        component: AdmissionFeeTransactionV2ListComponent,
+        data: {
+          breadcrumb: {
+            label: 'menu.admission.admission_fee_transaction_v2',
+            info: 'percent-outline',
+          },
+        },
+      },
+    ],
+  },
+  {
     path: 'candidate-report',
     component: CandidateReportComponent,
     data: {
@@ -652,6 +791,16 @@ const routes: Routes = [
     path: 'information',
     loadChildren: () => import('./information/information.module')
       .then(m => m.InformationModule),
+    data: {
+      breadcrumb: {
+        skip: true,
+      },
+    },
+  },
+  {
+    path: 'information-v2',
+    loadChildren: () => import('./information-v2/information-v2.module')
+      .then(m => m.InformationV2Module),
     data: {
       breadcrumb: {
         skip: true,

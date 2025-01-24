@@ -203,6 +203,26 @@ import { FinalPaymentListComponent } from './final-payment-report/final-payment-
 import { FinalPaymentReportComponent } from './final-payment-report/final-payment-report.component';
 import { AdmissionFinalPaymentExportExcelModule } from '../../@core/components/admission-final-payment-export-excel/admission-final-payment-export-excel.module';
 import { AdmissionFeeTransactionExportExcelModule } from '../../@core/components/admission-fee-transaction-export-excel/admission-fee-transaction-export-excel.module';
+import { MappingDiscountV2Component } from './discount/mapping-discount-v2/mapping-discount-v2.component';
+import { DiscountApprovalV2Component } from './discount/discount-approval-v2/discount-approval-v2.component';
+import { CandidateV2AddExternalRegisterPpdbComponent } from './candidate-v2/candidate-v2-add/candidate-v2-add-external-register-ppdb/candidate-v2-add-external-register-ppdb.component';
+import { CandidateV2AddExternalComponent } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external.component';
+import { CandidateV2AddInternalComponent } from './candidate-v2/candidate-v2-add/candidate-v2-add-internal/candidate-v2-add-internal.component';
+import { CandidateV2ListComponent } from './candidate-v2/candidate-v2-list/candidate-v2-list.component';
+import { CandidateV2Component } from './candidate-v2/candidate-v2.component';
+import { AllCandidateV2Component } from './candidate-v2/candidate-v2-list/all-candidate-v2/all-candidate-v2.component';
+import { CanceledV2Component } from './candidate-v2/candidate-v2-list/canceled-v2/canceled-v2.component';
+import { CompletedV2Component } from './candidate-v2/candidate-v2-list/completed-v2/completed-v2.component';
+import { FinalPaymentV2Component } from './candidate-v2/candidate-v2-list/final-payment-v2/final-payment-v2.component';
+import { RegistrationPaymentV2Component } from './candidate-v2/candidate-v2-list/registration-payment-v2/registration-payment-v2.component';
+import { RegistrationV2Component } from './candidate-v2/candidate-v2-list/registration-v2/registration-v2.component';
+import { StoreV2Component } from './candidate-v2/candidate-v2-list/store-v2/store-v2.component';
+import { TestResultV2Component } from './candidate-v2/candidate-v2-list/test-result-v2/test-result-v2.component';
+import { TestScheduleV2Component } from './candidate-v2/candidate-v2-list/test-schedule-v2/test-schedule-v2.component';
+import { AdmissionCandidatePaymentDetailV2Module } from '../../@core/components/admission-candidate-payment-detail-v2/admission-candidate-payment-detail-v2.module';
+import { AdmissionFeeTransactionV2ListComponent } from './admission-fee-transaction-v2/admission-fee-transaction-v2-list/admission-fee-transaction-v2-list.component';
+import { AdmissionFeeTransactionV2Component } from './admission-fee-transaction-v2/admission-fee-transaction-v2.component';
+
 
 LOAD_WASM().subscribe();
 
@@ -210,26 +230,36 @@ LOAD_WASM().subscribe();
   declarations: [
     AdmissionComponent,
     AdmissionFeeTransactionComponent,
+    AdmissionFeeTransactionV2Component,
     AdmissionFeeTransactionListComponent,
+    AdmissionFeeTransactionV2ListComponent,
     AdmissionReportComponent,
     AdmissionReportListComponent,
     AgreementComponent,
     AgreementListComponent,
     AllCandidateComponent,
+    AllCandidateV2Component,
     AllCandidateWaitingListComponent,
     BatchAddComponent,
     BatchComponent,
     BatchEditComponent,
     BatchListComponent,
     CanceledComponent,
+    CanceledV2Component,
     CandidateAddExternalComponent,
+    CandidateV2AddExternalComponent,
     CandidateAddExternalRegisterPpdbComponent,
+    CandidateV2AddExternalRegisterPpdbComponent,
     CandidateAddInternalComponent,
+    CandidateV2AddInternalComponent,
     CandidateComponent,
+    CandidateV2Component,
     CandidateListComponent,
+    CandidateV2ListComponent,
     CandidateReportComponent,
     CandidateReportListComponent,
     CompletedComponent,
+    CompletedV2Component,
     CustomFatherParentFormComponent,
     CustomGuardianParentFormComponent,
     CustomMotherParentFormComponent,
@@ -244,20 +274,25 @@ LOAD_WASM().subscribe();
     FatherParentFormComponent,
     FatherParentRegisterPpdbFormComponent,
     FinalPaymentComponent,
+    FinalPaymentV2Component,
     GuardianParentFormComponent,
     GuardianParentRegisterPpdbFormComponent,
     InternalParentComponent,
     MappingDiscountComponent,
+    MappingDiscountV2Component,
     MasterDiscountListComponent,
     MotherParentFormComponent,
     MotherParentRegisterPpdbFormComponent,
     ParentProfileFormComponent,
     ParentProfileRegisterPpdbFormComponent,
     RegistrationComponent,
+    RegistrationV2Component,
     RegistrationPaymentComponent,
+    RegistrationPaymentV2Component,
     SiblingProfileFormComponent,
     SiblingProfileRegisterPpdbFormComponent,
     StoreComponent,
+    StoreV2Component,
     StudentProfileFormComponent,
     StudentProfileRegisterPpdbFormComponent,
     TestAttendanceComponent,
@@ -269,7 +304,9 @@ LOAD_WASM().subscribe();
     TestCriteriaEditComponent,
     TestCriteriaListComponent,
     TestResultComponent,
+    TestResultV2Component,
     TestScheduleComponent,
+    TestScheduleV2Component,
     TestScheduleMenuAddComponent,
     TestScheduleMenuComponent,
     TestScheduleMenuEditComponent,
@@ -281,6 +318,7 @@ LOAD_WASM().subscribe();
     WaitingListComponent,
     WaitingListListComponent,
     DiscountApprovalComponent,
+    DiscountApprovalV2Component,
     ReRegisterCandidateListComponent,
     ReRegisterCandidateListAddComponent,
     AllReRegisterCandidateListComponent,
@@ -351,6 +389,7 @@ LOAD_WASM().subscribe();
     QrCodeModule,
     NgxScannerQrcodeModule,
     AdmissionCandidatePaymentDetailModule,
+    AdmissionCandidatePaymentDetailV2Module,
     AdmissionCandidateAllowGenerateNisModule,
     SelectSchoolLevelRelationAuthlessModule,
     SelectBatchAuthlessModule,
