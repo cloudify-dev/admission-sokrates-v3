@@ -1,104 +1,108 @@
 <nb-card>
-    <nb-card-body [formGroup]="paramForm">
-  
-      <div class="col-md-12 mt-3">
-        <div class="row">
-          <div class="col-md-3 mb-3 pl-0">
-            <skr-select-academic-year
-              (academicYearChanged)="onChangeAcademicYear($event)">
-            </skr-select-academic-year>
-          </div>
-  
-          <div class="col-md-3 mb-3 pl-0">
-            <skr-select-school-level-and-location-filtered
-              [isDisabled]="!paramForm.get('academic_year').value"
-              [academicYear]="paramForm.get('academic_year').value"
-              [usingLocalStorage]="false"
-              (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)">
-            </skr-select-school-level-and-location-filtered>
-          </div>
-  
-          <div class="col-md-3 mb-3 pl-0">
-            <skr-select-batch
-              (batchChanged)="onChangeBatch($event)"
-              [academicYear]="paramForm.controls['academic_year'].value"
-              [isDisabled]="!paramForm.controls['school_location_id'].value"
-              [schoolLevelId]="paramForm.controls['school_level_id'].value"
-              [placeholder]="'other.menu_admission.test_schedule.add.all_waiting_batch_source' | translate"
-              [isUsedForRead]="true"
-              [schoolLocationId]="paramForm.controls['school_location_id'].value">
-            </skr-select-batch>
-          </div>
+  <nb-card-body [formGroup]="paramForm">
+    <div class="col-md-12 mt-3">
+      <div class="row">
+        <div class="col-md-3 mb-3 pl-0">
+          <skr-select-academic-year (academicYearChanged)="onChangeAcademicYear($event)"> </skr-select-academic-year>
+        </div>
 
-          <div class="col-md-3 mb-3 pl-0">
-            <skr-select-batch
-              (batchChanged)="onChangeBatchTarget($event)"
-              [academicYear]="paramForm.controls['academic_year'].value"
-              [isDisabled]="!paramForm.controls['school_location_id'].value && !paramForm.controls['batch_id'].value"
-              [schoolLevelId]="paramForm.controls['school_level_id'].value"
-              [placeholder]="'other.menu_admission.test_schedule.add.all_waiting_batch_target' | translate"
-              [isUsedForRead]="true"
-              [schoolLocationId]="paramForm.controls['school_location_id'].value">
-            </skr-select-batch>
-          </div>
+        <div class="col-md-3 mb-3 pl-0">
+          <skr-select-school-level-and-location-filtered
+            [isDisabled]="!paramForm.get('academic_year').value"
+            [academicYear]="paramForm.get('academic_year').value"
+            [usingLocalStorage]="false"
+            (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+          >
+          </skr-select-school-level-and-location-filtered>
+        </div>
+
+        <div class="col-md-3 mb-3 pl-0">
+          <skr-select-batch
+            (batchChanged)="onChangeBatch($event)"
+            [academicYear]="paramForm.controls['academic_year'].value"
+            [isDisabled]="!paramForm.controls['school_location_id'].value"
+            [schoolLevelId]="paramForm.controls['school_level_id'].value"
+            [placeholder]="'other.menu_admission.test_schedule.add.all_waiting_batch_source' | translate"
+            [isUsedForRead]="true"
+            [schoolLocationId]="paramForm.controls['school_location_id'].value"
+          >
+          </skr-select-batch>
+        </div>
+
+        <div class="col-md-3 mb-3 pl-0">
+          <skr-select-batch
+            (batchChanged)="onChangeBatchTarget($event)"
+            [academicYear]="paramForm.controls['academic_year'].value"
+            [isDisabled]="!paramForm.controls['school_location_id'].value && !paramForm.controls['batch_id'].value"
+            [schoolLevelId]="paramForm.controls['school_level_id'].value"
+            [placeholder]="'other.menu_admission.test_schedule.add.all_waiting_batch_target' | translate"
+            [isUsedForRead]="true"
+            [schoolLocationId]="paramForm.controls['school_location_id'].value"
+          >
+          </skr-select-batch>
         </div>
       </div>
-  
-      <div *ngIf="!paramForm.controls['academic_year'].value" class="row">
-        <div class="col-md-12">
-          <nb-alert [textContent]="'other.menu_admission.admission_report.academic_year_validation' | translate" status="warning">
-          </nb-alert>
-        </div>
+    </div>
+
+    <div *ngIf="!paramForm.controls['academic_year'].value" class="row">
+      <div class="col-md-12">
+        <nb-alert
+          [textContent]="'other.menu_admission.admission_report.academic_year_validation' | translate"
+          status="warning"
+        >
+        </nb-alert>
       </div>
-  
-      <ng-container *ngIf="paramForm.controls['academic_year'].value">
-  
-        <skr-status-loading [show]="loading.batch_step" class="mt-3"></skr-status-loading>
-  
-        <ng-container *ngIf="!loading.batch_step">
-          <div class="row">
-            <div *ngIf="!init" class="col-md-12">
-              <nb-tabset (changeTab)="onChangeTab($event)">
-                <nb-tab *ngIf="activeTab['1']"
-                        [tabTitle]="('other.menu_admission.candidate.list.all_candidate.all_candidate' | translate)"
-                        [responsive]="true"
-                        tabId="all">
-                  <skr-all-re-register-candidate-list
-                    [academic_year]="paramForm.get('academic_year').value"
-                    [activeTab]="activeTabId"
-                    [batchName]="paramForm.get('batch_name').value"
-                    [batch_id]="paramForm.get('batch_id').value"
-                    [schoolLevelName]="paramForm.get('school_level_name').value"
-                    [schoolLocationName]="paramForm.get('school_location_name').value"
-                    [school_level_id]="paramForm.get('school_level_id').value"
-                    [school_location_id]="paramForm.get('school_location_id').value">
-                  </skr-all-re-register-candidate-list>
-                </nb-tab>
-  
-                <nb-tab *ngIf="activeTab['2']"
-                        [tabIcon]="'close-square-outline'"
-                        [tabTitle]="('other.menu_admission.candidate.list.canceled.canceled' | translate)"
-                        [responsive]="true"
-                        tabId="canceled">
-                  <skr-canceled
-                    [academic_year]="paramForm.get('academic_year').value"
-                    [activeTab]="activeTabId"
-                    [batchName]="paramForm.get('batch_name').value"
-                    [batch_id]="paramForm.get('batch_id').value"
-                    [schoolLevelName]="paramForm.get('school_level_name').value"
-                    [schoolLocationName]="paramForm.get('school_location_name').value"
-                    [school_level_id]="paramForm.get('school_level_id').value"
-                    [school_location_id]="paramForm.get('school_location_id').value">
-                  </skr-canceled>
-                </nb-tab>
-              </nb-tabset>
-            </div>
-  
+    </div>
+
+    <ng-container *ngIf="paramForm.controls['academic_year'].value">
+      <skr-status-loading [show]="loading.batch_step" class="mt-3"></skr-status-loading>
+
+      <ng-container *ngIf="!loading.batch_step">
+        <div class="row">
+          <div *ngIf="!init" class="col-md-12">
+            <nb-tabset (changeTab)="onChangeTab($event)">
+              <nb-tab
+                *ngIf="activeTab['1']"
+                [tabTitle]="'other.menu_admission.candidate.list.all_candidate.all_candidate' | translate"
+                [responsive]="true"
+                tabId="all"
+              >
+                <skr-all-re-register-candidate-list
+                  [academic_year]="paramForm.get('academic_year').value"
+                  [activeTab]="activeTabId"
+                  [batchName]="paramForm.get('batch_name').value"
+                  [batch_id]="paramForm.get('batch_id').value"
+                  [schoolLevelName]="paramForm.get('school_level_name').value"
+                  [schoolLocationName]="paramForm.get('school_location_name').value"
+                  [school_level_id]="paramForm.get('school_level_id').value"
+                  [school_location_id]="paramForm.get('school_location_id').value"
+                >
+                </skr-all-re-register-candidate-list>
+              </nb-tab>
+
+              <nb-tab
+                *ngIf="activeTab['2']"
+                [tabIcon]="'close-square-outline'"
+                [tabTitle]="'other.menu_admission.candidate.list.canceled.canceled' | translate"
+                [responsive]="true"
+                tabId="canceled"
+              >
+                <skr-canceled
+                  [academic_year]="paramForm.get('academic_year').value"
+                  [activeTab]="activeTabId"
+                  [batchName]="paramForm.get('batch_name').value"
+                  [batch_id]="paramForm.get('batch_id').value"
+                  [schoolLevelName]="paramForm.get('school_level_name').value"
+                  [schoolLocationName]="paramForm.get('school_location_name').value"
+                  [school_level_id]="paramForm.get('school_level_id').value"
+                  [school_location_id]="paramForm.get('school_location_id').value"
+                >
+                </skr-canceled>
+              </nb-tab>
+            </nb-tabset>
           </div>
-        </ng-container>
-  
+        </div>
       </ng-container>
-  
-    </nb-card-body>
-  </nb-card>
-  
+    </ng-container>
+  </nb-card-body>
+</nb-card>
