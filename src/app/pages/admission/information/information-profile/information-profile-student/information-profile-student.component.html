@@ -21,21 +21,25 @@
     </div>
   </ng-container>
 
-  <ng-container *ngIf="candidate.disable_edit_button && (status.current_status === 'payment_registration_waiting' || status.current_status === 'payment_registration_confirmation_waiting')">
+  <ng-container
+    *ngIf="
+      candidate.disable_edit_button &&
+      (status.current_status === 'payment_registration_waiting' ||
+        status.current_status === 'payment_registration_confirmation_waiting')
+    "
+  >
     <div class="col-md-6">
       <div class="float-right">
-        <small class="text-danger">
-          Please complete your registration payment!
-        </small>
+        <small class="text-danger"> Please complete your registration payment! </small>
       </div>
     </div>
   </ng-container>
 
-  <ng-container *ngIf="candidate.disable_edit_button && status.current_status === 'nis_waiting'">
+  <ng-container *ngIf="candidate.disable_edit_button && status.current_status === 'completed'">
     <div class="col-md-6">
       <div class="float-right">
         <small>
-          Please wait until your NIS is generated!
+          <div>You have completed the registration!</div>
         </small>
       </div>
     </div>

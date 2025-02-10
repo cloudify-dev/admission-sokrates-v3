@@ -95,6 +95,7 @@ export class AttendanceStudentPjjComponent implements OnInit {
       confirmButtonColor: '#3085d6',
       cancelButtonColor: '#d33',
       confirmButtonText: 'Submit',
+      reverseButtons: true
     }).then((result) => {
       if (result.isConfirmed) {
         this.params.student_attendance_id = this.todayInfo.student_attendance_id;
@@ -119,6 +120,7 @@ export class AttendanceStudentPjjComponent implements OnInit {
       confirmButtonColor: '#3085d6',
       cancelButtonColor: '#d33',
       confirmButtonText: 'Submit',
+      reverseButtons: true
     }).then((result) => {
       if (result.isConfirmed) {
         this.params.student_attendance_id = this.todayInfo.student_attendance_id;
