@@ -41,101 +41,8 @@
       "test_score": "Hasil Tes",
       "waiting_list": "Kandidat Ditunda",
       "comment": "Berikan Komentar",
-      "re_register_candidate": "Kandidat Pendaftaran Ulang",
-      "add_re_register_candidate": "Tambah Kandidat Pendaftaran Ulang"
-    },
-    "school_info": {
-      "school_info": "Informasi Sekolah",
-      "announcement": "Pengumuman",
-      "important_information": "Informatsi Penting",
-      "policies": "Kebijakan",
-      "letters": "Surat"
-    },
-    "school_gallery": {
-      "total_photo": "Foto",
-      "gallery": "Galeri",
-      "school_gallery": "Galeri Sekolah",
-      "select_menu": "Pilih Menu",
-      "photos": "Foto",
-      "newsletters": "Buletin",
-      "add_photo": "Unggah Foto",
-      "view_expired_album": "Lihat Album Kadaluwarsa",
-      "view_unpublished_album": "Lihat Album Yang Belum Diterbitkan",
-      "album": "Album",
-      "album_detail": "Detil Album",
-      "published_on_dashboard": "Diterbitkan di Dashboard",
-      "published_on_photo_gallery": "Diterbitkan di Galeri Foto",
-      "action": "Aksi",
-      "newsletter": "Buletin",
-      "view_expired_newsletter": "Lihat Buletin Kedaluwarsa",
-      "view_unpublished_newsletter": "Lihat Buletin Yang Tidak Diterbitkan",
-      "publish_date": "Tanggal Terbit",
-      "cancel": "Batal",
-      "delete_successful": "Penghapusan Berhasil",
-      "edit_newsletter": "Ubah Buletin",
-      "edit_album": "Ubah Album",
-      "remove_newsletter": "Hapus Buletin",
-      "close": "Tutup",
-      "status": "Status",
-      "published": "Sedang Terbit",
-      "expired": "Kadaluwarsa",
-      "unpublished": "Belum Diterbitkan",
-      "add_album": {
-        "add_album": "Tambah Album",
-        "school_level": "Jenjang Pendidikan",
-        "year_level": "Tingkatan Sekolah",
-        "album_name": "Nama Album",
-        "album_description": "Deskripsi Album",
-        "select_school_level": "Pilih Jenjang Pendidikan",
-        "select_year_level": "Pilih Tingkatan Sekolah",
-        "input_album_name": "Input Nama Album",
-        "input_album_description": "Input Deskripsi Album",
-        "school_level_required": "Jenjang Pendidikan Dibutuhkan",
-        "year_level_required": "Tingkatan Sekolah Dibutuhkan",
-        "album_name_required": "Nama Album Dibutuhkan",
-        "album_description_required": "Deskripsi Album Dibutuhkan",
-        "dashboard_status": "Status Dashboard",
-        "starting_date_dashboard": "Tanggal Awal Penerbitan (Dashboard)",
-        "ending_date_dashboard": "Tanggal Akhir Penerbitan (Dashboard)",
-        "input_starting_date_dashboard": "Pilih Tanggal Mulai",
-        "input_ending_date_dashboard": "Pilih Tanggal Akhir",
-        "gallery_status": "Status Galeri",
-        "starting_date_gallery": "Tanggal Awal Penerbitan (Galeri)",
-        "ending_date_gallery": "Tanggal Akhir Penerbitan (Galeri)",
-        "input_starting_date_gallery": "Pilih Tanggal Mulai",
-        "input_ending_date_gallery": "Pilih Tanggal Akhir",
-        "cancel": "Batal",
-        "save": "Simpan"
-      },
-      "add_newsletter": {
-        "add_newsletter": "Tambah Buletin",
-        "school_level": "Jenjang Pendidikan",
-        "year_level": "Tingkatan Sekolah",
-        "newsletter_title": "Judul Buletin",
-        "publish_date": "Tanggal Penerbitan",
-        "end_date": "Tanggal Akhir Penerbitan",
-        "select_school_level": "Pilih Jenjang Pendidikan",
-        "select_year_level": "Pilih Tingkatan Sekolah",
-        "input_newsletter_title": "Input Judul Buletin",
-        "input_publish_date": "Input Tanggal Penerbitan",
-        "input_end_date": "Input Input Tanggal Akhir Penerbitan",
-        "cancel": "Batal",
-        "save": "Simpan"
-      }
-    },
-    "approver_setups": "Persetujuan",
-    "period_setup": "Periode",
-    "setting_report_card": "Rapor",
-    "setting": {
-      "setting": "Pengaturan",
-      "approver_setups": "Persetujuan",
-      "payment_category": "Kategori Pembayaran",
-      "period_setup": "Periode",
-      "payment-gateway": "Payment Gateway",
-      "setting_report_card": "Rapor",
-      "user": "Pengguna",
-      "role": "Wewenang",
-      "account": "Akun"
+      "re_register_candidate": "Pendaftaran Ulang Candidate",
+      "add_re_register_candidate": "Tambah Pendaftaran Ulang Candidate"
     },
     "user": {
       "user": "Pengguna",
@@ -382,7 +289,8 @@
           "total_fee": "Total Biaya",
           "accumulation": "Akumulasi",
           "update_confirmation": "Apakah Anda yakin untuk menyunting gelombang ini?",
-          "edit_batch": "Sunting Gelombang"
+          "edit_batch": "Sunting Gelombang",
+          "submit_update_profile_confirmation": "Apakah Anda yakin mau memperbarui data profil ini?"
         }
       },
       "candidate": {
@@ -623,7 +531,7 @@
           }
         },
         "edit": {
-          "submit_update_profile_confirmation": "Apakah Anda yakin mau memperbaru data profil ini?"
+          "submit_update_profile_confirmation": "Apakah Anda yakin mau memperbarui data profil ini?"
         }
       },
       "waiting_list": {

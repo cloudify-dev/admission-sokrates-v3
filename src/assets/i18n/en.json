@@ -17,11 +17,6 @@
       "re_register_candidate": "Re-Register Candidate",
       "transfer_candidate": "Transfer Candidate"
     },
-    "transfer_candidate": {
-      "waiting_list": "Waiting List",
-      "re_register_candidate": "Re-Register Candidate",
-      "transfer_candidate": "Transfer Candidate"
-    },
     "admission": {
       "admission": "Admission",
       "admission_fee_transaction": "Admission Fee Transaction",
@@ -50,103 +45,6 @@
       "final_payment_report": "Final Payment Report",
       "re_register_candidate": "Re-Register Candidate",
       "add_re_register_candidate": "Add Re-Register Candidate"
-    },
-    "school_info": {
-      "school_info": "School Info",
-      "announcement": "Announcement",
-      "important_information": "Important Information",
-      "policies": "Policies",
-      "letters": "Letters"
-    },
-    "school_gallery": {
-      "total_photo": "Photo(s)",
-      "gallery": "Gallery",
-      "school_gallery": "School Gallery",
-      "select_menu": "Please Select Menu",
-      "photos": "Photos",
-      "newsletters": "Newsletters",
-      "add_photo": "Upload Photo",
-      "view_expired_album": "View Expired Album",
-      "view_unpublished_album": "View Unpublish Album",
-      "album": "Album",
-      "album_detail": "Detail Album",
-      "published_on_dashboard": "Published on Dashboard",
-      "published_on_photo_gallery": "Published on Photo Gallery",
-      "action": "Action",
-      "publish_date": "Publish Date",
-      "newsletter": "Newsletter",
-      "view_expired_newsletter": "View Expired Newsletter",
-      "view_unpublished_newsletter": "View Unpublished Newsletter",
-      "cancel": "Cancel",
-      "expired_album": "Expired Album",
-      "unpublish_album": "Unpublish Album",
-      "expired_newsletter": "Expired Newsletter",
-      "unpublish_newsletter": "Unpublish Newsletter",
-      "delete_successful": "Delete Successful",
-      "edit_newsletter": "Edit Newsletter",
-      "edit_album": "Edit Album",
-      "remove_newsletter": "Remove Newsletter",
-      "close": "Close",
-      "status": "Status",
-      "published": "On Publish",
-      "expired": "Expired",
-      "unpublished": "Unpublished",
-      "add_album": {
-        "add_album": "Add Album",
-        "school_level": "School Level",
-        "year_level": "Year Level",
-        "album_name": "Album Name",
-        "album_description": "Album Description",
-        "select_school_level": "Please Select School Level",
-        "select_year_level": "Please Select Year Level",
-        "input_album_name": "Input Album Name",
-        "input_album_description": "Input Album Description",
-        "school_level_required": "School Level Required",
-        "year_level_required": "Year Level Required",
-        "album_name_required": "Album Name Required",
-        "album_description_required": "Album Description Required",
-        "dashboard_status": "Dashboard Status",
-        "starting_date_dashboard": "Publish Start Date (Dashboard)",
-        "ending_date_dashboard": "Publish Ending Date (Dashboard)",
-        "input_starting_date_dashboard": "Input Publish Start Date (Dashboard)",
-        "input_ending_date_dashboard": "Input Publish Ending Date (Dashboard)",
-        "gallery_status": "Gallery Status",
-        "starting_date_gallery": "Publish Start Date (Gallery)",
-        "ending_date_gallery": "Publish Ending Date (Gallery)",
-        "input_starting_date_gallery": "Input Publish Start Date (Gallery)",
-        "input_ending_date_gallery": "Input Publish Ending Date (Gallery)",
-        "cancel": "Cancel",
-        "save": "Save"
-      },
-      "add_newsletter": {
-        "add_newsletter": "Upload Newsletter",
-        "school_level": "School Level",
-        "year_level": "Year Level",
-        "newsletter_title": "Newsletter Title",
-        "publish_date": "Publish Date",
-        "end_date": "End Date",
-        "select_school_level": "Select School Level",
-        "select_year_level": "Select Year Level",
-        "input_newsletter_title": "Input Newsletter Title",
-        "input_publish_date": "Input Publish Start Date",
-        "input_end_date": "Input Publish End Date",
-        "cancel": "Cancel",
-        "save": "Save"
-      }
-    },
-    "approver_setups": "Approver Setups",
-    "period_setup": "Period Setup",
-    "setting_report_card": "Report Card",
-    "setting": {
-      "setting": "Setting",
-      "approver_setups": "Approver Setups",
-      "payment_category": "Payment Category",
-      "period_setup": "Period Setup",
-      "payment-gateway": "Payment Gateway",
-      "setting_report_card": "Report Card",
-      "user": "User",
-      "role": "Role",
-      "account": "Account"
     },
     "user": {
       "user": "User",
@@ -230,9 +128,6 @@
   },
   "other": {
     "menu_admission" : {
-      "re_register_candidate": {
-        "add_re_register_candidate" :"Add Re-Register Candidate"
-      },
       "re_register_candidate": {
         "add_re_register_candidate" :"Add Re-Register Candidate"
       },
@@ -397,7 +292,8 @@
           "total_fee": "Total Fee",
           "accumulation": "Accumulation",
           "update_confirmation": "Are you sure to update this batch?",
-          "edit_batch": "Edit Batch"
+          "edit_batch": "Edit Batch",
+          "submit_update_profile_confirmation": "Are you sure you want to update this profile?"
         }
       },
       "candidate": {
@@ -808,15 +704,6 @@
         "result": "Result",
         "no_candidate_found": "No Candidate Found",
         "red_message_tooltip": "This color means data not saved yet",
-        "waiting_listed": "Waiting Listed",
-        "waiting_list_confirmation_title": "Add to Waiting List",
-        "waiting_list_confirmation_text": "Are you sure want to add this candidate to waiting list?",
-        "waiting_list_confirmation_button": "Yes",
-        "waiting_list_confirmation_cancel": "Cancel",
-        "waiting_list_confirmation_success": "Success",
-        "waiting_list_confirmation_success_text": "Candidate added to waiting list",
-        "waiting_list_confirmation_error_title": "Error",
-        "waiting_list_confirmation_error_text": "Candidate not added to waiting list",
         "comment": "Leave a comment",
         "waiting_listed": "Waiting Listed",
         "waiting_list_confirmation_title": "Add to Waiting List",
