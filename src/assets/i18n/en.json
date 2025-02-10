@@ -278,7 +278,8 @@
           "total_fee": "Total Fee",
           "accumulation": "Accumulation",
           "update_confirmation": "Are you sure to update this batch?",
-          "edit_batch": "Edit Batch"
+          "edit_batch": "Edit Batch",
+          "submit_update_profile_confirmation": "Are you sure you want to update this profile?"
         }
       },
       "candidate": {

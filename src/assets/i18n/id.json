@@ -281,7 +281,8 @@
           "total_fee": "Total Biaya",
           "accumulation": "Akumulasi",
           "update_confirmation": "Apakah Anda yakin untuk menyunting gelombang ini?",
-          "edit_batch": "Sunting Gelombang"
+          "edit_batch": "Sunting Gelombang",
+          "submit_update_profile_confirmation": "Apakah Anda yakin mau memperbarui data profil ini?"
         }
       },
       "candidate": {
@@ -522,7 +523,7 @@
           }
         },
         "edit": {
-          "submit_update_profile_confirmation": "Apakah Anda yakin mau memperbaru data profil ini?"
+          "submit_update_profile_confirmation": "Apakah Anda yakin mau memperbarui data profil ini?"
         }
       },
       "waiting_list": {
