@@ -75,6 +75,10 @@ import { CustomRegistrationFormComponent } from './custom-registration-form/cust
 import { CustomRegistrationFormListComponent } from './custom-registration-form/custom-registration-form-list/custom-registration-form-list.component';
 import { CustomRegistrationFormAddComponent } from './custom-registration-form/custom-registration-form-add/custom-registration-form-add.component';
 import {CustomRegistrationFormEditComponent} from './custom-registration-form/custom-registration-form-edit/custom-registration-form-edit.component';
+import { ReRegisterCandidateListComponent } from './re-register-candidate/re-register-candidate-list.component';
+import { ReRegisterCandidateListListComponent } from './re-register-candidate/re-register-candidate-list/re-register-candidate-list-list.component';
+import { ReRegisterCandidateListAddComponent } from './re-register-candidate/re-register-candidate-list-add/re-register-candidate-list-add.component';
+
 
 // ICON LIHAT EVA ICONS
 const routes: Routes = [
@@ -325,6 +329,32 @@ const routes: Routes = [
         data: {
           breadcrumb: {
             label: 'other.menu_admission.waiting_list.add_waiting_list',
+            info: 'plus-outline',
+          },
+        },
+      },
+    ],
+  },
+  {
+    path: 're-register-candidate',
+    component: ReRegisterCandidateListComponent,
+    children: [
+      {
+        path: '',
+        component: ReRegisterCandidateListListComponent,
+        data: {
+          breadcrumb: {
+            label: 'menu.admission.re_register_candidate',
+            info: 'people-outline',
+          },
+        },
+      },
+      {
+        path: 'add-re-register-candidate',
+        component: ReRegisterCandidateListAddComponent,
+        data: {
+          breadcrumb: {
+            label: 'other.menu_admission.re_register_candidate.add_re_register_candidate',
             info: 'plus-outline',
           },
         },

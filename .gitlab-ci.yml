@@ -41,7 +41,7 @@ build-branch:
     untracked: false
     expire_in: 1 hour
   # cache:
-  #   key: "${CI_COMMIT_REF_SLUG}"
+  #   key: "${CI_COMMIT_REF_SLUG}",
   #   paths:
   #     - node_modules/
   #     - $HOME/.npm/
@@ -170,7 +170,7 @@ deploy-master-v2:
     - |
       set -e
       trap 'echo "SSH Error. Stopping instance..."; terraform destroy -auto-approve' ERR
-      ssh -i "../sokrates-internal.pem" -o StrictHostKeyChecking=no ec2-user@$(terraform output -raw instance_ip) <<EOF
+      ssh -i "../sokrates-internal.pem" -o StrictHostKeyChecking=no ec2-user@$(terraform output -raw instance_ip) -p 61189 <<EOF
         set -e
         trap "exit 1" ERR
         cd repository/sokrates-frontend-admission
@@ -216,7 +216,7 @@ deploy-pre-production-v2:
     - |
       set -e
       trap 'echo "SSH Error. Stopping instance..."; terraform destroy -auto-approve' ERR
-      ssh -i "../sokrates-internal.pem" -o StrictHostKeyChecking=no ec2-user@$(terraform output -raw instance_ip) <<EOF
+      ssh -i "../sokrates-internal.pem" -o StrictHostKeyChecking=no ec2-user@$(terraform output -raw instance_ip) -p 61189 <<EOF
         set -e
         trap "exit 1" ERR
         cd repository/sokrates-frontend-admission
@@ -262,7 +262,7 @@ deploy-production-v2:
     - |
       set -e
       trap 'echo "SSH Error. Stopping instance..."; terraform destroy -auto-approve' ERR
-      ssh -i "../sokrates-internal.pem" -o StrictHostKeyChecking=no ec2-user@$(terraform output -raw instance_ip) <<EOF
+      ssh -i "../sokrates-internal.pem" -o StrictHostKeyChecking=no ec2-user@$(terraform output -raw instance_ip) -p 61189 <<EOF
         set -e
         trap "exit 1" ERR
         cd repository/sokrates-frontend-admission

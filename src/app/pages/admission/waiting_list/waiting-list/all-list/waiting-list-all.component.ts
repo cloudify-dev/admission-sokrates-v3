@@ -205,6 +205,7 @@ export class AllCandidateWaitingListComponent implements OnInit, OnChanges {
       school_level_id: this.school_level_id,
       batch_id: this.batch_id,
       step: 'All',
+      action: 'waiting-list',
     })
       .pipe(
         map(i => {

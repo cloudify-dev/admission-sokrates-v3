@@ -10,6 +10,11 @@
       "mapping_discount": "Pemetaan Diskon",
       "discount_approval": "Persetujuan Diskon"
     },
+    "transfer_candidate": {
+      "waiting_list": "Kandidat Ditunda",
+      "re_register_candidate": "Pendaftaran Ulang Kandidat",
+      "transfer_candidate": "Transfer Kandidat"
+    },
     "admission": {
       "admission": "Admisi",
       "admission_fee_transaction": "Transaksi Biaya Admisi",
@@ -30,7 +35,9 @@
       "test_schedule": "Jadwal Tes",
       "test_score": "Hasil Tes",
       "waiting_list": "Kandidat Ditunda",
-      "comment": "Berikan Komentar"
+      "comment": "Berikan Komentar",
+      "re_register_candidate": "Pendaftaran Ulang Candidate",
+      "add_re_register_candidate": "Tambah Pendaftaran Ulang Candidate"
     },
     "user": {
       "user": "Pengguna",
@@ -111,6 +118,9 @@
   },
   "other": {
     "menu_admission": {
+      "re_register_candidate": {
+        "add_re_register_candidate" :"Tambah Kandidat Pendaftaran Ulang"
+      },
       "ppdb_registration_parent": {
         "no_candidates_found": "Data Kandidat Tidak Ditemukan!",
         "start_registration_process": "Anda dapat memulai proses registrasi di sini:"
@@ -681,7 +691,15 @@
         "result": "Hasil",
         "no_candidate_found": "Tidak Ada Kandidat Ditemukan",
         "red_message_tooltip": "Warna merah menunjukkan bahwa data belum disimpan.",
-        "comment": "Berikan komentar"
+        "waiting_listed": "Ditunda",
+        "waiting_list_confirmation_title": "Tambahkan ke Daftar Ditunda",
+        "waiting_list_confirmation_text": "Apakah anda yakin ingin menambahkan kandidat ini ke daftar ditunda?",
+        "waiting_list_confirmation_button": "Ya",
+        "waiting_list_confirmation_cancel": "Batal",
+        "waiting_list_confirmation_success": "Berhasil",
+        "waiting_list_confirmation_success_text": "Kandidat ditambahkan ke daftar ditunda",
+        "waiting_list_confirmation_error_title": "Error",
+        "waiting_list_confirmation_error_text": "Kandidat tidak ditambahkan ke daftar ditunda"
       },
       "admission_fee_transaction": {
         "fee_name": "Nama Biaya",
