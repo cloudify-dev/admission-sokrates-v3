@@ -182,6 +182,8 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
     // this.getDetail(paymentId);
     this.modalRef = this.modal.open(this.modalEditAdmissionFeePayment, {
       centered: true,
+      backdrop: 'static',
+      keyboard: false,
     });
   }
 
@@ -241,6 +243,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
         .subscribe(res => {
           if (res.status) {
             this.toastr.success(code.success.data_updated, code.success.success);
+            this.modal.dismissAll();
             this.setPage(null, true);
             this.ref.detectChanges();
           } else {
