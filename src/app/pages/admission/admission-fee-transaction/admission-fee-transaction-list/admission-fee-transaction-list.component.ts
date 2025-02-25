@@ -151,10 +151,13 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
       fee_relation_id: new FormControl({ value: null }, Validators.required),
       student_name: new FormControl({ value: null }, Validators.required),
       fee_name: new FormControl({ value: null }, Validators.required),
+      total_fee_before: new FormControl(null, Validators.required),
       total_fee: new FormControl(null, Validators.required),
       total_payment: new FormControl({ value: null }, Validators.required),
       remaining_payment: new FormControl({ value: null }, Validators.required),
       candidate_id: new FormControl({ value: null }, Validators.required),
+      va_number: new FormControl({ value: null }),
+      bank_code: new FormControl({ value: null }),
     });
   }
 
@@ -193,6 +196,8 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
     // this.getDetail(paymentId);
     this.modalRef = this.modal.open(this.modalEditAdmissionFeePayment, {
       centered: true,
+      backdrop: 'static',
+      keyboard: false,
     });
   }
 
@@ -230,9 +235,12 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
       fee_relation_id: this.row.fee_relation_id,
       student_name: this.row.candidate_name,
       fee_name: this.row.fee_name,
+      total_fee_before: this.row.fee_amount ? this.row.fee_amount : 0,
       total_fee: this.row.fee_amount ? this.row.fee_amount : 0,
       total_payment: this.row.final_payment_amount,
       candidate_id: this.row.candidate_id,
+      va_number: this.row.va_number,
+      bank_code: this.row.bank_code,
     });
   }
 
@@ -249,6 +257,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
         .subscribe(res => {
           if (res.status) {
             this.toastr.success(code.success.data_updated, code.success.success);
+            this.modal.dismissAll();
             this.setPage(null, true);
             this.ref.detectChanges();
           } else {

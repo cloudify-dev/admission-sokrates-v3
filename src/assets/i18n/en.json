@@ -726,7 +726,9 @@
         "installment_count": "Installment Count",
         "installment_nominal": "Installment Nominal",
         "due_date": "Due Date",
-        "installment": "Installment"
+        "installment": "Installment",
+        "va_number": "VA Number",
+        "bank_code": "Bank Code"
       },
       "candidate_report": {
         "to": "To"

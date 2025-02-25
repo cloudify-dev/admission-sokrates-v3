@@ -722,7 +722,9 @@
         "installment_count": "Jumlah Angsuran",
         "installment_nominal": "Jumlah Angsuran",
         "due_date": "Tanggal Jatuh Tempo",
-        "installment": "Angsuran"
+        "installment": "Angsuran",
+        "va_number": "Nomor VA",
+        "bank_code": "Kode Bank"
       },
       "candidate_report": {
         "to": "Ke"

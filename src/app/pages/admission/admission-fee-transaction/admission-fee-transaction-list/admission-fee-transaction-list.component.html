@@ -167,6 +167,36 @@
         <ngx-datatable-column
           [flexGrow]="1"
           canAutoResize="true"
+          name="{{ 'other.menu_admission.admission_fee_transaction.va_number' | translate }}"
+          prop="va_number"
+          sortable="true"
+          width="250"
+        >
+          <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
+            <div>
+              {{ value ? value : '-' }}
+            </div>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column
+          [flexGrow]="1"
+          canAutoResize="true"
+          name="{{ 'other.menu_admission.admission_fee_transaction.bank_code' | translate }}"
+          prop="bank_code"
+          sortable="true"
+          width="250"
+        >
+          <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
+            <div>
+              {{ value ? value : '-' }}
+            </div>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column
+          [flexGrow]="1"
+          canAutoResize="true"
           name="{{ 'other.menu_admission.admission_fee_transaction.amount' | translate }}"
           prop="fee_amount"
           sortable="true"
@@ -283,7 +313,7 @@
       <h5 class="modal-title">
         {{ 'other.menu_admission.admission_fee_transaction.edit_admission_fee_payment' | translate }}
       </h5>
-      <button (click)="d('dismiss')" aria-label="Close" class="close" type="button">
+      <button (click)="d('dismiss')" [disabled]="loading.save" aria-label="Close" class="close" type="button">
         <span aria-hidden="true">&times;</span>
       </button>
     </div>
@@ -314,8 +344,12 @@
     <div class="modal-footer">
       <div class="row">
         <div class="col-md-12">
-          <button (click)="d('dismiss')" class="mr-3" nbButton status="warning">{{ 'main.cancel' | translate }}</button>
-          <button (click)="onSave(); c('close')" nbButton status="success">{{ 'main.save' | translate }}</button>
+          <button (click)="d('dismiss')" class="mr-3" nbButton status="warning" [disabled]="loading.save">
+            {{ 'main.cancel' | translate }}
+          </button>
+          <button (click)="onSave()" nbButton status="success" [disabled]="loading.save" [nbSpinner]="loading.save">
+            {{ 'main.save' | translate }}
+          </button>
         </div>
       </div>
     </div>

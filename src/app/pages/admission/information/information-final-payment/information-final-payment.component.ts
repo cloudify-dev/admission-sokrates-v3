@@ -365,6 +365,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
       if (+item.total_amount === 0 || (this.isVaActive && item.va_number && item.va_number !== '-')) {
         this.feeRelations.forEach((feeRelation: any) => {
           // cek dulu apakah ada feeRelation dengan nomor VA yang sama
+          // kalau ada yang sama, jangan didisable dan diremove dari array
           if (
             (this.isVaActive && feeRelation.va_number !== item.va_number) ||
             (+item.total_amount === 0 && +feeRelation.school_fee_student_relation_id !== +item.school_fee_student_relation_id)
@@ -372,6 +373,13 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
             // uncheck semua payment kecuali yang va-nya sama
             feeRelation.is_checked = false;
             feeRelation.is_disabled = true;
+
+            // sekalian remove indexnya
+            const index = formArray.controls.findIndex((ctrl: FormControl) => ctrl.value === feeRelation);
+
+            if (index > -1) {
+              formArray.removeAt(index);
+            }
           } else {
             feeRelation.is_disabled = false;
           }
