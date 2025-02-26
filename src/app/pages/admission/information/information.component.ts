@@ -908,7 +908,7 @@ export class InformationComponent implements OnInit {
       timeZoneName: 'short',
     });
 
-    this.ref.detectChanges();
+    // this.ref.detectChanges();
 
     return true;
   }
