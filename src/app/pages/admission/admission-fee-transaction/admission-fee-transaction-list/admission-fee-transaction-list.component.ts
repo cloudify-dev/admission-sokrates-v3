@@ -221,11 +221,19 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
       fee_relation_id: this.row.fee_relation_id,
       student_name: this.row.candidate_name,
       fee_name: this.row.fee_name,
-      total_fee_initial: this.row.fee_amount_original ? this.formatCurrency(this.row.fee_amount_original.toString()) : this.formatCurrency('0'),
-      total_fee_adjusted: this.row.fee_amount_original ? this.formatCurrency(this.row.fee_amount_original.toString()) : null,
-      total_discount: this.row.total_discount ? this.formatCurrency(this.row.total_discount.toString()) : this.formatCurrency('0'),
-      total_fee_after_discount: this.formatCurrency((+this.row.fee_amount_original - +this.row.total_discount).toString()),
-      total_payment: this.formatCurrency(this.row.final_payment_amount.toString()),
+
+      total_fee_initial: this.row.fee_amount_original ? this.row.fee_amount_original : 0,
+      total_fee_adjusted: this.row.fee_amount_original ? this.row.fee_amount_original : null,
+      total_discount: this.row.total_discount ? this.row.total_discount : 0,
+      total_fee_after_discount: +this.row.fee_amount_original - +this.row.total_discount,
+      total_payment: this.row.final_payment_amount,
+
+      // total_fee_initial: this.row.fee_amount_original ? this.formatCurrency(this.row.fee_amount_original.toString()) : this.formatCurrency('0'),
+      // total_fee_adjusted: this.row.fee_amount_original ? this.formatCurrency(this.row.fee_amount_original.toString()) : null,
+      // total_discount: this.row.total_discount ? this.formatCurrency(this.row.total_discount.toString()) : this.formatCurrency('0'),
+      // total_fee_after_discount: this.formatCurrency((+this.row.fee_amount_original - +this.row.total_discount).toString()),
+      // total_payment: this.formatCurrency(this.row.final_payment_amount.toString()),
+
       candidate_id: this.row.candidate_id,
       va_number: this.row.va_number,
       bank_code: this.row.bank_code,
@@ -233,17 +241,23 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
   }
 
   onTypeAdjustedTotalFee(value: any) {
-    value = value.replace(/[^0-9]/g, '');
-
-    if (value === '') {
-      this.formEdit.get('total_fee_after_discount').setValue(this.formatCurrency((parseInt(this.formEdit.get('total_fee_initial').value.replace(/[^0-9]/g, '')) - parseInt(this.formEdit.get('total_discount').value.replace(/[^0-9]/g, ''))).toString()));
-
-      this.formEdit.get('total_fee_adjusted').setValue(null);
+    if (value === null) {
+      this.formEdit.get('total_fee_after_discount').setValue(this.formEdit.get('total_fee_initial').value - this.formEdit.get('total_discount').value);
     } else {
-      this.formEdit.get('total_fee_after_discount').setValue(this.formatCurrency((parseInt(value) - parseInt(this.formEdit.get('total_discount').value.replace(/[^0-9]/g, ''))).toString()));
-
-      this.formEdit.get('total_fee_adjusted').setValue(this.formatCurrency(parseInt(value).toString()));
+      this.formEdit.get('total_fee_after_discount').setValue(value - this.formEdit.get('total_discount').value);
     }
+
+    // value = value.replace(/[^0-9]/g, '');
+
+    // if (value === '') {
+    //   this.formEdit.get('total_fee_after_discount').setValue(this.formatCurrency((parseInt(this.formEdit.get('total_fee_initial').value.replace(/[^0-9]/g, '')) - parseInt(this.formEdit.get('total_discount').value.replace(/[^0-9]/g, ''))).toString()));
+
+    //   this.formEdit.get('total_fee_adjusted').setValue(null);
+    // } else {
+    //   this.formEdit.get('total_fee_after_discount').setValue(this.formatCurrency((parseInt(value) - parseInt(this.formEdit.get('total_discount').value.replace(/[^0-9]/g, ''))).toString()));
+
+    //   this.formEdit.get('total_fee_adjusted').setValue(this.formatCurrency(parseInt(value).toString()));
+    // }
   }
 
   async forceNumber(formValue: any) {
@@ -266,7 +280,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
     let formEditValue = this.formEdit.value;
 
     // ubah semua nominal jadi number
-    formEditValue = await this.forceNumber(formEditValue);
+    // formEditValue = await this.forceNumber(formEditValue);
 
     if (formEditValue.total_fee_adjusted === null) {
       result.message_html = `
@@ -307,7 +321,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
       let formEditValue = this.formEdit.value;
 
       // ubah semua nominal jadi number
-      formEditValue = await this.forceNumber(formEditValue);
+      // formEditValue = await this.forceNumber(formEditValue);
 
       this.loading.save = true;
       this.subscription.save =
