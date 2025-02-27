@@ -248,6 +248,9 @@ export class InformationComponent implements OnInit {
 
           this.candidate = res.data;
 
+          // langsung set this.candidateId-nya
+          this.candidateId = +this.candidate.candidate.candidate_id;
+
           // dikasih validasi ini karena ada checkTestResult
           if (this.candidate.steps.find((step: any) => step.step_name === 'Test Result')) {
             this.isFinalPaymentAvailable = false;
@@ -848,12 +851,16 @@ export class InformationComponent implements OnInit {
     if (this.subscription.waiting_list) {
       this.subscription.waiting_list.unsubscribe();
     }
+
     this.loading.waiting_list = true;
+
     await this.getLocalTime();
+
     this.subscription.waiting_list = this.admissionService.batchStatus(batchId, this.localTime).subscribe(
       (res) => {
         if (res.status) {
           this.batchDetailStatus = res.data[0];
+
           if (this.batchDetailStatus.open_batch) {
             this.isBatchOpened = true;
             Swal.fire({
@@ -908,6 +915,7 @@ export class InformationComponent implements OnInit {
       timeZoneName: 'short',
     });
 
+    // dicomment karena ngestuck di sini
     // this.ref.detectChanges();
 
     return true;
