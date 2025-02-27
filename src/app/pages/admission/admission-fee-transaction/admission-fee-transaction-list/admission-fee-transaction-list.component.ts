@@ -250,7 +250,9 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
     // value = value.replace(/[^0-9]/g, '');
 
     // if (value === '') {
-    //   this.formEdit.get('total_fee_after_discount').setValue(this.formatCurrency((parseInt(this.formEdit.get('total_fee_initial').value.replace(/[^0-9]/g, '')) - parseInt(this.formEdit.get('total_discount').value.replace(/[^0-9]/g, ''))).toString()));
+    // const totalFeeInitialCleaned = this.formEdit.get('total_fee_initial').value.replace(/[^0-9]/g, '');
+    // const totalDiscountCleaned = this.formEdit.get('total_discount').value.replace(/[^0-9]/g, '');
+    //   this.formEdit.get('total_fee_after_discount').setValue(this.formatCurrency((parseInt(totalFeeInitialCleaned) - parseInt(totalDiscountCleaned)).toString()));
 
     //   this.formEdit.get('total_fee_adjusted').setValue(null);
     // } else {
@@ -260,16 +262,16 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
     // }
   }
 
-  async forceNumber(formValue: any) {
-    // ubah semua nominal jadi number
-    formValue.total_fee_initial = formValue.total_fee_initial === null ? null : parseInt(formValue.total_fee_initial.toString().replace(/[^0-9]/g, ''));
-    formValue.total_fee_adjusted = formValue.total_fee_adjusted === null ? null : parseInt(formValue.total_fee_adjusted.toString().replace(/[^0-9]/g, ''));
-    formValue.total_discount = formValue.total_discount === null ? null : parseInt(formValue.total_discount.toString().replace(/[^0-9]/g, ''));
-    formValue.total_payment = formValue.total_payment === null ? null : parseInt(formValue.total_payment.toString().replace(/[^0-9]/g, ''));
-    formValue.total_fee_after_discount = formValue.total_fee_after_discount === null ? null : parseInt(formValue.total_fee_after_discount.toString().replace(/[^0-9]/g, ''));
+  // async forceNumber(formValue: any) {
+  //   // ubah semua nominal jadi number
+  //   formValue.total_fee_initial = formValue.total_fee_initial === null ? null : parseInt(formValue.total_fee_initial.toString().replace(/[^0-9]/g, ''));
+  //   formValue.total_fee_adjusted = formValue.total_fee_adjusted === null ? null : parseInt(formValue.total_fee_adjusted.toString().replace(/[^0-9]/g, ''));
+  //   formValue.total_discount = formValue.total_discount === null ? null : parseInt(formValue.total_discount.toString().replace(/[^0-9]/g, ''));
+  //   formValue.total_payment = formValue.total_payment === null ? null : parseInt(formValue.total_payment.toString().replace(/[^0-9]/g, ''));
+  //   formValue.total_fee_after_discount = formValue.total_fee_after_discount === null ? null : parseInt(formValue.total_fee_after_discount.toString().replace(/[^0-9]/g, ''));
 
-    return formValue;
-  }
+  //   return formValue;
+  // }
 
   async validateInputs() {
     const result = {
@@ -277,7 +279,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
       message_html: '',
     };
 
-    let formEditValue = this.formEdit.value;
+    const formEditValue = this.formEdit.value;
 
     // ubah semua nominal jadi number
     // formEditValue = await this.forceNumber(formEditValue);
@@ -318,7 +320,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
     const validationResult = await this.validateInputs();
 
     if (validationResult.status === true) {
-      let formEditValue = this.formEdit.value;
+      const formEditValue = this.formEdit.value;
 
       // ubah semua nominal jadi number
       // formEditValue = await this.forceNumber(formEditValue);
