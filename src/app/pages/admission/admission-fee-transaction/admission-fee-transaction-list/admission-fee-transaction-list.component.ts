@@ -281,7 +281,8 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
 
   onTypeAdjustedTotalFee(value: any) {
     if (value === null) {
-      this.formEdit.get('total_fee_after_discount').setValue(this.formEdit.get('total_fee_initial').value - this.formEdit.get('total_discount').value);
+      this.formEdit.get('total_discount').setValue(+this.row.total_discount);
+      this.formEdit.get('total_fee_after_discount').setValue(+this.row.fee_amount_original - +this.row.total_discount);
     } else {
       this.formEdit.get('total_fee_after_discount').setValue(+value - this.formEdit.get('total_discount').value);
 
