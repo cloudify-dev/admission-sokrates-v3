@@ -732,7 +732,10 @@
         "due_date": "Due Date",
         "installment": "Installment",
         "va_number": "VA Number",
-        "bank_code": "Bank Code"
+        "bank_code": "Bank Code",
+        "discounts": "Discounts",
+        "discount": "Discount",
+        "no_discounts": "No discounts"
       },
       "candidate_report": {
         "to": "To"
