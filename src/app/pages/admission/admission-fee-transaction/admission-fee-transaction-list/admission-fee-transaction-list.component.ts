@@ -187,7 +187,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
       centered: true,
       backdrop: 'static',
       keyboard: false,
-      size: 'xl'
+      size: 'xl',
     });
   }
 
