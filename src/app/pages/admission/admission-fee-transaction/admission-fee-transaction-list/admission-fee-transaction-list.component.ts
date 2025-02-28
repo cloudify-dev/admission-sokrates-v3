@@ -145,6 +145,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
       fee_name: new FormControl({ value: null }, Validators.required),
       total_fee_initial: new FormControl(null, Validators.required),
       total_fee_adjusted: new FormControl(null, Validators.required),
+      discounts: new FormControl([]),
       total_discount: new FormControl(null),
       total_fee_after_discount: new FormControl(null),
       total_payment: new FormControl({ value: null }, Validators.required),
@@ -186,6 +187,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
       centered: true,
       backdrop: 'static',
       keyboard: false,
+      size: 'xl'
     });
   }
 
@@ -225,6 +227,7 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
       total_fee_initial: this.row.fee_amount_original ? this.row.fee_amount_original : 0,
       total_fee_adjusted: this.row.fee_amount_original ? this.row.fee_amount_original : null,
       total_discount: this.row.total_discount ? this.row.total_discount : 0,
+      discounts: this.row.discounts,
       total_fee_after_discount: +this.row.fee_amount_original - +this.row.total_discount,
       total_payment: this.row.final_payment_amount,
 
@@ -240,11 +243,38 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
     });
   }
 
+  calculateLiveDiscount() {
+    let totalFeeAdjusted = this.formEdit.get('total_fee_adjusted').value;
+    let totalDiscount = 0;
+
+    this.formEdit.get('discounts').value.forEach((discount: any) => {
+      if (discount.discount_type === true) {
+        const discountValue = totalFeeAdjusted * (+discount.discount_value / 100);
+        totalDiscount += discountValue;
+        this.formEdit.get('total_discount').setValue(totalDiscount);
+
+        totalFeeAdjusted -= discountValue;
+        this.formEdit.get('total_fee_after_discount').setValue(totalFeeAdjusted);
+      } else {
+        totalDiscount += +discount.discount_value;
+        this.formEdit.get('total_discount').setValue(totalDiscount);
+
+        totalFeeAdjusted -= +discount.discount_value;
+        this.formEdit.get('total_fee_after_discount').setValue(totalFeeAdjusted);
+      }
+    });
+  }
+
   onTypeAdjustedTotalFee(value: any) {
     if (value === null) {
       this.formEdit.get('total_fee_after_discount').setValue(this.formEdit.get('total_fee_initial').value - this.formEdit.get('total_discount').value);
     } else {
-      this.formEdit.get('total_fee_after_discount').setValue(value - this.formEdit.get('total_discount').value);
+      this.formEdit.get('total_fee_after_discount').setValue(+value - this.formEdit.get('total_discount').value);
+
+      // hitung diskon secara live kalau ada data diskon
+      if (this.formEdit.get('discounts').value.length > 0) {
+        this.calculateLiveDiscount();
+      }
     }
 
     // value = value.replace(/[^0-9]/g, '');

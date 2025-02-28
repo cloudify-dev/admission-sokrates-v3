@@ -340,7 +340,7 @@
     </div>
     <div class="modal-body">
       <div class="row">
-        <div class="col-md-12">
+        <div class="col-md-6">
           <div class="form-group">
             <label class="label">{{ 'other.menu_admission.test_schedule.add.student_name' | translate }}</label>
             <input
@@ -400,6 +400,77 @@
 
           <div class="form-group">
             <label class="label">{{
+              'other.menu_admission.admission_fee_transaction.total_payment' | translate
+            }}</label>
+            <input
+              formControlName="total_payment"
+              fullWidth
+              nbInput
+              placeholder="Total Payment"
+              type="text"
+              [readOnly]="true"
+              class="read-only"
+            />
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="label">{{ 'other.menu_admission.admission_fee_transaction.va_number' | translate }}</label>
+            <input
+              formControlName="va_number"
+              fullWidth
+              nbInput
+              placeholder="VA Number"
+              type="text"
+              [readOnly]="true"
+              class="read-only"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="label">{{ 'other.menu_admission.admission_fee_transaction.bank_code' | translate }}</label>
+            <input
+              formControlName="bank_code"
+              fullWidth
+              nbInput
+              placeholder="Bank Code"
+              type="text"
+              [readOnly]="true"
+              class="read-only"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="label">
+              {{ 'other.menu_admission.admission_fee_transaction.discounts' | translate }}
+            </label>
+
+            <ng-container *ngIf="formEdit.get('discounts').value.length > 0">
+              <ol style="padding-left: 1.3rem !important">
+                <ng-container *ngFor="let discount of formEdit.get('discounts').value; let discountIndex = index">
+                  <li style="font-size: 12pt">
+                    {{ 'other.menu_admission.admission_fee_transaction.discount' | translate }}
+                    <span style="font-weight: bold" *ngIf="discount.discount_type === true"
+                      >{{ +discount.discount_value }}%</span
+                    >
+                    <span style="font-weight: bold" *ngIf="!discount.discount_type">{{
+                      +discount.discount_value | currency : 'Rp'
+                    }}</span>
+                  </li>
+                </ng-container>
+              </ol>
+            </ng-container>
+
+            <ng-container *ngIf="formEdit.get('discounts').value.length === 0">
+              <div>
+                {{ 'other.menu_admission.admission_fee_transaction.no_discounts' | translate }}
+              </div>
+            </ng-container>
+          </div>
+
+          <div class="form-group">
+            <label class="label">{{
               'other.menu_admission.admission_fee_transaction.total_discount' | translate
             }}</label>
             <input
@@ -422,21 +493,6 @@
               fullWidth
               nbInput
               placeholder="Total Fee after Discount"
-              type="text"
-              [readOnly]="true"
-              class="read-only"
-            />
-          </div>
-
-          <div class="form-group">
-            <label class="label">{{
-              'other.menu_admission.admission_fee_transaction.total_payment' | translate
-            }}</label>
-            <input
-              formControlName="total_payment"
-              fullWidth
-              nbInput
-              placeholder="Total Payment"
               type="text"
               [readOnly]="true"
               class="read-only"

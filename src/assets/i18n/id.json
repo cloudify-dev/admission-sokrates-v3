@@ -719,7 +719,10 @@
         "due_date": "Tanggal Jatuh Tempo",
         "installment": "Angsuran",
         "va_number": "Nomor VA",
-        "bank_code": "Kode Bank"
+        "bank_code": "Kode Bank",
+        "discounts": "List Diskon",
+        "discount": "Diskon",
+        "no_discounts": "Tidak ada diskon"
       },
       "candidate_report": {
         "to": "Ke"
