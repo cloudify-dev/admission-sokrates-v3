@@ -103,6 +103,8 @@
                   <thead class="thead-dark text-center">
                     <tr>
                       <th>{{ 'other.menu_admission.candidate.list.completed.name_of_payment' | translate }}</th>
+                      <th>{{ 'other.menu_admission.admission_fee_transaction.va_number' | translate }}</th>
+                      <th>{{ 'other.menu_admission.admission_fee_transaction.bank_code' | translate }}</th>
                       <th>{{ 'other.menu_admission.candidate.list.completed.amount' | translate }}</th>
                       <th>{{ 'other.menu_admission.candidate.list.completed.payment' | translate }}</th>
                       <th>{{ 'other.menu_admission.candidate.list.completed.remaining' | translate }}</th>
@@ -113,6 +115,8 @@
                   <tbody class="text-center">
                     <tr *ngFor="let item of items.fee_relation">
                       <td>{{ item.fee_name }}</td>
+                      <td>{{ item.va_number ? item.va_number : '-' }}</td>
+                      <td>{{ item.bank_code ? item.bank_code : '-' }}</td>
                       <td>
                         <span *ngIf="item.discounts.length === 0"
                           >Rp{{ item.total_amount | number }}</span
