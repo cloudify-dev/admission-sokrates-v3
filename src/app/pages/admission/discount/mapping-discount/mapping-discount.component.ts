@@ -52,6 +52,7 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
     submit: false,
     relation: false,
     save_discount: [],
+    check_payment_integration: false,
   };
 
   subscriber = {
@@ -88,6 +89,12 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
   isCompleted = false;
   isTotallyPaid = false;
 
+  paymentIntegrationData = null;
+  isPaymentGateway = false;
+  integrations = [];
+  isVaActive = false;
+  bankCode = null;
+
   discounts = [];
   editing = false;
 
@@ -111,11 +118,12 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private modal: NgbModal,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.initParamForm();
     this.filter();
+    this.checkPaymentIntegration();
   }
 
   ngOnDestroy() {
@@ -396,16 +404,16 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
   }
 
   calculateLiveDiscount(discount) {
-      if (discount.discount_type === false) {
-        if (this.activeFeeRelation.after_discount - discount.discount_value - this.activeFeeRelation.total_payment < 0) {
-          return true;
-        }
-      } else {
-        if ((this.activeFeeRelation.after_discount * (1 - discount.discount_value / 100)) - this.activeFeeRelation.total_payment < 0 && this.activeFeeRelation.after_discount > 0) {
-          return true;
-        }
+    if (discount.discount_type === false) {
+      if (this.activeFeeRelation.after_discount - discount.discount_value - this.activeFeeRelation.total_payment < 0) {
+        return true;
       }
-      return false;
+    } else {
+      if ((this.activeFeeRelation.after_discount * (1 - discount.discount_value / 100)) - this.activeFeeRelation.total_payment < 0 && this.activeFeeRelation.after_discount > 0) {
+        return true;
+      }
+    }
+    return false;
   }
 
   onAddDiscountToFee(feeIndex) {
@@ -464,6 +472,54 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
       });
   }
 
+  checkPaymentIntegration() {
+    this.loading.check_payment_integration = true;
+
+    this
+      .admissionService
+      .checkPaymentIntegration()
+      .subscribe(res => {
+        if (res.status) {
+          this.loading.check_payment_integration = false;
+
+          this.paymentIntegrationData = res.data;
+          if (this.paymentIntegrationData) {
+            const isEmpty = Object.keys(this.paymentIntegrationData).length === 0;
+            if (!isEmpty) {
+              this.isPaymentGateway = true;
+              this.integrations = Object.values(this.paymentIntegrationData);
+            }
+          }
+
+          if (this.isPaymentGateway) {
+            // cek apakah payment gateway VA BCA aktif atau tidak
+            for (const integration of this.integrations) {
+              if (integration.code === 'BCA' && integration.connected) {
+                this.isVaActive = true;
+                this.bankCode = integration.code;
+              }
+
+              // if (integration.code === 'XENDIT' && integration.connected) {
+              //   this.isNonVaActive = true;
+              // }
+            }
+          }
+
+          // harus panggil fungsi ini di sini supaya bisa cek apakah VA BCA aktif
+          // this.getCandidateFeeRelation();
+        } else {
+          this.loading.check_payment_integration = false;
+          this.toastr.danger(res.message, code.error.error);
+        }
+
+        this.ref.detectChanges();
+      }, err => {
+        this.toastr.danger(this.error, code.error.error);
+        this.loading.check_payment_integration = false;
+        this.ref.detectChanges();
+      });
+  }
+
   getCandidateFeeRelation(row, rowIndex, edit = false): void {
     this.editing = edit;
     if (this.subscriber.relation) {
@@ -473,8 +529,14 @@ export class MappingDiscountComponent implements OnInit, OnDestroy {
     this.candidateId = row.candidate_id;
     this.discountCandidate = { row, index: rowIndex };
     this.loading.relation = true;
+
+    const query = {
+      is_va_active: this.isVaActive,
+      bank_code: this.bankCode,
+    };
+
     this.subscriber.relation = this.admissionService
-      .candidateFeeRelation(this.candidateId, { discount: true })
+      .candidateFeeRelation(this.candidateId, { discount: true }, query)
       .subscribe(
         (res) => {
           if (res.status) {
