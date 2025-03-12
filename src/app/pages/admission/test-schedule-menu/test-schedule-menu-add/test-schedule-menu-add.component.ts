@@ -483,7 +483,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
     } else {
       if (res.dismiss && res.dismiss === swal.DismissReason.close) {
         this.loading.quiz[idx].save = false;
-      } else if (res.dismiss && res.dismiss === swal.DismissReason.cancel) {
+      } else if (res.dismiss && res.dismiss === swal.DismissReason.cancel) { // button cancel diakalin jadi new quiz from existing
         this
           .admissionService
           .getFilteredCopyQuiz(idx, {
