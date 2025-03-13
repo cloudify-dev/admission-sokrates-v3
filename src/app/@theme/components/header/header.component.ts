@@ -21,6 +21,7 @@ import {ConfigService} from '../../../@core/utils/config.service';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import { NotificationService } from '../../../@core/api/notification.service';
 import { interval } from 'rxjs';
+import {WebSocketService} from './../../../@core/api/web-socket.service';
 
 interface SwitchAccountData {
   error: string | null;
@@ -40,6 +41,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   private destroy$: Subject<void> = new Subject<void>();
   private menuSubs$: Subscription;
+  private statusCheckInterval: any;
 
   tenantName = 'Sokrates';
   logoUrl = 'https://files.sokrates.co.id/sokrates.png';
@@ -75,6 +77,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   notifications = [];
 
+  userStatusSubscription: Subscription;
+  status = 'offline';
+
   constructor(
     private ref: ChangeDetectorRef,
     private sidebarService: NbSidebarService,
@@ -90,6 +95,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private configService: ConfigService,
     private modal: NgbModal,
     private notificationService: NotificationService,
+    private websocketService: WebSocketService,
   ) {
 
     const tenantUuid = configService.getConfig('client.uuid');
@@ -114,7 +120,34 @@ export class HeaderComponent implements OnInit, OnDestroy {
       });
   }
 
-  ngOnInit() {
+  async ngOnInit() {
+
+    await this.websocketService.connect();
+
+    // Mulai interval check setiap 1 detik
+    this.statusCheckInterval = setInterval(() => {
+      const wsState = this.websocketService.readyState();
+
+      if (wsState === 1 && this.status !== 'online') {
+        this.status = 'online';
+        this.ref.detectChanges();
+      } else if (wsState !== 1 && this.status !== 'offline') {
+        this.status = 'offline';
+        this.ref.detectChanges();
+      }
+    }, 1000);
+
+    // Tetap pertahankan subscription untuk events
+    this.websocketService.openSubject.subscribe((e) => {
+      this.status = 'online';
+      this.ref.detectChanges();
+    });
+
+    this.websocketService.closeSubject.subscribe(() => {
+      this.status = 'offline';
+      this.ref.detectChanges();
+    });
+
     this.authService.getLanguage()
       .subscribe(res => {
         this.lang = res;
@@ -241,9 +274,18 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    // Bersihkan interval saat component dihancurkan
+    if (this.statusCheckInterval) {
+      clearInterval(this.statusCheckInterval);
+    }
+
     this.destroy$.next();
     this.destroy$.complete();
     this.menuSubs$.unsubscribe();
+
+    if (this.userStatusSubscription) {
+      this.userStatusSubscription.unsubscribe();
+    }
   }
 
   dialogClose() {

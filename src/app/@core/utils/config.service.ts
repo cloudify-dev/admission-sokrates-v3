@@ -1,8 +1,9 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Injector } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { NbThemeService } from '@nebular/theme';
 import { HttpHeaders } from '@angular/common/http';
 import { AuthService } from '../api/auth.service';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -17,6 +18,8 @@ export class  ConfigService {
 
   config;
 
+  private userStatus = new BehaviorSubject<string>('offline');
+
   themes = [
     'ff0000',
     'ffa500',
@@ -29,9 +32,10 @@ export class  ConfigService {
     '120308',
   ];
 
-  constructor(
-    private themeService: NbThemeService,
-  ) {
+  private static injector: Injector;
+
+  constructor(injector: Injector) {
+    ConfigService.injector = injector;
     this.initConfig();
   }
 
@@ -184,5 +188,13 @@ export class  ConfigService {
     for (let i = 1; i <= colorLevel; i++) {
       document.documentElement.style.setProperty(`--color-primary-${i}00`, `#${themes[i - 1]}`);
     }
+  }
+
+  getCurrentStatus(): string {
+    return this.userStatus.getValue();
+  }
+
+  setUserStatus(status: string) {
+    this.userStatus.next(status);
   }
 }
