@@ -43,9 +43,14 @@ export class TestScheduleMenuAddComponent implements OnInit {
     quizIds: [],
   };
 
-  subscriber  = {
+  subscriber = {
     save: null,
     candidate: null,
+  };
+
+  subscription = {
+    me: null,
+    tenant_products: null,
   };
 
   error = null;
@@ -55,16 +60,10 @@ export class TestScheduleMenuAddComponent implements OnInit {
   selectedCandidates = [];
   scheduleForm: FormGroup;
 
-  tenantProducts = null;
-  profile = null;
-
-  subscription = {
-    me: null,
-    tenant_products: null,
-  };
-
   newQuizId = [];
 
+  profile = null;
+  tenantProducts = null;
 
   constructor(
     private router: Router,
@@ -76,7 +75,8 @@ export class TestScheduleMenuAddComponent implements OnInit {
     public ckeditorService: CkeditorService,
     private authService: AuthService,
     private tenantService: TenantService,
-  ) { }
+  ) {
+  }
 
   ngOnInit(): void {
     this.initScheduleForm();
@@ -88,6 +88,8 @@ export class TestScheduleMenuAddComponent implements OnInit {
       isExist: false,
       quizId: null,
     });
+
+    this.me();
   }
 
   initScheduleForm() {
@@ -353,22 +355,24 @@ export class TestScheduleMenuAddComponent implements OnInit {
     //   });
   }
 
-  onEditQuiz(item, index): void {
+  async onEditQuiz(index: number): Promise<void> {
     // Mulai check di backend untuk dapatkan URL edit quiz
-    this
-        .admissionService.editQuiz(index, {
-          quiz_id: this.loading.quizIds[index].quizId,
-        }).subscribe(res => {
-          if (res.status) {
-            const data = res.data;
-            window.open(`${data.quiz_url}`, '_blank');
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.ref.detectChanges();
-        });
+    await this.redirectToLMSTeacher(this.loading.quizIds[index].quizId);
+    //
+    // this
+    //   .admissionService.editQuiz(index, {
+    //   quiz_id: this.loading.quizIds[index].quizId,
+    // }).subscribe(res => {
+    //   if (res.status) {
+    //     const data = res.data;
+    //     window.open(`${data.quiz_url}`, '_blank');
+    //   } else {
+    //     this.toastr.danger(res.message, code.error.error);
+    //   }
+    // }, err => {
+    //   this.toastr.danger(code.error.internal_server_error, code.error.error);
+    //   this.ref.detectChanges();
+    // });
   }
 
   onCancel(): void {
@@ -537,8 +541,8 @@ export class TestScheduleMenuAddComponent implements OnInit {
             await this.redirectToLMSTeacher(data.quiz_id);
 
             // window.open(`https://lms-teacher.sokrates.xyz/pages/quiz/${data.quiz_id}/edit`, '_blank');
-            window.open(`${data.quiz_url}`, '_blank');
-            // pada bagian ini akan mendapatkan quiz_id dari quiz yang sudah dibuat.
+            // window.open(`${data.quiz_url}`, '_blank');
+            // pada bagian ini  akan mendapatkan quiz_id dari quiz yang sudah dibuat.
             // Kemudian trigger pop up ke LMS Teacher untuk edit quiznya tadi karena belum ada question dan participantnya
             // this.onCancel();
           } else {
