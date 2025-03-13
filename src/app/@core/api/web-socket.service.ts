@@ -5,17 +5,19 @@ import { webSocket, WebSocketSubject } from 'rxjs/webSocket';
 import { catchError, delayWhen, first, retryWhen, switchAll, tap } from 'rxjs/operators';
 import { ConfigService } from '../utils/config.service';
 import { AuthService } from './auth.service';
+import { TokenService } from './../../@core/api/token.service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class WebSocketService {
   private ws: WebSocket;
 
-  private errorSubject = new Subject<Event>();
-  private closeSubject = new Subject<CloseEvent>();
+  public errorSubject = new Subject<Event>();
+  public openSubject = new Subject<Event>();
+  public closeSubject = new Subject<CloseEvent>();
+
   private messageSubject = new Subject<MessageEvent>();
-  private openSubject = new Subject<Event>();
 
   onError: Observable<Event> = this.errorSubject;
   onClose: Observable<CloseEvent> = this.closeSubject;
@@ -26,6 +28,7 @@ export class WebSocketService {
     private appRef: ApplicationRef,
     private configService: ConfigService,
     private authService: AuthService,
+    private tokenService: TokenService,
   ) {
     // const appIsStable$ = this.appRef.isStable.pipe(first(isStable => isStable === true));
     //
@@ -36,43 +39,50 @@ export class WebSocketService {
     // });
   }
 
-  public async connect() {
+  public async connect(): Promise<void> {
     if (this.ws && this.readyState() !== WebSocket.CLOSED) {
-      return;
+      return Promise.resolve();
     }
 
-    // console.log('[WebSocket] starting');
-    // console.log('this.readyState()', this.readyState());
+    const token = await this.tokenService.getToken();
 
-    // console.log('web socket url', this.configService.getConfig('web_socket.url'));
-    // console.log('this.authService.getToken()', await this.authService.getToken().toPromise());
-
-    const wsUrl = this.configService.getConfig('web_socket.url') + '?app=admission';
+    const wsUrl = this.configService.getConfig('web_socket.url') + '?app=admission&token=' + token;
 
     this.ws = new WebSocket(wsUrl);
     this.ws.onerror = e => {
-      console.log('[WebSocket] disconnected');
+      this.configService.setUserStatus('offline');
       this.errorSubject.next(e);
     };
     this.ws.onclose = e => {
+      this.configService.setUserStatus('offline');
       this.closeSubject.next(e);
     };
     this.ws.onmessage = e => {
-      console.log('e', e);
       const data = JSON.parse(e.data);
       this.messageSubject.next(data);
     };
     this.ws.onopen = e => {
-      console.log('[WebSocket] connected');
+      if (this.configService.getCurrentStatus() !== 'online') {
+        this.configService.setUserStatus('online');
+      }
       this.openSubject.next(e);
     };
+
+    setTimeout(() => {
+      // Test manual status online
+      this.configService.setUserStatus('online');
+    }, 3000);
+
+    return new Promise((resolve) => {
+      this.ws.onopen = e => {
+        this.openSubject.next(e);
+        resolve();
+      };
+    });
   }
 
-  readyState() {
-    if (!this.ws) {
-      return WebSocket.CLOSED;
-    }
-    return this.ws.readyState;
+  public readyState(): number {
+    return this.ws?.readyState || WebSocket.CLOSED;
   }
 
   send(msg: any) {
