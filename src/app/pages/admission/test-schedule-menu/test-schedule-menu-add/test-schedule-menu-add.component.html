@@ -92,9 +92,9 @@
                 <th>
                   {{ 'other.menu_admission.test_schedule.add.room' | translate }} <span class="text-danger">*</span>
                 </th>
-                <!-- <th>
+                <th>
                   {{ 'other.menu_admission.test_schedule.add.action' | translate }} <span class="text-danger"></span>
-                </th> -->
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -258,7 +258,7 @@
                           </small>
                         </ng-container>
                       </td>
-                      <!-- <td>
+                      <td style="text-align: center">
                         <ng-container *ngIf="!loading.quizIds[formIdx].isExist">
                           <button
                             nbButton
@@ -303,7 +303,7 @@
                             {{ 'other.menu_admission.test_schedule.add.edit_quiz' | translate }}
                           </button>
                         </ng-container>
-                      </td> -->
+                      </td>
                     </tr>
                   </ng-container>
                 </ng-container>
@@ -321,9 +321,11 @@
               status="danger"
               type="button"
             >
-              -
+              <nb-icon [icon]="'minus-outline'" pack="eva"> </nb-icon>
             </button>
-            <button nbButton size="small" type="button" status="success" (click)="onPushScheduleForm()">+</button>
+            <button nbButton size="small" type="button" status="success" (click)="onPushScheduleForm()">
+              <nb-icon [icon]="'plus-outline'" pack="eva"> </nb-icon>
+            </button>
           </div>
         </div>
       </div>
