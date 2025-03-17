@@ -464,7 +464,6 @@ export class TestScheduleMenuAddComponent implements OnInit {
   }
 
   async onCreateQuiz(elm, idx) {
-    this.loading.quiz[idx].save = true;
     const res = await swal.fire({
       icon: 'question',
       title: 'Create Quiz',
@@ -481,9 +480,8 @@ export class TestScheduleMenuAddComponent implements OnInit {
     if (res.isConfirmed) {
       this.onCreateNewQuiz(elm, idx);
     } else {
-      if (res.dismiss && res.dismiss === swal.DismissReason.close) {
-        this.loading.quiz[idx].save = false;
-      } else if (res.dismiss && res.dismiss === swal.DismissReason.cancel) { // button cancel diakalin jadi new quiz from existing
+      if (res.dismiss && res.dismiss === swal.DismissReason.cancel) { // button cancel diakalin jadi new quiz from existing
+        this.loading.quiz[idx].save = true;
         this
           .admissionService
           .getFilteredCopyQuiz(idx, {
@@ -561,11 +559,8 @@ export class TestScheduleMenuAddComponent implements OnInit {
     const lmsTeacherProduct = this.tenantProducts.find((product: any) => product.code === 'lms_admission');
     const token = await this.authService.getToken().toPromise();
 
-    // console.log('lmsTeacherProduct', lmsTeacherProduct);;
-    // console.log('token', token);
-
     const url = `${lmsTeacherProduct.url}/auth/login?token=${token}&source=auth&redirect_to=pages/quiz/${quizId}/edit`;
-    // const url = `http://localhost:4201/auth/login?token=${token}&source=auth&redirect_to=pages/quiz/${quizId}/edit`;;
+    // const url = `http://localhost:4300/auth/login?token=${token}&source=auth&redirect_to=pages/quiz/${quizId}/edit`;
     window.open(url, '_blank');
   }
 
