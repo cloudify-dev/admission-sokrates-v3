@@ -23,8 +23,10 @@ import { GeneralService } from '../../../../@core/api/general.service';
 export class SelectSubdistrictComponent implements OnInit, OnChanges {
   @ViewChild('selectSubdistrict') selectSubdistrict: NbSelectComponent;
 
-  localStorageName = 'client.select_subdistrict';
   loading = false;
+
+  @Input()
+  localStorageName = 'client.select_subdistrict';
 
   @Input()
   all = false;
@@ -66,7 +68,7 @@ export class SelectSubdistrictComponent implements OnInit, OnChanges {
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private config: ConfigService,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.getSubdistrict();
@@ -84,10 +86,6 @@ export class SelectSubdistrictComponent implements OnInit, OnChanges {
   }
 
   getSubdistrict() {
-    if (this.subscriber) {
-      this.subscriber.unsubscribe();
-    }
-
     this.selectedItem = null;
     this.items = [];
 
@@ -97,13 +95,17 @@ export class SelectSubdistrictComponent implements OnInit, OnChanges {
 
     this.loading = true;
 
+    if (this.subscriber) {
+      this.subscriber.unsubscribe();
+    }
+
     this.subscriber = this.generalService.getSubdistricts(this.regency_id).subscribe(
       (res) => {
         if (res.status) {
           this.items = res.data.slice();
           if (this.subdistrict_id) {
             this.selectedItem = this.items.find((t) => +t.subdistrict_id === +this.subdistrict_id);
-            this.subdistrictChanged.emit(this.selectedItem);
+            this.onChangeSelected();
             this.ref.detectChanges();
           } else {
             this.onCheckLocalStorage();
@@ -160,14 +162,15 @@ export class SelectSubdistrictComponent implements OnInit, OnChanges {
     );
   }
 
-  ngOnChanges(changes): void {
+  ngOnChanges(changes: any): void {
     this.selectedItem = null;
-    if (changes.subdistrict_id || changes.regency_id) {
+    if (changes.regency_id) {
       this.getSubdistrict();
+    } else if (changes.subdistrict_id && this.subdistrict_id !== null) {
       this.selectedItem = this.items.find((i) => +i.subdistrict_id === +this.subdistrict_id);
-      this.subdistrictChanged.emit(this.selectedItem);
-      return;
+      this.onChangeSelected();
+    } else {
+      this.onCheckLocalStorage();
     }
-    this.subdistrictChanged.emit(null);
   }
 }

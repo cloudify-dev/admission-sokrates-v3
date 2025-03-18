@@ -6,19 +6,19 @@ import {
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import {FormControl, FormGroup} from '@angular/forms';
-import {NbMenuService, NbToastRef, NbToastrService} from '@nebular/theme';
-import {ActivatedRoute, Router} from '@angular/router';
-import {AuthService} from '../../../../../@core/api/auth.service';
-import {debounceTime, filter, map} from 'rxjs/operators';
-import {PagedData, PageInfo, PageParam} from '../../../../../@core/data/page';
-import {SortDirection, SortType} from '@swimlane/ngx-datatable';
-import {Observable} from 'rxjs';
-import {AdmissionService} from '../../../../../@core/api/admission.service';
-import {code} from '../../../../../@core/data/code';
-import {AdmissionCandidateModel} from '../../../../../@core/data/admission-candidate';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
-import {FileService} from '../../../../../@core/utils/file.service';
+import { FormControl, FormGroup } from '@angular/forms';
+import { NbMenuService, NbToastRef, NbToastrService } from '@nebular/theme';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AuthService } from '../../../../../@core/api/auth.service';
+import { debounceTime, filter, map } from 'rxjs/operators';
+import { PagedData, PageInfo, PageParam } from '../../../../../@core/data/page';
+import { SortDirection, SortType } from '@swimlane/ngx-datatable';
+import { Observable } from 'rxjs';
+import { AdmissionService } from '../../../../../@core/api/admission.service';
+import { code } from '../../../../../@core/data/code';
+import { AdmissionCandidateModel } from '../../../../../@core/data/admission-candidate';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { FileService } from '../../../../../@core/utils/file.service';
 import {
   PERMISSION_WAITING_LIST_VIEW,
   PERMISSION_WAITING_LIST_EDIT,
@@ -61,20 +61,20 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges {
 
   pageParam = new PageParam({
     sorts: [
-      {prop: 'school_location_name', dir: SortDirection.asc},
-      {prop: 'username', dir: SortDirection.asc},
-      {prop: 'contact', dir: SortDirection.asc},
-      {prop: 'candidate_name', dir: SortDirection.asc},
-      {prop: 'gender', dir: SortDirection.asc},
-      {prop: 'date_of_birth', dir: SortDirection.asc},
-      {prop: 'current_status', dir: SortDirection.asc},
-      {prop: 'participant_category', dir: SortDirection.asc},
+      { prop: 'school_location_name', dir: SortDirection.asc },
+      { prop: 'username', dir: SortDirection.asc },
+      { prop: 'contact', dir: SortDirection.asc },
+      { prop: 'candidate_name', dir: SortDirection.asc },
+      { prop: 'gender', dir: SortDirection.asc },
+      { prop: 'date_of_birth', dir: SortDirection.asc },
+      { prop: 'current_status', dir: SortDirection.asc },
+      { prop: 'participant_category', dir: SortDirection.asc },
     ],
   });
 
   dropdownAddCandidate = [
-    {title: 'Internal'},
-    {title: 'External'},
+    { title: 'Internal' },
+    { title: 'External' },
   ];
 
   permissions = {
@@ -422,15 +422,15 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges {
   }
 
   addReRegisterCandidate(): void {
-    this.router.navigate(['./add-re-register-candidate'], {relativeTo: this.route});
+    this.router.navigate(['./add-re-register-candidate'], { relativeTo: this.route });
   }
 
   onAddInternalCandidate(): void {
-    this.router.navigate(['./add-internal'], {relativeTo: this.route});
+    this.router.navigate(['./add-internal'], { relativeTo: this.route });
   }
 
   onAddExternalCandidate(): void {
-    this.router.navigate(['../registration'], {relativeTo: this.route});
+    this.router.navigate(['../registration'], { relativeTo: this.route });
   }
 
   onDetailCandidate(row): void {
@@ -512,9 +512,9 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges {
           .admissionService
           .uploadCandidateFiles(
             this.candidateId, {
-              candidate_id: this.candidateId,
-              files: this.addedFiles,
-            })
+            candidate_id: this.candidateId,
+            files: this.addedFiles,
+          })
           .subscribe(async res => {
             if (res.status) {
               let isError = false;

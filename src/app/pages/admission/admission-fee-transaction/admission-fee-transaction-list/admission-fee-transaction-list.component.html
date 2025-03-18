@@ -150,7 +150,75 @@
         <ngx-datatable-column
           [flexGrow]="1"
           canAutoResize="true"
+          name="{{ 'other.menu_admission.admission_fee_transaction.va_number' | translate }}"
+          prop="va_number"
+          sortable="true"
+          width="250"
+        >
+          <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
+            <div>
+              {{ value ? value : '-' }}
+            </div>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column
+          [flexGrow]="1"
+          canAutoResize="true"
+          name="{{ 'other.menu_admission.admission_fee_transaction.bank_code' | translate }}"
+          prop="bank_code"
+          sortable="true"
+          width="250"
+        >
+          <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
+            <div>
+              {{ value ? value : '-' }}
+            </div>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column
+          [flexGrow]="1"
+          canAutoResize="true"
           name="{{ 'other.menu_admission.admission_fee_transaction.amount' | translate }}"
+          prop="fee_amount_original"
+          sortable="true"
+          width="250"
+        >
+          <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
+            <div>
+              {{
+                auth.userPermission[permissions.numberView]
+                  ? (value | currency : 'IDR' : 'symbol-narrow' : '1.0-0')
+                  : 'Rp. ' + '*'.repeat(value.toString().length - 1) + value.toString().slice(-1)
+              }}
+            </div>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column
+          [flexGrow]="1"
+          canAutoResize="true"
+          name="{{ 'other.menu_admission.admission_fee_transaction.total_discount' | translate }}"
+          prop="total_discount"
+          sortable="true"
+          width="250"
+        >
+          <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
+            <div>
+              {{
+                auth.userPermission[permissions.numberView]
+                  ? (value | currency : 'IDR' : 'symbol-narrow' : '1.0-0')
+                  : 'Rp. ' + '*'.repeat(value.toString().length - 1) + value.toString().slice(-1)
+              }}
+            </div>
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column
+          [flexGrow]="1"
+          canAutoResize="true"
+          name="{{ 'other.menu_admission.admission_fee_transaction.total_fee_after_discount' | translate }}"
           prop="fee_amount"
           sortable="true"
           width="250"
@@ -266,30 +334,169 @@
       <h5 class="modal-title">
         {{ 'other.menu_admission.admission_fee_transaction.edit_admission_fee_payment' | translate }}
       </h5>
-      <button (click)="d('dismiss')" aria-label="Close" class="close" type="button">
+      <button (click)="d('dismiss')" [disabled]="loading.save" aria-label="Close" class="close" type="button">
         <span aria-hidden="true">&times;</span>
       </button>
     </div>
     <div class="modal-body">
       <div class="row">
-        <div class="col-md-12">
+        <div class="col-md-6">
           <div class="form-group">
             <label class="label">{{ 'other.menu_admission.test_schedule.add.student_name' | translate }}</label>
-            <input formControlName="student_name" fullWidth nbInput placeholder="Student Name" type="text" disabled />
+            <input
+              formControlName="student_name"
+              fullWidth
+              nbInput
+              placeholder="Student Name"
+              type="text"
+              [readOnly]="true"
+              class="read-only"
+            />
           </div>
+
           <div class="form-group">
             <label class="label">{{ 'other.menu_admission.admission_fee_transaction.fee_name' | translate }}</label>
-            <input formControlName="fee_name" fullWidth nbInput placeholder="Fee Name" type="text" disabled />
+            <input
+              formControlName="fee_name"
+              fullWidth
+              nbInput
+              placeholder="Fee Name"
+              type="text"
+              [readOnly]="true"
+              class="read-only"
+            />
           </div>
+
           <div class="form-group">
-            <label class="label">{{ 'other.menu_admission.admission_fee_transaction.total_fee' | translate }}</label>
-            <input formControlName="total_fee" fullWidth nbInput placeholder="Total Fee" type="text" />
+            <label class="label">{{
+              'other.menu_admission.admission_fee_transaction.total_fee_initial' | translate
+            }}</label>
+            <input
+              formControlName="total_fee_initial"
+              fullWidth
+              nbInput
+              placeholder="Initial Total Fee"
+              type="text"
+              [readOnly]="true"
+              class="read-only"
+            />
           </div>
+
+          <div class="form-group">
+            <label class="label"
+              >{{ 'other.menu_admission.admission_fee_transaction.total_fee_adjusted' | translate
+              }}<span class="text-danger">*</span></label
+            >
+            <input
+              formControlName="total_fee_adjusted"
+              fullWidth
+              nbInput
+              autofocus
+              placeholder="Edit total fee value here"
+              type="number"
+              (input)="onTypeAdjustedTotalFee(formEdit.get('total_fee_adjusted').value)"
+            />
+          </div>
+
           <div class="form-group">
             <label class="label">{{
               'other.menu_admission.admission_fee_transaction.total_payment' | translate
             }}</label>
-            <input formControlName="total_payment" fullWidth nbInput placeholder="Total Payment" type="text" disabled />
+            <input
+              formControlName="total_payment"
+              fullWidth
+              nbInput
+              placeholder="Total Payment"
+              type="text"
+              [readOnly]="true"
+              class="read-only"
+            />
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="form-group">
+            <label class="label">{{ 'other.menu_admission.admission_fee_transaction.va_number' | translate }}</label>
+            <input
+              formControlName="va_number"
+              fullWidth
+              nbInput
+              placeholder="VA Number"
+              type="text"
+              [readOnly]="true"
+              class="read-only"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="label">{{ 'other.menu_admission.admission_fee_transaction.bank_code' | translate }}</label>
+            <input
+              formControlName="bank_code"
+              fullWidth
+              nbInput
+              placeholder="Bank Code"
+              type="text"
+              [readOnly]="true"
+              class="read-only"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="label">
+              {{ 'other.menu_admission.admission_fee_transaction.discounts' | translate }}
+            </label>
+
+            <ng-container *ngIf="formEdit.get('discounts').value.length > 0">
+              <ol style="padding-left: 1.3rem !important">
+                <ng-container *ngFor="let discount of formEdit.get('discounts').value; let discountIndex = index">
+                  <li style="font-size: 12pt">
+                    {{ 'other.menu_admission.admission_fee_transaction.discount' | translate }}
+                    <span style="font-weight: bold" *ngIf="discount.discount_type === true"
+                      >{{ +discount.discount_value }}%</span
+                    >
+                    <span style="font-weight: bold" *ngIf="!discount.discount_type">{{
+                      +discount.discount_value | currency : 'Rp'
+                    }}</span>
+                  </li>
+                </ng-container>
+              </ol>
+            </ng-container>
+
+            <ng-container *ngIf="formEdit.get('discounts').value.length === 0">
+              <div>
+                {{ 'other.menu_admission.admission_fee_transaction.no_discounts' | translate }}
+              </div>
+            </ng-container>
+          </div>
+
+          <div class="form-group">
+            <label class="label">{{
+              'other.menu_admission.admission_fee_transaction.total_discount' | translate
+            }}</label>
+            <input
+              formControlName="total_discount"
+              fullWidth
+              nbInput
+              placeholder="Total Discount"
+              type="text"
+              [readOnly]="true"
+              class="read-only"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="label">{{
+              'other.menu_admission.admission_fee_transaction.total_fee_after_discount' | translate
+            }}</label>
+            <input
+              formControlName="total_fee_after_discount"
+              fullWidth
+              nbInput
+              placeholder="Total Fee after Discount"
+              type="text"
+              [readOnly]="true"
+              class="read-only"
+            />
           </div>
         </div>
       </div>
@@ -297,8 +504,12 @@
     <div class="modal-footer">
       <div class="row">
         <div class="col-md-12">
-          <button (click)="d('dismiss')" class="mr-3" nbButton status="warning">{{ 'main.cancel' | translate }}</button>
-          <button (click)="onSave(); c('close')" nbButton status="success">{{ 'main.save' | translate }}</button>
+          <button (click)="d('dismiss')" class="mr-3" nbButton status="warning" [disabled]="loading.save">
+            {{ 'main.cancel' | translate }}
+          </button>
+          <button (click)="onSave()" nbButton status="success" [disabled]="loading.save" [nbSpinner]="loading.save">
+            {{ 'main.save' | translate }}
+          </button>
         </div>
       </div>
     </div>
