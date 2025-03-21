@@ -796,6 +796,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
         ...this.form.value,
         final_payment_slip_pathfile: this.form.value.final_payment_method === 'Bank Transfer' ? this.paymentSlipData.s3.path : null,
         candidate_id: this.candidateId,
+        v2: false,
       })
       .subscribe(
         async (res) => {

@@ -254,6 +254,8 @@
               <thead class="text-center thead-dark">
                 <tr>
                   <th>{{ 'other.menu_admission.candidate.list.completed.name_of_payment' | translate }}</th>
+                  <th>{{ 'other.menu_admission.admission_fee_transaction.va_number' | translate }}</th>
+                  <th>{{ 'other.menu_admission.admission_fee_transaction.bank_code' | translate }}</th>
                   <th>{{ 'other.menu_admission.candidate.list.completed.amount' | translate }}</th>
                   <th>{{ 'other.menu_admission.mapping_discount.amount_after_discount' | translate }}</th>
                   <th>{{ 'other.menu_admission.candidate.list.completed.payment' | translate }}</th>
@@ -266,6 +268,8 @@
                 <ng-container *ngIf="feeRelations">
                   <tr *ngFor="let feeRelation of feeRelations; let feeIndex = index">
                     <td>{{ feeRelation.fee_name }}</td>
+                    <td>{{ feeRelation.va_number ? feeRelation.va_number : '-' }}</td>
+                    <td>{{ feeRelation.bank_code ? feeRelation.bank_code : '-' }}</td>
                     <td>Rp.{{ feeRelation.before_discount || 0 | number }}</td>
                     <td>
                       Rp.{{ feeRelation.fee_amount | number }} <br />

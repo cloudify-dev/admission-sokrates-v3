@@ -139,15 +139,20 @@ export class AdmissionFeeTransactionV2ListComponent implements OnInit {
     });
 
     this.formEdit = new FormGroup({
-      school_fee_student_relation_id: new FormControl({ value: null }, Validators.required),
+      admission_fee_transaction_id: new FormControl({ value: null }, Validators.required),
       fee_relation_id: new FormControl({ value: null }, Validators.required),
       student_name: new FormControl({ value: null }, Validators.required),
       fee_name: new FormControl({ value: null }, Validators.required),
-      total_fee: new FormControl(null, Validators.required),
-      total_fee_before: new FormControl(null, Validators.required),
+      total_fee_initial: new FormControl(null, Validators.required),
+      total_fee_adjusted: new FormControl(null, Validators.required),
+      discounts: new FormControl([]),
+      total_discount: new FormControl(null),
+      total_fee_after_discount: new FormControl(null),
       total_payment: new FormControl({ value: null }, Validators.required),
       remaining_payment: new FormControl({ value: null }, Validators.required),
       candidate_id: new FormControl({ value: null }, Validators.required),
+      va_number: new FormControl({ value: null }),
+      bank_code: new FormControl({ value: null }),
     });
   }
 
@@ -180,6 +185,9 @@ export class AdmissionFeeTransactionV2ListComponent implements OnInit {
     // this.getDetail(paymentId);
     this.modalRef = this.modal.open(this.modalEditAdmissionFeePayment, {
       centered: true,
+      backdrop: 'static',
+      keyboard: false,
+      size: 'xl',
     });
   }
 
@@ -211,42 +219,164 @@ export class AdmissionFeeTransactionV2ListComponent implements OnInit {
 
   patchValue(): void {
     this.formEdit.patchValue({
-      school_fee_student_relation_id: this.row.school_fee_student_relation_id,
+      admission_fee_transaction_id: this.row.admission_fee_transaction_id,
       fee_relation_id: this.row.fee_relation_id,
       student_name: this.row.candidate_name,
       fee_name: this.row.fee_name,
-      total_fee: this.row.fee_amount ? this.row.fee_amount : 0,
-      total_fee_before: this.row.fee_amount_before ? this.row.fee_amount_before : 0,
+      total_fee_initial: this.row.fee_amount_original ? this.row.fee_amount_original : 0,
+      total_fee_adjusted: this.row.fee_amount_original ? this.row.fee_amount_original : null,
+      total_discount: this.row.total_discount ? this.row.total_discount : 0,
+      discounts: this.row.discounts,
+      total_fee_after_discount: +this.row.fee_amount_original - +this.row.total_discount,
       total_payment: this.row.final_payment_amount,
+
       candidate_id: this.row.candidate_id,
+      va_number: this.row.va_number,
+      bank_code: this.row.bank_code,
     });
   }
 
-  onSave(): void {
+  calculateLiveDiscount() {
+    let totalFeeAdjusted = this.formEdit.get('total_fee_adjusted').value;
+    let totalDiscount = 0;
+
+    this.formEdit.get('discounts').value.forEach((discount: any) => {
+      if (discount.discount_type === true) {
+        const discountValue = totalFeeAdjusted * (+discount.discount_value / 100);
+        totalDiscount += discountValue;
+        this.formEdit.get('total_discount').setValue(totalDiscount);
+
+        totalFeeAdjusted -= discountValue;
+        this.formEdit.get('total_fee_after_discount').setValue(totalFeeAdjusted);
+      } else {
+        totalDiscount += +discount.discount_value;
+        this.formEdit.get('total_discount').setValue(totalDiscount);
+
+        totalFeeAdjusted -= +discount.discount_value;
+        this.formEdit.get('total_fee_after_discount').setValue(totalFeeAdjusted);
+      }
+    });
+  }
+
+  onTypeAdjustedTotalFee(value: any) {
+    if (value === null) {
+      this.formEdit.get('total_discount').setValue(+this.row.total_discount);
+      this.formEdit.get('total_fee_after_discount').setValue(+this.row.fee_amount_original - +this.row.total_discount);
+    } else {
+      this.formEdit.get('total_fee_after_discount').setValue(+value - this.formEdit.get('total_discount').value);
+
+      // hitung diskon secara live kalau ada data diskon
+      if (this.formEdit.get('discounts').value.length > 0) {
+        this.calculateLiveDiscount();
+      }
+    }
+
+    // value = value.replace(/[^0-9]/g, '');
+
+    // if (value === '') {
+    // const totalFeeInitialCleaned = this.formEdit.get('total_fee_initial').value.replace(/[^0-9]/g, '');
+    // const totalDiscountCleaned = this.formEdit.get('total_discount').value.replace(/[^0-9]/g, '');
+    //   this.formEdit.get('total_fee_after_discount').setValue(this.formatCurrency((parseInt(totalFeeInitialCleaned) - parseInt(totalDiscountCleaned)).toString()));
+
+    //   this.formEdit.get('total_fee_adjusted').setValue(null);
+    // } else {
+    //   this.formEdit.get('total_fee_after_discount').setValue(this.formatCurrency((parseInt(value) - parseInt(this.formEdit.get('total_discount').value.replace(/[^0-9]/g, ''))).toString()));
+
+    //   this.formEdit.get('total_fee_adjusted').setValue(this.formatCurrency(parseInt(value).toString()));
+    // }
+  }
+
+  // async forceNumber(formValue: any) {
+  //   // ubah semua nominal jadi number
+  //   formValue.total_fee_initial = formValue.total_fee_initial === null ? null : parseInt(formValue.total_fee_initial.toString().replace(/[^0-9]/g, ''));
+  //   formValue.total_fee_adjusted = formValue.total_fee_adjusted === null ? null : parseInt(formValue.total_fee_adjusted.toString().replace(/[^0-9]/g, ''));
+  //   formValue.total_discount = formValue.total_discount === null ? null : parseInt(formValue.total_discount.toString().replace(/[^0-9]/g, ''));
+  //   formValue.total_payment = formValue.total_payment === null ? null : parseInt(formValue.total_payment.toString().replace(/[^0-9]/g, ''));
+  //   formValue.total_fee_after_discount = formValue.total_fee_after_discount === null ? null : parseInt(formValue.total_fee_after_discount.toString().replace(/[^0-9]/g, ''));
+
+  //   return formValue;
+  // }
+
+  async validateInputs() {
+    const result = {
+      status: false,
+      message_html: '',
+    };
+
+    const formEditValue = this.formEdit.value;
+
+    // ubah semua nominal jadi number
+    // formEditValue = await this.forceNumber(formEditValue);
+
+    if (formEditValue.total_fee_adjusted === null) {
+      result.message_html = `
+        <strong>Please fill in the required input(s)!</strong><br>
+        Required: Adjusted Total Fee (Total Biaya yang Disesuaikan)
+      `;
+
+      return result;
+    } else if (formEditValue.total_fee_adjusted - formEditValue.total_discount < 0) {
+      result.message_html = `
+        Total Fee after Discount must be 0 or above!
+      `;
+
+      return result;
+    } else if (formEditValue.total_fee_adjusted - formEditValue.total_discount < formEditValue.total_payment) {
+      result.message_html = `
+        Total Fee after Discount must be equal or more than Total Payment!
+      `;
+
+      return result;
+    }
+
+    result.status = true;
+    result.message_html = 'success';
+
+    return result;
+  }
+
+  async onSave(): Promise<void> {
     if (this.subscription.save) {
       this.subscription.save.unsubscribe();
     }
 
-    this.loading.save = true;
-    this.subscription.save =
-      this
-        .admissionService
-        .updateFeeRelationV2(this.formEdit.value)
-        .subscribe(res => {
-          if (res.status) {
-            this.toastr.success(code.success.data_updated, code.success.success);
-            this.setPage(null, true);
+    // validasi dulu
+    const validationResult = await this.validateInputs();
+
+    if (validationResult.status === true) {
+      const formEditValue = this.formEdit.value;
+
+      // ubah semua nominal jadi number
+      // formEditValue = await this.forceNumber(formEditValue);
+
+      this.loading.save = true;
+      this.subscription.save =
+        this
+          .admissionService
+          .updateFeeRelationV2(formEditValue)
+          .subscribe(res => {
+            if (res.status) {
+              this.toastr.success(code.success.data_updated, code.success.success);
+              this.modal.dismissAll();
+              this.setPage(null, true);
+              this.ref.detectChanges();
+            } else {
+              this.toastr.danger(res.message, code.error.error);
+            }
+            this.loading.save = false;
             this.ref.detectChanges();
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.loading.save = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.save = false;
-          this.ref.detectChanges();
-        });
+          }, err => {
+            this.toastr.danger(code.error.internal_server_error, code.error.error);
+            this.loading.save = false;
+            this.ref.detectChanges();
+          });
+    } else {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Warning!',
+        html: validationResult.message_html,
+      });
+    }
   }
 
   setPageSort($event) {
@@ -421,7 +551,17 @@ export class AdmissionFeeTransactionV2ListComponent implements OnInit {
     if (!value) {
       return '';
     }
-    return 'Rp. ' + value.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+    let formattedValue = 'Rp' + value.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+    const isNegative = formattedValue.includes('-');
+
+    if (isNegative) {
+      formattedValue = formattedValue.replace(/-/g, '');
+      formattedValue = '-'.concat(formattedValue);
+    }
+
+    return formattedValue;
   }
 
   onNominalChange(event: any, index: number): void {
