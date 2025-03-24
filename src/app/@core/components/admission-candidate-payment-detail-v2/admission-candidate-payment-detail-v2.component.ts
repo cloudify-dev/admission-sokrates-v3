@@ -216,6 +216,7 @@ export class AdmissionCandidatePaymentDetailV2Component implements OnInit, OnCha
               is_final_payment: (this.isFinalPayment || (this.currentStatus === 'nis_waiting' && this.items.total_remaining > 0)),
               final_payment_record: finalPaymentItem,
               confirmation: confirm,
+              fee_relations: this.items.fee_relation,
             })
             .subscribe(res => {
               if (res.status) {
@@ -284,6 +285,7 @@ export class AdmissionCandidatePaymentDetailV2Component implements OnInit, OnCha
       showCancelButton: true,
       confirmButtonText: 'Yes',
       allowOutsideClick: false,
+      reverseButtons: true,
     }).then(async (result) => {
       if (result.isConfirmed) {
         this.loading.generate_nis = true;

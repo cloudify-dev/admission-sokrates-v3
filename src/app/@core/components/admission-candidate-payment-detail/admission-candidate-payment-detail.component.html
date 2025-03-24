@@ -118,9 +118,7 @@
                       <td>{{ item.va_number ? item.va_number : '-' }}</td>
                       <td>{{ item.bank_code ? item.bank_code : '-' }}</td>
                       <td>
-                        <span *ngIf="item.discounts.length === 0"
-                          >Rp{{ item.total_amount | number }}</span
-                        >
+                        <span *ngIf="item.discounts.length === 0">Rp{{ item.total_amount | number }}</span>
                         <ng-container *ngIf="item.discounts.length > 0">
                           <div class="text-left">
                             <strong>Before Discount:</strong> Rp{{ item.before_discount | number }}
@@ -145,9 +143,7 @@
                             <div class="mt-2 text-left">
                               <strong>After Discount: </strong>
                               <span class="text-success"
-                                ><strong
-                                  >Rp{{ item.before_discount - item.total_discount | number }}</strong
-                                ></span
+                                ><strong>Rp{{ item.before_discount - item.total_discount | number }}</strong></span
                               >
                             </div>
                           </div>

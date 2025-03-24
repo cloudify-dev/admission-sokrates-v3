@@ -205,31 +205,31 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
     });
   }
 
-  getDetail(paymentId: number): void {
-    if (this.subscription.detail) {
-      this.subscription.detail.unsubscribe();
-    }
+  // getDetail(paymentId: number): void {
+  //   if (this.subscription.detail) {
+  //     this.subscription.detail.unsubscribe();
+  //   }
 
-    this.loading.detail = true;
-    this.subscription.detail =
-      this
-        .admissionService
-        .getAdmissionFeeDetailPayment(paymentId)
-        .subscribe(res => {
-          if (res.status) {
-            this.row = res.data;
-            this.patchValue();
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.loading.detail = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.detail = false;
-          this.ref.detectChanges();
-        });
-  }
+  //   this.loading.detail = true;
+  //   this.subscription.detail =
+  //     this
+  //       .admissionService
+  //       .getAdmissionFeeDetailPayment(paymentId)
+  //       .subscribe(res => {
+  //         if (res.status) {
+  //           this.row = res.data;
+  //           this.patchValue();
+  //         } else {
+  //           this.toastr.danger(res.message, code.error.error);
+  //         }
+  //         this.loading.detail = false;
+  //         this.ref.detectChanges();
+  //       }, err => {
+  //         this.toastr.danger(code.error.internal_server_error, code.error.error);
+  //         this.loading.detail = false;
+  //         this.ref.detectChanges();
+  //       });
+  // }
 
   patchValue(): void {
     this.formEdit.patchValue({
@@ -237,19 +237,12 @@ export class AdmissionFeeTransactionListComponent implements OnInit {
       fee_relation_id: this.row.fee_relation_id,
       student_name: this.row.candidate_name,
       fee_name: this.row.fee_name,
-
       total_fee_initial: this.row.fee_amount_original ? this.row.fee_amount_original : 0,
       total_fee_adjusted: this.row.fee_amount_original ? this.row.fee_amount_original : null,
       total_discount: this.row.total_discount ? this.row.total_discount : 0,
       discounts: this.row.discounts,
       total_fee_after_discount: +this.row.fee_amount_original - +this.row.total_discount,
       total_payment: this.row.final_payment_amount,
-
-      // total_fee_initial: this.row.fee_amount_original ? this.formatCurrency(this.row.fee_amount_original.toString()) : this.formatCurrency('0'),
-      // total_fee_adjusted: this.row.fee_amount_original ? this.formatCurrency(this.row.fee_amount_original.toString()) : null,
-      // total_discount: this.row.total_discount ? this.formatCurrency(this.row.total_discount.toString()) : this.formatCurrency('0'),
-      // total_fee_after_discount: this.formatCurrency((+this.row.fee_amount_original - +this.row.total_discount).toString()),
-      // total_payment: this.formatCurrency(this.row.final_payment_amount.toString()),
 
       candidate_id: this.row.candidate_id,
       va_number: this.row.va_number,

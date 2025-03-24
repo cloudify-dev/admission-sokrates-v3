@@ -79,7 +79,7 @@
           [sorts]="this.pageParam.sorts"
           (page)="setPage($event)"
         >
-          Column Templates
+          <!-- Column Templates -->
           <ngx-datatable-column
             name="{{ 'other.menu_admission.test_score.school_level' | translate }}"
             prop="school_location_name"
@@ -180,26 +180,30 @@
           >
             <ng-template let-row="row" let-value="value" let-rowIndex="rowIndex" ngx-datatable-cell-template>
               <ng-container *ngIf="!value || value.length === 0">
-                <button
-                  nbButton
-                  *ngIf="authService.userPermission[permissions.add]"
-                  (click)="getCandidateFeeRelation(row, rowIndex)"
-                  status="success"
-                  size="small"
-                >
-                  ADD DISCOUNT
-                </button>
+                <div class="d-flex flex-column || value.length === 0">
+                  <button
+                    nbButton
+                    *ngIf="authService.userPermission[permissions.add]"
+                    (click)="getCandidateFeeRelation(row, rowIndex)"
+                    status="success"
+                    size="small"
+                  >
+                    ADD DISCOUNT
+                  </button>
+                </div>
               </ng-container>
               <ng-container *ngIf="value && value.length > 0">
-                <button
-                  nbButton
-                  *ngIf="authService.userPermission[permissions.edit]"
-                  (click)="getCandidateFeeRelation(row, rowIndex, true)"
-                  status="warning"
-                  size="small"
-                >
-                  EDIT DISCOUNT
-                </button>
+                <div class="d-flex flex-column">
+                  <button
+                    nbButton
+                    *ngIf="authService.userPermission[permissions.edit]"
+                    (click)="getCandidateFeeRelation(row, rowIndex, true)"
+                    status="warning"
+                    size="small"
+                  >
+                    EDIT DISCOUNT
+                  </button>
+                </div>
               </ng-container>
             </ng-template>
           </ngx-datatable-column>
@@ -435,10 +439,15 @@
       </div>
     </div>
     <div class="modal-footer d-flex justify-content-between">
-      <button (click)="c('close')" nbButton status="warning">{{ 'main.cancel' | translate }}</button>
-      <button (click)="onAddDiscountToFee(activeFeeIndex)" nbButton status="success">
-        {{ 'main.save' | translate }}
-      </button>
+      <div>
+        <button (click)="c('close')" nbButton status="warning">{{ 'main.cancel' | translate }}</button>
+      </div>
+
+      <div>
+        <button (click)="onAddDiscountToFee(activeFeeIndex)" nbButton status="success">
+          {{ 'main.save' | translate }}
+        </button>
+      </div>
     </div>
   </ng-container>
 </ng-template>

@@ -171,6 +171,7 @@ export class CandidateAddInternalComponent implements OnInit {
 
     this.subscriber.save = (await this.admissionService
       .candidateInternalCreateMonolith({
+        // .candidateInternalCreate({
         ...this.internalForm.value,
         candidates: this.selected,
       }))
