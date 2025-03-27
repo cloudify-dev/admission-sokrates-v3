@@ -158,14 +158,14 @@ export class PagesComponent implements OnInit, AfterViewInit {
                     },
                     delay: {
                       pageViews: 1,
-                      timeDelay: 0
+                      timeDelay: 0,
                     },
                     categories: [
                       {
                         tag: 'app-notifications',
-                        label: 'Application Notifications'
-                      }
-                    ]
+                        label: 'Application Notifications',
+                      },
+                    ],
                   }],
                 },
               },
