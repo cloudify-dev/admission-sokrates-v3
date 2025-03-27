@@ -15,7 +15,7 @@ import { code } from '../../../../../../../../../@core/data/code';
 import { GeneralService } from '../../../../../../../../../@core/api/general.service';
 
 @Component({
-  selector: 'skr-guardian-parent-form',
+  selector: 'skr-guardian-parent-form-v2',
   templateUrl: './guardian-parent-form.component.html',
   styleUrls: ['./guardian-parent-form.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -22,7 +22,7 @@ import { LocalStorageService } from '../../../../../../../@core/utils/local-stor
 import swal from 'sweetalert2';
 
 @Component({
-  selector: 'skr-student-profile-form',
+  selector: 'skr-student-profile-form-v2',
   templateUrl: './student-profile-form.component.html',
   styleUrls: ['./student-profile-form.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -466,9 +466,9 @@ export class StudentProfileFormV2Component implements OnInit {
               this.toastr.success('Successfully Add New External Candidate!', 'Success');
               let path = '';
               if (this.profile.roles.includes('SUPERADMIN')) {
-                path = `/pages/admission/candidate/information/${result.data.candidates[0].candidate_id}/profile`;
+                path = `/pages/admission/candidate-v2/information-v2/${result.data.candidates[0].candidate_id}/profile`;
               } else {
-                path = '/pages/admission/information/profile';
+                path = '/pages/admission/information-v2/profile';
               }
 
               this.router.navigate([path], { relativeTo: this.route });

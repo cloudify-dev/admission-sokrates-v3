@@ -14,7 +14,7 @@ import { NbToastrService } from '@nebular/theme';
 import { code } from '../../../../../../../../../@core/data/code';
 
 @Component({
-  selector: 'skr-father-parent-form',
+  selector: 'skr-father-parent-form-v2',
   templateUrl: './father-parent-form.component.html',
   styleUrls: ['./father-parent-form.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

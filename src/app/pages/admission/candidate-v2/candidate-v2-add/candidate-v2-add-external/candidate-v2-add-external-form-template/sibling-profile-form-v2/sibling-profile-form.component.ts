@@ -19,7 +19,7 @@ import swal from 'sweetalert2';
 import { PERMISSION_ADMISSION_ADMIN_REGISTRATION } from '../../../../../../../@core/data/permissions';
 
 @Component({
-  selector: 'skr-sibling-profile-form',
+  selector: 'skr-sibling-profile-form-v2',
   templateUrl: './sibling-profile-form.component.html',
   styleUrls: ['./sibling-profile-form.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -215,6 +215,7 @@ export class SiblingProfileFormV2Component implements OnInit {
     };
 
     this.subscription.submit = (await this.admissionService.candidateExternalCreateMonolith(data)).subscribe(
+      // this.subscription.submit = (await this.admissionService.candidateExternalCreate(data)).subscribe(
       (res) => {
         if (res.error === 0) {
           const result = res.result;
@@ -222,11 +223,11 @@ export class SiblingProfileFormV2Component implements OnInit {
           if (result.status === true) {
             this.toastr.success('Success Add New External Candidate', 'Success');
             if (this.profile.roles.includes('SUPERADMIN')) {
-              this.router.navigate([`../candidate/information/${result.data.candidates[0].candidate_id}/profile`], {
+              this.router.navigate([`../candidate-v2/information-v2/${result.data.candidates[0].candidate_id}/profile`], {
                 relativeTo: this.route,
               });
             } else {
-              this.router.navigate(['../information/profile'], { relativeTo: this.route });
+              this.router.navigate(['../information-v2/profile'], { relativeTo: this.route });
             }
           } else {
             // this.toastr.danger(result.message, code.error.error);
