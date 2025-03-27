@@ -141,25 +141,32 @@ export class PagesComponent implements OnInit, AfterViewInit {
 
         data.forEach(async item => {
           if (item.push_service === 'onesignal' && +item.product_id === 4) {
-            // enable kalo mau dijalanin di local
-          // if (item.push_service === 'onesignal_local' && +item.product_id === 4) {
             this.oneSignal.init({
               appId: item.api_key.appId,
               safari_web_id: item.api_key.safari_web_id,
               autoRegister: true,
               serviceWorkerPath: 'OneSignalSDKWorker.js',
-              // enable kalo mau jalanin di local
-              // allowLocalhostAsSecureOrigin: true,
               promptOptions: {
                 slidedown: {
                   prompts: [{
+                    type: 'push', // Required
+                    autoPrompt: true,
                     text: {
                       actionMessage: 'Please Allow to get notification from Sokrates System',
                       acceptButton: 'Allow',
-                      cancelMessage: 'Reject', // Changed from cancelButton to cancelMessage
+                      cancelMessage: 'Reject',
                     },
-                  },
-                  ],
+                    delay: {
+                      pageViews: 1,
+                      timeDelay: 0
+                    },
+                    categories: [
+                      {
+                        tag: 'app-notifications',
+                        label: 'Application Notifications'
+                      }
+                    ]
+                  }],
                 },
               },
             }).then(() => {
