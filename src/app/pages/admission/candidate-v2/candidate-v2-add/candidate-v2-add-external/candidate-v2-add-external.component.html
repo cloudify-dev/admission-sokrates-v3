@@ -24,14 +24,14 @@
           </nb-card-body>
         </nb-card>
 
-        <skr-parent-profile-form
+        <skr-parent-profile-form-v2
           (onNext)="onClickNext($event, 'parent_profile')"
           (onTotalChildren)="onGetTotalChildren($event)"
           (primaryData)="setPrimaryData($event)"
           *ngIf="primaryContactForm.controls['primary_contact'].value !== null"
           [primaryContact]="primaryContactForm.controls['primary_contact'].value"
         >
-        </skr-parent-profile-form>
+        </skr-parent-profile-form-v2>
       </nb-step>
 
       <nb-step
@@ -55,7 +55,7 @@
           </nb-card-body>
         </nb-card>
 
-        <skr-student-profile-form
+        <skr-student-profile-form-v2
           (onNext)="onClickNext($event, 'student_profile')"
           (onPrev)="onClickPrev('student_profile')"
           [registrationForm]="registrationForm"
@@ -64,7 +64,7 @@
           [primary]="this.primaryContactForm.get('primary_contact').value"
           [totalChildren]="totalChildren"
         >
-        </skr-student-profile-form>
+        </skr-student-profile-form-v2>
       </nb-step>
 
       <nb-step
@@ -90,8 +90,8 @@
         </nb-card>
 
         <div *ngIf="registrationForm.get('student_profile').value.students.length > 0">
-          <skr-sibling-profile-form (onPrev)="onClickPrev('sibling_profile')" [registrationForm]="registrationForm">
-          </skr-sibling-profile-form>
+          <skr-sibling-profile-form-v2 (onPrev)="onClickPrev('sibling_profile')" [registrationForm]="registrationForm">
+          </skr-sibling-profile-form-v2>
         </div>
       </nb-step>
     </nb-stepper>

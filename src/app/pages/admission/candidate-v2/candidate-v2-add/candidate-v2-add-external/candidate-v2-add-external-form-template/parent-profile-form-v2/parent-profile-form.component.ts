@@ -16,7 +16,7 @@ import {filter} from 'rxjs/operators';
 
 
 @Component({
-  selector: 'skr-parent-profile-form',
+  selector: 'skr-parent-profile-form-v2',
   templateUrl: './parent-profile-form.component.html',
   styleUrls: ['./parent-profile-form.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

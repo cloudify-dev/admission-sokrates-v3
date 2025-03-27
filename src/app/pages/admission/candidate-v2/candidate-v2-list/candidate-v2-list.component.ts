@@ -92,7 +92,7 @@ export class CandidateV2ListComponent implements OnInit {
         }
 
         if (this.isParent) {
-          this.router.navigate(['/pages/admission/registration/ppdb/parent'], { relativeTo: this.route });
+          this.router.navigate(['/pages/admission/registration/ppdb/parent-v2'], { relativeTo: this.route });
         }
 
         this.loading.me = false;

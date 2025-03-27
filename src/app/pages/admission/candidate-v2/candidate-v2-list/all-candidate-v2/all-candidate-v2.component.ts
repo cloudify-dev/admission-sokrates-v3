@@ -418,11 +418,11 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
   }
 
   onAddInternalCandidate(): void {
-    this.router.navigate(['./add-internal'], { relativeTo: this.route });
+    this.router.navigate(['./add-internal-v2'], { relativeTo: this.route });
   }
 
   onAddExternalCandidate(): void {
-    this.router.navigate(['../registration'], { relativeTo: this.route });
+    this.router.navigate(['../registration-v2'], { relativeTo: this.route });
   }
 
   onDetailCandidate(row): void {

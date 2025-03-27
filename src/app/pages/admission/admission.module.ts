@@ -232,6 +232,12 @@ import { TestScheduleV2Component } from './candidate-v2/candidate-v2-list/test-s
 import { AdmissionCandidatePaymentDetailV2Module } from '../../@core/components/admission-candidate-payment-detail-v2/admission-candidate-payment-detail-v2.module';
 import { AdmissionFeeTransactionV2ListComponent } from './admission-fee-transaction-v2/admission-fee-transaction-v2-list/admission-fee-transaction-v2-list.component';
 import { AdmissionFeeTransactionV2Component } from './admission-fee-transaction-v2/admission-fee-transaction-v2.component';
+import { ParentProfileFormV2Component } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external-form-template/parent-profile-form-v2/parent-profile-form.component';
+import { GuardianParentFormV2Component } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external-form-template/parent-profile-form-v2/form-template/guardian-parent-form/guardian-parent-form.component';
+import { FatherParentFormV2Component } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external-form-template/parent-profile-form-v2/form-template/father-parent-form/father-parent-form.component';
+import { MotherParentFormV2Component } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external-form-template/parent-profile-form-v2/form-template/mother-parent-form/mother-parent-form.component';
+import { SiblingProfileFormV2Component } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external-form-template/sibling-profile-form-v2/sibling-profile-form.component';
+import { StudentProfileFormV2Component } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external-form-template/student-profile-form-v2/student-profile-form.component';
 
 
 LOAD_WASM().subscribe();
@@ -282,28 +288,34 @@ LOAD_WASM().subscribe();
     CustomSiblingProfileFormComponent,
     DiscountComponent,
     FatherParentFormComponent,
+    FatherParentFormV2Component,
     FatherParentRegisterPpdbFormComponent,
     FinalPaymentComponent,
     FinalPaymentV2Component,
     GuardianParentFormComponent,
+    GuardianParentFormV2Component,
     GuardianParentRegisterPpdbFormComponent,
     InternalParentComponent,
     MappingDiscountComponent,
     MappingDiscountV2Component,
     MasterDiscountListComponent,
     MotherParentFormComponent,
+    MotherParentFormV2Component,
     MotherParentRegisterPpdbFormComponent,
     ParentProfileFormComponent,
+    ParentProfileFormV2Component,
     ParentProfileRegisterPpdbFormComponent,
     RegistrationComponent,
     RegistrationV2Component,
     RegistrationPaymentComponent,
     RegistrationPaymentV2Component,
     SiblingProfileFormComponent,
+    SiblingProfileFormV2Component,
     SiblingProfileRegisterPpdbFormComponent,
     StoreComponent,
     StoreV2Component,
     StudentProfileFormComponent,
+    StudentProfileFormV2Component,
     StudentProfileRegisterPpdbFormComponent,
     TestAttendanceComponent,
     TestAttendanceListComponent,

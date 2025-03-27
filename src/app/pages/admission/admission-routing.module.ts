@@ -89,6 +89,7 @@ import { InformationV2ProfileSiblingsEditComponent } from './register-ppdb-paren
 import { InformationV2ProfileStudentEditComponent } from './register-ppdb-parent-v2/information-v2-profile/information-v2-profile-student/information-v2-profile-student-edit/information-profile-student-edit.component';
 import { AdmissionFeeTransactionV2Component } from './admission-fee-transaction-v2/admission-fee-transaction-v2.component';
 import { AdmissionFeeTransactionV2ListComponent } from './admission-fee-transaction-v2/admission-fee-transaction-v2-list/admission-fee-transaction-v2-list.component';
+import { CandidateV2AddExternalComponent } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external.component';
 
 // ICON LIHAT EVA ICONS
 const routes: Routes = [
@@ -408,7 +409,7 @@ const routes: Routes = [
         //   .then(m => m.CandidateV2DetailModule),
       },
       {
-        path: 'add-internal',
+        path: 'add-internal-v2',
         component: CandidateV2AddInternalComponent,
         data: {
           breadcrumb: {
@@ -796,6 +797,13 @@ const routes: Routes = [
   {
     path: 'registration',
     component: CandidateAddExternalComponent,
+    data: {
+      breadcrumb: { skip: true },
+    },
+  },
+  {
+    path: 'registration-v2',
+    component: CandidateV2AddExternalComponent,
     data: {
       breadcrumb: { skip: true },
     },

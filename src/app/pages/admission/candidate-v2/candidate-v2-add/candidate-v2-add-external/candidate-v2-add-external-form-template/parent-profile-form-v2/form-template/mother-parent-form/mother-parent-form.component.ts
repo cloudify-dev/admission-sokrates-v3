@@ -3,7 +3,7 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import * as moment from 'moment';
 
 @Component({
-  selector: 'skr-mother-parent-form',
+  selector: 'skr-mother-parent-form-v2',
   templateUrl: './mother-parent-form.component.html',
   styleUrls: ['./mother-parent-form.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
