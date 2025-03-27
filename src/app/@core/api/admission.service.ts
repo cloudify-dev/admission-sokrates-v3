@@ -475,8 +475,10 @@ export class AdmissionService {
     return this.apiService.get(this.service, '/v1/candidates/filtered/all', params);
   }
 
-  candidateGenerateNis(data: any): Observable<ApiModel<any>> {
-    return this.apiService.put(this.service, '/v1/candidates/generate-nis', data);
+  async candidateGenerateNis(data: any): Promise<Observable<ApiModel<any>>> {
+    // return this.apiService.put(this.service, '/v1/candidates/generate-nis', data);
+    const url = this.configService.getConfig('api.url').concat(`/${this.service}/v1/candidates/generate-nis`);
+    return this.http.put<any>(url, data, await this.authService.httpOptionWithTokenMonolith());
   }
 
   /**
