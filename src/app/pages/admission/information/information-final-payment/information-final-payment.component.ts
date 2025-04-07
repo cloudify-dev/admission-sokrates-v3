@@ -614,11 +614,11 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
         feeRelation.is_paid = true;
         countPaidPayments++;
         countCheckedPayments++;
-      } else if (+feeRelation.total_amount === 0) { // kalau donasi, cek dulu apakah sudah ada payment slipnya dan statusnya sudah confirmed
+      } else if (+feeRelation.total_amount === 0) { // kalau donasi, cek dulu apakah sudah ada payment slipnya ATAU sudah ada nominal pembayaran dan statusnya sudah confirmed
         for (const confirmedFinalPayment of this.confirmedFinalPayments) {
           if (confirmedFinalPayment.final_payment_items && confirmedFinalPayment.final_payment_items.length === 1) { // panjang final_payment_items untuk donasi sudah pasti 1
             if (+confirmedFinalPayment.final_payment_items[0].school_fee_student_relation_id === +feeRelation.school_fee_student_relation_id) {
-              if (confirmedFinalPayment.final_payment_slip) {
+              if (confirmedFinalPayment.final_payment_slip || +confirmedFinalPayment.final_payment_amount > 0) {
                 feeRelation.is_checked = true;
                 feeRelation.is_disabled = true;
                 feeRelation.is_paid = true;
