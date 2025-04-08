@@ -312,7 +312,7 @@
       </div>
 
       <div
-        *ngIf="isPaymentGatewayLoaded && !isCompleted && !allChecked && !nullFinalPaymentItemsWaitingVerif"
+        *ngIf="isPaymentGatewayLoaded && anyPaymentsToBePaid && !allChecked && !nullFinalPaymentItemsWaitingVerif"
         class="row"
       >
         <div class="col-md-12">
