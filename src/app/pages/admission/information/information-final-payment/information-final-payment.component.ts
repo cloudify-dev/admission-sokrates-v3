@@ -698,7 +698,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
 
     // ini buat validasi apakah masih ada tagihan yang perlu dibayar meskipun status utamanya udah completed.
     // validasi ini ditujukan untuk tagihan yang memiliki kategori sumbangan sukarela (donasi)
-    this.anyPaymentsToBePaid = this.feeRelations.filter((feeRelation: any) => feeRelation.is_paid === true).length > 0;
+    this.anyPaymentsToBePaid = this.feeRelations.filter((feeRelation: any) => feeRelation.is_paid === false).length > 0;
 
     this.loading.final_payment_detail = false;
     this.loading.status = false;
