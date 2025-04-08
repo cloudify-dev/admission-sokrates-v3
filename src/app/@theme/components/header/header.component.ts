@@ -121,8 +121,30 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   async ngOnInit() {
+    let retryCount = 0;
+    const maxRetries = 5;
+    const baseDelay = 1000; // 1 second
 
-    await this.websocketService.connect();
+    const connectWithRetry = async () => {
+      try {
+        await this.websocketService.connect();
+        retryCount = 0; // Reset retry counter on success
+      } catch (error) {
+        retryCount++;
+        if (retryCount <= maxRetries) {
+          const delay = baseDelay * Math.pow(2, retryCount);
+          console.warn(`WebSocket connection failed, retrying in ${delay}ms...`);
+          await new Promise(resolve => setTimeout(resolve, delay));
+          await connectWithRetry();
+        } else {
+          console.error('Maximum WebSocket connection retries reached');
+          this.status = 'offline';
+          this.ref.detectChanges();
+        }
+      }
+    };
+
+    await connectWithRetry();
 
     // Mulai interval check setiap 1 detik
     this.statusCheckInterval = setInterval(() => {
@@ -274,7 +296,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    // Bersihkan interval saat component dihancurkan
+    // Clear interval dan batalkan semua pending operations
     if (this.statusCheckInterval) {
       clearInterval(this.statusCheckInterval);
     }

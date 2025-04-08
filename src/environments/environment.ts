@@ -42,11 +42,11 @@ export const environment = {
     secure: true,
   },
   webSocket: {
-    // url: 'localhost:8081',
-    // secure: false,
+    url: 'websocketserverdev.sokrates.co.id:8081/lms',
+    secure: true,
 
-    url: 'localhost:8081/lms',
-    secure: false,
+    // url: 'localhost:8081/lms',
+    // secure: false,
     // url: 'p2rjmfud81.execute-api.ap-southeast-1.amazonaws.com/dev',
     // url: 'p2rjmfud81.execute-api.ap-southeast-1.amazonaws.com/dev',
     // secure: true
