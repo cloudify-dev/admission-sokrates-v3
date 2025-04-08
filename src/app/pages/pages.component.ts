@@ -153,13 +153,19 @@ export class PagesComponent implements OnInit, AfterViewInit {
               promptOptions: {
                 slidedown: {
                   prompts: [{
+                    type: 'push',
+                    autoPrompt: true,
+                    delay: {
+                      pageViews: 1,
+                      timeDelay: 0,
+                    },
+                    categories: [],
                     text: {
                       actionMessage: 'Please Allow to get notification from Sokrates System',
                       acceptButton: 'Allow',
                       cancelMessage: 'Reject',
                     },
-                  },
-                  ],
+                  }],
                 },
               },
             }).then(() => {
