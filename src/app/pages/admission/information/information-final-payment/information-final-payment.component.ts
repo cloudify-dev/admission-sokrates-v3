@@ -135,7 +135,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
     private authService: AuthService,
     private configService: ConfigService,
     private translate: TranslateService,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.initForm();
@@ -634,6 +634,9 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
         // tapi feeRelation.is_paid tetap harus divalidasi untuk donasi
         countPaidPayments++;
 
+        // set feeRelation.is_paid = false;
+        feeRelation.is_paid = false;
+
         for (const confirmedFinalPayment of this.confirmedFinalPayments) {
           if (confirmedFinalPayment.final_payment_items && confirmedFinalPayment.final_payment_items.length === 1) {
             // panjang final_payment_items untuk donasi sudah pasti 1
@@ -648,8 +651,6 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
                 countCheckedPayments++;
                 // countPaidPayments++;
                 break;
-              } else {
-                feeRelation.is_paid = false;
               }
             }
           }
@@ -1338,7 +1339,7 @@ export class InformationFinalPaymentComponent implements OnInit, OnChanges, Afte
         console.error(err);
         this.toastr.danger(err.message);
       },
-      complete: () => {},
+      complete: () => { },
     });
   }
 
