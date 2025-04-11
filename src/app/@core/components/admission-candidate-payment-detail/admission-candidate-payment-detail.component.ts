@@ -119,19 +119,19 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
         .candidatePaymentDetail(candidateId)
         .subscribe(res => {
           if (res.status) {
-            this.items.registration_payment = res.data?.registration_payment ? [res.data?.registration_payment] : [];
+            this.items.registration_payment = res.data?.registration_payment;
             this.items.final_payment = res.data?.final_payments || [];
             this.items.fee_relation = res.data?.fees || [];
             this.items.total_final_payment = res.data?.total_final_payment || 0;
             this.items.total_remaining = res.data?.total_remaining || 0;
 
             if (this.items.registration_payment.length > 0) {
-              this.isPaymentGateway = res.data?.registration_payment.is_payment_gateway;
+              this.isPaymentGateway = res.data?.registration_payment[res.data?.registration_payment.length - 1].is_payment_gateway;
 
               // registration payment
-              if (this.items.registration_payment && this.items.registration_payment.length > 0 && this.items.registration_payment[0].registration_payment_confirmation === null) {
+              if (this.items.registration_payment && this.items.registration_payment.length > 0 && this.items.registration_payment[res.data?.registration_payment.length - 1].registration_payment_confirmation === null) {
                 this.lastPaymentNeedApproval = true;
-              } else if (this.items.registration_payment && this.items.registration_payment.length > 0 && this.items.registration_payment[0].registration_payment_confirmation !== null) {
+              } else if (this.items.registration_payment && this.items.registration_payment.length > 0 && this.items.registration_payment[res.data?.registration_payment.length - 1].registration_payment_confirmation !== null) {
                 this.lastPaymentNeedApproval = false;
               }
             }

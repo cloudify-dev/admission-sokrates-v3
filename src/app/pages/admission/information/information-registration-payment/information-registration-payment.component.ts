@@ -231,9 +231,9 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
 
       // Eko, 17 April 2024 : trigger ambil data integrations payment di finance service
 
-      this.form.controls['batch_registration_payment_amount'].setValue(this.candidate.candidate.
+      this.form.controls['batch_registration_payment_amount'].setValue(+this.candidate.candidate.
         batch_registration_payment_amount);
-      this.form.controls['registration_payment_amount'].setValue(this.candidate.candidate.batch_registration_payment_amount);
+      this.form.controls['registration_payment_amount'].setValue(+this.candidate.candidate.batch_registration_payment_amount);
       this.form.controls['batch_registration_payment_date'].setValue(this.candidate.candidate.batch_registration_payment_date);
 
       this.currentStatus = this.candidate.status.current_status;
@@ -392,10 +392,14 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
               .subscribe(res => {
                 if (res.status) {
                   this.data = res.data;
-                  if (this.data) {
-                    this.status = res.data.registration_payment_confirmation;
-                    this.itemPayment = res.data;
-                    this.patchValue();
+
+                  if (this.data.length > 0) {
+                    this.status = res.data[res.data.length - 1].registration_payment_confirmation;
+                    this.itemPayment = res.data[res.data.length - 1];
+
+                    if (this.status === null) {
+                      this.patchValue();
+                    }
                   }
                 } else {
                   // this.error = res.message;
@@ -426,10 +430,7 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
         .candidateRegistrationPaymentHistory(this.candidateId)
         .subscribe(res => {
           if (res.status) {
-            this.data = res.data;
-            if (this.data) {
-              this.history = res.data;
-            }
+            this.history = res.data;
           } else {
             // this.error = res.message;
             this.toastr.danger(res.message, code.error.error);
@@ -446,18 +447,17 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
 
   patchValue(): void {
     this.form.patchValue({
+      payment_id: this.data.length > 0 ? this.data.payment_id : null,
+      registration_payment_method: this.data.length > 0 ? this.data[this.data.length - 1].registration_payment_method : null,
+      registration_payment_name: this.data.length > 0 ? this.data[this.data.length - 1].registration_payment_holder_name : null,
+      registration_payment_amount: this.data.length > 0 ? this.data[this.data.length - 1].registration_payment_amount : null,
+      registration_payment_date: this.data.length > 0 ? new Date(this.data[this.data.length - 1].registration_payment_date) : null,
+      registration_payment_notes: this.data.length > 0 ? this.data[this.data.length - 1].registration_payment_notes : null,
 
-      payment_id: this.data ? this.data.payment_id : null,
-      registration_payment_method: this.data ? this.data.registration_payment_method : null,
-      registration_payment_name: this.data ? this.data.registration_payment_holder_name : null,
-      registration_payment_amount: this.data ? this.data.registration_payment_amount : null,
-      registration_payment_date: this.data ? new Date(this.data.registration_payment_date) : null,
-      registration_payment_notes: this.data ? this.data.registration_payment_notes : null,
-
-      registration_payment_slip: this.data ? this.data.registration_payment_slip : null,
+      registration_payment_slip: this.data.length > 0 ? this.data[this.data.length - 1].registration_payment_slip : null,
       // registration_payment_slip_pathfile: this.data.registration_payment_slip_pathfile || '',
-      registration_payment_holder_name: this.data ? this.data.registration_payment_holder_name : null,
-      registration_payment_account_number: this.data ? this.data.registration_payment_account_number : null,
+      registration_payment_holder_name: this.data.length > 0 ? this.data[this.data.length - 1].registration_payment_holder_name : null,
+      registration_payment_account_number: this.data.length > 0 ? this.data[this.data.length - 1].registration_payment_account_number : null,
     });
 
     this.safeURL = this.form.value.registration_payment_slip;
@@ -792,7 +792,8 @@ export class InformationRegistrationPaymentComponent implements OnInit, OnChange
   }
 
   closeModalAgreement(): void {
-    this.getCandidateDetail();
+    // this.getCandidateDetail();
+    this.modal.dismissAll();
   }
 
   decisionAgreement(data: boolean) {

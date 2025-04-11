@@ -153,6 +153,7 @@
         </ng-container>
       </div>
     </ng-container>
+    
     <div *ngIf="!isPaymentGateway && isPaymentGatewayLoaded && history" style="display: flex">
       <ng-container *ngIf="!isMobile">
         <div class="col-md-2"></div>
@@ -168,8 +169,7 @@
             [footerHeight]="0"
             [rowHeight]="40"
             [externalPaging]="true"
-            [externalSorting]="true"
-            class="material expandable mt-3"
+              class="material expandable mt-3"
           >
             <ngx-datatable-column
               name="Holder Name"
@@ -296,7 +296,7 @@
     </div>
     <div *ngIf="!isPaymentGateway && isPaymentGatewayLoaded" [formGroup]="form" class="row mt-3">
       <div class="col-md-3"></div>
-      <div class="paymentForm col-md-6" *ngIf="!history || history[0].payment_status === 'Rejected'">
+      <div class="paymentForm col-md-6" *ngIf="!history || history[history.length - 1].payment_status === 'Rejected'">
         <div class="form-group">
           <label class="label">METODE PEMBAYARAN <span class="text-danger">*</span></label>
           <br />
