@@ -70,10 +70,10 @@
                       <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
                     </button>
                     <span *ngIf="item.registration_payment_confirmation === false" class="text-danger font-weight-bold">
-                      {{ 'other.menu_admission.candidate.list.registration_payment.unpaid' | translate }}
+                      {{ 'Rejected' | translate }}
                     </span>
                     <span *ngIf="item.registration_payment_confirmation === true" class="text-success font-weight-bold">
-                      {{ 'other.menu_admission.candidate.list.registration_payment.paid' | translate }}
+                      {{ 'Accepted' | translate }}
                     </span>
                     <span *ngIf="item.registration_payment_confirmation === null" class="text-warning font-weight-bold">
                       <i *ngIf="!isPaymentGateway">
