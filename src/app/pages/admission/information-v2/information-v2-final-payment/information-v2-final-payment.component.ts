@@ -639,7 +639,7 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
               +confirmedFinalPayment.final_payment_items[0].admission_fee_transaction_id ===
               +feeRelation.admission_fee_transaction_id
             ) {
-              if (confirmedFinalPayment.final_payment_slip) {
+              if (confirmedFinalPayment.final_payment_slip || +confirmedFinalPayment.final_payment_amount > 0) {
                 feeRelation.is_checked = true;
                 feeRelation.is_disabled = true;
                 feeRelation.is_paid = true;
