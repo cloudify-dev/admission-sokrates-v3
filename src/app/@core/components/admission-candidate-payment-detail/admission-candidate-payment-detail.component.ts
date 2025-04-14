@@ -14,6 +14,7 @@ import { NbToastrService } from '@nebular/theme';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import swal from 'sweetalert2';
 import { TranslateService } from '@ngx-translate/core';
+import { environment } from './../../../../environments/environment';
 
 @Component({
   selector: 'skr-admission-candidate-payment-detail',
@@ -62,6 +63,8 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
 
   modalRef;
 
+  isProduction;
+
   constructor(
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
@@ -71,6 +74,7 @@ export class AdmissionCandidatePaymentDetailComponent implements OnInit, OnChang
   ) { }
 
   ngOnInit(): void {
+    this.isProduction = environment.production;
   }
 
   ngOnChanges(changes: SimpleChanges): void {
