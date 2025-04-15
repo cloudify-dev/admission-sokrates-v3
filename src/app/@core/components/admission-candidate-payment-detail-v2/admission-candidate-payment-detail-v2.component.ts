@@ -14,6 +14,7 @@ import { NbToastrService } from '@nebular/theme';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import swal from 'sweetalert2';
 import { TranslateService } from '@ngx-translate/core';
+import { environment } from './../../../../environments/environment';
 
 @Component({
   selector: 'skr-admission-candidate-payment-detail-v2',
@@ -62,6 +63,8 @@ export class AdmissionCandidatePaymentDetailV2Component implements OnInit, OnCha
 
   modalRef;
 
+  isProduction;
+
   constructor(
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
@@ -71,6 +74,7 @@ export class AdmissionCandidatePaymentDetailV2Component implements OnInit, OnCha
   ) { }
 
   ngOnInit(): void {
+    this.isProduction = environment.production;
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -119,19 +123,19 @@ export class AdmissionCandidatePaymentDetailV2Component implements OnInit, OnCha
         .candidatePaymentDetailV2(candidateId)
         .subscribe(res => {
           if (res.status) {
-            this.items.registration_payment = res.data?.registration_payment ? [res.data?.registration_payment] : [];
+            this.items.registration_payment = res.data?.registration_payment;
             this.items.final_payment = res.data?.final_payments || [];
             this.items.fee_relation = res.data?.fees || [];
             this.items.total_final_payment = res.data?.total_final_payment || 0;
             this.items.total_remaining = res.data?.total_remaining || 0;
 
             if (this.items.registration_payment.length > 0) {
-              this.isPaymentGateway = res.data?.registration_payment.is_payment_gateway;
+              this.isPaymentGateway = res.data?.registration_payment[res.data?.registration_payment.length - 1].is_payment_gateway;
 
               // registration payment
-              if (this.items.registration_payment && this.items.registration_payment.length > 0 && this.items.registration_payment[0].registration_payment_confirmation === null) {
+              if (this.items.registration_payment && this.items.registration_payment.length > 0 && this.items.registration_payment[res.data?.registration_payment.length - 1].registration_payment_confirmation === null) {
                 this.lastPaymentNeedApproval = true;
-              } else if (this.items.registration_payment && this.items.registration_payment.length > 0 && this.items.registration_payment[0].registration_payment_confirmation !== null) {
+              } else if (this.items.registration_payment && this.items.registration_payment.length > 0 && this.items.registration_payment[res.data?.registration_payment.length - 1].registration_payment_confirmation !== null) {
                 this.lastPaymentNeedApproval = false;
               }
             }

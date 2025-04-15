@@ -48,8 +48,18 @@
                     </div>
                     <div *ngIf="item.registration_payment_method === 'Bank Transfer'" class="row">
                       <div class="col-md-12">
-                        <a
+                        <!-- <a
                           [href]="item.registration_payment_slip"
+                          class="text-decoration-none font-weight-bold text-success"
+                          target="_blank"
+                        > -->
+                        <a
+                          [href]="
+                            isProduction
+                              ? 'https://files.sokrates.co.id/' + item.registration_payment_slip_pathfile
+                              : 'https://sokrates-multitenant-development-bucket.s3.ap-southeast-1.amazonaws.com/' +
+                                item.registration_payment_slip_pathfile
+                          "
                           class="text-decoration-none font-weight-bold text-success"
                           target="_blank"
                         >

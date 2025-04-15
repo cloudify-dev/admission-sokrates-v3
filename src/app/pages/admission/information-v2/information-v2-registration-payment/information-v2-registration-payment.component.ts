@@ -374,10 +374,14 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
               .subscribe(res => {
                 if (res.status) {
                   this.data = res.data;
-                  if (this.data) {
-                    this.status = res.data.registration_payment_confirmation;
-                    this.itemPayment = res.data;
-                    this.patchValue();
+                  
+                  if (this.data.length > 0) {
+                    this.status = res.data[res.data.length - 1].registration_payment_confirmation;
+                    this.itemPayment = res.data[res.data.length - 1];
+
+                    if (this.status === null) {
+                      this.patchValue();
+                    }
                   }
                 } else {
                   // this.error = res.message;
@@ -408,10 +412,7 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
         .candidateRegistrationPaymentHistory(this.candidateId)
         .subscribe(res => {
           if (res.status) {
-            this.data = res.data;
-            if (this.data) {
-              this.history = res.data;
-            }
+            this.history = res.data;
           } else {
             // this.error = res.message;
             this.toastr.danger(res.message, code.error.error);
@@ -428,7 +429,6 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
 
   patchValue(): void {
     this.form.patchValue({
-
       payment_id: this.data ? this.data.payment_id : null,
       registration_payment_method: this.data ? this.data.registration_payment_method : null,
       registration_payment_name: this.data ? this.data.registration_payment_holder_name : null,
@@ -774,7 +774,8 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
   }
 
   closeModalAgreement(): void {
-    this.getCandidateDetail();
+    // this.getCandidateDetail();
+    this.modal.dismissAll();
   }
 
   decisionAgreement(data: boolean) {

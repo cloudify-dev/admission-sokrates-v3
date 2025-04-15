@@ -54,7 +54,12 @@
                           target="_blank"
                         > -->
                         <a
-                        [href]="isProduction ? 'https://files.sokrates.co.id/' + item.registration_payment_slip_pathfile : 'https://sokrates-multitenant-development-bucket.s3.ap-southeast-1.amazonaws.com/' + item.registration_payment_slip_pathfile"
+                          [href]="
+                            isProduction
+                              ? 'https://files.sokrates.co.id/' + item.registration_payment_slip_pathfile
+                              : 'https://sokrates-multitenant-development-bucket.s3.ap-southeast-1.amazonaws.com/' +
+                                item.registration_payment_slip_pathfile
+                          "
                           class="text-decoration-none font-weight-bold text-success"
                           target="_blank"
                         >
