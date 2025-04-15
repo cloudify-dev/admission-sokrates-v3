@@ -374,7 +374,7 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
               .subscribe(res => {
                 if (res.status) {
                   this.data = res.data;
-                  
+
                   if (this.data.length > 0) {
                     this.status = res.data[res.data.length - 1].registration_payment_confirmation;
                     this.itemPayment = res.data[res.data.length - 1];
