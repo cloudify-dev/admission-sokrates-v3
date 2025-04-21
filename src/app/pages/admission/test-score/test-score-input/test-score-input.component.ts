@@ -7,6 +7,7 @@ import {code} from '../../../../@core/data/code';
 import {TranslateService} from '@ngx-translate/core';
 import {ProgressBarModule} from 'angular-progress-bar';
 import {AuthService} from '../../../../@core/api/auth.service';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'skr-test-score-input',
@@ -28,6 +29,7 @@ export class TestScoreInputComponent implements OnInit {
     participant: null,
     save: null,
     me: null,
+    waitingList: null,
   };
 
   form: FormGroup;
@@ -314,7 +316,20 @@ export class TestScoreInputComponent implements OnInit {
       (res) => {
         if (res.status) {
           this.batchData = res.data?.batchData || [];
-          this.rows = res.data?.rows || [];
+
+          // Modifikasi rows untuk menangani scores yang kosong
+          this.rows = (res.data?.rows || []).map(row => {
+            if (!row.scores || row.scores.length === 0) {
+              row.scores = [{
+                is_waiting_list: false,
+                test_score: null,
+                score_updated: false,
+                criteria_id: this.columns[0]?.criteria_id, // ambil criteria_id pertama jika ada
+              }];
+            }
+            return row;
+          });
+
           this.columns = res.data?.columns || [];
 
           // mapping urutan columns
@@ -435,5 +450,41 @@ export class TestScoreInputComponent implements OnInit {
           },
         );
     }
+  }
+
+  onAddToWaitingList(candidateIndex: number): void {
+    // buat konfirmasi swal dulu
+    Swal.fire({
+      title: this.translate.instant('other.menu_admission.test_score.waiting_list_confirmation_title'),
+      text: this.translate.instant('other.menu_admission.test_score.waiting_list_confirmation_text'),
+      icon: 'warning',
+      confirmButtonColor: '#3085d6',
+      confirmButtonText: this.translate.instant('other.menu_admission.test_score.waiting_list_confirmation_button'),
+      showCancelButton: true,
+      cancelButtonColor: '#d33',
+      cancelButtonText: this.translate.instant('other.menu_admission.test_score.waiting_list_confirmation_cancel'),
+    }).then((result) => {
+      if (result.isConfirmed) {
+        if (this.subscription.waitingList) {
+          this.subscription.waitingList.unsubscribe();
+        }
+        this.subscription.waitingList = this.admissionService.addToWaitingList(this.rows[candidateIndex]).subscribe((res) => {
+          if (res.status) {
+            // pop up swal, kalo pencet ok, refresh participants
+            Swal.fire(this.translate.instant('other.menu_admission.test_score.waiting_list_confirmation_success'),
+            this.translate.instant('other.menu_admission.test_score.waiting_list_confirmation_success_text'), 'success').then(() => {
+              this.getParticipants();
+            });
+          } else {
+            Swal.fire(this.translate.instant('other.menu_admission.test_score.waiting_list_confirmation_error_title'),
+            res.message, 'error');
+            }
+          },
+          (err) => {
+            Swal.fire('Error', code.error.internal_server_error, 'error');
+          },
+        );
+      }
+    });
   }
 }

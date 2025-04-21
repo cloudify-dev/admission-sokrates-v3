@@ -35,10 +35,12 @@
     </div>
   </ng-container>
 
-  <ng-container *ngIf="candidate.disable_edit_button && status.current_status === 'nis_waiting'">
+  <ng-container *ngIf="candidate.disable_edit_button && status.current_status === 'completed'">
     <div class="col-md-6">
       <div class="float-right">
-        <small> Please wait until your NIS is generated! </small>
+        <small>
+          <div>You have completed the registration!</div>
+        </small>
       </div>
     </div>
   </ng-container>

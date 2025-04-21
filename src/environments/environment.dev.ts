@@ -27,10 +27,8 @@ export const environment = {
     secure: true,
   },
   webSocket: {
-    // url: 'bitwarden.internal.sokrates.co.id:8081/lms',
-    // secure: true
-    url: 'p2rjmfud81.execute-api.ap-southeast-1.amazonaws.com/dev',
-    secure: true,
+    url: 'websocketserverdev.sokrates.co.id:8081/lms',
+    secure: true
   },
   system: {
     url: 'system.api.sokrates.xyz',

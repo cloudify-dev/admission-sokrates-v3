@@ -75,6 +75,10 @@ export class SelectAdmissionPaymentMethodsComponent implements OnInit, OnChanges
         this.methodName = changes.methodName.currentValue;
       }
 
+      if (this.isDisabled) {
+        this.getPaymentMethods();
+      }
+
       if (this.items.length > 0) {
         this.item = this.items.find(i => i.method_name === this.methodName);
         this.onChangeSelected(this.item);
@@ -110,7 +114,9 @@ export class SelectAdmissionPaymentMethodsComponent implements OnInit, OnChanges
             if (!this.allowManualPayment) {
               this.isDisabled = true;
               this.methodName = 'Payment Gateway';
+            }
 
+            if (this.methodName) {
               this.item = this.items.find(i => i.method_name === this.methodName);
               this.onChangeSelected(this.item);
             }

@@ -40,7 +40,7 @@ export class YearLevelFilteredComponent implements OnInit, OnChanges {
   size = 'medium';
 
   @Input()
-  placeholder = 'other.school_setting_academic.form.pick_class';
+  placeholder = 'other.menu_admission.batch.add.year_level_name';
 
   @Input()
   all = false;
