@@ -509,7 +509,7 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
     }
   }
 
-  onGenerateNis(): void {
+  async onGenerateNis(): Promise<void> {
     if (this.subscription.submit) {
       this.subscription.submit.unsubscribe();
     }
@@ -517,23 +517,22 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
     this.loading.submit = true;
     const temp = this.selectedCandidates;
 
-    this.subscription.submit =
-      this
-        .admissionService
-        .candidateGenerateNis({
-          join_date: this.candidateForm.value.join_date,
-          candidates: temp
-            .filter(i => i.checked === true)
-            .map(item => {
-              // delete item.checked;
-              return {
-                ...item,
-                gender: item.gender ? (item.gender === 'MALE' ? 'M' : 'F') : null,
-                generated_password: this.generatedPassword,
-              };
-            }),
-        })
-        .subscribe(res => {
+    try {
+      const observable = await this.admissionService.candidateGenerateNis({
+        join_date: this.candidateForm.value.join_date,
+        candidates: temp
+          .filter(i => i.checked === true)
+          .map(item => {
+            return {
+              ...item,
+              gender: item.gender ? (item.gender === 'MALE' ? 'M' : 'F') : null,
+              generated_password: this.generatedPassword,
+            };
+          }),
+      });
+
+      this.subscription.submit = observable.subscribe(
+        res => {
           if (res.status) {
             this.toastr.success(code.success.data_saved, code.success.success);
             this.closeModal();
@@ -546,11 +545,18 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
           }
           this.loading.submit = false;
           this.ref.detectChanges();
-        }, err => {
+        },
+        err => {
           this.toastr.danger(code.error.internal_server_error, code.error.error);
           this.loading.submit = false;
           this.ref.detectChanges();
-        });
+        },
+      );
+    } catch (error) {
+      this.toastr.danger(code.error.internal_server_error, code.error.error);
+      this.loading.submit = false;
+      this.ref.detectChanges();
+    }
   }
 
   setSettingFormatValidators(): void {
