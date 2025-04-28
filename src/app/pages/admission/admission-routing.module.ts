@@ -95,9 +95,14 @@ import { CandidateV2AddExternalComponent } from './candidate-v2/candidate-v2-add
 
 // ICON LIHAT EVA ICONS
 const routes: Routes = [
+  // {
+  //   path: '',
+  //   redirectTo: 'candidate',
+  //   pathMatch: 'full',
+  // },
   {
     path: '',
-    redirectTo: 'candidate',
+    redirectTo: 'candidate-v2',
     pathMatch: 'full',
   },
   {
@@ -243,7 +248,7 @@ const routes: Routes = [
         component: MappingDiscountV2Component,
         data: {
           breadcrumb: {
-            label: 'menu.discount.mapping_discount_v2',
+            label: 'menu.discount.mapping_discount', // V2
             info: 'settings-outline',
           },
         },
@@ -263,7 +268,7 @@ const routes: Routes = [
         component: DiscountApprovalV2Component,
         data: {
           breadcrumb: {
-            label: 'menu.discount.discount_approval_v2',
+            label: 'menu.discount.discount_approval', // V2
             info: 'checkmark-square-outline',
           },
         },
@@ -358,7 +363,7 @@ const routes: Routes = [
         component: CandidateV2ListComponent,
         data: {
           breadcrumb: {
-            label: 'menu.admission.candidate_v2',
+            label: 'menu.admission.candidate', // V2
             info: 'people-outline',
           },
         },
@@ -423,7 +428,7 @@ const routes: Routes = [
     ],
     data: {
       breadcrumb: {
-        label: 'menu.admission.candidate_v2',
+        label: 'menu.admission.candidate', // V2
         info: 'people-outline',
       },
     },
@@ -687,7 +692,7 @@ const routes: Routes = [
     component: AdmissionFeeTransactionV2Component,
     data: {
       breadcrumb: {
-        label: 'menu.admission.admission_fee_transaction_v2',
+        label: 'menu.admission.admission_fee_transaction', // V2
         info: 'percent-outline',
       },
     },
@@ -697,7 +702,7 @@ const routes: Routes = [
         component: AdmissionFeeTransactionV2ListComponent,
         data: {
           breadcrumb: {
-            label: 'menu.admission.admission_fee_transaction_v2',
+            label: 'menu.admission.admission_fee_transaction', // V2
             info: 'percent-outline',
           },
         },
