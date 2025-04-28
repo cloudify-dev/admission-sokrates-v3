@@ -428,4 +428,7 @@ LOAD_WASM().subscribe();
     AdmissionFeeTransactionExportExcelModule,
   ],
 })
-export class AdmissionModule { }
+export class AdmissionModule {
+}
+
+// trigger admission module: Ariel 28 April 2025
