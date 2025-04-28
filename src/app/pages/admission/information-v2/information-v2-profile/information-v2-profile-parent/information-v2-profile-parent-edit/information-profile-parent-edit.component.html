@@ -1,0 +1,1566 @@
+<nb-alert *ngIf="error" [textContent]="error" status="danger"></nb-alert>
+<nb-card [nbSpinner]="loading.profile">
+  <nb-card-body>
+    <div [formGroup]="parentForm" class="row">
+      <div class="col-6 mb-4" formGroupName="father">
+        <div class="form-group mb-2">
+          <div class="text-uppercase">
+            <h6>Father Identity</h6>
+            <h6 class="font-italic">Identitas Ayah</h6>
+          </div>
+        </div>
+
+        <div class="form-group mt-4">
+          <div class="text-uppercase">
+            <label class="label"> Email Address <span class="text-danger">*</span> </label>
+            <br />
+            <label class="font-italic"> Alamat Email </label>
+          </div>
+
+          <div>
+            <input formControlName="email" fullWidth nbInput placeholder="Input Email Address" type="text" />
+
+            <ng-container
+              *ngIf="parentForm.get('father').get('email').touched && parentForm.get('father').get('email').invalid"
+            >
+              <small *ngIf="parentForm.get('father').get('email').errors['required']" class="form-text text-danger">
+                Email Address is Required
+              </small>
+            </ng-container>
+
+            <ng-container
+              *ngIf="parentForm.get('father').get('email').touched && parentForm.get('father').get('email').invalid"
+            >
+              <small *ngIf="parentForm.get('father').get('email').errors['email']" class="form-text text-danger">
+                Invalid Email Format
+              </small>
+            </ng-container>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Father Name <span class="text-danger">*</span> </label>
+            <br />
+            <label class="font-italic"> Nama Ayah </label>
+          </div>
+
+          <div>
+            <input formControlName="parent_name" fullWidth nbInput placeholder="Input Father Name" type="text" />
+
+            <ng-container
+              *ngIf="
+                parentForm.get('father').get('parent_name').touched &&
+                parentForm.get('father').get('parent_name').invalid
+              "
+            >
+              <small
+                *ngIf="parentForm.get('father').get('parent_name').errors['required']"
+                class="form-text text-danger"
+              >
+                Father Name is Required
+              </small>
+            </ng-container>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Religion </label>
+            <br />
+            <label class="font-italic"> Agama </label>
+          </div>
+
+          <skr-select-religion
+            (religionChanged)="onChangeReligion($event, 'father')"
+            [religion_id]="parents.father ? parents.father.religion_id : null"
+          >
+          </skr-select-religion>
+
+          <ng-container
+            *ngIf="
+              parentForm.get('father').get('religion_id').touched && parentForm.get('father').get('religion_id').invalid
+            "
+          >
+            <small *ngIf="parentForm.get('father').get('religion_id').errors['required']" class="form-text text-danger">
+              Religion is Required
+            </small>
+          </ng-container>
+        </div>
+
+        <div class="row d-flex justify-content-between">
+          <div class="form-group col-md-6">
+            <div class="text-uppercase">
+              <label class="label"> Place of Birth </label>
+              <br />
+              <label class="font-italic"> Tempat Lahir </label>
+            </div>
+            <input
+              formControlName="place_of_birth"
+              fullWidth
+              nbInput
+              placeholder="Input Place of Birth"
+              size="small"
+              type="text"
+            />
+
+            <ng-container
+              *ngIf="
+                parentForm.get('father').get('place_of_birth').touched &&
+                parentForm.get('father').get('place_of_birth').invalid
+              "
+            >
+              <small
+                *ngIf="parentForm.get('father').get('place_of_birth').errors['required']"
+                class="form-text text-danger"
+              >
+                Place of Birth is Required
+              </small>
+            </ng-container>
+          </div>
+
+          <div class="form-group col-md-6">
+            <div class="text-uppercase">
+              <label class="label"> Date of Birth </label>
+              <br />
+              <label class="font-italic"> Tanggal Lahir </label>
+            </div>
+
+            <input
+              (keydown)="(false)"
+              [nbDatepicker]="fatherDatepickerDateBirth"
+              fullWidth
+              nbInput
+              formControlName="date_of_birth"
+              placeholder="Input Birth of Date"
+              size="small"
+              type="text"
+            />
+            <nb-datepicker #fatherDatepickerDateBirth format="MMM, dd yyyy"></nb-datepicker>
+
+            <ng-container
+              *ngIf="
+                parentForm.get('father').get('date_of_birth').touched &&
+                parentForm.get('father').get('date_of_birth').invalid
+              "
+            >
+              <small
+                *ngIf="parentForm.get('father').get('date_of_birth').errors['required']"
+                class="form-text text-danger"
+              >
+                Date of Birth is Required
+              </small>
+            </ng-container>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Nationality </label>
+            <br />
+            <label class="font-italic"> Kebangsaan </label>
+          </div>
+
+          <skr-select-nationality
+            (nationalityChanged)="onChangeNationality($event, 'father')"
+            [nationality_id]="parents.father ? parents.father.nationality_id : null"
+          >
+          </skr-select-nationality>
+
+          <ng-container
+            *ngIf="
+              parentForm.get('father').get('nationality_id').touched &&
+              parentForm.get('father').get('nationality_id').invalid
+            "
+          >
+            <small
+              *ngIf="parentForm.get('father').get('nationality_id').errors['required']"
+              class="form-text text-danger"
+            >
+              Nationality is Required
+            </small>
+          </ng-container>
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Nationality ID </label>
+            <br />
+            <label class="font-italic"> Nomor Induk Kependudukan </label>
+          </div>
+
+          <input
+            fullWidth
+            nbInput
+            formControlName="identification_number"
+            placeholder="Input Nationality ID"
+            type="text"
+          />
+        </div>
+
+        <div class="row d-flex justify-content-between">
+          <div class="form-group col-md-6">
+            <div class="text-uppercase">
+              <label class="label"> Passport Number </label>
+              <br />
+              <label class="font-italic"> Nomor Paspor </label>
+            </div>
+            <input
+              formControlName="passport_number"
+              fullWidth
+              nbInput
+              placeholder="Input Passport Number"
+              size="small"
+              type="text"
+            />
+          </div>
+
+          <div class="form-group col-md-6">
+            <div class="text-uppercase">
+              <label class="label"> Expiry Date </label>
+              <br />
+              <label class="font-italic"> Tanggal Berakhir </label>
+            </div>
+
+            <input
+              (keydown)="(false)"
+              [nbDatepicker]="fatherPassportExpireDate"
+              fullWidth
+              nbInput
+              formControlName="passport_expiry_date"
+              placeholder="Input Expiry Date"
+              size="small"
+              type="text"
+            />
+            <nb-datepicker #fatherPassportExpireDate format="MMM, dd yyyy"></nb-datepicker>
+          </div>
+        </div>
+
+        <div class="row d-flex justify-content-between">
+          <div class="form-group col-md-6">
+            <div class="text-uppercase">
+              <label class="label"> Kitas Number </label>
+              <br />
+              <label class="font-italic"> Nomor Kitas </label>
+            </div>
+            <input
+              formControlName="kitas_number"
+              fullWidth
+              nbInput
+              placeholder="Input Kitas Number"
+              size="small"
+              type="text"
+            />
+          </div>
+
+          <div class="form-group col-md-6">
+            <div class="text-uppercase">
+              <label class="label"> Expiry Date </label>
+              <br />
+              <label class="font-italic"> Tanggal Berakhir </label>
+            </div>
+
+            <input
+              (keydown)="(false)"
+              [nbDatepicker]="fatherKitasExpireDate"
+              fullWidth
+              nbInput
+              formControlName="kitas_expiry_date"
+              placeholder="Input Expiry Date"
+              size="small"
+              type="text"
+            />
+            <nb-datepicker #fatherKitasExpireDate format="MMM, dd yyyy"></nb-datepicker>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Education </label>
+            <br />
+            <label class="font-italic"> Pendidikan </label>
+          </div>
+
+          <ng-select [items]="educations" formControlName="education" placeholder="Select Education"> </ng-select>
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Phone Number </label>
+            <br />
+            <label class="font-italic"> Nomor Telepon </label>
+          </div>
+
+          <input formControlName="phone_number" fullWidth nbInput placeholder="Input Phone Number" type="text" />
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Cellular Number <span class="text-danger">*</span> </label>
+            <br />
+            <label class="font-italic"> Nomor Handphone </label>
+          </div>
+
+          <input formControlName="cellular_number" fullWidth nbInput placeholder="Input Cellular Number" type="text" />
+        </div>
+
+        <div class="form-group mb-2 mt-4">
+          <div class="text-uppercase">
+            <h6>FATHER ADDRESS INFORMATION</h6>
+            <h6 class="font-italic">Informasi Alamat Ayah</h6>
+          </div>
+        </div>
+
+        <div class="form-group mt-3">
+          <div class="text-uppercase">
+            <label class="label"> Full Address <span class="text-danger">*</span> </label>
+            <br />
+            <label class="font-italic"> Alamat Lengkap </label>
+          </div>
+
+          <div>
+            <textarea
+              nbInput
+              fullWidth
+              placeholder="Input Full Address"
+              rows="3"
+              type="text"
+              formControlName="address"
+            ></textarea>
+
+            <ng-container
+              *ngIf="parentForm.get('father').get('address').touched && parentForm.get('father').get('address').invalid"
+            >
+              <small *ngIf="parentForm.get('father').get('address').errors['required']" class="form-text text-danger">
+                Full Address is Required
+              </small>
+            </ng-container>
+          </div>
+        </div>
+
+        <div class="row d-flex justify-content-between">
+          <div class="form-group col-md-6">
+            <div class="text-uppercase">
+              <label class="label"> NEIGHBOURHOOD NUMBER </label>
+              <br />
+              <label class="font-italic"> NOMOR RUKUN TETANGGA </label>
+            </div>
+            <input
+              formControlName="neighbourhood_number"
+              fullWidth
+              nbInput
+              placeholder="Input Neighbourhood Number"
+              size="small"
+              type="number"
+            />
+          </div>
+
+          <div class="form-group col-md-6">
+            <div class="text-uppercase">
+              <label class="label"> HAMLET NUMBER </label>
+              <br />
+              <label class="font-italic"> NO RUKUN WARGA </label>
+            </div>
+
+            <input
+              formControlName="hamlet_number"
+              fullWidth
+              nbInput
+              placeholder="Input Hamlet Number"
+              size="small"
+              type="number"
+            />
+          </div>
+        </div>
+
+        <ng-container *ngIf="+parentForm.get('father').get('nationality_id').value === 109">
+          <div class="form-group">
+            <div class="text-uppercase">
+              <label class="label"> Province </label>
+              <br />
+              <label class="font-italic"> Provinsi </label>
+            </div>
+
+            <skr-select-province (provinceChanged)="onChangeProvince($event, 'father')"> </skr-select-province>
+          </div>
+
+          <div class="form-group">
+            <div class="text-uppercase">
+              <label class="label"> Regency </label>
+              <br />
+              <label class="font-italic"> Kabupaten/Kota </label>
+            </div>
+
+            <skr-select-regency
+              (regencyChanged)="onChangeRegency($event, 'father')"
+              [isDisabled]="!parentForm.get('father').get('province_id').value"
+              [province_id]="parentForm.get('father').get('province_id').value"
+            >
+            </skr-select-regency>
+          </div>
+
+          <div class="form-group">
+            <div class="text-uppercase">
+              <label class="label"> Sub District </label>
+              <br />
+              <label class="font-italic"> Kecamatan </label>
+            </div>
+
+            <skr-select-subdistrict
+              (subdistrictChanged)="onChangeSubdistrict($event, 'father')"
+              [isDisabled]="!parentForm.get('father').get('regency_id').value"
+              [regency_id]="parentForm.get('father').get('regency_id').value"
+            >
+            </skr-select-subdistrict>
+          </div>
+
+          <div class="form-group">
+            <div class="text-uppercase">
+              <label class="label"> Village </label>
+              <br />
+              <label class="font-italic"> Kelurahan </label>
+            </div>
+
+            <skr-select-village
+              (villageChanged)="onChangeVillage($event, 'father')"
+              [isDisabled]="!parentForm.get('father').get('subdistrict_id').value"
+              [subdistrict_id]="parentForm.get('father').get('subdistrict_id').value"
+            >
+            </skr-select-village>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="+parentForm.get('father').get('nationality_id').value !== 109">
+          <div class="form-group">
+            <div class="text-uppercase">
+              <label class="label"> Sub District </label>
+              <br />
+              <label class="font-italic"> Kecamatan </label>
+            </div>
+
+            <input
+              formControlName="sub_district"
+              fullWidth
+              nbInput
+              placeholder="{{
+                'other.menu_admission.candidate.add.external.parent_profile.input_sub_district' | translate
+              }}"
+              type="text"
+            />
+          </div>
+
+          <div class="form-group">
+            <div class="text-uppercase">
+              <label class="label"> Village </label>
+              <br />
+              <label class="font-italic"> Kelurahan </label>
+            </div>
+
+            <input
+              formControlName="urban_village"
+              fullWidth
+              nbInput
+              placeholder="{{ 'other.menu_admission.candidate.add.external.parent_profile.input_village' | translate }}"
+              type="text"
+            />
+          </div>
+        </ng-container>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Postal Code </label>
+            <br />
+            <label class="font-italic"> Kode Pos </label>
+          </div>
+
+          <input formControlName="postal_code" fullWidth nbInput placeholder="Input Postal Code" type="text" />
+
+          <ng-container
+            *ngIf="
+              parentForm.get('father').get('postal_code').touched && parentForm.get('father').get('postal_code').invalid
+            "
+          >
+            <small *ngIf="parentForm.get('father').get('postal_code').errors['required']" class="form-text text-danger">
+              Postal Code is Required
+            </small>
+          </ng-container>
+        </div>
+
+        <div class="form-group mb-2 mt-4">
+          <div class="text-uppercase">
+            <h6>FATHER EMPLOYMENT</h6>
+            <h6 class="font-italic">Pekerjaan Ayah</h6>
+          </div>
+        </div>
+
+        <div class="form-group mt-3">
+          <div class="text-uppercase">
+            <label class="label"> Company </label>
+            <br />
+            <label class="font-italic"> Perusahaan </label>
+          </div>
+
+          <div>
+            <input
+              formControlName="employment_company"
+              fullWidth
+              nbInput
+              placeholder="Input Company Name"
+              type="text"
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Job Title </label>
+            <br />
+            <label class="font-italic"> Pekerjaan </label>
+          </div>
+
+          <div>
+            <input formControlName="job_title" fullWidth nbInput placeholder="Input Job Title" type="text" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Salary Range </label>
+            <br />
+            <label class="font-italic"> Kisaran Upah </label>
+          </div>
+
+          <ng-select [items]="salaries" formControlName="salary_range" placeholder="Select Salary Range"> </ng-select>
+        </div>
+      </div>
+
+      <div class="col-6 mb-4" formGroupName="mother">
+        <div class="form-group mb-2">
+          <div class="text-uppercase">
+            <h6>Mother Identity</h6>
+            <h6 class="font-italic">Identitas Ibu</h6>
+          </div>
+        </div>
+
+        <div class="form-group mt-4">
+          <div class="text-uppercase">
+            <label class="label"> Email Address <span class="text-danger">*</span> </label>
+            <br />
+            <label class="font-italic"> Alamat Email </label>
+          </div>
+
+          <div>
+            <input formControlName="email" fullWidth nbInput placeholder="Input Email Address" type="text" />
+
+            <ng-container
+              *ngIf="parentForm.get('mother').get('email').touched && parentForm.get('mother').get('email').invalid"
+            >
+              <small *ngIf="parentForm.get('mother').get('email').errors['required']" class="form-text text-danger">
+                Email Address is Required
+              </small>
+            </ng-container>
+
+            <ng-container
+              *ngIf="parentForm.get('mother').get('email').touched && parentForm.get('mother').get('email').invalid"
+            >
+              <small *ngIf="parentForm.get('mother').get('email').errors['email']" class="form-text text-danger">
+                Invalid Email Format
+              </small>
+            </ng-container>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Mother Name <span class="text-danger">*</span> </label>
+            <br />
+            <label class="font-italic"> Nama Ibu </label>
+          </div>
+
+          <div>
+            <input formControlName="parent_name" fullWidth nbInput placeholder="Input Mother Name" type="text" />
+
+            <ng-container
+              *ngIf="
+                parentForm.get('mother').get('parent_name').touched &&
+                parentForm.get('mother').get('parent_name').invalid
+              "
+            >
+              <small
+                *ngIf="parentForm.get('mother').get('parent_name').errors['required']"
+                class="form-text text-danger"
+              >
+                Mother Name is Required
+              </small>
+            </ng-container>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Religion </label>
+            <br />
+            <label class="font-italic"> Agama </label>
+          </div>
+
+          <skr-select-religion
+            (religionChanged)="onChangeReligion($event, 'mother')"
+            [religion_id]="parents.mother ? parents.mother.religion_id : null"
+          >
+          </skr-select-religion>
+
+          <ng-container
+            *ngIf="
+              parentForm.get('mother').get('religion_id').touched && parentForm.get('mother').get('religion_id').invalid
+            "
+          >
+            <small *ngIf="parentForm.get('mother').get('religion_id').errors['required']" class="form-text text-danger">
+              Religion is Required
+            </small>
+          </ng-container>
+        </div>
+
+        <div class="row d-flex justify-content-between">
+          <div class="form-group col-md-6">
+            <div class="text-uppercase">
+              <label class="label"> Place of Birth </label>
+              <br />
+              <label class="font-italic"> Tempat Lahir </label>
+            </div>
+            <input
+              formControlName="place_of_birth"
+              fullWidth
+              nbInput
+              placeholder="Input Place of Birth"
+              size="small"
+              type="text"
+            />
+
+            <ng-container
+              *ngIf="
+                parentForm.get('mother').get('place_of_birth').touched &&
+                parentForm.get('mother').get('place_of_birth').invalid
+              "
+            >
+              <small
+                *ngIf="parentForm.get('mother').get('place_of_birth').errors['required']"
+                class="form-text text-danger"
+              >
+                Place of Birth is Required
+              </small>
+            </ng-container>
+          </div>
+
+          <div class="form-group col-md-6">
+            <div class="text-uppercase">
+              <label class="label"> Date of Birth </label>
+              <br />
+              <label class="font-italic"> Tanggal Lahir </label>
+            </div>
+
+            <input
+              (keydown)="(false)"
+              [nbDatepicker]="motherDatepickerDateBirth"
+              fullWidth
+              nbInput
+              formControlName="date_of_birth"
+              placeholder="Input Birth of Date"
+              size="small"
+              type="text"
+            />
+            <nb-datepicker #motherDatepickerDateBirth format="MMM, dd yyyy"></nb-datepicker>
+
+            <ng-container
+              *ngIf="
+                parentForm.get('mother').get('date_of_birth').touched &&
+                parentForm.get('mother').get('date_of_birth').invalid
+              "
+            >
+              <small
+                *ngIf="parentForm.get('mother').get('date_of_birth').errors['required']"
+                class="form-text text-danger"
+              >
+                Date of Birth is Required
+              </small>
+            </ng-container>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Nationality </label>
+            <br />
+            <label class="font-italic"> Kebangsaan </label>
+          </div>
+
+          <skr-select-nationality
+            (nationalityChanged)="onChangeNationality($event, 'mother')"
+            [nationality_id]="parents.mother ? parents.mother.nationality_id : null"
+          >
+          </skr-select-nationality>
+
+          <ng-container
+            *ngIf="
+              parentForm.get('mother').get('nationality_id').touched &&
+              parentForm.get('mother').get('nationality_id').invalid
+            "
+          >
+            <small
+              *ngIf="parentForm.get('mother').get('nationality_id').errors['required']"
+              class="form-text text-danger"
+            >
+              Nationality is Required
+            </small>
+          </ng-container>
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Nationality ID </label>
+            <br />
+            <label class="font-italic"> Nomor Induk Kependudukan </label>
+          </div>
+
+          <input
+            fullWidth
+            nbInput
+            formControlName="identification_number"
+            placeholder="Input Nationality ID"
+            type="text"
+          />
+        </div>
+
+        <div class="row d-flex justify-content-between">
+          <div class="form-group col-md-6">
+            <div class="text-uppercase">
+              <label class="label"> Passport Number </label>
+              <br />
+              <label class="font-italic"> Nomor Paspor </label>
+            </div>
+            <input
+              formControlName="passport_number"
+              fullWidth
+              nbInput
+              placeholder="Input Passport Number"
+              size="small"
+              type="text"
+            />
+          </div>
+
+          <div class="form-group col-md-6">
+            <div class="text-uppercase">
+              <label class="label"> Expiry Date </label>
+              <br />
+              <label class="font-italic"> Tanggal Berakhir </label>
+            </div>
+
+            <input
+              (keydown)="(false)"
+              [nbDatepicker]="motherPassportExpireDate"
+              fullWidth
+              nbInput
+              formControlName="passport_expiry_date"
+              placeholder="Input Expiry Date"
+              size="small"
+              type="text"
+            />
+            <nb-datepicker #motherPassportExpireDate format="MMM, dd yyyy"></nb-datepicker>
+          </div>
+        </div>
+
+        <div class="row d-flex justify-content-between">
+          <div class="form-group col-md-6">
+            <div class="text-uppercase">
+              <label class="label"> Kitas Number </label>
+              <br />
+              <label class="font-italic"> Nomor Kitas </label>
+            </div>
+            <input
+              formControlName="kitas_number"
+              fullWidth
+              nbInput
+              placeholder="Input Kitas Number"
+              size="small"
+              type="text"
+            />
+          </div>
+
+          <div class="form-group col-md-6">
+            <div class="text-uppercase">
+              <label class="label"> Expiry Date </label>
+              <br />
+              <label class="font-italic"> Tanggal Berakhir </label>
+            </div>
+
+            <input
+              (keydown)="(false)"
+              [nbDatepicker]="motherKitasExpireDate"
+              fullWidth
+              nbInput
+              formControlName="kitas_expiry_date"
+              placeholder="Input Expiry Date"
+              size="small"
+              type="text"
+            />
+            <nb-datepicker #motherKitasExpireDate format="MMM, dd yyyy"></nb-datepicker>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Education </label>
+            <br />
+            <label class="font-italic"> Pendidikan </label>
+          </div>
+
+          <ng-select [items]="educations" formControlName="education" placeholder="Select Education"> </ng-select>
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Phone Number </label>
+            <br />
+            <label class="font-italic"> Nomor Telepon </label>
+          </div>
+
+          <input formControlName="phone_number" fullWidth nbInput placeholder="Input Phone Number" type="text" />
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Cellular Number <span class="text-danger">*</span> </label>
+            <br />
+            <label class="font-italic"> Nomor Handphone </label>
+          </div>
+
+          <input formControlName="cellular_number" fullWidth nbInput placeholder="Input Cellular Number" type="text" />
+        </div>
+
+        <div class="form-group mb-2 mt-4">
+          <div class="text-uppercase">
+            <h6>Mother ADDRESS INFORMATION</h6>
+            <h6 class="font-italic">Informasi Alamat Ibu</h6>
+          </div>
+        </div>
+
+        <div class="form-group mt-3">
+          <div class="text-uppercase">
+            <label class="label"> Full Address <span class="text-danger">*</span> </label>
+            <br />
+            <label class="font-italic"> Alamat Lengkap </label>
+          </div>
+
+          <div>
+            <textarea
+              nbInput
+              fullWidth
+              placeholder="Input Full Address"
+              rows="3"
+              type="text"
+              formControlName="address"
+            ></textarea>
+
+            <ng-container
+              *ngIf="parentForm.get('mother').get('address').touched && parentForm.get('mother').get('address').invalid"
+            >
+              <small *ngIf="parentForm.get('mother').get('address').errors['required']" class="form-text text-danger">
+                Full Address is Required
+              </small>
+            </ng-container>
+          </div>
+        </div>
+
+        <div class="row d-flex justify-content-between">
+          <div class="form-group col-md-6">
+            <div class="text-uppercase">
+              <label class="label"> NEIGHBOURHOOD NUMBER </label>
+              <br />
+              <label class="font-italic"> NOMOR RUKUN TETANGGA </label>
+            </div>
+            <input
+              formControlName="neighbourhood_number"
+              fullWidth
+              nbInput
+              placeholder="Input Neighbourhood Number"
+              size="small"
+              type="number"
+            />
+          </div>
+
+          <div class="form-group col-md-6">
+            <div class="text-uppercase">
+              <label class="label"> HAMLET NUMBER </label>
+              <br />
+              <label class="font-italic"> NO RUKUN WARGA </label>
+            </div>
+
+            <input
+              formControlName="hamlet_number"
+              fullWidth
+              nbInput
+              placeholder="Input Hamlet Number"
+              size="small"
+              type="number"
+            />
+          </div>
+        </div>
+
+        <ng-container *ngIf="+parentForm.get('mother').get('nationality_id').value === 109">
+          <div class="form-group">
+            <div class="text-uppercase">
+              <label class="label"> Province </label>
+              <br />
+              <label class="font-italic"> Provinsi </label>
+            </div>
+
+            <skr-select-province (provinceChanged)="onChangeProvince($event, 'mother')"> </skr-select-province>
+          </div>
+
+          <div class="form-group">
+            <div class="text-uppercase">
+              <label class="label"> Regency </label>
+              <br />
+              <label class="font-italic"> Kabupaten/Kota </label>
+            </div>
+
+            <skr-select-regency
+              (regencyChanged)="onChangeRegency($event, 'mother')"
+              [isDisabled]="!parentForm.get('mother').get('province_id').value"
+              [province_id]="parentForm.get('mother').get('province_id').value"
+            >
+            </skr-select-regency>
+          </div>
+
+          <div class="form-group">
+            <div class="text-uppercase">
+              <label class="label"> Sub District </label>
+              <br />
+              <label class="font-italic"> Kecamatan </label>
+            </div>
+
+            <skr-select-subdistrict
+              (subdistrictChanged)="onChangeSubdistrict($event, 'mother')"
+              [isDisabled]="!parentForm.get('mother').get('regency_id').value"
+              [regency_id]="parentForm.get('mother').get('regency_id').value"
+            >
+            </skr-select-subdistrict>
+          </div>
+
+          <div class="form-group">
+            <div class="text-uppercase">
+              <label class="label"> Village </label>
+              <br />
+              <label class="font-italic"> Kelurahan </label>
+            </div>
+
+            <skr-select-village
+              (villageChanged)="onChangeVillage($event, 'mother')"
+              [isDisabled]="!parentForm.get('mother').get('subdistrict_id').value"
+              [subdistrict_id]="parentForm.get('mother').get('subdistrict_id').value"
+            >
+            </skr-select-village>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="+parentForm.get('mother').get('nationality_id').value !== 109">
+          <div class="form-group">
+            <div class="text-uppercase">
+              <label class="label"> Sub District </label>
+              <br />
+              <label class="font-italic"> Kecamatan </label>
+            </div>
+
+            <input
+              formControlName="sub_district"
+              fullWidth
+              nbInput
+              placeholder="{{
+                'other.menu_admission.candidate.add.external.parent_profile.input_sub_district' | translate
+              }}"
+              type="text"
+            />
+          </div>
+
+          <div class="form-group">
+            <div class="text-uppercase">
+              <label class="label"> Village </label>
+              <br />
+              <label class="font-italic"> Kelurahan </label>
+            </div>
+
+            <input
+              formControlName="urban_village"
+              fullWidth
+              nbInput
+              placeholder="{{ 'other.menu_admission.candidate.add.external.parent_profile.input_village' | translate }}"
+              type="text"
+            />
+          </div>
+        </ng-container>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Postal Code </label>
+            <br />
+            <label class="font-italic"> Kode Pos </label>
+          </div>
+
+          <input formControlName="postal_code" fullWidth nbInput placeholder="Input Postal Code" type="text" />
+
+          <ng-container
+            *ngIf="
+              parentForm.get('mother').get('postal_code').touched && parentForm.get('mother').get('postal_code').invalid
+            "
+          >
+            <small *ngIf="parentForm.get('mother').get('postal_code').errors['required']" class="form-text text-danger">
+              Postal Code is Required
+            </small>
+          </ng-container>
+        </div>
+
+        <div class="form-group mb-2 mt-4">
+          <div class="text-uppercase">
+            <h6>MOTHER EMPLOYMENT</h6>
+            <h6 class="font-italic">Pekerjaan Ibu</h6>
+          </div>
+        </div>
+
+        <div class="form-group mt-3">
+          <div class="text-uppercase">
+            <label class="label"> Company </label>
+            <br />
+            <label class="font-italic"> Perusahaan </label>
+          </div>
+
+          <div>
+            <input
+              formControlName="employment_company"
+              fullWidth
+              nbInput
+              placeholder="Input Company Name"
+              type="text"
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Job Title </label>
+            <br />
+            <label class="font-italic"> Pekerjaan </label>
+          </div>
+
+          <div>
+            <input formControlName="job_title" fullWidth nbInput placeholder="Input Job Title" type="text" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Salary Range </label>
+            <br />
+            <label class="font-italic"> Kisaran Upah </label>
+          </div>
+
+          <ng-select [items]="salaries" formControlName="salary_range" placeholder="Select Salary Range"> </ng-select>
+        </div>
+      </div>
+
+      <div class="col-6 mb-4" formGroupName="guardian">
+        <div class="form-group mb-2">
+          <div class="text-uppercase">
+            <h6>Guardian Identity</h6>
+            <h6 class="font-italic">Identitas Wali</h6>
+          </div>
+        </div>
+
+        <div class="form-group mt-4">
+          <div class="text-uppercase">
+            <label class="label"> Email Address </label>
+            <br />
+            <label class="font-italic"> Alamat Email </label>
+          </div>
+
+          <div>
+            <input formControlName="email" fullWidth nbInput placeholder="Input Email Address" type="text" />
+
+            <ng-container
+              *ngIf="parentForm.get('guardian').get('email').touched && parentForm.get('guardian').get('email').invalid"
+            >
+              <small *ngIf="parentForm.get('guardian').get('email').errors['required']" class="form-text text-danger">
+                Email Address is Required
+              </small>
+            </ng-container>
+
+            <ng-container
+              *ngIf="parentForm.get('guardian').get('email').touched && parentForm.get('guardian').get('email').invalid"
+            >
+              <small *ngIf="parentForm.get('guardian').get('email').errors['email']" class="form-text text-danger">
+                Invalid Email Format
+              </small>
+            </ng-container>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Guardian Name </label>
+            <br />
+            <label class="font-italic"> Nama Wali </label>
+          </div>
+
+          <div>
+            <input formControlName="parent_name" fullWidth nbInput placeholder="Input Guardian Name" type="text" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Religion </label>
+            <br />
+            <label class="font-italic"> Agama </label>
+          </div>
+
+          <skr-select-religion
+            (religionChanged)="onChangeReligion($event, 'guardian')"
+            [religion_id]="parents.guardian ? parents.guardian.religion_id : null"
+          >
+          </skr-select-religion>
+        </div>
+
+        <div class="row d-flex justify-content-between">
+          <div class="form-group col-md-6">
+            <div class="text-uppercase">
+              <label class="label"> Place of Birth </label>
+              <br />
+              <label class="font-italic"> Tempat Lahir </label>
+            </div>
+            <input
+              formControlName="place_of_birth"
+              fullWidth
+              nbInput
+              placeholder="Input Place of Birth"
+              size="small"
+              type="text"
+            />
+          </div>
+
+          <div class="form-group col-md-6">
+            <div class="text-uppercase">
+              <label class="label"> Date of Birth </label>
+              <br />
+              <label class="font-italic"> Tanggal Lahir </label>
+            </div>
+
+            <input
+              (keydown)="(false)"
+              [nbDatepicker]="guardianDatepickerDateBirth"
+              fullWidth
+              nbInput
+              formControlName="date_of_birth"
+              placeholder="Input Birth of Date"
+              size="small"
+              type="text"
+            />
+            <nb-datepicker #guardianDatepickerDateBirth format="MMM, dd yyyy"></nb-datepicker>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Nationality </label>
+            <br />
+            <label class="font-italic"> Kebangsaan </label>
+          </div>
+
+          <skr-select-nationality
+            (nationalityChanged)="onChangeNationality($event, 'guardian')"
+            [nationality_id]="parents.guardian ? parents.guardian.nationality_id : null"
+          >
+          </skr-select-nationality>
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Nationality ID </label>
+            <br />
+            <label class="font-italic"> Nomor Induk Kependudukan </label>
+          </div>
+
+          <input
+            fullWidth
+            nbInput
+            formControlName="identification_number"
+            placeholder="Input Nationality ID"
+            type="text"
+          />
+        </div>
+
+        <div class="row d-flex justify-content-between">
+          <div class="form-group col-md-6">
+            <div class="text-uppercase">
+              <label class="label"> Passport Number </label>
+              <br />
+              <label class="font-italic"> Nomor Paspor </label>
+            </div>
+            <input
+              formControlName="passport_number"
+              fullWidth
+              nbInput
+              placeholder="Input Passport Number"
+              size="small"
+              type="text"
+            />
+          </div>
+
+          <div class="form-group col-md-6">
+            <div class="text-uppercase">
+              <label class="label"> Expiry Date </label>
+              <br />
+              <label class="font-italic"> Tanggal Berakhir </label>
+            </div>
+
+            <input
+              (keydown)="(false)"
+              [nbDatepicker]="guardianPassportExpireDate"
+              fullWidth
+              nbInput
+              formControlName="passport_expiry_date"
+              placeholder="Input Expiry Date"
+              size="small"
+              type="text"
+            />
+            <nb-datepicker #guardianPassportExpireDate format="MMM, dd yyyy"></nb-datepicker>
+          </div>
+        </div>
+
+        <div class="row d-flex justify-content-between">
+          <div class="form-group col-md-6">
+            <div class="text-uppercase">
+              <label class="label"> Kitas Number </label>
+              <br />
+              <label class="font-italic"> Nomor Kitas </label>
+            </div>
+            <input
+              formControlName="kitas_number"
+              fullWidth
+              nbInput
+              placeholder="Input Kitas Number"
+              size="small"
+              type="text"
+            />
+          </div>
+
+          <div class="form-group col-md-6">
+            <div class="text-uppercase">
+              <label class="label"> Expiry Date </label>
+              <br />
+              <label class="font-italic"> Tanggal Berakhir </label>
+            </div>
+
+            <input
+              (keydown)="(false)"
+              [nbDatepicker]="guardianKitasExpireDate"
+              fullWidth
+              nbInput
+              formControlName="kitas_expiry_date"
+              placeholder="Input Expiry Date"
+              size="small"
+              type="text"
+            />
+            <nb-datepicker #guardianKitasExpireDate format="MMM, dd yyyy"></nb-datepicker>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Education </label>
+            <br />
+            <label class="font-italic"> Pendidikan </label>
+          </div>
+
+          <ng-select [items]="educations" formControlName="education" placeholder="Select Education"> </ng-select>
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Phone Number </label>
+            <br />
+            <label class="font-italic"> Nomor Telepon </label>
+          </div>
+
+          <input formControlName="phone_number" fullWidth nbInput placeholder="Input Phone Number" type="text" />
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Cellular Number </label>
+            <br />
+            <label class="font-italic"> Nomor Handphone </label>
+          </div>
+
+          <input formControlName="cellular_number" fullWidth nbInput placeholder="Input Cellular Number" type="text" />
+        </div>
+
+        <div class="form-group mb-2 mt-4">
+          <div class="text-uppercase">
+            <h6>Guardian ADDRESS INFORMATION</h6>
+            <h6 class="font-italic">Informasi Alamat Wali</h6>
+          </div>
+        </div>
+
+        <div class="form-group mt-3">
+          <div class="text-uppercase">
+            <label class="label"> Full Address </label>
+            <br />
+            <label class="font-italic"> Alamat Lengkap </label>
+          </div>
+
+          <div>
+            <textarea
+              nbInput
+              fullWidth
+              placeholder="Input Full Address"
+              rows="3"
+              type="text"
+              formControlName="address"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="row d-flex justify-content-between">
+          <div class="form-group col-md-6">
+            <div class="text-uppercase">
+              <label class="label"> NEIGHBOURHOOD NUMBER </label>
+              <br />
+              <label class="font-italic"> NOMOR RUKUN TETANGGA </label>
+            </div>
+            <input
+              formControlName="neighbourhood_number"
+              fullWidth
+              nbInput
+              placeholder="Input Neighbourhood Number"
+              size="small"
+              type="number"
+            />
+          </div>
+
+          <div class="form-group col-md-6">
+            <div class="text-uppercase">
+              <label class="label"> HAMLET NUMBER </label>
+              <br />
+              <label class="font-italic"> NO RUKUN WARGA </label>
+            </div>
+
+            <input
+              formControlName="hamlet_number"
+              fullWidth
+              nbInput
+              placeholder="Input Hamlet Number"
+              size="small"
+              type="number"
+            />
+          </div>
+        </div>
+
+        <ng-container *ngIf="+parentForm.get('guardian').get('nationality_id').value === 109">
+          <div class="form-group">
+            <div class="text-uppercase">
+              <label class="label"> Province </label>
+              <br />
+              <label class="font-italic"> Provinsi </label>
+            </div>
+
+            <skr-select-province (provinceChanged)="onChangeProvince($event, 'guardian')"> </skr-select-province>
+          </div>
+
+          <div class="form-group">
+            <div class="text-uppercase">
+              <label class="label"> Regency </label>
+              <br />
+              <label class="font-italic"> Kabupaten/Kota </label>
+            </div>
+
+            <skr-select-regency
+              (regencyChanged)="onChangeRegency($event, 'guardian')"
+              [isDisabled]="!parentForm.get('guardian').get('province_id').value"
+              [province_id]="parentForm.get('guardian').get('province_id').value"
+            >
+            </skr-select-regency>
+          </div>
+
+          <div class="form-group">
+            <div class="text-uppercase">
+              <label class="label"> Sub District </label>
+              <br />
+              <label class="font-italic"> Kecamatan </label>
+            </div>
+
+            <skr-select-subdistrict
+              (subdistrictChanged)="onChangeSubdistrict($event, 'guardian')"
+              [isDisabled]="!parentForm.get('guardian').get('regency_id').value"
+              [regency_id]="parentForm.get('guardian').get('regency_id').value"
+            >
+            </skr-select-subdistrict>
+          </div>
+
+          <div class="form-group">
+            <div class="text-uppercase">
+              <label class="label"> Village </label>
+              <br />
+              <label class="font-italic"> Kelurahan </label>
+            </div>
+
+            <skr-select-village
+              (villageChanged)="onChangeVillage($event, 'guardian')"
+              [isDisabled]="!parentForm.get('guardian').get('subdistrict_id').value"
+              [subdistrict_id]="parentForm.get('guardian').get('subdistrict_id').value"
+            >
+            </skr-select-village>
+          </div>
+        </ng-container>
+
+        <ng-container *ngIf="+parentForm.get('guardian').get('nationality_id').value !== 109">
+          <div class="form-group">
+            <div class="text-uppercase">
+              <label class="label"> Sub District </label>
+              <br />
+              <label class="font-italic"> Kecamatan </label>
+            </div>
+
+            <input
+              formControlName="sub_district"
+              fullWidth
+              nbInput
+              placeholder="{{
+                'other.menu_admission.candidate.add.external.parent_profile.input_sub_district' | translate
+              }}"
+              type="text"
+            />
+          </div>
+
+          <div class="form-group">
+            <div class="text-uppercase">
+              <label class="label"> Village </label>
+              <br />
+              <label class="font-italic"> Kelurahan </label>
+            </div>
+
+            <input
+              formControlName="urban_village"
+              fullWidth
+              nbInput
+              placeholder="{{ 'other.menu_admission.candidate.add.external.parent_profile.input_village' | translate }}"
+              type="text"
+            />
+          </div>
+        </ng-container>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Postal Code </label>
+            <br />
+            <label class="font-italic"> Kode Pos </label>
+          </div>
+
+          <input formControlName="postal_code" fullWidth nbInput placeholder="Input Postal Code" type="text" />
+        </div>
+
+        <div class="form-group mb-2 mt-4">
+          <div class="text-uppercase">
+            <h6>GUARDIAN EMPLOYMENT</h6>
+            <h6 class="font-italic">Pekerjaan Wali</h6>
+          </div>
+        </div>
+
+        <div class="form-group mt-3">
+          <div class="text-uppercase">
+            <label class="label"> Company </label>
+            <br />
+            <label class="font-italic"> Perusahaan </label>
+          </div>
+
+          <div>
+            <input
+              formControlName="employment_company"
+              fullWidth
+              nbInput
+              placeholder="Input Company Name"
+              type="text"
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Job Title </label>
+            <br />
+            <label class="font-italic"> Pekerjaan </label>
+          </div>
+
+          <div>
+            <input formControlName="job_title" fullWidth nbInput placeholder="Input Job Title" type="text" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="text-uppercase">
+            <label class="label"> Salary Range </label>
+            <br />
+            <label class="font-italic"> Kisaran Upah </label>
+          </div>
+
+          <ng-select [items]="salaries" formControlName="salary_range" placeholder="Select Salary Range"> </ng-select>
+        </div>
+
+        <!--button-->
+        <div class="row">
+          <div class="col-12">
+            <button
+              (confirm)="onCancel()"
+              [disabled]="loading.save"
+              [swal]="{
+                title: 'main.confirmation' | translate,
+                text: 'other.menu_admission.batch.add.your_change_will_not_be_saved' | translate,
+                showCloseButton: true,
+                showCancelButton: true,
+                icon: 'warning',
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#cc8800',
+                confirmButtonText: 'other.menu_admission.batch.add.yes' | translate,
+                cancelButtonText: 'main.cancel' | translate
+              }"
+              class="mr-3"
+              nbButton
+              status="warning"
+              type="button"
+            >
+              {{ 'main.cancel' | translate }}
+            </button>
+
+            <button
+              (confirm)="onSubmit()"
+              [disabled]="parentForm.invalid || loading.save"
+              [nbSpinner]="loading.save"
+              [swal]="{
+                title: 'main.confirmation' | translate,
+                text: 'Are you sure update this profile' | translate,
+                showCloseButton: true,
+                showCancelButton: true,
+                icon: 'warning',
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#cc8800',
+                confirmButtonText: 'OK' | translate,
+                cancelButtonText: 'main.cancel' | translate
+              }"
+              nbButton
+              status="success"
+            >
+              {{ 'main.save' | translate }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nb-card-body>
+</nb-card>
