@@ -764,8 +764,28 @@ const routes: Routes = [
     },
   },
   {
+    path: 'information-v2/student/edit',
+    component: InformationV2ProfileStudentEditComponent,
+    data: {
+      breadcrumb: {
+        label: 'other.menu_admission.information.edit_student_profile',
+        info: 'edit-outline',
+      },
+    },
+  },
+  {
     path: 'information/parent/edit',
     component: InformationProfileParentEditComponent,
+    data: {
+      breadcrumb: {
+        label: 'other.menu_admission.information.edit_parent_profile',
+        info: 'edit-outline',
+      },
+    },
+  },
+  {
+    path: 'information-v2/parent/edit',
+    component: InformationV2ProfileParentEditComponent,
     data: {
       breadcrumb: {
         label: 'other.menu_admission.information.edit_parent_profile',
@@ -784,8 +804,28 @@ const routes: Routes = [
     },
   },
   {
+    path: 'information-v2/sibling/edit',
+    component: InformationV2ProfileSiblingsEditComponent,
+    data: {
+      breadcrumb: {
+        label: 'other.menu_admission.information.edit_sibling_profile',
+        info: 'edit-outline',
+      },
+    },
+  },
+  {
     path: 'information/achievement/edit',
     component: InformationProfileAchievementEditComponent,
+    data: {
+      breadcrumb: {
+        label: 'other.menu_admission.information.edit_sibling_profile',
+        info: 'edit-outline',
+      },
+    },
+  },
+  {
+    path: 'information-v2/achievement/edit',
+    component: InformationV2ProfileAchievementEditComponent,
     data: {
       breadcrumb: {
         label: 'other.menu_admission.information.edit_sibling_profile',
