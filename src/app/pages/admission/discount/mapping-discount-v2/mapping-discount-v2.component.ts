@@ -315,7 +315,7 @@ export class MappingDiscountV2Component implements OnInit, OnDestroy {
   }
 
   onDetailCandidate(row): void {
-    this.router.navigate([`./information/${row.candidate_id}/profile`], { relativeTo: this.route });
+    this.router.navigate([`./information-v2/${row.candidate_id}/profile`], { relativeTo: this.route });
   }
 
   onAddDiscount(feeIndex, feeRelation: any, edit = false, feeSelectedDiscount = null) {
