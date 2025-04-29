@@ -121,7 +121,7 @@ import { NationalityModule } from '../../@theme/components/select-options/nation
 import { ReligionModule } from '../../@theme/components/select-options/religion/religion.module';
 import { RoomModule } from '../../@theme/components/select-options/room/room.module';
 import { SelectAssessmentModule } from '../../@core/components/select-assessment/select-assessment.module';
-import { FileService } from '../../@core/api/file.service';
+// import { FileService } from '../../@core/api/file.service';
 import { CkeditorService } from '../../@core/utils/ckeditor.service';
 import { AdmissionService } from '../../@core/api/admission.service';
 import { AttendanceService } from '../../@core/api/attendance.service';
@@ -347,7 +347,7 @@ LOAD_WASM().subscribe();
     ReRegisterCandidateListListComponent,
   ],
   providers: [
-    FileService,
+    // FileService,
     CkeditorService,
     AdmissionService,
     AttendanceService,
