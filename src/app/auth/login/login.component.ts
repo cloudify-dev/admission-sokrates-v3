@@ -29,7 +29,6 @@ export class LoginComponent implements OnInit, OnDestroy {
   @ViewChild('inputCandidates') inputCandidates;
   @ViewChild('templateVerifyMFA') modalTemplateVerifyMFA;
 
-
   logoUrl = 'https://files.sokrates.co.id/sokrates.png';
 
   enableRegisterPpdb = false;
@@ -142,9 +141,8 @@ export class LoginComponent implements OnInit, OnDestroy {
     private title: Title,
     private localStorageService: LocalStorageService,
     private admissionService: AdmissionService,
-    // private webSocketService: WebSocketService,
-  ) {
-  }
+  ) // private webSocketService: WebSocketService,
+  {}
 
   async ngOnInit(): Promise<void> {
     this.title.setTitle('Sokrates | Admission');
@@ -239,21 +237,21 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     // Hanya jalankan pengecekan jika email valid
     if (emailControl.valid) {
-        this.authService.checkEmailExists(emailControl.value).subscribe((res) => {
-            if (res.status) {
-                this.emailExists = res.data;
-                this.ref.detectChanges();
-            } else {
-                this.emailExists = false;
-                this.toastr.danger(res.message);
-                this.ref.detectChanges();
-            }
-        });
+      this.authService.checkEmailExists(emailControl.value).subscribe((res) => {
+        if (res.status) {
+          this.emailExists = res.data;
+          this.ref.detectChanges();
+        } else {
+          this.emailExists = false;
+          this.toastr.danger(res.message);
+          this.ref.detectChanges();
+        }
+      });
     } else {
-        this.emailExists = false;
-        this.ref.detectChanges();
+      this.emailExists = false;
+      this.ref.detectChanges();
     }
-}
+  }
 
   ngOnDestroy() {
     if (this.subscription.loading_full) {
@@ -296,6 +294,31 @@ export class LoginComponent implements OnInit, OnDestroy {
 
           if (this.hostname.custom_url_name) {
             this.registerPPDB = this.hostname.custom_url_name;
+          }
+
+          // cek di config apakah client.url itu null atau tidak
+          const clientUrl = this.configService.getConfig('client.url');
+          if (!clientUrl) {
+            let cleanHostname = this.hostname.fqdn.replace(/^https?:\/\//, '');
+            this.configService.setClientHostname(cleanHostname);
+
+            if (cleanHostname.includes('admission')) {
+              cleanHostname = cleanHostname.replace('admission', 'api');
+            }
+
+            // sebelum set config client url, pastikan untuk tambahin port 4430
+            if (cleanHostname.includes('sokrates.xyz')) {
+              cleanHostname += ':4430';
+            }
+
+            if (
+              (cleanHostname.includes('sokrates.xyz') || cleanHostname.includes('sokrates.co.id')) &&
+              !cleanHostname.includes('https')
+            ) {
+              cleanHostname = 'https:://'.concat(cleanHostname);
+            }
+
+            this.configService.setClientUrl(cleanHostname, true);
           }
 
           this.logoUrl = this.configService.initLogo(this.hostname.tenant_uuid, this.hostname?.setting?.logo);
@@ -386,50 +409,43 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   async saveLoginInfoToLocalStorage(data: any) {
     this.localStorageService.setItem('auth.user.access', data.access).subscribe(
-      (response) => {
-      },
+      (response) => {},
       (error) => {
         this.toastr.danger(error);
       },
     );
     this.localStorageService.setItem('auth.user.permissions', data.permissions).subscribe(
-      (response) => {
-      },
+      (response) => {},
       (error) => {
         this.toastr.danger(error);
       },
     );
     this.localStorageService.setItem('auth.user.permission_roles', data.permissions_roles).subscribe(
-      (response) => {
-      },
+      (response) => {},
       (error) => {
         this.toastr.danger(error);
       },
     );
     this.localStorageService.setItem('auth.user.roles', data.roles).subscribe(
-      (response) => {
-      },
+      (response) => {},
       (error) => {
         this.toastr.danger(error);
       },
     );
     this.localStorageService.setItem('auth.user.token', data.token).subscribe(
-      (response) => {
-      },
+      (response) => {},
       (error) => {
         this.toastr.danger(error);
       },
     );
     this.localStorageService.setItem('auth.user.token_next', data.token_next).subscribe(
-      (response) => {
-      },
+      (response) => {},
       (error) => {
         this.toastr.danger(error);
       },
     );
     this.localStorageService.setItem('auth.user.info', data.user).subscribe(
-      (response) => {
-      },
+      (response) => {},
       (error) => {
         this.toastr.danger(error);
       },
@@ -462,16 +478,21 @@ export class LoginComponent implements OnInit, OnDestroy {
           if (res.data?.data?.mfa && res.data?.data?.mfa !== 'none') {
             this.mfa = res.data.data.mfa.toUpperCase();
             this.loading.mfa = false;
-            this.modalRef = this.modal.open(this.modalTemplateVerifyMFA, {
-              ariaLabelledBy: 'modal-basic-title',
-              keyboard: false,
-              backdrop: 'static',
-              size: 'lg',
-            }).result.then((result) => {
-              // this.closeResult = `Closed with: ${result}`;
-            }, (reason) => {
-              // this.closeResult = `Dismissed ${this.getDismissReason(reason)}`;
-            });
+            this.modalRef = this.modal
+              .open(this.modalTemplateVerifyMFA, {
+                ariaLabelledBy: 'modal-basic-title',
+                keyboard: false,
+                backdrop: 'static',
+                size: 'lg',
+              })
+              .result.then(
+                (result) => {
+                  // this.closeResult = `Closed with: ${result}`;
+                },
+                (reason) => {
+                  // this.closeResult = `Dismissed ${this.getDismissReason(reason)}`;
+                },
+              );
           } else {
             const user = res.data.user;
             if (this.hostname.tenant_uuid !== user.tenant_uuid) {
@@ -616,10 +637,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   onChangeStudentBatch(index: number, item: any) {
-    this.onGetStudent()
-      .at(index)
-      .get('batch_id')
-      .markAsTouched();
+    this.onGetStudent().at(index).get('batch_id').markAsTouched();
 
     this.onGetStudent()
       .at(index)
@@ -633,7 +651,10 @@ export class LoginComponent implements OnInit, OnDestroy {
             // kalo ada year levelnya, maka filter this.yearLevels[index] dengan batch.year_levels
             // dimana hanya year_level_id yang sama dan status is_closed false
             const filteredYearLevels = this.yearLevels[index].filter((yearLevel: any) => {
-              return batch.year_levels.some((batchYearLevel: any) => +batchYearLevel.year_level_id === +yearLevel.year_level_id && batchYearLevel.is_closed === false);
+              return batch.year_levels.some(
+                (batchYearLevel: any) =>
+                  +batchYearLevel.year_level_id === +yearLevel.year_level_id && batchYearLevel.is_closed === false,
+              );
             });
             this.yearLevelsFiltered[index] = filteredYearLevels;
           } else {
@@ -665,10 +686,7 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   onYearLevelChange(index: number, event: any) {
     const studentForm = this.onGetStudent().at(index) as FormGroup;
-    this.onGetStudent()
-      .at(index)
-      .get('enroll_year_level_id')
-      .markAsTouched();
+    this.onGetStudent().at(index).get('enroll_year_level_id').markAsTouched();
 
     if (typeof event === 'undefined') {
       if (!studentForm.contains('selected_year_level_id')) {
@@ -677,13 +695,8 @@ export class LoginComponent implements OnInit, OnDestroy {
       studentForm.get('selected_year_level_id').setValue(null);
       studentForm.get('selected_year_level_id').disable();
 
-      this.onGetStudent()
-        .at(index)
-        .get('enroll_year_level_id')
-        .setValue(null);
-      this.onGetStudent()
-        .at(index)
-        .get('enroll_year_level_id').disable();
+      this.onGetStudent().at(index).get('enroll_year_level_id').setValue(null);
+      this.onGetStudent().at(index).get('enroll_year_level_id').disable();
       this.ref.detectChanges();
     } else {
       if (studentForm) {
@@ -693,14 +706,9 @@ export class LoginComponent implements OnInit, OnDestroy {
         studentForm.get('selected_year_level_id').enable();
         studentForm.get('selected_year_level_id').setValue(event.year_level_id);
 
-        this.onGetStudent()
-          .at(index)
-          .get('enroll_year_level_id').enable();
+        this.onGetStudent().at(index).get('enroll_year_level_id').enable();
 
-        this.onGetStudent()
-          .at(index)
-          .get('enroll_year_level_id')
-          .setValue(event.year_level_id);
+        this.onGetStudent().at(index).get('enroll_year_level_id').setValue(event.year_level_id);
 
         this.ref.detectChanges();
       } else {
@@ -710,23 +718,22 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   getFilteredYearLevels(data: any, index: number) {
-    this.admissionService.getFilteredYearLevelsAuthless(data)
-      .subscribe(
-        async (res) => {
-          if (res.status) {
-            this.yearLevels[index] = res.data;
-            this.yearLevelsFiltered[index] = res.data;
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.ref.detectChanges();
-        },
-        (err) => {
-          console.error(err);
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.ref.detectChanges();
-        },
-      );
+    this.admissionService.getFilteredYearLevelsAuthless(data).subscribe(
+      async (res) => {
+        if (res.status) {
+          this.yearLevels[index] = res.data;
+          this.yearLevelsFiltered[index] = res.data;
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.ref.detectChanges();
+      },
+      (err) => {
+        console.error(err);
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.ref.detectChanges();
+      },
+    );
   }
 
   // onChangeBatch(item: any) {
@@ -1039,7 +1046,8 @@ export class LoginComponent implements OnInit, OnDestroy {
                 const users = registeredUsers;
                 htmlContent += '<table style="width: 100%;text-align: left;">';
                 users.forEach((user: any) => {
-                  htmlContent += '<tr><td>Name</td><td>:<b> ' +
+                  htmlContent +=
+                    '<tr><td>Name</td><td>:<b> ' +
                     user.name +
                     ' </b></td></tr>' +
                     '<tr><td>Username</td><td>:<b> ' +
@@ -1053,12 +1061,14 @@ export class LoginComponent implements OnInit, OnDestroy {
 
                 htmlContent += '</table>';
 
-                htmlContent += '<br>' +
+                htmlContent +=
+                  '<br>' +
                   '<br>' +
                   '<p>Please keep your Email or Form Number for login into registration temporary account</p>' +
                   '<p class="font-weight-bold"><i>Harap menyimpan Email atau Nomor Formulir untuk masuk ke akun pendaftaran sementara</i></p>';
               } else {
-                htmlContent = '<table style="width: 100%;text-align: left;">' +
+                htmlContent =
+                  '<table style="width: 100%;text-align: left;">' +
                   '<tr><td>Username</td><td>:<b> ' +
                   result.data.username +
                   ' </b></td></tr>' +
@@ -1154,30 +1164,33 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   onVerifySecret() {
     this.loading.mfa = true;
-    this.authService.verifyMFA(this.token, this.mfa, this.formLogin.value.username, this.formLogin.value.password).subscribe(
-      (response: any) => {
-        if (response.status) {
-          const user = response.result.data.user;
-          if (this.hostname.tenant_uuid !== user.tenant_uuid) {
-            this.pageLogin.message = 'User Not Authorized !';
-            this.formLogin.markAsUntouched();
-          } else if (user.blocked === true || user.canceled === true) {
-            this.popUpMessage = user.blocked ? 'Account is Blocked' : 'Candidate Registration is Canceled';
-            this.accountBlockedPopUp();
+    this.authService
+      .verifyMFA(this.token, this.mfa, this.formLogin.value.username, this.formLogin.value.password)
+      .subscribe(
+        (response: any) => {
+          if (response.status) {
+            const user = response.result.data.user;
+            if (this.hostname.tenant_uuid !== user.tenant_uuid) {
+              this.pageLogin.message = 'User Not Authorized !';
+              this.formLogin.markAsUntouched();
+            } else if (user.blocked === true || user.canceled === true) {
+              this.popUpMessage = user.blocked ? 'Account is Blocked' : 'Candidate Registration is Canceled';
+              this.accountBlockedPopUp();
+            } else {
+              this.getTenantProducts(response.result.data);
+              this.loading.mfa = false;
+              this.modal.dismissAll();
+            }
           } else {
-            this.getTenantProducts(response.result.data);
             this.loading.mfa = false;
             this.modal.dismissAll();
+            this.pageLogin.message = 'Invalid Credential';
+            this.captchaRefresh();
           }
-        } else {
-          this.loading.mfa = false;
-          this.modal.dismissAll();
-          this.pageLogin.message = 'Invalid Credential';
-          this.captchaRefresh();
-        }
-      },
-      err => {
-        // this.toastr.error('[Social detail] Cannot access server endpoint!', 'Connection Error');
-      });
+        },
+        (err) => {
+          // this.toastr.error('[Social detail] Cannot access server endpoint!', 'Connection Error');
+        },
+      );
   }
 }
