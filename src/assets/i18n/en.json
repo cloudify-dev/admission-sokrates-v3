@@ -8,7 +8,9 @@
       "discount": "Discount",
       "master_discount": "Master Discount",
       "mapping_discount": "Mapping Discount",
-      "discount_approval": "Discount Approval"
+      "mapping_discount_v2": "Mapping Discount V2",
+      "discount_approval": "Discount Approval",
+      "discount_approval_v2": "Discount Approval V2"
     },
     "transfer_candidate": {
       "waiting_list": "Waiting List",
@@ -18,14 +20,18 @@
     "admission": {
       "admission": "Admission",
       "admission_fee_transaction": "Admission Fee Transaction",
+      "admission_fee_transaction_v2": "Admission Fee Transaction V2",
       "agreement": "Agreement",
       "batch": "Batch",
       "candidate": "Candidate",
+      "candidate_v2": "Candidate V2",
       "candidate_report": "Candidate Report",
       "mapping_discount": "Mapping Discount",
+      "mapping_discount_v2": "Mapping Discount V2",
       "master_discount": "Master Discount",
       "register_ppdb": "Register PPDB",
       "register_ppdb_parent": "PPDB Registration",
+      "register_ppdb_parent_v2": "PPDB Registration V2",
       "registration_form": "Registration Form",
       "registration_form_add": "Add Custom Form",
       "report": "Report",

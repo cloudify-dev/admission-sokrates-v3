@@ -48,8 +48,18 @@
                     </div>
                     <div *ngIf="item.registration_payment_method === 'Bank Transfer'" class="row">
                       <div class="col-md-12">
-                        <a
+                        <!-- <a
                           [href]="item.registration_payment_slip"
+                          class="text-decoration-none font-weight-bold text-success"
+                          target="_blank"
+                        > -->
+                        <a
+                          [href]="
+                            isProduction
+                              ? 'https://files.sokrates.co.id/' + item.registration_payment_slip_pathfile
+                              : 'https://sokrates-multitenant-development-bucket.s3.ap-southeast-1.amazonaws.com/' +
+                                item.registration_payment_slip_pathfile
+                          "
                           class="text-decoration-none font-weight-bold text-success"
                           target="_blank"
                         >
@@ -70,10 +80,10 @@
                       <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
                     </button>
                     <span *ngIf="item.registration_payment_confirmation === false" class="text-danger font-weight-bold">
-                      {{ 'other.menu_admission.candidate.list.registration_payment.unpaid' | translate }}
+                      {{ 'Rejected' | translate }}
                     </span>
                     <span *ngIf="item.registration_payment_confirmation === true" class="text-success font-weight-bold">
-                      {{ 'other.menu_admission.candidate.list.registration_payment.paid' | translate }}
+                      {{ 'Accepted' | translate }}
                     </span>
                     <span *ngIf="item.registration_payment_confirmation === null" class="text-warning font-weight-bold">
                       <i *ngIf="!isPaymentGateway">
@@ -118,9 +128,7 @@
                       <td>{{ item.va_number ? item.va_number : '-' }}</td>
                       <td>{{ item.bank_code ? item.bank_code : '-' }}</td>
                       <td>
-                        <span *ngIf="item.discounts.length === 0"
-                          >Rp{{ item.total_amount | number }}</span
-                        >
+                        <span *ngIf="item.discounts.length === 0">Rp{{ item.total_amount | number }}</span>
                         <ng-container *ngIf="item.discounts.length > 0">
                           <div class="text-left">
                             <strong>Before Discount:</strong> Rp{{ item.before_discount | number }}
@@ -145,9 +153,7 @@
                             <div class="mt-2 text-left">
                               <strong>After Discount: </strong>
                               <span class="text-success"
-                                ><strong
-                                  >Rp{{ item.before_discount - item.total_discount | number }}</strong
-                                ></span
+                                ><strong>Rp{{ item.before_discount - item.total_discount | number }}</strong></span
                               >
                             </div>
                           </div>

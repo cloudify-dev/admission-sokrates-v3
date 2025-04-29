@@ -309,7 +309,7 @@ export class DiscountApprovalComponent implements OnInit, OnDestroy {
     this.subscriber.relation =
       this
         .admissionService
-        .candidateFeeRelation(this.candidateId, { discount: true })
+        .candidateFeeRelation(this.candidateId, { discount: true, discount_approval: true })
         .subscribe(res => {
           if (res.status) {
             this.feeRelations = res.data?.fees || [];

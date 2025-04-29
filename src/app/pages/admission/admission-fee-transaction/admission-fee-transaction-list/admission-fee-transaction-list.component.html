@@ -126,6 +126,7 @@
                 <span *ngSwitchCase="'completed'">Completed</span>
                 <span *ngSwitchCase="'deleted'">Deleted</span>
                 <span *ngSwitchCase="'canceled'">Canceled</span>
+                <span *ngSwitchCase="'waiting_list'">Waiting List</span>
                 <span *ngSwitchDefault>Unknown Status : {{ value }}</span>
               </ng-container>
             </div>
@@ -515,6 +516,7 @@
     </div>
   </div>
 </ng-template>
+
 <ng-template #modalCreateInstallment let-c="close" let-d="dismiss">
   <div [formGroup]="formInstallment" class="modal-content">
     <div class="modal-header">

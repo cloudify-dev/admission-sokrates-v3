@@ -235,20 +235,25 @@ export class LoginComponent implements OnInit, OnDestroy {
   // }
 
   checkEmailExists() {
-    const email = this.formRegister.get('email').value;
-    if (!this.formRegister.get('email').invalid) {
-      this.authService.checkEmailExists(email).subscribe((res) => {
-        if (res.status) {
-          this.emailExists = res.data;
-          this.ref.detectChanges();
-        } else {
-          this.emailExists = false;
-          this.toastr.danger(res.message);
-          this.ref.detectChanges();
-        }
-      });
+    const emailControl = this.formRegister.get('email');
+
+    // Hanya jalankan pengecekan jika email valid
+    if (emailControl.valid) {
+        this.authService.checkEmailExists(emailControl.value).subscribe((res) => {
+            if (res.status) {
+                this.emailExists = res.data;
+                this.ref.detectChanges();
+            } else {
+                this.emailExists = false;
+                this.toastr.danger(res.message);
+                this.ref.detectChanges();
+            }
+        });
+    } else {
+        this.emailExists = false;
+        this.ref.detectChanges();
     }
-  }
+}
 
   ngOnDestroy() {
     if (this.subscription.loading_full) {
@@ -525,7 +530,10 @@ export class LoginComponent implements OnInit, OnDestroy {
           this.translate.use(data.setting?.lang ? data.setting.lang : 'id');
           // this.translate.setDefaultLang(data.setting?.lang ? data.setting.lang : 'id');
           this.authService.loginSelect(data, true).subscribe(() => {
-            this.router.navigate([data.roles.includes('CANDIDATE') ? '/pages/admission/information/' : '/pages'], {
+            // this.router.navigate([data.roles.includes('CANDIDATE') ? '/pages/admission/information/' : '/pages'], {
+            //   relativeTo: this.route,
+            // });
+            this.router.navigate([data.roles.includes('CANDIDATE') ? '/pages/admission/information-v2/' : '/pages'], {
               relativeTo: this.route,
             });
           });
@@ -809,7 +817,10 @@ export class LoginComponent implements OnInit, OnDestroy {
         Validators.required,
         Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/),
       ]),
-      email: new FormControl(null, [Validators.required, Validators.email]),
+      email: new FormControl(null, {
+        validators: [Validators.required, Validators.email],
+        updateOn: 'change',
+      }),
       password: new FormControl(null, [Validators.required, Validators.minLength(7)]),
       confirm_password: new FormControl(null, [Validators.required, Validators.minLength(7)]),
       // enroll_school_level_id: new FormControl(null, Validators.required),
@@ -850,6 +861,8 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     this.formRegister.controls['captcha'].markAsUntouched();
     this.formRegister.controls['captcha'].setValue(null);
+
+    this.emailExists = false;
   }
 
   clearFormLogin(): void {
