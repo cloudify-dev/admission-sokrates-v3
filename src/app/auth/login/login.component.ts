@@ -301,6 +301,31 @@ export class LoginComponent implements OnInit, OnDestroy {
             this.registerPPDB = this.hostname.custom_url_name;
           }
 
+          // cek di config apakah client.url itu null atau tidak
+          const clientUrl = this.configService.getConfig('client.url');
+          if (!clientUrl) {
+            let cleanHostname = this.hostname.fqdn.replace(/^https?:\/\//, '');
+            this.configService.setClientHostname(cleanHostname);
+
+            if (cleanHostname.includes('admission')) {
+              cleanHostname = cleanHostname.replace('admission', 'api');
+            }
+
+            // sebelum set config client url, pastikan untuk tambahin port 4430
+            if (cleanHostname.includes('sokrates.xyz')) {
+              cleanHostname += ':4430';
+            }
+
+            if (
+              (cleanHostname.includes('sokrates.xyz') || cleanHostname.includes('sokrates.co.id')) &&
+              !cleanHostname.includes('https')
+            ) {
+              cleanHostname = 'https:://'.concat(cleanHostname);
+            }
+
+            this.configService.setClientUrl(cleanHostname, true);
+          }
+
           this.logoUrl = this.configService.initLogo(this.hostname.tenant_uuid, this.hostname?.setting?.logo);
 
           this.enableRegisterPpdb = true;
