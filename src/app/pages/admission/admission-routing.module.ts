@@ -85,13 +85,17 @@ import { DiscountApprovalV2Component } from './discount/discount-approval-v2/dis
 import { CandidateV2ListComponent } from './candidate-v2/candidate-v2-list/candidate-v2-list.component';
 import { CandidateV2Component } from './candidate-v2/candidate-v2.component';
 import { CandidateV2AddInternalComponent } from './candidate-v2/candidate-v2-add/candidate-v2-add-internal/candidate-v2-add-internal.component';
-import { InformationV2ProfileAchievementEditComponent } from './register-ppdb-parent-v2/information-v2-profile/information-v2-profile-achievement/information-v2-profile-achievement-edit/information-profile-achievement-edit.component';
-import { InformationV2ProfileParentEditComponent } from './register-ppdb-parent-v2/information-v2-profile/information-v2-profile-parent/information-v2-profile-parent-edit/information-profile-parent-edit.component';
-import { InformationV2ProfileSiblingsEditComponent } from './register-ppdb-parent-v2/information-v2-profile/information-v2-profile-siblings/information-v2-profile-siblings-edit/information-profile-siblings-edit.component';
-import { InformationV2ProfileStudentEditComponent } from './register-ppdb-parent-v2/information-v2-profile/information-v2-profile-student/information-v2-profile-student-edit/information-profile-student-edit.component';
 import { AdmissionFeeTransactionV2Component } from './admission-fee-transaction-v2/admission-fee-transaction-v2.component';
 import { AdmissionFeeTransactionV2ListComponent } from './admission-fee-transaction-v2/admission-fee-transaction-v2-list/admission-fee-transaction-v2-list.component';
 import { CandidateV2AddExternalComponent } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external.component';
+import { InformationV2ProfileAchievementEditComponent } from './information-v2/information-v2-profile/information-v2-profile-achievement/information-v2-profile-achievement-edit/information-profile-achievement-edit.component';
+import { InformationV2ProfileParentEditComponent } from './information-v2/information-v2-profile/information-v2-profile-parent/information-v2-profile-parent-edit/information-profile-parent-edit.component';
+import { InformationV2ProfileSiblingsEditComponent } from './information-v2/information-v2-profile/information-v2-profile-siblings/information-v2-profile-siblings-edit/information-profile-siblings-edit.component';
+import { InformationV2ProfileStudentEditComponent } from './information-v2/information-v2-profile/information-v2-profile-student/information-v2-profile-student-edit/information-profile-student-edit.component';
+import { InformationV2RegisterPpdbProfileAchievementEditComponent } from './register-ppdb-parent-v2/information-v2-profile/information-v2-profile-achievement/information-v2-profile-achievement-edit/information-profile-achievement-edit.component';
+import { InformationV2RegisterPpdbProfileParentEditComponent } from './register-ppdb-parent-v2/information-v2-profile/information-v2-profile-parent/information-v2-profile-parent-edit/information-profile-parent-edit.component';
+import { InformationV2RegisterPpdbProfileSiblingsEditComponent } from './register-ppdb-parent-v2/information-v2-profile/information-v2-profile-siblings/information-v2-profile-siblings-edit/information-profile-siblings-edit.component';
+import { InformationV2RegisterPpdbProfileStudentEditComponent } from './register-ppdb-parent-v2/information-v2-profile/information-v2-profile-student/information-v2-profile-student-edit/information-profile-student-edit.component';
 
 // ICON LIHAT EVA ICONS
 const routes: Routes = [
@@ -765,7 +769,7 @@ const routes: Routes = [
   },
   {
     path: 'information-v2/student/edit',
-    component: InformationV2ProfileStudentEditComponent,
+    component: InformationV2RegisterPpdbProfileStudentEditComponent,
     data: {
       breadcrumb: {
         label: 'other.menu_admission.information.edit_student_profile',
@@ -785,7 +789,7 @@ const routes: Routes = [
   },
   {
     path: 'information-v2/parent/edit',
-    component: InformationV2ProfileParentEditComponent,
+    component: InformationV2RegisterPpdbProfileParentEditComponent,
     data: {
       breadcrumb: {
         label: 'other.menu_admission.information.edit_parent_profile',
@@ -805,7 +809,7 @@ const routes: Routes = [
   },
   {
     path: 'information-v2/sibling/edit',
-    component: InformationV2ProfileSiblingsEditComponent,
+    component: InformationV2RegisterPpdbProfileSiblingsEditComponent,
     data: {
       breadcrumb: {
         label: 'other.menu_admission.information.edit_sibling_profile',
@@ -825,7 +829,7 @@ const routes: Routes = [
   },
   {
     path: 'information-v2/achievement/edit',
-    component: InformationV2ProfileAchievementEditComponent,
+    component: InformationV2RegisterPpdbProfileAchievementEditComponent,
     data: {
       breadcrumb: {
         label: 'other.menu_admission.information.edit_sibling_profile',
@@ -833,6 +837,7 @@ const routes: Routes = [
       },
     },
   },
+  // END UNTUK ROUTING REGISTER PPDB PARENT
   {
     path: 'information',
     loadChildren: () => import('./information/information.module')

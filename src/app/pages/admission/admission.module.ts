@@ -95,23 +95,27 @@ import { TestScoreListComponent } from './test-score/test-score-list/test-score-
 import { TestScoreInputComponent } from './test-score/test-score-input/test-score-input.component';
 import { AdmissionReportComponent } from './admission-report/admission-report.component';
 import { AdmissionReportListComponent } from './admission-report/admission-report-list/admission-report-list.component';
-import {NgApexchartsModule} from 'ng-apexcharts';
-import {DropzoneModule} from 'ngx-dropzone-wrapper';
-import {NbDateFnsDateModule} from '@nebular/date-fns';
-import {SchoolLevelRelationModule} from '../../@theme/components/select-options/school-level-relation/school-level-relation.module';
-import {YearLevelFilteredModule} from '../../@theme/components/select-options/year-level-filtered/year-level-filtered.module';
-import {YearLevelModule} from '../../@theme/components/select-options/year-level/year-level.module';
-import {SelectBatchModule} from '../../@core/components/select-batch/select-batch.module';
-import {SelectCriteriaModule} from '../../@core/components/select-criteria/select-criteria.module';
-import {StudentDataModule} from '../../@theme/components/select-options/student/student.module';
-import {NationalityModule} from '../../@theme/components/select-options/nationality/nationality.module';
-import {ReligionModule} from '../../@theme/components/select-options/religion/religion.module';
-import {RoomModule} from '../../@theme/components/select-options/room/room.module';
-import {SelectAssessmentModule} from '../../@core/components/select-assessment/select-assessment.module';
-import {FileService} from '../../@core/utils/file.service';
-import {CkeditorService} from '../../@core/utils/ckeditor.service';
-import {AdmissionService} from '../../@core/api/admission.service';
-import {AttendanceService} from '../../@core/api/attendance.service';
+import { NgApexchartsModule } from 'ng-apexcharts';
+import { DropzoneModule } from 'ngx-dropzone-wrapper';
+import { NbDateFnsDateModule } from '@nebular/date-fns';
+import {
+  SchoolLevelRelationModule,
+} from '../../@theme/components/select-options/school-level-relation/school-level-relation.module';
+import {
+  YearLevelFilteredModule,
+} from '../../@theme/components/select-options/year-level-filtered/year-level-filtered.module';
+import { YearLevelModule } from '../../@theme/components/select-options/year-level/year-level.module';
+import { SelectBatchModule } from '../../@core/components/select-batch/select-batch.module';
+import { SelectCriteriaModule } from '../../@core/components/select-criteria/select-criteria.module';
+import { StudentDataModule } from '../../@theme/components/select-options/student/student.module';
+import { NationalityModule } from '../../@theme/components/select-options/nationality/nationality.module';
+import { ReligionModule } from '../../@theme/components/select-options/religion/religion.module';
+import { RoomModule } from '../../@theme/components/select-options/room/room.module';
+import { SelectAssessmentModule } from '../../@core/components/select-assessment/select-assessment.module';
+// import { FileService } from '../../@core/api/file.service';
+import { CkeditorService } from '../../@core/utils/ckeditor.service';
+import { AdmissionService } from '../../@core/api/admission.service';
+import { AttendanceService } from '../../@core/api/attendance.service';
 import { AdmissionFeeTransactionComponent } from './admission-fee-transaction/admission-fee-transaction.component';
 import {
   AdmissionFeeTransactionListComponent} from './admission-fee-transaction/admission-fee-transaction-list/admission-fee-transaction-list.component';
@@ -339,7 +343,7 @@ LOAD_WASM().subscribe();
     FinalPaymentListComponent,
   ],
   providers: [
-    FileService,
+    // FileService,
     CkeditorService,
     AdmissionService,
     AttendanceService,
