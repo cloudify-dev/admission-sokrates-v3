@@ -140,9 +140,8 @@ export class LoginComponent implements OnInit, OnDestroy {
     private translate: TranslateService,
     private title: Title,
     private localStorageService: LocalStorageService,
-    private admissionService: AdmissionService,
-  ) // private webSocketService: WebSocketService,
-  {}
+    private admissionService: AdmissionService, // private webSocketService: WebSocketService,
+  ) {}
 
   async ngOnInit(): Promise<void> {
     this.title.setTitle('Sokrates | Admission');
