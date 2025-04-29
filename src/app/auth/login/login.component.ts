@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { DomSanitizer, Title } from '@angular/platform-browser';
@@ -141,9 +140,8 @@ export class LoginComponent implements OnInit, OnDestroy {
     private translate: TranslateService,
     private title: Title,
     private localStorageService: LocalStorageService,
-    private admissionService: AdmissionService,
-  ) // private webSocketService: WebSocketService,
-  {}
+    private admissionService: AdmissionService, // private webSocketService: WebSocketService,
+  ) {}
 
   async ngOnInit(): Promise<void> {
     this.title.setTitle('Sokrates | Admission');
@@ -285,12 +283,15 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   hostnameLookup() {
     const origin = location.origin;
+    // tslint:disable-next-line:no-console
     console.log('location', location);
+    // tslint:disable-next-line:no-console
     console.log('origin', origin);
     this.tenantService.lookup(origin).subscribe(
       (res) => {
         if (res.status) {
           this.hostname = res.data;
+          // tslint:disable-next-line:no-console
           console.log('this.hostname lookup', this.hostname);
           if (this.hostname.is_deleted) {
             this.router.navigate(['/inactive-tenant'], { relativeTo: this.route });
@@ -329,6 +330,7 @@ export class LoginComponent implements OnInit, OnDestroy {
         if (res.status) {
           this.hostname = res.data;
 
+          // tslint:disable-next-line:no-console
           console.log('this.hostname check', this.hostname);
 
           this.logoUrl = this.configService.initLogo(this.hostname.tenant_uuid, this.hostname?.setting?.logo);
