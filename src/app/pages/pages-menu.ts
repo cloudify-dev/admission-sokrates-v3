@@ -37,9 +37,16 @@ export const MENU_ITEMS: MenuItem[] = [
     task: 'ADMISSION_BATCH_VIEW',
     icon: 'settings-outline',
   },
+  // {
+  //   title: 'Register PPDB',
+  //   link: '/pages/admission/information',
+  //   key: 'admission.register_ppdb',
+  //   task: 'ADMISSION_REGISTER_PPDB_VIEW',
+  //   icon: 'plus-outline',
+  // },
   {
-    title: 'Register PPDB',
-    link: '/pages/admission/information',
+    title: 'Register PPDB', // V2
+    link: '/pages/admission/information-v2',
     key: 'admission.register_ppdb',
     task: 'ADMISSION_REGISTER_PPDB_VIEW',
     icon: 'plus-outline',
