@@ -29,6 +29,15 @@
             {{ 'main.allow_generate_nis' | translate }}
           </button>
 
+          <button
+            (click)="onClickStatusSync()"
+            class="mr-2"
+            nbButton
+            status="success"
+          >
+            Status Sync
+          </button>
+
           <div style="margin-left: 0.5rem">
             {{ 'other.menu_admission.candidate.list.final_payment.show_all_candidate_list' | translate }}
           </div>
