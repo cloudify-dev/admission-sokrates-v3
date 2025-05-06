@@ -1,9 +1,13 @@
+import swal from 'sweetalert2';
 import {
   Component,
   OnInit,
   ChangeDetectionStrategy,
   ViewChild,
-  ChangeDetectorRef, Input, OnChanges, SimpleChanges,
+  ChangeDetectorRef,
+  Input,
+  OnChanges,
+  SimpleChanges,
 } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { NbToastrService } from '@nebular/theme';
@@ -30,7 +34,6 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FinalPaymentV2Component implements OnInit, OnChanges {
-
   @ViewChild('tableFinalPaymentList') table: any;
 
   @Input() activeTab = null;
@@ -107,26 +110,24 @@ export class FinalPaymentV2Component implements OnInit, OnChanges {
     private toastr: NbToastrService,
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.filter();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-
     if (
-      changes.academic_year
-      || changes.school_level_id
-      || changes.school_location_id
-      || changes.batch_id
-      || changes.activeTab
+      changes.academic_year ||
+      changes.school_level_id ||
+      changes.school_location_id ||
+      changes.batch_id ||
+      changes.activeTab
     ) {
       if (this.activeTab === 'final_payment') {
         this.setPage(null, true);
       }
     }
-
   }
 
   filter(): void {
@@ -134,11 +135,9 @@ export class FinalPaymentV2Component implements OnInit, OnChanges {
       this.searchSubscription.unsubscribe();
     }
 
-    this.searchSubscription = this.search.valueChanges
-      .pipe(debounceTime(1000))
-      .subscribe(res => {
-        this.setPage(null, true);
-      });
+    this.searchSubscription = this.search.valueChanges.pipe(debounceTime(1000)).subscribe((res) => {
+      this.setPage(null, true);
+    });
   }
 
   initParamForm(): void {
@@ -158,18 +157,18 @@ export class FinalPaymentV2Component implements OnInit, OnChanges {
   }
 
   getFinalPayments(): Observable<PagedData<AdmissionCandidateModel>> {
-    return this.admissionService.candidateListV2({
-      ...PageParam.encode(this.pageParam),
-      search: this.search.value,
-      academic_year: this.academic_year,
-      school_location_id: this.school_location_id,
-      school_level_id: this.school_level_id,
-      batch_id: this.batch_id,
-      step: 'Final Payment',
-    })
+    return this.admissionService
+      .candidateListV2({
+        ...PageParam.encode(this.pageParam),
+        search: this.search.value,
+        academic_year: this.academic_year,
+        school_location_id: this.school_location_id,
+        school_level_id: this.school_level_id,
+        batch_id: this.batch_id,
+        step: 'Final Payment',
+      })
       .pipe(
-        map(i => {
-
+        map((i) => {
           if (i.status) {
             return {
               data: i.data,
@@ -181,7 +180,6 @@ export class FinalPaymentV2Component implements OnInit, OnChanges {
               },
             };
           } else {
-
             this.error = i.message;
             this.toastr.danger(i.message, code.error.error);
           }
@@ -200,12 +198,7 @@ export class FinalPaymentV2Component implements OnInit, OnChanges {
   }
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
-
-    if (
-      !this.academic_year
-      || !this.activeTab
-      || this.activeTab !== 'final_payment'
-    ) {
+    if (!this.academic_year || !this.activeTab || this.activeTab !== 'final_payment') {
       return;
     }
 
@@ -234,8 +227,8 @@ export class FinalPaymentV2Component implements OnInit, OnChanges {
     this.loading.finalPaymentList++;
     this.ref.detectChanges();
 
-    this.getFinalPayments()
-      .subscribe(pagedData => {
+    this.getFinalPayments().subscribe(
+      (pagedData) => {
         if (!pagedData) {
           this.loading.page = false;
           this.loading.finalPaymentList--;
@@ -272,14 +265,16 @@ export class FinalPaymentV2Component implements OnInit, OnChanges {
 
         // detect changes
         this.ref.detectChanges();
-      }, error => {
+      },
+      (error) => {
         this.loading.page = false;
         this.datatableHide = false;
         this.cache[this.pageParam.page_number] = false;
         this.loading.finalPaymentList--;
         // detect changes
         this.ref.detectChanges();
-      });
+      },
+    );
   }
 
   toggleExpandRow(row) {
@@ -348,47 +343,105 @@ export class FinalPaymentV2Component implements OnInit, OnChanges {
         allow_manual_payment: checked,
       };
 
-      this.subscription.toggle_allow_payment[+row.candidate_id] = this.admissionService.candidateToggleAllowManualPayment(row.candidate_id, data).subscribe(
-        async (res) => {
-          if (res.status) {
-            if (rowIndexClicked !== -1) {
-              this.rows[rowIndexClicked].loading = false;
-            }
+      this.subscription.toggle_allow_payment[+row.candidate_id] = this.admissionService
+        .candidateToggleAllowManualPayment(row.candidate_id, data)
+        .subscribe(
+          async (res) => {
+            if (res.status) {
+              if (rowIndexClicked !== -1) {
+                this.rows[rowIndexClicked].loading = false;
+              }
 
-            if (res.data.length === 0) {
-              this.error = 'Failed to update allow_manual_payment!';
-              this.toastr.danger(this.error, code.error.error);
-              row.allow_manual_payment = originalValue;
+              if (res.data.length === 0) {
+                this.error = 'Failed to update allow_manual_payment!';
+                this.toastr.danger(this.error, code.error.error);
+                row.allow_manual_payment = originalValue;
+              } else {
+                row.allow_manual_payment = res.data[0].allow_manual_payment;
+              }
             } else {
-              row.allow_manual_payment = res.data[0].allow_manual_payment;
+              if (rowIndexClicked !== -1) {
+                this.rows[rowIndexClicked].loading = false;
+              }
+
+              row.allow_manual_payment = originalValue;
+
+              this.toastr.danger(res.message, code.error.error);
             }
-          } else {
+          },
+          (err) => {
+            this.error = code.error.internal_server_error;
+            this.toastr.danger(this.error, code.error.error);
+
             if (rowIndexClicked !== -1) {
               this.rows[rowIndexClicked].loading = false;
             }
 
             row.allow_manual_payment = originalValue;
 
-            this.toastr.danger(res.message, code.error.error);
-          }
-        },
-        (err) => {
-          this.error = code.error.internal_server_error;
-          this.toastr.danger(this.error, code.error.error);
-
-          if (rowIndexClicked !== -1) {
-            this.rows[rowIndexClicked].loading = false;
-          }
-
-          row.allow_manual_payment = originalValue;
-
-          this.ref.detectChanges();
-        },
-      );
+            this.ref.detectChanges();
+          },
+        );
     } catch (error) {
       // Jika API gagal, kembalikan nilai ke semula
       row.allow_manual_payment = originalValue;
       console.error('Gagal memperbarui pembayaran manual:', error);
     }
+  }
+
+  onClickStatusSync() {
+    swal.fire({
+      iconHtml: `
+        <div class="my-nb-spinner"></div>
+      `,
+      customClass: {
+        icon: 'no-default-icon',
+      },
+      html: `
+        <div class="animated-text">
+          Syncing data, please wait<span class="dot">.</span><span class="dot">.</span><span class="dot">.</span>
+        </div>
+      `,
+      showConfirmButton: false,
+      allowOutsideClick: false,
+      allowEscapeKey: false,
+    });
+
+    const params = {
+      academic_year: this.academic_year,
+      school_location_id: this.school_location_id,
+      school_level_id: this.school_level_id,
+      batch_id: this.batch_id,
+    };
+
+    this.admissionService.finalPaymentStatusSync(params).subscribe({
+      next: (response: any) => {
+        swal.close();
+
+        if (response.status === true && response['message'] === 'success') {
+          this.toastr.success(code.success.data_updated, code.success.success);
+
+          // get data & reset page
+          this.setPage(null, true);
+        } else {
+          // this.toastr.danger('[' + this.heading + '] ' + response['message'], 'Invalid Response');
+
+          swal.fire({
+            icon: 'error',
+            title: code.error.error,
+            text: response['message'],
+          });
+        }
+      },
+      error: (error) => {
+        swal.close();
+        // this.toastr.danger(this.error, code.error.error);
+        swal.fire({
+          icon: 'error',
+          title: code.error.error,
+          text: this.error,
+        });
+      },
+    });
   }
 }

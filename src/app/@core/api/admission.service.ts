@@ -816,10 +816,6 @@ export class AdmissionService {
     return this.apiService.get(this.service, `/v1/candidates/${candidateId}/check-steps/${step}`);
   }
 
-  addToWaitingList(data: any): Observable<ApiModel<any>> {
-    return this.apiService.post(this.service, `/v1/waiting-list/test-result/candidates/add`, data);
-  }
-
   customFormCreate(data: any): Observable<ApiModel<any>> {
     return this.apiService.put(this.service, '/v1/custom-form', data);
   }
@@ -838,5 +834,13 @@ export class AdmissionService {
 
   customFormDelete(formId): Observable<ApiModel<any>> {
     return this.apiService.delete(this.service, `/v1/custom-form/${formId}`);
+  }
+
+  addToWaitingList(data: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `/v1/waiting-list/test-result/candidates/add`, data);
+  }
+
+  finalPaymentStatusSync(params: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `/v1/candidates/payments/final/status-sync`, params);
   }
 }
