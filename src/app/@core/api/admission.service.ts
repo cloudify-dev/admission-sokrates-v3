@@ -799,4 +799,8 @@ export class AdmissionService {
   addToWaitingList(data: any): Observable<ApiModel<any>> {
     return this.apiService.post(this.service, `/v1/waiting-list/test-result/candidates/add`, data);
   }
+
+  finalPaymentStatusSync(params: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `/v1/candidates/payments/final/status-sync`, params);
+  }
 }

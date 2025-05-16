@@ -5,7 +5,7 @@ import {NbToastrService} from '@nebular/theme';
 import {AdmissionService} from '../../../../../../@core/api/admission.service';
 import {code} from '../../../../../../@core/data/code';
 import {loopingCompressImage, pureImageFileTypes, validateFiles} from '../../../../../../@core/data/file';
-import {FileService} from '../../../../../../@core/api/file.service';
+// import {FileService} from '../../../../../../@core/api/file.service';
 
 @Component({
   selector: 'skr-information-profile-student-edit',
@@ -13,7 +13,7 @@ import {FileService} from '../../../../../../@core/api/file.service';
   styleUrls: ['./information-profile-student-edit.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class InformationV2ProfileStudentEditComponent implements OnInit {
+export class InformationV2RegisterPpdbProfileStudentEditComponent implements OnInit {
 
   error = null;
   candidate_id = null;
@@ -126,7 +126,7 @@ export class InformationV2ProfileStudentEditComponent implements OnInit {
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
-    private fileService: FileService,
+    // private fileService: FileService,
   ) { }
 
   ngOnInit(): void {

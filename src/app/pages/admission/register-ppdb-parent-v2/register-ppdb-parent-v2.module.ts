@@ -86,13 +86,13 @@ import { FatherParentFormV2Component } from './external-registration-v2/external
 import { GuardianParentFormV2Component } from './external-registration-v2/external-form-template-v2/parent-profile-form-v2/form-template/guardian-parent-form-v2/guardian-parent-form-v2.component';
 import { MotherParentFormV2Component } from './external-registration-v2/external-form-template-v2/parent-profile-form-v2/form-template/mother-parent-form-v2/mother-parent-form-v2.component';
 import { ParentProfileFormV2Component } from './external-registration-v2/external-form-template-v2/parent-profile-form-v2/parent-profile-form-v2.component';
-import { InformationV2ProfileAchievementEditComponent } from './information-v2-profile/information-v2-profile-achievement/information-v2-profile-achievement-edit/information-profile-achievement-edit.component';
+import { InformationV2RegisterPpdbProfileAchievementEditComponent } from './information-v2-profile/information-v2-profile-achievement/information-v2-profile-achievement-edit/information-profile-achievement-edit.component';
 import { InformationV2ProfileAchievementComponent } from './information-v2-profile/information-v2-profile-achievement/information-v2-profile-achievement.component';
-import { InformationV2ProfileParentEditComponent } from './information-v2-profile/information-v2-profile-parent/information-v2-profile-parent-edit/information-profile-parent-edit.component';
+import { InformationV2RegisterPpdbProfileParentEditComponent } from './information-v2-profile/information-v2-profile-parent/information-v2-profile-parent-edit/information-profile-parent-edit.component';
 import { InformationV2ProfileParentComponent } from './information-v2-profile/information-v2-profile-parent/information-v2-profile-parent.component';
-import { InformationV2ProfileSiblingsEditComponent } from './information-v2-profile/information-v2-profile-siblings/information-v2-profile-siblings-edit/information-profile-siblings-edit.component';
+import { InformationV2RegisterPpdbProfileSiblingsEditComponent } from './information-v2-profile/information-v2-profile-siblings/information-v2-profile-siblings-edit/information-profile-siblings-edit.component';
 import { InformationV2ProfileSiblingsComponent } from './information-v2-profile/information-v2-profile-siblings/information-v2-profile-siblings.component';
-import { InformationV2ProfileStudentEditComponent } from './information-v2-profile/information-v2-profile-student/information-v2-profile-student-edit/information-profile-student-edit.component';
+import { InformationV2RegisterPpdbProfileStudentEditComponent } from './information-v2-profile/information-v2-profile-student/information-v2-profile-student-edit/information-profile-student-edit.component';
 import { SiblingProfileFormV2Component } from './external-registration-v2/external-form-template-v2/sibling-profile-form-v2/sibling-profile-form-v2.component';
 import { StudentProfileFormV2Component } from './external-registration-v2/external-form-template-v2/student-profile-form-v2/student-profile-form-v2.component';
 
@@ -108,10 +108,10 @@ import { StudentProfileFormV2Component } from './external-registration-v2/extern
     InformationV2ProfileParentComponent,
     InformationV2ProfileSiblingsComponent,
     InformationV2ProfileAchievementComponent,
-    InformationV2ProfileStudentEditComponent,
-    InformationV2ProfileParentEditComponent,
-    InformationV2ProfileSiblingsEditComponent,
-    InformationV2ProfileAchievementEditComponent,
+    InformationV2RegisterPpdbProfileStudentEditComponent,
+    InformationV2RegisterPpdbProfileParentEditComponent,
+    InformationV2RegisterPpdbProfileSiblingsEditComponent,
+    InformationV2RegisterPpdbProfileAchievementEditComponent,
     InformationV2TestResultComponent,
     InformationV2TestScheduleComponent,
     InformationV2RegistrationPaymentComponent,
