@@ -1,16 +1,16 @@
-import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild} from '@angular/core';
-import {FormArray, FormControl, FormGroup, Validators} from '@angular/forms';
-import {ActivatedRoute, Router} from '@angular/router';
-import {NbToastrService} from '@nebular/theme';
-import {AdmissionService} from '../../../../@core/api/admission.service';
-import {CkeditorService} from '../../../../@core/utils/ckeditor.service';
-import {code} from '../../../../@core/data/code';
-import {PageParam} from '../../../../@core/data/page';
-import {SortDirection, SortType} from '@swimlane/ngx-datatable';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { NbToastrService } from '@nebular/theme';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { CkeditorService } from '../../../../@core/utils/ckeditor.service';
+import { code } from '../../../../@core/data/code';
+import { PageParam } from '../../../../@core/data/page';
+import { SortDirection, SortType } from '@swimlane/ngx-datatable';
 import * as moment from 'moment';
 import swal from 'sweetalert2';
-import {AuthService} from '../../../../@core/api/auth.service';
-import {TenantService} from '../../../../@core/api/tenant.service';
+import { AuthService } from '../../../../@core/api/auth.service';
+import { TenantService } from '../../../../@core/api/tenant.service';
 
 @Component({
   selector: 'skr-test-schedule-menu-edit',
@@ -19,15 +19,14 @@ import {TenantService} from '../../../../@core/api/tenant.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TestScheduleMenuEditComponent implements OnInit {
-
   @ViewChild('tableCandidateList') table: any;
 
   pageParam = new PageParam({
     sorts: [
-      {prop: 'form_number', dir: SortDirection.asc},
-      {prop: 'candidate_name', dir: SortDirection.asc},
-      {prop: 'gender', dir: SortDirection.asc},
-      {prop: 'date_of_birth', dir: SortDirection.asc},
+      { prop: 'form_number', dir: SortDirection.asc },
+      { prop: 'candidate_name', dir: SortDirection.asc },
+      { prop: 'gender', dir: SortDirection.asc },
+      { prop: 'date_of_birth', dir: SortDirection.asc },
     ],
   });
 
@@ -88,24 +87,23 @@ export class TestScheduleMenuEditComponent implements OnInit {
     public ckeditorService: CkeditorService,
     private authService: AuthService,
     private tenantService: TenantService,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.initScheduleForm();
-    this.route.params
-      .subscribe(params => {
-        this.id = +params.schedule_id;
-        this.validateSchedule(this.id);
-      });
+    this.route.params.subscribe((params) => {
+      this.id = +params.schedule_id;
+      this.validateSchedule(this.id);
+    });
 
     this.loading.quiz.push({
       save: false,
     });
 
-    this.loading.quizIds.push({
-      isExist: false,
-      quizId: null,
-    });
+    // this.loading.quizIds.push({
+    //   isExist: false,
+    //   quizId: null,
+    // });
 
     this.me();
   }
@@ -113,17 +111,17 @@ export class TestScheduleMenuEditComponent implements OnInit {
   initScheduleForm() {
     this.scheduleForm = new FormGroup({
       academic_year: new FormControl(null, Validators.required),
-      academic_year_label: new FormControl({value: null, disabled: true}, Validators.required),
+      academic_year_label: new FormControl({ value: null, disabled: true }, Validators.required),
       school_location_id: new FormControl(null, Validators.required),
       school_location_name: new FormControl(null),
       school_level_id: new FormControl(null, Validators.required),
       school_level_name: new FormControl(null),
-      school_level_name_label: new FormControl({value: null, disabled: true}),
+      school_level_name_label: new FormControl({ value: null, disabled: true }),
       batch_start_date: new FormControl(null),
       batch_end_date: new FormControl(null),
       batch_id: new FormControl(null, Validators.required),
       batch_name: new FormControl(null),
-      batch_name_label: new FormControl({value: null, disabled: true}),
+      batch_name_label: new FormControl({ value: null, disabled: true }),
       announcement_datetime_label: new FormControl(null, Validators.required),
       announcement_time_label: new FormControl(null, Validators.required),
       announcement_datetime: new FormControl(null, Validators.required),
@@ -141,30 +139,28 @@ export class TestScheduleMenuEditComponent implements OnInit {
       this.subscriber.announcement.unsubscribe();
     }
     this.loading.announcement = true;
-    this.subscriber.announcement =
-      this
-        .admissionService
-        .scheduleValidateAnnouncement(scheduleId)
-        .subscribe(res => {
-          if (res.status) {
-            if (!res.data) {
-              this.error = 'Sorry, this data is being used in another transaction!';
-            } else {
-              this.getSchedules(this.id);
-
-            }
+    this.subscriber.announcement = this.admissionService.scheduleValidateAnnouncement(scheduleId).subscribe(
+      (res) => {
+        if (res.status) {
+          if (!res.data) {
+            this.error = 'Sorry, this data is being used in another transaction!';
           } else {
-            this.error = res.message;
-            this.toastr.danger(res.message, code.error.error);
+            this.getSchedules(this.id);
           }
-          this.loading.announcement = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.loading.announcement = false;
-          this.error = code.error.internal_server_error;
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.ref.detectChanges();
-        });
+        } else {
+          this.error = res.message;
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.loading.announcement = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.loading.announcement = false;
+        this.error = code.error.internal_server_error;
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.ref.detectChanges();
+      },
+    );
   }
 
   getSchedules(id: number): void {
@@ -173,33 +169,24 @@ export class TestScheduleMenuEditComponent implements OnInit {
     }
 
     this.loading.init = true;
-    this.subscriber.init =
-      this
-        .admissionService
-        .scheduleDetail(id)
-        .subscribe(res => {
-          if (res.status) {
-            this.patchValue(res.data);
-            if (res.data.criterias.length > 0) {
-              let idx = 0;
-              res.data.criterias.forEach(criteria => {
-                this.loading.quizIds[idx].isExist = true;
-                this.loading.quizIds[idx].quizId = criteria.quiz_id;
-                idx++;
-              });
-            }
-          } else {
-            this.error = res.message;
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.loading.init = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.error = code.error.internal_server_error;
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.init = false;
-          this.ref.detectChanges();
-        });
+    this.subscriber.init = this.admissionService.scheduleDetail(id).subscribe(
+      (res) => {
+        if (res.status) {
+          this.patchValue(res.data);
+        } else {
+          this.error = res.message;
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.loading.init = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.error = code.error.internal_server_error;
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.init = false;
+        this.ref.detectChanges();
+      },
+    );
   }
 
   patchValue(data: any): void {
@@ -224,12 +211,15 @@ export class TestScheduleMenuEditComponent implements OnInit {
       notes: data.notes,
       has_candidate: data.has_candidate,
     });
+
     this.isValid = data.is_valid;
+
     if (data.participants.length > 0) {
       this.participants.init = data.participants;
       this.selectedCandidates.push(...data.participants);
       this.candidates.push(...data.participants);
     }
+
     for (const schedule of data.criterias) {
       const startTime = schedule.start_time.split(':');
       const endTime = schedule.end_time.split(':');
@@ -237,6 +227,7 @@ export class TestScheduleMenuEditComponent implements OnInit {
       schedule.end_time_label = `${endTime[0]}:${endTime[1]}`;
       this.onPushScheduleForm(schedule);
     }
+
     this.criterias.update = this.scheduleForm.controls['criterias'].value;
     this.getParticipants();
   }
@@ -247,17 +238,21 @@ export class TestScheduleMenuEditComponent implements OnInit {
 
   onNewScheduleForm(form: any = null): FormGroup {
     return new FormGroup({
-      'schedule_criteria_id': new FormControl(form ? form.schedule_criteria_id : null),
-      'schedule_id': new FormControl(this.id),
-      'criteria_id': new FormControl(form ? form.criteria_id : null, Validators.required),
-      'assessment_id': new FormControl(form ? form.assessment_id : null, Validators.required),
-      'test_date': new FormControl(form ? new Date(form.test_date) : null, Validators.required),
-      'test_date_label': new FormControl(form ? moment(new Date(form.test_date)).format('YYYY-MM-DD') : null, Validators.required),
-      'start_time': new FormControl(form ? form.start_time : null, Validators.required),
-      'start_time_label': new FormControl(form ? form.start_time_label : null, Validators.required),
-      'end_time': new FormControl(form ? form.end_time : null, Validators.required),
-      'end_time_label': new FormControl(form ? form.end_time_label : null, Validators.required),
-      'room': new FormControl(form ? +form.room : null, Validators.required),
+      schedule_criteria_id: new FormControl(form ? form.schedule_criteria_id : null),
+      schedule_id: new FormControl(this.id),
+      criteria_id: new FormControl(form ? form.criteria_id : null, Validators.required),
+      assessment_id: new FormControl(form ? form.assessment_id : null, Validators.required),
+      test_date: new FormControl(form ? new Date(form.test_date) : null, Validators.required),
+      test_date_label: new FormControl(
+        form ? moment(new Date(form.test_date)).format('YYYY-MM-DD') : null,
+        Validators.required,
+      ),
+      start_time: new FormControl(form ? form.start_time : null, Validators.required),
+      start_time_label: new FormControl(form ? form.start_time_label : null, Validators.required),
+      end_time: new FormControl(form ? form.end_time : null, Validators.required),
+      end_time_label: new FormControl(form ? form.end_time_label : null, Validators.required),
+      room: new FormControl(form ? +form.room : null, Validators.required),
+      quiz_id: new FormControl(form ? +form.quiz_id : null),
     });
   }
 
@@ -269,13 +264,28 @@ export class TestScheduleMenuEditComponent implements OnInit {
     }
 
     if (tag === 'start_time') {
-      this.onGetScheduleForms().at(index).get(tag).setValue(moment(new Date(item.time)).format('HH:mm:ss'));
-      this.onGetScheduleForms().at(index).get(`${tag}_label`).setValue(moment(new Date(item.time)).format('HH:mm'));
+      this.onGetScheduleForms()
+        .at(index)
+        .get(tag)
+        .setValue(moment(new Date(item.time)).format('HH:mm:ss'));
+
+      this.onGetScheduleForms()
+        .at(index)
+        .get(`${tag}_label`)
+        .setValue(moment(new Date(item.time)).format('HH:mm'));
+
       return;
     }
 
-    this.onGetScheduleForms().at(index).get(tag).setValue(moment(new Date(item.time)).format('HH:mm:ss'));
-    this.onGetScheduleForms().at(index).get(`${tag}_label`).setValue(moment(new Date(item.time)).format('HH:mm'));
+    this.onGetScheduleForms()
+      .at(index)
+      .get(tag)
+      .setValue(moment(new Date(item.time)).format('HH:mm:ss'));
+
+    this.onGetScheduleForms()
+      .at(index)
+      .get(`${tag}_label`)
+      .setValue(moment(new Date(item.time)).format('HH:mm'));
   }
 
   onChangeDate(tag: string, item: any, index: number = -1): void {
@@ -286,7 +296,10 @@ export class TestScheduleMenuEditComponent implements OnInit {
     }
 
     this.onGetScheduleForms().at(index).get(tag).setValue(item);
-    this.onGetScheduleForms().at(index).get(`${tag}_label`).setValue(moment(new Date(item)).format('YYYY-MM-DD'));
+    this.onGetScheduleForms()
+      .at(index)
+      .get(`${tag}_label`)
+      .setValue(moment(new Date(item)).format('YYYY-MM-DD'));
   }
 
   onPopScheduleForm(): void {
@@ -302,16 +315,15 @@ export class TestScheduleMenuEditComponent implements OnInit {
       this.subscriber.candidate.unsubscribe();
     }
     this.loading.candidate = true;
-    this.subscriber.candidate =
-      this
-        .admissionService
-        .candidateFiltered({
-          academic_year: this.scheduleForm.controls['academic_year'].value,
-          school_level_id: this.scheduleForm.controls['school_level_id'].value,
-          school_location_id: this.scheduleForm.controls['school_location_id'].value,
-          batch_id: this.scheduleForm.controls['batch_id'].value,
-        })
-        .subscribe(res => {
+    this.subscriber.candidate = this.admissionService
+      .candidateFiltered({
+        academic_year: this.scheduleForm.controls['academic_year'].value,
+        school_level_id: this.scheduleForm.controls['school_level_id'].value,
+        school_location_id: this.scheduleForm.controls['school_location_id'].value,
+        batch_id: this.scheduleForm.controls['batch_id'].value,
+      })
+      .subscribe(
+        (res) => {
           if (res.status) {
             const candidates = res.data;
             if (candidates.length > 0) {
@@ -322,20 +334,22 @@ export class TestScheduleMenuEditComponent implements OnInit {
           }
           this.loading.candidate = false;
           this.ref.detectChanges();
-        }, err => {
+        },
+        (err) => {
           this.toastr.danger(code.error.internal_server_error, code.error.error);
           this.loading.candidate = false;
           this.ref.detectChanges();
-        });
+        },
+      );
   }
 
   onNewCandidate(candidate: any = null): FormGroup {
     return new FormGroup({
-      'candidate_id': new FormControl(candidate ? candidate.candidate_id : null, Validators.required),
-      'form_number': new FormControl(candidate ? candidate.form_number : null),
-      'student_name': new FormControl(candidate ? candidate.student_name : null),
-      'gender': new FormControl(candidate ? candidate.gender : null),
-      'date_of_birth': new FormControl(candidate ? candidate.date_of_birth : null),
+      candidate_id: new FormControl(candidate ? candidate.candidate_id : null, Validators.required),
+      form_number: new FormControl(candidate ? candidate.form_number : null),
+      student_name: new FormControl(candidate ? candidate.student_name : null),
+      gender: new FormControl(candidate ? candidate.gender : null),
+      date_of_birth: new FormControl(candidate ? candidate.date_of_birth : null),
     });
   }
 
@@ -345,27 +359,35 @@ export class TestScheduleMenuEditComponent implements OnInit {
   }
 
   onChangeRoom(item, index): void {
-    this.onGetScheduleForms().at(index).get('room').setValue(item ? +item.room_id : null);
+    this.onGetScheduleForms()
+      .at(index)
+      .get('room')
+      .setValue(item ? +item.room_id : null);
   }
 
   onChangeCriteria(item, index): void {
-    this.onGetScheduleForms().at(index).get('criteria_id').setValue(item ? +item.criteria_id : null);
+    this.onGetScheduleForms()
+      .at(index)
+      .get('criteria_id')
+      .setValue(item ? +item.criteria_id : null);
 
     this.onGetScheduleForms().at(index).get('assessment_id').setValue(null);
   }
 
   onChangeAssessment(item, index): void {
-    this.onGetScheduleForms().at(index).get('assessment_id').setValue(item ? +item.assessment_id : null);
+    this.onGetScheduleForms()
+      .at(index)
+      .get('assessment_id')
+      .setValue(item ? +item.assessment_id : null);
   }
 
   onCancel(): void {
-    this.router.navigate([`../../`], {relativeTo: this.route});
+    this.router.navigate([`../../`], { relativeTo: this.route });
   }
 
   processParticipants(): void {
-
-    this.selectedCandidates.forEach(item => {
-      const index = this.participants.init.findIndex(i => +i.candidate_id === +item.candidate_id);
+    this.selectedCandidates.forEach((item) => {
+      const index = this.participants.init.findIndex((i) => +i.candidate_id === +item.candidate_id);
       if (index === -1) {
         this.participants.create.push({
           ...item,
@@ -377,7 +399,7 @@ export class TestScheduleMenuEditComponent implements OnInit {
     const arr = [];
 
     for (const candidate of this.participants.init) {
-      const index = this.selectedCandidates.findIndex(i => +i.candidate_id === +candidate.candidate_id);
+      const index = this.selectedCandidates.findIndex((i) => +i.candidate_id === +candidate.candidate_id);
       if (index === -1) {
         arr.push(candidate);
       }
@@ -389,23 +411,20 @@ export class TestScheduleMenuEditComponent implements OnInit {
   }
 
   processCriterias(): void {
-    this.criterias.create = this.onGetScheduleForms().value.filter(i => i.schedule_criteria_id === null);
+    this.criterias.create = this.onGetScheduleForms().value.filter((i) => i.schedule_criteria_id === null);
 
     const arr = [];
 
     for (const criteria of this.criterias.update) {
-
-      const index = this.onGetScheduleForms().value
-        .filter(i => i.schedule_criteria_id !== null)
-        .findIndex(i => i.schedule_criteria_id === criteria.schedule_criteria_id);
+      const index = this.onGetScheduleForms()
+        .value.filter((i) => i.schedule_criteria_id !== null)
+        .findIndex((i) => i.schedule_criteria_id === criteria.schedule_criteria_id);
 
       if (index === -1) {
         this.criterias.delete.push(criteria);
       } else {
         arr.push(this.onGetScheduleForms().at(index).value);
       }
-
-
     }
 
     this.criterias.update = arr;
@@ -437,7 +456,13 @@ export class TestScheduleMenuEditComponent implements OnInit {
     for (let i = 0; i < schedules.length; i++) {
       const testDate = new Date(schedules[i].test_date);
       const startTime = schedules[i].start_time.split(':');
-      const date = new Date(testDate.getFullYear(), testDate.getMonth(), testDate.getDate(), +startTime[0], +startTime[1]);
+      const date = new Date(
+        testDate.getFullYear(),
+        testDate.getMonth(),
+        testDate.getDate(),
+        +startTime[0],
+        +startTime[1],
+      );
       if (!(testDate.getTime() >= startDate.getTime())) {
         swal.fire({
           title: 'Warning!',
@@ -472,18 +497,17 @@ export class TestScheduleMenuEditComponent implements OnInit {
     delete this.scheduleForm.value.participants;
 
     this.loading.save = true;
-    this.subscriber.save =
-      this
-        .admissionService
-        .scheduleUpdate(this.id, {
-          ...this.scheduleForm.value,
-          participants: {
-            create: this.participants.create,
-            delete: this.participants.delete,
-          },
-          criterias: this.criterias,
-        })
-        .subscribe(res => {
+    this.subscriber.save = this.admissionService
+      .scheduleUpdate(this.id, {
+        ...this.scheduleForm.value,
+        participants: {
+          create: this.participants.create,
+          delete: this.participants.delete,
+        },
+        criterias: this.criterias,
+      })
+      .subscribe(
+        (res) => {
           if (res.status) {
             this.toastr.success(code.success.data_saved, code.success.success);
             this.onCancel();
@@ -492,16 +516,18 @@ export class TestScheduleMenuEditComponent implements OnInit {
           }
           this.loading.save = false;
           this.ref.detectChanges();
-        }, err => {
+        },
+        (err) => {
           this.toastr.danger(code.error.internal_server_error, code.error.error);
           this.loading.save = false;
           this.ref.detectChanges();
-        });
+        },
+      );
   }
 
   async onEditQuiz(index: number): Promise<void> {
     // Mulai check di backend untuk dapatkan URL edit quiz
-    await this.redirectToLMSTeacher(this.loading.quizIds[index].quizId);
+    await this.redirectToLMSTeacher(this.onGetScheduleForms().at(index).get('quiz_id').value);
     //
     // this
     //   .admissionService.editQuiz(index, {
@@ -535,11 +561,10 @@ export class TestScheduleMenuEditComponent implements OnInit {
       this.subscription.tenant_products.unsubscribe();
     }
 
-    this.subscription.tenant_products =
-      this
-        .tenantService
-        .getSokratesTenantProducts(this.profile.tenant_uuid)
-        .subscribe(res => {
+    this.subscription.tenant_products = this.tenantService
+      .getSokratesTenantProducts(this.profile.tenant_uuid)
+      .subscribe(
+        (res) => {
           if (res.status) {
             this.tenantProducts = res.result.data;
           } else {
@@ -548,11 +573,13 @@ export class TestScheduleMenuEditComponent implements OnInit {
           }
 
           this.ref.detectChanges();
-        }, err => {
+        },
+        (err) => {
           this.error = code.error.internal_server_error;
           this.toastr.danger(this.error, code.error.error);
           this.ref.detectChanges();
-        });
+        },
+      );
   }
 
   me(): void {
@@ -560,19 +587,14 @@ export class TestScheduleMenuEditComponent implements OnInit {
       this.subscription.me.unsubscribe();
     }
 
-    this.subscription.me =
-      this
-        .authService
-        .check()
-        .subscribe(res => {
-          if (res.status) {
-            this.profile = res.data;
-            this.getTenantProductList();
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.ref.detectChanges();
-        });
+    this.subscription.me = this.authService.check().subscribe((res) => {
+      if (res.status) {
+        this.profile = res.data;
+        this.getTenantProductList();
+      } else {
+        this.toastr.danger(res.message, code.error.error);
+      }
+      this.ref.detectChanges();
+    });
   }
-
 }

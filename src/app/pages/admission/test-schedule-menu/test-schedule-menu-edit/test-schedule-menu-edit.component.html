@@ -236,7 +236,7 @@
                         </ng-container>
                       </td>
                       <td>
-                        <ng-container *ngIf="!loading.quizIds[formIdx].isExist">
+                        <ng-container *ngIf="!onGetScheduleForms().at(formIdx).get('quiz_id').value">
                           <button
                             nbButton
                             status="success"
@@ -259,7 +259,8 @@
                             {{ 'other.menu_admission.test_schedule.add.create_quiz' | translate }}
                           </button>
                         </ng-container>
-                        <ng-container *ngIf="loading.quizIds[formIdx].isExist">
+                        
+                        <ng-container *ngIf="onGetScheduleForms().at(formIdx).get('quiz_id').value">
                           <button
                             nbButton
                             status="warning"

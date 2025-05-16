@@ -500,6 +500,10 @@ export class AdmissionService {
     return this.apiService.patch(this.service, '/v1/scores', data);
   }
 
+  lmstScoreSync(params: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, '/v1/scores/sync/lms-teacher', params);
+  }
+
   /**
    * TEST SCORE [END]
    */
