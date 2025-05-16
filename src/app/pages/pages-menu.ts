@@ -37,9 +37,16 @@ export const MENU_ITEMS: MenuItem[] = [
     task: 'ADMISSION_BATCH_VIEW',
     icon: 'settings-outline',
   },
+  // {
+  //   title: 'Register PPDB',
+  //   link: '/pages/admission/information',
+  //   key: 'admission.register_ppdb',
+  //   task: 'ADMISSION_REGISTER_PPDB_VIEW',
+  //   icon: 'plus-outline',
+  // },
   {
-    title: 'Register PPDB',
-    link: '/pages/admission/information',
+    title: 'Register PPDB', // V2
+    link: '/pages/admission/information-v2',
     key: 'admission.register_ppdb',
     task: 'ADMISSION_REGISTER_PPDB_VIEW',
     icon: 'plus-outline',
@@ -123,39 +130,6 @@ export const MENU_ITEMS: MenuItem[] = [
     task: 'ADMISSION_FEE_TRANSACTION_VIEW',
     icon: 'percent-outline',
   },
-  // {
-  //   title: 'Report',
-  //   link: '/pages/admission/report',
-  //   key: 'admission.report',
-  //   task: 'ADMISSION_REPORT_VIEW',
-  //   icon: 'file-text-outline',
-  // },
-  // {
-  //   title: 'Candidate Report',
-  //   link: '/pages/admission/candidate-report',
-  //   key: 'admission.candidate_report',
-  //   task: 'ADMISSION_CANDIDATE_REPORT_VIEW',
-  //   icon: 'file-text-outline',
-  // },
-  {
-    title: 'Report',
-    // key: 'admission.report',
-    icon: 'file-text-outline',
-    children: [
-      {
-        title: 'Summary Report',
-        link: '/pages/admission/report',
-        // key: 'admission.current_report',
-        task: 'ADMISSION_REPORT_VIEW',
-      },
-      {
-        title: 'Candidate Report',
-        link: '/pages/admission/candidate-report',
-        // key: 'admission.candidate_report',
-        task: 'ADMISSION_CANDIDATE_REPORT_VIEW',
-      },
-    ],
-  },
   {
     title: 'Discount',
     // link: '/pages/admission/discount',
@@ -192,6 +166,39 @@ export const MENU_ITEMS: MenuItem[] = [
         link: '/pages/admission/discount/approval-v2',
         key: 'discount_approval',
         task: 'ADMISSION_DISCOUNT_APPROVAL_VIEW',
+      },
+    ],
+  },
+  // {
+  //   title: 'Report',
+  //   link: '/pages/admission/report',
+  //   key: 'admission.report',
+  //   task: 'ADMISSION_REPORT_VIEW',
+  //   icon: 'file-text-outline',
+  // },
+  // {
+  //   title: 'Candidate Report',
+  //   link: '/pages/admission/candidate-report',
+  //   key: 'admission.candidate_report',
+  //   task: 'ADMISSION_CANDIDATE_REPORT_VIEW',
+  //   icon: 'file-text-outline',
+  // },
+  {
+    title: 'Report',
+    // key: 'admission.report',
+    icon: 'file-text-outline',
+    children: [
+      {
+        title: 'Summary Report',
+        link: '/pages/admission/report',
+        // key: 'admission.current_report',
+        task: 'ADMISSION_REPORT_VIEW',
+      },
+      {
+        title: 'Candidate Report',
+        link: '/pages/admission/candidate-report',
+        // key: 'admission.candidate_report',
+        task: 'ADMISSION_CANDIDATE_REPORT_VIEW',
       },
     ],
   },
