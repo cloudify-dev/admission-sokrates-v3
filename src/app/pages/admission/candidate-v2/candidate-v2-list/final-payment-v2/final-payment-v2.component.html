@@ -31,6 +31,7 @@
 
           <button
             (click)="onClickStatusSync()"
+            *ngIf="auth.userPermission[permissions.status_sync]"
             class="mr-2"
             nbButton
             status="success"
