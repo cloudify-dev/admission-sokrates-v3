@@ -169,14 +169,24 @@
       <div class="row mt-3">
         <div class="col-md-12">
           <skr-status-loading [show]="loading.participant" class="mt-3"></skr-status-loading>
-        </div>
-      </div>
-      <div style="background-color: rgb(219, 68, 68); color: white; padding: 10px; margin-bottom: 10px;">
-        {{ 'other.menu_admission.test_score.red_message_tooltip' | translate }}
-      </div>
-      <ng-container *ngIf="!loading.participant">
-        <div class="row mt-3">
-          <div class="col-md-12">
+
+          <ng-container *ngIf="!loading.participant">
+            <div class="text-right mb-3">
+              <button
+                (click)="onClickLmstScoreSync()"
+                nbButton
+                size="medium"
+                status="success"
+                [nbSpinner]="loading.lmst_score_sync"
+              >
+                LMST Score Sync
+              </button>
+            </div>
+
+            <div style="background-color: rgb(219, 68, 68); color: white; padding: 10px; margin-bottom: 10px">
+              {{ 'other.menu_admission.test_score.red_message_tooltip' | translate }}
+            </div>
+
             <div class="table-responsive">
               <table class="table table-bordered">
                 <thead class="table-dark">
@@ -202,22 +212,27 @@
                 </thead>
                 <tbody class="text-center">
                   <tr class="col-md-12" *ngFor="let row of rows; let candidateIndex = index" class="text-center">
-                    <td class="col-md-4" [ngClass]="{'yellow-background': row.scores[0].is_waiting_list}">
+                    <td
+                      class="col-md-4"
+                      [ngClass]="{ 'yellow-background': row.scores.length > 0 ? row.scores[0].is_waiting_list : false }"
+                    >
                       <div>{{ row.candidate_name }}</div>
                       <div>Year Level: {{ row.year_level_name }}</div>
                     </td>
                     <ng-container *ngFor="let score of row.scores; let scoreIndex = index">
-                      <td *ngFor="let criteria of criteriaColumnIndexMapping" 
-                          [attr.colspan]="criteria.index === scoreIndex ? 1 : 0"
-                          [ngClass]="{
-                            'red-background': score !== null && score.score_updated === false && criteria.criteria_id === score.criteria_id,
-                            'yellow-background': score.is_waiting_list
-                          }">
+                      <!-- <ng-container *ngFor="let criteria of criteriaColumnIndexMapping"> -->
+                      <td
+                        style="min-width: 6rem;"
+                        [ngClass]="{
+                          'red-background': score !== null && score.score_updated === false,
+                          'yellow-background': score.is_waiting_list
+                        }"
+                      >
                         <div *ngIf="score.is_waiting_list">
                           <strong>{{ 'other.menu_admission.test_score.waiting_listed' | translate }}</strong>
                         </div>
                         <input
-                          *ngIf="!score.is_waiting_list && criteria.criteria_id === score.criteria_id"
+                          *ngIf="!score.is_waiting_list && score.schedule_id"
                           (change)="onChangeScore($event.target.value, candidateIndex, scoreIndex)"
                           [disabled]="score === null"
                           [ngModel]="score ? score.test_score : null"
@@ -229,9 +244,16 @@
                           type="number"
                         />
                       </td>
+                      <!-- </ng-container> -->
                     </ng-container>
-                    <td *ngIf="rows[candidateIndex].scores[0].is_waiting_list" [ngClass]="{'yellow-background': row.scores[0].is_waiting_list}"></td>
-                    <td class="col-md-2" *ngIf="!rows[candidateIndex].scores[0].is_waiting_list">
+                    <td
+                      *ngIf="rows[candidateIndex].scores.length > 0 && rows[candidateIndex].scores[0].is_waiting_list"
+                      [ngClass]="{ 'yellow-background': row.scores.length > 0 ? row.scores[0].is_waiting_list : false }"
+                    ></td>
+                    <td
+                      class="col-md-2"
+                      *ngIf="rows[candidateIndex].scores.length > 0 && !rows[candidateIndex].scores[0].is_waiting_list"
+                    >
                       <ng-container *ngIf="yearLevelsOriginal.length === 0">
                         <ng-select
                           *ngIf="this.percentage < 100 || row.test_result === true"
@@ -243,7 +265,13 @@
                           placeholder="{{ 'other.menu_admission.test_attendance.select_status' | translate }}"
                         >
                         </ng-select>
-                        <button class="btn btn-warning" *ngIf="this.percentage >= 100 && row.test_result !== true" (click)="onAddToWaitingList(candidateIndex)">Add to Waiting List</button>
+                        <button
+                          class="btn btn-warning"
+                          *ngIf="this.percentage >= 100 && row.test_result !== true"
+                          (click)="onAddToWaitingList(candidateIndex)"
+                        >
+                          Add to Waiting List
+                        </button>
                       </ng-container>
                       <ng-container *ngIf="yearLevelsOriginal.length > 0">
                         <ng-select
@@ -258,78 +286,93 @@
                           placeholder="{{ 'other.menu_admission.test_attendance.select_status' | translate }}"
                         >
                         </ng-select>
-                        <button class="btn btn-warning" *ngIf="row.candidate_year_level_is_full && row.test_result !== true" (click)="onAddToWaitingList(candidateIndex)">Add to Waiting List</button>
+                        <button
+                          class="btn btn-warning"
+                          *ngIf="row.candidate_year_level_is_full && row.test_result !== true"
+                          (click)="onAddToWaitingList(candidateIndex)"
+                        >
+                          Add to Waiting List
+                        </button>
                       </ng-container>
                     </td>
-                    <td *ngIf="rows[candidateIndex].scores[0].is_waiting_list" [ngClass]="{'yellow-background': row.scores[0].is_waiting_list}"></td>
-                    <td class="col-md-5" *ngIf="!rows[candidateIndex].scores[0].is_waiting_list">
-                      <ng-container >
-                        <input style="max-width: none" class="col-md-12"
-                               nbInput
-                               (input)="onChangeComment($event, candidateIndex)"
-                               [(ngModel)]="row.notes"
-                               placeholder="{{ 'other.menu_admission.test_score.comment' | translate }}"
-                               type="text"
+                    <td
+                      *ngIf="rows[candidateIndex].scores.length > 0 && rows[candidateIndex].scores[0].is_waiting_list"
+                      [ngClass]="{ 'yellow-background': row.scores.length > 0 ? row.scores[0].is_waiting_list : false }"
+                    ></td>
+                    <td
+                      class="col-md-5"
+                      *ngIf="
+                        rows[candidateIndex].scores.length > 0 ? !rows[candidateIndex].scores[0].is_waiting_list : false
+                      "
+                    >
+                      <ng-container>
+                        <input
+                          style="max-width: none"
+                          class="col-md-12"
+                          nbInput
+                          (input)="onChangeComment($event, candidateIndex)"
+                          [(ngModel)]="row.notes"
+                          placeholder="{{ 'other.menu_admission.test_score.comment' | translate }}"
+                          type="text"
                         />
                       </ng-container>
                     </td>
-
                   </tr>
                 </tbody>
               </table>
             </div>
-          </div>
-        </div>
 
-        <div class="row float-right">
-          <div class="col-md-12">
-            <button
-              (confirm)="onCancel()"
-              [disabled]="loading.save"
-              [swal]="{
-                title: 'main.confirmation' | translate,
-                text: 'other.menu_admission.batch.add.your_change_will_not_be_saved' | translate,
-                showCloseButton: true,
-                showCancelButton: true,
-                icon: 'warning',
-                cancelButtonColor: '#cc8800',
-                confirmButtonColor: '#3085d6',
-                confirmButtonText: 'other.menu_admission.batch.add.yes' | translate,
-                cancelButtonText: 'main.cancel' | translate,
-                reverseButtons: true
-              }"
-              class="mr-3"
-              nbButton
-              status="warning"
-              type="button"
-            >
-              {{ 'main.cancel' | translate }}
-            </button>
+            <div class="row float-right">
+              <div class="col-md-12">
+                <button
+                  (confirm)="onCancel()"
+                  [disabled]="loading.save"
+                  [swal]="{
+                    title: 'main.confirmation' | translate,
+                    text: 'other.menu_admission.batch.add.your_change_will_not_be_saved' | translate,
+                    showCloseButton: true,
+                    showCancelButton: true,
+                    icon: 'warning',
+                    cancelButtonColor: '#cc8800',
+                    confirmButtonColor: '#3085d6',
+                    confirmButtonText: 'other.menu_admission.batch.add.yes' | translate,
+                    cancelButtonText: 'main.cancel' | translate,
+                    reverseButtons: true
+                  }"
+                  class="mr-3"
+                  nbButton
+                  status="warning"
+                  type="button"
+                >
+                  {{ 'main.cancel' | translate }}
+                </button>
 
-            <button
-              (confirm)="onSave()"
-              [disabled]="!form.controls['batch_id'].value || rows.length === 0 || columns.length == 0"
-              [nbSpinner]="loading.save"
-              [swal]="{
-                title: 'main.confirmation' | translate,
-                text: 'other.menu_admission.batch.add.are_you_sure_to_add_this_batch' | translate,
-                showCloseButton: true,
-                showCancelButton: true,
-                icon: 'warning',
-                cancelButtonColor: '#cc8800',
-                confirmButtonColor: '#3085d6',
-                confirmButtonText: 'OK' | translate,
-                cancelButtonText: 'main.cancel' | translate,
-                reverseButtons: true
-              }"
-              nbButton
-              status="success"
-            >
-              {{ 'main.save' | translate }}
-            </button>
-          </div>
+                <button
+                  (confirm)="onSave()"
+                  [disabled]="!form.controls['batch_id'].value || rows.length === 0 || columns.length == 0"
+                  [nbSpinner]="loading.save"
+                  [swal]="{
+                    title: 'main.confirmation' | translate,
+                    text: 'other.menu_admission.batch.add.are_you_sure_to_add_this_batch' | translate,
+                    showCloseButton: true,
+                    showCancelButton: true,
+                    icon: 'warning',
+                    cancelButtonColor: '#cc8800',
+                    confirmButtonColor: '#3085d6',
+                    confirmButtonText: 'OK' | translate,
+                    cancelButtonText: 'main.cancel' | translate,
+                    reverseButtons: true
+                  }"
+                  nbButton
+                  status="success"
+                >
+                  {{ 'main.save' | translate }}
+                </button>
+              </div>
+            </div>
+          </ng-container>
         </div>
-      </ng-container>
+      </div>
     </ng-container>
   </nb-card-body>
 </nb-card>

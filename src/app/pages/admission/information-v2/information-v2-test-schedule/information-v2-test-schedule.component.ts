@@ -70,8 +70,8 @@ export class InformationV2TestScheduleComponent implements OnInit, OnChanges, Af
   selectedAgreementData = null;
 
   ngbModalOptions: NgbModalOptions = {
-    backdrop : 'static',
-    keyboard : false,
+    backdrop: 'static',
+    keyboard: false,
     size: 'xl',
   };
 
@@ -224,7 +224,6 @@ export class InformationV2TestScheduleComponent implements OnInit, OnChanges, Af
                 if (this.schedules.length > 0) {
                   this.loadAgreementContent();
                 }
-
               } else {
                 this.error = res.message;
                 this.toastr.danger(this.error, code.error.error);
@@ -255,23 +254,25 @@ export class InformationV2TestScheduleComponent implements OnInit, OnChanges, Af
       this.subscription.tenant_products.unsubscribe();
     }
 
-    this.subscription.tenant_products = this.tenantService.getSokratesTenantProducts(this.profile.tenant_uuid).subscribe(
-      (res) => {
-        if (res.status) {
-          this.tenantProducts = res.result.data;
-        } else {
-          this.error = res.message;
-          this.toastr.danger(this.error, code.error.error);
-        }
+    this.subscription.tenant_products = this.tenantService
+      .getSokratesTenantProducts(this.profile.tenant_uuid)
+      .subscribe(
+        (res) => {
+          if (res.status) {
+            this.tenantProducts = res.result.data;
+          } else {
+            this.error = res.message;
+            this.toastr.danger(this.error, code.error.error);
+          }
 
-        this.ref.detectChanges();
-      },
-      (err) => {
-        this.error = code.error.internal_server_error;
-        this.toastr.danger(this.error, code.error.error);
-        this.ref.detectChanges();
-      },
-    );
+          this.ref.detectChanges();
+        },
+        (err) => {
+          this.error = code.error.internal_server_error;
+          this.toastr.danger(this.error, code.error.error);
+          this.ref.detectChanges();
+        },
+      );
   }
 
   onClickQrCode(schedule: any): void {
@@ -333,7 +334,6 @@ export class InformationV2TestScheduleComponent implements OnInit, OnChanges, Af
     });
   }
 
-
   scrollingAgreementModal(event: any): void {
     const target = event.target;
     const atBottom = target.scrollHeight - target.scrollTop === target.clientHeight;
@@ -358,9 +358,7 @@ export class InformationV2TestScheduleComponent implements OnInit, OnChanges, Af
         console.error(err);
         this.toastr.danger(err.message);
       },
-      complete: () => {
-
-      },
+      complete: () => {},
     });
   }
 }

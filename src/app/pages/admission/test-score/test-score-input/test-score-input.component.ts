@@ -1,12 +1,12 @@
-import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef} from '@angular/core';
-import {FormArray, FormControl, FormGroup} from '@angular/forms';
-import {AdmissionService} from '../../../../@core/api/admission.service';
-import {NbToastrService} from '@nebular/theme';
-import {ActivatedRoute, Router} from '@angular/router';
-import {code} from '../../../../@core/data/code';
-import {TranslateService} from '@ngx-translate/core';
-import {ProgressBarModule} from 'angular-progress-bar';
-import {AuthService} from '../../../../@core/api/auth.service';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { FormArray, FormControl, FormGroup } from '@angular/forms';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { NbToastrService } from '@nebular/theme';
+import { ActivatedRoute, Router } from '@angular/router';
+import { code } from '../../../../@core/data/code';
+import { TranslateService } from '@ngx-translate/core';
+import { ProgressBarModule } from 'angular-progress-bar';
+import { AuthService } from '../../../../@core/api/auth.service';
 import Swal from 'sweetalert2';
 
 @Component({
@@ -23,6 +23,7 @@ export class TestScoreInputComponent implements OnInit {
   loading = {
     participant: false,
     save: false,
+    lmst_score_sync: false,
   };
 
   subscription = {
@@ -30,12 +31,13 @@ export class TestScoreInputComponent implements OnInit {
     save: null,
     me: null,
     waitingList: null,
+    lmst_score_sync: null,
   };
 
   form: FormGroup;
   status = [
-    {label: 'PASS', value: true},
-    {label: 'NOT PASS', value: false},
+    { label: 'PASS', value: true },
+    { label: 'NOT PASS', value: false },
   ];
   data = [
     {
@@ -75,8 +77,7 @@ export class TestScoreInputComponent implements OnInit {
     private route: ActivatedRoute,
     private translate: TranslateService,
     private progressBar: ProgressBarModule,
-  ) {
-  }
+  ) {}
 
   ngOnInit(): void {
     this.initForm();
@@ -311,6 +312,7 @@ export class TestScoreInputComponent implements OnInit {
     if (this.subscription.participant) {
       this.subscription.participant.unsubscribe();
     }
+
     this.loading.participant = true;
     this.subscription.participant = this.admissionService.scoreParticipants(this.form.value).subscribe(
       (res) => {
@@ -318,27 +320,66 @@ export class TestScoreInputComponent implements OnInit {
           this.batchData = res.data?.batchData || [];
 
           // Modifikasi rows untuk menangani scores yang kosong
-          this.rows = (res.data?.rows || []).map(row => {
-            if (!row.scores || row.scores.length === 0) {
-              row.scores = [{
-                is_waiting_list: false,
-                test_score: null,
-                score_updated: false,
-                criteria_id: this.columns[0]?.criteria_id, // ambil criteria_id pertama jika ada
-              }];
-            }
-            return row;
-          });
+          // this.rows = (res.data?.rows || []).map((row) => {
+          //   if (!row.scores || row.scores.length === 0) {
+          //     row.scores = [
+          //       {
+          //         is_waiting_list: false,
+          //         test_score: null,
+          //         score_updated: false,
+          //         criteria_id: this.columns[0]?.criteria_id, // ambil criteria_id pertama jika ada
+          //       },
+          //     ];
+          //   }
 
-          this.columns = res.data?.columns || [];
+          //   return row;
+          // });
 
-          // mapping urutan columns
-          res.data?.columns.forEach((column, index) => {
-            this.criteriaColumnIndexMapping.push({
-              criteria_id: column.criteria_id,
-              index,
+          this.rows = res.data?.rows || [];
+
+          // mapping lagi row.scoresnya supaya jumlahnya sama seperti columns
+          if (res.data?.columns.length > 0) {
+            this.rows.forEach((row: any) => {
+              // const filteredScoresByColumns = res.data?.columns.filter(
+              //   (column: any) => !row.scores.some((score: any) => +score.criteria_id === +column.criteria_id),
+              // );
+
+              // console.log('filteredScoresByColumns', filteredScoresByColumns);
+
+              // filter lagi filteredScoresByColumns dengan assessment_id
+              res.data?.columns.forEach((filteredScore: any) => {
+                const filteredAssessments = filteredScore.assessments.filter(
+                  (assessment: any) =>
+                    !row.scores.some((score: any) => +score.assessment_id === +assessment.assessment_id),
+                );
+
+                row.scores = row.scores.concat(...filteredAssessments);
+              });
+
+              // make sure buat sort by ASCENDING
+              // sort by assessment_id dulu
+              row.scores = row.scores.sort((a: any, b: any) => +a.assessment_id - +b.assessment_id);
+
+              // baru sort by criteria_id
+              row.scores = row.scores.sort((a: any, b: any) => +a.criteria_id - +b.criteria_id);
             });
+          }
+
+          // Modifikasi rows untuk menangani scores yang kosong
+          this.columns = res.data?.columns || [
+            {
+              criteria_id: 0,
+            },
+          ];
+
+          // make sure buat sort by ASCENDING
+          // sort by assessment_id dulu
+          this.columns.forEach((column: any) => {
+            column.assessments = column.assessments.sort((a: any, b: any) => +a.assessment_id - +b.assessment_id);
           });
+
+          // baru sort by criteria_id
+          this.columns = this.columns.sort((a: any, b: any) => +a.criteria_id - +b.criteria_id);
 
           if (this.batchData[0].max_accepted !== null && this.batchData[0].max_accepted > 0) {
             this.acceptedCount = this.batchData[0].accepted;
@@ -468,16 +509,24 @@ export class TestScoreInputComponent implements OnInit {
         if (this.subscription.waitingList) {
           this.subscription.waitingList.unsubscribe();
         }
-        this.subscription.waitingList = this.admissionService.addToWaitingList(this.rows[candidateIndex]).subscribe((res) => {
-          if (res.status) {
-            // pop up swal, kalo pencet ok, refresh participants
-            Swal.fire(this.translate.instant('other.menu_admission.test_score.waiting_list_confirmation_success'),
-            this.translate.instant('other.menu_admission.test_score.waiting_list_confirmation_success_text'), 'success').then(() => {
-              this.getParticipants();
-            });
-          } else {
-            Swal.fire(this.translate.instant('other.menu_admission.test_score.waiting_list_confirmation_error_title'),
-            res.message, 'error');
+
+        this.subscription.waitingList = this.admissionService.addToWaitingList(this.rows[candidateIndex]).subscribe(
+          (res) => {
+            if (res.status) {
+              // pop up swal, kalo pencet ok, refresh participants
+              Swal.fire(
+                this.translate.instant('other.menu_admission.test_score.waiting_list_confirmation_success'),
+                this.translate.instant('other.menu_admission.test_score.waiting_list_confirmation_success_text'),
+                'success',
+              ).then(() => {
+                this.getParticipants();
+              });
+            } else {
+              Swal.fire(
+                this.translate.instant('other.menu_admission.test_score.waiting_list_confirmation_error_title'),
+                res.message,
+                'error',
+              );
             }
           },
           (err) => {
@@ -486,5 +535,36 @@ export class TestScoreInputComponent implements OnInit {
         );
       }
     });
+  }
+
+  onClickLmstScoreSync() {
+    if (this.subscription.lmst_score_sync) {
+      this.subscription.lmst_score_sync.unsubscribe();
+    }
+
+    this.loading.lmst_score_sync = true;
+
+    this.subscription.lmst_score_sync = this.admissionService
+      .lmstScoreSync({
+        ...this.form.value,
+      })
+      .subscribe(
+        (res) => {
+          if (res.status) {
+            this.toastr.success(code.success.data_saved, code.success.success);
+            this.getParticipants();
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+
+          this.loading.lmst_score_sync = false;
+          this.ref.detectChanges();
+        },
+        (err) => {
+          this.loading.lmst_score_sync = false;
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.ref.detectChanges();
+        },
+      );
   }
 }

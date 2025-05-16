@@ -1,24 +1,26 @@
-import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild} from '@angular/core';
-import {FormControl, FormGroup, Validators} from '@angular/forms';
-import {AdmissionService} from '../../../../@core/api/admission.service';
-import {NbToastrService} from '@nebular/theme';
-import {code} from '../../../../@core/data/code';
-import {PagedData, PageInfo, PageParam} from '../../../../@core/data/page';
-import {SortDirection, SortType} from '@swimlane/ngx-datatable';
-import {Observable, Subscription} from 'rxjs';
-import {ActivatedRoute, Router} from '@angular/router';
-import {debounceTime, map} from 'rxjs/operators';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { NbToastrService } from '@nebular/theme';
+import { code } from '../../../../@core/data/code';
+import { PagedData, PageInfo, PageParam } from '../../../../@core/data/page';
+import { SortDirection, SortType } from '@swimlane/ngx-datatable';
+import { Observable, Subscription } from 'rxjs';
+import { ActivatedRoute, Router } from '@angular/router';
+import { debounceTime, map } from 'rxjs/operators';
 import {
   PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_ADD,
-  PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_EDIT, PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_EXPORT_EXCEL,
-  PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_REMOVE, PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_SEND_EMAIL,
+  PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_EDIT,
+  PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_EXPORT_EXCEL,
+  PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_REMOVE,
+  PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_SEND_EMAIL,
   PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_VIEW,
   PERMISSION_QUIZ_LMS_TEACHER,
 } from '../../../../@core/data/permissions';
-import {AuthService} from '../../../../@core/api/auth.service';
+import { AuthService } from '../../../../@core/api/auth.service';
 import swal from 'sweetalert2';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
-import {TenantService} from '../../../../@core/api/tenant.service';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { TenantService } from '../../../../@core/api/tenant.service';
 
 @Component({
   selector: 'skr-test-schedule-menu-list',
@@ -27,21 +29,20 @@ import {TenantService} from '../../../../@core/api/tenant.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TestScheduleMenuListComponent implements OnInit {
-
   @ViewChild('testScheduleList') table: any;
   @ViewChild('modalViewTestScheduleDetail') modalDetail: any;
 
   pageParam = new PageParam({
     sorts: [
-      {prop: 'school_name', dir: SortDirection.asc},
-      {prop: 'test_batch', dir: SortDirection.asc},
-      {prop: 'total_participant', dir: SortDirection.asc},
-      {prop: 'announcement', dir: SortDirection.asc},
+      { prop: 'school_name', dir: SortDirection.asc },
+      { prop: 'test_batch', dir: SortDirection.asc },
+      { prop: 'total_participant', dir: SortDirection.asc },
+      { prop: 'announcement', dir: SortDirection.asc },
     ],
   });
 
   error = {
-    academic_year : 'Please Select Academic Year',
+    academic_year: 'Please Select Academic Year',
     page: 'No Test Schedule and Period Found',
     tenantProduct: 'Error',
   };
@@ -120,33 +121,24 @@ export class TestScheduleMenuListComponent implements OnInit {
       this.subscription.me.unsubscribe();
     }
 
-    this.subscription.me =
-      this
-        .authService
-        .check()
-        .subscribe(res => {
-          if (res.status) {
-            this.profile = res.data;
-            this.getTenantProductList();
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.ref.detectChanges();
-        });
+    this.subscription.me = this.authService.check().subscribe((res) => {
+      if (res.status) {
+        this.profile = res.data;
+        this.getTenantProductList();
+      } else {
+        this.toastr.danger(res.message, code.error.error);
+      }
+      this.ref.detectChanges();
+    });
   }
 
   filter(): void {
     if (this.subscription.search) {
       this.subscription.search.unsubscribe();
     }
-    this.subscription.search =
-      this
-        .search
-        .valueChanges
-        .pipe(debounceTime(1000))
-        .subscribe(res => {
-          this.setPage(null, true);
-        });
+    this.subscription.search = this.search.valueChanges.pipe(debounceTime(1000)).subscribe((res) => {
+      this.setPage(null, true);
+    });
   }
 
   getTenantProductList(): void {
@@ -154,11 +146,10 @@ export class TestScheduleMenuListComponent implements OnInit {
       this.subscription.tenant_products.unsubscribe();
     }
 
-    this.subscription.tenant_products =
-      this
-        .tenantService
-        .getSokratesTenantProducts(this.profile.tenant_uuid)
-        .subscribe(res => {
+    this.subscription.tenant_products = this.tenantService
+      .getSokratesTenantProducts(this.profile.tenant_uuid)
+      .subscribe(
+        (res) => {
           if (res.status) {
             this.tenantProducts = res.result.data;
           } else {
@@ -167,23 +158,25 @@ export class TestScheduleMenuListComponent implements OnInit {
           }
 
           this.ref.detectChanges();
-        }, err => {
+        },
+        (err) => {
           this.error.tenantProduct = code.error.internal_server_error;
           this.toastr.danger(this.error, code.error.error);
           this.ref.detectChanges();
-        });
+        },
+      );
   }
 
   initParamForm(): void {
     this.paramForm = new FormGroup({
-      'academic_year': new FormControl(null),
-      'period_id': new FormControl(null),
-      'angkatan': new FormControl(null),
-      'school_location_id': new FormControl(null),
-      'school_level_id': new FormControl(null),
-      'year_level_id': new FormControl(null),
-      'pathway_id': new FormControl(null),
-      'batch_id' : new FormControl(null),
+      academic_year: new FormControl(null),
+      period_id: new FormControl(null),
+      angkatan: new FormControl(null),
+      school_location_id: new FormControl(null),
+      school_level_id: new FormControl(null),
+      year_level_id: new FormControl(null),
+      pathway_id: new FormControl(null),
+      batch_id: new FormControl(null),
     });
   }
 
@@ -208,16 +201,17 @@ export class TestScheduleMenuListComponent implements OnInit {
   }
 
   getSchedules(): Observable<PagedData<any>> {
-    return this.admissionService.scheduleList({
-      ...PageParam.encode(this.pageParam),
-      search: this.search.value,
-      academic_year: this.paramForm.controls['academic_year'].value,
-      school_level_id: this.paramForm.controls['school_level_id'].value,
-      school_location_id: this.paramForm.controls['school_location_id'].value,
-      batch_id: this.paramForm.controls['batch_id'].value,
-    })
+    return this.admissionService
+      .scheduleList({
+        ...PageParam.encode(this.pageParam),
+        search: this.search.value,
+        academic_year: this.paramForm.controls['academic_year'].value,
+        school_level_id: this.paramForm.controls['school_level_id'].value,
+        school_location_id: this.paramForm.controls['school_location_id'].value,
+        batch_id: this.paramForm.controls['batch_id'].value,
+      })
       .pipe(
-        map(i => {
+        map((i) => {
           if (i.status) {
             this.totalItems = i.meta.page.total_elements;
             return {
@@ -259,8 +253,8 @@ export class TestScheduleMenuListComponent implements OnInit {
     // current page number is determined by last call to setPage
     this.pageParam.fromPageInfo(pageInfo);
 
-    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
-    if (tempRows.some(value => !value) && this.loading.table === 0) {
+    const tempRows = this.rows.slice(this.pageParam.offset, this.pageParam.size * (this.pageParam.page_number + 1));
+    if (tempRows.some((value) => !value) && this.loading.table === 0) {
       this.cache[this.pageParam.page_number] = false;
     }
 
@@ -274,8 +268,8 @@ export class TestScheduleMenuListComponent implements OnInit {
     this.loading.table++;
     this.ref.detectChanges();
 
-    this.getSchedules()
-      .subscribe(pagedData => {
+    this.getSchedules().subscribe(
+      (pagedData) => {
         if (!pagedData) {
           this.loading.table--;
           this.ref.detectChanges();
@@ -284,7 +278,6 @@ export class TestScheduleMenuListComponent implements OnInit {
 
         // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
-
 
         // create array to store data if missing
         if (!this.rows || this.rows.length === 0) {
@@ -307,13 +300,15 @@ export class TestScheduleMenuListComponent implements OnInit {
 
         // detect changes
         this.ref.detectChanges();
-      }, error => {
+      },
+      (error) => {
         this.datatableHide = false;
         this.cache[this.pageParam.page_number] = false;
         this.loading.table--;
         // detect changes
         this.ref.detectChanges();
-      });
+      },
+    );
   }
 
   onChangeAcademicYear(item): void {
@@ -324,8 +319,6 @@ export class TestScheduleMenuListComponent implements OnInit {
     this.paramForm.controls['school_location_id'].setValue(null);
     this.paramForm.controls['school_level_id'].setValue(null);
     this.paramForm.controls['batch_id'].setValue(null);
-
-    this.setPage(null, true);
   }
 
   onChangeSchoolLevelAndLocation(item): void {
@@ -334,13 +327,17 @@ export class TestScheduleMenuListComponent implements OnInit {
 
     this.paramForm.controls['batch_id'].setValue(null);
 
-    this.setPage(null, true);
+    if (this.paramForm.controls['academic_year'].value) {
+      this.setPage(null, true);
+    }
   }
 
   onChangeBatch(item): void {
     this.paramForm.controls['batch_id'].setValue(item ? item.batch_id : null);
 
-    this.setPage(null, true);
+    if (this.paramForm.controls['academic_year'].value && this.paramForm.controls['school_location_id'].value) {
+      this.setPage(null, true);
+    }
   }
 
   toggleExpandRow(row) {
@@ -361,23 +358,22 @@ export class TestScheduleMenuListComponent implements OnInit {
     }
 
     this.loading.detail = true;
-    this.subscriber.detail =
-      this
-        .admissionService
-        .scheduleDetail(value)
-        .subscribe(res => {
-          if (res.status) {
-            this.row = res.data;
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.loading.detail = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.detail = false;
-          this.ref.detectChanges();
-        });
+    this.subscriber.detail = this.admissionService.scheduleDetail(value).subscribe(
+      (res) => {
+        if (res.status) {
+          this.row = res.data;
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.loading.detail = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.detail = false;
+        this.ref.detectChanges();
+      },
+    );
   }
 
   patchValue(data: any): void {
@@ -407,33 +403,32 @@ export class TestScheduleMenuListComponent implements OnInit {
       this.subscriber.announcement.unsubscribe();
     }
     this.loading.announcement[value] = true;
-    this.subscriber.announcement =
-      this
-        .admissionService
-        .scheduleValidateAnnouncement(value)
-        .subscribe(res => {
-          if (res.status) {
-            if (res.data) {
-              this.router.navigate([`./${value}/edit`], {relativeTo: this.route});
-            } else {
-              swal.fire({
-                text: 'This data is being used in another transaction!',
-                title: 'Sorry',
-                icon: 'error',
-                confirmButtonColor: '#3085d6',
-                confirmButtonText: 'OK',
-              });
-            }
+    this.subscriber.announcement = this.admissionService.scheduleValidateAnnouncement(value).subscribe(
+      (res) => {
+        if (res.status) {
+          if (res.data) {
+            this.router.navigate([`./${value}/edit`], { relativeTo: this.route });
           } else {
-            this.toastr.danger(res.message, code.error.error);
+            swal.fire({
+              text: 'This data is being used in another transaction!',
+              title: 'Sorry',
+              icon: 'error',
+              confirmButtonColor: '#3085d6',
+              confirmButtonText: 'OK',
+            });
           }
-          this.loading.announcement[value] = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.loading.announcement[value] = false;
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.ref.detectChanges();
-        });
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.loading.announcement[value] = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.loading.announcement[value] = false;
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.ref.detectChanges();
+      },
+    );
   }
 
   onClickDelete(value): void {
@@ -442,36 +437,33 @@ export class TestScheduleMenuListComponent implements OnInit {
     }
 
     this.loading.delete[value] = true;
-    this.subscriber.delete =
-      this
-        .admissionService
-        .scheduleDelete(value)
-        .subscribe(res => {
-          if (res.status) {
-            const index = this.rows.findIndex(i => i.schedule_id === value);
-            if (index !== -1) {
-              this.rows.splice(index, 1);
-              this.toastr.success(code.success.data_deleted, code.success.success);
-            }
-          } else {
-            this.toastr.danger(res.message, code.error.error);
+    this.subscriber.delete = this.admissionService.scheduleDelete(value).subscribe(
+      (res) => {
+        if (res.status) {
+          const index = this.rows.findIndex((i) => i.schedule_id === value);
+          if (index !== -1) {
+            this.rows.splice(index, 1);
+            this.toastr.success(code.success.data_deleted, code.success.success);
           }
-          this.loading.delete[value] = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.delete[value] = false;
-          this.ref.detectChanges();
-        });
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.loading.delete[value] = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.delete[value] = false;
+        this.ref.detectChanges();
+      },
+    );
   }
 
   onCloseViewDetail() {
     this.modalRef.close();
   }
 
-  onExportExcel(): void {
-
-  }
+  onExportExcel(): void {}
 
   async onClickMonitorQuiz(quizId) {
     const lmsTeacherProduct = this.tenantProducts.find((product: any) => product.code === 'lms_admission');
@@ -481,5 +473,4 @@ export class TestScheduleMenuListComponent implements OnInit {
     // const url = `http://localhost:50514/auth/login?token=${token}&source=auth`;
     window.open(url, '_blank');
   }
-
 }
