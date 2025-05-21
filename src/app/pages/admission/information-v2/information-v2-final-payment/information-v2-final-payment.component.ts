@@ -1002,7 +1002,7 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
       loopCount++;
 
       // kurangin amount yg diinput sama remaining fee amountnya
-      totalFinalPaymentAmount -= finalPaymentItem.remaining;
+      totalFinalPaymentAmount -= +finalPaymentItem.remaining;
 
       // kalau udah abis atau bahkan kurang dari 0, push fee yang lagi dicek sekarang
       // dipush karena masih cukup sampai fee yang lagi dicek sekarang
