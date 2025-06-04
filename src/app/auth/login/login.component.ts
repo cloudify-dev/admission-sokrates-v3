@@ -619,20 +619,20 @@ export class LoginComponent implements OnInit, OnDestroy {
       this.onGetStudent().at(index).get('batch_id').disable();
     }
 
-    const data = {
-      school_level_id: this.onGetStudent().at(index).get('enroll_school_level_id').value,
-      school_location_id: this.onGetStudent().at(index).get('enroll_school_location_id').value,
-      tenant_uuid: this.hostname.tenant_uuid,
-    };
+    // const data = {
+    //   school_level_id: this.onGetStudent().at(index).get('enroll_school_level_id').value,
+    //   school_location_id: this.onGetStudent().at(index).get('enroll_school_location_id').value,
+    //   tenant_uuid: this.hostname.tenant_uuid,
+    // };
 
-    try {
-      setTimeout(() => {
-        this.getFilteredYearLevels(data, index);
-      }, 100);
-    } catch (error) {
-      console.error(error);
-      this.toastr.danger(error);
-    }
+    // try {
+    //   setTimeout(() => {
+    //     this.getFilteredYearLevels(data, index);
+    //   }, 100);
+    // } catch (error) {
+    //   console.error(error);
+    //   this.toastr.danger(error);
+    // }
   }
 
   onChangeStudentBatch(index: number, item: any) {
@@ -643,27 +643,27 @@ export class LoginComponent implements OnInit, OnDestroy {
       .get('batch_id')
       .setValue(item ? +item.batch_id : null);
 
-    if (this.batches[index] && this.batches[index].length > 0) {
-      this.batches[index].forEach(async (batch: any) => {
-        if (+batch.batch_id === +item.batch_id) {
-          if (batch.year_levels.length > 0) {
-            // kalo ada year levelnya, maka filter this.yearLevels[index] dengan batch.year_levels
-            // dimana hanya year_level_id yang sama dan status is_closed false
-            const filteredYearLevels = this.yearLevels[index].filter((yearLevel: any) => {
-              return batch.year_levels.some(
-                (batchYearLevel: any) =>
-                  +batchYearLevel.year_level_id === +yearLevel.year_level_id && batchYearLevel.is_closed === false,
-              );
-            });
-            this.yearLevelsFiltered[index] = filteredYearLevels;
-          } else {
-            this.yearLevelsFiltered[index] = this.yearLevels[index];
-          }
+    // if (this.batches[index] && this.batches[index].length > 0) {
+    //   this.batches[index].forEach(async (batch: any) => {
+    //     if (+batch.batch_id === +item.batch_id) {
+    //       if (batch.year_levels.length > 0) {
+    //         // kalo ada year levelnya, maka filter this.yearLevels[index] dengan batch.year_levels
+    //         // dimana hanya year_level_id yang sama dan status is_closed false
+    //         const filteredYearLevels = this.yearLevels[index].filter((yearLevel: any) => {
+    //           return batch.year_levels.some(
+    //             (batchYearLevel: any) =>
+    //               +batchYearLevel.year_level_id === +yearLevel.year_level_id && batchYearLevel.is_closed === false,
+    //           );
+    //         });
+    //         this.yearLevelsFiltered[index] = filteredYearLevels;
+    //       } else {
+    //         this.yearLevelsFiltered[index] = this.yearLevels[index];
+    //       }
 
-          // await this.startWebSocket();
-        }
-      });
-    }
+    //       // await this.startWebSocket();
+    //     }
+    //   });
+    // }
 
     if (item) {
       if (item.year_levels.length > 0) {

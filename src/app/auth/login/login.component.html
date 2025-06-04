@@ -405,17 +405,21 @@
                               (input)="checkEmailExists()"
                             />
 
-                            <ng-container *ngIf="formRegister.get('email').invalid && 
-                                                (formRegister.get('email').touched || formRegister.get('email').dirty)">
-                                <small *ngIf="formRegister.get('email').errors['required']" class="form-text text-danger">
-                                    Email is required
-                                </small>
-                                <small *ngIf="formRegister.get('email').errors['email']" class="form-text text-danger">
-                                    Email is invalid!
-                                </small>
+                            <ng-container
+                              *ngIf="
+                                formRegister.get('email').invalid &&
+                                (formRegister.get('email').touched || formRegister.get('email').dirty)
+                              "
+                            >
+                              <small *ngIf="formRegister.get('email').errors['required']" class="form-text text-danger">
+                                Email is required
+                              </small>
+                              <small *ngIf="formRegister.get('email').errors['email']" class="form-text text-danger">
+                                Email is invalid!
+                              </small>
                             </ng-container>
                             <ng-container *ngIf="emailExists && formRegister.get('email').valid">
-                                <small class="form-text text-danger">Email is already taken!</small>
+                              <small class="form-text text-danger">Email is already taken!</small>
                             </ng-container>
                           </div>
 
@@ -741,7 +745,7 @@
                 </ng-container>
               </div>
 
-              <div class="form-group" *ngIf="onGetStudent().at(studentIdx).get('batch_id').value">
+              <!-- <div class="form-group" *ngIf="onGetStudent().at(studentIdx).get('batch_id').value">
                 <div>
                   <ng-select
                     [items]="yearLevelsFiltered[studentIdx]"
@@ -771,15 +775,14 @@
                     {{ 'other.menu_admission.candidate.add.internal.required_destination_school' | translate }}
                   </small>
                 </ng-container>
-              </div>
+              </div> -->
 
-              <!-- <ng-container *ngIf="onGetStudent().at(studentIdx).get('enable_year_level_batch_quota').value">
+              <ng-container *ngIf="onGetStudent().at(studentIdx).get('enable_year_level_batch_quota').value">
                 <div class="form-group">
                   <skr-select-year-level-batch-quota-authless
                     [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
                     [batchId]="onGetStudent().at(studentIdx).get('batch_id').value"
-                    (yearLevelBatchQuotaChanged)="onChangeYearLevel(studentIdx, $event)"
-                    [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
+                    (yearLevelBatchQuotaChanged)="onYearLevelChange(studentIdx, $event)"
                     [isDisabled]="!onGetStudent().at(studentIdx).get('enable_year_level_batch_quota').value"
                     [tenantUuid]="this.hostname.tenant_uuid"
                     [yearLevelId]="onGetStudent().at(studentIdx).get('enroll_year_level_id').value"
@@ -802,7 +805,7 @@
                     </small>
                   </ng-container>
                 </div>
-              </ng-container> -->
+              </ng-container>
 
               <div class="form-group mt-2">
                 <div class="text-uppercase" style="font-size: 10pt">
