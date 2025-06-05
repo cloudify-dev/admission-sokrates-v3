@@ -1022,21 +1022,21 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     this.loading.register = true;
     this.subscription.register = this.authService
-      // .registerPpdb({
-      .registerPpdbMonolith({
+      .registerPpdb({
+      // .registerPpdbMonolith({
         tenant_uuid: this.hostname.tenant_uuid,
         batch_participant_category: 'external',
         ...value,
         // registration_payment_is_first: this.isRegistrationPaymentFirstStep,
       })
       .subscribe(
-        async (res) => {
+        async (result) => {
           // monolit itu berdasarkan error === 0
           // tslint:disable-next-line:no-console
           // console.log('res', res);
 
-          if (res.error === 0) {
-            const result = res.result;
+          // if (res.error === 0) {
+          //   const result = res.result;
 
             if (result.status === true) {
               const registeredUsers = result.data.registered_users;
@@ -1111,22 +1111,22 @@ export class LoginComponent implements OnInit, OnDestroy {
               this.formRegister.markAsUntouched();
               this.captchaRefresh();
             }
-          } else {
-            this.pageRegister.message = res.message;
+          // } else {
+          //   this.pageRegister.message = res.message;
 
-            swal.fire({
-              title: 'Error',
-              html: `<div>${this.pageRegister.message}</div>`,
-              icon: 'error',
-              confirmButtonColor: '#3085d6',
-              allowOutsideClick: false,
-              allowEscapeKey: false,
-            });
+          //   swal.fire({
+          //     title: 'Error',
+          //     html: `<div>${this.pageRegister.message}</div>`,
+          //     icon: 'error',
+          //     confirmButtonColor: '#3085d6',
+          //     allowOutsideClick: false,
+          //     allowEscapeKey: false,
+          //   });
 
-            // this.toastr.danger(result.message, code.error.error);
-            this.formRegister.markAsUntouched();
-            this.captchaRefresh();
-          }
+          //   // this.toastr.danger(result.message, code.error.error);
+          //   this.formRegister.markAsUntouched();
+          //   this.captchaRefresh();
+          // }
 
           this.loading.register = false;
           this.ref.detectChanges();
