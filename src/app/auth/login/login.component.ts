@@ -673,7 +673,7 @@ export class LoginComponent implements OnInit, OnDestroy {
         this.onGetStudent().at(index).get('enroll_year_level_id').setValue(null);
       } else {
         this.onGetStudent().at(index).get('enable_year_level_batch_quota').setValue(false);
-        // this.onGetStudent().at(index).get('enroll_year_level_id').disable();
+        this.onGetStudent().at(index).get('enroll_year_level_id').disable();
       }
     } else {
       this.onGetStudent().at(index).get('enable_year_level_batch_quota').setValue(false);
