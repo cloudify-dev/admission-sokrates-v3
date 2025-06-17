@@ -7,6 +7,12 @@
       <img [src]="logoUrl" alt="Sokrates">
       <span>{{ tenantName }}</span>
     </a>
+    <span class="status-indicator" 
+          [class.text-success]="status === 'online'"
+          [class.text-danger]="status === 'offline'"
+          [class.text-warning]="status === 'away'">
+      {{ status | uppercase }}
+    </span>
   </div>
 </div>
 

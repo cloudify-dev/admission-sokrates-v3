@@ -1,6 +1,6 @@
-import {Component, OnInit, ChangeDetectionStrategy, Input} from '@angular/core';
-import {PERMISSION_ADMISSION_PROFILE_EDIT} from '../../../../../@core/data/permissions';
-import {AuthService} from '../../../../../@core/api/auth.service';
+import { Component, OnInit, ChangeDetectionStrategy, Input } from '@angular/core';
+import { PERMISSION_ADMISSION_PROFILE_EDIT } from '../../../../../@core/data/permissions';
+import { AuthService } from '../../../../../@core/api/auth.service';
 
 @Component({
   selector: 'skr-information-profile-achievement',
@@ -11,10 +11,10 @@ import {AuthService} from '../../../../../@core/api/auth.service';
 export class InformationProfileAchievementComponent implements OnInit {
 
   @Input()
-  candidate =  null;
+  candidate = null;
 
   @Input()
-  status =  null;
+  status = null;
 
   @Input()
   achievements = [];

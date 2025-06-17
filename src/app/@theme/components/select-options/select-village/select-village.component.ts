@@ -23,8 +23,10 @@ import { GeneralService } from '../../../../@core/api/general.service';
 export class SelectVillageComponent implements OnInit, OnChanges {
   @ViewChild('selectVillage') selectVillage: NbSelectComponent;
 
-  localStorageName = 'client.select_village';
   loading = false;
+
+  @Input()
+  localStorageName = 'client.select_village';
 
   @Input()
   all = false;
@@ -66,7 +68,7 @@ export class SelectVillageComponent implements OnInit, OnChanges {
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private config: ConfigService,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.getVillage();
@@ -103,7 +105,7 @@ export class SelectVillageComponent implements OnInit, OnChanges {
           this.items = res.data.slice();
           if (this.village_id) {
             this.selectedItem = this.items.find((t) => +t.village_id === +this.village_id);
-            this.villageChanged.emit(this.selectedItem);
+            this.onChangeSelected();
             this.ref.detectChanges();
           } else {
             this.onCheckLocalStorage();
@@ -164,9 +166,11 @@ export class SelectVillageComponent implements OnInit, OnChanges {
     this.selectedItem = null;
     if (changes.subdistrict_id) {
       this.getVillage();
+    } else if (changes.village_id && this.village_id !== null) {
       this.selectedItem = this.items.find((i) => +i.village_id === +this.village_id);
-      return;
+      this.onChangeSelected();
+    } else {
+      this.onCheckLocalStorage();
     }
-    this.villageChanged.emit(null);
   }
 }

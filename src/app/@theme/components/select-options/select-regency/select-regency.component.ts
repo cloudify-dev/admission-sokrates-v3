@@ -23,8 +23,10 @@ import { GeneralService } from '../../../../@core/api/general.service';
 export class SelectRegencyComponent implements OnInit, OnChanges {
   @ViewChild('selectRegency') selectRegency: NbSelectComponent;
 
-  localStorageName = 'client.select_regency';
   loading = false;
+
+  @Input()
+  localStorageName = 'client.select_regency';
 
   @Input()
   all = false;
@@ -66,7 +68,7 @@ export class SelectRegencyComponent implements OnInit, OnChanges {
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private config: ConfigService,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.getRegency();
@@ -84,6 +86,7 @@ export class SelectRegencyComponent implements OnInit, OnChanges {
   }
 
   getRegency() {
+    // console.log('this.regency_id', this.regency_id);
     if (this.subscriber) {
       this.subscriber.unsubscribe();
     }
@@ -103,7 +106,7 @@ export class SelectRegencyComponent implements OnInit, OnChanges {
           this.items = res.data.slice();
           if (this.regency_id) {
             this.selectedItem = this.items.find((t) => +t.regency_id === +this.regency_id);
-            this.regencyChanged.emit(this.selectedItem);
+            this.onChangeSelected();
             this.ref.detectChanges();
           } else {
             this.onCheckLocalStorage();
@@ -160,14 +163,15 @@ export class SelectRegencyComponent implements OnInit, OnChanges {
     );
   }
 
-  ngOnChanges(changes): void {
+  ngOnChanges(changes: any): void {
     this.selectedItem = null;
     if (changes.province_id) {
       this.getRegency();
+    } else if (changes.regency_id && this.regency_id !== null) {
       this.selectedItem = this.items.find((i) => +i.regency_id === +this.regency_id);
-      this.regencyChanged.emit(this.selectedItem);
-      return;
+      this.onChangeSelected();
+    } else {
+      this.onCheckLocalStorage();
     }
-    this.regencyChanged.emit(null);
   }
 }

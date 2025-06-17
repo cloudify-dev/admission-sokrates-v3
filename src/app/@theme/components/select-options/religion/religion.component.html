@@ -1,9 +1,11 @@
-<ng-select #selectReligion
-           [items]="items"
-           [placeholder]="placeholder"
-           [multiple]="multiple"
-           [(ngModel)]="selectedItem"
-           (change)="onChangeSelected()"
-           [disabled]="isDisabled"
-           bindLabel="religion_name">
+<ng-select
+  #selectReligion
+  [items]="items"
+  [placeholder]="placeholder"
+  [multiple]="multiple"
+  [(ngModel)]="selectedItem"
+  (change)="onChangeSelected()"
+  [disabled]="isDisabled"
+  bindLabel="religion_name"
+>
 </ng-select>

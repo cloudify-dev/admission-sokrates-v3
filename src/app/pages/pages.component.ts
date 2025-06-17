@@ -101,7 +101,7 @@ export class PagesComponent implements OnInit, AfterViewInit {
           this.me = res.data;
           if (this.me.roles.includes('CANDIDATE')) {
             this.hideSidebar = true;
-            this.router.navigate(['/pages/admission/information'], {relativeTo: this.route});
+            this.router.navigate(['/pages/admission/information-v2'], {relativeTo: this.route});
           } else {
             this.getMenuList();
             // this.getUserId();
@@ -153,13 +153,19 @@ export class PagesComponent implements OnInit, AfterViewInit {
               promptOptions: {
                 slidedown: {
                   prompts: [{
+                    type: 'push',
+                    autoPrompt: true,
+                    delay: {
+                      pageViews: 1,
+                      timeDelay: 0,
+                    },
+                    categories: [],
                     text: {
                       actionMessage: 'Please Allow to get notification from Sokrates System',
                       acceptButton: 'Allow',
-                      cancelButton: 'Reject',
+                      cancelMessage: 'Reject',
                     },
-                  },
-                  ],
+                  }],
                 },
               },
             }).then(() => {

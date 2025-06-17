@@ -6,7 +6,7 @@
   [disabled]="isDisabled"
   bindLabel="school_short_address"
   groupBy="school_name"
-  placeholder="Select School Level"
+  placeholder="{{ (all ? 'main.all' : 'main.select') | translate }} {{ 'other.menu_admission.test_score.school_level' | translate }}"
   [readonly]="isReadOnly"
 >
   <ng-template let-item="item" ng-optgroup-tmp>
