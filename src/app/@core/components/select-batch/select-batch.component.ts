@@ -69,6 +69,9 @@ export class SelectBatchComponent implements OnInit, OnChanges {
   @Input()
   yearLevelId = null;
 
+  @Input()
+  showParticipantCategory = true;
+
   @Output()
   batchChanged = new EventEmitter();
 
@@ -116,6 +119,7 @@ export class SelectBatchComponent implements OnInit, OnChanges {
         step_name: this.stepName,
         filter_start_end_datetime: this.filterStartEndDatetime,
         year_level_id: this.yearLevelId,
+        show_participant_category: this.showParticipantCategory,
       })
       .subscribe(
         (res) => {
@@ -186,7 +190,8 @@ export class SelectBatchComponent implements OnInit, OnChanges {
       changes.status ||
       changes.stepName ||
       changes.filterBatchId ||
-      changes.yearLevelId
+      changes.yearLevelId ||
+      changes.showParticipantCategory
     ) {
       this.getBatches();
     }

@@ -332,6 +332,7 @@ export class AgreementListComponent implements OnInit {
         cancelButtonText: 'Cancel',
         confirmButtonText: 'OK',
         allowOutsideClick: false,
+        reverseButtons: true,
       }).then(res => {
         if (res.isConfirmed) {
           this.admissionService.deleteAgreementById(id)

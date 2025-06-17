@@ -225,6 +225,9 @@ export class InformationComponent implements OnInit {
 
           this.candidate = res.data;
 
+          // langsung set this.candidateId-nya
+          this.candidateId = +this.candidate.candidate.candidate_id;
+
           // dikasih validasi ini karena ada checkTestResult
           if (this.candidate.steps.find((step: any) => step.step_name === 'Test Result')) {
             this.isFinalPaymentAvailable = false;
@@ -325,8 +328,8 @@ export class InformationComponent implements OnInit {
 
               // edit button di profile dibuat false saja
               this.candidate.candidate.disable_edit_button = false;
-            } else if (this.candidate.status.current_status === 'nis_waiting') {
-              // kalau statusnya nis_waiting, enable semua tab yang ada tapi disable edit button di profile
+            } else if (this.candidate.status.current_status === 'completed') {
+              // kalau statusnya completed, enable semua tab yang ada tapi disable edit button di profile
               // this.tabs[0].disabled = false;
               // this.tabs[1].disabled = false;
               // search tab profile berdasarkan title Profile
@@ -364,8 +367,8 @@ export class InformationComponent implements OnInit {
 
               // edit button di profile dibuat false saja
               this.candidate.candidate.disable_edit_button = false;
-            } else if (this.candidate.status.current_status === 'nis_waiting') {
-              // kalau statusnya nis_waiting, enable semua tab yang ada tapi disable edit button di profile
+            } else if (this.candidate.status.current_status === 'completed') {
+              // kalau statusnya completed, enable semua tab yang ada tapi disable edit button di profile
               // this.tabs[0].disabled = false;
               // search tab profile berdasarkan title Profile
               this.tabs.forEach(tab => {
@@ -540,8 +543,8 @@ export class InformationComponent implements OnInit {
 
               // edit button di profile dibuat false saja
               this.candidate.candidate.disable_edit_button = false;
-            } else if (this.candidate.status.current_status === 'nis_waiting') {
-              // kalau statusnya nis_waiting, enable semua tab yang ada tapi disable edit button di profile
+            } else if (this.candidate.status.current_status === 'completed') {
+              // kalau statusnya completed, enable semua tab yang ada tapi disable edit button di profile
               // this.tabs[0].disabled = false;
               // this.tabs[1].disabled = false;
               // search tab profile berdasarkan title Profile
@@ -579,8 +582,8 @@ export class InformationComponent implements OnInit {
 
               // edit button di profile dibuat false saja
               this.candidate.candidate.disable_edit_button = false;
-            } else if (this.candidate.status.current_status === 'nis_waiting') {
-              // kalau statusnya nis_waiting, enable semua tab yang ada tapi disable edit button di profile
+            } else if (this.candidate.status.current_status === 'completed') {
+              // kalau statusnya completed, enable semua tab yang ada tapi disable edit button di profile
               // this.tabs[0].disabled = false;
               // search tab profile berdasarkan title Profile
               this.tabs.forEach(tab => {
@@ -809,12 +812,16 @@ export class InformationComponent implements OnInit {
     if (this.subscription.waiting_list) {
       this.subscription.waiting_list.unsubscribe();
     }
+
     this.loading.waiting_list = true;
+
     await this.getLocalTime();
+
     this.subscription.waiting_list = this.admissionService.batchStatus(batchId, this.localTime).subscribe(
       (res) => {
         if (res.status) {
           this.batchDetailStatus = res.data[0];
+
           if (this.batchDetailStatus.open_batch) {
             this.isBatchOpened = true;
             Swal.fire({
@@ -828,6 +835,7 @@ export class InformationComponent implements OnInit {
               allowOutsideClick: false,
               allowEscapeKey: false,
               allowEnterKey: false,
+              reverseButtons: true,
             }).then((result) => {
               if (result.isConfirmed) {
                 this.admissionService.continueWaitingList(this.candidateId).subscribe((res2) => {
@@ -868,7 +876,8 @@ export class InformationComponent implements OnInit {
       timeZoneName: 'short',
     });
 
-    this.ref.detectChanges();
+    // dicomment karena ngestuck di sini
+    // this.ref.detectChanges();
 
     return true;
   }

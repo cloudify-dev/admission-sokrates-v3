@@ -52,6 +52,7 @@
                 [status]="'External'"
                 [isDisabled]="!onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
                 [quotaReached]="true"
+                [showParticipantCategory]="false"
               >
               </skr-select-batch>
 
@@ -650,7 +651,8 @@
                 [items]="receivers"
                 bindLabel="receiver"
                 bindValue="receiver"
-                formControlName="kps_kph_receiver"
+                formControlName="kps_pkh_receiver"
+                (change)="onChangeKpsPkhReceiver(onGetStudent().at(studentIdx).get('kps_pkh_receiver').value, studentIdx)"
                 placeholder="{{
                   'other.menu_admission.candidate.add.external.student_profile.select_kps_pkh_receiver' | translate
                 }}"
@@ -690,6 +692,7 @@
                 bindLabel="receiver"
                 bindValue="receiver"
                 formControlName="kip_receiver"
+                (change)="onChangeKipReceiver(onGetStudent().at(studentIdx).get('kip_receiver').value, studentIdx)"
                 placeholder="{{
                   'other.menu_admission.candidate.add.external.student_profile.select_kip_receiver' | translate
                 }}"
@@ -876,41 +879,109 @@
               </div>
             </div>
 
-            <div class="form-group">
-              <div class="text-uppercase">
-                <label class="label"> Village </label>
-                <br />
-                <label class="font-italic"> Kelurahan </label>
+            <ng-container *ngIf="+onGetStudent().at(studentIdx).controls['nationality_id'].value === 109">
+              <div class="form-group">
+                <div class="text-uppercase">
+                  <label class="label"> Province </label>
+                  <br />
+                  <label class="font-italic"> Provinsi </label>
+                </div>
+
+                <skr-select-province
+                  (provinceChanged)="onChangeProvince($event, studentIdx)"
+                  [localStorageName]="'client.candidate_add_external_superadmin.province'"
+                >
+                </skr-select-province>
               </div>
 
-              <input
-                formControlName="urban_village"
-                fullWidth
-                nbInput
-                placeholder="{{
-                  'other.menu_admission.candidate.add.external.parent_profile.input_village' | translate
-                }}"
-                type="text"
-              />
-            </div>
+              <div class="form-group">
+                <div class="text-uppercase">
+                  <label class="label"> Regency </label>
+                  <br />
+                  <label class="font-italic"> Kabupaten/Kota </label>
+                </div>
 
-            <div class="form-group">
-              <div class="text-uppercase">
-                <label class="label"> Sub District </label>
-                <br />
-                <label class="font-italic"> Kecamatan </label>
+                <skr-select-regency
+                  (regencyChanged)="onChangeRegency($event, studentIdx)"
+                  [isDisabled]="!onGetStudent().at(studentIdx).controls['province_id'].value"
+                  [province_id]="onGetStudent().at(studentIdx).controls['province_id'].value"
+                  [localStorageName]="'client.candidate_add_external_superadmin.regency'"
+                >
+                </skr-select-regency>
               </div>
 
-              <input
-                formControlName="sub_district"
-                fullWidth
-                nbInput
-                placeholder="{{
-                  'other.menu_admission.candidate.add.external.parent_profile.input_sub_district' | translate
-                }}"
-                type="text"
-              />
-            </div>
+              <div class="form-group">
+                <div class="text-uppercase">
+                  <label class="label"> Sub District </label>
+                  <br />
+                  <label class="font-italic"> Kecamatan </label>
+                </div>
+
+                <skr-select-subdistrict
+                  (subdistrictChanged)="onChangeSubdistrict($event, studentIdx)"
+                  [isDisabled]="!onGetStudent().at(studentIdx).controls['regency_id'].value"
+                  [regency_id]="onGetStudent().at(studentIdx).controls['regency_id'].value"
+                  [subdistrict_id]="onGetStudent().at(studentIdx).controls['subdistrict_id'].value"
+                  [localStorageName]="'client.candidate_add_external_superadmin.subdistrict'"
+                >
+                </skr-select-subdistrict>
+              </div>
+
+              <div class="form-group">
+                <div class="text-uppercase">
+                  <label class="label"> Village </label>
+                  <br />
+                  <label class="font-italic"> Kelurahan </label>
+                </div>
+
+                <skr-select-village
+                  (villageChanged)="onChangeVillage($event, studentIdx)"
+                  [isDisabled]="!onGetStudent().at(studentIdx).controls['subdistrict_id'].value"
+                  [subdistrict_id]="onGetStudent().at(studentIdx).controls['subdistrict_id'].value"
+                  [village_id]="onGetStudent().at(studentIdx).controls['village_id'].value"
+                  [localStorageName]="'client.candidate_add_external_superadmin.village'"
+                >
+                </skr-select-village>
+              </div>
+            </ng-container>
+
+            <ng-container *ngIf="+onGetStudent().at(studentIdx).controls['nationality_id'].value !== 109">
+              <div class="form-group">
+                <div class="text-uppercase">
+                  <label class="label"> Village </label>
+                  <br />
+                  <label class="font-italic"> Kelurahan </label>
+                </div>
+
+                <input
+                  formControlName="urban_village"
+                  fullWidth
+                  nbInput
+                  placeholder="{{
+                    'other.menu_admission.candidate.add.external.parent_profile.input_village' | translate
+                  }}"
+                  type="text"
+                />
+              </div>
+
+              <div class="form-group">
+                <div class="text-uppercase">
+                  <label class="label"> Sub District </label>
+                  <br />
+                  <label class="font-italic"> Kecamatan </label>
+                </div>
+
+                <input
+                  formControlName="sub_district"
+                  fullWidth
+                  nbInput
+                  placeholder="{{
+                    'other.menu_admission.candidate.add.external.parent_profile.input_sub_district' | translate
+                  }}"
+                  type="text"
+                />
+              </div>
+            </ng-container>
 
             <div class="form-group">
               <div class="text-uppercase">

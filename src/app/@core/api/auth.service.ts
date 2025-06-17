@@ -63,6 +63,20 @@ export class AuthService {
     };
   }
 
+  async httpOptionWithToken(param = null) {
+    const token = await this.localStorageService.getItem(ConfigService.localStorage.token)
+      .toPromise();
+
+    return {
+      headers: new HttpHeaders({
+        // 'Content-Type':  'application/json',
+        'Authorization': 'Bearer ' + token,
+        // 'session': this.getSessionId() || '1'
+      }),
+      params: param,
+    };
+  }
+
   setToken(token: { token, expires_in }, real: boolean = false): Observable<string> {
     // tslint:disable-next-line:no-console
     // console.log('token', token);

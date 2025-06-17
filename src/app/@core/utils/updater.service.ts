@@ -48,6 +48,7 @@ export class NewVersionCheckerService {
             showCancelButton: true,
             confirmButtonText: 'Reload',
             cancelButtonText: 'Later',
+            reverseButtons: true,
         }).then((result) => {
             if (result.isConfirmed) {
                 this.applyUpdate();

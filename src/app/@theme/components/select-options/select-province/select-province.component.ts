@@ -23,8 +23,10 @@ import { GeneralService } from '../../../../@core/api/general.service';
 export class SelectProvinceComponent implements OnInit, OnChanges {
   @ViewChild('selectProvince') selectProvince: NbSelectComponent;
 
-  localStorageName = 'client.select_province';
   loading = false;
+
+  @Input()
+  localStorageName = 'client.select_province';
 
   @Input()
   all = false;
@@ -63,7 +65,7 @@ export class SelectProvinceComponent implements OnInit, OnChanges {
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private config: ConfigService,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.getProvince();
@@ -81,10 +83,6 @@ export class SelectProvinceComponent implements OnInit, OnChanges {
   }
 
   getProvince() {
-    if (this.subscriber) {
-      this.subscriber.unsubscribe();
-    }
-
     this.selectedItem = null;
     this.items = [];
 
@@ -94,13 +92,17 @@ export class SelectProvinceComponent implements OnInit, OnChanges {
 
     this.loading = true;
 
+    if (this.subscriber) {
+      this.subscriber.unsubscribe();
+    }
+
     this.subscriber = this.generalService.getProvinces().subscribe(
       (res) => {
         if (res.status) {
           this.items = res.data.slice();
           if (this.province_id) {
             this.selectedItem = this.items.find((t) => +t.province_id === +this.province_id);
-            this.provinceChanged.emit(this.selectedItem);
+            this.onChangeSelected();
             this.ref.detectChanges();
           } else {
             this.onCheckLocalStorage();
@@ -145,7 +147,7 @@ export class SelectProvinceComponent implements OnInit, OnChanges {
   }
 
   onSaveLocalStorage() {
-    if (!this.selectedItem) {
+    if (!this.selectedItem || !this.usingLocalStorage) {
       return;
     }
 
@@ -157,17 +159,14 @@ export class SelectProvinceComponent implements OnInit, OnChanges {
     );
   }
 
-  ngOnChanges(changes): void {
-    this.selectedItem = null;
+  ngOnChanges(changes: any): void {
     if (changes.province_id) {
-      if (this.items.length > 0) {
+      if (this.items.length > 0 && this.province_id !== null) {
         this.selectedItem = this.items.find((i) => +i.province_id === +this.province_id);
-        this.provinceChanged.emit(this.selectedItem);
+        this.onChangeSelected();
       } else {
-        this.getProvince();
+        this.onCheckLocalStorage();
       }
-      return;
     }
-    this.provinceChanged.emit(null);
   }
 }

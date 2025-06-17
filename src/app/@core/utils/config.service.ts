@@ -1,8 +1,9 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Injector } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { NbThemeService } from '@nebular/theme';
 import { HttpHeaders } from '@angular/common/http';
 import { AuthService } from '../api/auth.service';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -17,6 +18,8 @@ export class ConfigService {
 
   config;
 
+  private userStatus = new BehaviorSubject<string>('offline');
+
   themes = [
     'ff0000',
     'ffa500',
@@ -29,9 +32,10 @@ export class ConfigService {
     '120308',
   ];
 
-  constructor(
-    private themeService: NbThemeService,
-  ) {
+  private static injector: Injector;
+
+  constructor(injector: Injector) {
+    ConfigService.injector = injector;
     this.initConfig();
   }
 
@@ -42,11 +46,10 @@ export class ConfigService {
     this.setNotificationConfig('notification.onesignal.appId', this.config.notification.onesignal.appId);
     this.setNotificationConfig('notification.onesignal.safari_web_id', this.config.notification.onesignal.safari_web_id);
     this.setPayportalConfig('payportal.url', this.config.payportal.url);
-    this.setPdfExportConfig('pdf.url', this.config.pdf.url);
-    this.setPdfExportConfig('pdf.secure', this.config.pdf.secure);
-    this.setPdfExportConfig('pdf.url', this.config.pdf.url);
-    this.setPdfExportConfig('pdf.secure', this.config.pdf.secure);
+    this.setExportConfig('export.url', this.config.export.url);
+    this.setExportConfig('export.secure', this.config.export.secure);
     this.setUploadUrl(this.config.upload.url, this.config.upload.secure);
+    this.setExportUrl(this.config.export.url, this.config.export.secure);
     this.setWebSocketUrl(this.config.webSocket.url, this.config.webSocket.secure);
     this.setSystemUrl(this.config.system.url, this.config.system.secure);
   }
@@ -63,7 +66,7 @@ export class ConfigService {
     return localStorage.getItem(key);
   }
 
-  setPdfExportConfig(key: string, value: string | null) {
+  setExportConfig(key: string, value: string | null) {
     localStorage.setItem(key, value);
   }
 
@@ -101,6 +104,11 @@ export class ConfigService {
     this.setConfig('upload.hostname', url);
   }
 
+  setExportUrl(url: string, secure: boolean = false) {
+    this.setConfig('export.url', this.setUrl(url, secure));
+    this.setConfig('export.secure', secure ? 'true' : 'false');
+  }
+
   setWebSocketUrl(url: string, secure: boolean = false) {
     this.setConfig('web_socket.url', (
       (secure ? 'wss://' : 'ws://') + url
@@ -129,6 +137,10 @@ export class ConfigService {
 
   getUploadUrl(product: string = null, url: string) {
     return `${this.getConfig('upload.url')}/${product}${url}`;
+  }
+
+  getExportUrl(url: string) {
+    return `${this.getConfig('export.url')}${url}`;
   }
 
   getApiUrl(service: string = null, url: string) {
@@ -176,5 +188,13 @@ export class ConfigService {
     for (let i = 1; i <= colorLevel; i++) {
       document.documentElement.style.setProperty(`--color-primary-${i}00`, `#${themes[i - 1]}`);
     }
+  }
+
+  getCurrentStatus(): string {
+    return this.userStatus.getValue();
+  }
+
+  setUserStatus(status: string) {
+    this.userStatus.next(status);
   }
 }

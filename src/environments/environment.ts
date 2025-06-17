@@ -32,26 +32,23 @@ export const environment = {
       safari_web_id: 'web.onesignal.auto.1a1cd43f-104c-4ac2-b069-e07775f1eeb9',
     },
   },
-  pdf: {
-    url: 'export.sokrates.co.id',
+  export: {
+    url: 'export.sokrates.xyz:4430',
     secure: true,
   },
   webSocket: {
-    // url: 'localhost:8081',
-    // secure: false,
+    url: 'websocketserverdev.sokrates.co.id:8081/lms',
+    secure: true,
 
-    url: 'localhost:8087',
-    secure: false,
+    // url: 'localhost:8081/lms',
+    // secure: false,
     // url: 'p2rjmfud81.execute-api.ap-southeast-1.amazonaws.com/dev',
     // url: 'p2rjmfud81.execute-api.ap-southeast-1.amazonaws.com/dev',
     // secure: true
   },
   system: {
-    // url: 'system.api.sokrates.xyz',
-    // secure: true,
-
-    url: 'system.sokrates.local',
-    secure: false,
+    url: 'system.api.sokrates.xyz',
+    secure: true,
   },
   client: {
     url: 'CLIENT_API_URL',

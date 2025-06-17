@@ -22,15 +22,13 @@ export const environment = {
       safari_web_id: 'web.onesignal.auto.0860f031-816f-4b4e-9724-08fcd0b320db',
     },
   },
-  pdf: {
+  export: {
     url: 'export.sokrates.xyz:4430',
     secure: true,
   },
   webSocket: {
-    // url: 'bitwarden.internal.sokrates.co.id:8081/lms',
-    // secure: true
-    url: 'p2rjmfud81.execute-api.ap-southeast-1.amazonaws.com/dev',
-    secure: true,
+    url: 'websocketserverdev.sokrates.co.id:8081/lms',
+    secure: true
   },
   system: {
     url: 'system.api.sokrates.xyz',
