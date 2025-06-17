@@ -15,9 +15,16 @@ export const MENU_ITEMS: MenuItem[] = [
     task: 'ADMISSION_AGREEMENT_VIEW',
     icon: 'file-text-outline',
   },
+  // {
+  //   title: 'Register PPDB Parent',
+  //   link: '/pages/admission/registration/ppdb/parent',
+  //   key: 'admission.register_ppdb_parent',
+  //   task: 'ADMISSION_PARENT_REGISTRATION',
+  //   icon: 'people-outline',
+  // },
   {
-    title: 'Register PPDB Parent',
-    link: '/pages/admission/registration/ppdb/parent',
+    title: 'Register PPDB Parent',  // V2
+    link: '/pages/admission/registration/ppdb/parent-v2',
     key: 'admission.register_ppdb_parent',
     task: 'ADMISSION_PARENT_REGISTRATION',
     icon: 'people-outline',
@@ -30,9 +37,16 @@ export const MENU_ITEMS: MenuItem[] = [
     task: 'ADMISSION_BATCH_VIEW',
     icon: 'settings-outline',
   },
+  // {
+  //   title: 'Register PPDB',
+  //   link: '/pages/admission/information',
+  //   key: 'admission.register_ppdb',
+  //   task: 'ADMISSION_REGISTER_PPDB_VIEW',
+  //   icon: 'plus-outline',
+  // },
   {
-    title: 'Register PPDB',
-    link: '/pages/admission/information',
+    title: 'Register PPDB', // V2
+    link: '/pages/admission/information-v2',
     key: 'admission.register_ppdb',
     task: 'ADMISSION_REGISTER_PPDB_VIEW',
     icon: 'plus-outline',
@@ -65,9 +79,16 @@ export const MENU_ITEMS: MenuItem[] = [
     task: 'ADMISSION_UPLOAD_TEST_SCORE_VIEW',
     icon: 'award-outline',
   },
+  // {
+  //   title: 'Candidate',
+  //   link: '/pages/admission/candidate',
+  //   key: 'admission.candidate',
+  //   task: 'ADMISSION_CANDIDATE_VIEW',
+  //   icon: 'people-outline',
+  // },
   {
-    title: 'Candidate',
-    link: '/pages/admission/candidate',
+    title: 'Candidate', // V2
+    link: '/pages/admission/candidate-v2',
     key: 'admission.candidate',
     task: 'ADMISSION_CANDIDATE_VIEW',
     icon: 'people-outline',
@@ -95,12 +116,58 @@ export const MENU_ITEMS: MenuItem[] = [
       },
     ],
   },
+  // {
+  //   title: 'Admission Fee Transaction',
+  //   link: '/pages/admission/admission-fee-transaction',
+  //   key: 'admission.admission_fee_transaction',
+  //   task: 'ADMISSION_FEE_TRANSACTION_VIEW',
+  //   icon: 'percent-outline',
+  // },
   {
-    title: 'Admission Fee Transaction',
-    link: '/pages/admission/admission-fee-transaction',
+    title: 'Admission Fee Transaction', // V2
+    link: '/pages/admission/admission-fee-transaction-v2',
     key: 'admission.admission_fee_transaction',
     task: 'ADMISSION_FEE_TRANSACTION_VIEW',
     icon: 'percent-outline',
+  },
+  {
+    title: 'Discount',
+    // link: '/pages/admission/discount',
+    // task: 'ADMISSION_DISCOUNT',
+    key: 'discount',
+    icon: 'percent-outline',
+    children: [
+      {
+        title: 'Master Discount',
+        link: '/pages/admission/discount/master',
+        key: 'master_discount',
+        task: 'ADMISSION_DISCOUNT_MASTER_VIEW',
+      },
+      // {
+      //   title: 'Mapping Discount',
+      //   link: '/pages/admission/discount/mapping',
+      //   key: 'mapping_discount',
+      //   task: 'ADMISSION_DISCOUNT_MAPPING_VIEW',
+      // },
+      {
+        title: 'Mapping Discount', // V2
+        link: '/pages/admission/discount/mapping-v2',
+        key: 'mapping_discount',
+        task: 'ADMISSION_DISCOUNT_MAPPING_VIEW',
+      },
+      // {
+      //   title: 'Discount Approval',
+      //   link: '/pages/admission/discount/approval',
+      //   key: 'discount_approval',
+      //   task: 'ADMISSION_DISCOUNT_APPROVAL_VIEW',
+      // },
+      {
+        title: 'Discount Approval', // V2
+        link: '/pages/admission/discount/approval-v2',
+        key: 'discount_approval',
+        task: 'ADMISSION_DISCOUNT_APPROVAL_VIEW',
+      },
+    ],
   },
   // {
   //   title: 'Report',
@@ -132,33 +199,6 @@ export const MENU_ITEMS: MenuItem[] = [
         link: '/pages/admission/candidate-report',
         // key: 'admission.candidate_report',
         task: 'ADMISSION_CANDIDATE_REPORT_VIEW',
-      },
-    ],
-  },
-  {
-    title: 'Discount',
-    // link: '/pages/admission/discount',
-    // task: 'ADMISSION_DISCOUNT',
-    key: 'discount',
-    icon: 'percent-outline',
-    children: [
-      {
-        title: 'Master Discount',
-        link: '/pages/admission/discount/master',
-        key: 'master_discount',
-        task: 'ADMISSION_DISCOUNT_MASTER_VIEW',
-      },
-      {
-        title: 'Mapping Discount',
-        link: '/pages/admission/discount/mapping',
-        key: 'mapping_discount',
-        task: 'ADMISSION_DISCOUNT_MAPPING_VIEW',
-      },
-      {
-        title: 'Discount Approval',
-        link: '/pages/admission/discount/approval',
-        key: 'discount_approval',
-        task: 'ADMISSION_DISCOUNT_APPROVAL_VIEW',
       },
     ],
   },

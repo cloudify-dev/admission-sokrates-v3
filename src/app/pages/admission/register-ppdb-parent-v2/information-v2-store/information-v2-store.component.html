@@ -1,0 +1,433 @@
+<nb-alert *ngIf="error" [closable]="false" [textContent]="error" status="danger"> </nb-alert>
+
+<ng-container *ngIf="stepDetail && (stepDetail.step_notes !== null && stepDetail.step_notes !== '')">
+  <div class="d-flex align-items-center justify-content-center flex-column mt-1 mb-4">
+    <div class="mb-2" style="font-weight: bold; font-size: 16pt; text-align: center">
+      {{ stepDetail.step_name }} Notes
+    </div>
+
+    <div style="text-align: center" [innerHTML]="decodeHtmlEntities(stepDetail.step_notes)"></div>
+  </div>
+</ng-container>
+
+<nb-card *ngIf="!error" [nbSpinner]="" nbSpinnerSize="giant">
+  <nb-card-body>
+    <form [formGroup]="form">
+      <div class="row">
+        <div class="col-md-12 form-group">
+          <skr-status-loading [show]="loading.showcase" class=""></skr-status-loading>
+
+          <ng-container *ngIf="!hasData.showcase && !loading.showcase">
+            <div>No showcases data found!</div>
+          </ng-container>
+        </div>
+      </div>
+
+      <ng-container *ngIf="!loading.showcase && hasData.showcase">
+        <div class="row">
+          <div class="col-md-3 form-group">
+            <label style="font-weight: bold">{{
+              'other.menu_admission.candidate.list.store.showcase' | translate
+            }}</label>
+            <div
+              style="
+                background-color: rgb(250, 250, 250);
+                border: solid #cccccc 1px;
+                border-radius: 0.5rem;
+                min-height: 50vh;
+              "
+            >
+              <ng-container *ngFor="let showcase of showcases; let showcaseIndex = index">
+                <div class="p-md-2 etalase {{ showcase.active ? 'etalase-active' : '' }} d-flex align-items-center">
+                  <div
+                    (click)="onToggle(showcaseIndex)"
+                    style="height: 33.1px; width: 100%"
+                    class="d-flex align-items-center"
+                  >
+                    {{ showcase.etalase_name }}
+                  </div>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+
+          <div class="col-md-9 form-group">
+            <label style="font-weight: bold" class="">{{
+              'other.menu_admission.candidate.list.store.product_list' | translate
+            }}</label>
+
+            <div style="float: right">
+              <button class="" nbButton size="small" status="success" (click)="onAddToCart()" [disabled]="true">
+                {{ 'other.menu_admission.candidate.list.store.add_to_cart' | translate }}
+              </button>
+            </div>
+
+            <ng-container *ngIf="loading.products || products.length === 0 || !form.get('etalase_id').value">
+              <div class="row mt-2">
+                <div class="col-md-12">
+                  <skr-status-loading [show]="loading.products" class=""></skr-status-loading>
+
+                  <ng-container *ngIf="!hasData.products && !loading.products">
+                    <div>No products data found!</div>
+                  </ng-container>
+
+                  <ng-container *ngIf="!form.get('etalase_id').value && !loading.showcase">
+                    <div>Please select any showcases!</div>
+                  </ng-container>
+                </div>
+              </div>
+            </ng-container>
+
+            <ng-container *ngIf="!loading.products && products.length > 0 && form.get('etalase_id').value">
+              <div class="row mt-2">
+                <div *ngFor="let product of products; let productIndex = index" class="col-lg-3 my-2">
+                  <div class="card {{ product.is_checked ? 'active' : '' }}">
+                    <div class="card-body cursor-pointer" (click)="onCheckedProduct(productIndex, true)">
+                      <div class="text-center">
+                        <div style="position: absolute; top: 0; right: 0; margin-top: 0.5rem; margin-right: 0.5rem">
+                          <nb-checkbox [checked]="product.is_checked"> </nb-checkbox>
+                        </div>
+
+                        <div *ngIf="product.attachments.length === 0">
+                          <div class="d-flex justify-content-center align-items-center input-file">
+                            <div style="color: #4d5244">NO IMAGE</div>
+                          </div>
+                        </div>
+
+                        <div *ngIf="product.attachments.length !== 0">
+                          <img
+                            [src]="product.attachments[0]"
+                            width="115px;"
+                            height="115px"
+                            style="object-fit: cover; border-radius: 0.5rem"
+                            class=""
+                          />
+                        </div>
+                      </div>
+
+                      <div class="mt-2">
+                        <span class="font-weight-bolder">{{ product.product_name }}</span>
+                      </div>
+
+                      <div class="mt-2">
+                        <span class="" style="text-decoration: underline"> {{ product.product_category_name }}</span>
+                      </div>
+
+                      <div class="mt-2">
+                        <span class="text-secondary font-smaller"
+                          >{{ 'other.menu_admission.candidate.list.store.price' | translate }}:
+                          {{ product.sell_price_display | currency : 'Rp. ' : 'symbol' : '1.0' }}</span
+                        >
+                      </div>
+
+                      <div class="mt-2">
+                        <span class="text-secondary font-smaller"
+                          >{{ 'other.menu_admission.candidate.list.store.quantity' | translate }}:
+                          {{ product.quantity_display }}</span
+                        >
+                      </div>
+                    </div>
+                    <!--        <div *ngIf="showResult" class="card-footer">-->
+                    <!--          <a (click)="onClickQuizResult(quiz)" class="text-primary">{{ 'VIEW_RESULT' | translate }}</a>-->
+                    <!--        </div> -->
+                    <div class="card-footer" (click)="onViewProduct(product)">
+                      {{ 'other.menu_admission.candidate.list.store.view_detail' | translate }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+          </div>
+        </div>
+      </ng-container>
+    </form>
+  </nb-card-body>
+</nb-card>
+
+<ng-template #modalProductDetail let-close="close" let-dismiss="dismiss">
+  <div class="modal-header">
+    <h5 class="modal-title">{{ 'other.menu_admission.candidate.list.store.product_detail' | translate }}</h5>
+    <button (click)="close()" class="close" type="button">
+      <span aria-hidden="true">&times;</span>
+    </button>
+  </div>
+
+  <div class="modal-body">
+    <div class="row">
+      <ng-container *ngIf="loading.product_detail">
+        <div class="col-md-12" *ngIf="loading.product_detail">
+          <app-status-loading [show]="true"></app-status-loading>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="!loading.product_detail">
+        <div class="col-md-3 form-group">
+          <table style="width: 100%">
+            <tbody>
+              <ng-container *ngIf="productDetail.attachments.length > 0">
+                <tr
+                  *ngFor="let productFile of productDetail.attachments; let productFileIndex = index"
+                  class="text-center"
+                >
+                  <td style="vertical-align: top; padding: 0.2rem">
+                    <div style="text-align: center" class="mr-3">
+                      <img
+                        width="160px"
+                        height="160px"
+                        style="object-fit: cover; border-radius: 0.5rem"
+                        [src]="productDetail.attachments[productFileIndex]"
+                        [alt]="productDetail.product_name"
+                      />
+                    </div>
+                  </td>
+                </tr>
+              </ng-container>
+
+              <ng-container *ngIf="productDetail.attachments.length === 0">
+                <tr>
+                  <td style="vertical-align: top; text-align: center">
+                    <div style="text-align: center" class="">
+                      <label for="attachment" class="d-flex justify-content-center align-items-center input-file">
+                        <div style="color: #4d5244">NO IMAGE</div>
+                      </label>
+                    </div>
+                  </td>
+                </tr>
+              </ng-container>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="col-md-9 form-group">
+          <div class="row">
+            <div class="col-md-12 form-group">
+              <h2>
+                {{ productDetail.product_name }}
+              </h2>
+            </div>
+
+            <div class="col-md-6 form-group">
+              <label style="font-weight: bold">{{
+                'other.menu_admission.candidate.list.store.school_location' | translate
+              }}</label>
+              <div>{{ productDetail.school_location_name }}</div>
+            </div>
+
+            <div class="col-md-6 form-group">
+              <label style="font-weight: bold">{{
+                'other.menu_admission.candidate.list.store.product_category' | translate
+              }}</label>
+              <div>
+                {{ productDetail.product_category_name }}
+              </div>
+            </div>
+
+            <ng-container
+              *ngIf="
+                productDetail.product_category_name.toLowerCase() === 'book' ||
+                productDetail.product_category_name.toLowerCase() === 'buku'
+              "
+            >
+              <div class="col-md-6 form-group">
+                <label style="font-weight: bold">{{
+                  'other.menu_admission.candidate.list.store.subject' | translate
+                }}</label>
+                <div>
+                  {{ productDetail.subject_name }}
+                </div>
+              </div>
+
+              <div class="col-md-6 form-group">
+                <label>{{ 'other.menu_admission.candidate.list.store.author' | translate }}</label>
+                <div>{{ productDetail.book_author }}</div>
+              </div>
+
+              <div class="col-md-6 form-group">
+                <label style="font-weight: bold">{{
+                  'other.menu_admission.candidate.list.store.publisher' | translate
+                }}</label>
+                <div>{{ productDetail.book_publisher }}</div>
+              </div>
+            </ng-container>
+
+            <div class="col-md-12 form-group">
+              <label style="font-weight: bold">{{
+                'other.menu_admission.candidate.list.store.description' | translate
+              }}</label>
+              <div>
+                {{
+                  productDetail.description === null || productDetail.description === ''
+                    ? '-'
+                    : productDetail.description
+                }}
+              </div>
+            </div>
+
+            <!-- ini buat yang ngaa ada tipe variant -->
+            <ng-container *ngIf="+productDetail.total_variant_types === 0">
+              <div class="col-md-6 form-group">
+                <label style="font-weight: bold">{{
+                  'other.menu_admission.candidate.list.store.quantity' | translate
+                }}</label>
+                <div>
+                  {{ productDetail.quantity }}
+                </div>
+              </div>
+
+              <div class="col-md-6 form-group">
+                <label style="font-weight: bold">{{
+                  'other.menu_admission.candidate.list.store.sell_price' | translate
+                }}</label>
+                <div>
+                  {{ productDetail.sell_price | currency : 'Rp. ' : 'symbol' : '1.0' }}
+                </div>
+              </div>
+            </ng-container>
+
+            <!-- ini buat yang 1 tipe variant -->
+            <ng-container *ngIf="+productDetail.total_variant_types === 1">
+              <div class="col-md-12 form-group">
+                <div class="">
+                  <table class="table">
+                    <thead class="thead-light">
+                      <tr>
+                        <th style="text-align: center">
+                          {{ 'other.menu_admission.candidate.list.store.variant_type_1' | translate }}
+                        </th>
+                        <th style="text-align: center">
+                          {{ 'other.menu_admission.candidate.list.store.variant_name_1' | translate }}
+                        </th>
+                        <th style="text-align: center">
+                          {{ 'other.menu_admission.candidate.list.store.quantity' | translate }}
+                        </th>
+                        <th style="text-align: center">
+                          {{ 'other.menu_admission.candidate.list.store.sell_price' | translate }}
+                        </th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      <ng-container *ngIf="+productDetail.total_variant_types === 1">
+                        <tr class="text-center">
+                          <td style="vertical-align: middle">
+                            {{ productDetail.variant_type_1 }}
+                          </td>
+
+                          <td style="vertical-align: middle">
+                            <ng-container *ngFor="let variantName1 of productDetail.variant_name_1; let j = index">
+                              <div class="mt-2 mb-2">
+                                {{ variantName1.variant_name }}
+                              </div>
+                            </ng-container>
+                          </td>
+                          <td style="vertical-align: middle">
+                            <ng-container *ngFor="let variantName1 of productDetail.variant_name_1; let j = index">
+                              <div class="mt-2 mb-2">
+                                {{ variantName1.quantity }}
+                              </div>
+                            </ng-container>
+                          </td>
+                          <td style="vertical-align: middle">
+                            <ng-container *ngFor="let variantName1 of productDetail.variant_name_1; let j = index">
+                              <div class="mt-2 mb-2">
+                                {{ variantName1.sell_price | currency : 'Rp. ' : 'symbol' : '1.0' }}
+                              </div>
+                            </ng-container>
+                          </td>
+                        </tr>
+                      </ng-container>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </ng-container>
+
+            <!-- ini buat yang 2 tipe variant -->
+            <ng-container *ngIf="+productDetail.total_variant_types === 2">
+              <div class="col-md-12 form-group">
+                <div class="">
+                  <table class="table">
+                    <thead class="thead-light">
+                      <tr>
+                        <th>{{ 'other.menu_admission.candidate.list.store.variant_type_1' | translate }}</th>
+                        <th>{{ 'other.menu_admission.candidate.list.store.variant_name_1' | translate }}</th>
+                        <th>{{ 'other.menu_admission.candidate.list.store.variant_type_2' | translate }}</th>
+                        <th>{{ 'other.menu_admission.candidate.list.store.variant_name_2' | translate }}</th>
+                        <th>{{ 'other.menu_admission.candidate.list.store.quantity' | translate }}</th>
+                        <th>{{ 'other.menu_admission.candidate.list.store.sell_price' | translate }}</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      <ng-container *ngIf="+productDetail.total_variant_types === 2">
+                        <tr class="text-center">
+                          <td style="vertical-align: middle" [rowSpan]="productDetail.total_variant_name_1 + 1">
+                            {{ productDetail.variant_type_1 }}
+                          </td>
+                        </tr>
+                        <ng-container *ngFor="let variantName1 of productDetail.variant_name_1; let j = index">
+                          <tr class="text-center">
+                            <td style="vertical-align: middle">
+                              <div class="mt-2 mb-2">
+                                {{ variantName1.variant_name }}
+                              </div>
+                            </td>
+                            <td style="vertical-align: middle">
+                              <div class="mt-2 mb-2">
+                                {{ variantName1.variant_type_2 }}
+                              </div>
+                            </td>
+
+                            <td style="vertical-align: middle">
+                              <ng-container *ngFor="let variantName2 of variantName1.variant_name_2; let k = index">
+                                <div class="mt-2 mb-2">
+                                  {{ variantName2.variant_name }}
+                                </div>
+                              </ng-container>
+                            </td>
+                            <td style="vertical-align: middle">
+                              <ng-container *ngFor="let variantName2 of variantName1.variant_name_2; let k = index">
+                                <div class="mt-2 mb-2">
+                                  {{ variantName2.quantity }}
+                                </div>
+                              </ng-container>
+                            </td>
+                            <td style="vertical-align: middle">
+                              <ng-container *ngFor="let variantName2 of variantName1.variant_name_2; let k = index">
+                                <div class="mt-2 mb-2">
+                                  {{ variantName2.sell_price | currency : 'Rp. ' : 'symbol' : '1.0' }}
+                                </div>
+                              </ng-container>
+                            </td>
+                          </tr>
+                        </ng-container>
+                      </ng-container>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </ng-container>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+
+  <div class="modal-footer">
+    <button (click)="close()" class="" nbButton size="small" status="warning" type="button">
+      {{ 'other.menu_admission.candidate.list.store.close' | translate }}
+    </button>
+
+    <button
+      (click)="onAddToCart(productDetail)"
+      nbButton
+      size="small"
+      status="success"
+      class=""
+      type="button"
+      [disabled]="true"
+    >
+      {{ 'other.menu_admission.candidate.list.store.add_to_cart' | translate }}
+    </button>
+  </div>
+</ng-template>

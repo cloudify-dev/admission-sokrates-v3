@@ -61,6 +61,10 @@ export class MasterDiscountListComponent implements OnInit {
     view: PERMISSION_ADMISSION_DISCOUNT_MASTER_VIEW,
   };
 
+  masterDiscountValidation = {
+    school_location_id_touched: false,
+  };
+
   editing = false;
 
   error = null;
@@ -144,6 +148,7 @@ export class MasterDiscountListComponent implements OnInit {
 
   onChangeSchoolLevelAndLocation(item) {
     this.masterDiscountForm.controls['school_location_id'].markAsTouched();
+    this.masterDiscountValidation.school_location_id_touched = true;
     this.masterDiscountForm.controls['school_location_id'].setValue(item ? item.school_location_id : null);
   }
 

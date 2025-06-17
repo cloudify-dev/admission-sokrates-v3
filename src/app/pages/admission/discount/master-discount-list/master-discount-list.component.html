@@ -2,8 +2,13 @@
   <nb-card-body>
     <div class="row">
       <div class="col-md-9 col-6">
-        <button *ngIf="auth.userPermission[permissions.add]" nbButton (click)="onClickAddMasterDiscount()" size="medium"
-                status="success">
+        <button
+          *ngIf="auth.userPermission[permissions.add]"
+          nbButton
+          (click)="onClickAddMasterDiscount()"
+          size="medium"
+          status="success"
+        >
           {{ 'other.menu_admission.master_discount.list.add_master_discount' | translate }}
         </button>
       </div>
@@ -58,21 +63,22 @@
         (sort)="setPageSort($event)"
         [sorts]="pageParam.sorts"
         (page)="setPage($event)"
-        columnMode="force">
+        columnMode="force"
+      >
         <ngx-datatable-column
           name="{{ 'other.menu_admission.master_discount.school_location' | translate }}"
-        prop="school_location_name"
-        [flexGrow]="1"
-        [sortable]="false"
-        [width]="100"
-        canAutoResize="true"
-      >
-        <ng-template let-value="value" ngx-datatable-cell-template>
-          {{ value }}
-        </ng-template>
-      </ngx-datatable-column>
-      <ngx-datatable-column
-        name="{{ 'other.menu_admission.master_discount.discount_name' | translate }}"
+          prop="school_location_name"
+          [flexGrow]="1"
+          [sortable]="false"
+          [width]="100"
+          canAutoResize="true"
+        >
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{ value }}
+          </ng-template>
+        </ngx-datatable-column>
+        <ngx-datatable-column
+          name="{{ 'other.menu_admission.master_discount.discount_name' | translate }}"
           prop="discount_name"
           [flexGrow]="1"
           [sortable]="true"
@@ -92,7 +98,12 @@
           canAutoResize="true"
         >
           <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-            <span>{{ (value === true ? 'other.menu_admission.master_discount.percentage' : 'other.menu_admission.master_discount.nominal')  | translate }}</span>
+            <span>{{
+              (value === true
+                ? 'other.menu_admission.master_discount.percentage'
+                : 'other.menu_admission.master_discount.nominal'
+              ) | translate
+            }}</span>
           </ng-template>
         </ngx-datatable-column>
         <ngx-datatable-column
@@ -100,50 +111,58 @@
           prop="discount_value"
           [flexGrow]="1"
           [sortable]="true"
-        [width]="100"
-        canAutoResize="true">
-        <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-          <span>{{ this.row.discount_type === false ? 'Rp.' : null }}{{ value | number }}{{ this.row.discount_type === true ? '%' : null }}</span>
-        </ng-template>
-      </ngx-datatable-column>
-      <ngx-datatable-column
-        name="{{ 'main.action' | translate }}"
-        prop="discount_id"
-        [flexGrow]="1"
-        [sortable]="false"
+          [width]="100"
+          canAutoResize="true"
+        >
+          <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+            <span
+              >{{ this.row.discount_type === false ? 'Rp.' : null }}{{ value | number
+              }}{{ this.row.discount_type === true ? '%' : null }}</span
+            >
+          </ng-template>
+        </ngx-datatable-column>
+        <ngx-datatable-column
+          name="{{ 'main.action' | translate }}"
+          prop="discount_id"
+          [flexGrow]="1"
+          [sortable]="false"
           [width]="100"
           canAutoResize="true"
         >
           <ng-template let-value="value" ngx-datatable-cell-template>
             <div>
-              <button nbButton
-                      status="warning"
-                      size="small"
-                      class="mr-2"
-                      *ngIf="auth.userPermission[permissions.edit]"
-                      [nbSpinner]="!!loading.edit[value]"
-                      (click)="edit(value)">
+              <button
+                nbButton
+                status="warning"
+                size="small"
+                class="mr-2"
+                *ngIf="auth.userPermission[permissions.edit]"
+                [nbSpinner]="!!loading.edit[value]"
+                (click)="edit(value)"
+              >
                 {{ 'main.edit' | translate }}
               </button>
-              <button nbButton
-                      status="danger"
-                      size="small"
-                      *ngIf="auth.userPermission[permissions.delete]"
-                      class="mr-2"
-                      [nbSpinner]="!!loading.delete[value]"
-                      [swal]="{
-                            title: 'main.confirmation' | translate,
-                            text: ('other.menu_admission.master_discount.list.confirmation_delete' | translate),
-                            showCloseButton: true,
-                            showCancelButton: true,
-                            confirmButtonColor: '#3085d6',
-                            cancelButtonColor: '#cc8800',
-                            icon: 'warning',
-                            cancelButtonText: 'main.cancel' | translate,
-                            confirmButtonText: 'main.yes' | translate,
-                            reverseButtons: true
-                          }"
-                      (confirm)="delete(value)">
+              <button
+                nbButton
+                status="danger"
+                size="small"
+                *ngIf="auth.userPermission[permissions.delete]"
+                class="mr-2"
+                [nbSpinner]="!!loading.delete[value]"
+                [swal]="{
+                  title: 'main.confirmation' | translate,
+                  text: ('other.menu_admission.master_discount.list.confirmation_delete' | translate),
+                  showCloseButton: true,
+                  showCancelButton: true,
+                  confirmButtonColor: '#3085d6',
+                  cancelButtonColor: '#cc8800',
+                  icon: 'warning',
+                  cancelButtonText: 'main.cancel' | translate,
+                  confirmButtonText: 'main.yes' | translate,
+                  reverseButtons: true
+                }"
+                (confirm)="delete(value)"
+              >
                 {{ 'main.delete' | translate }}
               </button>
             </div>
@@ -156,7 +175,14 @@
 
 <ng-template #templateAddMasterDiscount let-modal let-close="close">
   <div class="modal-header">
-    <h5 class="modal-title">{{ (this.editing ? 'other.menu_admission.master_discount.add.edit' : 'other.menu_admission.master_discount.add.add') | translate }}</h5>
+    <h5 class="modal-title">
+      {{
+        (this.editing
+          ? 'other.menu_admission.master_discount.add.edit'
+          : 'other.menu_admission.master_discount.add.add'
+        ) | translate
+      }}
+    </h5>
   </div>
 
   <ng-container>
@@ -164,18 +190,50 @@
       <form [formGroup]="masterDiscountForm">
         <div class="row form-group">
           <div class="col-md-5">
-            <label>{{ 'other.menu_admission.master_discount.school_location' | translate }} <span
-              class="text-danger">*</span></label>
+            <label
+              >{{ 'other.menu_admission.master_discount.school_location' | translate }}
+              <span class="text-danger">*</span></label
+            >
             <div>
               <skr-select-school-level-and-location-filtered
                 [usingLocalStorage]="false"
-                (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)">
+                (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+              >
               </skr-select-school-level-and-location-filtered>
-              <ng-container
-                *ngIf="masterDiscountForm.controls['discount_name'].touched && masterDiscountForm.controls['discount_name'].invalid"
+              <!-- <ng-container
+                *ngIf="
+                  masterDiscountValidation.school_location_id_touched &&
+                  masterDiscountForm.controls['school_location_id'].invalid
+                "
               >
-                <small class="form-text text-danger"
-                       *ngIf="masterDiscountForm.controls['discount_name'].errors['required']">
+                <small
+                  class="form-text text-danger"
+                  *ngIf="masterDiscountForm.controls['school_location_id'].errors['required']"
+                >
+                  {{ 'other.menu_admission.master_discount.add.school_location_id_required' | translate }}
+                </small>
+              </ng-container> -->
+            </div>
+          </div>
+        </div>
+        <div class="row form-group">
+          <div class="col-md-5">
+            <label
+              >{{ 'other.menu_admission.master_discount.discount_name' | translate }}
+              <span class="text-danger">*</span></label
+            >
+            <div>
+              <input formControlName="discount_name" fullWidth nbInput type="text" />
+              <ng-container
+                *ngIf="
+                  masterDiscountForm.controls['discount_name'].touched &&
+                  masterDiscountForm.controls['discount_name'].invalid
+                "
+              >
+                <small
+                  class="form-text text-danger"
+                  *ngIf="masterDiscountForm.controls['discount_name'].errors['required']"
+                >
                   {{ 'other.menu_admission.master_discount.add.discount_name_required' | translate }}
                 </small>
               </ng-container>
@@ -184,38 +242,29 @@
         </div>
         <div class="row form-group">
           <div class="col-md-5">
-            <label>{{ 'other.menu_admission.master_discount.discount_name' | translate }} <span
-              class="text-danger">*</span></label>
+            <label
+              >{{ 'other.menu_admission.master_discount.discount_type' | translate }}
+              <span class="text-danger">*</span></label
+            >
             <div>
-              <input formControlName="discount_name" fullWidth nbInput type="text">
-              <ng-container
-                *ngIf="masterDiscountForm.controls['discount_name'].touched && masterDiscountForm.controls['discount_name'].invalid"
+              <ng-select
+                [items]="discounts"
+                bindLabel="value"
+                bindValue="id"
+                formControlName="discount_type"
+                placeholder="Select Year"
               >
-                <small class="form-text text-danger"
-                       *ngIf="masterDiscountForm.controls['discount_name'].errors['required']">
-                  {{ 'other.menu_admission.master_discount.add.discount_name_required' | translate }}
-                </small>
-              </ng-container>
-            </div>
-          </div>
-        </div>
-        <div class="row form-group">
-          <div class="col-md-5">
-            <label>{{ 'other.menu_admission.master_discount.discount_type' | translate }} <span
-              class="text-danger">*</span></label>
-            <div>
-              <ng-select [items]="discounts"
-                         bindLabel="value"
-                         bindValue="id"
-                         formControlName="discount_type"
-                         placeholder="Select Year">
-
               </ng-select>
               <ng-container
-                *ngIf="masterDiscountForm.controls['discount_type'].touched && masterDiscountForm.controls['discount_type'].invalid"
+                *ngIf="
+                  masterDiscountForm.controls['discount_type'].touched &&
+                  masterDiscountForm.controls['discount_type'].invalid
+                "
               >
-                <small class="form-text text-danger"
-                       *ngIf="masterDiscountForm.controls['discount_type'].errors['required']">
+                <small
+                  class="form-text text-danger"
+                  *ngIf="masterDiscountForm.controls['discount_type'].errors['required']"
+                >
                   {{ 'other.menu_admission.master_discount.add.discount_type_required' | translate }}
                 </small>
               </ng-container>
@@ -224,23 +273,34 @@
         </div>
         <div class="row form-group">
           <div class="col-md-5">
-            <label>{{ 'other.menu_admission.master_discount.discount_value' | translate }} <span
-              class="text-danger">*</span></label>
+            <label
+              >{{ 'other.menu_admission.master_discount.discount_value' | translate }}
+              <span class="text-danger">*</span></label
+            >
             <div>
-              <input formControlName="discount_value" fullWidth nbInput type="text">
+              <input formControlName="discount_value" fullWidth nbInput type="text" />
               <ng-container
-                *ngIf="masterDiscountForm.controls['discount_value'].touched && masterDiscountForm.controls['discount_value'].invalid"
+                *ngIf="
+                  masterDiscountForm.controls['discount_value'].touched &&
+                  masterDiscountForm.controls['discount_value'].invalid
+                "
               >
-                <small class="form-text text-danger"
-                       *ngIf="masterDiscountForm.controls['discount_value'].errors['required']">
+                <small
+                  class="form-text text-danger"
+                  *ngIf="masterDiscountForm.controls['discount_value'].errors['required']"
+                >
                   {{ 'other.menu_admission.master_discount.add.discount_value_required' | translate }}
                 </small>
-                <small class="form-text text-danger"
-                       *ngIf="masterDiscountForm.controls['discount_value'].errors['max']">
+                <small
+                  class="form-text text-danger"
+                  *ngIf="masterDiscountForm.controls['discount_value'].errors['max']"
+                >
                   {{ 'other.menu_admission.master_discount.add.discount_value_max' | translate }}
                 </small>
-                <small class="form-text text-danger"
-                       *ngIf="masterDiscountForm.controls['discount_value'].errors['pattern']">
+                <small
+                  class="form-text text-danger"
+                  *ngIf="masterDiscountForm.controls['discount_value'].errors['pattern']"
+                >
                   {{ 'other.menu_admission.master_discount.add.discount_value_pattern' | translate }}
                 </small>
               </ng-container>
@@ -251,17 +311,23 @@
     </div>
   </ng-container>
   <div class="modal-footer d-flex justify-content-between">
-    <button (click)="closeModal()"
-            nbButton
-            status="warning">{{ 'main.cancel' | translate }}</button>
-    <button (click)="submit()" nbButton [disabled]="this.masterDiscountForm.invalid"
-            status="success">{{ 'main.submit' | translate }}</button>
+    <button (click)="closeModal()" nbButton status="warning">{{ 'main.cancel' | translate }}</button>
+    <button (click)="submit()" nbButton [disabled]="this.masterDiscountForm.invalid" status="success">
+      {{ 'main.submit' | translate }}
+    </button>
   </div>
 </ng-template>
 
 <ng-template #templateEditMasterDiscount let-modal let-close="close">
   <div class="modal-header">
-    <h5 class="modal-title">{{ (this.editing ? 'other.menu_admission.master_discount.add.edit' : 'other.menu_admission.master_discount.add.add') | translate }}</h5>
+    <h5 class="modal-title">
+      {{
+        (this.editing
+          ? 'other.menu_admission.master_discount.add.edit'
+          : 'other.menu_admission.master_discount.add.add'
+        ) | translate
+      }}
+    </h5>
   </div>
 
   <ng-container>
@@ -269,19 +335,27 @@
       <form [formGroup]="masterDiscountForm">
         <div class="row form-group">
           <div class="col-md-5">
-            <label>{{ 'other.menu_admission.master_discount.school_location' | translate }} <span
-              class="text-danger">*</span></label>
+            <label
+              >{{ 'other.menu_admission.master_discount.school_location' | translate }}
+              <span class="text-danger">*</span></label
+            >
             <div>
               <skr-select-school-level-and-location-filtered
                 [usingLocalStorage]="false"
                 [schoolLocationId]="masterDiscountForm.controls['school_location_id'].value"
-                (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)">
+                (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+              >
               </skr-select-school-level-and-location-filtered>
               <ng-container
-                *ngIf="masterDiscountForm.controls['discount_name'].touched && masterDiscountForm.controls['discount_name'].invalid"
+                *ngIf="
+                  masterDiscountForm.controls['discount_name'].touched &&
+                  masterDiscountForm.controls['discount_name'].invalid
+                "
               >
-                <small class="form-text text-danger"
-                       *ngIf="masterDiscountForm.controls['discount_name'].errors['required']">
+                <small
+                  class="form-text text-danger"
+                  *ngIf="masterDiscountForm.controls['discount_name'].errors['required']"
+                >
                   {{ 'other.menu_admission.master_discount.add.discount_name_required' | translate }}
                 </small>
               </ng-container>
@@ -290,15 +364,22 @@
         </div>
         <div class="row form-group">
           <div class="col-md-5">
-            <label>{{ 'other.menu_admission.master_discount.discount_name' | translate }} <span
-              class="text-danger">*</span></label>
+            <label
+              >{{ 'other.menu_admission.master_discount.discount_name' | translate }}
+              <span class="text-danger">*</span></label
+            >
             <div>
-              <input formControlName="discount_name" fullWidth nbInput type="text">
+              <input formControlName="discount_name" fullWidth nbInput type="text" />
               <ng-container
-                *ngIf="masterDiscountForm.controls['discount_name'].touched && masterDiscountForm.controls['discount_name'].invalid"
+                *ngIf="
+                  masterDiscountForm.controls['discount_name'].touched &&
+                  masterDiscountForm.controls['discount_name'].invalid
+                "
               >
-                <small class="form-text text-danger"
-                       *ngIf="masterDiscountForm.controls['discount_name'].errors['required']">
+                <small
+                  class="form-text text-danger"
+                  *ngIf="masterDiscountForm.controls['discount_name'].errors['required']"
+                >
                   {{ 'other.menu_admission.master_discount.add.discount_name_required' | translate }}
                 </small>
               </ng-container>
@@ -307,21 +388,29 @@
         </div>
         <div class="row form-group">
           <div class="col-md-5">
-            <label>{{ 'other.menu_admission.master_discount.discount_type' | translate }} <span
-              class="text-danger">*</span></label>
+            <label
+              >{{ 'other.menu_admission.master_discount.discount_type' | translate }}
+              <span class="text-danger">*</span></label
+            >
             <div>
-              <ng-select [items]="discounts"
-                         bindLabel="value"
-                         bindValue="id"
-                         formControlName="discount_type"
-                         placeholder="Select Year">
-
+              <ng-select
+                [items]="discounts"
+                bindLabel="value"
+                bindValue="id"
+                formControlName="discount_type"
+                placeholder="Select Year"
+              >
               </ng-select>
               <ng-container
-                *ngIf="masterDiscountForm.controls['discount_type'].touched && masterDiscountForm.controls['discount_type'].invalid"
+                *ngIf="
+                  masterDiscountForm.controls['discount_type'].touched &&
+                  masterDiscountForm.controls['discount_type'].invalid
+                "
               >
-                <small class="form-text text-danger"
-                       *ngIf="masterDiscountForm.controls['discount_type'].errors['required']">
+                <small
+                  class="form-text text-danger"
+                  *ngIf="masterDiscountForm.controls['discount_type'].errors['required']"
+                >
                   {{ 'other.menu_admission.master_discount.add.discount_type_required' | translate }}
                 </small>
               </ng-container>
@@ -330,23 +419,34 @@
         </div>
         <div class="row form-group">
           <div class="col-md-5">
-            <label>{{ 'other.menu_admission.master_discount.discount_value' | translate }} <span
-              class="text-danger">*</span></label>
+            <label
+              >{{ 'other.menu_admission.master_discount.discount_value' | translate }}
+              <span class="text-danger">*</span></label
+            >
             <div>
-              <input formControlName="discount_value" fullWidth nbInput type="text">
+              <input formControlName="discount_value" fullWidth nbInput type="text" />
               <ng-container
-                *ngIf="masterDiscountForm.controls['discount_value'].touched && masterDiscountForm.controls['discount_value'].invalid"
+                *ngIf="
+                  masterDiscountForm.controls['discount_value'].touched &&
+                  masterDiscountForm.controls['discount_value'].invalid
+                "
               >
-                <small class="form-text text-danger"
-                       *ngIf="masterDiscountForm.controls['discount_value'].errors['required']">
+                <small
+                  class="form-text text-danger"
+                  *ngIf="masterDiscountForm.controls['discount_value'].errors['required']"
+                >
                   {{ 'other.menu_admission.master_discount.add.discount_value_required' | translate }}
                 </small>
-                <small class="form-text text-danger"
-                       *ngIf="masterDiscountForm.controls['discount_value'].errors['max']">
+                <small
+                  class="form-text text-danger"
+                  *ngIf="masterDiscountForm.controls['discount_value'].errors['max']"
+                >
                   {{ 'other.menu_admission.master_discount.add.discount_value_max' | translate }}
                 </small>
-                <small class="form-text text-danger"
-                       *ngIf="masterDiscountForm.controls['discount_value'].errors['pattern']">
+                <small
+                  class="form-text text-danger"
+                  *ngIf="masterDiscountForm.controls['discount_value'].errors['pattern']"
+                >
                   {{ 'other.menu_admission.master_discount.add.discount_value_pattern' | translate }}
                 </small>
               </ng-container>
@@ -357,12 +457,9 @@
     </div>
   </ng-container>
   <div class="modal-footer d-flex justify-content-between">
-    <button (click)="closeModal()"
-            nbButton
-            status="warning">{{ 'main.cancel' | translate }}
-    </button>
-    <button (click)="submit()" nbButton [disabled]="this.masterDiscountForm.invalid"
-            status="success">{{ 'main.submit' | translate }}
+    <button (click)="closeModal()" nbButton status="warning">{{ 'main.cancel' | translate }}</button>
+    <button (click)="submit()" nbButton [disabled]="this.masterDiscountForm.invalid" status="success">
+      {{ 'main.submit' | translate }}
     </button>
   </div>
 </ng-template>
