@@ -201,7 +201,7 @@ export class AdmissionService {
   }
 
   candidateExportExcel(params: any): any {
-    return this.apiService.get(this.service, '/v1/candidates/excel', params, true, false, {
+    return this.apiService.get(this.service, '/export/v1/candidates/excel', params, true, false, {
       responseType: 'blob',
     });
   }
@@ -807,7 +807,7 @@ export class AdmissionService {
   }
 
   candidateWaitingListExportExcel(params: any): any {
-    return this.apiService.get(this.service, '/v1/waiting-list/candidates/excel', params, true, false, {
+    return this.apiService.get(this.service, '/export/v1/waiting-list/candidates/excel', params, true, false, {
       responseType: 'blob',
     });
   }
