@@ -345,6 +345,13 @@ export class AdmissionService {
     return this.apiService.get(this.service, `/v1/candidates/${candidateId}/pdf`, null, true, false);
   }
 
+  exportPDFCandidateProfile(candidateId: number, data: any) {
+    // const requestUrl = this.configService.getExportUrl(`/admission/candidates/${candidateId}/profile/pdf`);
+    return this.apiService.postExport(`/admission/candidates/${candidateId}/profile/pdf`, data, {
+      responseType: 'blob' as 'json',
+    });
+  }
+
   candidateAllowGenerateNIS(candidateId: number): Observable<ApiModel<any>> {
     return this.apiService.post(this.service, `/v1/candidates/${candidateId}/allowGenerateNis`);
   }
