@@ -171,4 +171,11 @@ export class ApiService {
       responseType: 'blob' as 'json',
     });
   }
+
+  //  generatePdfEc2(exportData: any): Observable<any> {
+  //   const url = `${this.configService.getConfig('export.url')}/export-pdf`;
+  //   return this.http.post<any>(url, exportData, {
+  //     responseType: 'blob' as 'json',
+  //   });
+  // }
 }
