@@ -27,7 +27,8 @@ export const environment = {
     url: 'https://payportal.sokrates.xyz',
   },
   export: {
-    url: 'export.sokrates.xyz:4430',
+    // url: 'export.sokrates.xyz:4430',
+    url: 'export.sokrates.xyz:6969',
     secure: true,
   },
   webSocket: {
