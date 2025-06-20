@@ -414,6 +414,7 @@ export class FinalPaymentV2Component implements OnInit, OnChanges {
       school_location_id: this.school_location_id,
       school_level_id: this.school_level_id,
       batch_id: this.batch_id,
+      search: this.search.value,
     };
 
     this.admissionService.finalPaymentStatusSync(params).subscribe({
