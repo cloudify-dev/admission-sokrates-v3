@@ -639,14 +639,14 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
           socketId: this.socketId,
           filename: `${this.academic_year}_${this.schoolLocationName}_${this.batchName}_candidates_profile.pdf`.replace(/\//g, '-'),
         }).subscribe((res) => {
-          // Download blob response as file
+          // Download blob response as file - Changed from ZIP to PDF
           const url = window.URL.createObjectURL(res);
           const a = document.createElement('a');
           document.body.appendChild(a);
           a.style.display = 'none';
           a.href = url;
-          // a.download = res.data.filename;
-          a.download = `${this.academic_year}_${this.schoolLocationName}_${this.batchName}_candidates_profile.zip`;
+          // Download as single PDF file instead of ZIP
+          a.download = `${this.academic_year}_${this.schoolLocationName}_${this.batchName}_candidates_profile.pdf`;
           a.click();
           window.URL.revokeObjectURL(url);
           document.body.removeChild(a);
