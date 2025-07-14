@@ -17,13 +17,15 @@ import { Observable } from 'rxjs';
 import { AdmissionService } from '../../../../../@core/api/admission.service';
 import { code } from '../../../../../@core/data/code';
 import { AdmissionCandidateModel } from '../../../../../@core/data/admission-candidate';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { FileService } from '../../../../../@core/utils/file.service';
 import {
   PERMISSION_ADMISSION_CANDIDATE_CANCEL,
   PERMISSION_ADMISSION_CANDIDATE_DELETE,
   PERMISSION_ADMISSION_CANDIDATE_EXPORT,
 } from '../../../../../@core/data/permissions';
+import { io } from 'socket.io-client';
+import { ConfigService } from '../../../../../@core/utils/config.service';
 
 @Component({
   selector: 'skr-all-candidate-v2',
@@ -36,6 +38,7 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
   @ViewChild('tableAllCandidateList') table: any;
   @ViewChild('modalExportExcel') modalExportExcel: any;
   @ViewChild('modalViewFiles') modalViewFiles: any;
+  @ViewChild('templateModalExportPdf', { static: true }) templateModalExportPdf: NgbModalRef | undefined;
 
   @Input() activeTab = null;
   @Input() academic_year: any = null;
@@ -81,6 +84,7 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
     file: null,
     user: null,
     delete_file: null,
+    generate_pdf: null,
   };
 
   loading = {
@@ -94,7 +98,21 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
     delete_file: null,
   };
 
+  progress = {
+    filtered: 0,
+    percentage: 0,
+    total: 0,
+    completed: 0,
+    word: '',
+    is_done: false,
+  };
+
+  socket = null;
+  socketId = null;
+  exportTypeFile = 'PDF';
+
   open = false;
+  exitTimer = 5;
 
   myFiles = [];
   staffs = [];
@@ -124,6 +142,7 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
     private fileService: FileService,
+    private configService: ConfigService,
   ) {
   }
 
@@ -582,5 +601,108 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
 
   closeModal(item) {
     this.open = !item;
+  }
+
+  onExportPDFCandidateProfilePerBatch() {
+    // Reset Progress
+    this.progress = {
+      filtered: 0,
+      percentage: 0,
+      total: 0,
+      completed: 0,
+      word: 'Fetching Data...',
+      is_done: false,
+    };
+
+    this.exportTypeFile = 'PDF';
+
+    if (this.subscription.generate_pdf) {
+      this.subscription.generate_pdf.unsubscribe();
+    }
+
+    this.modal.open(this.templateModalExportPdf, { size: 'lg', windowClass: 'cancel-dialog', backdrop: 'static', centered: true, keyboard: false });
+
+    // Connect to socket io server
+    if (this.socket) {
+      this.socket.disconnect();
+    }
+
+    this.socket = io(this.configService.getConfig('export.url'), {
+      reconnection: false,
+    });
+
+    this.socket.on('connect', () => {
+      this.socketId = this.socket.id;
+      // Generate PDF in EC2
+      this.subscription.generate_pdf = this.admissionService
+        .exportPDFCandidateProfileBulkBatch(this.batch_id, {
+          socketId: this.socketId,
+          filename: `${this.academic_year}_${this.schoolLocationName}_${this.batchName}_candidates_profile.pdf`.replace(/\//g, '-'),
+        }).subscribe((res) => {
+          // Download blob response as file - Changed from ZIP to PDF
+          const url = window.URL.createObjectURL(res);
+          const a = document.createElement('a');
+          document.body.appendChild(a);
+          a.style.display = 'none';
+          a.href = url;
+          // Download as single PDF file instead of ZIP
+          a.download = `${this.academic_year}_${this.schoolLocationName}_${this.batchName}_candidates_profile.pdf`;
+          a.click();
+          window.URL.revokeObjectURL(url);
+          document.body.removeChild(a);
+
+          // this.modalService.dismissAll();
+          this.socket.disconnect();
+          this.toastr.success('Download success', 'Success');
+
+          // reset timer jadi 5 detik lagi
+          this.exitTimer = 5;
+          this.runTimer();
+        },
+          (err) => {
+            this.toastr.danger(code.error.internal_server_error, code.error.error);
+
+            this.progress = {
+              filtered: 0,
+              percentage: 0,
+              total: 0,
+              completed: 0,
+              word: code.error.internal_server_error,
+              is_done: true,
+            };
+
+            this.socket.disconnect();
+            this.exitTimer = 5;
+            this.runTimer();
+
+            this.ref.detectChanges();
+          },
+        );
+    });
+
+    // Receive message from server
+    this.socket.on('progress', (data) => {
+      this.progress = data;
+    });
+  }
+
+  runTimer() {
+    if (this.exitTimer > 0) {
+      setTimeout(() => {
+        this.exitTimer--;
+        this.runTimer(); // Call recursively
+      }, 1000);
+    } else {
+      this.cancelExportPdf();
+    }
+  }
+
+  cancelExportPdf() {
+    if (this.subscription.generate_pdf) {
+      this.subscription.generate_pdf.unsubscribe();
+    }
+
+    this.socket.disconnect();
+    this.modal.dismissAll();
   }
 }
