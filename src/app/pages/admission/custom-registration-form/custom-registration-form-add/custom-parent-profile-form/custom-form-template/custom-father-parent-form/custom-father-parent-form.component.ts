@@ -49,6 +49,8 @@ export class CustomFatherParentFormComponent implements OnInit {
     {english: 'Salary Range', indo: 'Kisaran Upah', toggle: true, required: false},
   ];
 
+  customQuestion = [];
+
   constructor() {
   }
 
@@ -78,5 +80,9 @@ export class CustomFatherParentFormComponent implements OnInit {
 
   onClickNext(): void {
     this.onNext.emit(this.formSetting);
+  }
+
+  onClickAddCustomQuestion(): void {
+    this.customQuestion.push({question: '', answer: ''})
   }
 }

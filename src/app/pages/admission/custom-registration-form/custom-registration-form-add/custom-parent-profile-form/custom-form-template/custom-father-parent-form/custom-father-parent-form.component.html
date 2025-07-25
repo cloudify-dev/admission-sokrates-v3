@@ -397,6 +397,24 @@
           </nb-toggle>
         </div>
       </div>
+      <div class="row mt-1  justify-content-end">
+        <button (click)="onClickAddCustomQuestion()"
+              nbButton *ngIf="customQuestion.length === 0"
+              status="success">
+          Add Custom Question
+        </button>
+      </div>
+      <div class="col-12" *ngFor="let question of customQuestion; let index = index">
+        <skr-select-additional-category></skr-select-additional-category>
+        <button (click)="onClickAddCustomQuestion()"
+              nbButton *ngIf="customQuestion.length === 0"
+              status="danger">
+          Delete
+        </button>
+      </div>
+      <button>
+        Add
+      </button>
     </div>
   </div>
   <div class="row">

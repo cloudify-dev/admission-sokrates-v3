@@ -203,7 +203,8 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
 
       if (this.currentStep === 'Registration Payment') {
         this.getCurrentStep();
-        await this.checkPaymentIntegration();
+        // await this.checkPaymentIntegration();
+        this.isPaymentGatewayLoaded = true;
       }
 
       // Eko, 17 April 2024 : trigger ambil data integrations payment di finance service
