@@ -83,6 +83,6 @@ export class CustomFatherParentFormComponent implements OnInit {
   }
 
   onClickAddCustomQuestion(): void {
-    this.customQuestion.push({question: '', answer: ''})
+    this.customQuestion.push({question: '', answer: ''});
   }
 }
