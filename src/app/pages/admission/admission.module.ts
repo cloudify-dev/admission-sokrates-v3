@@ -431,6 +431,7 @@ LOAD_WASM().subscribe();
     }),
     SelectBatchTargetModule,
     SelectCustomFormModule,
+    AdditionalCategoryModule,
   ],
 })
 export class AdmissionModule {
