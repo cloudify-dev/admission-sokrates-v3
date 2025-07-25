@@ -83,6 +83,19 @@ export class CustomFatherParentFormComponent implements OnInit {
   }
 
   onClickAddCustomQuestion(): void {
-    this.customQuestion.push({question: '', answer: ''})
+    this.customQuestion.push({question: '', answer: ''});
+  }
+
+  onClickRemoveCustomQuestion(index: number): void {
+    this.customQuestion.splice(index, 1);
+  }
+
+  onChangeCategory(event, index): void {
+    console.log(event);
+    this.customQuestion[index] = {
+      question: event.category_desc,
+      answer: '',
+    };
+    console.log(this.customQuestion[index])
   }
 }

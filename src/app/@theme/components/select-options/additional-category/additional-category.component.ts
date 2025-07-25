@@ -11,7 +11,7 @@ import {
 import {NbSelectComponent, NbToastrService} from '@nebular/theme';
 import {code} from '../../../../@core/data/code';
 import {ConfigService} from '../../../../@core/utils/config.service';
-import {StudentService} from '../../../../@core/api/student.service';
+import { AdmissionService } from '../../../../@core/api/admission.service';
 
 @Component({
   selector: 'skr-select-additional-category',
@@ -59,7 +59,7 @@ export class AdditionalCategoryComponent implements OnInit, OnChanges {
   text = false;
 
   constructor(
-    private studentService: StudentService,
+    private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private config: ConfigService,
@@ -84,10 +84,6 @@ export class AdditionalCategoryComponent implements OnInit, OnChanges {
           this.items = this.items.filter(j => j.additional_category_id !== i.additional_category_id);
         });
       }
-      this.selectedItem = {
-        'additional_category_id': null,
-        'category_description': 'Select Category',
-      };
     }
 
     this.onSaveLocalStorage();
@@ -106,7 +102,7 @@ export class AdditionalCategoryComponent implements OnInit, OnChanges {
       this.subscriber.unsubscribe();
     }
 
-    this.subscriber = this.studentService.getAdditionalCategory()
+    this.subscriber = this.admissionService.getAdditionalCategory()
       .subscribe(res => {
         if (res.status) {
           this.items = res.data.slice();
@@ -116,7 +112,7 @@ export class AdditionalCategoryComponent implements OnInit, OnChanges {
             this.additionalCategoryChanged.emit(this.selectedItem);
             this.ref.detectChanges();
           } else {
-            this.onCheckLocalStorage();
+            // this.onCheckLocalStorage();
           }
 
           if (this.removedAdditionalCategories) {

@@ -431,6 +431,7 @@ LOAD_WASM().subscribe();
     SelectBatchTargetModule,
     SelectCustomFormModule,
     AdmissionFeeTransactionExportExcelModule,
+    AdditionalCategoryModule,
   ],
 })
 export class AdmissionModule {
