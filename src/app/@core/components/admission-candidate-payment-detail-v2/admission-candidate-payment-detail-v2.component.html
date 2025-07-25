@@ -17,7 +17,7 @@
 
     <div class="modal-body">
       <!--      REGISTRATION PAYMENT-->
-      <div *ngIf="items.registration_payment.length > 0" class="row">
+      <div *ngIf="items.registration_payment && items.registration_payment.length > 0" class="row">
         <div class="col-md-12">
           <label class="label font-weight-bold">{{
             'other.menu_admission.candidate.list.final_payment.registration_payment' | translate
