@@ -155,6 +155,7 @@ export class CustomStudentProfileFormComponent implements OnInit {
   ];
 
   files = [];
+  customQuestion = [];
 
   heading = null;
 
@@ -438,11 +439,39 @@ export class CustomStudentProfileFormComponent implements OnInit {
   // }
 
   onClickNext(): void {
-    this.onNext.emit([this.formSetting]);
+    this.onNext.emit([{formSetting: this.formSetting, customQuestion: this.customQuestion}]);
+    // this.onNext.emit([this.formSetting]);
   }
 
   onClickPrev(): void {
     this.onPrev.emit(null);
+  }
+
+  onClickAddCustomQuestion(): void {
+    this.customQuestion.push({
+      question: '', 
+      additional_category_id: null
+    });
+  }
+
+  onClickRemoveCustomQuestion(index: number): void {
+    this.customQuestion.splice(index, 1);
+  }
+
+  onChangeCategory(event, index): void {
+    if (event) {
+      this.customQuestion[index] = {
+        question: event.category_desc,
+        additional_category_id: event.additional_category_id
+      };
+    } else {
+      this.customQuestion[index] = {
+        question: '',
+        additional_category_id: null
+      };
+    }
+    
+    this.ref.detectChanges();
   }
 
   async onSubmit(): Promise<void> {

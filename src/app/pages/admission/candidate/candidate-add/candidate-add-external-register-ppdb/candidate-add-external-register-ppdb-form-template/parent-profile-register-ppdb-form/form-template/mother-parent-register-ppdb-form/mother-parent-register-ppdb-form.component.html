@@ -497,6 +497,17 @@
           >
           </ng-select>
         </div>
+
+        <div class="form-group" *ngFor="let question of customQuestions; let index = index">
+          <div class="text-uppercase">
+            <label class="label"> {{question.question}} </label>
+          </div>
+
+          <input fullWidth nbInput
+            placeholder="Input {{question.question}}"
+            [formControlName]="'question_' + question.custom_question_registration_id"
+            type="text" />
+        </div>
       </div>
     </div>
   </div>

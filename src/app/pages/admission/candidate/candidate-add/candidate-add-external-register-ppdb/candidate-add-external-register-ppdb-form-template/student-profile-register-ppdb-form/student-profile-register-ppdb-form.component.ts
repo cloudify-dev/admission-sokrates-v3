@@ -185,6 +185,7 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
   delayTime = 0;
 
   batches = [];
+  customQuestions = [];
 
   constructor(
     private academicService: AcademicService,
@@ -210,11 +211,17 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
     if (this.formSettings) {
       for (const [key, value] of this.formSettings.entries()) {
         // @ts-ignore
-        this.formSetting[key].toggle = value.toggle;
+        if ('toggle' in value) this.formSetting[key].toggle = value.toggle;
         // @ts-ignore
-        this.formSetting[key].required = value.required;
+        if ('required' in value) this.formSetting[key].required = value.required;
       }
       this.addValidators();
+      this.customQuestions = this.formSettings.slice(37, this.formSettings.length);
+      for (const q of this.customQuestions) {
+        const controlName = `question_${q.custom_question_registration_id}`;
+        this.studentForm.addControl(controlName, new FormControl(''));
+      }
+      this.ref.detectChanges();
     }
   }
 

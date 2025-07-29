@@ -96,6 +96,8 @@ export class CustomRegistrationFormEditComponent implements OnInit {
   }
 
   onSaveForm(form, item) {
+    console.log('form', form);
+    console.log('item', item);
     if (form === 'parents') {
       this.formSettingParents = item;
     } else if (form === 'student') {
@@ -119,7 +121,9 @@ export class CustomRegistrationFormEditComponent implements OnInit {
       if (this.subscription.save) {
         this.subscription.save.unsubscribe();
       }
-
+      console.log('this.formSettingParents', this.formSettingParents);
+      console.log('this.formSettingStudent', this.formSettingStudent);
+      console.log('this.formSettingSibling', this.formSettingSibling);
       this.subscription.save = this.admissionService
         .customFormUpdate(
           this.customFormId,
