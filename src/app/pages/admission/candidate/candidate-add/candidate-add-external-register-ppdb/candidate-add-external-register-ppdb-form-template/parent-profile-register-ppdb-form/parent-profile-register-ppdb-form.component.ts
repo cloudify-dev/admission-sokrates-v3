@@ -191,6 +191,7 @@ export class ParentProfileRegisterPpdbFormComponent implements OnInit {
   }
 
   onClickNext(data, step: any = null) {
+    console.log('data: ',data);
     const primary = this.primaryContact.toLowerCase();
     if (step === primary) {
       this.primaryData.emit(data);
@@ -204,6 +205,8 @@ export class ParentProfileRegisterPpdbFormComponent implements OnInit {
       this.isSaveParent = true;
       this.onClickStudentProfile();
     }
+
+    console.log('parentProfileForm: ',this.parentProfileForm.value);
 
     this.scrollToTop();
     this.stepper.next();

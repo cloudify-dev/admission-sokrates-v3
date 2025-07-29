@@ -5,6 +5,7 @@ import {
   Output,
   EventEmitter,
   Input,
+  ChangeDetectorRef,
 } from '@angular/core';
 
 @Component({
@@ -51,7 +52,9 @@ export class CustomFatherParentFormComponent implements OnInit {
 
   customQuestion = [];
 
-  constructor() {
+  constructor(
+    private ref: ChangeDetectorRef,
+  ) {
   }
 
   ngOnInit(): void {
@@ -79,11 +82,14 @@ export class CustomFatherParentFormComponent implements OnInit {
   }
 
   onClickNext(): void {
-    this.onNext.emit(this.formSetting);
+    this.onNext.emit({formSetting: this.formSetting, customQuestion: this.customQuestion});
   }
 
   onClickAddCustomQuestion(): void {
-    this.customQuestion.push({question: '', answer: ''});
+    this.customQuestion.push({
+      question: '', 
+      additional_category_id: null
+    });
   }
 
   onClickRemoveCustomQuestion(index: number): void {
@@ -91,11 +97,18 @@ export class CustomFatherParentFormComponent implements OnInit {
   }
 
   onChangeCategory(event, index): void {
-    console.log(event);
-    this.customQuestion[index] = {
-      question: event.category_desc,
-      answer: '',
-    };
-    console.log(this.customQuestion[index])
+    if (event) {
+      this.customQuestion[index] = {
+        question: event.category_desc,
+        additional_category_id: event.additional_category_id
+      };
+    } else {
+      this.customQuestion[index] = {
+        question: '',
+        additional_category_id: null
+      };
+    }
+    
+    this.ref.detectChanges();
   }
 }

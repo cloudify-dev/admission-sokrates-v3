@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, Output, EventEmitter, Input } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, Output, EventEmitter, Input, ChangeDetectorRef } from '@angular/core';
 
 @Component({
   selector: 'skr-custom-mother-parent-form',
@@ -42,7 +42,11 @@ export class CustomMotherParentFormComponent implements OnInit {
     {english: 'Salary Range', indo: 'Kisaran Upah', toggle: true, required: false},
   ];
 
-  constructor() {}
+  customQuestion = [];
+
+  constructor(
+    private ref: ChangeDetectorRef,
+  ) {}
 
   ngOnInit(): void {
     if (this.parentForm) {
@@ -68,11 +72,38 @@ export class CustomMotherParentFormComponent implements OnInit {
   }
 
   onClickNext(): void {
-    this.onNext.emit(this.formSetting);
+    this.onNext.emit({formSetting: this.formSetting, customQuestion: this.customQuestion});
   }
 
   onClickPrev(): void {
     this.onPrev.emit(this.formSetting);
+  }
+
+  onClickAddCustomQuestion(): void {
+    this.customQuestion.push({
+      question: '', 
+      additional_category_id: null
+    });
+  }
+
+  onClickRemoveCustomQuestion(index: number): void {
+    this.customQuestion.splice(index, 1);
+  }
+
+  onChangeCategory(event, index): void {
+    if (event) {
+      this.customQuestion[index] = {
+        question: event.category_desc,
+        additional_category_id: event.additional_category_id
+      };
+    } else {
+      this.customQuestion[index] = {
+        question: '',
+        additional_category_id: null
+      };
+    }
+    
+    this.ref.detectChanges();
   }
 
 }
