@@ -211,8 +211,6 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit {
   }
 
   patchMotherDataValue() {
-    console.log('patchMotherDataValue called');
-    console.log('candidateProfile.parents.mother:', this.candidateProfile.parents.mother);
     const patchData: any = {
       parent_name: this.candidateProfile.parents.mother.parent_name,
       cellular_number: this.candidateProfile.parents.mother.cellular_number,
@@ -249,17 +247,14 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit {
 
     // Add custom questions data if they exist
     if (this.customQuestions.length > 0) {
-      console.log('Adding custom questions to patch data');
       for (const q of this.customQuestions) {
         const controlName = `question_${q.custom_question_registration_id}`;
         if (this.candidateProfile.parents.mother[controlName]) {
           patchData[controlName] = this.candidateProfile.parents.mother[controlName];
-          console.log('Added custom question to patch data:', controlName, this.candidateProfile.parents.mother[controlName]);
         }
       }
     }
 
-    console.log('Final patch data:', patchData);
     this.motherForm.patchValue(patchData);
   }
 
@@ -306,7 +301,6 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit {
   }
 
   onClickNext(): void {
-    console.log('Mother form value with custom questions:', this.motherForm.value);
     this.onNext.emit(this.motherForm.value);
   }
 

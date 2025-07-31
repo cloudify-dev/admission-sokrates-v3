@@ -101,7 +101,7 @@ export class AdditionalCategoryComponent implements OnInit, OnChanges {
             this.selectedItem = this.items.find(t => +t.additional_category_id === +this.additional_category_id);
             // this.additionalCategoryChanged.emit(this.selectedItem);
           }
-          
+
         } else {
           this.toastr.danger(res.message, code.error.error);
         }

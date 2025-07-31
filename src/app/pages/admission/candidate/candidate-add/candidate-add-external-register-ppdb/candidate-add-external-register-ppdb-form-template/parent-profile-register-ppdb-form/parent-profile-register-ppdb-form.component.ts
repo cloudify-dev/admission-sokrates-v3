@@ -67,7 +67,7 @@ export class ParentProfileRegisterPpdbFormComponent implements OnInit, OnChanges
   ngOnInit(): void {
     this.initTotalChildrenForm();
     this.initParentProfileForm();
-    
+
     // Add custom questions after form initialization
     // this.addCustomQuestionsToForm();
     // setTimeout(() => {
@@ -211,22 +211,22 @@ export class ParentProfileRegisterPpdbFormComponent implements OnInit, OnChanges
       this.primaryData.emit(data);
     }
     if (step === 'father') {
-      
+
       // Ensure custom questions exist in the form before patching
       this.ensureCustomQuestionsExist('father', data);
-      
+
       this.parentProfileForm.get('father').patchValue(data);
     } else if (step === 'mother') {
-      
+
       // Ensure custom questions exist in the form before patching
       this.ensureCustomQuestionsExist('mother', data);
-      
+
       this.parentProfileForm.get('mother').patchValue(data);
     } else if (step === 'guardian') {
-      
+
       // Ensure custom questions exist in the form before patching
       this.ensureCustomQuestionsExist('guardian', data);
-      
+
       this.parentProfileForm.get('guardian').patchValue(data);
       this.isSaveParent = true;
       this.onClickStudentProfile();
@@ -253,25 +253,25 @@ export class ParentProfileRegisterPpdbFormComponent implements OnInit, OnChanges
     // console.log('Father form final value:', this.parentProfileForm.get('father').value);
     // console.log('Mother form final value:', this.parentProfileForm.get('mother').value);
     // console.log('Guardian form final value:', this.parentProfileForm.get('guardian').value);
-    
+
     // // Check if custom questions exist in the form
     // const fatherControls = Object.keys(this.parentProfileForm.get('father').value);
     // const motherControls = Object.keys(this.parentProfileForm.get('mother').value);
     // const guardianControls = Object.keys(this.parentProfileForm.get('guardian').value);
-    
+
     // console.log('Father form controls:', fatherControls);
     // console.log('Mother form controls:', motherControls);
     // console.log('Guardian form controls:', guardianControls);
-    
+
     // // Check for custom questions
     // const customQuestionsInFather = fatherControls.filter(control => control.startsWith('question_'));
     // const customQuestionsInMother = motherControls.filter(control => control.startsWith('question_'));
     // const customQuestionsInGuardian = guardianControls.filter(control => control.startsWith('question_'));
-    
+
     // console.log('Custom questions in father:', customQuestionsInFather);
     // console.log('Custom questions in mother:', customQuestionsInMother);
     // console.log('Custom questions in guardian:', customQuestionsInGuardian);
-    
+
     this.totalChildrenForm.controls['total_children'].setValue(1);
     this.onTotalChildren.emit(this.totalChildrenForm.value);
     this.onNext.emit(this.parentProfileForm.value);
@@ -281,7 +281,7 @@ export class ParentProfileRegisterPpdbFormComponent implements OnInit, OnChanges
   private ensureCustomQuestionsExist(parentType: string, data: any): void {
     // Find custom questions in the data
     const customQuestionKeys = Object.keys(data).filter(key => key.startsWith('question_'));
-    
+
     // Add missing custom questions to the form
     for (const key of customQuestionKeys) {
       if (!this.parentProfileForm.get(parentType).get(key)) {
@@ -294,64 +294,64 @@ export class ParentProfileRegisterPpdbFormComponent implements OnInit, OnChanges
     // console.log('addCustomQuestionsToForm called');
     // console.log('formSetting:', this.formSetting);
     // console.log('parentProfileForm:', this.parentProfileForm);
-    
+
     if (this.formSetting && this.formSetting.length > 20 && this.parentProfileForm) {
       const customQuestions = this.formSetting.slice(20, this.formSetting.length);
-      console.log('customQuestions:', customQuestions);
-      
+      // console.log('customQuestions:', customQuestions);
+
       // Add custom questions to father form
       for (const q of customQuestions) {
         const controlName = `question_${q.custom_question_registration_id}`;
         if (!this.parentProfileForm.get('father').get(controlName)) {
           (this.parentProfileForm.get('father') as FormGroup).addControl(controlName, new FormControl(''));
-          console.log('Added custom question to father form:', controlName);
+          // console.log('Added custom question to father form:', controlName);
         }
       }
-      
+
       // Add custom questions to mother form
       for (const q of customQuestions) {
         const controlName = `question_${q.custom_question_registration_id}`;
         if (!this.parentProfileForm.get('mother').get(controlName)) {
           (this.parentProfileForm.get('mother') as FormGroup).addControl(controlName, new FormControl(''));
-          console.log('Added custom question to mother form:', controlName);
+          // console.log('Added custom question to mother form:', controlName);
         }
       }
-      
+
       // Add custom questions to guardian form
       for (const q of customQuestions) {
         const controlName = `question_${q.custom_question_registration_id}`;
         if (!this.parentProfileForm.get('guardian').get(controlName)) {
           (this.parentProfileForm.get('guardian') as FormGroup).addControl(controlName, new FormControl(''));
-          console.log('Added custom question to guardian form:', controlName);
+          // console.log('Added custom question to guardian form:', controlName);
         }
       }
-      
+
       // Log the final form structure
-      console.log('Father form controls:', Object.keys(this.parentProfileForm.get('father').value));
-      console.log('Mother form controls:', Object.keys(this.parentProfileForm.get('mother').value));
-      console.log('Guardian form controls:', Object.keys(this.parentProfileForm.get('guardian').value));
-      
+      // console.log('Father form controls:', Object.keys(this.parentProfileForm.get('father').value));
+      // console.log('Mother form controls:', Object.keys(this.parentProfileForm.get('mother').value));
+      // console.log('Guardian form controls:', Object.keys(this.parentProfileForm.get('guardian').value));
+
       // Force change detection
       this.ref.detectChanges();
-      
+
       // Verify that custom questions were added
       const fatherControls = Object.keys(this.parentProfileForm.get('father').value);
       const motherControls = Object.keys(this.parentProfileForm.get('mother').value);
       const guardianControls = Object.keys(this.parentProfileForm.get('guardian').value);
-      
+
       const customQuestionsInFather = fatherControls.filter(control => control.startsWith('question_'));
       const customQuestionsInMother = motherControls.filter(control => control.startsWith('question_'));
       const customQuestionsInGuardian = guardianControls.filter(control => control.startsWith('question_'));
-      
-      console.log('Custom questions in father after adding:', customQuestionsInFather);
-      console.log('Custom questions in mother after adding:', customQuestionsInMother);
-      console.log('Custom questions in guardian after adding:', customQuestionsInGuardian);
+
+      // console.log('Custom questions in father after adding:', customQuestionsInFather);
+      // console.log('Custom questions in mother after adding:', customQuestionsInMother);
+      // console.log('Custom questions in guardian after adding:', customQuestionsInGuardian);
     } else {
       // console.log('Conditions not met:');
       // console.log('- formSetting exists:', !!this.formSetting);
       // console.log('- formSetting length > 20:', this.formSetting ? this.formSetting.length > 20 : false);
       // console.log('- parentProfileForm exists:', !!this.parentProfileForm);
-      
+
       // Try again after a delay if conditions are not met
       // if (!this.formSetting || this.formSetting.length <= 20) {
       //   console.log('Retrying addCustomQuestionsToForm in 500ms...');

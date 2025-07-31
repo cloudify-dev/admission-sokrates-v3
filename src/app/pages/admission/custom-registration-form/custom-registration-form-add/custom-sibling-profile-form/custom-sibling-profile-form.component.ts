@@ -237,8 +237,8 @@ export class CustomSiblingProfileFormComponent implements OnInit {
 
   onClickAddCustomQuestion(): void {
     this.customQuestion.push({
-      question: '', 
-      additional_category_id: null
+      question: '',
+      additional_category_id: null,
     });
   }
 
@@ -250,15 +250,15 @@ export class CustomSiblingProfileFormComponent implements OnInit {
     if (event) {
       this.customQuestion[index] = {
         question: event.category_desc,
-        additional_category_id: event.additional_category_id
+        additional_category_id: event.additional_category_id,
       };
     } else {
       this.customQuestion[index] = {
         question: '',
-        additional_category_id: null
+        additional_category_id: null,
       };
     }
-    
+
     this.ref.detectChanges();
   }
 
