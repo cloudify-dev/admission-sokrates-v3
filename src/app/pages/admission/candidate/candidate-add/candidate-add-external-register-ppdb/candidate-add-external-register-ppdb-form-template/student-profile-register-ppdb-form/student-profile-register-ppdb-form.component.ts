@@ -219,7 +219,11 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
       this.customQuestions = this.formSettings.slice(37, this.formSettings.length);
       for (const q of this.customQuestions) {
         const controlName = `question_${q.custom_question_registration_id}`;
-        this.studentForm.addControl(controlName, new FormControl(''));
+        const studentsArray = this.studentForm.get('students') as FormArray;
+        for (let t = 0; t < this.totalChildren; t++) {
+          const studentGroup = studentsArray.at(t) as FormGroup;
+          studentGroup.addControl(controlName, new FormControl(''));
+        }
       }
       this.ref.detectChanges();
     }

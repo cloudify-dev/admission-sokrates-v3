@@ -103,10 +103,14 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit {
       }
       this.addValidators();
       this.customQuestions = this.formSettings.slice(5, this.formSettings.length);
-      // for (const q of this.customQuestions) {
-      //   const controlName = `question_${q.custom_question_registration_id}`;
-      //   this.siblingForm.addControl(controlName, new FormControl(''));
-      // }
+      for (const q of this.customQuestions) {
+        const controlName = `question_${q.custom_question_registration_id}`;
+        const sibblingArray = this.siblingForm.get('siblings') as FormArray;
+        for (let t = 0; t < this.totalSibling; t++) {
+          const sibblingGroup = sibblingArray.at(t) as FormGroup;
+          sibblingGroup.addControl(controlName, new FormControl(''));
+        }
+      }
       this.ref.detectChanges();
     }
   }
