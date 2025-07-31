@@ -173,8 +173,6 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit {
   }
 
   patchGuardianDataValue() {
-    console.log('patchGuardianDataValue called');
-    console.log('candidateProfile.parents.guardian:', this.candidateProfile.parents.guardian);
     const patchData: any = {
       parent_name: this.candidateProfile.parents.guardian.parent_name,
       cellular_number: this.candidateProfile.parents.guardian.cellular_number,
@@ -211,12 +209,10 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit {
 
     // Add custom questions data if they exist
     if (this.customQuestions.length > 0) {
-      console.log('Adding custom questions to patch data');
       for (const q of this.customQuestions) {
         const controlName = `question_${q.custom_question_registration_id}`;
         if (this.candidateProfile.parents.guardian[controlName]) {
           patchData[controlName] = this.candidateProfile.parents.guardian[controlName];
-          console.log('Added custom question to patch data:', controlName, this.candidateProfile.parents.guardian[controlName]);
         }
       }
     }
