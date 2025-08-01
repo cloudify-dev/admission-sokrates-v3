@@ -187,9 +187,12 @@ export class CustomStudentProfileFormComponent implements OnInit {
     if (this.studentsForm) {
       for (const [key, value] of this.studentsForm.entries()) {
         // @ts-ignore
-        this.formSetting[key].toggle = value.toggle;
+        if ('toggle' in value) this.formSetting[key].toggle = value.toggle;
         // @ts-ignore
-        this.formSetting[key].required = value.required;
+        if ('required' in value) this.formSetting[key].required = value.required;
+        if ('custom_question_registration_id' in value) {
+          this.customQuestion.push(value)
+        }
       }
     }
 
