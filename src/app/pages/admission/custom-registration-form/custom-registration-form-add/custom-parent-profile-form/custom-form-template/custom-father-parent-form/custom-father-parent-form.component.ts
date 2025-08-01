@@ -65,7 +65,7 @@ export class CustomFatherParentFormComponent implements OnInit {
         // @ts-ignore
         if ('required' in value) this.formSetting[key].required = value.required;
         if ('custom_question_registration_id' in value) {
-          this.customQuestion.push(value)
+          this.customQuestion.push(value);
         }
       }
     }
