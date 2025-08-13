@@ -434,7 +434,7 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
     // kalau ada nomor VA, set final_payment_account_number jadi nomor VA-nya dan name jadi VA
     // harus didisable fieldnya
     for (const form of formArray.controls) {
-      if (form.value.va_number === item.va_number && form.value.va_number !== '-') {
+      if (this.isVaActive && form.value.va_number === item.va_number && form.value.va_number !== '-') {
         this.isVaFormIncluded = true;
         break;
       }
