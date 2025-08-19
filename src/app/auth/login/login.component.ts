@@ -297,6 +297,13 @@ export class LoginComponent implements OnInit, OnDestroy {
 
           // cek di config apakah client.url itu null atau tidak
           const clientUrl = this.configService.getConfig('client.url');
+
+          // eslint-disable-next-line no-console
+          console.log('this.hostname', this.hostname);
+
+          // eslint-disable-next-line no-console
+          console.log('clientUrl', clientUrl);
+
           if (!clientUrl) {
             let cleanHostname = this.hostname.fqdn.replace(/^https?:\/\//, '');
 
