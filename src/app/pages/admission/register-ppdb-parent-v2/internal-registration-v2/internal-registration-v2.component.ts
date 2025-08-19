@@ -255,14 +255,14 @@ export class InternalRegistrationV2Component implements OnInit {
     this.internalForm.controls['label_school_destination'].markAsTouched();
     this.internalForm.controls['label_school_destination'].setValue(item ? item.school_short_name : null);
 
-    this.filterBatchBySchoolLocationId(item);
+    // this.filterBatchBySchoolLocationId(item);
 
     this.ref.detectChanges();
   }
 
-  filterBatchBySchoolLocationId(schoolLocationItem: any) {
-    this.batches = this.batches.filter((batch: any) => +batch.school_location_id === +schoolLocationItem.school_location_id);
-  }
+  // filterBatchBySchoolLocationId(schoolLocationItem: any) {
+  //   this.batches = this.batches.filter((batch: any) => +batch.school_location_id === +schoolLocationItem.school_location_id);
+  // }
 
   onChangeBatch(item: any): void {
     this.internalForm.controls['label_batch'].markAsTouched();

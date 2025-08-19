@@ -85,9 +85,7 @@ export class MotherParentFormV2Component implements OnInit {
         kitas_number: new FormControl(null),
         kitas_expiry_date: new FormControl(null),
         education: new FormControl(null),
-        phone_number: new FormControl(null, [
-          Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/),
-        ]),
+        phone_number: new FormControl(null), // [Validators.pattern(/^(\+62|62|0)([2-7]|9)\d(\d)?[2-9](\d){6,7}$/)]
         neighbourhood_number: new FormControl(null),
         hamlet_number: new FormControl(null),
         province_id: new FormControl(null),
@@ -121,9 +119,7 @@ export class MotherParentFormV2Component implements OnInit {
         kitas_number: new FormControl(null),
         kitas_expiry_date: new FormControl(null),
         education: new FormControl(null),
-        phone_number: new FormControl(null, [
-          Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/),
-        ]),
+        phone_number: new FormControl(null), // [Validators.pattern(/^(\+62|62|0)([2-7]|9)\d(\d)?[2-9](\d){6,7}$/)]
         neighbourhood_number: new FormControl(null),
         hamlet_number: new FormControl(null),
         province_id: new FormControl(null),
