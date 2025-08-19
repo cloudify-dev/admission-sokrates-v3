@@ -297,8 +297,29 @@ export class LoginComponent implements OnInit, OnDestroy {
 
           // cek di config apakah client.url itu null atau tidak
           const clientUrl = this.configService.getConfig('client.url');
+
+          // tslint:disable-next-line:no-console
+          console.log('this.hostname', this.hostname);
+
+          // tslint:disable-next-line:no-console
+          console.log('clientUrl', clientUrl);
+
           if (!clientUrl) {
             let cleanHostname = this.hostname.fqdn.replace(/^https?:\/\//, '');
+
+            // validasi khusus tenant pnk yang prod
+            if (
+              this.hostname.fqdn.includes('pelita') &&
+              this.hostname.fqdn.includes('nusantara') &&
+              this.hostname.fqdn.includes('kasih') &&
+              this.hostname.fqdn.includes('sokrates.co.id')
+            ) {
+              let splitFqdn = this.hostname.fqdn.split('.');
+              splitFqdn.splice(0, 1);
+              splitFqdn = splitFqdn.join('.');
+              cleanHostname = `pelita-nusantara-kasih.${splitFqdn}`;
+            }
+
             this.configService.setClientHostname(cleanHostname);
 
             if (cleanHostname.includes('admission')) {
