@@ -370,6 +370,16 @@
           type="text"
         />
       </div>
+
+      <div class="form-group" *ngFor="let question of customQuestion; let index = index">
+        <div class="text-uppercase">
+          <label class="label"> {{question.question}} </label>
+        </div>
+
+        <input disabled fullWidth nbInput
+          placeholder="Input {{question.question}}"
+          type="text" />
+      </div>
     </div>
     <div class="col-md-6">
       <div class="row mt-1" *ngFor="let form of formSetting; let index = index">
@@ -396,6 +406,31 @@
             (checkedChange)="onToggleFormArray($event, index, 'required')">{{ formSetting[index]['required'] ? 'Required' : 'Not Required' }}
           </nb-toggle>
         </div>
+      </div>
+      <div class="col-12" *ngFor="let question of customQuestion; let index = index">
+        <div class="row mb-2">
+          <div class="col-md-10">
+            <skr-select-additional-category
+              [additional_category_id]="question.additional_category_id"
+              (additionalCategoryChanged)="onChangeCategory($event, index)">
+            </skr-select-additional-category>
+          </div>
+          <div class="col-md-2">
+            <button (click)="onClickRemoveCustomQuestion(index)"
+                  nbButton
+                  status="danger"
+                  size="small">
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="row mt-1  justify-content-end">
+        <button (click)="onClickAddCustomQuestion()"
+              nbButton
+              status="success">
+          Add Custom Question
+        </button>
       </div>
     </div>
   </div>

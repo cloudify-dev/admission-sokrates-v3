@@ -93,9 +93,12 @@ export class CustomSiblingProfileFormComponent implements OnInit {
     if (this.siblingsForm) {
       for (const [key, value] of this.siblingsForm.entries()) {
         // @ts-ignore
-        this.formSetting[key].toggle = value.toggle;
+        if ('toggle' in value) this.formSetting[key].toggle = value.toggle;
         // @ts-ignore
-        this.formSetting[key].required = value.required;
+        if ('required' in value) this.formSetting[key].required = value.required;
+        if ('custom_question_registration_id' in value) {
+          this.customQuestion.push(value);
+        }
       }
     }
   }
@@ -106,7 +109,9 @@ export class CustomSiblingProfileFormComponent implements OnInit {
     {english: 'Gender', indo: 'Jenis Kelamin', toggle: true, required: false, force: false},
     {english: 'Place of Birth', indo: 'Tempat Lahir', toggle: true, required: false, force: false},
     {english: 'Date of Birth', indo: 'Tanggal Lahir', toggle: true, required: false, force: false},
- ];
+  ];
+
+  customQuestion = [];
 
   onToggleFormArray(event, index, type) {
     this.formSetting[index][type] = event;
@@ -229,7 +234,35 @@ export class CustomSiblingProfileFormComponent implements OnInit {
   }
 
   onClickNext(): void {
-    this.onNext.emit([this.formSetting]);
+    this.onNext.emit([{formSetting: this.formSetting, customQuestion: this.customQuestion}]);
+    // this.onNext.emit([this.formSetting]);
+  }
+
+  onClickAddCustomQuestion(): void {
+    this.customQuestion.push({
+      question: '',
+      additional_category_id: null,
+    });
+  }
+
+  onClickRemoveCustomQuestion(index: number): void {
+    this.customQuestion.splice(index, 1);
+  }
+
+  onChangeCategory(event, index): void {
+    if (event) {
+      this.customQuestion[index] = {
+        question: event.category_desc,
+        additional_category_id: event.additional_category_id,
+      };
+    } else {
+      this.customQuestion[index] = {
+        question: '',
+        additional_category_id: null,
+      };
+    }
+
+    this.ref.detectChanges();
   }
 
   onSubmit(): void {

@@ -78,6 +78,7 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit {
   profile = null;
 
   totalSibling = 1;
+  customQuestions = [];
 
   constructor(
     private router: Router,
@@ -96,11 +97,21 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit {
     if (this.formSettings) {
       for (const [key, value] of this.formSettings.entries()) {
         // @ts-ignore
-        this.formSetting[key].toggle = value.toggle;
+        if ('toggle' in value) this.formSetting[key].toggle = value.toggle;
         // @ts-ignore
-        this.formSetting[key].required = value.required;
+        if ('required' in value) this.formSetting[key].required = value.required;
       }
       this.addValidators();
+      this.customQuestions = this.formSettings.slice(5, this.formSettings.length);
+      for (const q of this.customQuestions) {
+        const controlName = `question_${q.custom_question_registration_id}`;
+        const sibblingArray = this.siblingForm.get('siblings') as FormArray;
+        for (let t = 0; t < this.totalSibling; t++) {
+          const sibblingGroup = sibblingArray.at(t) as FormGroup;
+          sibblingGroup.addControl(controlName, new FormControl(''));
+        }
+      }
+      this.ref.detectChanges();
     }
   }
 

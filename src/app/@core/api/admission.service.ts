@@ -19,6 +19,7 @@ import { ProvinceModel } from '../data/province';
 import { AdmissionAgreementModel } from '../data/admission-agreement';
 import { tap } from 'rxjs/operators';
 import { AuthService } from './auth.service';
+import { StudentAdditionalCategoryModel } from '../data/student-addtional-category';
 
 @Injectable({
   providedIn: 'root',
@@ -672,6 +673,10 @@ export class AdmissionService {
 
   studentSelectOptionParent(): Observable<ApiModel<Student[]>> {
     return this.apiService.get(this.service, `/v1/student/student-select/parent`);
+  }
+
+  getAdditionalCategory(params: any = null): Observable<ApiModel<StudentAdditionalCategoryModel[]>> {
+    return this.apiService.get(this.service, `/v1/student/additional-category`, params);
   }
 
   // General data

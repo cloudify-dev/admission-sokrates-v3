@@ -105,8 +105,9 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit {
   guardianForm: FormGroup;
   error = null;
   skipForm = false;
+  customQuestions = [];
 
-  constructor() {}
+  constructor(private ref: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.initForm();
@@ -114,10 +115,17 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit {
     if (this.formSettings) {
       for (const [key, value] of this.formSettings.entries()) {
         // @ts-ignore
-        this.formSetting[key].toggle = value.toggle;
+        if ('toggle' in value) this.formSetting[key].toggle = value.toggle;
         // @ts-ignore
-        this.formSetting[key].required = value.required;
+        if ('required' in value) this.formSetting[key].required = value.required;
       }
+
+      this.customQuestions = this.formSettings.slice(21, this.formSettings.length);
+      for (const q of this.customQuestions) {
+        const controlName = `question_${q.custom_question_registration_id}`;
+        this.guardianForm.addControl(controlName, new FormControl(''));
+      }
+      this.ref.detectChanges();
     }
 
     if (this.candidateProfile.parents.guardian !== null) {
@@ -165,7 +173,7 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit {
   }
 
   patchGuardianDataValue() {
-    this.guardianForm.patchValue({
+    const patchData: any = {
       parent_name: this.candidateProfile.parents.guardian.parent_name,
       cellular_number: this.candidateProfile.parents.guardian.cellular_number,
       address: this.candidateProfile.parents.guardian.address,
@@ -197,7 +205,19 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit {
       nationality_name: this.candidateProfile.parents.guardian.nationality_name,
       village_name: this.candidateProfile.parents.guardian.village_name,
       subdistrict_name: this.candidateProfile.parents.guardian.subdistrict_name,
-    });
+    };
+
+    // Add custom questions data if they exist
+    if (this.customQuestions.length > 0) {
+      for (const q of this.customQuestions) {
+        const controlName = `question_${q.custom_question_registration_id}`;
+        if (this.candidateProfile.parents.guardian[controlName]) {
+          patchData[controlName] = this.candidateProfile.parents.guardian[controlName];
+        }
+      }
+    }
+
+    this.guardianForm.patchValue(patchData);
   }
 
   onChangeProvince(item: any): void {

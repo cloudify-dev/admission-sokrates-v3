@@ -78,6 +78,7 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit {
   skipForm = false;
   clientUuid: string | null = null;
   clientName: string | null = null;
+  customQuestions = [];
 
   constructor(
     private ref: ChangeDetectorRef,
@@ -90,11 +91,17 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit {
     if (this.formSettings) {
       for (const [key, value] of this.formSettings.entries()) {
         // @ts-ignore
-        this.formSetting[key].toggle = value.toggle;
+        if ('toggle' in value) this.formSetting[key].toggle = value.toggle;
         // @ts-ignore
-        this.formSetting[key].required = value.required;
+        if ('required' in value) this.formSetting[key].required = value.required;
       }
       this.addValidators(this.primaryContact);
+      this.customQuestions = this.formSettings.slice(20, this.formSettings.length);
+      for (const q of this.customQuestions) {
+        const controlName = `question_${q.custom_question_registration_id}`;
+        this.motherForm.addControl(controlName, new FormControl(''));
+      }
+      this.ref.detectChanges();
     }
 
     if (this.candidateProfile.parents.mother !== null) {
@@ -204,7 +211,7 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit {
   }
 
   patchMotherDataValue() {
-    this.motherForm.patchValue({
+    const patchData: any = {
       parent_name: this.candidateProfile.parents.mother.parent_name,
       cellular_number: this.candidateProfile.parents.mother.cellular_number,
       address: this.candidateProfile.parents.mother.address,
@@ -236,7 +243,19 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit {
       nationality_name: this.candidateProfile.parents.mother.nationality_name,
       village_name: this.candidateProfile.parents.mother.village_name,
       subdistrict_name: this.candidateProfile.parents.mother.subdistrict_name,
-    });
+    };
+
+    // Add custom questions data if they exist
+    if (this.customQuestions.length > 0) {
+      for (const q of this.customQuestions) {
+        const controlName = `question_${q.custom_question_registration_id}`;
+        if (this.candidateProfile.parents.mother[controlName]) {
+          patchData[controlName] = this.candidateProfile.parents.mother[controlName];
+        }
+      }
+    }
+
+    this.motherForm.patchValue(patchData);
   }
 
   onChangeProvince(item: any): void {

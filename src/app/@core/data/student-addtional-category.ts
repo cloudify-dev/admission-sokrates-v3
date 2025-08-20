@@ -1,7 +1,6 @@
 export interface StudentAdditionalCategoryModel {
-    category_id?: number;
-    categorys?: Array<{
-      category_id?: number;
-      category_name?: string;
-    }>;
+    additional_category_id?: number;
+    category_desc?: string;
+    category_order?: number;
+    category_code?: string;
   }
