@@ -1,4 +1,12 @@
-import { Component, OnInit, ChangeDetectionStrategy, Output, EventEmitter, Input, ChangeDetectorRef } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ChangeDetectionStrategy,
+  Output,
+  EventEmitter,
+  Input,
+  ChangeDetectorRef,
+} from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import * as moment from 'moment';
 
@@ -25,26 +33,26 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit {
   onPrev = new EventEmitter();
 
   formSetting = [
-    {english: 'Mother Name', indo: 'Nama Ibu', toggle: true, required: true, force: true},
-    {english: 'Cellular Number', indo: 'Nomor Handphone', toggle: true, required: true, force: true},
-    {english: 'Full Address', indo: 'Alamat Lengkap', toggle: true, required: true, force: true},
-    {english: 'Religion', indo: 'Agama', toggle: true, required: false},
-    {english: 'Place of Birth', indo: 'Tempat Lahir', toggle: true, required: false},
-    {english: 'Date of Birth', indo: 'Tanggal Lahir', toggle: true, required: false},
-    {english: 'Nationality', indo: 'Kebanggasan', toggle: true, required: false},
-    {english: 'Nationality ID', indo: 'Nomor Induk Kependudukan', toggle: true, required: false},
-    {english: 'Passport Number', indo: 'Nomor Passport', toggle: true, required: false},
-    {english: 'Passport Expiry Date', indo: 'Tanggal Kedaluwarsa Passport', toggle: true, required: false},
-    {english: 'Education', indo: 'Pendidikan', toggle: true, required: false},
-    {english: 'Home Phone Number', indo: 'Nomor Telepon Rumah', toggle: true, required: false},
-    {english: 'Province', indo: 'Provinsi', toggle: true, required: false},
-    {english: 'Regency', indo: 'Kabupaten/Kota', toggle: true, required: false},
-    {english: 'Sub District', indo: 'Kecamatan', toggle: true, required: false},
-    {english: 'Village', indo: 'Kelurahan', toggle: true, required: false},
-    {english: 'Postcode', indo: 'Kode Pos', toggle: true, required: false},
-    {english: 'Company', indo: 'Perusahaan', toggle: true, required: false},
-    {english: 'Job Title', indo: 'Pekerjaan', toggle: true, required: false},
-    {english: 'Salary Range', indo: 'Kisaran Upah', toggle: true, required: false},
+    { english: 'Mother Name', indo: 'Nama Ibu', toggle: true, required: true, force: true },
+    { english: 'Cellular Number', indo: 'Nomor Handphone', toggle: true, required: true, force: true },
+    { english: 'Full Address', indo: 'Alamat Lengkap', toggle: true, required: true, force: true },
+    { english: 'Religion', indo: 'Agama', toggle: true, required: false },
+    { english: 'Place of Birth', indo: 'Tempat Lahir', toggle: true, required: false },
+    { english: 'Date of Birth', indo: 'Tanggal Lahir', toggle: true, required: false },
+    { english: 'Nationality', indo: 'Kebanggasan', toggle: true, required: false },
+    { english: 'Nationality ID', indo: 'Nomor Induk Kependudukan', toggle: true, required: false },
+    { english: 'Passport Number', indo: 'Nomor Passport', toggle: true, required: false },
+    { english: 'Passport Expiry Date', indo: 'Tanggal Kedaluwarsa Passport', toggle: true, required: false },
+    { english: 'Education', indo: 'Pendidikan', toggle: true, required: false },
+    { english: 'Home Phone Number', indo: 'Nomor Telepon Rumah', toggle: true, required: false },
+    { english: 'Province', indo: 'Provinsi', toggle: true, required: false },
+    { english: 'Regency', indo: 'Kabupaten/Kota', toggle: true, required: false },
+    { english: 'Sub District', indo: 'Kecamatan', toggle: true, required: false },
+    { english: 'Village', indo: 'Kelurahan', toggle: true, required: false },
+    { english: 'Postcode', indo: 'Kode Pos', toggle: true, required: false },
+    { english: 'Company', indo: 'Perusahaan', toggle: true, required: false },
+    { english: 'Job Title', indo: 'Pekerjaan', toggle: true, required: false },
+    { english: 'Salary Range', indo: 'Kisaran Upah', toggle: true, required: false },
   ];
 
   salaryRanges = [
@@ -80,9 +88,7 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit {
   clientName: string | null = null;
   customQuestions = [];
 
-  constructor(
-    private ref: ChangeDetectorRef,
-  ) {}
+  constructor(private ref: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.initForm(this.primaryContact);
@@ -124,7 +130,6 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit {
     }
   }
 
-
   loadClientData(): void {
     this.clientUuid = localStorage.getItem('client.uuid');
     this.clientName = localStorage.getItem('client.name');
@@ -149,7 +154,7 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit {
         passport_expiry_date: new FormControl(null),
         education: new FormControl(null),
         phone_number: new FormControl(null, [
-          Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/),
+          // Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/),
         ]),
         province_id: new FormControl(null),
         regency_id: new FormControl(null),
@@ -159,6 +164,8 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit {
         employment_company: new FormControl(null),
         job_title: new FormControl(null),
         salary_range: new FormControl(null),
+        // SAMPAI SINI URUTANNYA HARUS GINI
+
         neighbourhood_number: new FormControl(null),
         hamlet_number: new FormControl(null),
         urban_village: new FormControl(null),
@@ -187,7 +194,7 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit {
         kitas_expiry_date: new FormControl(null),
         education: new FormControl(null),
         phone_number: new FormControl(null, [
-          Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/),
+          // Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/),
         ]),
         neighbourhood_number: new FormControl(null),
         hamlet_number: new FormControl(null),
