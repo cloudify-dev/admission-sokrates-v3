@@ -98,7 +98,6 @@ export class CandidateV2AddExternalRegisterPpdbComponent implements OnInit {
       this.admissionService.customFormDetail(this.candidateProfile.candidate.custom_form_id).subscribe(
         (res) => {
           if (res.status) {
-            console.log(res.data);
             // this.customFormName = res.data.form_name;
             this.formSettingParents = [res.data.form_setting[0], res.data.form_setting[1], res.data.form_setting[2]];
             this.formSettingStudent = res.data.form_setting[3];
