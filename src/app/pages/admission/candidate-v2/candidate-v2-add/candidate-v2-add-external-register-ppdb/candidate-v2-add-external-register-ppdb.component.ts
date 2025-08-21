@@ -85,24 +85,20 @@ export class CandidateV2AddExternalRegisterPpdbComponent implements OnInit {
       this.me();
     });
 
-
     this.router.events.subscribe((res) => {
-      if (res instanceof NavigationEnd && res.url !== '/pages/admission/candidate/add-external') {
+      if (res instanceof NavigationEnd && res.url !== '/pages/admission/candidate-v2/add-external') {
         Swal.close();
       }
     });
   }
 
-
   getFormData(): void {
     if (this.candidateProfile.candidate.custom_form_id) {
       this.loading.form_detail = true;
-      this.admissionService
-        .customFormDetail(
-          this.candidateProfile.candidate.custom_form_id,
-        ).subscribe(
+      this.admissionService.customFormDetail(this.candidateProfile.candidate.custom_form_id).subscribe(
         (res) => {
           if (res.status) {
+            console.log(res.data);
             // this.customFormName = res.data.form_name;
             this.formSettingParents = [res.data.form_setting[0], res.data.form_setting[1], res.data.form_setting[2]];
             this.formSettingStudent = res.data.form_setting[3];

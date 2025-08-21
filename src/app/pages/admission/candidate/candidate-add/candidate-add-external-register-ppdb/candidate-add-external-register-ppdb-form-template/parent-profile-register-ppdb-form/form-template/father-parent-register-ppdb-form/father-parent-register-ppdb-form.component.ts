@@ -117,15 +117,27 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
 
   addValidators(isPrimary: any = null) {
     if (isPrimary === 'Father') {
+      const controlKeys = Object.keys(this.fatherForm.controls);
+      // console.log(controlKeys);
       for (const [key, value] of this.formSetting.entries()) {
-        const controlKeys = Object.keys(this.fatherForm.controls);
         if (value.toggle) {
           if (value.required) {
+            // console.log(controlKeys[key]);
+            // console.log(key);
             this.fatherForm.get(controlKeys[key]).setValidators(Validators.required);
             this.fatherForm.get(controlKeys[key]).updateValueAndValidity();
           }
         }
       }
+
+      // let howMany = 0;
+      // Object.keys(this.fatherForm.controls).forEach((control) => {
+      //   let abstractControl = this.fatherForm.controls[control];
+      //   const isRequired = abstractControl.hasValidator(Validators.required);
+      //   console.log(control, isRequired);
+      //   howMany++;
+      // });
+      // console.log(howMany);
     }
   }
 
@@ -153,7 +165,7 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
         passport_expiry_date: new FormControl(null),
         education: new FormControl(null),
         phone_number: new FormControl(null, [
-          Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/),
+          // Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/),
         ]),
         province_id: new FormControl(null),
         regency_id: new FormControl(null),
@@ -162,8 +174,10 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
         postal_code: new FormControl(null),
         employment_company: new FormControl(null),
         job_title: new FormControl(null),
-        neighbourhood_number: new FormControl(null),
         salary_range: new FormControl(null),
+        // SAMPAI SINI URUTANNYA HARUS GINI
+
+        neighbourhood_number: new FormControl(null),
         hamlet_number: new FormControl(null),
         urban_village: new FormControl(null),
         sub_district: new FormControl(null),
@@ -190,7 +204,9 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
         kitas_number: new FormControl(null),
         kitas_expiry_date: new FormControl(null),
         education: new FormControl(null),
-        phone_number: new FormControl(null, [Validators.pattern(/^(\+62|62|0)([2-7]|9)\d(\d)?[2-9](\d){6,7}$/)]),
+        phone_number: new FormControl(null, [
+          // Validators.pattern(/^(\+62|62|0)([2-7]|9)\d(\d)?[2-9](\d){6,7}$/),
+        ]),
         neighbourhood_number: new FormControl(null),
         hamlet_number: new FormControl(null),
         province_id: new FormControl(null),

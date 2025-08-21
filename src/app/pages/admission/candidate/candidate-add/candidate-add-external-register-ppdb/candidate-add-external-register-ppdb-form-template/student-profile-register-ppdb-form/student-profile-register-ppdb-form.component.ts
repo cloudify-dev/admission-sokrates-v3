@@ -326,7 +326,7 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
       kip_number: new FormControl(student ? student.kip_number : null),
       kip_holder_name: new FormControl(student ? student.kip_holder_name : null),
       phone_number: new FormControl(student ? student.phone_number : null, [
-        Validators.pattern(/^(\+62|62|0)([2-7]|9)\d(\d)?[2-9](\d){6,7}$/),
+        // Validators.pattern(/^(\+62|62|0)([2-7]|9)\d(\d)?[2-9](\d){6,7}$/),
       ]),
       cellular_number: new FormControl(student ? student.cellular_number : null, [
         Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/),

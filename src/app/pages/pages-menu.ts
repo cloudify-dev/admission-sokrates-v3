@@ -44,13 +44,13 @@ export const MENU_ITEMS: MenuItem[] = [
   //   task: 'ADMISSION_REGISTER_PPDB_VIEW',
   //   icon: 'plus-outline',
   // },
-  {
-    title: 'Register PPDB', // V2
-    link: '/pages/admission/information-v2',
-    key: 'admission.register_ppdb',
-    task: 'ADMISSION_REGISTER_PPDB_VIEW',
-    icon: 'plus-outline',
-  },
+  // {
+  //   title: 'Register PPDB', // V2
+  //   link: '/pages/admission/information-v2',
+  //   key: 'admission.register_ppdb',
+  //   task: 'ADMISSION_REGISTER_PPDB_VIEW',
+  //   icon: 'plus-outline',
+  // },
   {
     title: 'Test Criteria',
     link: '/pages/admission/test-criteria',
