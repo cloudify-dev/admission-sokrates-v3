@@ -1,5 +1,5 @@
-//trigger
-::ng-deep .ng-dropdown-panel.custom-wrap .ng-option {
+// buat ng-select, spesifik ke optionsnya supaya bisa wrap text
+::ng-deep .ng-dropdown-panel .ng-option {
   white-space: normal !important;
   word-wrap: break-word;
   line-height: 1.4;
@@ -8,6 +8,6 @@
   min-height: auto;
 }
 
-::ng-deep .ng-dropdown-panel.custom-wrap .ng-option.ng-option-highlighted {
+::ng-deep .ng-dropdown-panel .ng-option.ng-option-highlighted {
   white-space: normal !important;
 }

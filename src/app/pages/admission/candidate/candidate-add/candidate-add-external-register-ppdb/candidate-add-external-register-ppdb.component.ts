@@ -21,6 +21,11 @@ import { code } from '../../../../../@core/data/code';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CandidateAddExternalRegisterPpdbComponent implements OnInit {
+  /*
+  PERHATIAN!!!
+  candidate-add-external-register-ppdb SUDAH PINDAH KE candidate-v2. FILE INI TIDAK DIGUNAKAN LAGI.
+  */
+
   @ViewChild('stepper') stepper: NbStepperComponent;
 
   localStorageName = 'client.admission_candidate_profile';
@@ -85,7 +90,6 @@ export class CandidateAddExternalRegisterPpdbComponent implements OnInit {
       this.me();
     });
 
-
     this.router.events.subscribe((res) => {
       if (res instanceof NavigationEnd && res.url !== '/pages/admission/candidate/add-external') {
         Swal.close();
@@ -93,14 +97,10 @@ export class CandidateAddExternalRegisterPpdbComponent implements OnInit {
     });
   }
 
-
   getFormData(): void {
     if (this.candidateProfile.candidate.custom_form_id) {
       this.loading.form_detail = true;
-      this.admissionService
-        .customFormDetail(
-          this.candidateProfile.candidate.custom_form_id,
-        ).subscribe(
+      this.admissionService.customFormDetail(this.candidateProfile.candidate.custom_form_id).subscribe(
         (res) => {
           if (res.status) {
             // this.customFormName = res.data.form_name;
@@ -113,19 +113,28 @@ export class CandidateAddExternalRegisterPpdbComponent implements OnInit {
             let customQuestions = this.formSettingParents[0].slice(20, this.formSettingParents[0].length);
             for (const q of customQuestions) {
               const controlName = `question_${q.custom_question_registration_id}`;
-              ((this.registrationForm.get('parent_profile') as FormGroup).get('father') as FormGroup).addControl(controlName, new FormControl(''));
+              ((this.registrationForm.get('parent_profile') as FormGroup).get('father') as FormGroup).addControl(
+                controlName,
+                new FormControl(''),
+              );
             }
 
             customQuestions = this.formSettingParents[1].slice(20, this.formSettingParents[1].length);
             for (const q of customQuestions) {
               const controlName = `question_${q.custom_question_registration_id}`;
-              ((this.registrationForm.get('parent_profile') as FormGroup).get('mother') as FormGroup).addControl(controlName, new FormControl(''));
+              ((this.registrationForm.get('parent_profile') as FormGroup).get('mother') as FormGroup).addControl(
+                controlName,
+                new FormControl(''),
+              );
             }
 
             customQuestions = this.formSettingParents[2].slice(21, this.formSettingParents[2].length);
             for (const q of customQuestions) {
               const controlName = `question_${q.custom_question_registration_id}`;
-              ((this.registrationForm.get('parent_profile') as FormGroup).get('guardian') as FormGroup).addControl(controlName, new FormControl(''));
+              ((this.registrationForm.get('parent_profile') as FormGroup).get('guardian') as FormGroup).addControl(
+                controlName,
+                new FormControl(''),
+              );
             }
           } else {
             this.toastr.danger(res.message, code.error.error);

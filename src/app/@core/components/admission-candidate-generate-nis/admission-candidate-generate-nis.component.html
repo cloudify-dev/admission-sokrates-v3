@@ -88,8 +88,7 @@
                       <input formControlName="position" fullWidth nbInput placeholder="Position" type="number" />
                     </div>
                     <div class="col-md-4 p-md-3">
-                      <ng-select class="custom-wrap" [items]="years" formControlName="year" placeholder="Select Year">
-                      </ng-select>
+                      <ng-select [items]="years" formControlName="year" placeholder="Select Year"> </ng-select>
                       <skr-select-academic-year
                         (academicYearChanged)="onChangeAcademicYear($event)"
                         *ngIf="candidateForm.get('setting_format').get('year').get('year').value === 'Academic Year'"
