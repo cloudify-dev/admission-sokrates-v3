@@ -1,9 +1,12 @@
-<ng-select (change)="onChangeSelected()"
-           (open)="onOpen()"
-           [(ngModel)]="selectedItem"
-           [disabled]="isDisabled"
-           [items]="items"
-           [loading]="loading"
-           [placeholder]="placeholder"
-           bindLabel="category_name">
+<ng-select
+  class="custom-wrap"
+  (change)="onChangeSelected()"
+  (open)="onOpen()"
+  [(ngModel)]="selectedItem"
+  [disabled]="isDisabled"
+  [items]="items"
+  [loading]="loading"
+  [placeholder]="placeholder"
+  bindLabel="category_name"
+>
 </ng-select>

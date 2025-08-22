@@ -1,8 +1,11 @@
-<ng-select (change)="onChangeSelected($event)"
-           [(ngModel)]="item"
-           [items]="items"
-           [loading]="loading"
-           [selectableGroup]="false"
-           [placeholder]="'Select Competency'"
-           bindLabel="competency_name">
+<ng-select
+  class="custom-wrap"
+  (change)="onChangeSelected($event)"
+  [(ngModel)]="item"
+  [items]="items"
+  [loading]="loading"
+  [selectableGroup]="false"
+  [placeholder]="'Select Competency'"
+  bindLabel="competency_name"
+>
 </ng-select>

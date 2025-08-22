@@ -1,8 +1,11 @@
-<ng-select (change)="onChangeCriteria($event)"
-           [(ngModel)]="item"
-           [disabled]="isDisabled"
-           [items]="items"
-           [loading]="loading"
-           [placeholder]="placeholder"
-           bindLabel="criteria_name">
+<ng-select
+  class="custom-wrap"
+  (change)="onChangeCriteria($event)"
+  [(ngModel)]="item"
+  [disabled]="isDisabled"
+  [items]="items"
+  [loading]="loading"
+  [placeholder]="placeholder"
+  bindLabel="criteria_name"
+>
 </ng-select>

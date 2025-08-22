@@ -1,8 +1,11 @@
-<ng-select (change)="onChangeSelected($event)"
-           [(ngModel)]="item"
-           [disabled]="isDisabled"
-           [items]="items"
-           [placeholder]="('Select Gender' | translate)"
-           bindLabel="label"
-           bindValue="value">
+<ng-select
+  class="custom-wrap"
+  (change)="onChangeSelected($event)"
+  [(ngModel)]="item"
+  [disabled]="isDisabled"
+  [items]="items"
+  [placeholder]="'Select Gender' | translate"
+  bindLabel="label"
+  bindValue="value"
+>
 </ng-select>

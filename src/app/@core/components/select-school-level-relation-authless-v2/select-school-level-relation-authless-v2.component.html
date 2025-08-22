@@ -1,14 +1,17 @@
-<ng-select (change)="onChangeSchoolLevelAndLocation($event)"
-           [(ngModel)]="items.school"
-           [items]="items.schools"
-           [loading]="loading.schools"
-           bindLabel="school_short_name"
-           groupBy="school_name"
-           placeholder="Select School Level">
+<ng-select
+  class="custom-wrap"
+  (change)="onChangeSchoolLevelAndLocation($event)"
+  [(ngModel)]="items.school"
+  [items]="items.schools"
+  [loading]="loading.schools"
+  bindLabel="school_short_name"
+  groupBy="school_name"
+  placeholder="Select School Level"
+>
   <ng-template let-item="item" ng-optgroup-tmp>
-    {{item.school_name || 'Unnamed group'}}
+    {{ item.school_name || 'Unnamed group' }}
   </ng-template>
   <ng-template let-item="item" ng-option-tmp>
-    {{item.school_short_name || 'Unnamed value'}}
+    {{ item.school_short_name || 'Unnamed value' }}
   </ng-template>
 </ng-select>
