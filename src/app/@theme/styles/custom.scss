@@ -99,7 +99,6 @@ ngx-datatable {
   }
 }
 
-
 /**
  * BREADCRUMB
  */
@@ -148,9 +147,7 @@ ngb-modal-backdrop {
   background-color: #e4e9f2;
 }
 
-
 .sokrates-buttons {
-
   > button {
     margin-right: 0.5rem;
     margin-bottom: 0.5rem;
@@ -192,8 +189,12 @@ ngb-modal-backdrop {
 }
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 .animated-text {
@@ -207,12 +208,24 @@ ngb-modal-backdrop {
   opacity: 0;
 }
 
-.dot:nth-child(1) { animation-delay: 0s; }
-.dot:nth-child(2) { animation-delay: 0.3s; }
-.dot:nth-child(3) { animation-delay: 0.6s; }
+.dot:nth-child(1) {
+  animation-delay: 0s;
+}
+.dot:nth-child(2) {
+  animation-delay: 0.3s;
+}
+.dot:nth-child(3) {
+  animation-delay: 0.6s;
+}
 
 @keyframes blink {
-  0% { opacity: 0; }
-  20% { opacity: 1; }
-  100% { opacity: 0; }
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }

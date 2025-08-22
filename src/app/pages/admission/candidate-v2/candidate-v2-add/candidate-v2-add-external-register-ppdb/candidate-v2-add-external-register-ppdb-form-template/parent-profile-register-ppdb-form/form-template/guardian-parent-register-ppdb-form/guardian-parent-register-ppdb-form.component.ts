@@ -54,29 +54,28 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit {
     religions: null,
   };
 
-
   formSetting = [
-    {english: 'Guardian Name', indo: 'Nama Wali', toggle: true, required: true, force: true},
-    {english: 'Gender', indo: 'Jenis Kelamin', toggle: true, required: true, force: true},
-    {english: 'Cellular Number', indo: 'Nomor Handphone', toggle: true, required: true, force: true},
-    {english: 'Full Address', indo: 'Alamat Lengkap', toggle: true, required: true, force: true},
-    {english: 'Religion', indo: 'Agama', toggle: true, required: false},
-    {english: 'Place of Birth', indo: 'Tempat Lahir', toggle: true, required: false},
-    {english: 'Date of Birth', indo: 'Tanggal Lahir', toggle: true, required: false},
-    {english: 'Nationality', indo: 'Kebanggasan', toggle: true, required: false},
-    {english: 'Nationality ID', indo: 'Nomor Induk Kependudukan', toggle: true, required: false},
-    {english: 'Passport Number', indo: 'Nomor Passport', toggle: true, required: false},
-    {english: 'Passport Expiry Date', indo: 'Tanggal Kedaluwarsa Passport', toggle: true, required: false},
-    {english: 'Education', indo: 'Pendidikan', toggle: true, required: false},
-    {english: 'Home Phone Number', indo: 'Nomor Telepon Rumah', toggle: true, required: false},
-    {english: 'Province', indo: 'Provinsi', toggle: true, required: false},
-    {english: 'Regency', indo: 'Kabupaten/Kota', toggle: true, required: false},
-    {english: 'Sub District', indo: 'Kecamatan', toggle: true, required: false},
-    {english: 'Village', indo: 'Kelurahan', toggle: true, required: false},
-    {english: 'Postcode', indo: 'Kode Pos', toggle: true, required: false},
-    {english: 'Company', indo: 'Perusahaan', toggle: true, required: false},
-    {english: 'Job Title', indo: 'Pekerjaan', toggle: true, required: false},
-    {english: 'Salary Range', indo: 'Kisaran Upah', toggle: true, required: false},
+    { english: 'Guardian Name', indo: 'Nama Wali', toggle: true, required: true, force: true },
+    { english: 'Gender', indo: 'Jenis Kelamin', toggle: true, required: true, force: true },
+    { english: 'Cellular Number', indo: 'Nomor Handphone', toggle: true, required: true, force: true },
+    { english: 'Full Address', indo: 'Alamat Lengkap', toggle: true, required: true, force: true },
+    { english: 'Religion', indo: 'Agama', toggle: true, required: false },
+    { english: 'Place of Birth', indo: 'Tempat Lahir', toggle: true, required: false },
+    { english: 'Date of Birth', indo: 'Tanggal Lahir', toggle: true, required: false },
+    { english: 'Nationality', indo: 'Kebanggasan', toggle: true, required: false },
+    { english: 'Nationality ID', indo: 'Nomor Induk Kependudukan', toggle: true, required: false },
+    { english: 'Passport Number', indo: 'Nomor Passport', toggle: true, required: false },
+    { english: 'Passport Expiry Date', indo: 'Tanggal Kedaluwarsa Passport', toggle: true, required: false },
+    { english: 'Education', indo: 'Pendidikan', toggle: true, required: false },
+    { english: 'Home Phone Number', indo: 'Nomor Telepon Rumah', toggle: true, required: false },
+    { english: 'Province', indo: 'Provinsi', toggle: true, required: false },
+    { english: 'Regency', indo: 'Kabupaten/Kota', toggle: true, required: false },
+    { english: 'Sub District', indo: 'Kecamatan', toggle: true, required: false },
+    { english: 'Village', indo: 'Kelurahan', toggle: true, required: false },
+    { english: 'Postcode', indo: 'Kode Pos', toggle: true, required: false },
+    { english: 'Company', indo: 'Perusahaan', toggle: true, required: false },
+    { english: 'Job Title', indo: 'Pekerjaan', toggle: true, required: false },
+    { english: 'Salary Range', indo: 'Kisaran Upah', toggle: true, required: false },
   ];
 
   educations = [
@@ -105,8 +104,9 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit {
   guardianForm: FormGroup;
   error = null;
   skipForm = false;
+  customQuestions = [];
 
-  constructor() {}
+  constructor(private ref: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.initForm();
@@ -114,10 +114,17 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit {
     if (this.formSettings) {
       for (const [key, value] of this.formSettings.entries()) {
         // @ts-ignore
-        this.formSetting[key].toggle = value.toggle;
+        if ('toggle' in value) this.formSetting[key].toggle = value.toggle;
         // @ts-ignore
-        this.formSetting[key].required = value.required;
+        if ('required' in value) this.formSetting[key].required = value.required;
       }
+
+      this.customQuestions = this.formSettings.slice(21, this.formSettings.length);
+      for (const q of this.customQuestions) {
+        const controlName = `question_${q.custom_question_registration_id}`;
+        this.guardianForm.addControl(controlName, new FormControl(''));
+      }
+      this.ref.detectChanges();
     }
 
     if (this.candidateProfile.parents.guardian !== null) {
@@ -137,35 +144,37 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit {
       identification_number: new FormControl(null),
       passport_number: new FormControl(null),
       passport_expiry_date: new FormControl(null),
-      kitas_number: new FormControl(null),
-      kitas_expiry_date: new FormControl(null),
       education: new FormControl(null),
       phone_number: new FormControl(null, [
-        Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/),
+        // Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/),
       ]),
-      neighbourhood_number: new FormControl(null),
-      hamlet_number: new FormControl(null),
       province_id: new FormControl(null),
       regency_id: new FormControl(null),
       subdistrict_id: new FormControl(null),
       village_id: new FormControl(null),
-      urban_village: new FormControl(null),
-      sub_district: new FormControl(null),
       postal_code: new FormControl(null),
       employment_company: new FormControl(null),
       job_title: new FormControl(null),
       salary_range: new FormControl(null),
+      // SAMPAI SINI URUTANNYA HARUS GINI
+
+      neighbourhood_number: new FormControl(null),
+      hamlet_number: new FormControl(null),
+      urban_village: new FormControl(null),
+      sub_district: new FormControl(null),
       date_of_birth_label: new FormControl(null),
       gender: new FormControl(null),
       passport_expiry_date_label: new FormControl(null),
       nationality_name: new FormControl(null),
       village_name: new FormControl(null),
       subdistrict_name: new FormControl(null),
+      kitas_number: new FormControl(null),
+      kitas_expiry_date: new FormControl(null),
     });
   }
 
   patchGuardianDataValue() {
-    this.guardianForm.patchValue({
+    const patchData: any = {
       parent_name: this.candidateProfile.parents.guardian.parent_name,
       cellular_number: this.candidateProfile.parents.guardian.cellular_number,
       address: this.candidateProfile.parents.guardian.address,
@@ -197,7 +206,19 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit {
       nationality_name: this.candidateProfile.parents.guardian.nationality_name,
       village_name: this.candidateProfile.parents.guardian.village_name,
       subdistrict_name: this.candidateProfile.parents.guardian.subdistrict_name,
-    });
+    };
+
+    // Add custom questions data if they exist
+    if (this.customQuestions.length > 0) {
+      for (const q of this.customQuestions) {
+        const controlName = `question_${q.custom_question_registration_id}`;
+        if (this.candidateProfile.parents.guardian[controlName]) {
+          patchData[controlName] = this.candidateProfile.parents.guardian[controlName];
+        }
+      }
+    }
+
+    this.guardianForm.patchValue(patchData);
   }
 
   onChangeProvince(item: any): void {

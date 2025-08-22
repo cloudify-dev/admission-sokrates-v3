@@ -85,17 +85,22 @@ export class CandidateV2AddExternalRegisterPpdbComponent implements OnInit {
       this.me();
     });
 
+
     this.router.events.subscribe((res) => {
-      if (res instanceof NavigationEnd && res.url !== '/pages/admission/candidate-v2/add-external') {
+      if (res instanceof NavigationEnd && res.url !== '/pages/admission/candidate/add-external') {
         Swal.close();
       }
     });
   }
 
+
   getFormData(): void {
     if (this.candidateProfile.candidate.custom_form_id) {
       this.loading.form_detail = true;
-      this.admissionService.customFormDetail(this.candidateProfile.candidate.custom_form_id).subscribe(
+      this.admissionService
+        .customFormDetail(
+          this.candidateProfile.candidate.custom_form_id,
+        ).subscribe(
         (res) => {
           if (res.status) {
             // this.customFormName = res.data.form_name;
@@ -104,6 +109,23 @@ export class CandidateV2AddExternalRegisterPpdbComponent implements OnInit {
             this.formSettingSibling = res.data.form_setting[4];
             if (this.openModal) {
               this.initModal();
+            }
+            let customQuestions = this.formSettingParents[0].slice(20, this.formSettingParents[0].length);
+            for (const q of customQuestions) {
+              const controlName = `question_${q.custom_question_registration_id}`;
+              ((this.registrationForm.get('parent_profile') as FormGroup).get('father') as FormGroup).addControl(controlName, new FormControl(''));
+            }
+
+            customQuestions = this.formSettingParents[1].slice(20, this.formSettingParents[1].length);
+            for (const q of customQuestions) {
+              const controlName = `question_${q.custom_question_registration_id}`;
+              ((this.registrationForm.get('parent_profile') as FormGroup).get('mother') as FormGroup).addControl(controlName, new FormControl(''));
+            }
+
+            customQuestions = this.formSettingParents[2].slice(21, this.formSettingParents[2].length);
+            for (const q of customQuestions) {
+              const controlName = `question_${q.custom_question_registration_id}`;
+              ((this.registrationForm.get('parent_profile') as FormGroup).get('guardian') as FormGroup).addControl(controlName, new FormControl(''));
             }
           } else {
             this.toastr.danger(res.message, code.error.error);
@@ -476,4 +498,76 @@ export class CandidateV2AddExternalRegisterPpdbComponent implements OnInit {
     this.scrollToTop();
     this.stepper.previous();
   }
+
+  // private addCustomQuestionsToForm(): void {
+  //   // console.log('addCustomQuestionsToForm called');
+  //   // console.log('formSetting:', this.formSetting);
+  //   // console.log('parentProfileForm:', this.parentProfileForm);
+
+  //   if (this.formSetting && this.formSetting.length > 20 && this.parentProfileForm) {
+  //     const customQuestions = this.formSetting.slice(20, this.formSetting.length);
+  //     console.log('customQuestions:', customQuestions);
+
+  //     // Add custom questions to father form
+  //     for (const q of customQuestions) {
+  //       const controlName = `question_${q.custom_question_registration_id}`;
+  //       if (!this.parentProfileForm.get('father').get(controlName)) {
+  //         (this.parentProfileForm.get('father') as FormGroup).addControl(controlName, new FormControl(''));
+  //         console.log('Added custom question to father form:', controlName);
+  //       }
+  //     }
+
+  //     // Add custom questions to mother form
+  //     for (const q of customQuestions) {
+  //       const controlName = `question_${q.custom_question_registration_id}`;
+  //       if (!this.parentProfileForm.get('mother').get(controlName)) {
+  //         (this.parentProfileForm.get('mother') as FormGroup).addControl(controlName, new FormControl(''));
+  //         console.log('Added custom question to mother form:', controlName);
+  //       }
+  //     }
+
+  //     // Add custom questions to guardian form
+  //     for (const q of customQuestions) {
+  //       const controlName = `question_${q.custom_question_registration_id}`;
+  //       if (!this.parentProfileForm.get('guardian').get(controlName)) {
+  //         (this.parentProfileForm.get('guardian') as FormGroup).addControl(controlName, new FormControl(''));
+  //         console.log('Added custom question to guardian form:', controlName);
+  //       }
+  //     }
+
+  //     // Log the final form structure
+  //     console.log('Father form controls:', Object.keys(this.parentProfileForm.get('father').value));
+  //     console.log('Mother form controls:', Object.keys(this.parentProfileForm.get('mother').value));
+  //     console.log('Guardian form controls:', Object.keys(this.parentProfileForm.get('guardian').value));
+
+  //     // Force change detection
+  //     this.ref.detectChanges();
+
+  //     // Verify that custom questions were added
+  //     const fatherControls = Object.keys(this.parentProfileForm.get('father').value);
+  //     const motherControls = Object.keys(this.parentProfileForm.get('mother').value);
+  //     const guardianControls = Object.keys(this.parentProfileForm.get('guardian').value);
+
+  //     const customQuestionsInFather = fatherControls.filter(control => control.startsWith('question_'));
+  //     const customQuestionsInMother = motherControls.filter(control => control.startsWith('question_'));
+  //     const customQuestionsInGuardian = guardianControls.filter(control => control.startsWith('question_'));
+
+  //     console.log('Custom questions in father after adding:', customQuestionsInFather);
+  //     console.log('Custom questions in mother after adding:', customQuestionsInMother);
+  //     console.log('Custom questions in guardian after adding:', customQuestionsInGuardian);
+  //   } else {
+  //     // console.log('Conditions not met:');
+  //     // console.log('- formSetting exists:', !!this.formSetting);
+  //     // console.log('- formSetting length > 20:', this.formSetting ? this.formSetting.length > 20 : false);
+  //     // console.log('- parentProfileForm exists:', !!this.parentProfileForm);
+
+  //     // Try again after a delay if conditions are not met
+  //     // if (!this.formSetting || this.formSetting.length <= 20) {
+  //     //   console.log('Retrying addCustomQuestionsToForm in 500ms...');
+  //     //   setTimeout(() => {
+  //     //     this.addCustomQuestionsToForm();
+  //     //   }, 500);
+  //     // }
+  //   }
+  // }
 }

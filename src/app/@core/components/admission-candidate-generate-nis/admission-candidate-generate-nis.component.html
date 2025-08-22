@@ -1,7 +1,7 @@
 <ng-template #modalGenerateNis let-c="close" let-d="dismiss">
   <div [formGroup]="candidateForm" class="modal-content">
     <div class="modal-header">
-      <h5  class="modal-title">Generate Student ID (NIS)</h5>
+      <h5 class="modal-title">Generate Student ID (NIS)</h5>
       <button (click)="d('dismiss')" aria-label="Close" class="close" type="button">
         <span aria-hidden="true">&times;</span>
       </button>
@@ -14,40 +14,35 @@
             <div class="table-responsive mt-3 table-wrapper-scroll-y">
               <table class="table table-bordered">
                 <thead class="thead-dark text-center">
-                <tr>
-                  <th>
-                    <nb-checkbox
-                      (checkedChange)="onCheckAllCandidate($event)"
-                      [checked]="allCandidateChecked">
-
-                    </nb-checkbox>
-                  </th>
-                  <th>Form Number</th>
-                  <th>Candidate Name</th>
-                  <th>Gender</th>
-                  <th>Date Of Birth</th>
-                </tr>
+                  <tr>
+                    <th>
+                      <nb-checkbox (checkedChange)="onCheckAllCandidate($event)" [checked]="allCandidateChecked">
+                      </nb-checkbox>
+                    </th>
+                    <th>Form Number</th>
+                    <th>Candidate Name</th>
+                    <th>Gender</th>
+                    <th>Date Of Birth</th>
+                  </tr>
                 </thead>
                 <tbody class="text-center">
-                <tr *ngIf="loading.list">
-                  <td colspan="5">
-                    <skr-status-loading [show]="loading.list" class="mt-3"></skr-status-loading>
-                  </td>
-                </tr>
-                <ng-container *ngIf="!loading.list">
-                  <tr *ngFor="let candidate of candidates; let index = index">
-                    <td>
-                      <nb-checkbox
-                        (checkedChange)="onCheckCandidate($event, index)"
-                        [checked]="candidate.checked">
-                      </nb-checkbox>
+                  <tr *ngIf="loading.list">
+                    <td colspan="5">
+                      <skr-status-loading [show]="loading.list" class="mt-3"></skr-status-loading>
                     </td>
-                    <td>{{ candidate.form_number }}</td>
-                    <td>{{ candidate.candidate_name }}</td>
-                    <td>{{ candidate.gender }}</td>
-                    <td>{{ candidate.date_of_birth | date:'dd LLLL yyyy'  }}</td>
                   </tr>
-                </ng-container>
+                  <ng-container *ngIf="!loading.list">
+                    <tr *ngFor="let candidate of candidates; let index = index">
+                      <td>
+                        <nb-checkbox (checkedChange)="onCheckCandidate($event, index)" [checked]="candidate.checked">
+                        </nb-checkbox>
+                      </td>
+                      <td>{{ candidate.form_number }}</td>
+                      <td>{{ candidate.candidate_name }}</td>
+                      <td>{{ candidate.gender }}</td>
+                      <td>{{ candidate.date_of_birth | date : 'dd LLLL yyyy' }}</td>
+                    </tr>
+                  </ng-container>
                 </tbody>
               </table>
             </div>
@@ -69,7 +64,9 @@
           <div class="form-group">
             <div class="border">
               <div class="bg-secondary p-md-3">
-                <span class="font-weight-bold">{{ candidateForm.controls['generate_format'].value === true ?  'Setting Format' : 'Custom Format' }}</span>
+                <span class="font-weight-bold">{{
+                  candidateForm.controls['generate_format'].value === true ? 'Setting Format' : 'Custom Format'
+                }}</span>
               </div>
               <div *ngIf="candidateForm.controls['generate_format'].value === false">
                 <div class="form-row p-md-3" formGroupName="custom_format">
@@ -77,7 +74,7 @@
                     <label class="label font-weight-bold">Format</label>
                   </div>
                   <div class="col-md-8">
-                    <input formControlName="format" fullWidth nbInput placeholder="Format" type="text">
+                    <input formControlName="format" fullWidth nbInput placeholder="Format" type="text" />
                   </div>
                 </div>
               </div>
@@ -88,18 +85,15 @@
                       <label class="label font-weight-bold">Year</label>
                     </div>
                     <div class="col-md-4 p-md-3">
-                      <input formControlName="position" fullWidth nbInput placeholder="Position" type="number">
+                      <input formControlName="position" fullWidth nbInput placeholder="Position" type="number" />
                     </div>
                     <div class="col-md-4 p-md-3">
-                      <ng-select [items]="years"
-                                 formControlName="year"
-                                 placeholder="Select Year">
-
-                      </ng-select>
+                      <ng-select [items]="years" formControlName="year" placeholder="Select Year"> </ng-select>
                       <skr-select-academic-year
                         (academicYearChanged)="onChangeAcademicYear($event)"
                         *ngIf="candidateForm.get('setting_format').get('year').get('year').value === 'Academic Year'"
-                        academicYearOnly="true">
+                        academicYearOnly="true"
+                      >
                       </skr-select-academic-year>
                     </div>
                   </div>
@@ -108,20 +102,19 @@
                       <label class="label font-weight-bold">Join Date</label>
                     </div>
                     <div class="col-md-4 p-md-3">
-                      <input formControlName="position" fullWidth nbInput placeholder="Position" type="number">
+                      <input formControlName="position" fullWidth nbInput placeholder="Position" type="number" />
                     </div>
                     <div class="col-md-4 p-md-3">
-                      <input (keydown)="false"
-                             [nbDatepicker]="settingJoinDatePicker"
-                             formControlName="join_date"
-                             fullWidth
-                             nbInput
-                             placeholder="Input Join Date"
-                             type="text">
-                      <nb-datepicker
-                        #settingJoinDatePicker
-                        format="yyyy-MM-dd">
-                      </nb-datepicker>
+                      <input
+                        (keydown)="(false)"
+                        [nbDatepicker]="settingJoinDatePicker"
+                        formControlName="join_date"
+                        fullWidth
+                        nbInput
+                        placeholder="Input Join Date"
+                        type="text"
+                      />
+                      <nb-datepicker #settingJoinDatePicker format="yyyy-MM-dd"> </nb-datepicker>
                     </div>
                   </div>
                   <div class="form-row" formGroupName="serial_number">
@@ -129,21 +122,35 @@
                       <label class="label font-weight-bold">Serial Number</label>
                     </div>
                     <div class="col-md-4 p-md-3">
-                      <input formControlName="position" fullWidth nbInput placeholder="Position" type="number">
+                      <input formControlName="position" fullWidth nbInput placeholder="Position" type="number" />
                     </div>
                     <div class="col-md-4 p-md-3">
-                      <input formControlName="serial_number" fullWidth nbInput placeholder="Input Serial Number" type="text">
+                      <input
+                        formControlName="serial_number"
+                        fullWidth
+                        nbInput
+                        placeholder="Input Serial Number"
+                        type="text"
+                      />
                     </div>
                   </div>
                   <div class="form-row" formGroupName="start_number">
                     <div class="col-md-4 p-md-3">
-                      <label class="label font-weight-bold">Start Number (Increment) <span class="text-danger">*</span></label>
+                      <label class="label font-weight-bold"
+                        >Start Number (Increment) <span class="text-danger">*</span></label
+                      >
                     </div>
                     <div class="col-md-4 p-md-3">
-                      <input formControlName="position" fullWidth nbInput placeholder="Position" type="number">
+                      <input formControlName="position" fullWidth nbInput placeholder="Position" type="number" />
                     </div>
                     <div class="col-md-4 p-md-3">
-                      <input formControlName="start_number" fullWidth nbInput placeholder="Input Start Number" type="text">
+                      <input
+                        formControlName="start_number"
+                        fullWidth
+                        nbInput
+                        placeholder="Input Start Number"
+                        type="text"
+                      />
                     </div>
                   </div>
                 </div>
@@ -153,16 +160,22 @@
           <div [nbSpinner]="loading.username" class="form-group border p-md-3" formGroupName="generate_username">
             <label class="label">Generate Username</label>
             <div class="form-check">
-              <nb-checkbox
-                (checkedChange)="getMaximumUsername()"
-                formControlName="by_school">Generate By School</nb-checkbox>
+              <nb-checkbox (checkedChange)="getMaximumUsername()" formControlName="by_school"
+                >Generate By School</nb-checkbox
+              >
             </div>
             <div class="form-row">
               <div class="col-md-4">
                 <label class="label font-weight-bold">Username</label>
               </div>
               <div class="col-md-8">
-                <input [placeholder]="placeholder.username" formControlName="username_label" fullWidth nbInput type="number">
+                <input
+                  [placeholder]="placeholder.username"
+                  formControlName="username_label"
+                  fullWidth
+                  nbInput
+                  type="number"
+                />
               </div>
             </div>
           </div>
@@ -173,7 +186,13 @@
                 <label class="label font-weight-bold">Password Format</label>
               </div>
               <div class="col-md-8">
-                <input [placeholder]="placeholder.password" formControlName="generate_password_label" fullWidth nbInput type="text">
+                <input
+                  [placeholder]="placeholder.password"
+                  formControlName="generate_password_label"
+                  fullWidth
+                  nbInput
+                  type="text"
+                />
               </div>
             </div>
           </div>
@@ -181,10 +200,15 @@
       </div>
       <div class="row mt-3">
         <div class="col-md-12">
-          <button (click)="onClickGenerateData()"
-                  class="float-right"
-                  [disabled]="candidateForm.invalid || selectedCandidates.length === 0"
-                  nbButton status="success">{{ 'Generate Data' | translate }}</button>
+          <button
+            (click)="onClickGenerateData()"
+            class="float-right"
+            [disabled]="candidateForm.invalid || selectedCandidates.length === 0"
+            nbButton
+            status="success"
+          >
+            {{ 'Generate Data' | translate }}
+          </button>
         </div>
       </div>
       <div *ngIf="candidateForm.controls['generate_data'].value" class="row mt-3">
@@ -194,17 +218,16 @@
               <label class="label font-weight-bold">Please Select Join Date</label>
             </div>
             <div class="col-md-6">
-              <input (keydown)="false"
-                     [nbDatepicker]="joinDatePicker"
-                     formControlName="join_date"
-                     fullWidth
-                     nbInput
-                     placeholder="Input Join Date Here"
-                     type="text">
-              <nb-datepicker
-                #joinDatePicker
-                format="yyyy-MM-dd">
-              </nb-datepicker>
+              <input
+                (keydown)="(false)"
+                [nbDatepicker]="joinDatePicker"
+                formControlName="join_date"
+                fullWidth
+                nbInput
+                placeholder="Input Join Date Here"
+                type="text"
+              />
+              <nb-datepicker #joinDatePicker format="yyyy-MM-dd"> </nb-datepicker>
             </div>
           </div>
         </div>
@@ -212,7 +235,7 @@
       <div *ngIf="candidateForm.controls['join_date'].value" class="row mt-3">
         <div class="col-md-12">
           <div class="form-group">
-            <span class="font-weight-bold">{{'Generated Student ID (NIS)' | translate }}</span>
+            <span class="font-weight-bold">{{ 'Generated Student ID (NIS)' | translate }}</span>
           </div>
         </div>
         <div class="col-md-12">
@@ -220,24 +243,24 @@
             <div class="table-responsive table-wrapper-scroll-y">
               <table class="table table-bordered">
                 <thead class="thead-dark text-center">
-                <tr>
-                  <th>Generated NIS</th>
-                  <th>Generated Username</th>
-                  <th>Form Number</th>
-                  <th>Candidate Name</th>
-                  <th>Gender</th>
-                  <th>Date Of Birth</th>
-                </tr>
+                  <tr>
+                    <th>Generated NIS</th>
+                    <th>Generated Username</th>
+                    <th>Form Number</th>
+                    <th>Candidate Name</th>
+                    <th>Gender</th>
+                    <th>Date Of Birth</th>
+                  </tr>
                 </thead>
                 <tbody class="text-center">
-                <tr *ngFor="let candidate of selectedCandidates; let index = index">
-                  <td>{{ candidate.generated_nis }}</td>
-                  <td>{{ candidate.generated_username }}</td>
-                  <td>{{ candidate.form_number }}</td>
-                  <td>{{ candidate.candidate_name  }}</td>
-                  <td>{{ candidate.gender }}</td>
-                  <td>{{ candidate.date_of_birth | date:'dd LLLL yyyy' }}</td>
-                </tr>
+                  <tr *ngFor="let candidate of selectedCandidates; let index = index">
+                    <td>{{ candidate.generated_nis }}</td>
+                    <td>{{ candidate.generated_username }}</td>
+                    <td>{{ candidate.form_number }}</td>
+                    <td>{{ candidate.candidate_name }}</td>
+                    <td>{{ candidate.gender }}</td>
+                    <td>{{ candidate.date_of_birth | date : 'dd LLLL yyyy' }}</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
@@ -248,11 +271,16 @@
     <div class="modal-footer">
       <div class="row float-right">
         <div class="col-md-12">
-          <button (click)="onGenerateNis()"
-                  [nbSpinner]="this.loading.submit"
-                  [disabled]="candidateForm.invalid || !candidateForm.controls['join_date'].value || selectedCandidates.length === 0"
-                  nbButton
-                  status="success">{{ 'main.save' | translate }}
+          <button
+            (click)="onGenerateNis()"
+            [nbSpinner]="this.loading.submit"
+            [disabled]="
+              candidateForm.invalid || !candidateForm.controls['join_date'].value || selectedCandidates.length === 0
+            "
+            nbButton
+            status="success"
+          >
+            {{ 'main.save' | translate }}
           </button>
         </div>
       </div>
