@@ -185,6 +185,7 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
   delayTime = 0;
 
   batches = [];
+  customQuestions = [];
 
   constructor(
     private academicService: AcademicService,
@@ -210,11 +211,21 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
     if (this.formSettings) {
       for (const [key, value] of this.formSettings.entries()) {
         // @ts-ignore
-        this.formSetting[key].toggle = value.toggle;
+        if ('toggle' in value) this.formSetting[key].toggle = value.toggle;
         // @ts-ignore
-        this.formSetting[key].required = value.required;
+        if ('required' in value) this.formSetting[key].required = value.required;
       }
       this.addValidators();
+      this.customQuestions = this.formSettings.slice(37, this.formSettings.length);
+      for (const q of this.customQuestions) {
+        const controlName = `question_${q.custom_question_registration_id}`;
+        const studentsArray = this.studentForm.get('students') as FormArray;
+        for (let t = 0; t < this.totalChildren; t++) {
+          const studentGroup = studentsArray.at(t) as FormGroup;
+          studentGroup.addControl(controlName, new FormControl(''));
+        }
+      }
+      this.ref.detectChanges();
     }
   }
 
@@ -315,7 +326,7 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
       kip_number: new FormControl(student ? student.kip_number : null),
       kip_holder_name: new FormControl(student ? student.kip_holder_name : null),
       phone_number: new FormControl(student ? student.phone_number : null, [
-        Validators.pattern(/^(\+62|62|0)([2-7]|9)\d(\d)?[2-9](\d){6,7}$/),
+        // Validators.pattern(/^(\+62|62|0)([2-7]|9)\d(\d)?[2-9](\d){6,7}$/),
       ]),
       cellular_number: new FormControl(student ? student.cellular_number : null, [
         Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/),
@@ -511,9 +522,9 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
           this.toastr.success('Success Add New External Candidate', 'Success');
           let path = '';
           if (this.profile.roles.includes('SUPERADMIN')) {
-            path = `/pages/admission/candidate-v2/information-v2/${res.data.candidates[0].candidate_id}/profile`;
+            path = `/pages/admission/candidate/information/${res.data.candidates[0].candidate_id}/profile`;
           } else {
-            path = '/pages/admission/information-v2/profile';
+            path = '/pages/admission/information/profile';
           }
           this.router.navigate([path], { relativeTo: this.route });
         } else {

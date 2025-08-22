@@ -1,4 +1,12 @@
-import { Component, OnInit, ChangeDetectionStrategy, Output, EventEmitter, Input, ChangeDetectorRef } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ChangeDetectionStrategy,
+  Output,
+  EventEmitter,
+  Input,
+  ChangeDetectorRef,
+} from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import * as moment from 'moment';
 
@@ -25,26 +33,26 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit {
   onPrev = new EventEmitter();
 
   formSetting = [
-    {english: 'Mother Name', indo: 'Nama Ibu', toggle: true, required: true, force: true},
-    {english: 'Cellular Number', indo: 'Nomor Handphone', toggle: true, required: true, force: true},
-    {english: 'Full Address', indo: 'Alamat Lengkap', toggle: true, required: true, force: true},
-    {english: 'Religion', indo: 'Agama', toggle: true, required: false},
-    {english: 'Place of Birth', indo: 'Tempat Lahir', toggle: true, required: false},
-    {english: 'Date of Birth', indo: 'Tanggal Lahir', toggle: true, required: false},
-    {english: 'Nationality', indo: 'Kebanggasan', toggle: true, required: false},
-    {english: 'Nationality ID', indo: 'Nomor Induk Kependudukan', toggle: true, required: false},
-    {english: 'Passport Number', indo: 'Nomor Passport', toggle: true, required: false},
-    {english: 'Passport Expiry Date', indo: 'Tanggal Kedaluwarsa Passport', toggle: true, required: false},
-    {english: 'Education', indo: 'Pendidikan', toggle: true, required: false},
-    {english: 'Home Phone Number', indo: 'Nomor Telepon Rumah', toggle: true, required: false},
-    {english: 'Province', indo: 'Provinsi', toggle: true, required: false},
-    {english: 'Regency', indo: 'Kabupaten/Kota', toggle: true, required: false},
-    {english: 'Sub District', indo: 'Kecamatan', toggle: true, required: false},
-    {english: 'Village', indo: 'Kelurahan', toggle: true, required: false},
-    {english: 'Postcode', indo: 'Kode Pos', toggle: true, required: false},
-    {english: 'Company', indo: 'Perusahaan', toggle: true, required: false},
-    {english: 'Job Title', indo: 'Pekerjaan', toggle: true, required: false},
-    {english: 'Salary Range', indo: 'Kisaran Upah', toggle: true, required: false},
+    { english: 'Mother Name', indo: 'Nama Ibu', toggle: true, required: true, force: true },
+    { english: 'Cellular Number', indo: 'Nomor Handphone', toggle: true, required: true, force: true },
+    { english: 'Full Address', indo: 'Alamat Lengkap', toggle: true, required: true, force: true },
+    { english: 'Religion', indo: 'Agama', toggle: true, required: false },
+    { english: 'Place of Birth', indo: 'Tempat Lahir', toggle: true, required: false },
+    { english: 'Date of Birth', indo: 'Tanggal Lahir', toggle: true, required: false },
+    { english: 'Nationality', indo: 'Kebanggasan', toggle: true, required: false },
+    { english: 'Nationality ID', indo: 'Nomor Induk Kependudukan', toggle: true, required: false },
+    { english: 'Passport Number', indo: 'Nomor Passport', toggle: true, required: false },
+    { english: 'Passport Expiry Date', indo: 'Tanggal Kedaluwarsa Passport', toggle: true, required: false },
+    { english: 'Education', indo: 'Pendidikan', toggle: true, required: false },
+    { english: 'Home Phone Number', indo: 'Nomor Telepon Rumah', toggle: true, required: false },
+    { english: 'Province', indo: 'Provinsi', toggle: true, required: false },
+    { english: 'Regency', indo: 'Kabupaten/Kota', toggle: true, required: false },
+    { english: 'Sub District', indo: 'Kecamatan', toggle: true, required: false },
+    { english: 'Village', indo: 'Kelurahan', toggle: true, required: false },
+    { english: 'Postcode', indo: 'Kode Pos', toggle: true, required: false },
+    { english: 'Company', indo: 'Perusahaan', toggle: true, required: false },
+    { english: 'Job Title', indo: 'Pekerjaan', toggle: true, required: false },
+    { english: 'Salary Range', indo: 'Kisaran Upah', toggle: true, required: false },
   ];
 
   salaryRanges = [
@@ -78,10 +86,9 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit {
   skipForm = false;
   clientUuid: string | null = null;
   clientName: string | null = null;
+  customQuestions = [];
 
-  constructor(
-    private ref: ChangeDetectorRef,
-  ) {}
+  constructor(private ref: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.initForm(this.primaryContact);
@@ -90,11 +97,17 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit {
     if (this.formSettings) {
       for (const [key, value] of this.formSettings.entries()) {
         // @ts-ignore
-        this.formSetting[key].toggle = value.toggle;
+        if ('toggle' in value) this.formSetting[key].toggle = value.toggle;
         // @ts-ignore
-        this.formSetting[key].required = value.required;
+        if ('required' in value) this.formSetting[key].required = value.required;
       }
       this.addValidators(this.primaryContact);
+      this.customQuestions = this.formSettings.slice(20, this.formSettings.length);
+      for (const q of this.customQuestions) {
+        const controlName = `question_${q.custom_question_registration_id}`;
+        this.motherForm.addControl(controlName, new FormControl(''));
+      }
+      this.ref.detectChanges();
     }
 
     if (this.candidateProfile.parents.mother !== null) {
@@ -116,7 +129,6 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit {
       }
     }
   }
-
 
   loadClientData(): void {
     this.clientUuid = localStorage.getItem('client.uuid');
@@ -142,7 +154,7 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit {
         passport_expiry_date: new FormControl(null),
         education: new FormControl(null),
         phone_number: new FormControl(null, [
-          Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/),
+          // Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/),
         ]),
         province_id: new FormControl(null),
         regency_id: new FormControl(null),
@@ -152,6 +164,8 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit {
         employment_company: new FormControl(null),
         job_title: new FormControl(null),
         salary_range: new FormControl(null),
+        // SAMPAI SINI URUTANNYA HARUS GINI
+
         neighbourhood_number: new FormControl(null),
         hamlet_number: new FormControl(null),
         urban_village: new FormControl(null),
@@ -180,7 +194,7 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit {
         kitas_expiry_date: new FormControl(null),
         education: new FormControl(null),
         phone_number: new FormControl(null, [
-          Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/),
+          // Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/),
         ]),
         neighbourhood_number: new FormControl(null),
         hamlet_number: new FormControl(null),
@@ -204,7 +218,7 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit {
   }
 
   patchMotherDataValue() {
-    this.motherForm.patchValue({
+    const patchData: any = {
       parent_name: this.candidateProfile.parents.mother.parent_name,
       cellular_number: this.candidateProfile.parents.mother.cellular_number,
       address: this.candidateProfile.parents.mother.address,
@@ -236,7 +250,19 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit {
       nationality_name: this.candidateProfile.parents.mother.nationality_name,
       village_name: this.candidateProfile.parents.mother.village_name,
       subdistrict_name: this.candidateProfile.parents.mother.subdistrict_name,
-    });
+    };
+
+    // Add custom questions data if they exist
+    if (this.customQuestions.length > 0) {
+      for (const q of this.customQuestions) {
+        const controlName = `question_${q.custom_question_registration_id}`;
+        if (this.candidateProfile.parents.mother[controlName]) {
+          patchData[controlName] = this.candidateProfile.parents.mother[controlName];
+        }
+      }
+    }
+
+    this.motherForm.patchValue(patchData);
   }
 
   onChangeProvince(item: any): void {
