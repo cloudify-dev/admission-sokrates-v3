@@ -101,7 +101,7 @@ export class CandidateV2AddInternalComponent implements OnInit {
     this.item = null;
     this.internalForm.controls['destination_school_level_id'].setValue(null);
     this.internalForm.controls['destination_school_location_id'].setValue(null);
-    this.getStudentInternal();
+    // this.getStudentInternal();
   }
 
   onChangeDestinationSchool(item): void {
@@ -113,12 +113,15 @@ export class CandidateV2AddInternalComponent implements OnInit {
 
     this.internalForm.controls['batch_id'].markAsTouched();
     this.internalForm.controls['batch_id'].setValue(item ? +item.batch_id : null);
+
+    this.getStudentInternal();
   }
 
   getStudentInternal(): void {
     if (
       !this.internalForm.controls['school_location_id'].value ||
-      !this.internalForm.controls['school_level_id'].value
+      !this.internalForm.controls['school_level_id'].value ||
+      !this.internalForm.controls['destination_school_location_id'].value
     ) {
       return;
     }
@@ -133,6 +136,7 @@ export class CandidateV2AddInternalComponent implements OnInit {
         academic_year: this.internalForm.value.academic_year,
         school_level_id: this.internalForm.value.school_level_id,
         school_location_id: this.internalForm.value.school_location_id,
+        destination_school_location_id: this.internalForm.value.destination_school_location_id,
         candidates: this.selected,
       })
       .subscribe(
