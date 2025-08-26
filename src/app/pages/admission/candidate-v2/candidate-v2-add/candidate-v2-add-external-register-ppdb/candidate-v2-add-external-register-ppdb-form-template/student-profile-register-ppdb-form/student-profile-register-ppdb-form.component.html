@@ -54,10 +54,10 @@
                   [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
                   [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
                   [status]="'External'"
-                  [quotaReached]="true"
                   [tenantUuid]="profile.tenant_uuid"
                   [isReadOnly]="true"
-                  [filterStartEndDatetime]="true"
+                  [filterStartEndDatetime]="false"
+                  [menu]="'register_ppdb_parent'"
                 >
                 </skr-select-batch-authless>
 

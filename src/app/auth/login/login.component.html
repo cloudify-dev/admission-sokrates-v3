@@ -722,7 +722,6 @@
                   [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
                   [status]="'External'"
                   [isDisabled]="!onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
-                  [quotaReached]="true"
                   [tenantUuid]="this.hostname.tenant_uuid"
                   [filterStartEndDatetime]="true"
                 >

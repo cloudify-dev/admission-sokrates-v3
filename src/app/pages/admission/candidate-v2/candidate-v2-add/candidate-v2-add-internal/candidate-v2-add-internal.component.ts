@@ -54,7 +54,7 @@ export class CandidateV2AddInternalComponent implements OnInit {
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
     public authService: AuthService,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.initInternalForm();
@@ -101,7 +101,8 @@ export class CandidateV2AddInternalComponent implements OnInit {
     this.item = null;
     this.internalForm.controls['destination_school_level_id'].setValue(null);
     this.internalForm.controls['destination_school_location_id'].setValue(null);
-    this.getStudentInternal();
+    // this.getStudentInternal();
+    this.getBatchInternal();
   }
 
   onChangeDestinationSchool(item): void {
@@ -113,12 +114,53 @@ export class CandidateV2AddInternalComponent implements OnInit {
 
     this.internalForm.controls['batch_id'].markAsTouched();
     this.internalForm.controls['batch_id'].setValue(item ? +item.batch_id : null);
+
+    this.getStudentInternal();
+  }
+
+  getBatchInternal(): void {
+    if (
+      !this.internalForm.controls['school_location_id'].value ||
+      !this.internalForm.controls['school_level_id'].value
+    ) {
+      return;
+    }
+
+    if (this.subscriber.internal) {
+      this.subscriber.internal.unsubscribe();
+    }
+
+    this.loading.internal = true;
+    this.subscriber.internal = this.admissionService
+      .batchInternal({
+        academic_year: this.internalForm.value.academic_year,
+        school_level_id: this.internalForm.value.school_level_id,
+        school_location_id: this.internalForm.value.school_location_id,
+        candidates: this.selected,
+      })
+      .subscribe(
+        (res) => {
+          if (res.status) {
+            this.destinations = res.data;
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.internal = false;
+          this.ref.detectChanges();
+        },
+        (err) => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.internal = false;
+          this.ref.detectChanges();
+        },
+      );
   }
 
   getStudentInternal(): void {
     if (
       !this.internalForm.controls['school_location_id'].value ||
-      !this.internalForm.controls['school_level_id'].value
+      !this.internalForm.controls['school_level_id'].value ||
+      !this.internalForm.controls['destination_school_location_id'].value
     ) {
       return;
     }
@@ -133,12 +175,13 @@ export class CandidateV2AddInternalComponent implements OnInit {
         academic_year: this.internalForm.value.academic_year,
         school_level_id: this.internalForm.value.school_level_id,
         school_location_id: this.internalForm.value.school_location_id,
+        destination_school_location_id: this.internalForm.value.destination_school_location_id,
         candidates: this.selected,
       })
       .subscribe(
         (res) => {
           if (res.status) {
-            this.destinations = res.data.destinations;
+            // this.destinations = res.data.destinations;
             this.students = res.data.students;
           } else {
             this.toastr.danger(res.message, code.error.error);
@@ -169,55 +212,54 @@ export class CandidateV2AddInternalComponent implements OnInit {
 
     this.loading.save = true;
 
-    this.subscriber.save = (await this.admissionService
-      .candidateInternalCreateMonolith({
+    this.subscriber.save = (
+      await this.admissionService.candidateInternalCreateMonolith({
         ...this.internalForm.value,
         candidates: this.selected,
-      }))
-      .subscribe(
-        (response) => {
-          if (response.error === 0) {
-            const result = response.result;
+      })
+    ).subscribe(
+      (response) => {
+        if (response.error === 0) {
+          const result = response.result;
 
-            if (result.status) {
-              this.toastr.success(code.success.data_saved, code.success.success);
-              this.router.navigate(['../'], { relativeTo: this.route });
-            } else {
-              this.error = result.message;
+          if (result.status) {
+            this.toastr.success(code.success.data_saved, code.success.success);
+            this.router.navigate(['../'], { relativeTo: this.route });
+          } else {
+            this.error = result.message;
 
-              swal.fire({
-                title: 'Error',
-                html: `<div>${result.message}</div>`,
-                icon: 'error',
-                confirmButtonColor: '#3085d6',
-                allowOutsideClick: false,
-                allowEscapeKey: false,
-              });
+            swal.fire({
+              title: 'Error',
+              html: `<div>${result.message}</div>`,
+              icon: 'error',
+              confirmButtonColor: '#3085d6',
+              allowOutsideClick: false,
+              allowEscapeKey: false,
+            });
 
-              // this.toastr.danger(result.message);
-            }
+            // this.toastr.danger(result.message);
           }
+        }
 
+        this.loading.save = false;
+        this.ref.detectChanges();
+      },
+      (error) => {
+        this.loading.save = false;
+        this.error = code.error.internal_server_error;
 
-          this.loading.save = false;
-          this.ref.detectChanges();
-        },
-        (error) => {
-          this.loading.save = false;
-          this.error = code.error.internal_server_error;
+        swal.fire({
+          title: code.error.error,
+          html: `<div>${code.error.internal_server_error}</div>`,
+          icon: 'error',
+          confirmButtonColor: '#3085d6',
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+        });
 
-          swal.fire({
-            title: code.error.error,
-            html: `<div>${code.error.internal_server_error}</div>`,
-            icon: 'error',
-            confirmButtonColor: '#3085d6',
-            allowOutsideClick: false,
-            allowEscapeKey: false,
-          });
-
-          // this.toastr.danger(code.error.internal_server_error, code.error.error);;
-          this.ref.detectChanges();
-        },
-      );
+        // this.toastr.danger(code.error.internal_server_error, code.error.error);;
+        this.ref.detectChanges();
+      },
+    );
   }
 }

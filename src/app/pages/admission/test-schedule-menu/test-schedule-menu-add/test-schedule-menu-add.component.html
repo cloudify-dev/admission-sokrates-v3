@@ -430,7 +430,11 @@
           </div>
         </div>
 
-        <div class="col-md-12">
+        <div class="mt-3">
+          <skr-status-loading [show]="datatableHide && loading.candidate > 0" class=""></skr-status-loading>
+        </div>
+
+        <div class="col-md-12" *ngIf="!datatableHide">
           <ngx-datatable
             #tableCandidateList
             class="material expandable"
@@ -438,9 +442,9 @@
             (sort)="setPageSort($event)"
             [count]="pageParam.total_elements"
             [displayCheck]="null"
-            [columnMode]="'force'"
+            columnMode="force"
             [scrollbarH]="true"
-            [loadingIndicator]="loading.candidate"
+            [loadingIndicator]="loading.candidate > 0"
             [headerHeight]="40"
             [scrollbarV]="true"
             [selected]="selectedCandidates"
@@ -459,8 +463,8 @@
               name=""
               prop="candidate_id"
               [flexGrow]="0.5"
-              canAutoResize="false"
-              sortable="false"
+              [canAutoResize]="false"
+              [sortable]="false"
               [headerCheckboxable]="true"
               [checkboxable]="true"
               class="align-middle"
@@ -472,8 +476,8 @@
               name="{{ 'other.menu_admission.test_schedule.add.form_number' | translate }}"
               prop="form_number"
               [flexGrow]="1"
-              sortable="false"
-              canAutoResize="true"
+              [sortable]="false"
+              [canAutoResize]="true"
             >
               <ng-template let-value="value" ngx-datatable-cell-template>
                 {{ value }}
@@ -483,8 +487,8 @@
               name="{{ 'other.menu_admission.test_schedule.add.student_name' | translate }}"
               prop="candidate_name"
               [flexGrow]="1"
-              sortable="false"
-              canAutoResize="true"
+              [sortable]="false"
+              [canAutoResize]="true"
             >
               <ng-template let-value="value" ngx-datatable-cell-template>
                 {{ value }}
@@ -494,8 +498,8 @@
               name="{{ 'other.menu_admission.test_schedule.add.gender' | translate }}"
               prop="gender"
               [flexGrow]="1"
-              sortable="true"
-              canAutoResize="true"
+              [sortable]="true"
+              [canAutoResize]="true"
             >
               <ng-template let-value="value" ngx-datatable-cell-template>
                 {{ value }}
@@ -505,8 +509,8 @@
               name="{{ 'other.menu_admission.test_schedule.add.date_of_birth' | translate }}"
               prop="date_of_birth"
               [flexGrow]="1"
-              sortable="true"
-              canAutoResize="true"
+              [sortable]="true"
+              [canAutoResize]="true"
             >
               <ng-template let-value="value" ngx-datatable-cell-template>
                 {{ value | date : 'dd LLLL YYYY' }}
