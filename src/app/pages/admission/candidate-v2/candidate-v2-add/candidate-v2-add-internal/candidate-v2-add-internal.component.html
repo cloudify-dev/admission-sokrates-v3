@@ -68,13 +68,18 @@
             <span class="text-danger">*</span>
           </label>
           <ng-select
+            #selectSchoolDestination
+            [disabled]="destinations.length === 0"
             (change)="onChangeDestinationSchool($event)"
-            [(ngModel)]="item"
+            formControlName="destination_school_label"
             [items]="destinations"
-            [loading]="loading.internal"
+            [loading]="loading.batch_internal"
             bindLabel="label"
             placeholder="{{ 'other.menu_admission.candidate.add.internal.select_destination_school' | translate }}"
           >
+            <ng-template let-item="item" ng-option-tmp>
+              {{ item.label || 'Unnamed value' }}
+            </ng-template>
           </ng-select>
 
           <ng-container
@@ -102,7 +107,7 @@
                 [footerHeight]="40"
                 [headerHeight]="40"
                 [limit]="5"
-                [loadingIndicator]="loading.internal"
+                [loadingIndicator]="loading.student_internal"
                 [rowHeight]="40"
                 [rows]="students"
                 [scrollbarH]="true"

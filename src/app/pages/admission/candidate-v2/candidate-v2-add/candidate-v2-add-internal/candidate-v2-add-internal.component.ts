@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { NbToastrService } from '@nebular/theme';
+import { NbSelectComponent, NbToastrService } from '@nebular/theme';
 import { SortType } from '@swimlane/ngx-datatable';
 import { code } from '../../../../../@core/data/code';
 import { AdmissionService } from '../../../../../@core/api/admission.service';
@@ -17,6 +17,7 @@ import swal from 'sweetalert2';
 })
 export class CandidateV2AddInternalComponent implements OnInit {
   @ViewChild('tableCandidateList') table: any;
+  @ViewChild('selectSchoolDestination') selectSchoolDestination: NbSelectComponent;
 
   permissions = {
     internal: PERMISSION_ADMISSION_INTERNAL,
@@ -25,13 +26,15 @@ export class CandidateV2AddInternalComponent implements OnInit {
   loading = {
     save: false,
     page: false,
-    internal: false,
+    batch_internal: false,
+    student_internal: false,
   };
 
   subscriber = {
     students: null,
     save: null,
-    internal: null,
+    batch_internal: null,
+    student_internal: null,
   };
 
   internalForm: FormGroup;
@@ -67,6 +70,7 @@ export class CandidateV2AddInternalComponent implements OnInit {
       school_location_id: new FormControl(null, Validators.required),
       destination_school_level_id: new FormControl(null, Validators.required),
       destination_school_location_id: new FormControl(null, Validators.required),
+      destination_school_label: new FormControl(null),
       batch_id: new FormControl(null, Validators.required),
     });
   }
@@ -85,6 +89,7 @@ export class CandidateV2AddInternalComponent implements OnInit {
     this.internalForm.controls['batch_id'].setValue(null);
     this.internalForm.controls['destination_school_level_id'].setValue(null);
     this.internalForm.controls['destination_school_location_id'].setValue(null);
+    this.internalForm.controls['destination_school_label'].setValue(null);
     this.item = null;
   }
 
@@ -101,16 +106,20 @@ export class CandidateV2AddInternalComponent implements OnInit {
     this.item = null;
     this.internalForm.controls['destination_school_level_id'].setValue(null);
     this.internalForm.controls['destination_school_location_id'].setValue(null);
+    this.internalForm.controls['destination_school_label'].setValue(null);
     // this.getStudentInternal();
     this.getBatchInternal();
   }
 
-  onChangeDestinationSchool(item): void {
+  onChangeDestinationSchool(item: any): void {
     this.internalForm.controls['destination_school_level_id'].markAsTouched();
     this.internalForm.controls['destination_school_level_id'].setValue(item ? +item.school_level_id : null);
 
     this.internalForm.controls['destination_school_location_id'].markAsTouched();
     this.internalForm.controls['destination_school_location_id'].setValue(item ? +item.school_location_id : null);
+
+    this.internalForm.controls['destination_school_label'].markAsTouched();
+    this.internalForm.controls['destination_school_label'].setValue(item ? item.label : null);
 
     this.internalForm.controls['batch_id'].markAsTouched();
     this.internalForm.controls['batch_id'].setValue(item ? +item.batch_id : null);
@@ -126,12 +135,12 @@ export class CandidateV2AddInternalComponent implements OnInit {
       return;
     }
 
-    if (this.subscriber.internal) {
-      this.subscriber.internal.unsubscribe();
+    if (this.subscriber.batch_internal) {
+      this.subscriber.batch_internal.unsubscribe();
     }
 
-    this.loading.internal = true;
-    this.subscriber.internal = this.admissionService
+    this.loading.batch_internal = true;
+    this.subscriber.batch_internal = this.admissionService
       .batchInternal({
         academic_year: this.internalForm.value.academic_year,
         school_level_id: this.internalForm.value.school_level_id,
@@ -145,12 +154,12 @@ export class CandidateV2AddInternalComponent implements OnInit {
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
-          this.loading.internal = false;
+          this.loading.batch_internal = false;
           this.ref.detectChanges();
         },
         (err) => {
           this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.internal = false;
+          this.loading.batch_internal = false;
           this.ref.detectChanges();
         },
       );
@@ -165,12 +174,12 @@ export class CandidateV2AddInternalComponent implements OnInit {
       return;
     }
 
-    if (this.subscriber.internal) {
-      this.subscriber.internal.unsubscribe();
+    if (this.subscriber.student_internal) {
+      this.subscriber.student_internal.unsubscribe();
     }
 
-    this.loading.internal = true;
-    this.subscriber.internal = this.admissionService
+    this.loading.student_internal = true;
+    this.subscriber.student_internal = this.admissionService
       .studentInternal({
         academic_year: this.internalForm.value.academic_year,
         school_level_id: this.internalForm.value.school_level_id,
@@ -186,12 +195,12 @@ export class CandidateV2AddInternalComponent implements OnInit {
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
-          this.loading.internal = false;
+          this.loading.student_internal = false;
           this.ref.detectChanges();
         },
         (err) => {
           this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.internal = false;
+          this.loading.student_internal = false;
           this.ref.detectChanges();
         },
       );
