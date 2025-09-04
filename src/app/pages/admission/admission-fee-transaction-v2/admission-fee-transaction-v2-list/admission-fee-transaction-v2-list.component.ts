@@ -153,6 +153,7 @@ export class AdmissionFeeTransactionV2ListComponent implements OnInit {
       candidate_id: new FormControl({ value: null }, Validators.required),
       va_number: new FormControl({ value: null }),
       bank_code: new FormControl({ value: null }),
+      type_va: new FormControl({ value: null }),
     });
   }
 
@@ -233,6 +234,7 @@ export class AdmissionFeeTransactionV2ListComponent implements OnInit {
       candidate_id: this.row.candidate_id,
       va_number: this.row.va_number,
       bank_code: this.row.bank_code,
+      type_va: this.row.type_va,
     });
   }
 
@@ -353,7 +355,10 @@ export class AdmissionFeeTransactionV2ListComponent implements OnInit {
       this.subscription.save =
         this
           .admissionService
-          .updateFeeRelationV2(formEditValue)
+          .updateFeeRelationV2({
+            ...this.row,
+            ...formEditValue,
+          })
           .subscribe(res => {
             if (res.status) {
               this.toastr.success(code.success.data_updated, code.success.success);
