@@ -278,7 +278,8 @@
           "toggle_fp_year_levels": "Set Final Payment per Year Levels",
           "year_level_not_open": "Not Open",
           "input_step_order_test_schedule_warning": "Step Order for Test Schedule cannot be greater than Test Result",
-          "registration_form": "Registration Form"
+          "registration_form": "Registration Form",
+          "select_category": "Select Category"
         },
         "edit": {
           "edit_data": "Edit Data",
