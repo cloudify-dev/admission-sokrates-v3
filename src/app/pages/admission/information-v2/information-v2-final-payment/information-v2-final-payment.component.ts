@@ -654,6 +654,7 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
         } else {
           // ini kalau tipe VA selain no bill dan total yg harus dibayar itu 0, maka dianggap sudah lunas
           feeRelation.is_paid = true;
+          countPaidPayments++;
         }
       } else {
         feeRelation.is_paid = false;
