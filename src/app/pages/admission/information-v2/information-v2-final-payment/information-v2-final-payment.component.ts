@@ -627,32 +627,38 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
         countPaidPayments++;
         countCheckedPayments++;
       } else if (+feeRelation.total_amount === 0) {
-        // kalau donasi, cek dulu apakah sudah ada payment slipnya ATAU sudah ada nominal pembayaran dan statusnya sudah confirmed
-        // yang donasi sekarang dimasukkin paid aja dulu (countPaidPayments++) meskipun blm dibayar
-        // biar validasi status utamanya itu ngga haven't submitted final payment kalau misalkan tagihan selain yang donasi itu sudah lunas semua.
-        // tapi feeRelation.is_paid tetap harus divalidasi untuk donasi
-        countPaidPayments++;
+        if (feeRelation.type_va === 'O' || feeRelation.type_va === '-' || !feeRelation.type_va) {
+          // kalau donasi (tipe VA = 'O'), cek dulu apakah sudah ada payment slipnya ATAU sudah ada nominal pembayaran dan statusnya sudah confirmed
+          // yang donasi sekarang dimasukkin paid aja dulu (countPaidPayments++) meskipun blm dibayar
+          // biar validasi status utamanya itu ngga haven't submitted final payment kalau misalkan tagihan selain yang donasi itu sudah lunas semua.
+          // tapi feeRelation.is_paid tetap harus divalidasi untuk donasi
+          countPaidPayments++;
 
-        // set feeRelation.is_paid = false;
-        feeRelation.is_paid = false;
+          // set feeRelation.is_paid = false;
+          feeRelation.is_paid = false;
 
-        for (const confirmedFinalPayment of this.confirmedFinalPayments) {
-          if (confirmedFinalPayment.final_payment_items && confirmedFinalPayment.final_payment_items.length === 1) {
-            // panjang final_payment_items untuk donasi sudah pasti 1
-            if (
-              +confirmedFinalPayment.final_payment_items[0].admission_fee_transaction_id ===
-              +feeRelation.admission_fee_transaction_id
-            ) {
-              if (confirmedFinalPayment.final_payment_slip || +confirmedFinalPayment.final_payment_amount > 0) {
-                feeRelation.is_checked = true;
-                feeRelation.is_disabled = true;
-                feeRelation.is_paid = true;
-                countCheckedPayments++;
-                // countPaidPayments++;
-                break;
+          for (const confirmedFinalPayment of this.confirmedFinalPayments) {
+            if (confirmedFinalPayment.final_payment_items && confirmedFinalPayment.final_payment_items.length === 1) {
+              // panjang final_payment_items untuk donasi sudah pasti 1
+              if (
+                +confirmedFinalPayment.final_payment_items[0].admission_fee_transaction_id ===
+                +feeRelation.admission_fee_transaction_id
+              ) {
+                if (confirmedFinalPayment.final_payment_slip || +confirmedFinalPayment.final_payment_amount > 0) {
+                  feeRelation.is_checked = true;
+                  feeRelation.is_disabled = true;
+                  feeRelation.is_paid = true;
+                  countCheckedPayments++;
+                  // countPaidPayments++;
+                  break;
+                }
               }
             }
           }
+        } else {
+          // ini kalau tipe VA selain no bill dan total yg harus dibayar itu 0, maka dianggap sudah lunas
+          feeRelation.is_paid = true;
+          countPaidPayments++;
         }
       } else {
         feeRelation.is_paid = false;

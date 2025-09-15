@@ -122,7 +122,9 @@
                           +feeRelation.remaining === +feeRelation.fee_amount &&
                           +feeRelation.fee_amount > 0 &&
                           !feeRelation.is_paid) ||
-                        (+feeRelation.total_amount === 0 && !feeRelation.is_paid)
+                        (+feeRelation.total_amount === 0 &&
+                          !feeRelation.is_paid &&
+                          (feeRelation.type_va === 'O' || feeRelation.type_va === '-' || !feeRelation.type_va))
                       "
                       class="text-danger"
                       >{{ 'Unpaid' }}</span
@@ -312,7 +314,7 @@
       </div>
 
       <div
-        *ngIf="isPaymentGatewayLoaded && !isCompleted && !allChecked && !nullFinalPaymentItemsWaitingVerif"
+        *ngIf="isPaymentGatewayLoaded && anyPaymentsToBePaid && !allChecked && !nullFinalPaymentItemsWaitingVerif"
         class="row"
       >
         <div class="col-md-12">
