@@ -4,7 +4,11 @@ import { NbMenuService, NbTabsetComponent, NbToastrService } from '@nebular/them
 import { AdmissionService } from '../../../@core/api/admission.service';
 import { AuthService } from '../../../@core/api/auth.service';
 import { code } from '../../../@core/data/code';
-import { PERMISSION_ADMISSION_INFORMATION, PERMISSION_ADMISSION_PARENT_REGISTRATION, PERMISSION_ADMISSION_PROFILE_VIEW } from '../../../@core/data/permissions';
+import {
+  PERMISSION_ADMISSION_INFORMATION,
+  PERMISSION_ADMISSION_PARENT_REGISTRATION,
+  PERMISSION_ADMISSION_PROFILE_VIEW,
+} from '../../../@core/data/permissions';
 import { filter, map } from 'rxjs/operators';
 import Swal from 'sweetalert2';
 import { LocalStorageService } from '../../../@core/utils/local-storage.service';
@@ -21,10 +25,7 @@ export class RegisterPpdbParentV2Component implements OnInit {
 
   localStorageName = 'client.admission_register_ppdb_parent';
 
-  dropdownAddCandidate = [
-    { title: 'Internal' },
-    { title: 'External' },
-  ];
+  dropdownAddCandidate = [{ title: 'Internal' }, { title: 'External' }];
 
   permissions = {
     information: PERMISSION_ADMISSION_INFORMATION,
@@ -147,6 +148,7 @@ export class RegisterPpdbParentV2Component implements OnInit {
   isTestResultAvailable = false;
   announcementDate = null;
   isFinalPaymentAvailable = true;
+  currentAcademicYear = null;
 
   constructor(
     private router: Router,
@@ -157,7 +159,7 @@ export class RegisterPpdbParentV2Component implements OnInit {
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
     private localStorageService: LocalStorageService,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.check();
@@ -179,7 +181,7 @@ export class RegisterPpdbParentV2Component implements OnInit {
           this.isParent = !res.data.roles || res.data.roles.includes('ORANGTUA');
           this.isSuperadmin = res.data.roles.includes('SUPERADMIN');
 
-          this.getCandidateChildren();
+          // this.getCandidateChildren();
         } else {
           this.toastr.danger(res.message, code.error.error);
         }
@@ -204,11 +206,24 @@ export class RegisterPpdbParentV2Component implements OnInit {
       )
       .subscribe((res) => {
         if (res === 'Internal') {
-          this.router.navigate(['/pages/admission/registration/ppdb/parent-v2/add/internal'], { relativeTo: this.route });
+          this.router.navigate(['/pages/admission/registration/ppdb/parent-v2/add/internal'], {
+            relativeTo: this.route,
+          });
         } else {
-          this.router.navigate(['/pages/admission/registration/ppdb/parent-v2/add/external'], { relativeTo: this.route });
+          this.router.navigate(['/pages/admission/registration/ppdb/parent-v2/add/external'], {
+            relativeTo: this.route,
+          });
         }
       });
+  }
+
+  onChangeAcademicYear(item: any): void {
+    this.siblings = [];
+    this.currentAcademicYear = item ? item.academic_year_val : null;
+
+    if (this.currentAcademicYear) {
+      this.getCandidateChildren();
+    }
   }
 
   // ini bakal selalu jadi data candidate pertama yang diload kalau dilihat berdasarkan ngOnInit
@@ -219,6 +234,7 @@ export class RegisterPpdbParentV2Component implements OnInit {
 
     const data = {
       profile: this.profile,
+      academic_year: this.currentAcademicYear,
     };
 
     this.loading.candidate_children = true;
@@ -248,26 +264,34 @@ export class RegisterPpdbParentV2Component implements OnInit {
       case 'Registration':
         return this.candidate.status.current_status === 'registration_unfilled';
       case 'Registration Payment':
-        return this.candidate.status.current_status === 'payment_registration_waiting' ||
-          this.candidate.status.current_status === 'payment_registration_confirmation_waiting';
+        return (
+          this.candidate.status.current_status === 'payment_registration_waiting' ||
+          this.candidate.status.current_status === 'payment_registration_confirmation_waiting'
+        );
       case 'Test Schedule':
-        return this.candidate.status.current_status === 'test_schedule_none' ||
-          this.candidate.status.current_status === 'test_schedule_waiting';
+        return (
+          this.candidate.status.current_status === 'test_schedule_none' ||
+          this.candidate.status.current_status === 'test_schedule_waiting'
+        );
       case 'Test Result':
-        return this.candidate.status.current_status === 'test_result_failed' ||
+        return (
+          this.candidate.status.current_status === 'test_result_failed' ||
           this.candidate.status.current_status === 'test_result_waiting' ||
-          (this.isTestResultAvailable && !this.isFinalPaymentAvailable);
+          (this.isTestResultAvailable && !this.isFinalPaymentAvailable)
+        );
       case 'Final Payment':
-        return (this.candidate.status.current_status === 'payment_final_waiting' ||
-          this.candidate.status.current_status === 'payment_final_confirmation_waiting') &&
-          this.isFinalPaymentAvailable;
+        return (
+          (this.candidate.status.current_status === 'payment_final_waiting' ||
+            this.candidate.status.current_status === 'payment_final_confirmation_waiting') &&
+          this.isFinalPaymentAvailable
+        );
       default:
         return false;
     }
   }
 
   getTabByTitle(title: string): any {
-    return this.tabs.find(tab => tab.title === title);
+    return this.tabs.find((tab) => tab.title === title);
   }
 
   getCandidateProfileByUserUuid(): void {
@@ -284,8 +308,11 @@ export class RegisterPpdbParentV2Component implements OnInit {
           this.candidate = res.data;
 
           // dikasih validasi ini karena ada checkTestResult
-          if (this.candidate.steps.find((step: any) => step.step_name === 'Test Result') && (this.candidate.status.current_status === 'test_result_failed' ||
-            this.candidate.status.current_status === 'test_result_waiting')) {
+          if (
+            this.candidate.steps.find((step: any) => step.step_name === 'Test Result') &&
+            (this.candidate.status.current_status === 'test_result_failed' ||
+              this.candidate.status.current_status === 'test_result_waiting')
+          ) {
             this.isFinalPaymentAvailable = false;
           }
 
@@ -361,9 +388,12 @@ export class RegisterPpdbParentV2Component implements OnInit {
             // kalau punya dan statusnya ternyata masih waiting for payment registration, berarti usernya belum bayar.
             // karena step registration payment itu nomor 1, maka harus tunggu bayarnya lunas dulu, yang dimana
             // tab profile dan registration harus didisable karena di tab profile blm ada data + blm bisa ke tab registration
-            if (this.candidate.status.current_status === 'payment_registration_waiting' || this.candidate.status.current_status === 'payment_registration_confirmation_waiting') {
+            if (
+              this.candidate.status.current_status === 'payment_registration_waiting' ||
+              this.candidate.status.current_status === 'payment_registration_confirmation_waiting'
+            ) {
               // search tab profile berdasarkan title Profile
-              this.tabs.forEach(tab => {
+              this.tabs.forEach((tab) => {
                 if (tab.title === 'Profile' || tab.title === 'Registration') {
                   tab.disabled = true;
                 }
@@ -374,7 +404,7 @@ export class RegisterPpdbParentV2Component implements OnInit {
               // this.tabs[0].disabled = true;
               // this.tabs[1].disabled = false;
               // search tab profile berdasarkan title Profile
-              this.tabs.forEach(tab => {
+              this.tabs.forEach((tab) => {
                 if (tab.title === 'Profile') {
                   tab.disabled = true;
                 } else if (tab.title === 'Registration') {
@@ -389,7 +419,7 @@ export class RegisterPpdbParentV2Component implements OnInit {
               // this.tabs[0].disabled = false;
               // this.tabs[1].disabled = false;
               // search tab profile berdasarkan title Profile
-              this.tabs.forEach(tab => {
+              this.tabs.forEach((tab) => {
                 if (tab.title === 'Profile' || tab.title === 'Registration') {
                   tab.disabled = false;
                 }
@@ -400,7 +430,7 @@ export class RegisterPpdbParentV2Component implements OnInit {
               // this.tabs[0].disabled = false;
               // this.tabs[1].disabled = false;
               // search tab profile berdasarkan title Profile
-              this.tabs.forEach(tab => {
+              this.tabs.forEach((tab) => {
                 if (tab.title === 'Profile' || tab.title === 'Registration') {
                   tab.disabled = false;
                 }
@@ -415,7 +445,7 @@ export class RegisterPpdbParentV2Component implements OnInit {
             if (this.candidate.status.current_status === 'registration_unfilled') {
               // this.tabs[0].disabled = true;
               // search tab profile berdasarkan title Profile
-              this.tabs.forEach(tab => {
+              this.tabs.forEach((tab) => {
                 if (tab.title === 'Profile') {
                   tab.disabled = true;
                 }
@@ -427,7 +457,7 @@ export class RegisterPpdbParentV2Component implements OnInit {
               // kalau statusnya nis_waiting, enable semua tab yang ada tapi disable edit button di profile
               // this.tabs[0].disabled = false;
               // search tab profile berdasarkan title Profile
-              this.tabs.forEach(tab => {
+              this.tabs.forEach((tab) => {
                 if (tab.title === 'Profile') {
                   tab.disabled = false;
                 }
@@ -437,7 +467,7 @@ export class RegisterPpdbParentV2Component implements OnInit {
               // selain syarat di atas, berarti user dianggap sudah mengisi form registrasi
               // this.tabs[0].disabled = false;
               // search tab profile berdasarkan title Profile
-              this.tabs.forEach(tab => {
+              this.tabs.forEach((tab) => {
                 if (tab.title === 'Profile') {
                   tab.disabled = false;
                 }
@@ -571,9 +601,12 @@ export class RegisterPpdbParentV2Component implements OnInit {
             // kalau punya dan statusnya ternyata masih waiting for payment registration, berarti usernya belum bayar.
             // karena step registration payment itu nomor 1, maka harus tunggu bayarnya lunas dulu, yang dimana
             // tab profile dan registration harus didisable karena di tab profile blm ada data + blm bisa ke tab registration
-            if (this.candidate.status.current_status === 'payment_registration_waiting' || this.candidate.status.current_status === 'payment_registration_confirmation_waiting') {
+            if (
+              this.candidate.status.current_status === 'payment_registration_waiting' ||
+              this.candidate.status.current_status === 'payment_registration_confirmation_waiting'
+            ) {
               // search tab profile berdasarkan title Profile
-              this.tabs.forEach(tab => {
+              this.tabs.forEach((tab) => {
                 if (tab.title === 'Profile' || tab.title === 'Registration') {
                   tab.disabled = true;
                 }
@@ -584,7 +617,7 @@ export class RegisterPpdbParentV2Component implements OnInit {
               // this.tabs[0].disabled = true;
               // this.tabs[1].disabled = false;
               // search tab profile berdasarkan title Profile
-              this.tabs.forEach(tab => {
+              this.tabs.forEach((tab) => {
                 if (tab.title === 'Profile') {
                   tab.disabled = true;
                 } else if (tab.title === 'Registration') {
@@ -599,7 +632,7 @@ export class RegisterPpdbParentV2Component implements OnInit {
               // this.tabs[0].disabled = false;
               // this.tabs[1].disabled = false;
               // search tab profile berdasarkan title Profile
-              this.tabs.forEach(tab => {
+              this.tabs.forEach((tab) => {
                 if (tab.title === 'Profile' || tab.title === 'Registration') {
                   tab.disabled = false;
                 }
@@ -610,7 +643,7 @@ export class RegisterPpdbParentV2Component implements OnInit {
               // this.tabs[0].disabled = false;
               // this.tabs[1].disabled = false;
               // search tab profile berdasarkan title Profile
-              this.tabs.forEach(tab => {
+              this.tabs.forEach((tab) => {
                 if (tab.title === 'Profile' || tab.title === 'Registration') {
                   tab.disabled = false;
                 }
@@ -625,7 +658,7 @@ export class RegisterPpdbParentV2Component implements OnInit {
             if (this.candidate.status.current_status === 'registration_unfilled') {
               // this.tabs[0].disabled = true;
               // search tab profile berdasarkan title Profile
-              this.tabs.forEach(tab => {
+              this.tabs.forEach((tab) => {
                 if (tab.title === 'Profile') {
                   tab.disabled = true;
                 }
@@ -637,7 +670,7 @@ export class RegisterPpdbParentV2Component implements OnInit {
               // kalau statusnya nis_waiting, enable semua tab yang ada tapi disable edit button di profile
               // this.tabs[0].disabled = false;
               // search tab profile berdasarkan title Profile
-              this.tabs.forEach(tab => {
+              this.tabs.forEach((tab) => {
                 if (tab.title === 'Profile') {
                   tab.disabled = false;
                 }
@@ -647,7 +680,7 @@ export class RegisterPpdbParentV2Component implements OnInit {
               // selain syarat di atas, berarti user dianggap sudah mengisi form registrasi
               // this.tabs[0].disabled = false;
               // search tab profile berdasarkan title Profile
-              this.tabs.forEach(tab => {
+              this.tabs.forEach((tab) => {
                 if (tab.title === 'Profile') {
                   tab.disabled = false;
                 }
@@ -710,14 +743,14 @@ export class RegisterPpdbParentV2Component implements OnInit {
 
   sortTabsByRegistrationSteps(): void {
     const orderedTabs = [this.tabs[0]]; // Pertahankan tab pada indeks 0
-    this.batchDetail.registration_steps.forEach(step => {
-      const tab = this.tabs.find(t => t.title === step.step_name);
+    this.batchDetail.registration_steps.forEach((step) => {
+      const tab = this.tabs.find((t) => t.title === step.step_name);
       if (tab) {
         orderedTabs.push(tab);
       }
     });
     // Tambahkan tab yang tidak ada di registration_steps di akhir, kecuali indeks 0 dan 7
-    this.tabs.slice(1, -1).forEach(tab => {
+    this.tabs.slice(1, -1).forEach((tab) => {
       if (!orderedTabs.includes(tab)) {
         orderedTabs.push(tab);
       }
@@ -776,7 +809,9 @@ export class RegisterPpdbParentV2Component implements OnInit {
         // Check if current time is less than the announcement time
         if (this.schedules && this.schedules.length > 0 && this.schedules[0] !== null) {
           const announcementTime = new Date(this.schedules[0].announcement);
-          const localAnnouncementTime = new Date(announcementTime.toLocaleString('en-US', { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }));
+          const localAnnouncementTime = new Date(
+            announcementTime.toLocaleString('en-US', { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+          );
 
           if (currentTime < localAnnouncementTime) {
             const finalPaymentIndex = steps.findIndex((step: any) => step.step_name === 'Final Payment');
@@ -818,13 +853,21 @@ export class RegisterPpdbParentV2Component implements OnInit {
   onChangeParentTab(tab: any): void {
     // tambahin counter untuk lihat berapa kali tabnya diganti
     // ini buat validasi biar gk loading 2 kali pas pertama kali load
-    this.tabChangedCounter++;
+    // pertama kali load, tabChangedCounter = 0
+    if (this.candidateId !== +tab.tabId) {
+      this.tabChangedCounter = 0;
+    }
+
+    if (this.tabChangedCounter > 0) {
+      return;
+    }
 
     // tabId -> candidate_id
     const index = this.siblings.findIndex((i) => +i.candidate_id === +tab.tabId);
     this.candidateId = +tab.tabId;
 
     this.getCandidateProfileByCandidateId();
+    this.tabChangedCounter++;
   }
 
   onChangeChildrenTab(tab: any): void {
@@ -856,14 +899,17 @@ export class RegisterPpdbParentV2Component implements OnInit {
               allowEnterKey: false,
             }).then((result) => {
               if (result.isConfirmed) {
-                this.admissionService.continueWaitingList(this.candidateId).subscribe((res2) => {
-                  if (res2.status) {
-                    window.location.reload();
-                  }
-                }, (err2) => {
-                  this.toastr.danger(code.error.internal_server_error, code.error.error);
-                  this.ref.detectChanges();
-                });
+                this.admissionService.continueWaitingList(this.candidateId).subscribe(
+                  (res2) => {
+                    if (res2.status) {
+                      window.location.reload();
+                    }
+                  },
+                  (err2) => {
+                    this.toastr.danger(code.error.internal_server_error, code.error.error);
+                    this.ref.detectChanges();
+                  },
+                );
               }
             });
           }
