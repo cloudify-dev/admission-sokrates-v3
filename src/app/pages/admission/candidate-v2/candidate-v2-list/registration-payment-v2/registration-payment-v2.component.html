@@ -55,7 +55,7 @@
         [scrollbarV]="true"
         [scrollbarH]="true"
         [footerHeight]="30"
-        [rowHeight]="40"
+        [rowHeight]="100"
         [externalPaging]="true"
         [externalSorting]="true"
         [sortType]="sortType.multi"
@@ -86,21 +86,27 @@
         </ngx-datatable-column>
 
         <ngx-datatable-column
-          name="{{ 'other.menu_admission.test_score.school_level' | translate }}"
-          prop="school_location_name"
+          name="{{ 'other.menu_admission.test_attendance.candidate_name' | translate }}"
+          prop="candidate_id"
           [flexGrow]="1"
           width="200"
           sortable="true"
           canAutoResize="true"
         >
-          <ng-template let-value="value" ngx-datatable-cell-template>
-            {{ value }}
+          <ng-template let-index="rowIndex" let-row="row" ngx-datatable-cell-template>
+            <span
+              (click)="onDetailCandidate(row)"
+              class="font-weight-bold cursor-pointer text-wrap"
+              style="white-space: normal; word-wrap: break-word"
+            >
+              {{ rows[index].candidate_name }}
+            </span>
           </ng-template>
         </ngx-datatable-column>
 
         <ngx-datatable-column
-          name="Username"
-          prop="username"
+          name="{{ 'other.menu_admission.test_score.school_level' | translate }}"
+          prop="school_location_name"
           [flexGrow]="1"
           width="150"
           sortable="true"
@@ -112,17 +118,30 @@
         </ngx-datatable-column>
 
         <ngx-datatable-column
-          name="{{ 'other.menu_admission.candidate.list.registration.candidate_name' | translate }}"
-          prop="candidate_id"
+          name="{{ 'Batch Name' | translate }}"
+          prop="batch_name"
           [flexGrow]="1"
           width="200"
           sortable="true"
           canAutoResize="true"
         >
           <ng-template let-index="rowIndex" let-row="row" ngx-datatable-cell-template>
-            <span (click)="onDetailCandidate(row)" class="font-weight-bold cursor-pointer">
-              {{ rows[index].candidate_name }}
-            </span>
+            <span class="text-wrap" style="white-space: normal; word-wrap: break-word"
+              >[{{ rows[index].participant_category }}] - {{ rows[index].batch_name }}</span
+            >
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column
+          name="{{ 'other.menu_admission.candidate.list.all_candidate.current_status' | translate }}"
+          prop="current_status_label"
+          [flexGrow]="1"
+          width="150"
+          sortable="true"
+          canAutoResize="true"
+        >
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            <span class="text-wrap" style="white-space: normal; word-wrap: break-word">{{ value }}</span>
           </ng-template>
         </ngx-datatable-column>
 
@@ -130,12 +149,12 @@
           name="{{ 'other.menu_admission.test_attendance.gender' | translate }}"
           prop="gender"
           [flexGrow]="1"
-          width="100"
+          width="90"
           sortable="true"
           canAutoResize="true"
         >
           <ng-template let-value="value" ngx-datatable-cell-template>
-            <span>{{ value }}</span>
+            <span class="text-wrap" style="white-space: normal; word-wrap: break-word">{{ value }}</span>
           </ng-template>
         </ngx-datatable-column>
 
@@ -148,33 +167,9 @@
           canAutoResize="true"
         >
           <ng-template let-value="value" ngx-datatable-cell-template>
-            <span>{{ value | date : 'dd LLLL yyyy' }}</span>
-          </ng-template>
-        </ngx-datatable-column>
-
-        <ngx-datatable-column
-          name="{{ 'other.menu_admission.candidate.list.all_candidate.current_status' | translate }}"
-          prop="current_status_label"
-          [flexGrow]="1"
-          width="250"
-          sortable="true"
-          canAutoResize="true"
-        >
-          <ng-template let-value="value" ngx-datatable-cell-template>
-            <span>{{ value }}</span>
-          </ng-template>
-        </ngx-datatable-column>
-
-        <ngx-datatable-column
-          name="{{ 'other.menu_admission.candidate.list.registration.participant_category' | translate }}"
-          prop="participant_category"
-          [flexGrow]="1"
-          width="180"
-          sortable="true"
-          canAutoResize="true"
-        >
-          <ng-template let-value="value" ngx-datatable-cell-template>
-            <span>{{ value }}</span>
+            <span class="text-wrap" style="white-space: normal; word-wrap: break-word">{{
+              value | date : 'dd LLLL yyyy'
+            }}</span>
           </ng-template>
         </ngx-datatable-column>
 

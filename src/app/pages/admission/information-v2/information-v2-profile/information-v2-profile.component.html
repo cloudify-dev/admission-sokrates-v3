@@ -20,6 +20,25 @@
         </div>
         <div class="row">
           <div class="col-md-4">
+            <label class="mb-0 mb-md-3 text-secondary"> Batch Name </label>
+          </div>
+          <div class="col-md-8">
+            <p class="font-weight-bold">
+              [{{ candidate ? candidate.candidate.participant_category : '-' }}] -
+              {{ candidate ? candidate.candidate.batch_name : '-' }}
+            </p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-4">
+            <label class="mb-0 mb-md-3 text-secondary"> Enrolled Academic Year </label>
+          </div>
+          <div class="col-md-8">
+            <p class="font-weight-bold">{{ candidate ? candidate.candidate.batch_academic_year : '-' }}</p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-4">
             <label class="mb-0 mb-md-3 text-secondary"> Form Number </label>
           </div>
           <div class="col-md-8">
@@ -35,7 +54,9 @@
               <ng-container [ngSwitch]="candidate ? candidate.status.current_status : '-'">
                 <span *ngSwitchCase="'registration_unfilled'">Registration Unfilled</span>
                 <span *ngSwitchCase="'payment_registration_waiting'">Waiting Registration Payment</span>
-                <span *ngSwitchCase="'payment_registration_confirmation_waiting'">Waiting Registration Payment Confirmation</span>
+                <span *ngSwitchCase="'payment_registration_confirmation_waiting'"
+                  >Waiting Registration Payment Confirmation</span
+                >
                 <span *ngSwitchCase="'test_schedule_none'">Test Schedule None</span>
                 <span *ngSwitchCase="'test_schedule_waiting'">Waiting Test Schedule</span>
                 <span *ngSwitchCase="'test_result_failed'">Test Result Failed</span>
@@ -74,8 +95,10 @@
             <label class="mb-0 mb-md-3 text-secondary"> School Destination </label>
           </div>
           <div class="col-md-8">
-            <p class="font-weight-bold mb-lg-n1">{{ candidate ? candidate.candidate.school_location_name : '-' }}</p>
-            <small>{{ candidate ? candidate.candidate.school_address : '-' }}</small>
+            <p class="font-weight-bold mb-2">{{ candidate ? candidate.candidate.school_location_name : '-' }}</p>
+            <p>
+              <small>{{ candidate ? candidate.candidate.school_address : '-' }}</small>
+            </p>
           </div>
         </div>
         <div class="row mt-2">
