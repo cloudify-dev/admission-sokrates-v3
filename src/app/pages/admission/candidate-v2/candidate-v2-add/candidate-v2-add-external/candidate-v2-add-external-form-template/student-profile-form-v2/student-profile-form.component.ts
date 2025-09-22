@@ -465,7 +465,7 @@ export class StudentProfileFormV2Component implements OnInit {
             if (result.status === true) {
               this.toastr.success('Successfully Add New External Candidate!', 'Success');
               let path = '';
-              if (this.profile.roles.includes('SUPERADMIN')) {
+              if (this.profile.roles.includes('SUPERADMIN') || this.authService.userPermission[PERMISSION_ADMISSION_ADMIN_REGISTRATION]) {
                 path = `/pages/admission/candidate-v2/information-v2/${result.data.candidates[0].candidate_id}/profile`;
               } else {
                 path = '/pages/admission/information-v2/profile';
