@@ -213,7 +213,7 @@ export class SiblingProfileFormComponent implements OnInit {
 
           if (result.status === true) {
             this.toastr.success('Successfully Add New External Candidate!', 'Success');
-            const path = 'pages/admission/registration/ppdb/parent';
+            const path = 'pages/admission/registration/ppdb/parent-v2/profile';
             this.router.navigate([path], { relativeTo: this.route });
           } else {
             // this.toastr.danger(result.message, code.error.error);
