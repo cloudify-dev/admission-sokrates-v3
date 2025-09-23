@@ -76,6 +76,7 @@
             [loading]="loading.batch_internal"
             bindLabel="label"
             placeholder="{{ 'other.menu_admission.candidate.add.internal.select_destination_school' | translate }}"
+            [groupBy]="'academic_year'"
           >
             <ng-template let-item="item" ng-option-tmp>
               {{ item.label || 'Unnamed value' }}
