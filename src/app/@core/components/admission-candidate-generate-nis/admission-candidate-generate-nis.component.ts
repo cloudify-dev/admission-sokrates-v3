@@ -30,6 +30,7 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
   @Input() academicYear = null;
   @Input() schoolLevelId = null;
   @Input() schoolLocationId = null;
+  @Input() schoolLocationName = null;
   @Input() batchId = null;
   @Input() open = false;
   @Input() currentStatus = 'nis_waiting';
@@ -90,12 +91,13 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
   ngOnInit(): void {
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
+  async ngOnChanges(changes: SimpleChanges): Promise<void> {
     if (changes.open && changes.open.currentValue) {
       this.initCandidateForm();
       this.me();
       this.getCandidates();
       this.initModal();
+      await this.getMaximumNis();
     }
   }
 
@@ -120,7 +122,7 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
         tenant_uuid: tenantUuid,
         keys: ['generate_username', 'generate_password', 'generate_nis', 'generate_password_custom'],
       })
-      .subscribe(res => {
+      .subscribe(async res => {
         if (res.status) {
           this.keys = res.data;
           const generateUsername = this.keys.find(i => i.key === 'generate_username');
@@ -131,11 +133,12 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
             this.placeholder.username = 'Firstname and Secondname (ex: firstname_secondname)';
 
             this.candidateForm.get('generate_username').get('username_label').disable();
+            this.candidateForm.get('generate_username').get('by_school').disable();
           } else {
             this.generatedPassword.username = 'Custom';
             this.candidateForm.get('generate_username').get('username_label').enable();
-            this.getMaximumNis();
-            this.getMaximumUsername();
+            this.candidateForm.get('generate_username').get('by_school').enable();
+            await this.getMaximumUsername();
           }
 
           if (generatePassword.value === 'birthdate') {
@@ -616,27 +619,29 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
   }
 
   clearCustomFormatValidators(): void {
-    this.getMaximumNis();
+    // this.getMaximumNis();
     // this.candidateForm.get('custom_format').get('format').setValue(null);
     this.candidateForm.get('custom_format').get('format').clearValidators();
     this.candidateForm.get('custom_format').get('format').updateValueAndValidity();
   }
 
-  getMaximumNis(): void {
+  async getMaximumNis(): Promise<void> {
     if (this.subscription.nis) {
       this.subscription.nis.unsubscribe();
     }
 
     this.loading.nis = true;
     this.subscription.nis =
-      this
+      (await this
         .studentService
-        .getMaximumData({
-          school_location_ids: [this.schoolLocationId],
-        })
+        .getMaximumDataMonolith({
+          all: false,
+          data: 'nis',
+          school_location_ids: [this.schoolLocationId].filter(Boolean),
+        }))
         .subscribe(res => {
-          if (res.status) {
-            this.candidateForm.get('custom_format').get('format').setValue(res.data.nis);
+          if (!res.error) {
+            this.candidateForm.get('custom_format').get('format').setValue(res.result[this.schoolLocationName || 'NIS']);
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
@@ -649,20 +654,26 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
         });
   }
 
-  getMaximumUsername(): void {
+  async getMaximumUsername(): Promise<void> {
     if (this.subscription.username) {
       this.subscription.username.unsubscribe();
     }
 
+    const generateUsernameBySchool = this.candidateForm.get('generate_username').get('by_school').value;
+
     this.loading.username = true;
     this.subscription.username =
-      this
-        .authService
-        .userMaximumUsername()
+      (await this
+        .studentService
+        .getMaximumDataMonolith({
+          all: true,
+          data: 'username',
+          school_location_ids: generateUsernameBySchool ? [this.schoolLocationId].filter(Boolean) : [],
+        }))
         .subscribe(res => {
-          if (res.status) {
-            this.candidateForm.get('generate_username').get('username').setValue(res.data.username || '1');
-            this.candidateForm.get('custom_format').get('format').setValue(res.data.username || '1');
+          if (!res.error) {
+            this.candidateForm.get('generate_username').get('username_label').setValue(res.result['Username'] || null);
+            // this.candidateForm.get('custom_format').get('format').setValue(res.data.Username || null);
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
