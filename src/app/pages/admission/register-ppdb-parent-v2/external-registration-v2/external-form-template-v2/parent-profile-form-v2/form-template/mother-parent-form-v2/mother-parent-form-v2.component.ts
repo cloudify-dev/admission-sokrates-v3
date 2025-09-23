@@ -238,6 +238,6 @@ export class MotherParentFormV2Component implements OnInit {
   }
 
   onCancel(): void {
-    this.router.navigate(['/pages/admission/registration/ppdb/parent'], { relativeTo: this.route });
+    this.router.navigate(['/pages/admission/registration/ppdb/parent-v2'], { relativeTo: this.route });
   }
 }

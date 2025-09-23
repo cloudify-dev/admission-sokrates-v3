@@ -70,7 +70,10 @@ export class SelectBatchComponent implements OnInit, OnChanges {
   yearLevelId = null;
 
   @Input()
-  showParticipantCategory = true;
+  showParticipantCategory = false;
+
+  @Input()
+  groupBy = 'participant_category';
 
   @Output()
   batchChanged = new EventEmitter();
