@@ -1,5 +1,5 @@
 import {Injectable} from '@angular/core';
-import {Observable, of} from 'rxjs';
+import {from, Observable, of} from 'rxjs';
 import {ApiModel} from '../data/api';
 import 'rxjs/add/observable/of';
 import {ApiService} from './api.service';
@@ -7,6 +7,7 @@ import {Student} from '../data/student';
 import { ConfigService } from '../utils/config.service';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from './auth.service';
+import { switchMap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -705,10 +706,14 @@ export class StudentDataService {
     return this.apiService.post(this.service, this.urlTenantHostnameV1 + '/maximum-data', param);
   }
 
-  async getMaximumDataMonolith(param: { all: boolean, data: 'nis' | 'username', school_location_ids: number[] }): Promise<Observable<any>> {
+  getMaximumDataMonolith(param: { all: boolean, data: 'nis' | 'username', school_location_ids: number[] }): Observable<any> {
     // return this.apiService.postMonolith('customer/users/maximum', param);
     const url = this.configService.getConfig('client.url').concat(`/customer/users/maximum`);
-    return this.http.post<any>(url, param, await this.authService.httpOptionWithTokenMonolith());
+    // return this.http.post<any>(url, param, this.authService.httpOptionWithTokenMonolith());
+    return from(this.authService.httpOptionWithTokenMonolith())
+      .pipe(
+        switchMap(options => this.http.post<any>(url, param, options))
+      );
   }
 
   getStudentGeneratedData(param: any): Observable<any> {
