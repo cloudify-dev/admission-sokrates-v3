@@ -266,7 +266,7 @@
             <div>
               <div class="form-row">
                 <div class="col-md-6">
-                  {{ value ? 'Paid' : 'Unpaid' }}
+                  {{ value }}
                 </div>
               </div>
             </div>
@@ -287,7 +287,7 @@
                 (click)="onClickEdit(rowIndex)"
                 class="mr-2"
                 nbButton
-                *ngIf="auth.userPermission[permissions.edit] && this.rows[rowIndex].status === false"
+                *ngIf="auth.userPermission[permissions.edit] && this.rows[rowIndex].status !== 'Paid'"
                 size="small"
                 [disabled]="
                   row.current_status !== 'payment_final_confirmation_waiting' &&
