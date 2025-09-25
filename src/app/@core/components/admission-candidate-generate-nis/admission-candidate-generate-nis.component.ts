@@ -98,7 +98,7 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
       this.getCandidates();
       this.initModal();
       this.getMaximumNis();
-      
+
       this.selectedCandidates = [];
       this.allCandidateChecked = false;
     }
