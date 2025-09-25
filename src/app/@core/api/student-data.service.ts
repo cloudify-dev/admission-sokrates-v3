@@ -712,7 +712,7 @@ export class StudentDataService {
     // return this.http.post<any>(url, param, this.authService.httpOptionWithTokenMonolith());
     return from(this.authService.httpOptionWithTokenMonolith())
       .pipe(
-        switchMap(options => this.http.post<any>(url, param, options))
+        switchMap(options => this.http.post<any>(url, param, options)),
       );
   }
 
