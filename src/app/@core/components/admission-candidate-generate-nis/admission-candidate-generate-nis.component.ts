@@ -135,7 +135,7 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
             this.candidateForm.get('generate_username').get('username_label').disable();
             this.candidateForm.get('generate_username').get('by_school').disable();
           } else {
-            this.generatedPassword.username = 'Custom';
+            // this.generatedPassword.username = 'Custom';
             this.candidateForm.get('generate_username').get('username_label').enable();
             this.candidateForm.get('generate_username').get('by_school').enable();
             this.getMaximumUsername();
@@ -625,20 +625,20 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
     this.candidateForm.get('custom_format').get('format').updateValueAndValidity();
   }
 
-  async getMaximumNis(): Promise<void> {
+  getMaximumNis(): void {
     if (this.subscription.nis) {
       this.subscription.nis.unsubscribe();
     }
 
     this.loading.nis = true;
     this.subscription.nis =
-      (await this
+      this
         .studentService
         .getMaximumDataMonolith({
           all: false,
           data: 'nis',
           school_location_ids: [this.schoolLocationId].filter(Boolean),
-        }))
+        })
         .subscribe(res => {
           if (!res.error) {
             this.candidateForm.get('custom_format').get('format').setValue(res.result[this.schoolLocationName || 'NIS']);
