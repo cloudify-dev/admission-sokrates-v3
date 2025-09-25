@@ -122,7 +122,7 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
         tenant_uuid: tenantUuid,
         keys: ['generate_username', 'generate_password', 'generate_nis', 'generate_password_custom'],
       })
-      .subscribe(async res => {
+      .subscribe(res => {
         if (res.status) {
           this.keys = res.data;
           const generateUsername = this.keys.find(i => i.key === 'generate_username');
@@ -135,10 +135,10 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
             this.candidateForm.get('generate_username').get('username_label').disable();
             this.candidateForm.get('generate_username').get('by_school').disable();
           } else {
-            this.generatedPassword.username = 'Custom';
+            // this.generatedPassword.username = 'Custom';
             this.candidateForm.get('generate_username').get('username_label').enable();
             this.candidateForm.get('generate_username').get('by_school').enable();
-            await this.getMaximumUsername();
+            this.getMaximumUsername();
           }
 
           if (generatePassword.value === 'birthdate') {
@@ -625,20 +625,20 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
     this.candidateForm.get('custom_format').get('format').updateValueAndValidity();
   }
 
-  async getMaximumNis(): Promise<void> {
+  getMaximumNis(): void {
     if (this.subscription.nis) {
       this.subscription.nis.unsubscribe();
     }
 
     this.loading.nis = true;
     this.subscription.nis =
-      (await this
+      this
         .studentService
         .getMaximumDataMonolith({
           all: false,
           data: 'nis',
           school_location_ids: [this.schoolLocationId].filter(Boolean),
-        }))
+        })
         .subscribe(res => {
           if (!res.error) {
             this.candidateForm.get('custom_format').get('format').setValue(res.result[this.schoolLocationName || 'NIS']);
@@ -654,7 +654,7 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
         });
   }
 
-  async getMaximumUsername(): Promise<void> {
+  getMaximumUsername(): void {
     if (this.subscription.username) {
       this.subscription.username.unsubscribe();
     }
@@ -663,13 +663,13 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
 
     this.loading.username = true;
     this.subscription.username =
-      (await this
+      this
         .studentService
         .getMaximumDataMonolith({
           all: true,
           data: 'username',
           school_location_ids: generateUsernameBySchool ? [this.schoolLocationId].filter(Boolean) : [],
-        }))
+        })
         .subscribe(res => {
           if (!res.error) {
             this.candidateForm.get('generate_username').get('username_label').setValue(res.result['Username'] || null);
