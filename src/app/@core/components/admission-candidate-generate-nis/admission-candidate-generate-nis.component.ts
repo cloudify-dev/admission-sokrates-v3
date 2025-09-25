@@ -91,13 +91,16 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
   ngOnInit(): void {
   }
 
-  async ngOnChanges(changes: SimpleChanges): Promise<void> {
+  ngOnChanges(changes: SimpleChanges): void {
     if (changes.open && changes.open.currentValue) {
       this.initCandidateForm();
       this.me();
       this.getCandidates();
       this.initModal();
-      await this.getMaximumNis();
+      this.getMaximumNis();
+
+      this.selectedCandidates = [];
+      this.allCandidateChecked = false;
     }
   }
 
@@ -672,6 +675,7 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
         })
         .subscribe(res => {
           if (!res.error) {
+            this.candidateForm.get('generate_username').get('username').setValue(res.result['Username'] || null);
             this.candidateForm.get('generate_username').get('username_label').setValue(res.result['Username'] || null);
             // this.candidateForm.get('custom_format').get('format').setValue(res.data.Username || null);
           } else {
