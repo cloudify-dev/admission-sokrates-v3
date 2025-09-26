@@ -727,5 +727,5 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
       this.loading.generateNisPreview = false;
       this.ref.detectChanges();
     });
-  }       
+  }
 }
