@@ -856,4 +856,8 @@ export class AdmissionService {
   finalPaymentStatusSync(params: any): Observable<ApiModel<any>> {
     return this.apiService.post(this.service, `/v1/candidates/payments/final/status-sync`, params);
   }
+
+  getGeneratedNisPreview(param: { candidates: { candidate_id: number, candidate_name: string, generated_nis: string }[] }): Observable<any> {
+    return this.apiService.post(this.service, this.urlTenantHostnameV1 + '/candidates/generate-unique-nis', param);
+  }
 }
