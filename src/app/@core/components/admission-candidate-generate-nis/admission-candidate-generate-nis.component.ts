@@ -681,7 +681,7 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
         .subscribe(res => {
           if (!res.error) {
             this.candidateForm.get('generate_username').get('username').setValue(res.result['Username'] || null);
-            // this.candidateForm.get('generate_username').get('username_label').setValue(res.result['Username'] || null);
+            this.candidateForm.get('generate_username').get('username_label').setValue(res.result['Username'] || null);
             // this.candidateForm.get('custom_format').get('format').setValue(res.data.Username || null);
           } else {
             this.toastr.danger(res.message, code.error.error);
@@ -710,13 +710,16 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
       })),
     }).subscribe(res => {
       if (res.status) {
-        this.selectedCandidates = this.selectedCandidates.map(i => {
-          const preview = res.data.find(j => j.candidate_id === i.candidate_id);
-          return {
-            ...i,
-            generated_nis: preview ? preview.generated_nis : null,
-          };
-        });
+        // check kalau semua nis generatedny sama kayak ad di form, skipp
+        if (res.data.some(i => i.generated_nis !== this.candidateForm.get('custom_format').get('format').value)) {
+           this.selectedCandidates = this.selectedCandidates.map(i => {
+            const preview = res.data.find(j => j.candidate_id === i.candidate_id);
+            return {
+              ...i,
+              generated_nis: preview ? preview.generated_nis : null,
+            };
+          });
+        }
       } else {
         this.toastr.danger(res.message, code.error.error);
       }
