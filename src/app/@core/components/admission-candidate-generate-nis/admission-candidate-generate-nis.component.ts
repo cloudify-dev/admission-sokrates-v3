@@ -45,6 +45,7 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
     username: false,
     nis: false,
     me: false,
+    generateNisPreview: false,
   };
 
   subscription = {
@@ -53,6 +54,7 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
     username: null,
     nis: null,
     me: null,
+    generateNisPreview: null,
   };
 
   years = [
@@ -514,6 +516,8 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
       }
 
     }
+
+    this.getNisPreview();
   }
 
   async onGenerateNis(): Promise<void> {
@@ -691,4 +695,37 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
         });
   }
 
+  getNisPreview(): void {
+        this.loading.generateNisPreview = true;
+
+    if (this.subscription.generateNisPreview) {
+      this.subscription.generateNisPreview.unsubscribe();
+    }
+
+    this.subscription.generateNisPreview = this.admissionService.getGeneratedNisPreview({
+      candidates: this.selectedCandidates.map(i => ({
+        candidate_id: i.candidate_id,
+        candidate_name: i.candidate_name,
+        generated_nis: this.candidateForm.get('custom_format').get('format').value,
+      })),
+    }).subscribe(res => {
+      if (res.status) {
+        this.selectedCandidates = this.selectedCandidates.map(i => {
+          const preview = res.data.find(j => j.candidate_id === i.candidate_id);
+          return {
+            ...i,
+            generated_nis: preview ? preview.generated_nis : null,
+          };
+        });
+      } else {
+        this.toastr.danger(res.message, code.error.error);
+      }
+      this.loading.generateNisPreview = false;
+      this.ref.detectChanges();
+    }, err => {
+      this.toastr.danger(code.error.internal_server_error, code.error.error);
+      this.loading.generateNisPreview = false;
+      this.ref.detectChanges();
+    });
+  }       
 }
