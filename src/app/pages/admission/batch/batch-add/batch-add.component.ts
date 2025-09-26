@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, TemplateRef, ChangeDetectorRef, ViewChild} from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, TemplateRef, ChangeDetectorRef, ViewChild } from '@angular/core';
 import { FormArray, FormControl, FormGroup, Validators, AbstractControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NbToastrService } from '@nebular/theme';
@@ -55,8 +55,8 @@ export class BatchAddComponent implements OnInit {
   isAgreementDocument = false;
 
   ngbModalOptions: NgbModalOptions = {
-    backdrop : 'static',
-    keyboard : false,
+    backdrop: 'static',
+    keyboard: false,
     size: 'xl',
   };
 
@@ -187,7 +187,7 @@ export class BatchAddComponent implements OnInit {
         if (yearLevel.year_level_is_closed) {
           this.onGetYearLevels().at(indexAccepted).get('registration_max').disable();
           // if (this.batchForm.get('accepted_max').value) {
-            this.onGetYearLevels().at(indexAccepted).get('accepted_max').disable();
+          this.onGetYearLevels().at(indexAccepted).get('accepted_max').disable();
           // }
         }
         indexAccepted++;
@@ -337,14 +337,14 @@ export class BatchAddComponent implements OnInit {
         due_date: new FormControl(null, Validators.required),
         year_level_id: new FormControl(null, Validators.required),
       });
-  } else {
-    return new FormGroup({
-      priority: new FormControl(null),
-      fee: new FormControl(null, Validators.required),
-      name: new FormControl(null, Validators.required),
-      due_date: new FormControl(null, Validators.required),
-    });
-  }
+    } else {
+      return new FormGroup({
+        priority: new FormControl(null),
+        fee: new FormControl(null, Validators.required),
+        name: new FormControl(null, Validators.required),
+        due_date: new FormControl(null, Validators.required),
+      });
+    }
   }
 
   getDataPaymentCategorySetting(): void {
@@ -371,7 +371,7 @@ export class BatchAddComponent implements OnInit {
   }
 
   getYearLevelName(yearLevelId: string): string {
-    const yearLevel = this.yearLevels.find(yl => +yl.year_level_id === +yearLevelId);
+    const yearLevel = this.yearLevels.find((yl) => +yl.year_level_id === +yearLevelId);
 
     return yearLevel ? yearLevel.description : 'Unknown Year Level';
   }
@@ -381,7 +381,7 @@ export class BatchAddComponent implements OnInit {
     if (this.isFinalPaymentYearLevel) {
       // Menghitung total fee per year level
       const totalFeePerYearLevel = {};
-      fees.forEach(fee => {
+      fees.forEach((fee) => {
         if (fee.year_level_id && fee.fee) {
           if (!totalFeePerYearLevel[fee.year_level_id]) {
             totalFeePerYearLevel[fee.year_level_id] = 0;
@@ -617,7 +617,6 @@ export class BatchAddComponent implements OnInit {
               }
             });
         }
-
       } else if (currentStep.step_name === 'Test Result') {
         const testScheduleIndex = steps.findIndex((i) => i.step_name === 'Test Schedule');
         if (steps[testScheduleIndex].step_order !== null && +currentStepOrder < +steps[testScheduleIndex].step_order) {
@@ -628,7 +627,8 @@ export class BatchAddComponent implements OnInit {
               icon: 'warning',
               confirmButtonColor: '#3085d6',
               confirmButtonText: 'OK',
-            }).then((button) => {
+            })
+            .then((button) => {
               if (button.isConfirmed) {
                 this.onGetRegistrationStep().at(index).get('step_order').setValue(null);
                 this.onGetRegistrationStep().at(testScheduleIndex).get('step_order').setValue(null);
@@ -777,8 +777,9 @@ export class BatchAddComponent implements OnInit {
         let index = 0;
         for (const yearLevelForm of this.onGetYearLevels().value) {
           if (
-            (!this.onGetYearLevels().at(index).get('registration_max').disabled || !this.onGetYearLevels().at(index).get('accepted_max').disabled) &&
-            this.onGetYearLevels().at(index).get('accepted_max').value === null ||
+            ((!this.onGetYearLevels().at(index).get('registration_max').disabled ||
+              !this.onGetYearLevels().at(index).get('accepted_max').disabled) &&
+              this.onGetYearLevels().at(index).get('accepted_max').value === null) ||
             this.onGetYearLevels().at(index).get('accepted_max').value < 0 ||
             this.onGetYearLevels().at(index).get('accepted_max').value >
               this.onGetYearLevels().at(index).get('registration_max').value
@@ -803,8 +804,10 @@ export class BatchAddComponent implements OnInit {
         let index = 0;
         for (const yearLevelForm of this.onGetYearLevels().value) {
           if (
-            (!this.onGetYearLevels().at(index).get('registration_max').disabled || !this.onGetYearLevels().at(index).get('accepted_max').disabled) && (this.onGetYearLevels().at(index).get('registration_max').value < 0 ||
-            this.onGetYearLevels().at(index).get('registration_max').value === null)
+            (!this.onGetYearLevels().at(index).get('registration_max').disabled ||
+              !this.onGetYearLevels().at(index).get('accepted_max').disabled) &&
+            (this.onGetYearLevels().at(index).get('registration_max').value < 0 ||
+              this.onGetYearLevels().at(index).get('registration_max').value === null)
           ) {
             allowSubmit = false;
             break;
@@ -840,12 +843,12 @@ export class BatchAddComponent implements OnInit {
             } else {
               this.toastr.danger(res.message, code.error.error);
               if (res.data && res.data.pop_up) {
-              swal.fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: res.message,
-                // footer: '<a href>Why do I have this issue?</a>'
-              });
+                swal.fire({
+                  icon: 'error',
+                  title: 'Oops...',
+                  text: res.message,
+                  // footer: '<a href>Why do I have this issue?</a>'
+                });
               }
             }
             this.loading.save = false;
@@ -892,11 +895,20 @@ export class BatchAddComponent implements OnInit {
       (res: any) => {
         if (res.status) {
           this.toastr.success(code.success.data_saved, code.success.success);
+          this.getDataPaymentCategorySetting();
+          this.modalRef.close();
         } else {
-          this.toastr.danger(res.message, code.error.error);
+          // this.toastr.danger(res.message, code.error.error);
+          swal.fire({
+            title: 'Warning!',
+            text: res.message,
+            icon: 'warning',
+            confirmButtonColor: '#3085d6',
+            confirmButtonText: 'OK',
+            allowOutsideClick: false,
+          });
         }
-        this.getDataPaymentCategorySetting();
-        this.modalRef.close();
+
         this.loading.addPaymentCategory = false;
         this.ref.detectChanges();
       },
@@ -910,9 +922,7 @@ export class BatchAddComponent implements OnInit {
 
   getAgreements() {
     try {
-        this.subscription.agreement = this.admissionService
-      .agreementListByStatus({status: 'PUBLISHED'})
-      .subscribe(
+      this.subscription.agreement = this.admissionService.agreementListByStatus({ status: 'PUBLISHED' }).subscribe(
         async (res) => {
           if (res.status) {
             this.agreementData = res.data;
@@ -983,17 +993,19 @@ export class BatchAddComponent implements OnInit {
   }
 
   getAgreementStepDocument(stepName: string) {
-    return this.agreementSteps.some(step => step.step_name === stepName);
+    return this.agreementSteps.some((step) => step.step_name === stepName);
   }
 
   getDetailedAgreementStepDocument(stepName: string, id: number) {
-    return this.agreementSteps.find(step => step.step_name === stepName && step.agreement_master_id === id);
+    return this.agreementSteps.find((step) => step.step_name === stepName && step.agreement_master_id === id);
   }
 
   deleteAgreementDocument(stepName: string, id: number) {
-    this.agreementSteps.filter(step => step.step_name === stepName && step.agreement_master_id === id).forEach(step => {
-      this.agreementSteps.splice(this.agreementSteps.indexOf(step), 1);
-    });
+    this.agreementSteps
+      .filter((step) => step.step_name === stepName && step.agreement_master_id === id)
+      .forEach((step) => {
+        this.agreementSteps.splice(this.agreementSteps.indexOf(step), 1);
+      });
     this.ref.detectChanges();
   }
 
@@ -1002,39 +1014,41 @@ export class BatchAddComponent implements OnInit {
     this.agreementMasterId = id;
     this.ref.detectChanges();
 
-    this.admissionService.loadAgreementMasterDetail(this.agreementMasterId)
-          .subscribe(response => {
-            if (response.status) {
-                this.modalService.dismissAll();
-                this.editAgreementForm.controls['title'].setValue(response.data.agreement_title);
-                this.editAgreementForm.controls['agreement_content'].setValue(response.data.agreement_content);
+    this.admissionService.loadAgreementMasterDetail(this.agreementMasterId).subscribe(
+      (response) => {
+        if (response.status) {
+          this.modalService.dismissAll();
+          this.editAgreementForm.controls['title'].setValue(response.data.agreement_title);
+          this.editAgreementForm.controls['agreement_content'].setValue(response.data.agreement_content);
 
-                this.modalRef = this.modalService.open(this.modalEditAgreement, this.ngbModalOptions);
-            } else {
-              this.loading.submit = false;
-              this.loading.edit[id] = false;
-              this.agreementMasterId = null;
-              if (response.data && response.data.pop_up) {
-                swal.fire({
-                  title: 'Error!',
-                  text: response.message,
-                  icon: 'warning',
-                  confirmButtonColor: '#3085d6',
-                  confirmButtonText: 'OK',
-                  allowOutsideClick: false,
-                });
-              } else {
-                this.toastr.danger(response.message, code.error.error);
-              }
-            }
-            this.ref.detectChanges();
-          }, err => {
-            this.toastr.danger(code.error.internal_server_error, code.error.error);
-            this.loading.submit = false;
-            this.loading.edit[id] = false;
-            this.agreementMasterId = null;
-            this.ref.detectChanges();
-          });
+          this.modalRef = this.modalService.open(this.modalEditAgreement, this.ngbModalOptions);
+        } else {
+          this.loading.submit = false;
+          this.loading.edit[id] = false;
+          this.agreementMasterId = null;
+          if (response.data && response.data.pop_up) {
+            swal.fire({
+              title: 'Error!',
+              text: response.message,
+              icon: 'warning',
+              confirmButtonColor: '#3085d6',
+              confirmButtonText: 'OK',
+              allowOutsideClick: false,
+            });
+          } else {
+            this.toastr.danger(response.message, code.error.error);
+          }
+        }
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.submit = false;
+        this.loading.edit[id] = false;
+        this.agreementMasterId = null;
+        this.ref.detectChanges();
+      },
+    );
   }
 
   closeModalEditAgreement(id: number) {
@@ -1056,7 +1070,7 @@ export class BatchAddComponent implements OnInit {
       finalPaymentFormGroup.get('year_level_id').setValue(yearLevel.year_level_id);
 
       // Cek apakah year level sudah ada di this.yearLevels
-      const existingYearLevel = this.yearLevels.find(yl => yl.year_level_id === yearLevel.year_level_id);
+      const existingYearLevel = this.yearLevels.find((yl) => yl.year_level_id === yearLevel.year_level_id);
 
       if (existingYearLevel) {
         // Jika sudah ada, perbarui deskripsinya
