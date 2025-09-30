@@ -66,6 +66,7 @@ export class CandidateV2AddInternalComponent implements OnInit {
   initInternalForm(): void {
     this.internalForm = new FormGroup({
       academic_year: new FormControl(null, Validators.required),
+      academic_year_batch: new FormControl(null, Validators.required),
       school_level_id: new FormControl(null, Validators.required),
       school_location_id: new FormControl(null, Validators.required),
       destination_school_level_id: new FormControl(null, Validators.required),
@@ -91,6 +92,19 @@ export class CandidateV2AddInternalComponent implements OnInit {
     this.internalForm.controls['destination_school_location_id'].setValue(null);
     this.internalForm.controls['destination_school_label'].setValue(null);
     this.item = null;
+  }
+
+  
+  onChangeAcademicYearBatch(item): void {
+    this.internalForm.controls['academic_year_batch'].markAsTouched();
+    this.internalForm.controls['academic_year_batch'].setValue(item ? item.academic_year_val : null);
+    this.internalForm.controls['batch_id'].setValue(null);
+    this.internalForm.controls['destination_school_level_id'].setValue(null);
+    this.internalForm.controls['destination_school_location_id'].setValue(null);
+    this.internalForm.controls['destination_school_label'].setValue(null);
+    this.item = null;
+
+    this.getBatchInternal();
   }
 
   onChangeSchoolLevelAndLocation(item): void {
@@ -143,6 +157,7 @@ export class CandidateV2AddInternalComponent implements OnInit {
     this.subscriber.batch_internal = this.admissionService
       .batchInternal({
         academic_year: this.internalForm.value.academic_year,
+        academic_year_batch: this.internalForm.value.academic_year_batch,
         school_level_id: this.internalForm.value.school_level_id,
         school_location_id: this.internalForm.value.school_location_id,
         candidates: this.selected,
