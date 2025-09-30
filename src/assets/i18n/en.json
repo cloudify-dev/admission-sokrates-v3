@@ -423,6 +423,7 @@
           "internal": {
             "internal_registration": "Internal Candidate Registration",
             "academic_year": "Student Academic Year",
+            "academic_year_batch": "Batch Academic Year",
             "required_academic_year": "Academic Year is required",
             "school_level": "Student School Level",
             "required_school_level": "School Level is required",

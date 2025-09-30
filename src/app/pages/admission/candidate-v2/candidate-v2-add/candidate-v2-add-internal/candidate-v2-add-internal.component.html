@@ -62,7 +62,34 @@
           </div>
         </div>
 
-        <div *ngIf="internalForm.get('school_level_id').value" class="form-group col-md-6">
+        <div class="form-group col-md-2" *ngIf="internalForm.get('school_level_id').value">
+          <label class="label">
+            {{ 'other.menu_admission.candidate.add.internal.academic_year_batch' | translate }}
+            <span class="text-danger">*</span>
+          </label>
+          <div>
+            <skr-select-academic-year
+              (academicYearChanged)="onChangeAcademicYearBatch($event)"
+              [usingLocalStorage]="false"
+            >
+            </skr-select-academic-year>
+
+            <ng-container
+              *ngIf="
+                internalForm.controls['academic_year_batch'].touched && internalForm.controls['academic_year_batch'].invalid
+              "
+            >
+              <small
+                *ngIf="internalForm.controls['academic_year_batch'].errors['required']"
+                class="form-text text-danger"
+              >
+                {{ 'other.menu_admission.candidate.add.internal.required_academic_year' | translate }}
+              </small>
+            </ng-container>
+          </div>
+        </div>
+
+        <div *ngIf="internalForm.get('school_level_id').value" class="form-group col-md-4">
           <label class="label">
             {{ 'other.menu_admission.candidate.add.internal.destination_school' | translate }}
             <span class="text-danger">*</span>
@@ -76,7 +103,7 @@
             [loading]="loading.batch_internal"
             bindLabel="label"
             placeholder="{{ 'other.menu_admission.candidate.add.internal.select_destination_school' | translate }}"
-            [groupBy]="'academic_year'"
+            [groupBy]="'school_location_name'"
           >
             <ng-template let-item="item" ng-option-tmp>
               {{ item.label || 'Unnamed value' }}
