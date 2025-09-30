@@ -94,7 +94,7 @@ export class CandidateV2AddInternalComponent implements OnInit {
     this.item = null;
   }
 
-  
+
   onChangeAcademicYearBatch(item): void {
     this.internalForm.controls['academic_year_batch'].markAsTouched();
     this.internalForm.controls['academic_year_batch'].setValue(item ? item.academic_year_val : null);
