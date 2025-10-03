@@ -137,12 +137,13 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
           if (generateUsername.value === 'firstname_secondname') {
             this.placeholder.username = 'Firstname and Secondname (ex: firstname_secondname)';
 
-            this.candidateForm.get('generate_username').get('username_label').disable();
+            this.candidateForm.get('generate_username').get('username').setValue(null);
+            this.candidateForm.get('generate_username').get('username').disable();
             this.candidateForm.get('generate_username').get('by_school').disable();
           } else {
-            // this.generatedPassword.username = 'Custom';
-            this.candidateForm.get('generate_username').get('username_label').setValue('Custom');
-            this.candidateForm.get('generate_username').get('username_label').enable();
+            this.placeholder.username = 'Custom';
+            this.candidateForm.get('generate_username').get('username').setValue(null);
+            this.candidateForm.get('generate_username').get('username').enable();
             this.candidateForm.get('generate_username').get('by_school').enable();
             this.getMaximumUsername();
           }
@@ -681,7 +682,7 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
         .subscribe(res => {
           if (!res.error) {
             this.candidateForm.get('generate_username').get('username').setValue(res.result['Username'] || null);
-            this.candidateForm.get('generate_username').get('username_label').setValue(res.result['Username'] || null);
+            // this.candidateForm.get('generate_username').get('username_label').setValue(res.result['Username'] || null);
             // this.candidateForm.get('custom_format').get('format').setValue(res.data.Username || null);
           } else {
             this.toastr.danger(res.message, code.error.error);
