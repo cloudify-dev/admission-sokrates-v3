@@ -137,7 +137,6 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
           if (generateUsername.value === 'firstname_secondname') {
             this.placeholder.username = 'Firstname and Secondname (ex: firstname_secondname)';
 
-            this.candidateForm.get('generate_username').get('username').setValue(null);
             this.candidateForm.get('generate_username').get('username').disable();
             this.candidateForm.get('generate_username').get('by_school').disable();
           } else {
