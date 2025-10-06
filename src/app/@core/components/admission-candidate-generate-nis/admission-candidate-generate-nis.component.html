@@ -2,7 +2,7 @@
   <div [formGroup]="candidateForm" class="modal-content">
     <div class="modal-header">
       <h5 class="modal-title">Generate Student ID (NIS)</h5>
-      <button (click)="d('dismiss')" aria-label="Close" class="close" type="button">
+      <button (click)="d('dismiss'); closeModal()" aria-label="Close" class="close" type="button">
         <span aria-hidden="true">&times;</span>
       </button>
     </div>
@@ -171,7 +171,7 @@
               <div class="col-md-8">
                 <input
                   [placeholder]="placeholder.username"
-                  formControlName="username_label"
+                  formControlName="username"
                   fullWidth
                   nbInput
                   type="number"

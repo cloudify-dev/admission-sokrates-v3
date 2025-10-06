@@ -30,6 +30,7 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
   @Input() academicYear = null;
   @Input() schoolLevelId = null;
   @Input() schoolLocationId = null;
+  @Input() schoolLocationName = null;
   @Input() batchId = null;
   @Input() open = false;
   @Input() currentStatus = 'nis_waiting';
@@ -44,6 +45,7 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
     username: false,
     nis: false,
     me: false,
+    generateNisPreview: false,
   };
 
   subscription = {
@@ -52,6 +54,7 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
     username: null,
     nis: null,
     me: null,
+    generateNisPreview: null,
   };
 
   years = [
@@ -96,6 +99,10 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
       this.me();
       this.getCandidates();
       this.initModal();
+      this.getMaximumNis();
+
+      this.selectedCandidates = [];
+      this.allCandidateChecked = false;
     }
   }
 
@@ -130,11 +137,13 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
           if (generateUsername.value === 'firstname_secondname') {
             this.placeholder.username = 'Firstname and Secondname (ex: firstname_secondname)';
 
-            this.candidateForm.get('generate_username').get('username_label').disable();
+            this.candidateForm.get('generate_username').get('username').disable();
+            this.candidateForm.get('generate_username').get('by_school').disable();
           } else {
-            this.generatedPassword.username = 'Custom';
-            this.candidateForm.get('generate_username').get('username_label').enable();
-            this.getMaximumNis();
+            this.placeholder.username = 'Custom';
+            this.candidateForm.get('generate_username').get('username').setValue(null);
+            this.candidateForm.get('generate_username').get('username').enable();
+            this.candidateForm.get('generate_username').get('by_school').enable();
             this.getMaximumUsername();
           }
 
@@ -507,6 +516,8 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
       }
 
     }
+
+    this.getNisPreview();
   }
 
   async onGenerateNis(): Promise<void> {
@@ -616,7 +627,7 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
   }
 
   clearCustomFormatValidators(): void {
-    this.getMaximumNis();
+    // this.getMaximumNis();
     // this.candidateForm.get('custom_format').get('format').setValue(null);
     this.candidateForm.get('custom_format').get('format').clearValidators();
     this.candidateForm.get('custom_format').get('format').updateValueAndValidity();
@@ -631,12 +642,14 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
     this.subscription.nis =
       this
         .studentService
-        .getMaximumData({
-          school_location_ids: [this.schoolLocationId],
+        .getMaximumDataMonolith({
+          all: false,
+          data: 'nis',
+          school_location_ids: [this.schoolLocationId].filter(Boolean),
         })
         .subscribe(res => {
-          if (res.status) {
-            this.candidateForm.get('custom_format').get('format').setValue(res.data.nis);
+          if (!res.error) {
+            this.candidateForm.get('custom_format').get('format').setValue(res.result[this.schoolLocationName || 'NIS']);
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
@@ -654,15 +667,22 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
       this.subscription.username.unsubscribe();
     }
 
+    const generateUsernameBySchool = this.candidateForm.get('generate_username').get('by_school').value;
+
     this.loading.username = true;
     this.subscription.username =
       this
-        .authService
-        .userMaximumUsername()
+        .studentService
+        .getMaximumDataMonolith({
+          all: true,
+          data: 'username',
+          school_location_ids: generateUsernameBySchool ? [this.schoolLocationId].filter(Boolean) : [],
+        })
         .subscribe(res => {
-          if (res.status) {
-            this.candidateForm.get('generate_username').get('username').setValue(res.data.username || '1');
-            this.candidateForm.get('custom_format').get('format').setValue(res.data.username || '1');
+          if (!res.error) {
+            this.candidateForm.get('generate_username').get('username').setValue(res.result['Username'] || null);
+            // this.candidateForm.get('generate_username').get('username_label').setValue(res.result['Username'] || null);
+            // this.candidateForm.get('custom_format').get('format').setValue(res.data.Username || null);
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
@@ -675,4 +695,40 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
         });
   }
 
+  getNisPreview(): void {
+        this.loading.generateNisPreview = true;
+
+    if (this.subscription.generateNisPreview) {
+      this.subscription.generateNisPreview.unsubscribe();
+    }
+
+    this.subscription.generateNisPreview = this.admissionService.getGeneratedNisPreview({
+      candidates: this.selectedCandidates.map(i => ({
+        candidate_id: i.candidate_id,
+        candidate_name: i.candidate_name,
+        generated_nis: this.candidateForm.get('custom_format').get('format').value,
+      })),
+    }).subscribe(res => {
+      if (res.status) {
+        // check kalau semua nis generatedny sama kayak ad di form, skipp
+        if (res.data.some(i => i.generated_nis !== this.candidateForm.get('custom_format').get('format').value)) {
+           this.selectedCandidates = this.selectedCandidates.map(i => {
+            const preview = res.data.find(j => j.candidate_id === i.candidate_id);
+            return {
+              ...i,
+              generated_nis: preview ? preview.generated_nis : null,
+            };
+          });
+        }
+      } else {
+        this.toastr.danger(res.message, code.error.error);
+      }
+      this.loading.generateNisPreview = false;
+      this.ref.detectChanges();
+    }, err => {
+      this.toastr.danger(code.error.internal_server_error, code.error.error);
+      this.loading.generateNisPreview = false;
+      this.ref.detectChanges();
+    });
+  }
 }
