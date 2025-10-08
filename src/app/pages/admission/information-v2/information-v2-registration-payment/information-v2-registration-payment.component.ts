@@ -45,6 +45,7 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
     detail: null,
     history: null,
     check_steps: null,
+    payment_slip: null,
   };
 
   loading = {
@@ -104,6 +105,8 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
 
   isSubmitEnabled: boolean = false;
   agreementLoaded = false;
+
+  paymentSlipData = null;
 
   constructor(
     private sanitizer: DomSanitizer,
@@ -456,7 +459,7 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
     }
   }
 
-  async onUploadPaymentSlip(s3) {
+  async onUploadPaymentSlip(s3): Promise<any> {
     let toast: NbToastRef | null = null;
     if (this.file) {
       toast = this.toastr.info(code.info.running_in_background, 'Uploading Candidate Files', {
@@ -469,13 +472,23 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
     }
 
     let isError = false;
+    let uploadedFileStatus = null;
+
     try {
-      await this.fileService
-        .uploadFile(
-          s3,
-          this.fileObject,
-        )
-        .toPromise();
+      // await this.fileService
+      //   .uploadFile(
+      //     s3,
+      //     this.fileObject,
+      //   )
+      //   .toPromise();
+      uploadedFileStatus = await this.fileService.uploadS3Sync(s3.signed_url, this.fileObject);
+
+      if (!uploadedFileStatus) {
+        isError = true;
+        this.loading.upload = false;
+        toast.close();
+        // this.toastr.danger(code.error.file_upload_error, code.error.error);
+      }
     } catch (e) {
       isError = true;
       this.loading.upload = false;
@@ -485,14 +498,88 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
 
     if (!isError) {
       this.toastr.success(code.success.file_upload_succeed, code.success.success);
-      window.location.reload();
+      // window.location.reload();
       this.loading.upload = false;
       toast.close();
       this.ref.detectChanges();
     }
+
+    return isError;
   }
 
-  createPayment(): void {
+  async getPreSignedUrlPaymentSlip(): Promise<boolean> {
+    if (this.subscription.payment_slip) {
+      this.subscription.payment_slip.unsubscribe();
+    }
+
+    delete this.form.value.registration_payment_slip_pathfile;
+
+    return new Promise((resolve, reject) => {
+      this.subscription.payment_slip = this.admissionService
+        .getPreSignedUrlPaymentSlip(this.candidateId, {
+          tag: 'registration_payment',
+          final_payment_method: this.form.value.registration_payment_method,
+          final_payment_slip_pathfile: this.form.value.registration_payment_method === 'Bank Transfer' ? this.file : null,
+        })
+        .subscribe(
+          async (res) => {
+            if (res.status) {
+              if (res.data.s3 && res.data.file) {
+                // Mendapatkan ekstensi file dari tipe file
+                const fileExtension = this.fileObject.type.split('/')[1];
+                const newFileName = `${res.data.file.name}.${fileExtension}`;
+
+                this.file = {
+                  name: res.data.file.name,
+                  type: this.fileObject.type,
+                };
+
+                const renamedFile = new File([this.fileObject], newFileName, { type: this.fileObject.type });
+
+                this.fileObject = renamedFile;
+
+                this.safeURL = this.sanitizer.bypassSecurityTrustResourceUrl(URL.createObjectURL(this.fileObject));
+
+                const isUploadStatusError = await this.onUploadPaymentSlip(res.data.s3);
+
+                // kalau isUploadStatusError = true berarti uploadnya error
+                if (isUploadStatusError) {
+                  this.toastr.danger('Failed to upload file!', code.error.error);
+                  reject('Failed to upload file!');
+                } else {
+                  this.paymentSlipData = res.data;
+                }
+              } else {
+                this.toastr.danger('Failed to get pre-signed url!', code.error.error);
+                reject('Failed to get pre-signed url!');
+              }
+
+              resolve(true); // Resolve the promise when the operation completes successfully
+            } else {
+              this.toastr.danger(res.message, code.error.error);
+              reject('Failed to get pre-signed url!');
+            }
+          },
+          (error) => {
+            reject(error); // Reject the promise if an error occurs
+          },
+        );
+    });
+  }
+
+  async createPayment(): Promise<void> {
+    this.loading.submit = true;
+
+    if (this.form.value.registration_payment_method === 'Bank Transfer') {
+      const preSignedUrlPaymentSlip = await this.getPreSignedUrlPaymentSlip();
+      // const preSignedUrlPaymentSlip = await this.fileService.uploadFileS3(this.file, 'date/teacher-journal');
+
+      if (preSignedUrlPaymentSlip !== true) {
+        this.loading.submit = false;
+        return;
+      }
+    }
+
     if (this.subscription.submit) {
       this.subscription.submit.unsubscribe();
     }
@@ -506,32 +593,33 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
         .submitRegistrationPayment(this.candidateId, {
           candidate_id: this.candidate.candidate.candidate_id,
           registration_payment_amount: this.form.value.batch_registration_payment_amount,
-          registration_payment_slip_pathfile: this.form.value.registration_payment_method === 'Bank Transfer' ? this.file : null,
+          registration_payment_slip_pathfile: this.form.value.registration_payment_method === 'Bank Transfer'
+            ? this.paymentSlipData.s3.path : null,
           ...this.form.value,
         })
         .subscribe(async res => {
           if (res.status) {
             this.toastr.success(code.success.data_saved, code.success.success);
-            if (res.data.s3) {
-              // Mendapatkan ekstensi file dari tipe file
-              const fileExtension = this.fileObject.type.split('/')[1];
-              const newFileName = `${res.data.file.name}.${fileExtension}`;
+            // if (res.data.s3) {
+            //   // Mendapatkan ekstensi file dari tipe file
+            //   const fileExtension = this.fileObject.type.split('/')[1];
+            //   const newFileName = `${res.data.file.name}.${fileExtension}`;
 
-              this.file = {
-                name: res.data.file.name,
-                type: this.fileObject.type,
-              };
+            //   this.file = {
+            //     name: res.data.file.name,
+            //     type: this.fileObject.type,
+            //   };
 
-              const renamedFile = new File([this.fileObject], newFileName, { type: this.fileObject.type });
+            //   const renamedFile = new File([this.fileObject], newFileName, { type: this.fileObject.type });
 
-              this.fileObject = renamedFile;
+            //   this.fileObject = renamedFile;
 
-              this.safeURL = this.sanitizer.bypassSecurityTrustResourceUrl(URL.createObjectURL(this.fileObject));
+            //   this.safeURL = this.sanitizer.bypassSecurityTrustResourceUrl(URL.createObjectURL(this.fileObject));
 
-              await this.onUploadPaymentSlip(res.data.s3);
-            } else {
+            //   await this.onUploadPaymentSlip(res.data.s3);
+            // } else {
               window.location.reload();
-            }
+            // }
           } else {
             if (res.data && res.data.pop_up) {
               swal.fire({
