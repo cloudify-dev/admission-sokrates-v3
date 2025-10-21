@@ -5,10 +5,10 @@ import {
   ChangeDetectorRef,
   Input, Output, EventEmitter, OnChanges, SimpleChanges,
 } from '@angular/core';
-import {code} from '../../data/code';
-import {AdmissionService} from '../../api/admission.service';
-import {NbToastrService} from '@nebular/theme';
-import {timer} from 'rxjs';
+import { code } from '../../data/code';
+import { AdmissionService } from '../../api/admission.service';
+import { NbToastrService } from '@nebular/theme';
+import { timer } from 'rxjs';
 
 @Component({
   selector: 'skr-select-school-level-relation-authless',
@@ -21,6 +21,9 @@ export class SelectSchoolLevelRelationAuthlessComponent implements OnInit, OnCha
   @Input() schoolLevelId = null;
   @Input() schoolLocationId = null;
   @Input() setTimer = 0;
+  @Input() isDisabled = false;
+  @Input() isReadOnly = false;
+  @Input() all = false;
 
   @Output() schoolLevelRelationChanged = new EventEmitter();
 

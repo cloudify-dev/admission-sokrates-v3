@@ -12,6 +12,9 @@ import {code} from '../@core/data/code';
 import {ActivatedRoute, Router} from '@angular/router';
 // import { SurveyService } from '../@core/api/survey.service';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import { OneSignal } from 'onesignal-ngx';
+import { ConfigService } from '../@core/utils/config.service';
+import { NotificationService } from '../@core/api/notification.service';
 
 @Component({
   selector: 'skr-pages',
@@ -64,6 +67,9 @@ export class PagesComponent implements OnInit, AfterViewInit {
   openPreview = false;
   modalRef = null;
 
+  oneSignalUserId = null;
+  oneSignalUserInfo = null;
+
   constructor(
     private translate: TranslateService,
     private shepherdService: ShepherdService,
@@ -75,10 +81,15 @@ export class PagesComponent implements OnInit, AfterViewInit {
     private modal: NgbModal,
     private route: ActivatedRoute,
     private router: Router,
+    private oneSignal: OneSignal,
+    private configService: ConfigService,
+    private notificationService: NotificationService,
   ) {
   }
 
   async ngOnInit() {
+    await this.notificationInit();
+
     this.authService.getSokratesMultitenantData()
       .subscribe(res => {
         this.sokratesMultitenantData = res;
@@ -90,7 +101,7 @@ export class PagesComponent implements OnInit, AfterViewInit {
           this.me = res.data;
           if (this.me.roles.includes('CANDIDATE')) {
             this.hideSidebar = true;
-            this.router.navigate(['/pages/admission/information'], {relativeTo: this.route});
+            this.router.navigate(['/pages/admission/information-v2'], {relativeTo: this.route});
           } else {
             this.getMenuList();
             // this.getUserId();
@@ -121,6 +132,84 @@ export class PagesComponent implements OnInit, AfterViewInit {
         this.initializeClock();
         this.sessionTimeout();
       });
+  }
+
+  async notificationInit () {
+    this.notificationService.getTenantNotificationSetting().subscribe(res => {
+      if (res.status) {
+        const data = res.data;
+
+        data.forEach(async item => {
+          if (item.push_service === 'onesignal' && +item.product_id === 4) {
+            // enable kalo mau dijalanin di local
+          // if (item.push_service === 'onesignal_local' && +item.product_id === 4) {
+            this.oneSignal.init({
+              appId: item.api_key.appId,
+              safari_web_id: item.api_key.safari_web_id,
+              autoRegister: true,
+              serviceWorkerPath: 'OneSignalSDKWorker.js',
+              // enable kalo mau jalanin di local
+              // allowLocalhostAsSecureOrigin: true,
+              promptOptions: {
+                slidedown: {
+                  prompts: [{
+                    type: 'push',
+                    autoPrompt: true,
+                    delay: {
+                      pageViews: 1,
+                      timeDelay: 0,
+                    },
+                    categories: [],
+                    text: {
+                      actionMessage: 'Please Allow to get notification from Sokrates System',
+                      acceptButton: 'Allow',
+                      cancelMessage: 'Reject',
+                    },
+                  }],
+                },
+              },
+            }).then(() => {
+              // // tslint:disable-next-line:no-console
+              // console.log('onesignal ', this.oneSignal);
+
+              // // tslint:disable-next-line:no-console
+              // console.log('onesignal subs id', this.oneSignal.User.PushSubscription.id);
+
+              this.oneSignalUserId = this.oneSignal.User.PushSubscription.id;
+
+              this.ref.detectChanges();
+
+              // tslint:disable-next-line:no-console
+              // console.log('onesignal subs id param', this.oneSignalUserId);
+
+              // kalo udah ada valuenya aja baru update ke db
+              if (typeof this.oneSignalUserId !== 'undefined') {
+                this.notificationService.updateUserSubscription({
+                  push_service: 'onesignal',
+                  product_id: 4, // dihardcode dulu karena admission microservice pakai id 4
+                  subscription_id: this.oneSignalUserId,
+                }).subscribe(res2 => {
+                  if (res2.status) {
+                    this.oneSignalUserInfo = res2.data;
+                    this.ref.detectChanges();
+                  } else {
+                    this.toastr.danger(res2.message, code.error.error);
+                  }
+                });
+              }
+            });
+
+            this.oneSignal.Notifications.addEventListener('permissionChange', this.oneSignalPermissionChangeListener);
+          }
+        });
+      }
+    });
+  }
+
+  oneSignalPermissionChangeListener(permission) {
+    if (permission) {
+      window.location.reload();
+    }
   }
 
   getMenuList() {

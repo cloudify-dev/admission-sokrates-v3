@@ -7,16 +7,18 @@ import {PagedData, PageInfo, PageParam} from '../../../../@core/data/page';
 import {SortDirection, SortType} from '@swimlane/ngx-datatable';
 import {Observable, Subscription} from 'rxjs';
 import {ActivatedRoute, Router} from '@angular/router';
-import {map} from 'rxjs/operators';
+import {debounceTime, map} from 'rxjs/operators';
 import {
   PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_ADD,
   PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_EDIT, PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_EXPORT_EXCEL,
   PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_REMOVE, PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_SEND_EMAIL,
   PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_VIEW,
+  PERMISSION_QUIZ_LMS_TEACHER,
 } from '../../../../@core/data/permissions';
 import {AuthService} from '../../../../@core/api/auth.service';
 import swal from 'sweetalert2';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import {TenantService} from '../../../../@core/api/tenant.service';
 
 @Component({
   selector: 'skr-test-schedule-menu-list',
@@ -41,11 +43,12 @@ export class TestScheduleMenuListComponent implements OnInit {
   error = {
     academic_year : 'Please Select Academic Year',
     page: 'No Test Schedule and Period Found',
+    tenantProduct: 'Error',
   };
 
   loading = {
     announcement: {},
-    table: false,
+    table: 0,
     export_excel: false,
     detail: false,
     delete: {},
@@ -66,12 +69,13 @@ export class TestScheduleMenuListComponent implements OnInit {
     view: PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_VIEW,
     export_excel: PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_EXPORT_EXCEL,
     send_email: PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_SEND_EMAIL,
+    quiz: PERMISSION_QUIZ_LMS_TEACHER,
   };
 
   row = null;
 
   rows: Array<any> = [];
-  cache = {};
+  cache = [];
   sortType = SortType;
 
   paramForm: FormGroup;
@@ -81,6 +85,19 @@ export class TestScheduleMenuListComponent implements OnInit {
   searchSubscription: Subscription;
   modalRef = null;
 
+  totalItems = 0;
+
+  subscription = {
+    tenant_products: null,
+    me: null,
+    search: null,
+  };
+
+  tenantProducts = null;
+  profile = null;
+
+  datatableHide = false;
+
   constructor(
     private ref: ChangeDetectorRef,
     private admissionService: AdmissionService,
@@ -89,10 +106,72 @@ export class TestScheduleMenuListComponent implements OnInit {
     private router: Router,
     private route: ActivatedRoute,
     public authService: AuthService,
+    private tenantService: TenantService,
   ) {}
 
   ngOnInit(): void {
     this.initParamForm();
+    this.filter();
+    this.me();
+  }
+
+  me(): void {
+    if (this.subscription.me) {
+      this.subscription.me.unsubscribe();
+    }
+
+    this.subscription.me =
+      this
+        .authService
+        .check()
+        .subscribe(res => {
+          if (res.status) {
+            this.profile = res.data;
+            this.getTenantProductList();
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.ref.detectChanges();
+        });
+  }
+
+  filter(): void {
+    if (this.subscription.search) {
+      this.subscription.search.unsubscribe();
+    }
+    this.subscription.search =
+      this
+        .search
+        .valueChanges
+        .pipe(debounceTime(1000))
+        .subscribe(res => {
+          this.setPage(null, true);
+        });
+  }
+
+  getTenantProductList(): void {
+    if (this.subscription.tenant_products) {
+      this.subscription.tenant_products.unsubscribe();
+    }
+
+    this.subscription.tenant_products =
+      this
+        .tenantService
+        .getSokratesTenantProducts(this.profile.tenant_uuid)
+        .subscribe(res => {
+          if (res.status) {
+            this.tenantProducts = res.result.data;
+          } else {
+            this.error = res.message;
+            this.toastr.danger(this.error, code.error.error);
+          }
+
+          this.ref.detectChanges();
+        }, err => {
+          this.error.tenantProduct = code.error.internal_server_error;
+          this.toastr.danger(this.error, code.error.error);
+          this.ref.detectChanges();
+        });
   }
 
   initParamForm(): void {
@@ -135,10 +214,12 @@ export class TestScheduleMenuListComponent implements OnInit {
       academic_year: this.paramForm.controls['academic_year'].value,
       school_level_id: this.paramForm.controls['school_level_id'].value,
       school_location_id: this.paramForm.controls['school_location_id'].value,
+      batch_id: this.paramForm.controls['batch_id'].value,
     })
       .pipe(
         map(i => {
           if (i.status) {
+            this.totalItems = i.meta.page.total_elements;
             return {
               data: i.data,
               page: {
@@ -166,16 +247,22 @@ export class TestScheduleMenuListComponent implements OnInit {
   }
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
-
     if (reset) {
+      this.datatableHide = true;
+      this.loading.table = 0;
       // reset Page
-      pageInfo = this.pageParam.resetPage(this.table.pageSize);
+      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
       this.rows = [];
       this.cache = [];
     }
 
     // current page number is determined by last call to setPage
     this.pageParam.fromPageInfo(pageInfo);
+
+    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
+    if (tempRows.some(value => !value) && this.loading.table === 0) {
+      this.cache[this.pageParam.page_number] = false;
+    }
 
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
@@ -184,13 +271,13 @@ export class TestScheduleMenuListComponent implements OnInit {
     this.cache[this.pageParam.page_number] = true;
 
     // counter of pages loading
-    this.loading.table = true;
+    this.loading.table++;
     this.ref.detectChanges();
 
     this.getSchedules()
       .subscribe(pagedData => {
         if (!pagedData) {
-          this.loading.table = false;
+          this.loading.table--;
           this.ref.detectChanges();
           return;
         }
@@ -214,12 +301,16 @@ export class TestScheduleMenuListComponent implements OnInit {
         // Set rows to our new rows for display
         this.rows = rows;
 
-        this.loading.table = false;
+        this.loading.table--;
+
+        this.datatableHide = false;
 
         // detect changes
         this.ref.detectChanges();
       }, error => {
-        this.loading.table = false;
+        this.datatableHide = false;
+        this.cache[this.pageParam.page_number] = false;
+        this.loading.table--;
         // detect changes
         this.ref.detectChanges();
       });
@@ -380,6 +471,15 @@ export class TestScheduleMenuListComponent implements OnInit {
 
   onExportExcel(): void {
 
+  }
+
+  async onClickMonitorQuiz(quizId) {
+    const lmsTeacherProduct = this.tenantProducts.find((product: any) => product.code === 'lms_admission');
+    const token = await this.authService.getToken().toPromise();
+
+    const url = `${lmsTeacherProduct.url}/auth/login?token=${token}&source=auth&redirect_to=pages/quiz/${quizId}/monitoring`;
+    // const url = `http://localhost:50514/auth/login?token=${token}&source=auth`;
+    window.open(url, '_blank');
   }
 
 }

@@ -11,13 +11,13 @@ import {
 import {NbSelectComponent, NbToastrService} from '@nebular/theme';
 import {code} from '../../../../@core/data/code';
 import {ConfigService} from '../../../../@core/utils/config.service';
-import {StudentService} from '../../../../@core/api/student.service';
+import { AdmissionService } from '../../../../@core/api/admission.service';
 
 @Component({
   selector: 'skr-select-additional-category',
   templateUrl: './additional-category.component.html',
   styleUrls: ['./additional-category.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  // changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdditionalCategoryComponent implements OnInit, OnChanges {
 
@@ -59,7 +59,7 @@ export class AdditionalCategoryComponent implements OnInit, OnChanges {
   text = false;
 
   constructor(
-    private studentService: StudentService,
+    private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private config: ConfigService,
@@ -78,19 +78,6 @@ export class AdditionalCategoryComponent implements OnInit, OnChanges {
     }
 
     this.additionalCategoryChanged.emit(this.selectedItem);
-    if (this.additional_category_id === null) {
-      if (this.removedAdditionalCategories) {
-        this.removedAdditionalCategories.forEach(i => {
-          this.items = this.items.filter(j => j.additional_category_id !== i.additional_category_id);
-        });
-      }
-      this.selectedItem = {
-        'additional_category_id': null,
-        'category_description': 'Select Category',
-      };
-    }
-
-    this.onSaveLocalStorage();
   }
 
   getAdditionalCategory() {
@@ -106,23 +93,13 @@ export class AdditionalCategoryComponent implements OnInit, OnChanges {
       this.subscriber.unsubscribe();
     }
 
-    this.subscriber = this.studentService.getAdditionalCategory()
+    this.subscriber = this.admissionService.getAdditionalCategory()
       .subscribe(res => {
         if (res.status) {
           this.items = res.data.slice();
-
           if (this.additional_category_id) {
             this.selectedItem = this.items.find(t => +t.additional_category_id === +this.additional_category_id);
-            this.additionalCategoryChanged.emit(this.selectedItem);
-            this.ref.detectChanges();
-          } else {
-            this.onCheckLocalStorage();
-          }
-
-          if (this.removedAdditionalCategories) {
-            this.removedAdditionalCategories.forEach(i => {
-              this.items = this.items.filter(j => j.additional_category_id !== i.additional_category_id);
-            });
+            // this.additionalCategoryChanged.emit(this.selectedItem);
           }
 
         } else {
@@ -164,22 +141,26 @@ export class AdditionalCategoryComponent implements OnInit, OnChanges {
       return;
     }
 
-    this.config.setConfig(this.localStorageName, JSON.stringify({
-      additional_category_id: this.selectedItem.additional_category_id,
-    }));
+    // this.config.setConfig(this.localStorageName, JSON.stringify({
+    //   additional_category_id: this.selectedItem.additional_category_id,
+    // }));
   }
 
   ngOnChanges(changes): void {
-    if (changes.additional_category_id && this.additional_category_id) {
-      if (this.items.length > 0) {
-        this.selectedItem = this.items.find(i => +i.additional_category_id === +this.additional_category_id);
-        this.additionalCategoryChanged.emit(this.selectedItem);
-      } else {
-        this.getAdditionalCategory();
-      }
-      return;
+    // if (changes.additional_category_id && this.additional_category_id) {
+    //   if (this.items.length > 0) {
+    //     this.selectedItem = this.items.find(i => +i.additional_category_id === +this.additional_category_id);
+    //     // this.additionalCategoryChanged.emit(this.selectedItem);
+    //     this.onChangeSelected();
+    //   } else {
+    //     this.getAdditionalCategory();
+    //   }
+    //   return;
+    // }
+    // this.additionalCategoryChanged.emit(null);
+    if (changes.additional_category_id) {
+      this.getAdditionalCategory();
     }
-    this.additionalCategoryChanged.emit(null);
   }
 
 }

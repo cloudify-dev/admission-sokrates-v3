@@ -13,4 +13,35 @@ export const environment = {
   spreadsheets: {
     url: 'https://spreadsheets.sokrates.co.id',
   },
+  upload: {
+    url: 'apps.utils.sokrates.co.id',
+    secure: true,
+    // url: 'localhost:3000',
+    // secure: false,
+  },
+  notification: {
+    onesignal: {
+      appId: '70ebfe15-dff0-4a21-b04c-782c8c4d05dc',
+      safari_web_id: 'web.onesignal.auto.0860f031-816f-4b4e-9724-08fcd0b320db',
+    },
+  },
+  export: {
+    url: 'export.sokrates.co.id',
+    secure: true,
+  },
+  webSocket: {
+    url: 'websocketserver.sokrates.co.id:8000/lms',
+    secure: true,
+  },
+  system: {
+    url: 'system.api.sokrates.co.id',
+    secure: true,
+  },
+  client: {
+    url: 'CLIENT_API_URL',
+    secure: true,
+  },
+  payportal: {
+    url: 'https://payportal.sokrates.co.id',
+  },
 };

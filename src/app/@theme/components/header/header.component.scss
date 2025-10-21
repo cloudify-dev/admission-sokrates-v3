@@ -96,3 +96,30 @@
 .with-scroll .cdk-global-overlay-wrapper {
   overflow-y: scroll;
 }
+
+.navbar-brand img {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+.status-indicator {
+  font-size: 0.7rem;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  padding: 2px 6px;
+  border-radius: 10px;
+  background-color: rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  margin-left: 10px;
+  display: inline-block;
+  
+  &.text-success {
+    background-color: rgba(40, 167, 69, 0.15);
+  }
+  &.text-danger {
+    background-color: rgba(220, 53, 69, 0.15);
+  }
+  &.text-warning {
+    background-color: rgba(255, 193, 7, 0.15);
+  }
+}

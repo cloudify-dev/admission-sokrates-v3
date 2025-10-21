@@ -1,14 +1,16 @@
-import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef} from '@angular/core';
-import {FormArray, FormControl, FormGroup, Validators} from '@angular/forms';
-import {NbToastrService} from '@nebular/theme';
-import {ActivatedRoute, Router} from '@angular/router';
-import {CkeditorService} from '../../../../@core/utils/ckeditor.service';
-import {AdmissionService} from '../../../../@core/api/admission.service';
-import {code} from '../../../../@core/data/code';
-import {AcademicService} from '../../../../@core/api/academic.service';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, TemplateRef } from '@angular/core';
+import { FormArray, FormControl, FormGroup, Validators, AbstractControl } from '@angular/forms';
+import { NbToastrService } from '@nebular/theme';
+import { ActivatedRoute, Router } from '@angular/router';
+import { CkeditorService } from '../../../../@core/utils/ckeditor.service';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { code } from '../../../../@core/data/code';
+import { AcademicService } from '../../../../@core/api/academic.service';
 import * as moment from 'moment';
 import swal from 'sweetalert2';
-import {PaymentCategoryService} from '../../../../@core/api/payment-category.service';
+import { PaymentCategoryService } from '../../../../@core/api/payment-category.service';
+import { NgbModal, NgbModalRef, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'skr-batch-edit',
@@ -17,9 +19,12 @@ import {PaymentCategoryService} from '../../../../@core/api/payment-category.ser
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BatchEditComponent implements OnInit {
+  @ViewChild('paymentCategoryModal', { static: false }) paymentCategoryModal: TemplateRef<any>;
+  @ViewChild('modalAddStepDocument') modalAddStepDocument: any;
+  @ViewChild('modalEditAgreement') modalEditAgreement: any;
 
   categories = ['Internal', 'External'];
-  steps = ['Registration', 'Registration Payment', 'Test Schedule', 'Test Result', 'Final Payment'];
+  steps = ['Registration', 'Registration Payment', 'Test Schedule', 'Test Result', 'Store', 'Final Payment'];
   error = null;
 
   batchForm: FormGroup;
@@ -28,12 +33,22 @@ export class BatchEditComponent implements OnInit {
     category: false,
     save: false,
     init: false,
+    addPaymentCategory: false,
+    add: {
+      agreement: {},
+    },
+    edit: {},
+    submit: false,
+    yearLevel: false,
   };
 
   subscription = {
     save: null,
     init: null,
     category: null,
+    addPaymentCategory: null,
+    agreement: null,
+    yearLevel: null,
   };
 
   validation = {
@@ -43,10 +58,31 @@ export class BatchEditComponent implements OnInit {
   allRegistrationStep = false;
   removedFinalPayment = [];
 
+  isAgreementDocument = false;
+
+  activeModalAddDocumentStep = null;
+
   feeCategories = [];
   isAcceptedMaxWarning = false;
+  paymentCategoryForm: FormGroup;
+  batchQuotaForm: FormGroup;
+  editAgreementForm: FormGroup;
   batch = null;
+  isAllowedEditBatch = false;
+  modalRef: NgbModalRef;
+  includeAllYearLevels = false;
+  agreementSteps = [];
+  agreementData = null;
 
+  ngbModalOptions: NgbModalOptions = {
+    backdrop: 'static',
+    keyboard: false,
+    size: 'xl',
+  };
+
+  agreementMasterId = null;
+  isFinalPaymentYearLevel = false;
+  yearLevels = [];
 
   constructor(
     private router: Router,
@@ -57,47 +93,85 @@ export class BatchEditComponent implements OnInit {
     private ref: ChangeDetectorRef,
     public ckeditorService: CkeditorService,
     private paymentCategoryService: PaymentCategoryService,
+    private modalService: NgbModal,
+    private translate: TranslateService,
   ) { }
 
   ngOnInit(): void {
     this.initBatchForm();
     this.getDataPaymentCategorySetting();
-    this.route.params
-      .subscribe(params => {
-        this.batchForm.controls['batch_id'].setValue(+params.batch_id);
-        this.checkParticipant(this.batchForm.controls['batch_id'].value);
-      });
+    this.route.params.subscribe((params) => {
+      this.batchForm.controls['batch_id'].setValue(+params.batch_id);
+      this.checkParticipant(this.batchForm.controls['batch_id'].value);
+    });
+    this.getAgreements();
+    this.initBatchQuotaForm();
+    this.initEditForm();
   }
 
   checkParticipant(batchId: number) {
     let participants = null;
-    this.admissionService.checkParticipant(batchId)
-      .subscribe(response => {
-        if (response.status) {
-          participants = response.data;
-          if (participants.length !== 0) {
-            this.error = 'Sorry you can not do this action, participants are exists!';
-          } else {
-            this.getBatch();
-          }
-          this.ref.detectChanges();
+    this.admissionService.checkParticipant(batchId).subscribe((response) => {
+      if (response.status) {
+        participants = response.data;
+        if (participants.length !== 0) {
+          this.error = 'Sorry you can not do this action, participants are exists!';
         } else {
-          this.error = code.error.internal_server_error;
-          this.toastr.danger(code.error.internal_server_error);
-          this.ref.detectChanges();
+          this.getBatchDetail();
         }
+        this.ref.detectChanges();
+      } else {
+        this.error = code.error.internal_server_error;
+        this.toastr.danger(code.error.internal_server_error);
+        this.ref.detectChanges();
+      }
+    });
+  }
+
+  initEditForm() {
+    this.editAgreementForm = new FormGroup({
+      title: new FormControl(null),
+      agreement_content: new FormControl(null),
+    });
+  }
+
+  onChangeYearLevelIsClosed(event: any, yearLevelIndex: number) {
+    this.onGetYearLevels().at(yearLevelIndex).get('year_level_is_closed').setValue(event);
+    if (event) {
+      let indexAccepted = 0;
+      this.onGetYearLevels().value.forEach((yearLevel: any) => {
+        if (yearLevel.year_level_is_closed) {
+          this.onGetYearLevels().at(indexAccepted).get('registration_max').disable();
+          if (this.batchForm.get('accepted_max').value) {
+            this.onGetYearLevels().at(indexAccepted).get('accepted_max').disable();
+          }
+        }
+        indexAccepted++;
       });
+    } else {
+      let indexAccepted = 0;
+      this.onGetYearLevels().value.forEach((yearLevel: any) => {
+        if (!yearLevel.year_level_is_closed) {
+          this.onGetYearLevels().at(indexAccepted).get('registration_max').enable();
+          if (this.batchForm.get('accepted_max').value) {
+            this.onGetYearLevels().at(indexAccepted).get('accepted_max').enable();
+          }
+        }
+        indexAccepted++;
+      });
+    }
   }
 
   initBatchForm() {
     this.batchForm = new FormGroup({
-      academic_year: new FormControl({value: null, disabled: true}, Validators.required),
+      academic_year: new FormControl({ value: null, disabled: true }, Validators.required),
 
       school_location_id: new FormControl(null, Validators.required),
-      school_location_name: new FormControl({value: null, disabled: true}, Validators.required),
+      school_location_name: new FormControl({ value: null, disabled: true }, Validators.required),
 
       batch_id: new FormControl(null, Validators.required),
       batch_name: new FormControl(null, Validators.required),
+      year_level_is_closed: new FormControl(null),
 
       start_datetime: new FormControl(null, Validators.required),
       start_datetime_label: new FormControl(null, Validators.required),
@@ -112,11 +186,15 @@ export class BatchEditComponent implements OnInit {
       registration_max: new FormControl(null, Validators.required),
       accepted_max: new FormControl(null),
 
+      custom_form_name: new FormControl({ value: null, disabled: true }, Validators.required),
+
       registration_steps: new FormArray([]),
 
       registration_payment_date_label: new FormControl(null),
       registration_payment_date: new FormControl(null),
       registration_payment_amount: new FormControl(null),
+
+      test_result_detail: new FormControl(false),
 
       is_online: new FormControl(false, Validators.required),
       is_offline: new FormControl(false, Validators.required),
@@ -129,323 +207,170 @@ export class BatchEditComponent implements OnInit {
       payment_first: new FormControl(false),
 
       final_payments: new FormArray([]),
-      accumulation: new FormControl(false),
+      accumulation: new FormControl(true),
       accepted_quota: new FormControl(false),
       total_fee: new FormControl(0),
+      include_all_year_levels: new FormControl({ value: false, disabled: true }),
+
+      agreement_document: new FormControl(false),
+      final_payment_year_level: new FormControl(false),
+      total_fee_per_year_level: new FormControl({}),
     });
     this.initRegistrationStep();
   }
 
+  initPaymentCategoryForm() {
+    this.paymentCategoryForm = new FormGroup({
+      category_name: new FormControl(null, Validators.required),
+      description: new FormControl(null),
+      // payment_source_id: new FormControl(null, Validators.required),
+    });
+  }
+
   initRegistrationStep(): void {
     for (let i = 0; i < this.steps.length; i++) {
-      this.onGetRegistrationStep().push(new FormGroup({
-        checked: new FormControl(this.steps[i] === 'Registration'),
-        batch_step_id: new FormControl(null),
-        step_name: new FormControl(this.steps[i]),
-        step_order: new FormControl({value: null, disabled: this.steps[i] !== 'Registration'}, Validators.required),
-        step_notes: new FormControl({value: null, disabled: this.steps[i] !== 'Registration'}),
-      }));
+      this.onGetRegistrationStep().push(
+        new FormGroup({
+          checked: new FormControl({ value: this.steps[i] === 'Registration', disabled: true }),
+          batch_step_id: new FormControl(null),
+          step_name: new FormControl(this.steps[i]),
+          step_order: new FormControl({ value: null, disabled: this.steps[i] !== 'Registration' }, Validators.required),
+          step_notes: new FormControl({ value: null, disabled: this.steps[i] !== 'Registration' }),
+        }),
+      );
     }
+  }
+
+  initBatchQuotaForm() {
+    this.batchQuotaForm = new FormGroup({
+      year_levels: new FormArray([]),
+    });
+  }
+
+  onChangeParticipantCategory(participantCategory: any) {
+    if (participantCategory === 'Internal') {
+      this.batchForm.get('include_all_year_levels').disable();
+    } else {
+      if (this.batch.year_levels.length > 0) {
+        this.batchForm.get('include_all_year_levels').enable();
+      } else {
+        this.batchForm.get('include_all_year_levels').disable();
+      }
+    }
+  }
+
+  onChangeIncludeAcceptedQuota(isChecked: any) {
+    if (isChecked) {
+      if (this.batchForm.get('include_all_year_levels').value) {
+        this.batchForm.get('accepted_max').disable();
+
+        let indexAccepted = 0;
+        this.onGetYearLevels().value.forEach((yearLevel: any) => {
+          if (yearLevel.year_level_is_closed) {
+            this.onGetYearLevels().at(indexAccepted).get('accepted_max').disable();
+          } else {
+            this.onGetYearLevels().at(indexAccepted).get('accepted_max').enable();
+          }
+          indexAccepted++;
+        });
+      } else {
+        this.batchForm.get('accepted_max').enable();
+
+        let indexAccepted = 0;
+        this.onGetYearLevels().value.forEach((yearLevel: any) => {
+          this.onGetYearLevels().at(indexAccepted).get('accepted_max').disable();
+          indexAccepted++;
+        });
+      }
+    } else {
+      this.batchForm.get('accepted_max').disable();
+
+      let indexAccepted = 0;
+      this.onGetYearLevels().value.forEach((yearLevel: any) => {
+        this.onGetYearLevels().at(indexAccepted).get('accepted_max').disable();
+        indexAccepted++;
+      });
+    }
+  }
+
+  onChangeIncludeAllYearLevel(isChecked: any) {
+    if (isChecked) {
+      this.batchForm.get('registration_max').disable();
+
+      let indexRegister = 0;
+      this.onGetYearLevels().value.forEach((yearLevel: any) => {
+        this.onGetYearLevels().at(indexRegister).get('registration_max').enable();
+        indexRegister++;
+      });
+
+      setTimeout(() => {
+        this.onChangeIncludeAcceptedQuota(this.batchForm.get('accepted_quota').value);
+      }, 1);
+    } else {
+      this.batchForm.get('registration_max').enable();
+
+      let indexRegister = 0;
+      this.onGetYearLevels().value.forEach((yearLevel: any) => {
+        this.onGetYearLevels().at(indexRegister).get('registration_max').disable();
+        indexRegister++;
+      });
+
+      setTimeout(() => {
+        this.onChangeIncludeAcceptedQuota(this.batchForm.get('accepted_quota').value);
+      }, 1);
+    }
+  }
+
+  onGetYearLevels(): FormArray {
+    return this.batchQuotaForm.get('year_levels') as FormArray;
+  }
+
+  onPushYearLevel(): FormGroup {
+    // semua input di sini required
+    return new FormGroup({
+      batch_quota_id: new FormControl(null),
+      year_level_id: new FormControl(null),
+      year_level_name: new FormControl(null),
+      year_level_is_closed: new FormControl(false),
+      registration_max: new FormControl({ value: null, disabled: true }, Validators.required),
+      accepted_max: new FormControl({ value: null, disabled: true }, Validators.required),
+    });
+  }
+
+  onPushDisabledYearLevel(): FormGroup {
+    // semua input di sini required
+    return new FormGroup({
+      batch_quota_id: new FormControl(null),
+      year_level_id: new FormControl(null),
+      year_level_name: new FormControl(null),
+      year_level_is_closed: new FormControl(false),
+      registration_max: new FormControl({ value: null, disabled: true }),
+      accepted_max: new FormControl({ value: null, disabled: true }),
+    });
+  }
+
+  onAddNewYearLevel(): void {
+    this.onGetYearLevels().push(this.onPushYearLevel());
+  }
+
+  onAddNewDisabledYearLevel(): void {
+    this.onGetYearLevels().push(this.onPushDisabledYearLevel());
   }
 
   onGetRegistrationStep(): FormArray {
     return this.batchForm.controls['registration_steps'] as FormArray;
   }
 
-  getFinalPayments(): FormArray {
-    return this.batchForm.controls['final_payments'] as FormArray;
-  }
-
-  addFinalPayment(steps: any = null): void {
-    if (steps) {
-      for (const step of steps) {
-        this.getFinalPayments().push(this.newFinalPayment(step));
-      }
-    } else {
-      this.getFinalPayments().push(this.newFinalPayment());
-    }
-  }
-
-  newFinalPayment(step: any = null): FormGroup {
-    return new FormGroup({
-      fee_relation_id: new FormControl(step ? step.fee_relation_id : null),
-      fee: new FormControl(step ? step.fee_amount : null, Validators.required),
-      name: new FormControl(step ? step.fee_name : null, Validators.required),
-      due_date: new FormControl(step ? new Date(step.due_date) : null, Validators.required),
-    });
-  }
-
-  getBatch(): void {
-    if (this.subscription.init) {
-      this.subscription.init.unsubscribe();
-    }
-    this.loading.init = true;
-    this.subscription.init =
-      this
-        .admissionService
-        .batchDetail(this.batchForm.controls['batch_id'].value)
-        .subscribe(response => {
-          if (response.status) {
-            this.batch = response.data;
-            this.patchValue(this.batch);
-          } else {
-            this.error = response.message;
-            this.toastr.danger(response.message);
-          }
-          this.loading.init = false;
-          this.ref.detectChanges();
-        }, error => {
-          this.loading.init = false;
-          this.error = code.error.internal_server_error;
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.ref.detectChanges();
-        });
-  }
-
-  patchValue(data): void {
-    this.batchForm.patchValue({
-      academic_year: data ? data.academic_year : null,
-
-      school_location_id: data ? data.school_location_id : null,
-      school_location_name: data ? data.school_location_name : null,
-
-      batch_name: data ? data.batch_name : null,
-      batch_notes: data ? data.batch_notes : null,
-
-      participant_category: data ? data.participant_category : null,
-      form_code: data ? data.form_code : null,
-
-      is_online: data ? data.is_online : false,
-      is_offline: data ? data.is_offline : false,
-
-      start_datetime_label: data ? moment(new Date(data.start_datetime)).format('MMM, DD YYYY') : null,
-      start_datetime: data ? new Date(data.start_datetime) : null,
-      end_datetime_label: data ? moment(new Date(data.end_datetime)).format('MMM, DD YYYY') : null,
-      end_datetime: data ? new Date(data.end_datetime) : null,
-
-      start_time_label: data ? moment(new Date(data.start_datetime)).format('HH:mm') : null,
-      start_time: data ? new Date(data.start_datetime) : null,
-      end_time_label: data ? moment(new Date(data.end_datetime)).format('HH:mm') : null,
-      end_time: data ? new Date(data.end_datetime) : null,
-
-      registration_payment_amount: data ? data.registration_payment_amount : 0,
-      registration_payment_date: data.registration_payment_date,
-      registration_payment_date_label: data ? moment(new Date(data.registration_payment_date)).format('MMM, DD YYYY') : null,
-      registration_max: data ? data.max_register !== null || data.max_register > 0 ? data.max_register : 0 : 0,
-      accepted_max: data ? data.max_accepted !== null || data.max_accepted > 0 ? data.max_accepted : null : null,
-      accepted_quota: data ? data.max_accepted !== null || data.max_accepted > 0 ? true : false : false,
-    });
-
-    if (data) {
-      this.pushRegistrationStep(data.registration_steps);
-
-      this.addFinalPayment(data.final_payments);
-      this.calculateTotalFee();
-    }
-
-    this.validateDatetime();
-  }
-
-  isFinalPayment(): boolean {
-    const steps = this.getRegistrationStep().value;
-    const index = steps.findIndex(i => i.step_name === 'Final Payment' && i.checked === true);
-    return index !== -1;
-  }
-
-  onChangeDate(tag: string, date): void {
-    if (tag === 'start_datetime') {
-      this.batchForm.controls['start_datetime'].setValue(date);
-      this.batchForm.controls['start_datetime_label'].setValue(moment(new Date(date)).format('MMM, DD YYYY'));
-    } else {
-      this.batchForm.controls['end_datetime'].setValue(date);
-      this.batchForm.controls['end_datetime_label'].setValue(moment(new Date(date)).format('MMM, DD YYYY'));
-    }
-    this.validateDatetime();
-  }
-
-  onAcceptedChange(event) {
-    if (!event.srcElement.checked) {
-      this.batchForm.controls['accepted_max'].setValue(null);
-    } else {
-      this.batchForm.patchValue({
-        accepted_max: this.batch ?  this.batch.max_accepted !== null ||  this.batch.max_accepted > 0 ? this.batch.max_accepted : null : null,
-      });
-    }
-  }
-
-  onChangeTime(tag: string, {time}): void {
-    if (tag === 'start_time') {
-      this.batchForm.controls['start_time'].setValue(new Date(time));
-      this.batchForm.controls['start_time_label'].setValue(moment(new Date(time)).format('HH:mm'));
-      this.validateDatetime();
-      return;
-    }
-
-    this.batchForm.controls['end_time'].setValue(new Date(time));
-    this.batchForm.controls['end_time_label'].setValue(moment(new Date(time)).format('HH:mm'));
-    this.validateDatetime();
-  }
-
-  validateDatetime(): void {
-    const startDate = new Date(this.batchForm.controls['start_datetime'].value);
-    const endDate = new Date(this.batchForm.controls['end_datetime'].value);
-
-    const startTime = new Date(this.batchForm.controls['start_time'].value);
-    const endTime = new Date(this.batchForm.controls['end_time'].value);
-
-    if (
-      this.batchForm.controls['start_datetime'].value
-      && this.batchForm.controls['start_time'].value
-    ) {
-      startDate.setHours(startTime.getHours());
-      startDate.setMinutes(startTime.getMinutes());
-    }
-
-    if (
-      this.batchForm.controls['end_datetime'].value
-      && this.batchForm.controls['end_time'].value
-    ) {
-      endDate.setHours(endTime.getHours());
-      endDate.setMinutes(endTime.getMinutes());
-    }
-
-    if (
-      this.batchForm.controls['start_datetime'].value
-      && this.batchForm.controls['start_time'].value
-    ) {
-      this.validation.date = !(startDate.getTime() > endDate.getTime() || endDate.getTime() < startDate.getTime());
-    }
-  }
-
-  validateStepOrder(index: number): void {
-    const currentStep = this.getRegistrationStep().at(index).value;
-    const steps = this.getRegistrationStep().value;
-
-    const currentStepOrder = currentStep.step_order;
-
-    if (currentStepOrder) {
-      const isDuplicate = steps.filter(i => i.step_order === currentStepOrder).length > 1;
-      if (isDuplicate) {
-        swal.fire({
-          title: 'Warning!',
-          text: `Step with order ${currentStepOrder}, already exists!`,
-          icon: 'warning',
-          confirmButtonColor: '#3085d6',
-          cancelButtonColor: '#cc8800',
-          confirmButtonText: 'OK',
-        }).then(button => {
-          if (button.isConfirmed) {
-            this.getRegistrationStep().at(index).get('step_order').setValue(null);
-            this.ref.detectChanges();
-          }
-        });
-        return;
-      }
-    }
-
-  }
-
-  onCancel(): void {
-    this.router.navigate([`../../`], {relativeTo: this.route});
-  }
-
-  calculateTotalFee(): void {
-    const fees = this.getFinalPayments().value;
-    const totalFee = fees.map(i => +i.fee).reduce((partialSum, a) => partialSum + a, 0);
-    this.batchForm.controls['total_fee'].setValue(totalFee);
-  }
-
-  processData(): void {
-    const startTime = new Date(this.batchForm.controls['start_time'].value);
-    const endTime = new Date(this.batchForm.controls['end_time'].value);
-
-    const startDate = new Date(this.batchForm.controls['start_datetime'].value);
-    startDate.setHours(startTime.getHours());
-    startDate.setMinutes(startTime.getMinutes());
-
-    const endDate = new Date(this.batchForm.controls['end_datetime'].value);
-    endDate.setHours(endTime.getHours());
-    endDate.setMinutes(endTime.getMinutes());
-
-    this.batchForm.controls['start_datetime'].setValue(startDate);
-    this.batchForm.controls['end_datetime'].setValue(endDate);
-  }
-
-  onSubmit(): void {
-    let allowSubmit = false;
-    if (this.subscription.save) {
-      this.subscription.save.unsubscribe();
-    }
-
-    this.processData();
-    this.loading.save = true;
-
-    // Jika menggunakan kuota diterima
-    if (this.batchForm.controls['accepted_quota'].value) {
-      if (this.batchForm.controls['accepted_max'].value === null || this.batchForm.controls['accepted_max'].value === 0 || (this.batchForm.controls['accepted_max'].value > this.batchForm.controls['registration_max'].value)) {
-        if (this.batchForm.controls['registration_max'].value > 0) {
-          this.isAcceptedMaxWarning = true;
-          allowSubmit = false;
-        } else {
-          allowSubmit = true;
-        }
-      } else {
-        if (this.batchForm.controls['registration_max'].value < 1 || this.batchForm.controls['accepted_max'].value < 1) {
-          this.isAcceptedMaxWarning = true;
-          allowSubmit = false;
-        } else {
-          allowSubmit = true;
-        }
-      }
-    } else {
-      if (this.batchForm.controls['registration_max'].value >= 0 && this.batchForm.controls['registration_max'].value !== null) {
-        allowSubmit = true;
-      }
-    }
-
-    if (allowSubmit) {
-      this.isAcceptedMaxWarning = false;
-    } else {
-      this.loading.save = false;
-    }
-
-    if (allowSubmit) {
-
-    this.subscription.save =
-      this
-        .admissionService
-        .batchUpdate(
-          this.batchForm.controls['batch_id'].value, {
-            ...this.batchForm.value,
-            registration_steps: this.batchForm.controls['registration_steps'].value.filter(i => i.checked === true),
-            added_final_payments: this.batchForm.controls['final_payments'].value.filter(i => i.fee_relation_id === null),
-            updated_final_payments: this.batchForm.controls['final_payments'].value.filter(i => i.fee_relation_id !== null),
-            deleted_final_payments: this.removedFinalPayment.filter(i => i.fee_relation_id !== null),
-          })
-        .subscribe(res => {
-          if (res.status) {
-            this.onCancel();
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.loading.save = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.save = false;
-          this.ref.detectChanges();
-        });
-      }
-  }
-
-  getRegistrationStep(): FormArray {
-    return this.batchForm.controls['registration_steps'] as FormArray;
+  decodeHtmlEntities(text: string): string {
+    const textarea = document.createElement('textarea');
+    textarea.innerHTML = text;
+    return textarea.value;
   }
 
   pushRegistrationStep(steps: any = null): void {
     if (steps) {
-      this.getRegistrationStep().controls.forEach((control) => {
-        const index = steps.findIndex(step => step.step_name === control.get('step_name').value);
+      this.onGetRegistrationStep().controls.forEach((control) => {
+        const index = steps.findIndex((step) => step.step_name === control.value.step_name);
         if (index !== -1) {
           control.get('step_order').enable();
           control.get('step_notes').enable();
@@ -454,34 +379,36 @@ export class BatchEditComponent implements OnInit {
             batch_step_id: steps[index].batch_step_id,
             step_name: steps[index].step_name,
             step_order: steps[index].step_order,
-            step_notes: steps[index].step_notes,
+            step_notes: this.decodeHtmlEntities(steps[index].step_notes),
           });
         }
       });
     } else {
-      this.getRegistrationStep().push(this.newRegistrationStep(null));
+      this.onGetRegistrationStep().push(this.newRegistrationStep(null));
     }
   }
 
   newRegistrationStep(data: any): FormGroup {
     return new FormGroup({
-      checked: new FormControl({value: !!data.step_order}),
+      checked: new FormControl({ value: !!data.step_order }),
       batch_step_id: new FormControl(data ? data.batch_step_id : null),
       step_name: new FormControl(data ? data.step_name : null),
-      step_order: new FormControl({value: data.step_order}, Validators.required),
+      step_order: new FormControl({ value: data.step_order }, Validators.required),
       step_notes: new FormControl(data.step_notes),
     });
   }
 
   removeFinalPayment(index: number): void {
-    this.removedFinalPayment.push(this.getFinalPayments().at(index).value);
-    this.getFinalPayments().removeAt(index);
-    this.calculateTotalFee();
+    if (!this.isFinalPaymentYearLevel) {
+      this.removedFinalPayment.push(this.getFinalPayments().at(index).value);
+      this.getFinalPayments().removeAt(index);
+      this.calculateTotalFee();
+    }
   }
 
   onChangeRegistrationDate(item: any): void {
-    this.batchForm.controls['registration_payment_date'].setValue(item);
-    this.batchForm.controls['registration_payment_date'].setValue(moment(new Date(item)).format('MMM, DD YYYY'));
+    this.batchForm.controls['registration_payment_date'].setValue(moment(new Date(item)).toISOString());
+    this.batchForm.controls['registration_payment_date'].setValue(moment(new Date(item)).format('MMM DD,  YYYY'));
   }
 
   onCheckStep(item: any, step): void {
@@ -521,9 +448,10 @@ export class BatchEditComponent implements OnInit {
         }
       }
     }
-    this.allRegistrationStep = this.onGetRegistrationStep().value.filter(i => i.checked === true).length === this.onGetRegistrationStep().length;
+    this.allRegistrationStep =
+      this.onGetRegistrationStep().value.filter((i) => i.checked === true).length ===
+      this.onGetRegistrationStep().length;
   }
-
 
   onCheckAllStep(item): void {
     if (item) {
@@ -575,11 +503,8 @@ export class BatchEditComponent implements OnInit {
       this.subscription.category.unsubscribe();
     }
     this.loading.category = true;
-    this.subscription.category =
-      this
-        .paymentCategoryService
-      .getAdmissionPaymentCategorySetting()
-      .subscribe(res => {
+    this.subscription.category = this.paymentCategoryService.getAdmissionPaymentCategorySetting().subscribe(
+      (res) => {
         if (res.status) {
           this.feeCategories = res.data;
         } else {
@@ -587,11 +512,834 @@ export class BatchEditComponent implements OnInit {
         }
         this.loading.category = false;
         this.ref.detectChanges();
-      }, err => {
+      },
+      (err) => {
         this.loading.category = false;
         this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.ref.detectChanges();
+      },
+    );
+  }
+
+  onChangeTestResult(item): void {
+    this.batchForm.get('test_result_detail').setValue(item);
+  }
+
+  openPaymentCategoryModal() {
+    this.initPaymentCategoryForm();
+    // this.getPaymentSource();
+    this.modalRef = this.modalService.open(this.paymentCategoryModal, {
+      size: 'xl',
+      backdrop: 'static',
+      centered: true,
+    });
+  }
+
+  async addPaymentCategory() {
+    if (this.paymentCategoryForm.invalid) {
+      this.toastr.warning('Please complete the form', 'Form Incomplete');
+      return;
+    }
+
+    this.loading.addPaymentCategory = true;
+
+    if (this.subscription.addPaymentCategory) {
+      this.subscription.addPaymentCategory.unsubscribe();
+    }
+
+    const data = {
+      category_name: this.paymentCategoryForm.controls['category_name'].value,
+      description: this.paymentCategoryForm.controls['description'].value,
+      payment_source_id: 2,
+    };
+
+    this.subscription.addPaymentCategory = this.paymentCategoryService.createDataPaymentCategorySetting(data).subscribe(
+      (res: any) => {
+        if (res.status) {
+          this.toastr.success(code.success.data_saved, code.success.success);
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.getDataPaymentCategorySetting();
+        this.modalRef.close();
+        this.loading.addPaymentCategory = false;
+        this.ref.detectChanges();
+      },
+      (e) => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.addPaymentCategory = false;
+        this.ref.detectChanges();
+      },
+    );
+  }
+
+  getFinalPayments(): FormArray {
+    return this.batchForm.controls['final_payments'] as FormArray;
+  }
+
+  addFinalPayment(steps: any = null): void {
+    if (steps) {
+      for (const step of steps) {
+        this.getFinalPayments().push(this.newFinalPayment(step));
+      }
+    } else {
+      this.getFinalPayments().push(this.newFinalPayment());
+    }
+  }
+
+  newFinalPayment(step: any = null): FormGroup {
+    if (this.isFinalPaymentYearLevel) {
+      return new FormGroup({
+        fee_relation_id: new FormControl(step ? step.fee_relation_id : null),
+        fee: new FormControl(step ? step.fee_amount : null, Validators.required),
+        name: new FormControl(step ? step.fee_name : null, Validators.required),
+        due_date: new FormControl(step ? new Date(step.due_date) : null, Validators.required),
+        year_level_id: new FormControl(step ? step.year_level_id : null, Validators.required),
+      });
+    } else {
+      return new FormGroup({
+        fee_relation_id: new FormControl(step ? step.fee_relation_id : null),
+        fee: new FormControl(step ? step.fee_amount : null, Validators.required),
+        name: new FormControl(step ? step.fee_name : null, Validators.required),
+        due_date: new FormControl(step ? new Date(step.due_date) : null, Validators.required),
+      });
+    }
+  }
+
+  getYearLevelName(yearLevelId: string): string {
+    const finalPaymentFormGroup = this.getFinalPayments() as FormArray;
+
+    let yearLevelName = null;
+
+    (this.getFinalPayments().controls as FormGroup[]).forEach((formGroup: FormGroup) => {
+      if (+formGroup.get('year_level_id').value === +yearLevelId) {
+
+        yearLevelName = formGroup.get('year_level_name').value;
+      }
+    });
+
+    return yearLevelName;
+  }
+
+  getBatchDetail(): void {
+    if (this.subscription.init) {
+      this.subscription.init.unsubscribe();
+    }
+    this.loading.init = true;
+    this.subscription.init = this.admissionService.batchDetail(this.batchForm.controls['batch_id'].value).subscribe(
+      (response) => {
+        if (response.status) {
+          this.batch = response.data;
+
+          this.patchValue(this.batch);
+          this.isAllowedEditBatch = this.batch.allow_step_edit;
+
+          if (this.batch.year_levels.length > 0) {
+            this.batchForm.get('include_all_year_levels').setValue(true);
+            this.generateAllYearLevelInput();
+          }
+
+          if (this.isAllowedEditBatch) {
+            let index = 0;
+            this.onGetRegistrationStep().value.forEach((registrationStep: any) => {
+              this.onGetRegistrationStep().at(index).get('checked').enable();
+              index++;
+            });
+          }
+          // else {
+          //   this.getFinalPayments().controls.forEach((control) => {
+          //     control.get('fee').disable();
+          //     control.get('name').disable();
+          //     control.get('due_date').disable();
+          //   });
+          // }
+
+          if (this.batch.is_agreement) {
+            this.isAgreementDocument = true;
+            this.batchForm.controls['agreement_document'].setValue(true);
+
+            this.batch.registration_steps.forEach((step: any) => {
+              if (step.agreement_batch_settings && step.agreement_batch_settings.length > 0) {
+                step.agreement_batch_settings.forEach((doc: { agreement_master_id: any; }) => {
+                  this.agreementSteps.push({
+                    agreement_master_id: doc.agreement_master_id,
+                    step_name: step.step_name,
+                  });
+                });
+              }
+            });
+          }
+
+          if (this.batch.final_payment_year_level) {
+            this.isFinalPaymentYearLevel = true;
+            this.batchForm.controls['final_payment_year_level'].setValue(true);
+          } else {
+            this.isFinalPaymentYearLevel = false;
+            this.batchForm.controls['final_payment_year_level'].setValue(false);
+          }
+
+        } else if (response.data && response.data.pop_up) {
+          swal.fire({
+            title: 'Error!',
+            text: response.message,
+            icon: 'warning',
+            confirmButtonColor: '#3085d6',
+            confirmButtonText: 'OK',
+            allowOutsideClick: false,
+          });
+        } else {
+          this.error = response.message;
+          this.toastr.danger(response.message);
+        }
+        this.loading.init = false;
+        this.ref.detectChanges();
+      },
+      (error) => {
+        this.loading.init = false;
+        this.error = code.error.internal_server_error;
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.ref.detectChanges();
+      },
+    );
+  }
+
+  generateAllYearLevelInput() {
+    let index = 0;
+    this.yearLevels = this.batch.year_levels;
+    this.batch.year_levels.forEach((yearLevel: any) => {
+
+      if (yearLevel.is_closed) {
+        this.onAddNewDisabledYearLevel();
+        this.onGetYearLevels().at(index).get('batch_quota_id').setValue(yearLevel.batch_quota_id);
+        this.onGetYearLevels().at(index).get('year_level_id').setValue(yearLevel.year_level_id);
+        this.onGetYearLevels().at(index).get('year_level_name').setValue(yearLevel.year_level_name);
+        this.onGetYearLevels().at(index).get('year_level_is_closed').setValue(yearLevel.is_closed);
+        this.onGetYearLevels().at(index).get('registration_max').disable();
+        this.onGetYearLevels().at(index).get('accepted_max').disable();
+      } else {
+        this.onAddNewYearLevel();
+        this.onGetYearLevels().at(index).get('batch_quota_id').setValue(yearLevel.batch_quota_id);
+        this.onGetYearLevels().at(index).get('year_level_id').setValue(yearLevel.year_level_id);
+        this.onGetYearLevels().at(index).get('year_level_name').setValue(yearLevel.year_level_name);
+        this.onGetYearLevels().at(index).get('year_level_is_closed').setValue(yearLevel.is_closed);
+        this.onGetYearLevels().at(index).get('registration_max').setValue(yearLevel.max_register);
+        this.onGetYearLevels().at(index).get('accepted_max').setValue(yearLevel.max_accepted);
+      }
+      index++;
+    });
+
+    this.onChangeIncludeAllYearLevel(this.batchForm.get('include_all_year_levels').value);
+  }
+
+  patchValue(data: any): void {
+    this.batchForm.patchValue({
+      academic_year: data ? data.academic_year : null,
+
+      school_location_id: data ? data.school_location_id : null,
+      school_location_name: data ? data.school_location_name : null,
+
+      batch_name: data ? data.batch_name : null,
+      batch_notes: data ? data.batch_notes : null,
+
+      participant_category: data ? data.participant_category : null,
+      form_code: data ? data.form_code : null,
+
+      is_online: data ? data.is_online : false,
+      is_offline: data ? data.is_offline : false,
+
+      start_datetime_label: data ? moment(new Date(data.start_datetime)).format('MMM DD, YYYY') : null,
+      start_datetime: data ? new Date(data.start_datetime) : null,
+
+      end_datetime_label: data ? moment(new Date(data.end_datetime)).format('MMM DD, YYYY') : null,
+      end_datetime: data ? new Date(data.end_datetime) : null,
+
+      start_time_label: data ? moment(new Date(data.start_datetime)).format('HH:mm') : null,
+      start_time: data ? new Date(data.start_datetime) : null,
+
+      end_time_label: data ? moment(new Date(data.end_datetime)).format('HH:mm') : null,
+      end_time: data ? new Date(data.end_datetime) : null,
+
+      registration_payment_date_label: data
+        ? moment(new Date(data.registration_payment_date)).format('MMM DD, YYYY')
+        : null,
+      registration_payment_date: data ? new Date(data.registration_payment_date) : null,
+
+      test_result_detail: data ? data.test_result_detail : false,
+      registration_payment_amount: data ? data.registration_payment_amount : 0,
+
+      registration_max: data ? (data.max_register !== null || data.max_register > 0 ? data.max_register : 0) : 0,
+      accepted_max:
+        data && data.max_accepted !== null && data.max_accepted > 0
+          ? data.max_accepted
+          : data.max_accepted === 'Unlimited'
+            ? null
+            : null,
+
+      custom_form_name: data?.custom_registration_form_name ? data.custom_registration_form_name : 'Default Form',
+      accepted_quota:
+        data && data.max_accepted !== null && data.max_accepted > 0
+          ? true
+          : data.max_accepted === 'Unlimited'
+            ? false
+            : false,
+      // accepted_quota: data ? data.max_accepted !== null || data.max_accepted > 0 ? true : false : false || data.max_accepted === 'Unlimited' ? false : true,
+
+      accumulation: data.accumulation ? data.accumulation : false,
+    });
+
+    if (data?.max_accepted === 'Unlimited') {
+      data.max_accepted = null;
+    }
+
+    if (data) {
+      this.pushRegistrationStep(data.registration_steps);
+
+      this.addFinalPayment(data.final_payments);
+      this.calculateTotalFee();
+    }
+
+    this.validateDatetime();
+  }
+
+  isFinalPayment(): boolean {
+    const steps = this.onGetRegistrationStep().value;
+    const index = steps.findIndex((i) => i.step_name === 'Final Payment' && (i.checked === true || (i.step_order && i.step_order > 0)));
+    return index !== -1;
+  }
+
+  onChangeDate(tag: string, date): void {
+    if (tag === 'start_datetime') {
+      this.batchForm.controls['start_datetime'].setValue(moment(new Date(date)).toISOString());
+      // this.batchForm.controls['start_datetime_label'].setValue(moment(new Date(date)).format('MMM DD, YYYY'));
+    } else {
+      this.batchForm.controls['end_datetime'].setValue(moment(new Date(date)).toISOString());
+      // this.batchForm.controls['end_datetime_label'].setValue(moment(new Date(date)).format('MMM DD, YYYY'));
+    }
+    this.validateDatetime();
+  }
+
+  onAcceptedChange(event) {
+    if (!event.srcElement.checked) {
+      this.batchForm.controls['accepted_max'].setValue(null);
+    } else {
+      this.batchForm.patchValue({
+        accepted_max: this.batch
+          ? this.batch.max_accepted !== null || this.batch.max_accepted > 0
+            ? this.batch.max_accepted
+            : null
+          : null,
+      });
+    }
+  }
+
+  onChangeTime(tag: string, { time }): void {
+    if (tag === 'start_time') {
+      this.batchForm.controls['start_time'].setValue(moment(new Date(time)).toISOString());
+      // this.batchForm.controls['start_time_label'].setValue(moment(new Date(time)).format('HH:mm'));
+      this.validateDatetime();
+      return;
+    }
+
+    this.batchForm.controls['end_time'].setValue(moment(new Date(time)).toISOString());
+    // this.batchForm.controls['end_time_label'].setValue(moment(new Date(time)).format('HH:mm'));
+    this.validateDatetime();
+  }
+
+  validateDatetime(): void {
+    const startDate = new Date(this.batchForm.controls['start_datetime'].value);
+    const endDate = new Date(this.batchForm.controls['end_datetime'].value);
+
+    const startTime = new Date(this.batchForm.controls['start_time'].value);
+    const endTime = new Date(this.batchForm.controls['end_time'].value);
+
+    if (this.batchForm.controls['start_datetime'].value && this.batchForm.controls['start_time'].value) {
+      startDate.setHours(startTime.getHours());
+      startDate.setMinutes(startTime.getMinutes());
+    }
+
+    if (this.batchForm.controls['end_datetime'].value && this.batchForm.controls['end_time'].value) {
+      endDate.setHours(endTime.getHours());
+      endDate.setMinutes(endTime.getMinutes());
+    }
+
+    if (this.batchForm.controls['start_datetime'].value && this.batchForm.controls['start_time'].value) {
+      this.validation.date = !(startDate.getTime() > endDate.getTime() || endDate.getTime() < startDate.getTime());
+    }
+  }
+
+  validateStepOrder(index: number): void {
+    const currentStep = this.onGetRegistrationStep().at(index).value;
+    const steps = this.onGetRegistrationStep().value;
+
+    const currentStepOrder = currentStep.step_order;
+
+    if (currentStepOrder) {
+      // check kalau currentStep.step_name === 'Test Schedule', maka currentStep.step_order tidak boleh lebih besar dari currentStep.step_name === 'Test Result'
+      if (currentStep.step_name === 'Test Schedule') {
+        const testResultIndex = steps.findIndex((i) => i.step_name === 'Test Result');
+        if (steps[testResultIndex].step_order !== null && +currentStepOrder > +steps[testResultIndex].step_order) {
+          swal
+            .fire({
+              title: 'Warning!',
+              text: this.translate.instant('other.menu_admission.batch.add.input_step_order_test_schedule_warning'),
+              icon: 'warning',
+              confirmButtonColor: '#3085d6',
+              confirmButtonText: 'OK',
+            })
+            .then((button) => {
+              if (button.isConfirmed) {
+                this.onGetRegistrationStep().at(index).get('step_order').setValue(null);
+                this.onGetRegistrationStep().at(testResultIndex).get('step_order').setValue(null);
+                this.ref.detectChanges();
+              }
+            });
+        }
+
+      } else if (currentStep.step_name === 'Test Result') {
+        const testScheduleIndex = steps.findIndex((i) => i.step_name === 'Test Schedule');
+        if (steps[testScheduleIndex].step_order !== null && +currentStepOrder < +steps[testScheduleIndex].step_order) {
+          swal
+            .fire({
+              title: 'Warning!',
+              text: this.translate.instant('other.menu_admission.batch.add.input_step_order_test_schedule_warning'),
+              icon: 'warning',
+              confirmButtonColor: '#3085d6',
+              confirmButtonText: 'OK',
+            }).then((button) => {
+              if (button.isConfirmed) {
+                this.onGetRegistrationStep().at(index).get('step_order').setValue(null);
+                this.onGetRegistrationStep().at(testScheduleIndex).get('step_order').setValue(null);
+                this.ref.detectChanges();
+              }
+            });
+        }
+      }
+
+      const isDuplicate = steps.filter((i) => i.step_order === currentStepOrder).length > 1;
+      if (isDuplicate) {
+        swal
+          .fire({
+            title: 'Warning!',
+            text: `Step with order ${currentStepOrder}, already exists!`,
+            icon: 'warning',
+            confirmButtonColor: '#3085d6',
+            confirmButtonText: 'OK',
+          })
+          .then((button) => {
+            if (button.isConfirmed) {
+              this.onGetRegistrationStep().at(index).get('step_order').setValue(null);
+              this.ref.detectChanges();
+            }
+          });
+        return;
+      }
+    }
+  }
+
+  onCancel(): void {
+    this.router.navigate([`../../`], { relativeTo: this.route });
+  }
+
+  calculateTotalFee(): void {
+    const fees = this.getFinalPayments().value;
+    if (this.isFinalPaymentYearLevel) {
+
+      // Menghitung total fee per year level
+      const totalFeePerYearLevel = {};
+      fees.forEach(fee => {
+        if (fee.year_level_id && fee.fee) {
+          if (!totalFeePerYearLevel[fee.year_level_id]) {
+            totalFeePerYearLevel[fee.year_level_id] = 0;
+          }
+          totalFeePerYearLevel[fee.year_level_id] += +fee.fee;
+        }
+      });
+
+      this.batchForm.controls['total_fee_per_year_level'].setValue(totalFeePerYearLevel);
+    } else {
+      // Menghitung total fee keseluruhan
+      const totalFee = fees.map((i) => +i.fee).reduce((partialSum, a) => partialSum + a, 0);
+      this.batchForm.controls['total_fee'].setValue(totalFee);
+    }
+  }
+
+  processData(): void {
+    const startTime = new Date(this.batchForm.controls['start_time'].value);
+    const endTime = new Date(this.batchForm.controls['end_time'].value);
+
+    const startDate = new Date(this.batchForm.controls['start_datetime'].value);
+    startDate.setHours(startTime.getHours());
+    startDate.setMinutes(startTime.getMinutes());
+
+    const endDate = new Date(this.batchForm.controls['end_datetime'].value);
+    endDate.setHours(endTime.getHours());
+    endDate.setMinutes(endTime.getMinutes());
+
+    this.batchForm.controls['start_datetime'].setValue(startDate);
+    this.batchForm.controls['end_datetime'].setValue(endDate);
+
+    // karena nilai this.batchForm.get('include_all_year_levels') itu didisable, maka nanti gk akan muncul variabelnya di batchForm.
+    // bisa diakalin dengan cara assign valuenya ke variabel yang lain
+    this.includeAllYearLevels = this.batchForm.get('include_all_year_levels').value;
+  }
+
+  onSubmit(): void {
+    let allowSubmit = true;
+    if (this.subscription.save) {
+      this.subscription.save.unsubscribe();
+    }
+
+    this.processData();
+    this.loading.save = true;
+
+    // Jika menggunakan kuota diterima
+    if (this.batchForm.controls['accepted_quota'].value) {
+      if (!this.includeAllYearLevels) {
+        if (
+          this.batchForm.controls['accepted_max'].value === null ||
+          this.batchForm.controls['accepted_max'].value === 0 ||
+          this.batchForm.controls['accepted_max'].value > this.batchForm.controls['registration_max'].value
+        ) {
+          this.isAcceptedMaxWarning = true;
+          allowSubmit = false;
+        } else {
+          if (
+            this.batchForm.controls['registration_max'].value < 1 ||
+            this.batchForm.controls['accepted_max'].value < 1
+          ) {
+            this.isAcceptedMaxWarning = true;
+            allowSubmit = false;
+          }
+        }
+      } else {
+        let index = 0;
+        for (const yearLevelForm of this.onGetYearLevels().value) {
+          if (
+            (!this.onGetYearLevels().at(index).get('year_level_is_closed').value) &&
+            this.onGetYearLevels().at(index).get('accepted_max').value === null ||
+            this.onGetYearLevels().at(index).get('accepted_max').value < 0 ||
+            this.onGetYearLevels().at(index).get('accepted_max').value >
+            this.onGetYearLevels().at(index).get('registration_max').value
+          ) {
+            this.isAcceptedMaxWarning = true;
+            allowSubmit = false;
+            break;
+          }
+
+          index++;
+        }
+      }
+    } else {
+      if (!this.includeAllYearLevels) {
+        if (
+          this.batchForm.controls['registration_max'].value < 0 ||
+          this.batchForm.controls['registration_max'].value === null
+        ) {
+          allowSubmit = false;
+        }
+      } else {
+        let index = 0;
+        for (const yearLevelForm of this.onGetYearLevels().value) {
+          const yearLevel = this.onGetYearLevels().at(index);
+          const isClosed = yearLevel.get('year_level_is_closed').value;
+
+          if (!yearLevel.get('registration_max').disabled && (yearLevel.get('registration_max').value === null || yearLevel.get('registration_max').value < 0) && !isClosed) {
+            allowSubmit = false;
+          }
+
+          if (!yearLevel.get('accepted_max').disabled && (yearLevel.get('accepted_max').value === null || yearLevel.get('accepted_max').value < 0) && !isClosed) {
+            allowSubmit = false;
+          }
+
+          index++;
+        }
+      }
+    }
+
+    if (allowSubmit) {
+      this.isAcceptedMaxWarning = false;
+    } else {
+      this.loading.save = false;
+    }
+
+    if (allowSubmit) {
+      const dataSelectedAgreement = {
+        agreements: this.agreementSteps,
+      };
+
+      this.subscription.save = this.admissionService
+        .batchUpdate(this.batchForm.controls['batch_id'].value, {
+          ...this.batchForm.value,
+          is_allowed_edit_batch: this.isAllowedEditBatch,
+          include_all_year_levels: this.includeAllYearLevels,
+          ...this.batchQuotaForm.value,
+          registration_steps: this.batchForm.controls['registration_steps'].value.filter((i) => (i.checked === true || (i.step_order && i.step_order > 0))),
+          added_final_payments: this.batchForm.controls['final_payments'].value.filter(
+            (i) => i.fee_relation_id === null,
+          ),
+          updated_final_payments: this.batchForm.controls['final_payments'].value.filter(
+            (i) => i.fee_relation_id !== null,
+          ),
+          deleted_final_payments: this.removedFinalPayment.filter((i) => i.fee_relation_id !== null),
+          ...dataSelectedAgreement,
+        })
+        .subscribe(
+          (res) => {
+            if (res.status) {
+              this.toastr.success(code.success.data_updated, code.success.success);
+              this.onCancel();
+            } else {
+              if (res.data && res.data.pop_up) {
+                swal.fire({
+                  icon: 'error',
+                  title: 'Oops...',
+                  text: res.message,
+                  // footer: '<a href>Why do I have this issue?</a>'
+                });
+              }
+              this.toastr.danger(res.message, code.error.error);
+            }
+            this.loading.save = false;
+            this.ref.detectChanges();
+          },
+          (err) => {
+            this.toastr.danger(code.error.internal_server_error, code.error.error);
+            this.loading.save = false;
+            this.ref.detectChanges();
+          },
+        );
+    }
+  }
+
+  onChangeIncludeAgreementDocument(item): void {
+    this.isAgreementDocument = item;
+
+    this.ref.detectChanges();
+  }
+
+  getDetailedAgreementStepDocument(stepName: string, id: number) {
+    return this.agreementSteps.find(step => step.step_name === stepName && step.agreement_master_id === id);
+  }
+
+
+  getAgreementStepDocument(stepName: string) {
+    return this.agreementSteps.some(step => step.step_name === stepName);
+  }
+
+  getAgreements() {
+    try {
+      this.subscription.agreement = this.admissionService
+        .agreementListByStatus({ status: 'PUBLISHED' })
+        .subscribe(
+          async (res) => {
+            if (res.status) {
+              this.agreementData = res.data;
+            } else if (res.data && res.data.pop_up) {
+              swal.fire({
+                title: 'Error!',
+                text: res.message,
+                icon: 'warning',
+                confirmButtonColor: '#3085d6',
+                confirmButtonText: 'OK',
+                allowOutsideClick: false,
+              });
+            }
+
+            this.ref.detectChanges();
+          },
+          (err) => {
+            this.toastr.danger(code.error.internal_server_error, code.error.error);
+            this.ref.detectChanges();
+          },
+        );
+    } catch (err) {
+      this.toastr.danger(code.error.internal_server_error, code.error.error);
+    }
+  }
+
+  openModalAddDocument(step: string): void {
+    this.loading.add.agreement[step] = true;
+    this.activeModalAddDocumentStep = step;
+    this.ref.detectChanges();
+
+    this.modalRef = this.modalService.open(this.modalAddStepDocument, this.ngbModalOptions);
+  }
+
+  closeModalAddDocument(step: string): void {
+    this.loading.add.agreement[step] = false;
+    this.modalService.dismissAll();
+    this.agreementSteps.forEach((x, index) => {
+      if (x.step_name === this.activeModalAddDocumentStep) {
+        this.agreementSteps.splice(index, 1);
+      }
+    });
+    this.activeModalAddDocumentStep = null;
+    this.ref.detectChanges();
+  }
+
+  submitStepAgreement(step: string) {
+    this.loading.add.agreement[step] = false;
+    this.activeModalAddDocumentStep = null;
+    this.modalService.dismissAll();
+    this.ref.detectChanges();
+  }
+
+  openModalViewDocument(id: number) {
+    this.loading.edit[id] = true;
+    this.agreementMasterId = id;
+    this.ref.detectChanges();
+
+    this.admissionService.loadAgreementMasterDetail(this.agreementMasterId)
+      .subscribe(response => {
+        if (response.status) {
+          this.modalService.dismissAll();
+          this.editAgreementForm.controls['title'].setValue(response.data.agreement_title);
+          this.editAgreementForm.controls['agreement_content'].setValue(response.data.agreement_content);
+
+          this.modalRef = this.modalService.open(this.modalEditAgreement, this.ngbModalOptions);
+        } else {
+          this.loading.submit = false;
+          this.loading.edit[id] = false;
+          this.agreementMasterId = null;
+          if (response.data && response.data.pop_up) {
+            swal.fire({
+              title: 'Error!',
+              text: response.message,
+              icon: 'warning',
+              confirmButtonColor: '#3085d6',
+              confirmButtonText: 'OK',
+              allowOutsideClick: false,
+            });
+          } else {
+            this.toastr.danger(response.message, code.error.error);
+          }
+        }
+        this.ref.detectChanges();
+      }, err => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.submit = false;
+        this.loading.edit[id] = false;
+        this.agreementMasterId = null;
         this.ref.detectChanges();
       });
   }
 
+  closeModalEditAgreement(id: number) {
+    this.loading.edit[id] = false;
+    this.modalService.dismissAll();
+    this.agreementMasterId = null;
+    this.ref.detectChanges();
+    this.openModalAddDocument(this.activeModalAddDocumentStep);
+  }
+
+  onChangeAddDocument(event, doc, activeModalAddDocumentStep, docIndex) {
+    if (event.target.checked) {
+      this.agreementSteps.push({
+        agreement_master_id: doc.agreement_master_id,
+        step_name: activeModalAddDocumentStep,
+      });
+    } else {
+      this.agreementSteps.forEach((step, index) => {
+        if (step.agreement_master_id === doc.agreement_master_id && step.step_name === activeModalAddDocumentStep) {
+          this.agreementSteps.splice(index, 1);
+        }
+      });
+    }
+    this.ref.detectChanges();
+  }
+
+  deleteAgreementDocument(stepName: string, id: number) {
+    this.agreementSteps.filter(step => step.step_name === stepName && step.agreement_master_id === id).forEach(step => {
+      this.agreementSteps.splice(this.agreementSteps.indexOf(step), 1);
+    });
+    this.ref.detectChanges();
+  }
+
+  onChangeFinalPaymentYearLevel(index: number, yearLevel: any) {
+    try {
+      const finalPaymentFormGroup = this.getFinalPayments().at(index) as FormGroup;
+
+      if (!finalPaymentFormGroup.get('year_level_id')) {
+        finalPaymentFormGroup.addControl('year_level_id', new FormControl(null, Validators.required));
+      }
+
+      finalPaymentFormGroup.get('year_level_id').setValue(yearLevel.year_level_id);
+
+      // Cek apakah year level sudah ada di this.yearLevels
+      const existingYearLevel = this.yearLevels.find(yl => +yl.year_level_id === +yearLevel.year_level_id);
+
+      if (existingYearLevel) {
+        // Jika sudah ada, perbarui deskripsinya
+        existingYearLevel.description = yearLevel.description;
+      } else {
+        // Jika belum ada, tambahkan year level baru
+        this.yearLevels.push({
+          year_level_id: yearLevel.year_level_id,
+          description: yearLevel.description,
+        });
+      }
+
+      // Urutkan this.yearLevels berdasarkan year_level_id
+      this.yearLevels.sort((a, b) => a.year_level_id - b.year_level_id);
+
+      // Perbarui view
+      this.ref.detectChanges();
+      this.calculateTotalFee();
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  onChangeFinalPaymentAllYearLevel(isChecked: any) {
+    if (isChecked) {
+      this.isFinalPaymentYearLevel = true;
+      // Tambahkan year_level_id ke semua FormGroup yang ada
+      this.getFinalPayments().controls.forEach((control: AbstractControl) => {
+        const formGroup = control as FormGroup;
+        if (!formGroup.get('year_level_id')) {
+          formGroup.addControl('year_level_id', new FormControl(null, Validators.required));
+        }
+      });
+    } else {
+      this.isFinalPaymentYearLevel = false;
+      // Hapus year_level_id dari semua FormGroup
+      this.getFinalPayments().controls.forEach((control: AbstractControl) => {
+        const formGroup = control as FormGroup;
+        if (formGroup.get('year_level_id')) {
+          formGroup.removeControl('year_level_id');
+        }
+      });
+    }
+    this.ref.detectChanges(); // Pastikan view diperbarui
+  }
+
+  getYearLevelId(index: number): number | null {
+    const currentFeeRelationId = this.getFinalPayments().at(index).get('fee_relation_id').value;
+    const finalPaymentFormGroup = this.getFinalPayments().at(index) as FormGroup;
+
+    if (this.batch && this.batch.final_payments) {
+      const matchingPayment = this.batch.final_payments.find(payment =>
+        payment.fee_relation_id === currentFeeRelationId,
+      );
+
+      if (matchingPayment) {
+        if (!finalPaymentFormGroup.get('year_level_id')) {
+          finalPaymentFormGroup.addControl('year_level_id', new FormControl(null, Validators.required));
+        }
+
+        if (!finalPaymentFormGroup.get('year_level_name')) {
+          finalPaymentFormGroup.addControl('year_level_name', new FormControl(null, Validators.required));
+        }
+
+        finalPaymentFormGroup.get('year_level_id').setValue(matchingPayment.year_level_id);
+        finalPaymentFormGroup.get('year_level_name').setValue(matchingPayment.year_level_name);
+
+        this.calculateTotalFee();
+
+        return matchingPayment.year_level_id;
+      }
+    }
+
+    return null;
+  }
 }

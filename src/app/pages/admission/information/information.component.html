@@ -1,199 +1,270 @@
 <nb-card
   *ngIf="authService.userPermission[permissions.information]"
-  [nbSpinner]="loading.me || loading.siblings || loading.step" nbSpinnerSize="giant">
+  [nbSpinner]="loading.me || loading.siblings || loading.step || loading.batch_detail"
+  nbSpinnerSize="giant"
+>
   <nb-card-body>
-    <div *ngIf="siblings.length > 1; then thenBlock else elseBlock"></div>
+    <div *ngIf="siblings.length > 1; then thenBlock; else elseBlock"></div>
   </nb-card-body>
 </nb-card>
 
 <ng-template #thenBlock>
   <div class="row">
     <div class="col-md-12">
-      <nb-tabset #tabset
-                 (changeTab)="onChangeParentTab($event)"
-                 fullWidth>
-        <nb-tab *ngFor="let sibling of siblings; let index = index;"
-                [tabId]="sibling.candidate_id"
-                [tabIndex]="index"
-                [tabTitle]="sibling.candidate_name"
-                responsive
-                tabIcon="person-outline">
-          <button *ngIf="isParent"
-                  [nbContextMenuTrigger]="'hover'"
-                  [nbContextMenu]="menuItems"
-                  class="my-3"
-                  nbButton
-                  nbContextMenuTag="menu"
-                  status="success">
+      <nb-tabset #tabset (changeTab)="onChangeParentTab($event)" fullWidth>
+        <nb-tab
+          *ngFor="let sibling of siblings; let index = index"
+          [tabId]="sibling.candidate_id"
+          [tabIndex]="index"
+          [tabTitle]="sibling.candidate_name"
+          responsive
+          tabIcon="person-outline"
+        >
+          <button
+            *ngIf="isParent"
+            [nbContextMenuTrigger]="'hover'"
+            [nbContextMenu]="menuItems"
+            class="my-3"
+            nbButton
+            nbContextMenuTag="menu"
+            status="success"
+          >
             {{ 'main.add' | translate }} {{ 'menu.admission.candidate' | translate }}
           </button>
-          <nb-tabset
-            #childrenTab
-            (changeTab)="onChangeChildrenTab($event)" fullWidth>
-            <nb-tab [disabled]="tabs[0].disabled"
-                    [tabIcon]="tabs[0].icon"
-                    [tabTitle]="tabs[0].title"
-                    responsive>
-              <skr-information-profile
-                *ngIf="authService.userPermission[permissions.profile]"
-                [candidate]="candidate">
 
-              </skr-information-profile>
-            </nb-tab>
-            <nb-tab [disabled]="tabs[1].disabled"
-                    [tabIcon]="tabs[1].icon"
-                    [tabTitle]="tabs[1].title"
-                    responsive>
-              <skr-information-registration
-                [candidate]="candidate"
-                [currentStep]="currentStep"
-                [tabset]="childrenTab">
+          <ng-container *ngIf="candidate !== null && candidate.status.current_status !== 'canceled'">
+            <ng-container *ngIf="!loading.step && !loading.batch_detail">
+              <nb-tabset #childrenTab (changeTab)="onChangeChildrenTab($event)" fullWidth>
+                <!-- Tab Profile di hardcode, sisanya dinamis sesuai urutan step_order -->
+                <nb-tab
+                  [disabled]="tabs[0].disabled || isWaitingList"
+                  [tabIcon]="tabs[0].icon"
+                  [tabTitle]="tabs[0].title"
+                  responsive
+                >
+                  <skr-information-profile
+                    *ngIf="authService.userPermission[permissions.profile]"
+                    [candidate]="candidate"
+                    [batchDetail]="batchDetail"
+                  >
+                  </skr-information-profile>
+                </nb-tab>
 
-              </skr-information-registration>
-            </nb-tab>
-            <nb-tab [disabled]="tabs[2].disabled"
-                    [tabIcon]="tabs[2].icon"
-                    [tabTitle]="tabs[2].title"
-                    responsive>
-              <skr-information-registration-payment
-                [candidate]="candidate"
-                [currentStep]="currentStep">
+                <!-- Tabs Dinamis Berdasarkan step_order -->
+                <nb-tab
+                  *ngFor="let step of batchDetail.registration_steps"
+                  [tabTitle]="step.step_name"
+                  [disabled]="getTabByTitle(step.step_name)?.disabled || isWaitingList"
+                  [tabIcon]="getTabByTitle(step.step_name)?.icon"
+                  responsive
+                  [active]="isActiveTab(step.step_name)"
+                  [ngSwitch]="step.step_name"
+                >
+                  <skr-information-registration
+                    *ngSwitchCase="'Registration'"
+                    [candidate]="candidate"
+                    [currentStep]="currentStep"
+                    [agreementSteps]="agreementSteps"
+                    [tabset]="childrenTab"
+                    [isSuperadmin]="isSuperadmin"
+                    [batchDetail]="batchDetail"
+                  >
+                  </skr-information-registration>
+                  <skr-information-registration-payment
+                    *ngSwitchCase="'Registration Payment'"
+                    [candidate]="candidate"
+                    [currentStep]="currentStep"
+                    [batchDetail]="batchDetail"
+                    [agreementSteps]="agreementSteps"
+                  >
+                  </skr-information-registration-payment>
+                  <skr-information-test-schedule
+                    *ngSwitchCase="'Test Schedule'"
+                    [candidate]="candidate"
+                    [currentStep]="currentStep"
+                    [batchDetail]="batchDetail"
+                    [agreementSteps]="agreementSteps"
+                  >
+                  </skr-information-test-schedule>
+                  <skr-information-test-result
+                    *ngSwitchCase="'Test Result'"
+                    [candidate]="candidate"
+                    [currentStep]="currentStep"
+                    [batchDetail]="batchDetail"
+                    [agreementSteps]="agreementSteps"
+                  >
+                  </skr-information-test-result>
+                  <skr-information-final-payment
+                    *ngSwitchCase="'Final Payment'"
+                    [candidate]="candidate"
+                    [currentStep]="currentStep"
+                    [batchDetail]="batchDetail"
+                    [agreementSteps]="agreementSteps"
+                  >
+                  </skr-information-final-payment>
+                </nb-tab>
 
-              </skr-information-registration-payment>
-            </nb-tab>
-            <nb-tab [disabled]="tabs[3].disabled"
-                    [tabIcon]="tabs[3].icon"
-                    [tabTitle]="tabs[3].title"
-                    responsive>
-              <skr-information-test-schedule
-                [candidate]="candidate"
-                [currentStep]="currentStep">
+                <!-- Tab File di hardcode -->
+                <nb-tab
+                  [disabled]="tabs[7].disabled || isWaitingList"
+                  [tabIcon]="tabs[7].icon"
+                  [tabTitle]="tabs[7].title"
+                  responsive
+                >
+                  <skr-information-file [candidate]="candidate" [currentStep]="currentStep" [batchDetail]="batchDetail">
+                  </skr-information-file>
+                </nb-tab>
+              </nb-tabset>
+            </ng-container>
+          </ng-container>
 
-              </skr-information-test-schedule>
-            </nb-tab>
-            <nb-tab [disabled]="tabs[4].disabled"
-                    [tabIcon]="tabs[4].icon"
-                    [tabTitle]="tabs[4].title"
-                    responsive>
-              <skr-information-test-result
-                [candidate]="candidate"
-                [currentStep]="currentStep">
+          <ng-container *ngIf="candidate !== null && candidate.status.current_status === 'canceled'">
+            <div style="min-height: 57vh" class="d-flex flex-column align-items-center justify-content-center">
+              <nb-icon icon="minus-circle-outline" pack="eva" status="danger" style="font-size: 5em"></nb-icon>
 
-              </skr-information-test-result>
-            </nb-tab>
-            <nb-tab [disabled]="tabs[5].disabled"
-                    [tabIcon]="tabs[5].icon"
-                    [tabTitle]="tabs[5].title"
-                    responsive>
-              <skr-information-final-payment
-                [candidate]="candidate"
-                [currentStep]="currentStep">
+              <br />
 
-              </skr-information-final-payment>
-            </nb-tab>
-            <nb-tab [disabled]="tabs[6].disabled"
-                    [tabIcon]="tabs[6].icon"
-                    [tabTitle]="tabs[6].title"
-                    responsive>
-              <skr-information-file
-                [candidate]="candidate"
-                [currentStep]="currentStep">
+              <h5 class="text-center">
+                {{ 'other.menu_admission.candidate.list.canceled.cancelled_registration' | translate }}
+              </h5>
 
-              </skr-information-file>
-            </nb-tab>
-          </nb-tabset>
+              <h6 class="text-center" style="font-weight: normal !important">
+                {{ 'other.menu_admission.candidate.list.canceled.reason' | translate }}:
+                {{
+                  !candidate.status.cancelled_notes
+                    ? ('other.menu_admission.candidate.list.canceled.no_reason' | translate)
+                    : candidate.status.cancelled_notes
+                }}
+              </h6>
+            </div>
+          </ng-container>
         </nb-tab>
       </nb-tabset>
     </div>
   </div>
 </ng-template>
+
 <ng-template #elseBlock>
   <div class="row">
     <div class="col-md-12">
-      <button *ngIf="isParent"
-              [nbContextMenuTrigger]="'hover'"
-              [nbContextMenu]="menuItems"
-              class="my-3"
-              nbButton
-              nbContextMenuTag="menu"
-              status="success">
+      <button
+        *ngIf="isParent"
+        [nbContextMenuTrigger]="'hover'"
+        [nbContextMenu]="menuItems"
+        class="my-3"
+        nbButton
+        nbContextMenuTag="menu"
+        status="success"
+      >
         {{ 'main.add' | translate }} {{ 'menu.admission.candidate' | translate }}
       </button>
-      <nb-tabset
-        #tabset
-        (changeTab)="onChangeChildrenTab($event)" fullWidth>
-        <nb-tab [disabled]="tabs[0].disabled"
-                [tabIcon]="tabs[0].icon"
-                [tabTitle]="tabs[0].title"
-                responsive>
-          <skr-information-profile
-            *ngIf="authService.userPermission[permissions.profile]"
-            [candidate]="candidate">
 
-          </skr-information-profile>
-        </nb-tab>
-        <nb-tab [disabled]="tabs[1].disabled"
-                [tabIcon]="tabs[1].icon"
-                [tabTitle]="tabs[1].title"
-                responsive>
-          <skr-information-registration
-            [candidate]="candidate"
-            [currentStep]="currentStep"
-            [tabset]="tabset">
+      <ng-container *ngIf="candidate !== null && candidate.status.current_status !== 'canceled'">
+        <ng-container *ngIf="!loading.step && !loading.batch_detail">
+          <nb-tabset #childrenTab (changeTab)="onChangeChildrenTab($event)" fullWidth>
+            <!-- Tab Profile di hardcode, sisanya dinamis sesuai urutan step_order -->
+            <nb-tab
+              [disabled]="tabs[0].disabled || isWaitingList"
+              [tabIcon]="tabs[0].icon"
+              [tabTitle]="tabs[0].title"
+              responsive
+            >
+              <skr-information-profile
+                *ngIf="authService.userPermission[permissions.profile]"
+                [candidate]="candidate"
+                [batchDetail]="batchDetail"
+              >
+              </skr-information-profile>
+            </nb-tab>
 
-          </skr-information-registration>
-        </nb-tab>
-        <nb-tab [disabled]="tabs[2].disabled"
-                [tabIcon]="tabs[2].icon"
-                [tabTitle]="tabs[2].title"
-                responsive>
-          <skr-information-registration-payment
-            [candidate]="candidate"
-            [currentStep]="currentStep">
+            <!-- Tabs Dinamis Berdasarkan step_order -->
+            <nb-tab
+              *ngFor="let step of batchDetail.registration_steps"
+              [tabTitle]="step.step_name"
+              [disabled]="getTabByTitle(step.step_name)?.disabled || isWaitingList"
+              [tabIcon]="getTabByTitle(step.step_name)?.icon"
+              responsive
+              [active]="isActiveTab(step.step_name)"
+              [ngSwitch]="step.step_name"
+            >
+              <skr-information-registration
+                *ngSwitchCase="'Registration'"
+                [candidate]="candidate"
+                [currentStep]="currentStep"
+                [agreementSteps]="agreementSteps"
+                [tabset]="childrenTab"
+                [isSuperadmin]="isSuperadmin"
+                [batchDetail]="batchDetail"
+              >
+              </skr-information-registration>
+              <skr-information-registration-payment
+                *ngSwitchCase="'Registration Payment'"
+                [candidate]="candidate"
+                [currentStep]="currentStep"
+                [batchDetail]="batchDetail"
+                [agreementSteps]="agreementSteps"
+              >
+              </skr-information-registration-payment>
+              <skr-information-test-schedule
+                *ngSwitchCase="'Test Schedule'"
+                [candidate]="candidate"
+                [currentStep]="currentStep"
+                [batchDetail]="batchDetail"
+                [agreementSteps]="agreementSteps"
+              >
+              </skr-information-test-schedule>
+              <skr-information-test-result
+                *ngSwitchCase="'Test Result'"
+                [candidate]="candidate"
+                [currentStep]="currentStep"
+                [batchDetail]="batchDetail"
+                [agreementSteps]="agreementSteps"
+              >
+              </skr-information-test-result>
+              <skr-information-final-payment
+                *ngSwitchCase="'Final Payment'"
+                [candidate]="candidate"
+                [currentStep]="currentStep"
+                [batchDetail]="batchDetail"
+                [agreementSteps]="agreementSteps"
+              >
+              </skr-information-final-payment>
+            </nb-tab>
 
-          </skr-information-registration-payment>
-        </nb-tab>
-        <nb-tab [disabled]="tabs[3].disabled"
-                [tabIcon]="tabs[3].icon"
-                [tabTitle]="tabs[3].title"
-                responsive>
-          <skr-information-test-schedule
-            [candidate]="candidate"
-            [currentStep]="currentStep">
+            <!-- Tab File di hardcode -->
+            <nb-tab
+              [disabled]="tabs[7].disabled || isWaitingList"
+              [tabIcon]="tabs[7].icon"
+              [tabTitle]="tabs[7].title"
+              responsive
+            >
+              <skr-information-file [candidate]="candidate" [currentStep]="currentStep" [batchDetail]="batchDetail">
+              </skr-information-file>
+            </nb-tab>
+          </nb-tabset>
+        </ng-container>
+      </ng-container>
 
-          </skr-information-test-schedule>
-        </nb-tab>
-        <nb-tab [disabled]="tabs[4].disabled"
-                [tabIcon]="tabs[4].icon"
-                [tabTitle]="tabs[4].title"
-                responsive>
-          <skr-information-test-result
-            [candidate]="candidate"
-            [currentStep]="currentStep">
+      <ng-container *ngIf="candidate !== null && candidate.status.current_status === 'canceled'">
+        <div style="min-height: 57vh" class="d-flex flex-column align-items-center justify-content-center">
+          <nb-icon icon="minus-circle-outline" pack="eva" status="danger" style="font-size: 5em"></nb-icon>
 
-          </skr-information-test-result>
-        </nb-tab>
-        <nb-tab [disabled]="tabs[5].disabled"
-                [tabIcon]="tabs[5].icon"
-                [tabTitle]="tabs[5].title"
-                responsive>
-          <skr-information-final-payment
-            [candidate]="candidate"
-            [currentStep]="currentStep">
+          <br />
 
-          </skr-information-final-payment>
-        </nb-tab>
-        <nb-tab [disabled]="tabs[6].disabled"
-                [tabIcon]="tabs[6].icon"
-                [tabTitle]="tabs[6].title"
-                responsive>
-          <skr-information-file
-            [candidate]="candidate"
-            [currentStep]="currentStep">
+          <h5 class="text-center">
+            {{ 'other.menu_admission.candidate.list.canceled.cancelled_registration' | translate }}
+          </h5>
 
-          </skr-information-file>
-        </nb-tab>
-      </nb-tabset>
+          <h6 class="text-center" style="font-weight: normal !important">
+            {{ 'other.menu_admission.candidate.list.canceled.reason' | translate }}:
+            {{
+              !candidate.status.cancelled_notes
+                ? ('other.menu_admission.candidate.list.canceled.no_reason' | translate)
+                : candidate.status.cancelled_notes
+            }}
+          </h6>
+        </div>
+      </ng-container>
     </div>
   </div>
 </ng-template>

@@ -1,0 +1,39 @@
+/* style.css atau dalam tag <style> di komponen HTML */
+.modal-body {
+  overflow-y: auto;
+}
+
+/* Layar kecil */
+@media (max-width: 599px) {
+  .modal-body {
+    max-height: 200px;
+  }
+}
+
+/* Layar sedang */
+@media (min-width: 600px) and (max-width: 1199px) {
+  .modal-body {
+    max-height: 400px;
+  }
+}
+
+/* Layar besar */
+@media (min-width: 1200px) {
+  .modal-body {
+    max-height: 600px;
+  }
+}
+
+// buat ng-select, spesifik ke optionsnya supaya bisa wrap text
+::ng-deep .ng-dropdown-panel .ng-option {
+  white-space: normal !important;
+  word-wrap: break-word;
+  line-height: 1.4;
+  padding: 8px 12px;
+  height: auto;
+  min-height: auto;
+}
+
+::ng-deep .ng-dropdown-panel .ng-option.ng-option-highlighted {
+  white-space: normal !important;
+}

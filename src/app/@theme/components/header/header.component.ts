@@ -19,6 +19,7 @@ import {ROLE, RoleModel} from '../../../@core/data/roles';
 import {code} from '../../../@core/data/code';
 import {ConfigService} from '../../../@core/utils/config.service';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import {WebSocketService} from './../../../@core/api/web-socket.service';
 
 interface SwitchAccountData {
   error: string | null;
@@ -38,6 +39,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   private destroy$: Subject<void> = new Subject<void>();
   private menuSubs$: Subscription;
+  private statusCheckInterval: any;
 
   tenantName = 'Sokrates';
   logoUrl = 'https://files.sokrates.co.id/sokrates.png';
@@ -71,6 +73,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   products;
 
+  userStatusSubscription: Subscription;
+  status = 'offline';
+
   constructor(
     private ref: ChangeDetectorRef,
     private sidebarService: NbSidebarService,
@@ -85,6 +90,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private dialogService: NbDialogService,
     private configService: ConfigService,
     private modal: NgbModal,
+    private websocketService: WebSocketService,
   ) {
 
     const tenantUuid = configService.getConfig('client.uuid');
@@ -109,8 +115,62 @@ export class HeaderComponent implements OnInit, OnDestroy {
       });
   }
 
-  ngOnInit() {
-    this.lang = this.translate.currentLang;
+  async ngOnInit() {
+    let retryCount = 0;
+    const maxRetries = 5;
+    const baseDelay = 1000; // 1 second
+
+    const connectWithRetry = async () => {
+      try {
+        await this.websocketService.connect();
+        retryCount = 0; // Reset retry counter on success
+      } catch (error) {
+        retryCount++;
+        if (retryCount <= maxRetries) {
+          const delay = baseDelay * Math.pow(2, retryCount);
+          console.warn(`WebSocket connection failed, retrying in ${delay}ms...`);
+          await new Promise(resolve => setTimeout(resolve, delay));
+          await connectWithRetry();
+        } else {
+          console.error('Maximum WebSocket connection retries reached');
+          this.status = 'offline';
+          this.ref.detectChanges();
+        }
+      }
+    };
+
+    await connectWithRetry();
+
+    // Mulai interval check setiap 1 detik
+    this.statusCheckInterval = setInterval(() => {
+      const wsState = this.websocketService.readyState();
+
+      if (wsState === 1 && this.status !== 'online') {
+        this.status = 'online';
+        this.ref.detectChanges();
+      } else if (wsState !== 1 && this.status !== 'offline') {
+        this.status = 'offline';
+        this.ref.detectChanges();
+      }
+    }, 1000);
+
+    // Tetap pertahankan subscription untuk events
+    this.websocketService.openSubject.subscribe((e) => {
+      this.status = 'online';
+      this.ref.detectChanges();
+    });
+
+    this.websocketService.closeSubject.subscribe(() => {
+      this.status = 'offline';
+      this.ref.detectChanges();
+    });
+
+    this.authService.getLanguage()
+      .subscribe(res => {
+        this.lang = res;
+        this.translate.use(res);
+      });
+
     this.langs = this.translate.langs.map(lang => {
       return {
         lang: lang,
@@ -227,9 +287,18 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    // Clear interval dan batalkan semua pending operations
+    if (this.statusCheckInterval) {
+      clearInterval(this.statusCheckInterval);
+    }
+
     this.destroy$.next();
     this.destroy$.complete();
     this.menuSubs$.unsubscribe();
+
+    if (this.userStatusSubscription) {
+      this.userStatusSubscription.unsubscribe();
+    }
   }
 
   dialogClose() {
@@ -264,7 +333,22 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   switchLang(lang) {
     this.lang = lang;
-    this.translate.use(lang);
+    this.authService.userLanguageSetting({
+      setting_key: 'lang',
+      setting_value: lang,
+    })
+      .subscribe(res => {
+        if (res.status) {
+          this.translate.use(lang);
+          this.authService.setLanguage(lang);
+          // this.translate.setDefaultLang(lang);
+          window.location.reload();
+          this.ref.detectChanges();
+        }
+        this.ref.detectChanges();
+      }, err => {
+        this.ref.detectChanges();
+      });
   }
 
   switchAccount(user: UserModel) {

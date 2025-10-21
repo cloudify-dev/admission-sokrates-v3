@@ -6,19 +6,19 @@ import {
   ChangeDetectorRef,
   Input, OnChanges, SimpleChanges,
 } from '@angular/core';
-import {FormControl, FormGroup} from '@angular/forms';
-import {NbToastrService} from '@nebular/theme';
-import {ActivatedRoute, Router} from '@angular/router';
-import {AuthService} from '../../../../../@core/api/auth.service';
-import {PagedData, PageInfo, PageParam} from '../../../../../@core/data/page';
-import {SortDirection, SortType} from '@swimlane/ngx-datatable';
-import {Observable, Subscription} from 'rxjs';
-import {AdmissionService} from '../../../../../@core/api/admission.service';
-import {debounceTime, map} from 'rxjs/operators';
-import {AdmissionCandidateModel} from '../../../../../@core/data/admission-candidate';
-import {code} from '../../../../../@core/data/code';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
-import {PERMISSION_ADMISSION_CANDIDATE_EXPORT} from '../../../../../@core/data/permissions';
+import { FormControl, FormGroup } from '@angular/forms';
+import { NbToastrService } from '@nebular/theme';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AuthService } from '../../../../../@core/api/auth.service';
+import { PagedData, PageInfo, PageParam } from '../../../../../@core/data/page';
+import { SortDirection, SortType } from '@swimlane/ngx-datatable';
+import { Observable, Subscription } from 'rxjs';
+import { AdmissionService } from '../../../../../@core/api/admission.service';
+import { debounceTime, map } from 'rxjs/operators';
+import { AdmissionCandidateModel } from '../../../../../@core/data/admission-candidate';
+import { code } from '../../../../../@core/data/code';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { PERMISSION_ADMISSION_CANDIDATE_EXPORT, PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW } from '../../../../../@core/data/permissions';
 
 @Component({
   selector: 'skr-registration-payment',
@@ -41,30 +41,32 @@ export class RegistrationPaymentComponent implements OnInit, OnChanges {
 
   pageParam = new PageParam({
     sorts: [
-      {prop: 'school_location_name', dir: SortDirection.asc},
-      {prop: 'username', dir: SortDirection.asc},
-      {prop: 'candidate_name', dir: SortDirection.asc},
-      {prop: 'gender', dir: SortDirection.asc},
-      {prop: 'date_of_birth', dir: SortDirection.asc},
-      {prop: 'current_status', dir: SortDirection.asc},
-      {prop: 'participant_category', dir: SortDirection.asc},
+      { prop: 'school_location_name', dir: SortDirection.asc },
+      { prop: 'username', dir: SortDirection.asc },
+      { prop: 'candidate_name', dir: SortDirection.asc },
+      { prop: 'gender', dir: SortDirection.asc },
+      { prop: 'date_of_birth', dir: SortDirection.asc },
+      { prop: 'current_status', dir: SortDirection.asc },
+      { prop: 'participant_category', dir: SortDirection.asc },
     ],
   });
 
   permissions = {
     export: PERMISSION_ADMISSION_CANDIDATE_EXPORT,
+    view_fee_transaction: PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW,
   };
 
   rows: Array<any> = [];
-  cache = {};
+  cache = [];
   sortType = SortType;
   search: FormControl = new FormControl(null);
   searchSubscription: Subscription;
 
   loading = {
     view: false,
-    registrationPaymentList: false,
+    registrationPaymentList: 0,
     payment: false,
+    page: false,
   };
 
   subscription = {
@@ -81,6 +83,8 @@ export class RegistrationPaymentComponent implements OnInit, OnChanges {
 
   paramForm: FormGroup;
   candidateId: number;
+
+  datatableHide = false;
 
   constructor(
     private router: Router,
@@ -190,9 +194,13 @@ export class RegistrationPaymentComponent implements OnInit, OnChanges {
       return;
     }
 
+    this.loading.page = true;
+
     if (reset) {
+      this.datatableHide = true;
+      this.loading.registrationPaymentList = 0;
       // reset Page
-      pageInfo = this.pageParam.resetPage(this.table.pageSize);
+      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
       this.rows = [];
       this.cache = [];
     }
@@ -200,20 +208,27 @@ export class RegistrationPaymentComponent implements OnInit, OnChanges {
     // current page number is determined by last call to setPage
     this.pageParam.fromPageInfo(pageInfo);
 
+    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
+    if (tempRows.some(value => !value) && this.loading.registrationPaymentList === 0) {
+      this.cache[this.pageParam.page_number] = false;
+    }
+
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
+      this.loading.page = false;
       return;
     }
     this.cache[this.pageParam.page_number] = true;
 
     // counter of pages loading
-    this.loading.registrationPaymentList = true;
+    this.loading.registrationPaymentList++;
     this.ref.detectChanges();
 
     this.getRegistrationPayments()
       .subscribe(pagedData => {
         if (!pagedData) {
-          this.loading.registrationPaymentList = false;
+          this.loading.page = false;
+          this.loading.registrationPaymentList--;
           this.ref.detectChanges();
           return;
         }
@@ -237,12 +252,19 @@ export class RegistrationPaymentComponent implements OnInit, OnChanges {
         // Set rows to our new rows for display
         this.rows = rows;
 
-        this.loading.registrationPaymentList = false;
+        this.loading.registrationPaymentList--;
+        this.loading.page = false;
+
+        this.datatableHide = false;
 
         // detect changes
         this.ref.detectChanges();
       }, error => {
-        this.loading.registrationPaymentList = false;
+        this.loading.page = false;
+        this.datatableHide = false;
+        this.cache[this.pageParam.page_number] = false;
+
+        this.loading.registrationPaymentList--;
         // detect changes
         this.ref.detectChanges();
       });
@@ -253,7 +275,7 @@ export class RegistrationPaymentComponent implements OnInit, OnChanges {
   }
 
   onDetailCandidate(row): void {
-    this.router.navigate([`./information/${row.candidate_id}/profile`], {relativeTo: this.route});
+    this.router.navigate([`./information/${row.candidate_id}/profile`], { relativeTo: this.route });
   }
 
   openModal(tag: string, candidateId = null): void {
@@ -265,7 +287,7 @@ export class RegistrationPaymentComponent implements OnInit, OnChanges {
     }
   }
 
-  closeModal(tag: string, item) {
+  closeModal(tag: string, item: any) {
     if (tag === 'export_excel') {
       this.open.export_excel = !item;
     } else if (tag === 'payment_detail') {

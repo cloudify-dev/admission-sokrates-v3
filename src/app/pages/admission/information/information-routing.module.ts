@@ -10,6 +10,7 @@ import {InformationTestScheduleComponent} from './information-test-schedule/info
 import {InformationTestResultComponent} from './information-test-result/information-test-result.component';
 import {InformationFinalPaymentComponent} from './information-final-payment/information-final-payment.component';
 import {InformationFileComponent} from './information-file/information-file.component';
+import { InformationStoreComponent } from './information-store/information-store.component';
 
 const routes: Routes = [
   {
@@ -60,6 +61,15 @@ const routes: Routes = [
       {
         path: 'test-result',
         component: InformationTestResultComponent,
+        data: {
+          breadcrumb: {
+            skip: true,
+          },
+        },
+      },
+      {
+        path: 'store',
+        component: InformationStoreComponent,
         data: {
           breadcrumb: {
             skip: true,

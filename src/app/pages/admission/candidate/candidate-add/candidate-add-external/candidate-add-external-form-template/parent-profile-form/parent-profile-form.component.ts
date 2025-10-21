@@ -37,6 +37,9 @@ export class ParentProfileFormComponent implements OnInit {
   @Output()
   parentProfile = new EventEmitter();
 
+  @Output()
+  primaryData = new EventEmitter();
+
   error = null;
   cache: Array<boolean>;
 
@@ -79,6 +82,10 @@ export class ParentProfileFormComponent implements OnInit {
         phone_number: new FormControl(null),
         neighbourhood_number: new FormControl(null),
         hamlet_number: new FormControl(null),
+        province_id: new FormControl(null),
+        regency_id: new FormControl(null),
+        subdistrict_id: new FormControl(null),
+        village_id: new FormControl(null),
         urban_village: new FormControl(null),
         sub_district: new FormControl(null),
         postal_code: new FormControl(null),
@@ -87,6 +94,9 @@ export class ParentProfileFormComponent implements OnInit {
         salary_range: new FormControl(null),
         gender: new FormControl('M'),
         parent_type: new FormControl('Father'),
+        nationality_name: new FormControl(null),
+        village_name: new FormControl(null),
+        subdistrict_name: new FormControl(null),
       }),
       mother: this.fb.group({
         parent_name: new FormControl(null),
@@ -105,6 +115,10 @@ export class ParentProfileFormComponent implements OnInit {
         phone_number: new FormControl(null),
         neighbourhood_number: new FormControl(null),
         hamlet_number: new FormControl(null),
+        province_id: new FormControl(null),
+        regency_id: new FormControl(null),
+        subdistrict_id: new FormControl(null),
+        village_id: new FormControl(null),
         urban_village: new FormControl(null),
         sub_district: new FormControl(null),
         postal_code: new FormControl(null),
@@ -113,12 +127,15 @@ export class ParentProfileFormComponent implements OnInit {
         salary_range: new FormControl(null),
         gender: new FormControl('F'),
         parent_type: new FormControl('Mother'),
+        nationality_name: new FormControl(null),
+        village_name: new FormControl(null),
+        subdistrict_name: new FormControl(null),
       }),
       guardian: this.fb.group({
         parent_name: new FormControl(null),
         cellular_number: new FormControl(null),
         address: new FormControl(null),
-        religion: new FormControl(null),
+        religion_id: new FormControl(null),
         place_of_birth: new FormControl(null),
         date_of_birth: new FormControl(null),
         nationality_id: new FormControl(null),
@@ -131,13 +148,21 @@ export class ParentProfileFormComponent implements OnInit {
         phone_number: new FormControl(null),
         neighbourhood_number: new FormControl(null),
         hamlet_number: new FormControl(null),
+        province_id: new FormControl(null),
+        regency_id: new FormControl(null),
+        subdistrict_id: new FormControl(null),
+        village_id: new FormControl(null),
         urban_village: new FormControl(null),
         sub_district: new FormControl(null),
         postal_code: new FormControl(null),
         employment_company: new FormControl(null),
         job_title: new FormControl(null),
         salary_range: new FormControl(null),
+        gender: new FormControl(null),
         parent_type: new FormControl('Guardian'),
+        nationality_name: new FormControl(null),
+        village_name: new FormControl(null),
+        subdistrict_name: new FormControl(null),
       }),
     });
   }
@@ -163,6 +188,10 @@ export class ParentProfileFormComponent implements OnInit {
   }
 
   onClickNext(data, step: any = null) {
+  const primary = this.primaryContact.toLowerCase();
+  if (step === primary) {
+    this.primaryData.emit(data);
+  }
     if (step === 'father') {
       this.parentProfileForm.get('father').patchValue(data);
     } else if (step === 'mother') {
@@ -205,8 +234,12 @@ export class ParentProfileFormComponent implements OnInit {
           step: '1',
         },
         inputValidator: (value) => {
-          if (!value || (+value < 1 || +value > 5)) {
+          if (!value) {
             return text.fill_validation;
+          } else if (+value < 1) {
+            return text.min_1_validation;
+          } else if (+value > 5) {
+            return text.max_5_validation;
           }
         },
       }).then(btn => {

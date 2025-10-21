@@ -9,6 +9,8 @@ import {PageParam} from '../../../../@core/data/page';
 import {SortDirection, SortType} from '@swimlane/ngx-datatable';
 import * as moment from 'moment';
 import swal from 'sweetalert2';
+import {AuthService} from '../../../../@core/api/auth.service';
+import {TenantService} from '../../../../@core/api/tenant.service';
 
 @Component({
   selector: 'skr-test-schedule-menu-edit',
@@ -39,6 +41,8 @@ export class TestScheduleMenuEditComponent implements OnInit {
     save: false,
     init: false,
     candidate: false,
+    quiz: [],
+    quizIds: [],
   };
 
   subscriber = {
@@ -46,6 +50,11 @@ export class TestScheduleMenuEditComponent implements OnInit {
     init: null,
     save: null,
     candidate: null,
+  };
+
+  subscription = {
+    me: null,
+    tenant_products: null,
   };
 
   criterias = {
@@ -67,6 +76,9 @@ export class TestScheduleMenuEditComponent implements OnInit {
   candidates = [];
   selectedCandidates = [];
 
+  tenantProducts = null;
+  profile = null;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -74,6 +86,8 @@ export class TestScheduleMenuEditComponent implements OnInit {
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
     public ckeditorService: CkeditorService,
+    private authService: AuthService,
+    private tenantService: TenantService,
   ) { }
 
   ngOnInit(): void {
@@ -83,6 +97,17 @@ export class TestScheduleMenuEditComponent implements OnInit {
         this.id = +params.schedule_id;
         this.validateSchedule(this.id);
       });
+
+    this.loading.quiz.push({
+      save: false,
+    });
+
+    this.loading.quizIds.push({
+      isExist: false,
+      quizId: null,
+    });
+
+    this.me();
   }
 
   initScheduleForm() {
@@ -155,6 +180,14 @@ export class TestScheduleMenuEditComponent implements OnInit {
         .subscribe(res => {
           if (res.status) {
             this.patchValue(res.data);
+            if (res.data.criterias.length > 0) {
+              let idx = 0;
+              res.data.criterias.forEach(criteria => {
+                this.loading.quizIds[idx].isExist = true;
+                this.loading.quizIds[idx].quizId = criteria.quiz_id;
+                idx++;
+              });
+            }
           } else {
             this.error = res.message;
             this.toastr.danger(res.message, code.error.error);
@@ -390,10 +423,10 @@ export class TestScheduleMenuEditComponent implements OnInit {
     announcementDate.setHours(announcementTime.getHours());
     announcementDate.setMinutes(announcementTime.getMinutes());
 
-    if (!(announcementDate.getTime() >= startDate.getTime() && announcementDate.getTime() <= endDate.getTime())) {
+    if (!(announcementDate.getTime() > startDate.getTime())) {
       swal.fire({
         title: 'Warning!',
-        text: 'Announcement Date exceeds batch start date or end date range',
+        text: 'Announcement Date must be after the batch start date',
         icon: 'warning',
         confirmButtonColor: '#3085d6',
         confirmButtonText: 'OK',
@@ -405,10 +438,10 @@ export class TestScheduleMenuEditComponent implements OnInit {
       const testDate = new Date(schedules[i].test_date);
       const startTime = schedules[i].start_time.split(':');
       const date = new Date(testDate.getFullYear(), testDate.getMonth(), testDate.getDate(), +startTime[0], +startTime[1]);
-      if (!(date.getTime() >= startDate.getTime() && date.getTime() <= endDate.getTime())) {
+      if (!(testDate.getTime() >= startDate.getTime())) {
         swal.fire({
           title: 'Warning!',
-          text: `Test Date at row (${i + 1}) exceeds batch start date or end date range!`,
+          text: `Test Date at row (${i + 1}) must be after the batch start date!`,
           icon: 'warning',
           confirmButtonColor: '#3085d6',
           confirmButtonText: 'OK',
@@ -462,6 +495,82 @@ export class TestScheduleMenuEditComponent implements OnInit {
         }, err => {
           this.toastr.danger(code.error.internal_server_error, code.error.error);
           this.loading.save = false;
+          this.ref.detectChanges();
+        });
+  }
+
+  async onEditQuiz(index: number): Promise<void> {
+    // Mulai check di backend untuk dapatkan URL edit quiz
+    await this.redirectToLMSTeacher(this.loading.quizIds[index].quizId);
+    //
+    // this
+    //   .admissionService.editQuiz(index, {
+    //   quiz_id: this.loading.quizIds[index].quizId,
+    // }).subscribe(res => {
+    //   if (res.status) {
+    //     const data = res.data;
+    //     window.open(`${data.quiz_url}`, '_blank');
+    //   } else {
+    //     this.toastr.danger(res.message, code.error.error);
+    //   }
+    // }, err => {
+    //   this.toastr.danger(code.error.internal_server_error, code.error.error);
+    //   this.ref.detectChanges();
+    // });
+  }
+
+  async redirectToLMSTeacher(quizId): Promise<void> {
+    const lmsTeacherProduct = this.tenantProducts.find((product: any) => product.code === 'lms_admission');
+    const token = await this.authService.getToken().toPromise();
+
+    // console.log('lmsTeacherProduct', lmsTeacherProduct);
+    // console.log('token', token);
+
+    const url = `${lmsTeacherProduct.url}/auth/login?token=${token}&source=auth&redirect_to=pages/quiz/${quizId}/edit`;
+    window.open(url, '_blank');
+  }
+
+  getTenantProductList(): void {
+    if (this.subscription.tenant_products) {
+      this.subscription.tenant_products.unsubscribe();
+    }
+
+    this.subscription.tenant_products =
+      this
+        .tenantService
+        .getSokratesTenantProducts(this.profile.tenant_uuid)
+        .subscribe(res => {
+          if (res.status) {
+            this.tenantProducts = res.result.data;
+          } else {
+            this.error = res.message;
+            this.toastr.danger(this.error, code.error.error);
+          }
+
+          this.ref.detectChanges();
+        }, err => {
+          this.error = code.error.internal_server_error;
+          this.toastr.danger(this.error, code.error.error);
+          this.ref.detectChanges();
+        });
+  }
+
+  me(): void {
+    if (this.subscription.me) {
+      this.subscription.me.unsubscribe();
+    }
+
+    this.subscription.me =
+      this
+        .authService
+        .check()
+        .subscribe(res => {
+          if (res.status) {
+            this.profile = res.data;
+            this.getTenantProductList();
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
           this.ref.detectChanges();
         });
   }

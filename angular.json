@@ -19,6 +19,9 @@
             "tsConfig": "src/tsconfig.app.json",
             "polyfills": "src/polyfills.ts",
             "assets": [
+              "src/OneSignalSDKWorker.js",
+              "src/ngsw-worker.js",
+              "src/manifest.json",
               "src/assets",
               "src/favicon.ico",
               "src/favicon.png",
@@ -26,7 +29,8 @@
                 "glob": "**/*",
                 "input": "node_modules/ngx-scanner-qrcode/wasm/",
                 "output": "./assets/wasm/"
-              }
+              },
+              "src/manifest.webmanifest"
             ],
             "styles": [
               "node_modules/bootstrap/dist/css/bootstrap.css",
@@ -49,7 +53,9 @@
             "buildOptimizer": false,
             "sourceMap": true,
             "optimization": false,
-            "namedChunks": true
+            "namedChunks": true,
+            "serviceWorker": true,
+            "ngswConfigPath": "ngsw-config.json"
           },
           "configurations": {
             "development": {
@@ -168,9 +174,12 @@
               "node_modules/angular-calendar/css/angular-calendar.css"
             ],
             "assets": [
+              "src/OneSignalSDKWorker.js",
+              "src/ngsw-worker.js",
               "src/assets",
               "src/favicon.ico",
-              "src/favicon.png"
+              "src/favicon.png",
+              "src/manifest.webmanifest"
             ]
           }
         },

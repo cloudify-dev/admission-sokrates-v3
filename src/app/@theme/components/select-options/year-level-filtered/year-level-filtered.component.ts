@@ -9,14 +9,15 @@ import {
   Output,
   ViewChild,
 } from '@angular/core';
-import {NbSelectComponent, NbToastrService} from '@nebular/theme';
-import {AdmissionService} from '../../../../@core/api/admission.service';
-import {code} from '../../../../@core/data/code';
+import { NbSelectComponent, NbToastrService } from '@nebular/theme';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { code } from '../../../../@core/data/code';
 
 
-import {ConfigService} from '../../../../@core/utils/config.service';
-import {AuthService} from '../../../../@core/api/auth.service';
-import {timer} from 'rxjs';
+import { ConfigService } from '../../../../@core/utils/config.service';
+import { AuthService } from '../../../../@core/api/auth.service';
+import { timer } from 'rxjs';
+import { FormArray } from '@angular/forms';
 
 
 @Component({
@@ -39,16 +40,22 @@ export class YearLevelFilteredComponent implements OnInit, OnChanges {
   size = 'medium';
 
   @Input()
-  placeholder = 'other.school_setting_academic.form.pick_class';
+  placeholder = 'other.menu_admission.batch.add.year_level_name';
 
   @Input()
   all = false;
+
+  @Input()
+  bypassUserAccess = false;
 
   @Input()
   multiple = false;
 
   @Input()
   isDisabled = false;
+
+  @Input()
+  isReadOnly = false;
 
   @Input()
   groupByPathway = true;
@@ -83,6 +90,18 @@ export class YearLevelFilteredComponent implements OnInit, OnChanges {
 
   @Input()
   setTimer = 0;
+
+  @Input()
+  yearLevels: FormArray = new FormArray([]);
+
+  @Input()
+  batches = [];
+
+  @Input()
+  batchId = null;
+
+  @Input()
+  studentIndex = null;
 
   @Output()
   yearLevelChanged = new EventEmitter();
@@ -141,8 +160,36 @@ export class YearLevelFilteredComponent implements OnInit, OnChanges {
     })
       .subscribe(async res => {
         if (res.status) {
+          // bypass ini digunakan pada saat mengisi formulir add external candidate dari register ppdb
+          if (!this.bypassUserAccess) {
+            this.items = await this.authService.filterItemsByUserAccess(res.data);
+          }
 
-          this.items = await this.authService.filterItemsByUserAccess(res.data);
+          if (this.yearLevels) {
+            this.items = [];
+            const closedYearLevels = this.yearLevels.controls.filter(yl => yl.value.year_level_is_closed);
+
+            const closedYearLevelIds = closedYearLevels.map(cyl => +cyl.value.year_level_id);
+            res.data.forEach(item => {
+              if (closedYearLevelIds.indexOf(+item.year_level_id) === -1) {
+                this.items.push(item);
+              }
+            });
+          }
+
+          // logic ini untuk filter year level berdasarkan batch id yang di pilih
+          // dan mendeteksi year level id mana yang dibuka dan mana yang ditutup
+          // jika year level id ditutup, maka year level id tersebut tidak di tampilkan
+          if (this.batchId && this.batches.length > 0 && this.studentIndex !== null) {
+            const selectedBatch = this.batches[this.studentIndex].filter(batch => +batch.batch_id === +this.batchId);
+            const yearLevelsSelectedBatch = selectedBatch[0].year_levels;
+
+            if (yearLevelsSelectedBatch.length > 0) {
+              // jika ada yearLevels, maka filter items dengan yearLevels year_level_id yang sama dan is_closed false
+              // dan year level id yang ditutup tidak di tampilkan
+              this.items = this.items.filter(item => yearLevelsSelectedBatch.some(yl => +yl.year_level_id === +item.year_level_id && !yl.is_closed));
+            }
+          }
 
           if (this.withUnallocated) {
             this.items.push({
@@ -151,20 +198,20 @@ export class YearLevelFilteredComponent implements OnInit, OnChanges {
             });
           }
 
-          if (!this.yearLevelId) {
-            this.onCheckLocalStorage();
-          } else {
+          // if (!this.yearLevelId) {
+          //   this.onCheckLocalStorage();
+          // } else {
             let yearLevel = null;
             if (this.groupByPathway) {
               yearLevel = this.items
-                .find(year_level => year_level.year_level_id === +this.yearLevelId);
+                .find(year_level => +year_level.year_level_id === +this.yearLevelId);
             } else {
-              yearLevel = this.items.find(i => i.year_level_id === +this.yearLevelId);
+              yearLevel = this.items.find(i => +i.year_level_id === +this.yearLevelId);
             }
             if (yearLevel) {
               this.selectedItem = yearLevel;
             }
-          }
+          // }
         } else {
           this.toastr.danger(res.message, code.error.error);
         }
@@ -244,7 +291,9 @@ export class YearLevelFilteredComponent implements OnInit, OnChanges {
       changes.yearLevelId ||
       changes.isDisabled ||
       changes.isMultiplePeriod ||
-      changes.periodIds
+      changes.periodIds ||
+      changes.batches ||
+      changes.batchId
     ) {
       this.getFilteredYearLevels();
     }

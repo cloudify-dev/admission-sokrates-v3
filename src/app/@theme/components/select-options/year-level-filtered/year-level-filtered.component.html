@@ -1,20 +1,24 @@
 <!--Select Year Level Grouped by Pathway-->
 <ng-container *ngIf="groupByPathway">
-  <ng-select (change)="onChangeSelected()"
-           [(ngModel)]="selectedItem"
-           [disabled]="isDisabled"
-           [items]="items"
-           [loading]="loading"
-           [multiple]="multiple"
-           [selectableGroup]="false"
-           bindLabel="description"
-           [groupBy] ="groupByPathway ? 'pathway_name': null"
-           placeholder="{{(all ? 'other.school_setting_academic.form.all' : 'other.school_setting_academic.form.select') | translate}} {{ placeholder | translate }}">
+  <ng-select
+    (change)="onChangeSelected()"
+    [(ngModel)]="selectedItem"
+    [disabled]="isDisabled"
+    [readonly]="isReadOnly"
+    [items]="items"
+    [loading]="loading"
+    [multiple]="multiple"
+    [selectableGroup]="false"
+    bindLabel="description"
+    [groupBy]="groupByPathway ? 'pathway_name' : null"
+    placeholder="{{
+      (all ? 'main.all' : 'main.select') | translate
+    }} {{ placeholder | translate }}"
+  >
     <ng-template let-item="item" ng-optgroup-tmp>
-      {{item.pathway_name || 'Unnamed group'}}
+      {{ item.pathway_name || 'Unnamed group' }}
     </ng-template>
   </ng-select>
-
 
   <!-- <nb-select #selectYearLevelFilteredGroupByPathway
              [placeholder]="placeholder"
@@ -39,32 +43,36 @@
 
 <!--Select Year Level only-->
 <ng-container *ngIf="!groupByPathway">
-  <ng-select (change)="onChangeSelected()"
-             [(ngModel)]="selectedItem"
-             [disabled]="isDisabled"
-             [items]="items"
-             [loading]="loading"
-             [multiple]="multiple"
-             [selectableGroup]="false"
-             bindLabel="year_level_name"
-             placeholder="{{(all ? 'other.school_setting_academic.form.all' : 'other.school_setting_academic.form.select') | translate}} {{ placeholder | translate }}">
+  <ng-select
+    (change)="onChangeSelected()"
+    [(ngModel)]="selectedItem"
+    [disabled]="isDisabled"
+    [items]="items"
+    [loading]="loading"
+    [multiple]="multiple"
+    [selectableGroup]="false"
+    bindLabel="year_level_name"
+    placeholder="{{
+      (all ? 'other.school_setting_academic.form.all' : 'other.school_setting_academic.form.select') | translate
+    }} {{ placeholder | translate }}"
+  >
   </ng-select>
 
-<!--  <nb-select #selectYearLevelFiltered-->
-<!--             [placeholder]="placeholder"-->
-<!--             [shape]="shape"-->
-<!--             [size]="size"-->
-<!--             [nbSpinner]="loading"-->
-<!--             [multiple]="multiple"-->
-<!--             fullWidth-->
-<!--             [(selected)]="selectedItem"-->
-<!--             (selectedChange)="onChangeSelected()"-->
-<!--             [disabled]="isDisabled"-->
-<!--             status="basic">-->
+  <!--  <nb-select #selectYearLevelFiltered-->
+  <!--             [placeholder]="placeholder"-->
+  <!--             [shape]="shape"-->
+  <!--             [size]="size"-->
+  <!--             [nbSpinner]="loading"-->
+  <!--             [multiple]="multiple"-->
+  <!--             fullWidth-->
+  <!--             [(selected)]="selectedItem"-->
+  <!--             (selectedChange)="onChangeSelected()"-->
+  <!--             [disabled]="isDisabled"-->
+  <!--             status="basic">-->
 
-<!--    <nb-option *ngIf="all" [value]="null">{{ 'main.all' | translate }}</nb-option>-->
+  <!--    <nb-option *ngIf="all" [value]="null">{{ 'main.all' | translate }}</nb-option>-->
 
-<!--    <nb-option *ngFor="let item of items" [value]="item">{{ item.year_level_name }}</nb-option>-->
+  <!--    <nb-option *ngFor="let item of items" [value]="item">{{ item.year_level_name }}</nb-option>-->
 
-<!--  </nb-select>-->
+  <!--  </nb-select>-->
 </ng-container>

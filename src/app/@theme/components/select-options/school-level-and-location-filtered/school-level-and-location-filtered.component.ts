@@ -9,12 +9,13 @@ import {
   Output,
   ViewChild,
 } from '@angular/core';
-import {AcademicService} from '../../../../@core/api/academic.service';
-import {code} from '../../../../@core/data/code';
-import {NbOptionComponent, NbSelectComponent, NbToastrService} from '@nebular/theme';
-import {LocalStorageService} from '../../../../@core/utils/local-storage.service';
-import {AuthService} from '../../../../@core/api/auth.service';
-import {AdmissionService} from '../../../../@core/api/admission.service';
+import { AcademicService } from '../../../../@core/api/academic.service';
+import { code } from '../../../../@core/data/code';
+import { NbOptionComponent, NbSelectComponent, NbToastrService } from '@nebular/theme';
+import { LocalStorageService } from '../../../../@core/utils/local-storage.service';
+import { AuthService } from '../../../../@core/api/auth.service';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { ConfigService } from '../../../../@core/utils/config.service';
 
 @Component({
   selector: 'skr-select-school-level-and-location-filtered',
@@ -44,7 +45,7 @@ export class SchoolLevelAndLocationFilteredComponent implements OnInit, OnChange
   size = 'medium';
 
   @Input()
-  placeholder = 'other.school_setting_academic.form.school_level';
+  placeholder = 'other.menu_admission.batch.add.school_location';
 
   @Input()
   all = false;
@@ -79,6 +80,9 @@ export class SchoolLevelAndLocationFilteredComponent implements OnInit, OnChange
   @Input()
   usingLocalStorage = true;
 
+  @Input()
+  isReadOnly = false;
+
   @Output()
   schoolLevelAndLocationChanged = new EventEmitter();
 
@@ -98,29 +102,29 @@ export class SchoolLevelAndLocationFilteredComponent implements OnInit, OnChange
     private ref: ChangeDetectorRef,
     private localStorageService: LocalStorageService,
     private authService: AuthService,
-  ) {
-  }
+    private config: ConfigService,
+  ) { }
 
   ngOnInit(): void {
     if (this.location === true) {
       this.text = true;
     }
+
     this.getFilteredSchoolLevelAndLocations();
   }
 
-  onChangeSelected(item) {
+  onChangeSelected() {
     if (!this.selectedItem) {
       this.selectedItem = null;
       this.schoolLevelAndLocationChanged.emit(null);
       return;
     }
 
-    this.schoolLevelAndLocationChanged.emit(item);
-    this.onSaveLocalStorage(item);
+    this.schoolLevelAndLocationChanged.emit(this.selectedItem);
+    this.onSaveLocalStorage();
   }
 
   getFilteredSchoolLevelAndLocations() {
-
     if (this.isDisabled) {
       return;
     }
@@ -131,37 +135,47 @@ export class SchoolLevelAndLocationFilteredComponent implements OnInit, OnChange
       this.subscriber.unsubscribe();
     }
 
-    this.subscriber = this.admissionService.getAdmissionFilteredSchoolLevelAndLocations({
-      academic_year: this.academicYear,
-      is_multiple_period: this.isMultiplePeriod,
-      period_id: this.periodId,
-      period_ids: this.periodIds,
-      angkatan: this.angkatan,
-    })
-      .subscribe(async res => {
-        if (res.status) {
-          this.items = await this.authService.filterItemsByUserAccess(res.data);
-          if (!this.schoolLevelId || !this.schoolLocationId) {
-            this.selectedItem = this.items
-              .find(school_location => school_location.school_level_id === +this.schoolLevelId);
-            this.onChangeSelected(this.selectedItem);
-            this.onCheckLocalStorage();
+    this.subscriber = this.admissionService
+      .getAdmissionFilteredSchoolLevelAndLocations({
+        academic_year: this.academicYear,
+        is_multiple_period: this.isMultiplePeriod,
+        period_id: this.periodId,
+        period_ids: this.periodIds,
+        angkatan: this.angkatan,
+      })
+      .subscribe(
+        async (res) => {
+          if (res.status) {
+            this.items = await this.authService.filterItemsByUserAccess(res.data);
+
+            if (this.schoolLevelId && this.schoolLocationId) {
+              this.selectedItem = this.items.find(
+                (school_location) =>
+                  +school_location.school_level_id === +this.schoolLevelId &&
+                  +school_location.school_location_id === +this.schoolLocationId,
+              );
+              this.onChangeSelected();
+            } else if (this.schoolLocationId) {
+              this.selectedItem = this.items.find(
+                (school_location) =>
+                  +school_location.school_location_id === +this.schoolLocationId,
+              );
+              this.onChangeSelected();
+            } else {
+              this.onCheckLocalStorage();
+            }
           } else {
-            this.selectedItem = this.items
-              .find(school_location => school_location.school_level_id === +this.schoolLevelId
-                && school_location.school_location_id === +this.schoolLocationId);
-            this.onChangeSelected(this.selectedItem);
+            this.toastr.danger(res.message, code.error.error);
           }
-        } else {
-          this.toastr.danger(res.message, code.error.error);
-        }
-        this.loading = false;
-        this.ref.detectChanges();
-      }, err => {
-        this.toastr.danger(code.error.internal_server_error, code.error.error);
-        this.loading = false;
-        this.ref.detectChanges();
-      });
+          this.loading = false;
+          this.ref.detectChanges();
+        },
+        (err) => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading = false;
+          this.ref.detectChanges();
+        },
+      );
   }
 
   onCheckLocalStorage() {
@@ -169,84 +183,74 @@ export class SchoolLevelAndLocationFilteredComponent implements OnInit, OnChange
       return;
     }
 
-    this.localStorageService.getItem(this.localStorageName)
-      .subscribe(response => {
-        if (!response) {
-          return;
-        }
-        let val_json = null;
-        val_json = response;
-        this.selectedItem = this.items
-          .find(school_location => school_location.school_id === val_json.school_id
-            && school_location.school_level_id === val_json.school_level_id
-            && school_location.school_location_id === val_json.school_location_id);
+    const val = this.config.getConfig(this.localStorageName);
 
-        if (!this.selectedItem) {
-          this.loading = false;
-          this.ref.detectChanges();
-        }
-
-        this.schoolLevelAndLocationChanged.emit(this.selectedItem);
-        this.onChangeSelected(this.selectedItem);
-        this.autoSelectValueFirstTime();
-        this.loading = false;
-        this.ref.detectChanges();
-      });
-  }
-
-  onSaveLocalStorage(item) {
-    if (!item || !this.usingLocalStorage) {
+    if (!val) {
       return;
     }
 
-    this.localStorageService.setItem(this.localStorageName,
-      {
-      school_id: item.school_id,
-      school_level_id: item.school_level_id,
-      school_location_id: item.school_location_id,
-    }).subscribe(response => {}, error => {
-      this.toastr.danger(code.error.internal_server_error);
-    });
-  }
+    const val_json = JSON.parse(val);
 
-  autoSelectValueFirstTime() {
+    this.selectedItem = this.items.find(
+      (school_location) =>
+        +school_location.school_level_id === +val_json.school_level_id &&
+        +school_location.school_location_id === +val_json.school_location_id,
+    );
 
     if (!this.selectedItem) {
+      this.loading = false;
+      this.ref.detectChanges();
+    }
+
+    this.onChangeSelected();
+    this.loading = false;
+    this.ref.detectChanges();
+  }
+
+  onSaveLocalStorage() {
+    if (!this.usingLocalStorage || !this.selectedItem) {
       return;
     }
 
-    setTimeout(() => {
-      if (this.selectSchoolLevelAndLocationFiltered) {
-        const selectedOptions: NbOptionComponent[] = [];
-        for (const option of this.selectSchoolLevelAndLocationFiltered.options['_results']) {
-          if (option.value && this.selectedItem.school_level_id === option.value.school_level_id &&
-            this.selectedItem.school_location_id === option.value.school_location_id) {
-            selectedOptions.push(option);
-          }
-        }
-        for (const option of selectedOptions) {
-          this.selectSchoolLevelAndLocationFiltered['selectOption'](option);
-        }
-        this.selectSchoolLevelAndLocationFiltered['cd'].detectChanges();
-      }
-    }, 1000);
+    this.config.setConfig(
+      this.localStorageName,
+      JSON.stringify({
+        school_level_id: +this.selectedItem.school_level_id,
+        school_location_id: +this.selectedItem.school_location_id,
+      }),
+    );
   }
 
-  ngOnChanges(changes): void {
-    this.selectedItem = null;
-    this.items = [];
-
-    if (
-      changes.academicYear
-      || changes.periodId
-      || changes.isMultiplePeriod
-      || changes.schoolLocationId
-      || changes.schoolLevelId
-      || changes.isDisabled
-      || changes.periodIds
-    ) {
-      this.getFilteredSchoolLevelAndLocations();
+  ngOnChanges(changes: any): void {
+    if (this.isDisabled) {
+      return;
     }
+
+    this.selectedItem = null;
+    if (
+      changes.academicYear ||
+      changes.periodId ||
+      changes.isMultiplePeriod ||
+      changes.schoolLocationId ||
+      changes.schoolLevelId ||
+      changes.isDisabled ||
+      changes.periodIds
+    ) {
+      if (this.items.length > 0) {
+        this.selectedItem = this.items.find(
+          (school_location) =>
+            +school_location.school_level_id === +this.schoolLevelId &&
+            +school_location.school_location_id === +this.schoolLocationId,
+        );
+
+        this.onChangeSelected();
+      } else {
+        this.getFilteredSchoolLevelAndLocations();
+      }
+      return;
+    }
+
+    this.schoolLevelAndLocationChanged.emit(null);
   }
 
   onOpen() {

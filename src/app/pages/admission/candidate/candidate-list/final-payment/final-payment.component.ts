@@ -5,19 +5,23 @@ import {
   ViewChild,
   ChangeDetectorRef, Input, OnChanges, SimpleChanges,
 } from '@angular/core';
-import {FormControl, FormGroup} from '@angular/forms';
-import {NbToastrService} from '@nebular/theme';
-import {ActivatedRoute, Router} from '@angular/router';
-import {AuthService} from '../../../../../@core/api/auth.service';
-import {PagedData, PageInfo, PageParam} from '../../../../../@core/data/page';
-import {SortDirection, SortType} from '@swimlane/ngx-datatable';
-import {Observable, Subscription} from 'rxjs';
-import {AdmissionService} from '../../../../../@core/api/admission.service';
-import {debounceTime, map} from 'rxjs/operators';
-import {AdmissionCandidateModel} from '../../../../../@core/data/admission-candidate';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
-import {code} from '../../../../../@core/data/code';
-import {PERMISSION_ADMISSION_CANDIDATE_EXPORT} from '../../../../../@core/data/permissions';
+import { FormControl, FormGroup } from '@angular/forms';
+import { NbToastrService } from '@nebular/theme';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AuthService } from '../../../../../@core/api/auth.service';
+import { PagedData, PageInfo, PageParam } from '../../../../../@core/data/page';
+import { SortDirection, SortType } from '@swimlane/ngx-datatable';
+import { Observable, Subscription } from 'rxjs';
+import { AdmissionService } from '../../../../../@core/api/admission.service';
+import { debounceTime, map } from 'rxjs/operators';
+import { AdmissionCandidateModel } from '../../../../../@core/data/admission-candidate';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { code } from '../../../../../@core/data/code';
+import {
+  PERMISSION_ADMISSION_CANDIDATE_EXPORT,
+  PERMISSION_ADMISSION_CANDIDATE_GENERATE_NIS,
+  PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW,
+} from '../../../../../@core/data/permissions';
 
 @Component({
   selector: 'skr-final-payment',
@@ -40,40 +44,46 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
 
   pageParam = new PageParam({
     sorts: [
-      {prop: 'school_location_name', dir: SortDirection.asc},
-      {prop: 'username', dir: SortDirection.asc},
-      {prop: 'candidate_name', dir: SortDirection.asc},
-      {prop: 'gender', dir: SortDirection.asc},
-      {prop: 'date_of_birth', dir: SortDirection.asc},
-      {prop: 'current_status', dir: SortDirection.asc},
-      {prop: 'participant_category', dir: SortDirection.asc},
-      {prop: 'final_payment_status', dir: SortDirection.asc},
+      { prop: 'school_location_name', dir: SortDirection.asc },
+      { prop: 'username', dir: SortDirection.asc },
+      { prop: 'candidate_name', dir: SortDirection.asc },
+      { prop: 'gender', dir: SortDirection.asc },
+      { prop: 'date_of_birth', dir: SortDirection.asc },
+      { prop: 'current_status', dir: SortDirection.asc },
+      { prop: 'participant_category', dir: SortDirection.asc },
+      { prop: 'final_payment_status', dir: SortDirection.asc },
     ],
   });
 
   permissions = {
     export: PERMISSION_ADMISSION_CANDIDATE_EXPORT,
+    allow_generate_nis: PERMISSION_ADMISSION_CANDIDATE_GENERATE_NIS,
+    view_fee_transaction: PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW,
   };
 
   loading = {
     view: false,
-    finalPaymentList: false,
+    finalPaymentList: 0,
     payment: false,
+    page: false,
   };
 
   subscription = {
     list: null,
     payment: null,
+    toggle_allow_payment: {} as { [key: number]: Subscription | null },
   };
 
   open = {
     export_excel: false,
     payment_detail: false,
+    allow_generate_nis: false,
+    discount_approval: false,
   };
 
   rows: Array<any> = [];
 
-  cache = {};
+  cache = [];
 
   sortType = SortType;
 
@@ -86,6 +96,9 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
   paramForm: FormGroup;
   modalRef;
   candidateId: number;
+  discountDetails;
+
+  datatableHide = false;
 
   constructor(
     private router: Router,
@@ -196,9 +209,13 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
       return;
     }
 
+    this.loading.page = true;
+
     if (reset) {
+      this.datatableHide = true;
+      this.loading.finalPaymentList = 0;
       // reset Page
-      pageInfo = this.pageParam.resetPage(this.table.pageSize);
+      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
       this.rows = [];
       this.cache = [];
     }
@@ -208,25 +225,26 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
 
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
+      this.loading.page = false;
       return;
     }
     this.cache[this.pageParam.page_number] = true;
 
     // counter of pages loading
-    this.loading.finalPaymentList = true;
+    this.loading.finalPaymentList++;
     this.ref.detectChanges();
 
     this.getFinalPayments()
       .subscribe(pagedData => {
         if (!pagedData) {
-          this.loading.finalPaymentList = false;
+          this.loading.page = false;
+          this.loading.finalPaymentList--;
           this.ref.detectChanges();
           return;
         }
 
         // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
-
 
         // create array to store data if missing
         if (!this.rows || this.rows.length === 0) {
@@ -243,12 +261,22 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
         // Set rows to our new rows for display
         this.rows = rows;
 
-        this.loading.finalPaymentList = false;
+        // this.rows.forEach((row: any) => {
+        //   row.allow_manual_payment = new FormControl(row.allow_manual_payment);
+        // });
+
+        this.loading.finalPaymentList--;
+        this.loading.page = false;
+
+        this.datatableHide = false;
 
         // detect changes
         this.ref.detectChanges();
       }, error => {
-        this.loading.finalPaymentList = false;
+        this.loading.page = false;
+        this.datatableHide = false;
+        this.cache[this.pageParam.page_number] = false;
+        this.loading.finalPaymentList--;
         // detect changes
         this.ref.detectChanges();
       });
@@ -259,7 +287,7 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
   }
 
   onDetailCandidate(row): void {
-    this.router.navigate([`./information/${row.candidate_id}/profile`], {relativeTo: this.route});
+    this.router.navigate([`./information/${row.candidate_id}/profile`], { relativeTo: this.route });
   }
 
   openModal(tag: string, candidateId = null): void {
@@ -268,18 +296,99 @@ export class FinalPaymentComponent implements OnInit, OnChanges {
     } else if (tag === 'payment_detail') {
       this.candidateId = candidateId;
       this.open.payment_detail = !this.open.payment_detail;
+    } else if (tag === 'allow_generate_nis') {
+      this.open.allow_generate_nis = !this.open.allow_generate_nis;
+    } else if (tag === 'discount_approval') {
+      this.open.discount_approval = !this.open.payment_detail;
+      this.candidateId = candidateId;
     }
   }
 
-  closeModal(tag: string, item) {
+  closeModal(tag: string, item: any) {
     if (tag === 'export_excel') {
       this.open.export_excel = !item;
     } else if (tag === 'payment_detail') {
       this.open.payment_detail = !item;
+    } else if (tag === 'allow_generate_nis') {
+      this.open.allow_generate_nis = false;
+    } else if (tag === 'discount_approval') {
+      this.open.discount_approval = !item;
+      this.setPage(null, true);
     }
   }
 
-  confirmed(item): void {
+  confirmed(item: any): void {
+    if (item.tag) {
+      // true karena awal buka pop up pasti selalu true
+      // pas diclose nanti bakal berubah jadi false
+      this.closeModal(item.tag, true);
+    }
     this.setPage(null, true);
+  }
+
+  onToggleManualPayment(row: any, checked: any) {
+    const rowIndexClicked = this.rows.findIndex((rowData: any) => +rowData.candidate_id === +row.candidate_id);
+
+    if (rowIndexClicked !== -1) {
+      this.rows[rowIndexClicked].loading = true;
+    }
+
+    // Simpan nilai awal sebelum mencoba perubahan
+    const originalValue = row.allow_manual_payment;
+
+    // Optimistic UI: Tampilkan nilai baru sementara
+    row.allow_manual_payment = checked;
+
+    try {
+      if (this.subscription.toggle_allow_payment[+row.candidate_id]) {
+        this.subscription.toggle_allow_payment[+row.candidate_id].unsubscribe();
+      }
+
+      const data = {
+        allow_manual_payment: checked,
+      };
+
+      this.subscription.toggle_allow_payment[+row.candidate_id] = this.admissionService.candidateToggleAllowManualPayment(row.candidate_id, data).subscribe(
+        async (res) => {
+          if (res.status) {
+            if (rowIndexClicked !== -1) {
+              this.rows[rowIndexClicked].loading = false;
+            }
+
+            if (res.data.length === 0) {
+              this.error = 'Failed to update allow_manual_payment!';
+              this.toastr.danger(this.error, code.error.error);
+              row.allow_manual_payment = originalValue;
+            } else {
+              row.allow_manual_payment = res.data[0].allow_manual_payment;
+            }
+          } else {
+            if (rowIndexClicked !== -1) {
+              this.rows[rowIndexClicked].loading = false;
+            }
+
+            row.allow_manual_payment = originalValue;
+
+            this.toastr.danger(res.message, code.error.error);
+          }
+        },
+        (err) => {
+          this.error = code.error.internal_server_error;
+          this.toastr.danger(this.error, code.error.error);
+
+          if (rowIndexClicked !== -1) {
+            this.rows[rowIndexClicked].loading = false;
+          }
+
+          row.allow_manual_payment = originalValue;
+
+          this.ref.detectChanges();
+        },
+      );
+    } catch (error) {
+      // Jika API gagal, kembalikan nilai ke semula
+      row.allow_manual_payment = originalValue;
+      console.error('Gagal memperbarui pembayaran manual:', error);
+    }
   }
 }

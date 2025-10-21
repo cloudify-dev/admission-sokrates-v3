@@ -6,26 +6,27 @@ import {
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
-import {FormControl, FormGroup} from '@angular/forms';
-import {NbMenuService, NbToastRef, NbToastrService} from '@nebular/theme';
-import {ActivatedRoute, Router} from '@angular/router';
-import {AuthService} from '../../../../../@core/api/auth.service';
-import {debounceTime, filter, map} from 'rxjs/operators';
-import {PagedData, PageInfo, PageParam} from '../../../../../@core/data/page';
-import {SortDirection, SortType} from '@swimlane/ngx-datatable';
-import {Observable} from 'rxjs';
-import {AdmissionService} from '../../../../../@core/api/admission.service';
-import {code} from '../../../../../@core/data/code';
-import {AdmissionCandidateModel} from '../../../../../@core/data/admission-candidate';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
-import {FileService} from '../../../../../@core/utils/file.service';
+import { FormControl, FormGroup } from '@angular/forms';
+import { NbMenuService, NbToastRef, NbToastrService } from '@nebular/theme';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AuthService } from '../../../../../@core/api/auth.service';
+import { debounceTime, filter, map } from 'rxjs/operators';
+import { PagedData, PageInfo, PageParam } from '../../../../../@core/data/page';
+import { SortDirection, SortType } from '@swimlane/ngx-datatable';
+import { Observable } from 'rxjs';
+import { AdmissionService } from '../../../../../@core/api/admission.service';
+import { code } from '../../../../../@core/data/code';
+import { AdmissionCandidateModel } from '../../../../../@core/data/admission-candidate';
+import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
+import { FileService } from '../../../../../@core/utils/file.service';
 import {
   PERMISSION_ADMISSION_CANDIDATE_CANCEL,
   PERMISSION_ADMISSION_CANDIDATE_DELETE,
   PERMISSION_ADMISSION_CANDIDATE_EXPORT,
 } from '../../../../../@core/data/permissions';
+import { io } from 'socket.io-client';
+import { ConfigService } from '../../../../../@core/utils/config.service';
 import {environment} from '../../../../../../environments/environment';
-import {ConfigService} from '../../../../../@core/utils/config.service';
 
 
 @Component({
@@ -39,6 +40,7 @@ export class AllCandidateComponent implements OnInit, OnChanges {
   @ViewChild('tableAllCandidateList') table: any;
   @ViewChild('modalExportExcel') modalExportExcel: any;
   @ViewChild('modalViewFiles') modalViewFiles: any;
+  @ViewChild('templateModalExportPdf', { static: true }) templateModalExportPdf: NgbModalRef | undefined;
 
   @Input() activeTab = null;
   @Input() academic_year: any = null;
@@ -51,20 +53,21 @@ export class AllCandidateComponent implements OnInit, OnChanges {
 
   pageParam = new PageParam({
     sorts: [
-      {prop: 'school_location_name', dir: SortDirection.asc},
-      {prop: 'username', dir: SortDirection.asc},
-      {prop: 'contact', dir: SortDirection.asc},
-      {prop: 'candidate_name', dir: SortDirection.asc},
-      {prop: 'gender', dir: SortDirection.asc},
-      {prop: 'date_of_birth', dir: SortDirection.asc},
-      {prop: 'current_status', dir: SortDirection.asc},
-      {prop: 'participant_category', dir: SortDirection.asc},
+      { prop: 'created_at', dir: SortDirection.asc },
+      { prop: 'school_location_name', dir: SortDirection.asc },
+      { prop: 'username', dir: SortDirection.asc },
+      { prop: 'contact', dir: SortDirection.asc },
+      { prop: 'candidate_name', dir: SortDirection.asc },
+      { prop: 'gender', dir: SortDirection.asc },
+      { prop: 'date_of_birth', dir: SortDirection.asc },
+      { prop: 'current_status', dir: SortDirection.asc },
+      { prop: 'participant_category', dir: SortDirection.asc },
     ],
   });
 
   dropdownAddCandidate = [
-    {title: 'Internal'},
-    {title: 'External'},
+    { title: 'Internal' },
+    { title: 'External' },
   ];
 
   permissions = {
@@ -83,20 +86,35 @@ export class AllCandidateComponent implements OnInit, OnChanges {
     file: null,
     user: null,
     delete_file: null,
+    generate_pdf: null,
   };
 
   loading = {
     page: false,
     view: false,
     delete: {},
-    allCandidateList: false,
+    allCandidateList: 0,
     upload: false,
     cancel: {},
     file: false,
     delete_file: null,
   };
 
+  progress = {
+    filtered: 0,
+    percentage: 0,
+    total: 0,
+    completed: 0,
+    word: '',
+    is_done: false,
+  };
+
+  socket = null;
+  socketId = null;
+  exportTypeFile = 'PDF';
+
   open = false;
+  exitTimer = 5;
 
   myFiles = [];
   staffs = [];
@@ -109,10 +127,12 @@ export class AllCandidateComponent implements OnInit, OnChanges {
   error = null;
   candidateId = null;
   rows: Array<any> = [];
-  cache = {};
+  cache = [];
   sortType = SortType;
   staffId = null;
   modalRef;
+
+  datatableHide = false;
 
   constructor(
     private router: Router,
@@ -224,7 +244,6 @@ export class AllCandidateComponent implements OnInit, OnChanges {
   }
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
-
     if (
       !this.academic_year
       || !this.activeTab
@@ -233,9 +252,13 @@ export class AllCandidateComponent implements OnInit, OnChanges {
       return;
     }
 
+    this.loading.page = true;
+
     if (reset) {
-      // reset Page
-      pageInfo = this.pageParam.resetPage(this.table.pageSize);
+      this.datatableHide = true;
+      this.loading.allCandidateList = 0;
+
+      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
       this.rows = [];
       this.cache = [];
     }
@@ -243,58 +266,66 @@ export class AllCandidateComponent implements OnInit, OnChanges {
     // current page number is determined by last call to setPage
     this.pageParam.fromPageInfo(pageInfo);
 
+    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
+    if (tempRows.some(value => !value) && this.loading.allCandidateList === 0) {
+      this.cache[this.pageParam.page_number] = false;
+    }
+
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
+      this.loading.page = false;
       return;
     }
     this.cache[this.pageParam.page_number] = true;
 
     // counter of pages loading
-    this.loading.allCandidateList = true;
+    this.loading.allCandidateList++;
     this.ref.detectChanges();
 
-    if (this.subscription.list) {
-      this.subscription.list.unsubscribe();
-    }
 
-    this.subscription.list =
-      this
-        .getAllCandidates()
-        .subscribe(pagedData => {
-          if (!pagedData) {
-            this.loading.allCandidateList = false;
-            this.ref.detectChanges();
-            return;
-          }
-
-          // update total count
-          this.pageParam.total_elements = pagedData.page.total_elements;
-
-
-          // create array to store data if missing
-          if (!this.rows || this.rows.length === 0) {
-            // length should be total count
-            this.rows = new Array<AdmissionCandidateModel>(pagedData.page.total_elements || 0);
-          }
-
-          // calc starting index
-          const start = pagedData.page.offset - pagedData.page.size;
-          // add new items in correct position
-          const rows = [...this.rows];
-          // Insert new rows into correct position
-          rows.splice(start, pagedData.page.size, ...pagedData.data);
-          // Set rows to our new rows for display
-          this.rows = rows;
-
-          this.loading.allCandidateList = false;
-
-          // detect changes
+    this.getAllCandidates()
+      .subscribe(pagedData => {
+        if (!pagedData) {
+          this.loading.allCandidateList--;
           this.ref.detectChanges();
-        }, error => {
-          this.loading.allCandidateList = false;
-          // detect changes
-          this.ref.detectChanges();
-        });
+          this.loading.page = false;
+          return;
+        }
+
+        // update total count
+        this.pageParam.total_elements = pagedData.page.total_elements;
+
+
+        // create array to store data if missing
+        if (!this.rows || this.rows.length === 0) {
+          // length should be total count
+          this.rows = new Array<AdmissionCandidateModel>(pagedData.page.total_elements || 0);
+        }
+
+        // calc starting index
+        const start = pagedData.page.offset - pagedData.page.size;
+        // add new items in correct position
+        const rows = [...this.rows];
+        // Insert new rows into correct position
+        rows.splice(start, pagedData.page.size, ...pagedData.data);
+        // Set rows to our new rows for display
+        this.rows = rows;
+
+        this.loading.allCandidateList--;
+        this.loading.page = false;
+
+        this.datatableHide = false;
+
+        // detect changes
+        this.ref.detectChanges();
+      }, error => {
+        this.loading.page = false;
+        this.datatableHide = false;
+        this.cache[this.pageParam.page_number] = false;
+        this.loading.allCandidateList--;
+        // detect changes
+        this.ref.detectChanges();
+      });
   }
 
   toggleExpandRow(row) {
@@ -339,7 +370,7 @@ export class AllCandidateComponent implements OnInit, OnChanges {
     });
   }
 
-  onClickCancel(candidateId: number) {
+  onClickCancel(candidateId: number, cancellation: Event) {
     if (this.subscription.cancel) {
       this.subscription.cancel.unsubscribe();
     }
@@ -348,7 +379,9 @@ export class AllCandidateComponent implements OnInit, OnChanges {
     this.subscription.cancel =
       this
         .admissionService
-        .cancelCandidate(candidateId)
+        .cancelCandidate(candidateId, {
+          reason: cancellation,
+        })
         .subscribe(res => {
           if (res.status) {
             const index = this.rows.findIndex(row => +row.candidate_id === candidateId);
@@ -406,15 +439,15 @@ export class AllCandidateComponent implements OnInit, OnChanges {
   }
 
   onAddInternalCandidate(): void {
-    this.router.navigate(['./add-internal'], {relativeTo: this.route});
+    this.router.navigate(['./add-internal'], { relativeTo: this.route });
   }
 
   onAddExternalCandidate(): void {
-    this.router.navigate(['../registration'], {relativeTo: this.route});
+    this.router.navigate(['../registration'], { relativeTo: this.route });
   }
 
   onDetailCandidate(row): void {
-    this.router.navigate([`./information/${row.candidate_id}/profile`], {relativeTo: this.route});
+    this.router.navigate([`./information/${row.candidate_id}/profile`], { relativeTo: this.route });
   }
 
   getFiles(candidateId: number): void {
@@ -488,9 +521,9 @@ export class AllCandidateComponent implements OnInit, OnChanges {
           .admissionService
           .uploadCandidateFiles(
             this.candidateId, {
-              candidate_id: this.candidateId,
-              files: this.addedFiles,
-            })
+            candidate_id: this.candidateId,
+            files: this.addedFiles,
+          })
           .subscribe(async res => {
             if (res.status) {
               let isError = false;
@@ -570,6 +603,109 @@ export class AllCandidateComponent implements OnInit, OnChanges {
 
   closeModal(item) {
     this.open = !item;
+  }
+
+  onExportPDFCandidateProfilePerBatch() {
+    // Reset Progress
+    this.progress = {
+      filtered: 0,
+      percentage: 0,
+      total: 0,
+      completed: 0,
+      word: 'Fetching Data...',
+      is_done: false,
+    };
+
+    this.exportTypeFile = 'PDF';
+
+    if (this.subscription.generate_pdf) {
+      this.subscription.generate_pdf.unsubscribe();
+    }
+
+    this.modal.open(this.templateModalExportPdf, { size: 'lg', windowClass: 'cancel-dialog', backdrop: 'static', centered: true, keyboard: false });
+
+    // Connect to socket io server
+    if (this.socket) {
+      this.socket.disconnect();
+    }
+
+    this.socket = io(this.configService.getConfig('export.url'), {
+      reconnection: false,
+    });
+
+    this.socket.on('connect', () => {
+      this.socketId = this.socket.id;
+      // Generate PDF in EC2
+      this.subscription.generate_pdf = this.admissionService
+        .exportPDFCandidateProfileBulkBatch(this.batch_id, {
+          socketId: this.socketId,
+          filename: `${this.academic_year}_${this.schoolLocationName}_${this.batchName}_candidates_profile.pdf`.replace(/\//g, '-'),
+        }).subscribe((res) => {
+          // Download blob response as file
+          const url = window.URL.createObjectURL(res);
+          const a = document.createElement('a');
+          document.body.appendChild(a);
+          a.style.display = 'none';
+          a.href = url;
+          // a.download = res.data.filename;
+          a.download = `${this.academic_year}_${this.schoolLocationName}_${this.batchName}_candidates_profile.zip`;
+          a.click();
+          window.URL.revokeObjectURL(url);
+          document.body.removeChild(a);
+
+          // this.modalService.dismissAll();
+          this.socket.disconnect();
+          this.toastr.success('Download success', 'Success');
+
+          // reset timer jadi 5 detik lagi
+          this.exitTimer = 5;
+          this.runTimer();
+        },
+          (err) => {
+            this.toastr.danger(code.error.internal_server_error, code.error.error);
+
+            this.progress = {
+              filtered: 0,
+              percentage: 0,
+              total: 0,
+              completed: 0,
+              word: code.error.internal_server_error,
+              is_done: true,
+            };
+
+            this.socket.disconnect();
+            this.exitTimer = 5;
+            this.runTimer();
+
+            this.ref.detectChanges();
+          },
+        );
+    });
+
+    // Receive message from server
+    this.socket.on('progress', (data) => {
+      this.progress = data;
+    });
+  }
+
+  runTimer() {
+    if (this.exitTimer > 0) {
+      setTimeout(() => {
+        this.exitTimer--;
+        this.runTimer(); // Call recursively
+      }, 1000);
+    } else {
+      this.cancelExportPdf();
+    }
+  }
+
+  cancelExportPdf() {
+    if (this.subscription.generate_pdf) {
+      this.subscription.generate_pdf.unsubscribe();
+    }
+
+    this.socket.disconnect();
+    this.modal.dismissAll();
   }
 
   onUploadCandidate() {

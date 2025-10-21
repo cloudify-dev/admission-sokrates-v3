@@ -1,6 +1,9 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Injector } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { NbThemeService } from '@nebular/theme';
+import { HttpHeaders } from '@angular/common/http';
+import { AuthService } from '../api/auth.service';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -8,11 +11,14 @@ import { NbThemeService } from '@nebular/theme';
 export class ConfigService {
   public static localStorage = {
     token: 'auth.token',
-    token_expires_in: 'auth.token_expires_in',
     token_real: 'auth.token_real',
+    token_monolith: 'auth.token_monolith',
+    token_expires_in: 'auth.token_expires_in',
   };
 
   config;
+
+  private userStatus = new BehaviorSubject<string>('offline');
 
   themes = [
     'ff0000',
@@ -26,7 +32,10 @@ export class ConfigService {
     '120308',
   ];
 
-  constructor(private themeService: NbThemeService) {
+  private static injector: Injector;
+
+  constructor(injector: Injector) {
+    ConfigService.injector = injector;
     this.initConfig();
   }
 
@@ -34,6 +43,15 @@ export class ConfigService {
     this.config = environment;
 
     this.setApiUrl(this.config.api.url, this.config.api.secure);
+    this.setNotificationConfig('notification.onesignal.appId', this.config.notification.onesignal.appId);
+    this.setNotificationConfig('notification.onesignal.safari_web_id', this.config.notification.onesignal.safari_web_id);
+    this.setPayportalConfig('payportal.url', this.config.payportal.url);
+    this.setExportConfig('export.url', this.config.export.url);
+    this.setExportConfig('export.secure', this.config.export.secure);
+    this.setUploadUrl(this.config.upload.url, this.config.upload.secure);
+    this.setExportUrl(this.config.export.url, this.config.export.secure);
+    this.setWebSocketUrl(this.config.webSocket.url, this.config.webSocket.secure);
+    this.setSystemUrl(this.config.system.url, this.config.system.secure);
   }
 
   setConfig(key: string, value: string | null) {
@@ -48,6 +66,26 @@ export class ConfigService {
     return localStorage.getItem(key);
   }
 
+  setExportConfig(key: string, value: string | null) {
+    localStorage.setItem(key, value);
+  }
+
+  setNotificationConfig(key: string, value: string | null) {
+    localStorage.setItem(key, value);
+  }
+
+  setPayportalConfig(key: string, value: string | null) {
+    localStorage.setItem(key, value);
+  }
+
+  getOneSignalAppId(): string {
+    return this.getConfig('notification.onesignal.appId');
+  }
+
+  getOneSignalSafariWebId(): string {
+    return this.getConfig('notification.onesignal.safari_web_id');
+  }
+
   setUrl(url: string, secure: boolean = false): string {
     const protocol = secure ? 'https://' : 'http://';
 
@@ -60,11 +98,54 @@ export class ConfigService {
     this.setConfig('api.hostname', url);
   }
 
+  setUploadUrl(url: string, secure: boolean = false) {
+    this.setConfig('upload.url', this.setUrl(url, secure));
+    this.setConfig('upload.secure', secure ? 'true' : 'false');
+    this.setConfig('upload.hostname', url);
+  }
+
+  setExportUrl(url: string, secure: boolean = false) {
+    this.setConfig('export.url', this.setUrl(url, secure));
+    this.setConfig('export.secure', secure ? 'true' : 'false');
+  }
+
+  setWebSocketUrl(url: string, secure: boolean = false) {
+    this.setConfig('web_socket.url', (
+      (secure ? 'wss://' : 'ws://') + url
+    ));
+  }
+
+  setSystemUrl(url: string, secure: boolean = false) {
+    this.setConfig('system.hostname', url);
+
+    if (url.includes('sokrates.xyz')) {
+      url += ':4430';
+    }
+
+    this.setConfig('system.url', this.setUrl(url, secure));
+    this.setConfig('system.secure', secure ? 'true' : 'false');
+  }
+
+  setClientUrl(url: string, secure: boolean = false) {
+    this.setConfig('client.url', this.setUrl(url, secure));
+    this.setConfig('client.secure', secure ? 'true' : 'false');
+  }
+
+  setClientHostname(hostname: string) {
+    this.setConfig('client.hostname', hostname);
+  }
+
+  getUploadUrl(product: string = null, url: string) {
+    return `${this.getConfig('upload.url')}/${product}${url}`;
+  }
+
+  getExportUrl(url: string) {
+    return `${this.getConfig('export.url')}${url}`;
+  }
+
   getApiUrl(service: string = null, url: string) {
-    // if (service === 'admission') {
-    //   return ` http://localhost:3005/${service}${url}`;
-    // } else if (service === 'tenant') {
-    //   return ` http://localhost:3063/${service}${url}`;
+    // if (service.includes('admission-http')) {
+    //   return `http://localhost:3000/${service}${url}`;
     // }
 
     return `${this.getConfig('api.url')}/${service}${url}`;
@@ -82,8 +163,6 @@ export class ConfigService {
   initLogo(tenantUuid: string, logo: string): string {
     if (!logo) {
       logo = `https://files.sokrates.co.id/pri/image/tenant/logo/${tenantUuid}.png`;
-    } else {
-      logo = `https://files.sokrates.co.id/${logo}`;
     }
 
     this.setConfig('client.logo', logo);
@@ -109,5 +188,13 @@ export class ConfigService {
     for (let i = 1; i <= colorLevel; i++) {
       document.documentElement.style.setProperty(`--color-primary-${i}00`, `#${themes[i - 1]}`);
     }
+  }
+
+  getCurrentStatus(): string {
+    return this.userStatus.getValue();
+  }
+
+  setUserStatus(status: string) {
+    this.userStatus.next(status);
   }
 }

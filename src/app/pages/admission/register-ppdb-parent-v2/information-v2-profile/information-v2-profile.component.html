@@ -1,0 +1,187 @@
+<nb-alert *ngIf="error" [textContent]="error | translate" status="danger"></nb-alert>
+<nb-card *ngIf="!error" [nbSpinner]="loading.profile">
+  <nb-card-body>
+    <div class="row">
+      <div class="col-md-12">
+        <button (click)="onExportPDF()" [nbSpinner]="loading.download" nbButton status="success">
+          {{ 'Download Profile' | translate }}
+        </button>
+      </div>
+    </div>
+    <div class="row my-3">
+      <div class="col-md-6">
+        <div class="row">
+          <div class="col-md-4">
+            <label class="mb-0 mb-md-3 text-secondary"> Student Name </label>
+          </div>
+          <div class="col-md-8">
+            <p class="font-weight-bold">{{ candidate ? candidate.candidate.candidate_name : '-' }}</p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-4">
+            <label class="mb-0 mb-md-3 text-secondary"> Batch Name </label>
+          </div>
+          <div class="col-md-8">
+            <p class="font-weight-bold">
+              [{{ candidate ? candidate.candidate.participant_category : '-' }}] -
+              {{ candidate ? candidate.candidate.batch_name : '-' }}
+            </p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-4">
+            <label class="mb-0 mb-md-3 text-secondary"> Enrolled Academic Year </label>
+          </div>
+          <div class="col-md-8">
+            <p class="font-weight-bold">{{ candidate ? candidate.candidate.batch_academic_year : '-' }}</p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-4">
+            <label class="mb-0 mb-md-3 text-secondary"> Form Number </label>
+          </div>
+          <div class="col-md-8">
+            <p class="font-weight-bold">{{ candidate ? candidate.candidate.form_number : '-' }}</p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-4">
+            <label class="mb-0 mb-md-3 text-secondary"> Enrollment Status </label>
+          </div>
+          <div class="col-md-8">
+            <div>
+              <ng-container [ngSwitch]="candidate ? candidate.status.current_status : '-'">
+                <span *ngSwitchCase="'registration_unfilled'">Registration Unfilled</span>
+                <span *ngSwitchCase="'payment_registration_waiting'">Waiting Registration Payment</span>
+                <span *ngSwitchCase="'payment_registration_confirmation_waiting'"
+                  >Waiting Registration Payment Confirmation</span
+                >
+                <span *ngSwitchCase="'test_schedule_none'">Test Schedule None</span>
+                <span *ngSwitchCase="'test_schedule_waiting'">Waiting Test Schedule</span>
+                <span *ngSwitchCase="'test_result_failed'">Test Result Failed</span>
+                <span *ngSwitchCase="'test_result_waiting'">Waiting Test Result</span>
+                <span *ngSwitchCase="'payment_final_waiting'">Waiting Final Payment</span>
+                <span *ngSwitchCase="'payment_final_confirmation_waiting'">Waiting Final Payment Confirmation</span>
+                <span *ngSwitchCase="'nis_waiting'">Waiting NIS</span>
+                <span *ngSwitchCase="'completed'">Completed</span>
+                <span *ngSwitchCase="'deleted'">Deleted</span>
+                <span *ngSwitchCase="'canceled'">Canceled</span>
+                <span *ngSwitchDefault>Unknown Status : {{ candidate ? candidate.status.current_status : '-' }}</span>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="row">
+          <div class="col-md-4">
+            <label class="mb-0 mb-md-3 text-secondary"> School Level </label>
+          </div>
+          <div class="col-md-8">
+            <p class="font-weight-bold">{{ candidate ? candidate.candidate.school_level_name : '-' }}</p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-4">
+            <label class="mb-0 mb-md-3 text-secondary"> Year Level </label>
+          </div>
+          <div class="col-md-8">
+            <p class="font-weight-bold">{{ candidate ? candidate.candidate.year_level_name : '-' }}</p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-4">
+            <label class="mb-0 mb-md-3 text-secondary"> School Destination </label>
+          </div>
+          <div class="col-md-8">
+            <p class="font-weight-bold mb-2">{{ candidate ? candidate.candidate.school_location_name : '-' }}</p>
+            <p>
+              <small>{{ candidate ? candidate.candidate.school_address : '-' }}</small>
+            </p>
+          </div>
+        </div>
+        <div class="row mt-2">
+          <div class="col-md-4">
+            <label class="mb-0 mb-md-3 text-secondary"> School Origin </label>
+          </div>
+          <div class="col-md-8">
+            <p class="font-weight-bold">{{ candidate ? candidate.candidate.origin_school : '-' }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-12">
+        <nb-tabset fullWidth>
+          <nb-tab tabId="1" tabTitle="Student Profile">
+            <skr-information-v2-profile-student
+              [candidate]="candidate ? candidate.candidate : null"
+              [status]="candidate ? candidate.status : null"
+            >
+            </skr-information-v2-profile-student>
+          </nb-tab>
+          <nb-tab tabId="2" tabTitle="Parent Profile">
+            <skr-information-v2-profile-parent
+              [candidate]="candidate ? candidate.candidate : null"
+              [status]="candidate ? candidate.status : null"
+              [parents]="candidate ? candidate.parents : null"
+            >
+            </skr-information-v2-profile-parent>
+          </nb-tab>
+          <!-- <nb-tab tabId="3" tabTitle="Siblings">
+          <skr-information-profile-siblings
+            [candidate]="candidate ? candidate.candidate : null"
+            [status]="candidate ? candidate.status : null"
+            [siblings]="candidate ? candidate.siblings : []">
+          </skr-information-profile-siblings>
+        </nb-tab> -->
+          <nb-tab tabId="3" tabTitle="Achievement & Scholarship">
+            <skr-information-v2-profile-achievement
+              [achievements]="candidate ? candidate.achievements : []"
+              [candidate]="candidate ? candidate.candidate : null"
+              [status]="candidate ? candidate.status : null"
+              [scholarships]="candidate ? candidate.scholarships : []"
+            >
+            </skr-information-v2-profile-achievement>
+          </nb-tab>
+        </nb-tabset>
+      </div>
+    </div>
+  </nb-card-body>
+</nb-card>
+
+<!-- Create modal to show export PDF progress -->
+<ng-template #templateModalExportPdf let-modal>
+  <div class="modal-header">
+    <h5 class="modal-title">Export {{ exportTypeFile }}</h5>
+  </div>
+  <div class="modal-body text-center">
+    <div class="progress">
+      <div
+        class="progress-bar progress-bar-striped progress-bar-animated"
+        role="progressbar"
+        [style.width]="progress.percentage + '%'"
+        [attr.aria-valuenow]="progress.completed"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      ></div>
+      <span class="progress-text">{{ progress.percentage.toFixed(2) }}%</span>
+    </div>
+    <div class="mt-3 text-left">
+      <span>{{ progress.word }}</span>
+    </div>
+
+    <div *ngIf="progress.is_done" class="mt-3 text-left">
+      <span>This pop up closes in {{ exitTimer }} second(s)</span>
+    </div>
+
+    <div class="mt-3 text-right">
+      <button nbButton status="{{ progress.word === 'Success!' ? 'success' : 'warning' }}" (click)="cancelExportPdf()">
+        <div *ngIf="progress.word === 'Success!'">Done</div>
+
+        <div *ngIf="progress.word !== 'Success!'">Cancel</div>
+      </button>
+    </div>
+  </div>
+</ng-template>

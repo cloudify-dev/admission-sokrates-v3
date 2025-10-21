@@ -1,21 +1,15 @@
-import {
-  Component,
-  OnInit,
-  ChangeDetectionStrategy,
-  ViewChild,
-  ChangeDetectorRef,
-} from '@angular/core';
-import {NbStepperComponent, NbToastrService} from '@nebular/theme';
-import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
-import {ActivatedRoute, NavigationEnd, Router} from '@angular/router';
+import { Component, OnInit, ChangeDetectionStrategy, ViewChild, ChangeDetectorRef } from '@angular/core';
+import { NbStepperComponent, NbToastrService } from '@nebular/theme';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import 'sweetalert2/src/sweetalert2.scss';
 import Swal from 'sweetalert2';
-import {TranslateService} from '@ngx-translate/core';
+import { TranslateService } from '@ngx-translate/core';
 import {
   PERMISSION_ADMISSION_REGISTRATION,
   PERMISSION_ADMISSION_REGISTRATION_SIBLING,
 } from '../../../../../@core/data/permissions';
-import {AuthService} from '../../../../../@core/api/auth.service';
+import { AuthService } from '../../../../../@core/api/auth.service';
 
 @Component({
   selector: 'skr-candidate-add-external',
@@ -24,7 +18,6 @@ import {AuthService} from '../../../../../@core/api/auth.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CandidateAddExternalComponent implements OnInit {
-
   @ViewChild('stepper') stepper: NbStepperComponent;
 
   options = ['Father', 'Mother'];
@@ -40,7 +33,9 @@ export class CandidateAddExternalComponent implements OnInit {
   error: null;
   option;
   totalChildren = null;
+  parentData = null;
   modalRef;
+  primaryData = null;
 
   constructor(
     private ref: ChangeDetectorRef,
@@ -56,7 +51,7 @@ export class CandidateAddExternalComponent implements OnInit {
     this.initPrimaryContactForm();
     this.initRegistrationForm();
     this.initModal();
-    this.router.events.subscribe(res => {
+    this.router.events.subscribe((res) => {
       if (res instanceof NavigationEnd && res.url !== '/pages/admission/candidate/add-external') {
         Swal.close();
       }
@@ -65,7 +60,7 @@ export class CandidateAddExternalComponent implements OnInit {
 
   initPrimaryContactForm(): void {
     this.primaryContactForm = new FormGroup({
-      primary_contact: new FormControl( null, Validators.required),
+      primary_contact: new FormControl(null, Validators.required),
     });
   }
 
@@ -89,6 +84,10 @@ export class CandidateAddExternalComponent implements OnInit {
           phone_number: new FormControl(null),
           neighbourhood_number: new FormControl(null),
           hamlet_number: new FormControl(null),
+          province_id: new FormControl(null),
+          regency_id: new FormControl(null),
+          subdistrict_id: new FormControl(null),
+          village_id: new FormControl(null),
           urban_village: new FormControl(null),
           sub_district: new FormControl(null),
           postal_code: new FormControl(null),
@@ -97,6 +96,9 @@ export class CandidateAddExternalComponent implements OnInit {
           salary_range: new FormControl(null),
           gender: new FormControl('Male'),
           parent_type: new FormControl('Father'),
+          nationality_name: new FormControl(null),
+          village_name: new FormControl(null),
+          subdistrict_name: new FormControl(null),
         }),
         mother: this.fb.group({
           parent_name: new FormControl(null),
@@ -115,6 +117,10 @@ export class CandidateAddExternalComponent implements OnInit {
           phone_number: new FormControl(null),
           neighbourhood_number: new FormControl(null),
           hamlet_number: new FormControl(null),
+          province_id: new FormControl(null),
+          regency_id: new FormControl(null),
+          subdistrict_id: new FormControl(null),
+          village_id: new FormControl(null),
           urban_village: new FormControl(null),
           sub_district: new FormControl(null),
           postal_code: new FormControl(null),
@@ -123,10 +129,14 @@ export class CandidateAddExternalComponent implements OnInit {
           salary_range: new FormControl(null),
           gender: new FormControl('Female'),
           parent_type: new FormControl('Mother'),
+          nationality_name: new FormControl(null),
+          village_name: new FormControl(null),
+          subdistrict_name: new FormControl(null),
         }),
         guardian: this.fb.group({
           parent_name: new FormControl(null),
           cellular_number: new FormControl(null),
+          religion_id: new FormControl(null),
           address: new FormControl(null),
           religion: new FormControl(null),
           place_of_birth: new FormControl(null),
@@ -141,6 +151,10 @@ export class CandidateAddExternalComponent implements OnInit {
           phone_number: new FormControl(null),
           neighbourhood_number: new FormControl(null),
           hamlet_number: new FormControl(null),
+          province_id: new FormControl(null),
+          regency_id: new FormControl(null),
+          subdistrict_id: new FormControl(null),
+          village_id: new FormControl(null),
           urban_village: new FormControl(null),
           sub_district: new FormControl(null),
           postal_code: new FormControl(null),
@@ -148,6 +162,9 @@ export class CandidateAddExternalComponent implements OnInit {
           job_title: new FormControl(null),
           salary_range: new FormControl(null),
           parent_type: new FormControl('Guardian'),
+          nationality_name: new FormControl(null),
+          village_name: new FormControl(null),
+          subdistrict_name: new FormControl(null),
         }),
       }),
       student_profile: this.fb.group({
@@ -161,16 +178,18 @@ export class CandidateAddExternalComponent implements OnInit {
     if (!this.authService.userPermission[this.permissions.sibling]) {
       delete this.registrationForm.value.sibling_profile;
     }
-
   }
 
   onGetTotalChildren(data): void {
     this.totalChildren = data.total_children;
     this.ref.detectChanges();
   }
-
+  setPrimaryData(data): void {
+    this.primaryData = data;
+    this.ref.detectChanges();
+  }
   initModal() {
-    this.translate.get('other.menu_admission.candidate.add.external').subscribe( text => {
+    this.translate.get('other.menu_admission.candidate.add.external').subscribe((text) => {
       Swal.fire({
         title: text.primary_contact,
         input: 'radio',
@@ -185,7 +204,7 @@ export class CandidateAddExternalComponent implements OnInit {
             return text.choose_validation;
           }
         },
-      }).then(btn => {
+      }).then((btn) => {
         if (btn.isConfirmed) {
           this.primaryContactForm.controls['primary_contact'].setValue(btn.value === '0' ? 'Father' : 'Mother');
         }
@@ -226,5 +245,4 @@ export class CandidateAddExternalComponent implements OnInit {
     this.scrollToTop();
     this.stepper.previous();
   }
-
 }

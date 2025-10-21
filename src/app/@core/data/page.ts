@@ -33,16 +33,16 @@ export class PageParam {
     if (!pageInfo) {
       return;
     }
-    this.size = 20; // selalu ambil 20 data
+    this.size = pageInfo.pageSize || 20;
     if (virtualization) {
       this.page_number = pageInfo.offset;
     } else {
       this.page_number = Math.floor((pageInfo.offset * pageInfo.pageSize) / this.size);
     }
-    this.offset = this.size * this.page_number;
+    this.offset = this.size * this.page_number || 0;
   }
 
-  resetPage?(pageSize: number = 10): PageInfo {
+  resetPage?(pageSize: number = 15): PageInfo {
     this.total_elements = 0;
     this.page_number = 0;
 

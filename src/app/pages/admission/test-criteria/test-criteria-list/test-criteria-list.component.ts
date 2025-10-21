@@ -37,12 +37,12 @@ export class TestCriteriaListComponent implements OnInit {
   };
 
   rows: Array<any> = [];
-  cache = {};
+  cache = [];
   error = null;
   criteria: any = null;
 
   loading = {
-    list: false,
+    list: 0,
     criteria: {},
     assessment: {},
   };
@@ -55,6 +55,8 @@ export class TestCriteriaListComponent implements OnInit {
 
   paramForm: FormGroup;
   initialize = false;
+
+  datatableHide = false;
 
   constructor(
     private router: Router,
@@ -109,14 +111,21 @@ export class TestCriteriaListComponent implements OnInit {
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
 
     if (reset) {
+      this.datatableHide = true;
+      this.loading.list = 0;
       // reset Page
-      pageInfo = this.pageParam.resetPage(this.table.pageSize);
+      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
       this.rows = [];
-      this.cache = {};
+      this.cache = [];
     }
 
     // current page number is determined by last call to setPage
     this.pageParam.fromPageInfo(pageInfo);
+
+    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
+    if (tempRows.some(value => !value) && this.loading.list === 0) {
+      this.cache[this.pageParam.page_number] = false;
+    }
 
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
@@ -125,7 +134,7 @@ export class TestCriteriaListComponent implements OnInit {
     this.cache[this.pageParam.page_number] = true;
 
     // counter of pages loading
-    this.loading.list = true;
+    this.loading.list++;
     this.ref.detectChanges();
 
     if (this.subscriber.list) {
@@ -135,7 +144,7 @@ export class TestCriteriaListComponent implements OnInit {
     this.subscriber.list = this.getCriteriaList()
       .subscribe(pagedData => {
         if (!pagedData) {
-          this.loading.list = false;
+          this.loading.list--;
           this.ref.detectChanges();
           return;
         }
@@ -159,12 +168,16 @@ export class TestCriteriaListComponent implements OnInit {
         // Set rows to our new rows for display
         this.rows = rows;
 
-        this.loading.list = false;
+        this.loading.list--;
+
+        this.datatableHide = false;
 
         // detect changes
         this.ref.detectChanges();
       }, error => {
-        this.loading.list = false;
+        this.datatableHide = false;
+        this.cache[this.pageParam.page_number] = false;
+        this.loading.list--;
         // detect changes
         this.ref.detectChanges();
       });
@@ -197,8 +210,8 @@ export class TestCriteriaListComponent implements OnInit {
       );
   }
 
-  onClickEdit(batchId: number): void {
-    this.router.navigate([`./${batchId}/edit`], {relativeTo: this.route});
+  onClickEdit(academicYear, schoolLevelId, schoolLocationId): void {
+    this.router.navigate([`./${academicYear}/${schoolLevelId}/${schoolLocationId}/edit`], {relativeTo: this.route});
   }
 
   onDeleteCriteria(rowIndex: number, criteriaId: number): void {

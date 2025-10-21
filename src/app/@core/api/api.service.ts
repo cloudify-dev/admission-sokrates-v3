@@ -79,6 +79,29 @@ export class ApiService {
       );
   }
 
+  postExport(url: string, body: any = {}, options: {
+    responseType?: 'arraybuffer' | 'blob' | 'json' | 'text',
+  } = {}): Observable<any> {
+    const apiUrl = this.configService.getExportUrl(url);
+
+    return this.localStorageService.getItem(ConfigService.localStorage.token)
+      .pipe(
+        switchMap(token => {
+          if (!token) {
+            return new BehaviorSubject<boolean>(false);
+          }
+
+          // @ts-ignore
+          return this.http.post<any>(apiUrl, body, {
+            headers: new HttpHeaders({
+              'Authorization': 'Bearer ' + token,
+            }),
+            ...options,
+          });
+        }),
+      );
+  }
+
   patch(service: string, url: string, body: any = {}, auth = true): Observable<any> {
     const apiUrl = this.configService.getApiUrl(service, url);
 
@@ -135,4 +158,24 @@ export class ApiService {
         }),
       );
   }
+
+  generatePdfEc2(exportData: any): Observable<any> {
+    let protocol = 'http';
+
+    if (this.configService.getConfig('pdf.secure')) {
+      protocol = 'https';
+    }
+
+    const url = `${protocol}://${this.configService.getConfig('pdf.url')}/export-pdf`;
+    return this.http.post<any>(url, exportData, {
+      responseType: 'blob' as 'json',
+    });
+  }
+
+  //  generatePdfEc2(exportData: any): Observable<any> {
+  //   const url = `${this.configService.getConfig('export.url')}/export-pdf`;
+  //   return this.http.post<any>(url, exportData, {
+  //     responseType: 'blob' as 'json',
+  //   });
+  // }
 }

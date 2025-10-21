@@ -20,4 +20,43 @@ export const environment = {
   spreadsheets: {
     url: 'http://localhost:3000',
   },
+  upload: {
+    url: 'apps.utils.sokrates.xyz:8001',
+    secure: true,
+    // url: 'localhost:3000',
+    // secure: false,
+  },
+  notification: {
+    onesignal: {
+      appId: 'fa7c78c7-1af1-4b43-a84a-413d8c78a6a0',
+      safari_web_id: 'web.onesignal.auto.1a1cd43f-104c-4ac2-b069-e07775f1eeb9',
+    },
+  },
+  export: {
+    // url: 'export.sokrates.xyz:4430',
+    url: 'export.sokrates.xyz:6969',
+    secure: true,
+  },
+  webSocket: {
+    url: 'websocketserverdev.sokrates.co.id:8081/lms',
+    secure: true,
+
+    // url: 'localhost:8081/lms',
+    // secure: false,
+    // url: 'p2rjmfud81.execute-api.ap-southeast-1.amazonaws.com/dev',
+    // url: 'p2rjmfud81.execute-api.ap-southeast-1.amazonaws.com/dev',
+    // secure: true
+  },
+  system: {
+    url: 'system.api.sokrates.xyz',
+    secure: true,
+  },
+  client: {
+    url: 'CLIENT_API_URL',
+    secure: false,
+  },
+  payportal: {
+    // url: 'http://localhost:4200',
+    url: 'https://payportal.sokrates.xyz',
+  },
 };

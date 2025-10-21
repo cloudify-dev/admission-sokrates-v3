@@ -1,12 +1,13 @@
-import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild} from '@angular/core';
-import {FormControl, FormGroup} from '@angular/forms';
-import {LocalStorageService} from '../../../../@core/utils/local-storage.service';
-import {AdmissionService} from '../../../../@core/api/admission.service';
-import {code} from '../../../../@core/data/code';
-import {NbToastrService} from '@nebular/theme';
-import {AdmissionBatchStepModel} from '../../../../@core/data/admission-batch-step';
-import {PERMISSION_ADMISSION_CANDIDATE_VIEW} from '../../../../@core/data/permissions';
-import {AuthService} from '../../../../@core/api/auth.service';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { FormControl, FormGroup } from '@angular/forms';
+import { LocalStorageService } from '../../../../@core/utils/local-storage.service';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { code } from '../../../../@core/data/code';
+import { NbToastrService } from '@nebular/theme';
+import { AdmissionBatchStepModel } from '../../../../@core/data/admission-batch-step';
+import { PERMISSION_ADMISSION_CANDIDATE_VIEW } from '../../../../@core/data/permissions';
+import { AuthService } from '../../../../@core/api/auth.service';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'skr-candidate-list',
@@ -18,14 +19,16 @@ export class CandidateListComponent implements OnInit {
 
   loading = {
     batch_step: false,
+    me: false,
   };
 
   subscriber = {
     step: null,
+    me: null,
   };
 
   error = {
-    academic_year : 'Please select Academic Year',
+    academic_year: 'Please select Academic Year',
   };
 
   activeTab = {
@@ -35,8 +38,9 @@ export class CandidateListComponent implements OnInit {
     '4': false,
     '5': false,
     '6': false,
-    '7': true,
+    '7': false,
     '8': true,
+    '9': true,
   };
 
   permissions = {
@@ -48,6 +52,9 @@ export class CandidateListComponent implements OnInit {
   init = false;
   paramForm: FormGroup;
   activeTabId = null;
+  profile = null;
+  isParent = false;
+  isSuperadmin = false;
 
   assetType: FormControl = new FormControl(null);
 
@@ -57,10 +64,46 @@ export class CandidateListComponent implements OnInit {
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     public authService: AuthService,
+    private router: Router,
+    private route: ActivatedRoute,
   ) { }
 
   ngOnInit(): void {
     this.initParamForm();
+    this.check();
+  }
+
+  check(): void {
+    this.loading.me = true;
+
+    if (this.subscriber.me) {
+      this.subscriber.me.unsubscribe();
+    }
+
+    this.subscriber.me = this.authService.check().subscribe(
+      (res) => {
+        if (res.status) {
+          this.profile = res.data;
+          // sementara ini asumsinya kalo ga ada roles ya berarti parent
+          this.isParent = !res.data.roles || res.data.roles.includes('ORANGTUA');
+          this.isSuperadmin = res.data.roles.includes('SUPERADMIN');
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+
+        if (this.isParent) {
+          this.router.navigate(['/pages/admission/registration/ppdb/parent'], { relativeTo: this.route });
+        }
+
+        this.loading.me = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.loading.me = false;
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.ref.detectChanges();
+      },
+    );
   }
 
   initParamForm() {
@@ -92,7 +135,7 @@ export class CandidateListComponent implements OnInit {
   onChangeSchoolLevelAndLocation(item) {
     this.paramForm.controls['school_location_id'].markAsTouched();
     this.paramForm.controls['school_location_id'].setValue(item ? item.school_location_id : null);
-    this.paramForm.controls['school_location_name'].setValue(item ? item.school_location_name : null);
+    this.paramForm.controls['school_location_name'].setValue(item ? item.school_short_name : null);
 
     this.paramForm.controls['school_level_id'].markAsTouched();
     this.paramForm.controls['school_level_id'].setValue(item ? item.school_level_id : null);
@@ -132,7 +175,7 @@ export class CandidateListComponent implements OnInit {
         .subscribe(response => {
           if (response.status) {
             this.batchStep = response.data;
-            this.batchStep.forEach(step => {
+            this.batchStep.forEach((step: any) => {
               if (step === 'Registration') {
                 this.activeTab['2'] = true;
               }
@@ -145,8 +188,11 @@ export class CandidateListComponent implements OnInit {
               if (step === 'Test Result') {
                 this.activeTab['5'] = true;
               }
-              if (step === 'Final Payment') {
+              if (step === 'Store') {
                 this.activeTab['6'] = true;
+              }
+              if (step === 'Final Payment') {
+                this.activeTab['7'] = true;
               }
             });
           } else {

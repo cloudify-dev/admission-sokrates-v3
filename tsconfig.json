@@ -1,6 +1,7 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
+    "allowSyntheticDefaultImports": true,
     "allowJs": true,
     "importHelpers": true,
     "module": "es2020",
@@ -10,6 +11,8 @@
     "moduleResolution": "node",
     "experimentalDecorators": true,
     "target": "es2015",
+    "strict": false,
+    "strictNullChecks": false,
     "types": ["mathjax"],
     "typeRoots": [
       "node_modules/@types"

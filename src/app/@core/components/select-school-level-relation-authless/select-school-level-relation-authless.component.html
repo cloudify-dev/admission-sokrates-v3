@@ -1,14 +1,18 @@
-<ng-select (change)="onChangeSchoolLevelAndLocation($event)"
-           [(ngModel)]="items.school"
-           [items]="items.schools"
-           [loading]="loading.schools"
-           bindLabel="school_short_address"
-           groupBy="school_name"
-           placeholder="Select School Level">
+<ng-select
+  (change)="onChangeSchoolLevelAndLocation($event)"
+  [(ngModel)]="items.school"
+  [items]="items.schools"
+  [loading]="loading.schools"
+  [disabled]="isDisabled"
+  bindLabel="school_short_address"
+  groupBy="school_name"
+  placeholder="{{ (all ? 'main.all' : 'main.select') | translate }} {{ 'other.menu_admission.test_score.school_level' | translate }}"
+  [readonly]="isReadOnly"
+>
   <ng-template let-item="item" ng-optgroup-tmp>
-    {{item.school_name || 'Unnamed group'}}
+    {{ item.school_name || 'Unnamed group' }}
   </ng-template>
   <ng-template let-item="item" ng-option-tmp>
-    {{item.school_short_address || 'Unnamed value'}}
+    {{ item.school_short_address || 'Unnamed value' }}
   </ng-template>
 </ng-select>

@@ -14,6 +14,9 @@ export class InformationProfileSiblingsComponent implements OnInit {
   candidate = null;
 
   @Input()
+  status =  null;
+
+  @Input()
   siblings = [];
 
   permissions = {

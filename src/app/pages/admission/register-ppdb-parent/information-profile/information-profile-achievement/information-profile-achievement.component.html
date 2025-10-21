@@ -1,0 +1,117 @@
+<div class="row">
+  <div class="col-md-6 align-self-center">
+    <label class="font-weight-bold mb-0 mb-md-1 text-uppercase"> Achievement Information </label>
+  </div>
+
+  <ng-container *ngIf="!candidate.disable_edit_button">
+    <div class="col-md-6">
+      <button
+        class="float-right"
+        *ngIf="authService.userPermission[permissions.edit]"
+        nbButton
+        size="medium"
+        routerLink="./achievement/edit"
+        status="warning"
+        type="button"
+      >
+        {{ 'main.edit' | translate }}
+      </button>
+    </div>
+  </ng-container>
+
+  <ng-container
+    *ngIf="
+      candidate.disable_edit_button &&
+      (status.current_status === 'payment_registration_waiting' ||
+        status.current_status === 'payment_registration_confirmation_waiting')
+    "
+  >
+    <div class="col-md-6">
+      <div class="float-right">
+        <small class="text-danger"> Please complete your registration payment! </small>
+      </div>
+    </div>
+  </ng-container>
+
+  <ng-container *ngIf="candidate.disable_edit_button && status.current_status === 'completed'">
+    <div class="col-md-6">
+      <div class="float-right">
+        <small>
+          <div>You have completed the registration!</div>
+        </small>
+      </div>
+    </div>
+  </ng-container>
+</div>
+
+<div class="mt-4">
+  <div class="table-responsive">
+    <table class="table table-sm table-bordered">
+      <thead class="text-center thead-dark text-nowrap">
+        <tr>
+          <th>Achievement Type</th>
+          <th>Achievement Name</th>
+          <th>Level</th>
+          <th>Year</th>
+          <th>Promoter</th>
+        </tr>
+      </thead>
+      <tbody *ngIf="achievements.length > 0">
+        <tr *ngFor="let row of achievements; let idx = index" class="text-center">
+          <td class="align-middle">
+            {{ row.achievement_category }}
+          </td>
+          <td class="align-middle">
+            {{ row.achievement_name }}
+          </td>
+          <td class="align-middle">
+            {{ row.achievement_level }}
+          </td>
+          <td class="align-middle">
+            {{ row.achievement_year }}
+          </td>
+          <td class="align-middle">
+            {{ row.promoter_name }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row mt-5">
+  <div class="col-md-12 align-self-center">
+    <label class="font-weight-bold mb-0 mb-md-1 text-uppercase"> Scholarship Information </label>
+  </div>
+</div>
+
+<div class="mt-3">
+  <div class="table-responsive">
+    <table class="table table-sm table-bordered">
+      <thead class="text-center thead-dark text-nowrap">
+        <tr>
+          <th>Scholarship Type</th>
+          <th>Description</th>
+          <th>Year Start</th>
+          <th>Year End</th>
+        </tr>
+      </thead>
+      <tbody *ngIf="scholarships.length > 0" class="text-center">
+        <tr *ngFor="let row of scholarships; let idx = index">
+          <td class="align-middle">
+            {{ row.scholarship_type }}
+          </td>
+          <td class="align-middle">
+            {{ row.description }}
+          </td>
+          <td class="align-middle">
+            {{ row.scholarship_year_start }}
+          </td>
+          <td class="align-middle">
+            {{ row.scholarship_year_end }}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

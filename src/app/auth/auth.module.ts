@@ -19,7 +19,12 @@ import {LoginGuard} from '../@core/guards/login.guard';
 import {SelectBatchModule} from '../@core/components/select-batch/select-batch.module';
 import {SchoolLevelAndLocationFilteredModule} from '../@theme/components/select-options/school-level-and-location-filtered/school-level-and-location-filtered.module';
 import {NgSelectModule} from '@ng-select/ng-select';
-
+import { Title } from '@angular/platform-browser';
+import { TranslateModule } from '@ngx-translate/core';
+import { SelectBatchAuthlessModule } from '../@core/components/select-batch-authless/select-batch-authless.module';
+import { SelectSchoolLevelRelationAuthlessV2Module } from '../@core/components/select-school-level-relation-authless-v2/select-school-level-relation-authless-v2.module';
+import { SelectYearLevelBatchQuotaAuthlessModule } from '../@core/components/select-year-level-batch-quota-authless/select-year-level-batch-quota-authless.module';
+import {NgOtpInputModule} from 'ng-otp-input';
 
 @NgModule({
   declarations: [AuthComponent, LoginComponent],
@@ -38,10 +43,16 @@ import {NgSelectModule} from '@ng-select/ng-select';
     SelectBatchModule,
     SchoolLevelAndLocationFilteredModule,
     NgSelectModule,
+    NgOtpInputModule,
+    TranslateModule,
+    SelectBatchAuthlessModule,
+    SelectSchoolLevelRelationAuthlessV2Module,
+    SelectYearLevelBatchQuotaAuthlessModule,
   ],
   providers: [
     TenantService,
     LoginGuard,
+    Title,
   ],
 })
 export class AuthModule {

@@ -7,6 +7,12 @@
       <img [src]="logoUrl" alt="Sokrates">
       <span>{{ tenantName }}</span>
     </a>
+    <span class="status-indicator" 
+          [class.text-success]="status === 'online'"
+          [class.text-danger]="status === 'offline'"
+          [class.text-warning]="status === 'away'">
+      {{ status | uppercase }}
+    </span>
   </div>
 </div>
 
@@ -29,10 +35,10 @@
                badgePosition="bottom end"
                badgeStatus="primary">
     </nb-action>
-    <nb-action class="control-item" icon="grid-outline"
+    <!-- <nb-action class="control-item" icon="grid-outline"
                [nbContextMenu]="products"
                nbContextMenuTag="product">
-    </nb-action>
+    </nb-action> -->
     <nb-action class="user-action">
       <nb-user [nbContextMenu]="userMenu"
                [onlyPicture]="userPictureOnly"

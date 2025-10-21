@@ -1,10 +1,11 @@
-import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef} from '@angular/core';
-import {FormArray, FormControl, FormGroup, Validators} from '@angular/forms';
-import {ActivatedRoute, Router} from '@angular/router';
-import {NbToastrService} from '@nebular/theme';
-import {AdmissionService} from '../../../../@core/api/admission.service';
-import {code} from '../../../../@core/data/code';
-
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { NbToastrService } from '@nebular/theme';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { code } from '../../../../@core/data/code';
+import swal from 'sweetalert2';
+import { swalProviderToken } from '@sweetalert2/ngx-sweetalert2/lib/di';
 
 @Component({
   selector: 'skr-test-criteria-edit',
@@ -17,11 +18,13 @@ export class TestCriteriaEditComponent implements OnInit {
   loading = {
     save: false,
     init: false,
+    criteria_check_schedule: false,
   };
 
   subscriber = {
     save: null,
     init: null,
+    criteria_check_schedule: null,
   };
 
   criteria = {
@@ -38,7 +41,9 @@ export class TestCriteriaEditComponent implements OnInit {
 
   error = null;
   form: FormGroup;
-  id = null;
+  isSafeToDelete = false;
+
+  criteriaBody = null;
 
   constructor(
     private router: Router,
@@ -46,14 +51,19 @@ export class TestCriteriaEditComponent implements OnInit {
     private toastr: NbToastrService,
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
-  ) { }
+  ) {
+  }
 
   ngOnInit(): void {
     this.initform();
     this.route.params
       .subscribe(params => {
-        this.id = +params.criteria_id;
-        this.getTestCriteria(this.id);
+        this.criteriaBody = {
+          academic_year: params.academic_year,
+          school_level_id: +params.school_level_id,
+          school_location_id: +params.school_location_id,
+        };
+        this.getTestCriteria(this.criteriaBody);
       });
   }
 
@@ -69,7 +79,7 @@ export class TestCriteriaEditComponent implements OnInit {
     });
   }
 
-  getTestCriteria(id: number): void {
+  getTestCriteria(body): void {
     if (this.subscriber.init) {
       this.subscriber.init.unsubscribe();
     }
@@ -78,7 +88,7 @@ export class TestCriteriaEditComponent implements OnInit {
     this.subscriber.init =
       this
         .admissionService
-        .criteriaDetail(id)
+        .criteriaDetail(body)
         .subscribe(res => {
           if (res.status) {
             this.patchValue(res.data);
@@ -112,9 +122,12 @@ export class TestCriteriaEditComponent implements OnInit {
     }
 
     for (const assessment of data.assessments) {
-      this.assessment.update.push(assessment);
       const index = this.onGetCriteria().value.findIndex(i => i.criteria_id === assessment.criteria_id);
-      this.onGetAssessments(index).push(this.onNewAssessments(assessment));
+
+      if (index !== -1) {
+        this.onGetAssessments(index).push(this.onNewAssessments(assessment));
+        this.assessment.update.push(assessment);
+      }
     }
   }
 
@@ -122,7 +135,7 @@ export class TestCriteriaEditComponent implements OnInit {
     return (this.form.controls['criteria']) as FormArray;
   }
 
-  onGetAssessments(index) {
+  onGetAssessments(index: number) {
     return (this.onGetCriteria().at(index).get('assessments')) as FormArray;
   }
 
@@ -143,14 +156,20 @@ export class TestCriteriaEditComponent implements OnInit {
     });
   }
 
-  onPopCriteria(): void {
-    const criteria = this.onGetCriteria().at(this.onGetCriteria().length - 1).value;
-    const index = this.criteria.update.findIndex(i => +i.criteria_id === +criteria.criteria_id);
-    if (index !== -1) {
-      this.criteria.update.splice(index, 1);
+  onPopCriteria(criteriaIndex = null) {
+    if (this.isSafeToDelete) {
+      const criteria = this.onGetCriteria().at(criteriaIndex !== null ? criteriaIndex : this.onGetCriteria().length - 1).value;
+      const index = this.criteria.update.findIndex(i => +i.criteria_id === +criteria.criteria_id);
+
+      if (index !== -1) {
+        this.criteria.update.splice(index, 1);
+      }
+
+      this.criteria.delete.push(criteria);
+      this.onGetCriteria().removeAt(criteriaIndex !== null ? criteriaIndex : this.onGetCriteria().length - 1);
     }
-    this.criteria.delete.push(this.onGetCriteria().at(criteria));
-    this.onGetCriteria().removeAt(this.onGetCriteria().length - 1);
+
+    this.ref.detectChanges();
   }
 
   onPushCriteria(criteria: any = null): void {
@@ -158,17 +177,23 @@ export class TestCriteriaEditComponent implements OnInit {
     this.onPushAssessments(this.onGetCriteria().length - 1);
   }
 
-  onPopAssessments(index): void {
-    const assessment = this.onGetAssessments(index).at(this.onGetAssessments(index).length - 1).value;
-    const assessmentIndex = this.assessment.update.findIndex(i => +i.assessment_id === +assessment.assessment_id);
-    if (assessmentIndex !== -1) {
-      this.assessment.delete.push(assessment);
-      this.assessment.update.splice(assessmentIndex, 1);
-      this.onGetAssessments(index).removeAt(this.onGetAssessments(index).length - 1);
+  onPopAssessments(index: number) {
+    if (this.isSafeToDelete) {
+      const assessment = this.onGetAssessments(index).at(this.onGetAssessments(index).length - 1).value;
+
+      const assessmentIndex = this.assessment.update.findIndex(i => +i.assessment_id === +assessment.assessment_id);
+
+      if (assessmentIndex !== -1) {
+        this.assessment.delete.push(assessment);
+        this.assessment.update.splice(assessmentIndex, 1);
+        this.onGetAssessments(index).removeAt(this.onGetAssessments(index).length - 1);
+      } else {
+        this.onGetAssessments(index).removeAt(this.onGetAssessments(index).length - 1);
+      }
     }
   }
 
-  onPushAssessments(index, assessment: any = null): void {
+  onPushAssessments(index = null, assessment: any = null): void {
     const criteriaId = this.onGetCriteria().at(index).value.criteria_id;
     this.onGetAssessments(index).push(this.onNewAssessments({
       criteria_id: criteriaId,
@@ -176,8 +201,96 @@ export class TestCriteriaEditComponent implements OnInit {
     }));
   }
 
+  async criteriaCheckSchedule(tag: string, index = null) {
+    if (this.subscriber.criteria_check_schedule) {
+      this.subscriber.criteria_check_schedule.unsubscribe();
+    }
+
+    let dataToBeDeleted = null;
+    if (tag === 'assessment') {
+      dataToBeDeleted = this.onGetAssessments(index).at(this.onGetAssessments(index).length - 1).value;
+    } else if (tag === 'criteria') {
+      dataToBeDeleted = this.onGetCriteria().at(index !== null ? index : this.onGetCriteria().length - 1).value;
+    } else {
+      this.toastr.danger('No tags matches!', code.error.error);
+      return;
+    }
+
+    this.loading.criteria_check_schedule = true;
+    return new Promise<void>((resolve, reject) => {
+      this.subscriber.criteria_check_schedule = this.admissionService.criteriaCheck({
+        tag,
+        data: dataToBeDeleted,
+      }).subscribe(
+        async (res) => {
+          let swalTitle = null;
+          let swalText = null;
+
+          if (res.status) {
+            this.isSafeToDelete = res.data.length === 0;  // Set isSafeToDelete based on response data
+
+            if (!this.isSafeToDelete) {
+              if (tag === 'assessment') {
+                swalTitle = 'Assessment is Scheduled!';
+                swalText = `Assessment ${res.data[0].assessment_name} is already scheduled!`;
+              } else if (tag === 'criteria') {
+                swalTitle = 'Criteria is Scheduled!';
+                swalText = `Criteria ${res.data[0].criteria_name} is already scheduled!`;
+              } else {
+                this.toastr.danger('No tags matches!', code.error.error);
+                reject('No tags matches!');
+              }
+            }
+          } else {
+            this.isSafeToDelete = false;
+            this.error = res.message;
+            // this.toastr.danger(this.error, code.error.error);
+            swalTitle = code.error.error;
+            swalText = this.error;
+          }
+
+          if (!this.isSafeToDelete) {
+            swal.fire({
+              title: swalTitle,
+              text: swalText,
+              icon: 'error',
+              confirmButtonColor: '#3085d6',
+              confirmButtonText: 'OK',
+            });
+          } else if (tag === 'assessment') {
+            this.onPopAssessments(index);
+          } else if (tag === 'criteria') {
+            this.onPopCriteria(index);
+          } else {
+            this.toastr.danger('No tags matches!', code.error.error);
+            reject('No tags matches!');
+          }
+
+          this.loading.criteria_check_schedule = false;
+          this.ref.detectChanges();
+          resolve();  // Resolve the promise after subscription completes
+        },
+        (err) => {
+          this.isSafeToDelete = false;
+          this.error = code.error.internal_server_error;
+          swal.fire({
+            title: code.error.error,
+            text: this.error,
+            icon: 'error',
+            confirmButtonColor: '#3085d6',
+            confirmButtonText: 'OK',
+          });
+
+          this.loading.criteria_check_schedule = false;
+          this.ref.detectChanges();
+          reject(err);  // Reject the promise if an error occurs
+        },
+      );
+    });
+  }
+
   onCancel(): void {
-    this.router.navigate([`../../`], {relativeTo: this.route});
+    this.router.navigate([`../../../../`], { relativeTo: this.route });
   }
 
   onSubmit(): void {
@@ -189,16 +302,21 @@ export class TestCriteriaEditComponent implements OnInit {
       if (i.criteria_id === null) {
         this.criteria.create.push(i);
       }
+
       const criteriaIndex = this.criteria.update.findIndex(item => +item.criteria_id === +i.criteria_id);
+
       if (criteriaIndex !== -1) {
         this.criteria.update[criteriaIndex].criteria_name = i.criteria_name;
         this.criteria.update[criteriaIndex].criteria_min_score = i.criteria_min_score;
       }
+
       i.assessments.forEach(j => {
         if (j.assessment_id === null) {
           this.assessment.create.push(j);
         }
+
         const assessmentIndex = this.assessment.update.findIndex(item => +item.assessment_id === +j.assessment_id);
+
         if (assessmentIndex !== -1) {
           this.assessment.update[assessmentIndex].assessment_name = j.assessment_name;
         }
@@ -217,26 +335,42 @@ export class TestCriteriaEditComponent implements OnInit {
     this.subscriber.save =
       this
         .admissionService
-        .criteriaUpdate(this.id, {
+        .criteriaUpdate({
           academic_year: this.form.value.academic_year,
           school_level_id: this.form.value.school_level_id,
           school_location_id: this.form.value.school_location_id,
           criteria: this.criteria,
           assessment: this.assessment,
         }).subscribe(res => {
-        if (res.status) {
-          this.toastr.success(code.success.data_updated, code.success.success);
-          this.onCancel();
-        } else {
-          this.toastr.danger(res.message, code.error.error);
-        }
-        this.loading.save = false;
-        this.ref.detectChanges();
-      }, err => {
-        this.toastr.danger(code.error.internal_server_error, code.error.error);
-        this.loading.save = false;
-        this.ref.detectChanges();
-      });
-  }
+          let swalTitle = null;
+          let swalText = null;
 
+          if (res.status) {
+            this.toastr.success(code.success.data_updated, code.success.success);
+            this.onCancel();
+          } else {
+            if (res.message.includes(' || ')) {
+              const splitResMessage = res.message.split(' || ');
+              swalTitle = splitResMessage[0];
+              swalText = splitResMessage[1];
+
+              swal.fire({
+                title: swalTitle,
+                text: swalText,
+                icon: 'error',
+                confirmButtonColor: '#3085d6',
+                confirmButtonText: 'OK',
+              });
+            } else {
+              this.toastr.danger(res.message, code.error.error);
+            }
+          }
+          this.loading.save = false;
+          this.ref.detectChanges();
+        }, err => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.save = false;
+          this.ref.detectChanges();
+        });
+  }
 }
