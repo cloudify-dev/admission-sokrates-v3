@@ -74,7 +74,9 @@
       </div>
     </div>
 
-    <ng-container *ngIf="paramForm.get('criteria_id').value">
+    <skr-status-loading [show]="datatableHide" class=""></skr-status-loading>
+
+    <ng-container *ngIf="paramForm.get('criteria_id').value && !datatableHide">
       <div class="row mt-1">
         <div class="col-md-12">
           <ngx-datatable
