@@ -67,6 +67,7 @@ export class TestAttendanceListComponent implements OnInit {
 
   totalItems = 0;
   attendanceToBeUpdated = [];
+  datatableHide = false;
 
   constructor(
     private ref: ChangeDetectorRef,
@@ -193,6 +194,7 @@ export class TestAttendanceListComponent implements OnInit {
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
     if (reset) {
+      this.datatableHide = true;
       this.loading.table = 0;
       pageInfo = this.pageParam.resetPage(this.table?.pageSize);
       this.rows = [];
@@ -248,6 +250,7 @@ export class TestAttendanceListComponent implements OnInit {
         this.rows = rows;
 
         this.loading.table--;
+        this.datatableHide = false;
 
         // detect changes
         this.ref.detectChanges();
@@ -255,6 +258,7 @@ export class TestAttendanceListComponent implements OnInit {
       (error) => {
         this.cache[this.pageParam.page_number] = false;
         this.loading.table--;
+        this.datatableHide = false;
         // detect changes
         this.ref.detectChanges();
       },
@@ -266,6 +270,11 @@ export class TestAttendanceListComponent implements OnInit {
       this.subscriber.save.unsubscribe();
     }
 
+    if (this.attendanceToBeUpdated.length === 0) {
+      this.toastr.warning('No data to save', 'Warning!');
+      return;
+    }
+
     this.loading.save = true;
     this.subscriber.save = this.attendanceService
       .saveTestAttendance(this.paramForm.controls['criteria_id'].value, {
@@ -275,6 +284,7 @@ export class TestAttendanceListComponent implements OnInit {
         (res) => {
           if (res.status) {
             this.toastr.success(code.success.data_saved, code.success.success);
+            this.attendanceToBeUpdated = [];
             this.setPage(null, true);
           } else {
             this.toastr.danger(res.message, code.error.error);
