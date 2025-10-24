@@ -1,10 +1,25 @@
 <nb-card *ngIf="authService.userPermission[permissions.view]">
   <nb-card-body>
     <div *ngIf="authService.userPermission[permissions.scan]" class="row">
-      <div class="col-md-12">
+      <div class="col-md-9">
         <button *ngIf="authService.userPermission[permissions.scan]" nbButton routerLink="./qr-code" status="success">
           {{ 'other.menu_admission.test_attendance.scan_qr_code' | translate }}
         </button>
+      </div>
+
+      <div class="col-md-3">
+        <nb-form-field class="align-self-lg-end">
+          <input
+            type="text"
+            fullWidth
+            nbInput
+            [formControl]="search"
+            placeholder="{{ 'other.menu_admission.batch.list.search' | translate }}"
+          />
+          <button nbSuffix nbButton ghost>
+            <nb-icon [icon]="'search-outline'" pack="eva" [attr.aria-label]="'search data  '"> </nb-icon>
+          </button>
+        </nb-form-field>
       </div>
     </div>
 
