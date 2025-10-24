@@ -15,6 +15,8 @@ import {
 import { AuthService } from '../../../../@core/api/auth.service';
 import { AttendanceService } from '../../../../@core/api/attendance.service';
 import { debounceTime } from 'rxjs/operators';
+import { TranslateService } from '@ngx-translate/core';
+import swal from 'sweetalert2';
 
 @Component({
   selector: 'skr-test-attendance-list',
@@ -66,7 +68,7 @@ export class TestAttendanceListComponent implements OnInit {
   modal: NbDialogRef<any>;
 
   totalItems = 0;
-  attendanceToBeUpdated = [];
+  attendancesToBeUpdated = [];
   datatableHide = false;
 
   constructor(
@@ -75,6 +77,7 @@ export class TestAttendanceListComponent implements OnInit {
     private attendanceService: AttendanceService,
     private toastr: NbToastrService,
     public authService: AuthService,
+    private translate: TranslateService,
   ) {}
 
   ngOnInit(): void {
@@ -107,14 +110,14 @@ export class TestAttendanceListComponent implements OnInit {
   onChangeStatus(item, value, index): void {
     this.rows[index].attendance = item ? item.value : null;
 
-    // cari dulu di attendanceToBeUpdated apakah sudah ada atau belum
-    const attendanceToBeUpdatedIndex = this.attendanceToBeUpdated.findIndex(
+    // cari dulu di attendancesToBeUpdated apakah sudah ada atau belum
+    const attendancesToBeUpdatedIndex = this.attendancesToBeUpdated.findIndex(
       (attendance) => +attendance.candidate_id === +this.rows[index].candidate_id,
     );
-    if (attendanceToBeUpdatedIndex !== -1) {
-      this.attendanceToBeUpdated[attendanceToBeUpdatedIndex] = this.rows[index];
+    if (attendancesToBeUpdatedIndex !== -1) {
+      this.attendancesToBeUpdated[attendancesToBeUpdatedIndex] = this.rows[index];
     } else {
-      this.attendanceToBeUpdated.push(this.rows[index]);
+      this.attendancesToBeUpdated.push(this.rows[index]);
     }
   }
 
@@ -270,33 +273,50 @@ export class TestAttendanceListComponent implements OnInit {
       this.subscriber.save.unsubscribe();
     }
 
-    if (this.attendanceToBeUpdated.length === 0) {
+    if (this.attendancesToBeUpdated.length === 0) {
       this.toastr.warning('No data to save', 'Warning!');
       return;
     }
 
-    this.loading.save = true;
-    this.subscriber.save = this.attendanceService
-      .saveTestAttendance(this.paramForm.controls['criteria_id'].value, {
-        attendances: this.attendanceToBeUpdated,
+    swal
+      .fire({
+        title: this.translate.instant('main.confirmation'),
+        text: this.translate.instant('other.menu_admission.batch.add.are_you_sure_to_add_this_batch'),
+        showCloseButton: true,
+        cancelButtonColor: '#cc8800',
+        confirmButtonColor: '#3085d6',
+        showCancelButton: true,
+        icon: 'warning',
+        confirmButtonText: this.translate.instant('OK'),
+        cancelButtonText: this.translate.instant('main.cancel'),
+        reverseButtons: true,
       })
-      .subscribe(
-        (res) => {
-          if (res.status) {
-            this.toastr.success(code.success.data_saved, code.success.success);
-            this.attendanceToBeUpdated = [];
-            this.setPage(null, true);
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.loading.save = false;
-          this.ref.detectChanges();
-        },
-        (err) => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.save = false;
-          this.ref.detectChanges();
-        },
-      );
+      .then((button) => {
+        if (button.isConfirmed) {
+          this.loading.save = true;
+          this.subscriber.save = this.attendanceService
+            .saveTestAttendance(this.paramForm.controls['criteria_id'].value, {
+              attendances: this.attendancesToBeUpdated,
+            })
+            .subscribe(
+              (res) => {
+                if (res.status) {
+                  this.toastr.success(code.success.data_saved, code.success.success);
+                  this.attendancesToBeUpdated = [];
+                  this.setPage(null, true);
+                } else {
+                  this.toastr.danger(res.message, code.error.error);
+                }
+                this.loading.save = false;
+                this.ref.detectChanges();
+              },
+              (err) => {
+                this.toastr.danger(code.error.internal_server_error, code.error.error);
+                this.loading.save = false;
+                this.ref.detectChanges();
+              },
+            );
+        }
+      });
   }
 }
