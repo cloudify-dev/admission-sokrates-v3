@@ -42,7 +42,7 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
   @ViewChild('modalViewFiles') modalViewFiles: any;
   @ViewChild('templateModalExportPdf', { static: true }) templateModalExportPdf: NgbModalRef | undefined;
   @ViewChild('modalUploadExternal') modalUploadExternal: any;
-  
+
   @Input() activeTab = null;
   @Input() academic_year: any = null;
   @Input() school_location_id: any = null;
