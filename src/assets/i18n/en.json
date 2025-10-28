@@ -321,7 +321,9 @@
             "participant_category": "Participant Category",
             "resend_mail": "Resend Email",
             "email_validation": "Email is invalid",
-            "update_email_confirmation": "Update Email and Resend"
+            "update_email_confirmation": "Update Email and Resend",
+            "school_location_validation": "Please select school location",
+            "batch_validation": "Please select registration batch"
           },
           "registration_payment": {
             "payment_name": "Payment Name",

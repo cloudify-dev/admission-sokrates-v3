@@ -41,7 +41,8 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
   @ViewChild('modalExportExcel') modalExportExcel: any;
   @ViewChild('modalViewFiles') modalViewFiles: any;
   @ViewChild('templateModalExportPdf', { static: true }) templateModalExportPdf: NgbModalRef | undefined;
-
+  @ViewChild('modalUploadExternal') modalUploadExternal: any;
+  
   @Input() activeTab = null;
   @Input() academic_year: any = null;
   @Input() school_location_id: any = null;
@@ -65,7 +66,7 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
     ],
   });
 
-  dropdownAddCandidate = [{ title: 'Internal' }, { title: 'External' }, { title: 'Upload External' }];
+  dropdownAddCandidate = [{ title: 'Internal' }, { title: 'External' }];
 
   permissions = {
     export: PERMISSION_ADMISSION_CANDIDATE_EXPORT,
@@ -106,11 +107,15 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
     is_done: false,
   };
 
+  open = {
+    exportExcel: false,
+    uploadExternal: false,
+  };
+
   socket = null;
   socketId = null;
   exportTypeFile = 'PDF';
 
-  open = false;
   exitTimer = 5;
 
   myFiles = [];
@@ -330,8 +335,6 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
           this.onAddInternalCandidate();
         } else if (title === 'External') {
           this.onAddExternalCandidate();
-        } else if (title === 'Upload External') {
-          this.onUploadCandidate();
         }
       });
   }
@@ -425,27 +428,6 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
     });
     this.candidateId = candidateId;
     this.getFiles(candidateId);
-  }
-
-  onUploadCandidate() {
-    if (this.subscription.upload) {
-      this.subscription.upload.unsubscribe();
-    }
-
-    this.subscription.upload = this.auth.getToken().subscribe((res) => {
-      const data = {
-        token: res,
-        tenant_uuid: this.tenantUuid,
-        school_location_id: this.school_location_id,
-        school_level_id: this.school_level_id,
-        batch_id: this.batch_id,
-        back_url: window.location.href,
-      };
-
-      const searchParams = new URLSearchParams(data);
-
-      window.open(`${environment.spreadsheets.url}/candidate-new.html?${searchParams.toString()}`, '_blank');
-    });
   }
 
   onAddInternalCandidate(): void {
@@ -596,12 +578,12 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
     );
   }
 
-  openModal(): void {
-    this.open = !this.open;
+  openModal(item): void {
+    this.open[item] = !this.open[item];
   }
 
   closeModal(item) {
-    this.open = !item;
+    this.open[item] = !this.open[item];
   }
 
   onExportPDFCandidateProfilePerBatch() {

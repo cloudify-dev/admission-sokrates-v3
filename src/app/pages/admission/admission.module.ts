@@ -157,6 +157,7 @@ import { MotherParentFormV2Component } from './candidate-v2/candidate-v2-add/can
 import { SiblingProfileFormV2Component } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external-form-template/sibling-profile-form-v2/sibling-profile-form.component';
 import { StudentProfileFormV2Component } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external-form-template/student-profile-form-v2/student-profile-form.component';
 import { AdditionalCategoryModule } from '../../@theme/components/select-options/additional-category/additional-category.module';
+import { AdmissionCandidateUploadExternalModule } from '../../@core/components/admission-candidate-upload-external/admission-candidate-upload-external.module';
 
 LOAD_WASM().subscribe();
 
@@ -332,6 +333,7 @@ LOAD_WASM().subscribe();
     SelectBatchTargetModule,
     SelectCustomFormModule,
     AdditionalCategoryModule,
+    AdmissionCandidateUploadExternalModule,
   ],
 })
 export class AdmissionModule {}

@@ -323,7 +323,9 @@
             "participant_category": "Kategori Peserta",
             "resend_mail": "Kirim Ulang Email",
             "email_validation": "Email tidak valid",
-            "update_email_confirmation": "Sunting Email dan Kirim Ulang"
+            "update_email_confirmation": "Sunting Email dan Kirim Ulang",
+            "school_location_validation": "Silakan pilih lokasi sekolah",
+            "batch_validation": "Silakan pilih gelombang pendaftaran"
           },
           "registration_payment": {
             "payment_name": "Nama Pembayar",
