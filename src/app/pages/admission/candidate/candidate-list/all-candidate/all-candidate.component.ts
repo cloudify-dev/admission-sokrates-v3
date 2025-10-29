@@ -26,6 +26,8 @@ import {
 } from '../../../../../@core/data/permissions';
 import { io } from 'socket.io-client';
 import { ConfigService } from '../../../../../@core/utils/config.service';
+import {environment} from '../../../../../../environments/environment';
+
 
 @Component({
   selector: 'skr-all-candidate',
@@ -640,7 +642,6 @@ export class AllCandidateComponent implements OnInit, OnChanges {
         });
   }
 
-
   onExportPDFCandidateProfilePerBatch() {
     // Reset Progress
     this.progress = {
@@ -743,4 +744,32 @@ export class AllCandidateComponent implements OnInit, OnChanges {
     this.socket.disconnect();
     this.modal.dismissAll();
   }
+
+  onUploadCandidate() {
+    if (this.subscription.upload) {
+      this.subscription.upload.unsubscribe();
+    }
+
+    this.subscription.upload =
+      this
+        .auth
+        .getToken()
+        .subscribe(res => {
+
+          const data = {
+            token: res,
+            tenant_uuid: this.configService.getConfig('client.uuid'),
+            school_location_id: this.school_location_id,
+            school_level_id: this.school_level_id,
+            batch_id: this.batch_id,
+            back_url: window.location.href,
+          };
+
+          const searchParams = new URLSearchParams(data);
+            window
+              .open(`${environment.spreadsheets.url}/candidate-new.html?${searchParams.toString()}`, '_self');
+        });
+
+  }
+
 }

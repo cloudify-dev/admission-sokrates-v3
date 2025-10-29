@@ -1,7 +1,9 @@
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
-  Component, Input, OnChanges,
+  Component,
+  Input,
+  OnChanges,
   OnInit,
   SimpleChanges,
   ViewChild,
@@ -26,6 +28,7 @@ import {
 } from '../../../../../@core/data/permissions';
 import { io } from 'socket.io-client';
 import { ConfigService } from '../../../../../@core/utils/config.service';
+import { environment } from '../../../../../../environments/environment';
 
 @Component({
   selector: 'skr-all-candidate-v2',
@@ -34,11 +37,11 @@ import { ConfigService } from '../../../../../@core/utils/config.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AllCandidateV2Component implements OnInit, OnChanges {
-
   @ViewChild('tableAllCandidateList') table: any;
   @ViewChild('modalExportExcel') modalExportExcel: any;
   @ViewChild('modalViewFiles') modalViewFiles: any;
   @ViewChild('templateModalExportPdf', { static: true }) templateModalExportPdf: NgbModalRef | undefined;
+  @ViewChild('modalUploadExternal') modalUploadExternal: any;
 
   @Input() activeTab = null;
   @Input() academic_year: any = null;
@@ -63,10 +66,7 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
     ],
   });
 
-  dropdownAddCandidate = [
-    { title: 'Internal' },
-    { title: 'External' },
-  ];
+  dropdownAddCandidate = [{ title: 'Internal' }, { title: 'External' }];
 
   permissions = {
     export: PERMISSION_ADMISSION_CANDIDATE_EXPORT,
@@ -107,11 +107,15 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
     is_done: false,
   };
 
+  open = {
+    exportExcel: false,
+    uploadExternal: false,
+  };
+
   socket = null;
   socketId = null;
   exportTypeFile = 'PDF';
 
-  open = false;
   exitTimer = 5;
 
   myFiles = [];
@@ -128,6 +132,7 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
   cache = [];
   sortType = SortType;
   staffId = null;
+  tenantUuid = null;
   modalRef;
 
   datatableHide = false;
@@ -143,8 +148,7 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
     private ref: ChangeDetectorRef,
     private fileService: FileService,
     private configService: ConfigService,
-  ) {
-  }
+  ) {}
 
   ngOnInit(): void {
     this.getCurrentUser();
@@ -154,19 +158,17 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-
     if (
-      changes.academic_year
-      || changes.school_level_id
-      || changes.school_location_id
-      || changes.batch_id
-      || changes.activeTab
+      changes.academic_year ||
+      changes.school_level_id ||
+      changes.school_location_id ||
+      changes.batch_id ||
+      changes.activeTab
     ) {
       if (this.activeTab === 'all') {
         this.setPage(null, true);
       }
     }
-
   }
 
   getCurrentUser(): void {
@@ -174,44 +176,40 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
       this.subscription.user.unsubscribe();
     }
 
-    this.subscription.user =
-      this
-        .auth
-        .getUser()
-        .subscribe(user => {
-          this.staffId = user ? user.staff_id : null;
-          this.ref.detectChanges();
-        }, err => {
-          this.ref.detectChanges();
-        });
+    this.subscription.user = this.auth.getUser().subscribe(
+      (user) => {
+        this.staffId = user ? user.staff_id : null;
+        this.tenantUuid = user ? user.tenant_uuid : null;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.ref.detectChanges();
+      },
+    );
   }
 
   filter(): void {
     if (this.subscription.search) {
       this.subscription.search.unsubscribe();
     }
-    this.subscription.search =
-      this
-        .search
-        .valueChanges
-        .pipe(debounceTime(1000))
-        .subscribe(res => {
-          this.setPage(null, true);
-        });
+    this.subscription.search = this.search.valueChanges.pipe(debounceTime(1000)).subscribe((res) => {
+      this.setPage(null, true);
+    });
   }
 
   getAllCandidates(): Observable<PagedData<AdmissionCandidateModel>> {
-    return this.admissionService.candidateListV2({
-      ...PageParam.encode(this.pageParam),
-      search: this.search.value,
-      academic_year: this.academic_year,
-      school_location_id: this.school_location_id,
-      school_level_id: this.school_level_id,
-      batch_id: this.batch_id,
-      step: 'All',
-    })
+    return this.admissionService
+      .candidateListV2({
+        ...PageParam.encode(this.pageParam),
+        search: this.search.value,
+        academic_year: this.academic_year,
+        school_location_id: this.school_location_id,
+        school_level_id: this.school_level_id,
+        batch_id: this.batch_id,
+        step: 'All',
+      })
       .pipe(
-        map(i => {
+        map((i) => {
           if (i.status) {
             return {
               data: i.data,
@@ -223,7 +221,6 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
               },
             };
           } else {
-
             this.error = i.message;
             this.toastr.danger(i.message, code.error.error);
           }
@@ -242,11 +239,7 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
   }
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
-    if (
-      !this.academic_year
-      || !this.activeTab
-      || this.activeTab !== 'all'
-    ) {
+    if (!this.academic_year || !this.activeTab || this.activeTab !== 'all') {
       return;
     }
 
@@ -264,8 +257,8 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
     // current page number is determined by last call to setPage
     this.pageParam.fromPageInfo(pageInfo);
 
-    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
-    if (tempRows.some(value => !value) && this.loading.allCandidateList === 0) {
+    const tempRows = this.rows.slice(this.pageParam.offset, this.pageParam.size * (this.pageParam.page_number + 1));
+    if (tempRows.some((value) => !value) && this.loading.allCandidateList === 0) {
       this.cache[this.pageParam.page_number] = false;
     }
 
@@ -280,9 +273,8 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
     this.loading.allCandidateList++;
     this.ref.detectChanges();
 
-
-    this.getAllCandidates()
-      .subscribe(pagedData => {
+    this.getAllCandidates().subscribe(
+      (pagedData) => {
         if (!pagedData) {
           this.loading.allCandidateList--;
           this.ref.detectChanges();
@@ -292,7 +284,6 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
 
         // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
-
 
         // create array to store data if missing
         if (!this.rows || this.rows.length === 0) {
@@ -316,14 +307,16 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
 
         // detect changes
         this.ref.detectChanges();
-      }, error => {
+      },
+      (error) => {
         this.loading.page = false;
         this.datatableHide = false;
         this.cache[this.pageParam.page_number] = false;
         this.loading.allCandidateList--;
         // detect changes
         this.ref.detectChanges();
-      });
+      },
+    );
   }
 
   toggleExpandRow(row) {
@@ -331,12 +324,13 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
   }
 
   initContextMenuAddCandidate(): void {
-    this.nbMenuService.onItemClick()
+    this.nbMenuService
+      .onItemClick()
       .pipe(
         filter(({ tag }) => tag === 'add-candidate-menu'),
         map(({ item: { title } }) => title),
       )
-      .subscribe(title => {
+      .subscribe((title) => {
         if (title === 'Internal') {
           this.onAddInternalCandidate();
         } else if (title === 'External') {
@@ -374,15 +368,14 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
     }
 
     this.loading.cancel[candidateId] = true;
-    this.subscription.cancel =
-      this
-        .admissionService
-        .cancelCandidate(candidateId, {
-          reason: cancellation,
-        })
-        .subscribe(res => {
+    this.subscription.cancel = this.admissionService
+      .cancelCandidate(candidateId, {
+        reason: cancellation,
+      })
+      .subscribe(
+        (res) => {
           if (res.status) {
-            const index = this.rows.findIndex(row => +row.candidate_id === candidateId);
+            const index = this.rows.findIndex((row) => +row.candidate_id === candidateId);
             this.rows.splice(index, 1);
             this.toastr.success(code.success.data_updated, code.success.success);
             this.setPage(null, true);
@@ -391,11 +384,13 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
           }
           this.loading.cancel[candidateId] = false;
           this.ref.detectChanges();
-        }, err => {
+        },
+        (err) => {
           this.toastr.danger(code.error.internal_server_error, code.error.error);
           this.loading.cancel[candidateId] = false;
           this.ref.detectChanges();
-        });
+        },
+      );
   }
 
   onClickDelete(candidateId: number) {
@@ -404,26 +399,25 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
     }
 
     this.loading.delete[candidateId] = true;
-    this.subscription.cancel =
-      this
-        .admissionService
-        .deleteCandidate(candidateId)
-        .subscribe(res => {
-          if (res.status) {
-            const index = this.rows.findIndex(row => +row.candidate_id === candidateId);
-            this.rows.splice(index, 1);
-            this.toastr.success(code.success.data_updated, code.success.success);
-            this.setPage(null, true);
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.loading.delete[candidateId] = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.delete[candidateId] = false;
-          this.ref.detectChanges();
-        });
+    this.subscription.cancel = this.admissionService.deleteCandidate(candidateId).subscribe(
+      (res) => {
+        if (res.status) {
+          const index = this.rows.findIndex((row) => +row.candidate_id === candidateId);
+          this.rows.splice(index, 1);
+          this.toastr.success(code.success.data_updated, code.success.success);
+          this.setPage(null, true);
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.loading.delete[candidateId] = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.delete[candidateId] = false;
+        this.ref.detectChanges();
+      },
+    );
   }
 
   onClickFiles(candidateId: number) {
@@ -454,28 +448,26 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
     }
 
     this.loading.file = true;
-    this.subscription.file =
-      this
-        .admissionService
-        .candidateFiles(candidateId)
-        .subscribe(res => {
-          if (res.status) {
-            this.myFiles = [];
-            this.staffs = [];
-            this.myFiles = res.data.my_files;
-            this.staffs = res.data.staffs;
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.loading.file = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.file = false;
-          this.ref.detectChanges();
-        });
+    this.subscription.file = this.admissionService.candidateFiles(candidateId).subscribe(
+      (res) => {
+        if (res.status) {
+          this.myFiles = [];
+          this.staffs = [];
+          this.myFiles = res.data.my_files;
+          this.staffs = res.data.staffs;
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.loading.file = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.file = false;
+        this.ref.detectChanges();
+      },
+    );
   }
-
 
   onFilesAdded(files) {
     this.files.push(...files.addedFiles);
@@ -514,26 +506,19 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
       }
 
       this.loading.upload = true;
-      this.subscription.upload =
-        this
-          .admissionService
-          .uploadCandidateFiles(
-            this.candidateId, {
-            candidate_id: this.candidateId,
-            files: this.addedFiles,
-          })
-          .subscribe(async res => {
+      this.subscription.upload = this.admissionService
+        .uploadCandidateFiles(this.candidateId, {
+          candidate_id: this.candidateId,
+          files: this.addedFiles,
+        })
+        .subscribe(
+          async (res) => {
             if (res.status) {
               let isError = false;
               let index = 0;
               for (const item of res.data) {
                 try {
-                  await this.fileService
-                    .uploadFile(
-                      item.s3,
-                      this.files[index],
-                    )
-                    .toPromise();
+                  await this.fileService.uploadFile(item.s3, this.files[index]).toPromise();
                 } catch (e) {
                   isError = true;
                   this.loading.upload = false;
@@ -557,11 +542,13 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
             }
             this.loading.upload = false;
             this.ref.detectChanges();
-          }, err => {
+          },
+          (err) => {
             this.toastr.danger(code.error.internal_server_error, code.error.error);
             this.loading.upload = false;
             this.ref.detectChanges();
-          });
+          },
+        );
     }, 1000);
   }
 
@@ -571,36 +558,32 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
     }
 
     this.loading.delete_file = true;
-    this.subscription.delete_file =
-      this
-        .admissionService
-        .deleteCandidateFile(
-          this.candidateId,
-          filesId,
-        )
-        .subscribe(res => {
-          if (res.status) {
-            const index = this.staffs.findIndex(staff => +staff.files_id === filesId);
-            this.staffs.splice(index, 1);
-            this.toastr.success(code.success.data_deleted, code.success.success);
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.loading.delete_file = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.delete_file = false;
-          this.ref.detectChanges();
-        });
+    this.subscription.delete_file = this.admissionService.deleteCandidateFile(this.candidateId, filesId).subscribe(
+      (res) => {
+        if (res.status) {
+          const index = this.staffs.findIndex((staff) => +staff.files_id === filesId);
+          this.staffs.splice(index, 1);
+          this.toastr.success(code.success.data_deleted, code.success.success);
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.loading.delete_file = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.delete_file = false;
+        this.ref.detectChanges();
+      },
+    );
   }
 
-  openModal(): void {
-    this.open = !this.open;
+  openModal(item): void {
+    this.open[item] = !this.open[item];
   }
 
   closeModal(item) {
-    this.open = !item;
+    this.open[item] = !this.open[item];
   }
 
   onExportPDFCandidateProfilePerBatch() {
@@ -620,7 +603,13 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
       this.subscription.generate_pdf.unsubscribe();
     }
 
-    this.modal.open(this.templateModalExportPdf, { size: 'lg', windowClass: 'cancel-dialog', backdrop: 'static', centered: true, keyboard: false });
+    this.modal.open(this.templateModalExportPdf, {
+      size: 'lg',
+      windowClass: 'cancel-dialog',
+      backdrop: 'static',
+      centered: true,
+      keyboard: false,
+    });
 
     // Connect to socket io server
     if (this.socket) {
@@ -637,28 +626,33 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
       this.subscription.generate_pdf = this.admissionService
         .exportPDFCandidateProfileBulkBatch(this.batch_id, {
           socketId: this.socketId,
-          filename: `${this.academic_year}_${this.schoolLocationName}_${this.batchName}_candidates_profile.pdf`.replace(/\//g, '-'),
-        }).subscribe((res) => {
-          // Download blob response as file - Changed from ZIP to PDF
-          const url = window.URL.createObjectURL(res);
-          const a = document.createElement('a');
-          document.body.appendChild(a);
-          a.style.display = 'none';
-          a.href = url;
-          // Download as single PDF file instead of ZIP
-          a.download = `${this.academic_year}_${this.schoolLocationName}_${this.batchName}_candidates_profile.pdf`;
-          a.click();
-          window.URL.revokeObjectURL(url);
-          document.body.removeChild(a);
+          filename: `${this.academic_year}_${this.schoolLocationName}_${this.batchName}_candidates_profile.pdf`.replace(
+            /\//g,
+            '-',
+          ),
+        })
+        .subscribe(
+          (res) => {
+            // Download blob response as file - Changed from ZIP to PDF
+            const url = window.URL.createObjectURL(res);
+            const a = document.createElement('a');
+            document.body.appendChild(a);
+            a.style.display = 'none';
+            a.href = url;
+            // Download as single PDF file instead of ZIP
+            a.download = `${this.academic_year}_${this.schoolLocationName}_${this.batchName}_candidates_profile.pdf`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
 
-          // this.modalService.dismissAll();
-          this.socket.disconnect();
-          this.toastr.success('Download success', 'Success');
+            // this.modalService.dismissAll();
+            this.socket.disconnect();
+            this.toastr.success('Download success', 'Success');
 
-          // reset timer jadi 5 detik lagi
-          this.exitTimer = 5;
-          this.runTimer();
-        },
+            // reset timer jadi 5 detik lagi
+            this.exitTimer = 5;
+            this.runTimer();
+          },
           (err) => {
             this.toastr.danger(code.error.internal_server_error, code.error.error);
 
