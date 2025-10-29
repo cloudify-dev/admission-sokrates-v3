@@ -25,10 +25,12 @@ import {
   PERMISSION_ADMISSION_CANDIDATE_CANCEL,
   PERMISSION_ADMISSION_CANDIDATE_DELETE,
   PERMISSION_ADMISSION_CANDIDATE_EXPORT,
+  PERMISSION_ADMISSION_ADMIN_REGISTRATION,
 } from '../../../../../@core/data/permissions';
 import { io } from 'socket.io-client';
 import { ConfigService } from '../../../../../@core/utils/config.service';
-import { environment } from '../../../../../../environments/environment';
+import swal from 'sweetalert2';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'skr-all-candidate-v2',
@@ -72,6 +74,7 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
     export: PERMISSION_ADMISSION_CANDIDATE_EXPORT,
     delete: PERMISSION_ADMISSION_CANDIDATE_DELETE,
     cancel: PERMISSION_ADMISSION_CANDIDATE_CANCEL,
+    adminRegistration: PERMISSION_ADMISSION_ADMIN_REGISTRATION,
   };
 
   subscription = {
@@ -148,6 +151,7 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
     private ref: ChangeDetectorRef,
     private fileService: FileService,
     private configService: ConfigService,
+    private translate: TranslateService,
   ) {}
 
   ngOnInit(): void {
@@ -431,11 +435,39 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
   }
 
   onAddInternalCandidate(): void {
-    this.router.navigate(['./add-internal-v2'], { relativeTo: this.route });
+    if (this.auth.userPermission[this.permissions.adminRegistration]) {
+      this.router.navigate(['./add-internal-v2'], { relativeTo: this.route });
+    } else {
+      swal.fire({
+        title: this.translate.instant('main.warning').concat('!'),
+        text: this.translate
+          .instant(`other.menu_admission.candidate.list.registration.you_are_not_authorized_to_register_candidates`)
+          .concat('!'),
+        icon: 'warning',
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#cc8800',
+        confirmButtonText: this.translate.instant('OK'),
+        reverseButtons: true,
+      });
+    }
   }
 
   onAddExternalCandidate(): void {
-    this.router.navigate(['../registration-v2'], { relativeTo: this.route });
+    if (this.auth.userPermission[this.permissions.adminRegistration]) {
+      this.router.navigate(['../registration-v2'], { relativeTo: this.route });
+    } else {
+      swal.fire({
+        title: this.translate.instant('main.warning').concat('!'),
+        text: this.translate
+          .instant(`other.menu_admission.candidate.list.registration.you_are_not_authorized_to_register_candidates`)
+          .concat('!'),
+        icon: 'warning',
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#cc8800',
+        confirmButtonText: this.translate.instant('OK'),
+        reverseButtons: true,
+      });
+    }
   }
 
   onDetailCandidate(row): void {
@@ -579,7 +611,25 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
   }
 
   openModal(item): void {
-    this.open[item] = !this.open[item];
+    if (item === 'uploadExternal') {
+      if (this.auth.userPermission[this.permissions.adminRegistration]) {
+        this.open[item] = !this.open[item];
+      } else {
+        swal.fire({
+          title: this.translate.instant('main.warning').concat('!'),
+          text: this.translate
+            .instant(`other.menu_admission.candidate.list.registration.you_are_not_authorized_to_register_candidates`)
+            .concat('!'),
+          icon: 'warning',
+          confirmButtonColor: '#3085d6',
+          cancelButtonColor: '#cc8800',
+          confirmButtonText: this.translate.instant('OK'),
+          reverseButtons: true,
+        });
+      }
+    } else {
+      this.open[item] = !this.open[item];
+    }
   }
 
   closeModal(item) {

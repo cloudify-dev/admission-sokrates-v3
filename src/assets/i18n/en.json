@@ -124,7 +124,8 @@
     "final_payment_amount": "Paid Amount",
     "installment_created": "Installment created successfully",
     "installment_count_cannot_exceed_10": "Installment count cannot exceed 10",
-    "export_pdf": "Export to PDF"
+    "export_pdf": "Export to PDF",
+    "warning": "Warning"
   },
   "other": {
     "menu_admission" : {
@@ -331,7 +332,8 @@
             "email_validation": "Email is invalid",
             "update_email_confirmation": "Update Email and Resend",
             "school_location_validation": "Please select school location",
-            "batch_validation": "Please select registration batch"
+            "batch_validation": "Please select registration batch",
+            "you_are_not_authorized_to_register_candidates": "You are not authorized to register candidates"
           },
           "registration_payment": {
             "payment_name": "Payment Name",
