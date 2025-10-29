@@ -10,16 +10,13 @@ import {
   OnChanges,
   SimpleChanges,
 } from '@angular/core';
-import admissionColumns from '../../data/admission-columns';
 import { AdmissionService } from '../../api/admission.service';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import swal from 'sweetalert2';
-import { saveAs } from 'file-saver';
-import { code } from '../../data/code';
 import { NbToastrService } from '@nebular/theme';
 import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../api/auth.service';
 import { FormControl, FormGroup } from '@angular/forms';
+import { PERMISSION_ADMISSION_ADMIN_REGISTRATION } from '../../data/permissions';
 
 @Component({
   selector: 'skr-admission-candidate-upload-external',
@@ -123,6 +120,7 @@ export class AdmissionCandidateUploadExternalComponent implements OnInit, OnChan
         school_level_id: this.paramForm.controls['school_level_id'].value,
         batch_id: this.paramForm.controls['batch_id'].value,
         back_url: window.location.href,
+        permission_admission_admin_registration: this.auth.userPermission[PERMISSION_ADMISSION_ADMIN_REGISTRATION],
       };
 
       const searchParams = new URLSearchParams(data);

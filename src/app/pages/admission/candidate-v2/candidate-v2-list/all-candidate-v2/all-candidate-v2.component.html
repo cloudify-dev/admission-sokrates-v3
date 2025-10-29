@@ -30,7 +30,12 @@
             UPLOAD EXTERNAL CANDIDATES
           </button>
 
-          <button nbButton *ngIf="auth.userPermission[permissions.export]" (click)="openModal('exportExcel')" status="success">
+          <button
+            nbButton
+            *ngIf="auth.userPermission[permissions.export]"
+            (click)="openModal('exportExcel')"
+            status="success"
+          >
             {{ 'main.export_excel' | translate }}
           </button>
 
