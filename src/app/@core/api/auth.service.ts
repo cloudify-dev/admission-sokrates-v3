@@ -11,12 +11,10 @@ import { ApiModel } from '../data/api';
 import { ApiService } from './api.service';
 import { UserModel } from '../data/users';
 
-
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
-
   // private service = 'auth';
   // private urlAuthV1 = '/v1';
 
@@ -34,9 +32,12 @@ export class AuthService {
   public userPermission = {};
 
   private _uniqueUserAccess = (userAccess: any) => {
-    const set = new Set;
-    return userAccess.filter(o => !set.has(o['school_location_id'] + o['school_level_id'])
-      && set.add(o['school_location_id'] + o['school_level_id']));
+    const set = new Set();
+    return userAccess.filter(
+      (o) =>
+        !set.has(o['school_location_id'] + o['school_level_id']) &&
+        set.add(o['school_location_id'] + o['school_level_id']),
+    );
   }
 
   constructor(
@@ -46,17 +47,19 @@ export class AuthService {
     private configService: ConfigService,
     private localStorageService: LocalStorageService,
     private apiService: ApiService,
-  ) {
+  ) {}
+
+  async getTokenMonolith(): Promise<any> {
+    return await this.localStorageService.getItem(ConfigService.localStorage.token_monolith).toPromise();
   }
 
   async httpOptionWithTokenMonolith(param = null) {
-    const token = await this.localStorageService.getItem(ConfigService.localStorage.token_monolith)
-      .toPromise();
+    const token = await this.getTokenMonolith();
 
     return {
       headers: new HttpHeaders({
         // 'Content-Type':  'application/json',
-        'Authorization': 'Bearer ' + token,
+        Authorization: 'Bearer ' + token,
         // 'session': this.getSessionId() || '1'
       }),
       params: param,
@@ -64,34 +67,31 @@ export class AuthService {
   }
 
   async httpOptionWithToken(param = null) {
-    const token = await this.localStorageService.getItem(ConfigService.localStorage.token)
-      .toPromise();
+    const token = await this.localStorageService.getItem(ConfigService.localStorage.token).toPromise();
 
     return {
       headers: new HttpHeaders({
         // 'Content-Type':  'application/json',
-        'Authorization': 'Bearer ' + token,
+        Authorization: 'Bearer ' + token,
         // 'session': this.getSessionId() || '1'
       }),
       params: param,
     };
   }
 
-  setToken(token: { token, expires_in }, real: boolean = false): Observable<string> {
+  setToken(token: { token; expires_in }, real: boolean = false): Observable<string> {
     // tslint:disable-next-line:no-console
     // console.log('token', token);
     if (real) {
-      return this.localStorageService.setItem(ConfigService.localStorage.token, token.token)
-        .pipe(
-          a => this.localStorageService.setItem(ConfigService.localStorage.token_real, token.token),
-          b => this.localStorageService.setItem(ConfigService.localStorage.token_expires_in, token.expires_in),
-        );
+      return this.localStorageService.setItem(ConfigService.localStorage.token, token.token).pipe(
+        (a) => this.localStorageService.setItem(ConfigService.localStorage.token_real, token.token),
+        (b) => this.localStorageService.setItem(ConfigService.localStorage.token_expires_in, token.expires_in),
+      );
     }
 
-    return this.localStorageService.setItem(ConfigService.localStorage.token, token.token)
-      .pipe(
-        a => this.localStorageService.setItem(ConfigService.localStorage.token_expires_in, token.expires_in),
-      );
+    return this.localStorageService
+      .setItem(ConfigService.localStorage.token, token.token)
+      .pipe((a) => this.localStorageService.setItem(ConfigService.localStorage.token_expires_in, token.expires_in));
   }
 
   setTokenMonolith(token: { access_token: string }): Observable<string> {
@@ -105,20 +105,13 @@ export class AuthService {
     return this.localStorageService.getItem(ConfigService.localStorage.token);
   }
 
-  getTokenMonolith(): Observable<string> {
-    return this.localStorageService.getItem(ConfigService.localStorage.token_monolith);
-  }
-
   getTokenExpiresIn(): Observable<string> {
     return this.localStorageService.getItem(ConfigService.localStorage.token_expires_in);
   }
 
   setLanguage(lang = 'id', real = false) {
     if (real) {
-      return this.localStorageService.setItem('lang', lang)
-        .pipe(
-          a => this.localStorageService.setItem('lang', lang),
-        );
+      return this.localStorageService.setItem('lang', lang).pipe((a) => this.localStorageService.setItem('lang', lang));
     }
 
     return this.localStorageService.setItem('lang', lang);
@@ -130,10 +123,9 @@ export class AuthService {
 
   setUser(user: any, real: boolean = false): Observable<UserModel> {
     if (real) {
-      return this.localStorageService.setItem('auth.user', user)
-        .pipe(
-          a => this.localStorageService.setItem('auth.user_real', user),
-        );
+      return this.localStorageService
+        .setItem('auth.user', user)
+        .pipe((a) => this.localStorageService.setItem('auth.user_real', user));
     }
 
     return this.localStorageService.setItem('auth.user', user);
@@ -156,10 +148,9 @@ export class AuthService {
 
   setRoles(roles: Array<string>, real: boolean = false): Observable<Array<string>> {
     if (real) {
-      return this.localStorageService.setItem('auth.roles', roles)
-        .pipe(
-          a => this.localStorageService.setItem('auth.roles_real', roles),
-        );
+      return this.localStorageService
+        .setItem('auth.roles', roles)
+        .pipe((a) => this.localStorageService.setItem('auth.roles_real', roles));
     }
 
     return this.localStorageService.setItem('auth.roles', roles);
@@ -172,40 +163,39 @@ export class AuthService {
    */
   _checkRole(role: string, real: boolean = false): Observable<boolean> {
     if (real) {
-      return this.localStorageService.getItem('auth.roles_real')
-        .pipe(
-          map((roles: Array<string>) => {
-            const regex = new RegExp(roles.join('|'), 'i');
-            return regex.test(role);
-          }),
-        );
-    }
-    return this.localStorageService.getItem('auth.roles')
-      .pipe(
+      return this.localStorageService.getItem('auth.roles_real').pipe(
         map((roles: Array<string>) => {
-          // Eko : Menghindari error di sisi front end untuk meningkatkan load page
-          if (roles !== null && roles.length > 0) {
-            this._setUserRole(roles);
-
-            const regex = new RegExp(roles.join('|'), 'i');
-
-            return regex.test(role);
-          } else {
-            roles = null;
-            this._setUserRole(roles);
-
-            const regex = new RegExp(roles.join('|'), 'i');
-            return regex.test(role);
-            // return false;
-          }
+          const regex = new RegExp(roles.join('|'), 'i');
+          return regex.test(role);
         }),
       );
+    }
+    return this.localStorageService.getItem('auth.roles').pipe(
+      map((roles: Array<string>) => {
+        // Eko : Menghindari error di sisi front end untuk meningkatkan load page
+        if (roles !== null && roles.length > 0) {
+          this._setUserRole(roles);
+
+          const regex = new RegExp(roles.join('|'), 'i');
+
+          return regex.test(role);
+        } else {
+          roles = null;
+          this._setUserRole(roles);
+
+          const regex = new RegExp(roles.join('|'), 'i');
+          return regex.test(role);
+          // return false;
+        }
+      }),
+    );
   }
 
   private _setUserRole(roles: Array<string>) {
     if (roles !== null) {
-      this.userRole = Object.assign({},
-        ...roles.map(role => ({
+      this.userRole = Object.assign(
+        {},
+        ...roles.map((role) => ({
           [role]: true,
         })),
       );
@@ -241,10 +231,10 @@ export class AuthService {
       .pipe(
         map((rolesPermissions: Array<any>) => {
           if (logical === 'or') {
-            return rolesPermissions.some(i => roles.includes(i.role_name));
+            return rolesPermissions.some((i) => roles.includes(i.role_name));
           }
 
-          return rolesPermissions.every(i => roles.includes(i.role_name));
+          return rolesPermissions.every((i) => roles.includes(i.role_name));
         }),
       )
       .toPromise();
@@ -261,22 +251,22 @@ export class AuthService {
       .pipe(
         map((rolesPermissions: Array<any>) => {
           if (logical === 'or') {
-            return rolesPermissions.some(i => permissions.includes(i.permission_name));
+            return rolesPermissions.some((i) => permissions.includes(i.permission_name));
           }
 
-          return rolesPermissions.every(i => permissions.includes(i.permission_name));
+          return rolesPermissions.every((i) => permissions.includes(i.permission_name));
         }),
       )
       .toPromise();
   }
 
-  async getUserAccess(): Promise<Array<{ school_location_id, school_level_id }>> {
+  async getUserAccess(): Promise<Array<{ school_location_id; school_level_id }>> {
     return this.localStorageService
       .getItem('auth.roles_permissions')
       .pipe(
         map((rolesPermissions: Array<any>) => {
-          return this._uniqueUserAccess(rolesPermissions
-            .map(i => {
+          return this._uniqueUserAccess(
+            rolesPermissions.map((i) => {
               return {
                 school_location_id: i.school_location_id,
                 school_level_id: i.school_level_id,
@@ -288,7 +278,7 @@ export class AuthService {
       .toPromise();
   }
 
-  async getUserAccessV2(): Promise<Array<{ school_location_id: number; school_level_id: number; }>> {
+  async getUserAccessV2(): Promise<Array<{ school_location_id: number; school_level_id: number }>> {
     return this.localStorageService
       .getItem('auth.user.access')
       .pipe(
@@ -300,13 +290,13 @@ export class AuthService {
             const schoolLevels = userAccess.school_level;
 
             if (schoolLocations && schoolLocations.length > 0) {
-              const locationIds = schoolLocations.map(location => parseInt(location, 10));
+              const locationIds = schoolLocations.map((location) => parseInt(location, 10));
 
               // Jika hanya ada satu tingkat sekolah, gunakan nilai pertama untuk semua lokasi
               const levelId = schoolLevels.length === 1 ? parseInt(schoolLevels[0], 10) : null;
 
               // Buat objek hasil untuk setiap lokasi sekolah
-              locationIds.forEach(locationId => {
+              locationIds.forEach((locationId) => {
                 result.push({
                   school_location_id: locationId,
                   school_level_id: levelId,
@@ -320,16 +310,12 @@ export class AuthService {
       .toPromise();
   }
 
-
   async filterItemsByUserAccess(items: Array<any>): Promise<Array<any>> {
     if (items.length === 0) {
       return [];
     }
 
-    if (
-      !items[0].hasOwnProperty('school_location_id')
-      || !items[0].hasOwnProperty('school_level_id')
-    ) {
+    if (!items[0].hasOwnProperty('school_location_id') || !items[0].hasOwnProperty('school_level_id')) {
       throw new Error(`object ga punya property school_location_id! ${JSON.stringify(items[0])}`);
     }
 
@@ -343,12 +329,13 @@ export class AuthService {
       return items;
     }
 
-    const results = items
-      .filter(i => {
-        return userAccess
-          .find(j => Number(j.school_location_id) === Number(i.school_location_id)
-            && Number(j.school_level_id) === Number(i.school_level_id));
-      });
+    const results = items.filter((i) => {
+      return userAccess.find(
+        (j) =>
+          Number(j.school_location_id) === Number(i.school_location_id) &&
+          Number(j.school_level_id) === Number(i.school_level_id),
+      );
+    });
 
     if (results.length === 0) {
       return items;
@@ -362,52 +349,77 @@ export class AuthService {
    * @param roles
    * @param logical
    */
-  async getUserAccessByRoles(roles: Array<string>, logical: 'or' | 'and' = 'or')
-    : Promise<{ [key: string]: Array<{ school_location_id, school_level_id }> }> {
+  async getUserAccessByRoles(
+    roles: Array<string>,
+    logical: 'or' | 'and' = 'or',
+  ): Promise<{ [key: string]: Array<{ school_location_id; school_level_id }> }> {
     return this.localStorageService
       .getItem('auth.roles_permissions')
       .pipe(
         map((rolesPermissions: Array<any>) => {
-
-          return Object.assign({},
-            ...roles.map(role => ({
-              [role]: this._uniqueUserAccess(rolesPermissions
-                .filter(i => i.role_name === role)
-                .map(i => {
-                  return {
-                    school_location_id: i.school_location_id,
-                    school_level_id: i.school_level_id,
-                  };
-                })),
-            }),
-            ));
+          return Object.assign(
+            {},
+            ...roles.map((role) => ({
+              [role]: this._uniqueUserAccess(
+                rolesPermissions
+                  .filter((i) => i.role_name === role)
+                  .map((i) => {
+                    return {
+                      school_location_id: i.school_location_id,
+                      school_level_id: i.school_level_id,
+                    };
+                  }),
+              ),
+            })),
+          );
         }),
       )
       .toPromise();
   }
 
   async saveLoginInfoToLocalStorage(data: any) {
-    this.localStorageService.setItem('auth.user.access', data.access).subscribe(response => { }, error => {
-      console.error(error);
-    });
-    this.localStorageService.setItem('auth.user.permissions', data.permissions).subscribe(response => { }, error => {
-      console.error(error);
-    });
-    this.localStorageService.setItem('auth.user.permission_roles', data.permissions_roles).subscribe(response => { }, error => {
-      console.error(error);
-    });
-    this.localStorageService.setItem('auth.user.roles', data.roles).subscribe(response => { }, error => {
-      console.error(error);
-    });
-    this.localStorageService.setItem('auth.user.token', data.token).subscribe(response => { }, error => {
-      console.error(error);
-    });
-    this.localStorageService.setItem('auth.user.token_next', data.token_next).subscribe(response => { }, error => {
-      console.error(error);
-    });
-    this.localStorageService.setItem('auth.user.info', data.user).subscribe(response => { }, error => {
-      console.error(error);
-    });
+    this.localStorageService.setItem('auth.user.access', data.access).subscribe(
+      (response) => {},
+      (error) => {
+        console.error(error);
+      },
+    );
+    this.localStorageService.setItem('auth.user.permissions', data.permissions).subscribe(
+      (response) => {},
+      (error) => {
+        console.error(error);
+      },
+    );
+    this.localStorageService.setItem('auth.user.permission_roles', data.permissions_roles).subscribe(
+      (response) => {},
+      (error) => {
+        console.error(error);
+      },
+    );
+    this.localStorageService.setItem('auth.user.roles', data.roles).subscribe(
+      (response) => {},
+      (error) => {
+        console.error(error);
+      },
+    );
+    this.localStorageService.setItem('auth.user.token', data.token).subscribe(
+      (response) => {},
+      (error) => {
+        console.error(error);
+      },
+    );
+    this.localStorageService.setItem('auth.user.token_next', data.token_next).subscribe(
+      (response) => {},
+      (error) => {
+        console.error(error);
+      },
+    );
+    this.localStorageService.setItem('auth.user.info', data.user).subscribe(
+      (response) => {},
+      (error) => {
+        console.error(error);
+      },
+    );
   }
 
   setSokratesMultitenantData(data: any): Observable<any> {
@@ -429,7 +441,10 @@ export class AuthService {
   }
 
   login(data: any): Observable<any> {
-    const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/login-admission/customer/auth/login-direct`);
+    const url = this.configService.getApiUrl(
+      this.service,
+      `${this.urlAuthV1}/login-admission/customer/auth/login-direct`,
+    );
     return this.http.post<any>(url, data);
   }
 
@@ -461,35 +476,31 @@ export class AuthService {
     return this.apiService.post(this.service, `${this.urlAuthV1}/login-admission/login/token`);
   }
 
-
   switchAccount(data: any): Observable<any> {
     const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/switch-account`);
-    return this.getToken(true)
-      .pipe(
-        switchMap(token => {
+    return this.getToken(true).pipe(
+      switchMap((token) => {
+        if (!token) {
+          return new BehaviorSubject<boolean>(false);
+        }
 
-          if (!token) {
-            return new BehaviorSubject<boolean>(false);
-          }
-
-          return this.http.post<any>(url, data, {
-            headers: new HttpHeaders({
-              'Authorization': 'Bearer ' + token,
-            }),
-          });
-        }),
-      );
+        return this.http.post<any>(url, data, {
+          headers: new HttpHeaders({
+            Authorization: 'Bearer ' + token,
+          }),
+        });
+      }),
+    );
   }
 
   loginSelect(data: any, real: boolean = false): Observable<any> {
     // set student_ids string jadi array
     if (typeof data.user?.student_ids === 'string') {
-      data.user.student_ids = data.user?.student_ids.split(';').map(i => +i);
+      data.user.student_ids = data.user?.student_ids.split(';').map((i) => +i);
     }
 
     return from(
       new Promise(async (resolve) => {
-
         // set auth data
         await this.setLanguage(data.setting?.lang ? data.setting.lang : 'id', real);
         await this.setToken(data.token, real).toPromise();
@@ -510,29 +521,27 @@ export class AuthService {
   check(): Observable<any> {
     const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/me`);
 
-    return this.getToken()
-      .pipe(
-        switchMap(token => {
-          // tslint:disable-next-line:no-console
-          // console.log('token CHECK', token);
+    return this.getToken().pipe(
+      switchMap((token) => {
+        // tslint:disable-next-line:no-console
+        // console.log('token CHECK', token);
 
-          if (!token) {
-            return new BehaviorSubject<boolean>(false);
-          }
+        if (!token) {
+          return new BehaviorSubject<boolean>(false);
+        }
 
-          return this.http.get<any>(url, {
-            headers: new HttpHeaders({
-              'Authorization': 'Bearer ' + token,
-            }),
-          });
-        }),
-      );
+        return this.http.get<any>(url, {
+          headers: new HttpHeaders({
+            Authorization: 'Bearer ' + token,
+          }),
+        });
+      }),
+    );
   }
 
   refresh(): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `${this.urlAuthV1}/refresh`);
   }
-
 
   logout() {
     this.localStorageService.clear();
@@ -540,42 +549,38 @@ export class AuthService {
   }
 
   interceptAutoLogin() {
-    this.route.queryParams
-      .subscribe(
-        res => {
-          if (res.token) {
-
-            this.loadingFull.next(true);
-            this
-              .setToken({
-                token: res.token,
-                expires_in: null,
-              }, true)
-              .pipe(
-                switchMap(
-                  () => this.loginByToken(),
-                ),
-              )
-              .subscribe(async res2 => {
-                if (res2.status) {
-                  await this.saveLoginInfoToLocalStorage(res2.data);
-                  this.loginSelect(res2.data, true)
-                    .subscribe(() => {
-                      if (res.redirect_to) {
-                        this.router.navigate([res.redirect_to]);
-                      } else {
-                        this.router.navigate(['/pages']);
-                      }
-                    });
-                } else {
-                  this.loadingFull.next(false);
-                }
-              }, err2 => {
+    this.route.queryParams.subscribe((res) => {
+      if (res.token) {
+        this.loadingFull.next(true);
+        this.setToken(
+          {
+            token: res.token,
+            expires_in: null,
+          },
+          true,
+        )
+          .pipe(switchMap(() => this.loginByToken()))
+          .subscribe(
+            async (res2) => {
+              if (res2.status) {
+                await this.saveLoginInfoToLocalStorage(res2.data);
+                this.loginSelect(res2.data, true).subscribe(() => {
+                  if (res.redirect_to) {
+                    this.router.navigate([res.redirect_to]);
+                  } else {
+                    this.router.navigate(['/pages']);
+                  }
+                });
+              } else {
                 this.loadingFull.next(false);
-              });
-          }
-        },
-      );
+              }
+            },
+            (err2) => {
+              this.loadingFull.next(false);
+            },
+          );
+      }
+    });
   }
 
   getUsers(params: any, real: boolean = false): Observable<ApiModel<UserModel[]>> {
