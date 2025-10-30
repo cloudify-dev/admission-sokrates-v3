@@ -112,9 +112,10 @@ export class AdmissionCandidateUploadExternalComponent implements OnInit, OnChan
       this.subscription.unsubscribe();
     }
 
-    this.subscription.upload = this.auth.getToken().subscribe((res) => {
+    this.subscription.upload = this.auth.getToken().subscribe(async (res) => {
       const data = {
         token: res,
+        token_monolith: await this.auth.getTokenMonolith(),
         tenant_uuid: this.tenantUuid,
         school_location_id: this.paramForm.controls['school_location_id'].value,
         school_level_id: this.paramForm.controls['school_level_id'].value,
