@@ -38,7 +38,7 @@ export class AuthService {
         !set.has(o['school_location_id'] + o['school_level_id']) &&
         set.add(o['school_location_id'] + o['school_level_id']),
     );
-  };
+  }
 
   constructor(
     private http: HttpClient,
