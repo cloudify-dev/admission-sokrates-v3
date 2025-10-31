@@ -12,6 +12,7 @@
           {{ 'other.menu_admission.master_discount.list.add_master_discount' | translate }}
         </button>
       </div>
+
       <div class="col-md-3 col-6">
         <nb-form-field class="align-self-lg-end">
           <input
@@ -28,20 +29,14 @@
       </div>
     </div>
 
-    <!--    <div class="row mt-3">-->
-    <!--      <div class="col-md-3 col-12">-->
-    <!--        <skr-select-academic-year (academicYearChanged)="onChangeAcademicYear($event)"></skr-select-academic-year>-->
-    <!--      </div>-->
-
-    <!--      <div class="col-md-3 col-12 mt-3 mt-md-0">-->
-    <!--        <skr-select-school-level-and-location-filtered-->
-    <!--          [academicYear]="paramForm.value.academic_year_val"-->
-    <!--          [isDisabled]="!paramForm.value.academic_year_val"-->
-    <!--          (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"-->
-    <!--        >-->
-    <!--        </skr-select-school-level-and-location-filtered>-->
-    <!--      </div>-->
-    <!--    </div>-->
+    <div class="row mt-3">
+      <div class="col-md-3">
+        <skr-select-school-level-and-location-filtered
+          (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+        >
+        </skr-select-school-level-and-location-filtered>
+      </div>
+    </div>
 
     <br /><br />
     <ng-container *ngIf="!datatableHide">

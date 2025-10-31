@@ -6,7 +6,7 @@ import { code } from '../../../../@core/data/code';
 import { PageInfo, PageParam } from '../../../../@core/data/page';
 import { ColumnMode, SortDirection, SortType } from '@swimlane/ngx-datatable';
 import { Subscription } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { debounceTime, map } from 'rxjs/operators';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { FinanceService } from '../../../../@core/api/finance.service';
 import swal from 'sweetalert2';
@@ -52,6 +52,7 @@ export class MasterDiscountListComponent implements OnInit {
     save: null,
     delete: null,
     check: null,
+    search: null,
   };
 
   permissions = {
@@ -96,17 +97,28 @@ export class MasterDiscountListComponent implements OnInit {
     private financeService: FinanceService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
-  ) {
-  }
+  ) {}
 
   ngOnInit(): void {
     this.initMasterDiscountForm();
+    this.filter();
+  }
+
+  filter(): void {
+    if (this.subscription.search) {
+      this.subscription.search.unsubscribe();
+    }
+
+    this.subscription.search = this.search.valueChanges.pipe(debounceTime(1000)).subscribe((res) => {
+      this.setPage(null, true);
+    });
   }
 
   getMasterDiscounts() {
     return this.financeService
       .admissionMasterDiscountList({
         ...PageParam.encode(this.pageParam),
+        school_location_id: this.masterDiscountForm.get('school_location_id').value,
         search: this.search.value,
       })
       .pipe(
@@ -146,10 +158,12 @@ export class MasterDiscountListComponent implements OnInit {
     this.discountValueValidators(this.masterDiscountForm.get('discount_type').value);
   }
 
-  onChangeSchoolLevelAndLocation(item) {
+  onChangeSchoolLevelAndLocation(item: any) {
     this.masterDiscountForm.controls['school_location_id'].markAsTouched();
     this.masterDiscountValidation.school_location_id_touched = true;
     this.masterDiscountForm.controls['school_location_id'].setValue(item ? item.school_location_id : null);
+
+    this.setPage(null, true);
   }
 
   discountValueValidators(isControl1True: boolean) {
@@ -186,8 +200,8 @@ export class MasterDiscountListComponent implements OnInit {
     // current page number is determined by last call to setPage
     this.pageParam.fromPageInfo(pageInfo);
 
-    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
-    if (tempRows.some(value => !value) && this.loading.page === 0) {
+    const tempRows = this.rows.slice(this.pageParam.offset, this.pageParam.size * (this.pageParam.page_number + 1));
+    if (tempRows.some((value) => !value) && this.loading.page === 0) {
       this.cache[this.pageParam.page_number] = false;
     }
 
@@ -268,78 +282,71 @@ export class MasterDiscountListComponent implements OnInit {
     }
     this.loading.save = true;
 
-    this.subscription.save = this.financeService
-      .admissionMasterDiscountDetail(
-        discountId,
-      ).subscribe(
-        (res) => {
-          if (res.status) {
-            this.masterDiscountForm.get('discount_id').patchValue(discountId);
-            this.masterDiscountForm.get('school_location_id').patchValue(res.data.school_location_id);
-            this.masterDiscountForm.get('discount_name').patchValue(res.data.discount_name);
-            this.masterDiscountForm.get('discount_type').patchValue(res.data.discount_type);
-            this.masterDiscountForm.get('discount_value').patchValue(res.data.discount_value);
-            this.editing = true;
-            this.modalRef = this.modal.open(this.modalTemplateEditMasterDiscount, {
-              ariaLabelledBy: 'modal-basic-title',
-              keyboard: false,
-              backdrop: 'static',
-              size: 'lg',
+    this.subscription.save = this.financeService.admissionMasterDiscountDetail(discountId).subscribe(
+      (res) => {
+        if (res.status) {
+          this.masterDiscountForm.get('discount_id').patchValue(discountId);
+          this.masterDiscountForm.get('school_location_id').patchValue(res.data.school_location_id);
+          this.masterDiscountForm.get('discount_name').patchValue(res.data.discount_name);
+          this.masterDiscountForm.get('discount_type').patchValue(res.data.discount_type);
+          this.masterDiscountForm.get('discount_value').patchValue(res.data.discount_value);
+          this.editing = true;
+          this.modalRef = this.modal.open(this.modalTemplateEditMasterDiscount, {
+            ariaLabelledBy: 'modal-basic-title',
+            keyboard: false,
+            backdrop: 'static',
+            size: 'lg',
+          });
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+          if (res.data && res.data.pop_up) {
+            swal.fire({
+              icon: 'error',
+              title: 'Oops...',
+              text: res.message,
+              // footer: '<a href>Why do I have this issue?</a>'
             });
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-            if (res.data && res.data.pop_up) {
-              swal.fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: res.message,
-                // footer: '<a href>Why do I have this issue?</a>'
-              });
-            }
           }
-          this.loading.save = false;
-          this.ref.detectChanges();
-        },
-        (err) => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.save = false;
-          this.ref.detectChanges();
-        },
-      );
+        }
+        this.loading.save = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.save = false;
+        this.ref.detectChanges();
+      },
+    );
   }
 
   delete(discountId): void {
     this.loading.delete[discountId] = true;
-    this.subscription.delete = this.financeService
-      .admissionMasterDiscountDelete(
-        discountId,
-      ).subscribe(
-        (res) => {
-          if (res.status) {
-            this.toastr.success(code.success.data_saved, code.success.success);
-            this.closeModal();
-            this.setPage(null, true);
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-            if (res.data && res.data.pop_up) {
-              swal.fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: res.message,
-                // footer: '<a href>Why do I have this issue?</a>'
-              });
-            }
+    this.subscription.delete = this.financeService.admissionMasterDiscountDelete(discountId).subscribe(
+      (res) => {
+        if (res.status) {
+          this.toastr.success(code.success.data_saved, code.success.success);
+          this.closeModal();
+          this.setPage(null, true);
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+          if (res.data && res.data.pop_up) {
+            swal.fire({
+              icon: 'error',
+              title: 'Oops...',
+              text: res.message,
+              // footer: '<a href>Why do I have this issue?</a>'
+            });
           }
-          this.loading.delete[discountId] = false;
-          this.ref.detectChanges();
-        },
-        (err) => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.delete[discountId] = false;
-          this.ref.detectChanges();
-        },
-      );
-
+        }
+        this.loading.delete[discountId] = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.delete[discountId] = false;
+        this.ref.detectChanges();
+      },
+    );
   }
 
   submit(): void {
@@ -349,9 +356,8 @@ export class MasterDiscountListComponent implements OnInit {
     this.loading.save = true;
     if (this.editing === false) {
       this.subscription.save = this.financeService
-        .admissionMasterDiscountCreate(
-          this.masterDiscountForm.value,
-        ).subscribe(
+        .admissionMasterDiscountCreate(this.masterDiscountForm.value)
+        .subscribe(
           (res) => {
             if (res.status) {
               this.toastr.success(code.success.data_saved, code.success.success);
@@ -379,9 +385,8 @@ export class MasterDiscountListComponent implements OnInit {
         );
     } else {
       this.subscription.save = this.financeService
-        .admissionMasterDiscountUpdate(
-          this.masterDiscountForm.value,
-        ).subscribe(
+        .admissionMasterDiscountUpdate(this.masterDiscountForm.value)
+        .subscribe(
           (res) => {
             if (res.status) {
               this.toastr.success(code.success.data_saved, code.success.success);
@@ -413,5 +418,4 @@ export class MasterDiscountListComponent implements OnInit {
   closeModal(): void {
     this.modal.dismissAll();
   }
-
 }
