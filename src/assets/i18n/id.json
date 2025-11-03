@@ -120,7 +120,8 @@
     "final_payment_amount": "Jumlah Pembayaran",
     "installment_created": "Angsuran berhasil dibuat",
     "installment_count_cannot_exceed_10": "Jumlah Angsuran Tidak Boleh Lebih Dari 10",
-    "export_pdf": "Ekspor ke PDF"
+    "export_pdf": "Ekspor ke PDF",
+    "warning": "Peringatan"
   },
   "other": {
     "menu_admission": {
@@ -323,7 +324,10 @@
             "participant_category": "Kategori Peserta",
             "resend_mail": "Kirim Ulang Email",
             "email_validation": "Email tidak valid",
-            "update_email_confirmation": "Sunting Email dan Kirim Ulang"
+            "update_email_confirmation": "Sunting Email dan Kirim Ulang",
+            "school_location_validation": "Silakan pilih lokasi sekolah",
+            "batch_validation": "Silakan pilih gelombang pendaftaran",
+            "you_are_not_authorized_to_register_candidates": "Anda tidak memiliki izin untuk mendaftarkan kandidat"
           },
           "registration_payment": {
             "payment_name": "Nama Pembayar",

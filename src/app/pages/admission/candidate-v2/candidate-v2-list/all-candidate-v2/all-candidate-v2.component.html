@@ -21,16 +21,30 @@
             {{ 'other.menu_admission.candidate.list.all_candidate.add_candidate' | translate }}
           </button>
 
-          <button nbButton *ngIf="auth.userPermission[permissions.export]" (click)="openModal()" status="success">
+          <button
+            nbButton
+            (click)="openModal('uploadExternal')"
+            status="success"
+            class="mr-2"
+          >
+            UPLOAD EXTERNAL CANDIDATES
+          </button>
+
+          <button
+            nbButton
+            *ngIf="auth.userPermission[permissions.export]"
+            (click)="openModal('exportExcel')"
+            status="success"
+          >
             {{ 'main.export_excel' | translate }}
           </button>
 
-          <div *ngIf="auth.userPermission[permissions.export] && batch_id" class="ml-2">
+          <div *ngIf="auth.userPermission[permissions.export]" class="ml-2">
             <button
               nbButton
               (click)="onExportPDFCandidateProfilePerBatch()"
               status="success"
-              [disabled]="rows.length === 0"
+              [disabled]="!batch_id || rows.length === 0"
             >
               {{ 'main.export_pdf' | translate }}
             </button>
@@ -508,11 +522,11 @@
 </ng-template>
 
 <skr-admission-candidate-export-excel
-  (close)="closeModal($event)"
+  (close)="closeModal('exportExcel')"
   [academicYear]="academic_year"
   [batchId]="batch_id"
   [batchName]="batchName"
-  [open]="open"
+  [open]="open.exportExcel"
   [schoolLevelId]="school_level_id"
   [schoolLevelName]="schoolLevelName"
   [schoolLocationId]="school_location_id"
@@ -520,6 +534,13 @@
   step="All"
 >
 </skr-admission-candidate-export-excel>
+
+<skr-admission-candidate-upload-external
+  (close)="closeModal('uploadExternal')"
+  [tenantUuid]="tenantUuid"
+  [open]="open.uploadExternal"
+>
+</skr-admission-candidate-upload-external>
 
 <!-- Create modal to show export PDF progress -->
 <ng-template #templateModalExportPdf let-modal>
