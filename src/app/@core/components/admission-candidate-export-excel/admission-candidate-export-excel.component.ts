@@ -62,8 +62,8 @@ export class AdmissionCandidateExportExcelComponent implements OnInit, OnChanges
   }
 
   initModal(): void {
-    this.allColumnChecked = false;
-    this.columns.forEach(item => item.is_checked = false);
+    this.allColumnChecked = true;
+    this.columns.forEach(item => item.is_checked = true);
     this.modalRef = this.modal.open(this.modalExportExcel, {
       size: 'xl',
       centered: true,
