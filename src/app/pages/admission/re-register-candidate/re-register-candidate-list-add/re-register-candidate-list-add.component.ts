@@ -117,7 +117,8 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
           cancelButtonText: translations['other.menu_admission.waiting_list.add.cancel'],
         }).then((result) => {
           if (result.isConfirmed) {
-            this.postponeCandidate();
+            // this.postponeCandidate();
+            this.reRegisterCandidate();
           }
         });
       });
@@ -200,7 +201,47 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
       .join(' ');
   }
 
-  postponeCandidate(): void {
+  // postponeCandidate(): void {
+  //   this.submitLoading = true;
+  //   this.ref.detectChanges();
+  //   try {
+  //     const submittedData = {
+  //       candidate_ids: this.candidateList
+  //         .filter((candidate) => candidate.selected === true)
+  //         .map((candidate) => candidate.candidate_id),
+  //       filters: this.internalForm.value,
+  //       action: 're-register',
+  //       is_step_restart: true,
+  //       v2: true, // paksa true untuk sekarang, karena yang finance v2 sudah jalan
+  //     };
+  //     this.admissionService.postponeCandidate(submittedData).subscribe(
+  //       (res: any) => {
+  //         if (res.status) {
+  //           this.toastr.success(res.message, code.success.success);
+  //           this.submitLoading = false;
+  //           this.ref.detectChanges();
+
+  //           this.router.navigate(['/pages/admission/re-register-candidate']);
+  //         } else {
+  //           this.toastr.danger(res.message, code.error.error);
+  //           this.submitLoading = false;
+  //           this.ref.detectChanges();
+  //         }
+  //       },
+  //       (error) => {
+  //         this.toastr.danger(code.error.internal_server_error, code.error.error);
+  //         this.submitLoading = false;
+  //         this.ref.detectChanges();
+  //       },
+  //     );
+  //   } catch (error) {
+  //     this.toastr.danger(code.error.internal_server_error, code.error.error);
+  //     this.submitLoading = false;
+  //     this.ref.detectChanges();
+  //   }
+  // }
+
+  reRegisterCandidate(): void {
     this.submitLoading = true;
     this.ref.detectChanges();
     try {
@@ -209,11 +250,9 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
           .filter((candidate) => candidate.selected === true)
           .map((candidate) => candidate.candidate_id),
         filters: this.internalForm.value,
-        action: 're-register',
-        is_step_restart: true,
-        v2: true, // paksa true untuk sekarang, karena yang finance v2 sudah jalan
       };
-      this.admissionService.postponeCandidate(submittedData).subscribe(
+
+      this.admissionService.reRegisterCandidates(submittedData).subscribe(
         (res: any) => {
           if (res.status) {
             this.toastr.success(res.message, code.success.success);
