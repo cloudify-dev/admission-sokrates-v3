@@ -35,7 +35,7 @@ export class AdmissionService {
     private authService: AuthService,
     private apiService: ApiService,
     private localStorageService: LocalStorageService,
-  ) { }
+  ) {}
 
   /**
    * BATCH [START]
@@ -534,9 +534,8 @@ export class AdmissionService {
   }
 
   async candidateGenerateNis(data: any): Promise<Observable<ApiModel<any>>> {
-    const token = await this.localStorageService.getItem(ConfigService.localStorage.token_monolith)
-      .toPromise();
-    return this.apiService.put(this.service, '/v1/candidates/generate-nis', {payload: data, token_monolith: token});
+    const token = await this.localStorageService.getItem(ConfigService.localStorage.token_monolith).toPromise();
+    return this.apiService.put(this.service, '/v1/candidates/generate-nis', { payload: data, token_monolith: token });
     // const url = this.configService.getConfig('api.url').concat(`/${this.service}/v1/candidates/generate-nis`);
     // return this.http.put<any>(url, data, await this.authService.httpOptionWithTokenMonolith());
   }
@@ -664,11 +663,9 @@ export class AdmissionService {
 
   getFilteredYearLevelsAuthless(param: Object): Observable<ApiModel<YearLevelModel[] | YearLevelGroupModel[]>> {
     const url = this.configService.getApiUrl(this.service, `/authless/v1/academic/year-levels/filtered`);
-    return this.http.post<ApiModel<YearLevelModel[] | YearLevelGroupModel[]>>(url, param).pipe(
-      tap(
-        error => console.error('API Error:', error),
-      ),
-    );
+    return this.http
+      .post<ApiModel<YearLevelModel[] | YearLevelGroupModel[]>>(url, param)
+      .pipe(tap((error) => console.error('API Error:', error)));
   }
 
   studentSelectOption(params: Object): Observable<ApiModel<Student[]>> {
@@ -719,7 +716,6 @@ export class AdmissionService {
   menuList(): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, '/v1/admin/menu');
   }
-
 
   // AGREEMENT
 
@@ -825,7 +821,20 @@ export class AdmissionService {
     return this.apiService.post(this.service, `/v1/candidates/payments/final/status-sync`, params);
   }
 
-  getGeneratedNisPreview(param: { candidates: { candidate_id: number, candidate_name: string, generated_nis: string }[] }): Observable<any> {
+  getGeneratedNisPreview(param: {
+    candidates: { candidate_id: number; candidate_name: string; generated_nis: string }[];
+  }): Observable<any> {
     return this.apiService.post(this.service, this.urlTenantHostnameV1 + '/candidates/generate-unique-nis', param);
+  }
+
+  // kebutuhan reset password
+  resetPasswordRequest(data: { email: string; tenant_uuid: string }) {
+    const url = this.configService.getApiUrl(this.service, `/authless/v1/reset-password/request`);
+    return this.http.post<any>(url, data);
+  }
+
+  resetPassword(data: { password: string; confirm_password: string; reset_token: string }) {
+    const url = this.configService.getApiUrl(this.service, `/authless/v1/reset-password`);
+    return this.http.post<any>(url, data);
   }
 }

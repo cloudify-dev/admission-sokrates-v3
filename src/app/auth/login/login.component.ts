@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnDestroy,
+  OnInit,
+  TemplateRef,
+  ViewChild,
+} from '@angular/core';
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { DomSanitizer, Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -17,6 +25,7 @@ import { debounceTime, switchMap } from 'rxjs/operators';
 // import { WebSocketService } from '../../@core/api/web-socket.service';
 import { Subscription } from 'rxjs';
 import { NULL_EXPR } from '@angular/compiler/src/output/output_ast';
+import { ApiModel } from '../../@core/data/api';
 
 @Component({
   selector: 'skr-login',
@@ -25,9 +34,10 @@ import { NULL_EXPR } from '@angular/compiler/src/output/output_ast';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginComponent implements OnInit, OnDestroy {
-  @ViewChild('accountBlocked') modalPreview;
-  @ViewChild('inputCandidates') inputCandidates;
-  @ViewChild('templateVerifyMFA') modalTemplateVerifyMFA;
+  @ViewChild('accountBlocked') modalPreview: TemplateRef<any>;
+  @ViewChild('inputCandidates') inputCandidates: TemplateRef<any>;
+  @ViewChild('templateVerifyMFA') modalTemplateVerifyMFA: TemplateRef<any>;
+  @ViewChild('resetPassword') resetPassword: TemplateRef<any>;
 
   logoUrl = 'https://files.sokrates.co.id/sokrates.png';
 
@@ -55,6 +65,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     batch: false,
     mfa: false,
     validate_captcha: false,
+    reset_password: false,
   };
 
   page = {
@@ -80,6 +91,7 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   formLogin: FormGroup;
   formRegister: FormGroup;
+  formResetPassword: FormGroup;
 
   captcha = {
     svg: null,
@@ -96,6 +108,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     batches: null,
     register: null,
     validate_captcha: null,
+    reset_password: null,
   };
 
   isFlipped: boolean = false;
@@ -123,6 +136,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   batches = [];
 
   emailExists: boolean = false;
+  successResetPassword: boolean = false;
 
   // wsMessages: Subscription;
   // webSocketServiceOnOpen: Subscription;
@@ -148,6 +162,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.initFormLogin();
     this.initFormRegister();
     this.initStudentForm();
+    this.initFormResetPassword();
 
     this.configService.initTheme();
     this.hostnameLookup();
@@ -299,10 +314,10 @@ export class LoginComponent implements OnInit, OnDestroy {
           const clientUrl = this.configService.getConfig('client.url');
 
           // tslint:disable-next-line:no-console
-          console.log('this.hostname', this.hostname);
+          // console.log('this.hostname', this.hostname);
 
           // tslint:disable-next-line:no-console
-          console.log('clientUrl', clientUrl);
+          // console.log('clientUrl', clientUrl);
 
           if (!clientUrl) {
             let cleanHostname = this.hostname.fqdn.replace(/^https?:\/\//, '');
@@ -557,8 +572,16 @@ export class LoginComponent implements OnInit, OnDestroy {
     });
   }
 
-  closePopUp() {
+  closePopUp(modal: string) {
     this.modal.dismissAll();
+
+    if (modal === 'reset_password') {
+      // kasih setTimeout biar pas animasi fade out ke atas itu smooth, ngga langsung berubah
+      setTimeout(() => {
+        this.isFlipped = false;
+        this.successResetPassword = false;
+      }, 500);
+    }
   }
 
   getTenantProducts(data: any) {
@@ -837,6 +860,15 @@ export class LoginComponent implements OnInit, OnDestroy {
     });
   }
 
+  initFormResetPassword(): void {
+    this.formResetPassword = new FormGroup({
+      email: new FormControl(null, {
+        validators: [Validators.required, Validators.email],
+        updateOn: 'change',
+      }),
+    });
+  }
+
   initFormRegister(): void {
     this.formRegister = new FormGroup({
       candidate_name: new FormControl(null, Validators.required),
@@ -901,6 +933,15 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     this.formLogin.controls['captcha'].markAsUntouched();
     this.formLogin.controls['captcha'].setValue(null);
+  }
+
+  onOpenResetPasswordPopUp(): void {
+    this.modalRef = this.modal.open(this.resetPassword, {
+      size: 'md',
+      backdrop: 'static',
+      keyboard: false,
+      centered: true,
+    });
   }
 
   // kebutuhan input candidate
@@ -1212,5 +1253,50 @@ export class LoginComponent implements OnInit, OnDestroy {
           // this.toastr.error('[Social detail] Cannot access server endpoint!', 'Connection Error');
         },
       );
+  }
+
+  onClickResetPassword() {
+    this.formResetPassword.markAllAsTouched();
+
+    const error = [];
+
+    for (const key in this.formResetPassword.controls) {
+      this.formResetPassword.controls[key].markAsDirty();
+
+      if (this.formResetPassword.controls[key].errors) {
+        error.push(key);
+      }
+    }
+
+    if (error.length > 0) {
+      return;
+    }
+
+    if (this.subscription.reset_password) {
+      this.subscription.reset_password.unsubscribe();
+    }
+
+    this.formResetPassword.disable();
+    this.loading.reset_password = true;
+
+    this.subscription.reset_password = this.admissionService
+      .resetPasswordRequest({
+        email: this.formResetPassword.value.email,
+        tenant_uuid: this.hostname.tenant_uuid,
+      })
+      .subscribe({
+        next: (res: ApiModel<any>) => {
+          this.loading.reset_password = false;
+          this.formResetPassword.enable();
+          this.formResetPassword.reset();
+          this.successResetPassword = true;
+        },
+        error: (err: any) => {
+          this.successResetPassword = false;
+          this.loading.reset_password = false;
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.formResetPassword.enable();
+        },
+      });
   }
 }
