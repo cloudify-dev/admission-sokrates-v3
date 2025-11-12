@@ -1,0 +1,243 @@
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnDestroy,
+  OnInit,
+  TemplateRef,
+  ViewChild,
+} from '@angular/core';
+import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
+import { DomSanitizer, Title } from '@angular/platform-browser';
+import { ActivatedRoute, Router } from '@angular/router';
+import { TenantService } from '../../@core/api/tenant.service';
+import { AuthService } from '../../@core/api/auth.service';
+import { ConfigService } from '../../@core/utils/config.service';
+import { environment } from '../../../environments/environment';
+import { code } from '../../@core/data/code';
+import { NbToastrService } from '@nebular/theme';
+import swal from 'sweetalert2';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { TranslateService } from '@ngx-translate/core';
+import { LocalStorageService } from '../../@core/utils/local-storage.service';
+import { AdmissionService } from '../../@core/api/admission.service';
+import { debounceTime, switchMap } from 'rxjs/operators';
+// import { WebSocketService } from '../../@core/api/web-socket.service';
+import { Subscription } from 'rxjs';
+import { NULL_EXPR } from '@angular/compiler/src/output/output_ast';
+import { ApiModel } from '../../@core/data/api';
+
+@Component({
+  selector: 'skr-reset-password',
+  templateUrl: './reset-password.component.html',
+  styleUrls: ['./reset-password.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ResetPasswordComponent implements OnInit, OnDestroy {
+  logoUrl = 'https://files.sokrates.co.id/sokrates.png';
+
+  hostname = {
+    tenant_uuid: null,
+    name: null,
+    fqdn: null,
+    custom_url_name: null,
+    setting: {
+      logo: null,
+    },
+    is_deleted: false,
+  };
+
+  loading = {
+    reset_password: false,
+  };
+
+  pageHostname = {
+    show_fqdn: false,
+    fqdn: null,
+    message: null,
+  };
+
+  pageResetPassword = {
+    message: null,
+    password_shown: false,
+    confirm_password_shown: false,
+  };
+
+  formResetPassword: FormGroup;
+
+  token = null;
+
+  subscription = {
+    reset_password: null,
+  };
+
+  constructor(
+    private ref: ChangeDetectorRef,
+    private sanitizer: DomSanitizer,
+    private router: Router,
+    private route: ActivatedRoute,
+    private tenantService: TenantService,
+    private authService: AuthService,
+    private configService: ConfigService,
+    private toastr: NbToastrService,
+    private modal: NgbModal,
+    private translate: TranslateService,
+    private title: Title,
+    private localStorageService: LocalStorageService,
+    private admissionService: AdmissionService, // private webSocketService: WebSocketService,
+  ) {}
+
+  async ngOnInit(): Promise<void> {
+    // Get query reset token
+    const query = new URLSearchParams(window.location.search);
+    const token = query.get('token');
+    // console.log('token', token);
+    // const lang = query.get('lang');
+
+    this.title.setTitle('Sokrates | Admission');
+    this.initFormResetPassword(token);
+
+    this.configService.initTheme();
+    this.hostnameLookup();
+  }
+
+  ngOnDestroy() {}
+
+  hostnameLookup() {
+    const origin = location.origin;
+    this.tenantService.lookup(origin).subscribe(
+      (res) => {
+        if (res.status) {
+          this.hostname = res.data;
+          if (this.hostname.is_deleted) {
+            this.router.navigate(['/inactive-tenant'], { relativeTo: this.route });
+          }
+
+          // cek di config apakah client.url itu null atau tidak
+          const clientUrl = this.configService.getConfig('client.url');
+
+          if (!clientUrl) {
+            let cleanHostname = this.hostname.fqdn.replace(/^https?:\/\//, '');
+
+            // validasi khusus tenant pnk yang prod
+            if (
+              this.hostname.fqdn.includes('pelita') &&
+              this.hostname.fqdn.includes('nusantara') &&
+              this.hostname.fqdn.includes('kasih') &&
+              this.hostname.fqdn.includes('sokrates.co.id')
+            ) {
+              let splitFqdn = this.hostname.fqdn.split('.');
+              splitFqdn.splice(0, 1);
+              splitFqdn = splitFqdn.join('.');
+              cleanHostname = `pelita-nusantara-kasih.${splitFqdn}`;
+            }
+
+            this.configService.setClientHostname(cleanHostname);
+
+            if (cleanHostname.includes('admission')) {
+              cleanHostname = cleanHostname.replace('admission', 'api');
+            }
+
+            // sebelum set config client url, pastikan untuk tambahin port 4430
+            if (cleanHostname.includes('sokrates.xyz')) {
+              cleanHostname += ':4430';
+            }
+
+            if (
+              (cleanHostname.includes('sokrates.xyz') || cleanHostname.includes('sokrates.co.id')) &&
+              !cleanHostname.includes('https')
+            ) {
+              cleanHostname = 'https:://'.concat(cleanHostname);
+            }
+
+            this.configService.setClientUrl(cleanHostname, true);
+          }
+
+          this.logoUrl = this.configService.initLogo(this.hostname.tenant_uuid, this.hostname?.setting?.logo);
+
+          this.configService.initTenant(res.data);
+          this.configService.initTheme();
+          this.title.setTitle(`${this.hostname.name} | Admission`);
+        }
+
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.ref.detectChanges();
+      },
+    );
+  }
+
+  hostnameCheck() {
+    this.tenantService.check(this.pageHostname.fqdn).subscribe(
+      (res) => {
+        if (res.status) {
+          this.hostname = res.data;
+
+          this.logoUrl = this.configService.initLogo(this.hostname.tenant_uuid, this.hostname?.setting?.logo);
+
+          this.configService.initTenant(res.data);
+          this.configService.initTheme();
+          this.title.setTitle(`${this.hostname.name} | Admission`);
+        }
+
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.ref.detectChanges();
+      },
+    );
+  }
+
+  initFormResetPassword(token: string): void {
+    this.formResetPassword = new FormGroup({
+      reset_token: new FormControl(token, [Validators.required]),
+      password: new FormControl(null, {
+        validators: [Validators.required, Validators.minLength(7)],
+        updateOn: 'change',
+      }),
+      confirm_password: new FormControl(null, {
+        validators: [Validators.required, Validators.minLength(7)],
+        updateOn: 'change',
+      }),
+    });
+  }
+
+  onClickResetPassword() {
+    this.formResetPassword.markAllAsTouched();
+
+    const error = [];
+
+    for (const key of Object.keys(this.formResetPassword.controls)) {
+      this.formResetPassword.controls[key].markAsDirty();
+
+      if (this.formResetPassword.controls[key].errors) {
+        error.push(key);
+      }
+    }
+
+    if (error.length > 0) {
+      return;
+    }
+
+    if (this.subscription.reset_password) {
+      this.subscription.reset_password.unsubscribe();
+    }
+
+    this.formResetPassword.disable();
+    this.loading.reset_password = true;
+
+    this.subscription.reset_password = this.admissionService.resetPassword(this.formResetPassword.value).subscribe({
+      next: (res: ApiModel<any>) => {
+        this.loading.reset_password = false;
+        this.formResetPassword.enable();
+        this.formResetPassword.reset();
+      },
+      error: (err: any) => {
+        this.loading.reset_password = false;
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.formResetPassword.enable();
+      },
+    });
+  }
+}

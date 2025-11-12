@@ -115,7 +115,7 @@
                   <form (ngSubmit)="login()" [formGroup]="formLogin" class="flex-grow-1 m-0 mb-3" ngForm>
                     <div class="col-12">
                       <div class="row mt-3">
-                        <div class="col-12 form-control-group">
+                        <div class="col-12 form-group">
                           <label class="d-none" for="username">Username</label>
                           <input
                             [ngClass]="{
@@ -152,12 +152,7 @@
                           </ng-container>
                         </div>
 
-                        <div class="col-12 form-control-group">
-                          <span class="d-flex justify-content-end pb-1">
-                            <label for="password" class="d-none">Password</label>
-                            <a class="forgot-password caption-2" href="/" target="_blank">Forgot password?</a>
-                          </span>
-
+                        <div class="col-12 form-group">
                           <nb-form-field class="w-100">
                             <input
                               [autocomplete]="pageLogin.password_shown ? 'off' : 'password'"
@@ -273,7 +268,7 @@
                       class="col-12 align-self-end"
                     >
                       <div class="row d-flex flex-column-reverse flex-md-column">
-                        <div class="col-12">
+                        <div class="col-12 form-group">
                           <button
                             [disabled]="loading.login || formLogin.invalid"
                             [nbSpinner]="loading.login"
@@ -285,6 +280,14 @@
                           >
                             LOGIN
                           </button>
+                        </div>
+
+                        <div class="col-12 form-group">
+                          <span class="d-flex justify-content-center">
+                            Forgot password?&nbsp;
+
+                            <span class="reset-password" (click)="onOpenResetPasswordPopUp()">Reset password</span>
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -968,4 +971,104 @@
       <!--    <button (click)="onVerifySecret()" class="btn button-sokrates btn-green" type="button">LOGIN</button>-->
     </div>
   </form>
+</ng-template>
+
+<ng-template #resetPassword let-modal>
+  <div class="modal-content">
+    <div class="modal-header font-weight-bold">
+      <span>{{ successResetPassword ? 'Request Reset Password Success' : 'Reset Password' }}</span>
+
+      <button
+        [disabled]="loading.register"
+        (click)="closePopUp('reset_password')"
+        aria-label="Close"
+        class="close"
+        type="button"
+      >
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <ng-container *ngIf="!successResetPassword">
+        <div class="row pl-5 pr-5" [formGroup]="formResetPassword">
+          <div class="col-md-12">
+            <div class="form-group">
+              <input
+                type="text"
+                formControlName="email"
+                placeholder="Please enter your email"
+                nbInput
+                autofocus
+                fullWidth
+              />
+
+              <ng-container *ngIf="formResetPassword.get('email').invalid && formResetPassword.get('email').touched">
+                <ng-container *ngIf="formResetPassword.get('email').errors['required']">
+                  <small class="form-text text-danger">Email is required!</small>
+                </ng-container>
+
+                <ng-container *ngIf="formResetPassword.get('email').errors['email']">
+                  <small class="form-text text-danger">Email is invalid!</small>
+                </ng-container>
+              </ng-container>
+            </div>
+          </div>
+
+          <div class="col-md-12">
+            <button
+              (click)="onClickResetPassword()"
+              [disabled]="loading.reset_password || formResetPassword.invalid"
+              [nbSpinner]="loading.reset_password"
+              nbButton
+              nbSpinnerStatus="info"
+              status="success"
+              type="submit"
+              fullWidth
+            >
+              Reset Password
+            </button>
+          </div>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="successResetPassword">
+        <div class="row pl-5 pr-5" [formGroup]="formResetPassword">
+          <div class="col-md-12 text-center">
+            If the email you've entered exists, we've sent a password reset link to your email. Please check your inbox
+            or spam folder.
+          </div>
+        </div>
+      </ng-container>
+    </div>
+
+    <div class="modal-footer d-flex justify-content-center align-items-center">
+      <div class="row">
+        <div class="col-md-12">
+          <ng-container *ngIf="!successResetPassword">
+            <span>
+              Already have an account?&nbsp;
+
+              <span class="reset-password" (click)="closePopUp('reset_password')">Login instead</span>
+            </span>
+          </ng-container>
+
+          <ng-container *ngIf="successResetPassword">
+            <div class="col-md-12">
+              <button
+                (click)="closePopUp('reset_password')"
+                nbButton
+                nbSpinnerStatus="info"
+                status="success"
+                type="submit"
+                fullWidth
+              >
+                Back to Login Page
+              </button>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
 </ng-template>
