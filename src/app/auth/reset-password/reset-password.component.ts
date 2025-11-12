@@ -208,7 +208,7 @@ export class ResetPasswordComponent implements OnInit, OnDestroy {
 
     const error = [];
 
-    for (const key in this.formResetPassword.controls) {
+    for (const key of Object.keys(this.formResetPassword.controls)) {
       this.formResetPassword.controls[key].markAsDirty();
 
       if (this.formResetPassword.controls[key].errors) {
