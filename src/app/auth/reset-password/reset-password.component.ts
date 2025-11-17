@@ -234,6 +234,8 @@ export class ResetPasswordComponent implements OnInit, OnDestroy {
       tenant_uuid: this.hostname.tenant_uuid,
     }).subscribe({
       next: (res: ApiModel<any>) => {
+        // tslint:disable-next-line:no-console
+        console.log('this.successResetPassword', this.successResetPassword);
         this.successResetPassword = true;
         this.loading.reset_password = false;
       },
