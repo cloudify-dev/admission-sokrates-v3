@@ -227,7 +227,10 @@ export class ResetPasswordComponent implements OnInit, OnDestroy {
     this.formResetPassword.disable();
     this.loading.reset_password = true;
 
-    this.subscription.reset_password = this.admissionService.resetPassword(this.formResetPassword.value).subscribe({
+    this.subscription.reset_password = this.admissionService.resetPassword({
+      ...this.formResetPassword.value,
+      tenant_uuid: this.hostname.tenant_uuid,
+    }).subscribe({
       next: (res: ApiModel<any>) => {
         this.loading.reset_password = false;
         this.formResetPassword.enable();

@@ -869,7 +869,7 @@ export class AdmissionService {
     return this.http.post<any>(url, data);
   }
 
-  resetPassword(data: { password: string; confirm_password: string; reset_token: string }) {
+  resetPassword(data: { password: string; confirm_password: string; reset_token: string; tenant_uuid: string }) {
     const url = this.configService.getApiUrl(this.service, `/authless/v1/reset-password`);
     return this.http.post<any>(url, data);
   }
