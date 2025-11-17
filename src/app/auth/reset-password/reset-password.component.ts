@@ -71,6 +71,8 @@ export class ResetPasswordComponent implements OnInit, OnDestroy {
     reset_password: null,
   };
 
+  successResetPassword = false;
+
   constructor(
     private ref: ChangeDetectorRef,
     private sanitizer: DomSanitizer,
@@ -232,15 +234,17 @@ export class ResetPasswordComponent implements OnInit, OnDestroy {
       tenant_uuid: this.hostname.tenant_uuid,
     }).subscribe({
       next: (res: ApiModel<any>) => {
+        this.successResetPassword = true;
         this.loading.reset_password = false;
-        this.formResetPassword.enable();
-        this.formResetPassword.reset();
       },
       error: (err: any) => {
         this.loading.reset_password = false;
         this.toastr.danger(code.error.internal_server_error, code.error.error);
-        this.formResetPassword.enable();
       },
     });
+  }
+
+  onClickBackToLogin() {
+    this.router.navigate(['/auth/login']);
   }
 }
