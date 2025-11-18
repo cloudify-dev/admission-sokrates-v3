@@ -286,7 +286,9 @@
                           <span class="d-flex justify-content-center">
                             Forgot password?&nbsp;
 
-                            <span class="reset-password" (click)="onOpenResetPasswordPopUp()">Reset password</span>
+                            <span class="reset-password" (click)="onOpenResetPasswordRequestPopUp()"
+                              >Reset password</span
+                            >
                           </span>
                         </div>
                       </div>
@@ -974,14 +976,14 @@
   </form>
 </ng-template>
 
-<ng-template #resetPassword let-modal>
+<ng-template #resetPasswordRequest let-modal>
   <div class="modal-content">
     <div class="modal-header font-weight-bold">
-      <span>{{ successResetPassword ? 'Request Reset Password Success' : 'Reset Password' }}</span>
+      <span>{{ successResetPasswordRequest ? 'Request Reset Password Success' : 'Reset Password' }}</span>
 
       <button
         [disabled]="loading.register"
-        (click)="closePopUp('reset_password')"
+        (click)="closePopUp('reset_password_request')"
         aria-label="Close"
         class="close"
         type="button"
@@ -991,8 +993,8 @@
     </div>
 
     <div class="modal-body">
-      <ng-container *ngIf="!successResetPassword">
-        <div class="row pl-5 pr-5" [formGroup]="formResetPassword">
+      <ng-container *ngIf="!successResetPasswordRequest">
+        <div class="row pl-5 pr-5" [formGroup]="formResetPasswordRequest">
           <div class="col-md-12">
             <div class="form-group">
               <input
@@ -1004,12 +1006,14 @@
                 fullWidth
               />
 
-              <ng-container *ngIf="formResetPassword.get('email').invalid && formResetPassword.get('email').touched">
-                <ng-container *ngIf="formResetPassword.get('email').errors['required']">
+              <ng-container
+                *ngIf="formResetPasswordRequest.get('email').invalid && formResetPasswordRequest.get('email').touched"
+              >
+                <ng-container *ngIf="formResetPasswordRequest.get('email').errors['required']">
                   <small class="form-text text-danger">Email is required!</small>
                 </ng-container>
 
-                <ng-container *ngIf="formResetPassword.get('email').errors['email']">
+                <ng-container *ngIf="formResetPasswordRequest.get('email').errors['email']">
                   <small class="form-text text-danger">Email is invalid!</small>
                 </ng-container>
               </ng-container>
@@ -1018,9 +1022,9 @@
 
           <div class="col-md-12">
             <button
-              (click)="onClickResetPassword()"
-              [disabled]="loading.reset_password || formResetPassword.invalid"
-              [nbSpinner]="loading.reset_password"
+              (click)="onClickResetPasswordRequest()"
+              [disabled]="loading.reset_password_request || formResetPasswordRequest.invalid"
+              [nbSpinner]="loading.reset_password_request"
               nbButton
               nbSpinnerStatus="info"
               status="success"
@@ -1033,8 +1037,8 @@
         </div>
       </ng-container>
 
-      <ng-container *ngIf="successResetPassword">
-        <div class="row pl-5 pr-5" [formGroup]="formResetPassword">
+      <ng-container *ngIf="successResetPasswordRequest">
+        <div class="row pl-5 pr-5" [formGroup]="formResetPasswordRequest">
           <div class="col-md-12 text-center">
             If the email you've entered exists, we've sent a password reset link to your email. Please check your inbox
             or spam folder.
@@ -1046,18 +1050,18 @@
     <div class="modal-footer d-flex justify-content-center align-items-center">
       <div class="row">
         <div class="col-md-12">
-          <ng-container *ngIf="!successResetPassword">
+          <ng-container *ngIf="!successResetPasswordRequest">
             <span>
               Already have an account?&nbsp;
 
-              <span class="reset-password" (click)="closePopUp('reset_password')">Login instead</span>
+              <span class="reset-password" (click)="closePopUp('reset_password_request')">Login instead</span>
             </span>
           </ng-container>
 
-          <ng-container *ngIf="successResetPassword">
+          <ng-container *ngIf="successResetPasswordRequest">
             <div class="col-md-12">
               <button
-                (click)="closePopUp('reset_password')"
+                (click)="closePopUp('reset_password_request')"
                 nbButton
                 nbSpinnerStatus="info"
                 status="success"
