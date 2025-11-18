@@ -48,6 +48,13 @@ export class ResetPasswordComponent implements OnInit, OnDestroy {
   };
 
   loading = {
+    full: false,
+    init: true,
+    reset_password: false,
+  };
+
+  page = {
+    hostname: true,
     reset_password: false,
   };
 
@@ -68,25 +75,22 @@ export class ResetPasswordComponent implements OnInit, OnDestroy {
   token = null;
 
   subscription = {
+    loading_full: null,
     reset_password: null,
   };
 
-  successResetPassword = false;
+  isFlipped = false;
 
   constructor(
     private ref: ChangeDetectorRef,
-    private sanitizer: DomSanitizer,
     private router: Router,
     private route: ActivatedRoute,
     private tenantService: TenantService,
     private authService: AuthService,
     private configService: ConfigService,
     private toastr: NbToastrService,
-    private modal: NgbModal,
-    private translate: TranslateService,
     private title: Title,
-    private localStorageService: LocalStorageService,
-    private admissionService: AdmissionService, // private webSocketService: WebSocketService,
+    private admissionService: AdmissionService,
   ) {}
 
   async ngOnInit(): Promise<void> {
@@ -101,11 +105,31 @@ export class ResetPasswordComponent implements OnInit, OnDestroy {
 
     this.configService.initTheme();
     this.hostnameLookup();
+
+    this.subscription.loading_full = this.authService.loadingFull.subscribe((res) => {
+      this.loading.full = res;
+      if (!this.loading.full) {
+        this.router.navigate(['/']);
+      }
+
+      this.ref.markForCheck();
+    });
   }
 
   ngOnDestroy() {}
 
+  selectPage(page: string) {
+    for (const page_ in this.page) {
+      if (page !== page_) {
+        this.page[page_] = false;
+      }
+    }
+
+    this.page[page] = true;
+  }
+
   hostnameLookup() {
+    this.loading.init = true;
     const origin = location.origin;
     this.tenantService.lookup(origin).subscribe(
       (res) => {
@@ -159,12 +183,15 @@ export class ResetPasswordComponent implements OnInit, OnDestroy {
 
           this.configService.initTenant(res.data);
           this.configService.initTheme();
+          this.selectPage('reset_password');
           this.title.setTitle(`${this.hostname.name} | Admission`);
         }
 
+        this.loading.init = false;
         this.ref.detectChanges();
       },
       (err) => {
+        this.loading.init = false;
         this.ref.detectChanges();
       },
     );
@@ -180,6 +207,7 @@ export class ResetPasswordComponent implements OnInit, OnDestroy {
 
           this.configService.initTenant(res.data);
           this.configService.initTheme();
+          this.selectPage('reset_password');
           this.title.setTitle(`${this.hostname.name} | Admission`);
         }
 
@@ -229,21 +257,28 @@ export class ResetPasswordComponent implements OnInit, OnDestroy {
     this.formResetPassword.disable();
     this.loading.reset_password = true;
 
-    this.subscription.reset_password = this.admissionService.resetPassword({
-      ...this.formResetPassword.value,
-      tenant_uuid: this.hostname.tenant_uuid,
-    }).subscribe({
-      next: (res: ApiModel<any>) => {
-        // tslint:disable-next-line:no-console
-        console.log('this.successResetPassword', this.successResetPassword);
-        this.successResetPassword = true;
-        this.loading.reset_password = false;
-      },
-      error: (err: any) => {
-        this.loading.reset_password = false;
-        this.toastr.danger(code.error.internal_server_error, code.error.error);
-      },
-    });
+    this.subscription.reset_password = this.admissionService
+      .resetPassword({
+        ...this.formResetPassword.value,
+        tenant_uuid: this.hostname.tenant_uuid,
+      })
+      .subscribe({
+        next: (res: ApiModel<any>) => {
+          this.loading.reset_password = false;
+
+          if (res.status) {
+            this.isFlipped = true;
+          } else {
+            this.toastr.danger(code.error.internal_server_error, code.error.error);
+          }
+
+          this.ref.detectChanges();
+        },
+        error: (err: any) => {
+          this.loading.reset_password = false;
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+        },
+      });
   }
 
   onClickBackToLogin() {

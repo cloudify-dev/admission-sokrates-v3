@@ -37,7 +37,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   @ViewChild('accountBlocked') modalPreview: TemplateRef<any>;
   @ViewChild('inputCandidates') inputCandidates: TemplateRef<any>;
   @ViewChild('templateVerifyMFA') modalTemplateVerifyMFA: TemplateRef<any>;
-  @ViewChild('resetPassword') resetPassword: TemplateRef<any>;
+  @ViewChild('resetPasswordRequest') resetPasswordRequest: TemplateRef<any>;
 
   logoUrl = 'https://files.sokrates.co.id/sokrates.png';
 
@@ -65,7 +65,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     batch: false,
     mfa: false,
     validate_captcha: false,
-    reset_password: false,
+    reset_password_request: false,
   };
 
   page = {
@@ -91,7 +91,7 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   formLogin: FormGroup;
   formRegister: FormGroup;
-  formResetPassword: FormGroup;
+  formResetPasswordRequest: FormGroup;
 
   captcha = {
     svg: null,
@@ -108,7 +108,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     batches: null,
     register: null,
     validate_captcha: null,
-    reset_password: null,
+    reset_password_request: null,
   };
 
   isFlipped: boolean = false;
@@ -136,7 +136,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   batches = [];
 
   emailExists: boolean = false;
-  successResetPassword: boolean = false;
+  successResetPasswordRequest: boolean = false;
 
   // wsMessages: Subscription;
   // webSocketServiceOnOpen: Subscription;
@@ -162,7 +162,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.initFormLogin();
     this.initFormRegister();
     this.initStudentForm();
-    this.initFormResetPassword();
+    this.initFormResetPasswordRequest();
 
     this.configService.initTheme();
     this.hostnameLookup();
@@ -578,11 +578,11 @@ export class LoginComponent implements OnInit, OnDestroy {
   closePopUp(modal: string) {
     this.modal.dismissAll();
 
-    if (modal === 'reset_password') {
+    if (modal === 'reset_password_request') {
       // kasih setTimeout biar pas animasi fade out ke atas itu smooth, ngga langsung berubah
       setTimeout(() => {
         this.isFlipped = false;
-        this.successResetPassword = false;
+        this.successResetPasswordRequest = false;
       }, 500);
     }
   }
@@ -863,8 +863,8 @@ export class LoginComponent implements OnInit, OnDestroy {
     });
   }
 
-  initFormResetPassword(): void {
-    this.formResetPassword = new FormGroup({
+  initFormResetPasswordRequest(): void {
+    this.formResetPasswordRequest = new FormGroup({
       email: new FormControl(null, {
         validators: [Validators.required, Validators.email],
         updateOn: 'change',
@@ -938,8 +938,8 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.formLogin.controls['captcha'].setValue(null);
   }
 
-  onOpenResetPasswordPopUp(): void {
-    this.modalRef = this.modal.open(this.resetPassword, {
+  onOpenResetPasswordRequestPopUp(): void {
+    this.modalRef = this.modal.open(this.resetPasswordRequest, {
       size: 'md',
       backdrop: 'static',
       keyboard: false,
@@ -1258,15 +1258,15 @@ export class LoginComponent implements OnInit, OnDestroy {
       );
   }
 
-  onClickResetPassword() {
-    this.formResetPassword.markAllAsTouched();
+  onClickResetPasswordRequest() {
+    this.formResetPasswordRequest.markAllAsTouched();
 
     const error = [];
 
-    for (const key of Object.keys(this.formResetPassword.controls)) {
-      this.formResetPassword.controls[key].markAsDirty();
+    for (const key of Object.keys(this.formResetPasswordRequest.controls)) {
+      this.formResetPasswordRequest.controls[key].markAsDirty();
 
-      if (this.formResetPassword.controls[key].errors) {
+      if (this.formResetPasswordRequest.controls[key].errors) {
         error.push(key);
       }
     }
@@ -1275,30 +1275,42 @@ export class LoginComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (this.subscription.reset_password) {
-      this.subscription.reset_password.unsubscribe();
+    if (this.subscription.reset_password_request) {
+      this.subscription.reset_password_request.unsubscribe();
     }
 
-    this.formResetPassword.disable();
-    this.loading.reset_password = true;
+    this.formResetPasswordRequest.disable();
+    this.loading.reset_password_request = true;
 
-    this.subscription.reset_password = this.admissionService
+    this.subscription.reset_password_request = this.admissionService
       .resetPasswordRequest({
-        email: this.formResetPassword.value.email,
+        email: this.formResetPasswordRequest.value.email,
         tenant_uuid: this.hostname.tenant_uuid,
       })
       .subscribe({
         next: (res: ApiModel<any>) => {
-          this.loading.reset_password = false;
-          this.formResetPassword.enable();
-          this.formResetPassword.reset();
-          this.successResetPassword = true;
+          this.loading.reset_password_request = false;
+          this.formResetPasswordRequest.enable();
+
+          if (res.status === false && res.message === 'Too many requests are sent, please try again later!') {
+            swal.fire({
+              title: 'Too Many Requests!',
+              html: '<div>Too many requests are sent for this email, please try again later!</div>',
+              icon: 'error',
+              confirmButtonColor: '#3085d6',
+              allowOutsideClick: false,
+              allowEscapeKey: false,
+            });
+          } else {
+            this.formResetPasswordRequest.reset();
+            this.successResetPasswordRequest = true;
+          }
         },
         error: (err: any) => {
-          this.successResetPassword = false;
-          this.loading.reset_password = false;
+          this.successResetPasswordRequest = false;
+          this.loading.reset_password_request = false;
           this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.formResetPassword.enable();
+          this.formResetPasswordRequest.enable();
         },
       });
   }
