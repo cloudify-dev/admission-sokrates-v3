@@ -3,111 +3,263 @@
 </nb-alert>
 
 <nb-card>
-  <nb-card-header> Tambah Kandidat ke Pendaftaran Ulang </nb-card-header>
+  <nb-card-header> Pendaftaran Ulang Kandidat </nb-card-header>
   <nb-card-body>
-    <form (ngSubmit)="onSubmit()" #waitingListForm="ngForm">
-      <div class="form-group">
-        <label for="academicYear">Tahun Akademik</label>
-        <skr-select-academic-year (academicYearChanged)="onChangeAcademicYear($event)" [usingLocalStorage]="false">
-        </skr-select-academic-year>
+    <form (ngSubmit)="onSubmit()">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group" style="border-bottom: 1px solid #e4e9f2">
+            <h6>BATCH AWAL</h6>
+          </div>
+
+          <div class="form-group">
+            <label class="label" for="academicYear">Tahun Akademik</label>
+            <skr-select-academic-year (academicYearChanged)="onChangeAcademicYear($event)" [usingLocalStorage]="false">
+            </skr-select-academic-year>
+          </div>
+
+          <div class="form-group">
+            <label class="label" for="schoolLocation">Lokasi Sekolah</label>
+            <skr-select-school-level-and-location-filtered
+              (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+              [academicYear]="reRegisterForm.get('academic_year').value"
+              [isDisabled]="!reRegisterForm.get('academic_year').value"
+              [usingLocalStorage]="false"
+            >
+            </skr-select-school-level-and-location-filtered>
+          </div>
+
+          <div class="form-group">
+            <label class="label" for="batchName">Nama Batch</label>
+            <skr-select-batch
+              (batchChanged)="onChangeBatch($event)"
+              [academicYear]="reRegisterForm.get('academic_year').value"
+              [schoolLocationId]="reRegisterForm.get('school_location_id').value"
+              [schoolLevelId]="reRegisterForm.get('school_level_id').value"
+              [isDisabled]="!reRegisterForm.get('school_location_id').value"
+              [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
+              [isUsedForRead]="true"
+            >
+            </skr-select-batch>
+          </div>
+
+          <ng-container *ngIf="batch && batch.year_levels.length > 0">
+            <div class="form-group">
+              <label class="label" for="batchTargetName">Tingkat Sekolah</label>
+              <skr-select-year-level-filtered
+                (yearLevelChanged)="onChangeYearLevel($event)"
+                [isDisabled]="!reRegisterForm.get('batch_id').value"
+                [schoolLevelId]="reRegisterForm.get('school_level_id').value"
+                [schoolLocationId]="reRegisterForm.get('school_location_id').value"
+                [batches]="batches"
+                [batchId]="reRegisterForm.get('batch_id').value"
+                [isReadOnly]="false"
+                [bypassUserAccess]="true"
+              >
+              </skr-select-year-level-filtered>
+            </div>
+          </ng-container>
+        </div>
+
+        <div class="col-md-6">
+          <div class="form-group" style="border-bottom: 1px solid #e4e9f2">
+            <h6>BATCH TUJUAN</h6>
+          </div>
+
+          <div class="form-group">
+            <label class="label" for="academicYearTarget">Tahun Akademik</label>
+            <skr-select-academic-year
+              (academicYearChanged)="onChangeAcademicYearTarget($event)"
+              [usingLocalStorage]="false"
+            >
+            </skr-select-academic-year>
+          </div>
+
+          <div class="form-group">
+            <label class="label" for="schoolLocationTarget">Lokasi Sekolah</label>
+            <skr-select-school-level-and-location-filtered
+              (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocationTarget($event)"
+              [academicYear]="reRegisterForm.get('academic_year_target').value"
+              [isDisabled]="!reRegisterForm.get('academic_year_target').value"
+              [usingLocalStorage]="false"
+            >
+            </skr-select-school-level-and-location-filtered>
+          </div>
+
+          <div class="form-group">
+            <label class="label" for="batchTargetName">Nama Batch</label>
+            <skr-select-batch
+              (batchChanged)="onChangeBatchTarget($event)"
+              (batches)="onGetBatches($event)"
+              [academicYear]="reRegisterForm.get('academic_year_target').value"
+              [isDisabled]="!reRegisterForm.get('school_location_id_target').value"
+              [schoolLevelId]="reRegisterForm.get('school_level_id_target').value"
+              [schoolLocationId]="reRegisterForm.get('school_location_id_target').value"
+              [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
+              [isUsedForRead]="true"
+            >
+            </skr-select-batch>
+          </div>
+
+          <ng-container *ngIf="batchTarget && batchTarget.year_levels.length > 0">
+            <div class="form-group">
+              <label class="label" for="batchTargetName">Tingkat Sekolah</label>
+              <skr-select-year-level-filtered
+                (yearLevelChanged)="onChangeYearLevelTarget($event)"
+                [isDisabled]="!reRegisterForm.get('batch_id_target').value"
+                [schoolLevelId]="reRegisterForm.get('school_level_id_target').value"
+                [schoolLocationId]="reRegisterForm.get('school_location_id_target').value"
+                [batches]="batches"
+                [batchId]="reRegisterForm.get('batch_id_target').value"
+                [isReadOnly]="false"
+                [bypassUserAccess]="true"
+              >
+              </skr-select-year-level-filtered>
+            </div>
+          </ng-container>
+
+          <div class="form-group">
+            <label class="label" for="batchTargetName">Step</label>
+            <skr-select-batch-step
+              (batchStepChanged)="onChangeBatchStepTarget($event)"
+              [academicYear]="reRegisterForm.get('academic_year_target').value"
+              [schoolLocationId]="reRegisterForm.get('school_location_id_target').value"
+              [schoolLevelId]="reRegisterForm.get('school_level_id_target').value"
+              [batchId]="reRegisterForm.get('batch_id_target').value"
+              [stepName]="batchFirstStep"
+              [isDisabled]="!reRegisterForm.get('batch_id_target').value"
+              [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
+            >
+            </skr-select-batch-step>
+          </div>
+
+          <ng-container
+            *ngIf="
+              reRegisterForm.get('batch_step_target').value === 'Registration Payment' ||
+              reRegisterForm.get('batch_step_target').value === 'Final Payment'
+            "
+          >
+            <div class="form-group">
+              <label class="label">
+                <ng-container *ngIf="batch && batchTarget">
+                  <ng-container *ngIf="+batch.registration_payment_amount === +batchTarget.registration_payment_amount">
+                    {{
+                      reRegisterForm.get('batch_step_target').value === 'Registration Payment'
+                        ? 'Apakah data registration payment mau dipindahkan?'
+                        : ('Apakah data final payment mau dipindahkan?' | translate)
+                    }}
+                  </ng-container>
+
+                  <ng-container
+                    *ngIf="+batch.registration_payment_amount !== +batchTarget.registration_payment_amount"
+                    class="text-danger"
+                  >
+                    {{
+                      'Data payment tidak bisa dipindahkan karena jumlah tagihan batch awal tidak sama dengan jumlah tagihan batch tujuan.'
+                        | translate
+                    }}
+                  </ng-container>
+                </ng-container>
+
+                <ng-container *ngIf="!batch || !batchTarget">
+                  {{ 'Mohon pilih batch awal dan batch tujuan terlebih dahulu.' | translate }}
+                </ng-container>
+              </label>
+              <br />
+              <nb-toggle
+                [disabled]="
+                  !reRegisterForm.get('batch_step_target').value ||
+                  !batch ||
+                  !batchTarget ||
+                  (batch &&
+                    batchTarget &&
+                    +batch.registration_payment_amount !== +batchTarget.registration_payment_amount)
+                "
+                [formControl]="reRegisterForm.get('is_payment_data_moved')"
+              >
+                {{ reRegisterForm.get('is_payment_data_moved').value ? 'Ya' : 'Tidak' }}
+              </nb-toggle>
+            </div>
+          </ng-container>
+        </div>
       </div>
 
       <div class="form-group">
-        <label for="schoolLocation">Lokasi Sekolah</label>
-        <skr-select-school-level-and-location-filtered
-          (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
-          [academicYear]="internalForm.get('academic_year').value"
-          [isDisabled]="!internalForm.get('academic_year').value"
-          [usingLocalStorage]="false"
+        <label class="label" for="candidateTable">Nama Kandidat</label>
+        <ng-container *ngIf="!reRegisterForm.get('batch_id').value">
+          <nb-alert status="warning">Mohon pilih batch awal terlebih dahulu!</nb-alert>
+        </ng-container>
+
+        <ng-container
+          *ngIf="
+            reRegisterForm.get('batch_id').value &&
+            batch.year_levels.length > 0 &&
+            !reRegisterForm.get('year_level_id').value
+          "
         >
-        </skr-select-school-level-and-location-filtered>
-      </div>
+          <nb-alert status="warning">Mohon pilih tingkat sekolah terlebih dahulu!</nb-alert>
+        </ng-container>
 
-      <div class="form-group">
-        <label for="batchName">Nama Batch</label>
-        <skr-select-batch
-          (batchChanged)="onChangeBatch($event)"
-          [academicYear]="internalForm.get('academic_year').value"
-          [isDisabled]="!internalForm.get('academic_year').value"
-          [schoolLevelId]="internalForm.get('school_level_id').value"
-          [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
-          [isUsedForRead]="true"
-          [schoolLocationId]="internalForm.value.school_location_id"
+        <ng-container
+          *ngIf="
+            reRegisterForm.get('batch_id').value &&
+            (batch.year_levels.length === 0 ||
+              (batch.year_levels.length > 0 && reRegisterForm.get('year_level_id').value))
+          "
         >
-        </skr-select-batch>
+          <ng-container *ngIf="loading.candidates">
+            <div>
+              <skr-status-loading [show]="loading.candidates" class="mt-3"></skr-status-loading>
+            </div>
+          </ng-container>
+
+          <ng-container *ngIf="!loading.candidates && candidateList.length === 0">
+            <nb-alert status="warning">Tidak ada kandidat yang ditemukan!</nb-alert>
+          </ng-container>
+
+          <ng-container *ngIf="!loading.candidates && candidateList.length > 0">
+            <table id="candidateTable" class="table table-bordered table-striped">
+              <thead>
+                <tr>
+                  <th>Pilih</th>
+                  <th>Nama</th>
+                  <th>Nomor Form</th>
+                  <th>Status Terakhir</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let candidate of candidateList">
+                  <td>
+                    <nb-checkbox
+                      [(ngModel)]="candidate.selected"
+                      name="candidate_{{ candidate.id }}"
+                      [disabled]="submitLoading"
+                    >
+                    </nb-checkbox>
+                  </td>
+                  <td>{{ candidate.candidate_name }}</td>
+                  <td>{{ candidate.form_number }}</td>
+                  <td>{{ candidate.formatted_status }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </ng-container>
+        </ng-container>
       </div>
 
-      <div class="form-group">
-        <label for="schoolLocationTarget">Lokasi Sekolah Target</label>
-        <skr-select-school-level-and-location-filtered
-          (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocationTarget($event)"
-          [academicYear]="internalForm.get('academic_year').value"
-          [isDisabled]="!internalForm.get('academic_year').value"
-          [usingLocalStorage]="false"
+      <div class="text-right">
+        <button
+          [nbSpinner]="submitLoading"
+          nbButton
+          status="success"
+          type="button"
+          (click)="onSubmit()"
+          [disabled]="submitLoading || !isSubmitButtonEnabled"
         >
-        </skr-select-school-level-and-location-filtered>
+          <ng-icon name="heroExclamationCircle" class="mr-2"></ng-icon>
+          Submit
+        </button>
       </div>
-
-      <div class="form-group">
-        <label for="batchTargetName">Target Batch</label>
-        <skr-select-batch
-          (batchChanged)="onChangeBatchTarget($event)"
-          [academicYear]="internalForm.get('academic_year').value"
-          [isDisabled]="!internalForm.get('academic_year').value"
-          [schoolLevelId]="internalForm.get('school_level_id_target').value"
-          [schoolLocationId]="internalForm.get('school_location_id_target').value"
-          [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
-          [isUsedForRead]="true"
-          [schoolLocationId]="internalForm.value.school_location_id"
-        >
-        </skr-select-batch>
-      </div>
-
-      <div class="form-group">
-        <label for="candidateTable">Nama Kandidat</label>
-        <table id="candidateTable" class="table table-bordered table-striped">
-          <thead>
-            <tr>
-              <th>Pilih</th>
-              <th>Nama</th>
-              <th>Nomor Form</th>
-              <th>Status Terakhir</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngIf="loading">
-              <td colspan="3">
-                <skr-status-loading [show]="loading" class="mt-3"></skr-status-loading>
-              </td>
-            </tr>
-            <tr *ngFor="let candidate of candidateList">
-              <td>
-                <nb-checkbox
-                  [(ngModel)]="candidate.selected"
-                  name="candidate_{{ candidate.id }}"
-                  [disabled]="submitLoading"
-                >
-                </nb-checkbox>
-              </td>
-              <td>{{ candidate.candidate_name }}</td>
-              <td>{{ candidate.form_number }}</td>
-              <td>{{ candidate.formatted_status }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <button
-        [nbSpinner]="submitLoading"
-        nbButton
-        status="warning"
-        type="button"
-        (click)="onSubmit()"
-        [disabled]="submitLoading || !isSubmitButtonEnabled"
-      >
-        <ng-icon name="heroExclamationCircle" class="mr-2"></ng-icon>
-        Tambahkan ke Waiting List
-      </button>
     </form>
   </nb-card-body>
 </nb-card>
