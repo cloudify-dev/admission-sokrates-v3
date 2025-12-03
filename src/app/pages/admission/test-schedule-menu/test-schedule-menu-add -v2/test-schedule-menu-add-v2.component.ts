@@ -19,7 +19,7 @@ import { TenantService } from '../../../../@core/api/tenant.service';
   styleUrls: ['./test-schedule-menu-add-v2.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TestScheduleMenuAddComponentV2 implements OnInit {
+export class TestScheduleMenuAddV2Component implements OnInit {
   @ViewChild('tableCandidateList') table: any;
   @ViewChild('quizListModal', { static: true }) quizListModal: TemplateRef<any>;
 
@@ -338,15 +338,13 @@ export class TestScheduleMenuAddComponentV2 implements OnInit {
 
     this.selectedCandidates.splice(0, this.selectedCandidates.length);
     this.selectedCandidates.push(...items.selected);
-    
+
     this.selectedCandidatesReal.splice(0, this.selectedCandidatesReal.length);
     this.selectedCandidatesReal.push(...items.selected);
-    
-    console.log('allCurrentRows', allCurrentRows.length, this.selectedCandidatesReal.length);
+
     if (allCurrentRows.length < this.selectedCandidatesReal.length && items.selected.length > 0) {
       // ada row added
       const row = this.candidates.find(r => r === items.selected[items.selected.length - 1]);
-      console.log('addded row', row);
       // Add candidate form when selected
       if (row && this.getCandidateFormIndex(row.candidate_id) === -1) {
         this.onGetCandidateForms().push(this.onNewCandidateForm(row));
@@ -356,7 +354,6 @@ export class TestScheduleMenuAddComponentV2 implements OnInit {
       // ada row removed
       const removedCandidate = allCurrentRows.filter(f => !this.selectedCandidatesReal.includes(f));
       const row = this.candidates.find(r => r === removedCandidate[0]);
-      console.log('removed row', row);
       // Remove candidate form when deselected
       if (row) {
         const formIndex = this.getCandidateFormIndex(row.candidate_id);
