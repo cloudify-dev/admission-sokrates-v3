@@ -159,6 +159,7 @@
         "list": {
           "batch": "Gelombang",
           "add_data": "Tambah Data",
+          "add_data-v2": "Tambah Data V2",
           "search": "Cari",
           "school_name": "Nama Sekolah",
           "registration_batch": "Gelombang Pendaftaran",
@@ -594,6 +595,7 @@
         },
         "add": {
           "title": "Tambah Jadwal Tes",
+          "title-v2": "Tambah Jadwal Tes V2",
           "are_you_sure_to_add_this_test_schedule_and_period": "Apakah anda yakin ingin menambahkan jadwal tes?",
           "school_level": "Jenjang Pendidikan",
           "required_school_level": "Jenjang Pendidikan tidak boleh kosong",

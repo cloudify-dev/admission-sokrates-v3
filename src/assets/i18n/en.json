@@ -157,6 +157,7 @@
         "list": {
           "batch": "Batch",
           "add_data": "Add Data",
+          "add_data-v2": "Add Data V2",
           "search": "Search",
           "school_name": "School Name",
           "registration_batch": "Registration Batch",
@@ -592,6 +593,7 @@
         },
         "add": {
           "title": "Add Test Schedule",
+          "title-v2": "Add Test Schedule V2",
           "are_you_sure_to_add_this_test_schedule_and_period": "Are you sure to add this test schedule and period?",
           "school_level": "School Level",
           "required_school_level": "School Level is Required",
