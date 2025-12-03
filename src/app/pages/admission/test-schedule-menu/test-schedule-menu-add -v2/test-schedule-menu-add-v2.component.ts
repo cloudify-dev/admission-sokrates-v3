@@ -71,7 +71,7 @@ export class TestScheduleMenuAddV2Component implements OnInit {
   tenantProducts = null;
 
   datatableHide = false;
-  
+
   // Track which schedule is currently expanded for candidate selection
   activeScheduleIndex: number = -1;
 
@@ -233,7 +233,7 @@ export class TestScheduleMenuAddV2Component implements OnInit {
         }
       });
       this.selectedCandidatesPerSchedule = newSelectedCandidates;
-      
+
       if (this.activeScheduleIndex === index) {
         this.activeScheduleIndex = -1;
       } else if (this.activeScheduleIndex > index) {
@@ -269,7 +269,7 @@ export class TestScheduleMenuAddV2Component implements OnInit {
 
     const candidates = this.onGetCandidatesForSchedule(this.activeScheduleIndex);
     const existingIndex = this.selectedCandidatesPerSchedule[this.activeScheduleIndex].findIndex(
-      (c) => c.candidate_id === candidate.candidate_id
+      (c) => c.candidate_id === candidate.candidate_id,
     );
 
     if (existingIndex !== -1) {
@@ -295,7 +295,7 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     if (this.activeScheduleIndex === -1) return;
 
     const candidates = this.onGetCandidatesForSchedule(this.activeScheduleIndex);
-    
+
     // Clear existing
     while (candidates.length > 0) {
       candidates.removeAt(0);
@@ -535,7 +535,7 @@ export class TestScheduleMenuAddV2Component implements OnInit {
 
     for (let i = 0; i < scheduleForms.length; i++) {
       const schedule = scheduleForms[i];
-      
+
       // Check announcement date
       const announcementDate = new Date(schedule.announcement_datetime);
       const announcementTime = new Date(schedule.announcement_time);
@@ -588,7 +588,7 @@ export class TestScheduleMenuAddV2Component implements OnInit {
       return;
     }
 
-    console.log(this.scheduleForm.value, this.onGetScheduleForms().value);
+    // console.log(this.scheduleForm.value, this.onGetScheduleForms().value);
     return;
 
     if (!this.checkDate()) {
