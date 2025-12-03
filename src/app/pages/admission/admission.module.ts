@@ -50,6 +50,7 @@ import { TestCriteriaAddFromExistingComponent } from './test-criteria/test-crite
 import { TestScheduleMenuComponent } from './test-schedule-menu/test-schedule-menu.component';
 import { TestScheduleMenuListComponent } from './test-schedule-menu/test-schedule-menu-list/test-schedule-menu-list.component';
 import { TestScheduleMenuAddComponent } from './test-schedule-menu/test-schedule-menu-add/test-schedule-menu-add.component';
+import { TestScheduleMenuAddV2Component } from '././test-schedule-menu/test-schedule-menu-add -v2/test-schedule-menu-add-v2.component';
 import { TestScheduleMenuEditComponent } from './test-schedule-menu/test-schedule-menu-edit/test-schedule-menu-edit.component';
 import { TestAttendanceComponent } from './test-attendance/test-attendance.component';
 import { TestAttendanceListComponent } from './test-attendance/test-attendance-list/test-attendance-list.component';
@@ -235,6 +236,7 @@ LOAD_WASM().subscribe();
     TestResultV2Component,
     TestScheduleV2Component,
     TestScheduleMenuAddComponent,
+    TestScheduleMenuAddV2Component,
     TestScheduleMenuComponent,
     TestScheduleMenuEditComponent,
     TestScheduleMenuListComponent,

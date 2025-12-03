@@ -66,6 +66,7 @@ import { InformationV2RegisterPpdbProfileParentEditComponent } from './register-
 import { InformationV2RegisterPpdbProfileSiblingsEditComponent } from './register-ppdb-parent-v2/information-v2-profile/information-v2-profile-siblings/information-v2-profile-siblings-edit/information-profile-siblings-edit.component';
 import { InformationV2RegisterPpdbProfileStudentEditComponent } from './register-ppdb-parent-v2/information-v2-profile/information-v2-profile-student/information-v2-profile-student-edit/information-profile-student-edit.component';
 import { CandidateV2AddExternalRegisterPpdbComponent } from './candidate-v2/candidate-v2-add/candidate-v2-add-external-register-ppdb/candidate-v2-add-external-register-ppdb.component';
+import { TestScheduleMenuAddV2Component } from './test-schedule-menu/test-schedule-menu-add -v2/test-schedule-menu-add-v2.component';
 
 // ICON LIHAT EVA ICONS
 const routes: Routes = [
@@ -536,6 +537,16 @@ const routes: Routes = [
         data: {
           breadcrumb: {
             label: 'other.menu_admission.test_schedule.add.title',
+            info: 'plus-outline',
+          },
+        },
+      },
+      {
+        path: 'add-v2',
+        component: TestScheduleMenuAddV2Component,
+        data: {
+          breadcrumb: {
+            label: 'other.menu_admission.test_schedule.add.title-v2',
             info: 'plus-outline',
           },
         },
