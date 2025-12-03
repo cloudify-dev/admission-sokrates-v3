@@ -56,8 +56,13 @@ export class TestScheduleMenuAddV2Component implements OnInit {
 
   candidates = [];
 
+  // Track selected candidates per schedule index
+  selectedCandidatesPerSchedule: { [scheduleIndex: number]: any[] } = {};
+
   selectedCandidates = [];
   selectedCandidatesReal = [];
+
+
   scheduleForm: FormGroup;
 
   newQuizId = [];
@@ -66,6 +71,9 @@ export class TestScheduleMenuAddV2Component implements OnInit {
   tenantProducts = null;
 
   datatableHide = false;
+  
+  // Track which schedule is currently expanded for candidate selection
+  activeScheduleIndex: number = -1;
 
   constructor(
     private router: Router,
@@ -106,7 +114,8 @@ export class TestScheduleMenuAddV2Component implements OnInit {
       test_equipment: new FormControl(null),
       schedule_notes: new FormControl(null),
       has_candidate: new FormControl(false),
-      candidate_forms: new FormArray([]),
+      // New structure: schedule_forms is parent with candidates as children
+      schedule_forms: new FormArray([]),
     });
   }
 
@@ -138,8 +147,8 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     this.scheduleForm.controls['batch_id'].setValue(null);
     this.scheduleForm.controls['has_candidate'].setValue(false);
     this.candidates = [];
-    this.selectedCandidates = [];
-    this.selectedCandidatesReal = [];
+    this.selectedCandidatesPerSchedule = {};
+    this.activeScheduleIndex = -1;
   }
 
   onChangeBatch(item): void {
@@ -160,62 +169,180 @@ export class TestScheduleMenuAddV2Component implements OnInit {
         batch_end_date: null,
       });
       this.candidates = [];
-      this.selectedCandidates = [];
-      this.selectedCandidatesReal = [];
+      this.selectedCandidatesPerSchedule = {};
+      this.activeScheduleIndex = -1;
     }
 
     this.setPage(null, true);
   }
 
-  onGetCandidateForms(): FormArray {
-    return this.scheduleForm.controls['candidate_forms'] as FormArray;
+  // Get all schedule forms
+  onGetScheduleForms(): FormArray {
+    return this.scheduleForm.controls['schedule_forms'] as FormArray;
   }
 
-  onGetScheduleFormsForCandidate(candidateIndex: number): FormArray {
-    return this.onGetCandidateForms().at(candidateIndex).get('schedule_forms') as FormArray;
+  // Get candidates FormArray for a specific schedule
+  onGetCandidatesForSchedule(scheduleIndex: number): FormArray {
+    return this.onGetScheduleForms().at(scheduleIndex).get('candidates') as FormArray;
   }
 
+  // Create a new schedule form group (parent)
+  onNewScheduleForm(): FormGroup {
+    return new FormGroup({
+      criteria_id: new FormControl(null, Validators.required),
+      assessment_id: new FormControl(null, Validators.required),
+      date: new FormControl(null, Validators.required),
+      start_time: new FormControl(null, Validators.required),
+      end_time: new FormControl(null, Validators.required),
+      room_id: new FormControl(null, Validators.required),
+      announcement_datetime: new FormControl(null, Validators.required),
+      announcement_time: new FormControl(null, Validators.required),
+      candidates: new FormArray([], Validators.required),
+    });
+  }
+
+  // Create a new candidate form (child of schedule)
   onNewCandidateForm(candidate: any): FormGroup {
     return new FormGroup({
       candidate_id: new FormControl(candidate.candidate_id, Validators.required),
       candidate_name: new FormControl(candidate.candidate_name),
       form_number: new FormControl(candidate.form_number),
-      announcement_datetime: new FormControl(null, Validators.required),
-      announcement_time: new FormControl(null, Validators.required),
-      schedule_forms: new FormArray([this.onNewScheduleForm()]),
     });
   }
 
-  onNewScheduleForm(form: any = null): FormGroup {
-    return new FormGroup({
-      criteria_id: new FormControl(form ? form.criteria_id : null, Validators.required),
-      assessment_id: new FormControl(form ? form.assessment_id : null, Validators.required),
-      date: new FormControl(form ? form.date : null, Validators.required),
-      start_time: new FormControl(form ? form.start_time : null, Validators.required),
-      end_time: new FormControl(form ? form.end_time : null, Validators.required),
-      room_id: new FormControl(form ? form.room_id : null, Validators.required),
-    });
+  // Add a new schedule form
+  onAddScheduleForm(): void {
+    const scheduleForms = this.onGetScheduleForms();
+    scheduleForms.push(this.onNewScheduleForm());
+    this.selectedCandidatesPerSchedule[scheduleForms.length - 1] = [];
   }
 
-  onPopScheduleForm(candidateIndex: number): void {
-    const schedules = this.onGetScheduleFormsForCandidate(candidateIndex);
-    if (schedules.length > 1) {
-      schedules.removeAt(schedules.length - 1);
-    }
-  }
-
-  onPushScheduleForm(candidateIndex: number, form: any = null): void {
-    this.onGetScheduleFormsForCandidate(candidateIndex).push(this.onNewScheduleForm(form));
-  }
-
-  getCandidateFormIndex(candidateId: number): number {
-    const candidateForms = this.onGetCandidateForms();
-    for (let i = 0; i < candidateForms.length; i++) {
-      if (candidateForms.at(i).get('candidate_id').value === candidateId) {
-        return i;
+  // Remove a schedule form
+  onRemoveScheduleForm(index: number): void {
+    const scheduleForms = this.onGetScheduleForms();
+    if (scheduleForms.length > 0) {
+      scheduleForms.removeAt(index);
+      // Reorganize selectedCandidatesPerSchedule
+      const newSelectedCandidates: { [key: number]: any[] } = {};
+      Object.keys(this.selectedCandidatesPerSchedule).forEach((key) => {
+        const keyNum = parseInt(key, 10);
+        if (keyNum < index) {
+          newSelectedCandidates[keyNum] = this.selectedCandidatesPerSchedule[keyNum];
+        } else if (keyNum > index) {
+          newSelectedCandidates[keyNum - 1] = this.selectedCandidatesPerSchedule[keyNum];
+        }
+      });
+      this.selectedCandidatesPerSchedule = newSelectedCandidates;
+      
+      if (this.activeScheduleIndex === index) {
+        this.activeScheduleIndex = -1;
+      } else if (this.activeScheduleIndex > index) {
+        this.activeScheduleIndex--;
       }
     }
-    return -1;
+  }
+
+  // Toggle candidate selection panel for a schedule
+  toggleCandidateSelection(scheduleIndex: number): void {
+    if (this.activeScheduleIndex === scheduleIndex) {
+      this.activeScheduleIndex = -1;
+    } else {
+      this.activeScheduleIndex = scheduleIndex;
+    }
+    this.ref.detectChanges();
+  }
+
+  // Check if a candidate is selected for the active schedule
+  isCandidateSelected(candidate: any): boolean {
+    if (this.activeScheduleIndex === -1) return false;
+    const selected = this.selectedCandidatesPerSchedule[this.activeScheduleIndex] || [];
+    return selected.some((c) => c.candidate_id === candidate.candidate_id);
+  }
+
+  // Toggle candidate selection for the active schedule
+  onToggleCandidateForSchedule(candidate: any): void {
+    if (this.activeScheduleIndex === -1) return;
+
+    if (!this.selectedCandidatesPerSchedule[this.activeScheduleIndex]) {
+      this.selectedCandidatesPerSchedule[this.activeScheduleIndex] = [];
+    }
+
+    const candidates = this.onGetCandidatesForSchedule(this.activeScheduleIndex);
+    const existingIndex = this.selectedCandidatesPerSchedule[this.activeScheduleIndex].findIndex(
+      (c) => c.candidate_id === candidate.candidate_id
+    );
+
+    if (existingIndex !== -1) {
+      // Remove candidate
+      this.selectedCandidatesPerSchedule[this.activeScheduleIndex].splice(existingIndex, 1);
+      // Remove from FormArray
+      for (let i = 0; i < candidates.length; i++) {
+        if (candidates.at(i).get('candidate_id').value === candidate.candidate_id) {
+          candidates.removeAt(i);
+          break;
+        }
+      }
+    } else {
+      // Add candidate
+      this.selectedCandidatesPerSchedule[this.activeScheduleIndex].push(candidate);
+      candidates.push(this.onNewCandidateForm(candidate));
+    }
+    this.ref.detectChanges();
+  }
+
+  // Select all visible candidates for the active schedule
+  onSelectAllCandidates(): void {
+    if (this.activeScheduleIndex === -1) return;
+
+    const candidates = this.onGetCandidatesForSchedule(this.activeScheduleIndex);
+    
+    // Clear existing
+    while (candidates.length > 0) {
+      candidates.removeAt(0);
+    }
+    this.selectedCandidatesPerSchedule[this.activeScheduleIndex] = [];
+
+    // Add all
+    this.candidates.forEach((candidate) => {
+      if (candidate) {
+        this.selectedCandidatesPerSchedule[this.activeScheduleIndex].push(candidate);
+        candidates.push(this.onNewCandidateForm(candidate));
+      }
+    });
+    this.ref.detectChanges();
+  }
+
+  // Deselect all candidates for the active schedule
+  onDeselectAllCandidates(): void {
+    if (this.activeScheduleIndex === -1) return;
+
+    const candidates = this.onGetCandidatesForSchedule(this.activeScheduleIndex);
+    while (candidates.length > 0) {
+      candidates.removeAt(0);
+    }
+    this.selectedCandidatesPerSchedule[this.activeScheduleIndex] = [];
+    this.ref.detectChanges();
+  }
+
+  // Get total candidates count across all schedules
+  getTotalScheduledCandidates(): number {
+    let total = 0;
+    const scheduleForms = this.onGetScheduleForms();
+    for (let i = 0; i < scheduleForms.length; i++) {
+      total += this.onGetCandidatesForSchedule(i).length;
+    }
+    return total;
+  }
+
+  // Check if form is valid for submission
+  isFormValidForSubmit(): boolean {
+    if (this.scheduleForm.invalid) return false;
+    const scheduleForms = this.onGetScheduleForms();
+    if (scheduleForms.length === 0) return false;
+    for (let i = 0; i < scheduleForms.length; i++) {
+      if (this.onGetCandidatesForSchedule(i).length === 0) return false;
+    }
+    return true;
   }
 
   getParticipants(): Observable<PagedData<any>> {
@@ -333,98 +460,37 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     );
   }
 
-  onSelectCandidate(items: any): void {
-    const allCurrentRows = this.selectedCandidatesReal.filter(f => this.candidates.includes(f));
-
-    this.selectedCandidates.splice(0, this.selectedCandidates.length);
-    this.selectedCandidates.push(...items.selected);
-
-    this.selectedCandidatesReal.splice(0, this.selectedCandidatesReal.length);
-    this.selectedCandidatesReal.push(...items.selected);
-
-    if (allCurrentRows.length < this.selectedCandidatesReal.length && items.selected.length > 0) {
-      // ada row added
-      const row = this.candidates.find(r => r === items.selected[items.selected.length - 1]);
-      // Add candidate form when selected
-      if (row && this.getCandidateFormIndex(row.candidate_id) === -1) {
-        this.onGetCandidateForms().push(this.onNewCandidateForm(row));
-      }
-      this.table.rowDetail.toggleExpandRow(row);
-    } else if (allCurrentRows.length > this.selectedCandidatesReal.length && items.selected.length >= 0) {
-      // ada row removed
-      const removedCandidate = allCurrentRows.filter(f => !this.selectedCandidatesReal.includes(f));
-      const row = this.candidates.find(r => r === removedCandidate[0]);
-      // Remove candidate form when deselected
-      if (row) {
-        const formIndex = this.getCandidateFormIndex(row.candidate_id);
-        if (formIndex !== -1) {
-          this.onGetCandidateForms().removeAt(formIndex);
-        }
-      }
-      this.table.rowDetail.toggleExpandRow(row);
-    }
-  }
-
-  onChangeCriteria(item, candidateIndex: number, scheduleIndex: number): void {
-    this.onGetScheduleFormsForCandidate(candidateIndex)
+  onChangeCriteria(item, scheduleIndex: number): void {
+    this.onGetScheduleForms()
       .at(scheduleIndex)
       .get('criteria_id')
       .setValue(item ? +item.criteria_id : null);
 
-    this.onGetScheduleFormsForCandidate(candidateIndex).at(scheduleIndex).get('assessment_id').setValue(null);
+    this.onGetScheduleForms().at(scheduleIndex).get('assessment_id').setValue(null);
   }
 
-  onChangeDate(item, candidateIndex: number, scheduleIndex: number): void {
+  onChangeDate(item, scheduleIndex: number): void {
     const startDate = new Date(this.scheduleForm.controls['batch_start_date'].value);
     const endDate = new Date(this.scheduleForm.controls['batch_end_date'].value);
     const testDate = new Date(item);
-    const scheduleForm = this.onGetScheduleFormsForCandidate(candidateIndex).at(scheduleIndex);
+    const scheduleForm = this.onGetScheduleForms().at(scheduleIndex);
     if (scheduleForm.get('valid')) {
       scheduleForm.get('valid').setValue(testDate.getTime() <= endDate.getTime() && testDate.getTime() >= startDate.getTime());
     }
   }
 
-  onChangeAssessment(item, candidateIndex: number, scheduleIndex: number): void {
-    this.onGetScheduleFormsForCandidate(candidateIndex)
+  onChangeAssessment(item, scheduleIndex: number): void {
+    this.onGetScheduleForms()
       .at(scheduleIndex)
       .get('assessment_id')
       .setValue(item ? +item.assessment_id : null);
   }
 
-  onChangeRoom(item, candidateIndex: number, scheduleIndex: number): void {
-    this.onGetScheduleFormsForCandidate(candidateIndex)
+  onChangeRoom(item, scheduleIndex: number): void {
+    this.onGetScheduleForms()
       .at(scheduleIndex)
       .get('room_id')
       .setValue(item ? +item.room_id : null);
-
-    // COMMENT DULU YANG BERKAITAN DENGAN LMS TEACHER
-    // Mulai cek ke BE apakah quiznya sudah ada atau belum.
-
-    // this
-    //   .admissionService
-    //   .checkQuiz(index, {
-    //     ...this.scheduleForm.value,
-    //     candidates: this.selectedCandidates,
-    //   })
-    //   .subscribe(res => {
-    //     if (res.status) {
-    //       let quizId = null;
-    //       let isExist = false;
-    //       if (res.data !== 'none') {
-    //         quizId = res.data.quiz_id;
-    //         isExist = true;
-    //       }
-
-    //       this.loading.quizIds[index].isExist = isExist;
-    //       this.loading.quizIds[index].quizId = quizId;
-    //     } else {
-    //       this.toastr.danger(res.message, code.error.error);
-    //     }
-    //   }, err => {
-    //     this.toastr.danger(code.error.internal_server_error, code.error.error);
-    //     this.loading.quiz[index].save = false;
-    //     this.ref.detectChanges();
-    //   });
   }
 
   async onEditQuiz(index: number): Promise<void> {
@@ -464,20 +530,22 @@ export class TestScheduleMenuAddV2Component implements OnInit {
   }
 
   checkDate(): boolean {
-    const candidateForms = this.onGetCandidateForms().value;
+    const scheduleForms = this.onGetScheduleForms().value;
     const startDate = new Date(this.scheduleForm.controls['batch_start_date'].value);
 
-    for (let c = 0; c < candidateForms.length; c++) {
-      const candidate = candidateForms[c];
-      const announcementDate = new Date(candidate.announcement_datetime);
-      const announcementTime = new Date(candidate.announcement_time);
+    for (let i = 0; i < scheduleForms.length; i++) {
+      const schedule = scheduleForms[i];
+      
+      // Check announcement date
+      const announcementDate = new Date(schedule.announcement_datetime);
+      const announcementTime = new Date(schedule.announcement_time);
       announcementDate.setHours(announcementTime.getHours());
       announcementDate.setMinutes(announcementTime.getMinutes());
 
       if (!(announcementDate.getTime() > startDate.getTime())) {
         swal.fire({
           title: 'Warning!',
-          text: `Announcement Date for candidate "${candidate.candidate_name}" must be after the batch start date`,
+          text: `Announcement Date for schedule ${i + 1} must be after the batch start date`,
           icon: 'warning',
           confirmButtonColor: '#3085d6',
           confirmButtonText: 'OK',
@@ -485,30 +553,43 @@ export class TestScheduleMenuAddV2Component implements OnInit {
         return false;
       }
 
-      const schedules = candidate.schedule_forms;
-      for (let i = 0; i < schedules.length; i++) {
-        const testDate = new Date(schedules[i].date);
-        testDate.setHours(new Date(schedules[i].start_time).getHours());
-        testDate.setMinutes(new Date(schedules[i].end_time).getMinutes());
-        if (!(testDate.getTime() >= startDate.getTime())) {
-          swal.fire({
-            title: 'Warning!',
-            text: `Test Date at row (${i + 1}) for candidate "${candidate.candidate_name}" must be after the batch start date!`,
-            icon: 'warning',
-            confirmButtonColor: '#3085d6',
-            confirmButtonText: 'OK',
-          });
-          return false;
-        }
+      // Check test date
+      const testDate = new Date(schedule.date);
+      testDate.setHours(new Date(schedule.start_time).getHours());
+      testDate.setMinutes(new Date(schedule.end_time).getMinutes());
+      if (!(testDate.getTime() >= startDate.getTime())) {
+        swal.fire({
+          title: 'Warning!',
+          text: `Test Date for schedule ${i + 1} must be after the batch start date!`,
+          icon: 'warning',
+          confirmButtonColor: '#3085d6',
+          confirmButtonText: 'OK',
+        });
+        return false;
+      }
+
+      // Check if schedule has candidates
+      if (!schedule.candidates || schedule.candidates.length === 0) {
+        swal.fire({
+          title: 'Warning!',
+          text: `Schedule ${i + 1} must have at least one candidate!`,
+          icon: 'warning',
+          confirmButtonColor: '#3085d6',
+          confirmButtonText: 'OK',
+        });
+        return false;
       }
     }
     return true;
   }
 
   onSubmit(): void {
-    if (this.scheduleForm.invalid) {
+    if (!this.isFormValidForSubmit()) {
       return;
     }
+
+    console.log(this.scheduleForm.value, this.onGetScheduleForms().value);
+    return;
 
     if (!this.checkDate()) {
       return;
@@ -522,7 +603,7 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     this.subscriber.save = this.admissionService
       .scheduleAddV2({
         ...this.scheduleForm.value,
-        candidates: this.onGetCandidateForms().value,
+        schedules: this.onGetScheduleForms().value,
       })
       .subscribe(
         (res) => {

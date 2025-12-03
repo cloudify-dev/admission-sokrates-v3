@@ -61,7 +61,7 @@
     "select": "Pilih",
     "choose_column": "Pilih Kolom",
     "all_column": "Semua Kolom",
-    "close": "tutup",
+    "close": "Tutup",
     "view": "lihat",
     "add": "tambah",
     "add_uppercase": "Tambah",
@@ -121,7 +121,9 @@
     "installment_created": "Angsuran berhasil dibuat",
     "installment_count_cannot_exceed_10": "Jumlah Angsuran Tidak Boleh Lebih Dari 10",
     "export_pdf": "Ekspor ke PDF",
-    "warning": "Peringatan"
+    "warning": "Peringatan",
+    "select_all": "Pilih Semua",
+    "deselect_all": "Batalkan Semua Pilihan"
   },
   "other": {
     "menu_admission": {
@@ -639,7 +641,14 @@
           "edit_quiz": "Ubah Kuis",
           "create_quiz_confirmation": "Apakah Anda yakin akan membuat kuis untuk jadwal tes ini ?",
           "edit_quiz_confirmation": "Apakah Anda yakin akan mengubah kuis untuk jadwal tes ini ?",
-          "monitor_quiz": "Monitor Quiz"
+          "monitor_quiz": "Monitor Quiz",
+          "add_schedule": "Tambah Jadwal",
+          "no_schedule_added": "Belum ada jadwal ditambahkan. Klik 'Tambah Jadwal' untuk membuat jadwal tes baru.",
+          "schedule": "Jadwal",
+          "candidates_selected": "kandidat dipilih",
+          "select_candidates": "Pilih Kandidat",
+          "select_candidates_for_schedule": "Pilih Kandidat untuk Jadwal",
+          "required_candidate": "Minimal satu kandidat harus dipilih"
         },
         "detail": {
           "school_name": "Nama Sekolah",

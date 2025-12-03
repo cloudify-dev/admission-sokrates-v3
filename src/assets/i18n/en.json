@@ -62,7 +62,7 @@
     "select": "Select",
     "choose_column": "Choose Column",
     "all_column": "All Column",
-    "close": "close",
+    "close": "Close",
     "view": "view",
     "add": "add",
     "add_uppercase": "Add",
@@ -122,7 +122,9 @@
     "installment_created": "Installment created successfully",
     "installment_count_cannot_exceed_10": "Installment count cannot exceed 10",
     "export_pdf": "Export to PDF",
-    "warning": "Warning"
+    "warning": "Warning",
+    "select_all": "Select All",
+    "deselect_all": "Deselect All"
   },
   "other": {
     "menu_admission": {
@@ -637,7 +639,14 @@
           "edit_quiz": "Edit Quiz",
           "create_quiz_confirmation": "Are you sure to create a quiz for this test schedule ?",
           "edit_quiz_confirmation": "Are you sure to edit the quiz for this test schedule ?",
-          "monitor_quiz": "Monitor Quiz"
+          "monitor_quiz": "Monitor Quiz",
+          "add_schedule": "Add Schedule",
+          "no_schedule_added": "No schedule added. Click 'Add Schedule' to create a new test schedule.",
+          "schedule": "Schedule",
+          "candidates_selected": "candidates selected",
+          "select_candidates": "Select Candidates",
+          "select_candidates_for_schedule": "Select Candidates for Schedule",
+          "required_candidate": "At least one candidate is required"
         },
         "detail": {
           "school_name": "School Name",
