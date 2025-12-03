@@ -94,7 +94,6 @@
         </div>
       </div>
 
-      <!-- Schedule Forms Section -->
       <ng-container *ngIf="scheduleForm.controls['batch_id'].value">
         <div class="col-12">
           <hr />
@@ -113,7 +112,6 @@
             {{ 'other.menu_admission.test_schedule.add.no_schedule_added' | translate }}
           </div>
 
-          <!-- Schedule Cards -->
           <ng-container formArrayName="schedule_forms">
             <nb-card *ngFor="let schedule of onGetScheduleForms().controls; let scheduleIdx = index" class="mb-3">
               <nb-card-header class="d-flex justify-content-between align-items-center">
@@ -134,9 +132,7 @@
                 </button>
               </nb-card-header>
               <nb-card-body [formGroupName]="scheduleIdx">
-                <!-- Schedule Details -->
                 <div class="row">
-                  <!-- Test Criteria -->
                   <div class="col-md-6">
                     <div class="form-group">
                       <label class="label">
@@ -168,7 +164,6 @@
                     </div>
                   </div>
 
-                  <!-- Test Assessment -->
                   <div class="col-md-6">
                     <div class="form-group">
                       <label class="label">
@@ -200,7 +195,6 @@
                 </div>
 
                 <div class="row">
-                  <!-- Date -->
                   <div class="col-md-4">
                     <div class="form-group">
                       <label class="label">
@@ -236,7 +230,6 @@
                     </div>
                   </div>
 
-                  <!-- Start Time -->
                   <div class="col-md-4">
                     <div class="form-group">
                       <label class="label">
@@ -270,7 +263,6 @@
                     </div>
                   </div>
 
-                  <!-- End Time -->
                   <div class="col-md-4">
                     <div class="form-group">
                       <label class="label">
@@ -306,7 +298,6 @@
                 </div>
 
                 <div class="row">
-                  <!-- Room -->
                   <div class="col-md-4">
                     <div class="form-group">
                       <label class="label">
@@ -334,7 +325,6 @@
                     </div>
                   </div>
 
-                  <!-- Announcement Date -->
                   <div class="col-md-4">
                     <div class="form-group">
                       <label class="label">
@@ -370,7 +360,6 @@
                     </div>
                   </div>
 
-                  <!-- Announcement Time -->
                   <div class="col-md-4">
                     <div class="form-group">
                       <label class="label">
@@ -405,7 +394,6 @@
                   </div>
                 </div>
 
-                <!-- Candidate Selection Section -->
                 <div class="mt-3">
                   <div class="d-flex justify-content-between align-items-center mb-2">
                     <label class="label mb-0">
@@ -427,7 +415,6 @@
                     </button>
                   </div>
 
-                  <!-- Selected Candidates List -->
                   <div *ngIf="onGetCandidatesForSchedule(scheduleIdx).length > 0" class="mb-2">
                     <div class="d-flex flex-wrap">
                       <span
@@ -452,7 +439,6 @@
           </ng-container>
         </div>
 
-        <!-- Candidate Selection Panel -->
         <div class="col-12" *ngIf="activeScheduleIndex !== -1">
           <nb-card class="bg-light">
             <nb-card-header class="d-flex justify-content-between align-items-center">
@@ -561,7 +547,6 @@
       </ng-container>
 
       <div class="col-6 mt-4">
-        <!--        button-->
         <div class="row">
           <div class="col-12">
             <button

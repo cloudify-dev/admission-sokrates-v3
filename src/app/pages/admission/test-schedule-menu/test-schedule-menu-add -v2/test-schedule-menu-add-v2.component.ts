@@ -56,12 +56,10 @@ export class TestScheduleMenuAddV2Component implements OnInit {
 
   candidates = [];
 
-  // Track selected candidates per schedule index
   selectedCandidatesPerSchedule: { [scheduleIndex: number]: any[] } = {};
 
   selectedCandidates = [];
   selectedCandidatesReal = [];
-
 
   scheduleForm: FormGroup;
 
@@ -72,7 +70,6 @@ export class TestScheduleMenuAddV2Component implements OnInit {
 
   datatableHide = false;
 
-  // Track which schedule is currently expanded for candidate selection
   activeScheduleIndex: number = -1;
 
   constructor(
@@ -114,7 +111,6 @@ export class TestScheduleMenuAddV2Component implements OnInit {
       test_equipment: new FormControl(null),
       schedule_notes: new FormControl(null),
       has_candidate: new FormControl(false),
-      // New structure: schedule_forms is parent with candidates as children
       schedule_forms: new FormArray([]),
     });
   }
@@ -124,11 +120,9 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     this.scheduleForm.controls['academic_year'].setValue(item ? item.academic_year_val : null);
 
     this.scheduleForm.controls['period_id'].markAsTouched();
-    // this.scheduleForm.controls['period_id'].setValue(item ? item.period_id : null);
     this.scheduleForm.controls['period_id'].setValue(item ? item.academic_year_id : null);
 
     this.scheduleForm.controls['angkatan'].markAsTouched();
-    // this.scheduleForm.controls['angkatan'].setValue(item ? item.angkatan : null);
     this.scheduleForm.controls['angkatan'].setValue(item ? item.academic_year_val : null);
 
     this.scheduleForm.controls['school_level_id'].setValue(null);
@@ -176,17 +170,14 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     this.setPage(null, true);
   }
 
-  // Get all schedule forms
   onGetScheduleForms(): FormArray {
     return this.scheduleForm.controls['schedule_forms'] as FormArray;
   }
 
-  // Get candidates FormArray for a specific schedule
   onGetCandidatesForSchedule(scheduleIndex: number): FormArray {
     return this.onGetScheduleForms().at(scheduleIndex).get('candidates') as FormArray;
   }
 
-  // Create a new schedule form group (parent)
   onNewScheduleForm(): FormGroup {
     return new FormGroup({
       criteria_id: new FormControl(null, Validators.required),
@@ -201,7 +192,6 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     });
   }
 
-  // Create a new candidate form (child of schedule)
   onNewCandidateForm(candidate: any): FormGroup {
     return new FormGroup({
       candidate_id: new FormControl(candidate.candidate_id, Validators.required),
@@ -210,19 +200,16 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     });
   }
 
-  // Add a new schedule form
   onAddScheduleForm(): void {
     const scheduleForms = this.onGetScheduleForms();
     scheduleForms.push(this.onNewScheduleForm());
     this.selectedCandidatesPerSchedule[scheduleForms.length - 1] = [];
   }
 
-  // Remove a schedule form
   onRemoveScheduleForm(index: number): void {
     const scheduleForms = this.onGetScheduleForms();
     if (scheduleForms.length > 0) {
       scheduleForms.removeAt(index);
-      // Reorganize selectedCandidatesPerSchedule
       const newSelectedCandidates: { [key: number]: any[] } = {};
       Object.keys(this.selectedCandidatesPerSchedule).forEach((key) => {
         const keyNum = parseInt(key, 10);
@@ -242,7 +229,6 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     }
   }
 
-  // Toggle candidate selection panel for a schedule
   toggleCandidateSelection(scheduleIndex: number): void {
     if (this.activeScheduleIndex === scheduleIndex) {
       this.activeScheduleIndex = -1;
@@ -252,14 +238,12 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     this.ref.detectChanges();
   }
 
-  // Check if a candidate is selected for the active schedule
   isCandidateSelected(candidate: any): boolean {
     if (this.activeScheduleIndex === -1) return false;
     const selected = this.selectedCandidatesPerSchedule[this.activeScheduleIndex] || [];
     return selected.some((c) => c.candidate_id === candidate.candidate_id);
   }
 
-  // Toggle candidate selection for the active schedule
   onToggleCandidateForSchedule(candidate: any): void {
     if (this.activeScheduleIndex === -1) return;
 
@@ -273,9 +257,7 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     );
 
     if (existingIndex !== -1) {
-      // Remove candidate
       this.selectedCandidatesPerSchedule[this.activeScheduleIndex].splice(existingIndex, 1);
-      // Remove from FormArray
       for (let i = 0; i < candidates.length; i++) {
         if (candidates.at(i).get('candidate_id').value === candidate.candidate_id) {
           candidates.removeAt(i);
@@ -283,26 +265,22 @@ export class TestScheduleMenuAddV2Component implements OnInit {
         }
       }
     } else {
-      // Add candidate
       this.selectedCandidatesPerSchedule[this.activeScheduleIndex].push(candidate);
       candidates.push(this.onNewCandidateForm(candidate));
     }
     this.ref.detectChanges();
   }
 
-  // Select all visible candidates for the active schedule
   onSelectAllCandidates(): void {
     if (this.activeScheduleIndex === -1) return;
 
     const candidates = this.onGetCandidatesForSchedule(this.activeScheduleIndex);
 
-    // Clear existing
     while (candidates.length > 0) {
       candidates.removeAt(0);
     }
     this.selectedCandidatesPerSchedule[this.activeScheduleIndex] = [];
 
-    // Add all
     this.candidates.forEach((candidate) => {
       if (candidate) {
         this.selectedCandidatesPerSchedule[this.activeScheduleIndex].push(candidate);
@@ -312,7 +290,6 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     this.ref.detectChanges();
   }
 
-  // Deselect all candidates for the active schedule
   onDeselectAllCandidates(): void {
     if (this.activeScheduleIndex === -1) return;
 
@@ -324,7 +301,6 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     this.ref.detectChanges();
   }
 
-  // Get total candidates count across all schedules
   getTotalScheduledCandidates(): number {
     let total = 0;
     const scheduleForms = this.onGetScheduleForms();
@@ -334,7 +310,6 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     return total;
   }
 
-  // Check if form is valid for submission
   isFormValidForSubmit(): boolean {
     if (this.scheduleForm.invalid) return false;
     const scheduleForms = this.onGetScheduleForms();
@@ -377,9 +352,7 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     if (!$event) {
       return;
     }
-    // set sorting
     this.pageParam.sorts = $event.sorts;
-    // get data & reset page
     this.setPage(null, true);
   }
 
@@ -389,7 +362,6 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     }
 
     if (reset) {
-      // reset Page
       this.datatableHide = true;
       this.loading.candidate = 0;
       pageInfo = this.pageParam.resetPage(this.table?.pageSize);
@@ -397,7 +369,6 @@ export class TestScheduleMenuAddV2Component implements OnInit {
       this.cache = [];
     }
 
-    // current page number is determined by last call to setPage
     this.pageParam.fromPageInfo(pageInfo);
 
     const tempRows = this.candidates.slice(
@@ -408,13 +379,11 @@ export class TestScheduleMenuAddV2Component implements OnInit {
       this.cache[this.pageParam.page_number] = false;
     }
 
-    // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
       return;
     }
     this.cache[this.pageParam.page_number] = true;
 
-    // counter of pages loading
     this.loading.candidate++;
     this.ref.detectChanges();
 
@@ -426,35 +395,26 @@ export class TestScheduleMenuAddV2Component implements OnInit {
           return;
         }
 
-        // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
 
-        // create array to store data if missing
         if (!this.candidates || this.candidates.length === 0) {
-          // length should be total count
           this.candidates = new Array<any>(pagedData.page.total_elements || 0);
         }
 
-        // calc starting index
         const start = pagedData.page.offset - pagedData.page.size;
-        // add new items in correct position
         const rows = [...this.candidates];
-        // Insert new rows into correct position
         rows.splice(start, pagedData.page.size, ...pagedData.data);
-        // Set rows to our new rows for display
         this.candidates = rows;
 
         this.loading.candidate--;
         this.datatableHide = false;
 
-        // detect changes
         this.ref.detectChanges();
       },
       (error) => {
         this.loading.candidate--;
         this.datatableHide = false;
         this.cache[this.pageParam.page_number] = false;
-        // detect changes
         this.ref.detectChanges();
       },
     );
@@ -494,23 +454,7 @@ export class TestScheduleMenuAddV2Component implements OnInit {
   }
 
   async onEditQuiz(index: number): Promise<void> {
-    // Mulai check di backend untuk dapatkan URL edit quiz
     await this.redirectToLMSTeacher(this.loading.quizIds[index].quizId);
-    //
-    // this
-    //   .admissionService.editQuiz(index, {
-    //   quiz_id: this.loading.quizIds[index].quizId,
-    // }).subscribe(res => {
-    //   if (res.status) {
-    //     const data = res.data;
-    //     window.open(`${data.quiz_url}`, '_blank');
-    //   } else {
-    //     this.toastr.danger(res.message, code.error.error);
-    //   }
-    // }, err => {
-    //   this.toastr.danger(code.error.internal_server_error, code.error.error);
-    //   this.ref.detectChanges();
-    // });
   }
 
   onCancel(): void {
@@ -536,7 +480,6 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     for (let i = 0; i < scheduleForms.length; i++) {
       const schedule = scheduleForms[i];
 
-      // Check announcement date
       const announcementDate = new Date(schedule.announcement_datetime);
       const announcementTime = new Date(schedule.announcement_time);
       announcementDate.setHours(announcementTime.getHours());
@@ -553,7 +496,6 @@ export class TestScheduleMenuAddV2Component implements OnInit {
         return false;
       }
 
-      // Check test date
       const testDate = new Date(schedule.date);
       testDate.setHours(new Date(schedule.start_time).getHours());
       testDate.setMinutes(new Date(schedule.end_time).getMinutes());
@@ -568,7 +510,6 @@ export class TestScheduleMenuAddV2Component implements OnInit {
         return false;
       }
 
-      // Check if schedule has candidates
       if (!schedule.candidates || schedule.candidates.length === 0) {
         swal.fire({
           title: 'Warning!',
@@ -588,7 +529,7 @@ export class TestScheduleMenuAddV2Component implements OnInit {
       return;
     }
 
-    // console.log(this.scheduleForm.value, this.onGetScheduleForms().value);
+    console.log(this.scheduleForm.value);
     return;
 
     if (!this.checkDate()) {
@@ -702,11 +643,6 @@ export class TestScheduleMenuAddV2Component implements OnInit {
 
             await this.redirectToLMSTeacher(data.quiz_id);
 
-            // window.open(`https://lms-teacher.sokrates.xyz/pages/quiz/${data.quiz_id}/edit`, '_blank');
-            // window.open(`${data.quiz_url}`, '_blank');
-            // pada bagian ini  akan mendapatkan quiz_id dari quiz yang sudah dibuat.
-            // Kemudian trigger pop up ke LMS Teacher untuk edit quiznya tadi karena belum ada question dan participantnya
-            // this.onCancel();
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
@@ -725,11 +661,7 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     const lmsTeacherProduct = this.tenantProducts.find((product: any) => product.code === 'lms_admission');
     const token = await this.authService.getToken().toPromise();
 
-    // console.log('lmsTeacherProduct', lmsTeacherProduct);;
-    // console.log('token', token);
-
     const url = `${lmsTeacherProduct.url}/auth/login?token=${token}&source=auth&redirect_to=pages/quiz/${quizId}/edit`;
-    // const url = `http://localhost:4201/auth/login?token=${token}&source=auth&redirect_to=pages/quiz/${quizId}/edit`;;
     window.open(url, '_blank');
   }
 
