@@ -529,9 +529,6 @@ export class TestScheduleMenuAddV2Component implements OnInit {
       return;
     }
 
-    // console.log(this.scheduleForm.value);
-    return;
-
     if (!this.checkDate()) {
       return;
     }
