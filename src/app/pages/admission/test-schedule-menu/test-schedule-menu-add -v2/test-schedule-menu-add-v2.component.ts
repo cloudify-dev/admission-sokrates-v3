@@ -550,9 +550,12 @@ export class TestScheduleMenuAddV2Component implements OnInit {
       };
     });
 
+    // filter no candidate groups
+    const filteredScheduleGroups = formattedScheduleGroups.filter(group => group.candidates && group.candidates.length > 0);
+
     return {
       ...this.scheduleForm.value,
-      schedule_groups: formattedScheduleGroups,
+      schedule_groups: filteredScheduleGroups,
     };
   }
 
@@ -571,9 +574,6 @@ export class TestScheduleMenuAddV2Component implements OnInit {
 
     this.loading.save = true;
     const submitData = this.prepareSubmitData();
-
-    console.log(submitData);
-    return;
     
     this.subscriber.save = this.admissionService
       .scheduleAddV2(submitData)
