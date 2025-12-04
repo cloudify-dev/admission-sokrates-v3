@@ -66,8 +66,6 @@
         </div>
       </div>
 
-
-
       <div class="col-6">
         <div class="form-group">
           <label class="label">
@@ -94,400 +92,462 @@
           >
           </ckeditor>
         </div>
-
       </div>
 
-      <ng-container>
-        <div class="col-md-6">
-          <div class="form-group">
-            <label class="label" for="input-announcement-time">
-              {{ 'other.menu_admission.test_schedule.add.candidate' | translate }} <span class="text-danger">*</span>
-            </label>
-            <p>
-              {{ 'other.menu_admission.test_schedule.add.selected' | translate }}: {{ onGetCandidateForms().length }} data
-            </p>
+      <ng-container *ngIf="scheduleForm.controls['batch_id'].value">
+        <div class="col-12">
+          <hr />
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0">
+              {{ 'other.menu_admission.test_schedule.add.test_criteria' | translate }}
+              <span class="text-danger">*</span>
+            </h5>
+            <button nbButton size="small" type="button" status="success" (click)="onAddScheduleForm()">
+              <nb-icon icon="plus-outline"></nb-icon>
+              {{ 'other.menu_admission.test_schedule.add.add_schedule' | translate }}
+            </button>
           </div>
-        </div>
 
-        <div class="mt-3">
-          <skr-status-loading [show]="datatableHide && loading.candidate > 0" class=""></skr-status-loading>
-        </div>
+          <div *ngIf="onGetScheduleForms().length === 0" class="alert alert-info">
+            {{ 'other.menu_admission.test_schedule.add.no_schedule_added' | translate }}
+          </div>
 
-        <div class="col-md-12" *ngIf="!datatableHide">
-          <ngx-datatable
-            #tableCandidateList
-            class="material expandable"
-            (page)="setPage($event)"
-            (sort)="setPageSort($event)"
-            [count]="pageParam.total_elements"
-            [displayCheck]="null"
-            columnMode="force"
-            [scrollbarH]="true"
-            [loadingIndicator]="loading.candidate > 0"
-            [headerHeight]="40"
-            [scrollbarV]="false"
-            [selected]="selectedCandidates"
-            [footerHeight]="40"
-            [rowHeight]="'auto'"
-            [rows]="candidates"
-            [externalPaging]="true"
-            [externalSorting]="true"
-            [sortType]="sortType.single"
-            [selectionType]="'checkbox'"
-            [sorts]="pageParam.sorts"
-            [selectAllRowsOnPage]="false"
-            (select)="onSelectCandidate($event)"
-          >
-            <ngx-datatable-column
-              name=""
-              prop="candidate_id"
-              [flexGrow]="0.5"
-              [canAutoResize]="false"
-              [sortable]="false"
-              [headerCheckboxable]="true"
-              [checkboxable]="true"
-              class="align-middle"
-            >
-              <ng-template let-value="value" ngx-datatable-cell-template> </ng-template>
-            </ngx-datatable-column>
-
-            <ngx-datatable-column
-              name="{{ 'other.menu_admission.test_schedule.add.form_number' | translate }}"
-              prop="form_number"
-              [flexGrow]="1"
-              [sortable]="false"
-              [canAutoResize]="true"
-            >
-              <ng-template let-value="value" ngx-datatable-cell-template>
-                {{ value }}
-              </ng-template>
-            </ngx-datatable-column>
-            <ngx-datatable-column
-              name="{{ 'other.menu_admission.test_schedule.add.student_name' | translate }}"
-              prop="candidate_name"
-              [flexGrow]="1"
-              [sortable]="false"
-              [canAutoResize]="true"
-            >
-              <ng-template let-value="value" ngx-datatable-cell-template>
-                {{ value }}
-              </ng-template>
-            </ngx-datatable-column>
-            <ngx-datatable-column
-              name="{{ 'other.menu_admission.test_schedule.add.gender' | translate }}"
-              prop="gender"
-              [flexGrow]="1"
-              [sortable]="true"
-              [canAutoResize]="true"
-            >
-              <ng-template let-value="value" ngx-datatable-cell-template>
-                {{ value }}
-              </ng-template>
-            </ngx-datatable-column>
-            <ngx-datatable-column
-              name="{{ 'other.menu_admission.test_schedule.add.date_of_birth' | translate }}"
-              prop="date_of_birth"
-              [flexGrow]="1"
-              [sortable]="true"
-              [canAutoResize]="true"
-            >
-              <ng-template let-value="value" ngx-datatable-cell-template>
-                {{ value | date : 'dd LLLL YYYY' }}
-              </ng-template>
-            </ngx-datatable-column>
-
-            <ngx-datatable-row-detail rowHeight="auto" #rowDetail>
-              <ng-template ngx-datatable-row-detail-template let-row="row" let-expanded="expanded">
-                <ng-container *ngIf="getCandidateFormIndex(row.candidate_id) !== -1">
-                  <div class="p-3 bg-light border" id="table-test-schedule" [formGroup]="onGetCandidateForms().at(getCandidateFormIndex(row.candidate_id))">
-                    <h6 class="mb-3">{{ 'other.menu_admission.test_schedule.add.test_criteria' | translate }} - {{ row.candidate_name }}</h6>
-                    
-                    <div class="row mb-3">
-                      <div class="col-md-6">
-                        <div class="form-group">
-                          <label [for]="'input-announcement-date-' + row.candidate_id" class="label">
-                            {{ 'other.menu_admission.test_schedule.add.announcement_date' | translate }}
-                            <span class="text-danger">*</span>
-                          </label>
-                          <input
-                            nbInput
-                            fullWidth
-                            [id]="'input-announcement-date-' + row.candidate_id"
-                            size="small"
-                            type="text"
-                            placeholder="{{ 'other.menu_admission.test_schedule.add.choose_announcement_date' | translate }}"
-                            (keydown)="(false)"
-                            autocomplete="off"
-                            formControlName="announcement_datetime"
-                            [nbDatepicker]="datepickerAnnouncementCandidate"
-                          />
-                          <nb-datepicker #datepickerAnnouncementCandidate format="MMM, dd yyyy"></nb-datepicker>
-                          <ng-container
-                            *ngIf="
-                              onGetCandidateForms().at(getCandidateFormIndex(row.candidate_id)).get('announcement_datetime').touched &&
-                              onGetCandidateForms().at(getCandidateFormIndex(row.candidate_id)).get('announcement_datetime').invalid
-                            "
-                          >
-                            <small
-                              class="form-text text-danger"
-                              *ngIf="onGetCandidateForms().at(getCandidateFormIndex(row.candidate_id)).get('announcement_datetime').errors['required']"
-                            >
-                              {{ 'other.menu_admission.test_schedule.add.required_announcement_date' | translate }}
-                            </small>
-                          </ng-container>
-                        </div>
-                      </div>
-                      <div class="col-md-6">
-                        <div class="form-group">
-                          <label [for]="'input-announcement-time-' + row.candidate_id" class="label">
-                            {{ 'other.menu_admission.test_schedule.add.announcement_time' | translate }}
-                            <span class="text-danger">*</span>
-                          </label>
-                          <input
-                            nbInput
-                            fullWidth
-                            [id]="'input-announcement-time-' + row.candidate_id"
-                            type="text"
-                            (keydown)="(false)"
-                            autocomplete="off"
-                            [nbTimepicker]="announcementTimepickerCandidate"
-                            formControlName="announcement_time"
-                          />
-                          <nb-timepicker #announcementTimepickerCandidate></nb-timepicker>
-                          <ng-container
-                            *ngIf="
-                              onGetCandidateForms().at(getCandidateFormIndex(row.candidate_id)).get('announcement_time').touched &&
-                              onGetCandidateForms().at(getCandidateFormIndex(row.candidate_id)).get('announcement_time').invalid
-                            "
-                          >
-                            <small class="form-text text-danger" *ngIf="onGetCandidateForms().at(getCandidateFormIndex(row.candidate_id)).get('announcement_time').errors['required']">
-                              {{ 'other.menu_admission.test_schedule.add.required_announcement_time' | translate }}
-                            </small>
-                          </ng-container>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="table-responsive">
-                      <table class="table table-bordered table-sm">
-                        <thead class="text-center thead-dark text-nowrap">
-                          <tr>
-                            <th scope="col">
-                              {{ 'other.menu_admission.test_schedule.add.test_criteria' | translate }}
-                              <span class="text-danger">*</span>
-                            </th>
-                            <th scope="col">
-                              {{ 'other.menu_admission.test_schedule.add.test_assessment' | translate }}
-                              <span class="text-danger">*</span>
-                            </th>
-                            <th>
-                              {{ 'other.menu_admission.test_schedule.add.date' | translate }} <span class="text-danger">*</span>
-                            </th>
-                            <th>
-                              {{ 'other.menu_admission.test_schedule.add.start_time' | translate }}
-                              <span class="text-danger">*</span>
-                            </th>
-                            <th>
-                              {{ 'other.menu_admission.test_schedule.add.end_time' | translate }} <span class="text-danger">*</span>
-                            </th>
-                            <th>
-                              {{ 'other.menu_admission.test_schedule.add.room' | translate }} <span class="text-danger">*</span>
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <ng-container formArrayName="schedule_forms">
-                            <ng-container *ngFor="let step of onGetScheduleFormsForCandidate(getCandidateFormIndex(row.candidate_id)).controls; let formIdx = index">
-                              <ng-container [formGroupName]="formIdx">
-                                <tr>
-                                  <td class="text-center">
-                                    <skr-select-criteria
-                                      (criteriaChanged)="onChangeCriteria($event, getCandidateFormIndex(row.candidate_id), formIdx)"
-                                      [academicYear]="scheduleForm.get('academic_year').value"
-                                      [isDisabled]="!scheduleForm.controls['batch_id'].value"
-                                      [placeholder]="'other.menu_admission.test_schedule.add.select_test_criteria' | translate"
-                                      [schoolLevelId]="scheduleForm.get('school_level_id').value"
-                                      [schoolLocationId]="scheduleForm.get('school_location_id').value"
-                                    >
-                                    </skr-select-criteria>
-
-                                    <ng-container
-                                      *ngIf="
-                                        onGetScheduleFormsForCandidate(getCandidateFormIndex(row.candidate_id)).at(formIdx).get('criteria_id').touched &&
-                                        onGetScheduleFormsForCandidate(getCandidateFormIndex(row.candidate_id)).at(formIdx).get('criteria_id').invalid
-                                      "
-                                    >
-                                      <small
-                                        class="form-text text-danger"
-                                        *ngIf="onGetScheduleFormsForCandidate(getCandidateFormIndex(row.candidate_id)).at(formIdx).get('criteria_id').errors['required']"
-                                      >
-                                        {{ 'other.menu_admission.test_schedule.add.required_test_criteria' | translate }}
-                                      </small>
-                                    </ng-container>
-                                  </td>
-
-                                  <td class="text-center">
-                                    <skr-select-assessment
-                                      (assessmentChanged)="onChangeAssessment($event, getCandidateFormIndex(row.candidate_id), formIdx)"
-                                      [criteriaId]="onGetScheduleFormsForCandidate(getCandidateFormIndex(row.candidate_id)).at(formIdx).get('criteria_id').value"
-                                      [isDisabled]="!onGetScheduleFormsForCandidate(getCandidateFormIndex(row.candidate_id)).at(formIdx).get('criteria_id').value"
-                                      [placeholder]="'other.menu_admission.test_schedule.add.select_assessment' | translate"
-                                    >
-                                    </skr-select-assessment>
-
-                                    <ng-container
-                                      *ngIf="
-                                        onGetScheduleFormsForCandidate(getCandidateFormIndex(row.candidate_id)).at(formIdx).get('assessment_id').touched &&
-                                        onGetScheduleFormsForCandidate(getCandidateFormIndex(row.candidate_id)).at(formIdx).get('assessment_id').invalid
-                                      "
-                                    >
-                                      <small
-                                        class="form-text text-danger"
-                                        *ngIf="onGetScheduleFormsForCandidate(getCandidateFormIndex(row.candidate_id)).at(formIdx).get('assessment_id').errors['required']"
-                                      >
-                                        {{ 'other.menu_admission.test_schedule.add.required_test_assessment' | translate }}
-                                      </small>
-                                    </ng-container>
-                                  </td>
-
-                                  <td>
-                                    <input
-                                      nbInput
-                                      fullWidth
-                                      [id]="'input-date-' + row.candidate_id + '-' + formIdx"
-                                      (keydown)="(false)"
-                                      autocomplete="off"
-                                      size="small"
-                                      type="text"
-                                      placeholder="{{ 'other.menu_admission.test_schedule.add.input_date' | translate }}"
-                                      formControlName="date"
-                                      [nbDatepicker]="datepickerDetail"
-                                    />
-                                    <nb-datepicker #datepickerDetail format="MMM, dd yyyy"></nb-datepicker>
-                                    <ng-container
-                                      *ngIf="
-                                        onGetScheduleFormsForCandidate(getCandidateFormIndex(row.candidate_id)).at(formIdx).get('date').touched &&
-                                        onGetScheduleFormsForCandidate(getCandidateFormIndex(row.candidate_id)).at(formIdx).get('date').invalid
-                                      "
-                                    >
-                                      <small
-                                        class="form-text text-danger"
-                                        *ngIf="onGetScheduleFormsForCandidate(getCandidateFormIndex(row.candidate_id)).at(formIdx).get('date').errors['required']"
-                                      >
-                                        {{ 'other.menu_admission.test_schedule.add.required_date' | translate }}
-                                      </small>
-                                    </ng-container>
-                                  </td>
-
-                                  <td>
-                                    <input
-                                      nbInput
-                                      fullWidth
-                                      [id]="'input-start-time-' + row.candidate_id + '-' + formIdx"
-                                      type="text"
-                                      (keydown)="(false)"
-                                      autocomplete="off"
-                                      [nbTimepicker]="startTimepickerDetail"
-                                      formControlName="start_time"
-                                    />
-                                    <nb-timepicker #startTimepickerDetail></nb-timepicker>
-
-                                    <ng-container
-                                      *ngIf="
-                                        onGetScheduleFormsForCandidate(getCandidateFormIndex(row.candidate_id)).at(formIdx).get('start_time').touched &&
-                                        onGetScheduleFormsForCandidate(getCandidateFormIndex(row.candidate_id)).at(formIdx).get('start_time').invalid
-                                      "
-                                    >
-                                      <small
-                                        class="form-text text-danger"
-                                        *ngIf="onGetScheduleFormsForCandidate(getCandidateFormIndex(row.candidate_id)).at(formIdx).get('start_time').errors['required']"
-                                      >
-                                        {{ 'other.menu_admission.test_schedule.add.required_start_time' | translate }}
-                                      </small>
-                                    </ng-container>
-                                  </td>
-
-                                  <td>
-                                    <input
-                                      nbInput
-                                      fullWidth
-                                      [id]="'input-end-time-' + row.candidate_id + '-' + formIdx"
-                                      type="text"
-                                      (keydown)="(false)"
-                                      autocomplete="off"
-                                      [nbTimepicker]="endTimepickerDetail"
-                                      formControlName="end_time"
-                                    />
-                                    <nb-timepicker #endTimepickerDetail></nb-timepicker>
-
-                                    <ng-container
-                                      *ngIf="
-                                        onGetScheduleFormsForCandidate(getCandidateFormIndex(row.candidate_id)).at(formIdx).get('end_time').touched &&
-                                        onGetScheduleFormsForCandidate(getCandidateFormIndex(row.candidate_id)).at(formIdx).get('end_time').invalid
-                                      "
-                                    >
-                                      <small
-                                        class="form-text text-danger"
-                                        *ngIf="onGetScheduleFormsForCandidate(getCandidateFormIndex(row.candidate_id)).at(formIdx).get('end_time').errors['required']"
-                                      >
-                                        {{ 'other.menu_admission.test_schedule.add.required_end_time' | translate }}
-                                      </small>
-                                    </ng-container>
-                                  </td>
-
-                                  <td class="text-center">
-                                    <skr-select-room
-                                      (roomChanged)="onChangeRoom($event, getCandidateFormIndex(row.candidate_id), formIdx)"
-                                      [placeholder]="'other.menu_admission.test_schedule.add.select_room' | translate"
-                                      [schoolLevelId]="scheduleForm.controls['school_level_id'].value"
-                                    ></skr-select-room>
-
-                                    <ng-container
-                                      *ngIf="
-                                        onGetScheduleFormsForCandidate(getCandidateFormIndex(row.candidate_id)).at(formIdx).get('room_id').touched &&
-                                        onGetScheduleFormsForCandidate(getCandidateFormIndex(row.candidate_id)).at(formIdx).get('room_id').invalid
-                                      "
-                                    >
-                                      <small
-                                        class="form-text text-danger"
-                                        *ngIf="onGetScheduleFormsForCandidate(getCandidateFormIndex(row.candidate_id)).at(formIdx).get('room_id').errors['required']"
-                                      >
-                                        {{ 'other.menu_admission.test_schedule.add.required_room' | translate }}
-                                      </small>
-                                    </ng-container>
-                                  </td>
-                                </tr>
-                              </ng-container>
-                            </ng-container>
-                          </ng-container>
-                        </tbody>
-                      </table>
-
-                      <div class="text-right">
-                        <button
-                          (click)="onPopScheduleForm(getCandidateFormIndex(row.candidate_id))"
-                          *ngIf="onGetScheduleFormsForCandidate(getCandidateFormIndex(row.candidate_id)).length > 1"
-                          class="mr-3"
-                          nbButton
-                          size="small"
-                          status="danger"
-                          type="button"
+          <ng-container formArrayName="schedule_forms">
+            <nb-card *ngFor="let schedule of onGetScheduleForms().controls; let scheduleIdx = index" class="mb-3">
+              <nb-card-header class="d-flex justify-content-between align-items-center">
+                <span>
+                  {{ 'other.menu_admission.test_schedule.add.schedule' | translate }} #{{ scheduleIdx + 1 }}
+                  <span class="badge badge-primary ml-2">
+                    {{ onGetCandidatesForSchedule(scheduleIdx).length }} {{ 'other.menu_admission.test_schedule.add.candidates_selected' | translate }}
+                  </span>
+                </span>
+                <button
+                  nbButton
+                  size="small"
+                  status="danger"
+                  type="button"
+                  (click)="onRemoveScheduleForm(scheduleIdx)"
+                >
+                  <nb-icon icon="trash-2-outline"></nb-icon>
+                </button>
+              </nb-card-header>
+              <nb-card-body [formGroupName]="scheduleIdx">
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label class="label">
+                        {{ 'other.menu_admission.test_schedule.add.test_criteria' | translate }}
+                        <span class="text-danger">*</span>
+                      </label>
+                      <skr-select-criteria
+                        (criteriaChanged)="onChangeCriteria($event, scheduleIdx)"
+                        [academicYear]="scheduleForm.get('academic_year').value"
+                        [isDisabled]="!scheduleForm.controls['batch_id'].value"
+                        [placeholder]="'other.menu_admission.test_schedule.add.select_test_criteria' | translate"
+                        [schoolLevelId]="scheduleForm.get('school_level_id').value"
+                        [schoolLocationId]="scheduleForm.get('school_location_id').value"
+                      >
+                      </skr-select-criteria>
+                      <ng-container
+                        *ngIf="
+                          onGetScheduleForms().at(scheduleIdx).get('criteria_id').touched &&
+                          onGetScheduleForms().at(scheduleIdx).get('criteria_id').invalid
+                        "
+                      >
+                        <small
+                          class="form-text text-danger"
+                          *ngIf="onGetScheduleForms().at(scheduleIdx).get('criteria_id').errors['required']"
                         >
-                          -
-                        </button>
-                        <button nbButton size="small" type="button" status="success" (click)="onPushScheduleForm(getCandidateFormIndex(row.candidate_id))">+</button>
-                      </div>
+                          {{ 'other.menu_admission.test_schedule.add.required_test_criteria' | translate }}
+                        </small>
+                      </ng-container>
                     </div>
                   </div>
-                </ng-container>
-              </ng-template>
-            </ngx-datatable-row-detail>
-          </ngx-datatable>
+
+                  <div class="col-md-6">
+                    <div class="form-group">
+                      <label class="label">
+                        {{ 'other.menu_admission.test_schedule.add.test_assessment' | translate }}
+                        <span class="text-danger">*</span>
+                      </label>
+                      <skr-select-assessment
+                        (assessmentChanged)="onChangeAssessment($event, scheduleIdx)"
+                        [criteriaId]="onGetScheduleForms().at(scheduleIdx).get('criteria_id').value"
+                        [isDisabled]="!onGetScheduleForms().at(scheduleIdx).get('criteria_id').value"
+                        [placeholder]="'other.menu_admission.test_schedule.add.select_assessment' | translate"
+                      >
+                      </skr-select-assessment>
+                      <ng-container
+                        *ngIf="
+                          onGetScheduleForms().at(scheduleIdx).get('assessment_id').touched &&
+                          onGetScheduleForms().at(scheduleIdx).get('assessment_id').invalid
+                        "
+                      >
+                        <small
+                          class="form-text text-danger"
+                          *ngIf="onGetScheduleForms().at(scheduleIdx).get('assessment_id').errors['required']"
+                        >
+                          {{ 'other.menu_admission.test_schedule.add.required_test_assessment' | translate }}
+                        </small>
+                      </ng-container>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-md-4">
+                    <div class="form-group">
+                      <label class="label">
+                        {{ 'other.menu_admission.test_schedule.add.date' | translate }}
+                        <span class="text-danger">*</span>
+                      </label>
+                      <input
+                        nbInput
+                        fullWidth
+                        [id]="'input-date-' + scheduleIdx"
+                        (keydown)="(false)"
+                        autocomplete="off"
+                        size="small"
+                        type="text"
+                        placeholder="{{ 'other.menu_admission.test_schedule.add.input_date' | translate }}"
+                        formControlName="date"
+                        [nbDatepicker]="datepickerSchedule"
+                      />
+                      <nb-datepicker #datepickerSchedule format="MMM, dd yyyy"></nb-datepicker>
+                      <ng-container
+                        *ngIf="
+                          onGetScheduleForms().at(scheduleIdx).get('date').touched &&
+                          onGetScheduleForms().at(scheduleIdx).get('date').invalid
+                        "
+                      >
+                        <small
+                          class="form-text text-danger"
+                          *ngIf="onGetScheduleForms().at(scheduleIdx).get('date').errors['required']"
+                        >
+                          {{ 'other.menu_admission.test_schedule.add.required_date' | translate }}
+                        </small>
+                      </ng-container>
+                    </div>
+                  </div>
+
+                  <div class="col-md-4">
+                    <div class="form-group">
+                      <label class="label">
+                        {{ 'other.menu_admission.test_schedule.add.start_time' | translate }}
+                        <span class="text-danger">*</span>
+                      </label>
+                      <input
+                        nbInput
+                        fullWidth
+                        [id]="'input-start-time-' + scheduleIdx"
+                        type="text"
+                        (keydown)="(false)"
+                        autocomplete="off"
+                        [nbTimepicker]="startTimepickerSchedule"
+                        formControlName="start_time"
+                      />
+                      <nb-timepicker #startTimepickerSchedule></nb-timepicker>
+                      <ng-container
+                        *ngIf="
+                          onGetScheduleForms().at(scheduleIdx).get('start_time').touched &&
+                          onGetScheduleForms().at(scheduleIdx).get('start_time').invalid
+                        "
+                      >
+                        <small
+                          class="form-text text-danger"
+                          *ngIf="onGetScheduleForms().at(scheduleIdx).get('start_time').errors['required']"
+                        >
+                          {{ 'other.menu_admission.test_schedule.add.required_start_time' | translate }}
+                        </small>
+                      </ng-container>
+                    </div>
+                  </div>
+
+                  <div class="col-md-4">
+                    <div class="form-group">
+                      <label class="label">
+                        {{ 'other.menu_admission.test_schedule.add.end_time' | translate }}
+                        <span class="text-danger">*</span>
+                      </label>
+                      <input
+                        nbInput
+                        fullWidth
+                        [id]="'input-end-time-' + scheduleIdx"
+                        type="text"
+                        (keydown)="(false)"
+                        autocomplete="off"
+                        [nbTimepicker]="endTimepickerSchedule"
+                        formControlName="end_time"
+                      />
+                      <nb-timepicker #endTimepickerSchedule></nb-timepicker>
+                      <ng-container
+                        *ngIf="
+                          onGetScheduleForms().at(scheduleIdx).get('end_time').touched &&
+                          onGetScheduleForms().at(scheduleIdx).get('end_time').invalid
+                        "
+                      >
+                        <small
+                          class="form-text text-danger"
+                          *ngIf="onGetScheduleForms().at(scheduleIdx).get('end_time').errors['required']"
+                        >
+                          {{ 'other.menu_admission.test_schedule.add.required_end_time' | translate }}
+                        </small>
+                      </ng-container>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-md-4">
+                    <div class="form-group">
+                      <label class="label">
+                        {{ 'other.menu_admission.test_schedule.add.room' | translate }}
+                        <span class="text-danger">*</span>
+                      </label>
+                      <skr-select-room
+                        (roomChanged)="onChangeRoom($event, scheduleIdx)"
+                        [placeholder]="'other.menu_admission.test_schedule.add.select_room' | translate"
+                        [schoolLevelId]="scheduleForm.controls['school_level_id'].value"
+                      ></skr-select-room>
+                      <ng-container
+                        *ngIf="
+                          onGetScheduleForms().at(scheduleIdx).get('room_id').touched &&
+                          onGetScheduleForms().at(scheduleIdx).get('room_id').invalid
+                        "
+                      >
+                        <small
+                          class="form-text text-danger"
+                          *ngIf="onGetScheduleForms().at(scheduleIdx).get('room_id').errors['required']"
+                        >
+                          {{ 'other.menu_admission.test_schedule.add.required_room' | translate }}
+                        </small>
+                      </ng-container>
+                    </div>
+                  </div>
+
+                  <div class="col-md-4">
+                    <div class="form-group">
+                      <label class="label">
+                        {{ 'other.menu_admission.test_schedule.add.announcement_date' | translate }}
+                        <span class="text-danger">*</span>
+                      </label>
+                      <input
+                        nbInput
+                        fullWidth
+                        [id]="'input-announcement-date-' + scheduleIdx"
+                        size="small"
+                        type="text"
+                        placeholder="{{ 'other.menu_admission.test_schedule.add.choose_announcement_date' | translate }}"
+                        (keydown)="(false)"
+                        autocomplete="off"
+                        formControlName="announcement_datetime"
+                        [nbDatepicker]="datepickerAnnouncement"
+                      />
+                      <nb-datepicker #datepickerAnnouncement format="MMM, dd yyyy"></nb-datepicker>
+                      <ng-container
+                        *ngIf="
+                          onGetScheduleForms().at(scheduleIdx).get('announcement_datetime').touched &&
+                          onGetScheduleForms().at(scheduleIdx).get('announcement_datetime').invalid
+                        "
+                      >
+                        <small
+                          class="form-text text-danger"
+                          *ngIf="onGetScheduleForms().at(scheduleIdx).get('announcement_datetime').errors['required']"
+                        >
+                          {{ 'other.menu_admission.test_schedule.add.required_announcement_date' | translate }}
+                        </small>
+                      </ng-container>
+                    </div>
+                  </div>
+
+                  <div class="col-md-4">
+                    <div class="form-group">
+                      <label class="label">
+                        {{ 'other.menu_admission.test_schedule.add.announcement_time' | translate }}
+                        <span class="text-danger">*</span>
+                      </label>
+                      <input
+                        nbInput
+                        fullWidth
+                        [id]="'input-announcement-time-' + scheduleIdx"
+                        type="text"
+                        (keydown)="(false)"
+                        autocomplete="off"
+                        [nbTimepicker]="announcementTimepicker"
+                        formControlName="announcement_time"
+                      />
+                      <nb-timepicker #announcementTimepicker></nb-timepicker>
+                      <ng-container
+                        *ngIf="
+                          onGetScheduleForms().at(scheduleIdx).get('announcement_time').touched &&
+                          onGetScheduleForms().at(scheduleIdx).get('announcement_time').invalid
+                        "
+                      >
+                        <small
+                          class="form-text text-danger"
+                          *ngIf="onGetScheduleForms().at(scheduleIdx).get('announcement_time').errors['required']"
+                        >
+                          {{ 'other.menu_admission.test_schedule.add.required_announcement_time' | translate }}
+                        </small>
+                      </ng-container>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-3">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <label class="label mb-0">
+                      {{ 'other.menu_admission.test_schedule.add.candidate' | translate }}
+                      <span class="text-danger">*</span>
+                      <span class="text-muted ml-2">
+                        ({{ onGetCandidatesForSchedule(scheduleIdx).length }} {{ 'other.menu_admission.test_schedule.add.selected' | translate }})
+                      </span>
+                    </label>
+                    <button
+                      nbButton
+                      size="small"
+                      [status]="activeScheduleIndex === scheduleIdx ? 'warning' : 'primary'"
+                      type="button"
+                      (click)="toggleCandidateSelection(scheduleIdx)"
+                    >
+                      <nb-icon [icon]="activeScheduleIndex === scheduleIdx ? 'close-outline' : 'people-outline'"></nb-icon>
+                      {{ activeScheduleIndex === scheduleIdx ? ('main.close' | translate) : ('other.menu_admission.test_schedule.add.select_candidates' | translate) }}
+                    </button>
+                  </div>
+
+                  <div *ngIf="onGetCandidatesForSchedule(scheduleIdx).length > 0" class="mb-2">
+                    <div class="d-flex flex-wrap">
+                      <span
+                        *ngFor="let candidate of onGetCandidatesForSchedule(scheduleIdx).controls"
+                        class="badge badge-info mr-1 mb-1"
+                      >
+                        {{ candidate.get('candidate_name').value }} ({{ candidate.get('form_number').value }})
+                      </span>
+                    </div>
+                  </div>
+
+                  <ng-container
+                    *ngIf="onGetCandidatesForSchedule(scheduleIdx).length === 0"
+                  >
+                    <small class="form-text text-danger">
+                      {{ 'other.menu_admission.test_schedule.add.required_candidate' | translate }}
+                    </small>
+                  </ng-container>
+
+                  <!-- Candidate Selection Panel - Inline below candidate label -->
+                  <div *ngIf="activeScheduleIndex === scheduleIdx" class="mt-3">
+                    <nb-card class="bg-light mb-0">
+                      <nb-card-header class="d-flex justify-content-between align-items-center">
+                        <span>
+                          {{ 'other.menu_admission.test_schedule.add.select_candidates_for_schedule' | translate }} #{{ scheduleIdx + 1 }}
+                        </span>
+                        <div>
+                          <button nbButton size="small" status="primary" type="button" class="mr-2" (click)="onSelectAllCandidates()">
+                            {{ 'main.select_all' | translate }}
+                          </button>
+                          <button nbButton size="small" status="warning" type="button" (click)="onDeselectAllCandidates()">
+                            {{ 'main.deselect_all' | translate }}
+                          </button>
+                        </div>
+                      </nb-card-header>
+                      <nb-card-body>
+                        <skr-status-loading [show]="datatableHide && loading.candidate > 0"></skr-status-loading>
+
+                        <div *ngIf="!datatableHide">
+                          <ngx-datatable
+                            #tableCandidateList
+                            class="material"
+                            (page)="setPage($event)"
+                            (sort)="setPageSort($event)"
+                            [count]="pageParam.total_elements"
+                            columnMode="force"
+                            [scrollbarH]="true"
+                            [loadingIndicator]="loading.candidate > 0"
+                            [headerHeight]="40"
+                            [scrollbarV]="false"
+                            [footerHeight]="40"
+                            [rowHeight]="'auto'"
+                            [rows]="candidates"
+                            [externalPaging]="true"
+                            [externalSorting]="true"
+                            [sortType]="sortType.single"
+                            [sorts]="pageParam.sorts"
+                          >
+                            <ngx-datatable-column
+                              name=""
+                              prop="candidate_id"
+                              [flexGrow]="0.5"
+                              [canAutoResize]="false"
+                              [sortable]="false"
+                            >
+                              <ng-template let-row="row" ngx-datatable-cell-template>
+                                <nb-checkbox
+                                  [checked]="isCandidateSelected(row)"
+                                  (checkedChange)="onToggleCandidateForSchedule(row)"
+                                ></nb-checkbox>
+                              </ng-template>
+                            </ngx-datatable-column>
+
+                            <ngx-datatable-column
+                              name="{{ 'other.menu_admission.test_schedule.add.form_number' | translate }}"
+                              prop="form_number"
+                              [flexGrow]="1"
+                              [sortable]="false"
+                              [canAutoResize]="true"
+                            >
+                              <ng-template let-value="value" ngx-datatable-cell-template>
+                                {{ value }}
+                              </ng-template>
+                            </ngx-datatable-column>
+
+                            <ngx-datatable-column
+                              name="{{ 'other.menu_admission.test_schedule.add.student_name' | translate }}"
+                              prop="candidate_name"
+                              [flexGrow]="1.5"
+                              [sortable]="false"
+                              [canAutoResize]="true"
+                            >
+                              <ng-template let-value="value" ngx-datatable-cell-template>
+                                {{ value }}
+                              </ng-template>
+                            </ngx-datatable-column>
+
+                            <ngx-datatable-column
+                              name="{{ 'other.menu_admission.test_schedule.add.gender' | translate }}"
+                              prop="gender"
+                              [flexGrow]="0.8"
+                              [sortable]="true"
+                              [canAutoResize]="true"
+                            >
+                              <ng-template let-value="value" ngx-datatable-cell-template>
+                                {{ value }}
+                              </ng-template>
+                            </ngx-datatable-column>
+
+                            <ngx-datatable-column
+                              name="{{ 'other.menu_admission.test_schedule.add.date_of_birth' | translate }}"
+                              prop="date_of_birth"
+                              [flexGrow]="1"
+                              [sortable]="true"
+                              [canAutoResize]="true"
+                            >
+                              <ng-template let-value="value" ngx-datatable-cell-template>
+                                {{ value | date : 'dd LLLL YYYY' }}
+                              </ng-template>
+                            </ngx-datatable-column>
+                          </ngx-datatable>
+                        </div>
+                      </nb-card-body>
+                    </nb-card>
+                  </div>
+                </div>
+              </nb-card-body>
+            </nb-card>
+          </ng-container>
         </div>
       </ng-container>
 
-      <div class="col-6">
-        <!--        button-->
+      <div class="col-6 mt-4">
         <div class="row">
           <div class="col-12">
             <button
@@ -517,7 +577,7 @@
               nbButton
               status="success"
               (confirm)="onSubmit()"
-              [disabled]="scheduleForm.invalid || onGetCandidateForms().length === 0 || loading.save"
+              [disabled]="!isFormValidForSubmit() || loading.save"
               [swal]="{
                 title: 'main.confirmation' | translate,
                 text:
