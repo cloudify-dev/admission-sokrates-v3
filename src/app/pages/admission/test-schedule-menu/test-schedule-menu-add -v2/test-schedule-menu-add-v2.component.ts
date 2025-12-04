@@ -56,7 +56,7 @@ export class TestScheduleMenuAddV2Component implements OnInit {
 
   candidates = [];
 
-  selectedCandidatesPerSchedule: { [scheduleIndex: number]: any[] } = {};
+  scheduleGroupCandidates: { [groupIndex: number]: any[] } = {};
 
   selectedCandidates = [];
   selectedCandidatesReal = [];
@@ -70,7 +70,7 @@ export class TestScheduleMenuAddV2Component implements OnInit {
 
   datatableHide = false;
 
-  activeScheduleIndex: number = -1;
+  activeScheduleGroupIndex: number = 0;
 
   constructor(
     private router: Router,
@@ -111,8 +111,154 @@ export class TestScheduleMenuAddV2Component implements OnInit {
       test_equipment: new FormControl(null),
       schedule_notes: new FormControl(null),
       has_candidate: new FormControl(false),
-      schedule_forms: new FormArray([]),
+      schedule_groups: new FormArray([]),
     });
+  }
+
+  onGetScheduleGroups(): FormArray {
+    return this.scheduleForm.controls['schedule_groups'] as FormArray;
+  }
+
+  onGetCriteriaFormsForGroup(groupIndex: number): FormArray {
+    return this.onGetScheduleGroups().at(groupIndex).get('criteria_forms') as FormArray;
+  }
+
+  onNewScheduleGroup(): FormGroup {
+    return new FormGroup({
+      announcement_datetime: new FormControl(null, Validators.required),
+      announcement_time: new FormControl(null, Validators.required),
+      criteria_forms: new FormArray([this.onNewCriteriaForm()]),
+      candidate_ids: new FormControl([], Validators.required),
+    });
+  }
+
+  onNewCriteriaForm(form: any = null): FormGroup {
+    return new FormGroup({
+      criteria_id: new FormControl(form ? form.criteria_id : null, Validators.required),
+      assessment_id: new FormControl(form ? form.assessment_id : null, Validators.required),
+      date: new FormControl(form ? form.date : null, Validators.required),
+      start_time: new FormControl(form ? form.start_time : null, Validators.required),
+      end_time: new FormControl(form ? form.end_time : null, Validators.required),
+      room_id: new FormControl(form ? form.room_id : null, Validators.required),
+    });
+  }
+
+  onAddScheduleGroup(): void {
+    const newGroupIndex = this.onGetScheduleGroups().length;
+    this.onGetScheduleGroups().push(this.onNewScheduleGroup());
+    this.scheduleGroupCandidates[newGroupIndex] = [];
+    this.loading.quiz.push({ save: false });
+    this.loading.quizIds.push({ isExist: false, quizId: null });
+  }
+
+  onRemoveScheduleGroup(groupIndex: number): void {
+    if (this.onGetScheduleGroups().length > 1) {
+      this.onGetScheduleGroups().removeAt(groupIndex);
+      // Reindex the candidates tracking
+      const newCandidates: { [key: number]: any[] } = {};
+      Object.keys(this.scheduleGroupCandidates).forEach((key, idx) => {
+        const numKey = parseInt(key, 10);
+        if (numKey < groupIndex) {
+          newCandidates[numKey] = this.scheduleGroupCandidates[numKey];
+        } else if (numKey > groupIndex) {
+          newCandidates[numKey - 1] = this.scheduleGroupCandidates[numKey];
+        }
+      });
+      this.scheduleGroupCandidates = newCandidates;
+      this.loading.quiz.splice(groupIndex, 1);
+      this.loading.quizIds.splice(groupIndex, 1);
+    }
+  }
+
+  onPushCriteriaForm(groupIndex: number, form: any = null): void {
+    this.onGetCriteriaFormsForGroup(groupIndex).push(this.onNewCriteriaForm(form));
+  }
+
+  onPopCriteriaForm(groupIndex: number): void {
+    const criterias = this.onGetCriteriaFormsForGroup(groupIndex);
+    if (criterias.length > 1) {
+      criterias.removeAt(criterias.length - 1);
+    }
+  }
+
+  isCandidateSelectedInGroup(candidate: any, groupIndex: number): boolean {
+    const candidateIds = this.onGetScheduleGroups().at(groupIndex).get('candidate_ids').value || [];
+    return candidateIds.includes(candidate.candidate_id);
+  }
+
+  onToggleCandidateInGroup(candidate: any, groupIndex: number): void {
+    const group = this.onGetScheduleGroups().at(groupIndex);
+    const candidateIds = [...(group.get('candidate_ids').value || [])];
+    const index = candidateIds.indexOf(candidate.candidate_id);
+    
+    if (index === -1) {
+      candidateIds.push(candidate.candidate_id);
+      if (!this.scheduleGroupCandidates[groupIndex]) {
+        this.scheduleGroupCandidates[groupIndex] = [];
+      }
+      this.scheduleGroupCandidates[groupIndex].push(candidate);
+    } else {
+      candidateIds.splice(index, 1);
+      if (this.scheduleGroupCandidates[groupIndex]) {
+        this.scheduleGroupCandidates[groupIndex] = this.scheduleGroupCandidates[groupIndex].filter(
+          c => c.candidate_id !== candidate.candidate_id
+        );
+      }
+    }
+    
+    group.get('candidate_ids').setValue(candidateIds);
+    group.get('candidate_ids').markAsTouched();
+    this.ref.detectChanges();
+  }
+
+  onSelectAllCandidatesInGroup(groupIndex: number): void {
+    const group = this.onGetScheduleGroups().at(groupIndex);
+    const availableCandidates = this.getAvailableCandidatesForGroup(groupIndex);
+    const allCandidateIds = availableCandidates.map(c => c.candidate_id);
+    group.get('candidate_ids').setValue(allCandidateIds);
+    this.scheduleGroupCandidates[groupIndex] = [...availableCandidates];
+    group.get('candidate_ids').markAsTouched();
+    this.ref.detectChanges();
+  }
+
+  onDeselectAllCandidatesInGroup(groupIndex: number): void {
+    const group = this.onGetScheduleGroups().at(groupIndex);
+    group.get('candidate_ids').setValue([]);
+    this.scheduleGroupCandidates[groupIndex] = [];
+    group.get('candidate_ids').markAsTouched();
+    this.ref.detectChanges();
+  }
+
+  getSelectedCandidateCount(groupIndex: number): number {
+    const group = this.onGetScheduleGroups().at(groupIndex);
+    return (group.get('candidate_ids').value || []).length;
+  }
+
+  getSelectedCandidatesForGroup(groupIndex: number): any[] {
+    return this.scheduleGroupCandidates[groupIndex] || [];
+  }
+
+  getAvailableCandidatesForGroup(groupIndex: number): any[] {
+    // Get all candidate IDs selected in other groups
+    const otherGroupCandidateIds: number[] = [];
+    for (let i = 0; i < this.onGetScheduleGroups().length; i++) {
+      if (i !== groupIndex) {
+        const ids = this.onGetScheduleGroups().at(i).get('candidate_ids').value || [];
+        otherGroupCandidateIds.push(...ids);
+      }
+    }
+    
+    // Filter candidates: include those not in other groups OR already selected in current group
+    const currentGroupIds = this.onGetScheduleGroups().at(groupIndex).get('candidate_ids').value || [];
+    return this.candidates.filter(c => {
+      if (!c) return false;
+      // Include if: not selected in other groups OR already selected in current group
+      return !otherGroupCandidateIds.includes(c.candidate_id) || currentGroupIds.includes(c.candidate_id);
+    });
+  }
+
+  getAvailableCandidateCount(groupIndex: number): number {
+    return this.getAvailableCandidatesForGroup(groupIndex).length;
   }
 
   onChangeAcademicYear(item): void {
@@ -129,6 +275,8 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     this.scheduleForm.controls['school_location_id'].setValue(null);
     this.scheduleForm.controls['batch_id'].setValue(null);
     this.scheduleForm.controls['has_candidate'].setValue(false);
+    (this.scheduleForm.controls['schedule_groups'] as FormArray).clear();
+    this.scheduleGroupCandidates = {};
   }
 
   onChangeSchoolLevelAndLocation(item): void {
@@ -141,8 +289,10 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     this.scheduleForm.controls['batch_id'].setValue(null);
     this.scheduleForm.controls['has_candidate'].setValue(false);
     this.candidates = [];
-    this.selectedCandidatesPerSchedule = {};
-    this.activeScheduleIndex = -1;
+    this.selectedCandidates = [];
+    this.selectedCandidatesReal = [];
+    (this.scheduleForm.controls['schedule_groups'] as FormArray).clear();
+    this.scheduleGroupCandidates = {};
   }
 
   onChangeBatch(item): void {
@@ -155,6 +305,9 @@ export class TestScheduleMenuAddV2Component implements OnInit {
         batch_start_date: new Date(item.start_datetime),
         batch_end_date: new Date(item.end_datetime),
       });
+      if (this.onGetScheduleGroups().length === 0) {
+        this.onAddScheduleGroup();
+      }
     } else {
       this.scheduleForm.patchValue({
         batch_id: null,
@@ -163,161 +316,36 @@ export class TestScheduleMenuAddV2Component implements OnInit {
         batch_end_date: null,
       });
       this.candidates = [];
-      this.selectedCandidatesPerSchedule = {};
-      this.activeScheduleIndex = -1;
+      this.selectedCandidates = [];
+      this.selectedCandidatesReal = [];
+      (this.scheduleForm.controls['schedule_groups'] as FormArray).clear();
+      this.scheduleGroupCandidates = {};
     }
 
     this.setPage(null, true);
   }
 
-  onGetScheduleForms(): FormArray {
-    return this.scheduleForm.controls['schedule_forms'] as FormArray;
+  onChangeCriteriaForGroup(item, groupIndex: number, criteriaIndex: number): void {
+    this.onGetCriteriaFormsForGroup(groupIndex)
+      .at(criteriaIndex)
+      .get('criteria_id')
+      .setValue(item ? +item.criteria_id : null);
+
+    this.onGetCriteriaFormsForGroup(groupIndex).at(criteriaIndex).get('assessment_id').setValue(null);
   }
 
-  onGetCandidatesForSchedule(scheduleIndex: number): FormArray {
-    return this.onGetScheduleForms().at(scheduleIndex).get('candidates') as FormArray;
+  onChangeAssessmentForGroup(item, groupIndex: number, criteriaIndex: number): void {
+    this.onGetCriteriaFormsForGroup(groupIndex)
+      .at(criteriaIndex)
+      .get('assessment_id')
+      .setValue(item ? +item.assessment_id : null);
   }
 
-  onNewScheduleForm(): FormGroup {
-    return new FormGroup({
-      criteria_id: new FormControl(null, Validators.required),
-      assessment_id: new FormControl(null, Validators.required),
-      date: new FormControl(null, Validators.required),
-      start_time: new FormControl(null, Validators.required),
-      end_time: new FormControl(null, Validators.required),
-      room_id: new FormControl(null, Validators.required),
-      announcement_datetime: new FormControl(null, Validators.required),
-      announcement_time: new FormControl(null, Validators.required),
-      candidates: new FormArray([], Validators.required),
-    });
-  }
-
-  onNewCandidateForm(candidate: any): FormGroup {
-    return new FormGroup({
-      candidate_id: new FormControl(candidate.candidate_id, Validators.required),
-      candidate_name: new FormControl(candidate.candidate_name),
-      form_number: new FormControl(candidate.form_number),
-    });
-  }
-
-  onAddScheduleForm(): void {
-    const scheduleForms = this.onGetScheduleForms();
-    scheduleForms.push(this.onNewScheduleForm());
-    this.selectedCandidatesPerSchedule[scheduleForms.length - 1] = [];
-  }
-
-  onRemoveScheduleForm(index: number): void {
-    const scheduleForms = this.onGetScheduleForms();
-    if (scheduleForms.length > 0) {
-      scheduleForms.removeAt(index);
-      const newSelectedCandidates: { [key: number]: any[] } = {};
-      Object.keys(this.selectedCandidatesPerSchedule).forEach((key) => {
-        const keyNum = parseInt(key, 10);
-        if (keyNum < index) {
-          newSelectedCandidates[keyNum] = this.selectedCandidatesPerSchedule[keyNum];
-        } else if (keyNum > index) {
-          newSelectedCandidates[keyNum - 1] = this.selectedCandidatesPerSchedule[keyNum];
-        }
-      });
-      this.selectedCandidatesPerSchedule = newSelectedCandidates;
-
-      if (this.activeScheduleIndex === index) {
-        this.activeScheduleIndex = -1;
-      } else if (this.activeScheduleIndex > index) {
-        this.activeScheduleIndex--;
-      }
-    }
-  }
-
-  toggleCandidateSelection(scheduleIndex: number): void {
-    if (this.activeScheduleIndex === scheduleIndex) {
-      this.activeScheduleIndex = -1;
-    } else {
-      this.activeScheduleIndex = scheduleIndex;
-    }
-    this.ref.detectChanges();
-  }
-
-  isCandidateSelected(candidate: any): boolean {
-    if (this.activeScheduleIndex === -1) return false;
-    const selected = this.selectedCandidatesPerSchedule[this.activeScheduleIndex] || [];
-    return selected.some((c) => c.candidate_id === candidate.candidate_id);
-  }
-
-  onToggleCandidateForSchedule(candidate: any): void {
-    if (this.activeScheduleIndex === -1) return;
-
-    if (!this.selectedCandidatesPerSchedule[this.activeScheduleIndex]) {
-      this.selectedCandidatesPerSchedule[this.activeScheduleIndex] = [];
-    }
-
-    const candidates = this.onGetCandidatesForSchedule(this.activeScheduleIndex);
-    const existingIndex = this.selectedCandidatesPerSchedule[this.activeScheduleIndex].findIndex(
-      (c) => c.candidate_id === candidate.candidate_id,
-    );
-
-    if (existingIndex !== -1) {
-      this.selectedCandidatesPerSchedule[this.activeScheduleIndex].splice(existingIndex, 1);
-      for (let i = 0; i < candidates.length; i++) {
-        if (candidates.at(i).get('candidate_id').value === candidate.candidate_id) {
-          candidates.removeAt(i);
-          break;
-        }
-      }
-    } else {
-      this.selectedCandidatesPerSchedule[this.activeScheduleIndex].push(candidate);
-      candidates.push(this.onNewCandidateForm(candidate));
-    }
-    this.ref.detectChanges();
-  }
-
-  onSelectAllCandidates(): void {
-    if (this.activeScheduleIndex === -1) return;
-
-    const candidates = this.onGetCandidatesForSchedule(this.activeScheduleIndex);
-
-    while (candidates.length > 0) {
-      candidates.removeAt(0);
-    }
-    this.selectedCandidatesPerSchedule[this.activeScheduleIndex] = [];
-
-    this.candidates.forEach((candidate) => {
-      if (candidate) {
-        this.selectedCandidatesPerSchedule[this.activeScheduleIndex].push(candidate);
-        candidates.push(this.onNewCandidateForm(candidate));
-      }
-    });
-    this.ref.detectChanges();
-  }
-
-  onDeselectAllCandidates(): void {
-    if (this.activeScheduleIndex === -1) return;
-
-    const candidates = this.onGetCandidatesForSchedule(this.activeScheduleIndex);
-    while (candidates.length > 0) {
-      candidates.removeAt(0);
-    }
-    this.selectedCandidatesPerSchedule[this.activeScheduleIndex] = [];
-    this.ref.detectChanges();
-  }
-
-  getTotalScheduledCandidates(): number {
-    let total = 0;
-    const scheduleForms = this.onGetScheduleForms();
-    for (let i = 0; i < scheduleForms.length; i++) {
-      total += this.onGetCandidatesForSchedule(i).length;
-    }
-    return total;
-  }
-
-  isFormValidForSubmit(): boolean {
-    if (this.scheduleForm.invalid) return false;
-    const scheduleForms = this.onGetScheduleForms();
-    if (scheduleForms.length === 0) return false;
-    for (let i = 0; i < scheduleForms.length; i++) {
-      if (this.onGetCandidatesForSchedule(i).length === 0) return false;
-    }
-    return true;
+  onChangeRoomForGroup(item, groupIndex: number, criteriaIndex: number): void {
+    this.onGetCriteriaFormsForGroup(groupIndex)
+      .at(criteriaIndex)
+      .get('room_id')
+      .setValue(item ? +item.room_id : null);
   }
 
   getParticipants(): Observable<PagedData<any>> {
@@ -420,39 +448,6 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     );
   }
 
-  onChangeCriteria(item, scheduleIndex: number): void {
-    this.onGetScheduleForms()
-      .at(scheduleIndex)
-      .get('criteria_id')
-      .setValue(item ? +item.criteria_id : null);
-
-    this.onGetScheduleForms().at(scheduleIndex).get('assessment_id').setValue(null);
-  }
-
-  onChangeDate(item, scheduleIndex: number): void {
-    const startDate = new Date(this.scheduleForm.controls['batch_start_date'].value);
-    const endDate = new Date(this.scheduleForm.controls['batch_end_date'].value);
-    const testDate = new Date(item);
-    const scheduleForm = this.onGetScheduleForms().at(scheduleIndex);
-    if (scheduleForm.get('valid')) {
-      scheduleForm.get('valid').setValue(testDate.getTime() <= endDate.getTime() && testDate.getTime() >= startDate.getTime());
-    }
-  }
-
-  onChangeAssessment(item, scheduleIndex: number): void {
-    this.onGetScheduleForms()
-      .at(scheduleIndex)
-      .get('assessment_id')
-      .setValue(item ? +item.assessment_id : null);
-  }
-
-  onChangeRoom(item, scheduleIndex: number): void {
-    this.onGetScheduleForms()
-      .at(scheduleIndex)
-      .get('room_id')
-      .setValue(item ? +item.room_id : null);
-  }
-
   async onEditQuiz(index: number): Promise<void> {
     await this.redirectToLMSTeacher(this.loading.quizIds[index].quizId);
   }
@@ -474,21 +469,20 @@ export class TestScheduleMenuAddV2Component implements OnInit {
   }
 
   checkDate(): boolean {
-    const scheduleForms = this.onGetScheduleForms().value;
+    const scheduleGroups = this.onGetScheduleGroups().value;
     const startDate = new Date(this.scheduleForm.controls['batch_start_date'].value);
 
-    for (let i = 0; i < scheduleForms.length; i++) {
-      const schedule = scheduleForms[i];
-
-      const announcementDate = new Date(schedule.announcement_datetime);
-      const announcementTime = new Date(schedule.announcement_time);
+    for (let g = 0; g < scheduleGroups.length; g++) {
+      const group = scheduleGroups[g];
+      const announcementDate = new Date(group.announcement_datetime);
+      const announcementTime = new Date(group.announcement_time);
       announcementDate.setHours(announcementTime.getHours());
       announcementDate.setMinutes(announcementTime.getMinutes());
 
       if (!(announcementDate.getTime() > startDate.getTime())) {
         swal.fire({
           title: 'Warning!',
-          text: `Announcement Date for schedule ${i + 1} must be after the batch start date`,
+          text: `Announcement Date for Schedule Group ${g + 1} must be after the batch start date`,
           icon: 'warning',
           confirmButtonColor: '#3085d6',
           confirmButtonText: 'OK',
@@ -496,24 +490,27 @@ export class TestScheduleMenuAddV2Component implements OnInit {
         return false;
       }
 
-      const testDate = new Date(schedule.date);
-      testDate.setHours(new Date(schedule.start_time).getHours());
-      testDate.setMinutes(new Date(schedule.end_time).getMinutes());
-      if (!(testDate.getTime() >= startDate.getTime())) {
-        swal.fire({
-          title: 'Warning!',
-          text: `Test Date for schedule ${i + 1} must be after the batch start date!`,
-          icon: 'warning',
-          confirmButtonColor: '#3085d6',
-          confirmButtonText: 'OK',
-        });
-        return false;
+      const criterias = group.criteria_forms;
+      for (let i = 0; i < criterias.length; i++) {
+        const testDate = new Date(criterias[i].date);
+        testDate.setHours(new Date(criterias[i].start_time).getHours());
+        testDate.setMinutes(new Date(criterias[i].end_time).getMinutes());
+        if (!(testDate.getTime() >= startDate.getTime())) {
+          swal.fire({
+            title: 'Warning!',
+            text: `Test Date at row (${i + 1}) for Schedule Group ${g + 1} must be after the batch start date!`,
+            icon: 'warning',
+            confirmButtonColor: '#3085d6',
+            confirmButtonText: 'OK',
+          });
+          return false;
+        }
       }
 
-      if (!schedule.candidates || schedule.candidates.length === 0) {
+      if (!group.candidate_ids || group.candidate_ids.length === 0) {
         swal.fire({
           title: 'Warning!',
-          text: `Schedule ${i + 1} must have at least one candidate!`,
+          text: `Please select at least one candidate for Schedule Group ${g + 1}`,
           icon: 'warning',
           confirmButtonColor: '#3085d6',
           confirmButtonText: 'OK',
@@ -524,11 +521,32 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     return true;
   }
 
-  onSubmit(): void {
-    if (!this.isFormValidForSubmit()) {
-      return;
-    }
+  prepareSubmitData(): any {
+    const scheduleGroups = this.onGetScheduleGroups().value;
+    const formattedScheduleGroups = scheduleGroups.map((group: any, index: number) => {
+      const selectedCandidates = this.scheduleGroupCandidates[index] || [];
+      return {
+        announcement_datetime: group.announcement_datetime,
+        announcement_time: group.announcement_time,
+        criterias: group.criteria_forms,
+        candidates: selectedCandidates.map((c: any) => ({
+          candidate_id: c.candidate_id,
+          candidate_name: c.candidate_name,
+          form_number: c.form_number,
+        })),
+      };
+    });
 
+    // filter no candidate groups
+    const filteredScheduleGroups = formattedScheduleGroups.filter(group => group.candidates && group.candidates.length > 0);
+
+    return {
+      ...this.scheduleForm.value,
+      schedule_groups: filteredScheduleGroups,
+    };
+  }
+
+  onSubmit(): void {
     if (!this.checkDate()) {
       return;
     }
@@ -538,11 +556,10 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     }
 
     this.loading.save = true;
+    const submitData = this.prepareSubmitData();
+    
     this.subscriber.save = this.admissionService
-      .scheduleAddV2({
-        ...this.scheduleForm.value,
-        schedules: this.onGetScheduleForms().value,
-      })
+      .scheduleAddV2(submitData)
       .subscribe(
         (res) => {
           if (res.status) {
@@ -639,7 +656,6 @@ export class TestScheduleMenuAddV2Component implements OnInit {
             this.ref.detectChanges();
 
             await this.redirectToLMSTeacher(data.quiz_id);
-
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
