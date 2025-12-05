@@ -190,7 +190,7 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     const group = this.onGetScheduleGroups().at(groupIndex);
     const candidateIds = [...(group.get('candidate_ids').value || [])];
     const index = candidateIds.indexOf(candidate.candidate_id);
-    
+
     if (index === -1) {
       candidateIds.push(candidate.candidate_id);
       if (!this.scheduleGroupCandidates[groupIndex]) {
@@ -201,11 +201,11 @@ export class TestScheduleMenuAddV2Component implements OnInit {
       candidateIds.splice(index, 1);
       if (this.scheduleGroupCandidates[groupIndex]) {
         this.scheduleGroupCandidates[groupIndex] = this.scheduleGroupCandidates[groupIndex].filter(
-          c => c.candidate_id !== candidate.candidate_id
+          c => c.candidate_id !== candidate.candidate_id,
         );
       }
     }
-    
+
     group.get('candidate_ids').setValue(candidateIds);
     group.get('candidate_ids').markAsTouched();
     this.ref.detectChanges();
@@ -247,7 +247,7 @@ export class TestScheduleMenuAddV2Component implements OnInit {
         otherGroupCandidateIds.push(...ids);
       }
     }
-    
+
     // Filter candidates: include those not in other groups OR already selected in current group
     const currentGroupIds = this.onGetScheduleGroups().at(groupIndex).get('candidate_ids').value || [];
     return this.candidates.filter(c => {
@@ -557,7 +557,7 @@ export class TestScheduleMenuAddV2Component implements OnInit {
 
     this.loading.save = true;
     const submitData = this.prepareSubmitData();
-    
+
     this.subscriber.save = this.admissionService
       .scheduleAddV2(submitData)
       .subscribe(
