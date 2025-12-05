@@ -49,7 +49,13 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
   batchTarget = null;
   batchFirstStep = null;
   batches = [];
-  isPaymentDataValid = false;
+  batchTargets = [];
+
+  feeRelationsAll = [];
+  feeRelationsBatch = [];
+  feeRelationsBatchTarget = [];
+  feeAmountBatch = 0;
+  feeAmountBatchTarget = 0;
 
   loading = {
     batch_steps: false,
@@ -210,6 +216,7 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
 
       if (item.year_levels.length === 0) {
         this.loading.candidates = true;
+        this.reRegisterForm.controls['year_level_id'].setValue(null);
         this.reRegisterForm.controls['year_level_id'].clearValidators();
         this.ref.detectChanges();
 
@@ -235,6 +242,7 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
         );
       } else {
         this.reRegisterForm.controls['year_level_id'].setValidators(Validators.required);
+        this.reRegisterForm.controls['year_level_id'].setValue(null);
       }
     }
   }
@@ -248,11 +256,12 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
     }
 
     if (item.year_levels.length === 0) {
-      this.loading.candidates = true;
+      this.reRegisterForm.controls['year_level_id_target'].setValue(null);
       this.reRegisterForm.controls['year_level_id_target'].clearValidators();
       this.ref.detectChanges();
     } else {
       this.reRegisterForm.controls['year_level_id_target'].setValidators(Validators.required);
+      this.reRegisterForm.controls['year_level_id_target'].setValue(null);
     }
 
     if (
@@ -278,6 +287,8 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
     if (item) {
       this.loading.candidates = true;
       this.ref.detectChanges();
+
+      this.filterFeeRelations();
 
       this.admissionService.getListReRegisterCandidate(this.reRegisterForm.value).subscribe(
         (res: any) => {
@@ -305,6 +316,10 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
   onChangeYearLevelTarget(item: any): void {
     this.reRegisterForm.controls['year_level_id_target'].markAsTouched();
     this.reRegisterForm.controls['year_level_id_target'].setValue(item ? item.year_level_id : null);
+
+    if (item) {
+      this.filterFeeRelations();
+    }
 
     this.reRegisterForm.controls['is_payment_data_moved'].setValue(false);
   }
@@ -414,6 +429,14 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
     this.ref.detectChanges();
   }
 
+  onGetBatchTargets(batchTargets: any) {
+    if (this.batchTargets.length === 0) {
+      this.batchTargets = batchTargets;
+    }
+
+    this.ref.detectChanges();
+  }
+
   getFeeRelationsByBatches(): void {
     if (this.subscriber.validatePaymentData) {
       this.subscriber.validatePaymentData.unsubscribe();
@@ -427,7 +450,8 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
       .subscribe(
         (res) => {
           if (res.status) {
-            this.isPaymentDataValid = res.data;
+            this.feeRelationsAll = res.data;
+            this.filterFeeRelations();
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
@@ -440,5 +464,50 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
           this.ref.detectChanges();
         },
       );
+  }
+
+  filterFeeRelations(): void {
+    this.feeRelationsBatch = [];
+    this.feeRelationsBatchTarget = [];
+    this.feeAmountBatch = 0;
+    this.feeAmountBatchTarget = 0;
+
+    if (this.batch) {
+      if (this.batch.year_levels.length > 0 && this.reRegisterForm.get('year_level_id').value) {
+        this.feeRelationsBatch = this.feeRelationsAll.filter(
+          (item) =>
+            +item.batch_id === +this.batch.batch_id &&
+            +item.year_level_id === +this.reRegisterForm.get('year_level_id').value &&
+            item.fee_name !== 'Registration Form',
+        );
+        this.feeAmountBatch = this.feeRelationsBatch.reduce((acc, item) => acc + +item.fee_amount, 0);
+      } else if (this.batch && this.batch.year_levels.length === 0 && this.reRegisterForm.get('batch_id').value) {
+        this.feeRelationsBatch = this.feeRelationsAll.filter(
+          (item) => +item.batch_id === +this.batch.batch_id && item.fee_name !== 'Registration Form',
+        );
+        this.feeAmountBatch = this.feeRelationsBatch.reduce((acc, item) => acc + +item.fee_amount, 0);
+      }
+    }
+
+    if (this.batchTarget) {
+      if (this.batchTarget.year_levels.length > 0 && this.reRegisterForm.get('year_level_id_target').value) {
+        this.feeRelationsBatchTarget = this.feeRelationsAll.filter(
+          (item) =>
+            +item.batch_id === +this.batchTarget.batch_id &&
+            +item.year_level_id === +this.reRegisterForm.get('year_level_id_target').value &&
+            item.fee_name !== 'Registration Form',
+        );
+        this.feeAmountBatchTarget = this.feeRelationsBatchTarget.reduce((acc, item) => acc + +item.fee_amount, 0);
+      } else if (
+        this.batchTarget &&
+        this.batchTarget.year_levels.length === 0 &&
+        this.reRegisterForm.get('batch_id_target').value
+      ) {
+        this.feeRelationsBatchTarget = this.feeRelationsAll.filter(
+          (item) => +item.batch_id === +this.batchTarget.batch_id && item.fee_name !== 'Registration Form',
+        );
+        this.feeAmountBatchTarget = this.feeRelationsBatchTarget.reduce((acc, item) => acc + +item.fee_amount, 0);
+      }
+    }
   }
 }

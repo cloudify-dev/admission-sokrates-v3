@@ -33,6 +33,7 @@
             <label class="label" for="batchName">Nama Batch</label>
             <skr-select-batch
               (batchChanged)="onChangeBatch($event)"
+              (batches)="onGetBatches($event)"
               [academicYear]="reRegisterForm.get('academic_year').value"
               [schoolLocationId]="reRegisterForm.get('school_location_id').value"
               [schoolLevelId]="reRegisterForm.get('school_level_id').value"
@@ -90,7 +91,7 @@
             <label class="label" for="batchTargetName">Nama Batch</label>
             <skr-select-batch
               (batchChanged)="onChangeBatchTarget($event)"
-              (batches)="onGetBatches($event)"
+              (batches)="onGetBatchTargets($event)"
               [academicYear]="reRegisterForm.get('academic_year_target').value"
               [isDisabled]="!reRegisterForm.get('school_location_id_target').value"
               [schoolLevelId]="reRegisterForm.get('school_level_id_target').value"
@@ -109,7 +110,7 @@
                 [isDisabled]="!reRegisterForm.get('batch_id_target').value"
                 [schoolLevelId]="reRegisterForm.get('school_level_id_target').value"
                 [schoolLocationId]="reRegisterForm.get('school_location_id_target').value"
-                [batches]="batches"
+                [batches]="batchTargets"
                 [batchId]="reRegisterForm.get('batch_id_target').value"
                 [isReadOnly]="false"
                 [bypassUserAccess]="true"
@@ -141,8 +142,31 @@
           >
             <div class="form-group">
               <label class="label">
-                <ng-container *ngIf="batch && batchTarget">
-                  <ng-container *ngIf="+batch.registration_payment_amount === +batchTarget.registration_payment_amount">
+                <ng-container
+                  *ngIf="
+                    ((this.batch &&
+                      this.batch.year_levels.length > 0 &&
+                      this.reRegisterForm.get('year_level_id').value) ||
+                      (this.batch &&
+                        this.batch.year_levels.length === 0 &&
+                        this.reRegisterForm.get('batch_id').value)) &&
+                    ((this.batchTarget &&
+                      this.batchTarget.year_levels.length > 0 &&
+                      this.reRegisterForm.get('year_level_id_target').value) ||
+                      (this.batchTarget &&
+                        this.batchTarget.year_levels.length === 0 &&
+                        this.reRegisterForm.get('batch_id_target').value))
+                  "
+                >
+                  <!-- || (reRegisterForm.get('batch_step_target').value === 'Final Payment' && +feeAmountBatch <=
+                  +feeAmountBatchTarget) -->
+                  <ng-container
+                    *ngIf="
+                      (reRegisterForm.get('batch_step_target').value === 'Registration Payment' &&
+                        +batch.registration_payment_amount === +batchTarget.registration_payment_amount) ||
+                      reRegisterForm.get('batch_step_target').value === 'Final Payment'
+                    "
+                  >
                     {{
                       reRegisterForm.get('batch_step_target').value === 'Registration Payment'
                         ? 'Apakah data registration payment mau dipindahkan?'
@@ -151,21 +175,54 @@
                   </ng-container>
 
                   <ng-container
-                    *ngIf="+batch.registration_payment_amount !== +batchTarget.registration_payment_amount"
+                    *ngIf="
+                      +batch.registration_payment_amount !== +batchTarget.registration_payment_amount &&
+                      reRegisterForm.get('batch_step_target').value === 'Registration Payment'
+                    "
                     class="text-danger"
                   >
                     {{
-                      'Data payment tidak bisa dipindahkan karena jumlah tagihan batch awal tidak sama dengan jumlah tagihan batch tujuan.'
+                      'Data payment tidak bisa dipindahkan karena jumlah tagihan registrasi batch awal tidak sama dengan jumlah tagihan registrasi batch tujuan.'
                         | translate
                     }}
                   </ng-container>
+
+                  <!-- <ng-container
+                    *ngIf="
+                      +feeAmountBatch > +feeAmountBatchTarget &&
+                      reRegisterForm.get('batch_step_target').value === 'Final Payment'
+                    "
+                    class="text-danger"
+                  >
+                    {{
+                      'Data payment tidak bisa dipindahkan karena jumlah final payment batch awal lebih dari jumlah final payment batch tujuan.'
+                        | translate
+                    }}
+                  </ng-container> -->
                 </ng-container>
 
                 <ng-container *ngIf="!batch || !batchTarget">
                   {{ 'Mohon pilih batch awal dan batch tujuan terlebih dahulu.' | translate }}
                 </ng-container>
+
+                <ng-container
+                  *ngIf="
+                    (this.batch &&
+                      this.batch.year_levels.length > 0 &&
+                      !this.reRegisterForm.get('year_level_id').value) ||
+                    (this.batchTarget &&
+                      this.batchTarget.year_levels.length > 0 &&
+                      !this.reRegisterForm.get('year_level_id_target').value)
+                  "
+                >
+                  {{ 'Mohon pilih tingkat sekolah awal dan tingkat sekolah tujuan terlebih dahulu.' | translate }}
+                </ng-container>
               </label>
+
               <br />
+
+              <!-- (reRegisterForm.get('batch_step_target').value === 'Final Payment' && +feeAmountBatch >
+              +feeAmountBatchTarget) || -->
               <nb-toggle
                 [disabled]="
                   !reRegisterForm.get('batch_step_target').value ||
@@ -173,7 +230,20 @@
                   !batchTarget ||
                   (batch &&
                     batchTarget &&
-                    +batch.registration_payment_amount !== +batchTarget.registration_payment_amount)
+                    +batch.registration_payment_amount !== +batchTarget.registration_payment_amount &&
+                    reRegisterForm.get('batch_step_target').value === 'Registration Payment') ||
+                  (this.batch &&
+                    this.batch.year_levels.length > 0 &&
+                    !this.reRegisterForm.get('year_level_id').value &&
+                    this.batchTarget &&
+                    this.batchTarget.year_levels.length > 0 &&
+                    !this.reRegisterForm.get('year_level_id_target').value) ||
+                  (this.batch &&
+                    this.batch.year_levels.length === 0 &&
+                    !this.reRegisterForm.get('batch_id').value &&
+                    this.batchTarget &&
+                    this.batchTarget.year_levels.length === 0 &&
+                    !this.reRegisterForm.get('batch_id_target').value)
                 "
                 [formControl]="reRegisterForm.get('is_payment_data_moved')"
               >
