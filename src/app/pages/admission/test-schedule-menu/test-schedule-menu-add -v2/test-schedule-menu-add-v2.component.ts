@@ -211,20 +211,55 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     this.ref.detectChanges();
   }
 
-  onSelectAllCandidatesInGroup(groupIndex: number): void {
+  isAllCandidatesSelectedInGroup(groupIndex: number): boolean {
     const group = this.onGetScheduleGroups().at(groupIndex);
+    if (!group) {
+      return false;
+    }
+
+    const candidateIds = group.get('candidate_ids').value || [];
+    if (!candidateIds.length) {
+      return false;
+    }
+
     const availableCandidates = this.getAvailableCandidatesForGroup(groupIndex);
-    const allCandidateIds = availableCandidates.map(c => c.candidate_id);
-    group.get('candidate_ids').setValue(allCandidateIds);
-    this.scheduleGroupCandidates[groupIndex] = [...availableCandidates];
-    group.get('candidate_ids').markAsTouched();
-    this.ref.detectChanges();
+    if (!availableCandidates.length) {
+      return false;
+    }
+
+    return availableCandidates.every(candidate => candidateIds.includes(candidate.candidate_id));
   }
 
-  onDeselectAllCandidatesInGroup(groupIndex: number): void {
+  hasPartialCandidateSelection(groupIndex: number): boolean {
     const group = this.onGetScheduleGroups().at(groupIndex);
-    group.get('candidate_ids').setValue([]);
-    this.scheduleGroupCandidates[groupIndex] = [];
+    if (!group) {
+      return false;
+    }
+
+    const candidateIds = group.get('candidate_ids').value || [];
+    if (!candidateIds.length) {
+      return false;
+    }
+
+    return !this.isAllCandidatesSelectedInGroup(groupIndex);
+  }
+
+  onToggleAllCandidatesInGroup(checked: boolean, groupIndex: number): void {
+    const group = this.onGetScheduleGroups().at(groupIndex);
+    if (!group) {
+      return;
+    }
+
+    if (checked) {
+      const availableCandidates = this.getAvailableCandidatesForGroup(groupIndex);
+      const allCandidateIds = availableCandidates.map(c => c.candidate_id);
+      group.get('candidate_ids').setValue(allCandidateIds);
+      this.scheduleGroupCandidates[groupIndex] = [...availableCandidates];
+    } else {
+      group.get('candidate_ids').setValue([]);
+      this.scheduleGroupCandidates[groupIndex] = [];
+    }
+
     group.get('candidate_ids').markAsTouched();
     this.ref.detectChanges();
   }
