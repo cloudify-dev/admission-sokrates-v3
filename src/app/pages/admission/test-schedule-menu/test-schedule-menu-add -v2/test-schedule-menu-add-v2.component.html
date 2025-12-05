@@ -96,14 +96,6 @@
 
       <ng-container *ngIf="scheduleForm.controls['batch_id'].value">
         <hr class="my-4">
-        
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <!-- <h5 class="mb-0">{{ 'other.menu_admission.test_schedule.add.schedule_groups' | translate }}</h5> -->
-          <button nbButton status="primary" size="small" type="button" (click)="onAddScheduleGroup()">
-            <nb-icon icon="plus-outline"></nb-icon>
-            {{ 'other.menu_admission.test_schedule.add.add_schedule_group' | translate }}
-          </button>
-        </div>
 
         <div class="mt-3">
           <skr-status-loading [show]="datatableHide && loading.candidate > 0"></skr-status-loading>
@@ -115,9 +107,9 @@
               <nb-card-header class="d-flex justify-content-between align-items-center">
                 <span>
                   <strong>{{ 'other.menu_admission.test_schedule.add.schedule_group' | translate }} {{ groupIdx + 1 }}</strong>
-                  <span class="ml-2 badge badge-info">
+                  <!-- <span class="ml-2 badge badge-info">
                     {{ getSelectedCandidateCount(groupIdx) }} {{ 'other.menu_admission.test_schedule.add.candidates_selected' | translate }}
-                  </span>
+                  </span> -->
                 </span>
                 <button 
                   *ngIf="onGetScheduleGroups().length > 1"
@@ -133,72 +125,67 @@
               </nb-card-header>
               <nb-card-body>
                 <ng-container [formGroupName]="groupIdx">
-                  <div class="row mb-4">
-                    <div class="col-md-6">
-                      <div class="form-group">
-                        <label class="label">
-                          {{ 'other.menu_admission.test_schedule.add.announcement_date' | translate }}
-                          <span class="text-danger">*</span>
-                        </label>
-                        <input
-                          nbInput
-                          fullWidth
-                          size="small"
-                          type="text"
-                          placeholder="{{ 'other.menu_admission.test_schedule.add.choose_announcement_date' | translate }}"
-                          (keydown)="(false)"
-                          autocomplete="off"
-                          formControlName="announcement_datetime"
-                          [nbDatepicker]="datepickerAnnouncement"
-                        />
-                        <nb-datepicker #datepickerAnnouncement format="MMM, dd yyyy"></nb-datepicker>
-                        <ng-container
-                          *ngIf="
-                            onGetScheduleGroups().at(groupIdx).get('announcement_datetime').touched &&
-                            onGetScheduleGroups().at(groupIdx).get('announcement_datetime').invalid
-                          "
-                        >
-                          <small
-                            class="form-text text-danger"
-                            *ngIf="onGetScheduleGroups().at(groupIdx).get('announcement_datetime').errors['required']"
-                          >
-                            {{ 'other.menu_admission.test_schedule.add.required_announcement_date' | translate }}
-                          </small>
-                        </ng-container>
+
+                  <div class="mb-1">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <h6 class="mb-1">
+                        {{ 'other.menu_admission.test_schedule.add.candidate' | translate }} 
+                        <span class="text-danger">*</span>
+                        <span class="ml-2 text-muted">({{ getSelectedCandidateCount(groupIdx) }} {{ 'other.menu_admission.test_schedule.add.selected' | translate }})</span>
+                      </h6>
+                    </div>
+                    
+                    <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+                      <table class="table table-bordered table-sm">
+                        <thead class="text-center thead-dark text-nowrap">
+                          <tr>
+                            <th scope="col" class="text-center" style="width: 50px;">
+                              <nb-checkbox
+                                [indeterminate]="hasPartialCandidateSelection(groupIdx)"
+                                [checked]="isAllCandidatesSelectedInGroup(groupIdx)"
+                                (checkedChange)="onToggleAllCandidatesInGroup($event, groupIdx)"
+                                aria-label="Toggle all candidates in group"
+                              ></nb-checkbox>
+                            </th>
+                            <th scope="col">{{ 'other.menu_admission.test_schedule.add.form_number' | translate }}</th>
+                            <th scope="col">{{ 'other.menu_admission.test_schedule.add.student_name' | translate }}</th>
+                            <th scope="col">{{ 'other.menu_admission.test_schedule.add.gender' | translate }}</th>
+                            <th scope="col">{{ 'other.menu_admission.test_schedule.add.date_of_birth' | translate }}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <ng-container *ngFor="let candidate of getAvailableCandidatesForGroup(groupIdx)">
+                            <tr *ngIf="candidate">
+                              <td class="text-center">
+                                <nb-checkbox 
+                                  [checked]="isCandidateSelectedInGroup(candidate, groupIdx)"
+                                  (checkedChange)="onToggleCandidateInGroup(candidate, groupIdx)"
+                                ></nb-checkbox>
+                              </td>
+                              <td>{{ candidate.form_number }}</td>
+                              <td>{{ candidate.candidate_name }}</td>
+                              <td>{{ candidate.gender }}</td>
+                              <td>{{ candidate.date_of_birth | date : 'dd LLLL YYYY' }}</td>
+                            </tr>
+                          </ng-container>
+                        </tbody>
+                      </table>
+                      <div *ngIf="getAvailableCandidatesForGroup(groupIdx).length === 0" class="text-center text-muted py-3">
+                        {{ 'other.menu_admission.test_schedule.add.no_candidates' | translate }}
                       </div>
                     </div>
-                    <div class="col-md-6">
-                      <div class="form-group">
-                        <label class="label">
-                          {{ 'other.menu_admission.test_schedule.add.announcement_time' | translate }}
-                          <span class="text-danger">*</span>
-                        </label>
-                        <input
-                          nbInput
-                          fullWidth
-                          type="text"
-                          (keydown)="(false)"
-                          autocomplete="off"
-                          [nbTimepicker]="announcementTimepicker"
-                          formControlName="announcement_time"
-                        />
-                        <nb-timepicker #announcementTimepicker></nb-timepicker>
-                        <ng-container
-                          *ngIf="
-                            onGetScheduleGroups().at(groupIdx).get('announcement_time').touched &&
-                            onGetScheduleGroups().at(groupIdx).get('announcement_time').invalid
-                          "
-                        >
-                          <small class="form-text text-danger" *ngIf="onGetScheduleGroups().at(groupIdx).get('announcement_time').errors['required']">
-                            {{ 'other.menu_admission.test_schedule.add.required_announcement_time' | translate }}
-                          </small>
-                        </ng-container>
-                      </div>
-                    </div>
+                    
+                    <ng-container
+                      *ngIf="onGetScheduleGroups().at(groupIdx).get('candidate_ids').touched && 
+                             onGetScheduleGroups().at(groupIdx).get('candidate_ids').value?.length === 0">
+                      <small class="form-text text-danger">
+                        {{ 'other.menu_admission.test_schedule.add.required_candidate' | translate }}
+                      </small>
+                    </ng-container>
                   </div>
 
-                  <div class="mb-4">
-                    <h6 class="mb-3">{{ 'other.menu_admission.test_schedule.add.test_criteria' | translate }}</h6>
+                  <div class="mb-1">
+                    <h6 class="mb-1">{{ 'other.menu_admission.test_schedule.add.test_criteria' | translate }}</h6>
                     <div class="table-responsive">
                       <table class="table table-bordered table-sm">
                         <thead class="text-center thead-dark text-nowrap">
@@ -408,69 +395,83 @@
                     </div>
                   </div>
 
-                  <div class="mb-3">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                      <h6 class="mb-0">
-                        {{ 'other.menu_admission.test_schedule.add.candidate' | translate }} 
-                        <span class="text-danger">*</span>
-                        <span class="ml-2 text-muted">({{ getSelectedCandidateCount(groupIdx) }} {{ 'other.menu_admission.test_schedule.add.selected' | translate }})</span>
-                      </h6>
-                      <div>
-                        <button nbButton size="tiny" status="info" type="button" class="mr-2" (click)="onSelectAllCandidatesInGroup(groupIdx)">
-                          {{ 'other.menu_admission.test_schedule.add.select_all' | translate }}
-                        </button>
-                        <button nbButton size="tiny" status="basic" type="button" (click)="onDeselectAllCandidatesInGroup(groupIdx)">
-                          {{ 'other.menu_admission.test_schedule.add.deselect_all' | translate }}
-                        </button>
+                  <div class="row mb-1">
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label class="label">
+                          {{ 'other.menu_admission.test_schedule.add.announcement_date' | translate }}
+                          <span class="text-danger">*</span>
+                        </label>
+                        <input
+                          nbInput
+                          fullWidth
+                          size="small"
+                          type="text"
+                          placeholder="{{ 'other.menu_admission.test_schedule.add.choose_announcement_date' | translate }}"
+                          (keydown)="(false)"
+                          autocomplete="off"
+                          formControlName="announcement_datetime"
+                          [nbDatepicker]="datepickerAnnouncement"
+                        />
+                        <nb-datepicker #datepickerAnnouncement format="MMM, dd yyyy"></nb-datepicker>
+                        <ng-container
+                          *ngIf="
+                            onGetScheduleGroups().at(groupIdx).get('announcement_datetime').touched &&
+                            onGetScheduleGroups().at(groupIdx).get('announcement_datetime').invalid
+                          "
+                        >
+                          <small
+                            class="form-text text-danger"
+                            *ngIf="onGetScheduleGroups().at(groupIdx).get('announcement_datetime').errors['required']"
+                          >
+                            {{ 'other.menu_admission.test_schedule.add.required_announcement_date' | translate }}
+                          </small>
+                        </ng-container>
                       </div>
                     </div>
-                    
-                    <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
-                      <table class="table table-bordered table-sm">
-                        <thead class="text-center thead-dark text-nowrap">
-                          <tr>
-                            <th scope="col" style="width: 50px;"></th>
-                            <th scope="col">{{ 'other.menu_admission.test_schedule.add.form_number' | translate }}</th>
-                            <th scope="col">{{ 'other.menu_admission.test_schedule.add.student_name' | translate }}</th>
-                            <th scope="col">{{ 'other.menu_admission.test_schedule.add.gender' | translate }}</th>
-                            <th scope="col">{{ 'other.menu_admission.test_schedule.add.date_of_birth' | translate }}</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <ng-container *ngFor="let candidate of getAvailableCandidatesForGroup(groupIdx)">
-                            <tr *ngIf="candidate">
-                              <td class="text-center">
-                                <nb-checkbox 
-                                  [checked]="isCandidateSelectedInGroup(candidate, groupIdx)"
-                                  (checkedChange)="onToggleCandidateInGroup(candidate, groupIdx)"
-                                ></nb-checkbox>
-                              </td>
-                              <td>{{ candidate.form_number }}</td>
-                              <td>{{ candidate.candidate_name }}</td>
-                              <td>{{ candidate.gender }}</td>
-                              <td>{{ candidate.date_of_birth | date : 'dd LLLL YYYY' }}</td>
-                            </tr>
-                          </ng-container>
-                        </tbody>
-                      </table>
-                      <div *ngIf="getAvailableCandidatesForGroup(groupIdx).length === 0" class="text-center text-muted py-3">
-                        {{ 'other.menu_admission.test_schedule.add.no_candidates' | translate }}
+                    <div class="col-md-6">
+                      <div class="form-group">
+                        <label class="label">
+                          {{ 'other.menu_admission.test_schedule.add.announcement_time' | translate }}
+                          <span class="text-danger">*</span>
+                        </label>
+                        <input
+                          nbInput
+                          fullWidth
+                          type="text"
+                          (keydown)="(false)"
+                          autocomplete="off"
+                          [nbTimepicker]="announcementTimepicker"
+                          formControlName="announcement_time"
+                        />
+                        <nb-timepicker #announcementTimepicker></nb-timepicker>
+                        <ng-container
+                          *ngIf="
+                            onGetScheduleGroups().at(groupIdx).get('announcement_time').touched &&
+                            onGetScheduleGroups().at(groupIdx).get('announcement_time').invalid
+                          "
+                        >
+                          <small class="form-text text-danger" *ngIf="onGetScheduleGroups().at(groupIdx).get('announcement_time').errors['required']">
+                            {{ 'other.menu_admission.test_schedule.add.required_announcement_time' | translate }}
+                          </small>
+                        </ng-container>
                       </div>
                     </div>
-                    
-                    <ng-container
-                      *ngIf="onGetScheduleGroups().at(groupIdx).get('candidate_ids').touched && 
-                             onGetScheduleGroups().at(groupIdx).get('candidate_ids').value?.length === 0">
-                      <small class="form-text text-danger">
-                        {{ 'other.menu_admission.test_schedule.add.required_candidate' | translate }}
-                      </small>
-                    </ng-container>
                   </div>
+
                 </ng-container>
               </nb-card-body>
             </nb-card>
           </div>
         </ng-container>
+
+        <div class="d-flex justify-content-end align-items-center mb-3">
+          <button nbButton status="primary" size="small" type="button" (click)="onAddScheduleGroup()">
+            <nb-icon icon="plus-outline"></nb-icon>
+            {{ 'other.menu_admission.test_schedule.add.add_schedule_group' | translate }}
+          </button>
+        </div>
+
       </ng-container>
 
       <div class="col-6">
