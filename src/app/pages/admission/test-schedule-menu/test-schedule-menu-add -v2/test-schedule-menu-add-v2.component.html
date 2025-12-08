@@ -139,7 +139,7 @@
                       <table class="table table-bordered table-sm">
                         <thead class="text-center thead-dark text-nowrap">
                           <tr>
-                            <th scope="col" class="text-center" style="width: 50px;">
+                            <th scope="col" class="text-center" style="width: 50px; padding: 0.5em;">
                               <nb-checkbox
                                 [indeterminate]="hasPartialCandidateSelection(groupIdx)"
                                 [checked]="isAllCandidatesSelectedInGroup(groupIdx)"
@@ -156,7 +156,7 @@
                         <tbody>
                           <ng-container *ngFor="let candidate of getAvailableCandidatesForGroup(groupIdx)">
                             <tr *ngIf="candidate">
-                              <td class="text-center">
+                              <td class="text-center" style="padding: 0.5em;">
                                 <nb-checkbox 
                                   [checked]="isCandidateSelectedInGroup(candidate, groupIdx)"
                                   (checkedChange)="onToggleCandidateInGroup(candidate, groupIdx)"
