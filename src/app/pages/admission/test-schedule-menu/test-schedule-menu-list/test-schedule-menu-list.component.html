@@ -2,15 +2,15 @@
   <nb-card-body [formGroup]="paramForm">
     <div class="row">
       <div class="col-9">
-        <button
+        <!-- <button
           *ngIf="authService.userPermission[permissions.add]"
           nbButton routerLink="./add" size="medium"
-          status="success">{{'other.menu_admission.batch.list.add_data' | translate}}</button>
+          status="success">{{'other.menu_admission.batch.list.add_data' | translate}}</button> -->
         <button
           *ngIf="authService.userPermission[permissions.add]"
           class="ml-2"
           nbButton routerLink="./add-v2" size="medium"
-          status="success">{{'other.menu_admission.batch.list.add_data-v2' | translate}}</button>
+          status="success">{{'other.menu_admission.batch.list.add_data' | translate}}</button>
         <button
           (click)="onExportExcel()"
           *ngIf="authService.userPermission[permissions.export_excel]" [nbSpinner]="loading.export_excel"
