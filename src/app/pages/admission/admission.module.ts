@@ -163,6 +163,7 @@ import { SiblingProfileFormV2Component } from './candidate-v2/candidate-v2-add/c
 import { StudentProfileFormV2Component } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external-form-template/student-profile-form-v2/student-profile-form.component';
 import { AdditionalCategoryModule } from '../../@theme/components/select-options/additional-category/additional-category.module';
 import { AdmissionCandidateUploadExternalModule } from '../../@core/components/admission-candidate-upload-external/admission-candidate-upload-external.module';
+import { SelectBatchStepModule } from '../../@core/components/select-batch-step/select-batch-step.module';
 
 LOAD_WASM().subscribe();
 
@@ -303,6 +304,7 @@ LOAD_WASM().subscribe();
     YearLevelFilteredModule,
     YearLevelModule,
     SelectBatchModule,
+    SelectBatchStepModule,
     SelectCriteriaModule,
     StudentDataModule,
     NationalityModule,

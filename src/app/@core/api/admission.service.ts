@@ -80,6 +80,10 @@ export class AdmissionService {
     return this.apiService.get(this.service, '/v1/batches/internal', params);
   }
 
+  batchesFeeRelations(params: { ids: number[] }): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, '/v1/fee-relations/by-batch', params);
+  }
+
   studentInternal(params: any): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, '/v1/students/internal', params);
   }

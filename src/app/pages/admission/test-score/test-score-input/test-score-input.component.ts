@@ -504,6 +504,7 @@ export class TestScoreInputComponent implements OnInit {
       showCancelButton: true,
       cancelButtonColor: '#d33',
       cancelButtonText: this.translate.instant('other.menu_admission.test_score.waiting_list_confirmation_cancel'),
+      reverseButtons: true,
     }).then((result) => {
       if (result.isConfirmed) {
         if (this.subscription.waitingList) {

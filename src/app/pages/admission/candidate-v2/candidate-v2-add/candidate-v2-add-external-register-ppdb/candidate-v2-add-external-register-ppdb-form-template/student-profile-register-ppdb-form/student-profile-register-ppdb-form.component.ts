@@ -257,6 +257,51 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
           ? this.candidateProfile.candidate.enroll_school_location_id
           : null,
         enroll_year_level_id: this.candidateProfile ? this.candidateProfile.candidate.enroll_year_level_id : null,
+        origin_school: this.candidateProfile ? this.candidateProfile.candidate.origin_school : null,
+        gender: this.candidateProfile ? (this.candidateProfile.candidate.gender === 'MALE' ? 'M' : 'F') : null,
+        place_of_birth: this.candidateProfile ? this.candidateProfile.candidate.place_of_birth : null,
+        date_of_birth: this.candidateProfile ? this.candidateProfile.candidate.date_of_birth : null,
+        birth_certification_number: this.candidateProfile
+          ? this.candidateProfile.candidate.birth_certification_number
+          : null,
+        religion_id: this.candidateProfile ? this.candidateProfile.candidate.religion_id : null,
+        nationality_id: this.candidateProfile ? this.candidateProfile.candidate.nationality_id : null,
+        identification_number: this.candidateProfile ? this.candidateProfile.candidate.identification_number : null,
+        passport_number: this.candidateProfile ? this.candidateProfile.candidate.passport_number : null,
+        passport_expiry_date: this.candidateProfile ? this.candidateProfile.candidate.passport_expiry_date : null,
+        living_with: this.candidateProfile ? this.candidateProfile.candidate.living_with : null,
+        child_status: this.candidateProfile ? this.candidateProfile.candidate.child_status : null,
+        child_order: this.candidateProfile ? this.candidateProfile.candidate.child_order : null,
+        number_of_child: this.candidateProfile ? this.candidateProfile.candidate.number_of_child : null,
+        transport_to_school: this.candidateProfile ? this.candidateProfile.candidate.transport_to_school : null,
+        distance_to_school: this.candidateProfile ? this.candidateProfile.candidate.distance_to_school : null,
+        estimated_time_to_school: this.candidateProfile
+          ? this.candidateProfile.candidate.estimated_time_to_school
+          : null,
+        special_conditions: this.candidateProfile ? this.candidateProfile.candidate.special_conditions : null,
+        kks_number: this.candidateProfile ? this.candidateProfile.candidate.kks_number : null,
+        kps_kph_receiver: this.candidateProfile ? this.candidateProfile.candidate.kps_kph_receiver : null,
+        kps_pkh_number: this.candidateProfile ? this.candidateProfile.candidate.kps_kph_number : null,
+        kip_receiver: this.candidateProfile ? this.candidateProfile.candidate.kip_receiver : null,
+        kip_number: this.candidateProfile ? this.candidateProfile.candidate.kip_number : null,
+        kip_holder_name: this.candidateProfile ? this.candidateProfile.candidate.kip_holder_name : null,
+        phone_number: this.candidateProfile ? this.candidateProfile.candidate.phone_number : null,
+        address: this.candidateProfile ? this.candidateProfile.candidate.address : null,
+        neighbourhood_number: this.candidateProfile ? this.candidateProfile.candidate.neighbourhood_number : null,
+        hamlet_number: this.candidateProfile ? this.candidateProfile.candidate.hamlet_number : null,
+        province_id: this.candidateProfile ? this.candidateProfile.candidate.province_id : null,
+        regency_id: this.candidateProfile ? this.candidateProfile.candidate.regency_id : null,
+        village_id: this.candidateProfile ? this.candidateProfile.candidate.village_id : null,
+        subdistrict_id: this.candidateProfile ? this.candidateProfile.candidate.subdistrict_id : null,
+        postal_code: this.candidateProfile ? this.candidateProfile.candidate.postal_code : null,
+        urban_village: this.candidateProfile ? this.candidateProfile.candidate.urban_village : null,
+        sub_district: this.candidateProfile ? this.candidateProfile.candidate.sub_district : null,
+        date_of_birth_label: this.candidateProfile
+          ? moment(new Date(this.candidateProfile.candidate.date_of_birth)).format('MMM, DD YYYY')
+          : null,
+        passport_expiry_date_label: this.candidateProfile
+          ? moment(new Date(this.candidateProfile.candidate.passport_expiry_date)).format('MMM, DD YYYY')
+          : null,
       });
   }
 
@@ -443,11 +488,20 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
     if (this.sameAddress) {
       this.village = this.parentData.village_id ? this.parentData.village_id : null;
       this.subdistrict = this.parentData.subdistrict_id ? this.parentData.subdistrict_id : null;
-      this.onGetStudent().at(studentFormIndex).get('neighbourhood_number').setValue(this.parentData.neighbourhood_number ? this.parentData.neighbourhood_number : null);
+      this.onGetStudent()
+        .at(studentFormIndex)
+        .get('neighbourhood_number')
+        .setValue(this.parentData.neighbourhood_number ? this.parentData.neighbourhood_number : null);
       this.onGetStudent().at(studentFormIndex).get('village_id').setValue(this.village);
       this.onGetStudent().at(studentFormIndex).get('subdistrict_id').setValue(this.subdistrict);
-      this.onGetStudent().at(studentFormIndex).get('address').setValue(this.parentData.address ? this.parentData.address : null);
-      this.onGetStudent().at(studentFormIndex).get('postal_code').setValue(this.parentData.postal_code ? this.parentData.postal_code : null);
+      this.onGetStudent()
+        .at(studentFormIndex)
+        .get('address')
+        .setValue(this.parentData.address ? this.parentData.address : null);
+      this.onGetStudent()
+        .at(studentFormIndex)
+        .get('postal_code')
+        .setValue(this.parentData.postal_code ? this.parentData.postal_code : null);
     } else {
       this.onGetStudent().at(studentFormIndex).get('neighbourhood_number').setValue(null);
       // this.onGetStudent().at(index).get('village_id').setValue(null);
@@ -460,7 +514,10 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
 
     for (const [key, value] of this.formSetting.entries()) {
       const controlKeys = Object.keys(formGroup.controls);
-      if (checked === true && (key === 29 || key === 30 || key === 31 || key === 32 || key === 33 || key === 34 || key === 35 || key === 36)) {
+      if (
+        checked === true &&
+        (key === 29 || key === 30 || key === 31 || key === 32 || key === 33 || key === 34 || key === 35 || key === 36)
+      ) {
         formGroup.get(controlKeys[key]).clearValidators();
         formGroup.get(controlKeys[key]).updateValueAndValidity();
       } else {
