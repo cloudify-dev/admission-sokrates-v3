@@ -157,6 +157,7 @@
         "list": {
           "batch": "Batch",
           "add_data": "Add Data",
+          "add_data-v2": "Add Data V2",
           "search": "Search",
           "school_name": "School Name",
           "registration_batch": "Registration Batch",
@@ -592,6 +593,7 @@
         },
         "add": {
           "title": "Add Test Schedule",
+          "title-v2": "Add Test Schedule V2",
           "are_you_sure_to_add_this_test_schedule_and_period": "Are you sure to add this test schedule and period?",
           "school_level": "School Level",
           "required_school_level": "School Level is Required",
@@ -635,7 +637,15 @@
           "edit_quiz": "Edit Quiz",
           "create_quiz_confirmation": "Are you sure to create a quiz for this test schedule ?",
           "edit_quiz_confirmation": "Are you sure to edit the quiz for this test schedule ?",
-          "monitor_quiz": "Monitor Quiz"
+          "monitor_quiz": "Monitor Quiz",
+          "schedule_groups": "Schedule Groups",
+          "schedule_group": "Schedule Group",
+          "add_schedule_group": "Add Schedule Group",
+          "candidates_selected": "candidates selected",
+          "select_all": "Select All",
+          "deselect_all": "Deselect All",
+          "no_candidates": "No candidates available",
+          "required_candidate": "Please select at least one candidate"
         },
         "detail": {
           "school_name": "School Name",

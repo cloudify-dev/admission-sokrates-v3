@@ -1,0 +1,47 @@
+ngx-datatable {
+  min-height: 10rem;
+}
+
+.ngx-datatable.scroll-vertical .datatable-body {
+  overflow-x: hidden;
+}
+
+.ngx-datatable.fixed-header .datatable-header .datatable-header-inner .datatable-header-cell {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: normal !important;
+  text-align: center !important;
+  vertical-align: middle !important;
+}
+
+// Fix for row detail being cropped
+::ng-deep {
+  .datatable-body {
+    overflow-y: visible !important;
+    overflow-x: auto !important;
+  }
+
+  .datatable-body-row {
+    overflow: visible !important;
+  }
+
+  .datatable-row-detail {
+    overflow: visible !important;
+  }
+
+  .datatable-row-wrapper {
+    overflow: visible !important;
+  }
+
+  .datatable-scroll {
+    overflow: visible !important;
+  }
+}
+
+#table-test-schedule {
+  overflow: visible;
+}
+
+nb-card-body {
+  overflow: visible !important;
+}
