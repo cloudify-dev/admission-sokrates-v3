@@ -1,31 +1,15 @@
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  OnDestroy,
-  OnInit,
-  TemplateRef,
-  ViewChild,
-} from '@angular/core';
-import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
-import { DomSanitizer, Title } from '@angular/platform-browser';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TenantService } from '../../@core/api/tenant.service';
 import { AuthService } from '../../@core/api/auth.service';
 import { ConfigService } from '../../@core/utils/config.service';
-import { environment } from '../../../environments/environment';
 import { code } from '../../@core/data/code';
 import { NbToastrService } from '@nebular/theme';
-import swal from 'sweetalert2';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { TranslateService } from '@ngx-translate/core';
-import { LocalStorageService } from '../../@core/utils/local-storage.service';
 import { AdmissionService } from '../../@core/api/admission.service';
-import { debounceTime, switchMap } from 'rxjs/operators';
-// import { WebSocketService } from '../../@core/api/web-socket.service';
-import { Subscription } from 'rxjs';
-import { NULL_EXPR } from '@angular/compiler/src/output/output_ast';
 import { ApiModel } from '../../@core/data/api';
+import swal from 'sweetalert2';
 
 @Component({
   selector: 'skr-reset-password',
@@ -268,14 +252,29 @@ export class ResetPasswordComponent implements OnInit, OnDestroy {
 
           if (res.status) {
             this.isFlipped = true;
-          } else {
-            this.toastr.danger(code.error.internal_server_error, code.error.error);
+          } else if (res.status === false && res.message === 'Error: Token has expired! Please request a new one.') {
+            swal
+              .fire({
+                title: 'Link Expired!',
+                html: '<div>Link has expired! Please request a new one.</div>',
+                icon: 'error',
+                confirmButtonColor: '#3085d6',
+                confirmButtonText: 'Back to Login Page',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+              })
+              .then((result) => {
+                if (result.isConfirmed) {
+                  this.onClickBackToLogin();
+                }
+              });
           }
 
           this.ref.detectChanges();
         },
         error: (err: any) => {
           this.loading.reset_password = false;
+          this.formResetPassword.enable();
           this.toastr.danger(code.error.internal_server_error, code.error.error);
         },
       });
