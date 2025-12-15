@@ -838,4 +838,15 @@ export class AdmissionService {
   }): Observable<any> {
     return this.apiService.post(this.service, this.urlTenantHostnameV1 + '/candidates/generate-unique-nis', param);
   }
+
+  // kebutuhan reset password
+  resetPasswordRequest(data: { email: string; tenant_uuid: string }) {
+    const url = this.configService.getApiUrl(this.service, `/authless/v1/reset-password/request`);
+    return this.http.post<any>(url, data);
+  }
+
+  resetPassword(data: { password: string; confirm_password: string; reset_token: string; tenant_uuid: string }) {
+    const url = this.configService.getApiUrl(this.service, `/authless/v1/reset-password`);
+    return this.http.post<any>(url, data);
+  }
 }
