@@ -130,7 +130,47 @@
   "other": {
     "menu_admission": {
       "re_register_candidate": {
-        "add_re_register_candidate" :"Tambah Kandidat Pendaftaran Ulang"
+        "add_re_register_candidate": "Tambah Kandidat Pendaftaran Ulang",
+        "list": {
+          "all_parameters_refer_to_the_batch_target": "Semua parameter di atas merujuk pada batch tujuan",
+          "batch_target_school_location": "Lokasi Sekolah Batch Tujuan",
+          "current_batch": "Batch Awal",
+          "target_batch": "Batch Tujuan",
+          "step_target": "Langkah Batch Tujuan",
+          "payment_data_moved": "Data Pembayaran Dipindahkan",
+          "responsible_staff": "Staff Penanggung Jawab",
+          "re_register_detail": "Detail Pendaftaran Ulang",
+          "candidates_moved": "Kandidat yang Dipindahkan",
+          "academic_year": "Tahun Ajaran",
+          "school_location": "Lokasi Sekolah",
+          "batch": "Batch",
+          "batch_target": "Batch Tujuan",
+          "year_level_target": "Tingkat Sekolah Tujuan",
+          "step": "Langkah",
+          "candidate_name": "Nama Kandidat",
+          "moved_by": "Dipindahkan Oleh",
+          "form_number": "Nomor Formulir",
+          "last_status": "Status Terakhir",
+          "year_level": "Tingkat Sekolah"
+        },
+        "add": {
+          "academic_year": "Tahun Ajaran",
+          "year_level": "Tingkat Sekolah",
+          "school_location": "Lokasi Sekolah",
+          "batch": "Batch",
+          "batch_target": "Batch Tujuan",
+          "year_level_target": "Tingkat Sekolah Tujuan",
+          "current_batch": "Batch Awal",
+          "target_batch": "Batch Tujuan",
+          "step": "Langkah",
+          "candidate_name": "Nama Kandidat",
+          "please_select_current_batch": "Mohon pilih batch awal terlebih dahulu",
+          "please_select_year_level": "Mohon pilih tingkat sekolah terlebih dahulu",
+          "no_candidate_found": "Tidak ada kandidat yang ditemukan",
+          "form_number": "Nomor Formulir",
+          "last_status": "Status Terakhir",
+          "all_registration_batch_steps": "Semua Langkah Pendaftaran"
+        }
       },
       "ppdb_registration_parent": {
         "no_candidates_found": "Data Kandidat Tidak Ditemukan!",
@@ -551,16 +591,16 @@
           "batch_previous": "Gelombang Sebelumnya",
           "batch_target": "Gelombang Tujuan"
         },
-        "add" : {
-          "add_candidate_confirm_title" : "Apakah anda yakin untuk menambahkan kandidat ini ke daftar ditunda?",
-          "add_candidate_confirm_text" : "Kandidat yang dipilih akan ditunda dan tidak dapat melanjutkan ke proses berikutnya dalam gelombang saat ini.",
-          "add_candidate_yes" : "Ya",
-          "add_candidate_cancel" : "Batal",
-          "yes" : "Ya",
-          "cancel" : "Batal"
+        "add": {
+          "add_candidate_confirm_title": "Apakah anda yakin untuk menambahkan kandidat ini ke daftar ditunda?",
+          "add_candidate_confirm_text": "Kandidat yang dipilih akan ditunda dan tidak dapat melanjutkan ke proses berikutnya dalam gelombang saat ini.",
+          "add_candidate_yes": "Ya",
+          "add_candidate_cancel": "Batal",
+          "yes": "Ya",
+          "cancel": "Batal"
         }
       },
-      "report" : {
+      "report": {
         "list": {
           "admission_report": "Laporan Admisi",
           "view_candidates": "Lihat Kandidat",
