@@ -79,7 +79,7 @@
   </ngx-datatable-column>
 
   <ngx-datatable-column
-    name="{{ 'Batch Target School Location' | translate }}"
+    name="{{ 'other.menu_admission.re_register_candidate.list.batch_target_school_location' | translate }}"
     prop="batch_target.school_location_name"
     [flexGrow]="1"
     width="210"
@@ -92,7 +92,7 @@
   </ngx-datatable-column>
 
   <ngx-datatable-column
-    name="{{ 'Batch Awal' | translate }}"
+    name="{{ 'other.menu_admission.re_register_candidate.list.current_batch' | translate }}"
     prop="batch_current.batch_name"
     [flexGrow]="1"
     width="190"
@@ -105,7 +105,7 @@
   </ngx-datatable-column>
 
   <ngx-datatable-column
-    name="{{ 'Batch Target' | translate }}"
+    name="{{ 'other.menu_admission.re_register_candidate.list.target_batch' | translate }}"
     prop="batch_target.batch_name"
     [flexGrow]="1"
     width="190"
@@ -118,7 +118,7 @@
   </ngx-datatable-column>
 
   <ngx-datatable-column
-    name="{{ 'Batch Step Target' | translate }}"
+    name="{{ 'other.menu_admission.re_register_candidate.list.step_target' | translate }}"
     prop="batch_step_target"
     [flexGrow]="1"
     width="170"
@@ -131,7 +131,7 @@
   </ngx-datatable-column>
 
   <ngx-datatable-column
-    name="{{ 'Payment Data Moved?' | translate }}"
+    name="{{ 'other.menu_admission.re_register_candidate.list.payment_data_moved' | translate }}"
     prop="is_payment_data_moved"
     [flexGrow]="1"
     width="170"
@@ -144,7 +144,7 @@
   </ngx-datatable-column>
 
   <ngx-datatable-column
-    name="{{ 'Responsible Staff' | translate }}"
+    name="{{ 'other.menu_admission.re_register_candidate.list.responsible_staff' | translate }}"
     prop="user_staff.fullname"
     [flexGrow]="1"
     width="150"
@@ -177,7 +177,9 @@
 <ng-template #modalViewDetail let-c="close" let-d="dismiss">
   <div class="modal-content" nbSpinnerSize="large" nbSpinnerStatus="success">
     <div class="modal-header">
-      <h5 class="modal-title">{{ 'Re-Register Detail' | translate }}</h5>
+      <h5 class="modal-title">
+        {{ 'other.menu_admission.re_register_candidate.list.re_register_detail' | translate }}
+      </h5>
       <button (click)="d('dismiss')" aria-label="Close" class="close" type="button">
         <span aria-hidden="true">&times;</span>
       </button>
@@ -186,25 +188,31 @@
       <div class="row form-group">
         <div class="col-md-6">
           <div class="form-group" style="border-bottom: 1px solid #e4e9f2">
-            <h6>BATCH AWAL</h6>
+            <h6>{{ 'other.menu_admission.re_register_candidate.list.current_batch' | translate }}</h6>
           </div>
 
           <div class="form-group">
-            <label class="label" for="academicYear">Tahun Akademik</label>
+            <label class="label" for="academicYear">{{
+              'other.menu_admission.re_register_candidate.list.academic_year' | translate
+            }}</label>
             <div>
               {{ candidateDetail.batch_current.academic_year }}
             </div>
           </div>
 
           <div class="form-group">
-            <label class="label" for="schoolLocation">Lokasi Sekolah</label>
+            <label class="label" for="schoolLocation">{{
+              'other.menu_admission.re_register_candidate.list.school_location' | translate
+            }}</label>
             <div>
               {{ candidateDetail.batch_current.school_location_name }}
             </div>
           </div>
 
           <div class="form-group">
-            <label class="label" for="batchName">Nama Batch</label>
+            <label class="label" for="batchName">{{
+              'other.menu_admission.re_register_candidate.list.batch' | translate
+            }}</label>
             <div>
               {{ candidateDetail.batch_current.batch_name }}
             </div>
@@ -212,7 +220,9 @@
 
           <ng-container *ngIf="candidateDetail.year_level_name_current">
             <div class="form-group">
-              <label class="label" for="yearLevelNameCurrent">Tingkat Sekolah</label>
+              <label class="label" for="yearLevelNameCurrent">{{
+                'other.menu_admission.re_register_candidate.list.year_level' | translate
+              }}</label>
               <div>
                 {{ candidateDetail.year_level_name_current }}
               </div>
@@ -222,32 +232,40 @@
 
         <div class="col-md-6">
           <div class="form-group" style="border-bottom: 1px solid #e4e9f2">
-            <h6>BATCH TUJUAN</h6>
+            <h6>{{ 'other.menu_admission.re_register_candidate.list.target_batch' | translate }}</h6>
           </div>
 
           <div class="form-group">
-            <label class="label" for="academicYear">Tahun Akademik</label>
+            <label class="label" for="academicYear">{{
+              'other.menu_admission.re_register_candidate.list.academic_year' | translate
+            }}</label>
             <div>
               {{ candidateDetail.batch_target.academic_year }}
             </div>
           </div>
 
           <div class="form-group">
-            <label class="label" for="schoolLocation">Lokasi Sekolah</label>
+            <label class="label" for="schoolLocation">{{
+              'other.menu_admission.re_register_candidate.list.school_location' | translate
+            }}</label>
             <div>
               {{ candidateDetail.batch_target.school_location_name }}
             </div>
           </div>
 
           <div class="form-group">
-            <label class="label" for="batchName">Nama Batch</label>
+            <label class="label" for="batchName">{{
+              'other.menu_admission.re_register_candidate.list.batch' | translate
+            }}</label>
             <div>
               {{ candidateDetail.batch_target.batch_name }}
             </div>
           </div>
 
           <div class="form-group">
-            <label class="label" for="batchStepTarget">Batch Step Target</label>
+            <label class="label" for="batchStepTarget">{{
+              'other.menu_admission.re_register_candidate.list.step_target' | translate
+            }}</label>
             <div>
               {{ candidateDetail.batch_step_target }}
             </div>
@@ -255,7 +273,9 @@
 
           <ng-container *ngIf="candidateDetail.year_level_name_target">
             <div class="form-group">
-              <label class="label" for="yearLevelNameTarget">Tingkat Sekolah</label>
+              <label class="label" for="yearLevelNameTarget">{{
+                'other.menu_admission.re_register_candidate.list.year_level' | translate
+              }}</label>
               <div>
                 {{ candidateDetail.year_level_name_target }}
               </div>
@@ -263,16 +283,20 @@
           </ng-container>
 
           <div class="form-group">
-            <label class="label" for="isPaymentDataMoved">Data Payment Moved?</label>
+            <label class="label" for="isPaymentDataMoved"
+              >{{ 'other.menu_admission.re_register_candidate.list.payment_data_moved' | translate }}?</label
+            >
             <div>
               <nb-toggle [disabled]="true" [checked]="candidateDetail.is_payment_data_moved">
-                {{ candidateDetail.is_payment_data_moved ? 'Ya' : 'Tidak' }}
+                {{ candidateDetail.is_payment_data_moved ? ('main.yes' | translate) : ('main.no' | translate) }}
               </nb-toggle>
             </div>
           </div>
 
           <div class="form-group">
-            <label class="label" for="movedBy">Moved By</label>
+            <label class="label" for="movedBy">{{
+              'other.menu_admission.re_register_candidate.list.moved_by' | translate
+            }}</label>
             <div>
               {{ candidateDetail.user_staff.fullname }}
             </div>
@@ -282,13 +306,15 @@
 
       <div class="row form-group">
         <div class="col-md-12">
-          <label class="label" for="candidates">Kandidat yang Dipindahkan:</label>
+          <label class="label" for="candidates">{{
+            'other.menu_admission.re_register_candidate.list.candidates_moved' | translate
+          }}</label>
           <div>
             <table id="candidateTable" class="table table-bordered table-striped">
               <thead>
                 <tr>
-                  <th>Nama</th>
-                  <th>Nomor Form</th>
+                  <th>{{ 'other.menu_admission.re_register_candidate.list.candidate_name' | translate }}</th>
+                  <th>{{ 'other.menu_admission.re_register_candidate.list.form_number' | translate }}</th>
                 </tr>
               </thead>
               <tbody>

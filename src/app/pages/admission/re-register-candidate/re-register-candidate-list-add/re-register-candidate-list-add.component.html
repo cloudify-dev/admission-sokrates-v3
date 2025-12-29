@@ -3,23 +3,33 @@
 </nb-alert>
 
 <nb-card>
-  <nb-card-header> Pendaftaran Ulang Kandidat </nb-card-header>
+  <nb-card-header>
+    {{ 'other.menu_admission.re_register_candidate.add_re_register_candidate' | translate }}
+  </nb-card-header>
   <nb-card-body>
     <form (ngSubmit)="onSubmit()">
       <div class="row">
         <div class="col-md-6">
           <div class="form-group" style="border-bottom: 1px solid #e4e9f2">
-            <h6>BATCH AWAL</h6>
+            <h6>
+              <span class="text-uppercase">{{
+                'other.menu_admission.re_register_candidate.add.current_batch' | translate
+              }}</span>
+            </h6>
           </div>
 
           <div class="form-group">
-            <label class="label" for="academicYear">Tahun Akademik</label>
+            <label class="label" for="academicYear">{{
+              'other.menu_admission.re_register_candidate.add.academic_year' | translate
+            }}</label>
             <skr-select-academic-year (academicYearChanged)="onChangeAcademicYear($event)" [usingLocalStorage]="false">
             </skr-select-academic-year>
           </div>
 
           <div class="form-group">
-            <label class="label" for="schoolLocation">Lokasi Sekolah</label>
+            <label class="label" for="schoolLocation">{{
+              'other.menu_admission.re_register_candidate.add.school_location' | translate
+            }}</label>
             <skr-select-school-level-and-location-filtered
               (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
               [academicYear]="reRegisterForm.get('academic_year').value"
@@ -30,7 +40,9 @@
           </div>
 
           <div class="form-group">
-            <label class="label" for="batchName">Nama Batch</label>
+            <label class="label" for="batchName">{{
+              'other.menu_admission.re_register_candidate.add.batch' | translate
+            }}</label>
             <skr-select-batch
               (batchChanged)="onChangeBatch($event)"
               (batches)="onGetBatches($event)"
@@ -46,7 +58,9 @@
 
           <ng-container *ngIf="batch && batch.year_levels.length > 0">
             <div class="form-group">
-              <label class="label" for="batchTargetName">Tingkat Sekolah</label>
+              <label class="label" for="batchTargetName">{{
+                'other.menu_admission.re_register_candidate.add.year_level' | translate
+              }}</label>
               <skr-select-year-level-filtered
                 (yearLevelChanged)="onChangeYearLevel($event)"
                 [isDisabled]="!reRegisterForm.get('batch_id').value"
@@ -64,11 +78,17 @@
 
         <div class="col-md-6">
           <div class="form-group" style="border-bottom: 1px solid #e4e9f2">
-            <h6>BATCH TUJUAN</h6>
+            <h6>
+              <span class="text-uppercase">{{
+                'other.menu_admission.re_register_candidate.add.target_batch' | translate
+              }}</span>
+            </h6>
           </div>
 
           <div class="form-group">
-            <label class="label" for="academicYearTarget">Tahun Akademik</label>
+            <label class="label" for="academicYearTarget">{{
+              'other.menu_admission.re_register_candidate.add.academic_year' | translate
+            }}</label>
             <skr-select-academic-year
               (academicYearChanged)="onChangeAcademicYearTarget($event)"
               [usingLocalStorage]="false"
@@ -77,7 +97,9 @@
           </div>
 
           <div class="form-group">
-            <label class="label" for="schoolLocationTarget">Lokasi Sekolah</label>
+            <label class="label" for="schoolLocationTarget">{{
+              'other.menu_admission.re_register_candidate.add.school_location' | translate
+            }}</label>
             <skr-select-school-level-and-location-filtered
               (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocationTarget($event)"
               [academicYear]="reRegisterForm.get('academic_year_target').value"
@@ -88,7 +110,9 @@
           </div>
 
           <div class="form-group">
-            <label class="label" for="batchTargetName">Nama Batch</label>
+            <label class="label" for="batchTargetName">{{
+              'other.menu_admission.re_register_candidate.add.batch' | translate
+            }}</label>
             <skr-select-batch
               (batchChanged)="onChangeBatchTarget($event)"
               (batches)="onGetBatchTargets($event)"
@@ -104,7 +128,9 @@
 
           <ng-container *ngIf="batchTarget && batchTarget.year_levels.length > 0">
             <div class="form-group">
-              <label class="label" for="batchTargetName">Tingkat Sekolah</label>
+              <label class="label" for="batchTargetName">{{
+                'other.menu_admission.re_register_candidate.add.year_level' | translate
+              }}</label>
               <skr-select-year-level-filtered
                 (yearLevelChanged)="onChangeYearLevelTarget($event)"
                 [isDisabled]="!reRegisterForm.get('batch_id_target').value"
@@ -120,7 +146,9 @@
           </ng-container>
 
           <div class="form-group">
-            <label class="label" for="batchTargetName">Step</label>
+            <label class="label" for="batchTargetName">{{
+              'other.menu_admission.re_register_candidate.add.step' | translate
+            }}</label>
             <skr-select-batch-step
               (batchStepChanged)="onChangeBatchStepTarget($event)"
               [academicYear]="reRegisterForm.get('academic_year_target').value"
@@ -129,7 +157,7 @@
               [batchId]="reRegisterForm.get('batch_id_target').value"
               [stepName]="batchFirstStep"
               [isDisabled]="!reRegisterForm.get('batch_id_target').value"
-              [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
+              [placeholder]="'other.menu_admission.re_register_candidate.add.all_registration_batch_steps' | translate"
             >
             </skr-select-batch-step>
           </div>
@@ -255,9 +283,13 @@
       </div>
 
       <div class="form-group">
-        <label class="label" for="candidateTable">Nama Kandidat</label>
+        <label class="label" for="candidateTable">{{
+          'other.menu_admission.re_register_candidate.add.candidate_name' | translate
+        }}</label>
         <ng-container *ngIf="!reRegisterForm.get('batch_id').value">
-          <nb-alert status="warning">Mohon pilih batch awal terlebih dahulu!</nb-alert>
+          <nb-alert status="warning"
+            >{{ 'other.menu_admission.re_register_candidate.add.please_select_current_batch' | translate }}!</nb-alert
+          >
         </ng-container>
 
         <ng-container
@@ -267,7 +299,9 @@
             !reRegisterForm.get('year_level_id').value
           "
         >
-          <nb-alert status="warning">Mohon pilih tingkat sekolah terlebih dahulu!</nb-alert>
+          <nb-alert status="warning"
+            >{{ 'other.menu_admission.re_register_candidate.add.please_select_year_level' | translate }}!</nb-alert
+          >
         </ng-container>
 
         <ng-container
@@ -284,17 +318,19 @@
           </ng-container>
 
           <ng-container *ngIf="!loading.candidates && candidateList.length === 0">
-            <nb-alert status="warning">Tidak ada kandidat yang ditemukan!</nb-alert>
+            <nb-alert status="warning"
+              >{{ 'other.menu_admission.re_register_candidate.add.no_candidate_found' | translate }}!</nb-alert
+            >
           </ng-container>
 
           <ng-container *ngIf="!loading.candidates && candidateList.length > 0">
             <table id="candidateTable" class="table table-bordered table-striped">
               <thead>
                 <tr>
-                  <th>Pilih</th>
-                  <th>Nama</th>
-                  <th>Nomor Form</th>
-                  <th>Status Terakhir</th>
+                  <th>{{ 'main.select' | translate }}</th>
+                  <th>{{ 'other.menu_admission.re_register_candidate.add.candidate_name' | translate }}</th>
+                  <th>{{ 'other.menu_admission.re_register_candidate.add.form_number' | translate }}</th>
+                  <th>{{ 'other.menu_admission.re_register_candidate.add.last_status' | translate }}</th>
                 </tr>
               </thead>
               <tbody>
