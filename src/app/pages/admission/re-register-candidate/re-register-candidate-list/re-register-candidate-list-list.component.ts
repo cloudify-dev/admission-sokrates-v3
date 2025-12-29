@@ -15,7 +15,6 @@ import { AuthService } from '../../../../@core/api/auth.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReRegisterCandidateListListComponent implements OnInit {
-
   loading = {
     batch_step: false,
   };
@@ -51,7 +50,7 @@ export class ReRegisterCandidateListListComponent implements OnInit {
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     public authService: AuthService,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.initParamForm();
@@ -78,11 +77,6 @@ export class ReRegisterCandidateListListComponent implements OnInit {
     this.paramForm.controls['school_level_name'].setValue(null);
     this.paramForm.controls['batch_id'].setValue(null);
     this.paramForm.controls['batch_name'].setValue(null);
-    this.paramForm.controls['batch_target_id'].setValue(null);
-    this.paramForm.controls['batch_target_name'].setValue(null);
-
-    this.onClearTabActive();
-    this.onGetBatchStep();
   }
 
   onChangeSchoolLevelAndLocation(item) {
@@ -96,12 +90,6 @@ export class ReRegisterCandidateListListComponent implements OnInit {
 
     this.paramForm.controls['batch_id'].setValue(null);
     this.paramForm.controls['batch_name'].setValue(null);
-
-    this.paramForm.controls['batch_target_id'].setValue(null);
-    this.paramForm.controls['batch_target_name'].setValue(null);
-
-    this.onClearTabActive();
-    this.onGetBatchStep();
   }
 
   onChangeBatch(item): void {
@@ -109,75 +97,7 @@ export class ReRegisterCandidateListListComponent implements OnInit {
     this.paramForm.controls['batch_name'].setValue(item ? item.batch_name : null);
   }
 
-  onChangeBatchTarget(item): void {
-    this.paramForm.controls['batch_target_id'].setValue(item ? item.batch_target_id : null);
-    this.paramForm.controls['batch_target_name'].setValue(item ? item.batch_target_name : null);
-  }
-
-  onGetBatchStep(): void {
-    if (!this.paramForm.value.academic_year) {
-      return;
-    }
-
-    if (this.subscriber.step) {
-      this.subscriber.step.unsubscribe();
-    }
-
-    this.loading.batch_step = true;
-    this.subscriber.step =
-      this
-        .admissionService
-        .batchSteps({
-          academic_year: this.paramForm.value.academic_year,
-          school_location_id: this.paramForm.value.school_location_id,
-          school_level_id: this.paramForm.value.school_level_id,
-          batch_id: this.paramForm.value.batch_id,
-        })
-        .subscribe(response => {
-          if (response.status) {
-            this.batchStep = response.data;
-            this.batchStep.forEach((step: any) => {
-              if (step === 'Registration') {
-                this.activeTab['2'] = true;
-              }
-              if (step === 'Registration Payment') {
-                this.activeTab['3'] = true;
-              }
-              if (step === 'Test Schedule') {
-                this.activeTab['4'] = true;
-              }
-              if (step === 'Test Result') {
-                this.activeTab['5'] = true;
-              }
-              if (step === 'Store') {
-                this.activeTab['6'] = true;
-              }
-              if (step === 'Final Payment') {
-                this.activeTab['7'] = true;
-              }
-            });
-          } else {
-            this.toastr.danger(response.message, code.error.error);
-          }
-          this.loading.batch_step = false;
-          this.ref.detectChanges();
-        }, error => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.batch_step = false;
-          this.ref.detectChanges();
-        });
-  }
-
-  onClearTabActive(): void {
-    this.activeTab['2'] = false;
-    this.activeTab['3'] = false;
-    this.activeTab['4'] = false;
-    this.activeTab['5'] = false;
-    this.activeTab['6'] = false;
-  }
-
   onChangeTab(item: any): void {
     this.activeTabId = item.tabId;
   }
-
 }

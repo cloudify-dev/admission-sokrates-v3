@@ -220,7 +220,7 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
         this.reRegisterForm.controls['year_level_id'].clearValidators();
         this.ref.detectChanges();
 
-        this.admissionService.getListReRegisterCandidate(this.reRegisterForm.value).subscribe(
+        this.admissionService.getReRegisterCancelledCandidateList(this.reRegisterForm.value).subscribe(
           (res: any) => {
             if (res.status) {
               this.candidateList = (res.data || []).map((candidate) => ({
@@ -290,7 +290,7 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
 
       this.filterFeeRelations();
 
-      this.admissionService.getListReRegisterCandidate(this.reRegisterForm.value).subscribe(
+      this.admissionService.getReRegisterCancelledCandidateList(this.reRegisterForm.value).subscribe(
         (res: any) => {
           if (res.status) {
             this.candidateList = (res.data || []).map((candidate) => ({
