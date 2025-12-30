@@ -17,7 +17,14 @@
       <ng-icon name="feather-user-plus" class="mr-2"></ng-icon>
       <span>{{ 'other.menu_admission.candidate.list.all_candidate.add_candidate' | translate }}</span>
     </button>
-    <button nbButton *ngIf="auth.userPermission[permissions.export]" (click)="openModal()" status="success">
+    <button
+      nbButton
+      *ngIf="auth.userPermission[permissions.export]"
+      (click)="onClickExportToExcel()"
+      [disabled]="rows.length === 0 || loading.export_excel"
+      [nbSpinner]="loading.export_excel"
+      status="success"
+    >
       <ng-icon name="feather-download" class="mr-2"></ng-icon>
       <span>{{ 'main.export_excel' | translate }}</span>
     </button>
@@ -118,7 +125,7 @@
   </ngx-datatable-column>
 
   <ngx-datatable-column
-    name="{{ 'other.menu_admission.re_register_candidate.list.step_target' | translate }}"
+    name="{{ 'other.menu_admission.re_register_candidate.list.target_step' | translate }}"
     prop="batch_step_target"
     [flexGrow]="1"
     width="170"
@@ -131,7 +138,7 @@
   </ngx-datatable-column>
 
   <ngx-datatable-column
-    name="{{ 'other.menu_admission.re_register_candidate.list.payment_data_moved' | translate }}"
+    name="{{ 'other.menu_admission.re_register_candidate.list.payment_data_moved' | translate }}?"
     prop="is_payment_data_moved"
     [flexGrow]="1"
     width="170"
@@ -187,7 +194,7 @@
     <div class="modal-body">
       <div class="row form-group">
         <div class="col-md-6">
-          <div class="form-group" style="border-bottom: 1px solid #e4e9f2">
+          <div class="form-group text-uppercase" style="border-bottom: 1px solid #e4e9f2">
             <h6>{{ 'other.menu_admission.re_register_candidate.list.current_batch' | translate }}</h6>
           </div>
 
@@ -231,7 +238,7 @@
         </div>
 
         <div class="col-md-6">
-          <div class="form-group" style="border-bottom: 1px solid #e4e9f2">
+          <div class="form-group text-uppercase" style="border-bottom: 1px solid #e4e9f2">
             <h6>{{ 'other.menu_admission.re_register_candidate.list.target_batch' | translate }}</h6>
           </div>
 
@@ -264,7 +271,7 @@
 
           <div class="form-group">
             <label class="label" for="batchStepTarget">{{
-              'other.menu_admission.re_register_candidate.list.step_target' | translate
+              'other.menu_admission.re_register_candidate.list.target_step' | translate
             }}</label>
             <div>
               {{ candidateDetail.batch_step_target }}

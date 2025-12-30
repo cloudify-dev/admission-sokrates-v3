@@ -45,10 +45,6 @@ export class ReRegisterCandidateListListComponent implements OnInit {
   assetType: FormControl = new FormControl(null);
 
   constructor(
-    private localStorageService: LocalStorageService,
-    private ref: ChangeDetectorRef,
-    private admissionService: AdmissionService,
-    private toastr: NbToastrService,
     public authService: AuthService,
   ) {}
 
@@ -82,7 +78,7 @@ export class ReRegisterCandidateListListComponent implements OnInit {
   onChangeSchoolLevelAndLocation(item) {
     this.paramForm.controls['school_location_id'].markAsTouched();
     this.paramForm.controls['school_location_id'].setValue(item ? item.school_location_id : null);
-    this.paramForm.controls['school_location_name'].setValue(item ? item.school_location_name : null);
+    this.paramForm.controls['school_location_name'].setValue(item ? item.school_short_name : null);
 
     this.paramForm.controls['school_level_id'].markAsTouched();
     this.paramForm.controls['school_level_id'].setValue(item ? item.school_level_id : null);

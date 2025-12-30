@@ -132,7 +132,7 @@
           "batch_target_school_location": "Lokasi Sekolah Batch Tujuan",
           "current_batch": "Batch Awal",
           "target_batch": "Batch Tujuan",
-          "step_target": "Langkah Batch Tujuan",
+          "target_step": "Langkah Batch Tujuan",
           "payment_data_moved": "Data Pembayaran Dipindahkan",
           "responsible_staff": "Staff Penanggung Jawab",
           "re_register_detail": "Detail Pendaftaran Ulang",
