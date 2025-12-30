@@ -215,6 +215,12 @@ export class AdmissionService {
     });
   }
 
+  candidateReRegisterExportExcel(params: any): any {
+    return this.apiService.get(this.service, '/export/v1/re-register/candidates/excel', params, true, false, {
+      responseType: 'blob',
+    });
+  }
+
   candidateTestSchedules(candidateId: number): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `/v1/candidates/${candidateId}/schedules`);
   }

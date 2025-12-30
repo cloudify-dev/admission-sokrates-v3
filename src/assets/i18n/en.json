@@ -138,7 +138,7 @@
           "batch_target_school_location": "Batch Target School Location",
           "current_batch": "Current Batch",
           "target_batch": "Target Batch",
-          "step_target": "Step Target",
+          "target_step": "Target Step",
           "payment_data_moved": "Payment Data Moved",
           "responsible_staff": "Responsible Staff",
           "re_register_detail": "Re-Register Detail",
