@@ -13,6 +13,7 @@ import { NbSelectComponent, NbToastrService } from '@nebular/theme';
 import { code } from '../../../../@core/data/code';
 import { ConfigService } from '../../../../@core/utils/config.service';
 import { GeneralService } from '../../../../@core/api/general.service';
+import { timer } from 'rxjs';
 
 @Component({
   selector: 'skr-select-province',
@@ -52,6 +53,9 @@ export class SelectProvinceComponent implements OnInit, OnChanges {
   @Input()
   province_id = null;
 
+  @Input()
+  setTimer = 0;
+
   @Output()
   provinceChanged = new EventEmitter();
 
@@ -65,10 +69,14 @@ export class SelectProvinceComponent implements OnInit, OnChanges {
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private config: ConfigService,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
-    this.getProvince();
+    this.setTimer = +this.setTimer * 1000;
+
+    timer(+this.setTimer).subscribe(() => {
+      this.getProvince();
+    });
   }
 
   onChangeSelected() {

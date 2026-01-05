@@ -8,7 +8,13 @@
         </div>
       </div>
 
-      <div *ngIf="primaryContact !== 'Father' && (clientName !== 'Karunia Global School' || clientUuid !== 'a437e49f-cf4c-4c1b-ade3-6a3c85ff8a0e')" class="form-group">
+      <div
+        *ngIf="
+          primaryContact !== 'Father' &&
+          (clientName !== 'Karunia Global School' || clientUuid !== 'a437e49f-cf4c-4c1b-ade3-6a3c85ff8a0e')
+        "
+        class="form-group"
+      >
         <nb-checkbox (checkedChange)="checkSkipForm($event)" [checked]="skipForm">
           Skip Father Information Form
           <div class="font-weight-light font-italic">Lewati Formulir Informasi Ayah</div>
@@ -119,7 +125,7 @@
         </div>
         <skr-select-religion
           (religionChanged)="onChangeReligion($event)"
-          [setTimer]="primaryContact === 'Father' ? 0 : 0.5"
+          [setTimer]="1"
           [placeholder]="'other.menu_admission.candidate.add.external.parent_profile.select_religion' | translate"
         >
         </skr-select-religion>
@@ -177,7 +183,7 @@
 
         <skr-select-nationality
           (nationalityChanged)="onChangeNationality($event)"
-          [setTimer]="primaryContact === 'Father' ? 0 : 0.5"
+          [setTimer]="2"
           [nationality_id]="fatherForm.controls['nationality_id'].value"
           [placeholder]="'other.menu_admission.candidate.add.external.parent_profile.select_nationality' | translate"
         >
@@ -307,7 +313,7 @@
             <label class="font-italic"> Provinsi </label>
           </div>
 
-          <skr-select-province (provinceChanged)="onChangeProvince($event)"> </skr-select-province>
+          <skr-select-province (provinceChanged)="onChangeProvince($event)" [setTimer]="3"> </skr-select-province>
         </div>
 
         <div class="form-group">
@@ -321,6 +327,7 @@
             (regencyChanged)="onChangeRegency($event)"
             [isDisabled]="!fatherForm.controls['province_id'].value"
             [province_id]="fatherForm.controls['province_id'].value"
+            [setTimer]="4"
           >
           </skr-select-regency>
         </div>
@@ -336,6 +343,7 @@
             (subdistrictChanged)="onChangeSubdistrict($event)"
             [isDisabled]="!fatherForm.controls['regency_id'].value"
             [regency_id]="fatherForm.controls['regency_id'].value"
+            [setTimer]="5"
           >
           </skr-select-subdistrict>
         </div>
@@ -351,6 +359,7 @@
             (villageChanged)="onChangeVillage($event)"
             [isDisabled]="!fatherForm.controls['subdistrict_id'].value"
             [subdistrict_id]="fatherForm.controls['subdistrict_id'].value"
+            [setTimer]="6"
           >
           </skr-select-village>
         </div>
