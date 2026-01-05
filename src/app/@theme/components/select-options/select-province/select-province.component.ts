@@ -69,7 +69,7 @@ export class SelectProvinceComponent implements OnInit, OnChanges {
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private config: ConfigService,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.setTimer = +this.setTimer * 1000;

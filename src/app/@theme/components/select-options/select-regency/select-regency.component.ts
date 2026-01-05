@@ -72,7 +72,7 @@ export class SelectRegencyComponent implements OnInit, OnChanges {
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private config: ConfigService,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.setTimer = +this.setTimer * 1000;
@@ -80,7 +80,7 @@ export class SelectRegencyComponent implements OnInit, OnChanges {
     timer(+this.setTimer).subscribe(() => {
       this.getRegency();
     });
-    
+
     this.getRegency();
   }
 
