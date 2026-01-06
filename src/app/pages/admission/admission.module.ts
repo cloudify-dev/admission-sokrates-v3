@@ -160,8 +160,6 @@ import { StudentProfileFormV2Component } from './candidate-v2/candidate-v2-add/c
 import { AdditionalCategoryModule } from '../../@theme/components/select-options/additional-category/additional-category.module';
 import { AdmissionCandidateUploadExternalModule } from '../../@core/components/admission-candidate-upload-external/admission-candidate-upload-external.module';
 
-LOAD_WASM().subscribe();
-
 @NgModule({
   declarations: [
     AdmissionComponent,

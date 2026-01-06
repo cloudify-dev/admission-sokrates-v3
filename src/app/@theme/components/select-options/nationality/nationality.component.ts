@@ -13,6 +13,7 @@ import { NbSelectComponent, NbToastrService } from '@nebular/theme';
 import { AdmissionService } from '../../../../@core/api/admission.service';
 import { code } from '../../../../@core/data/code';
 import { ConfigService } from '../../../../@core/utils/config.service';
+import { NationalityCacheService } from '../../../../@core/api/nationality-cache.service';
 import { timer } from 'rxjs';
 
 @Component({
@@ -68,6 +69,7 @@ export class NationalityComponent implements OnInit, OnChanges {
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private config: ConfigService,
+    private nationalityCache: NationalityCacheService,
   ) {
   }
 
@@ -103,7 +105,8 @@ export class NationalityComponent implements OnInit, OnChanges {
       this.subscriber.unsubscribe();
     }
 
-    this.subscriber = this.generalService.getNationalities()
+    // OPTIMIZED: Use cache service
+    this.subscriber = this.nationalityCache.getNationalities()
       .subscribe(res => {
         if (res.status) {
           this.items = res.data.slice();
