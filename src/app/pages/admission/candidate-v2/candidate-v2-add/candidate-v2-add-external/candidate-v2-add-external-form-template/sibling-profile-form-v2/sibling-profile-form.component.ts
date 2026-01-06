@@ -78,7 +78,7 @@ export class SiblingProfileFormV2Component implements OnInit, OnDestroy {
     private ref: ChangeDetectorRef,
     private localStorageService: LocalStorageService,
     public authService: AuthService,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.localStorageService.getItem(this.localStorageName).subscribe((item) => {
@@ -242,12 +242,18 @@ export class SiblingProfileFormV2Component implements OnInit, OnDestroy {
             localStorage.removeItem('sibling_profile_form_draft');
             // tslint:disable-next-line:no-console
             console.log('[AutoSave] All form drafts cleared after successful submission');
-            
+
             this.toastr.success('Success Add New External Candidate', 'Success');
-            if (this.profile.roles.includes('SUPERADMIN') || this.authService.userPermission[PERMISSION_ADMISSION_ADMIN_REGISTRATION]) {
-              this.router.navigate([`../candidate-v2/information-v2/${result.data.candidates[0].candidate_id}/profile`], {
-                relativeTo: this.route,
-              });
+            if (
+              this.profile.roles.includes('SUPERADMIN') ||
+              this.authService.userPermission[PERMISSION_ADMISSION_ADMIN_REGISTRATION]
+            ) {
+              this.router.navigate(
+                [`../candidate-v2/information-v2/${result.data.candidates[0].candidate_id}/profile`],
+                {
+                  relativeTo: this.route,
+                },
+              );
             } else {
               this.router.navigate(['../information-v2/profile'], { relativeTo: this.route });
             }
@@ -288,10 +294,7 @@ export class SiblingProfileFormV2Component implements OnInit, OnDestroy {
 
   private setupAutoSave(): void {
     this.formSubscription = this.siblingForm.valueChanges
-      .pipe(
-        debounceTime(1000),
-        distinctUntilChanged()
-      )
+      .pipe(debounceTime(1000), distinctUntilChanged())
       .subscribe((formValue) => {
         if (this.hasAnyValue(formValue)) {
           this.saveFormData(formValue);
@@ -341,12 +344,12 @@ export class SiblingProfileFormV2Component implements OnInit, OnDestroy {
         if (savedData && savedData.formData) {
           // tslint:disable-next-line:no-console
           console.log('[AutoRestore Sibling] Restoring form data');
-          
+
           // Restore total sibling first
           if (savedData.totalSibling) {
             this.totalSibling = savedData.totalSibling;
           }
-          
+
           this.siblingForm.patchValue(savedData.formData, { emitEvent: false });
           this.ref.detectChanges();
         }
