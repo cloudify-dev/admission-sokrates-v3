@@ -165,8 +165,6 @@ import { AdditionalCategoryModule } from '../../@theme/components/select-options
 import { AdmissionCandidateUploadExternalModule } from '../../@core/components/admission-candidate-upload-external/admission-candidate-upload-external.module';
 import { SelectBatchStepModule } from '../../@core/components/select-batch-step/select-batch-step.module';
 
-LOAD_WASM().subscribe();
-
 @NgModule({
   declarations: [
     AdmissionComponent,

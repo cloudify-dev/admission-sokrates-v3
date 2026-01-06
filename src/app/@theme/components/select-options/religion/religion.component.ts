@@ -13,6 +13,7 @@ import { NbSelectComponent, NbToastrService } from '@nebular/theme';
 import { AdmissionService } from '../../../../@core/api/admission.service';
 import { code } from '../../../../@core/data/code';
 import { ConfigService } from '../../../../@core/utils/config.service';
+import { ReligionCacheService } from '../../../../@core/api/religion-cache.service';
 import { timer } from 'rxjs';
 
 @Component({
@@ -67,6 +68,7 @@ export class ReligionComponent implements OnInit, OnChanges {
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private config: ConfigService,
+    private religionCache: ReligionCacheService,
   ) {
   }
 
@@ -103,7 +105,8 @@ export class ReligionComponent implements OnInit, OnChanges {
       this.subscriber.unsubscribe();
     }
 
-    this.subscriber = this.generalService.getReligions()
+    // OPTIMIZED: Gunakan cache service untuk menghindari multiple API calls
+    this.subscriber = this.religionCache.getReligions()
       .subscribe(res => {
         if (res.status) {
           this.items = res.data.slice();
