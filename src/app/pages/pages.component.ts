@@ -163,7 +163,7 @@ export class PagesComponent implements OnInit, AfterViewInit {
                     text: {
                       actionMessage: 'Please Allow to get notification from Sokrates System',
                       acceptButton: 'Allow',
-                      cancelMessage: 'Reject',
+                      cancelButton: 'Reject',
                     },
                   }],
                 },
