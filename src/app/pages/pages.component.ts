@@ -103,7 +103,9 @@ export class PagesComponent implements OnInit, AfterViewInit {
             this.hideSidebar = true;
             this.router.navigate(['/pages/admission/information-v2'], {relativeTo: this.route});
           } else {
-            this.getMenuList();
+            setTimeout(() => {
+              this.getMenuList();
+            }, 1000);
             // this.getUserId();
           }
         } else {

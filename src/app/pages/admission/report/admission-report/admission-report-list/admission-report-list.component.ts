@@ -7,24 +7,19 @@ import {
   ElementRef,
   TemplateRef,
 } from '@angular/core';
-import {FormControl, FormGroup} from '@angular/forms';
-import {ActivatedRoute, Router} from '@angular/router';
-import {AuthService} from '../../../../@core/api/auth.service';
-import {NbDialogRef, NbDialogService, NbToastrService} from '@nebular/theme';
-import {AdmissionService} from '../../../../@core/api/admission.service';
-import {
-  ApexNonAxisChartSeries,
-  ApexResponsive,
-  ApexChart,
-  ChartComponent,
-} from 'ng-apexcharts';
-import {PERMISSION_ADMISSION_REPORT_VIEW} from '../../../../@core/data/permissions';
-import {code} from '../../../../@core/data/code';
-import {saveAs} from 'file-saver';
-import {Observable} from 'rxjs';
-import {PagedData, PageInfo, PageParam} from '../../../../@core/data/page';
-import {debounceTime, map} from 'rxjs/operators';
-import {SortDirection, SortType} from '@swimlane/ngx-datatable';
+import { FormControl, FormGroup } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AuthService } from '../../../../../@core/api/auth.service';
+import { NbDialogRef, NbDialogService, NbToastrService } from '@nebular/theme';
+import { AdmissionService } from '../../../../../@core/api/admission.service';
+import { ApexNonAxisChartSeries, ApexResponsive, ApexChart, ChartComponent } from 'ng-apexcharts';
+import { PERMISSION_ADMISSION_REPORT_VIEW } from '../../../../../@core/data/permissions';
+import { code } from '../../../../../@core/data/code';
+import { saveAs } from 'file-saver';
+import { Observable } from 'rxjs';
+import { PagedData, PageInfo, PageParam } from '../../../../../@core/data/page';
+import { debounceTime, map } from 'rxjs/operators';
+import { SortDirection, SortType } from '@swimlane/ngx-datatable';
 
 interface ChartOptions {
   series: ApexNonAxisChartSeries;
@@ -40,8 +35,7 @@ interface ChartOptions {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdmissionReportListComponent implements OnInit {
-
-  @ViewChild('mycanvas1', {static: false}) canvas1: ElementRef;
+  @ViewChild('mycanvas1', { static: false }) canvas1: ElementRef;
   @ViewChild('chart-category') chartCategory: ChartComponent;
   @ViewChild('chart-gender') chartGender: ChartComponent;
   @ViewChild('chart-school-origin') chartSchoolOrigin: ChartComponent;
@@ -51,14 +45,14 @@ export class AdmissionReportListComponent implements OnInit {
 
   pageParam = new PageParam({
     sorts: [
-      {prop: 'school_location_name', dir: SortDirection.asc},
-      {prop: 'username', dir: SortDirection.asc},
-      {prop: 'contact', dir: SortDirection.asc},
-      {prop: 'candidate_name', dir: SortDirection.asc},
-      {prop: 'gender', dir: SortDirection.asc},
-      {prop: 'date_of_birth', dir: SortDirection.asc},
-      {prop: 'current_status', dir: SortDirection.asc},
-      {prop: 'participant_category', dir: SortDirection.asc},
+      { prop: 'school_location_name', dir: SortDirection.asc },
+      { prop: 'username', dir: SortDirection.asc },
+      { prop: 'contact', dir: SortDirection.asc },
+      { prop: 'candidate_name', dir: SortDirection.asc },
+      { prop: 'gender', dir: SortDirection.asc },
+      { prop: 'date_of_birth', dir: SortDirection.asc },
+      { prop: 'current_status', dir: SortDirection.asc },
+      { prop: 'participant_category', dir: SortDirection.asc },
     ],
   });
 
@@ -116,7 +110,7 @@ export class AdmissionReportListComponent implements OnInit {
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.initParamForm();
@@ -130,11 +124,11 @@ export class AdmissionReportListComponent implements OnInit {
 
   initParamForm(): void {
     this.paramForm = new FormGroup({
-      'academic_year': new FormControl(null),
-      'school_level_id': new FormControl(null),
-      'school_level_name': new FormControl(null),
-      'school_location_id': new FormControl(null),
-      'school_location_name': new FormControl(null),
+      academic_year: new FormControl(null),
+      school_level_id: new FormControl(null),
+      school_level_name: new FormControl(null),
+      school_location_id: new FormControl(null),
+      school_location_name: new FormControl(null),
     });
   }
 
@@ -142,18 +136,12 @@ export class AdmissionReportListComponent implements OnInit {
     if (this.subscription.search) {
       this.subscription.search.unsubscribe();
     }
-    this.subscription.search =
-      this
-        .search
-        .valueChanges
-        .pipe(debounceTime(1000))
-        .subscribe(res => {
-          this.setPage(null, true);
-        });
+    this.subscription.search = this.search.valueChanges.pipe(debounceTime(1000)).subscribe((res) => {
+      this.setPage(null, true);
+    });
   }
 
   getCandidateReportChart(): void {
-
     if (!this.paramForm.controls['academic_year'].value) {
       return;
     }
@@ -163,36 +151,39 @@ export class AdmissionReportListComponent implements OnInit {
     }
 
     this.loading.report = true;
-    this.subscription.report =
-      this
-        .admissionService
-        .reportChart(this.paramForm.value)
-        .subscribe(res => {
-          if (res.status) {
-            this.reportData = res.data;
+    this.subscription.report = this.admissionService.reportChart(this.paramForm.value).subscribe(
+      (res) => {
+        if (res.status) {
+          this.reportData = res.data;
 
-            this.categoryChartOptions.series = this.reportData.categories.map(i => +i.total);
-            this.categoryChartOptions.labels = this.reportData.categories.map(i => i.participant_category);
+          this.categoryChartOptions.series = this.reportData.categories.map((i) => +i.total);
+          this.categoryChartOptions.labels = this.reportData.categories.map((i) => i.participant_category);
 
-            this.genderChartOptions.series = this.reportData.genders.map(i => +i.total);
-            this.genderChartOptions.labels = this.reportData.genders.map(i => i.gender || 'Unknown');
+          this.genderChartOptions.series = this.reportData.genders.map((i) => +i.total);
+          this.genderChartOptions.labels = this.reportData.genders.map((i) => i.gender || 'Unknown');
 
-            this.originSchoolChartOptions.series = this.reportData.origin_schools.map(i => +i.total);
-            this.originSchoolChartOptions.labels = this.reportData.origin_schools.map(i => i.origin_school || 'Unknown');
+          this.originSchoolChartOptions.series = this.reportData.origin_schools.map((i) => +i.total);
+          this.originSchoolChartOptions.labels = this.reportData.origin_schools.map(
+            (i) => i.origin_school || 'Unknown',
+          );
 
-            this.yearLevelChartOptions.series = this.reportData.year_levels.map(i => +i.total);
-            let index = 0;
-            this.yearLevelChartOptions.labels = this.reportData.year_levels.map(i => i.year_level_name || `Unknown-${++index}`);
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.loading.report = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.report = false;
-          this.ref.detectChanges();
-        });
+          this.yearLevelChartOptions.series = this.reportData.year_levels.map((i) => +i.total);
+          let index = 0;
+          this.yearLevelChartOptions.labels = this.reportData.year_levels.map(
+            (i) => i.year_level_name || `Unknown-${++index}`,
+          );
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.loading.report = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.report = false;
+        this.ref.detectChanges();
+      },
+    );
   }
 
   initChartCategory(): void {
@@ -338,29 +329,29 @@ export class AdmissionReportListComponent implements OnInit {
       this.subscription.export_excel.unsubscribe();
     }
 
-    this.subscription.export_excel =
-      this
-        .admissionService
-        .reportExportExcel(this.paramForm.value)
-        .subscribe(res => {
-          saveAs(res, 'Candidate-Report.xlsx');
-          this.ref.markForCheck();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.ref.markForCheck();
-        });
+    this.subscription.export_excel = this.admissionService.reportExportExcel(this.paramForm.value).subscribe(
+      (res) => {
+        saveAs(res, 'Candidate-Report.xlsx');
+        this.ref.markForCheck();
+      },
+      (err) => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.ref.markForCheck();
+      },
+    );
   }
 
   getCandidateReports(): Observable<PagedData<any>> {
-    return this.admissionService.reportList({
-      ...PageParam.encode(this.pageParam),
-      search: this.search.value,
-      academic_year: this.paramForm.value.academic_year,
-      school_level_id: this.paramForm.value.school_level_id,
-      school_location_id: this.paramForm.value.school_location_id,
-    })
+    return this.admissionService
+      .reportList({
+        ...PageParam.encode(this.pageParam),
+        search: this.search.value,
+        academic_year: this.paramForm.value.academic_year,
+        school_level_id: this.paramForm.value.school_level_id,
+        school_location_id: this.paramForm.value.school_location_id,
+      })
       .pipe(
-        map(i => {
+        map((i) => {
           if (i.status) {
             return {
               data: i.data,
@@ -372,7 +363,6 @@ export class AdmissionReportListComponent implements OnInit {
               },
             };
           } else {
-
             this.error = i.message;
             this.toastr.danger(i.message, code.error.error);
           }
@@ -391,7 +381,6 @@ export class AdmissionReportListComponent implements OnInit {
   }
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
-
     if (reset) {
       this.datatableHide = true;
       // reset Page
@@ -417,48 +406,47 @@ export class AdmissionReportListComponent implements OnInit {
       this.subscription.table.unsubscribe();
     }
 
-    this.subscription.table =
-      this
-        .getCandidateReports()
-        .subscribe(pagedData => {
-          if (!pagedData) {
-            this.loading.table--;
-            this.ref.detectChanges();
-            return;
-          }
-
-          // update total count
-          this.pageParam.total_elements = pagedData.page.total_elements;
-
-
-          // create array to store data if missing
-          if (!this.rows || this.rows.length === 0) {
-            // length should be total count
-            this.rows = new Array<any>(pagedData.page.total_elements || 0);
-          }
-
-          // calc starting index
-          const start = pagedData.page.offset - pagedData.page.size;
-          // add new items in correct position
-          const rows = [...this.rows];
-          // Insert new rows into correct position
-          rows.splice(start, pagedData.page.size, ...pagedData.data);
-          // Set rows to our new rows for display
-          this.rows = rows;
-
+    this.subscription.table = this.getCandidateReports().subscribe(
+      (pagedData) => {
+        if (!pagedData) {
           this.loading.table--;
-
-          this.datatableHide = false;
-
-          // detect changes
           this.ref.detectChanges();
-        }, error => {
-          this.datatableHide = false;
+          return;
+        }
 
-          this.loading.table--;
-          // detect changes
-          this.ref.detectChanges();
-        });
+        // update total count
+        this.pageParam.total_elements = pagedData.page.total_elements;
+
+        // create array to store data if missing
+        if (!this.rows || this.rows.length === 0) {
+          // length should be total count
+          this.rows = new Array<any>(pagedData.page.total_elements || 0);
+        }
+
+        // calc starting index
+        const start = pagedData.page.offset - pagedData.page.size;
+        // add new items in correct position
+        const rows = [...this.rows];
+        // Insert new rows into correct position
+        rows.splice(start, pagedData.page.size, ...pagedData.data);
+        // Set rows to our new rows for display
+        this.rows = rows;
+
+        this.loading.table--;
+
+        this.datatableHide = false;
+
+        // detect changes
+        this.ref.detectChanges();
+      },
+      (error) => {
+        this.datatableHide = false;
+
+        this.loading.table--;
+        // detect changes
+        this.ref.detectChanges();
+      },
+    );
   }
 
   openModal(): void {
@@ -471,7 +459,6 @@ export class AdmissionReportListComponent implements OnInit {
 
   onRedirectToCandidateDetail(item: any): void {
     this.modal.close();
-    this.router.navigate([`../candidate/information/${item.candidate_id}/profile`], {relativeTo: this.route});
+    this.router.navigate([`../candidate/information/${item.candidate_id}/profile`], { relativeTo: this.route });
   }
-
 }

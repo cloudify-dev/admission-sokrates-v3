@@ -13,9 +13,9 @@
       "discount_approval_v2": "Discount Approval V2"
     },
     "transfer_candidate": {
-      "waiting_list": "Waiting List",
-      "re_register_candidate": "Re-Register Candidate",
-      "transfer_candidate": "Transfer Candidate"
+      "waiting_list": "Candidate Waiting List",
+      "re_register_candidate": "Candidate Re-Register",
+      "transfer_candidate": "Candidate Transfer"
     },
     "admission": {
       "admission": "Admission",
@@ -40,11 +40,12 @@
       "test_criteria": "Test Criteria",
       "test_schedule": "Test Schedule",
       "test_score": "Test Score",
-      "waiting_list": "Waiting List",
+      "waiting_list": "Candidate Waiting List",
       "comment": "Leave a comment",
       "final_payment_report": "Final Payment Report",
-      "re_register_candidate": "Re-Register Candidate",
-      "add_re_register_candidate": "Add Re-Register Candidate"
+      "re_register_candidate": "Candidate Re-Register",
+      "add_re_register_candidate": "Add Re-Register Candidate",
+      "transfer_candidate": "Candidate Transfer"
     },
     "user": {
       "user": "User",

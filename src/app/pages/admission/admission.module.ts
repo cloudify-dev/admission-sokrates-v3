@@ -6,8 +6,6 @@ import { AdmissionRoutingModule } from './admission-routing.module';
 import { AdmissionComponent } from './admission.component';
 import { BatchComponent } from './batch/batch.component';
 import { AgreementComponent } from './agreement/agreement.component';
-import { WaitingListListComponent } from './waiting_list/waiting-list/waiting-list-list.component';
-import { ReRegisterCandidateListComponent } from './re-register-candidate/re-register-candidate-list.component';
 import { AgreementListComponent } from './agreement/agreement-list/agreement-list.component';
 import { BatchListComponent } from './batch/batch-list/batch-list.component';
 import {FormsModule, ReactiveFormsModule} from '@angular/forms';
@@ -42,24 +40,12 @@ import { BatchEditComponent } from './batch/batch-edit/batch-edit.component';
 import { DirectiveModule } from '../../@core/directives/directive.module';
 import { SchoolLocationModule } from '../../@theme/components/select-options/school-location/school-location.module';
 import { AlertIntroduceSokratesNextModule } from '../../@core/components/alert-introduce-sokrates-next/alert-introduce-sokrates-next.module';
-import { TestCriteriaComponent } from './test-criteria/test-criteria.component';
-import { TestCriteriaListComponent } from './test-criteria/test-criteria-list/test-criteria-list.component';
-import { TestCriteriaAddComponent } from './test-criteria/test-criteria-add/test-criteria-add.component';
-import { TestCriteriaEditComponent } from './test-criteria/test-criteria-edit/test-criteria-edit.component';
-import { TestCriteriaAddFromExistingComponent } from './test-criteria/test-criteria-add-from-existing/test-criteria-add-from-existing.component';
-import { TestScheduleMenuComponent } from './test-schedule-menu/test-schedule-menu.component';
-import { TestScheduleMenuListComponent } from './test-schedule-menu/test-schedule-menu-list/test-schedule-menu-list.component';
-import { TestScheduleMenuAddComponent } from './test-schedule-menu/test-schedule-menu-add/test-schedule-menu-add.component';
-import { TestScheduleMenuAddV2Component } from '././test-schedule-menu/test-schedule-menu-add -v2/test-schedule-menu-add-v2.component';
-import { TestScheduleMenuEditComponent } from './test-schedule-menu/test-schedule-menu-edit/test-schedule-menu-edit.component';
 import { TestAttendanceComponent } from './test-attendance/test-attendance.component';
 import { TestAttendanceListComponent } from './test-attendance/test-attendance-list/test-attendance-list.component';
 import { TestAttendanceQrcodeComponent } from './test-attendance/test-attendance-qrcode/test-attendance-qrcode.component';
 import { TestScoreComponent } from './test-score/test-score.component';
 import { TestScoreListComponent } from './test-score/test-score-list/test-score-list.component';
 import { TestScoreInputComponent } from './test-score/test-score-input/test-score-input.component';
-import { AdmissionReportComponent } from './admission-report/admission-report.component';
-import { AdmissionReportListComponent } from './admission-report/admission-report-list/admission-report-list.component';
 import { NgApexchartsModule } from 'ng-apexcharts';
 import { DropzoneModule } from 'ngx-dropzone-wrapper';
 import { NbDateFnsDateModule } from '@nebular/date-fns';
@@ -73,25 +59,38 @@ import { NationalityModule } from '../../@theme/components/select-options/nation
 import { ReligionModule } from '../../@theme/components/select-options/religion/religion.module';
 import { RoomModule } from '../../@theme/components/select-options/room/room.module';
 import { SelectAssessmentModule } from '../../@core/components/select-assessment/select-assessment.module';
-// import { FileService } from '../../@core/api/file.service';
 import { CkeditorService } from '../../@core/utils/ckeditor.service';
 import { AdmissionService } from '../../@core/api/admission.service';
 import { AttendanceService } from '../../@core/api/attendance.service';
 import { AdmissionFeeTransactionComponent } from './admission-fee-transaction/admission-fee-transaction.component';
 import { AdmissionFeeTransactionListComponent } from './admission-fee-transaction/admission-fee-transaction-list/admission-fee-transaction-list.component';
-import { AdmissionCandidateExportExcelModule } from '../../@core/components/admission-candidate-export-excel/admission-candidate-export-excel.module';
-import { AdmissionCandidateGenerateNisModule } from '../../@core/components/admission-candidate-generate-nis/admission-candidate-generate-nis.module';
 import { QrCodeModule } from 'ng-qrcode';
-import { LOAD_WASM, NgxScannerQrcodeModule } from 'ngx-scanner-qrcode';
-import { CandidateReportComponent } from './candidate-report/candidate-report.component';
-import { CandidateReportListComponent } from './candidate-report/candidate-report-list/candidate-report-list.component';
+import { NgxScannerQrcodeModule } from 'ngx-scanner-qrcode';
 import { InternalParentComponent } from './internal-parent/internal-parent.component';
 import { AdmissionCandidatePaymentDetailModule } from '../../@core/components/admission-candidate-payment-detail/admission-candidate-payment-detail.module';
-import { AdmissionCandidateAllowGenerateNisModule } from '../../@core/components/admission-candidate-allow-generate-nis/admission-candidate-allow-generate-nis.module';
 import { SelectSchoolLevelRelationAuthlessModule } from '../../@core/components/select-school-level-relation-authless/select-school-level-relation-authless.module';
 import { ThemeModule } from '../../@theme/theme.module';
 import { PaymentCategoryService } from '../../@core/api/payment-category.service';
 import { StoreComponent } from './candidate/candidate-list/store/store.component';
+import { SelectBatchAuthlessModule } from '../../@core/components/select-batch-authless/select-batch-authless.module';
+import { SelectProvinceModule } from '../../@theme/components/select-options/select-province/select-province.module';
+import { SelectRegencyModule } from '../../@theme/components/select-options/select-regency/select-regency.module';
+import { SelectSubdistrictModule } from '../../@theme/components/select-options/select-subdistrict/select-subdistrict.module';
+import { SelectVillageModule } from '../../@theme/components/select-options/select-village/select-village.module';
+import { NgIconsModule } from '@ng-icons/core';
+import { HeroUsers, HeroExclamationCircle } from '@ng-icons/heroicons';
+import { FeatherAirplay, FeatherPlus, FeatherUserPlus, FeatherDownload } from '@ng-icons/feather-icons';
+import { SelectYearLevelBatchQuotaAuthlessModule } from '../../@core/components/select-year-level-batch-quota-authless/select-year-level-batch-quota-authless.module';
+import { SelectMasterDiscountModule } from '../../@core/components/select-master-discount/select-master-discount.module';
+import { AdmissionCandidateDiscountApprovalModule } from '../../@core/components/admission-candidate-discount-approval/admission-candidate-discount-approval.module';
+import { AdmissionCandidateExportExcelModule } from '../../@core/components/admission-candidate-export-excel/admission-candidate-export-excel.module';
+import { FinalPaymentListComponent } from './final-payment-report/final-payment-report-list/final-payment-report-list.component';
+import { FinalPaymentReportComponent } from './final-payment-report/final-payment-report.component';
+import { AdmissionFinalPaymentExportExcelModule } from '../../@core/components/admission-final-payment-export-excel/admission-final-payment-export-excel.module';
+import { AdmissionFeeTransactionExportExcelModule } from '../../@core/components/admission-fee-transaction-export-excel/admission-fee-transaction-export-excel.module';
+import { AdmissionFeeTransactionV2ListComponent } from './admission-fee-transaction-v2/admission-fee-transaction-v2-list/admission-fee-transaction-v2-list.component';
+import { AdmissionFeeTransactionV2Component } from './admission-fee-transaction-v2/admission-fee-transaction-v2.component';
+import { CandidateV2AddExternalComponent } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external.component';
 import { CandidateV2AddExternalRegisterPpdbComponent } from './candidate-v2/candidate-v2-add/candidate-v2-add-external-register-ppdb/candidate-v2-add-external-register-ppdb.component';
 import { ParentProfileRegisterPpdbFormComponent } from './candidate-v2/candidate-v2-add/candidate-v2-add-external-register-ppdb/candidate-v2-add-external-register-ppdb-form-template/parent-profile-register-ppdb-form/parent-profile-register-ppdb-form.component';
 import { StudentProfileRegisterPpdbFormComponent } from './candidate-v2/candidate-v2-add/candidate-v2-add-external-register-ppdb/candidate-v2-add-external-register-ppdb-form-template/student-profile-register-ppdb-form/student-profile-register-ppdb-form.component';
@@ -99,70 +98,16 @@ import { SiblingProfileRegisterPpdbFormComponent } from './candidate-v2/candidat
 import { FatherParentRegisterPpdbFormComponent } from './candidate-v2/candidate-v2-add/candidate-v2-add-external-register-ppdb/candidate-v2-add-external-register-ppdb-form-template/parent-profile-register-ppdb-form/form-template/father-parent-register-ppdb-form/father-parent-register-ppdb-form.component';
 import { GuardianParentRegisterPpdbFormComponent } from './candidate-v2/candidate-v2-add/candidate-v2-add-external-register-ppdb/candidate-v2-add-external-register-ppdb-form-template/parent-profile-register-ppdb-form/form-template/guardian-parent-register-ppdb-form/guardian-parent-register-ppdb-form.component';
 import { MotherParentRegisterPpdbFormComponent } from './candidate-v2/candidate-v2-add/candidate-v2-add-external-register-ppdb/candidate-v2-add-external-register-ppdb-form-template/parent-profile-register-ppdb-form/form-template/mother-parent-register-ppdb-form/mother-parent-register-ppdb-form.component';
-import { SelectBatchAuthlessModule } from '../../@core/components/select-batch-authless/select-batch-authless.module';
-import { SelectProvinceModule } from '../../@theme/components/select-options/select-province/select-province.module';
-import { SelectRegencyModule } from '../../@theme/components/select-options/select-regency/select-regency.module';
-import { SelectSubdistrictModule } from '../../@theme/components/select-options/select-subdistrict/select-subdistrict.module';
-import { SelectVillageModule } from '../../@theme/components/select-options/select-village/select-village.module';
-import { AllCandidateWaitingListComponent } from './waiting_list/waiting-list/all-list/waiting-list-all.component';
-import { AllReRegisterCandidateListComponent } from './re-register-candidate/re-register-candidate-list/all-list/re-register-candidate-list-all.component';
-import { ReRegisterCandidateListListComponent } from './re-register-candidate/re-register-candidate-list/re-register-candidate-list-list.component';
-import { NgIconsModule } from '@ng-icons/core';
-import { HeroUsers, HeroExclamationCircle } from '@ng-icons/heroicons';
-// kalo nambah icon, declare disini
-import { FeatherAirplay, FeatherPlus, FeatherUserPlus, FeatherDownload } from '@ng-icons/feather-icons';
-import { WaitingListAddComponent } from './waiting_list/waiting-list-add/waiting-list-add.component';
-import { ReRegisterCandidateListAddComponent } from './re-register-candidate/re-register-candidate-list-add/re-register-candidate-list-add.component';
-import { WaitingListComponent } from './waiting_list/waiting-list.component';
-import { SelectYearLevelBatchQuotaAuthlessModule } from '../../@core/components/select-year-level-batch-quota-authless/select-year-level-batch-quota-authless.module';
-import { SelectMasterDiscountModule } from '../../@core/components/select-master-discount/select-master-discount.module';
-import { AdmissionCandidateDiscountApprovalModule } from '../../@core/components/admission-candidate-discount-approval/admission-candidate-discount-approval.module';
-import { MasterDiscountListComponent } from './discount/master-discount-list/master-discount-list.component';
-import { DiscountComponent } from './discount/discount.component';
-import { MappingDiscountComponent } from './discount/mapping-discount/mapping-discount.component';
-import { SelectBatchTargetModule } from '../../@core/components/select-batch-target/select-batch-target.module';
-import { DiscountApprovalComponent } from './discount/discount-approval/discount-approval.component';
-import { CustomRegistrationFormAddComponent } from './custom-registration-form/custom-registration-form-add/custom-registration-form-add.component';
-import { CustomRegistrationFormComponent } from './custom-registration-form/custom-registration-form.component';
-import { CustomRegistrationFormListComponent } from './custom-registration-form/custom-registration-form-list/custom-registration-form-list.component';
-import { CustomParentProfileFormComponent } from './custom-registration-form/custom-registration-form-add/custom-parent-profile-form/custom-parent-profile-form.component';
-import { CustomFatherParentFormComponent } from './custom-registration-form/custom-registration-form-add/custom-parent-profile-form/custom-form-template/custom-father-parent-form/custom-father-parent-form.component';
-import { CustomMotherParentFormComponent } from './custom-registration-form/custom-registration-form-add/custom-parent-profile-form/custom-form-template/custom-mother-parent-form/custom-mother-parent-form.component';
-import { CustomGuardianParentFormComponent } from './custom-registration-form/custom-registration-form-add/custom-parent-profile-form/custom-form-template/custom-guardian-parent-form/custom-guardian-parent-form.component';
-import { CustomStudentProfileFormComponent } from './custom-registration-form/custom-registration-form-add/custom-student-profile-form/custom-student-profile-form.component';
-import { CustomSiblingProfileFormComponent } from './custom-registration-form/custom-registration-form-add/custom-sibling-profile-form/custom-sibling-profile-form.component';
-import { CustomRegistrationFormEditComponent } from './custom-registration-form/custom-registration-form-edit/custom-registration-form-edit.component';
-import { SelectCustomFormModule } from '../../@core/components/select-custom-form/select-custom-form.module';
-import { FinalPaymentListComponent } from './final-payment-report/final-payment-report-list/final-payment-report-list.component';
-import { FinalPaymentReportComponent } from './final-payment-report/final-payment-report.component';
-import { AdmissionFinalPaymentExportExcelModule } from '../../@core/components/admission-final-payment-export-excel/admission-final-payment-export-excel.module';
-import { AdmissionFeeTransactionExportExcelModule } from '../../@core/components/admission-fee-transaction-export-excel/admission-fee-transaction-export-excel.module';
-import { MappingDiscountV2Component } from './discount/mapping-discount-v2/mapping-discount-v2.component';
-import { DiscountApprovalV2Component } from './discount/discount-approval-v2/discount-approval-v2.component';
-import { CandidateV2AddExternalComponent } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external.component';
-import { CandidateV2AddInternalComponent } from './candidate-v2/candidate-v2-add/candidate-v2-add-internal/candidate-v2-add-internal.component';
-import { CandidateV2ListComponent } from './candidate-v2/candidate-v2-list/candidate-v2-list.component';
-import { CandidateV2Component } from './candidate-v2/candidate-v2.component';
-import { AllCandidateV2Component } from './candidate-v2/candidate-v2-list/all-candidate-v2/all-candidate-v2.component';
-import { CanceledV2Component } from './candidate-v2/candidate-v2-list/canceled-v2/canceled-v2.component';
-import { CompletedV2Component } from './candidate-v2/candidate-v2-list/completed-v2/completed-v2.component';
-import { FinalPaymentV2Component } from './candidate-v2/candidate-v2-list/final-payment-v2/final-payment-v2.component';
-import { RegistrationPaymentV2Component } from './candidate-v2/candidate-v2-list/registration-payment-v2/registration-payment-v2.component';
-import { RegistrationV2Component } from './candidate-v2/candidate-v2-list/registration-v2/registration-v2.component';
-import { StoreV2Component } from './candidate-v2/candidate-v2-list/store-v2/store-v2.component';
-import { TestResultV2Component } from './candidate-v2/candidate-v2-list/test-result-v2/test-result-v2.component';
-import { TestScheduleV2Component } from './candidate-v2/candidate-v2-list/test-schedule-v2/test-schedule-v2.component';
-import { AdmissionCandidatePaymentDetailV2Module } from '../../@core/components/admission-candidate-payment-detail-v2/admission-candidate-payment-detail-v2.module';
-import { AdmissionFeeTransactionV2ListComponent } from './admission-fee-transaction-v2/admission-fee-transaction-v2-list/admission-fee-transaction-v2-list.component';
-import { AdmissionFeeTransactionV2Component } from './admission-fee-transaction-v2/admission-fee-transaction-v2.component';
+
+// External form components (for CandidateV2AddExternalComponent)
 import { ParentProfileFormV2Component } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external-form-template/parent-profile-form-v2/parent-profile-form.component';
-import { GuardianParentFormV2Component } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external-form-template/parent-profile-form-v2/form-template/guardian-parent-form/guardian-parent-form.component';
 import { FatherParentFormV2Component } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external-form-template/parent-profile-form-v2/form-template/father-parent-form/father-parent-form.component';
 import { MotherParentFormV2Component } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external-form-template/parent-profile-form-v2/form-template/mother-parent-form/mother-parent-form.component';
-import { SiblingProfileFormV2Component } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external-form-template/sibling-profile-form-v2/sibling-profile-form.component';
+import { GuardianParentFormV2Component } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external-form-template/parent-profile-form-v2/form-template/guardian-parent-form/guardian-parent-form.component';
 import { StudentProfileFormV2Component } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external-form-template/student-profile-form-v2/student-profile-form.component';
+import { SiblingProfileFormV2Component } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external-form-template/sibling-profile-form-v2/sibling-profile-form.component';
+
 import { AdditionalCategoryModule } from '../../@theme/components/select-options/additional-category/additional-category.module';
-import { AdmissionCandidateUploadExternalModule } from '../../@core/components/admission-candidate-upload-external/admission-candidate-upload-external.module';
 import { SelectBatchStepModule } from '../../@core/components/select-batch-step/select-batch-step.module';
 
 @NgModule({
@@ -172,90 +117,41 @@ import { SelectBatchStepModule } from '../../@core/components/select-batch-step/
     AdmissionFeeTransactionV2Component,
     AdmissionFeeTransactionListComponent,
     AdmissionFeeTransactionV2ListComponent,
-    AdmissionReportComponent,
-    AdmissionReportListComponent,
     AgreementComponent,
     AgreementListComponent,
-    AllCandidateV2Component,
-    AllCandidateWaitingListComponent,
     BatchAddComponent,
     BatchComponent,
     BatchEditComponent,
     BatchListComponent,
-    CanceledV2Component,
-    CandidateV2AddExternalComponent,
-    CandidateV2AddExternalRegisterPpdbComponent,
-    CandidateV2AddExternalRegisterPpdbComponent,
-    CandidateV2AddInternalComponent,
-    CandidateV2Component,
-    CandidateV2ListComponent,
-    CandidateReportComponent,
-    CandidateReportListComponent,
-    CompletedV2Component,
-    CustomFatherParentFormComponent,
-    CustomGuardianParentFormComponent,
-    CustomMotherParentFormComponent,
-    CustomParentProfileFormComponent,
-    CustomRegistrationFormAddComponent,
-    CustomRegistrationFormEditComponent,
-    CustomRegistrationFormComponent,
-    CustomRegistrationFormListComponent,
-    CustomStudentProfileFormComponent,
-    CustomSiblingProfileFormComponent,
-    DiscountComponent,
-    FatherParentFormV2Component,
-    FatherParentRegisterPpdbFormComponent,
-    FinalPaymentV2Component,
-    GuardianParentFormV2Component,
-    GuardianParentRegisterPpdbFormComponent,
     InternalParentComponent,
-    MappingDiscountComponent,
-    MappingDiscountV2Component,
-    MasterDiscountListComponent,
-    MotherParentFormV2Component,
-    MotherParentRegisterPpdbFormComponent,
-    ParentProfileFormV2Component,
-    ParentProfileRegisterPpdbFormComponent,
-    RegistrationV2Component,
-    RegistrationPaymentV2Component,
-    SiblingProfileFormV2Component,
-    SiblingProfileRegisterPpdbFormComponent,
     StoreComponent,
-    StoreV2Component,
-    StudentProfileFormV2Component,
-    StudentProfileRegisterPpdbFormComponent,
     TestAttendanceComponent,
     TestAttendanceListComponent,
     TestAttendanceQrcodeComponent,
-    TestCriteriaAddComponent,
-    TestCriteriaAddFromExistingComponent,
-    TestCriteriaComponent,
-    TestCriteriaEditComponent,
-    TestCriteriaListComponent,
-    TestResultV2Component,
-    TestScheduleV2Component,
-    TestScheduleMenuAddComponent,
-    TestScheduleMenuAddV2Component,
-    TestScheduleMenuComponent,
-    TestScheduleMenuEditComponent,
-    TestScheduleMenuListComponent,
     TestScoreComponent,
     TestScoreInputComponent,
     TestScoreListComponent,
-    WaitingListAddComponent,
-    WaitingListComponent,
-    WaitingListListComponent,
-    DiscountApprovalComponent,
-    DiscountApprovalV2Component,
-    ReRegisterCandidateListComponent,
-    ReRegisterCandidateListAddComponent,
-    AllReRegisterCandidateListComponent,
-    ReRegisterCandidateListListComponent,
+    // External registration components (used in public routes)
+    CandidateV2AddExternalComponent,
+    CandidateV2AddExternalRegisterPpdbComponent,
+    // External form components
+    ParentProfileFormV2Component,
+    FatherParentFormV2Component,
+    MotherParentFormV2Component,
+    GuardianParentFormV2Component,
+    StudentProfileFormV2Component,
+    SiblingProfileFormV2Component,
+    // PPDB form components
+    ParentProfileRegisterPpdbFormComponent,
+    StudentProfileRegisterPpdbFormComponent,
+    SiblingProfileRegisterPpdbFormComponent,
+    FatherParentRegisterPpdbFormComponent,
+    GuardianParentRegisterPpdbFormComponent,
+    MotherParentRegisterPpdbFormComponent,
     FinalPaymentReportComponent,
     FinalPaymentListComponent,
   ],
   providers: [
-    // FileService,
     CkeditorService,
     AdmissionService,
     AttendanceService,
@@ -315,12 +211,9 @@ import { SelectBatchStepModule } from '../../@core/components/select-batch-step/
     AdmissionCandidateExportExcelModule,
     AdmissionFinalPaymentExportExcelModule,
     NbToggleModule,
-    AdmissionCandidateGenerateNisModule,
     QrCodeModule,
     NgxScannerQrcodeModule,
     AdmissionCandidatePaymentDetailModule,
-    AdmissionCandidatePaymentDetailV2Module,
-    AdmissionCandidateAllowGenerateNisModule,
     SelectSchoolLevelRelationAuthlessModule,
     SelectBatchAuthlessModule,
     ThemeModule,
@@ -331,6 +224,7 @@ import { SelectBatchStepModule } from '../../@core/components/select-batch-step/
     SelectYearLevelBatchQuotaAuthlessModule,
     SelectMasterDiscountModule,
     AdmissionCandidateDiscountApprovalModule,
+    AdmissionCandidateExportExcelModule,
     NgIconsModule.withIcons({
       FeatherAirplay,
       HeroUsers,
@@ -341,13 +235,11 @@ import { SelectBatchStepModule } from '../../@core/components/select-batch-step/
     }),
     SelectMasterDiscountModule,
     AdmissionCandidateDiscountApprovalModule,
-    SelectBatchTargetModule,
-    SelectCustomFormModule,
     AdmissionFeeTransactionExportExcelModule,
     AdditionalCategoryModule,
-    AdmissionCandidateUploadExternalModule,
   ],
 })
 export class AdmissionModule {}
 
 // trigger admission module: Ariel 28 April 2025
+// Restructured with lazy loading modules - Phase 2 Implementation
