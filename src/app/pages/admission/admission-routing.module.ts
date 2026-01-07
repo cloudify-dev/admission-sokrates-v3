@@ -70,7 +70,7 @@ const routes: Routes = [
   // ========================================
   // MAIN MENU ROUTES (Ordered as in sidebar)
   // ========================================
-  
+
   // Agreement
   {
     path: 'agreement',
@@ -92,8 +92,8 @@ const routes: Routes = [
   // Registration Form
   {
     path: 'registration-form',
-    loadChildren: () => import('./custom-registration-form/custom-registration-form.module')
-      .then(m => m.CustomRegistrationFormModule),
+    loadChildren: () =>
+      import('./custom-registration-form/custom-registration-form.module').then((m) => m.CustomRegistrationFormModule),
     data: {
       breadcrumb: {
         label: 'menu.admission.registration_form',
@@ -149,8 +149,7 @@ const routes: Routes = [
   // Test Criteria
   {
     path: 'test-criteria',
-    loadChildren: () => import('./test-criteria/test-criteria.module')
-      .then(m => m.TestCriteriaModule),
+    loadChildren: () => import('./test-criteria/test-criteria.module').then((m) => m.TestCriteriaModule),
     data: {
       breadcrumb: {
         label: 'menu.admission.test_criteria',
@@ -162,8 +161,7 @@ const routes: Routes = [
   // Test Schedule
   {
     path: 'test-schedule',
-    loadChildren: () => import('./test-schedule-menu/test-schedule-menu.module')
-      .then(m => m.TestScheduleMenuModule),
+    loadChildren: () => import('./test-schedule-menu/test-schedule-menu.module').then((m) => m.TestScheduleMenuModule),
     data: {
       breadcrumb: {
         label: 'menu.admission.test_schedule',
@@ -243,8 +241,7 @@ const routes: Routes = [
   // Candidate V2
   {
     path: 'candidate-v2',
-    loadChildren: () => import('./candidate-v2/candidate-v2.module')
-      .then(m => m.CandidateV2Module),
+    loadChildren: () => import('./candidate-v2/candidate-v2.module').then((m) => m.CandidateV2Module),
     data: {
       breadcrumb: {
         label: 'menu.admission.candidate',
@@ -256,8 +253,7 @@ const routes: Routes = [
   // Transfer Candidate (Waiting List + Re-Register)
   {
     path: 'transfer-candidate',
-    loadChildren: () => import('./transfer-candidate/transfer-candidate.module')
-      .then(m => m.TransferCandidateModule),
+    loadChildren: () => import('./transfer-candidate/transfer-candidate.module').then((m) => m.TransferCandidateModule),
     data: {
       breadcrumb: {
         label: 'menu.admission.transfer_candidate',
@@ -293,8 +289,7 @@ const routes: Routes = [
   // Discount
   {
     path: 'discount',
-    loadChildren: () => import('./discount/discount.module')
-      .then(m => m.DiscountModule),
+    loadChildren: () => import('./discount/discount.module').then((m) => m.DiscountModule),
     data: {
       breadcrumb: {
         label: 'menu.discount.discount',
@@ -306,8 +301,7 @@ const routes: Routes = [
   // Report
   {
     path: 'report',
-    loadChildren: () => import('./report/report.module')
-      .then(m => m.ReportsModule),
+    loadChildren: () => import('./report/report.module').then((m) => m.ReportsModule),
     data: {
       breadcrumb: {
         label: 'menu.admission.report',
