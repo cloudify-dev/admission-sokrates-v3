@@ -13,7 +13,7 @@
       "discount_approval_v2": "Persetujuan Diskon V2"
     },
     "transfer_candidate": {
-      "waiting_list": "Kandidat Ditunda",
+      "waiting_list": "List Kandidat Ditunda",
       "re_register_candidate": "Pendaftaran Ulang Kandidat",
       "transfer_candidate": "Transfer Kandidat"
     },
@@ -41,8 +41,9 @@
       "test_score": "Hasil Tes",
       "waiting_list": "Kandidat Ditunda",
       "comment": "Berikan Komentar",
-      "re_register_candidate": "Pendaftaran Ulang Candidate",
-      "add_re_register_candidate": "Tambah Pendaftaran Ulang Candidate"
+      "re_register_candidate": "Pendaftaran Ulang Kandidat",
+      "add_re_register_candidate": "Tambah Pendaftaran Ulang Kandidat",
+      "transfer_candidate": "Transfer Kandidat"
     },
     "user": {
       "user": "Pengguna",

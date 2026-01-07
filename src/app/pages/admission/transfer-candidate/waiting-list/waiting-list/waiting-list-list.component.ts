@@ -1,21 +1,20 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
-import { LocalStorageService } from '../../../../@core/utils/local-storage.service';
-import { AdmissionService } from '../../../../@core/api/admission.service';
-import { code } from '../../../../@core/data/code';
+import { LocalStorageService } from '../../../../../@core/utils/local-storage.service';
+import { AdmissionService } from '../../../../../@core/api/admission.service';
+import { code } from '../../../../../@core/data/code';
 import { NbToastrService } from '@nebular/theme';
-import { AdmissionBatchStepModel } from '../../../../@core/data/admission-batch-step';
-import { PERMISSION_WAITING_LIST_VIEW } from '../../../../@core/data/permissions';
-import { AuthService } from '../../../../@core/api/auth.service';
+import { AdmissionBatchStepModel } from '../../../../../@core/data/admission-batch-step';
+import { PERMISSION_WAITING_LIST_VIEW } from '../../../../../@core/data/permissions';
+import { AuthService } from '../../../../../@core/api/auth.service';
 
 @Component({
-  selector: 'skr-re-register-candidate-list',
-  templateUrl: './re-register-candidate-list-list.component.html',
-  styleUrls: ['./re-register-candidate-list-list.component.scss'],
+  selector: 'skr-waiting-list',
+  templateUrl: './waiting-list-list.component.html',
+  styleUrls: ['./waiting-list-list.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ReRegisterCandidateListListComponent implements OnInit {
-
+export class WaitingListListComponent implements OnInit {
   loading = {
     batch_step: false,
   };
@@ -51,7 +50,7 @@ export class ReRegisterCandidateListListComponent implements OnInit {
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     public authService: AuthService,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.initParamForm();
@@ -124,16 +123,15 @@ export class ReRegisterCandidateListListComponent implements OnInit {
     }
 
     this.loading.batch_step = true;
-    this.subscriber.step =
-      this
-        .admissionService
-        .batchSteps({
-          academic_year: this.paramForm.value.academic_year,
-          school_location_id: this.paramForm.value.school_location_id,
-          school_level_id: this.paramForm.value.school_level_id,
-          batch_id: this.paramForm.value.batch_id,
-        })
-        .subscribe(response => {
+    this.subscriber.step = this.admissionService
+      .batchSteps({
+        academic_year: this.paramForm.value.academic_year,
+        school_location_id: this.paramForm.value.school_location_id,
+        school_level_id: this.paramForm.value.school_level_id,
+        batch_id: this.paramForm.value.batch_id,
+      })
+      .subscribe(
+        (response) => {
           if (response.status) {
             this.batchStep = response.data;
             this.batchStep.forEach((step: any) => {
@@ -161,11 +159,13 @@ export class ReRegisterCandidateListListComponent implements OnInit {
           }
           this.loading.batch_step = false;
           this.ref.detectChanges();
-        }, error => {
+        },
+        (error) => {
           this.toastr.danger(code.error.internal_server_error, code.error.error);
           this.loading.batch_step = false;
           this.ref.detectChanges();
-        });
+        },
+      );
   }
 
   onClearTabActive(): void {
@@ -179,5 +179,4 @@ export class ReRegisterCandidateListListComponent implements OnInit {
   onChangeTab(item: any): void {
     this.activeTabId = item.tabId;
   }
-
 }

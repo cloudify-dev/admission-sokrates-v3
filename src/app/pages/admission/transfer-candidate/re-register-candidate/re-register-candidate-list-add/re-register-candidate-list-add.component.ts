@@ -1,33 +1,10 @@
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  Input,
-  OnChanges,
-  OnInit,
-  SimpleChanges,
-  ViewChild,
-} from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, Validators, FormArray } from '@angular/forms';
-import { NbMenuService, NbToastRef, NbToastrService } from '@nebular/theme';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { NbToastrService } from '@nebular/theme';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AuthService } from '../../../../@core/api/auth.service';
-import { debounceTime, filter, map } from 'rxjs/operators';
-import { PagedData, PageInfo, PageParam } from '../../../../@core/data/page';
-import { SortDirection, SortType } from '@swimlane/ngx-datatable';
-import { Observable } from 'rxjs';
-import { AdmissionService } from '../../../../@core/api/admission.service';
-import { code } from '../../../../@core/data/code';
-import { AdmissionCandidateModel } from '../../../../@core/data/admission-candidate';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { FileService } from '../../../../@core/utils/file.service';
-import {
-  PERMISSION_WAITING_LIST_VIEW,
-  PERMISSION_WAITING_LIST_EDIT,
-  PERMISSION_WAITING_LIST_ADD,
-  PERMISSION_WAITING_LIST_DELETE,
-  PERMISSION_ADMISSION_CANDIDATE_EXPORT,
-} from '../../../../@core/data/permissions';
+import { AuthService } from '../../../../../@core/api/auth.service';
+import { AdmissionService } from '../../../../../@core/api/admission.service';
+import { code } from '../../../../../@core/data/code';
 import { TranslateService } from '@ngx-translate/core';
 import Swal from 'sweetalert2';
 

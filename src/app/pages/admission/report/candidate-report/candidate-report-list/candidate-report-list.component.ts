@@ -2,13 +2,13 @@ import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChil
 import { FormControl, FormGroup } from '@angular/forms';
 import { debounceTime, map, distinctUntilChanged } from 'rxjs/operators';
 import { SortDirection, SortType } from '@swimlane/ngx-datatable';
-import { PagedData, PageInfo, PageParam } from '../../../../@core/data/page';
+import { PagedData, PageInfo, PageParam } from '../../../../../@core/data/page';
 import { Observable } from 'rxjs';
-import { code } from '../../../../@core/data/code';
+import { code } from '../../../../../@core/data/code';
 import { NbToastrService } from '@nebular/theme';
-import { AdmissionService } from '../../../../@core/api/admission.service';
-import { AuthService } from '../../../../@core/api/auth.service';
-import { PERMISSION_ADMISSION_CANDIDATE_REPORT_VIEW } from '../../../../@core/data/permissions';
+import { AdmissionService } from '../../../../../@core/api/admission.service';
+import { AuthService } from '../../../../../@core/api/auth.service';
+import { PERMISSION_ADMISSION_CANDIDATE_REPORT_VIEW } from '../../../../../@core/data/permissions';
 
 @Component({
   selector: 'skr-candidate-report-list',
@@ -17,7 +17,6 @@ import { PERMISSION_ADMISSION_CANDIDATE_REPORT_VIEW } from '../../../../@core/da
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CandidateReportListComponent implements OnInit {
-
   @ViewChild('tableAdmissionCandidateReportList') table;
 
   pageParam = new PageParam({
@@ -61,20 +60,14 @@ export class CandidateReportListComponent implements OnInit {
     private ref: ChangeDetectorRef,
     private admissionService: AdmissionService,
     public auth: AuthService,
-  ) {
-  }
+  ) {}
 
   ngOnInit(): void {
     this.initForm();
     this.filter();
-    this.search.valueChanges
-      .pipe(
-        debounceTime(300),
-        distinctUntilChanged(),
-      )
-      .subscribe(value => {
-        this.searchFilter(value);
-      });
+    this.search.valueChanges.pipe(debounceTime(300), distinctUntilChanged()).subscribe((value) => {
+      this.searchFilter(value);
+    });
   }
 
   initForm(): void {
@@ -89,14 +82,9 @@ export class CandidateReportListComponent implements OnInit {
     if (this.subscription.search) {
       this.subscription.search.unsubscribe();
     }
-    this.subscription.search =
-      this
-        .search
-        .valueChanges
-        .pipe(debounceTime(1000))
-        .subscribe(res => {
-          this.setPage(null, true);
-        });
+    this.subscription.search = this.search.valueChanges.pipe(debounceTime(1000)).subscribe((res) => {
+      this.setPage(null, true);
+    });
   }
 
   searchFilter(searchTerm: string): void {
@@ -131,7 +119,6 @@ export class CandidateReportListComponent implements OnInit {
   }
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
-
     if (reset) {
       this.datatableHide = true;
       this.loading.table = 0;
@@ -144,8 +131,8 @@ export class CandidateReportListComponent implements OnInit {
     // current page number is determined by last call to setPage
     this.pageParam.fromPageInfo(pageInfo);
 
-    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
-    if (tempRows.some(value => !value) && this.loading.table === 0) {
+    const tempRows = this.rows.slice(this.pageParam.offset, this.pageParam.size * (this.pageParam.page_number + 1));
+    if (tempRows.some((value) => !value) && this.loading.table === 0) {
       this.cache[this.pageParam.page_number] = false;
     }
 
@@ -159,8 +146,8 @@ export class CandidateReportListComponent implements OnInit {
     this.loading.table++;
     this.ref.detectChanges();
 
-    this.getReports()
-      .subscribe(pagedData => {
+    this.getReports().subscribe(
+      (pagedData) => {
         if (!pagedData) {
           this.loading.table--;
           this.ref.detectChanges();
@@ -191,27 +178,29 @@ export class CandidateReportListComponent implements OnInit {
 
         // detect changes
         this.ref.detectChanges();
-      }, error => {
+      },
+      (error) => {
         this.datatableHide = false;
         this.cache[this.pageParam.page_number] = false;
 
         this.loading.table--;
         // detect changes
         this.ref.detectChanges();
-      });
+      },
+    );
   }
 
   getReports(): Observable<PagedData<any>> {
-    return this.admissionService.candidateReportList({
-      ...PageParam.encode(this.pageParam),
-      search: this.searchText || null,
-      academic_year: this.form.value.academic_year || null,
-      school_level_id: this.form.value.school_level_id || null,
-      school_location_id: this.form.value.school_location_id || null,
-    })
+    return this.admissionService
+      .candidateReportList({
+        ...PageParam.encode(this.pageParam),
+        search: this.searchText || null,
+        academic_year: this.form.value.academic_year || null,
+        school_level_id: this.form.value.school_level_id || null,
+        school_location_id: this.form.value.school_location_id || null,
+      })
       .pipe(
-        map(i => {
-
+        map((i) => {
           if (i.status) {
             return {
               data: i.data,
@@ -223,7 +212,6 @@ export class CandidateReportListComponent implements OnInit {
               },
             };
           } else {
-
             this.error = i.message;
             this.toastr.danger(i.message, code.error.error);
           }
@@ -241,26 +229,24 @@ export class CandidateReportListComponent implements OnInit {
     }
 
     this.loading.cancel[candidateId] = true;
-    this.subscription.cancel =
-      this
-        .admissionService
-        .cancelCandidate(candidateId, {reason: cancellation})
-        .subscribe(res => {
-          if (res.status) {
-            const index = this.rows.findIndex(row => +row.candidate_id === candidateId);
-            this.rows.splice(index, 1);
-            this.toastr.success(code.success.data_updated, code.success.success);
-            this.setPage(null, true);
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.loading.cancel[candidateId] = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.cancel[candidateId] = false;
-          this.ref.detectChanges();
-        });
+    this.subscription.cancel = this.admissionService.cancelCandidate(candidateId, { reason: cancellation }).subscribe(
+      (res) => {
+        if (res.status) {
+          const index = this.rows.findIndex((row) => +row.candidate_id === candidateId);
+          this.rows.splice(index, 1);
+          this.toastr.success(code.success.data_updated, code.success.success);
+          this.setPage(null, true);
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.loading.cancel[candidateId] = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.cancel[candidateId] = false;
+        this.ref.detectChanges();
+      },
+    );
   }
-
 }
