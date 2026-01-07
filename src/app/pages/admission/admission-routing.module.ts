@@ -1,6 +1,5 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { AdmissionComponent } from './admission.component';
 import { AgreementComponent } from './agreement/agreement.component';
 import { AgreementListComponent } from './agreement/agreement-list/agreement-list.component';
 import { BatchComponent } from './batch/batch.component';
@@ -15,6 +14,7 @@ import { TestCriteriaAddFromExistingComponent } from './test-criteria/test-crite
 import { TestScheduleMenuComponent } from './test-schedule-menu/test-schedule-menu.component';
 import { TestScheduleMenuListComponent } from './test-schedule-menu/test-schedule-menu-list/test-schedule-menu-list.component';
 import { TestScheduleMenuAddComponent } from './test-schedule-menu/test-schedule-menu-add/test-schedule-menu-add.component';
+import { TestScheduleMenuAddV2Component } from './test-schedule-menu/test-schedule-menu-add -v2/test-schedule-menu-add-v2.component';
 import { TestScheduleMenuEditComponent } from './test-schedule-menu/test-schedule-menu-edit/test-schedule-menu-edit.component';
 import { TestAttendanceListComponent } from './test-attendance/test-attendance-list/test-attendance-list.component';
 import { TestAttendanceComponent } from './test-attendance/test-attendance.component';
@@ -58,34 +58,51 @@ import { InformationV2RegisterPpdbProfileParentEditComponent } from './register-
 import { InformationV2RegisterPpdbProfileSiblingsEditComponent } from './register-ppdb-parent-v2/information-v2-profile/information-v2-profile-siblings/information-v2-profile-siblings-edit/information-profile-siblings-edit.component';
 import { InformationV2RegisterPpdbProfileStudentEditComponent } from './register-ppdb-parent-v2/information-v2-profile/information-v2-profile-student/information-v2-profile-student-edit/information-profile-student-edit.component';
 import { CandidateV2AddExternalRegisterPpdbComponent } from './candidate-v2/candidate-v2-add/candidate-v2-add-external-register-ppdb/candidate-v2-add-external-register-ppdb.component';
-import { TestScheduleMenuAddV2Component } from './test-schedule-menu/test-schedule-menu-add -v2/test-schedule-menu-add-v2.component';
 
 // ICON LIHAT EVA ICONS
 const routes: Routes = [
-  // {
-  //   path: '',
-  //   redirectTo: 'candidate',
-  //   pathMatch: 'full',
-  // },
+  // ========================================
+  // DEFAULT REDIRECT
+  // ========================================
   {
     path: '',
     redirectTo: 'candidate-v2',
     pathMatch: 'full',
   },
+
+  // ========================================
+  // PUBLIC REGISTRATION ROUTES (No Auth)
+  // ========================================
+  {
+    path: 'registration-v2',
+    component: CandidateV2AddExternalComponent,
+    data: {
+      breadcrumb: { skip: true },
+    },
+  },
+  {
+    path: 'registration/ppdb',
+    component: CandidateV2AddExternalRegisterPpdbComponent,
+    data: {
+      breadcrumb: { skip: true },
+    },
+  },
   {
     path: 'registration/ppdb/parent',
     loadChildren: () =>
       import('./register-ppdb-parent/register-ppdb-parent.module').then((m) => m.RegisterPpdbParentModule),
-    // loadChildren: () => import('./candidate/candidate-detail/candidate-detail.module')
-    //   .then(m => m.CandidateDetailModule),
   },
   {
     path: 'registration/ppdb/parent-v2',
     loadChildren: () =>
       import('./register-ppdb-parent-v2/register-ppdb-parent-v2.module').then((m) => m.RegisterPpdbParentV2Module),
-    // loadChildren: () => import('./candidate/candidate-detail/candidate-detail.module')
-    //   .then(m => m.CandidateDetailModule),
   },
+
+  // ========================================
+  // MAIN MENU ROUTES (Ordered as in sidebar)
+  // ========================================
+
+  // Agreement
   {
     path: 'agreement',
     component: AgreementComponent,
@@ -102,6 +119,8 @@ const routes: Routes = [
       },
     ],
   },
+
+  // Registration Form
   {
     path: 'registration-form',
     component: CustomRegistrationFormComponent,
@@ -138,6 +157,8 @@ const routes: Routes = [
       },
     ],
   },
+
+  // Batch
   {
     path: 'batch',
     component: BatchComponent,
@@ -180,225 +201,8 @@ const routes: Routes = [
       },
     },
   },
-  {
-    path: 'discount',
-    component: DiscountComponent,
-    data: {
-      breadcrumb: {
-        label: 'menu.discount.discount',
-        info: 'percent-outline',
-      },
-    },
-    children: [
-      {
-        path: 'master',
-        component: MasterDiscountListComponent,
-        data: {
-          breadcrumb: {
-            label: 'menu.discount.master_discount',
-            info: 'settings-outline',
-          },
-        },
-      },
-      {
-        path: 'mapping',
-        component: MappingDiscountComponent,
-        data: {
-          breadcrumb: {
-            label: 'menu.discount.mapping_discount',
-            info: 'settings-outline',
-          },
-        },
-      },
-      {
-        path: 'mapping-v2',
-        component: MappingDiscountV2Component,
-        data: {
-          breadcrumb: {
-            label: 'menu.discount.mapping_discount', // V2
-            info: 'settings-outline',
-          },
-        },
-      },
-      {
-        path: 'approval',
-        component: DiscountApprovalComponent,
-        data: {
-          breadcrumb: {
-            label: 'menu.discount.discount_approval',
-            info: 'checkmark-square-outline',
-          },
-        },
-      },
-      {
-        path: 'approval-v2',
-        component: DiscountApprovalV2Component,
-        data: {
-          breadcrumb: {
-            label: 'menu.discount.discount_approval', // V2
-            info: 'checkmark-square-outline',
-          },
-        },
-      },
-    ],
-  },
-  // {
-  //   path: 'candidate',
-  //   component: CandidateComponent,
-  //   children: [
-  //     {
-  //       path: '',
-  //       component: CandidateListComponent,
-  //       data: {
-  //         breadcrumb: {
-  //           label: 'menu.admission.candidate',
-  //           info: 'people-outline',
-  //         },
-  //       },
-  //     },
-  //     {
-  //       path: 'information/:candidate_id/student/edit',
-  //       component: InformationProfileStudentEditComponent,
-  //       data: {
-  //         breadcrumb: {
-  //           label: 'other.menu_admission.information.edit_student_profile',
-  //           info: 'edit-outline',
-  //         },
-  //       },
-  //     },
-  //     {
-  //       path: 'information/:candidate_id/parent/edit',
-  //       component: InformationProfileParentEditComponent,
-  //       data: {
-  //         breadcrumb: {
-  //           label: 'other.menu_admission.information.edit_parent_profile',
-  //           info: 'edit-outline',
-  //         },
-  //       },
-  //     },
-  //     {
-  //       path: 'information/:candidate_id/sibling/edit',
-  //       component: InformationProfileSiblingsEditComponent,
-  //       data: {
-  //         breadcrumb: {
-  //           label: 'other.menu_admission.information.edit_sibling_profile',
-  //           info: 'edit-outline',
-  //         },
-  //       },
-  //     },
-  //     {
-  //       path: 'information/:candidate_id/achievement/edit',
-  //       component: InformationProfileAchievementEditComponent,
-  //       data: {
-  //         breadcrumb: {
-  //           label: 'other.menu_admission.information.edit_sibling_profile',
-  //           info: 'edit-outline',
-  //         },
-  //       },
-  //     },
-  //     {
-  //       path: 'information/:candidate_id',
-  //       loadChildren: () => import('./information/information.module')
-  //         .then(m => m.InformationModule),
-  //       // loadChildren: () => import('./candidate/candidate-detail/candidate-detail.module')
-  //       //   .then(m => m.CandidateDetailModule),
-  //     },
-  //     {
-  //       path: 'add-internal',
-  //       component: CandidateAddInternalComponent,
-  //       data: {
-  //         breadcrumb: {
-  //           label: 'other.menu_admission.candidate.add.internal.add_internal',
-  //           info: 'plus-square-outline',
-  //         },
-  //       },
-  //     },
-  //   ],
-  //   data: {
-  //     breadcrumb: {
-  //       label: 'menu.admission.candidate',
-  //       info: 'people-outline',
-  //     },
-  //   },
-  // },
-  {
-    path: 'candidate-v2',
-    component: CandidateV2Component,
-    children: [
-      {
-        path: '',
-        component: CandidateV2ListComponent,
-        data: {
-          breadcrumb: {
-            label: 'menu.admission.candidate', // V2
-            info: 'people-outline',
-          },
-        },
-      },
-      {
-        path: 'information-v2/:candidate_id/student/edit',
-        component: InformationV2ProfileStudentEditComponent,
-        data: {
-          breadcrumb: {
-            label: 'other.menu_admission.information.edit_student_profile',
-            info: 'edit-outline',
-          },
-        },
-      },
-      {
-        path: 'information-v2/:candidate_id/parent/edit',
-        component: InformationV2ProfileParentEditComponent,
-        data: {
-          breadcrumb: {
-            label: 'other.menu_admission.information.edit_parent_profile',
-            info: 'edit-outline',
-          },
-        },
-      },
-      {
-        path: 'information-v2/:candidate_id/sibling/edit',
-        component: InformationV2ProfileSiblingsEditComponent,
-        data: {
-          breadcrumb: {
-            label: 'other.menu_admission.information.edit_sibling_profile',
-            info: 'edit-outline',
-          },
-        },
-      },
-      {
-        path: 'information-v2/:candidate_id/achievement/edit',
-        component: InformationV2ProfileAchievementEditComponent,
-        data: {
-          breadcrumb: {
-            label: 'other.menu_admission.information.edit_sibling_profile',
-            info: 'edit-outline',
-          },
-        },
-      },
-      {
-        path: 'information-v2/:candidate_id',
-        loadChildren: () => import('./information-v2/information-v2.module').then((m) => m.InformationV2Module),
-        // loadChildren: () => import('./candidate/candidate-detail/candidate-detail.module')
-        //   .then(m => m.CandidateV2DetailModule),
-      },
-      {
-        path: 'add-internal-v2',
-        component: CandidateV2AddInternalComponent,
-        data: {
-          breadcrumb: {
-            label: 'other.menu_admission.candidate.add.internal.add_internal',
-            info: 'plus-square-outline',
-          },
-        },
-      },
-    ],
-    data: {
-      breadcrumb: {
-        label: 'menu.admission.candidate', // V2
-        info: 'people-outline',
-      },
-    },
-  },
+
+  // Test Criteria
   {
     path: 'test-criteria',
     component: TestCriteriaComponent,
@@ -451,6 +255,8 @@ const routes: Routes = [
       },
     ],
   },
+
+  // Test Schedule
   {
     path: 'test-schedule',
     component: TestScheduleMenuComponent,
@@ -503,6 +309,8 @@ const routes: Routes = [
       },
     ],
   },
+
+  // Test Attendance
   {
     path: 'test-attendance',
     component: TestAttendanceComponent,
@@ -535,6 +343,8 @@ const routes: Routes = [
       },
     ],
   },
+
+  // Test Score
   {
     path: 'test-score',
     component: TestScoreComponent,
@@ -567,6 +377,186 @@ const routes: Routes = [
       },
     ],
   },
+
+  // Candidate V2
+  {
+    path: 'candidate-v2',
+    component: CandidateV2Component,
+    children: [
+      {
+        path: '',
+        component: CandidateV2ListComponent,
+        data: {
+          breadcrumb: {
+            label: 'menu.admission.candidate',
+            info: 'people-outline',
+          },
+        },
+      },
+      {
+        path: 'information-v2/:candidate_id/student/edit',
+        component: InformationV2ProfileStudentEditComponent,
+        data: {
+          breadcrumb: {
+            label: 'other.menu_admission.information.edit_student_profile',
+            info: 'edit-outline',
+          },
+        },
+      },
+      {
+        path: 'information-v2/:candidate_id/parent/edit',
+        component: InformationV2ProfileParentEditComponent,
+        data: {
+          breadcrumb: {
+            label: 'other.menu_admission.information.edit_parent_profile',
+            info: 'edit-outline',
+          },
+        },
+      },
+      {
+        path: 'information-v2/:candidate_id/sibling/edit',
+        component: InformationV2ProfileSiblingsEditComponent,
+        data: {
+          breadcrumb: {
+            label: 'other.menu_admission.information.edit_sibling_profile',
+            info: 'edit-outline',
+          },
+        },
+      },
+      {
+        path: 'information-v2/:candidate_id/achievement/edit',
+        component: InformationV2ProfileAchievementEditComponent,
+        data: {
+          breadcrumb: {
+            label: 'other.menu_admission.information.edit_sibling_profile',
+            info: 'edit-outline',
+          },
+        },
+      },
+      {
+        path: 'information-v2/:candidate_id',
+        loadChildren: () => import('./information-v2/information-v2.module').then((m) => m.InformationV2Module),
+      },
+      {
+        path: 'add-internal-v2',
+        component: CandidateV2AddInternalComponent,
+        data: {
+          breadcrumb: {
+            label: 'other.menu_admission.candidate.add.internal.add_internal',
+            info: 'plus-square-outline',
+          },
+        },
+      },
+    ],
+    data: {
+      breadcrumb: {
+        label: 'menu.admission.candidate',
+        info: 'people-outline',
+      },
+    },
+  },
+
+  // Transfer Candidate (Waiting List + Re-Register)
+  {
+    path: 'transfer-candidate',
+    loadChildren: () => import('./transfer-candidate/transfer-candidate.module').then((m) => m.TransferCandidateModule),
+    data: {
+      breadcrumb: {
+        label: 'menu.admission.transfer_candidate',
+        info: 'people-outline',
+      },
+    },
+  },
+
+  // Admission Fee Transaction V2
+  {
+    path: 'admission-fee-transaction-v2',
+    component: AdmissionFeeTransactionV2Component,
+    data: {
+      breadcrumb: {
+        label: 'menu.admission.admission_fee_transaction',
+        info: 'percent-outline',
+      },
+    },
+    children: [
+      {
+        path: '',
+        component: AdmissionFeeTransactionV2ListComponent,
+        data: {
+          breadcrumb: {
+            label: 'menu.admission.admission_fee_transaction',
+            info: 'percent-outline',
+          },
+        },
+      },
+    ],
+  },
+
+  // Discount
+  {
+    path: 'discount',
+    component: DiscountComponent,
+    data: {
+      breadcrumb: {
+        label: 'menu.discount.discount',
+        info: 'percent-outline',
+      },
+    },
+    children: [
+      {
+        path: 'master',
+        component: MasterDiscountListComponent,
+        data: {
+          breadcrumb: {
+            label: 'menu.discount.master_discount',
+            info: 'settings-outline',
+          },
+        },
+      },
+      {
+        path: 'mapping',
+        component: MappingDiscountComponent,
+        data: {
+          breadcrumb: {
+            label: 'menu.discount.mapping_discount',
+            info: 'settings-outline',
+          },
+        },
+      },
+      {
+        path: 'mapping-v2',
+        component: MappingDiscountV2Component,
+        data: {
+          breadcrumb: {
+            label: 'menu.discount.mapping_discount',
+            info: 'settings-outline',
+          },
+        },
+      },
+      {
+        path: 'approval',
+        component: DiscountApprovalComponent,
+        data: {
+          breadcrumb: {
+            label: 'menu.discount.discount_approval',
+            info: 'checkmark-square-outline',
+          },
+        },
+      },
+      {
+        path: 'approval-v2',
+        component: DiscountApprovalV2Component,
+        data: {
+          breadcrumb: {
+            label: 'menu.discount.discount_approval',
+            info: 'checkmark-square-outline',
+          },
+        },
+      },
+    ],
+  },
+
+  // Report
   {
     path: 'report',
     component: AdmissionReportComponent,
@@ -589,50 +579,8 @@ const routes: Routes = [
       },
     ],
   },
-  {
-    path: 'admission-fee-transaction',
-    component: AdmissionFeeTransactionComponent,
-    data: {
-      breadcrumb: {
-        label: 'menu.admission.admission_fee_transaction',
-        info: 'percent-outline',
-      },
-    },
-    children: [
-      {
-        path: '',
-        component: AdmissionFeeTransactionListComponent,
-        data: {
-          breadcrumb: {
-            label: 'menu.admission.admission_fee_transaction',
-            info: 'percent-outline',
-          },
-        },
-      },
-    ],
-  },
-  {
-    path: 'admission-fee-transaction-v2',
-    component: AdmissionFeeTransactionV2Component,
-    data: {
-      breadcrumb: {
-        label: 'menu.admission.admission_fee_transaction', // V2
-        info: 'percent-outline',
-      },
-    },
-    children: [
-      {
-        path: '',
-        component: AdmissionFeeTransactionV2ListComponent,
-        data: {
-          breadcrumb: {
-            label: 'menu.admission.admission_fee_transaction', // V2
-            info: 'percent-outline',
-          },
-        },
-      },
-    ],
-  },
+
+  // Candidate Report
   {
     path: 'candidate-report',
     component: CandidateReportComponent,
@@ -655,6 +603,36 @@ const routes: Routes = [
       },
     ],
   },
+
+  // ========================================
+  // LEGACY/DEPRECATED ROUTES (Keep for backward compatibility)
+  // ========================================
+  {
+    path: 'admission-fee-transaction',
+    component: AdmissionFeeTransactionComponent,
+    data: {
+      breadcrumb: {
+        label: 'menu.admission.admission_fee_transaction',
+        info: 'percent-outline',
+      },
+    },
+    children: [
+      {
+        path: '',
+        component: AdmissionFeeTransactionListComponent,
+        data: {
+          breadcrumb: {
+            label: 'menu.admission.admission_fee_transaction',
+            info: 'percent-outline',
+          },
+        },
+      },
+    ],
+  },
+
+  // ========================================
+  // INFORMATION EDIT ROUTES (Shared by multiple modules)
+  // ========================================
   {
     path: 'information/student/edit',
     component: InformationProfileStudentEditComponent,
@@ -735,7 +713,10 @@ const routes: Routes = [
       },
     },
   },
-  // END UNTUK ROUTING REGISTER PPDB PARENT
+
+  // ========================================
+  // INFORMATION LAZY LOADED MODULES
+  // ========================================
   {
     path: 'information',
     loadChildren: () => import('./information/information.module').then((m) => m.InformationModule),
@@ -754,6 +735,10 @@ const routes: Routes = [
       },
     },
   },
+
+  // ========================================
+  // INTERNAL ROUTES
+  // ========================================
   {
     path: 'internal-parent',
     component: InternalParentComponent,
@@ -762,27 +747,6 @@ const routes: Routes = [
         label: 'Internal Registration',
         info: 'plus-outline',
       },
-    },
-  },
-  // {
-  //   path: 'registration',
-  //   component: CandidateAddExternalComponent,
-  //   data: {
-  //     breadcrumb: { skip: true },
-  //   },
-  // },
-  {
-    path: 'registration-v2',
-    component: CandidateV2AddExternalComponent,
-    data: {
-      breadcrumb: { skip: true },
-    },
-  },
-  {
-    path: 'registration/ppdb',
-    component: CandidateV2AddExternalRegisterPpdbComponent,
-    data: {
-      breadcrumb: { skip: true },
     },
   },
 ];

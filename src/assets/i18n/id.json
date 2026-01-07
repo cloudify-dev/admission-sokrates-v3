@@ -42,7 +42,8 @@
       "waiting_list": "Kandidat Ditunda",
       "comment": "Berikan Komentar",
       "re_register_candidate": "Pendaftaran Ulang Candidate",
-      "add_re_register_candidate": "Tambah Pendaftaran Ulang Candidate"
+      "add_re_register_candidate": "Tambah Pendaftaran Ulang Candidate",
+      "transfer_candidate": "Transfer Kandidat"
     },
     "user": {
       "user": "Pengguna",

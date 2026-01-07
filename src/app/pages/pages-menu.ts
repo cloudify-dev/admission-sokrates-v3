@@ -102,14 +102,14 @@ export const MENU_ITEMS: MenuItem[] = [
     children: [
       {
         title: 'Waiting List',
-        link: '/pages/admission/waiting-list',
+        link: '/pages/admission/transfer-candidate/waiting-list',
         key: 'waiting_list',
         task: 'ADMISSION_WAITING_LIST_VIEW',
         // icon: 'people-outline',
       },
       {
         title: 'Re-Register Candidate',
-        link: '/pages/admission/re-register-candidate',
+        link: '/pages/admission/transfer-candidate/re-register-candidate',
         key: 're_register_candidate',
         task: 'ADMISSION_RE_REGISTER_CANDIDATE_VIEW',
         // icon: 'people-outline',
