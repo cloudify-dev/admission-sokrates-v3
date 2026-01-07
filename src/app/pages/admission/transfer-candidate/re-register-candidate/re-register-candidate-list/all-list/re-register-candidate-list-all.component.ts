@@ -27,7 +27,6 @@ import {
   PERMISSION_ADMISSION_CANDIDATE_EXPORT,
   PERMISSION_WAITING_LIST_DELETE_TYPO,
 } from '../../../../../../@core/data/permissions';
-
 @Component({
   selector: 'skr-all-re-register-candidate-list',
   templateUrl: './re-register-candidate-list-all.component.html',

@@ -1,6 +1,5 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { AdmissionComponent } from './admission.component';
 import { AgreementComponent } from './agreement/agreement.component';
 import { AgreementListComponent } from './agreement/agreement-list/agreement-list.component';
 import { BatchComponent } from './batch/batch.component';
