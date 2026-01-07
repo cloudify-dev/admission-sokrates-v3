@@ -6,8 +6,6 @@ import { AdmissionRoutingModule } from './admission-routing.module';
 import { AdmissionComponent } from './admission.component';
 import { BatchComponent } from './batch/batch.component';
 import { AgreementComponent } from './agreement/agreement.component';
-import { WaitingListListComponent } from './waiting_list/waiting-list/waiting-list-list.component';
-import { ReRegisterCandidateListComponent } from './re-register-candidate/re-register-candidate-list.component';
 import { AgreementListComponent } from './agreement/agreement-list/agreement-list.component';
 import { BatchListComponent } from './batch/batch-list/batch-list.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -104,16 +102,10 @@ import { SelectProvinceModule } from '../../@theme/components/select-options/sel
 import { SelectRegencyModule } from '../../@theme/components/select-options/select-regency/select-regency.module';
 import { SelectSubdistrictModule } from '../../@theme/components/select-options/select-subdistrict/select-subdistrict.module';
 import { SelectVillageModule } from '../../@theme/components/select-options/select-village/select-village.module';
-import { AllCandidateWaitingListComponent } from './waiting_list/waiting-list/all-list/waiting-list-all.component';
-import { AllReRegisterCandidateListComponent } from './re-register-candidate/re-register-candidate-list/all-list/re-register-candidate-list-all.component';
-import { ReRegisterCandidateListListComponent } from './re-register-candidate/re-register-candidate-list/re-register-candidate-list-list.component';
 import { NgIconsModule } from '@ng-icons/core';
 import { HeroUsers, HeroExclamationCircle } from '@ng-icons/heroicons';
 // kalo nambah icon, declare disini
 import { FeatherAirplay, FeatherPlus, FeatherUserPlus, FeatherDownload } from '@ng-icons/feather-icons';
-import { WaitingListAddComponent } from './waiting_list/waiting-list-add/waiting-list-add.component';
-import { ReRegisterCandidateListAddComponent } from './re-register-candidate/re-register-candidate-list-add/re-register-candidate-list-add.component';
-import { WaitingListComponent } from './waiting_list/waiting-list.component';
 import { SelectYearLevelBatchQuotaAuthlessModule } from '../../@core/components/select-year-level-batch-quota-authless/select-year-level-batch-quota-authless.module';
 import { SelectMasterDiscountModule } from '../../@core/components/select-master-discount/select-master-discount.module';
 import { AdmissionCandidateDiscountApprovalModule } from '../../@core/components/admission-candidate-discount-approval/admission-candidate-discount-approval.module';
@@ -175,7 +167,6 @@ LOAD_WASM().subscribe();
     AgreementComponent,
     AgreementListComponent,
     AllCandidateV2Component,
-    AllCandidateWaitingListComponent,
     BatchAddComponent,
     BatchComponent,
     BatchEditComponent,
@@ -240,15 +231,8 @@ LOAD_WASM().subscribe();
     TestScoreComponent,
     TestScoreInputComponent,
     TestScoreListComponent,
-    WaitingListAddComponent,
-    WaitingListComponent,
-    WaitingListListComponent,
     DiscountApprovalComponent,
     DiscountApprovalV2Component,
-    ReRegisterCandidateListComponent,
-    ReRegisterCandidateListAddComponent,
-    AllReRegisterCandidateListComponent,
-    ReRegisterCandidateListListComponent,
   ],
   providers: [
     // FileService,

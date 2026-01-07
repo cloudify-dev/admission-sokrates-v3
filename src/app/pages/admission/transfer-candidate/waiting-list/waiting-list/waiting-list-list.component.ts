@@ -1,12 +1,12 @@
 import {Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild} from '@angular/core';
 import {FormControl, FormGroup} from '@angular/forms';
-import {LocalStorageService} from '../../../../@core/utils/local-storage.service';
-import {AdmissionService} from '../../../../@core/api/admission.service';
-import {code} from '../../../../@core/data/code';
+import {LocalStorageService} from '../../../../../@core/utils/local-storage.service';
+import {AdmissionService} from '../../../../../@core/api/admission.service';
+import {code} from '../../../../../@core/data/code';
 import {NbToastrService} from '@nebular/theme';
-import {AdmissionBatchStepModel} from '../../../../@core/data/admission-batch-step';
-import {PERMISSION_WAITING_LIST_VIEW} from '../../../../@core/data/permissions';
-import {AuthService} from '../../../../@core/api/auth.service';
+import {AdmissionBatchStepModel} from '../../../../../@core/data/admission-batch-step';
+import {PERMISSION_WAITING_LIST_VIEW} from '../../../../../@core/data/permissions';
+import {AuthService} from '../../../../../@core/api/auth.service';
 
 @Component({
   selector: 'skr-waiting-list',

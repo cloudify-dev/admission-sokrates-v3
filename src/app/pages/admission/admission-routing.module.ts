@@ -36,17 +36,11 @@ import { InternalParentComponent } from './internal-parent/internal-parent.compo
 import { MasterDiscountListComponent } from './discount/master-discount-list/master-discount-list.component';
 import { DiscountComponent } from './discount/discount.component';
 import { MappingDiscountComponent } from './discount/mapping-discount/mapping-discount.component';
-import { WaitingListListComponent } from './waiting_list/waiting-list/waiting-list-list.component';
-import { WaitingListAddComponent } from './waiting_list/waiting-list-add/waiting-list-add.component';
-import { WaitingListComponent } from './waiting_list/waiting-list.component';
 import { DiscountApprovalComponent } from './discount/discount-approval/discount-approval.component';
 import { CustomRegistrationFormComponent } from './custom-registration-form/custom-registration-form.component';
 import { CustomRegistrationFormListComponent } from './custom-registration-form/custom-registration-form-list/custom-registration-form-list.component';
 import { CustomRegistrationFormAddComponent } from './custom-registration-form/custom-registration-form-add/custom-registration-form-add.component';
 import { CustomRegistrationFormEditComponent } from './custom-registration-form/custom-registration-form-edit/custom-registration-form-edit.component';
-import { ReRegisterCandidateListComponent } from './re-register-candidate/re-register-candidate-list.component';
-import { ReRegisterCandidateListListComponent } from './re-register-candidate/re-register-candidate-list/re-register-candidate-list-list.component';
-import { ReRegisterCandidateListAddComponent } from './re-register-candidate/re-register-candidate-list-add/re-register-candidate-list-add.component';
 import { MappingDiscountV2Component } from './discount/mapping-discount-v2/mapping-discount-v2.component';
 import { DiscountApprovalV2Component } from './discount/discount-approval-v2/discount-approval-v2.component';
 import { CandidateV2ListComponent } from './candidate-v2/candidate-v2-list/candidate-v2-list.component';
@@ -404,58 +398,6 @@ const routes: Routes = [
         info: 'people-outline',
       },
     },
-  },
-  {
-    path: 'waiting-list',
-    component: WaitingListComponent,
-    children: [
-      {
-        path: '',
-        component: WaitingListListComponent,
-        data: {
-          breadcrumb: {
-            label: 'menu.admission.waiting_list',
-            info: 'people-outline',
-          },
-        },
-      },
-      {
-        path: 'add-waiting-list',
-        component: WaitingListAddComponent,
-        data: {
-          breadcrumb: {
-            label: 'other.menu_admission.waiting_list.add_waiting_list',
-            info: 'plus-outline',
-          },
-        },
-      },
-    ],
-  },
-  {
-    path: 're-register-candidate',
-    component: ReRegisterCandidateListComponent,
-    children: [
-      {
-        path: '',
-        component: ReRegisterCandidateListListComponent,
-        data: {
-          breadcrumb: {
-            label: 'menu.admission.re_register_candidate',
-            info: 'people-outline',
-          },
-        },
-      },
-      {
-        path: 'add-re-register-candidate',
-        component: ReRegisterCandidateListAddComponent,
-        data: {
-          breadcrumb: {
-            label: 'other.menu_admission.re_register_candidate.add_re_register_candidate',
-            info: 'plus-outline',
-          },
-        },
-      },
-    ],
   },
   {
     path: 'test-criteria',

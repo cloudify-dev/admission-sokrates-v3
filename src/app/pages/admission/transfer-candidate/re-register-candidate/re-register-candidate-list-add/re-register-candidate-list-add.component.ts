@@ -2,9 +2,9 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnChanges, OnIni
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { NbToastrService } from '@nebular/theme';
 import { Router } from '@angular/router';
-import { AuthService } from '../../../../@core/api/auth.service';
-import { AdmissionService } from '../../../../@core/api/admission.service';
-import { code } from '../../../../@core/data/code';
+import { AuthService } from '../../../../../@core/api/auth.service';
+import { AdmissionService } from '../../../../../@core/api/admission.service';
+import { code } from '../../../../../@core/data/code';
 import { TranslateService } from '@ngx-translate/core';
 import Swal from 'sweetalert2';
 
