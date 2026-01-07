@@ -60,7 +60,7 @@ import { ReRegisterCandidateListAddComponent } from './re-register-candidate/re-
     FormsModule,
     ReactiveFormsModule,
     TransferCandidateRoutingModule,
-    
+
     // Nebular
     NbAlertModule,
     NbButtonModule,
@@ -71,12 +71,12 @@ import { ReRegisterCandidateListAddComponent } from './re-register-candidate/re-
     NbInputModule,
     NbSearchModule,
     NbSpinnerModule,
-    
+
     // Third-party
     NgxDatatableModule,
     TranslateModule,
     NgIconsModule.withIcons({ HeroExclamationCircle }),
-    
+
     // Sokrates
     ThemeModule,
     AdmissionCandidateExportExcelModule,
@@ -87,4 +87,3 @@ import { ReRegisterCandidateListAddComponent } from './re-register-candidate/re-
   ],
 })
 export class TransferCandidateModule {}
-
