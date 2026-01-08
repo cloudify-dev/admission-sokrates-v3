@@ -13,6 +13,8 @@ import { NbSelectComponent, NbToastrService } from '@nebular/theme';
 import { code } from '../../../../@core/data/code';
 import { ConfigService } from '../../../../@core/utils/config.service';
 import { GeneralService } from '../../../../@core/api/general.service';
+import { ProvinceCacheService } from '../../../../@core/api/province-cache.service';
+import { timer } from 'rxjs';
 
 @Component({
   selector: 'skr-select-province',
@@ -52,6 +54,9 @@ export class SelectProvinceComponent implements OnInit, OnChanges {
   @Input()
   province_id = null;
 
+  @Input()
+  setTimer = 0;
+
   @Output()
   provinceChanged = new EventEmitter();
 
@@ -65,10 +70,15 @@ export class SelectProvinceComponent implements OnInit, OnChanges {
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private config: ConfigService,
-  ) { }
+    private provinceCache: ProvinceCacheService,
+  ) {}
 
   ngOnInit(): void {
-    this.getProvince();
+    this.setTimer = +this.setTimer * 1000;
+
+    timer(+this.setTimer).subscribe(() => {
+      this.getProvince();
+    });
   }
 
   onChangeSelected() {
@@ -96,7 +106,8 @@ export class SelectProvinceComponent implements OnInit, OnChanges {
       this.subscriber.unsubscribe();
     }
 
-    this.subscriber = this.generalService.getProvinces().subscribe(
+    // OPTIMIZED: Use cache service
+    this.subscriber = this.provinceCache.getProvinces().subscribe(
       (res) => {
         if (res.status) {
           this.items = res.data.slice();

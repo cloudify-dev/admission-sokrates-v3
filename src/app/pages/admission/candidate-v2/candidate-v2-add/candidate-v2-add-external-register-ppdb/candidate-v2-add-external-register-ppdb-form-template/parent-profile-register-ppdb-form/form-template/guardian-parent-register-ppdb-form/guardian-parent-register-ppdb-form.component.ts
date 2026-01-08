@@ -6,11 +6,13 @@ import {
   EventEmitter,
   Input,
   ChangeDetectorRef,
+  OnDestroy,
 } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NbToastrService } from '@nebular/theme';
 import * as moment from 'moment';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { code } from '../../../../../../../../../@core/data/code';
 import { GeneralService } from '../../../../../../../../../@core/api/general.service';
 
@@ -20,7 +22,9 @@ import { GeneralService } from '../../../../../../../../../@core/api/general.ser
   styleUrls: ['./guardian-parent-register-ppdb-form.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class GuardianParentRegisterPpdbFormComponent implements OnInit {
+export class GuardianParentRegisterPpdbFormComponent implements OnInit, OnDestroy {
+  private readonly STORAGE_KEY = 'guardian_parent_register_ppdb_form_draft';
+  private formSubscription: any;
   @Input()
   primaryContact: any = null;
 
@@ -129,7 +133,13 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit {
 
     if (this.candidateProfile.parents.guardian !== null) {
       this.patchGuardianDataValue();
+    } else {
+      // Restore form data from localStorage if no existing data
+      this.restoreFormData();
     }
+
+    // Setup autosave
+    this.setupAutoSave();
   }
 
   initForm(): void {
@@ -277,5 +287,77 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit {
     } else if (type === 'employment') {
       return this.formSetting.slice(18, 20).some((form) => form.toggle);
     }
+  }
+
+  ngOnDestroy(): void {
+    if (this.formSubscription) {
+      this.formSubscription.unsubscribe();
+    }
+  }
+
+  private setupAutoSave(): void {
+    this.formSubscription = this.guardianForm.valueChanges
+      .pipe(debounceTime(1000), distinctUntilChanged())
+      .subscribe((formValue) => {
+        if (this.hasAnyValue(formValue)) {
+          this.saveFormData(formValue);
+        }
+      });
+  }
+
+  private hasAnyValue(obj: any): boolean {
+    if (!obj) return false;
+    for (const key in obj) {
+      if (obj.hasOwnProperty(key)) {
+        const value = obj[key];
+        if (value === null || value === undefined || value === '') {
+          continue;
+        }
+        if (typeof value === 'object') {
+          if (Array.isArray(value) && value.length > 0) {
+            return true;
+          }
+          if (this.hasAnyValue(value)) {
+            return true;
+          }
+        } else {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  private saveFormData(formValue: any): void {
+    const dataToSave = {
+      formData: formValue,
+      timestamp: new Date().toISOString(),
+    };
+    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(dataToSave));
+    // tslint:disable-next-line:no-console
+    console.log('[AutoSave Guardian PPDB] Form data saved');
+  }
+
+  private restoreFormData(): void {
+    try {
+      const saved = localStorage.getItem(this.STORAGE_KEY);
+      if (saved) {
+        const savedData = JSON.parse(saved);
+        if (savedData && savedData.formData) {
+          // tslint:disable-next-line:no-console
+          console.log('[AutoRestore Guardian PPDB] Restoring form data');
+          this.guardianForm.patchValue(savedData.formData, { emitEvent: false });
+          this.ref.detectChanges();
+        }
+      }
+    } catch (error) {
+      console.error('[AutoRestore Guardian PPDB] Error:', error);
+    }
+  }
+
+  public clearSavedData(): void {
+    localStorage.removeItem(this.STORAGE_KEY);
+    // tslint:disable-next-line:no-console
+    console.log('[AutoSave Guardian PPDB] Cleared saved data');
   }
 }

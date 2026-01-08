@@ -13,6 +13,7 @@ import { NbSelectComponent, NbToastrService } from '@nebular/theme';
 import { code } from '../../../../@core/data/code';
 import { ConfigService } from '../../../../@core/utils/config.service';
 import { GeneralService } from '../../../../@core/api/general.service';
+import { timer } from 'rxjs';
 
 @Component({
   selector: 'skr-select-regency',
@@ -55,6 +56,9 @@ export class SelectRegencyComponent implements OnInit, OnChanges {
   @Input()
   province_id = null;
 
+  @Input()
+  setTimer = 0;
+
   @Output()
   regencyChanged = new EventEmitter();
 
@@ -68,9 +72,15 @@ export class SelectRegencyComponent implements OnInit, OnChanges {
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private config: ConfigService,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
+    this.setTimer = +this.setTimer * 1000;
+
+    timer(+this.setTimer).subscribe(() => {
+      this.getRegency();
+    });
+
     this.getRegency();
   }
 
