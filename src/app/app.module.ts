@@ -7,7 +7,8 @@ import { NbDateFnsDateModule } from '@nebular/date-fns';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { NgModule } from '@angular/core';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClient, HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { SequentialApiInterceptor } from './@core/interceptors/sequential-api.interceptor';
 import { CoreModule } from './@core/core.module';
 import { ThemeModule } from './@theme/theme.module';
 import { AppComponent } from './app.component';
@@ -105,6 +106,12 @@ export function createTranslateLoader(http: HttpClient) {
       } as NgForageOptions,
     },
     { provide: localeId, useValue: 'id' },
+    // Sequential API Interceptor - ensures ALL HTTP requests run sequentially
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: SequentialApiInterceptor,
+      multi: true,
+    },
   ],
 })
 export class AppModule {
