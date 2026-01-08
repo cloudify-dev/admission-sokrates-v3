@@ -27,6 +27,8 @@ import {
   PERMISSION_ADMISSION_CANDIDATE_EXPORT,
   PERMISSION_WAITING_LIST_DELETE_TYPO,
 } from '../../../../../../@core/data/permissions';
+import { saveAs } from 'file-saver';
+import { TranslateService } from '@ngx-translate/core';
 @Component({
   selector: 'skr-all-re-register-candidate-list',
   templateUrl: './re-register-candidate-list-all.component.html',
@@ -49,7 +51,6 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges {
   @ViewChild('tableAllCandidateList') table: any;
   @ViewChild('modalExportExcel') modalExportExcel: any;
   @ViewChild('modalViewDetail') modalViewDetail: any;
-  @ViewChild('modalViewFiles') modalViewFiles: any;
 
   @Input() academic_year: any = null;
   @Input() school_location_id: any = null;
@@ -71,8 +72,6 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges {
       { prop: 'participant_category', dir: SortDirection.asc },
     ],
   });
-
-  dropdownAddCandidate = [{ title: 'Internal' }, { title: 'External' }];
 
   permissions = {
     add: PERMISSION_WAITING_LIST_ADD,
@@ -125,7 +124,6 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges {
   sortType = SortType;
   staffId = null;
   modalRef;
-  activeTab = null;
 
   constructor(
     private router: Router,
@@ -137,6 +135,7 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges {
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
     private fileService: FileService,
+    private translate: TranslateService,
   ) {}
 
   ngOnInit(): void {
@@ -147,16 +146,8 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (
-      changes.academic_year ||
-      changes.school_level_id ||
-      changes.school_location_id ||
-      changes.batch_id ||
-      changes.activeTab
-    ) {
-      if (this.activeTab === 'all') {
-        this.setPage(null, true);
-      }
+    if (changes.academic_year || changes.school_location_id || changes.school_level_id || changes.batch_id) {
+      this.setPage(null, true);
     }
   }
 
@@ -187,15 +178,15 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges {
 
   getAllCandidates(): Observable<PagedData<AdmissionCandidateModel>> {
     return this.admissionService
-      .candidateWaitingList({
+      .getReRegisterCandidateListFiltered({
         ...PageParam.encode(this.pageParam),
         search: this.search.value,
         academic_year: this.academic_year,
         school_location_id: this.school_location_id,
         school_level_id: this.school_level_id,
         batch_id: this.batch_id,
-        step: 'All',
         action: 're-register',
+        is_http_request: 'false',
       })
       .pipe(
         map((i) => {
@@ -228,7 +219,7 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges {
   }
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
-    if (!this.academic_year || !this.activeTab || this.activeTab !== 'all') {
+    if (!this.academic_year) {
       return;
     }
 
@@ -396,16 +387,6 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges {
     );
   }
 
-  onClickFiles(candidateId: number) {
-    this.modalRef = this.modal.open(this.modalViewFiles, {
-      size: 'lg',
-      centered: true,
-      scrollable: true,
-    });
-    this.candidateId = candidateId;
-    this.getFiles(candidateId);
-  }
-
   addReRegisterCandidate(): void {
     this.router.navigate(['./add-re-register-candidate'], { relativeTo: this.route });
   }
@@ -571,11 +552,33 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges {
     );
   }
 
-  openModal(): void {
-    this.open = !this.open;
-  }
-
-  closeModal(item) {
-    this.open = !item;
+  onClickExportToExcel(): void {
+    this.loading.export_excel = true;
+    this.subscription.export_excel = this.admissionService
+      .candidateReRegisterExportExcel({
+        ...PageParam.encode(this.pageParam),
+        search: this.search.value,
+        academic_year: this.academic_year,
+        school_location_id: this.school_location_id,
+        school_location_name: this.schoolLocationName,
+        school_level_id: this.school_level_id,
+        batch_id: this.batch_id,
+        batch_name: this.batchName,
+        action: 're-register',
+        is_http_request: 'true', // set jadi true biar ngga return success atau failure, tapi langsung hasilnya
+        lang: this.translate.currentLang,
+      })
+      .subscribe(
+        (res) => {
+          saveAs(res, 'Sokrates_Admission_Re-Register-Candidate.xlsx');
+          this.loading.export_excel = false;
+          this.ref.markForCheck();
+        },
+        (error) => {
+          this.loading.export_excel = false;
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.ref.markForCheck();
+        },
+      );
   }
 }
