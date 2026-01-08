@@ -13,7 +13,6 @@ import { NbSelectComponent, NbToastrService } from '@nebular/theme';
 import { code } from '../../../../@core/data/code';
 import { ConfigService } from '../../../../@core/utils/config.service';
 import { GeneralService } from '../../../../@core/api/general.service';
-import { ProvinceCacheService } from '../../../../@core/api/province-cache.service';
 import { timer } from 'rxjs';
 
 @Component({
@@ -70,7 +69,6 @@ export class SelectProvinceComponent implements OnInit, OnChanges {
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private config: ConfigService,
-    private provinceCache: ProvinceCacheService,
   ) {}
 
   ngOnInit(): void {
@@ -106,8 +104,8 @@ export class SelectProvinceComponent implements OnInit, OnChanges {
       this.subscriber.unsubscribe();
     }
 
-    // OPTIMIZED: Use cache service
-    this.subscriber = this.provinceCache.getProvinces().subscribe(
+    // OPTIMIZED: Use cache (via GeneralService with MasterDataCacheService)
+    this.subscriber = this.generalService.getProvinces().subscribe(
       (res) => {
         if (res.status) {
           this.items = res.data.slice();

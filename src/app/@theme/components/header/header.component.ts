@@ -19,7 +19,7 @@ import {ROLE, RoleModel} from '../../../@core/data/roles';
 import {code} from '../../../@core/data/code';
 import {ConfigService} from '../../../@core/utils/config.service';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
-import {WebSocketService} from './../../../@core/api/web-socket.service';
+import {WebSocketService} from '../../../@core/api/web-socket.service';
 
 interface SwitchAccountData {
   error: string | null;
