@@ -68,19 +68,14 @@ import { SiblingProfileFormV2Component } from './candidate-v2/candidate-v2-add/c
     GuardianParentRegisterPpdbFormComponent,
     MotherParentRegisterPpdbFormComponent,
   ],
-  providers: [
-    CkeditorService,
-    AdmissionService,
-    AttendanceService,
-    PaymentCategoryService,
-  ],
+  providers: [CkeditorService, AdmissionService, AttendanceService, PaymentCategoryService],
   imports: [
     // Routing
     AdmissionRoutingModule,
-    
+
     // Shared Module (contains all common Angular, Nebular, and Sokrates modules)
     AdmissionSharedModule,
-    
+
     // Additional modules needed for public registration forms
     CKEditorModule,
     ProgressBarModule,
@@ -101,7 +96,7 @@ import { SiblingProfileFormV2Component } from './candidate-v2/candidate-v2-add/c
       FeatherUserPlus,
       FeatherDownload,
     }),
-    
+
     // Legacy Candidate Module (for StoreComponent)
     CandidateModule,
   ],

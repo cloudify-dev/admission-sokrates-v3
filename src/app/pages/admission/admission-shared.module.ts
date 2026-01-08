@@ -107,7 +107,7 @@ const SHARED_MODULES = [
   SelectSubdistrictModule,
   SelectVillageModule,
   AdditionalCategoryModule,
-  
+
   // Sokrates Core Components
   SelectBatchModule,
   SelectBatchAuthlessModule,
@@ -119,7 +119,7 @@ const SHARED_MODULES = [
   AdmissionCandidatePaymentDetailModule,
   AdmissionCandidateDiscountApprovalModule,
   AdmissionCandidateExportExcelModule,
-  
+
   // Theme & Directive
   ThemeModule,
   DirectiveModule,

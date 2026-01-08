@@ -58,7 +58,7 @@ const routes: Routes = [
   // Agreement (Lazy Loaded)
   {
     path: 'agreement',
-    loadChildren: () => import('./agreement/agreement.module').then(m => m.AgreementModule),
+    loadChildren: () => import('./agreement/agreement.module').then((m) => m.AgreementModule),
     data: {
       breadcrumb: {
         label: 'menu.admission.agreement',
@@ -83,7 +83,7 @@ const routes: Routes = [
   // Batch (Lazy Loaded)
   {
     path: 'batch',
-    loadChildren: () => import('./batch/batch.module').then(m => m.BatchModule),
+    loadChildren: () => import('./batch/batch.module').then((m) => m.BatchModule),
     data: {
       breadcrumb: {
         label: 'menu.admission.batch',
@@ -119,7 +119,7 @@ const routes: Routes = [
   // Test Attendance (Lazy Loaded)
   {
     path: 'test-attendance',
-    loadChildren: () => import('./test-attendance/test-attendance.module').then(m => m.TestAttendanceModule),
+    loadChildren: () => import('./test-attendance/test-attendance.module').then((m) => m.TestAttendanceModule),
     data: {
       breadcrumb: {
         label: 'menu.admission.test_attendance',
@@ -131,7 +131,7 @@ const routes: Routes = [
   // Test Score (Lazy Loaded)
   {
     path: 'test-score',
-    loadChildren: () => import('./test-score/test-score.module').then(m => m.TestScoreModule),
+    loadChildren: () => import('./test-score/test-score.module').then((m) => m.TestScoreModule),
     data: {
       breadcrumb: {
         label: 'menu.admission.test_score',
@@ -167,7 +167,10 @@ const routes: Routes = [
   // Admission Fee Transaction V2 (Lazy Loaded)
   {
     path: 'admission-fee-transaction-v2',
-    loadChildren: () => import('./admission-fee-transaction-v2/admission-fee-transaction-v2.module').then(m => m.AdmissionFeeTransactionV2Module),
+    loadChildren: () =>
+      import('./admission-fee-transaction-v2/admission-fee-transaction-v2.module').then(
+        (m) => m.AdmissionFeeTransactionV2Module,
+      ),
     data: {
       breadcrumb: {
         label: 'menu.admission.admission_fee_transaction',
@@ -203,11 +206,14 @@ const routes: Routes = [
   // ========================================
   // LEGACY/DEPRECATED ROUTES (Keep for backward compatibility)
   // ========================================
-  
+
   // Admission Fee Transaction (Legacy - Lazy Loaded)
   {
     path: 'admission-fee-transaction',
-    loadChildren: () => import('./admission-fee-transaction/admission-fee-transaction.module').then(m => m.AdmissionFeeTransactionModule),
+    loadChildren: () =>
+      import('./admission-fee-transaction/admission-fee-transaction.module').then(
+        (m) => m.AdmissionFeeTransactionModule,
+      ),
     data: {
       breadcrumb: {
         label: 'menu.admission.admission_fee_transaction',
