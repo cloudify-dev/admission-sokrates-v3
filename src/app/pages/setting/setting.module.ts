@@ -40,8 +40,6 @@ import {MasterReportCardSelectOptionsModule} from '../../@theme/components/selec
 import {FontAwesomeModule} from '@fortawesome/angular-fontawesome';
 import {ImageCropperModule} from 'ngx-image-cropper';
 import {FileService} from '../../@core/utils/file.service';
-import { ReportCardService } from '../../@core/api/report-card.service';
-import { PaymentCategoryService } from '../../@core/api/payment-category.service';
 
 import { AcademicYearModule } from '../../@theme/components/select-options/academic-year/academic-year.module';
 import { SchoolLevelAndLocationFilteredModule } from '../../@theme/components/select-options/school-level-and-location-filtered/school-level-and-location-filtered.module';
@@ -61,7 +59,6 @@ import {
 import {SettingService} from '../../@core/api/setting.service';
 import {NbDateFnsDateModule} from '@nebular/date-fns';
 import {ThemeModule} from '../../@theme/theme.module';
-import { PaymentGatewayService } from '../../@core/api/payment-gateway.service';
 
 // import { PaymentGatewaySettingComponent } from './payment-gateway/payment-gateway-setting/payment-gateway-setting.component';
 import {RoleModule} from '../../@theme/components/select-options/role/role.module';
@@ -132,11 +129,8 @@ import {RoleModule} from '../../@theme/components/select-options/role/role.modul
   ],
   providers: [
     FileService,
-    ReportCardService,
-    PaymentCategoryService,
     AcademicService,
     SettingService,
-    PaymentGatewayService,
   ],
 })
 export class SettingModule {
