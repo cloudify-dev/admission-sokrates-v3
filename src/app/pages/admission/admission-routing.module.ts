@@ -1,27 +1,11 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { AdmissionComponent } from './admission.component';
-import { AgreementComponent } from './agreement/agreement.component';
-import { AgreementListComponent } from './agreement/agreement-list/agreement-list.component';
-import { BatchComponent } from './batch/batch.component';
-import { BatchListComponent } from './batch/batch-list/batch-list.component';
-import { BatchAddComponent } from './batch/batch-add/batch-add.component';
-import { BatchEditComponent } from './batch/batch-edit/batch-edit.component';
-import { TestAttendanceListComponent } from './test-attendance/test-attendance-list/test-attendance-list.component';
-import { TestAttendanceComponent } from './test-attendance/test-attendance.component';
-import { TestAttendanceQrcodeComponent } from './test-attendance/test-attendance-qrcode/test-attendance-qrcode.component';
-import { TestScoreComponent } from './test-score/test-score.component';
-import { TestScoreListComponent } from './test-score/test-score-list/test-score-list.component';
-import { TestScoreInputComponent } from './test-score/test-score-input/test-score-input.component';
-import { AdmissionFeeTransactionComponent } from './admission-fee-transaction/admission-fee-transaction.component';
-import { AdmissionFeeTransactionListComponent } from './admission-fee-transaction/admission-fee-transaction-list/admission-fee-transaction-list.component';
 import { InformationProfileStudentEditComponent } from './information/information-profile/information-profile-student/information-profile-student-edit/information-profile-student-edit.component';
 import { InformationProfileParentEditComponent } from './information/information-profile/information-profile-parent/information-profile-parent-edit/information-profile-parent-edit.component';
 import { InformationProfileSiblingsEditComponent } from './information/information-profile/information-profile-siblings/information-profile-siblings-edit/information-profile-siblings-edit.component';
 import { InformationProfileAchievementEditComponent } from './information/information-profile/information-profile-achievement/information-profile-achievement-edit/information-profile-achievement-edit.component';
 import { InternalParentComponent } from './internal-parent/internal-parent.component';
-import { AdmissionFeeTransactionV2Component } from './admission-fee-transaction-v2/admission-fee-transaction-v2.component';
-import { AdmissionFeeTransactionV2ListComponent } from './admission-fee-transaction-v2/admission-fee-transaction-v2-list/admission-fee-transaction-v2-list.component';
 import { CandidateV2AddExternalComponent } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external.component';
 import { InformationV2RegisterPpdbProfileAchievementEditComponent } from './register-ppdb-parent-v2/information-v2-profile/information-v2-profile-achievement/information-v2-profile-achievement-edit/information-profile-achievement-edit.component';
 import { InformationV2RegisterPpdbProfileParentEditComponent } from './register-ppdb-parent-v2/information-v2-profile/information-v2-profile-parent/information-v2-profile-parent-edit/information-profile-parent-edit.component';
@@ -71,22 +55,16 @@ const routes: Routes = [
   // MAIN MENU ROUTES (Ordered as in sidebar)
   // ========================================
 
-  // Agreement
+  // Agreement (Lazy Loaded)
   {
     path: 'agreement',
-    component: AgreementComponent,
-    children: [
-      {
-        path: '',
-        component: AgreementListComponent,
-        data: {
-          breadcrumb: {
-            label: 'menu.admission.agreement',
-            info: 'file-text-outline',
-          },
-        },
+    loadChildren: () => import('./agreement/agreement.module').then(m => m.AgreementModule),
+    data: {
+      breadcrumb: {
+        label: 'menu.admission.agreement',
+        info: 'file-text-outline',
       },
-    ],
+    },
   },
 
   // Registration Form
@@ -102,42 +80,10 @@ const routes: Routes = [
     },
   },
 
-  // Batch
+  // Batch (Lazy Loaded)
   {
     path: 'batch',
-    component: BatchComponent,
-    children: [
-      {
-        path: '',
-        component: BatchListComponent,
-        data: {
-          breadcrumb: {
-            label: 'menu.admission.batch',
-            info: 'settings-outline',
-          },
-        },
-      },
-      {
-        path: 'add',
-        component: BatchAddComponent,
-        data: {
-          breadcrumb: {
-            label: 'other.menu_admission.batch.list.add_batch',
-            info: 'plus-outline',
-          },
-        },
-      },
-      {
-        path: ':batch_id/edit',
-        component: BatchEditComponent,
-        data: {
-          breadcrumb: {
-            label: 'other.menu_admission.batch.edit.edit_batch',
-            info: 'edit-outline',
-          },
-        },
-      },
-    ],
+    loadChildren: () => import('./batch/batch.module').then(m => m.BatchModule),
     data: {
       breadcrumb: {
         label: 'menu.admission.batch',
@@ -170,72 +116,28 @@ const routes: Routes = [
     },
   },
 
-  // Test Attendance
+  // Test Attendance (Lazy Loaded)
   {
     path: 'test-attendance',
-    component: TestAttendanceComponent,
+    loadChildren: () => import('./test-attendance/test-attendance.module').then(m => m.TestAttendanceModule),
     data: {
       breadcrumb: {
         label: 'menu.admission.test_attendance',
         info: 'calendar-outline',
       },
     },
-    children: [
-      {
-        path: '',
-        component: TestAttendanceListComponent,
-        data: {
-          breadcrumb: {
-            label: 'menu.admission.test_attendance',
-            info: 'calendar-outline',
-          },
-        },
-      },
-      {
-        path: 'qr-code',
-        component: TestAttendanceQrcodeComponent,
-        data: {
-          breadcrumb: {
-            label: 'other.menu_admission.test_attendance.scan_qr_code',
-            info: 'calendar-outline',
-          },
-        },
-      },
-    ],
   },
 
-  // Test Score
+  // Test Score (Lazy Loaded)
   {
     path: 'test-score',
-    component: TestScoreComponent,
+    loadChildren: () => import('./test-score/test-score.module').then(m => m.TestScoreModule),
     data: {
       breadcrumb: {
         label: 'menu.admission.test_score',
         info: 'award-outline',
       },
     },
-    children: [
-      {
-        path: '',
-        component: TestScoreListComponent,
-        data: {
-          breadcrumb: {
-            label: 'menu.admission.test_score',
-            info: 'award-outline',
-          },
-        },
-      },
-      {
-        path: 'input',
-        component: TestScoreInputComponent,
-        data: {
-          breadcrumb: {
-            label: 'other.menu_admission.test_score.input_score',
-            info: 'edit-outline',
-          },
-        },
-      },
-    ],
   },
 
   // Candidate V2
@@ -262,28 +164,16 @@ const routes: Routes = [
     },
   },
 
-  // Admission Fee Transaction V2
+  // Admission Fee Transaction V2 (Lazy Loaded)
   {
     path: 'admission-fee-transaction-v2',
-    component: AdmissionFeeTransactionV2Component,
+    loadChildren: () => import('./admission-fee-transaction-v2/admission-fee-transaction-v2.module').then(m => m.AdmissionFeeTransactionV2Module),
     data: {
       breadcrumb: {
         label: 'menu.admission.admission_fee_transaction',
         info: 'percent-outline',
       },
     },
-    children: [
-      {
-        path: '',
-        component: AdmissionFeeTransactionV2ListComponent,
-        data: {
-          breadcrumb: {
-            label: 'menu.admission.admission_fee_transaction',
-            info: 'percent-outline',
-          },
-        },
-      },
-    ],
   },
 
   // Discount
@@ -313,27 +203,17 @@ const routes: Routes = [
   // ========================================
   // LEGACY/DEPRECATED ROUTES (Keep for backward compatibility)
   // ========================================
+  
+  // Admission Fee Transaction (Legacy - Lazy Loaded)
   {
     path: 'admission-fee-transaction',
-    component: AdmissionFeeTransactionComponent,
+    loadChildren: () => import('./admission-fee-transaction/admission-fee-transaction.module').then(m => m.AdmissionFeeTransactionModule),
     data: {
       breadcrumb: {
         label: 'menu.admission.admission_fee_transaction',
         info: 'percent-outline',
       },
     },
-    children: [
-      {
-        path: '',
-        component: AdmissionFeeTransactionListComponent,
-        data: {
-          breadcrumb: {
-            label: 'menu.admission.admission_fee_transaction',
-            info: 'percent-outline',
-          },
-        },
-      },
-    ],
   },
 
   // ========================================
