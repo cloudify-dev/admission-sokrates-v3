@@ -21,7 +21,7 @@ import {ConfigService} from '../../../@core/utils/config.service';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import { NotificationService } from '../../../@core/api/notification.service';
 import { interval } from 'rxjs';
-import {WebSocketService} from './../../../@core/api/web-socket.service';
+import {WebSocketService} from '../../../@core/api/web-socket.service';
 
 interface SwitchAccountData {
   error: string | null;

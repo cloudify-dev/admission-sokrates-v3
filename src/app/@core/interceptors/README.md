@@ -70,8 +70,13 @@ Timeline:
 - ✅ Tracks queue statistics
 - ✅ Handles errors gracefully (doesn't block queue)
 
+### ✅ Auto Retry Mechanism (NEW!)
+- ✅ **Automatically retries** failed requests (max 2 times)
+- ✅ **Smart retry logic**: Only retries network errors and 5xx server errors
+- ✅ **Configurable delay**: 1 second delay between retries (configurable)
+- ✅ **Detailed logging**: Shows retry attempts in console
+
 ### ❌ What It Doesn't Do
-- ❌ Doesn't retry failed requests
 - ❌ Doesn't cache responses
 - ❌ Doesn't modify request/response data
 - ❌ Doesn't add authentication headers (use AuthInterceptor for that)

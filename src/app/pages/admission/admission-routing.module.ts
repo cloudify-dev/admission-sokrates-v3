@@ -5,7 +5,6 @@ import { InformationProfileStudentEditComponent } from './information/informatio
 import { InformationProfileParentEditComponent } from './information/information-profile/information-profile-parent/information-profile-parent-edit/information-profile-parent-edit.component';
 import { InformationProfileSiblingsEditComponent } from './information/information-profile/information-profile-siblings/information-profile-siblings-edit/information-profile-siblings-edit.component';
 import { InformationProfileAchievementEditComponent } from './information/information-profile/information-profile-achievement/information-profile-achievement-edit/information-profile-achievement-edit.component';
-import { InternalParentComponent } from './internal-parent/internal-parent.component';
 import { FinalPaymentReportComponent } from './final-payment-report/final-payment-report.component';
 import { FinalPaymentListComponent } from './final-payment-report/final-payment-report-list/final-payment-report-list.component';
 import { CandidateV2AddExternalComponent } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external.component';
@@ -348,20 +347,6 @@ const routes: Routes = [
     data: {
       breadcrumb: {
         skip: true,
-      },
-    },
-  },
-
-  // ========================================
-  // INTERNAL ROUTES
-  // ========================================
-  {
-    path: 'internal-parent',
-    component: InternalParentComponent,
-    data: {
-      breadcrumb: {
-        label: 'Internal Registration',
-        info: 'plus-outline',
       },
     },
   },

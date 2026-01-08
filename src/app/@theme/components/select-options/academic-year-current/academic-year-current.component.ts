@@ -9,7 +9,6 @@ import {
   Output,
   ViewChild,
 } from '@angular/core';
-import { AcademicService } from '../../../../@core/api/academic.service';
 import { code } from '../../../../@core/data/code';
 import { NbOptionComponent, NbSelectComponent, NbToastrService } from '@nebular/theme';
 import { ConfigService } from '../../../../@core/utils/config.service';
@@ -69,7 +68,6 @@ export class AcademicYearCurrentComponent implements OnInit, OnChanges {
   error = null;
 
   constructor(
-    // private academicService: AcademicService,
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,

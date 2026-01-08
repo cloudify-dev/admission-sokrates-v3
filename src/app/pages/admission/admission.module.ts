@@ -24,7 +24,6 @@ import { PaymentCategoryService } from '../../@core/api/payment-category.service
 
 // Components (only components used in AdmissionModule routes)
 import { AdmissionComponent } from './admission.component';
-import { InternalParentComponent } from './internal-parent/internal-parent.component';
 
 // Public Registration Components (used in non-lazy routes)
 import { CandidateV2AddExternalComponent } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external.component';
@@ -54,7 +53,6 @@ import { SelectBatchStepModule } from '../../@core/components/select-batch-step/
 @NgModule({
   declarations: [
     AdmissionComponent,
-    InternalParentComponent,
     // External registration components (used in public routes)
     CandidateV2AddExternalComponent,
     CandidateV2AddExternalRegisterPpdbComponent,

@@ -20,6 +20,7 @@ import { AdmissionAgreementModel } from '../data/admission-agreement';
 import { tap } from 'rxjs/operators';
 import { AuthService } from './auth.service';
 import { StudentAdditionalCategoryModel } from '../data/student-addtional-category';
+import { MasterDataCacheService } from './master-data-cache.service';
 
 @Injectable({
   providedIn: 'root',
@@ -35,6 +36,7 @@ export class AdmissionService {
     private authService: AuthService,
     private apiService: ApiService,
     private localStorageService: LocalStorageService,
+    private masterDataCacheService: MasterDataCacheService,
   ) {}
 
   /**
@@ -658,11 +660,27 @@ export class AdmissionService {
 
   // GET ACADEMIC YEAR KHUSUS ADMISSION
   getAdmissionAcademicYears(params: any = null, real: boolean = false): Observable<ApiModel<any>> {
-    return this.apiService.get(this.service, '/v1/academic/select-academic-year', params, true, real);
+    // Jika ada params atau real, tidak menggunakan cache
+    if (params || real) {
+      return this.apiService.get(this.service, '/v1/academic/select-academic-year', params, true, real);
+    }
+    // Jika tidak ada params, gunakan cache
+    return this.masterDataCacheService.getCachedData(
+      'admission_academic_years',
+      () => this.apiService.get(this.service, '/v1/academic/select-academic-year', params, true, real),
+    );
   }
 
   getAdmissionAcademicYearsCurrentBased(params: any = null, real: boolean = false): Observable<ApiModel<any>> {
-    return this.apiService.get(this.service, '/v1/academic/select-academic-year-current-based', params, true, real);
+    // Jika ada params atau real, tidak menggunakan cache
+    if (params || real) {
+      return this.apiService.get(this.service, '/v1/academic/select-academic-year-current-based', params, true, real);
+    }
+    // Jika tidak ada params, gunakan cache
+    return this.masterDataCacheService.getCachedData(
+      'admission_academic_years_current_based',
+      () => this.apiService.get(this.service, '/v1/academic/select-academic-year-current-based', params, true, real),
+    );
   }
 
   // KEBUTUHAN DATA MULTITENANT
@@ -724,7 +742,15 @@ export class AdmissionService {
 
   // General data
   getReligions(params: any = null): Observable<ApiModel<ReligionModel[]>> {
-    return this.apiService.get(this.service, '/v1/general/religion-list', params);
+    // Jika ada params, tidak menggunakan cache
+    if (params) {
+      return this.apiService.get(this.service, '/v1/general/religion-list', params);
+    }
+    // Jika tidak ada params, gunakan cache
+    return this.masterDataCacheService.getCachedData(
+      'admission_religions',
+      () => this.apiService.get(this.service, '/v1/general/religion-list', params),
+    );
   }
 
   getCountries(params: any = null): Observable<ApiModel<CountryModel[]>> {
@@ -736,7 +762,15 @@ export class AdmissionService {
   }
 
   getNationalities(params: any = null): Observable<ApiModel<NationalityModel[]>> {
-    return this.apiService.get(this.service, '/v1/general/nationality-list', params);
+    // Jika ada params, tidak menggunakan cache
+    if (params) {
+      return this.apiService.get(this.service, '/v1/general/nationality-list', params);
+    }
+    // Jika tidak ada params, gunakan cache
+    return this.masterDataCacheService.getCachedData(
+      'admission_nationalities',
+      () => this.apiService.get(this.service, '/v1/general/nationality-list', params),
+    );
   }
 
   getReligion(religion_id: number): Observable<ApiModel<ReligionModel>> {

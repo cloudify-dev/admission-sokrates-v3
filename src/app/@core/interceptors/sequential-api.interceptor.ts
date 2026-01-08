@@ -8,13 +8,14 @@ import {
   HttpResponse,
   HttpErrorResponse,
 } from '@angular/common/http';
-import { Observable, Subject, throwError } from 'rxjs';
-import { concatMap, tap, catchError, finalize } from 'rxjs/operators';
+import { Observable, Subject, throwError, timer } from 'rxjs';
+import { concatMap, tap, catchError, finalize, retryWhen, mergeMap } from 'rxjs/operators';
 
 interface QueuedRequest {
   request: HttpRequest<any>;
   handler: HttpHandler;
   subject: Subject<HttpEvent<any>>;
+  retryCount?: number;
 }
 
 /**
@@ -46,7 +47,12 @@ export class SequentialApiInterceptor implements HttpInterceptor {
     completedRequests: 0,
     failedRequests: 0,
     queuedRequests: 0,
+    retriedRequests: 0,
   };
+
+  // Retry configuration
+  private readonly MAX_RETRIES = 2;
+  private readonly RETRY_DELAY_MS = 1000; // 1 second delay between retries
 
   constructor() {
     // Setup queue processor - processes requests sequentially
@@ -54,12 +60,33 @@ export class SequentialApiInterceptor implements HttpInterceptor {
       .pipe(
         concatMap((queuedReq: QueuedRequest) => {
           this.stats.queuedRequests--;
+          const currentRetry = queuedReq.retryCount || 0;
 
           // Log request start (for debugging)
-          this.logRequest('START', queuedReq.request);
+          this.logRequest('START', queuedReq.request, undefined, undefined, currentRetry);
 
-          // Execute the actual HTTP request
+          // Execute the actual HTTP request with retry logic
           return queuedReq.handler.handle(queuedReq.request).pipe(
+            // Retry logic: retry up to MAX_RETRIES times with delay
+            retryWhen((errors) =>
+              errors.pipe(
+                mergeMap((error: HttpErrorResponse, index) => {
+                  const retryAttempt = index + 1;
+
+                  // Check if we should retry
+                  if (retryAttempt <= this.MAX_RETRIES && this.shouldRetry(error)) {
+                    this.stats.retriedRequests++;
+                    this.logRequest('RETRY', queuedReq.request, error.status, error.message, retryAttempt);
+
+                    // Wait before retrying
+                    return timer(this.RETRY_DELAY_MS);
+                  }
+
+                  // Max retries reached or error is not retryable, throw error
+                  return throwError(() => error);
+                }),
+              ),
+            ),
             tap({
               next: (event: HttpEvent<any>) => {
                 // Forward response to the original observer
@@ -68,13 +95,13 @@ export class SequentialApiInterceptor implements HttpInterceptor {
                 // Log successful response
                 if (event instanceof HttpResponse) {
                   this.stats.completedRequests++;
-                  this.logRequest('SUCCESS', queuedReq.request, event.status);
+                  this.logRequest('SUCCESS', queuedReq.request, event.status, undefined, currentRetry);
                 }
               },
               error: (error: HttpErrorResponse) => {
-                // Log error
+                // Log final error (after all retries)
                 this.stats.failedRequests++;
-                this.logRequest('ERROR', queuedReq.request, error.status, error.message);
+                this.logRequest('ERROR', queuedReq.request, error.status, error.message, currentRetry);
 
                 // Forward error to the original observer
                 queuedReq.subject.error(error);
@@ -198,14 +225,36 @@ export class SequentialApiInterceptor implements HttpInterceptor {
   }
 
   /**
+   * Determine if error should be retried
+   * Retry on network errors and 5xx server errors
+   * Don't retry on 4xx client errors (bad request, unauthorized, etc.)
+   */
+  private shouldRetry(error: HttpErrorResponse): boolean {
+    // Retry on network errors (status 0)
+    if (error.status === 0) {
+      return true;
+    }
+
+    // Retry on server errors (5xx)
+    if (error.status >= 500 && error.status < 600) {
+      return true;
+    }
+
+    // Don't retry on client errors (4xx)
+    // 400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, etc.
+    return false;
+  }
+
+  /**
    * Log request details (for debugging)
    * Set to false in production if you don't want console logs
    */
   private logRequest(
-    status: 'START' | 'SUCCESS' | 'ERROR',
+    status: 'START' | 'SUCCESS' | 'ERROR' | 'RETRY',
     request: HttpRequest<any>,
     statusCode?: number,
     errorMessage?: string,
+    retryCount?: number,
   ): void {
     const enableLogging = true; // Set to false to disable logs
 
@@ -215,12 +264,14 @@ export class SequentialApiInterceptor implements HttpInterceptor {
     const method = request.method;
     const url = this.getShortUrl(request.url);
 
+    const retryInfo = retryCount ? ` (Retry ${retryCount}/${this.MAX_RETRIES})` : '';
+
     switch (status) {
       case 'START':
         console.log(
           `%c[API Queue] ${timestamp}`,
           'color: #2196F3; font-weight: bold',
-          `\n  ➤ ${method} ${url}`,
+          `\n  ➤ ${method} ${url}${retryInfo}`,
           `\n  Queue: ${this.stats.queuedRequests} pending`,
         );
         break;
@@ -228,19 +279,30 @@ export class SequentialApiInterceptor implements HttpInterceptor {
         console.log(
           `%c[API Queue] ${timestamp}`,
           'color: #4CAF50; font-weight: bold',
-          `\n  ✓ ${method} ${url}`,
+          `\n  ✓ ${method} ${url}${retryInfo}`,
           `\n  Status: ${statusCode}`,
           `\n  Queue: ${this.stats.queuedRequests} pending`,
+        );
+        break;
+      case 'RETRY':
+        console.warn(
+          `%c[API Queue] ${timestamp}`,
+          'color: #FF9800; font-weight: bold',
+          `\n  ↻ ${method} ${url} - Retrying (${retryCount}/${this.MAX_RETRIES})`,
+          `\n  Status: ${statusCode}`,
+          `\n  Error: ${errorMessage}`,
+          `\n  Waiting ${this.RETRY_DELAY_MS}ms before retry...`,
         );
         break;
       case 'ERROR':
         console.error(
           `%c[API Queue] ${timestamp}`,
           'color: #F44336; font-weight: bold',
-          `\n  ✗ ${method} ${url}`,
+          `\n  ✗ ${method} ${url}${retryInfo}`,
           `\n  Status: ${statusCode}`,
           `\n  Error: ${errorMessage}`,
           `\n  Queue: ${this.stats.queuedRequests} pending`,
+          retryCount ? `\n  Failed after ${retryCount} retries` : '',
         );
         break;
     }
@@ -260,6 +322,7 @@ export class SequentialApiInterceptor implements HttpInterceptor {
       `\n  Total: ${this.stats.totalRequests}`,
       `\n  Completed: ${this.stats.completedRequests}`,
       `\n  Failed: ${this.stats.failedRequests}`,
+      `\n  Retried: ${this.stats.retriedRequests}`,
       `\n  Queued: ${this.stats.queuedRequests}`,
     );
   }
@@ -292,6 +355,7 @@ export class SequentialApiInterceptor implements HttpInterceptor {
       completedRequests: 0,
       failedRequests: 0,
       queuedRequests: 0,
+      retriedRequests: 0,
     };
   }
 }
