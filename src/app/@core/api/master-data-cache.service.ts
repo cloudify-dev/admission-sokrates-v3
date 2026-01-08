@@ -81,9 +81,9 @@ export class MasterDataCacheService {
 
     // Jika cache masih valid dan tidak force refresh
     if (!forceRefresh && cachedData && this.isCacheStillValid(lastFetch)) {
-      const now = new Date();
-      const endOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
-      const timeUntilExpiry = endOfDay.getTime() - now.getTime();
+      const currentTime = new Date();
+      const todayEndOfDay = new Date(currentTime.getFullYear(), currentTime.getMonth(), currentTime.getDate(), 23, 59, 59);
+      const timeUntilExpiry = todayEndOfDay.getTime() - currentTime.getTime();
       const hoursUntilExpiry = Math.floor(timeUntilExpiry / (1000 * 60 * 60));
       const minutesUntilExpiry = Math.floor((timeUntilExpiry % (1000 * 60 * 60)) / (1000 * 60));
 
