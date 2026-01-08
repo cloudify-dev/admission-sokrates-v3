@@ -129,7 +129,7 @@ export class AdmissionCandidatePaymentDetailV2Component implements OnInit, OnCha
             this.items.total_final_payment = res.data?.total_final_payment || 0;
             this.items.total_remaining = res.data?.total_remaining || 0;
 
-            if (this.items.registration_payment.length > 0) {
+            if (this.items.registration_payment && this.items.registration_payment.length > 0) {
               this.isPaymentGateway = res.data?.registration_payment[res.data?.registration_payment.length - 1].is_payment_gateway;
 
               // registration payment
