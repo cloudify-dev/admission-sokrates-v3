@@ -14,6 +14,8 @@ import {
   NbInputModule,
   NbSearchModule,
   NbSpinnerModule,
+  NbTabsetModule,
+  NbToggleModule,
 } from '@nebular/theme';
 
 // Third-party Modules
@@ -29,6 +31,7 @@ import { SelectBatchModule } from '../../../@core/components/select-batch/select
 import { SelectBatchStepModule } from '../../../@core/components/select-batch-step/select-batch-step.module';
 import { AcademicYearModule } from '../../../@theme/components/select-options/academic-year/academic-year.module';
 import { SchoolLevelAndLocationFilteredModule } from '../../../@theme/components/select-options/school-level-and-location-filtered/school-level-and-location-filtered.module';
+import { YearLevelFilteredModule } from '../../../@theme/components/select-options/year-level-filtered/year-level-filtered.module';
 
 // Waiting List Components
 import { WaitingListComponent } from './waiting-list/waiting-list.component';
@@ -71,6 +74,8 @@ import { ReRegisterCandidateListAddComponent } from './re-register-candidate/re-
     NbInputModule,
     NbSearchModule,
     NbSpinnerModule,
+    NbTabsetModule,
+    NbToggleModule,
 
     // Third-party
     NgxDatatableModule,
@@ -84,6 +89,7 @@ import { ReRegisterCandidateListAddComponent } from './re-register-candidate/re-
     SelectBatchStepModule,
     AcademicYearModule,
     SchoolLevelAndLocationFilteredModule,
+    YearLevelFilteredModule,
   ],
 })
 export class TransferCandidateModule {}
