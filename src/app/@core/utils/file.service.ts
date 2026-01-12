@@ -9,15 +9,9 @@ import { environment } from '../../../environments/environment';
 
 @Injectable()
 export class FileService {
-
   private service = 'file';
 
-  constructor(
-    private http: HttpClient,
-    private apiService: ApiService,
-    private toastrService: NbToastrService,
-  ) {
-  }
+  constructor(private http: HttpClient, private apiService: ApiService, private toastrService: NbToastrService) {}
 
   /**
    * convert url / base64 to File
@@ -26,10 +20,9 @@ export class FileService {
    * @param mimeType
    */
   urlToFile(url: string, filename: string, mimeType: string): Promise<Response | File> {
-    return (fetch(url)
-      .then(res => res.blob())
-      .then(blob => new File([blob], filename, { type: mimeType }))
-    );
+    return fetch(url)
+      .then((res) => res.blob())
+      .then((blob) => new File([blob], filename, { type: mimeType }));
   }
 
   uploadFile(s3: S3Model, file): Observable<any> {
@@ -37,7 +30,7 @@ export class FileService {
   }
 
   uploadMultipleS3(signedUrls: Array<any>, files) {
-    const filteredFiles = files.filter(file => {
+    const filteredFiles = files.filter((file) => {
       return file instanceof File || file instanceof Blob;
     });
 
@@ -79,16 +72,17 @@ export class FileService {
     //       }
     //     });
     // } else {
-    await this.http.put<any>(signedUrl, file)
+    await this.http
+      .put<any>(signedUrl, file)
       .toPromise()
-      .then(res => {
+      .then((res) => {
         isSuccess = true;
 
         if (!hideNotification) {
           this.toastrService.success(file.name, 'File success to upload');
         }
       })
-      .catch(err => {
+      .catch((err) => {
         isSuccess = false;
 
         if (!hideNotification) {
@@ -109,11 +103,10 @@ export class FileService {
     try {
       // Remove query parameters to get the actual file URL
       const fileUrl = signedUrl.split('?')[0];
-      
+
       // Perform HEAD request to check if file exists
-      await this.http.head(fileUrl, { observe: 'response' })
-        .toPromise();
-      
+      await this.http.head(fileUrl, { observe: 'response' }).toPromise();
+
       return true;
     } catch (err) {
       // File doesn't exist or error occurred
@@ -160,20 +153,24 @@ export class FileService {
         name: file.name,
         type: file.type,
         path: path,
-        secure: file.type.includes('application/vnd.openxmlformats-officedocument') || file.type.includes('application/pdf') ? false : secure,
+        secure:
+          file.type.includes('application/vnd.openxmlformats-officedocument') || file.type.includes('application/pdf')
+            ? false
+            : secure,
       };
 
-      await this.getFilesSignedUrls(value)
-        .subscribe(async response => {
+      await this.getFilesSignedUrls(value).subscribe(
+        async (response) => {
           file['url'] = response.data.url.substring(0, response.data.url.search(/\?/));
           file['path'] = response.data.path;
           file['status'] = await this.uploadS3Sync(response.data.url, file);
           resolve(file);
-        }, error => {
+        },
+        (error) => {
           file['status'] = false;
           resolve(file);
-        });
+        },
+      );
     });
   }
-
 }
