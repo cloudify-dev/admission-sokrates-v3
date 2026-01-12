@@ -100,6 +100,27 @@ export class FileService {
     return isSuccess;
   }
 
+  /**
+   * Verify if file exists in S3 after upload
+   * @param signedUrl - The signed URL used for upload (will be stripped of query params to get file URL)
+   * @returns Promise<boolean> - true if file exists, false otherwise
+   */
+  async verifyS3Upload(signedUrl: string): Promise<boolean> {
+    try {
+      // Remove query parameters to get the actual file URL
+      const fileUrl = signedUrl.split('?')[0];
+      
+      // Perform HEAD request to check if file exists
+      await this.http.head(fileUrl, { observe: 'response' })
+        .toPromise();
+      
+      return true;
+    } catch (err) {
+      // File doesn't exist or error occurred
+      return false;
+    }
+  }
+
   getFilesSignedUrls(data): Observable<any> {
     return this.apiService.post(this.service, `/image-upload/v1`, data);
   }
