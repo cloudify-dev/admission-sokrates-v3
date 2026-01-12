@@ -17,6 +17,7 @@ import { BatchComponent } from './batch.component';
 import { BatchListComponent } from './batch-list/batch-list.component';
 import { BatchAddComponent } from './batch-add/batch-add.component';
 import { BatchEditComponent } from './batch-edit/batch-edit.component';
+import { SelectCustomFormModule } from '../../../@core/components/select-custom-form/select-custom-form.module';
 
 @NgModule({
   declarations: [
@@ -38,6 +39,7 @@ import { BatchEditComponent } from './batch-edit/batch-edit.component';
     NbDateFnsDateModule,
     DirectiveModule,
     AlertIntroduceSokratesNextModule,
+    SelectCustomFormModule,
   ],
 })
 export class BatchModule {}
