@@ -144,7 +144,7 @@ export class SurveyPreviewAnswerComponent implements OnInit {
     this.subscriber.auth =
       this
         .authService
-        .check()
+        .check('survey-preview-answer')
         .subscribe(res => {
           if (res.status) {
             this.currentUser = res.data;

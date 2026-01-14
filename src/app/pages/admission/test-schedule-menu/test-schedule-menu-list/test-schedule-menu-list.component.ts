@@ -123,7 +123,7 @@ export class TestScheduleMenuListComponent implements OnInit {
     this.subscription.me =
       this
         .authService
-        .check()
+        .check('test-schedule-menu-list')
         .subscribe(res => {
           if (res.status) {
             this.profile = res.data;

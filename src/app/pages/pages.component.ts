@@ -95,7 +95,7 @@ export class PagesComponent implements OnInit, AfterViewInit {
         this.sokratesMultitenantData = res;
       });
     this.hideSidebar = false;
-    this.authService.check()
+    this.authService.check('pages')
       .subscribe(res => {
         if (res.status) {
           this.me = res.data;
