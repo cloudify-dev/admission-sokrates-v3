@@ -565,9 +565,9 @@ export class AuthService {
    * Get cached result if available and valid
    */
   private getCheckCachedResult(): any | null {
-    if (this.isCheckCacheValid()) {
+    if (this.isCheckCacheValid() && this.checkCache) {
       console.log('[AuthService] Using cached result for check()');
-      return this.checkCache!.result;
+      return this.checkCache.result;
     }
     return null;
   }
