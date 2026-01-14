@@ -609,7 +609,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
       this.subscription.me.unsubscribe();
     }
 
-    this.subscription.me = this.authService.check().subscribe((res) => {
+    this.subscription.me = this.authService.check('test-schedule-menu-add').subscribe((res) => {
       if (res.status) {
         this.profile = res.data;
         this.getTenantProductList();

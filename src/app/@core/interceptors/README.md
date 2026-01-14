@@ -1,280 +1,208 @@
-# Sequential API Interceptor
+# Sequential API Interceptor - Token Validation
 
-## 📋 Overview
+## Deskripsi
 
-The `SequentialApiInterceptor` ensures **ALL HTTP requests in the application are executed sequentially** (one at a time). This prevents race conditions, intermittent issues, and data inconsistencies caused by concurrent API calls.
+Interceptor ini telah diperbarui dengan fitur validasi bearer token untuk mencegah API yang membutuhkan autentikasi dipanggil sebelum token tersedia.
 
-## 🎯 Purpose
+## Fitur Utama
 
-### Problem
-When multiple API calls are made simultaneously:
-- Race conditions can occur (e.g., two updates to the same resource)
-- Intermittent failures due to server-side race conditions
-- Data inconsistency when operations depend on each other
-- Unpredictable behavior when order matters
+### 1. Sequential Request Processing
+- Semua HTTP request diproses secara berurutan (satu per satu)
+- Mencegah race condition dan masalah yang disebabkan oleh concurrent API calls
 
-### Solution
-This interceptor queues ALL HTTP requests and processes them one by one:
-1. Request A starts → completes
-2. Request B starts → completes
-3. Request C starts → completes
-4. And so on...
+### 2. Bearer Token Validation (NEW)
+- Mengecek ketersediaan bearer token di localStorage saat interceptor diinisialisasi
+- Memblokir API request yang membutuhkan autentikasi jika token tidak tersedia
+- Menampilkan warning di console untuk request yang diblokir
+- Mengizinkan public endpoints tanpa token
 
-## 🚀 How It Works
+## Cara Kerja
 
-### Request Filtering
+### Inisialisasi
+Saat aplikasi pertama kali dibuka:
+1. Interceptor mengecek ketersediaan token di localStorage
+2. Menampilkan status token di console:
+   - ✓ Token tersedia → Authenticated requests diizinkan
+   - ⚠ Token tidak tersedia → Hanya public requests diizinkan
 
-The interceptor **ONLY queues API calls** from services in `@core/api`. Other requests (assets, i18n files, etc.) pass through without queueing.
+### Request Processing
+Untuk setiap HTTP request:
+1. Cek apakah request adalah API call (bukan asset/static file)
+2. Cek apakah request membutuhkan bearer token
+3. Jika membutuhkan token tapi token tidak tersedia:
+   - Request dibatalkan (tidak dikirim ke server)
+   - Warning ditampilkan di console dengan detail:
+     - Method dan URL yang diblokir
+     - Alasan pemblokiran
+     - Saran untuk developer
+4. Jika token tersedia atau request tidak membutuhkan token:
+   - Request diproses normal
 
-**Intercepted (Queued):**
-- ✅ `/admission-http/*` - AdmissionService
-- ✅ `/student-data-http/*` - StudentDataService
-- ✅ `/academic-http/*` - AcademicService
-- ✅ `/finance-http/*` - FinanceService
-- ✅ All other `*-http` services
+## Public Endpoints
 
-**Not Intercepted (Pass Through):**
-- ❌ `/assets/*` - Static assets
-- ❌ `/i18n/*` - Translation files
-- ❌ `*.json`, `*.js`, `*.css` - Config/script files
-- ❌ `ngsw-worker.js` - Service worker
+Endpoint berikut **TIDAK** membutuhkan bearer token:
+- `/authless/*` - Endpoint tanpa autentikasi
+- `/captcha` - Generate captcha
+- `/validate-captcha` - Validasi captcha
+- `/register/*` - Registrasi user
+- `/check-email` - Cek email
+- `/login` - Login (kecuali `/login/token`)
+- `/assets/*` - Static assets
+- `/i18n/*` - File internasionalisasi
 
+## Contoh Output Console
+
+### Token Tersedia
 ```
-API Call A ──┐
-             ├──► [Queue] ──► Process One by One ──► Server
-API Call B ──┤
-             │
-API Call C ──┘
-
-Asset Request ──► Pass Through ──► Server (no queue)
-
-Timeline:
-[API A starts] ──► [API A completes] ──► [API B starts] ──► [API B completes]
+[API Queue] Token Status
+  ✓ Bearer token is available
+  Authenticated API requests are allowed
 ```
 
-### Technical Implementation
+### Token Tidak Tersedia
+```
+[API Queue] Token Status
+  ⚠ Bearer token is NOT available
+  Only public API requests are allowed
+```
 
-1. **HTTP Interceptor**: Intercepts ALL HTTP requests globally
-2. **RxJS Queue**: Uses `Subject` + `concatMap` to process requests sequentially
-3. **Observable Pattern**: Returns Observable to maintain Angular's async pattern
-4. **Error Handling**: Errors don't block the queue - next request proceeds
+### Request Diblokir
+```
+[API Queue] 2026-01-13T10:30:45.123Z
+  ⚠ BLOCKED: GET /admission-http/v1/student/profile
+  Reason: Request requires Bearer token but token is not available
+  Action: Request has been cancelled to prevent unauthorized API call
+  Tip: Ensure user is logged in before making authenticated requests
+```
 
-## 📊 Features
+## API Public Methods
 
-### ✅ What It Does
-- ✅ Queues API calls from `@core/api` services (GET, POST, PUT, PATCH, DELETE)
-- ✅ Filters out assets, i18n files, and static resources
-- ✅ Processes API requests one at a time
-- ✅ Maintains request order (FIFO - First In, First Out)
-- ✅ Logs request details for debugging
-- ✅ Tracks queue statistics
-- ✅ Handles errors gracefully (doesn't block queue)
-
-### ✅ Auto Retry Mechanism (NEW!)
-- ✅ **Automatically retries** failed requests (max 2 times)
-- ✅ **Smart retry logic**: Only retries network errors and 5xx server errors
-- ✅ **Configurable delay**: 1 second delay between retries (configurable)
-- ✅ **Detailed logging**: Shows retry attempts in console
-
-### ❌ What It Doesn't Do
-- ❌ Doesn't cache responses
-- ❌ Doesn't modify request/response data
-- ❌ Doesn't add authentication headers (use AuthInterceptor for that)
-
-## 🔧 Configuration
-
-### Enable/Disable Logging
-
-Edit `sequential-api.interceptor.ts`:
+### `updateTokenStatus()`
+Memperbarui status token secara manual. Panggil method ini setelah user login atau logout.
 
 ```typescript
-// Line ~115
-private logRequest(...) {
-  const enableLogging = true; // ← Set to false to disable logs
-  ...
+// Contoh penggunaan di AuthService
+constructor(private sequentialApiInterceptor: SequentialApiInterceptor) {}
+
+login(credentials) {
+  return this.http.post('/login', credentials).pipe(
+    tap(() => {
+      // Update token status setelah login berhasil
+      this.sequentialApiInterceptor.updateTokenStatus();
+    })
+  );
 }
 
-// Line ~150
-private logStats() {
-  const enableStatsLogging = false; // ← Set to true to enable stats
-  ...
-}
-```
-
-### Console Output Example
-
-```
-[API Queue] 2025-01-08T10:30:45.123Z
-  ➤ GET /v1/candidates
-  Queue: 3 pending
-
-[API Queue] 2025-01-08T10:30:45.456Z
-  ✓ GET /v1/candidates
-  Status: 200
-  Queue: 2 pending
-
-[API Queue] 2025-01-08T10:30:45.789Z
-  ✗ POST /v1/candidates/123/payment
-  Status: 500
-  Error: Internal Server Error
-  Queue: 1 pending
-```
-
-## 📈 Performance Impact
-
-### ⚠️ Important Considerations
-
-**Pros:**
-- ✅ Eliminates race conditions
-- ✅ Prevents intermittent failures
-- ✅ Ensures data consistency
-- ✅ Predictable behavior
-
-**Cons:**
-- ⚠️ **Slower overall performance** - requests wait for previous ones
-- ⚠️ **Longer page load times** - if page makes many API calls
-- ⚠️ **User may notice delays** - especially on slow networks
-
-### Performance Example
-
-**Without Sequential Interceptor:**
-```
-3 API calls × 200ms each = ~200ms total (parallel)
-```
-
-**With Sequential Interceptor:**
-```
-3 API calls × 200ms each = ~600ms total (sequential)
-```
-
-## 🧪 Testing
-
-### Check If It's Working
-
-1. Open browser DevTools → Network tab
-2. Perform action that triggers multiple API calls
-3. Observe: Requests should execute one after another, not simultaneously
-
-### Get Queue Statistics
-
-In browser console:
-```javascript
-// Access the interceptor (if you expose it)
-// This requires adding a service to access the interceptor instance
-```
-
-## 🔍 Monitoring
-
-### What to Monitor
-
-1. **Queue Length**: How many requests are waiting
-2. **Request Duration**: How long each request takes
-3. **Failed Requests**: Which requests are failing
-4. **Total Throughput**: Requests per minute
-
-### Logs to Watch
-
-- `Queue: X pending` - Shows how many requests are waiting
-- `✗ ERROR` - Failed requests that need attention
-- High queue numbers (>10) - May indicate performance issues
-
-## 🛠️ Troubleshooting
-
-### Problem: Page is very slow
-
-**Cause**: Too many sequential API calls on page load
-
-**Solutions:**
-1. Reduce number of API calls (combine endpoints)
-2. Implement caching for frequently accessed data
-3. Use pagination to load data in chunks
-4. Consider making some calls parallel (modify interceptor)
-
-### Problem: Request timeout
-
-**Cause**: Request takes too long, blocking queue
-
-**Solutions:**
-1. Optimize slow API endpoints
-2. Add timeout configuration
-3. Implement request cancellation
-
-### Problem: Queue keeps growing
-
-**Cause**: Requests are slower than new requests coming in
-
-**Solutions:**
-1. Investigate slow endpoints
-2. Implement request throttling
-3. Add loading indicators to prevent user from triggering more requests
-
-## 🔄 Alternative Approaches
-
-If full sequential processing is too slow, consider:
-
-### 1. Selective Queueing
-Only queue critical operations:
-```typescript
-// Modify interceptor to check URL
-if (request.url.includes('/payment') || request.url.includes('/update')) {
-  // Queue these
-} else {
-  // Allow parallel
-  return next.handle(request);
+logout() {
+  this.localStorageService.clear();
+  // Update token status setelah logout
+  this.sequentialApiInterceptor.updateTokenStatus();
+  window.location.reload();
 }
 ```
 
-### 2. Per-Resource Queueing
-Queue per resource type (e.g., per candidate):
-```typescript
-// Separate queues for different resources
-const candidateQueue = new Subject();
-const batchQueue = new Subject();
-```
+### `isTokenCurrentlyAvailable()`
+Mengecek status token saat ini.
 
-### 3. Priority Queue
-Process high-priority requests first:
 ```typescript
-interface QueuedRequest {
-  priority: number; // 1 = high, 10 = low
-  ...
+const hasToken = this.sequentialApiInterceptor.isTokenCurrentlyAvailable();
+if (!hasToken) {
+  console.log('User belum login');
 }
 ```
 
-## 📝 Best Practices
+## Konfigurasi
 
-1. **Monitor Performance**: Keep an eye on queue length and request duration
-2. **Optimize API Calls**: Reduce unnecessary calls
-3. **Use Loading Indicators**: Show users that operations are in progress
-4. **Implement Caching**: Cache frequently accessed data
-5. **Consider Pagination**: Don't load all data at once
-6. **Test Thoroughly**: Test with multiple concurrent users
+### Menambah Public Endpoint
+Jika ada endpoint baru yang tidak membutuhkan autentikasi, tambahkan di array `publicEndpoints` dalam method `requiresBearerToken()`:
 
-## 🔗 Related Files
+```typescript
+private requiresBearerToken(request: HttpRequest<any>): boolean {
+  const publicEndpoints = [
+    '/authless/',
+    '/captcha',
+    // ... existing endpoints
+    '/your-new-public-endpoint', // Tambahkan di sini
+  ];
+  // ...
+}
+```
 
-- `src/app/@core/interceptors/sequential-api.interceptor.ts` - The interceptor
-- `src/app/app.module.ts` - Where interceptor is registered
-- `src/app/@core/api/admission.service.ts` - Main API service
+### Menonaktifkan Token Validation
+Jika ingin menonaktifkan fitur ini sementara, comment out bagian validasi di method `intercept()`:
 
-## 📚 Resources
+```typescript
+intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+  // ...
+  
+  // Comment out bagian ini untuk menonaktifkan validasi
+  /*
+  if (this.requiresBearerToken(request)) {
+    if (!this.isTokenAvailable) {
+      // ... blocking logic
+    }
+  }
+  */
+  
+  // ...
+}
+```
 
-- [Angular HTTP Interceptors](https://angular.io/guide/http#intercepting-requests-and-responses)
-- [RxJS concatMap](https://rxjs.dev/api/operators/concatMap)
-- [HTTP Request Queue Pattern](https://blog.angular-university.io/rxjs-higher-order-mapping/)
+## Troubleshooting
 
-## 👥 Support
+### Request yang Seharusnya Diizinkan Malah Diblokir
+1. Cek apakah endpoint tersebut ada di list `publicEndpoints`
+2. Jika tidak, tambahkan endpoint tersebut ke list
+3. Atau pastikan token sudah tersimpan di localStorage dengan key yang benar
 
-For questions or issues:
-1. Check console logs for errors
-2. Review queue statistics
-3. Contact Sokrates development team
+### Token Tersedia tapi Request Tetap Diblokir
+1. Cek format token di localStorage (harus bukan string 'null', 'undefined', atau empty string)
+2. Panggil `updateTokenStatus()` untuk refresh status token
+3. Cek console untuk melihat status token saat ini
 
-Thank you Sir @Eko Cahyo Nugroho for the general idea of API Queueing!
+### Request Public Endpoint Membutuhkan Token
+1. Cek apakah ada special case seperti `/login/token` yang membutuhkan token meskipun URL-nya mengandung `/login`
+2. Tambahkan logic khusus di method `requiresBearerToken()` jika diperlukan
 
----
+## Testing
 
-**Last Updated**: 2025-01-08
-**Version**: 1.0.0
-**Author**: Ariel Sefrian
-**Notable Helpers**: Eko Cahyo Nugroho, Claude Sonnet 4.5
+### Manual Testing
+1. Buka aplikasi di browser baru (clear cache & cookies)
+2. Buka Developer Console
+3. Coba akses halaman yang membutuhkan autentikasi
+4. Cek console untuk melihat warning request yang diblokir
+5. Login dengan user valid
+6. Cek console untuk melihat status token berubah
+7. Coba akses halaman yang sama, seharusnya request berhasil
 
+### Unit Testing
+```typescript
+describe('SequentialApiInterceptor - Token Validation', () => {
+  it('should block authenticated request when token is not available', () => {
+    // Test implementation
+  });
+  
+  it('should allow public endpoints without token', () => {
+    // Test implementation
+  });
+  
+  it('should allow authenticated request when token is available', () => {
+    // Test implementation
+  });
+});
+```
+
+## Changelog
+
+### 2026-01-13
+- ✨ Added bearer token validation feature
+- ✨ Added automatic token availability check on initialization
+- ✨ Added console warning for blocked requests
+- ✨ Added public methods: `updateTokenStatus()` and `isTokenCurrentlyAvailable()`
+- 📝 Updated documentation
+
+### 2025-01-08
+- 🎉 Initial implementation of sequential API interceptor
+- ✨ Added request queueing and sequential processing
+- ✨ Added retry logic with configurable attempts
+- ✨ Added request statistics and logging

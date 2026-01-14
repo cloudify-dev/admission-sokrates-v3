@@ -51,7 +51,7 @@ export class GenerateDataDialogComponent implements OnInit {
   }
 
   me(): void {
-    this.authService.check()
+    this.authService.check('generate-data-dialog')
         .subscribe(res => {
           if (res.status) {
             this.getTenantSettings(res.data.tenant_uuid, this.personnels);

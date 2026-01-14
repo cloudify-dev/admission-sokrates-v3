@@ -252,7 +252,7 @@ export class CustomStudentProfileFormComponent implements OnInit {
     this.subscription.me =
       this
         .authService
-        .check()
+        .check('custom-registration-form-add-custom-student-profile-form')
         .subscribe(res => {
           if (res.status) {
             this.profile = res.data;
