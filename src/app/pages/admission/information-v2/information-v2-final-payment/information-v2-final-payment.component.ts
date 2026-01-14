@@ -736,6 +736,16 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
         this.loading.upload = false;
         toast.close();
         // this.toastr.danger(code.error.file_upload_error, code.error.error);
+      } else {
+        // Verify if file actually exists in S3
+        const fileExists = await this.fileService.verifyS3Upload(s3.signed_url);
+
+        if (!fileExists) {
+          isError = true;
+          this.loading.upload = false;
+          toast.close();
+          this.toastr.danger('File upload verification failed. File not found in S3.', code.error.error);
+        }
       }
     } catch (e) {
       isError = true;
@@ -773,8 +783,48 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
           async (res) => {
             if (res.status) {
               if (res.data.s3 && res.data.file) {
-                // Mendapatkan ekstensi file dari tipe file
-                const fileExtension = this.fileObject.type.split('/')[1];
+                // Mendapatkan ekstensi file dengan multiple fallback methods
+                let fileExtension = '';
+
+                // Method 1: Coba dari nama file asli
+                if (this.fileObject.name && this.fileObject.name.includes('.')) {
+                  const nameParts = this.fileObject.name.split('.');
+                  fileExtension = nameParts[nameParts.length - 1];
+                }
+
+                // Method 2: Jika masih kosong, coba dari MIME type
+                if (!fileExtension && this.fileObject.type) {
+                  const typeParts = this.fileObject.type.split('/');
+                  if (typeParts.length > 1 && typeParts[1]) {
+                    fileExtension = typeParts[1];
+
+                    // Handle special MIME types
+                    const mimeTypeMap = {
+                      jpeg: 'jpg',
+                      'svg+xml': 'svg',
+                      'vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+                      'vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
+                      'vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx',
+                      'vnd.ms-excel': 'xls',
+                      'vnd.ms-powerpoint': 'ppt',
+                      msword: 'doc',
+                    };
+
+                    fileExtension = mimeTypeMap[fileExtension] || fileExtension;
+                  }
+                }
+
+                // Method 3: Default fallback berdasarkan MIME type category
+                if (!fileExtension) {
+                  if (this.fileObject.type.startsWith('image/')) {
+                    fileExtension = 'jpg'; // default untuk image
+                  } else if (this.fileObject.type.startsWith('application/pdf')) {
+                    fileExtension = 'pdf';
+                  } else {
+                    fileExtension = 'bin'; // binary default
+                  }
+                }
+
                 const newFileName = `${res.data.file.name}.${fileExtension}`;
 
                 this.file = {
@@ -991,6 +1041,53 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
 
   onSubmit(): void {
     this.loading.submit = true;
+
+    // Validasi file jika payment method adalah Bank Transfer
+    if (this.form.value.final_payment_method === 'Bank Transfer') {
+      if (!this.fileObject) {
+        this.translate
+          .get(['main.invalid_file_format', 'main.please_upload_payment_slip'])
+          .subscribe((translations) => {
+            swal.fire({
+              icon: 'error',
+              title: translations['main.invalid_file_format'],
+              text: translations['main.please_upload_payment_slip'] || 'Please upload payment slip',
+            });
+          });
+        this.loading.submit = false;
+        return;
+      }
+
+      // Validasi format file
+      const validFormats = ['image/jpeg', 'image/jpg', 'image/png', 'image/JPG', 'image/PNG', 'image/JPEG'];
+      if (!validFormats.includes(this.fileObject.type)) {
+        this.translate.get(['main.invalid_file_format', 'main.only_allowed_png_jpg_jpeg']).subscribe((translations) => {
+          swal.fire({
+            icon: 'error',
+            title: translations['main.invalid_file_format'],
+            text: translations['main.only_allowed_png_jpg_jpeg'],
+          });
+        });
+        this.loading.submit = false;
+        return;
+      }
+
+      // Validasi ukuran file (maksimal 2MB)
+      const maxSize = 2 * 1024 * 1024; // 2MB
+      if (this.fileObject.size > maxSize) {
+        this.translate
+          .get(['main.file_size_too_large', 'main.file_size_must_not_exceed_2mb'])
+          .subscribe((translations) => {
+            swal.fire({
+              icon: 'error',
+              title: translations['main.file_size_too_large'],
+              text: translations['main.file_size_must_not_exceed_2mb'],
+            });
+          });
+        this.loading.submit = false;
+        return;
+      }
+    }
 
     // validasi kalau ada dipilih 2 pembayaran, tapi amountnya hanya cukup untuk 1 pembayaran aja
     // misal SPP: 3 jt + DPP: 2 jt = 5 jt
