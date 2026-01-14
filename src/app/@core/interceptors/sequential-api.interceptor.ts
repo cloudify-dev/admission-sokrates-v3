@@ -100,7 +100,12 @@ export class SequentialApiInterceptor implements HttpInterceptor {
   ];
 
   // Login endpoints to monitor for auto token update
-  private readonly LOGIN_ENDPOINTS = ['/login-admission/customer/auth/login-direct', '/login/token', '/login'];
+  private readonly LOGIN_ENDPOINTS = [
+    '/login-admission/customer/auth/login-direct',
+    '/login/token',
+    '/login',
+    '/authless/verify-mfa',
+  ];
 
   // Endpoints that require token despite containing /login
   private readonly TOKEN_REQUIRED_LOGIN_ENDPOINTS = ['/login/token', '/login-by-token'];
