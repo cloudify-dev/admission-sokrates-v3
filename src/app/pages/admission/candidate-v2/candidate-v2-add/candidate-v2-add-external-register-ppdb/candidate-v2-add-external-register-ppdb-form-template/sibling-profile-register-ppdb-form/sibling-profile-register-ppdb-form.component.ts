@@ -148,7 +148,7 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit, OnDestro
     this.subscription.me =
       this
         .authService
-        .check()
+        .check('candidate-v2-add-external-register-ppdb-sibling-profile-register-ppdb-form')
         .subscribe(res => {
           if (res.status) {
             this.profile = res.data;

@@ -89,7 +89,7 @@ export class CandidateListComponent implements OnInit {
       this.subscriber.me.unsubscribe();
     }
 
-    this.subscriber.me = this.authService.check().subscribe(
+    this.subscriber.me = this.authService.check('candidate-list').subscribe(
       (res) => {
         if (res.status) {
           this.profile = res.data;

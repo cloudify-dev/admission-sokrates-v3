@@ -194,7 +194,7 @@ export class StudentProfileFormComponent implements OnInit {
       this.subscription.me.unsubscribe();
     }
 
-    this.subscription.me = this.authService.check().subscribe((res) => {
+    this.subscription.me = this.authService.check('student-profile-form').subscribe((res) => {
       if (res.status) {
         this.profile = res.data;
       } else {

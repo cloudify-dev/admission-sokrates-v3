@@ -121,15 +121,19 @@ export class TestScheduleMenuListComponent implements OnInit {
       this.subscription.me.unsubscribe();
     }
 
-    this.subscription.me = this.authService.check().subscribe((res) => {
-      if (res.status) {
-        this.profile = res.data;
-        this.getTenantProductList();
-      } else {
-        this.toastr.danger(res.message, code.error.error);
-      }
-      this.ref.detectChanges();
-    });
+    this.subscription.me =
+      this
+        .authService
+        .check('test-schedule-menu-list')
+        .subscribe(res => {
+          if (res.status) {
+            this.profile = res.data;
+            this.getTenantProductList();
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.ref.detectChanges();
+        });
   }
 
   filter(): void {

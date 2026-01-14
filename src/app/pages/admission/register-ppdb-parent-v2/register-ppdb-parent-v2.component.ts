@@ -173,7 +173,7 @@ export class RegisterPpdbParentV2Component implements OnInit {
       this.subscription.me.unsubscribe();
     }
 
-    this.subscription.me = this.authService.check().subscribe(
+    this.subscription.me = this.authService.check('register-ppdb-parent-v2').subscribe(
       (res) => {
         if (res.status) {
           this.profile = res.data;

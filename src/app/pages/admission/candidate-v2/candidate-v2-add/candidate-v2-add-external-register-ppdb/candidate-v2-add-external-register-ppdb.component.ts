@@ -423,7 +423,7 @@ export class CandidateV2AddExternalRegisterPpdbComponent implements OnInit {
       this.subscription.me.unsubscribe();
     }
 
-    this.subscription.me = this.authService.check().subscribe((res) => {
+    this.subscription.me = this.authService.check('candidate-v2-add-external-register-ppdb').subscribe((res) => {
       if (res.status) {
         this.profile = res.data;
       } else {

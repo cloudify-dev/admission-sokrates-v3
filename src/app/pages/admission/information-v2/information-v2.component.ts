@@ -165,7 +165,7 @@ export class InformationV2Component implements OnInit {
   }
 
   check(): void {
-    this.authService.check().subscribe(
+    this.authService.check('information-v2').subscribe(
       (res) => {
         if (res.status) {
           this.isParent = res.data.roles.includes('ORANGTUA');

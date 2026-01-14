@@ -1,8 +1,9 @@
+// tslint:disable:no-console
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
-import { from, Observable, Subject } from 'rxjs';
-import { map, switchMap } from 'rxjs/operators';
+import { from, Observable, Subject, of } from 'rxjs';
+import { map, switchMap, tap } from 'rxjs/operators';
 import { BehaviorSubject } from 'rxjs/internal/BehaviorSubject';
 import { ConfigService } from '../utils/config.service';
 import { LocalStorageService } from '../utils/local-storage.service';
@@ -30,6 +31,16 @@ export class AuthService {
 
   public userRole = {};
   public userPermission = {};
+
+  // Cache untuk check() method
+  private checkCache: { result: any; timestamp: number; expiresAt?: number } | null = null;
+  private readonly CHECK_CACHE_DURATION_MS = 5000; // Cache 5 detik (fallback jika tidak ada exp dari API)
+
+  // List of callers yang TIDAK boleh menggunakan cache (harus selalu hit API)
+  private readonly NO_CACHE_CALLERS = [
+    // Add caller names here that should always hit API
+    // Example: 'my-component', 'profile-page', etc.
+  ];
 
   private _uniqueUserAccess = (userAccess: any) => {
     const set = new Set();
@@ -518,9 +529,112 @@ export class AuthService {
     );
   }
 
-  check(): Observable<any> {
+  /**
+   * Check if cached result is still valid
+   */
+  private isCheckCacheValid(): boolean {
+    if (!this.checkCache) {
+      return false;
+    }
+
+    const now = Date.now();
+    let isValid: boolean;
+
+    // If we have expiresAt from API response, use it
+    if (this.checkCache.expiresAt) {
+      isValid = now < this.checkCache.expiresAt;
+      if (!isValid) {
+        console.log('[AuthService] Cache expired based on API exp');
+      }
+    } else {
+      // Fallback to time-based cache duration
+      isValid = now - this.checkCache.timestamp < this.CHECK_CACHE_DURATION_MS;
+      if (!isValid) {
+        console.log('[AuthService] Cache expired based on duration');
+      }
+    }
+
+    if (!isValid) {
+      this.checkCache = null;
+    }
+
+    return isValid;
+  }
+
+  /**
+   * Get cached result if available and valid
+   */
+  private getCheckCachedResult(): any | null {
+    if (this.isCheckCacheValid() && this.checkCache) {
+      console.log('[AuthService] Using cached result for check()');
+      return this.checkCache.result;
+    }
+    return null;
+  }
+
+  /**
+   * Cache the check() result
+   * @param result - Result to cache
+   * @param exp - Optional expiration timestamp from API (in seconds, Unix timestamp)
+   */
+  private cacheCheckResult(result: any, exp?: number): void {
+    const now = Date.now();
+    let expiresAt: number | undefined;
+
+    if (exp) {
+      // Convert exp (Unix timestamp in seconds) to milliseconds
+      expiresAt = exp * 1000;
+      const expiresInSeconds = Math.floor((expiresAt - now) / 1000);
+      console.log(`[AuthService] Cached check() result (expires in ${expiresInSeconds}s based on API exp)`);
+    } else {
+      console.log(
+        `[AuthService] Cached check() result (expires in ${
+          this.CHECK_CACHE_DURATION_MS / 1000
+        }s based on default duration)`,
+      );
+    }
+
+    this.checkCache = {
+      result,
+      timestamp: now,
+      expiresAt,
+    };
+  }
+
+  /**
+   * Clear check() cache
+   */
+  public clearCheckCache(): void {
+    this.checkCache = null;
+    console.log('[AuthService] Check cache cleared');
+  }
+
+  /**
+   * Check user authentication status
+   * @param caller - Name of the caller (for logging and cache control)
+   * @returns Observable with user data
+   */
+  check(caller: string): Observable<any> {
     const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/me`);
 
+    // tslint:disable-next-line:no-console
+    console.log('[AuthService] check() called by:', caller);
+
+    // Check if this caller should bypass cache
+    const shouldBypassCache = this.NO_CACHE_CALLERS.includes(caller);
+
+    if (shouldBypassCache) {
+      console.log(`[AuthService] Bypassing cache for caller: ${caller} (configured to always hit API)`);
+    } else {
+      // Check cache first (for guards and other callers)
+      const cachedResult = this.getCheckCachedResult();
+      if (cachedResult !== null) {
+        return of(cachedResult);
+      }
+    }
+
+    // If not cached or bypass cache, call API
+    console.log(`[AuthService] Calling API /me for: ${caller}`);
     return this.getToken().pipe(
       switchMap((token) => {
         // tslint:disable-next-line:no-console
@@ -536,6 +650,14 @@ export class AuthService {
           }),
         });
       }),
+      tap((res) => {
+        // Cache the result if not bypassing cache
+        if (!shouldBypassCache && res && res.status) {
+          console.log('res cache', res);
+          const exp = res.data?.exp;
+          this.cacheCheckResult(res, exp);
+        }
+      }),
     );
   }
 
@@ -544,6 +666,7 @@ export class AuthService {
   }
 
   logout() {
+    this.clearCheckCache(); // Clear cache on logout
     this.localStorageService.clear();
     window.location.reload();
   }

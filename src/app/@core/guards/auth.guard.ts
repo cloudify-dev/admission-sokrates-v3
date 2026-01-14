@@ -13,6 +13,12 @@ import { catchError, map } from 'rxjs/operators';
 import { AuthService } from '../api/auth.service';
 import { LocalStorageService } from '../utils/local-storage.service';
 
+/**
+ * AuthGuard - Simplified version
+ *
+ * Caching logic has been moved to AuthService.check()
+ * This guard now only handles routing logic
+ */
 @Injectable({
   providedIn: 'root',
 })
@@ -32,7 +38,8 @@ export class AuthGuard implements CanActivateChild {
       return true;
     }
 
-    return this.authService.check().pipe(
+    // AuthService.check() now handles caching internally
+    return this.authService.check('auth-guard').pipe(
       map((res) => {
         if (res && res.status) {
           return true;
@@ -41,6 +48,7 @@ export class AuthGuard implements CanActivateChild {
         throw throwError('error');
       }),
       catchError((err) => {
+        this.authService.clearCheckCache(); // Clear cache on error
         this.localStorageService.clear();
         this.router.navigate(['/auth/login']);
         throw err;
@@ -52,7 +60,8 @@ export class AuthGuard implements CanActivateChild {
     childRoute: ActivatedRouteSnapshot,
     state: RouterStateSnapshot,
   ): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
-    return this.authService.check().pipe(
+    // AuthService.check() now handles caching internally
+    return this.authService.check('auth-guard-child').pipe(
       map((res) => {
         if (res && res.status) {
           return true;
@@ -61,6 +70,7 @@ export class AuthGuard implements CanActivateChild {
         throw throwError('error');
       }),
       catchError((err) => {
+        this.authService.clearCheckCache(); // Clear cache on error
         this.localStorageService.clear();
         this.router.navigate(['/auth/login']);
         throw err;

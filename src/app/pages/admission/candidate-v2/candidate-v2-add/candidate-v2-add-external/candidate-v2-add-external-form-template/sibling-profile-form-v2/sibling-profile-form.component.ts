@@ -101,7 +101,7 @@ export class SiblingProfileFormV2Component implements OnInit, OnDestroy {
       this.subscription.me.unsubscribe();
     }
 
-    this.subscription.me = this.authService.check().subscribe((res) => {
+    this.subscription.me = this.authService.check('sibling-profile-form-v2').subscribe((res) => {
       if (res.status) {
         this.profile = res.data;
       } else {
