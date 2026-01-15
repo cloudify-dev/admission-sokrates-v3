@@ -89,8 +89,6 @@ export class CandidateV2AddInternalComponent implements OnInit {
   onSelectCandidate(item): void {
     this.selected.splice(0, this.selected.length);
     this.selected.push(...item.selected);
-
-    console.log('selected', this.selected);
   }
 
   onChangeAcademicYear(item): void {
