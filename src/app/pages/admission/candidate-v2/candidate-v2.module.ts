@@ -23,6 +23,7 @@ import { AdmissionCandidateDiscountApprovalModule } from '../../../@core/compone
 import { AdmissionCandidateUploadExternalModule } from '../../../@core/components/admission-candidate-upload-external/admission-candidate-upload-external.module';
 import { SelectCustomFormModule } from '../../../@core/components/select-custom-form/select-custom-form.module';
 import { AdditionalCategoryModule } from '../../../@theme/components/select-options/additional-category/additional-category.module';
+import { DestinationSchoolModule } from '../../../@theme/components/select-options/destination-school/destination-school.module';
 import { ThemeModule } from '../../../@theme/theme.module';
 
 // Icons
@@ -96,6 +97,7 @@ import { TestScheduleV2Component } from './candidate-v2-list/test-schedule-v2/te
     SelectMasterDiscountModule,
     SelectCustomFormModule,
     AdditionalCategoryModule,
+    DestinationSchoolModule,
 
     // Admission components
     AdmissionCandidateExportExcelModule,
