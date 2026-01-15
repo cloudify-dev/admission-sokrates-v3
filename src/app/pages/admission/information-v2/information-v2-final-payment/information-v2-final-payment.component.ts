@@ -1161,7 +1161,7 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
         return;
       }
     } else {
-      swal.fire('Error!', 'Something went wrong', 'error');
+      swal.fire('Error!', 'Please select at least one payment item!', 'error');
       this.loading.submit = false;
       return;
     }
