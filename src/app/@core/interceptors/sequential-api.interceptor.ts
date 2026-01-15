@@ -94,6 +94,9 @@ export class SequentialApiInterceptor implements HttpInterceptor {
     '/register/',
     '/check-email',
     '/login-admission/customer/auth/login-direct',
+    '/login-admission/login/token',
+    '/login/token',
+    '/login-by-token',
     '/assets/',
     '/i18n/',
     '/tenant-http',
@@ -102,13 +105,14 @@ export class SequentialApiInterceptor implements HttpInterceptor {
   // Login endpoints to monitor for auto token update
   private readonly LOGIN_ENDPOINTS = [
     '/login-admission/customer/auth/login-direct',
+    '/login-admission/login/token',
     '/login/token',
     '/login',
     '/authless/verify-mfa',
   ];
 
   // Endpoints that require token despite containing /login
-  private readonly TOKEN_REQUIRED_LOGIN_ENDPOINTS = ['/login/token', '/login-by-token'];
+  private readonly TOKEN_REQUIRED_LOGIN_ENDPOINTS: string[] = [];
 
   constructor(private localStorageService: LocalStorageService) {
     // Check token availability on initialization
