@@ -12,7 +12,7 @@
               <div>
                 <skr-select-academic-year
                   (academicYearChanged)="onChangeAcademicYear($event)"
-                  [usingLocalStorage]="false"
+                  [localStorageName]="'client.select_academic_year_1'"
                 >
                 </skr-select-academic-year>
 
@@ -41,7 +41,6 @@
                   (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
                   [academicYear]="internalForm.value.academic_year"
                   [isDisabled]="!internalForm.value.academic_year"
-                  [usingLocalStorage]="false"
                 >
                 </skr-select-school-level-and-location-filtered>
 
@@ -70,13 +69,14 @@
           <div>
             <skr-select-academic-year
               (academicYearChanged)="onChangeAcademicYearBatch($event)"
-              [usingLocalStorage]="false"
+              [localStorageName]="'client.select_academic_year_2'"
             >
             </skr-select-academic-year>
 
             <ng-container
               *ngIf="
-                internalForm.controls['academic_year_batch'].touched && internalForm.controls['academic_year_batch'].invalid
+                internalForm.controls['academic_year_batch'].touched &&
+                internalForm.controls['academic_year_batch'].invalid
               "
             >
               <small
@@ -94,28 +94,29 @@
             {{ 'other.menu_admission.candidate.add.internal.destination_school' | translate }}
             <span class="text-danger">*</span>
           </label>
-          <ng-select
-            #selectSchoolDestination
-            [disabled]="destinations.length === 0"
-            (change)="onChangeDestinationSchool($event)"
-            formControlName="destination_school_label"
-            [items]="destinations"
-            [loading]="loading.batch_internal"
-            bindLabel="label"
-            placeholder="{{ 'other.menu_admission.candidate.add.internal.select_destination_school' | translate }}"
-            [groupBy]="'school_location_name'"
+          <skr-select-destination-school
+            (destinationSchoolChanged)="onChangeDestinationSchool($event)"
+            (loadingChange)="onDestinationSchoolLoadingChange($event)"
+            [academicYear]="internalForm.value.academic_year"
+            [academicYearBatch]="internalForm.value.academic_year_batch"
+            [schoolLevelId]="internalForm.value.school_level_id"
+            [schoolLocationId]="internalForm.value.school_location_id"
+            [selectedCandidates]="selected"
+            [placeholder]="'other.menu_admission.candidate.add.internal.select_destination_school' | translate"
+            [isDisabled]="!internalForm.value.school_level_id || !internalForm.value.academic_year_batch"
           >
-            <ng-template let-item="item" ng-option-tmp>
-              {{ item.label || 'Unnamed value' }}
-            </ng-template>
-          </ng-select>
+          </skr-select-destination-school>
 
           <ng-container
             *ngIf="
-              internalForm.controls['school_location_id'].touched && internalForm.controls['school_location_id'].invalid
+              internalForm.controls['destination_school_location_id'].touched &&
+              internalForm.controls['destination_school_location_id'].invalid
             "
           >
-            <small *ngIf="internalForm.controls['school_location_id'].errors['required']" class="form-text text-danger">
+            <small
+              *ngIf="internalForm.controls['destination_school_location_id'].errors['required']"
+              class="form-text text-danger"
+            >
               {{ 'other.menu_admission.candidate.add.internal.required_destination_school' | translate }}
             </small>
           </ng-container>
@@ -124,6 +125,25 @@
 
       <ng-container *ngIf="internalForm.controls['destination_school_level_id'].value">
         <div class="row">
+          <div class="col-md-3">
+            <div style="font-weight: bold">{{ 'other.menu_admission.candidate.list.candidate_list' | translate }}</div>
+          </div>
+
+          <div class="col-md-3 col-6 offset-md-6">
+            <nb-form-field class="align-self-lg-end">
+              <input
+                type="text"
+                fullWidth
+                nbInput
+                [formControl]="search"
+                placeholder="{{ 'other.menu_admission.batch.list.search' | translate }}"
+              />
+              <button nbSuffix nbButton ghost>
+                <nb-icon [icon]="'search-outline'" pack="eva" [attr.aria-label]="'search data  '"> </nb-icon>
+              </button>
+            </nb-form-field>
+          </div>
+
           <div class="col-md-12">
             <div>
               <ngx-datatable

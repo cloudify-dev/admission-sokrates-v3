@@ -24,7 +24,6 @@ import { AdmissionService } from '../../../../@core/api/admission.service';
 export class AcademicYearComponent implements OnInit, OnChanges {
   @ViewChild('selectAcademicYear') selectAcademicYear: NbSelectComponent;
 
-  localStorageName = 'client.select_academic_year';
   loading = false;
 
   @Input()
@@ -56,6 +55,9 @@ export class AcademicYearComponent implements OnInit, OnChanges {
 
   @Input()
   usingLocalStorage = true;
+
+  @Input()
+  localStorageName = 'client.select_academic_year';
 
   @Output()
   academicYearChanged = new EventEmitter();
