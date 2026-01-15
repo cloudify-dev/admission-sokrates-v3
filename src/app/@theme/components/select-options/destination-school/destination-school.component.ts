@@ -5,6 +5,7 @@ import {
   EventEmitter,
   Input,
   OnChanges,
+  OnDestroy,
   OnInit,
   Output,
   SimpleChanges,
@@ -21,7 +22,7 @@ import { AdmissionService } from '../../../../@core/api/admission.service';
   styleUrls: ['./destination-school.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DestinationSchoolComponent implements OnInit, OnChanges {
+export class DestinationSchoolComponent implements OnInit, OnChanges, OnDestroy {
   localStorageName = 'client.select_destination_school';
   loading = false;
 
