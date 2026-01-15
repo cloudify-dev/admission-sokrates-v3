@@ -248,8 +248,10 @@ export class SequentialApiInterceptor implements HttpInterceptor {
     const tokenValue = this.extractTokenFromResponse(response.body);
 
     if (tokenValue) {
+      const endpoint = this.getShortUrl(request.url);
       this.debugLog('Login response detected:', response);
       this.debugLog('Has token in response:', tokenValue);
+      this.debugLog('Endpoint:', endpoint);
 
       // IMMEDIATELY set token as available (optimistic update)
       this.isTokenAvailable = true;
@@ -257,7 +259,8 @@ export class SequentialApiInterceptor implements HttpInterceptor {
       console.log(
         `%c[API Queue] Auto-Update (Immediate)`,
         'color: #4CAF50; font-weight: bold',
-        '\n  ✓ Login detected, token status updated IMMEDIATELY',
+        `\n  ✓ Login/Auth detected: ${endpoint}`,
+        '\n  Token status updated IMMEDIATELY',
         '\n  Token is now available for authenticated requests',
       );
 
@@ -281,7 +284,13 @@ export class SequentialApiInterceptor implements HttpInterceptor {
     if (!body) return null;
 
     return (
-      body.token || body.data?.token || body.data?.token_next || body.access_token || body.data?.access_token || null
+      body.token ||
+      body.data?.token ||
+      body.data?.token_next ||
+      body.result?.data?.token_next ||
+      body.access_token ||
+      body.data?.access_token ||
+      null
     );
   }
 
