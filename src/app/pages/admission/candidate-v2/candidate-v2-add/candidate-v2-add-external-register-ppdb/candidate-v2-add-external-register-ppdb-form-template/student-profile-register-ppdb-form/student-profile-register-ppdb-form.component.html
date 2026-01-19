@@ -348,6 +348,7 @@
                 (religionChanged)="onChangeReligion($event, studentIdx)"
                 [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
                 [placeholder]="'other.menu_admission.candidate.add.external.parent_profile.select_religion' | translate"
+                [religion_id]="onGetStudent().at(studentIdx).get('religion_id').value"
               >
               </skr-select-religion>
               <ng-container
@@ -951,7 +952,11 @@
                     <label class="font-italic"> Provinsi </label>
                   </div>
 
-                  <skr-select-province (provinceChanged)="onChangeProvince($event, studentIdx)"> </skr-select-province>
+                  <skr-select-province
+                    (provinceChanged)="onChangeProvince($event, studentIdx)"
+                    [province_id]="onGetStudent().at(studentIdx).get('province_id').value"
+                  >
+                  </skr-select-province>
                 </div>
 
                 <div class="form-group" *ngIf="formSetting[33]['toggle']">
@@ -967,6 +972,7 @@
                     (regencyChanged)="onChangeRegency($event, studentIdx)"
                     [isDisabled]="!onGetStudent().at(studentIdx).get('province_id').value"
                     [province_id]="onGetStudent().at(studentIdx).get('province_id').value"
+                    [regency_id]="onGetStudent().at(studentIdx).get('regency_id').value"
                   >
                   </skr-select-regency>
                 </div>
@@ -984,7 +990,7 @@
                     (subdistrictChanged)="onChangeSubdistrict($event, studentIdx)"
                     [isDisabled]="!onGetStudent().at(studentIdx).get('regency_id').value"
                     [regency_id]="onGetStudent().at(studentIdx).get('regency_id').value"
-                    [subdistrict_id]="subdistrict"
+                    [subdistrict_id]="onGetStudent().at(studentIdx).get('subdistrict_id').value"
                   >
                   </skr-select-subdistrict>
                 </div>
@@ -1002,7 +1008,7 @@
                     (villageChanged)="onChangeVillage($event, studentIdx)"
                     [isDisabled]="!onGetStudent().at(studentIdx).get('subdistrict_id').value"
                     [subdistrict_id]="onGetStudent().at(studentIdx).get('subdistrict_id').value"
-                    [village_id]="village"
+                    [village_id]="onGetStudent().at(studentIdx).get('village_id').value"
                   >
                   </skr-select-village>
                 </div>
@@ -1072,13 +1078,16 @@
 
               <div class="form-group" *ngFor="let question of customQuestions; let index = index">
                 <div class="text-uppercase">
-                  <label class="label"> {{question.question}} </label>
+                  <label class="label"> {{ question.question }} </label>
                 </div>
 
-                <input fullWidth nbInput
-                  placeholder="Input {{question.question}}"
+                <input
+                  fullWidth
+                  nbInput
+                  placeholder="Input {{ question.question }}"
                   [formControlName]="'question_' + question.custom_question_registration_id"
-                  type="text" />
+                  type="text"
+                />
               </div>
             </div>
           </div>

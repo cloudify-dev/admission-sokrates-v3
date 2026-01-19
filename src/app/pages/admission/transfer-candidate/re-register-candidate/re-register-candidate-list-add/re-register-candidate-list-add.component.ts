@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnChanges, OnInit, SimpleChanges } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { NbToastrService } from '@nebular/theme';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { AuthService } from '../../../../../@core/api/auth.service';
 import { AdmissionService } from '../../../../../@core/api/admission.service';
 import { code } from '../../../../../@core/data/code';
@@ -30,40 +30,67 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
   constructor(
     private ref: ChangeDetectorRef,
     private router: Router,
-    private route: ActivatedRoute,
     private toastr: NbToastrService,
-    private fb: FormBuilder,
     private translate: TranslateService,
     public authService: AuthService,
     private admissionService: AdmissionService,
   ) {}
 
   error = null;
-  internalForm: FormGroup;
+  reRegisterForm: FormGroup;
   candidateList = [];
   item = null;
   selected = [];
   students = [];
   destinations = [];
-  loading = false;
   submitLoading = false;
 
+  batch = null;
+  batchTarget = null;
+  batchFirstStep = null;
+  batches = [];
+  batchTargets = [];
+
+  feeRelationsAll = [];
+  feeRelationsBatch = [];
+  feeRelationsBatchTarget = [];
+  feeAmountBatch = 0;
+  feeAmountBatchTarget = 0;
+
+  loading = {
+    batch_steps: false,
+    candidates: false,
+    validate_payment_data: false,
+  };
+
+  subscriber = {
+    batchSteps: null,
+    validatePaymentData: null,
+  };
+
   ngOnInit(): void {
-    this.loading = false;
+    this.loading.batch_steps = false;
+    this.loading.candidates = false;
     this.submitLoading = false;
-    this.initInternalForm();
+    this.initReRegisterForm();
   }
 
-  initInternalForm(): void {
-    this.internalForm = new FormGroup({
+  initReRegisterForm(): void {
+    this.reRegisterForm = new FormGroup({
       academic_year: new FormControl(null, Validators.required),
+      academic_year_target: new FormControl(null, Validators.required),
       school_level_id: new FormControl(null, Validators.required),
       school_level_id_target: new FormControl(null, Validators.required),
       school_location_id: new FormControl(null, Validators.required),
       school_location_id_target: new FormControl(null, Validators.required),
       batch_id: new FormControl(null, Validators.required),
       batch_id_target: new FormControl(null, Validators.required),
+      batch_step_target: new FormControl(null, Validators.required),
+      year_level_id: new FormControl(null),
+      year_level_id_target: new FormControl(null, Validators.required),
+      is_payment_data_moved: new FormControl(false, Validators.required),
     });
+
     this.ref.detectChanges();
   }
 
@@ -92,9 +119,11 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
           cancelButtonColor: '#d33',
           confirmButtonText: translations['other.menu_admission.waiting_list.add.yes'],
           cancelButtonText: translations['other.menu_admission.waiting_list.add.cancel'],
+          reverseButtons: true,
         }).then((result) => {
           if (result.isConfirmed) {
-            this.postponeCandidate();
+            // this.postponeCandidate();
+            this.reRegisterCandidate();
           }
         });
       });
@@ -102,11 +131,25 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
 
   onChangeAcademicYear(item: any): void {
     this.candidateList = [];
-    this.internalForm.controls['academic_year'].markAsTouched();
-    this.internalForm.controls['academic_year'].setValue(item ? item.academic_year_val : null);
-    this.internalForm.controls['school_location_id'].setValue(null);
-    this.internalForm.controls['school_level_id'].setValue(null);
-    this.internalForm.controls['batch_id'].setValue(null);
+    this.reRegisterForm.controls['academic_year'].markAsTouched();
+    this.reRegisterForm.controls['academic_year'].setValue(item ? item.academic_year_val : null);
+    this.reRegisterForm.controls['school_location_id'].setValue(null);
+    this.reRegisterForm.controls['school_level_id'].setValue(null);
+    this.reRegisterForm.controls['batch_id'].setValue(null);
+    this.item = null;
+
+    this.ref.detectChanges();
+  }
+
+  onChangeAcademicYearTarget(item: any): void {
+    this.reRegisterForm.controls['academic_year_target'].markAsTouched();
+    this.reRegisterForm.controls['academic_year_target'].setValue(item ? item.academic_year_val : null);
+    this.reRegisterForm.controls['school_location_id_target'].setValue(null);
+    this.reRegisterForm.controls['school_level_id_target'].setValue(null);
+    this.reRegisterForm.controls['batch_id_target'].setValue(null);
+    this.reRegisterForm.controls['year_level_id_target'].setValue(null);
+    this.reRegisterForm.controls['batch_step_target'].setValue(null);
+    this.reRegisterForm.controls['is_payment_data_moved'].setValue(false);
     this.item = null;
 
     this.ref.detectChanges();
@@ -114,14 +157,15 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
 
   onChangeSchoolLevelAndLocation(item: any): void {
     this.candidateList = [];
-    this.internalForm.controls['school_location_id'].markAsTouched();
-    this.internalForm.controls['school_location_id'].setValue(item ? +item.school_location_id : null);
+    this.reRegisterForm.controls['school_location_id'].markAsTouched();
+    this.reRegisterForm.controls['school_location_id'].setValue(item ? +item.school_location_id : null);
 
-    this.internalForm.controls['school_level_id'].markAsTouched();
-    this.internalForm.controls['school_level_id'].setValue(item ? +item.school_level_id : null);
+    this.reRegisterForm.controls['school_level_id'].markAsTouched();
+    this.reRegisterForm.controls['school_level_id'].setValue(item ? +item.school_level_id : null);
 
     this.destinations = [];
     this.students = [];
+    this.candidateList = [];
     this.selected = [];
     this.item = null;
 
@@ -129,11 +173,16 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
   }
 
   onChangeSchoolLevelAndLocationTarget(item: any): void {
-    this.internalForm.controls['school_level_id_target'].markAsTouched();
-    this.internalForm.controls['school_level_id_target'].setValue(item ? +item.school_level_id : null);
+    this.reRegisterForm.controls['school_level_id_target'].markAsTouched();
+    this.reRegisterForm.controls['school_level_id_target'].setValue(item ? +item.school_level_id : null);
 
-    this.internalForm.controls['school_location_id_target'].markAsTouched();
-    this.internalForm.controls['school_location_id_target'].setValue(item ? +item.school_location_id : null);
+    this.reRegisterForm.controls['school_location_id_target'].markAsTouched();
+    this.reRegisterForm.controls['school_location_id_target'].setValue(item ? +item.school_location_id : null);
+
+    this.reRegisterForm.controls['batch_id_target'].setValue(null);
+    this.reRegisterForm.controls['year_level_id_target'].setValue(null);
+    this.reRegisterForm.controls['batch_step_target'].setValue(null);
+    this.reRegisterForm.controls['is_payment_data_moved'].setValue(false);
 
     this.destinations = [];
     this.students = [];
@@ -144,31 +193,150 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
   }
 
   onChangeBatch(item: any): void {
-    this.internalForm.controls['batch_id'].setValue(item ? +item.batch_id : null);
-    this.loading = true;
+    this.reRegisterForm.controls['batch_id'].setValue(item ? +item.batch_id : null);
+    this.batch = item;
+    this.batchFirstStep = null;
     this.candidateList = [];
-    this.ref.detectChanges();
-    this.admissionService.getListReRegisterCandidate(this.internalForm.value).subscribe(
-      (res: any) => {
-        if (res.status) {
-          this.candidateList = (res.data || []).map((candidate) => ({
-            ...candidate,
-            formatted_status: this.formatStatus(candidate.current_status),
-          }));
-        } else {
-          this.toastr.danger(res.message, code.error.error);
-          this.candidateList = [];
-        }
-        this.loading = false;
+
+    if (item) {
+      this.getBatchSteps();
+
+      if (this.batchTarget && this.batch) {
+        this.getFeeRelationsByBatches();
+      }
+
+      if (
+        this.reRegisterForm.get('batch_step_target').value &&
+        (this.reRegisterForm.get('batch_step_target').value === 'Registration Payment' ||
+          this.reRegisterForm.get('batch_step_target').value === 'Final Payment') &&
+        +this.batch.registration_payment_amount !== +this.batchTarget.registration_payment_amount
+      ) {
+        this.reRegisterForm.get('is_payment_data_moved').setValue(false);
+      }
+
+      if (item.year_levels.length === 0) {
+        this.loading.candidates = true;
+        this.reRegisterForm.controls['year_level_id'].setValue(null);
+        this.reRegisterForm.controls['year_level_id'].clearValidators();
         this.ref.detectChanges();
-      },
-      (error) => {
-        this.toastr.danger(code.error.internal_server_error, code.error.error);
-        this.loading = false;
-        this.ref.detectChanges();
-      },
-    );
+
+        this.admissionService.getReRegisterCancelledCandidateList(this.reRegisterForm.value).subscribe(
+          (res: any) => {
+            if (res.status) {
+              this.candidateList = (res.data || []).map((candidate) => ({
+                ...candidate,
+                formatted_status: this.formatStatus(candidate.current_status),
+              }));
+            } else {
+              this.toastr.danger(res.message, code.error.error);
+              this.candidateList = [];
+            }
+            this.loading.candidates = false;
+            this.ref.detectChanges();
+          },
+          (error) => {
+            this.toastr.danger(code.error.internal_server_error, code.error.error);
+            this.loading.candidates = false;
+            this.ref.detectChanges();
+          },
+        );
+      } else {
+        this.reRegisterForm.controls['year_level_id'].setValidators(Validators.required);
+        this.reRegisterForm.controls['year_level_id'].setValue(null);
+      }
+    }
   }
+
+  onChangeBatchTarget(item: any): void {
+    this.reRegisterForm.controls['batch_id_target'].setValue(item ? +item.batch_id : null);
+    this.batchTarget = item;
+
+    if (this.batchTarget && this.batch) {
+      this.getFeeRelationsByBatches();
+    }
+
+    if (item.year_levels.length === 0) {
+      this.reRegisterForm.controls['year_level_id_target'].setValue(null);
+      this.reRegisterForm.controls['year_level_id_target'].clearValidators();
+      this.ref.detectChanges();
+    } else {
+      this.reRegisterForm.controls['year_level_id_target'].setValidators(Validators.required);
+      this.reRegisterForm.controls['year_level_id_target'].setValue(null);
+    }
+
+    if (
+      this.reRegisterForm.get('batch_step_target').value &&
+      (this.reRegisterForm.get('batch_step_target').value === 'Registration Payment' ||
+        this.reRegisterForm.get('batch_step_target').value === 'Final Payment') &&
+      +this.batch.registration_payment_amount !== +this.batchTarget.registration_payment_amount
+    ) {
+      this.reRegisterForm.get('is_payment_data_moved').setValue(false);
+    }
+
+    this.reRegisterForm.controls['year_level_id_target'].setValue(null);
+    this.reRegisterForm.controls['batch_step_target'].setValue(null);
+    this.reRegisterForm.controls['is_payment_data_moved'].setValue(false);
+  }
+
+  onChangeYearLevel(item: any): void {
+    this.reRegisterForm.controls['year_level_id'].markAsTouched();
+    this.reRegisterForm.controls['year_level_id'].setValue(item ? item.year_level_id : null);
+
+    this.reRegisterForm.controls['is_payment_data_moved'].setValue(false);
+
+    if (item) {
+      this.loading.candidates = true;
+      this.ref.detectChanges();
+
+      this.filterFeeRelations();
+
+      this.admissionService.getReRegisterCancelledCandidateList(this.reRegisterForm.value).subscribe(
+        (res: any) => {
+          if (res.status) {
+            this.candidateList = (res.data || []).map((candidate) => ({
+              ...candidate,
+              formatted_status: this.formatStatus(candidate.current_status),
+            }));
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+            this.candidateList = [];
+          }
+          this.loading.candidates = false;
+          this.ref.detectChanges();
+        },
+        (error) => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.candidates = false;
+          this.ref.detectChanges();
+        },
+      );
+    }
+  }
+
+  onChangeYearLevelTarget(item: any): void {
+    this.reRegisterForm.controls['year_level_id_target'].markAsTouched();
+    this.reRegisterForm.controls['year_level_id_target'].setValue(item ? item.year_level_id : null);
+
+    if (item) {
+      this.filterFeeRelations();
+    }
+
+    this.reRegisterForm.controls['is_payment_data_moved'].setValue(false);
+  }
+
+  onChangeBatchStepTarget(item: any): void {
+    this.reRegisterForm.controls['batch_step_target'].setValue(item ? item : null);
+
+    if (
+      this.reRegisterForm.get('batch_step_target').value &&
+      (this.reRegisterForm.get('batch_step_target').value === 'Registration Payment' ||
+        this.reRegisterForm.get('batch_step_target').value === 'Final Payment') &&
+      +this.batch.registration_payment_amount !== +this.batchTarget.registration_payment_amount
+    ) {
+      this.reRegisterForm.get('is_payment_data_moved').setValue(false);
+    }
+  }
+
   private formatStatus(status: string): string {
     if (!status) return '';
     return status
@@ -177,7 +345,38 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
       .join(' ');
   }
 
-  postponeCandidate(): void {
+  getBatchSteps(): void {
+    if (this.subscriber.batchSteps) {
+      this.subscriber.batchSteps.unsubscribe();
+    }
+
+    this.loading.batch_steps = true;
+    this.subscriber.batchSteps = this.admissionService
+      .batchSteps({
+        academic_year: this.reRegisterForm.get('academic_year').value,
+        school_location_id: this.reRegisterForm.get('school_location_id').value,
+        school_level_id: this.reRegisterForm.get('school_level_id').value,
+        batch_id: this.reRegisterForm.get('batch_id').value,
+      })
+      .subscribe(
+        (res) => {
+          if (res.status) {
+            this.batchFirstStep = res.data[0];
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.batch_steps = false;
+          this.ref.detectChanges();
+        },
+        (err) => {
+          this.loading.batch_steps = false;
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.ref.detectChanges();
+        },
+      );
+  }
+
+  reRegisterCandidate(): void {
     this.submitLoading = true;
     this.ref.detectChanges();
     try {
@@ -185,12 +384,10 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
         candidate_ids: this.candidateList
           .filter((candidate) => candidate.selected === true)
           .map((candidate) => candidate.candidate_id),
-        filters: this.internalForm.value,
-        action: 're-register',
-        is_step_restart: true,
-        v2: true, // paksa true untuk sekarang, karena yang finance v2 sudah jalan
+        filters: this.reRegisterForm.value,
       };
-      this.admissionService.postponeCandidate(submittedData).subscribe(
+
+      this.admissionService.reRegisterCandidates(submittedData).subscribe(
         (res: any) => {
           if (res.status) {
             this.toastr.success(res.message, code.success.success);
@@ -217,14 +414,100 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
     }
   }
 
-  onChangeBatchTarget(item: any): void {
-    this.internalForm.controls['batch_id_target'].setValue(item ? +item.batch_id : null);
-  }
-
   get isSubmitButtonEnabled(): boolean {
-    const batchTargetControl = this.internalForm.get('batch_id_target');
+    const batchTargetControl = this.reRegisterForm.get('batch_id_target');
     const batchTargetSelected = batchTargetControl?.value != null;
     const atLeastOneCandidateSelected = this.candidateList.some((candidate) => candidate.selected);
     return batchTargetSelected && atLeastOneCandidateSelected && !this.submitLoading;
+  }
+
+  onGetBatches(batches: any) {
+    if (this.batches.length === 0) {
+      this.batches = batches;
+    }
+
+    this.ref.detectChanges();
+  }
+
+  onGetBatchTargets(batchTargets: any) {
+    if (this.batchTargets.length === 0) {
+      this.batchTargets = batchTargets;
+    }
+
+    this.ref.detectChanges();
+  }
+
+  getFeeRelationsByBatches(): void {
+    if (this.subscriber.validatePaymentData) {
+      this.subscriber.validatePaymentData.unsubscribe();
+    }
+
+    this.loading.validate_payment_data = true;
+    this.subscriber.validatePaymentData = this.admissionService
+      .batchesFeeRelations({
+        ids: [this.batch.batch_id, this.batchTarget.batch_id],
+      })
+      .subscribe(
+        (res) => {
+          if (res.status) {
+            this.feeRelationsAll = res.data;
+            this.filterFeeRelations();
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading.validate_payment_data = false;
+          this.ref.detectChanges();
+        },
+        (err) => {
+          this.loading.validate_payment_data = false;
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.ref.detectChanges();
+        },
+      );
+  }
+
+  filterFeeRelations(): void {
+    this.feeRelationsBatch = [];
+    this.feeRelationsBatchTarget = [];
+    this.feeAmountBatch = 0;
+    this.feeAmountBatchTarget = 0;
+
+    if (this.batch) {
+      if (this.batch.year_levels.length > 0 && this.reRegisterForm.get('year_level_id').value) {
+        this.feeRelationsBatch = this.feeRelationsAll.filter(
+          (item) =>
+            +item.batch_id === +this.batch.batch_id &&
+            +item.year_level_id === +this.reRegisterForm.get('year_level_id').value &&
+            item.fee_name !== 'Registration Form',
+        );
+        this.feeAmountBatch = this.feeRelationsBatch.reduce((acc, item) => acc + +item.fee_amount, 0);
+      } else if (this.batch && this.batch.year_levels.length === 0 && this.reRegisterForm.get('batch_id').value) {
+        this.feeRelationsBatch = this.feeRelationsAll.filter(
+          (item) => +item.batch_id === +this.batch.batch_id && item.fee_name !== 'Registration Form',
+        );
+        this.feeAmountBatch = this.feeRelationsBatch.reduce((acc, item) => acc + +item.fee_amount, 0);
+      }
+    }
+
+    if (this.batchTarget) {
+      if (this.batchTarget.year_levels.length > 0 && this.reRegisterForm.get('year_level_id_target').value) {
+        this.feeRelationsBatchTarget = this.feeRelationsAll.filter(
+          (item) =>
+            +item.batch_id === +this.batchTarget.batch_id &&
+            +item.year_level_id === +this.reRegisterForm.get('year_level_id_target').value &&
+            item.fee_name !== 'Registration Form',
+        );
+        this.feeAmountBatchTarget = this.feeRelationsBatchTarget.reduce((acc, item) => acc + +item.fee_amount, 0);
+      } else if (
+        this.batchTarget &&
+        this.batchTarget.year_levels.length === 0 &&
+        this.reRegisterForm.get('batch_id_target').value
+      ) {
+        this.feeRelationsBatchTarget = this.feeRelationsAll.filter(
+          (item) => +item.batch_id === +this.batchTarget.batch_id && item.fee_name !== 'Registration Form',
+        );
+        this.feeAmountBatchTarget = this.feeRelationsBatchTarget.reduce((acc, item) => acc + +item.fee_amount, 0);
+      }
+    }
   }
 }
