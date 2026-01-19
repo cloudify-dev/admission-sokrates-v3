@@ -13,12 +13,10 @@ import { NbSelectComponent, NbToastrService } from '@nebular/theme';
 import { AdmissionService } from '../../../../@core/api/admission.service';
 import { code } from '../../../../@core/data/code';
 
-
 import { ConfigService } from '../../../../@core/utils/config.service';
 import { AuthService } from '../../../../@core/api/auth.service';
 import { timer } from 'rxjs';
 import { FormArray } from '@angular/forms';
-
 
 @Component({
   selector: 'skr-select-year-level-filtered',
@@ -116,8 +114,7 @@ export class YearLevelFilteredComponent implements OnInit, OnChanges {
     private ref: ChangeDetectorRef,
     private config: ConfigService,
     private authService: AuthService,
-  ) {
-  }
+  ) {}
 
   ngOnInit(): void {
     this.setTimer = +this.setTimer * 1000;
@@ -136,7 +133,6 @@ export class YearLevelFilteredComponent implements OnInit, OnChanges {
   }
 
   getFilteredYearLevels() {
-
     if (this.isDisabled) {
       return;
     }
@@ -147,81 +143,92 @@ export class YearLevelFilteredComponent implements OnInit, OnChanges {
       this.subscriber.unsubscribe();
     }
 
-    this.subscriber = this.admissionService.getFilteredYearLevels({
-      academic_year: this.academicYear,
-      period_id: this.periodId,
-      is_all_period: this.isAllPeriod,
-      is_multiple_period: this.isMultiplePeriod,
-      period_ids: this.periodIds,
-      angkatan: this.angkatan,
-      school_level_id: this.schoolLevelId,
-      school_location_id: this.schoolLocationId,
-      group_by_pathway: this.groupByPathway,
-    })
-      .subscribe(async res => {
-        if (res.status) {
-          // bypass ini digunakan pada saat mengisi formulir add external candidate dari register ppdb
-          if (!this.bypassUserAccess) {
-            this.items = await this.authService.filterItemsByUserAccess(res.data);
-          }
-
-          if (this.yearLevels) {
-            this.items = [];
-            const closedYearLevels = this.yearLevels.controls.filter(yl => yl.value.year_level_is_closed);
-
-            const closedYearLevelIds = closedYearLevels.map(cyl => +cyl.value.year_level_id);
-            res.data.forEach(item => {
-              if (closedYearLevelIds.indexOf(+item.year_level_id) === -1) {
-                this.items.push(item);
-              }
-            });
-          }
-
-          // logic ini untuk filter year level berdasarkan batch id yang di pilih
-          // dan mendeteksi year level id mana yang dibuka dan mana yang ditutup
-          // jika year level id ditutup, maka year level id tersebut tidak di tampilkan
-          if (this.batchId && this.batches.length > 0 && this.studentIndex !== null) {
-            const selectedBatch = this.batches[this.studentIndex].filter(batch => +batch.batch_id === +this.batchId);
-            const yearLevelsSelectedBatch = selectedBatch[0].year_levels;
-
-            if (yearLevelsSelectedBatch.length > 0) {
-              // jika ada yearLevels, maka filter items dengan yearLevels year_level_id yang sama dan is_closed false
-              // dan year level id yang ditutup tidak di tampilkan
-              this.items = this.items.filter(item => yearLevelsSelectedBatch.some(yl => +yl.year_level_id === +item.year_level_id && !yl.is_closed));
+    this.subscriber = this.admissionService
+      .getFilteredYearLevels({
+        academic_year: this.academicYear,
+        period_id: this.periodId,
+        is_all_period: this.isAllPeriod,
+        is_multiple_period: this.isMultiplePeriod,
+        period_ids: this.periodIds,
+        angkatan: this.angkatan,
+        school_level_id: this.schoolLevelId,
+        school_location_id: this.schoolLocationId,
+        group_by_pathway: this.groupByPathway,
+      })
+      .subscribe(
+        async (res) => {
+          if (res.status) {
+            // bypass ini digunakan pada saat mengisi formulir add external candidate dari register ppdb
+            if (!this.bypassUserAccess) {
+              this.items = await this.authService.filterItemsByUserAccess(res.data);
             }
-          }
 
-          if (this.withUnallocated) {
-            this.items.push({
-              year_level_id: -1,
-              year_level_name: 'Unallocated',
-            });
-          }
+            if (this.yearLevels) {
+              this.items = [];
+              const closedYearLevels = this.yearLevels.controls.filter((yl) => yl.value.year_level_is_closed);
 
-          // if (!this.yearLevelId) {
-          //   this.onCheckLocalStorage();
-          // } else {
+              const closedYearLevelIds = closedYearLevels.map((cyl) => +cyl.value.year_level_id);
+              res.data.forEach((item) => {
+                if (closedYearLevelIds.indexOf(+item.year_level_id) === -1) {
+                  this.items.push(item);
+                }
+              });
+            }
+
+            // logic ini untuk filter year level berdasarkan batch id yang di pilih
+            // dan mendeteksi year level id mana yang dibuka dan mana yang ditutup
+            // jika year level id ditutup, maka year level id tersebut tidak di tampilkan
+            if (this.batchId && this.batches.length > 0) {
+              let batchesChosen = this.batches;
+
+              if (this.studentIndex !== null) {
+                batchesChosen = this.batches[this.studentIndex];
+              }
+
+              const selectedBatch = batchesChosen.filter((batch) => +batch.batch_id === +this.batchId);
+              const yearLevelsSelectedBatch = selectedBatch[0].year_levels;
+
+              if (yearLevelsSelectedBatch.length > 0) {
+                // jika ada yearLevels, maka filter items dengan yearLevels year_level_id yang sama dan is_closed false
+                // dan year level id yang ditutup tidak di tampilkan
+                this.items = this.items.filter((item) =>
+                  yearLevelsSelectedBatch.some((yl) => +yl.year_level_id === +item.year_level_id && !yl.is_closed),
+                );
+              }
+            }
+
+            if (this.withUnallocated) {
+              this.items.push({
+                year_level_id: -1,
+                year_level_name: 'Unallocated',
+              });
+            }
+
+            // if (!this.yearLevelId) {
+            //   this.onCheckLocalStorage();
+            // } else {
             let yearLevel = null;
             if (this.groupByPathway) {
-              yearLevel = this.items
-                .find(year_level => +year_level.year_level_id === +this.yearLevelId);
+              yearLevel = this.items.find((year_level) => +year_level.year_level_id === +this.yearLevelId);
             } else {
-              yearLevel = this.items.find(i => +i.year_level_id === +this.yearLevelId);
+              yearLevel = this.items.find((i) => +i.year_level_id === +this.yearLevelId);
             }
             if (yearLevel) {
               this.selectedItem = yearLevel;
             }
-          // }
-        } else {
-          this.toastr.danger(res.message, code.error.error);
-        }
-        this.loading = false;
-        this.ref.detectChanges();
-      }, err => {
-        this.toastr.danger(code.error.internal_server_error, code.error.error);
-        this.loading = false;
-        this.ref.detectChanges();
-      });
+            // }
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.loading = false;
+          this.ref.detectChanges();
+        },
+        (err) => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading = false;
+          this.ref.detectChanges();
+        },
+      );
   }
 
   onCheckLocalStorage() {
@@ -238,11 +245,12 @@ export class YearLevelFilteredComponent implements OnInit, OnChanges {
     const val_json = JSON.parse(val);
     let yearLevel = null;
     if (this.groupByPathway) {
-      yearLevel = this.items
-        .find(year_level => year_level.year_level_id === val_json.year_level_id
-          && year_level.pathway_id === val_json.pathway_id);
+      yearLevel = this.items.find(
+        (year_level) =>
+          year_level.year_level_id === val_json.year_level_id && year_level.pathway_id === val_json.pathway_id,
+      );
     } else {
-      yearLevel = this.items.find(i => i.year_level_id === val_json.year_level_id);
+      yearLevel = this.items.find((i) => i.year_level_id === val_json.year_level_id);
     }
 
     if (yearLevel) {
@@ -263,17 +271,23 @@ export class YearLevelFilteredComponent implements OnInit, OnChanges {
       return;
     }
 
-    const yearLevel = this.items.find(year_level => year_level.year_level_id === this.selectedItem.year_level_id);
+    const yearLevel = this.items.find((year_level) => year_level.year_level_id === this.selectedItem.year_level_id);
     if (yearLevel) {
       if (this.groupByPathway) {
-        this.config.setConfig(this.localStorageName, JSON.stringify({
-          year_level_id: yearLevel.year_level_id,
-          pathway_id: yearLevel.pathway_id,
-        }));
+        this.config.setConfig(
+          this.localStorageName,
+          JSON.stringify({
+            year_level_id: yearLevel.year_level_id,
+            pathway_id: yearLevel.pathway_id,
+          }),
+        );
       } else {
-        this.config.setConfig(this.localStorageName, JSON.stringify({
-          year_level_id: yearLevel.year_level_id,
-        }));
+        this.config.setConfig(
+          this.localStorageName,
+          JSON.stringify({
+            year_level_id: yearLevel.year_level_id,
+          }),
+        );
       }
     }
   }

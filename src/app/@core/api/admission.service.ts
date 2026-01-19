@@ -82,6 +82,10 @@ export class AdmissionService {
     return this.apiService.get(this.service, '/v1/batches/internal', params);
   }
 
+  batchesFeeRelations(params: { ids: number[] }): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, '/v1/fee-relations/by-batch', params);
+  }
+
   studentInternal(params: any): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, '/v1/students/internal', params);
   }
@@ -209,6 +213,12 @@ export class AdmissionService {
 
   candidateExportExcel(params: any): any {
     return this.apiService.get(this.service, '/export/v1/candidates/excel', params, true, false, {
+      responseType: 'blob',
+    });
+  }
+
+  candidateReRegisterExportExcel(params: any): any {
+    return this.apiService.get(this.service, '/export/v1/re-register/candidates/excel', params, true, false, {
       responseType: 'blob',
     });
   }
@@ -797,12 +807,20 @@ export class AdmissionService {
     return this.apiService.get(this.service, `/v1/waiting-list/candidates`, params);
   }
 
-  getListReRegisterCandidate(params: any): Observable<ApiModel<any>> {
+  postponeCandidate(data: any): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, `/v1/waiting-list/candidates/postpone`, data);
+  }
+
+  getReRegisterCancelledCandidateList(params: any): Observable<ApiModel<any>> {
+    return this.apiService.get(this.service, `/v1/re-register/candidates/cancelled`, params);
+  }
+
+  getReRegisterCandidateListFiltered(params: any): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `/v1/re-register/candidates`, params);
   }
 
-  postponeCandidate(data: any): Observable<ApiModel<any>> {
-    return this.apiService.post(this.service, `/v1/waiting-list/candidates/postpone`, data);
+  reRegisterCandidates(data: any): Observable<ApiModel<any>> {
+    return this.apiService.put(this.service, '/v1/re-register/candidates', data);
   }
 
   candidateWaitingList(params: any, real: boolean = false): Observable<ApiModel<AdmissionCandidateModel[]>> {

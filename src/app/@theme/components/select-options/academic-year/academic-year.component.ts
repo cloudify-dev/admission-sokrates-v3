@@ -37,7 +37,7 @@ export class AcademicYearComponent implements OnInit, OnChanges {
   size = 'medium';
 
   @Input()
-  placeholder = 'Select Academic Year';
+  placeholder = null;
 
   @Input()
   all = false;

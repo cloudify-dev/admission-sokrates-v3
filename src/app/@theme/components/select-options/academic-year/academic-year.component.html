@@ -7,8 +7,10 @@
   [loading]="loading"
   bindLabel="academic_year_val"
   [multiple]="multiple"
-  placeholder="{{ (all ? 'main.all' : 'main.select') | translate }} {{
-    'main.academic_year' | translate
+  placeholder="{{
+    placeholder
+      ? placeholder
+      : ((all ? 'main.all' : 'main.select') | translate).concat(' ', 'main.academic_year' | translate)
   }}"
 >
   <ng-template let-item="item" ng-optgroup-tmp>

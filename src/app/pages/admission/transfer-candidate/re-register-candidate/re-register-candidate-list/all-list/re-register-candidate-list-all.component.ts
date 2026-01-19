@@ -1,4 +1,5 @@
 import {
+  AfterViewInit,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
@@ -27,7 +28,8 @@ import {
   PERMISSION_ADMISSION_CANDIDATE_EXPORT,
   PERMISSION_WAITING_LIST_DELETE_TYPO,
 } from '../../../../../../@core/data/permissions';
-
+import { saveAs } from 'file-saver';
+import { TranslateService } from '@ngx-translate/core';
 @Component({
   selector: 'skr-all-re-register-candidate-list',
   templateUrl: './re-register-candidate-list-all.component.html',
@@ -46,12 +48,10 @@ import {
     `,
   ],
 })
-export class AllReRegisterCandidateListComponent implements OnInit, OnChanges {
+export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, AfterViewInit {
   @ViewChild('tableAllCandidateList') table: any;
-  @ViewChild('modalExportExcel') modalExportExcel: any;
-  @ViewChild('modalViewFiles') modalViewFiles: any;
+  @ViewChild('modalViewDetail') modalViewDetail: any;
 
-  @Input() activeTab = null;
   @Input() academic_year: any = null;
   @Input() school_location_id: any = null;
   @Input() schoolLocationName = null;
@@ -60,20 +60,18 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges {
   @Input() batch_id: any = null;
   @Input() batchName = null;
 
+  viewInitialized = false;
+
   pageParam = new PageParam({
     sorts: [
-      { prop: 'school_location_name', dir: SortDirection.asc },
-      { prop: 'username', dir: SortDirection.asc },
-      { prop: 'contact', dir: SortDirection.asc },
-      { prop: 'candidate_name', dir: SortDirection.asc },
-      { prop: 'gender', dir: SortDirection.asc },
-      { prop: 'date_of_birth', dir: SortDirection.asc },
-      { prop: 'current_status', dir: SortDirection.asc },
-      { prop: 'participant_category', dir: SortDirection.asc },
+      { prop: 'batch_target.school_location_name', dir: SortDirection.asc },
+      { prop: 'batch_current.batch_name', dir: SortDirection.asc },
+      { prop: 'batch_target.batch_name', dir: SortDirection.asc },
+      { prop: 'batch_step_target', dir: SortDirection.asc },
+      { prop: 'is_payment_data_moved', dir: SortDirection.asc },
+      { prop: 'user_staff.fullname', dir: SortDirection.asc },
     ],
   });
-
-  dropdownAddCandidate = [{ title: 'Internal' }, { title: 'External' }];
 
   permissions = {
     add: PERMISSION_WAITING_LIST_ADD,
@@ -86,91 +84,60 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges {
   subscription = {
     list: null,
     search: null,
-    update: null,
-    delete: null,
-    upload: null,
-    cancel: null,
-    file: null,
-    user: null,
-    delete_file: null,
+    export_excel: null,
   };
 
   loading = {
-    page: false,
-    view: false,
-    delete: {},
-    allCandidateList: false,
-    upload: false,
-    cancel: {},
-    file: false,
-    delete_file: null,
+    allCandidateList: 0,
+    export_excel: false,
   };
 
   open = false;
-
-  myFiles = [];
-  staffs = [];
-  files = [];
-  addedFiles = [];
 
   paramForm: FormGroup;
   formView: FormGroup;
   search: FormControl = new FormControl(null);
   error = null;
   candidateId = null;
+  candidateDetail = null;
   rows: Array<any> = [];
-  cache = {};
+  cache = [];
   sortType = SortType;
-  staffId = null;
   modalRef;
+
+  datatableHide = false;
 
   constructor(
     private router: Router,
     private route: ActivatedRoute,
     public auth: AuthService,
     private toastr: NbToastrService,
-    private nbMenuService: NbMenuService,
     private modal: NgbModal,
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
-    private fileService: FileService,
+    private translate: TranslateService,
   ) {}
 
   ngOnInit(): void {
-    this.getCurrentUser();
-    this.initContextMenuAddCandidate();
     this.initParamForm();
     this.filter();
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (
-      changes.academic_year ||
-      changes.school_level_id ||
-      changes.school_location_id ||
-      changes.batch_id ||
-      changes.activeTab
-    ) {
-      if (this.activeTab === 'all') {
-        this.setPage(null, true);
-      }
+  ngAfterViewInit(): void {
+    this.viewInitialized = true;
+    // Trigger initial load if academic_year is already set
+    if (this.academic_year) {
+      this.setPage(null, true);
     }
   }
 
-  getCurrentUser(): void {
-    if (this.subscription.user) {
-      this.subscription.user.unsubscribe();
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.academic_year || changes.school_location_id || changes.school_level_id || changes.batch_id) {
+      // Only call setPage if view is initialized
+      if (this.viewInitialized) {
+        this.setPage(null, true);
+      }
     }
-
-    this.subscription.user = this.auth.getUser().subscribe(
-      (user) => {
-        this.staffId = user ? user.staff_id : null;
-        this.ref.detectChanges();
-      },
-      (err) => {
-        this.ref.detectChanges();
-      },
-    );
   }
 
   filter(): void {
@@ -184,15 +151,15 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges {
 
   getAllCandidates(): Observable<PagedData<AdmissionCandidateModel>> {
     return this.admissionService
-      .candidateWaitingList({
+      .getReRegisterCandidateListFiltered({
         ...PageParam.encode(this.pageParam),
         search: this.search.value,
         academic_year: this.academic_year,
         school_location_id: this.school_location_id,
         school_level_id: this.school_level_id,
         batch_id: this.batch_id,
-        step: 'All',
         action: 're-register',
+        is_http_request: 'false',
       })
       .pipe(
         map((i) => {
@@ -225,23 +192,26 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges {
   }
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
-    if (!this.academic_year || !this.activeTab || this.activeTab !== 'all') {
+    if (!this.academic_year) {
       return;
     }
 
     if (reset) {
-      let tableData = null;
-      if (typeof this.table !== 'undefined') {
-        // reset Page
-        tableData = this.table.pageSize;
-      }
-      pageInfo = this.pageParam.resetPage(tableData);
+      this.datatableHide = true;
+      this.loading.allCandidateList = 0;
+
+      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
       this.rows = [];
       this.cache = [];
     }
 
     // current page number is determined by last call to setPage
     this.pageParam.fromPageInfo(pageInfo);
+
+    const tempRows = this.rows.slice(this.pageParam.offset, this.pageParam.size * (this.pageParam.page_number + 1));
+    if (tempRows.some((value) => !value) && this.loading.allCandidateList === 0) {
+      this.cache[this.pageParam.page_number] = false;
+    }
 
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
@@ -250,17 +220,13 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges {
     this.cache[this.pageParam.page_number] = true;
 
     // counter of pages loading
-    this.loading.allCandidateList = true;
+    this.loading.allCandidateList++;
     this.ref.detectChanges();
 
-    if (this.subscription.list) {
-      this.subscription.list.unsubscribe();
-    }
-
-    this.subscription.list = this.getAllCandidates().subscribe(
+    this.getAllCandidates().subscribe(
       (pagedData) => {
         if (!pagedData) {
-          this.loading.allCandidateList = false;
+          this.loading.allCandidateList--;
           this.ref.detectChanges();
           return;
         }
@@ -283,13 +249,17 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges {
         // Set rows to our new rows for display
         this.rows = rows;
 
-        this.loading.allCandidateList = false;
+        this.loading.allCandidateList--;
+
+        this.datatableHide = false;
 
         // detect changes
         this.ref.detectChanges();
       },
       (error) => {
-        this.loading.allCandidateList = false;
+        this.datatableHide = false;
+        this.cache[this.pageParam.page_number] = false;
+        this.loading.allCandidateList--;
         // detect changes
         this.ref.detectChanges();
       },
@@ -298,22 +268,6 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges {
 
   toggleExpandRow(row) {
     this.table.rowDetail.toggleExpandRow(row);
-  }
-
-  initContextMenuAddCandidate(): void {
-    this.nbMenuService
-      .onItemClick()
-      .pipe(
-        filter(({ tag }) => tag === 'add-candidate-menu'),
-        map(({ item: { title } }) => title),
-      )
-      .subscribe((title) => {
-        if (title === 'Internal') {
-          this.onAddInternalCandidate();
-        } else if (title === 'External') {
-          this.onAddExternalCandidate();
-        }
-      });
   }
 
   initParamForm(): void {
@@ -339,231 +293,50 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges {
     });
   }
 
-  onClickCancel(candidateId: number) {
-    if (this.subscription.cancel) {
-      this.subscription.cancel.unsubscribe();
-    }
-
-    this.loading.cancel[candidateId] = true;
-    this.subscription.cancel = this.admissionService.cancelCandidate(candidateId).subscribe(
-      (res) => {
-        if (res.status) {
-          const index = this.rows.findIndex((row) => +row.candidate_id === candidateId);
-          this.rows.splice(index, 1);
-          this.toastr.success(code.success.data_updated, code.success.success);
-          this.setPage(null, true);
-        } else {
-          this.toastr.danger(res.message, code.error.error);
-        }
-        this.loading.cancel[candidateId] = false;
-        this.ref.detectChanges();
-      },
-      (err) => {
-        this.toastr.danger(code.error.internal_server_error, code.error.error);
-        this.loading.cancel[candidateId] = false;
-        this.ref.detectChanges();
-      },
-    );
-  }
-
-  onClickDelete(data: any) {
-    if (this.subscription.delete) {
-      this.subscription.delete.unsubscribe();
-    }
-
-    // this.loading.delete[candidateId] = true;
-    this.subscription.cancel = this.admissionService.deleteCandidateWaitingList(data).subscribe(
-      (res) => {
-        if (res.status) {
-          const index = this.rows.findIndex((row) => +row.candidate_id === data.candidate_id);
-          this.rows.splice(index, 1);
-          this.toastr.success(code.success.data_updated, code.success.success);
-          this.setPage(null, true);
-        } else {
-          this.toastr.danger(res.message, code.error.error);
-        }
-        this.loading.delete[data.candidate_id] = false;
-        this.ref.detectChanges();
-      },
-      (err) => {
-        this.toastr.danger(code.error.internal_server_error, code.error.error);
-        this.loading.delete[data.candidate_id] = false;
-        this.ref.detectChanges();
-      },
-    );
-  }
-
-  onClickFiles(candidateId: number) {
-    this.modalRef = this.modal.open(this.modalViewFiles, {
-      size: 'lg',
-      centered: true,
-      scrollable: true,
-    });
-    this.candidateId = candidateId;
-    this.getFiles(candidateId);
-  }
-
   addReRegisterCandidate(): void {
     this.router.navigate(['./add-re-register-candidate'], { relativeTo: this.route });
   }
 
-  onAddInternalCandidate(): void {
-    this.router.navigate(['./add-internal'], { relativeTo: this.route });
-  }
-
-  onAddExternalCandidate(): void {
-    this.router.navigate(['../registration'], { relativeTo: this.route });
-  }
-
-  onDetailCandidate(row): void {
+  onDetailCandidate(row: any): void {
     this.router.navigate([`/pages/admission/candidate/information/${row.candidate_id}/profile`]);
   }
 
-  onDetailBatch(batchId: number): void {
-    this.router.navigate([`/pages/admission/batch/${batchId}/edit`]);
+  onViewDetailList(row: any): void {
+    this.candidateDetail = row;
+    this.modalRef = this.modal.open(this.modalViewDetail, {
+      size: 'xl',
+      centered: true,
+      scrollable: true,
+    });
   }
 
-  getFiles(candidateId: number): void {
-    if (this.subscription.file) {
-      this.subscription.file.unsubscribe();
-    }
-
-    this.loading.file = true;
-    this.subscription.file = this.admissionService.candidateFiles(candidateId).subscribe(
-      (res) => {
-        if (res.status) {
-          this.myFiles = [];
-          this.staffs = [];
-          this.myFiles = res.data.my_files;
-          this.staffs = res.data.staffs;
-        } else {
-          this.toastr.danger(res.message, code.error.error);
-        }
-        this.loading.file = false;
-        this.ref.detectChanges();
-      },
-      (err) => {
-        this.toastr.danger(code.error.internal_server_error, code.error.error);
-        this.loading.file = false;
-        this.ref.detectChanges();
-      },
-    );
-  }
-
-  onFilesAdded(files) {
-    this.files.push(...files.addedFiles);
-    this.addedFiles.splice(0, this.addedFiles.length);
-    for (const file of files.addedFiles) {
-      this.addedFiles.push({
-        candidate_pathfile: {
-          name: file.name,
-          type: file.type,
+  onClickExportToExcel(): void {
+    this.loading.export_excel = true;
+    this.subscription.export_excel = this.admissionService
+      .candidateReRegisterExportExcel({
+        ...PageParam.encode(this.pageParam),
+        search: this.search.value,
+        academic_year: this.academic_year,
+        school_location_id: this.school_location_id,
+        school_location_name: this.schoolLocationName,
+        school_level_id: this.school_level_id,
+        batch_id: this.batch_id,
+        batch_name: this.batchName,
+        action: 're-register',
+        is_http_request: 'true', // set jadi true biar ngga return success atau failure, tapi langsung hasilnya
+        lang: this.translate.currentLang,
+      })
+      .subscribe(
+        (res) => {
+          saveAs(res, 'Sokrates_Admission_Re-Register-Candidate.xlsx');
+          this.loading.export_excel = false;
+          this.ref.markForCheck();
         },
-        is_uploaded_by_staff: true,
-        staff_id: this.staffId,
-      });
-    }
-
-    if (this.addedFiles.length === 0) {
-      return;
-    }
-
-    setTimeout(() => {
-      this.ref.detectChanges();
-
-      if (this.subscription.upload) {
-        this.subscription.upload.unsubscribe();
-      }
-
-      let toast: NbToastRef | null = null;
-      if (this.addedFiles.length > 0) {
-        toast = this.toastr.info(code.info.running_in_background, 'Uploading Candidate Files', {
-          destroyByClick: false,
-          duration: 0,
-          icon: 'square',
-          toastClass: 'bg-none',
-          hasIcon: true,
-        });
-      }
-
-      this.loading.upload = true;
-      this.subscription.upload = this.admissionService
-        .uploadCandidateFiles(this.candidateId, {
-          candidate_id: this.candidateId,
-          files: this.addedFiles,
-        })
-        .subscribe(
-          async (res) => {
-            if (res.status) {
-              let isError = false;
-              let index = 0;
-              for (const item of res.data) {
-                try {
-                  await this.fileService.uploadFile(item.s3, this.files[index]).toPromise();
-                } catch (e) {
-                  isError = true;
-                  this.loading.upload = false;
-                  toast.close();
-                  this.toastr.danger(code.error.file_upload_error, code.error.error);
-                  break;
-                }
-                index++;
-              }
-              if (!isError) {
-                this.toastr.success(code.success.file_upload_succeed, code.success.success);
-                this.loading.upload = false;
-                toast.close();
-                this.files = [];
-                this.addedFiles = [];
-                this.getFiles(this.candidateId);
-                this.ref.detectChanges();
-              }
-            } else {
-              this.toastr.danger(res.message, code.error.error);
-            }
-            this.loading.upload = false;
-            this.ref.detectChanges();
-          },
-          (err) => {
-            this.toastr.danger(code.error.internal_server_error, code.error.error);
-            this.loading.upload = false;
-            this.ref.detectChanges();
-          },
-        );
-    }, 1000);
-  }
-
-  onDeleteFile(filesId: number): void {
-    if (this.subscription.delete_file) {
-      this.subscription.delete_file.unsubscribe();
-    }
-
-    this.loading.delete_file = true;
-    this.subscription.delete_file = this.admissionService.deleteCandidateFile(this.candidateId, filesId).subscribe(
-      (res) => {
-        if (res.status) {
-          const index = this.staffs.findIndex((staff) => +staff.files_id === filesId);
-          this.staffs.splice(index, 1);
-          this.toastr.success(code.success.data_deleted, code.success.success);
-        } else {
-          this.toastr.danger(res.message, code.error.error);
-        }
-        this.loading.delete_file = false;
-        this.ref.detectChanges();
-      },
-      (err) => {
-        this.toastr.danger(code.error.internal_server_error, code.error.error);
-        this.loading.delete_file = false;
-        this.ref.detectChanges();
-      },
-    );
-  }
-
-  openModal(): void {
-    this.open = !this.open;
-  }
-
-  closeModal(item) {
-    this.open = !item;
+        (error) => {
+          this.loading.export_excel = false;
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.ref.markForCheck();
+        },
+      );
   }
 }

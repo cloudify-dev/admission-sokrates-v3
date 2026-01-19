@@ -127,6 +127,49 @@
   },
   "other": {
     "menu_admission": {
+      "re_register_candidate": {
+        "add_re_register_candidate": "Add Re-Register Candidate",
+        "list": {
+          "all_parameters_refer_to_the_batch_target": "All of the parameters above refer to the batch target",
+          "batch_target_school_location": "Batch Target School Location",
+          "current_batch": "Current Batch",
+          "target_batch": "Target Batch",
+          "target_step": "Target Step",
+          "payment_data_moved": "Payment Data Moved",
+          "responsible_staff": "Responsible Staff",
+          "re_register_detail": "Re-Register Detail",
+          "candidates_moved": "Candidates Moved",
+          "academic_year": "Academic Year",
+          "school_location": "School Location",
+          "batch": "Batch",
+          "batch_target": "Batch Target",
+          "year_level_target": "Year Level Target",
+          "step": "Step",
+          "candidate_name": "Candidate Name",
+          "moved_by": "Moved By",
+          "form_number": "Form Number",
+          "last_status": "Last Status",
+          "year_level": "Year Level"
+        },
+        "add": {
+          "academic_year": "Academic Year",
+          "year_level": "Year Level",
+          "school_location": "School Location",
+          "batch": "Batch",
+          "batch_target": "Batch Target",
+          "year_level_target": "Year Level Target",
+          "current_batch": "Current Batch",
+          "target_batch": "Target Batch",
+          "step": "Step",
+          "candidate_name": "Candidate Name",
+          "please_select_current_batch": "Please select current batch",
+          "please_select_year_level": "Please select year level",
+          "no_candidate_found": "No candidate found",
+          "form_number": "Form Number",
+          "last_status": "Last Status",
+          "all_registration_batch_steps": "All Registration Batch Steps"
+        }
+      },
       "ppdb_registration_parent": {
         "no_candidates_found": "No Candidates Data Found!",
         "start_registration_process": "You can start the registration process here:"

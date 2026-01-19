@@ -505,6 +505,8 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
             this.isTotallyPaid = true;
           }
 
+          this.initForm(); // ini buat ngereset formnya
+
           this.getFinalPayment();
         } else {
           this.loading.fee_relation = false;
