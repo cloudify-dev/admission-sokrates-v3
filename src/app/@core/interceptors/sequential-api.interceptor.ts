@@ -46,6 +46,7 @@ interface QueuedRequest {
  * @author Sokrates Team
  * @date 2025-01-08
  * @updated 2026-01-13 - Added bearer token validation
+ * @updated 2026-01-19 - Fixed queue blocking issue: errors no longer stop subsequent requests
  */
 @Injectable()
 export class SequentialApiInterceptor implements HttpInterceptor {
@@ -177,9 +178,11 @@ export class SequentialApiInterceptor implements HttpInterceptor {
               },
             }),
             catchError((error) => {
-              // Ensure error is forwarded
+              // Ensure error is forwarded to the original observer
               queuedReq.subject.error(error);
-              return throwError(() => error);
+              // Return EMPTY instead of throwError to allow queue to continue processing
+              // This ensures that even if one request fails, subsequent requests can still be processed
+              return EMPTY;
             }),
             finalize(() => {
               // Log queue statistics
