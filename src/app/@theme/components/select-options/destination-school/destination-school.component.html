@@ -2,7 +2,7 @@
   #selectDestinationSchool
   (change)="onChangeSelected()"
   [(ngModel)]="selectedItem"
-  [disabled]="isDisabled || items.length === 0"
+  [disabled]="isDisabled"
   [items]="items"
   [loading]="loading"
   bindLabel="label"
