@@ -7,11 +7,11 @@ import {
   OnChanges,
   SimpleChanges,
 } from '@angular/core';
-import {ActivatedRoute, Router} from '@angular/router';
-import {NbToastRef, NbToastrService} from '@nebular/theme';
+import { ActivatedRoute, Router } from '@angular/router';
+import { NbToastRef, NbToastrService } from '@nebular/theme';
 import { AdmissionService } from '../../../../@core/api/admission.service';
 import { FileService } from '../../../../@core/utils/file.service';
-import {code} from '../../../../@core/data/code';
+import { code } from '../../../../@core/data/code';
 
 @Component({
   selector: 'skr-information-v2-file',
@@ -20,9 +20,9 @@ import {code} from '../../../../@core/data/code';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InformationV2FileComponent implements OnInit, OnChanges {
-
   @Input() candidate = null;
   @Input() currentStep = null;
+  @Input() agreementStepsAll = {};
 
   subscription = {
     me: null,
@@ -53,17 +53,12 @@ export class InformationV2FileComponent implements OnInit, OnChanges {
     private fileService: FileService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
-  ) { }
+  ) {}
 
-  ngOnInit(): void {
-  }
+  ngOnInit(): void {}
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (
-      changes.candidate
-      || this.candidate
-      || changes.currentStep
-    ) {
+    if (changes.candidate || this.candidate || changes.currentStep) {
       if (this.currentStep === 'Files') {
         this.getFiles();
       }
@@ -76,25 +71,24 @@ export class InformationV2FileComponent implements OnInit, OnChanges {
     }
 
     this.loading.list = true;
-    this.subscription.list =
-      this
-        .admissionService
-        .candidateFiles(this.candidate.candidate.candidate_id)
-        .subscribe(res => {
-          if (res.status) {
-            this.data = res.data;
-            this.myFiles = this.data.my_files;
-            this.staffs = this.data.staffs;
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.loading.list = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.list = false;
-          this.ref.detectChanges();
-        });
+    this.subscription.list = this.admissionService.candidateFiles(this.candidate.candidate.candidate_id).subscribe(
+      (res) => {
+        if (res.status) {
+          this.data = res.data;
+          this.myFiles = this.data.my_files;
+          this.staffs = this.data.staffs;
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.loading.list = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.list = false;
+        this.ref.detectChanges();
+      },
+    );
   }
 
   onDeleteFile(filesId: number): void {
@@ -103,16 +97,12 @@ export class InformationV2FileComponent implements OnInit, OnChanges {
     }
 
     this.loading.delete[filesId] = true;
-    this.subscription.delete =
-      this
-        .admissionService
-        .deleteCandidateFile(
-          this.candidate.candidate.candidate_id,
-          filesId,
-        )
-        .subscribe(res => {
+    this.subscription.delete = this.admissionService
+      .deleteCandidateFile(this.candidate.candidate.candidate_id, filesId)
+      .subscribe(
+        (res) => {
           if (res.status) {
-            const index = this.staffs.findIndex(staff => +staff.files_id === filesId);
+            const index = this.staffs.findIndex((staff) => +staff.files_id === filesId);
             this.staffs.splice(index, 1);
             this.toastr.success(code.success.data_deleted, code.success.success);
           } else {
@@ -120,11 +110,13 @@ export class InformationV2FileComponent implements OnInit, OnChanges {
           }
           this.loading.delete[filesId] = false;
           this.ref.detectChanges();
-        }, err => {
+        },
+        (err) => {
           this.toastr.danger(code.error.internal_server_error, code.error.error);
           this.loading.delete[filesId] = false;
           this.ref.detectChanges();
-        });
+        },
+      );
   }
 
   onFilesAdded(files) {
@@ -164,26 +156,19 @@ export class InformationV2FileComponent implements OnInit, OnChanges {
       }
 
       this.loading.upload = true;
-      this.subscription.upload =
-        this
-          .admissionService
-          .uploadCandidateFiles(
-            this.candidate.candidate.candidate_id, {
-            candidate_id: this.candidate.candidate.candidate_id,
-            files: this.addedFiles,
-            })
-          .subscribe(async res => {
+      this.subscription.upload = this.admissionService
+        .uploadCandidateFiles(this.candidate.candidate.candidate_id, {
+          candidate_id: this.candidate.candidate.candidate_id,
+          files: this.addedFiles,
+        })
+        .subscribe(
+          async (res) => {
             if (res.status) {
               let isError = false;
               let index = 0;
               for (const item of res.data) {
                 try {
-                  await this.fileService
-                    .uploadFile(
-                      item.s3,
-                      this.files[index],
-                    )
-                    .toPromise();
+                  await this.fileService.uploadFile(item.s3, this.files[index]).toPromise();
                 } catch (e) {
                   isError = true;
                   this.loading.upload = false;
@@ -207,18 +192,19 @@ export class InformationV2FileComponent implements OnInit, OnChanges {
             }
             this.loading.upload = false;
             this.ref.detectChanges();
-          }, err => {
+          },
+          (err) => {
             this.toastr.danger(code.error.internal_server_error, code.error.error);
             this.loading.upload = false;
             this.ref.detectChanges();
-          });
+          },
+        );
     }, 1000);
   }
 
   candidateUpload(toast: NbToastRef, s3: any): void {
-    this.fileService.uploadFile(s3, this.addedFiles)
-      .subscribe(res => {
-
+    this.fileService.uploadFile(s3, this.addedFiles).subscribe(
+      (res) => {
         this.toastr.success(code.success.file_upload_succeed, 'Candidate Files', {
           destroyByClick: true,
           duration: 2000,
@@ -228,8 +214,8 @@ export class InformationV2FileComponent implements OnInit, OnChanges {
         toast.close();
 
         this.ref.detectChanges();
-      }, err => {
-
+      },
+      (err) => {
         this.toastr.danger(code.error.file_upload_error, 'Candidate Files', {
           destroyByClick: true,
           duration: 2000,
@@ -238,11 +224,11 @@ export class InformationV2FileComponent implements OnInit, OnChanges {
 
         toast.close();
         this.ref.detectChanges();
-      });
+      },
+    );
   }
 
   onRemove(event) {
     this.files.splice(this.files.indexOf(event), 1);
   }
-
 }

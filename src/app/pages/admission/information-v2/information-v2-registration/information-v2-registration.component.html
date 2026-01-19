@@ -1,6 +1,6 @@
 <nb-alert *ngIf="error" [closable]="false" [textContent]="error" status="danger"> </nb-alert>
 
-<ng-container *ngIf="stepDetail && (stepDetail.step_notes !== null && stepDetail.step_notes !== '')">
+<ng-container *ngIf="stepDetail && stepDetail.step_notes !== null && stepDetail.step_notes !== ''">
   <div class="d-flex align-items-center justify-content-center flex-column mt-1 mb-4">
     <div class="mb-2" style="font-weight: bold; font-size: 16pt; text-align: center">
       {{ stepDetail.step_name }} Notes
@@ -45,11 +45,15 @@
     <div class="modal-footer">
       <div class="row float-right">
         <div class="col-md-12">
-          <button (click)="decisionAgreement(true)"
-                  [disabled]="!isSubmitEnabled"
-                  [nbSpinner]="loading.agreement"
-                  nbButton
-                  status="success">{{ 'main.understand' | translate }}</button>
+          <button
+            (click)="decisionAgreement(true)"
+            [disabled]="!isSubmitEnabled"
+            [nbSpinner]="loading.agreement"
+            nbButton
+            status="success"
+          >
+            {{ 'main.understand' | translate }}
+          </button>
         </div>
       </div>
     </div>
