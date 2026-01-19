@@ -119,7 +119,7 @@
         </div>
         <skr-select-religion
           (religionChanged)="onChangeReligion($event)"
-          [setTimer]="primaryContact === 'Father' ? 0 : 0.5"
+          [setTimer]="1"
           [placeholder]="'other.menu_admission.candidate.add.external.parent_profile.select_religion' | translate"
         >
         </skr-select-religion>
@@ -177,7 +177,7 @@
 
         <skr-select-nationality
           (nationalityChanged)="onChangeNationality($event)"
-          [setTimer]="primaryContact === 'Father' ? 0 : 0.5"
+          [setTimer]="2"
           [nationality_id]="fatherForm.controls['nationality_id'].value"
           [placeholder]="'other.menu_admission.candidate.add.external.parent_profile.select_nationality' | translate"
         >
@@ -307,7 +307,7 @@
             <label class="font-italic"> Provinsi </label>
           </div>
 
-          <skr-select-province (provinceChanged)="onChangeProvince($event)"> </skr-select-province>
+          <skr-select-province (provinceChanged)="onChangeProvince($event)" [setTimer]="3"> </skr-select-province>
         </div>
 
         <div class="form-group">

@@ -5,7 +5,7 @@ import { webSocket, WebSocketSubject } from 'rxjs/webSocket';
 import { catchError, delayWhen, first, retryWhen, switchAll, tap } from 'rxjs/operators';
 import { ConfigService } from '../utils/config.service';
 import { AuthService } from './auth.service';
-import { TokenService } from './../../@core/api/token.service';
+import { TokenService } from './token.service';
 
 @Injectable({
   providedIn: 'root',

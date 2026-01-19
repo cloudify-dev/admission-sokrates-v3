@@ -107,7 +107,7 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
   }
 
   me(): void {
-    this.authService.check()
+    this.authService.check('candidate-generate-nis')
       .subscribe(res => {
         if (res.status) {
           this.getTenantSettings(res.data.tenant_uuid);

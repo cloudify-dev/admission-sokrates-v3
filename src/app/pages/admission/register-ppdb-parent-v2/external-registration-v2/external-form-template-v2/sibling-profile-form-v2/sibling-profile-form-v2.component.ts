@@ -6,11 +6,13 @@ import {
   Input,
   Output,
   ChangeDetectorRef,
+  OnDestroy,
 } from '@angular/core';
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, NavigationEnd, Router, RoutesRecognized } from '@angular/router';
 import { NbToastrService } from '@nebular/theme';
 import swal from 'sweetalert2';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { AdmissionService } from '../../../../../../@core/api/admission.service';
 import { AuthService } from '../../../../../../@core/api/auth.service';
 import { code } from '../../../../../../@core/data/code';
@@ -22,7 +24,9 @@ import { LocalStorageService } from '../../../../../../@core/utils/local-storage
   styleUrls: ['./sibling-profile-form-v2.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SiblingProfileFormV2Component implements OnInit {
+export class SiblingProfileFormV2Component implements OnInit, OnDestroy {
+  private readonly STORAGE_KEY = 'sibling_profile_form_v2_draft';
+  private formSubscription: any;
   @Input()
   registrationForm: FormGroup = null;
 
@@ -80,6 +84,14 @@ export class SiblingProfileFormV2Component implements OnInit {
     });
     this.me();
     this.initSiblingForm();
+    this.restoreFormData();
+    this.setupAutoSave();
+  }
+
+  ngOnDestroy(): void {
+    if (this.formSubscription) {
+      this.formSubscription.unsubscribe();
+    }
   }
 
   me(): void {
@@ -87,7 +99,7 @@ export class SiblingProfileFormV2Component implements OnInit {
       this.subscription.me.unsubscribe();
     }
 
-    this.subscription.me = this.authService.check().subscribe((res) => {
+    this.subscription.me = this.authService.check('sibling-profile-form-v2').subscribe((res) => {
       if (res.status) {
         this.profile = res.data;
       } else {
@@ -212,6 +224,16 @@ export class SiblingProfileFormV2Component implements OnInit {
           const result = res.result;
 
           if (result.status === true) {
+            // Clear localStorage setelah submit berhasil
+            localStorage.removeItem('register_ppdb_parent_v2_form_draft');
+            localStorage.removeItem('father_parent_form_v2_draft');
+            localStorage.removeItem('mother_parent_form_v2_draft');
+            localStorage.removeItem('guardian_parent_form_v2_draft');
+            localStorage.removeItem('student_profile_form_v2_draft');
+            localStorage.removeItem('sibling_profile_form_v2_draft');
+            // tslint:disable-next-line:no-console
+            console.log('[AutoSave PPDB] All form drafts cleared after successful submission');
+
             this.toastr.success('Successfully Add New External Candidate!', 'Success');
             const path = 'pages/admission/registration/ppdb/parent-v2/profile';
             this.router.navigate([path], { relativeTo: this.route });
@@ -248,5 +270,72 @@ export class SiblingProfileFormV2Component implements OnInit {
         this.ref.detectChanges();
       },
     );
+  }
+
+  private setupAutoSave(): void {
+    this.formSubscription = this.siblingForm.valueChanges
+      .pipe(debounceTime(1000), distinctUntilChanged())
+      .subscribe((formValue) => {
+        if (this.hasAnyValue(formValue)) {
+          this.saveFormData(formValue);
+        }
+      });
+  }
+
+  private hasAnyValue(obj: any): boolean {
+    if (!obj) return false;
+    for (const key in obj) {
+      if (obj.hasOwnProperty(key)) {
+        const value = obj[key];
+        if (value === null || value === undefined || value === '') {
+          continue;
+        }
+        if (typeof value === 'object') {
+          if (Array.isArray(value) && value.length > 0) {
+            return true;
+          }
+          if (this.hasAnyValue(value)) {
+            return true;
+          }
+        } else {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  private saveFormData(formValue: any): void {
+    const dataToSave = {
+      formData: formValue,
+      totalSibling: this.totalSibling,
+      timestamp: new Date().toISOString(),
+    };
+    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(dataToSave));
+    // tslint:disable-next-line:no-console
+    console.log('[AutoSave Sibling V2] Form data saved');
+  }
+
+  private restoreFormData(): void {
+    try {
+      const saved = localStorage.getItem(this.STORAGE_KEY);
+      if (saved) {
+        const savedData = JSON.parse(saved);
+        if (savedData && savedData.formData) {
+          // tslint:disable-next-line:no-console
+          console.log('[AutoRestore Sibling V2] Restoring form data');
+
+          // Restore total sibling first
+          if (savedData.totalSibling) {
+            this.totalSibling = savedData.totalSibling;
+          }
+
+          this.siblingForm.patchValue(savedData.formData, { emitEvent: false });
+          this.ref.detectChanges();
+        }
+      }
+    } catch (error) {
+      console.error('[AutoRestore Sibling V2] Error:', error);
+    }
   }
 }

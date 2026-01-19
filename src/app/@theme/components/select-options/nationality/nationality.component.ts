@@ -103,6 +103,7 @@ export class NationalityComponent implements OnInit, OnChanges {
       this.subscriber.unsubscribe();
     }
 
+    // OPTIMIZED: Use cache (via AdmissionService with MasterDataCacheService)
     this.subscriber = this.generalService.getNationalities()
       .subscribe(res => {
         if (res.status) {

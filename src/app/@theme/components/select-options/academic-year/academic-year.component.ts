@@ -67,7 +67,6 @@ export class AcademicYearComponent implements OnInit, OnChanges {
   error = null;
 
   constructor(
-    // private academicService: AcademicService,
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,

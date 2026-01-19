@@ -6,9 +6,11 @@ import {
   Output,
   Input,
   ChangeDetectorRef,
+  OnDestroy,
 } from '@angular/core';
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import * as moment from 'moment';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { NbToastrService } from '@nebular/theme';
 import { AcademicService } from '../../../../../../../@core/api/academic.service';
 import { code } from '../../../../../../../@core/data/code';
@@ -24,7 +26,9 @@ import { LocalStorageService } from '../../../../../../../@core/utils/local-stor
   styleUrls: ['./student-profile-register-ppdb-form.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class StudentProfileRegisterPpdbFormComponent implements OnInit {
+export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestroy {
+  private readonly STORAGE_KEY = 'student_profile_register_ppdb_form_draft';
+  private formSubscription: any;
   @Input()
   registrationForm: FormGroup = null;
 
@@ -227,6 +231,10 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
       }
       this.ref.detectChanges();
     }
+
+    // Restore form data and setup autosave
+    this.restoreFormData();
+    this.setupAutoSave();
   }
 
   addValidators() {
@@ -576,6 +584,15 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
     this.subscription.submit = this.admissionService.candidateExternalRegisterPpdbCreate(data).subscribe(
       (res) => {
         if (res.status) {
+          // Clear localStorage setelah submit berhasil
+          localStorage.removeItem('father_parent_register_ppdb_form_draft');
+          localStorage.removeItem('mother_parent_register_ppdb_form_draft');
+          localStorage.removeItem('guardian_parent_register_ppdb_form_draft');
+          localStorage.removeItem('student_profile_register_ppdb_form_draft');
+          localStorage.removeItem('sibling_profile_register_ppdb_form_draft');
+          // tslint:disable-next-line:no-console
+          console.log('[AutoSave PPDB] All form drafts cleared after successful submission');
+
           this.toastr.success('Success Add New External Candidate', 'Success');
           let path = '';
           if (this.profile.roles.includes('SUPERADMIN')) {
@@ -610,5 +627,71 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
       }
     }
     this.ref.detectChanges();
+  }
+
+  ngOnDestroy(): void {
+    if (this.formSubscription) {
+      this.formSubscription.unsubscribe();
+    }
+  }
+
+  private setupAutoSave(): void {
+    this.formSubscription = this.studentForm.valueChanges
+      .pipe(debounceTime(1000), distinctUntilChanged())
+      .subscribe((formValue) => {
+        if (this.hasAnyValue(formValue)) {
+          this.saveFormData(formValue);
+        }
+      });
+  }
+
+  private hasAnyValue(obj: any): boolean {
+    if (!obj) return false;
+    for (const key in obj) {
+      if (obj.hasOwnProperty(key)) {
+        const value = obj[key];
+        if (value === null || value === undefined || value === '') {
+          continue;
+        }
+        if (typeof value === 'object') {
+          if (Array.isArray(value) && value.length > 0) {
+            return true;
+          }
+          if (this.hasAnyValue(value)) {
+            return true;
+          }
+        } else {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  private saveFormData(formValue: any): void {
+    const dataToSave = {
+      formData: formValue,
+      timestamp: new Date().toISOString(),
+    };
+    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(dataToSave));
+    // tslint:disable-next-line:no-console
+    console.log('[AutoSave Student PPDB] Form data saved');
+  }
+
+  private restoreFormData(): void {
+    try {
+      const saved = localStorage.getItem(this.STORAGE_KEY);
+      if (saved) {
+        const savedData = JSON.parse(saved);
+        if (savedData && savedData.formData) {
+          // tslint:disable-next-line:no-console
+          console.log('[AutoRestore Student PPDB] Restoring form data');
+          this.studentForm.patchValue(savedData.formData, { emitEvent: false });
+          this.ref.detectChanges();
+        }
+      }
+    } catch (error) {
+      console.error('[AutoRestore Student PPDB] Error:', error);
+    }
   }
 }

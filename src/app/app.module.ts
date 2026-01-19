@@ -4,14 +4,15 @@ import { NbDateFnsDateModule } from '@nebular/date-fns';
  * Copyright Akveo. All Rights Reserved.
  * Licensed under the MIT License. See License.txt in the project root for license information.
  */
-import {BrowserModule} from '@angular/platform-browser';
-import {BrowserAnimationsModule} from '@angular/platform-browser/animations';
-import {NgModule} from '@angular/core';
-import {HttpClient, HttpClientModule} from '@angular/common/http';
-import {CoreModule} from './@core/core.module';
-import {ThemeModule} from './@theme/theme.module';
-import {AppComponent} from './app.component';
-import {AppRoutingModule} from './app-routing.module';
+import { BrowserModule } from '@angular/platform-browser';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { NgModule } from '@angular/core';
+import { HttpClient, HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { SequentialApiInterceptor } from './@core/interceptors/sequential-api.interceptor';
+import { CoreModule } from './@core/core.module';
+import { ThemeModule } from './@theme/theme.module';
+import { AppComponent } from './app.component';
+import { AppRoutingModule } from './app-routing.module';
 import {
   NbCardModule,
   NbChatModule,
@@ -20,35 +21,31 @@ import {
   NbIconLibraries,
   NbLayoutModule,
   NbMenuModule,
-  NbSidebarModule, NbTimepickerModule,
+  NbSidebarModule,
+  NbTimepickerModule,
   NbToastrModule,
   NbWindowModule,
 } from '@nebular/theme';
-import {DEFAULT_CONFIG, Driver, NgForageOptions} from 'ngforage';
-import {TranslateLoader, TranslateModule} from '@ngx-translate/core';
-import {TranslateHttpLoader} from '@ngx-translate/http-loader';
+import { DEFAULT_CONFIG, Driver, NgForageOptions } from 'ngforage';
+import { TranslateLoader, TranslateModule } from '@ngx-translate/core';
+import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import localeId from '@angular/common/locales/id';
 import { ScrollbarHelper } from '@swimlane/ngx-datatable';
-import {NgSelectConfig} from '@ng-select/ng-select';
-import {SweetAlert2Module} from '@sweetalert2/ngx-sweetalert2';
-import {CalendarModule, DateAdapter} from 'angular-calendar';
-import {adapterFactory} from 'angular-calendar/date-adapters/date-fns';
+import { NgSelectConfig } from '@ng-select/ng-select';
+import { SweetAlert2Module } from '@sweetalert2/ngx-sweetalert2';
+import { CalendarModule, DateAdapter } from 'angular-calendar';
+import { adapterFactory } from 'angular-calendar/date-adapters/date-fns';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
-import {InactiveTenantComponent} from './inactive-tenant/inactive-tenant.component';
+import { InactiveTenantComponent } from './inactive-tenant/inactive-tenant.component';
 import { ServiceWorkerModule } from '@angular/service-worker';
 import { NewVersionCheckerComponent } from './@core/components/updater/updater.component';
-
 
 export function createTranslateLoader(http: HttpClient) {
   return new TranslateHttpLoader(http, './assets/i18n/', '.json');
 }
 
 @NgModule({
-  declarations: [
-    AppComponent,
-    InactiveTenantComponent,
-    NewVersionCheckerComponent,
-  ],
+  declarations: [AppComponent, InactiveTenantComponent, NewVersionCheckerComponent],
   imports: [
     BrowserModule,
     BrowserAnimationsModule,
@@ -59,8 +56,8 @@ export function createTranslateLoader(http: HttpClient) {
     NbDatepickerModule.forRoot(),
     NbTimepickerModule.forRoot(),
     NbDateFnsDateModule.forRoot({
-      parseOptions: {useAdditionalWeekYearTokens: true, useAdditionalDayOfYearTokens: true},
-      formatOptions: {useAdditionalWeekYearTokens: true, useAdditionalDayOfYearTokens: true},
+      parseOptions: { useAdditionalWeekYearTokens: true, useAdditionalDayOfYearTokens: true },
+      formatOptions: { useAdditionalWeekYearTokens: true, useAdditionalDayOfYearTokens: true },
     }),
     NbDialogModule.forRoot(),
     NbWindowModule.forRoot(),
@@ -75,7 +72,7 @@ export function createTranslateLoader(http: HttpClient) {
       defaultLanguage: 'en',
       loader: {
         provide: TranslateLoader,
-        useFactory: (createTranslateLoader),
+        useFactory: createTranslateLoader,
         deps: [HttpClient],
       },
     }),
@@ -86,35 +83,39 @@ export function createTranslateLoader(http: HttpClient) {
     NgbModule,
     NbLayoutModule,
     NbCardModule,
-    ServiceWorkerModule.register('/ngsw-worker.js', {enabled: true, registrationStrategy: 'registerImmediately'}),
-    // ServiceWorkerModule.register('ngsw-worker.js', {
-    //   enabled: true,
-    //   // Register the ServiceWorker as soon as the app is stable
-    //   // or after 30 seconds (whichever comes first).
-    //   registrationStrategy: 'registerWhenStable:30000'
-    // }),
+    // ServiceWorkerModule.register('/ngsw-worker.js', { enabled: true, registrationStrategy: 'registerImmediately' }),
+    ServiceWorkerModule.register('/ngsw-worker.js', {
+      enabled: true,
+      // Register the ServiceWorker as soon as the app is stable
+      // or after 30 seconds (whichever comes first).
+      registrationStrategy: 'registerWhenStable:3000',
+    }),
   ],
   bootstrap: [AppComponent],
-  providers: [ScrollbarHelper,
+  providers: [
+    ScrollbarHelper,
     {
       provide: DEFAULT_CONFIG,
       useValue: {
         name: 'sokrates',
-        driver: [ // defaults to indexedDB -> webSQL -> localStorage
+        driver: [
+          // defaults to indexedDB -> webSQL -> localStorage
           Driver.INDEXED_DB,
           Driver.LOCAL_STORAGE,
         ],
       } as NgForageOptions,
     },
-    {provide: localeId, useValue: 'id'},
+    { provide: localeId, useValue: 'id' },
+    // Sequential API Interceptor - ensures ALL HTTP requests run sequentially
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: SequentialApiInterceptor,
+      multi: true,
+    },
   ],
 })
 export class AppModule {
-  constructor(
-    private iconLibraries: NbIconLibraries,
-    private ngSelectConfig: NgSelectConfig,
-  ) {
-
+  constructor(private iconLibraries: NbIconLibraries, private ngSelectConfig: NgSelectConfig) {
     this.iconLibraries.registerFontPack('loader', { iconClassPrefix: 'ldr' });
 
     this.ngSelectConfig.appendTo = 'body';

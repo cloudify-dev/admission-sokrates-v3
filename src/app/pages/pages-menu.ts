@@ -190,13 +190,13 @@ export const MENU_ITEMS: MenuItem[] = [
     children: [
       {
         title: 'Summary Report',
-        link: '/pages/admission/report',
+        link: '/pages/admission/report/admission',
         // key: 'admission.current_report',
         task: 'ADMISSION_REPORT_VIEW',
       },
       {
         title: 'Candidate Report',
-        link: '/pages/admission/candidate-report',
+        link: '/pages/admission/report/candidate',
         // key: 'admission.candidate_report',
         task: 'ADMISSION_CANDIDATE_REPORT_VIEW',
       },

@@ -143,7 +143,7 @@ export class InformationTestScheduleComponent implements OnInit, OnChanges, Afte
       this.subscription.me.unsubscribe();
     }
 
-    this.subscription.me = this.authService.check().subscribe((res) => {
+    this.subscription.me = this.authService.check('information-test-schedule').subscribe((res) => {
       if (res.status) {
         this.profile = res.data;
         this.getTenantProductList();
