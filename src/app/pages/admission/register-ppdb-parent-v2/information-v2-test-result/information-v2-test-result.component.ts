@@ -62,7 +62,7 @@ export class InformationV2TestResultComponent implements OnInit, OnChanges, Afte
   form: FormGroup;
 
   announcementDate = null;
-  
+
   // New agreement component properties
   openAgreementModal: boolean = false;
   agreements: any[] = [];
@@ -86,11 +86,11 @@ export class InformationV2TestResultComponent implements OnInit, OnChanges, Afte
     // Pastikan bahwa view sudah terload sempurna
     this.candidateId = this.candidate.candidate.candidate_id;
     this.loaded = true;
-    
+
     if (this.currentStep === 'Test Result') {
       this.loadAgreementContent();
     }
-    
+
     this.ref.detectChanges();
   }
 
@@ -151,14 +151,14 @@ export class InformationV2TestResultComponent implements OnInit, OnChanges, Afte
     if (this.currentStep !== 'Test Result') {
       return;
     }
-    
+
     if (this.agreementSteps['Test Result'] && this.agreementSteps['Test Result'].length > 0) {
       this.modalService.dismissAll();
       this.agreements = this.agreementSteps['Test Result'];
-      
+
       // Check if all agreements are already signed before opening modal
       const unsignedAgreements = this.agreements.filter((agreement) => !agreement.is_signed);
-      
+
       // Only open modal if there are unsigned agreements
       if (unsignedAgreements.length > 0) {
         this.openAgreementModal = true;
@@ -202,8 +202,9 @@ export class InformationV2TestResultComponent implements OnInit, OnChanges, Afte
 
     this.loading.check = true;
 
-    this.subscription.check_steps = this.admissionService.checkSteps(this.candidateId, 'test_result').subscribe(
-      (res1) => {
+    this.subscription.check_steps = this.admissionService
+      .checkSteps(this.candidateId, 'test_result')
+      .subscribe((res1) => {
         if (res1.status) {
           this.subscription.check = this.admissionService.checkTestResult(this.candidateId).subscribe(
             (res) => {
@@ -225,8 +226,7 @@ export class InformationV2TestResultComponent implements OnInit, OnChanges, Afte
         } else {
           window.location.reload();
         }
-      },
-    );
+      });
   }
 
   onSubmit(): void {
@@ -314,5 +314,4 @@ export class InformationV2TestResultComponent implements OnInit, OnChanges, Afte
       },
     });
   }
-
 }
