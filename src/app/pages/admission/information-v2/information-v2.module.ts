@@ -15,6 +15,8 @@ import {
   NbRouteTabsetModule,
   NbSpinnerModule,
   NbTabsetModule,
+  NbAccordionModule,
+  NbBadgeModule,
 } from '@nebular/theme';
 import { TranslateModule } from '@ngx-translate/core';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -43,6 +45,7 @@ import { SelectRegencyModule } from '../../../@theme/components/select-options/s
 import { SelectSubdistrictModule } from '../../../@theme/components/select-options/select-subdistrict/select-subdistrict.module';
 import { SelectVillageModule } from '../../../@theme/components/select-options/select-village/select-village.module';
 import { SelectMasterDiscountModule } from '../../../@core/components/select-master-discount/select-master-discount.module';
+import { AdmissionCandidateAgreementModule } from '../../../@core/components/admission-candidate-agreement/admission-candidate-agreement.module';
 import { InformationV2FileComponent } from './information-v2-file/information-v2-file.component';
 import { InformationV2FinalPaymentComponent } from './information-v2-final-payment/information-v2-final-payment.component';
 import { InformationV2ProfileAchievementComponent } from './information-v2-profile/information-v2-profile-achievement/information-v2-profile-achievement.component';
@@ -122,7 +125,10 @@ import { InformationV2TestScheduleComponent } from './information-v2-test-schedu
     SelectRegencyModule,
     SelectSubdistrictModule,
     SelectVillageModule,
+    AdmissionCandidateAgreementModule,
+    NbAccordionModule,
+    NbBadgeModule,
   ],
   providers: [FileService, CkeditorService, AdmissionService, StoreNewService],
 })
-export class InformationV2Module { }
+export class InformationV2Module {}

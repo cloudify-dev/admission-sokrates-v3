@@ -1,6 +1,6 @@
 <nb-alert *ngIf="error" [closable]="false" [textContent]="error" status="danger"> </nb-alert>
 
-<ng-container *ngIf="stepDetail && (stepDetail.step_notes !== null && stepDetail.step_notes !== '')">
+<ng-container *ngIf="stepDetail && stepDetail.step_notes !== null && stepDetail.step_notes !== ''">
   <div class="d-flex align-items-center justify-content-center flex-column mt-1 mb-4">
     <div class="mb-2" style="font-weight: bold; font-size: 16pt; text-align: center">
       {{ stepDetail.step_name }} Notes
@@ -32,26 +32,13 @@
   </nb-card-body>
 </nb-card>
 
-<ng-template #agreementModal let-c="close" let-d="dismiss">
-  <div [nbSpinner]="loading.view" class="modal-content" nbSpinnerSize="giant">
-    <div class="modal-header">
-      <button (click)="closeModalAgreement()" aria-label="Close" class="close" type="button">
-        <span aria-hidden="true">&times;</span>
-      </button>
-    </div>
-    <div class="modal-body" (scroll)="scrollingAgreementModal($event)">
-      <div [innerHTML]="agreementContent"></div>
-    </div>
-    <div class="modal-footer">
-      <div class="row float-right">
-        <div class="col-md-12">
-          <button (click)="decisionAgreement(true)"
-                  [disabled]="!isSubmitEnabled"
-                  [nbSpinner]="loading.agreement"
-                  nbButton
-                  status="success">{{ 'main.understand' | translate }}</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</ng-template>
+<skr-admission-candidate-agreement
+  [candidateId]="candidateId"
+  [agreements]="agreements"
+  [stepName]="'Registration'"
+  [open]="openAgreementModal"
+  [autoClose]="true"
+  [forceOpen]="false"
+  (close)="onAgreementClose()"
+  (allAgreementsConfirmed)="onAllAgreementsConfirmed()"
+></skr-admission-candidate-agreement>

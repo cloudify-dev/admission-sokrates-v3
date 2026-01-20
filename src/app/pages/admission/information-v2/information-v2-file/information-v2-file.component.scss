@@ -10,3 +10,128 @@ ngx-datatable {
 .ngx-datatable.scroll-vertical .datatable-body {
   overflow-x: hidden;
 }
+
+// Agreement accordion styles
+.agreement-list {
+  background: #ffffff;
+}
+
+.agreement-item {
+  background: #ffffff;
+  transition: all 0.3s ease;
+
+  &:hover {
+    background: #f8f9fa;
+  }
+
+  &.border-bottom {
+    border-bottom: 1px solid #edf1f7;
+  }
+}
+
+nb-accordion {
+  nb-accordion-item-header {
+    padding: 1rem;
+    background: #ffffff;
+    border-bottom: 1px solid #edf1f7;
+    transition: background 0.3s ease;
+
+    &:hover {
+      background: #f7f9fc;
+    }
+  }
+
+  nb-accordion-item-body {
+    padding: 0;
+  }
+}
+
+// Dropzone custom styles
+.custom-dropzone {
+  border: 2px dashed #ccc;
+  border-radius: 8px;
+  padding: 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: #fafafa;
+
+  &:hover {
+    border-color: #007bff;
+    background: #f0f7ff;
+  }
+
+  .dropzone-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    h6 {
+      margin: 0.5rem 0;
+      font-weight: 600;
+    }
+
+    p {
+      margin: 0.25rem 0;
+      font-size: 0.875rem;
+    }
+  }
+}
+
+// Card accent colors
+nb-card {
+  &[accent='info'] {
+    .nb-card-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+  }
+
+  &[accent='success'] {
+    .nb-card-header {
+      background: linear-gradient(135deg, #06beb6 0%, #48b1bf 100%);
+      color: white;
+    }
+  }
+
+  &[accent='primary'] {
+    .nb-card-header {
+      background: linear-gradient(135deg, #5f72bd 0%, #9921e8 100%);
+      color: white;
+    }
+  }
+
+  &[accent='warning'] {
+    .nb-card-header {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      color: white;
+    }
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 768px) {
+  .custom-dropzone {
+    padding: 1rem;
+
+    .dropzone-content {
+      nb-icon {
+        font-size: 2rem !important;
+      }
+
+      h6 {
+        font-size: 0.9rem;
+      }
+
+      p {
+        font-size: 0.75rem;
+      }
+    }
+  }
+
+  ngx-datatable {
+    height: auto;
+    min-height: 300px;
+  }
+}
