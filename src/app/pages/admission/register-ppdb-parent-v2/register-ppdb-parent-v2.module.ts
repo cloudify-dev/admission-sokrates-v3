@@ -20,6 +20,8 @@ import {
   NbTabsetModule,
   NbTimepickerModule,
   NbToggleModule,
+  NbAccordionModule,
+  NbBadgeModule,
 } from '@nebular/theme';
 import { TranslateModule } from '@ngx-translate/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -47,6 +49,7 @@ import { SelectRegencyModule } from '../../../@theme/components/select-options/s
 import { SelectSubdistrictModule } from '../../../@theme/components/select-options/select-subdistrict/select-subdistrict.module';
 import { SelectVillageModule } from '../../../@theme/components/select-options/select-village/select-village.module';
 import { SelectMasterDiscountModule } from '../../../@core/components/select-master-discount/select-master-discount.module';
+import { AdmissionCandidateAgreementModule } from '../../../@core/components/admission-candidate-agreement/admission-candidate-agreement.module';
 import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
 import { NgApexchartsModule } from 'ng-apexcharts';
 import { DirectiveModule } from '../../../@core/directives/directive.module';
@@ -193,7 +196,10 @@ import { StudentProfileFormV2Component } from './external-registration-v2/extern
     SelectSchoolLevelRelationAuthlessModule,
     SelectBatchAuthlessModule,
     SelectYearLevelBatchQuotaAuthlessModule,
+    AdmissionCandidateAgreementModule,
+    NbAccordionModule,
+    NbBadgeModule,
   ],
   providers: [FileService, CkeditorService, AdmissionService, StoreNewService],
 })
-export class RegisterPpdbParentV2Module { }
+export class RegisterPpdbParentV2Module {}
