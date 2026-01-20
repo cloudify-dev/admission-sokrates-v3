@@ -125,6 +125,9 @@
     "installment_count_cannot_exceed_10": "Jumlah Angsuran Tidak Boleh Lebih Dari 10",
     "export_pdf": "Ekspor ke PDF",
     "warning": "Peringatan",
+    "of": "dari",
+    "previous": "Sebelumnya",
+    "next_formal": "Selanjutnya",
     "select_all": "Pilih Semua",
     "deselect_all": "Batalkan Semua Pilihan"
   },
@@ -191,7 +194,14 @@
           "delete": "Hapus",
           "add_new": "Tambah Baru",
           "add": "Tambah Dokumen",
-          "no_document": "Tidak ada dokumen tersedia"
+          "no_document": "Tidak ada dokumen tersedia",
+          "agreement_already_confirmed": "Dokumen Persetujuan sudah disetujui",
+          "signed_by": "Disetujui Oleh",
+          "document": "Dokumen",
+          "agreements": "Dokumen Persetujuan",
+          "agreement": "Dokumen Persetujuan",
+          "agreement_signed": "dokumen disetujui",
+          "no_agreements_available": "Tidak ada dokumen persetujuan tersedia"
         },
         "add": {
           "title": "Judul Dokumen",
@@ -469,6 +479,16 @@
             "approved": "DISETUJUI",
             "rejected": "DITOLAK",
             "unapproved": "BELUM DISETUJUI"
+          },
+          "files": {
+            "files_uploaded_by_staff": "File yang diunggah oleh Staff",
+            "no_files_uploaded": "Tidak ada file yang diunggah",
+            "my_files": "File Saya",
+            "preview": "Preview",
+            "upload_files": "Unggah File",
+            "click_or_drop_files_here": "Klik atau drop file di sini",
+            "supported_formats": "Format yang didukung",
+            "maximum_file_size": "Ukuran file maksimal"
           }
         },
         "add": {

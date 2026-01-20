@@ -32,11 +32,12 @@
           <div class="d-flex align-items-start">
             <nb-icon icon="checkmark-circle-outline" class="mr-2" style="font-size: 1.5rem"></nb-icon>
             <div class="flex-grow-1">
-              <strong>Agreement already confirmed</strong>
+              <strong>{{ 'other.menu_admission.agreement.list.agreement_already_confirmed' | translate }}</strong>
               <div class="mt-2" *ngIf="currentAgreement?.signature_user_name || currentAgreement?.agree_time">
                 <small class="text-muted d-block" *ngIf="currentAgreement?.signature_user_name">
                   <nb-icon icon="person-outline" class="mr-1"></nb-icon>
-                  Signed by: <strong>{{ currentAgreement.signature_user_name }}</strong>
+                  {{ 'other.menu_admission.agreement.list.signed_by' | translate }}:
+                  <strong>{{ currentAgreement.signature_user_name }}</strong>
                 </small>
                 <small class="text-muted d-block" *ngIf="currentAgreement?.agree_time">
                   <nb-icon icon="clock-outline" class="mr-1"></nb-icon>
@@ -59,7 +60,8 @@
         <!-- Indikator Agreement di kiri -->
         <div>
           <span class="text-muted" *ngIf="totalAgreements > 1">
-            Agreement {{ currentAgreementNumber }} of {{ totalAgreements }}
+            {{ 'other.menu_admission.agreement.list.document' | translate }} {{ currentAgreementNumber }}
+            {{ 'main.of' | translate }} {{ totalAgreements }}
           </span>
         </div>
 
@@ -74,10 +76,10 @@
             class="mr-2"
           >
             <nb-icon icon="arrow-back-outline"></nb-icon>
-            Previous
+            {{ 'main.previous' | translate }}
           </button>
           <button (click)="goToNextAgreement()" [disabled]="!canGoNext" nbButton size="small" status="success">
-            Next
+            {{ 'main.next_formal' | translate }}
             <nb-icon icon="arrow-forward-outline"></nb-icon>
           </button>
         </div>
