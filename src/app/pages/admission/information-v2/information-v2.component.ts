@@ -132,7 +132,7 @@ export class InformationV2Component implements OnInit {
   batchDetail = null;
 
   agreementSteps = null;
-  agreementStepsAll = null;
+  // agreementStepsAll = null;
 
   isParent = false;
   isSuperadmin = false;
@@ -245,23 +245,23 @@ export class InformationV2Component implements OnInit {
           }
 
           this.agreementSteps = {};
-          this.agreementStepsAll = {};
+          // this.agreementStepsAll = {};
           this.candidate.steps.forEach((step) => {
             if (step.agreements && step.agreements.length > 0) {
               if (!this.agreementSteps[step.step_name]) {
                 this.agreementSteps[step.step_name] = [];
               }
 
-              if (!this.agreementStepsAll[step.step_name]) {
-                this.agreementStepsAll[step.step_name] = [];
-              }
+              // if (!this.agreementStepsAll[step.step_name]) {
+              //   this.agreementStepsAll[step.step_name] = [];
+              // }
 
               step.agreements.forEach((agreement) => {
-                this.agreementStepsAll[step.step_name].push(agreement);
+                // this.agreementStepsAll[step.step_name].push(agreement);
 
-                if (!agreement.is_signed) {
-                  this.agreementSteps[step.step_name].push(agreement);
-                }
+                // if (!agreement.is_signed) {
+                this.agreementSteps[step.step_name].push(agreement);
+                // }
               });
             }
           });
@@ -485,23 +485,23 @@ export class InformationV2Component implements OnInit {
           }
 
           this.agreementSteps = {};
-          this.agreementStepsAll = {};
+          // this.agreementStepsAll = {};
           this.candidate.steps.forEach((step) => {
             if (step.agreements && step.agreements.length > 0) {
               if (!this.agreementSteps[step.step_name]) {
                 this.agreementSteps[step.step_name] = [];
               }
 
-              if (!this.agreementStepsAll[step.step_name]) {
-                this.agreementStepsAll[step.step_name] = [];
-              }
+              // if (!this.agreementStepsAll[step.step_name]) {
+              //   this.agreementStepsAll[step.step_name] = [];
+              // }
 
               step.agreements.forEach((agreement) => {
-                this.agreementStepsAll[step.step_name].push(agreement);
+                // this.agreementStepsAll[step.step_name].push(agreement);
 
-                if (!agreement.is_signed) {
-                  this.agreementSteps[step.step_name].push(agreement);
-                }
+                // if (!agreement.is_signed) {
+                this.agreementSteps[step.step_name].push(agreement);
+                // }
               });
             }
           });

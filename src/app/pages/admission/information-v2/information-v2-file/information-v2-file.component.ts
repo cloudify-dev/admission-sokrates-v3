@@ -46,6 +46,13 @@ export class InformationV2FileComponent implements OnInit, OnChanges {
   files = [];
   addedFiles = [];
 
+  // Agreement modal properties
+  candidateId = null;
+  openAgreementModal: boolean = false;
+  currentAgreements: any[] = [];
+  currentStepName: string = '';
+  agreementSteps: any[] = [];
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -60,9 +67,59 @@ export class InformationV2FileComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.candidate || this.candidate || changes.currentStep) {
       if (this.currentStep === 'Files') {
+        this.candidateId = this.candidate.candidate.candidate_id;
+        this.processAgreementSteps();
         this.getFiles();
       }
     }
+  }
+
+  processAgreementSteps(): void {
+    this.agreementSteps = [];
+    if (this.agreementStepsAll) {
+      Object.keys(this.agreementStepsAll).forEach((stepName) => {
+        if (this.agreementStepsAll[stepName] && this.agreementStepsAll[stepName].length > 0) {
+          this.agreementSteps.push({
+            stepName: stepName,
+            agreements: this.agreementStepsAll[stepName],
+            totalAgreements: this.agreementStepsAll[stepName].length,
+            signedAgreements: this.agreementStepsAll[stepName].filter((a: any) => a.is_signed).length,
+          });
+        }
+      });
+    }
+    this.ref.detectChanges();
+  }
+
+  viewAgreements(step: any): void {
+    this.currentStepName = step.stepName;
+    this.currentAgreements = step.agreements;
+    this.openAgreementModal = true;
+    this.ref.detectChanges();
+  }
+
+  onAgreementClose(): void {
+    this.openAgreementModal = false;
+    this.ref.detectChanges();
+  }
+
+  onAllAgreementsConfirmed(): void {
+    // Don't close modal automatically
+    this.ref.detectChanges();
+  }
+
+  getTotalAgreementsCount(): number {
+    return this.agreementSteps.reduce((total, step) => total + step.totalAgreements, 0);
+  }
+
+  getTotalSignedCount(): number {
+    return this.agreementSteps.reduce((total, step) => total + step.signedAgreements, 0);
+  }
+
+  getTotalSignedStatus(): string {
+    const total = this.getTotalAgreementsCount();
+    const signed = this.getTotalSignedCount();
+    return signed === total ? 'success' : 'warning';
   }
 
   getFiles(): void {
