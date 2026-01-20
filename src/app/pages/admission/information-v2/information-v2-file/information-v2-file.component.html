@@ -11,7 +11,9 @@
                   <div class="d-flex justify-content-between align-items-center w-100">
                     <div class="d-flex align-items-center">
                       <nb-icon icon="file-text-outline" class="mr-2"></nb-icon>
-                      <span><strong>Agreements</strong></span>
+                      <span
+                        ><strong>{{ 'other.menu_admission.agreement.list.agreements' | translate }}</strong></span
+                      >
                     </div>
                     <nb-badge
                       [status]="getTotalSignedStatus()"
@@ -31,18 +33,22 @@
                         <div class="flex-grow-1">
                           <div class="d-flex align-items-center mb-1">
                             <nb-icon icon="file-text-outline" class="mr-2 text-primary"></nb-icon>
-                            <strong>Agreement - {{ step.stepName }}</strong>
+                            <strong
+                              >{{ 'other.menu_admission.agreement.list.agreement' | translate }} -
+                              {{ step.stepName }}</strong
+                            >
                           </div>
                           <p class="text-muted mb-0 ml-4">
                             <small>
                               <nb-icon icon="checkmark-circle-2-outline" class="mr-1"></nb-icon>
-                              {{ step.signedAgreements }}/{{ step.totalAgreements }} agreement(s) signed
+                              {{ step.signedAgreements }}/{{ step.totalAgreements }}
+                              {{ 'other.menu_admission.agreement.list.agreement_signed' | translate }}
                             </small>
                           </p>
                         </div>
                         <button (click)="viewAgreements(step)" nbButton size="small" status="primary">
                           <nb-icon icon="eye-outline"></nb-icon>
-                          View
+                          {{ 'main.view' | translate }}
                         </button>
                       </div>
                     </div>
@@ -54,7 +60,7 @@
             <ng-template #noAgreements>
               <div class="p-4 text-center text-muted">
                 <nb-icon icon="info-outline" class="mb-2" style="font-size: 2rem"></nb-icon>
-                <p>No agreements available</p>
+                <p>{{ 'other.menu_admission.agreement.list.no_agreements_available' | translate }}</p>
               </div>
             </ng-template>
           </nb-card-body>
@@ -73,7 +79,11 @@
                   <div class="d-flex justify-content-between align-items-center w-100">
                     <div class="d-flex align-items-center">
                       <nb-icon icon="person-outline" class="mr-2"></nb-icon>
-                      <span><strong>Files Uploaded by Staff</strong></span>
+                      <span
+                        ><strong>{{
+                          'other.menu_admission.candidate.list.files.files_uploaded_by_staff' | translate
+                        }}</strong></span
+                      >
                     </div>
                     <nb-badge
                       [status]="staffs && staffs.length > 0 ? 'success' : 'basic'"
@@ -130,7 +140,9 @@
                             >
                               <nb-icon icon="download-outline" class="mr-1"></nb-icon>
                               <span *ngIf="value">{{ value }}</span>
-                              <span *ngIf="!value">Preview</span>
+                              <span *ngIf="!value">{{
+                                'other.menu_admission.candidate.list.files.preview' | translate
+                              }}</span>
                             </a>
                           </ng-template>
                         </ngx-datatable-column>
@@ -153,7 +165,7 @@
                       <ng-template #noStaffFiles>
                         <div class="text-center text-muted p-4">
                           <nb-icon icon="inbox-outline" style="font-size: 3rem" class="mb-2"></nb-icon>
-                          <p>No files uploaded by staff yet</p>
+                          <p>{{ 'other.menu_admission.candidate.list.files.no_files_uploaded' | translate }}</p>
                         </div>
                       </ng-template>
                     </div>
@@ -183,7 +195,9 @@
                   <div class="d-flex justify-content-between align-items-center w-100">
                     <div class="d-flex align-items-center">
                       <nb-icon icon="folder-outline" class="mr-2"></nb-icon>
-                      <span><strong>My Files</strong></span>
+                      <span
+                        ><strong>{{ 'other.menu_admission.candidate.list.files.my_files' | translate }}</strong></span
+                      >
                     </div>
                     <nb-badge
                       [status]="myFiles && myFiles.length > 0 ? 'primary' : 'basic'"
@@ -240,7 +254,9 @@
                             >
                               <nb-icon icon="download-outline" class="mr-1"></nb-icon>
                               <span *ngIf="value">{{ value }}</span>
-                              <span *ngIf="!value">Preview</span>
+                              <span *ngIf="!value">{{
+                                'other.menu_admission.candidate.list.files.preview' | translate
+                              }}</span>
                             </a>
                           </ng-template>
                         </ngx-datatable-column>
@@ -284,7 +300,7 @@
                       <ng-template #noMyFiles>
                         <div class="text-center text-muted p-4">
                           <nb-icon icon="inbox-outline" style="font-size: 3rem" class="mb-2"></nb-icon>
-                          <p>No files uploaded yet</p>
+                          <p>{{ 'other.menu_admission.candidate.list.files.no_files_uploaded' | translate }}</p>
                         </div>
                       </ng-template>
                     </div>
@@ -314,7 +330,11 @@
                   <div class="d-flex justify-content-between align-items-center w-100">
                     <div class="d-flex align-items-center">
                       <nb-icon icon="cloud-upload-outline" class="mr-2"></nb-icon>
-                      <span><strong>Upload Files</strong></span>
+                      <span
+                        ><strong>{{
+                          'other.menu_admission.candidate.list.files.upload_files' | translate
+                        }}</strong></span
+                      >
                     </div>
                     <nb-badge
                       [status]="files && files.length > 0 ? 'warning' : 'basic'"
@@ -337,9 +357,16 @@
                           <ngx-dropzone-label>
                             <div class="dropzone-content">
                               <nb-icon icon="cloud-upload-outline" style="font-size: 3rem" class="mb-2"></nb-icon>
-                              <h6>Click or drop files here</h6>
-                              <p class="text-muted">Supported formats: .doc, .docx, .pdf, .jpg, .jpeg, .png</p>
-                              <p class="text-muted">Maximum file size: 2MB</p>
+                              <h6>
+                                {{ 'other.menu_admission.candidate.list.files.click_or_drop_files_here' | translate }}
+                              </h6>
+                              <p class="text-muted">
+                                {{ 'other.menu_admission.candidate.list.files.supported_formats' | translate }}: .doc,
+                                .docx, .pdf, .jpg, .jpeg, .png
+                              </p>
+                              <p class="text-muted">
+                                {{ 'other.menu_admission.candidate.list.files.maximum_file_size' | translate }}: 2MB
+                              </p>
                             </div>
                           </ngx-dropzone-label>
                           <ngx-dropzone-image-preview

@@ -236,8 +236,13 @@ export class AdmissionCandidateAgreementComponent implements OnInit, OnChanges, 
           const agreementIndex = this.agreements.findIndex(
             (agreement) => agreement.agreement_batch_setting_id === this.currentAgreement.agreement_batch_setting_id,
           );
+
           if (agreementIndex !== -1) {
             this.agreements[agreementIndex].is_signed = true;
+
+            // ambil data yang barusan ditanda tangani
+            this.agreements[agreementIndex].signature_user_name = res.data.signature_user_name;
+            this.agreements[agreementIndex].agree_time = res.data.agree_time;
           }
 
           const unsignedAgreements = this.agreements.filter((agreement) => !agreement.is_signed);
