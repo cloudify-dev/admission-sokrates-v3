@@ -1,32 +1,25 @@
-import {
-  Component,
-  OnInit,
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  ViewChild,
-} from '@angular/core';
-import {CKEditor5} from '../../../../@core/utils/plugins/ckeditor5-angular';
-import {FormArray, FormControl, FormGroup} from '@angular/forms';
-import {ActivatedRoute, Router} from '@angular/router';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { CKEditor5 } from '../../../../@core/utils/plugins/ckeditor5-angular';
+import { FormArray, FormControl, FormGroup } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../../@core/api/auth.service';
-import {NbToastrService} from '@nebular/theme';
-import {code} from '../../../../@core/data/code';
-import {AdmissionService} from '../../../../@core/api/admission.service';
-import {AdmissionAgreementModel} from '../../../../@core/data/admission-agreement';
-import {PagedData, PageInfo, PageParam} from '../../../../@core/data/page';
-import {SortDirection, SortType} from '@swimlane/ngx-datatable';
-import {Observable, Subscription} from 'rxjs';
-import {map} from 'rxjs/operators';
+import { NbToastrService } from '@nebular/theme';
+import { code } from '../../../../@core/data/code';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { AdmissionAgreementModel } from '../../../../@core/data/admission-agreement';
+import { PagedData, PageInfo, PageParam } from '../../../../@core/data/page';
+import { SortDirection, SortType } from '@swimlane/ngx-datatable';
+import { Observable, Subscription } from 'rxjs';
+import { debounceTime, map } from 'rxjs/operators';
 import Swal from 'sweetalert2/dist/sweetalert2.js';
-import * as moment from 'moment';
 import {
   PERMISSION_ADMISSION_AGREEMENT_ADD,
   PERMISSION_ADMISSION_AGREEMENT_EDIT,
   PERMISSION_ADMISSION_AGREEMENT_REMOVE,
   PERMISSION_ADMISSION_AGREEMENT_VIEW,
 } from '../../../../@core/data/permissions';
-import {NgbModal, NgbModalOptions} from '@ng-bootstrap/ng-bootstrap';
-import {CkeditorService} from '../../../../@core/utils/ckeditor.service';
+import { NgbModal, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
+import { CkeditorService } from '../../../../@core/utils/ckeditor.service';
 
 @Component({
   selector: 'skr-agreement-list',
@@ -42,10 +35,10 @@ export class AgreementListComponent implements OnInit {
 
   pageParam = new PageParam({
     sorts: [
-      {prop: 'agreement_title', dir: SortDirection.asc},
-      {prop: 'agreement_active_status', dir: SortDirection.asc},
-      {prop: 'created_at', dir: SortDirection.asc},
-      {prop: 'created_by', dir: SortDirection.asc},
+      { prop: 'agreement_title', dir: SortDirection.asc },
+      { prop: 'agreement_active_status', dir: SortDirection.asc },
+      { prop: 'created_at', dir: SortDirection.asc },
+      { prop: 'created_by', dir: SortDirection.asc },
     ],
   });
 
@@ -57,6 +50,7 @@ export class AgreementListComponent implements OnInit {
     buttonStatus: {},
     buttonEdit: {},
     edit: {},
+    detail: {},
   };
 
   tagging = [];
@@ -65,6 +59,7 @@ export class AgreementListComponent implements OnInit {
     list: null,
     delete: null,
     check: null,
+    search: null,
   };
 
   permissions = {
@@ -79,7 +74,6 @@ export class AgreementListComponent implements OnInit {
   cache = [];
   sortType = SortType;
   search: FormControl = new FormControl(null);
-  searchSubscription: Subscription;
   paramForm: FormGroup;
   agreementForm: FormGroup;
   addNewAgreementForm: FormGroup;
@@ -90,9 +84,10 @@ export class AgreementListComponent implements OnInit {
   participants: Array<any>;
 
   ngbModalOptions: NgbModalOptions = {
-    backdrop : 'static',
-    keyboard : false,
+    backdrop: 'static',
+    keyboard: false,
     size: 'xl',
+    centered: true,
   };
 
   open = {
@@ -100,27 +95,26 @@ export class AgreementListComponent implements OnInit {
   };
 
   agreementMasterId = null;
-
   agreementCurrentContent = null;
+  openAgreementSignatureModal = false;
 
   datatableHide = false;
 
   constructor(
-    private router: Router,
-    private route: ActivatedRoute,
     public auth: AuthService,
     private modal: NgbModal,
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     public ckeditorService: CkeditorService,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.initParamForm();
     this.initAgreementForm();
     this.initAddNewForm();
     this.initEditForm();
+    this.searchAgreementList();
   }
 
   initParamForm() {
@@ -175,6 +169,8 @@ export class AgreementListComponent implements OnInit {
     this.paramForm.controls['school_level_name'].setValue(null);
     this.paramForm.controls['batch_id'].setValue(null);
     this.paramForm.controls['batch_name'].setValue(null);
+
+    this.setPage(null, true);
     this.ref.detectChanges();
   }
 
@@ -200,18 +196,28 @@ export class AgreementListComponent implements OnInit {
     this.setPage(null, true);
   }
 
+  searchAgreementList(): void {
+    if (this.subscription.search) {
+      this.subscription.search.unsubscribe();
+    }
+    this.subscription.search = this.search.valueChanges.pipe(debounceTime(1000)).subscribe((res) => {
+      this.setPage(null, true);
+    });
+  }
+
   getAgreements(): Observable<PagedData<AdmissionAgreementModel>> {
     try {
-      return this.admissionService.agreementList({
-        ...PageParam.encode(this.pageParam),
-        search: this.search.value,
-        academic_year: this.paramForm.value.academic_year || null,
-        school_level_id: this.paramForm.value.school_level_id || null,
-        school_location_id: this.paramForm.value.school_location_id || null,
-        batch_id: this.paramForm.value.batch_id || null,
-      })
+      return this.admissionService
+        .agreementList({
+          ...PageParam.encode(this.pageParam),
+          search: this.search.value,
+          academic_year: this.paramForm.value.academic_year || null,
+          school_level_id: this.paramForm.value.school_level_id || null,
+          school_location_id: this.paramForm.value.school_location_id || null,
+          batch_id: this.paramForm.value.batch_id || null,
+        })
         .pipe(
-          map(i => {
+          map((i) => {
             if (i.status) {
               return {
                 data: i.data,
@@ -234,7 +240,6 @@ export class AgreementListComponent implements OnInit {
   }
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
-
     if (reset) {
       this.datatableHide = true;
       this.loading.page = 0;
@@ -247,8 +252,8 @@ export class AgreementListComponent implements OnInit {
     // current page number is determined by last call to setPage
     this.pageParam.fromPageInfo(pageInfo);
 
-    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
-    if (tempRows.some(value => !value) && this.loading.page === 0) {
+    const tempRows = this.rows.slice(this.pageParam.offset, this.pageParam.size * (this.pageParam.page_number + 1));
+    if (tempRows.some((value) => !value) && this.loading.page === 0) {
       this.cache[this.pageParam.page_number] = false;
     }
 
@@ -262,8 +267,8 @@ export class AgreementListComponent implements OnInit {
     this.loading.page++;
     this.ref.detectChanges();
 
-    this.getAgreements()
-      .subscribe(pagedData => {
+    this.getAgreements().subscribe(
+      (pagedData) => {
         if (!pagedData) {
           this.loading.page--;
           this.ref.detectChanges();
@@ -294,13 +299,15 @@ export class AgreementListComponent implements OnInit {
 
         // detect changes
         this.ref.detectChanges();
-      }, error => {
+      },
+      (error) => {
         this.datatableHide = false;
         this.cache[this.pageParam.page_number] = false;
         this.loading.page--;
         // detect changes
         this.ref.detectChanges();
-      });
+      },
+    );
   }
 
   setPageSort($event) {
@@ -315,6 +322,20 @@ export class AgreementListComponent implements OnInit {
 
   toggleExpandRow(row) {
     this.table.rowDetail.toggleExpandRow(row);
+  }
+
+  onClickDetail(agreementMasterId: number): void {
+    this.loading.detail[agreementMasterId] = true;
+    this.agreementMasterId = agreementMasterId;
+    this.openAgreementSignatureModal = true;
+    this.loading.detail[agreementMasterId] = false;
+    this.ref.detectChanges();
+  }
+
+  onCloseAgreementSignatureModal(): void {
+    this.openAgreementSignatureModal = false;
+    this.agreementMasterId = null;
+    this.ref.detectChanges();
   }
 
   onClickDelete(id: number): void {
@@ -333,32 +354,34 @@ export class AgreementListComponent implements OnInit {
         confirmButtonText: 'OK',
         allowOutsideClick: false,
         reverseButtons: true,
-      }).then(res => {
+      }).then((res) => {
         if (res.isConfirmed) {
-          this.admissionService.deleteAgreementById(id)
-          .subscribe(response => {
-            if (response.status) {
-              Swal.fire({
-                title: 'Information!',
-                text: 'Data deleted successfully',
-                icon: 'success',
-                confirmButtonColor: '#3085d6',
-                confirmButtonText: 'OK',
-                allowOutsideClick: false,
-              }).then(res2 => {
-                if (res2.isConfirmed) {
-                  this.setPage(null, true);
-                }
-              });
-            } else {
-              this.loading.delete = false;
-              this.toastr.danger(response.message, code.error.error);
-            }
-            this.ref.detectChanges();
-          }, err => {
-            this.toastr.danger(code.error.internal_server_error, code.error.error);
-            this.ref.detectChanges();
-          });
+          this.admissionService.deleteAgreementById(id).subscribe(
+            (response) => {
+              if (response.status) {
+                Swal.fire({
+                  title: 'Information!',
+                  text: 'Data deleted successfully',
+                  icon: 'success',
+                  confirmButtonColor: '#3085d6',
+                  confirmButtonText: 'OK',
+                  allowOutsideClick: false,
+                }).then((res2) => {
+                  if (res2.isConfirmed) {
+                    this.setPage(null, true);
+                  }
+                });
+              } else {
+                this.loading.delete = false;
+                this.toastr.danger(response.message, code.error.error);
+              }
+              this.ref.detectChanges();
+            },
+            (err) => {
+              this.toastr.danger(code.error.internal_server_error, code.error.error);
+              this.ref.detectChanges();
+            },
+          );
         }
       });
     } catch (err) {
@@ -381,84 +404,88 @@ export class AgreementListComponent implements OnInit {
     this.agreementMasterId = id;
     this.ref.detectChanges();
 
-    this.admissionService.loadAgreementMasterDetail(this.agreementMasterId)
-          .subscribe(response => {
-            if (response.status) {
-                this.editAgreementForm.controls['title'].setValue(response.data.agreement_title);
-                this.editAgreementForm.controls['agreement_content'].setValue(response.data.agreement_content);
+    this.admissionService.loadAgreementMasterDetail(this.agreementMasterId).subscribe(
+      (response) => {
+        if (response.status) {
+          this.editAgreementForm.controls['title'].setValue(response.data.agreement_title);
+          this.editAgreementForm.controls['agreement_content'].setValue(response.data.agreement_content);
 
-                this.editTempValueForm.controls['title'].setValue(response.data.agreement_title);
-                this.editTempValueForm.controls['agreement_content'].setValue(response.data.agreement_content);
+          this.editTempValueForm.controls['title'].setValue(response.data.agreement_title);
+          this.editTempValueForm.controls['agreement_content'].setValue(response.data.agreement_content);
 
-                this.modalRef = this.modal.open(this.modalEditAgreement, this.ngbModalOptions);
-            } else {
-              this.loading.submit = false;
-              this.loading.edit[id] = false;
-              this.agreementMasterId = null;
-              if (response.data && response.data.pop_up) {
-                Swal.fire({
-                  title: 'Error!',
-                  text: response.message,
-                  icon: 'warning',
-                  confirmButtonColor: '#3085d6',
-                  confirmButtonText: 'OK',
-                  allowOutsideClick: false,
-                });
-              } else {
-                this.toastr.danger(response.message, code.error.error);
-              }
-            }
-            this.ref.detectChanges();
-          }, err => {
-            this.toastr.danger(code.error.internal_server_error, code.error.error);
-            this.loading.submit = false;
-            this.loading.edit[id] = false;
-            this.agreementMasterId = null;
-            this.ref.detectChanges();
-          });
+          this.modalRef = this.modal.open(this.modalEditAgreement, this.ngbModalOptions);
+        } else {
+          this.loading.submit = false;
+          this.loading.edit[id] = false;
+          this.agreementMasterId = null;
+          if (response.data && response.data.pop_up) {
+            Swal.fire({
+              title: 'Error!',
+              text: response.message,
+              icon: 'warning',
+              confirmButtonColor: '#3085d6',
+              confirmButtonText: 'OK',
+              allowOutsideClick: false,
+            });
+          } else {
+            this.toastr.danger(response.message, code.error.error);
+          }
+        }
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.submit = false;
+        this.loading.edit[id] = false;
+        this.agreementMasterId = null;
+        this.ref.detectChanges();
+      },
+    );
   }
 
   submitAddNewAgreement(): void {
     this.loading.submit = true;
     this.ref.detectChanges();
 
-    this.admissionService.addNewAgreement(this.addNewAgreementForm.value)
-          .subscribe(response => {
-            if (response.status) {
-              this.modal.dismissAll();
-              Swal.fire({
-                title: 'Information!',
-                text: 'Data inserted successfully',
-                icon: 'success',
-                confirmButtonColor: '#3085d6',
-                confirmButtonText: 'OK',
-                allowOutsideClick: false,
-              }).then(res2 => {
-                if (res2.isConfirmed) {
-                  this.setPage(null, true);
-                }
-              });
-            } else {
-              this.loading.submit = false;
-              if (response.data && response.data.pop_up) {
-                Swal.fire({
-                  title: 'Error!',
-                  text: response.message,
-                  icon: 'warning',
-                  confirmButtonColor: '#3085d6',
-                  confirmButtonText: 'OK',
-                  allowOutsideClick: false,
-                });
-              } else {
-                this.toastr.danger(response.message, code.error.error);
-              }
+    this.admissionService.addNewAgreement(this.addNewAgreementForm.value).subscribe(
+      (response) => {
+        if (response.status) {
+          this.modal.dismissAll();
+          Swal.fire({
+            title: 'Information!',
+            text: 'Data inserted successfully',
+            icon: 'success',
+            confirmButtonColor: '#3085d6',
+            confirmButtonText: 'OK',
+            allowOutsideClick: false,
+          }).then((res2) => {
+            if (res2.isConfirmed) {
+              this.setPage(null, true);
             }
-            this.ref.detectChanges();
-          }, err => {
-            this.toastr.danger(code.error.internal_server_error, code.error.error);
-            this.loading.submit = false;
-            this.ref.detectChanges();
           });
+        } else {
+          this.loading.submit = false;
+          if (response.data && response.data.pop_up) {
+            Swal.fire({
+              title: 'Error!',
+              text: response.message,
+              icon: 'warning',
+              confirmButtonColor: '#3085d6',
+              confirmButtonText: 'OK',
+              allowOutsideClick: false,
+            });
+          } else {
+            this.toastr.danger(response.message, code.error.error);
+          }
+        }
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.submit = false;
+        this.ref.detectChanges();
+      },
+    );
   }
 
   submitEditAgreement(): void {
@@ -466,9 +493,9 @@ export class AgreementListComponent implements OnInit {
     this.ref.detectChanges();
 
     if (
-      this.editTempValueForm.controls['title'].value === this.editAgreementForm.controls['title'].value
-      &&
-      this.editTempValueForm.controls['agreement_content'].value === this.editAgreementForm.controls['agreement_content'].value
+      this.editTempValueForm.controls['title'].value === this.editAgreementForm.controls['title'].value &&
+      this.editTempValueForm.controls['agreement_content'].value ===
+        this.editAgreementForm.controls['agreement_content'].value
     ) {
       // kalo nilainya sama ga ada yang berubah, mending jangan hit API. takut nyepam. rugi dong
       Swal.fire({
@@ -482,52 +509,53 @@ export class AgreementListComponent implements OnInit {
       this.loading.submit = false;
       this.ref.detectChanges();
     } else {
-    this.admissionService.submitEditAgreement(this.agreementMasterId, this.editAgreementForm.value)
-          .subscribe(response => {
-            if (response.status) {
-              this.modal.dismissAll();
+      this.admissionService.submitEditAgreement(this.agreementMasterId, this.editAgreementForm.value).subscribe(
+        (response) => {
+          if (response.status) {
+            this.modal.dismissAll();
+            Swal.fire({
+              title: 'Information!',
+              text: 'Data updated successfully',
+              icon: 'success',
+              confirmButtonColor: '#3085d6',
+              confirmButtonText: 'OK',
+              allowOutsideClick: false,
+            }).then((res2) => {
+              if (res2.isConfirmed) {
+                this.loading.edit[this.agreementMasterId] = false;
+                this.loading.submit = false;
+                this.agreementMasterId = null;
+                this.open.edit_master = null;
+                this.modal.dismissAll();
+
+                this.setPage(null, true);
+              }
+            });
+          } else {
+            this.loading.submit = false;
+            if (response.data && response.data.pop_up) {
               Swal.fire({
-                title: 'Information!',
-                text: 'Data updated successfully',
-                icon: 'success',
+                title: 'Error!',
+                text: response.message,
+                icon: 'warning',
                 confirmButtonColor: '#3085d6',
                 confirmButtonText: 'OK',
                 allowOutsideClick: false,
-              }).then(res2 => {
-                if (res2.isConfirmed) {
-                  this.loading.edit[this.agreementMasterId] = false;
-                  this.loading.submit = false;
-                  this.agreementMasterId = null;
-                  this.open.edit_master = null;
-                  this.modal.dismissAll();
-
-                  this.setPage(null, true);
-                }
               });
             } else {
-              this.loading.submit = false;
-              if (response.data && response.data.pop_up) {
-                Swal.fire({
-                  title: 'Error!',
-                  text: response.message,
-                  icon: 'warning',
-                  confirmButtonColor: '#3085d6',
-                  confirmButtonText: 'OK',
-                  allowOutsideClick: false,
-                });
-              } else {
-                this.toastr.danger(response.message, code.error.error);
-              }
+              this.toastr.danger(response.message, code.error.error);
             }
-            this.ref.detectChanges();
-          }, err => {
-            this.toastr.danger(code.error.internal_server_error, code.error.error);
-            this.loading.submit = false;
-            this.ref.detectChanges();
-          });
-        }
+          }
+          this.ref.detectChanges();
+        },
+        (err) => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.submit = false;
+          this.ref.detectChanges();
+        },
+      );
+    }
   }
-
 
   closeModal(tag: string, item: any) {
     if (tag === 'edit_master') {
@@ -556,15 +584,17 @@ export class AgreementListComponent implements OnInit {
 
   onInputChange(event: CKEditor5.Editor) {
     if (event.data && event.data === '@') {
-      this.admissionService.getAgreementTemplateTagging()
-      .subscribe(response => {
-        if (response.status) {
-          this.tagging = response.data;
-        }
-      }, err => {
-        this.toastr.danger(code.error.internal_server_error, code.error.error);
-        this.ref.detectChanges();
-      });
+      this.admissionService.getAgreementTemplateTagging().subscribe(
+        (response) => {
+          if (response.status) {
+            this.tagging = response.data;
+          }
+        },
+        (err) => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.ref.detectChanges();
+        },
+      );
     }
 
     this.agreementCurrentContent = event;
@@ -574,7 +604,6 @@ export class AgreementListComponent implements OnInit {
   }
 
   onChangeTagging(event) {
-
     if (!event.target.value) {
       return null;
     }
@@ -584,7 +613,7 @@ export class AgreementListComponent implements OnInit {
     const selection = model.document.selection;
     const insertPosition = selection.getFirstPosition(); // Mendapatkan posisi kursor saat ini
 
-    model.change(writer => {
+    model.change((writer) => {
       // Menghapus seleksi saat ini jika ada
       if (!selection.isCollapsed) {
         writer.remove(selection.getFirstRange());
@@ -597,5 +626,4 @@ export class AgreementListComponent implements OnInit {
 
     this.ref.detectChanges();
   }
-
 }

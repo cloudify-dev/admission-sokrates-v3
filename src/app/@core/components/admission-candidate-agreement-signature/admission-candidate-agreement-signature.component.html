@@ -1,0 +1,249 @@
+<ng-template #modalDetailAgreement let-c="close" let-d="dismiss">
+  <div [nbSpinner]="loading.view" class="modal-content" nbSpinnerSize="giant">
+    <div class="modal-header">
+      <h5 class="font-weight-bold">
+        {{ 'other.menu_admission.agreement.list.detail' | translate }}
+      </h5>
+      <button (click)="closeModal()" aria-label="Close" class="close" type="button">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="row">
+        <div class="col-md-3 form-group">
+          <div class="row form-group">
+            <div class="col-md-12">
+              <label class="label">{{ 'other.menu_admission.agreement.list.title' | translate }}</label>
+              <div>
+                {{ agreementCurrentDetail.agreement_title }}
+              </div>
+            </div>
+          </div>
+
+          <div class="row form-group">
+            <div class="col-md-12">
+              <label class="label">{{ 'other.menu_admission.agreement.list.status' | translate }}</label>
+              <div>
+                {{ agreementCurrentDetail.agreement_active_status }}
+              </div>
+            </div>
+          </div>
+
+          <div class="row form-group">
+            <div class="col-md-12">
+              <label class="label">{{ 'other.menu_admission.agreement.list.signature_count' | translate }}</label>
+              <div>
+                {{ agreementCurrentDetail.signature_count }}
+              </div>
+            </div>
+          </div>
+
+          <div class="row form-group">
+            <div class="col-md-12">
+              <label class="label">{{ 'other.menu_admission.agreement.list.created_at' | translate }}</label>
+              <div>
+                {{ agreementCurrentDetail.created_at | date : 'dd LLLL yyyy H:m:s' }}
+              </div>
+            </div>
+          </div>
+
+          <div class="row form-group">
+            <div class="col-md-12">
+              <label class="label">{{ 'other.menu_admission.agreement.list.created_by' | translate }}</label>
+              <div>
+                {{ agreementCurrentDetail.created_by_name }}
+              </div>
+            </div>
+          </div>
+
+          <div class="row form-group">
+            <div class="col-md-12">
+              <label class="label">{{ 'other.menu_admission.agreement.list.updated_at' | translate }}</label>
+              <div>
+                {{ agreementCurrentDetail.updated_at | date : 'dd LLLL yyyy H:m:s' }}
+              </div>
+            </div>
+          </div>
+
+          <div class="row form-group">
+            <div class="col-md-12">
+              <label class="label">{{ 'other.menu_admission.agreement.list.updated_by' | translate }}</label>
+              <div>
+                {{ agreementCurrentDetail.updated_by_name }}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-9 form-group">
+          <label class="label">{{ 'other.menu_admission.agreement.list.content' | translate }}</label>
+          <nb-card class="agreement-content-card">
+            <nb-card-body>
+              <div [innerHTML]="agreementCurrentDetail.agreement_content"></div>
+            </nb-card-body>
+          </nb-card>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-12">
+          <label class="label">{{ 'other.menu_admission.agreement.list.candidates_agreed' | translate }}</label>
+        </div>
+
+        <div class="col-md-3">
+          <skr-select-academic-year [usingLocalStorage]="true" (academicYearChanged)="onChangeAcademicYear($event)">
+          </skr-select-academic-year>
+        </div>
+
+        <div class="col-md-3">
+          <skr-select-school-level-and-location-filtered
+            [isDisabled]="!paramForm.get('academic_year').value"
+            [academicYear]="paramForm.get('academic_year').value"
+            [usingLocalStorage]="true"
+            (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+          >
+          </skr-select-school-level-and-location-filtered>
+        </div>
+
+        <div class="col-md-3">
+          <skr-select-batch
+            (batchChanged)="onChangeBatch($event)"
+            [usingLocalStorage]="true"
+            [academicYear]="paramForm.controls['academic_year'].value"
+            [isDisabled]="!paramForm.controls['school_location_id'].value"
+            [schoolLevelId]="paramForm.controls['school_level_id'].value"
+            [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
+            [isUsedForRead]="true"
+            [schoolLocationId]="paramForm.controls['school_location_id'].value"
+          >
+          </skr-select-batch>
+        </div>
+
+        <div class="col-md-3">
+          <nb-form-field>
+            <input
+              type="text"
+              fullWidth
+              nbInput
+              (keyup.enter)="searchCandidatesAgreementSignatures()"
+              [formControl]="searchAgreementSignatures"
+              placeholder="{{ 'other.menu_admission.batch.list.search' | translate }}"
+            />
+            <button nbSuffix nbButton ghost>
+              <nb-icon [icon]="'search-outline'" pack="eva" [attr.aria-label]="'search data  '"> </nb-icon>
+            </button>
+          </nb-form-field>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-12">
+          <div>
+            <ngx-datatable
+              #tableAgreementSignatures
+              class="material expandable"
+              [rows]="rowsAgreementSignatures"
+              [loadingIndicator]="loading.page_signature > 0"
+              [headerHeight]="40"
+              [scrollbarV]="true"
+              [scrollbarH]="true"
+              [footerHeight]="40"
+              [rowHeight]="40"
+              [externalPaging]="true"
+              [externalSorting]="true"
+              [sortType]="sortType.multi"
+              [count]="pageParamAgreementSignatures.total_elements"
+              (sort)="setPageSortAgreementSignatures($event)"
+              [sorts]="this.pageParamAgreementSignatures.sorts"
+              (page)="setPageAgreementSignatures(agreementMasterId, $event)"
+              columnMode="force"
+            >
+              Column Templates
+              <ngx-datatable-column
+                [resizeable]="false"
+                [sortable]="false"
+                [draggable]="false"
+                width="50"
+                [flexGrow]="1"
+                [canAutoResize]="true"
+                *skrColumnHideDesktop
+              >
+                <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>
+                  <a
+                    [class.datatable-icon-right]="!expanded"
+                    [class.datatable-icon-down]="expanded"
+                    title="Expand/Collapse Row"
+                    (click)="toggleExpandRowAgreementSignatures(row)"
+                    class="desktop-hidden cursor-pointer"
+                  >
+                  </a>
+                </ng-template>
+              </ngx-datatable-column>
+
+              <ngx-datatable-column
+                name="{{ 'other.menu_admission.agreement.list.candidate_name' | translate }}"
+                prop="candidate_name"
+                [flexGrow]="1"
+                sortable="false"
+                width="220"
+                canAutoResize="true"
+              >
+                <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+                  {{ row.candidate_name }}
+                </ng-template>
+              </ngx-datatable-column>
+
+              <ngx-datatable-column
+                name="{{ 'other.menu_admission.agreement.list.batch_name' | translate }}"
+                prop="batch_name"
+                [flexGrow]="1"
+                sortable="true"
+                width="100"
+                canAutoResize="true"
+              >
+                <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+                  {{ row.batch_name }}
+                </ng-template>
+              </ngx-datatable-column>
+
+              <ngx-datatable-column
+                name="{{ 'other.menu_admission.agreement.list.signed_by' | translate }}"
+                prop="signature_user_name"
+                [flexGrow]="1"
+                sortable="true"
+                width="130"
+                canAutoResize="true"
+              >
+                <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+                  {{ row.signature_user_name }}
+                </ng-template>
+              </ngx-datatable-column>
+
+              <ngx-datatable-column
+                name="{{ 'other.menu_admission.agreement.list.signed_at' | translate }}"
+                prop="agree_time"
+                [flexGrow]="1"
+                sortable="true"
+                width="230"
+                canAutoResize="true"
+              >
+                <ng-template let-row="row" ngx-datatable-cell-template>
+                  <span>{{ row.agree_time | date : 'dd LLLL yyyy H:m:s' }}</span>
+                </ng-template>
+              </ngx-datatable-column>
+            </ngx-datatable>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="row float-right">
+        <div class="col-md-12">
+          <button (click)="closeModal()" nbButton status="danger">
+            {{ 'main.close' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>

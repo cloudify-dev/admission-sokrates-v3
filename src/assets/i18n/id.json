@@ -187,7 +187,8 @@
           "delete": "Hapus",
           "add_new": "Tambah Baru",
           "add": "Tambah Dokumen",
-          "no_document": "Tidak ada dokumen tersedia"
+          "no_document": "Tidak ada dokumen tersedia",
+          "signature_count": "Jumlah Disetujui"
         },
         "add": {
           "title": "Judul Dokumen",

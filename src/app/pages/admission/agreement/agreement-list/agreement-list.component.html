@@ -1,25 +1,29 @@
 <nb-card *ngIf="auth.userPermission[permissions.view]">
   <nb-card-body>
-
     <div class="row">
       <div class="col-md-9 col-6">
         <button
           *ngIf="auth.userPermission[permissions.add]"
-          nbButton (click)="onClickAddAgreement()" size="medium" status="success">{{'other.menu_admission.batch.list.add_data' | translate}}</button>
+          nbButton
+          (click)="onClickAddAgreement()"
+          size="medium"
+          status="success"
+        >
+          {{ 'other.menu_admission.batch.list.add_data' | translate }}
+        </button>
       </div>
       <div class="col-md-3 col-6">
         <nb-form-field class="align-self-lg-end">
-          <input type="text"
-                 fullWidth
-                 nbInput
-                 (keyup.enter)="onChangeAcademicYear()"
-                 [formControl]="search"
-                 placeholder="{{'other.menu_admission.batch.list.search' | translate}}">
+          <input
+            type="text"
+            fullWidth
+            nbInput
+            (keyup.enter)="onChangeAcademicYear()"
+            [formControl]="search"
+            placeholder="{{ 'other.menu_admission.batch.list.search' | translate }}"
+          />
           <button nbSuffix nbButton ghost>
-            <nb-icon [icon]="'search-outline'"
-                     pack="eva"
-                     [attr.aria-label]="'search data  '">
-            </nb-icon>
+            <nb-icon [icon]="'search-outline'" pack="eva" [attr.aria-label]="'search data  '"> </nb-icon>
           </button>
         </nb-form-field>
       </div>
@@ -28,9 +32,7 @@
     <div class="col-md-12 mt-3">
       <div class="row">
         <div class="col-md-3 mb-3 pl-0">
-          <skr-select-academic-year
-            [usingLocalStorage]="true"
-            (academicYearChanged)="onChangeAcademicYear($event)">
+          <skr-select-academic-year [usingLocalStorage]="true" (academicYearChanged)="onChangeAcademicYear($event)">
           </skr-select-academic-year>
         </div>
 
@@ -39,7 +41,8 @@
             [isDisabled]="!paramForm.get('academic_year').value"
             [academicYear]="paramForm.get('academic_year').value"
             [usingLocalStorage]="true"
-            (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)">
+            (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+          >
           </skr-select-school-level-and-location-filtered>
         </div>
 
@@ -52,14 +55,14 @@
             [schoolLevelId]="paramForm.controls['school_level_id'].value"
             [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
             [isUsedForRead]="true"
-            [schoolLocationId]="paramForm.controls['school_location_id'].value">
+            [schoolLocationId]="paramForm.controls['school_location_id'].value"
+          >
           </skr-select-batch>
         </div>
       </div>
     </div>
 
-
-    <br><br>
+    <br /><br />
     <ngx-datatable
       #tableAgreementList
       class="material expandable"
@@ -78,8 +81,8 @@
       (sort)="setPageSort($event)"
       [sorts]="this.pageParam.sorts"
       (page)="setPage($event)"
-      columnMode="force">
-
+      columnMode="force"
+    >
       Column Templates
       <ngx-datatable-column
         [resizeable]="false"
@@ -87,116 +90,153 @@
         [draggable]="false"
         width="50"
         [flexGrow]="1"
-        [canAutoResize]="true" *skrColumnHideDesktop>
+        [canAutoResize]="true"
+        *skrColumnHideDesktop
+      >
         <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>
           <a
             [class.datatable-icon-right]="!expanded"
             [class.datatable-icon-down]="expanded"
             title="Expand/Collapse Row"
             (click)="toggleExpandRow(row)"
-            class="desktop-hidden cursor-pointer">
+            class="desktop-hidden cursor-pointer"
+          >
           </a>
         </ng-template>
       </ngx-datatable-column>
 
       <ngx-datatable-column
-        name="{{'other.menu_admission.agreement.list.title' | translate}}"
+        name="{{ 'other.menu_admission.agreement.list.title' | translate }}"
         prop="agreement_title"
         [flexGrow]="1"
         sortable="false"
-        width="250"
-        canAutoResize="true">
+        width="220"
+        canAutoResize="true"
+      >
         <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-          {{row.agreement_title}}
+          {{ row.agreement_title }}
         </ng-template>
       </ngx-datatable-column>
 
       <ngx-datatable-column
-        name="{{'other.menu_admission.agreement.list.status' | translate}}"
+        name="{{ 'other.menu_admission.agreement.list.status' | translate }}"
         prop="agreement_active_status"
         [flexGrow]="1"
         sortable="true"
-        width="250"
-        canAutoResize="true">
+        width="100"
+        canAutoResize="true"
+      >
         <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-          {{row.agreement_active_status}}
+          {{ row.agreement_active_status }}
         </ng-template>
       </ngx-datatable-column>
 
       <ngx-datatable-column
-        name="{{'other.menu_admission.agreement.list.created_at' | translate}}"
+        name="{{ 'other.menu_admission.agreement.list.signature_count' | translate }}"
+        prop="signature_count"
+        [flexGrow]="1"
+        sortable="true"
+        width="130"
+        canAutoResize="true"
+      >
+        <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+          {{ value }}
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column
+        name="{{ 'other.menu_admission.agreement.list.created_at' | translate }}"
         prop="created_at"
         [flexGrow]="1"
         sortable="true"
-        width="250"
-        canAutoResize="true">
+        width="230"
+        canAutoResize="true"
+      >
         <ng-template let-row="row" ngx-datatable-cell-template>
-          <span>{{ row.created_at | date:'dd LLLL yyyy H:m:s' }}</span>
+          <span>{{ row.created_at | date : 'dd LLLL yyyy H:m:s' }}</span>
         </ng-template>
       </ngx-datatable-column>
 
       <ngx-datatable-column
-        name="{{'other.menu_admission.agreement.list.created_by' | translate}}"
+        name="{{ 'other.menu_admission.agreement.list.created_by' | translate }}"
         prop="created_by"
         [flexGrow]="1"
         sortable="true"
-        width="250"
-        canAutoResize="true">
+        width="240"
+        canAutoResize="true"
+      >
         <ng-template let-row="row" ngx-datatable-cell-template>
           <span>{{ row.created_by_name }}</span>
         </ng-template>
       </ngx-datatable-column>
 
       <ngx-datatable-column
-        name="{{'other.menu_admission.agreement.list.updated_at' | translate}}"
+        name="{{ 'other.menu_admission.agreement.list.updated_at' | translate }}"
         prop="updated_at"
         [flexGrow]="1"
         sortable="false"
-        width="250"
-        canAutoResize="true">
+        width="230"
+        canAutoResize="true"
+      >
         <ng-template let-row="row" ngx-datatable-cell-template>
-          <span>{{ row.updated_at | date:'dd LLLL yyyy H:m:s' }}</span>
+          <span>{{ row.updated_at | date : 'dd LLLL yyyy H:m:s' }}</span>
         </ng-template>
       </ngx-datatable-column>
 
       <ngx-datatable-column
-        name="{{'other.menu_admission.agreement.list.updated_by' | translate}}"
+        name="{{ 'other.menu_admission.agreement.list.updated_by' | translate }}"
         prop="updated_by"
         [flexGrow]="1"
         sortable="false"
-        width="250"
-        canAutoResize="true">
+        width="240"
+        canAutoResize="true"
+      >
         <ng-template let-row="row" ngx-datatable-cell-template>
           <span>{{ row.updated_by_name }}</span>
         </ng-template>
       </ngx-datatable-column>
 
       <ngx-datatable-column
-        name="{{'other.menu_admission.agreement.list.action' | translate}}"
+        name="{{ 'other.menu_admission.agreement.list.action' | translate }}"
         prop="agreement_master_id"
         [flexGrow]="1"
-        width="300"
+        width="250"
         [sortable]="false"
-        canAutoResize="true">
+        canAutoResize="true"
+      >
         <ng-template let-value="value" ngx-datatable-cell-template>
           <div>
-            <!-- <button (click)="onClickDetail(value)" class="mr-2" nbButton size="small" status="info">
-              {{'other.menu_admission.agreement.list.detail' | translate}}
-            </button> -->
-            <button nbButton status="warning"
-                    size="small"
-                    *ngIf="auth.userPermission[permissions.edit]"
-                    class="mr-2"
-                    [nbSpinner]="!!loading.edit[value]"
-                    (click)="openModalEditAgreement(value)">{{'other.menu_admission.agreement.list.edit' | translate}}</button>
-            <button nbButton
-                    *ngIf="auth.userPermission[permissions.delete]"
-                    status="danger"
-                    size="small"
-                    class="mr-2"
-                    (click)="onClickDelete(value)"
-                    [nbSpinner]="loading.delete[value]">
-              {{'other.menu_admission.batch.list.delete' | translate}}
+            <button
+              [nbSpinner]="!!loading.detail[value]"
+              (click)="onClickDetail(value)"
+              class="mr-2"
+              nbButton
+              size="small"
+              status="info"
+            >
+              {{ 'other.menu_admission.agreement.list.detail' | translate }}
+            </button>
+            <button
+              nbButton
+              status="warning"
+              size="small"
+              *ngIf="auth.userPermission[permissions.edit]"
+              class="mr-2"
+              [nbSpinner]="!!loading.edit[value]"
+              (click)="openModalEditAgreement(value)"
+            >
+              {{ 'other.menu_admission.agreement.list.edit' | translate }}
+            </button>
+            <button
+              nbButton
+              *ngIf="auth.userPermission[permissions.delete]"
+              status="danger"
+              size="small"
+              class="mr-2"
+              (click)="onClickDelete(value)"
+              [nbSpinner]="loading.delete[value]"
+            >
+              {{ 'other.menu_admission.batch.list.delete' | translate }}
             </button>
           </div>
         </ng-template>
@@ -209,7 +249,7 @@
   <div [nbSpinner]="loading.view" class="modal-content" nbSpinnerSize="giant">
     <div class="modal-header">
       <h5 class="font-weight-bold">
-        {{'other.menu_admission.agreement.list.add_new' | translate}}
+        {{ 'other.menu_admission.agreement.list.add_new' | translate }}
       </h5>
       <button (click)="d('dismiss')" aria-label="Close" class="close" type="button">
         <span aria-hidden="true">&times;</span>
@@ -220,21 +260,17 @@
         <div class="col-12">
           <div class="form-group">
             <label class="label">
-              {{ 'other.menu_admission.agreement.add.title' | translate }} <span
-              class="text-danger">*</span>
+              {{ 'other.menu_admission.agreement.add.title' | translate }} <span class="text-danger">*</span>
             </label>
             <div class="row">
               <div class="col-md-8">
-                <input nbInput fullWidth
-                       type="text"
-                       formControlName="title">
+                <input nbInput fullWidth type="text" formControlName="title" />
               </div>
             </div>
           </div>
           <div class="form-group">
             <label class="label">
-              {{ 'other.menu_admission.agreement.add.content' | translate }} <span
-              class="text-danger">*</span>
+              {{ 'other.menu_admission.agreement.add.content' | translate }} <span class="text-danger">*</span>
             </label>
             <div *ngIf="tagging.length > 0" class="row">
               <div class="col-md-3">
@@ -244,9 +280,17 @@
                   </label>
                   <div class="row">
                     <div class="col-md-12">
-                      <select (change)="onChangeTagging($event)" class="form-control" nbSelect fullWidth formControlName="tagging">
-                        <option value="">{{'other.menu_admission.agreement.add.select' | translate}}</option>
-                        <option *ngFor="let tagging of tagging" [value]="tagging.tagging_name">{{tagging.tagging_name}}</option>
+                      <select
+                        (change)="onChangeTagging($event)"
+                        class="form-control"
+                        nbSelect
+                        fullWidth
+                        formControlName="tagging"
+                      >
+                        <option value="">{{ 'other.menu_admission.agreement.add.select' | translate }}</option>
+                        <option *ngFor="let tagging of tagging" [value]="tagging.tagging_name">
+                          {{ tagging.tagging_name }}
+                        </option>
                       </select>
                     </div>
                   </div>
@@ -255,33 +299,36 @@
             </div>
             <div class="row">
               <div class="col-md-12">
-              <ckeditor
-                          #editor
-                          id="editor"
-                          (ready)="ckeditorService.onReady($event)"
-                          (input)="onInputChange($event)"
-                          [config]="ckeditorService.config"
-                          [editor]="ckeditorService.editor"
-                          formControlName="agreement_content">
-                        </ckeditor>
+                <ckeditor
+                  #editor
+                  id="editor"
+                  (ready)="ckeditorService.onReady($event)"
+                  (input)="onInputChange($event)"
+                  [config]="ckeditorService.config"
+                  [editor]="ckeditorService.editor"
+                  formControlName="agreement_content"
+                >
+                </ckeditor>
               </div>
             </div>
           </div>
-    </div>
-    </form>
+        </div>
+      </form>
     </div>
     <div class="modal-footer">
       <div class="row float-right">
         <div class="col-md-12">
-          <button (click)="d('dismiss')"
-                  nbButton
-                  status="danger">{{ 'main.close' | translate }}</button>
+          <button (click)="d('dismiss')" nbButton status="danger">{{ 'main.close' | translate }}</button>
           &nbsp;
-          <button (click)="submitAddNewAgreement()"
-                  nbButton
-                  [disabled]=""
-                  [nbSpinner]="loading.submit"
-                  status="success">{{ 'main.submit' | translate }}</button>
+          <button
+            (click)="submitAddNewAgreement()"
+            nbButton
+            [disabled]=""
+            [nbSpinner]="loading.submit"
+            status="success"
+          >
+            {{ 'main.submit' | translate }}
+          </button>
         </div>
       </div>
     </div>
@@ -292,9 +339,9 @@
   <div [nbSpinner]="loading.view" class="modal-content" nbSpinnerSize="giant">
     <div class="modal-header">
       <h5 class="font-weight-bold">
-        {{'other.menu_admission.agreement.list.edit' | translate}}
+        {{ 'other.menu_admission.agreement.list.edit' | translate }}
       </h5>
-      <button (click)="closeModal('edit_master',agreementMasterId)" aria-label="Close" class="close" type="button">
+      <button (click)="closeModal('edit_master', agreementMasterId)" aria-label="Close" class="close" type="button">
         <span aria-hidden="true">&times;</span>
       </button>
     </div>
@@ -303,21 +350,17 @@
         <div class="col-12">
           <div class="form-group">
             <label class="label">
-              {{ 'other.menu_admission.agreement.add.title' | translate }} <span
-              class="text-danger">*</span>
+              {{ 'other.menu_admission.agreement.add.title' | translate }} <span class="text-danger">*</span>
             </label>
             <div class="row">
               <div class="col-md-8">
-                <input nbInput fullWidth
-                       type="text"
-                       formControlName="title">
+                <input nbInput fullWidth type="text" formControlName="title" />
               </div>
             </div>
           </div>
           <div class="form-group">
             <label class="label">
-              {{ 'other.menu_admission.agreement.add.content' | translate }} <span
-              class="text-danger">*</span>
+              {{ 'other.menu_admission.agreement.add.content' | translate }} <span class="text-danger">*</span>
             </label>
             <div *ngIf="tagging.length > 0" class="row">
               <div class="col-md-3">
@@ -327,9 +370,17 @@
                   </label>
                   <div class="row">
                     <div class="col-md-12">
-                      <select (change)="onChangeTagging($event)" class="form-control" nbSelect fullWidth formControlName="tagging">
-                        <option value="">{{'other.menu_admission.agreement.add.select' | translate}}</option>
-                        <option *ngFor="let tagging of tagging" [value]="tagging.tagging_name">{{tagging.tagging_name}}</option>
+                      <select
+                        (change)="onChangeTagging($event)"
+                        class="form-control"
+                        nbSelect
+                        fullWidth
+                        formControlName="tagging"
+                      >
+                        <option value="">{{ 'other.menu_admission.agreement.add.select' | translate }}</option>
+                        <option *ngFor="let tagging of tagging" [value]="tagging.tagging_name">
+                          {{ tagging.tagging_name }}
+                        </option>
                       </select>
                     </div>
                   </div>
@@ -338,36 +389,40 @@
             </div>
             <div class="row">
               <div class="col-md-12">
-              <ckeditor
-                          #editorEdit
-                          id="editorEdit"
-                          (input)="onInputChange($event)"
-                          (ready)="ckeditorService.onInputChange($event)"
-                          [config]="ckeditorService.config"
-                          [editor]="ckeditorService.editor"
-                          formControlName="agreement_content">
-                        </ckeditor>
+                <ckeditor
+                  #editorEdit
+                  id="editorEdit"
+                  (input)="onInputChange($event)"
+                  (ready)="ckeditorService.onInputChange($event)"
+                  [config]="ckeditorService.config"
+                  [editor]="ckeditorService.editor"
+                  formControlName="agreement_content"
+                >
+                </ckeditor>
               </div>
             </div>
           </div>
-    </div>
-    </form>
+        </div>
+      </form>
     </div>
     <div class="modal-footer">
       <div class="row float-right">
         <div class="col-md-12">
-          <button (click)="closeModal('edit_master',agreementMasterId)"
-                  nbButton
-                  status="danger">{{ 'main.close' | translate }}</button>
+          <button (click)="closeModal('edit_master', agreementMasterId)" nbButton status="danger">
+            {{ 'main.close' | translate }}
+          </button>
           &nbsp;
-          <button (click)="submitEditAgreement()"
-                  nbButton
-                  [disabled]=""
-                  [nbSpinner]="loading.submit"
-                  status="success">{{ 'main.submit' | translate }}</button>
+          <button (click)="submitEditAgreement()" nbButton [disabled]="" [nbSpinner]="loading.submit" status="success">
+            {{ 'main.submit' | translate }}
+          </button>
         </div>
       </div>
     </div>
   </div>
 </ng-template>
 
+<skr-admission-candidate-agreement-signature
+  [agreementMasterId]="agreementMasterId"
+  [open]="openAgreementSignatureModal"
+  (close)="onCloseAgreementSignatureModal()"
+></skr-admission-candidate-agreement-signature>
