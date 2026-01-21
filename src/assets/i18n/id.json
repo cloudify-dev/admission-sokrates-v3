@@ -27,6 +27,7 @@
       "candidate_v2": "Kandidat V2",
       "candidate_report": "Laporan Kandidat",
       "mapping_discount": "Pemetaan Diskon",
+      "mapping_discount_v2": "Pemetaan Diskon V2",
       "master_discount": "Master Diskon",
       "register_ppdb": "Registrasi PPDB",
       "register_ppdb_parent": "Register PPDB",
@@ -193,12 +194,17 @@
           "no_document": "Tidak ada dokumen tersedia",
           "agreement_already_confirmed": "Dokumen Persetujuan sudah disetujui",
           "signed_by": "Disetujui Oleh",
+          "signed_at": "Disetujui pada",
           "document": "Dokumen",
           "agreements": "Dokumen Persetujuan",
           "agreement": "Dokumen Persetujuan",
           "agreement_signed": "dokumen disetujui",
           "no_agreements_available": "Tidak ada dokumen persetujuan tersedia",
-          "signature_count": "Jumlah Disetujui"
+          "signature_count": "Jumlah Disetujui",
+          "candidate_name": "Nama Kandidat",
+          "batch_name": "Nama Batch",
+          "content": "Isi Dokumen",
+          "candidates_agreed": "Kandidat yang Menyetujui"
         },
         "add": {
           "title": "Judul Dokumen",

@@ -114,7 +114,7 @@
         canAutoResize="true"
       >
         <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-          {{ row.agreement_title }}
+          <span class="text-wrap" style="white-space: normal; word-wrap: break-word">{{ row.agreement_title }}</span>
         </ng-template>
       </ngx-datatable-column>
 
@@ -123,11 +123,13 @@
         prop="agreement_active_status"
         [flexGrow]="1"
         sortable="true"
-        width="100"
+        width="120"
         canAutoResize="true"
       >
         <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-          {{ row.agreement_active_status }}
+          <span class="text-wrap" style="white-space: normal; word-wrap: break-word">{{
+            row.agreement_active_status
+          }}</span>
         </ng-template>
       </ngx-datatable-column>
 
@@ -140,7 +142,7 @@
         canAutoResize="true"
       >
         <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-          {{ value }}
+          <span class="text-wrap" style="white-space: normal; word-wrap: break-word">{{ value }}</span>
         </ng-template>
       </ngx-datatable-column>
 
@@ -153,7 +155,9 @@
         canAutoResize="true"
       >
         <ng-template let-row="row" ngx-datatable-cell-template>
-          <span>{{ row.created_at | date : 'dd LLLL yyyy H:m:s' }}</span>
+          <span class="text-wrap" style="white-space: normal; word-wrap: break-word">{{
+            row.created_at | date : 'dd LLLL yyyy H:m:s'
+          }}</span>
         </ng-template>
       </ngx-datatable-column>
 
@@ -166,7 +170,7 @@
         canAutoResize="true"
       >
         <ng-template let-row="row" ngx-datatable-cell-template>
-          <span>{{ row.created_by_name }}</span>
+          <span class="text-wrap" style="white-space: normal; word-wrap: break-word">{{ row.created_by_name }}</span>
         </ng-template>
       </ngx-datatable-column>
 
@@ -179,7 +183,9 @@
         canAutoResize="true"
       >
         <ng-template let-row="row" ngx-datatable-cell-template>
-          <span>{{ row.updated_at | date : 'dd LLLL yyyy H:m:s' }}</span>
+          <span class="text-wrap" style="white-space: normal; word-wrap: break-word">{{
+            row.updated_at | date : 'dd LLLL yyyy H:m:s'
+          }}</span>
         </ng-template>
       </ngx-datatable-column>
 
@@ -192,7 +198,7 @@
         canAutoResize="true"
       >
         <ng-template let-row="row" ngx-datatable-cell-template>
-          <span>{{ row.updated_by_name }}</span>
+          <span class="text-wrap" style="white-space: normal; word-wrap: break-word">{{ row.updated_by_name }}</span>
         </ng-template>
       </ngx-datatable-column>
 
@@ -425,4 +431,5 @@
   [agreementMasterId]="agreementMasterId"
   [open]="openAgreementSignatureModal"
   (close)="onCloseAgreementSignatureModal()"
+  (loadingComplete)="onAgreementSignatureLoadingComplete($event)"
 ></skr-admission-candidate-agreement-signature>

@@ -35,6 +35,7 @@ export class AdmissionCandidateAgreementSignatureComponent implements OnInit, On
   @Input() open = false;
 
   @Output() close = new EventEmitter();
+  @Output() loadingComplete = new EventEmitter<boolean>();
 
   paramForm: FormGroup;
 
@@ -132,10 +133,12 @@ export class AdmissionCandidateAgreementSignatureComponent implements OnInit, On
         if (response.status) {
           this.loading.view = false;
           this.agreementCurrentDetail = response.data;
+          this.loadingComplete.emit(true);
           this.initModal();
         } else {
           this.loading.view = false;
           this.agreementCurrentDetail = null;
+          this.loadingComplete.emit(true);
 
           if (response.data && response.data.pop_up) {
             Swal.fire({
@@ -156,6 +159,7 @@ export class AdmissionCandidateAgreementSignatureComponent implements OnInit, On
       (err) => {
         this.toastr.danger(code.error.internal_server_error, code.error.error);
         this.loading.view = false;
+        this.loadingComplete.emit(true);
         this.ref.detectChanges();
       },
     );

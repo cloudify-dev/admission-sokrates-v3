@@ -170,7 +170,7 @@ export class AgreementListComponent implements OnInit {
     this.paramForm.controls['batch_id'].setValue(null);
     this.paramForm.controls['batch_name'].setValue(null);
 
-    this.setPage(null, true);
+    // this.setPage(null, true);
     this.ref.detectChanges();
   }
 
@@ -328,8 +328,14 @@ export class AgreementListComponent implements OnInit {
     this.loading.detail[agreementMasterId] = true;
     this.agreementMasterId = agreementMasterId;
     this.openAgreementSignatureModal = true;
-    this.loading.detail[agreementMasterId] = false;
     this.ref.detectChanges();
+  }
+
+  onAgreementSignatureLoadingComplete(completed: boolean): void {
+    if (completed && this.agreementMasterId) {
+      this.loading.detail[this.agreementMasterId] = false;
+      this.ref.detectChanges();
+    }
   }
 
   onCloseAgreementSignatureModal(): void {
