@@ -132,6 +132,7 @@ export class InformationV2Component implements OnInit {
   batchDetail = null;
 
   agreementSteps = null;
+  // agreementStepsAll = null;
 
   isParent = false;
   isSuperadmin = false;
@@ -156,7 +157,7 @@ export class InformationV2Component implements OnInit {
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
     private localStorageService: LocalStorageService,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.check();
@@ -244,13 +245,23 @@ export class InformationV2Component implements OnInit {
           }
 
           this.agreementSteps = {};
+          // this.agreementStepsAll = {};
           this.candidate.steps.forEach((step) => {
             if (step.agreements && step.agreements.length > 0) {
               if (!this.agreementSteps[step.step_name]) {
                 this.agreementSteps[step.step_name] = [];
               }
+
+              // if (!this.agreementStepsAll[step.step_name]) {
+              //   this.agreementStepsAll[step.step_name] = [];
+              // }
+
               step.agreements.forEach((agreement) => {
+                // this.agreementStepsAll[step.step_name].push(agreement);
+
+                // if (!agreement.is_signed) {
                 this.agreementSteps[step.step_name].push(agreement);
+                // }
               });
             }
           });
@@ -302,9 +313,12 @@ export class InformationV2Component implements OnInit {
             // kalau punya dan statusnya ternyata masih waiting for payment registration, berarti usernya belum bayar.
             // karena step registration payment itu nomor 1, maka harus tunggu bayarnya lunas dulu, yang dimana
             // tab profile dan registration harus didisable karena di tab profile blm ada data + blm bisa ke tab registration
-            if (this.candidate.status.current_status === 'payment_registration_waiting' || this.candidate.status.current_status === 'payment_registration_confirmation_waiting') {
+            if (
+              this.candidate.status.current_status === 'payment_registration_waiting' ||
+              this.candidate.status.current_status === 'payment_registration_confirmation_waiting'
+            ) {
               // search tab profile berdasarkan title Profile
-              this.tabs.forEach(tab => {
+              this.tabs.forEach((tab) => {
                 if (tab.title === 'Profile' || tab.title === 'Registration') {
                   tab.disabled = true;
                 }
@@ -315,7 +329,7 @@ export class InformationV2Component implements OnInit {
               // this.tabs[0].disabled = true;
               // this.tabs[1].disabled = false;
               // search tab profile berdasarkan title Profile
-              this.tabs.forEach(tab => {
+              this.tabs.forEach((tab) => {
                 if (tab.title === 'Profile') {
                   tab.disabled = true;
                 } else if (tab.title === 'Registration') {
@@ -330,7 +344,7 @@ export class InformationV2Component implements OnInit {
               // this.tabs[0].disabled = false;
               // this.tabs[1].disabled = false;
               // search tab profile berdasarkan title Profile
-              this.tabs.forEach(tab => {
+              this.tabs.forEach((tab) => {
                 if (tab.title === 'Profile' || tab.title === 'Registration') {
                   tab.disabled = false;
                 }
@@ -341,7 +355,7 @@ export class InformationV2Component implements OnInit {
               // this.tabs[0].disabled = false;
               // this.tabs[1].disabled = false;
               // search tab profile berdasarkan title Profile
-              this.tabs.forEach(tab => {
+              this.tabs.forEach((tab) => {
                 if (tab.title === 'Profile' || tab.title === 'Registration') {
                   tab.disabled = false;
                 }
@@ -356,7 +370,7 @@ export class InformationV2Component implements OnInit {
             if (this.candidate.status.current_status === 'registration_unfilled') {
               // this.tabs[0].disabled = true;
               // search tab profile berdasarkan title Profile
-              this.tabs.forEach(tab => {
+              this.tabs.forEach((tab) => {
                 if (tab.title === 'Profile') {
                   tab.disabled = true;
                 }
@@ -368,7 +382,7 @@ export class InformationV2Component implements OnInit {
               // kalau statusnya nis_waiting, enable semua tab yang ada tapi disable edit button di profile
               // this.tabs[0].disabled = false;
               // search tab profile berdasarkan title Profile
-              this.tabs.forEach(tab => {
+              this.tabs.forEach((tab) => {
                 if (tab.title === 'Profile') {
                   tab.disabled = false;
                 }
@@ -378,7 +392,7 @@ export class InformationV2Component implements OnInit {
               // selain syarat di atas, berarti user dianggap sudah mengisi form registrasi
               // this.tabs[0].disabled = false;
               // search tab profile berdasarkan title Profile
-              this.tabs.forEach(tab => {
+              this.tabs.forEach((tab) => {
                 if (tab.title === 'Profile') {
                   tab.disabled = false;
                 }
@@ -439,7 +453,7 @@ export class InformationV2Component implements OnInit {
   }
 
   getTabByTitle(title: string): any {
-    return this.tabs.find(tab => tab.title === title);
+    return this.tabs.find((tab) => tab.title === title);
   }
 
   getCandidateProfileByCandidateId(): void {
@@ -456,8 +470,11 @@ export class InformationV2Component implements OnInit {
           this.candidate = res.data;
 
           // dikasih validasi ini karena ada checkTestResult
-          if (this.candidate.steps.find((step: any) => step.step_name === 'Test Result') && (this.candidate.status.current_status === 'test_result_failed' ||
-            this.candidate.status.current_status === 'test_result_waiting')) {
+          if (
+            this.candidate.steps.find((step: any) => step.step_name === 'Test Result') &&
+            (this.candidate.status.current_status === 'test_result_failed' ||
+              this.candidate.status.current_status === 'test_result_waiting')
+          ) {
             this.isFinalPaymentAvailable = false;
           }
 
@@ -468,13 +485,23 @@ export class InformationV2Component implements OnInit {
           }
 
           this.agreementSteps = {};
+          // this.agreementStepsAll = {};
           this.candidate.steps.forEach((step) => {
             if (step.agreements && step.agreements.length > 0) {
               if (!this.agreementSteps[step.step_name]) {
                 this.agreementSteps[step.step_name] = [];
               }
+
+              // if (!this.agreementStepsAll[step.step_name]) {
+              //   this.agreementStepsAll[step.step_name] = [];
+              // }
+
               step.agreements.forEach((agreement) => {
+                // this.agreementStepsAll[step.step_name].push(agreement);
+
+                // if (!agreement.is_signed) {
                 this.agreementSteps[step.step_name].push(agreement);
+                // }
               });
             }
           });
@@ -517,9 +544,12 @@ export class InformationV2Component implements OnInit {
             // kalau punya dan statusnya ternyata masih waiting for payment registration, berarti usernya belum bayar.
             // karena step registration payment itu nomor 1, maka harus tunggu bayarnya lunas dulu, yang dimana
             // tab profile dan registration harus didisable karena di tab profile blm ada data + blm bisa ke tab registration
-            if (this.candidate.status.current_status === 'payment_registration_waiting' || this.candidate.status.current_status === 'payment_registration_confirmation_waiting') {
+            if (
+              this.candidate.status.current_status === 'payment_registration_waiting' ||
+              this.candidate.status.current_status === 'payment_registration_confirmation_waiting'
+            ) {
               // search tab profile berdasarkan title Profile
-              this.tabs.forEach(tab => {
+              this.tabs.forEach((tab) => {
                 if (tab.title === 'Profile' || tab.title === 'Registration') {
                   tab.disabled = true;
                 }
@@ -530,7 +560,7 @@ export class InformationV2Component implements OnInit {
               // this.tabs[0].disabled = true;
               // this.tabs[1].disabled = false;
               // search tab profile berdasarkan title Profile
-              this.tabs.forEach(tab => {
+              this.tabs.forEach((tab) => {
                 if (tab.title === 'Profile') {
                   tab.disabled = true;
                 } else if (tab.title === 'Registration') {
@@ -545,7 +575,7 @@ export class InformationV2Component implements OnInit {
               // this.tabs[0].disabled = false;
               // this.tabs[1].disabled = false;
               // search tab profile berdasarkan title Profile
-              this.tabs.forEach(tab => {
+              this.tabs.forEach((tab) => {
                 if (tab.title === 'Profile' || tab.title === 'Registration') {
                   tab.disabled = false;
                 }
@@ -556,7 +586,7 @@ export class InformationV2Component implements OnInit {
               // this.tabs[0].disabled = false;
               // this.tabs[1].disabled = false;
               // search tab profile berdasarkan title Profile
-              this.tabs.forEach(tab => {
+              this.tabs.forEach((tab) => {
                 if (tab.title === 'Profile' || tab.title === 'Registration') {
                   tab.disabled = false;
                 }
@@ -571,7 +601,7 @@ export class InformationV2Component implements OnInit {
             if (this.candidate.status.current_status === 'registration_unfilled') {
               // this.tabs[0].disabled = true;
               // search tab profile berdasarkan title Profile
-              this.tabs.forEach(tab => {
+              this.tabs.forEach((tab) => {
                 if (tab.title === 'Profile') {
                   tab.disabled = true;
                 }
@@ -583,7 +613,7 @@ export class InformationV2Component implements OnInit {
               // kalau statusnya nis_waiting, enable semua tab yang ada tapi disable edit button di profile
               // this.tabs[0].disabled = false;
               // search tab profile berdasarkan title Profile
-              this.tabs.forEach(tab => {
+              this.tabs.forEach((tab) => {
                 if (tab.title === 'Profile') {
                   tab.disabled = false;
                 }
@@ -593,7 +623,7 @@ export class InformationV2Component implements OnInit {
               // selain syarat di atas, berarti user dianggap sudah mengisi form registrasi
               // this.tabs[0].disabled = false;
               // search tab profile berdasarkan title Profile
-              this.tabs.forEach(tab => {
+              this.tabs.forEach((tab) => {
                 if (tab.title === 'Profile') {
                   tab.disabled = false;
                 }
@@ -656,14 +686,14 @@ export class InformationV2Component implements OnInit {
 
   sortTabsByRegistrationSteps(): void {
     const orderedTabs = [this.tabs[0]]; // Pertahankan tab pada indeks 0
-    this.batchDetail.registration_steps.forEach(step => {
-      const tab = this.tabs.find(t => t.title === step.step_name);
+    this.batchDetail.registration_steps.forEach((step) => {
+      const tab = this.tabs.find((t) => t.title === step.step_name);
       if (tab) {
         orderedTabs.push(tab);
       }
     });
     // Tambahkan tab yang tidak ada di registration_steps di akhir, kecuali indeks 0 dan 7
-    this.tabs.slice(1, -1).forEach(tab => {
+    this.tabs.slice(1, -1).forEach((tab) => {
       if (!orderedTabs.includes(tab)) {
         orderedTabs.push(tab);
       }
@@ -677,19 +707,27 @@ export class InformationV2Component implements OnInit {
       case 'Registration':
         return this.candidate.status.current_status === 'registration_unfilled';
       case 'Registration Payment':
-        return this.candidate.status.current_status === 'payment_registration_waiting' ||
-          this.candidate.status.current_status === 'payment_registration_confirmation_waiting';
+        return (
+          this.candidate.status.current_status === 'payment_registration_waiting' ||
+          this.candidate.status.current_status === 'payment_registration_confirmation_waiting'
+        );
       case 'Test Schedule':
-        return this.candidate.status.current_status === 'test_schedule_none' ||
-          this.candidate.status.current_status === 'test_schedule_waiting';
+        return (
+          this.candidate.status.current_status === 'test_schedule_none' ||
+          this.candidate.status.current_status === 'test_schedule_waiting'
+        );
       case 'Test Result':
-        return this.candidate.status.current_status === 'test_result_failed' ||
+        return (
+          this.candidate.status.current_status === 'test_result_failed' ||
           this.candidate.status.current_status === 'test_result_waiting' ||
-          (this.isTestResultAvailable && !this.isFinalPaymentAvailable);
+          (this.isTestResultAvailable && !this.isFinalPaymentAvailable)
+        );
       case 'Final Payment':
-        return (this.candidate.status.current_status === 'payment_final_waiting' ||
-          this.candidate.status.current_status === 'payment_final_confirmation_waiting') &&
-          this.isFinalPaymentAvailable;
+        return (
+          (this.candidate.status.current_status === 'payment_final_waiting' ||
+            this.candidate.status.current_status === 'payment_final_confirmation_waiting') &&
+          this.isFinalPaymentAvailable
+        );
       default:
         return false;
     }
@@ -745,7 +783,9 @@ export class InformationV2Component implements OnInit {
         // Check if current time is less than the announcement time
         if (this.schedules && this.schedules.length > 0 && this.schedules[0] !== null) {
           const announcementTime = new Date(this.schedules[0].announcement);
-          const localAnnouncementTime = new Date(announcementTime.toLocaleString('en-US', { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }));
+          const localAnnouncementTime = new Date(
+            announcementTime.toLocaleString('en-US', { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+          );
 
           if (currentTime < localAnnouncementTime) {
             const finalPaymentIndex = steps.findIndex((step: any) => step.step_name === 'Final Payment');
@@ -831,14 +871,17 @@ export class InformationV2Component implements OnInit {
               reverseButtons: true,
             }).then((result) => {
               if (result.isConfirmed) {
-                this.admissionService.continueWaitingList(this.candidateId).subscribe((res2) => {
-                  if (res2.status) {
-                    window.location.reload();
-                  }
-                }, (err2) => {
-                  this.toastr.danger(code.error.internal_server_error, code.error.error);
-                  this.ref.detectChanges();
-                });
+                this.admissionService.continueWaitingList(this.candidateId).subscribe(
+                  (res2) => {
+                    if (res2.status) {
+                      window.location.reload();
+                    }
+                  },
+                  (err2) => {
+                    this.toastr.danger(code.error.internal_server_error, code.error.error);
+                    this.ref.detectChanges();
+                  },
+                );
               }
             });
           }

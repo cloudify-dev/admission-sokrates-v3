@@ -123,7 +123,10 @@
     "installment_created": "Installment created successfully",
     "installment_count_cannot_exceed_10": "Installment count cannot exceed 10",
     "export_pdf": "Export to PDF",
-    "warning": "Warning"
+    "warning": "Warning",
+    "of": "of",
+    "previous": "Previous",
+    "next_formal": "Next"
   },
   "other": {
     "menu_admission": {
@@ -189,6 +192,13 @@
           "add_new": "Add New",
           "add": "Add Document",
           "no_document": "No Available Document",
+          "agreement_already_confirmed": "Agreement already confirmed",
+          "signed_by": "Signed by",
+          "document": "Document",
+          "agreements": "Agreements",
+          "agreement": "Agreement",
+          "agreement_signed": "agreement(s) signed",
+          "no_agreements_available": "No agreements available",
           "signature_count": "Signature Count"
         },
         "add": {
@@ -467,6 +477,16 @@
             "approved": "APPROVED",
             "rejected": "REJECTED",
             "unapproved": "UNAPPROVED"
+          },
+          "files": {
+            "files_uploaded_by_staff": "Files Uploaded by Staff",
+            "no_files_uploaded": "No files uploaded",
+            "my_files": "My Files",
+            "preview": "Preview",
+            "upload_files": "Upload Files",
+            "click_or_drop_files_here": "Click or drop files here",
+            "supported_formats": "Supported formats",
+            "maximum_file_size": "Maximum file size"
           }
         },
         "add": {

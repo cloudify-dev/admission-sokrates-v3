@@ -28,7 +28,6 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 })
 export class InformationV2TestScheduleComponent implements OnInit, OnChanges, AfterViewInit {
   @ViewChild('qrCode') modalQrCode;
-  @ViewChild('agreementModal') agreementModal: any;
   @Input() candidate = null;
   @Input() currentStep = null;
   @Input() batchDetail = null;
@@ -37,8 +36,6 @@ export class InformationV2TestScheduleComponent implements OnInit, OnChanges, Af
   hostname = {
     tenant_uuid: null,
   };
-
-  isSubmitEnabled: boolean = false;
 
   subscription = {
     schedules: null,
@@ -51,7 +48,6 @@ export class InformationV2TestScheduleComponent implements OnInit, OnChanges, Af
   loading = {
     profile: false,
     schedules: false,
-    agreement: false,
   };
 
   code = null;
@@ -66,17 +62,12 @@ export class InformationV2TestScheduleComponent implements OnInit, OnChanges, Af
   modalRef;
 
   candidateId = null;
-  agreementContent = null;
-  selectedAgreementData = null;
-
-  ngbModalOptions: NgbModalOptions = {
-    backdrop : 'static',
-    keyboard : false,
-    size: 'xl',
-  };
 
   loaded = false;
-  agreementLoaded = false;
+
+  // New agreement component properties
+  openAgreementModal: boolean = false;
+  agreements: any[] = [];
 
   constructor(
     private router: Router,
@@ -97,44 +88,30 @@ export class InformationV2TestScheduleComponent implements OnInit, OnChanges, Af
 
   ngAfterViewInit(): void {
     // Pastikan bahwa view sudah terload sempurna
-
     this.candidateId = this.candidate.candidate.candidate_id;
-
     this.loaded = true;
-
-    if (this.agreementLoaded) {
-      const modalBody = this.agreementModal.elementRef.nativeElement.ownerDocument.querySelector('.modal-body');
-
-      if (modalBody && modalBody.scrollHeight <= modalBody.clientHeight) {
-        this.isSubmitEnabled = true;
-      }
-    }
-
+    this.loadAgreementContent();
     this.ref.detectChanges();
   }
 
   async loadAgreementContent() {
-    if (this.agreementSteps['Test Schedule'] && this.agreementSteps['Test Schedule'].length > 0) {
-      this.modal.dismissAll();
-      this.agreementContent = this.agreementSteps['Test Schedule'][0].agreement_content;
-      this.selectedAgreementData = this.agreementSteps['Test Schedule'][0];
-      this.modalRef = this.modal.open(this.agreementModal, this.ngbModalOptions);
-
-      this.loading.agreement = false;
-      this.agreementLoaded = true;
-
-      if (this.agreementLoaded) {
-        setTimeout(() => {
-          const modalBody = this.agreementModal.elementRef.nativeElement.ownerDocument.querySelector('.modal-body');
-
-          if (modalBody && modalBody.scrollHeight <= modalBody.clientHeight) {
-            this.isSubmitEnabled = true;
-          }
-          this.ref.detectChanges();
-        }, 1000);
-      }
+    // Only load agreement if current step is Test Schedule
+    if (this.currentStep !== 'Test Schedule') {
+      return;
     }
 
+    if (this.agreementSteps['Test Schedule'] && this.agreementSteps['Test Schedule'].length > 0) {
+      this.modal.dismissAll();
+      this.agreements = this.agreementSteps['Test Schedule'];
+
+      // Check if all agreements are already signed before opening modal
+      const unsignedAgreements = this.agreements.filter((agreement) => !agreement.is_signed);
+
+      // Only open modal if there are unsigned agreements
+      if (unsignedAgreements.length > 0) {
+        this.openAgreementModal = true;
+      }
+    }
     this.ref.detectChanges();
   }
 
@@ -224,7 +201,6 @@ export class InformationV2TestScheduleComponent implements OnInit, OnChanges, Af
                 if (this.schedules.length > 0) {
                   this.loadAgreementContent();
                 }
-
               } else {
                 this.error = res.message;
                 this.toastr.danger(this.error, code.error.error);
@@ -255,23 +231,25 @@ export class InformationV2TestScheduleComponent implements OnInit, OnChanges, Af
       this.subscription.tenant_products.unsubscribe();
     }
 
-    this.subscription.tenant_products = this.tenantService.getSokratesTenantProducts(this.profile.tenant_uuid).subscribe(
-      (res) => {
-        if (res.status) {
-          this.tenantProducts = res.result.data;
-        } else {
-          this.error = res.message;
-          this.toastr.danger(this.error, code.error.error);
-        }
+    this.subscription.tenant_products = this.tenantService
+      .getSokratesTenantProducts(this.profile.tenant_uuid)
+      .subscribe(
+        (res) => {
+          if (res.status) {
+            this.tenantProducts = res.result.data;
+          } else {
+            this.error = res.message;
+            this.toastr.danger(this.error, code.error.error);
+          }
 
-        this.ref.detectChanges();
-      },
-      (err) => {
-        this.error = code.error.internal_server_error;
-        this.toastr.danger(this.error, code.error.error);
-        this.ref.detectChanges();
-      },
-    );
+          this.ref.detectChanges();
+        },
+        (err) => {
+          this.error = code.error.internal_server_error;
+          this.toastr.danger(this.error, code.error.error);
+          this.ref.detectChanges();
+        },
+      );
   }
 
   onClickQrCode(schedule: any): void {
@@ -293,7 +271,13 @@ export class InformationV2TestScheduleComponent implements OnInit, OnChanges, Af
     window.open(url, '_blank');
   }
 
-  closeModalAgreement(): void {
+  onAgreementClose(): void {
+    this.openAgreementModal = false;
+    this.ref.detectChanges();
+  }
+
+  onAllAgreementsConfirmed(): void {
+    this.openAgreementModal = false;
     this.getCandidateDetail();
   }
 
@@ -303,8 +287,6 @@ export class InformationV2TestScheduleComponent implements OnInit, OnChanges, Af
         if (res.status) {
           this.candidate = res.data;
 
-          this.agreementContent = null;
-          this.selectedAgreementData = null;
           this.agreementSteps = {};
           this.ref.detectChanges();
           this.candidate.steps.forEach((step) => {
@@ -329,37 +311,6 @@ export class InformationV2TestScheduleComponent implements OnInit, OnChanges, Af
         // Kode yang dijalankan setelah subscription selesai
         this.modal.dismissAll();
         await this.processNextStep();
-      },
-    });
-  }
-
-
-  scrollingAgreementModal(event: any): void {
-    const target = event.target;
-    const atBottom = target.scrollHeight - target.scrollTop === target.clientHeight;
-    this.isSubmitEnabled = atBottom;
-  }
-
-  decisionAgreement(data: boolean) {
-    this.loading.agreement = true;
-    this.isSubmitEnabled = false;
-
-    this.ref.detectChanges();
-
-    this.admissionService.decisionAgreement(this.candidateId, data, this.selectedAgreementData).subscribe({
-      next: (res) => {
-        if (res.status) {
-          this.getCandidateDetail();
-          this.agreementLoaded = false;
-          this.ref.detectChanges();
-        }
-      },
-      error: (err) => {
-        console.error(err);
-        this.toastr.danger(err.message);
-      },
-      complete: () => {
-
       },
     });
   }

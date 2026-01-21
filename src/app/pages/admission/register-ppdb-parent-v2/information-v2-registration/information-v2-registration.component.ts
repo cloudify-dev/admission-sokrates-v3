@@ -1,4 +1,14 @@
-import { Component, OnInit, ChangeDetectionStrategy, Input, OnChanges, SimpleChanges, ViewChild, ChangeDetectorRef, AfterViewInit } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ChangeDetectionStrategy,
+  Input,
+  OnChanges,
+  SimpleChanges,
+  ViewChild,
+  ChangeDetectorRef,
+  AfterViewInit,
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NbMenuService, NbTabComponent, NbTabsetComponent, NbToastrService } from '@nebular/theme';
 import { dynamicSortMultiple } from '../../../../@core/utils/sort';
@@ -14,13 +24,10 @@ import { AdmissionService } from '../../../../@core/api/admission.service';
 export class InformationV2RegistrationComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() tabset: NbTabsetComponent;
   @Input() candidate = null;
+  @Input() currentStep = null;
   @Input() isSuperadmin = null;
   @Input() batchDetail = null;
   @Input() agreementSteps = {};
-
-  @ViewChild('agreementModal') agreementModal: any;
-
-  isSubmitEnabled: boolean = false;
 
   subscription = {
     profile: null,
@@ -29,7 +36,6 @@ export class InformationV2RegistrationComponent implements OnInit, OnChanges, Af
 
   loading = {
     profile: false,
-    agreement: false,
   };
 
   maxStep = 1;
@@ -41,17 +47,10 @@ export class InformationV2RegistrationComponent implements OnInit, OnChanges, Af
   loaded = false;
 
   candidateId = null;
-  agreementContent = null;
-  selectedAgreementData = null;
-  agreementLoaded = false;
 
-  ngbModalOptions: NgbModalOptions = {
-    backdrop : 'static',
-    keyboard : false,
-    size: 'xl',
-  };
-
-  modalRef: NgbModalRef;
+  // New agreement component properties
+  openAgreementModal: boolean = false;
+  agreements: any[] = [];
 
   constructor(
     private router: Router,
@@ -85,21 +84,9 @@ export class InformationV2RegistrationComponent implements OnInit, OnChanges, Af
 
   ngAfterViewInit(): void {
     // Pastikan bahwa view sudah terload sempurna
-
-    this.loadAgreementContent();
-
     this.candidateId = this.candidate.candidate.candidate_id;
-
     this.loaded = true;
-
-    if (this.agreementLoaded) {
-      const modalBody = this.agreementModal.elementRef.nativeElement.ownerDocument.querySelector('.modal-body');
-
-      if (modalBody && modalBody.scrollHeight <= modalBody.clientHeight) {
-        this.isSubmitEnabled = true;
-      }
-    }
-
+    this.loadAgreementContent();
     this.ref.detectChanges();
   }
 
@@ -110,22 +97,23 @@ export class InformationV2RegistrationComponent implements OnInit, OnChanges, Af
   }
 
   async loadAgreementContent() {
-    if (this.agreementSteps['Registration'] && this.agreementSteps['Registration'].length > 0) {
-      this.agreementContent = this.agreementSteps['Registration'][0].agreement_content;
-      this.selectedAgreementData = this.agreementSteps['Registration'][0];
-      this.modalRef = this.modalService.open(this.agreementModal, this.ngbModalOptions);
-
-      this.loading.agreement = false;
-      this.agreementLoaded = true;
+    // Only load agreement if current step is Registration
+    if (this.currentStep !== 'Registration') {
+      return;
     }
 
-    this.ref.detectChanges();
-  }
+    if (this.agreementSteps['Registration'] && this.agreementSteps['Registration'].length > 0) {
+      this.agreements = this.agreementSteps['Registration'];
 
-  scrollingAgreementModal(event: any): void {
-    const target = event.target;
-    const atBottom = target.scrollHeight - target.scrollTop === target.clientHeight;
-    this.isSubmitEnabled = atBottom;
+      // Check if all agreements are already signed before opening modal
+      const unsignedAgreements = this.agreements.filter((agreement) => !agreement.is_signed);
+
+      // Only open modal if there are unsigned agreements
+      if (unsignedAgreements.length > 0) {
+        this.openAgreementModal = true;
+      }
+    }
+    this.ref.detectChanges();
   }
 
   async processNextStep(): Promise<void> {
@@ -137,7 +125,12 @@ export class InformationV2RegistrationComponent implements OnInit, OnChanges, Af
 
     this.nextStep = this.candidate.steps[index + 1] !== undefined ? this.candidate.steps[index + 1] : null;
 
-    if (this.loaded && this.agreementSteps && this.agreementSteps['Registration'] && this.agreementSteps['Registration'].length > 0) {
+    if (
+      this.loaded &&
+      this.agreementSteps &&
+      this.agreementSteps['Registration'] &&
+      this.agreementSteps['Registration'].length > 0
+    ) {
       await this.loadAgreementContent();
     }
 
@@ -161,7 +154,7 @@ export class InformationV2RegistrationComponent implements OnInit, OnChanges, Af
     if (this.candidate.status.current_status === 'registration_unfilled') {
       // superadmin routing asalnya dari admission/candidate/information/:candidate_id/profile --> mundur 3 biar ke admission/
       // selain superadmin routingnya dari admission/information/profile --> mundur 1 biar ke admission/
-      if (this.isSuperadmin ||  this.candidateId) {
+      if (this.isSuperadmin || this.candidateId) {
         setTimeout(() => {
           this.router.navigate(['../../../registration/ppdb'], { relativeTo: this.route });
         });
@@ -173,7 +166,13 @@ export class InformationV2RegistrationComponent implements OnInit, OnChanges, Af
     }
   }
 
-  closeModalAgreement(): void {
+  onAgreementClose(): void {
+    this.openAgreementModal = false;
+    this.ref.detectChanges();
+  }
+
+  onAllAgreementsConfirmed(): void {
+    this.openAgreementModal = false;
     this.getCandidateDetail();
   }
 
@@ -182,9 +181,6 @@ export class InformationV2RegistrationComponent implements OnInit, OnChanges, Af
       next: (res) => {
         if (res.status) {
           this.candidate = res.data;
-
-          this.agreementContent = null;
-          this.selectedAgreementData = null;
           this.agreementSteps = {};
           this.ref.detectChanges();
           this.candidate.steps.forEach((step) => {
@@ -207,32 +203,7 @@ export class InformationV2RegistrationComponent implements OnInit, OnChanges, Af
       },
       complete: async () => {
         // Kode yang dijalankan setelah subscription selesai
-        this.modalService.dismissAll();
         await this.processNextStep();
-      },
-    });
-  }
-
-  decisionAgreement(data: boolean) {
-    this.loading.agreement = true;
-    this.isSubmitEnabled = false;
-
-    this.ref.detectChanges();
-
-    this.admissionService.decisionAgreement(this.candidateId, data, this.selectedAgreementData).subscribe({
-      next: (res) => {
-        if (res.status) {
-          this.getCandidateDetail();
-          this.agreementLoaded = false;
-          this.ref.detectChanges();
-        }
-      },
-      error: (err) => {
-        console.error(err);
-        this.toastr.danger(err.message);
-      },
-      complete: () => {
-
       },
     });
   }

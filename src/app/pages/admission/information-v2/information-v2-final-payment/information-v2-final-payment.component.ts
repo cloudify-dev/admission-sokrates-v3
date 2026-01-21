@@ -35,8 +35,6 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
   @Input() batchDetail = null;
   @Input() agreementSteps = {};
 
-  @ViewChild('agreementModal') agreementModal: any;
-
   subscription = {
     profile: null,
     submit: null,
@@ -54,7 +52,6 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
     final_payment_detail: true,
     status: true,
     upload: false,
-    agreement: false,
   };
 
   form: FormGroup;
@@ -104,17 +101,9 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
 
   loaded = false;
 
-  agreementContent = null;
-  selectedAgreementData = null;
+  openAgreementModal: boolean = false;
+  agreements: any[] = [];
 
-  ngbModalOptions: NgbModalOptions = {
-    backdrop: 'static',
-    keyboard: false,
-    size: 'xl',
-  };
-
-  isSubmitEnabled: boolean = false;
-  agreementLoaded = false;
   isContainingDonation = false;
   anyPaymentsToBePaid = true;
 
@@ -139,47 +128,33 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
 
   ngAfterViewInit(): void {
     // Pastikan bahwa view sudah terload sempurna
+    this.candidateId = this.candidate.candidate.candidate_id;
+    this.loaded = true;
 
     if (this.currentStep === 'Final Payment') {
       this.loadAgreementContent();
-    }
-
-    this.candidateId = this.candidate.candidate.candidate_id;
-
-    this.loaded = true;
-
-    if (this.agreementLoaded) {
-      const modalBody = this.agreementModal.elementRef.nativeElement.ownerDocument.querySelector('.modal-body');
-
-      if (modalBody && modalBody.scrollHeight <= modalBody.clientHeight) {
-        this.isSubmitEnabled = true;
-      }
     }
 
     this.ref.detectChanges();
   }
 
   async loadAgreementContent() {
-    if (this.agreementSteps['Final Payment'] && this.agreementSteps['Final Payment'].length > 0) {
-      this.agreementContent = this.agreementSteps['Final Payment'][0].agreement_content;
-      this.selectedAgreementData = this.agreementSteps['Final Payment'][0];
-      this.modalRef = this.modal.open(this.agreementModal, this.ngbModalOptions);
-
-      this.loading.agreement = false;
-      this.agreementLoaded = true;
-
-      if (this.agreementLoaded) {
-        setTimeout(() => {
-          const modalBody = this.agreementModal.elementRef.nativeElement.ownerDocument.querySelector('.modal-body');
-
-          if (modalBody && modalBody.scrollHeight <= modalBody.clientHeight) {
-            this.isSubmitEnabled = true;
-          }
-          this.ref.detectChanges();
-        }, 1000);
-      }
+    // Only load agreement if current step is Final Payment
+    if (this.currentStep !== 'Final Payment') {
+      return;
     }
 
+    if (this.agreementSteps['Final Payment'] && this.agreementSteps['Final Payment'].length > 0) {
+      this.agreements = this.agreementSteps['Final Payment'];
+
+      // Check if all agreements are already signed before opening modal
+      const unsignedAgreements = this.agreements.filter((agreement) => !agreement.is_signed);
+
+      // Only open modal if there are unsigned agreements
+      if (unsignedAgreements.length > 0) {
+        this.openAgreementModal = true;
+      }
+    }
     this.ref.detectChanges();
   }
 
@@ -1267,7 +1242,13 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
     );
   }
 
-  closeModalAgreement(): void {
+  onAgreementClose(): void {
+    this.openAgreementModal = false;
+    this.ref.detectChanges();
+  }
+
+  onAllAgreementsConfirmed(): void {
+    this.openAgreementModal = false;
     this.getCandidateDetail();
   }
 
@@ -1276,9 +1257,6 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
       next: (res) => {
         if (res.status) {
           this.candidate = res.data;
-
-          this.agreementContent = null;
-          this.selectedAgreementData = null;
           this.agreementSteps = {};
           this.ref.detectChanges();
           this.candidate.steps.forEach((step) => {
@@ -1305,37 +1283,8 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
       },
       complete: async () => {
         // Kode yang dijalankan setelah subscription selesai
-        this.modal.dismissAll();
         await this.loadAgreementContent();
       },
     });
-  }
-
-  decisionAgreement(data: boolean) {
-    this.loading.agreement = true;
-    this.isSubmitEnabled = false;
-
-    this.ref.detectChanges();
-
-    this.admissionService.decisionAgreement(this.candidateId, data, this.selectedAgreementData).subscribe({
-      next: (res) => {
-        if (res.status) {
-          this.getCandidateDetail();
-          this.agreementLoaded = false;
-          this.ref.detectChanges();
-        }
-      },
-      error: (err) => {
-        console.error(err);
-        this.toastr.danger(err.message);
-      },
-      complete: () => {},
-    });
-  }
-
-  scrollingAgreementModal(event: any): void {
-    const target = event.target;
-    const atBottom = target.scrollHeight - target.scrollTop === target.clientHeight;
-    this.isSubmitEnabled = atBottom;
   }
 }
