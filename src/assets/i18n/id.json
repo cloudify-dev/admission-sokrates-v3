@@ -204,7 +204,8 @@
           "candidate_name": "Nama Kandidat",
           "batch_name": "Nama Batch",
           "content": "Isi Dokumen",
-          "candidates_agreed": "Kandidat yang Menyetujui"
+          "candidates_agreed": "Kandidat yang Menyetujui",
+          "agreement_detail": "Detail Dokumen Persetujuan"
         },
         "add": {
           "title": "Judul Dokumen",

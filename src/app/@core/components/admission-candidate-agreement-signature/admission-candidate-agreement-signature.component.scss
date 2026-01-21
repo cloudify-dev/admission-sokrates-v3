@@ -35,3 +35,68 @@ ngx-datatable {
   overflow-wrap: break-word !important;
   max-width: 200px; /* Sesuaikan dengan kebutuhan */
 }
+
+.scroll-indicator {
+  position: absolute;
+  bottom: 40px;
+  right: 35px;
+  z-index: 10;
+  background: rgba(0, 123, 255, 0.9);
+  color: white;
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  animation: bounce 2s infinite;
+  cursor: pointer;
+  pointer-events: none;
+
+  nb-icon {
+    font-size: 22px;
+  }
+}
+
+@keyframes bounce {
+  0%,
+  20%,
+  50%,
+  80%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-10px);
+  }
+  60% {
+    transform: translateY(-5px);
+  }
+}
+
+/* Layar kecil */
+@media (max-width: 599px) {
+  .scroll-indicator {
+    bottom: 30px;
+    right: 25px;
+    width: 40px;
+    height: 40px;
+
+    nb-icon {
+      font-size: 20px;
+    }
+  }
+}
+
+/* Layar sedang */
+@media (min-width: 600px) and (max-width: 1199px) {
+  .scroll-indicator {
+    bottom: 35px;
+    right: 30px;
+  }
+}
+
+/* Layar besar */
+@media (min-width: 1200px) {
+}

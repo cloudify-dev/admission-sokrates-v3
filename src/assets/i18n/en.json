@@ -204,7 +204,8 @@
           "candidate_name": "Candidate Name",
           "batch_name": "Batch Name",
           "content": "Content",
-          "candidates_agreed": "Candidates Agreed"
+          "candidates_agreed": "Candidates Agreed",
+          "agreement_detail": "Agreement Detail"
         },
         "add": {
           "title": "Document Title",

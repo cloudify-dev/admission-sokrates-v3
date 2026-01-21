@@ -65,6 +65,7 @@ export class AdmissionCandidateAgreementSignatureComponent implements OnInit, On
   agreementCurrentDetail: any = {};
   modalRef;
   datatableAgreementSignaturesHide = false;
+  showScrollIndicator: boolean = false;
 
   constructor(
     private admissionService: AdmissionService,
@@ -174,6 +175,41 @@ export class AdmissionCandidateAgreementSignatureComponent implements OnInit, On
       backdrop: 'static',
       keyboard: false,
     });
+
+    // Check scroll state after modal is rendered
+    setTimeout(() => {
+      this.checkScrollState();
+    }, 300);
+  }
+
+  checkScrollState(): void {
+    const agreementCard = document.querySelector('.agreement-content-card nb-card-body');
+    if (agreementCard) {
+      const isScrollable = agreementCard.scrollHeight > agreementCard.clientHeight + 5;
+      const scrolledToBottom =
+        Math.abs(agreementCard.scrollHeight - agreementCard.scrollTop - agreementCard.clientHeight) <= 5;
+
+      if (isScrollable && !scrolledToBottom) {
+        this.showScrollIndicator = true;
+      } else {
+        this.showScrollIndicator = false;
+      }
+      this.ref.detectChanges();
+    }
+  }
+
+  onAgreementContentScroll(event: any): void {
+    const target = event.target;
+    const scrolledToBottom = Math.abs(target.scrollHeight - target.scrollTop - target.clientHeight) <= 5;
+
+    if (scrolledToBottom) {
+      this.showScrollIndicator = false;
+    } else {
+      const isScrollable = target.scrollHeight > target.clientHeight + 5;
+      this.showScrollIndicator = isScrollable;
+    }
+
+    this.ref.detectChanges();
   }
 
   closeModal(): void {

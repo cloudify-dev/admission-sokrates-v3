@@ -2,7 +2,7 @@
   <div [nbSpinner]="loading.view" class="modal-content" nbSpinnerSize="giant">
     <div class="modal-header">
       <h5 class="font-weight-bold">
-        {{ 'other.menu_admission.agreement.list.detail' | translate }}
+        {{ 'other.menu_admission.agreement.list.agreement_detail' | translate }}
       </h5>
       <button (click)="closeModal()" aria-label="Close" class="close" type="button">
         <span aria-hidden="true">&times;</span>
@@ -75,13 +75,17 @@
           </div>
         </div>
 
-        <div class="col-md-9 form-group">
+        <div class="col-md-9 form-group" style="position: relative">
           <label class="label">{{ 'other.menu_admission.agreement.list.content' | translate }}</label>
           <nb-card class="agreement-content-card">
-            <nb-card-body>
+            <nb-card-body (scroll)="onAgreementContentScroll($event)">
               <div [innerHTML]="agreementCurrentDetail.agreement_content"></div>
             </nb-card-body>
           </nb-card>
+          <!-- Floating scroll indicator - outside nb-card so it doesn't scroll -->
+          <div class="scroll-indicator" *ngIf="showScrollIndicator">
+            <nb-icon icon="arrow-downward-outline"></nb-icon>
+          </div>
         </div>
       </div>
 
