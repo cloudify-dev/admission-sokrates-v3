@@ -16,6 +16,8 @@ import { code } from '../../data/code';
 import swal from 'sweetalert2';
 import { timer } from 'rxjs';
 import { NgSelectComponent } from '@ng-select/ng-select';
+import { LocalStorageService } from '../../utils/local-storage.service';
+import { ConfigService } from '../../utils/config.service';
 
 @Component({
   selector: 'skr-select-batch',
@@ -75,6 +77,12 @@ export class SelectBatchComponent implements OnInit, OnChanges {
   @Input()
   groupBy = 'participant_category';
 
+  @Input()
+  usingLocalStorage = false;
+
+  @Input()
+  localStorageName = 'client.select_batch';
+
   @Output()
   batchChanged = new EventEmitter();
 
@@ -93,7 +101,8 @@ export class SelectBatchComponent implements OnInit, OnChanges {
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
-  ) { }
+    private config: ConfigService,
+  ) {}
 
   ngOnInit(): void {
     this.setTimer = +this.setTimer * 1000;
@@ -139,6 +148,9 @@ export class SelectBatchComponent implements OnInit, OnChanges {
 
             if (this.batchId) {
               this.item = this.items.find((i) => +i.batch_id === +this.batchId);
+            } else {
+              // Check local storage if no batchId provided
+              this.onCheckLocalStorage();
             }
           } else {
             this.toastr.danger(res.message, code.error.error);
@@ -175,9 +187,59 @@ export class SelectBatchComponent implements OnInit, OnChanges {
       }
 
       this.batchChanged.emit(item);
+      this.onSaveLocalStorage();
     } else {
       this.batchChanged.emit(null);
+      this.onClearLocalStorage();
     }
+  }
+
+  onCheckLocalStorage(): void {
+    if (!this.localStorageName || !this.usingLocalStorage) {
+      return;
+    }
+
+    const val = this.config.getConfig(this.localStorageName);
+
+    if (!val) {
+      return;
+    }
+
+    try {
+      const val_json = JSON.parse(val);
+
+      this.item = this.items.find((batch) => +batch.batch_id === +val_json.batch_id);
+
+      if (this.item) {
+        this.batchChanged.emit(this.item);
+      }
+
+      this.ref.detectChanges();
+    } catch (error) {
+      console.error('Error parsing local storage:', error);
+    }
+  }
+
+  onSaveLocalStorage(): void {
+    if (!this.usingLocalStorage || !this.item) {
+      return;
+    }
+
+    this.config.setConfig(
+      this.localStorageName,
+      JSON.stringify({
+        batch_id: this.item.batch_id,
+        batch_name: this.item.batch_name,
+      }),
+    );
+  }
+
+  onClearLocalStorage(): void {
+    if (!this.usingLocalStorage) {
+      return;
+    }
+
+    this.config.unsetConfig(this.localStorageName);
   }
 
   ngOnChanges(changes: SimpleChanges): void {

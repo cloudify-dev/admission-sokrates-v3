@@ -183,6 +183,24 @@ export class AdmissionCandidateAgreementComponent implements OnInit, OnChanges, 
     this.ref.detectChanges();
   }
 
+  scrollToIUnderstandButton(): void {
+    const modalBody = this.agreementModal?.elementRef?.nativeElement?.ownerDocument?.querySelector('.modal-body');
+    if (modalBody) {
+      // Scroll to the very bottom of modal-body
+      setTimeout(() => {
+        modalBody.scrollTo({
+          top: modalBody.scrollHeight,
+          behavior: 'smooth',
+        });
+
+        // After scroll completes, check scroll state to update button and indicator
+        setTimeout(() => {
+          this.checkScrollState();
+        }, 500);
+      }, 10);
+    }
+  }
+
   goToNextAgreement(): void {
     // Navigate through ALL agreements (signed and unsigned)
     if (this.currentAgreementIndex < this.agreements.length - 1) {
