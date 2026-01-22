@@ -22,14 +22,16 @@ import { debounceTime, map } from 'rxjs/operators';
 import Swal from 'sweetalert2/dist/sweetalert2.js';
 
 @Component({
-  selector: 'skr-admission-candidate-agreement-signature',
-  templateUrl: './admission-candidate-agreement-signature.component.html',
-  styleUrls: ['./admission-candidate-agreement-signature.component.scss'],
+  selector: 'skr-admission-candidate-agreement-detail',
+  templateUrl: './admission-candidate-agreement-detail.component.html',
+  styleUrls: ['./admission-candidate-agreement-detail.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AdmissionCandidateAgreementSignatureComponent implements OnInit, OnChanges {
+export class AdmissionCandidateAgreementDetailComponent implements OnInit, OnChanges {
   @ViewChild('modalDetailAgreement') modalDetailAgreement: any;
   @ViewChild('tableAgreementSignatures') tableAgreementSignatures: any;
+  @ViewChild('modalRevisionHistory') modalRevisionHistory: any;
+  @ViewChild('agreementContentCard') agreementContentCard: any;
 
   @Input() agreementMasterId: number = null;
   @Input() open = false;
@@ -64,6 +66,7 @@ export class AdmissionCandidateAgreementSignatureComponent implements OnInit, On
   searchAgreementSignatures: FormControl = new FormControl(null);
   agreementCurrentDetail: any = {};
   modalRef;
+  modalRevisionRef;
   datatableAgreementSignaturesHide = false;
   showScrollIndicator: boolean = false;
 
@@ -357,5 +360,72 @@ export class AdmissionCandidateAgreementSignatureComponent implements OnInit, On
     this.pageParamAgreementSignatures.sorts = $event.sorts;
     // get data & reset page
     this.setPageAgreementSignatures(this.agreementMasterId, null, true);
+  }
+
+  scrollToCandidatesAgreed(): void {
+    if (this.agreementCurrentDetail.signature_count > 0) {
+      const element = document.getElementById('candidatesAgreedSection');
+      if (element) {
+        setTimeout(() => {
+          element.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start',
+          });
+        }, 10);
+      }
+    }
+  }
+
+  scrollToBottomAgreementContent(): void {
+    const agreementCard = document.querySelector('.agreement-content-card nb-card-body');
+    if (agreementCard) {
+      // Scroll to the very bottom of agreement content card
+      setTimeout(() => {
+        agreementCard.scrollTo({
+          top: agreementCard.scrollHeight,
+          behavior: 'smooth',
+        });
+
+        // After scroll completes, check scroll state to update indicator
+        setTimeout(() => {
+          this.checkScrollState();
+        }, 500);
+      }, 10);
+    }
+  }
+
+  openRevisionHistoryModal(): void {
+    this.modalRevisionRef = this.modal.open(this.modalRevisionHistory, {
+      size: 'xl',
+      centered: true,
+      backdrop: 'static',
+      keyboard: false,
+    });
+  }
+
+  getAfterRevisionData(index: number): any {
+    // revision_histories is now sorted from smallest to largest
+    // So the "after" data is the next revision (index + 1)
+
+    // If this is the last item, the "after" data is the current agreement detail
+    if (index === this.agreementCurrentDetail.revision_histories.length - 1) {
+      return {
+        agreement_title: this.agreementCurrentDetail.agreement_title,
+        agreement_content: this.agreementCurrentDetail.agreement_content,
+        agreement_active_status: this.agreementCurrentDetail.agreement_active_status,
+        updated_at: this.agreementCurrentDetail.updated_at,
+        updated_by_name: this.agreementCurrentDetail.updated_by_name,
+      };
+    }
+
+    // Otherwise, the "after" data is the next revision (index + 1)
+    const afterRevision = this.agreementCurrentDetail.revision_histories[index + 1];
+    return {
+      agreement_title: afterRevision.agreement_title,
+      agreement_content: afterRevision.agreement_content,
+      agreement_active_status: afterRevision.agreement_active_status,
+      updated_at: afterRevision.updated_at,
+      updated_by_name: afterRevision.updated_by_name,
+    };
   }
 }

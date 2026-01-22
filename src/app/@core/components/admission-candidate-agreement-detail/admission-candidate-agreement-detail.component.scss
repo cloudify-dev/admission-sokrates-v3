@@ -52,7 +52,17 @@ ngx-datatable {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   animation: bounce 2s infinite;
   cursor: pointer;
-  pointer-events: none;
+  pointer-events: auto;
+  transition: background 0.3s ease, transform 0.2s ease;
+
+  &:hover {
+    background: rgba(0, 123, 255, 1);
+    transform: scale(1.1);
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
 
   nb-icon {
     font-size: 22px;
@@ -99,4 +109,62 @@ ngx-datatable {
 
 /* Layar besar */
 @media (min-width: 1200px) {
+}
+
+/* Revision History Modal Styles */
+.revision-history-modal {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+
+  .modal-header {
+    flex-shrink: 0;
+  }
+
+  .modal-body.revision-history-body {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .modal-footer {
+    flex-shrink: 0;
+  }
+}
+
+/* Accordion Hover Effect */
+.revision-accordion {
+  ::ng-deep {
+    nb-accordion-item {
+      // transition: background-color 0.3s ease, box-shadow 0.3s ease;
+      // cursor: pointer;
+      // border-radius: 8px;
+
+      // &:hover {
+      //   background-color: whitesmoke;
+      //   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      // }
+
+      nb-accordion-item-body {
+        overflow: hidden !important;
+
+        .item-body {
+          padding: 1rem;
+          overflow: hidden !important;
+        }
+      }
+    }
+  }
+}
+
+// Global fix for modal to prevent horizontal scrollbar
+::ng-deep {
+  .modal-dialog {
+    overflow-x: hidden !important;
+
+    .modal-content {
+      overflow-x: hidden !important;
+    }
+  }
 }

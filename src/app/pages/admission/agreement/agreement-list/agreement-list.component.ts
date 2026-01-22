@@ -1,15 +1,14 @@
 import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
-import { CKEditor5 } from '../../../../@core/utils/plugins/ckeditor5-angular';
-import { FormArray, FormControl, FormGroup } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { FormControl, FormGroup } from '@angular/forms';
 import { AuthService } from '../../../../@core/api/auth.service';
 import { NbToastrService } from '@nebular/theme';
+import { TranslateService } from '@ngx-translate/core';
 import { code } from '../../../../@core/data/code';
 import { AdmissionService } from '../../../../@core/api/admission.service';
 import { AdmissionAgreementModel } from '../../../../@core/data/admission-agreement';
 import { PagedData, PageInfo, PageParam } from '../../../../@core/data/page';
 import { SortDirection, SortType } from '@swimlane/ngx-datatable';
-import { Observable, Subscription } from 'rxjs';
+import { Observable } from 'rxjs';
 import { debounceTime, map } from 'rxjs/operators';
 import Swal from 'sweetalert2/dist/sweetalert2.js';
 import {
@@ -18,8 +17,7 @@ import {
   PERMISSION_ADMISSION_AGREEMENT_REMOVE,
   PERMISSION_ADMISSION_AGREEMENT_VIEW,
 } from '../../../../@core/data/permissions';
-import { NgbModal, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
-import { CkeditorService } from '../../../../@core/utils/ckeditor.service';
+import { AdmissionCandidateAgreementUpsertComponent } from '../../../../@core/components/admission-candidate-agreement-upsert/admission-candidate-agreement-upsert.component';
 
 @Component({
   selector: 'skr-agreement-list',
@@ -28,10 +26,8 @@ import { CkeditorService } from '../../../../@core/utils/ckeditor.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AgreementListComponent implements OnInit {
-  @ViewChild('modalAddNewAgreement') modalAddNewAgreement: any;
-  @ViewChild('modalEditAgreement') modalEditAgreement: any;
   @ViewChild('tableAgreementList') table: any;
-  @ViewChild('editor') editorRef: any;
+  @ViewChild('agreementUpsertComponent') agreementUpsertComponent: AdmissionCandidateAgreementUpsertComponent;
 
   pageParam = new PageParam({
     sorts: [
@@ -43,8 +39,6 @@ export class AgreementListComponent implements OnInit {
   });
 
   loading = {
-    view: false,
-    submit: false,
     delete: {},
     page: 0,
     buttonStatus: {},
@@ -52,8 +46,6 @@ export class AgreementListComponent implements OnInit {
     edit: {},
     detail: {},
   };
-
-  tagging = [];
 
   subscription = {
     list: null,
@@ -76,44 +68,23 @@ export class AgreementListComponent implements OnInit {
   search: FormControl = new FormControl(null);
   paramForm: FormGroup;
   agreementForm: FormGroup;
-  addNewAgreementForm: FormGroup;
-  editAgreementForm: FormGroup;
-  editTempValueForm: FormGroup;
-  modalRef;
-  modalMentionRef;
-  participants: Array<any>;
-
-  ngbModalOptions: NgbModalOptions = {
-    backdrop: 'static',
-    keyboard: false,
-    size: 'xl',
-    centered: true,
-  };
-
-  open = {
-    edit_master: false,
-  };
 
   agreementMasterId = null;
-  agreementCurrentContent = null;
   openAgreementSignatureModal = false;
 
   datatableHide = false;
 
   constructor(
     public auth: AuthService,
-    private modal: NgbModal,
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
-    public ckeditorService: CkeditorService,
+    private translate: TranslateService,
   ) {}
 
   ngOnInit(): void {
     this.initParamForm();
     this.initAgreementForm();
-    this.initAddNewForm();
-    this.initEditForm();
     this.searchAgreementList();
   }
 
@@ -126,25 +97,6 @@ export class AgreementListComponent implements OnInit {
       school_location_name: new FormControl(null),
       batch_id: new FormControl(null),
       batch_name: new FormControl(null),
-    });
-  }
-
-  initAddNewForm() {
-    this.addNewAgreementForm = new FormGroup({
-      title: new FormControl(null),
-      agreement_content: new FormControl(null),
-    });
-  }
-
-  initEditForm() {
-    this.editAgreementForm = new FormGroup({
-      title: new FormControl(null),
-      agreement_content: new FormControl(null),
-    });
-
-    this.editTempValueForm = new FormGroup({
-      title: new FormControl(null),
-      agreement_content: new FormControl(null),
     });
   }
 
@@ -346,290 +298,145 @@ export class AgreementListComponent implements OnInit {
 
   onClickDelete(id: number): void {
     try {
-      this.loading.delete = true;
+      this.loading.delete[id] = true;
       this.ref.detectChanges();
-      Swal.fire({
-        title: 'Confirmation',
-        text: 'Are you sure want to delete this data ?',
-        icon: 'warning',
-        showCancelButton: true,
-        showCloseButton: false,
-        cancelButtonColor: '#cc8800',
-        confirmButtonColor: '#3085d6',
-        cancelButtonText: 'Cancel',
-        confirmButtonText: 'OK',
-        allowOutsideClick: false,
-        reverseButtons: true,
-      }).then((res) => {
-        if (res.isConfirmed) {
-          this.admissionService.deleteAgreementById(id).subscribe(
-            (response) => {
-              if (response.status) {
-                Swal.fire({
-                  title: 'Information!',
-                  text: 'Data deleted successfully',
-                  icon: 'success',
-                  confirmButtonColor: '#3085d6',
-                  confirmButtonText: 'OK',
-                  allowOutsideClick: false,
-                }).then((res2) => {
-                  if (res2.isConfirmed) {
-                    this.setPage(null, true);
-                  }
-                });
-              } else {
-                this.loading.delete = false;
-                this.toastr.danger(response.message, code.error.error);
-              }
-              this.ref.detectChanges();
-            },
-            (err) => {
-              this.toastr.danger(code.error.internal_server_error, code.error.error);
-              this.ref.detectChanges();
-            },
-          );
-        }
-      });
-    } catch (err) {
-      console.error(err);
-      this.toastr.danger(code.error.internal_server_error, code.error.error);
-    }
-  }
 
-  onClickAddAgreement(): void {
-    this.loading.submit = false;
-    this.ref.detectChanges();
-    this.addNewAgreementForm.reset();
-    this.modalRef = this.modal.open(this.modalAddNewAgreement, {
-      size: 'xl',
-    });
-  }
-
-  openModalEditAgreement(id: number): void {
-    this.loading.edit[id] = true;
-    this.agreementMasterId = id;
-    this.ref.detectChanges();
-
-    this.admissionService.loadAgreementMasterDetail(this.agreementMasterId).subscribe(
-      (response) => {
-        if (response.status) {
-          this.editAgreementForm.controls['title'].setValue(response.data.agreement_title);
-          this.editAgreementForm.controls['agreement_content'].setValue(response.data.agreement_content);
-
-          this.editTempValueForm.controls['title'].setValue(response.data.agreement_title);
-          this.editTempValueForm.controls['agreement_content'].setValue(response.data.agreement_content);
-
-          this.modalRef = this.modal.open(this.modalEditAgreement, this.ngbModalOptions);
-        } else {
-          this.loading.submit = false;
-          this.loading.edit[id] = false;
-          this.agreementMasterId = null;
-          if (response.data && response.data.pop_up) {
-            Swal.fire({
-              title: 'Error!',
-              text: response.message,
-              icon: 'warning',
-              confirmButtonColor: '#3085d6',
-              confirmButtonText: 'OK',
-              allowOutsideClick: false,
-            });
-          } else {
-            this.toastr.danger(response.message, code.error.error);
-          }
-        }
-        this.ref.detectChanges();
-      },
-      (err) => {
-        this.toastr.danger(code.error.internal_server_error, code.error.error);
-        this.loading.submit = false;
-        this.loading.edit[id] = false;
-        this.agreementMasterId = null;
-        this.ref.detectChanges();
-      },
-    );
-  }
-
-  submitAddNewAgreement(): void {
-    this.loading.submit = true;
-    this.ref.detectChanges();
-
-    this.admissionService.addNewAgreement(this.addNewAgreementForm.value).subscribe(
-      (response) => {
-        if (response.status) {
-          this.modal.dismissAll();
-          Swal.fire({
-            title: 'Information!',
-            text: 'Data inserted successfully',
-            icon: 'success',
-            confirmButtonColor: '#3085d6',
-            confirmButtonText: 'OK',
-            allowOutsideClick: false,
-          }).then((res2) => {
-            if (res2.isConfirmed) {
-              this.setPage(null, true);
-            }
-          });
-        } else {
-          this.loading.submit = false;
-          if (response.data && response.data.pop_up) {
-            Swal.fire({
-              title: 'Error!',
-              text: response.message,
-              icon: 'warning',
-              confirmButtonColor: '#3085d6',
-              confirmButtonText: 'OK',
-              allowOutsideClick: false,
-            });
-          } else {
-            this.toastr.danger(response.message, code.error.error);
-          }
-        }
-        this.ref.detectChanges();
-      },
-      (err) => {
-        this.toastr.danger(code.error.internal_server_error, code.error.error);
-        this.loading.submit = false;
-        this.ref.detectChanges();
-      },
-    );
-  }
-
-  submitEditAgreement(): void {
-    this.loading.submit = true;
-    this.ref.detectChanges();
-
-    if (
-      this.editTempValueForm.controls['title'].value === this.editAgreementForm.controls['title'].value &&
-      this.editTempValueForm.controls['agreement_content'].value ===
-        this.editAgreementForm.controls['agreement_content'].value
-    ) {
-      // kalo nilainya sama ga ada yang berubah, mending jangan hit API. takut nyepam. rugi dong
-      Swal.fire({
-        title: 'Information!',
-        text: 'No changes detected. Skip to update data.',
-        icon: 'warning',
-        confirmButtonColor: '#3085d6',
-        confirmButtonText: 'OK',
-        allowOutsideClick: false,
-      });
-      this.loading.submit = false;
-      this.ref.detectChanges();
-    } else {
-      this.admissionService.submitEditAgreement(this.agreementMasterId, this.editAgreementForm.value).subscribe(
+      // First, check signature count
+      this.admissionService.loadAgreementMasterDetail(id).subscribe(
         (response) => {
           if (response.status) {
-            this.modal.dismissAll();
-            Swal.fire({
-              title: 'Information!',
-              text: 'Data updated successfully',
-              icon: 'success',
-              confirmButtonColor: '#3085d6',
-              confirmButtonText: 'OK',
-              allowOutsideClick: false,
-            }).then((res2) => {
-              if (res2.isConfirmed) {
-                this.loading.edit[this.agreementMasterId] = false;
-                this.loading.submit = false;
-                this.agreementMasterId = null;
-                this.open.edit_master = null;
-                this.modal.dismissAll();
+            const signatureCount = response.data.signature_count || 0;
 
-                this.setPage(null, true);
-              }
-            });
-          } else {
-            this.loading.submit = false;
-            if (response.data && response.data.pop_up) {
+            // If there are signatures, show warning and prevent deletion
+            if (signatureCount > 0) {
+              this.loading.delete[id] = false;
+              this.ref.detectChanges();
+
+              const warningText = this.translate.instant('other.menu_admission.agreement.edit.cannot_edit_warning');
+              const signaturesText = this.translate.instant('other.menu_admission.agreement.edit.signatures_text');
+
               Swal.fire({
-                title: 'Error!',
-                text: response.message,
+                title: 'Warning!',
+                html: `${warningText} <strong>${signatureCount}</strong> ${signaturesText}`,
                 icon: 'warning',
                 confirmButtonColor: '#3085d6',
                 confirmButtonText: 'OK',
                 allowOutsideClick: false,
               });
-            } else {
-              this.toastr.danger(response.message, code.error.error);
+              return;
             }
+
+            // If no signatures, proceed with delete confirmation
+            Swal.fire({
+              title: 'Confirmation',
+              text: 'Are you sure want to delete this data ?',
+              icon: 'warning',
+              showCancelButton: true,
+              showCloseButton: false,
+              cancelButtonColor: '#cc8800',
+              confirmButtonColor: '#3085d6',
+              cancelButtonText: 'Cancel',
+              confirmButtonText: 'OK',
+              allowOutsideClick: false,
+              reverseButtons: true,
+            }).then((res) => {
+              if (res.isConfirmed) {
+                this.admissionService.deleteAgreementById(id).subscribe(
+                  (deleteResponse) => {
+                    if (deleteResponse.status) {
+                      Swal.fire({
+                        title: 'Information!',
+                        text: 'Data deleted successfully',
+                        icon: 'success',
+                        confirmButtonColor: '#3085d6',
+                        confirmButtonText: 'OK',
+                        allowOutsideClick: false,
+                      }).then((res2) => {
+                        if (res2.isConfirmed) {
+                          this.loading.delete[id] = false;
+                          this.setPage(null, true);
+                        }
+                      });
+                    } else {
+                      this.loading.delete[id] = false;
+                      this.toastr.danger(deleteResponse.message, code.error.error);
+                    }
+                    this.ref.detectChanges();
+                  },
+                  (err) => {
+                    this.loading.delete[id] = false;
+                    this.toastr.danger(code.error.internal_server_error, code.error.error);
+                    this.ref.detectChanges();
+                  },
+                );
+              } else {
+                this.loading.delete[id] = false;
+                this.ref.detectChanges();
+              }
+            });
+          } else {
+            this.loading.delete[id] = false;
+            this.toastr.danger(response.message, code.error.error);
+            this.ref.detectChanges();
           }
-          this.ref.detectChanges();
         },
         (err) => {
+          this.loading.delete[id] = false;
           this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.submit = false;
           this.ref.detectChanges();
         },
       );
+    } catch (err) {
+      console.error(err);
+      this.loading.delete[id] = false;
+      this.toastr.danger(code.error.internal_server_error, code.error.error);
+      this.ref.detectChanges();
     }
   }
 
-  closeModal(tag: string, item: any) {
-    if (tag === 'edit_master') {
-      this.loading.edit[item] = false;
-      this.agreementMasterId = null;
-      this.open.edit_master = !item;
-      this.modal.dismissAll();
-    } else if (tag === 'modal_mention') {
-      this.modalMentionRef.dismiss();
+  onClickAddAgreement(): void {
+    if (this.agreementUpsertComponent) {
+      this.agreementUpsertComponent.mode = 'add';
+      this.agreementUpsertComponent.open();
     }
+  }
 
+  openModalEditAgreement(id: number): void {
+    this.agreementMasterId = id;
+
+    if (this.agreementUpsertComponent) {
+      this.agreementUpsertComponent.mode = 'edit';
+      this.agreementUpsertComponent.agreementMasterId = id;
+      this.agreementUpsertComponent.open();
+    }
+  }
+
+  onAgreementUpsertSuccess(): void {
+    if (this.agreementMasterId) {
+      this.loading.edit[this.agreementMasterId] = false;
+    }
+    this.agreementMasterId = null;
+    this.setPage(null, true);
     this.ref.detectChanges();
   }
 
-  openModal(tag: string, id = null): void {
-    if (tag === 'edit_master') {
-      this.agreementMasterId = id;
-      this.open.edit_master = !this.open.edit_master;
+  onAgreementUpsertClose(): void {
+    if (this.agreementMasterId) {
+      this.loading.edit[this.agreementMasterId] = false;
+    }
+    this.agreementMasterId = null;
+    this.ref.detectChanges();
+  }
+
+  onAgreementUpsertLoadingChange(isLoading: boolean): void {
+    if (this.agreementMasterId) {
+      this.loading.edit[this.agreementMasterId] = isLoading;
+      this.ref.detectChanges();
     }
   }
 
   confirmed(item): void {
     this.setPage(null, true);
-    this.ref.detectChanges();
-  }
-
-  onInputChange(event: CKEditor5.Editor) {
-    if (event.data && event.data === '@') {
-      this.admissionService.getAgreementTemplateTagging().subscribe(
-        (response) => {
-          if (response.status) {
-            this.tagging = response.data;
-          }
-        },
-        (err) => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.ref.detectChanges();
-        },
-      );
-    }
-
-    this.agreementCurrentContent = event;
-
-    this.ref.detectChanges();
-    return event;
-  }
-
-  onChangeTagging(event) {
-    if (!event.target.value) {
-      return null;
-    }
-
-    const editor = this.agreementCurrentContent.srcElement.ckeditorInstance; // Pastikan Anda memiliki akses ke instance editor CKEditor
-    const model = editor.model;
-    const selection = model.document.selection;
-    const insertPosition = selection.getFirstPosition(); // Mendapatkan posisi kursor saat ini
-
-    model.change((writer) => {
-      // Menghapus seleksi saat ini jika ada
-      if (!selection.isCollapsed) {
-        writer.remove(selection.getFirstRange());
-      }
-      // Menambahkan teks dari opsi yang dipilih ke posisi kursor
-      writer.insertText(event.target.value, insertPosition);
-    });
-
-    this.tagging = [];
-
     this.ref.detectChanges();
   }
 }

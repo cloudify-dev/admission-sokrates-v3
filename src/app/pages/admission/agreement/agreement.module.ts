@@ -3,7 +3,8 @@ import { AgreementRoutingModule } from './agreement-routing.module';
 import { AdmissionSharedModule } from '../admission-shared.module';
 import { ThemeModule } from '../../../@theme/theme.module';
 import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
-import { AdmissionCandidateAgreementSignatureModule } from '../../../@core/components/admission-candidate-agreement-signature/admission-candidate-agreement-signature.module';
+import { AdmissionCandidateAgreementDetailModule } from '../../../@core/components/admission-candidate-agreement-detail/admission-candidate-agreement-detail.module';
+import { AdmissionCandidateAgreementUpsertModule } from '../../../@core/components/admission-candidate-agreement-upsert/admission-candidate-agreement-upsert.module';
 
 // Components
 import { AgreementComponent } from './agreement.component';
@@ -16,7 +17,8 @@ import { AgreementListComponent } from './agreement-list/agreement-list.componen
     AdmissionSharedModule,
     ThemeModule,
     CKEditorModule,
-    AdmissionCandidateAgreementSignatureModule,
+    AdmissionCandidateAgreementDetailModule,
+    AdmissionCandidateAgreementUpsertModule,
   ],
 })
 export class AgreementModule {}

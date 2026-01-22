@@ -205,13 +205,32 @@
           "batch_name": "Batch Name",
           "content": "Content",
           "candidates_agreed": "Candidates Agreed",
-          "agreement_detail": "Agreement Detail"
+          "agreement_detail": "Agreement Detail",
+          "revision": "Revision"
         },
         "add": {
           "title": "Document Title",
           "content": "Document Content",
           "tagging": "Select Template Variable",
-          "select": "Select"
+          "select": "Select",
+          "status": "Publication Status",
+          "published": "Published",
+          "unpublished": "Unpublished"
+        },
+        "edit": {
+          "cannot_edit_warning": "You cannot edit this agreement because there are already",
+          "signatures_text": "signature(s). The existing agreement will not be affected by your changes.",
+          "create_new_question": "Do you want to create a new agreement with your changes?",
+          "yes_create_new": "Yes, Create New",
+          "no_cancel": "No, Cancel"
+        },
+        "detail": {
+          "view_previous_changes": "View Previous Changes",
+          "previous_changes": "Previous Changes",
+          "revision": "Revision",
+          "changes": "Changes",
+          "before": "Before",
+          "after": "After"
         }
       },
       "batch": {

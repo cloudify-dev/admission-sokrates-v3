@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { AdmissionCandidateAgreementSignatureComponent } from './admission-candidate-agreement-signature.component';
+import { AdmissionCandidateAgreementDetailComponent } from './admission-candidate-agreement-detail.component';
 import {
   NbButtonModule,
   NbCardModule,
@@ -8,6 +8,8 @@ import {
   NbInputModule,
   NbSpinnerModule,
   NbFormFieldModule,
+  NbAccordionModule,
+  NbBadgeModule,
 } from '@nebular/theme';
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { TranslateModule } from '@ngx-translate/core';
@@ -18,7 +20,7 @@ import { SchoolLevelAndLocationFilteredModule } from '../../../@theme/components
 import { SelectBatchModule } from '../select-batch/select-batch.module';
 
 @NgModule({
-  declarations: [AdmissionCandidateAgreementSignatureComponent],
+  declarations: [AdmissionCandidateAgreementDetailComponent],
   imports: [
     CommonModule,
     NbCardModule,
@@ -34,7 +36,9 @@ import { SelectBatchModule } from '../select-batch/select-batch.module';
     AcademicYearModule,
     SchoolLevelAndLocationFilteredModule,
     SelectBatchModule,
+    NbAccordionModule,
+    NbBadgeModule,
   ],
-  exports: [AdmissionCandidateAgreementSignatureComponent],
+  exports: [AdmissionCandidateAgreementDetailComponent],
 })
-export class AdmissionCandidateAgreementSignatureModule {}
+export class AdmissionCandidateAgreementDetailModule {}

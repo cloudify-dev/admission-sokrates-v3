@@ -205,13 +205,32 @@
           "batch_name": "Nama Batch",
           "content": "Isi Dokumen",
           "candidates_agreed": "Kandidat yang Menyetujui",
-          "agreement_detail": "Detail Dokumen Persetujuan"
+          "agreement_detail": "Detail Dokumen Persetujuan",
+          "revision": "Revisi"
         },
         "add": {
           "title": "Judul Dokumen",
           "content": "Isi Dokumen",
           "tagging": "Pilih Template Variabel",
-          "select": "Pilih Salah Satu"
+          "select": "Pilih Salah Satu",
+          "status": "Status Publikasi",
+          "published": "Diterbitkan",
+          "unpublished": "Tidak Diterbitkan"
+        },
+        "edit": {
+          "cannot_edit_warning": "Anda tidak dapat mengedit dokumen persetujuan ini karena sudah ada",
+          "signatures_text": "yang menyetujui dokumen persetujuan. Dokumen persetujuan yang sudah ada tidak akan terpengaruh dengan perubahan yang Anda buat.",
+          "create_new_question": "Apakah Anda ingin membuat dokumen persetujuan baru dengan perubahan Anda?",
+          "yes_create_new": "Ya, Buat Baru",
+          "no_cancel": "Tidak, Batal"
+        },
+        "detail": {
+          "view_previous_changes": "Lihat Perubahan Sebelumnya",
+          "previous_changes": "Perubahan Sebelumnya",
+          "revision": "Revisi",
+          "changes": "Perubahan",
+          "before": "Sebelum",
+          "after": "Sesudah"
         }
       },
       "batch": {

@@ -72,7 +72,7 @@
       [scrollbarV]="true"
       [scrollbarH]="true"
       [footerHeight]="40"
-      [rowHeight]="40"
+      [rowHeight]="60"
       [externalPaging]="true"
       [externalSorting]="true"
       [sortType]="sortType.multi"
@@ -123,12 +123,27 @@
         prop="agreement_active_status"
         [flexGrow]="1"
         sortable="true"
-        width="120"
+        width="130"
         canAutoResize="true"
       >
         <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
           <span class="text-wrap" style="white-space: normal; word-wrap: break-word">{{
             row.agreement_active_status
+          }}</span>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column
+        name="{{ 'other.menu_admission.agreement.list.revision' | translate }}"
+        prop="revision"
+        [flexGrow]="1"
+        sortable="true"
+        width="120"
+        canAutoResize="true"
+      >
+        <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+          <span class="text-wrap" style="white-space: normal; word-wrap: break-word">{{
+            +row.revision === 0 ? 'ORIGINAL' : row.revision
           }}</span>
         </ng-template>
       </ngx-datatable-column>
@@ -251,185 +266,19 @@
   </nb-card-body>
 </nb-card>
 
-<ng-template #modalAddNewAgreement let-c="close" let-d="dismiss">
-  <div [nbSpinner]="loading.view" class="modal-content" nbSpinnerSize="giant">
-    <div class="modal-header">
-      <h5 class="font-weight-bold">
-        {{ 'other.menu_admission.agreement.list.add_new' | translate }}
-      </h5>
-      <button (click)="d('dismiss')" aria-label="Close" class="close" type="button">
-        <span aria-hidden="true">&times;</span>
-      </button>
-    </div>
-    <div class="modal-body">
-      <form [formGroup]="addNewAgreementForm" class="row">
-        <div class="col-12">
-          <div class="form-group">
-            <label class="label">
-              {{ 'other.menu_admission.agreement.add.title' | translate }} <span class="text-danger">*</span>
-            </label>
-            <div class="row">
-              <div class="col-md-8">
-                <input nbInput fullWidth type="text" formControlName="title" />
-              </div>
-            </div>
-          </div>
-          <div class="form-group">
-            <label class="label">
-              {{ 'other.menu_admission.agreement.add.content' | translate }} <span class="text-danger">*</span>
-            </label>
-            <div *ngIf="tagging.length > 0" class="row">
-              <div class="col-md-3">
-                <div class="form-group">
-                  <label class="label">
-                    {{ 'other.menu_admission.agreement.add.tagging' | translate }}
-                  </label>
-                  <div class="row">
-                    <div class="col-md-12">
-                      <select
-                        (change)="onChangeTagging($event)"
-                        class="form-control"
-                        nbSelect
-                        fullWidth
-                        formControlName="tagging"
-                      >
-                        <option value="">{{ 'other.menu_admission.agreement.add.select' | translate }}</option>
-                        <option *ngFor="let tagging of tagging" [value]="tagging.tagging_name">
-                          {{ tagging.tagging_name }}
-                        </option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="row">
-              <div class="col-md-12">
-                <ckeditor
-                  #editor
-                  id="editor"
-                  (ready)="ckeditorService.onReady($event)"
-                  (input)="onInputChange($event)"
-                  [config]="ckeditorService.config"
-                  [editor]="ckeditorService.editor"
-                  formControlName="agreement_content"
-                >
-                </ckeditor>
-              </div>
-            </div>
-          </div>
-        </div>
-      </form>
-    </div>
-    <div class="modal-footer">
-      <div class="row float-right">
-        <div class="col-md-12">
-          <button (click)="d('dismiss')" nbButton status="danger">{{ 'main.close' | translate }}</button>
-          &nbsp;
-          <button
-            (click)="submitAddNewAgreement()"
-            nbButton
-            [disabled]=""
-            [nbSpinner]="loading.submit"
-            status="success"
-          >
-            {{ 'main.submit' | translate }}
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-</ng-template>
+<!-- Agreement Upsert Component -->
+<skr-admission-candidate-agreement-upsert
+  #agreementUpsertComponent
+  (onSuccess)="onAgreementUpsertSuccess()"
+  (onClose)="onAgreementUpsertClose()"
+  (onLoadingChange)="onAgreementUpsertLoadingChange($event)"
+>
+</skr-admission-candidate-agreement-upsert>
 
-<ng-template #modalEditAgreement let-c="close" let-d="dismiss">
-  <div [nbSpinner]="loading.view" class="modal-content" nbSpinnerSize="giant">
-    <div class="modal-header">
-      <h5 class="font-weight-bold">
-        {{ 'other.menu_admission.agreement.list.edit' | translate }}
-      </h5>
-      <button (click)="closeModal('edit_master', agreementMasterId)" aria-label="Close" class="close" type="button">
-        <span aria-hidden="true">&times;</span>
-      </button>
-    </div>
-    <div class="modal-body">
-      <form [formGroup]="editAgreementForm" class="row">
-        <div class="col-12">
-          <div class="form-group">
-            <label class="label">
-              {{ 'other.menu_admission.agreement.add.title' | translate }} <span class="text-danger">*</span>
-            </label>
-            <div class="row">
-              <div class="col-md-8">
-                <input nbInput fullWidth type="text" formControlName="title" />
-              </div>
-            </div>
-          </div>
-          <div class="form-group">
-            <label class="label">
-              {{ 'other.menu_admission.agreement.add.content' | translate }} <span class="text-danger">*</span>
-            </label>
-            <div *ngIf="tagging.length > 0" class="row">
-              <div class="col-md-3">
-                <div class="form-group">
-                  <label class="label">
-                    {{ 'other.menu_admission.agreement.add.tagging' | translate }}
-                  </label>
-                  <div class="row">
-                    <div class="col-md-12">
-                      <select
-                        (change)="onChangeTagging($event)"
-                        class="form-control"
-                        nbSelect
-                        fullWidth
-                        formControlName="tagging"
-                      >
-                        <option value="">{{ 'other.menu_admission.agreement.add.select' | translate }}</option>
-                        <option *ngFor="let tagging of tagging" [value]="tagging.tagging_name">
-                          {{ tagging.tagging_name }}
-                        </option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="row">
-              <div class="col-md-12">
-                <ckeditor
-                  #editorEdit
-                  id="editorEdit"
-                  (input)="onInputChange($event)"
-                  (ready)="ckeditorService.onInputChange($event)"
-                  [config]="ckeditorService.config"
-                  [editor]="ckeditorService.editor"
-                  formControlName="agreement_content"
-                >
-                </ckeditor>
-              </div>
-            </div>
-          </div>
-        </div>
-      </form>
-    </div>
-    <div class="modal-footer">
-      <div class="row float-right">
-        <div class="col-md-12">
-          <button (click)="closeModal('edit_master', agreementMasterId)" nbButton status="danger">
-            {{ 'main.close' | translate }}
-          </button>
-          &nbsp;
-          <button (click)="submitEditAgreement()" nbButton [disabled]="" [nbSpinner]="loading.submit" status="success">
-            {{ 'main.submit' | translate }}
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-</ng-template>
-
-<skr-admission-candidate-agreement-signature
+<!-- Agreement Detail Component -->
+<skr-admission-candidate-agreement-detail
   [agreementMasterId]="agreementMasterId"
   [open]="openAgreementSignatureModal"
   (close)="onCloseAgreementSignatureModal()"
   (loadingComplete)="onAgreementSignatureLoadingComplete($event)"
-></skr-admission-candidate-agreement-signature>
+></skr-admission-candidate-agreement-detail>

@@ -32,7 +32,12 @@
           <div class="row form-group">
             <div class="col-md-12">
               <label class="label">{{ 'other.menu_admission.agreement.list.signature_count' | translate }}</label>
-              <div>
+              <div
+                [style.cursor]="agreementCurrentDetail.signature_count > 0 ? 'pointer' : 'default'"
+                [style.color]="agreementCurrentDetail.signature_count > 0 ? '#3366ff' : 'inherit'"
+                [style.text-decoration]="agreementCurrentDetail.signature_count > 0 ? 'underline' : 'none'"
+                (click)="scrollToCandidatesAgreed()"
+              >
                 {{ agreementCurrentDetail.signature_count }}
               </div>
             </div>
@@ -73,17 +78,34 @@
               </div>
             </div>
           </div>
+
+          <div
+            *ngIf="agreementCurrentDetail.revision_histories && agreementCurrentDetail.revision_histories.length > 0"
+            class="row form-group"
+          >
+            <div class="col-md-12">
+              <label class="label"
+                >{{ 'other.menu_admission.agreement.detail.previous_changes' | translate }} ({{
+                  'other.menu_admission.agreement.detail.revision' | translate
+                }})</label
+              >
+              <button nbButton status="info" (click)="openRevisionHistoryModal()">
+                {{ 'other.menu_admission.agreement.detail.view_previous_changes' | translate }}
+              </button>
+            </div>
+          </div>
         </div>
 
         <div class="col-md-9 form-group" style="position: relative">
           <label class="label">{{ 'other.menu_admission.agreement.list.content' | translate }}</label>
-          <nb-card class="agreement-content-card">
+          <nb-card class="agreement-content-card" #agreementContentCard>
             <nb-card-body (scroll)="onAgreementContentScroll($event)">
               <div [innerHTML]="agreementCurrentDetail.agreement_content"></div>
+              <div id="agreementContentBottom"></div>
             </nb-card-body>
           </nb-card>
           <!-- Floating scroll indicator - outside nb-card so it doesn't scroll -->
-          <div class="scroll-indicator" *ngIf="showScrollIndicator">
+          <div class="scroll-indicator" *ngIf="showScrollIndicator" (click)="scrollToBottomAgreementContent()">
             <nb-icon icon="arrow-downward-outline"></nb-icon>
           </div>
         </div>
@@ -94,7 +116,7 @@
           <div class="col-md-12" style="border-bottom: 2px solid #e4e9f2"></div>
         </div>
 
-        <div class="row form-group">
+        <div class="row form-group" id="candidatesAgreedSection">
           <div class="col-md-12 form-group">
             <label class="label">{{ 'other.menu_admission.agreement.list.candidates_agreed' | translate }}</label>
           </div>
@@ -267,6 +289,142 @@
           <button (click)="closeModal()" nbButton status="danger">
             {{ 'main.close' | translate }}
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #modalRevisionHistory let-c="close" let-d="dismiss">
+  <div class="modal-content revision-history-modal">
+    <div class="modal-header">
+      <h5 class="font-weight-bold">
+        {{ 'other.menu_admission.agreement.detail.previous_changes' | translate }}
+      </h5>
+      <button (click)="d('dismiss')" aria-label="Close" class="close" type="button">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+    <div class="modal-body revision-history-body">
+      <nb-accordion class="revision-accordion">
+        <nb-accordion-item
+          *ngFor="let revision of agreementCurrentDetail.revision_histories; let i = index"
+          class="revision-accordion-item"
+        >
+          <nb-accordion-item-header>
+            {{ 'other.menu_admission.agreement.detail.revision' | translate }} {{ revision.revision + 1 }}
+          </nb-accordion-item-header>
+          <nb-accordion-item-body>
+            <div class="row form-group">
+              <div class="col-md-6">
+                <label class="label">{{ 'other.menu_admission.agreement.list.updated_at' | translate }}</label>
+                <div>
+                  {{
+                    getAfterRevisionData(i).updated_at ?? getAfterRevisionData(i).created_at
+                      | date : 'dd MMM yyyy HH:mm:ss'
+                  }}
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="label">{{ 'other.menu_admission.agreement.list.updated_by' | translate }}</label>
+                <div>
+                  {{ getAfterRevisionData(i).updated_by_name ?? getAfterRevisionData(i).created_by_name ?? '-' }}
+                </div>
+              </div>
+            </div>
+
+            <div class="row form-group">
+              <div class="col-md-12" style="border-bottom: 2px solid #e4e9f2"></div>
+            </div>
+
+            <div class="row form-group">
+              <div class="col-md-12">
+                <h6 class="font-weight-bold" style="margin: 0">
+                  {{ 'other.menu_admission.agreement.detail.changes' | translate }}:
+                </h6>
+              </div>
+            </div>
+
+            <div class="row form-group">
+              <div class="col-md-6 form-group">
+                <div class="row form-group">
+                  <div class="col-md-12">
+                    <h8 class="font-weight-bold">{{ 'other.menu_admission.agreement.detail.before' | translate }}:</h8>
+                  </div>
+                </div>
+
+                <div class="row form-group">
+                  <div class="col-md-12">
+                    <label class="label">{{ 'other.menu_admission.agreement.add.title' | translate }}</label>
+                    <div>{{ revision.agreement_title }}</div>
+                  </div>
+                </div>
+
+                <div class="row form-group">
+                  <div class="col-md-12">
+                    <label class="label">{{ 'other.menu_admission.agreement.add.status' | translate }}</label>
+                    <div>
+                      {{ getAfterRevisionData(i).agreement_active_status }}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row form-group">
+                  <div class="col-md-12">
+                    <label class="label">{{ 'other.menu_admission.agreement.list.content' | translate }}</label>
+                    <nb-card>
+                      <nb-card-body>
+                        <div [innerHTML]="revision.agreement_content"></div>
+                      </nb-card-body>
+                    </nb-card>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-6 form-group">
+                <div class="row form-group">
+                  <div class="col-md-12">
+                    <h8 class="font-weight-bold">{{ 'other.menu_admission.agreement.detail.after' | translate }}:</h8>
+                  </div>
+                </div>
+
+                <div class="row form-group">
+                  <div class="col-md-12">
+                    <label class="label">{{ 'other.menu_admission.agreement.add.title' | translate }}</label>
+                    <div>{{ getAfterRevisionData(i).agreement_title }}</div>
+                  </div>
+                </div>
+
+                <div class="row form-group">
+                  <div class="col-md-12">
+                    <label class="label">{{ 'other.menu_admission.agreement.add.status' | translate }}</label>
+                    <div>
+                      {{ getAfterRevisionData(i).agreement_active_status }}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row form-group">
+                  <div class="col-md-12">
+                    <label class="label">{{ 'other.menu_admission.agreement.list.content' | translate }}</label>
+                    <nb-card>
+                      <nb-card-body>
+                        <div [innerHTML]="getAfterRevisionData(i).agreement_content"></div>
+                      </nb-card-body>
+                    </nb-card>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </nb-accordion-item-body>
+        </nb-accordion-item>
+      </nb-accordion>
+    </div>
+    <div class="modal-footer">
+      <div class="row float-right">
+        <div class="col-md-12">
+          <button (click)="d('dismiss')" nbButton status="danger">{{ 'main.close' | translate }}</button>
         </div>
       </div>
     </div>
