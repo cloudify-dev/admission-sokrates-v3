@@ -114,7 +114,6 @@ export class AdmissionCandidateAgreementUpsertComponent implements OnInit {
     this.admissionService.loadAgreementMasterDetail(this.agreementMasterId).subscribe(
       (response) => {
         if (response.status) {
-          console.log(response.data);
           this.agreementForm.controls['title'].setValue(response.data.agreement_title);
           this.agreementForm.controls['agreement_content'].setValue(response.data.agreement_content);
           this.agreementForm.controls['agreement_active_status'].setValue(
