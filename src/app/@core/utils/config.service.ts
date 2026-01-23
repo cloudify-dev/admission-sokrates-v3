@@ -52,6 +52,7 @@ export class ConfigService {
     this.setExportUrl(this.config.export.url, this.config.export.secure);
     this.setWebSocketUrl(this.config.webSocket.url, this.config.webSocket.secure);
     this.setSystemUrl(this.config.system.url, this.config.system.secure);
+    this.setSurveyUrl(this.config.survey.url, this.config.survey.secure);
   }
 
   setConfig(key: string, value: string | null) {
@@ -124,6 +125,13 @@ export class ConfigService {
 
     this.setConfig('system.url', this.setUrl(url, secure));
     this.setConfig('system.secure', secure ? 'true' : 'false');
+  }
+
+  setSurveyUrl(url: string, secure: boolean = false) {
+    const protocol = secure ? 'https://' : 'http://';
+    this.setConfig('survey.url', protocol + url);
+    this.setConfig('survey.secure', secure ? 'true' : 'false');
+    this.setConfig('survey.hostname', url);
   }
 
   setClientUrl(url: string, secure: boolean = false) {

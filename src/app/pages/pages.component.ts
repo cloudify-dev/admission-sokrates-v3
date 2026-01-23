@@ -10,11 +10,12 @@ import {AdmissionService} from '../@core/api/admission.service';
 import {NbToastrService} from '@nebular/theme';
 import {code} from '../@core/data/code';
 import {ActivatedRoute, Router} from '@angular/router';
-// import { SurveyService } from '../@core/api/survey.service';
+import { SurveyService } from '../@core/api/survey.service';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import { OneSignal } from 'onesignal-ngx';
 import { ConfigService } from '../@core/utils/config.service';
 import { NotificationService } from '../@core/api/notification.service';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 @Component({
   selector: 'skr-pages',
@@ -25,16 +26,34 @@ import { NotificationService } from '../@core/api/notification.service';
       <router-outlet></router-outlet>
     </skr-one-column-layout>
 
-<!--    <ng-template #surveyPreview let-modal>-->
-<!--      <skr-survey-preview-answer [surveyId]="this.surveyId">-->
-<!--      </skr-survey-preview-answer>-->
-<!--    </ng-template>-->
+    <!-- Survey Modal untuk survey lama -->
+    <!-- <ng-template #surveydetail let-modal>
+      <skr-survey-preview-answer [surveyId]="surveyId"></skr-survey-preview-answer>
+    </ng-template> -->
+
+    <!-- Survey Modal untuk microservice -->
+    <ng-template #surveydetailMicroService let-modal>
+      <div class="modal-header survey-modal-header">
+        <h4 class="modal-title survey-modal-title">
+          <i class="fa fa-clipboard-list"></i> Survey
+        </h4>
+        <button *ngIf="!surveyMandatory" type="button" class="close survey-modal-close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body survey-modal-body">
+        <div class="survey-iframe-wrapper">
+          <iframe id="survey-iframe" name="survey-iframe" class="survey-iframe" frameborder="0"></iframe>
+        </div>
+      </div>
+    </ng-template>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PagesComponent implements OnInit, AfterViewInit {
 
-  @ViewChild('surveyPreview') modalPreview;
+  // @ViewChild('surveydetail') private content;
+  @ViewChild('surveydetailMicroService') private survey;
 
   hideSidebar = false;
 
@@ -62,19 +81,26 @@ export class PagesComponent implements OnInit, AfterViewInit {
     },
   } = {};
 
-  userId = null;
-  surveyId = null;
+  // userId = null;
+  // surveyId = null;
   openPreview = false;
   modalRef = null;
 
   oneSignalUserId = null;
   oneSignalUserInfo = null;
 
+  // Survey properties
+  surveyIdMicroService = [];
+  currentSurveyIndex = 0;
+  surveyUrl: SafeResourceUrl = null;
+  surveyMandatory: boolean;
+  productId = 4;
+
   constructor(
     private translate: TranslateService,
     private shepherdService: ShepherdService,
     private authService: AuthService,
-    // private surveyService: SurveyService,
+    private surveyService: SurveyService,
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
     private toastr: NbToastrService,
@@ -84,11 +110,15 @@ export class PagesComponent implements OnInit, AfterViewInit {
     private oneSignal: OneSignal,
     private configService: ConfigService,
     private notificationService: NotificationService,
+    private sanitizer: DomSanitizer,
   ) {
   }
 
   async ngOnInit() {
     await this.notificationInit();
+
+    // Setup message listener untuk survey microservice
+    window.addEventListener('message', this.handleMessage.bind(this));
 
     this.authService.getSokratesMultitenantData()
       .subscribe(res => {
@@ -325,6 +355,10 @@ export class PagesComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit() {
+    // Check survey setelah view init
+    // this.checkSurvey(); // Survey lama - di-comment
+    this.checkSurveyMicroService();
+
     this.shepherdService.defaultStepOptions = {
       cancelIcon: {
         enabled: true,
@@ -526,37 +560,134 @@ export class PagesComponent implements OnInit, AfterViewInit {
     };
   }
 
-  // getUserId() {
+  // Handle message dari iframe survey microservice
+  handleMessage(event: MessageEvent) {
+    const surveyUrl = this.configService.getConfig('survey.url');
+
+    if (
+      surveyUrl &&
+      event.origin === surveyUrl &&
+      event.data === 'survey-completed'
+    ) {
+      this.toastr.success('Survey Successfully Filled', 'Success');
+      this.modal.dismissAll();
+
+      // Setelah survey selesai, cek apakah masih ada survey berikutnya
+      this.currentSurveyIndex++;
+      if (this.currentSurveyIndex < this.surveyIdMicroService.length) {
+        // Buka survey berikutnya setelah survey sebelumnya selesai
+        setTimeout(() => {
+          this.getSurveyDetail(this.surveyIdMicroService[this.currentSurveyIndex]);
+        }, 500);
+      } else {
+        this.currentSurveyIndex = 0;
+      }
+    }
+  }
+
+  // Check survey microservice
+  checkSurveyMicroService() {
+    this.surveyService.checkSurveyMicroService(this.productId).subscribe(
+      (response: any) => {
+        if (response.status) {
+          this.surveyIdMicroService = response.data || [];
+        } else if (Array.isArray(response)) {
+          this.surveyIdMicroService = response;
+        } else if (response.data && Array.isArray(response.data)) {
+          this.surveyIdMicroService = response.data;
+        } else {
+          this.surveyIdMicroService = [];
+        }
+
+        if (this.surveyIdMicroService.length > 0) {
+          this.currentSurveyIndex = 0;
+          this.getSurveyDetail(this.surveyIdMicroService[this.currentSurveyIndex]);
+        }
+      },
+      (error) => {
+        console.error('Error checking survey microservice:', error);
+      }
+    );
+  }
+
+  // Check survey lama - di-comment karena menggunakan survey microservice
+  // checkSurvey() {
   //   this.authService.check()
   //     .subscribe(res => {
   //       if (res.status) {
-  //         this.userId = +res.data.user_id;
-  //         this.getSurveyId();
+  //         this.userId = res.data.user_id ? res.data.user_id : null;
+
+  //         // Get Survey Id if Exist
+  //         this.surveyService.checkSurvey().subscribe(
+  //           (response: any) => {
+  //             // Handle struktur response yang berbeda (error/result atau status/data)
+  //             if (response['error'] === 0) {
+  //               // Struktur response dengan error/result
+  //               this.surveyId = response['result'] ? response['result'] : null;
+  //               if (this.surveyId && this.userId) {
+  //                 this.openSurvey();
+  //               }
+  //             } else if (response.status) {
+  //               // Struktur response dengan status/data (ApiModel)
+  //               this.surveyId = response.data ? response.data : null;
+  //               if (this.surveyId && this.userId) {
+  //                 this.openSurvey();
+  //               }
+  //             } else {
+  //               this.toastr.danger('[' + 'Dashboard' + '] ' + (response.message || 'Invalid Response'), 'Invalid Response');
+  //             }
+  //           },
+  //           (error) => {
+  //             // Error handling jika diperlukan
+  //           }
+  //         );
   //       }
-  //     }, error => {
-  //       throw Error(error);
   //     });
   // }
 
-  // getSurveyId() {
-  //   this.surveyService.checkSurvey(this.userId)
-  //     .subscribe(res => {
-  //     if (res.status) {
-  //       // Eko : Menghindari error di console front end untuk meningkatkan kecepatan load page
-  //       if (res.data !== null) {
-  //         this.surveyId = +res.data[0].survey_id;
-  //         this.openPreview = true;
-  //
-  //         this.modalRef = this.modal.open(this.modalPreview, {
-  //           size: 'lg',
-  //           backdrop: 'static',
-  //           keyboard: false,
-  //           centered: true,
-  //         });
-  //       }
-  //     }
-  //   }, error => {
-  //     throw Error(error);
-  //   });
+  // Get survey detail untuk microservice
+  getSurveyDetail(survey) {
+    const surveyUrl = this.configService.getConfig('survey.url');
+
+    if (!surveyUrl) {
+      this.toastr.danger('Survey URL tidak dikonfigurasi', code.error.error);
+      return;
+    }
+
+    this.surveyMandatory = survey.is_mandatory;
+
+    this.authService.getToken().subscribe(token => {
+      if (!token) {
+        this.toastr.danger('Token tidak ditemukan', code.error.error);
+        return;
+      }
+
+      const tempUrl = `${surveyUrl}/auth/login?token_sis=${token}&redirect_to=/survey/${survey.survey_id}`;
+
+      this.surveyUrl = this.sanitizer.bypassSecurityTrustResourceUrl(tempUrl);
+
+      this.modal.open(this.survey, {
+        size: 'xl',
+        backdrop: 'static',
+        keyboard: false,
+        windowClass: 'modal-iframe-almost-full'
+      });
+
+      const method = 'POST';
+
+      const form = document.createElement('form');
+      form.action = tempUrl;
+      form.method = method;
+      form.enctype = 'application/x-www-form-urlencoded';
+      form.target = 'survey-iframe';
+
+      document.body.appendChild(form);
+      form.submit();
+    });
+  }
+
+  // Open survey modal untuk survey lama - di-comment karena menggunakan survey microservice
+  // openSurvey() {
+  //   this.modal.open(this.content, { size: 'lg', backdrop: 'static', keyboard: false });
   // }
 }
