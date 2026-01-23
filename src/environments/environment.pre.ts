@@ -38,4 +38,11 @@ export const environment = {
     url: 'CLIENT_API_URL',
     secure: true,
   },
+  survey: {
+    url: 'survey.sokrates.co.id',
+    secure: true,
+
+    // url: 'localhost:5000',
+    // secure: false,
+  }
 };

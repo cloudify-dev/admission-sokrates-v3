@@ -1,11 +1,13 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable, from } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
 import { ConfigService } from '../utils/config.service';
 import { ApiModel } from '../data/api';
 import { ApiService } from './api.service';
 import {SurveyModel} from '../data/survey';
+import { AuthService } from './auth.service';
 
 @Injectable()
 export class SurveyService {
@@ -20,6 +22,7 @@ export class SurveyService {
     private router: Router,
     private configService: ConfigService,
     private apiService: ApiService,
+    private authService: AuthService,
   ) {}
 
   getYearLevel(schoolLevelId: number): Observable<ApiModel<Array<SurveyModel>>> {
@@ -75,8 +78,35 @@ export class SurveyService {
     return this.apiService.delete(this.service, `/v1/survey-delete-user/${user_id}`);
   }
 
-  checkSurvey(params: any): Observable<ApiModel<any>> {
-    return this.apiService.post(this.service, `/v1/survey`, params);
+  checkSurvey(): Observable<any> {
+    const requestUrl = this.configService.getConfig('client.url') + '/customer/survey/check';
+
+    return from(this.authService.httpOptionWithToken())
+      .pipe(
+        switchMap(options => this.http.get<any>(requestUrl, options))
+      );
+  }
+
+  checkSurveyMicroService(productId?: number): Observable<any> {
+    const requestUrl = this.configService.getConfig('api.url') + '/survey-http/api/v2/survey/monolit';
+
+    let params = new HttpParams();
+    if (productId !== undefined && productId !== null) {
+      params = params.set('product_id', productId.toString());
+    }
+
+    return from(this.authService.httpOptionWithToken())
+      .pipe(
+        switchMap(options => {
+          // Merge params dengan httpOptionWithToken
+          const mergedOptions = {
+            ...options,
+            params: params.keys().length > 0 ? params : (options.params || new HttpParams())
+          };
+
+          return this.http.get<any>(requestUrl, mergedOptions);
+        })
+      );
   }
 
   surveySubmitAnswer(params: any): Observable<ApiModel<any>> {

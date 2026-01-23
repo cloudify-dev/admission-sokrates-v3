@@ -16,6 +16,72 @@
     }
   }
 }
+
+/* Survey Modal Header */
+::ng-deep .survey-modal-header {
+  background: #6366f1;
+  color: white;
+  border-radius: 0;
+  padding: 1rem 1.5rem;
+}
+
+::ng-deep .survey-modal-title {
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+::ng-deep .survey-modal-title i {
+  font-size: 1.2rem;
+}
+
+::ng-deep .survey-modal-close {
+  color: white;
+  opacity: 0.8;
+  text-shadow: none;
+  font-size: 1.5rem;
+}
+
+::ng-deep .survey-modal-close:hover {
+  color: white;
+  opacity: 1;
+}
+
+/* Survey Modal Body */
+::ng-deep .survey-modal-body {
+  padding: 0;
+  overflow: hidden;
+}
+
+::ng-deep .survey-iframe-wrapper {
+  width: 100%;
+  height: calc(99.5vh - 60px);
+  overflow: hidden;
+}
+
+::ng-deep .survey-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+/* Global style buat modal almost full screen */
+::ng-deep .modal-iframe-almost-full {
+  max-width: 99.5% !important;
+  margin: 0.25vh auto;
+}
+
+::ng-deep .modal-iframe-almost-full .modal-content {
+  height: 99.5vh;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+::ng-deep .modal-iframe-almost-full .modal-body {
+  height: calc(99.5vh - 60px);
+  padding: 0;
+}
 //
 //.shepherd-element {
 //  border-radius: 0;
