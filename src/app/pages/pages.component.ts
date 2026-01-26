@@ -606,7 +606,7 @@ export class PagesComponent implements OnInit, AfterViewInit {
       },
       (error) => {
         console.error('Error checking survey microservice:', error);
-      }
+      },
     );
   }
 
@@ -670,7 +670,7 @@ export class PagesComponent implements OnInit, AfterViewInit {
         size: 'xl',
         backdrop: 'static',
         keyboard: false,
-        windowClass: 'modal-iframe-almost-full'
+        windowClass: 'modal-iframe-almost-full',
       });
 
       const method = 'POST';
