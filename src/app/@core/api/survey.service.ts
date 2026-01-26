@@ -83,7 +83,7 @@ export class SurveyService {
 
     return from(this.authService.httpOptionWithToken())
       .pipe(
-        switchMap(options => this.http.get<any>(requestUrl, options))
+        switchMap(options => this.http.get<any>(requestUrl, options)),
       );
   }
 
@@ -101,11 +101,11 @@ export class SurveyService {
           // Merge params dengan httpOptionWithToken
           const mergedOptions = {
             ...options,
-            params: params.keys().length > 0 ? params : (options.params || new HttpParams())
+            params: params.keys().length > 0 ? params : (options.params || new HttpParams()),
           };
 
           return this.http.get<any>(requestUrl, mergedOptions);
-        })
+        }),
       );
   }
 

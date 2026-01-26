@@ -66,5 +66,5 @@ export const environment = {
 
     // url: 'localhost:5000',
     // secure: false,
-  }
+  },
 };
