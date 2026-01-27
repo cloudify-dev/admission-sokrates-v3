@@ -88,7 +88,7 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
       batch_step_target: new FormControl(null, Validators.required),
       year_level_id: new FormControl(null),
       year_level_id_target: new FormControl(null, Validators.required),
-      is_payment_data_moved: new FormControl(false, Validators.required),
+      is_payment_data_moved: new FormControl(true, Validators.required),
     });
 
     this.ref.detectChanges();
@@ -205,12 +205,18 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
         this.getFeeRelationsByBatches();
       }
 
-      if (
-        this.reRegisterForm.get('batch_step_target').value &&
-        (this.reRegisterForm.get('batch_step_target').value === 'Registration Payment' ||
-          this.reRegisterForm.get('batch_step_target').value === 'Final Payment') &&
-        +this.batch.registration_payment_amount !== +this.batchTarget.registration_payment_amount
-      ) {
+      if (this.reRegisterForm.get('batch_step_target').value) {
+        if (
+          (this.reRegisterForm.get('batch_step_target').value === 'Registration Payment' &&
+            +this.batch.registration_payment_amount !== +this.batchTarget.registration_payment_amount) ||
+          (this.reRegisterForm.get('batch_step_target').value === 'Final Payment' &&
+            +this.feeAmountBatch > +this.feeAmountBatchTarget)
+        ) {
+          this.reRegisterForm.get('is_payment_data_moved').setValue(false);
+        } else {
+          this.reRegisterForm.get('is_payment_data_moved').setValue(true);
+        }
+      } else {
         this.reRegisterForm.get('is_payment_data_moved').setValue(false);
       }
 
@@ -264,25 +270,30 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
       this.reRegisterForm.controls['year_level_id_target'].setValue(null);
     }
 
-    if (
-      this.reRegisterForm.get('batch_step_target').value &&
-      (this.reRegisterForm.get('batch_step_target').value === 'Registration Payment' ||
-        this.reRegisterForm.get('batch_step_target').value === 'Final Payment') &&
-      +this.batch.registration_payment_amount !== +this.batchTarget.registration_payment_amount
-    ) {
+    if (this.reRegisterForm.get('batch_step_target').value) {
+      if (
+        (this.reRegisterForm.get('batch_step_target').value === 'Registration Payment' &&
+          +this.batch.registration_payment_amount !== +this.batchTarget.registration_payment_amount) ||
+        (this.reRegisterForm.get('batch_step_target').value === 'Final Payment' &&
+          +this.feeAmountBatch > +this.feeAmountBatchTarget)
+      ) {
+        this.reRegisterForm.get('is_payment_data_moved').setValue(false);
+      } else {
+        this.reRegisterForm.get('is_payment_data_moved').setValue(true);
+      }
+    } else {
       this.reRegisterForm.get('is_payment_data_moved').setValue(false);
     }
 
     this.reRegisterForm.controls['year_level_id_target'].setValue(null);
     this.reRegisterForm.controls['batch_step_target'].setValue(null);
-    this.reRegisterForm.controls['is_payment_data_moved'].setValue(false);
   }
 
   onChangeYearLevel(item: any): void {
     this.reRegisterForm.controls['year_level_id'].markAsTouched();
     this.reRegisterForm.controls['year_level_id'].setValue(item ? item.year_level_id : null);
 
-    this.reRegisterForm.controls['is_payment_data_moved'].setValue(false);
+    this.reRegisterForm.controls['is_payment_data_moved'].setValue(true);
 
     if (item) {
       this.loading.candidates = true;
@@ -327,12 +338,18 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
   onChangeBatchStepTarget(item: any): void {
     this.reRegisterForm.controls['batch_step_target'].setValue(item ? item : null);
 
-    if (
-      this.reRegisterForm.get('batch_step_target').value &&
-      (this.reRegisterForm.get('batch_step_target').value === 'Registration Payment' ||
-        this.reRegisterForm.get('batch_step_target').value === 'Final Payment') &&
-      +this.batch.registration_payment_amount !== +this.batchTarget.registration_payment_amount
-    ) {
+    if (this.reRegisterForm.get('batch_step_target').value) {
+      if (
+        (this.reRegisterForm.get('batch_step_target').value === 'Registration Payment' &&
+          +this.batch.registration_payment_amount !== +this.batchTarget.registration_payment_amount) ||
+        (this.reRegisterForm.get('batch_step_target').value === 'Final Payment' &&
+          +this.feeAmountBatch > +this.feeAmountBatchTarget)
+      ) {
+        this.reRegisterForm.get('is_payment_data_moved').setValue(false);
+      } else {
+        this.reRegisterForm.get('is_payment_data_moved').setValue(true);
+      }
+    } else {
       this.reRegisterForm.get('is_payment_data_moved').setValue(false);
     }
   }

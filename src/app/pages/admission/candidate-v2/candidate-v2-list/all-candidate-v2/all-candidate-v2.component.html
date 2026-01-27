@@ -22,7 +22,7 @@
           </button>
 
           <button nbButton (click)="openModal('uploadExternal')" status="success" class="mr-2">
-            UPLOAD EXTERNAL CANDIDATES
+            {{ 'other.menu_admission.candidate.list.all_candidate.upload_external_candidates' | translate }}
           </button>
 
           <button
@@ -145,7 +145,7 @@
         </ngx-datatable-column>
 
         <ngx-datatable-column
-          name="{{ 'Batch Name' | translate }}"
+          name="{{ 'other.menu_admission.candidate.list.all_candidate.batch_name' | translate }}"
           prop="batch_name"
           [flexGrow]="1"
           width="200"
@@ -157,7 +157,7 @@
               >[{{ rows[index].participant_category }}] - {{ rows[index].batch_name }}
               <button
                 *ngIf="rows[index].is_re_register"
-                nbTooltip="{{ 'Re-Registered from' | translate }} {{
+                nbTooltip="{{ 'other.menu_admission.candidate.list.all_candidate.re_registered_from' | translate }} {{
                   rows[index].re_register_data?.batch_current[0].batch_name
                 }}"
                 nbTooltipStatus="info"

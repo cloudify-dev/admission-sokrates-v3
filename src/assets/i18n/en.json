@@ -92,6 +92,7 @@
     "are_you_sure": "Are You Sure?",
     "yes": "Yes",
     "no": "No",
+    "note": "Note",
     "cancel": "Cancel",
     "permission": "Permission",
     "you_wont_be_able_to_revert_this": "You won't be able to revert this!",
@@ -167,7 +168,13 @@
           "no_candidate_found": "No candidate found",
           "form_number": "Form Number",
           "last_status": "Last Status",
-          "all_registration_batch_steps": "All Registration Batch Steps"
+          "all_registration_batch_steps": "All Registration Batch Steps",
+          "move_registration_payment_data": "Do you want to move registration payment data?",
+          "move_final_payment_data": "Do you want to move final payment data?",
+          "registration_payment_amount_mismatch": "Payment data cannot be moved because the registration payment amount of the current batch does not match the registration payment amount of the target batch.",
+          "final_payment_amount_exceed": "Payment data cannot be moved because the final payment amount of the current batch exceeds the final payment amount of the target batch.",
+          "please_select_both_batches": "Please select both current batch and target batch first.",
+          "please_select_both_year_levels": "Please select both current year level and target year level first."
         }
       },
       "ppdb_registration_parent": {
@@ -344,7 +351,10 @@
             "cancel_admission_process": "Cancel Admission Process for ",
             "delete_admission_process": "Delete Admission Process for ",
             "add_candidate": "Add Candidate",
+            "upload_external_candidates": "Upload External Candidates",
             "show_all_candidate_list": "Show all candidate list",
+            "batch_name": "Batch Name",
+            "re_registered_from": "Re-Registered from",
             "contact": "Contact",
             "phone": "Phone",
             "current_status": "Current Status",

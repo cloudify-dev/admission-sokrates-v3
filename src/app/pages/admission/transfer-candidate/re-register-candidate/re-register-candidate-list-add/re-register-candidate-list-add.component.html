@@ -172,33 +172,28 @@
               <label class="label">
                 <ng-container
                   *ngIf="
-                    ((this.batch &&
-                      this.batch.year_levels.length > 0 &&
-                      this.reRegisterForm.get('year_level_id').value) ||
-                      (this.batch &&
-                        this.batch.year_levels.length === 0 &&
-                        this.reRegisterForm.get('batch_id').value)) &&
-                    ((this.batchTarget &&
-                      this.batchTarget.year_levels.length > 0 &&
-                      this.reRegisterForm.get('year_level_id_target').value) ||
-                      (this.batchTarget &&
-                        this.batchTarget.year_levels.length === 0 &&
-                        this.reRegisterForm.get('batch_id_target').value))
+                    ((batch && batch.year_levels.length > 0 && reRegisterForm.get('year_level_id').value) ||
+                      (batch && batch.year_levels.length === 0 && reRegisterForm.get('batch_id').value)) &&
+                    ((batchTarget &&
+                      batchTarget.year_levels.length > 0 &&
+                      reRegisterForm.get('year_level_id_target').value) ||
+                      (batchTarget &&
+                        batchTarget.year_levels.length === 0 &&
+                        reRegisterForm.get('batch_id_target').value))
                   "
                 >
-                  <!-- || (reRegisterForm.get('batch_step_target').value === 'Final Payment' && +feeAmountBatch <=
-                  +feeAmountBatchTarget) -->
                   <ng-container
                     *ngIf="
                       (reRegisterForm.get('batch_step_target').value === 'Registration Payment' &&
                         +batch.registration_payment_amount === +batchTarget.registration_payment_amount) ||
-                      reRegisterForm.get('batch_step_target').value === 'Final Payment'
+                      (reRegisterForm.get('batch_step_target').value === 'Final Payment' &&
+                        +feeAmountBatch <= +feeAmountBatchTarget)
                     "
                   >
                     {{
                       reRegisterForm.get('batch_step_target').value === 'Registration Payment'
-                        ? 'Apakah data registration payment mau dipindahkan?'
-                        : ('Apakah data final payment mau dipindahkan?' | translate)
+                        ? ('other.menu_admission.re_register_candidate.add.move_registration_payment_data' | translate)
+                        : ('other.menu_admission.re_register_candidate.add.move_final_payment_data' | translate)
                     }}
                   </ng-container>
 
@@ -210,40 +205,34 @@
                     class="text-danger"
                   >
                     {{
-                      'Data payment tidak bisa dipindahkan karena jumlah tagihan registrasi batch awal tidak sama dengan jumlah tagihan registrasi batch tujuan.'
-                        | translate
+                      'other.menu_admission.re_register_candidate.add.registration_payment_amount_mismatch' | translate
                     }}
                   </ng-container>
 
-                  <!-- <ng-container
+                  <ng-container
                     *ngIf="
                       +feeAmountBatch > +feeAmountBatchTarget &&
                       reRegisterForm.get('batch_step_target').value === 'Final Payment'
                     "
                     class="text-danger"
                   >
-                    {{
-                      'Data payment tidak bisa dipindahkan karena jumlah final payment batch awal lebih dari jumlah final payment batch tujuan.'
-                        | translate
-                    }}
-                  </ng-container> -->
+                    {{ 'other.menu_admission.re_register_candidate.add.final_payment_amount_exceed' | translate }}
+                  </ng-container>
                 </ng-container>
 
                 <ng-container *ngIf="!batch || !batchTarget">
-                  {{ 'Mohon pilih batch awal dan batch tujuan terlebih dahulu.' | translate }}
+                  {{ 'other.menu_admission.re_register_candidate.add.please_select_both_batches' | translate }}
                 </ng-container>
 
                 <ng-container
                   *ngIf="
-                    (this.batch &&
-                      this.batch.year_levels.length > 0 &&
-                      !this.reRegisterForm.get('year_level_id').value) ||
-                    (this.batchTarget &&
-                      this.batchTarget.year_levels.length > 0 &&
-                      !this.reRegisterForm.get('year_level_id_target').value)
+                    (batch && batch.year_levels.length > 0 && !reRegisterForm.get('year_level_id').value) ||
+                    (batchTarget &&
+                      batchTarget.year_levels.length > 0 &&
+                      !reRegisterForm.get('year_level_id_target').value)
                   "
                 >
-                  {{ 'Mohon pilih tingkat sekolah awal dan tingkat sekolah tujuan terlebih dahulu.' | translate }}
+                  {{ 'other.menu_admission.re_register_candidate.add.please_select_both_year_levels' | translate }}
                 </ng-container>
               </label>
 
@@ -260,23 +249,45 @@
                     batchTarget &&
                     +batch.registration_payment_amount !== +batchTarget.registration_payment_amount &&
                     reRegisterForm.get('batch_step_target').value === 'Registration Payment') ||
-                  (this.batch &&
-                    this.batch.year_levels.length > 0 &&
-                    !this.reRegisterForm.get('year_level_id').value &&
-                    this.batchTarget &&
-                    this.batchTarget.year_levels.length > 0 &&
-                    !this.reRegisterForm.get('year_level_id_target').value) ||
-                  (this.batch &&
-                    this.batch.year_levels.length === 0 &&
-                    !this.reRegisterForm.get('batch_id').value &&
-                    this.batchTarget &&
-                    this.batchTarget.year_levels.length === 0 &&
-                    !this.reRegisterForm.get('batch_id_target').value)
+                  (batch &&
+                    batchTarget &&
+                    +feeAmountBatch > +feeAmountBatchTarget &&
+                    reRegisterForm.get('batch_step_target').value === 'Final Payment') ||
+                  (batch &&
+                    batch.year_levels.length > 0 &&
+                    !reRegisterForm.get('year_level_id').value &&
+                    batchTarget &&
+                    batchTarget.year_levels.length > 0 &&
+                    !reRegisterForm.get('year_level_id_target').value) ||
+                  (batch &&
+                    batch.year_levels.length === 0 &&
+                    !reRegisterForm.get('batch_id').value &&
+                    batchTarget &&
+                    batchTarget.year_levels.length === 0 &&
+                    !reRegisterForm.get('batch_id_target').value)
                 "
                 [formControl]="reRegisterForm.get('is_payment_data_moved')"
               >
-                {{ reRegisterForm.get('is_payment_data_moved').value ? 'Ya' : 'Tidak' }}
+                {{
+                  reRegisterForm.get('is_payment_data_moved').value ? ('main.yes' | translate) : ('main.no' | translate)
+                }}
               </nb-toggle>
+
+              <!-- <br />
+
+              <label class="label">
+                <ng-container
+                  *ngIf="
+                    (reRegisterForm.get('batch_step_target').value === 'Registration Payment' &&
+                      +batch.registration_payment_amount === +batchTarget.registration_payment_amount) ||
+                    (reRegisterForm.get('batch_step_target').value === 'Final Payment' &&
+                      +feeAmountBatch <= +feeAmountBatchTarget)
+                  "
+                >
+                  *{{ 'main.note' | translate }}:
+                  {{ 'other.menu_admission.re_register_candidate.add.payment_data_moved_note' | translate }}
+                </ng-container>
+              </label> -->
             </div>
           </ng-container>
         </div>
@@ -363,7 +374,7 @@
           [disabled]="submitLoading || !isSubmitButtonEnabled"
         >
           <ng-icon name="heroExclamationCircle" class="mr-2"></ng-icon>
-          Submit
+          {{ 'main.submit' | translate }}
         </button>
       </div>
     </form>

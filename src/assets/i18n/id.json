@@ -91,6 +91,7 @@
     "are_you_sure": "Apakah Anda Yakin?",
     "yes": "Ya",
     "no": "Tidak",
+    "note": "Catatan",
     "cancel": "Batalkan",
     "permission": "Wewenang",
     "you_wont_be_able_to_revert_this": "Anda tidak akan dapat mengembalikan ini!",
@@ -166,7 +167,13 @@
           "no_candidate_found": "Tidak ada kandidat yang ditemukan",
           "form_number": "Nomor Formulir",
           "last_status": "Status Terakhir",
-          "all_registration_batch_steps": "Semua Langkah Pendaftaran"
+          "all_registration_batch_steps": "Semua Langkah Pendaftaran",
+          "move_registration_payment_data": "Apakah data registration payment mau dipindahkan?",
+          "move_final_payment_data": "Apakah data final payment mau dipindahkan?",
+          "registration_payment_amount_mismatch": "Data payment tidak bisa dipindahkan karena jumlah tagihan registrasi batch awal tidak sama dengan jumlah tagihan registrasi batch tujuan.",
+          "final_payment_amount_exceed": "Data payment tidak bisa dipindahkan karena jumlah final payment batch awal lebih dari jumlah final payment batch tujuan.",
+          "please_select_both_batches": "Mohon pilih batch awal dan batch tujuan terlebih dahulu.",
+          "please_select_both_year_levels": "Mohon pilih tingkat sekolah awal dan tingkat sekolah tujuan terlebih dahulu."
         }
       },
       "ppdb_registration_parent": {
@@ -343,7 +350,10 @@
             "cancel_admission_process": "Batalkan Proses Admisi untuk ",
             "delete_admission_process": "Hapus Proses Admisi untuk ",
             "add_candidate": "Tambah Kandidat",
+            "upload_external_candidates": "Unggah Kandidat Eksternal",
             "show_all_candidate_list": "Menampilkan semua list kandidat",
+            "batch_name": "Nama Gelombang",
+            "re_registered_from": "Daftar Ulang dari",
             "contact": "Kontak",
             "phone": "Telepon",
             "current_status": "Status Sekarang",
