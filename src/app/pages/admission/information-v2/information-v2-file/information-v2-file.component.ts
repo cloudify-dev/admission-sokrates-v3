@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NbToastRef, NbToastrService } from '@nebular/theme';
+import { TranslateService } from '@ngx-translate/core';
 import { AdmissionService } from '../../../../@core/api/admission.service';
 import { FileService } from '../../../../@core/utils/file.service';
 import { code } from '../../../../@core/data/code';
@@ -59,6 +60,7 @@ export class InformationV2FileComponent implements OnInit, OnChanges {
     private admissionService: AdmissionService,
     private fileService: FileService,
     private toastr: NbToastrService,
+    private translate: TranslateService,
     private ref: ChangeDetectorRef,
   ) {}
 
@@ -177,17 +179,65 @@ export class InformationV2FileComponent implements OnInit, OnChanges {
   }
 
   onFilesAdded(files) {
-    this.files.push(...files.addedFiles);
-    this.addedFiles.splice(0, this.addedFiles.length);
-    for (const file of files.addedFiles) {
-      this.addedFiles.push({
-        candidate_pathfile: {
-          name: file.name,
-          type: file.type,
-        },
-        is_uploaded_by_staff: false,
-        staff_id: null,
-      });
+    // Tangani file yang ditolak oleh ngx-dropzone
+    if (files.rejectedFiles && files.rejectedFiles.length > 0) {
+      for (const rejectedFile of files.rejectedFiles) {
+        const file = rejectedFile;
+        const reason = rejectedFile.reason;
+
+        // Cek alasan penolakan
+        if (reason === 'size') {
+          this.translate
+            .get(['main.file_size_too_large', 'main.file_size_exceeds_maximum'])
+            .subscribe((translations) => {
+              this.toastr.warning(
+                `${translations['main.file_size_exceeds_maximum']} "${file.name}" (${(file.size / 1000000).toFixed(
+                  2,
+                )}MB > 2MB)`,
+                translations['main.file_size_too_large'],
+                { duration: 7000 },
+              );
+            });
+        } else if (reason === 'type') {
+          const fileExtension = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
+          this.translate.get(['main.invalid_file_format', 'main.file_format_not_allowed']).subscribe((translations) => {
+            this.toastr.warning(
+              `${translations['main.file_format_not_allowed']} "${file.name}" (${fileExtension}). Format: .jpg, .jpeg, .png, .pdf, .doc, .docx`,
+              translations['main.invalid_file_format'],
+              { duration: 7000 },
+            );
+          });
+        } else {
+          this.translate.get(['main.invalid_file', 'main.file_does_not_meet_criteria']).subscribe((translations) => {
+            this.toastr.warning(
+              `${translations['main.file_does_not_meet_criteria']} "${file.name}". Max 2MB, format: .jpg, .jpeg, .png, .pdf, .doc, .docx`,
+              translations['main.invalid_file'],
+              { duration: 7000 },
+            );
+          });
+        }
+      }
+
+      // Jika tidak ada file yang diterima, batalkan proses
+      if (!files.addedFiles || files.addedFiles.length === 0) {
+        return;
+      }
+    }
+
+    // Proses file yang valid (yang diterima oleh ngx-dropzone)
+    if (files.addedFiles && files.addedFiles.length > 0) {
+      this.files.push(...files.addedFiles);
+      this.addedFiles.splice(0, this.addedFiles.length);
+      for (const file of files.addedFiles) {
+        this.addedFiles.push({
+          candidate_pathfile: {
+            name: file.name,
+            type: file.type,
+          },
+          is_uploaded_by_staff: false,
+          staff_id: null,
+        });
+      }
     }
 
     if (this.addedFiles.length === 0) {
@@ -247,10 +297,13 @@ export class InformationV2FileComponent implements OnInit, OnChanges {
             } else {
               this.toastr.danger(res.message, code.error.error);
             }
+
+            toast.close();
             this.loading.upload = false;
             this.ref.detectChanges();
           },
           (err) => {
+            toast.close();
             this.toastr.danger(code.error.internal_server_error, code.error.error);
             this.loading.upload = false;
             this.ref.detectChanges();
