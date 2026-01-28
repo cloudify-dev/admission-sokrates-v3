@@ -247,10 +247,13 @@ export class InformationV2FileComponent implements OnInit, OnChanges {
             } else {
               this.toastr.danger(res.message, code.error.error);
             }
+
+            toast.close();
             this.loading.upload = false;
             this.ref.detectChanges();
           },
           (err) => {
+            toast.close();
             this.toastr.danger(code.error.internal_server_error, code.error.error);
             this.loading.upload = false;
             this.ref.detectChanges();
