@@ -375,6 +375,8 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
     if (this.subscription.history) {
       this.subscription.history.unsubscribe();
     }
+
+    this.loading.history = true;
     this.subscription.history = this.admissionService.candidateRegistrationPaymentHistory(this.candidateId).subscribe(
       (res) => {
         if (res.status) {
@@ -383,13 +385,13 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
           // this.error = res.message;
           this.toastr.danger(res.message, code.error.error);
         }
-        this.loading.detail = false;
+        this.loading.history = false;
         this.ref.detectChanges();
       },
       (err) => {
         this.error = code.error.internal_server_error;
         this.toastr.danger(this.error, code.error.error);
-        this.loading.detail = false;
+        this.loading.history = false;
         this.ref.detectChanges();
       },
     );
