@@ -5,7 +5,7 @@
       <div class="col-12">
         <nb-card accent="info">
           <nb-card-body class="p-0">
-            <nb-accordion *ngIf="agreementSteps && agreementSteps.length > 0; else noAgreements">
+            <nb-accordion>
               <nb-accordion-item>
                 <nb-accordion-item-header>
                   <div class="d-flex justify-content-between align-items-center w-100">
@@ -16,14 +16,17 @@
                       >
                     </div>
                     <nb-badge
+                      *ngIf="agreementSteps && agreementSteps.length > 0"
                       [status]="getTotalSignedStatus()"
-                      [text]="getTotalSignedCount() + '/' + getTotalAgreementsCount() + ' signed'"
+                      [text]="
+                        getTotalSignedCount() + '/' + getTotalAgreementsCount() + ' ' + ('main.signed' | translate)
+                      "
                       class="mr-3"
                     ></nb-badge>
                   </div>
                 </nb-accordion-item-header>
                 <nb-accordion-item-body>
-                  <div class="agreement-list">
+                  <div *ngIf="agreementSteps && agreementSteps.length > 0; else noAgreements" class="agreement-list">
                     <div
                       *ngFor="let step of agreementSteps; let last = last"
                       class="agreement-item p-3"
@@ -53,16 +56,16 @@
                       </div>
                     </div>
                   </div>
+
+                  <ng-template #noAgreements>
+                    <div class="p-4 text-center text-muted">
+                      <nb-icon icon="info-outline" class="mb-2" style="font-size: 2rem"></nb-icon>
+                      <p>{{ 'other.menu_admission.agreement.list.no_agreements_available' | translate }}</p>
+                    </div>
+                  </ng-template>
                 </nb-accordion-item-body>
               </nb-accordion-item>
             </nb-accordion>
-
-            <ng-template #noAgreements>
-              <div class="p-4 text-center text-muted">
-                <nb-icon icon="info-outline" class="mb-2" style="font-size: 2rem"></nb-icon>
-                <p>{{ 'other.menu_admission.agreement.list.no_agreements_available' | translate }}</p>
-              </div>
-            </ng-template>
           </nb-card-body>
         </nb-card>
       </div>
@@ -87,7 +90,9 @@
                     </div>
                     <nb-badge
                       [status]="staffs && staffs.length > 0 ? 'success' : 'basic'"
-                      [text]="staffs ? staffs.length + ' file(s)' : '0 file(s)'"
+                      [text]="
+                        staffs ? staffs.length + ' ' + ('main.files' | translate) : '0 ' + ('main.files' | translate)
+                      "
                       class="mr-3"
                     ></nb-badge>
                   </div>
@@ -117,7 +122,7 @@
                           name="{{ '#' | translate }}"
                           prop=""
                           sortable="false"
-                          width="250"
+                          width="20"
                         >
                           <ng-template let-value="rowIndex" ngx-datatable-cell-template>
                             {{ value + 1 }}
@@ -128,7 +133,7 @@
                           [flexGrow]="3"
                           canAutoResize="true"
                           name="{{ 'Files' | translate }}"
-                          prop="candidate_pathfile"
+                          prop="file_name"
                           sortable="true"
                           width="250"
                         >
@@ -151,13 +156,52 @@
                           [flexGrow]="2"
                           [sortable]="false"
                           canAutoResize="true"
-                          name="{{ 'Upload By' | translate }}"
+                          name="{{ 'main.upload_by' | translate }}"
                           prop="staff_name"
-                          width="250"
+                          width="100"
                         >
                           <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
                             <nb-icon icon="person-outline" class="mr-1"></nb-icon>
-                            {{ value ? value : 'SUPER ADMIN' }}
+                            {{ value ? value : ('main.unknown' | translate) }}
+                          </ng-template>
+                        </ngx-datatable-column>
+
+                        <ngx-datatable-column
+                          [flexGrow]="1"
+                          [sortable]="false"
+                          canAutoResize="true"
+                          name="{{ 'main.action' | translate }}"
+                          prop="files_id"
+                          width="70"
+                        >
+                          <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+                            <div>
+                              <button
+                                *ngIf="row.staff_user_uuid === currentUserUuid"
+                                (confirm)="onDeleteFile(value, 'staff')"
+                                [swal]="{
+                                  title: 'main.confirmation' | translate,
+                                  text:
+                                    ('main.delete_file_confirmation' | translate) + ' ' + row.candidate_pathfile + ' ?',
+                                  showCloseButton: true,
+                                  showCancelButton: true,
+                                  icon: 'warning',
+                                  cancelButtonColor: '#cc8800',
+                                  confirmButtonColor: '#3085d6',
+                                  confirmButtonText: 'main.yes' | translate,
+                                  cancelButtonText: 'main.cancel' | translate,
+                                  reverseButtons: true
+                                }"
+                                nbButton
+                                size="small"
+                                status="danger"
+                                [nbSpinner]="loading.delete[value]"
+                                [disabled]="loading.delete[value]"
+                              >
+                                <nb-icon icon="trash-2-outline"></nb-icon>
+                                {{ 'main.delete' | translate }}
+                              </button>
+                            </div>
                           </ng-template>
                         </ngx-datatable-column>
                       </ngx-datatable>
@@ -201,7 +245,9 @@
                     </div>
                     <nb-badge
                       [status]="myFiles && myFiles.length > 0 ? 'primary' : 'basic'"
-                      [text]="myFiles ? myFiles.length + ' file(s)' : '0 file(s)'"
+                      [text]="
+                        myFiles ? myFiles.length + ' ' + ('main.files' | translate) : '0 ' + ('main.files' | translate)
+                      "
                       class="mr-3"
                     ></nb-badge>
                   </div>
@@ -242,7 +288,7 @@
                           [flexGrow]="3"
                           canAutoResize="true"
                           name="{{ 'Files' | translate }}"
-                          prop="candidate_pathfile"
+                          prop="file_name"
                           sortable="true"
                           width="250"
                         >
@@ -272,22 +318,25 @@
                           <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
                             <div>
                               <button
-                                (confirm)="onDeleteFile(value)"
+                                (confirm)="onDeleteFile(value, 'myFiles')"
                                 [swal]="{
                                   title: 'main.confirmation' | translate,
-                                  text: 'Delete file ' + row.candidate_pathfile + ' ?' | translate,
+                                  text:
+                                    ('main.delete_file_confirmation' | translate) + ' ' + row.candidate_pathfile + ' ?',
                                   showCloseButton: true,
                                   showCancelButton: true,
                                   icon: 'warning',
                                   cancelButtonColor: '#cc8800',
                                   confirmButtonColor: '#3085d6',
-                                  confirmButtonText: 'Yes' | translate,
+                                  confirmButtonText: 'main.yes' | translate,
                                   cancelButtonText: 'main.cancel' | translate,
                                   reverseButtons: true
                                 }"
                                 nbButton
                                 size="small"
                                 status="danger"
+                                [nbSpinner]="loading.delete[value]"
+                                [disabled]="loading.delete[value]"
                               >
                                 <nb-icon icon="trash-2-outline"></nb-icon>
                                 {{ 'main.delete' | translate }}
@@ -337,8 +386,12 @@
                       >
                     </div>
                     <nb-badge
-                      [status]="files && files.length > 0 ? 'warning' : 'basic'"
-                      [text]="files && files.length > 0 ? files.length + ' ready' : 'No files'"
+                      [status]="pendingFiles && pendingFiles.length > 0 ? 'warning' : 'basic'"
+                      [text]="
+                        pendingFiles && pendingFiles.length > 0
+                          ? pendingFiles.length + ' ' + ('main.ready' | translate)
+                          : ('main.no_files' | translate)
+                      "
                       class="mr-3"
                     ></nb-badge>
                   </div>
@@ -350,7 +403,7 @@
                         <div
                           (change)="onFilesAdded($event)"
                           [accept]="'image/jpeg,image/jpg,image/png,.docx,.doc,.pdf'"
-                          [maxFileSize]="2000000"
+                          [maxFileSize]="5000000"
                           [multiple]="true"
                           class="custom-dropzone"
                           ngx-dropzone
@@ -370,14 +423,83 @@
                               </p>
                             </div>
                           </ngx-dropzone-label>
-                          <ngx-dropzone-image-preview
-                            *ngFor="let f of files"
-                            [file]="f"
-                            [removable]="false"
-                            ngProjectAs="ngx-dropzone-preview"
-                          >
-                            <ngx-dropzone-label>{{ f.name }}</ngx-dropzone-label>
-                          </ngx-dropzone-image-preview>
+                        </div>
+
+                        <!-- File List with Editable Names -->
+                        <div *ngIf="pendingFiles && pendingFiles.length > 0" class="mt-3">
+                          <h6 class="mb-3">
+                            <nb-icon icon="list-outline" class="mr-2"></nb-icon>
+                            {{ 'main.files_ready_to_upload' | translate }} ({{ pendingFiles.length }})
+                          </h6>
+                          <div class="table-responsive">
+                            <table class="table table-bordered">
+                              <thead>
+                                <tr>
+                                  <th width="5%">#</th>
+                                  <th width="40%">{{ 'main.original_filename' | translate }}</th>
+                                  <th width="40%">{{ 'main.upload_as' | translate }}</th>
+                                  <th width="15%">{{ 'main.action' | translate }}</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                <tr *ngFor="let fileItem of pendingFiles; let i = index">
+                                  <td>{{ i + 1 }}</td>
+                                  <td>
+                                    <nb-icon icon="file-text-outline" class="mr-2"></nb-icon>
+                                    {{ fileItem.originalName }}
+                                  </td>
+                                  <td>
+                                    <input
+                                      type="text"
+                                      nbInput
+                                      fullWidth
+                                      [(ngModel)]="fileItem.displayName"
+                                      placeholder="{{ 'main.enter_filename' | translate }}"
+                                      class="form-control"
+                                    />
+                                  </td>
+                                  <td class="text-center">
+                                    <button
+                                      nbButton
+                                      size="small"
+                                      status="danger"
+                                      (click)="removeFile(i)"
+                                      nbTooltip="{{ 'main.remove' | translate }}"
+                                    >
+                                      <nb-icon icon="trash-2-outline"></nb-icon>
+                                    </button>
+                                  </td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </div>
+
+                          <!-- Upload Button -->
+                          <div class="d-flex justify-content-end mt-3">
+                            <button
+                              nbButton
+                              status="danger"
+                              size="medium"
+                              (click)="clearAllFiles()"
+                              class="mr-2"
+                              [disabled]="loading.upload"
+                            >
+                              <nb-icon icon="close-outline"></nb-icon>
+                              {{ 'main.clear_all' | translate }}
+                            </button>
+                            <button
+                              nbButton
+                              status="primary"
+                              size="medium"
+                              (click)="uploadAllFiles()"
+                              [disabled]="loading.upload"
+                              [nbSpinner]="loading.upload"
+                              nbSpinnerStatus="primary"
+                            >
+                              <nb-icon icon="cloud-upload-outline"></nb-icon>
+                              {{ 'main.upload_all_files' | translate }}
+                            </button>
+                          </div>
                         </div>
                       </div>
                     </div>
