@@ -274,9 +274,9 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit, OnDestro
             this.toastr.success('Success Add New External Candidate', 'Success');
             let path = '';
             if (this.profile.roles.includes('SUPERADMIN')) {
-              path = `/pages/admission/candidate/information/${res.data.candidates[0].candidate_id}/profile`;
+              path = `/pages/admission/candidate-v2/information-v2/${res.data.candidates[0].candidate_id}/profile`;
             } else {
-              path = '/pages/admission/information/profile';
+              path = '/pages/admission/information-v2/profile';
             }
             this.router.navigate([path], { relativeTo: this.route });
           } else {
