@@ -653,7 +653,6 @@ export class AuthService {
       tap((res) => {
         // Cache the result if not bypassing cache
         if (!shouldBypassCache && res && res.status) {
-          console.log('res cache', res);
           const exp = res.data?.exp;
           this.cacheCheckResult(res, exp);
         }
