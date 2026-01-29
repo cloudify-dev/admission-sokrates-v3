@@ -48,6 +48,7 @@ import { RegistrationV2Component } from './candidate-v2-list/registration-v2/reg
 import { StoreV2Component } from './candidate-v2-list/store-v2/store-v2.component';
 import { TestResultV2Component } from './candidate-v2-list/test-result-v2/test-result-v2.component';
 import { TestScheduleV2Component } from './candidate-v2-list/test-schedule-v2/test-schedule-v2.component';
+import { NbTooltipModule } from '@nebular/theme';
 
 // Note: External form components (ParentProfileFormV2, StudentProfileFormV2, etc.)
 // are declared in AdmissionModule because they're used by CandidateV2AddExternalComponent
@@ -88,6 +89,7 @@ import { TestScheduleV2Component } from './candidate-v2-list/test-schedule-v2/te
       parseOptions: { useAdditionalWeekYearTokens: true, useAdditionalDayOfYearTokens: true },
       formatOptions: { useAdditionalWeekYearTokens: true, useAdditionalDayOfYearTokens: true },
     }),
+    NbTooltipModule,
 
     // Sokrates modules
     SelectBatchModule,
