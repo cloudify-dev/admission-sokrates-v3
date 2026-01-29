@@ -32,7 +32,6 @@ import { ConfigService } from '../../../../@core/utils/config.service';
 export class InformationV2RegistrationPaymentComponent implements OnInit, OnChanges, AfterViewInit {
   @ViewChild('modalSlipPayment') modalSlipPayment;
   @ViewChild('paymentDetail') paymentDetail;
-  @ViewChild('agreementModal') agreementModal: any;
   @Input() candidate = null;
   @Input() currentStep = null;
   @Input() batchDetail = null;
@@ -52,7 +51,6 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
     submit: false,
     detail: false,
     upload: false,
-    agreement: false,
     history: false,
   };
 
@@ -94,17 +92,9 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
 
   loaded = false;
 
-  agreementContent = null;
-  selectedAgreementData = null;
-
-  ngbModalOptions: NgbModalOptions = {
-    backdrop: 'static',
-    keyboard: false,
-    size: 'xl',
-  };
-
-  isSubmitEnabled: boolean = false;
-  agreementLoaded = false;
+  // New agreement component properties
+  openAgreementModal: boolean = false;
+  agreements: any[] = [];
 
   paymentSlipData = null;
 
@@ -129,46 +119,30 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
 
   ngAfterViewInit(): void {
     // Pastikan bahwa view sudah terload sempurna
-
-    this.loadAgreementContent();
-
     this.candidateId = this.candidate.candidate.candidate_id;
-
     this.loaded = true;
-
-    if (this.agreementLoaded) {
-      const modalBody = this.agreementModal.elementRef.nativeElement.ownerDocument.querySelector('.modal-body');
-
-      if (modalBody && modalBody.scrollHeight <= modalBody.clientHeight) {
-        this.isSubmitEnabled = true;
-      }
-    }
-
+    this.loadAgreementContent();
     this.ref.detectChanges();
   }
 
   async loadAgreementContent() {
-    if (this.agreementSteps['Registration Payment'] && this.agreementSteps['Registration Payment'].length > 0) {
-      this.modal.dismissAll();
-      this.agreementContent = this.agreementSteps['Registration Payment'][0].agreement_content;
-      this.selectedAgreementData = this.agreementSteps['Registration Payment'][0];
-      this.modalRef = this.modal.open(this.agreementModal, this.ngbModalOptions);
-
-      this.loading.agreement = false;
-      this.agreementLoaded = true;
-
-      if (this.agreementLoaded) {
-        setTimeout(() => {
-          const modalBody = this.agreementModal.elementRef.nativeElement.ownerDocument.querySelector('.modal-body');
-
-          if (modalBody && modalBody.scrollHeight <= modalBody.clientHeight) {
-            this.isSubmitEnabled = true;
-          }
-          this.ref.detectChanges();
-        }, 1000);
-      }
+    // Only load agreement if current step is Registration Payment
+    if (this.currentStep !== 'Registration Payment') {
+      return;
     }
 
+    if (this.agreementSteps['Registration Payment'] && this.agreementSteps['Registration Payment'].length > 0) {
+      this.modal.dismissAll();
+      this.agreements = this.agreementSteps['Registration Payment'];
+
+      // Check if all agreements are already signed before opening modal
+      const unsignedAgreements = this.agreements.filter((agreement) => !agreement.is_signed);
+
+      // Only open modal if there are unsigned agreements
+      if (unsignedAgreements.length > 0) {
+        this.openAgreementModal = true;
+      }
+    }
     this.ref.detectChanges();
   }
 
@@ -279,12 +253,6 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
         await this.loadAgreementContent();
       }
     }
-  }
-
-  scrollingAgreementModal(event: any): void {
-    const target = event.target;
-    const atBottom = target.scrollHeight - target.scrollTop === target.clientHeight;
-    this.isSubmitEnabled = atBottom;
   }
 
   initForm(): void {
@@ -935,8 +903,6 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
         if (res.status) {
           this.candidate = res.data;
 
-          this.agreementContent = null;
-          this.selectedAgreementData = null;
           this.agreementSteps = {};
           this.ref.detectChanges();
           this.candidate.steps.forEach((step) => {
@@ -965,30 +931,13 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
     });
   }
 
-  closeModalAgreement(): void {
-    // this.getCandidateDetail();
-    this.modal.dismissAll();
+  onAgreementClose(): void {
+    this.openAgreementModal = false;
+    this.ref.detectChanges();
   }
 
-  decisionAgreement(data: boolean) {
-    this.loading.agreement = true;
-    this.isSubmitEnabled = false;
-
-    this.ref.detectChanges();
-
-    this.admissionService.decisionAgreement(this.candidateId, data, this.selectedAgreementData).subscribe({
-      next: (res) => {
-        if (res.status) {
-          this.getCandidateDetail();
-          this.agreementLoaded = false;
-          this.ref.detectChanges();
-        }
-      },
-      error: (err) => {
-        console.error(err);
-        this.toastr.danger(err.message);
-      },
-      complete: () => {},
-    });
+  onAllAgreementsConfirmed(): void {
+    this.openAgreementModal = false;
+    this.getCandidateDetail();
   }
 }

@@ -23,6 +23,7 @@ import { AdmissionCandidateDiscountApprovalModule } from '../../../@core/compone
 import { AdmissionCandidateUploadExternalModule } from '../../../@core/components/admission-candidate-upload-external/admission-candidate-upload-external.module';
 import { SelectCustomFormModule } from '../../../@core/components/select-custom-form/select-custom-form.module';
 import { AdditionalCategoryModule } from '../../../@theme/components/select-options/additional-category/additional-category.module';
+import { DestinationSchoolModule } from '../../../@theme/components/select-options/destination-school/destination-school.module';
 import { ThemeModule } from '../../../@theme/theme.module';
 
 // Icons
@@ -98,6 +99,7 @@ import { NbTooltipModule } from '@nebular/theme';
     SelectMasterDiscountModule,
     SelectCustomFormModule,
     AdditionalCategoryModule,
+    DestinationSchoolModule,
 
     // Admission components
     AdmissionCandidateExportExcelModule,

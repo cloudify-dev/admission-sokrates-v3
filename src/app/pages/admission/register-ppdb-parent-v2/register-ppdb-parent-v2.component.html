@@ -44,7 +44,14 @@
           </ng-container>
 
           <ng-container *ngIf="siblings.length === 0">
-            <div class="row form-group {{ currentAcademicYear && siblings.length === 0 ? 'd-flex justify-content-center align-items-center flex-column' : '' }}" style="min-height: inherit;">
+            <div
+              class="row form-group {{
+                currentAcademicYear && siblings.length === 0
+                  ? 'd-flex justify-content-center align-items-center flex-column'
+                  : ''
+              }}"
+              style="min-height: inherit"
+            >
               <div class="col-md-12">
                 <div class="d-flex justify-content-center align-items-center flex-column">
                   <nb-icon icon="close-circle-outline" pack="eva" status="danger" style="font-size: 5em"></nb-icon>
@@ -190,6 +197,7 @@
                       [candidate]="candidate"
                       [currentStep]="currentStep"
                       [batchDetail]="batchDetail"
+                      [agreementStepsAll]="agreementSteps"
                     >
                     </skr-information-v2-file>
                   </nb-tab>
@@ -309,6 +317,7 @@
                   [candidate]="candidate"
                   [currentStep]="currentStep"
                   [batchDetail]="batchDetail"
+                  [agreementStepsAll]="agreementSteps"
                 >
                 </skr-information-v2-file>
               </nb-tab>

@@ -111,6 +111,25 @@
     "only_allowed_png_jpg_jpeg": "Only allowed png, jpg, jpeg",
     "file_size_too_large": "File Size Too Large",
     "file_size_must_not_exceed_2mb": "File Size Must Not Exceed 2MB",
+    "file_size_exceeds_maximum": "File size exceeds maximum limit",
+    "file_format_not_allowed": "File format not allowed",
+    "invalid_file": "Invalid File",
+    "file_does_not_meet_criteria": "File does not meet criteria",
+    "confirm_upload_files": "Are you sure you want to upload the following files?",
+    "files": "Files",
+    "files_ready_to_upload": "Files Ready to Upload",
+    "original_filename": "Original Filename",
+    "upload_as": "Upload As",
+    "enter_filename": "Enter filename",
+    "clear_all": "Clear All",
+    "upload_all_files": "Upload All Files",
+    "clear_all_files_confirm": "Are you sure you want to clear all files?",
+    "signed": "signed",
+    "upload_by": "Uploaded By",
+    "unknown": "Unknown",
+    "delete_file_confirmation": "Delete file",
+    "ready": "ready",
+    "no_files": "No files",
     "done": "Done",
     "create_installment": "Create Installment",
     "academic_year": "Academic Year",
@@ -124,7 +143,10 @@
     "installment_created": "Installment created successfully",
     "installment_count_cannot_exceed_10": "Installment count cannot exceed 10",
     "export_pdf": "Export to PDF",
-    "warning": "Warning"
+    "warning": "Warning",
+    "of": "of",
+    "previous": "Previous",
+    "next_formal": "Next"
   },
   "other": {
     "menu_admission": {
@@ -195,13 +217,46 @@
           "delete": "Delete",
           "add_new": "Add New",
           "add": "Add Document",
-          "no_document": "No Available Document"
+          "no_document": "No Available Document",
+          "agreement_already_confirmed": "Agreement already confirmed",
+          "signed_by": "Signed by",
+          "signed_at": "Signed at",
+          "document": "Document",
+          "agreements": "Agreements",
+          "agreement": "Agreement",
+          "agreement_signed": "agreement(s) signed",
+          "no_agreements_available": "No agreements available",
+          "signature_count": "Signature Count",
+          "candidate_name": "Candidate Name",
+          "batch_name": "Batch Name",
+          "content": "Content",
+          "candidates_agreed": "Candidates Agreed",
+          "agreement_detail": "Agreement Detail",
+          "revision": "Revision"
         },
         "add": {
           "title": "Document Title",
           "content": "Document Content",
           "tagging": "Select Template Variable",
-          "select": "Select"
+          "select": "Select",
+          "status": "Publication Status",
+          "published": "Published",
+          "unpublished": "Unpublished"
+        },
+        "edit": {
+          "cannot_edit_warning": "You cannot edit this agreement because there are already",
+          "signatures_text": "signature(s). The existing agreement will not be affected by your changes.",
+          "create_new_question": "Do you want to create a new agreement with your changes?",
+          "yes_create_new": "Yes, Create New",
+          "no_cancel": "No, Cancel"
+        },
+        "detail": {
+          "view_previous_changes": "View Previous Changes",
+          "previous_changes": "Previous Changes",
+          "revision": "Revision",
+          "changes": "Changes",
+          "before": "Before",
+          "after": "After"
         }
       },
       "batch": {
@@ -557,6 +612,16 @@
             "approved": "APPROVED",
             "rejected": "REJECTED",
             "unapproved": "UNAPPROVED"
+          },
+          "files": {
+            "files_uploaded_by_staff": "Files Uploaded by Staff",
+            "no_files_uploaded": "No files uploaded",
+            "my_files": "My Files",
+            "preview": "Preview",
+            "upload_files": "Upload Files",
+            "click_or_drop_files_here": "Click or drop files here",
+            "supported_formats": "Supported formats",
+            "maximum_file_size": "Maximum file size"
           }
         },
         "add": {

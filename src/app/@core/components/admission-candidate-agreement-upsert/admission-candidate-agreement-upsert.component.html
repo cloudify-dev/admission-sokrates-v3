@@ -1,0 +1,106 @@
+<!-- Modal Agreement Upsert (Add/Edit) -->
+<ng-template #modalAgreementUpsert let-c="close" let-d="dismiss">
+  <div [nbSpinner]="loading.view" class="modal-content" nbSpinnerSize="giant">
+    <div class="modal-header">
+      <h5 class="font-weight-bold">
+        {{
+          mode === 'add'
+            ? ('other.menu_admission.agreement.list.add_new' | translate)
+            : ('other.menu_admission.agreement.list.edit' | translate)
+        }}
+      </h5>
+      <button (click)="closeModal()" aria-label="Close" class="close" type="button">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form [formGroup]="agreementForm" class="row">
+        <div class="col-12">
+          <div class="form-group">
+            <label class="label">
+              {{ 'other.menu_admission.agreement.add.title' | translate }} <span class="text-danger">*</span>
+            </label>
+            <div class="row">
+              <div class="col-md-8">
+                <input nbInput fullWidth type="text" formControlName="title" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="label">
+              {{ 'other.menu_admission.agreement.add.content' | translate }} <span class="text-danger">*</span>
+            </label>
+            <div *ngIf="tagging.length > 0" class="row">
+              <div class="col-md-3">
+                <div class="form-group">
+                  <label class="label">
+                    {{ 'other.menu_admission.agreement.add.tagging' | translate }}
+                  </label>
+                  <div class="row">
+                    <div class="col-md-12">
+                      <select
+                        (change)="onChangeTagging($event)"
+                        class="form-control"
+                        nbSelect
+                        fullWidth
+                        formControlName="tagging"
+                      >
+                        <option value="">{{ 'other.menu_admission.agreement.add.select' | translate }}</option>
+                        <option *ngFor="let tagging of tagging" [value]="tagging.tagging_name">
+                          {{ tagging.tagging_name }}
+                        </option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-12">
+                <ckeditor
+                  #editor
+                  [id]="'editor-' + mode"
+                  (ready)="ckeditorService.onReady($event)"
+                  (input)="onInputChange($event)"
+                  [config]="ckeditorService.config"
+                  [editor]="ckeditorService.editor"
+                  formControlName="agreement_content"
+                >
+                </ckeditor>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="label">
+              {{ 'other.menu_admission.agreement.add.status' | translate }}
+            </label>
+            <div class="row">
+              <div class="col-md-8">
+                <nb-toggle [checked]="isPublished" (checkedChange)="onTogglePublished($event)">
+                  {{
+                    isPublished
+                      ? ('other.menu_admission.agreement.add.published' | translate)
+                      : ('other.menu_admission.agreement.add.unpublished' | translate)
+                  }}
+                </nb-toggle>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <div class="row float-right">
+        <div class="col-md-12">
+          <button (click)="closeModal()" nbButton status="danger">{{ 'main.close' | translate }}</button>
+          &nbsp;
+          <button (click)="submitAgreement()" nbButton [disabled]="" [nbSpinner]="loading.submit" status="success">
+            {{ 'main.submit' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>

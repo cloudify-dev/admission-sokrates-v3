@@ -24,7 +24,6 @@ import { AdmissionService } from '../../../../@core/api/admission.service';
 export class AcademicYearComponent implements OnInit, OnChanges {
   @ViewChild('selectAcademicYear') selectAcademicYear: NbSelectComponent;
 
-  localStorageName = 'client.select_academic_year';
   loading = false;
 
   @Input()
@@ -57,6 +56,9 @@ export class AcademicYearComponent implements OnInit, OnChanges {
   @Input()
   usingLocalStorage = true;
 
+  @Input()
+  localStorageName = 'client.select_academic_year';
+
   @Output()
   academicYearChanged = new EventEmitter();
 
@@ -70,7 +72,6 @@ export class AcademicYearComponent implements OnInit, OnChanges {
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
-    private localStorageService: LocalStorageService,
     private config: ConfigService,
   ) {}
 
@@ -82,6 +83,7 @@ export class AcademicYearComponent implements OnInit, OnChanges {
     if (!this.selectedItem) {
       this.selectedItem = null;
       this.academicYearChanged.emit(null);
+      this.onClearLocalStorage();
       return;
     }
 
@@ -197,6 +199,14 @@ export class AcademicYearComponent implements OnInit, OnChanges {
         academic_year_id: this.selectedItem.academic_year_id,
       }),
     );
+  }
+
+  onClearLocalStorage() {
+    if (!this.usingLocalStorage) {
+      return;
+    }
+
+    this.config.unsetConfig(this.localStorageName);
   }
 
   ngOnChanges(changes: any): void {
