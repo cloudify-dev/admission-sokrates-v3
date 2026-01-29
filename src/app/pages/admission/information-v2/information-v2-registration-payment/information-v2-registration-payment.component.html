@@ -89,7 +89,7 @@
         </div>
       </div>
 
-      <ng-container *ngIf="itemPayment && !itemPayment.is_re_register">
+      <ng-container *ngIf="!isReRegister">
         <ng-container
           *ngIf="
             isPaymentGateway &&
@@ -496,7 +496,7 @@
         </div>
       </ng-container>
 
-      <ng-container *ngIf="itemPayment && itemPayment.is_re_register">
+      <ng-container *ngIf="isReRegister">
         <div class="col-md-12 mb-3 d-flex justify-content-center">
           <div
             style="

@@ -80,6 +80,7 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
   };
 
   itemPayment = null;
+  isReRegister = false;
 
   stepDetail = null;
 
@@ -343,9 +344,10 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
               if (res.status) {
                 this.data = res.data;
 
-                if (this.data.length > 0) {
+                if (this.data && this.data.length > 0) {
                   this.status = res.data[res.data.length - 1].registration_payment_confirmation;
                   this.itemPayment = res.data[res.data.length - 1];
+                  this.isReRegister = res.data[res.data.length - 1].is_re_register;
 
                   if (this.status === null) {
                     this.patchValue();
