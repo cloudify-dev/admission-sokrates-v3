@@ -19,7 +19,7 @@ import {
   NbBadgeModule,
 } from '@nebular/theme';
 import { TranslateModule } from '@ngx-translate/core';
-import { ReactiveFormsModule } from '@angular/forms';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { SweetAlert2Module } from '@sweetalert2/ngx-sweetalert2';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { DropzoneModule } from 'ngx-dropzone-wrapper';
@@ -98,6 +98,7 @@ import { InformationV2TestScheduleComponent } from './information-v2-test-schedu
     TranslateModule,
     NbIconModule,
     ReactiveFormsModule,
+    FormsModule,
     NbAlertModule,
     NbSpinnerModule,
     SweetAlert2Module,
