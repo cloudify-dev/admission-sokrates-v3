@@ -8,6 +8,8 @@ import { AdmissionService } from '../../../../../@core/api/admission.service';
 import { PERMISSION_ADMISSION_INTERNAL } from '../../../../../@core/data/permissions';
 import { AuthService } from '../../../../../@core/api/auth.service';
 import swal from 'sweetalert2';
+import { Subscription } from 'rxjs';
+import { debounceTime } from 'rxjs/operators';
 
 @Component({
   selector: 'skr-candidate-v2-add-internal',
@@ -17,7 +19,6 @@ import swal from 'sweetalert2';
 })
 export class CandidateV2AddInternalComponent implements OnInit {
   @ViewChild('tableCandidateList') table: any;
-  @ViewChild('selectSchoolDestination') selectSchoolDestination: NbSelectComponent;
 
   permissions = {
     internal: PERMISSION_ADMISSION_INTERNAL,
@@ -33,7 +34,6 @@ export class CandidateV2AddInternalComponent implements OnInit {
   subscriber = {
     students: null,
     save: null,
-    batch_internal: null,
     student_internal: null,
   };
 
@@ -44,11 +44,13 @@ export class CandidateV2AddInternalComponent implements OnInit {
   cache = {};
   error = null;
   rows: Array<any> = [];
+  search: FormControl = new FormControl(null);
+  searchSubscription: Subscription;
 
   item = null;
   selected = [];
   students = [];
-  destinations = [];
+  studentsCache = []; // Cache untuk hasil API getStudentInternal()
 
   constructor(
     private router: Router,
@@ -61,6 +63,14 @@ export class CandidateV2AddInternalComponent implements OnInit {
 
   ngOnInit(): void {
     this.initInternalForm();
+
+    if (this.searchSubscription) {
+      this.searchSubscription.unsubscribe();
+    }
+
+    this.searchSubscription = this.search.valueChanges.pipe(debounceTime(1000)).subscribe((searchTerm) => {
+      this.filterStudents(searchTerm);
+    });
   }
 
   initInternalForm(): void {
@@ -92,8 +102,10 @@ export class CandidateV2AddInternalComponent implements OnInit {
     this.internalForm.controls['destination_school_location_id'].setValue(null);
     this.internalForm.controls['destination_school_label'].setValue(null);
     this.item = null;
+    this.students = [];
+    this.studentsCache = []; // Reset cache
+    this.search.setValue(null, { emitEvent: false }); // Reset search field
   }
-
 
   onChangeAcademicYearBatch(item): void {
     this.internalForm.controls['academic_year_batch'].markAsTouched();
@@ -103,8 +115,9 @@ export class CandidateV2AddInternalComponent implements OnInit {
     this.internalForm.controls['destination_school_location_id'].setValue(null);
     this.internalForm.controls['destination_school_label'].setValue(null);
     this.item = null;
-
-    this.getBatchInternal();
+    this.students = [];
+    this.studentsCache = []; // Reset cache
+    this.search.setValue(null, { emitEvent: false }); // Reset search field
   }
 
   onChangeSchoolLevelAndLocation(item): void {
@@ -114,70 +127,48 @@ export class CandidateV2AddInternalComponent implements OnInit {
     this.internalForm.controls['school_level_id'].markAsTouched();
     this.internalForm.controls['school_level_id'].setValue(item ? +item.school_level_id : null);
 
-    this.destinations = [];
     this.students = [];
+    this.studentsCache = []; // Reset cache
     this.selected = [];
     this.item = null;
     this.internalForm.controls['destination_school_level_id'].setValue(null);
     this.internalForm.controls['destination_school_location_id'].setValue(null);
     this.internalForm.controls['destination_school_label'].setValue(null);
-    // this.getStudentInternal();
-    this.getBatchInternal();
   }
 
   onChangeDestinationSchool(item: any): void {
+    if (!item) {
+      this.internalForm.controls['destination_school_level_id'].setValue(null);
+      this.internalForm.controls['destination_school_location_id'].setValue(null);
+      this.internalForm.controls['destination_school_label'].setValue(null);
+      this.internalForm.controls['batch_id'].setValue(null);
+      this.students = [];
+      this.studentsCache = []; // Reset cache
+      this.search.setValue(null, { emitEvent: false }); // Reset search field
+      return;
+    }
+
     this.internalForm.controls['destination_school_level_id'].markAsTouched();
-    this.internalForm.controls['destination_school_level_id'].setValue(item ? +item.school_level_id : null);
+    this.internalForm.controls['destination_school_level_id'].setValue(+item.school_level_id);
 
     this.internalForm.controls['destination_school_location_id'].markAsTouched();
-    this.internalForm.controls['destination_school_location_id'].setValue(item ? +item.school_location_id : null);
+    this.internalForm.controls['destination_school_location_id'].setValue(+item.school_location_id);
 
     this.internalForm.controls['destination_school_label'].markAsTouched();
-    this.internalForm.controls['destination_school_label'].setValue(item ? item.label : null);
+    this.internalForm.controls['destination_school_label'].setValue(item.label);
 
     this.internalForm.controls['batch_id'].markAsTouched();
-    this.internalForm.controls['batch_id'].setValue(item ? +item.batch_id : null);
+    this.internalForm.controls['batch_id'].setValue(+item.batch_id);
+
+    // Reset search field ketika destination school berubah
+    this.search.setValue(null, { emitEvent: false });
 
     this.getStudentInternal();
   }
 
-  getBatchInternal(): void {
-    if (
-      !this.internalForm.controls['school_location_id'].value ||
-      !this.internalForm.controls['school_level_id'].value
-    ) {
-      return;
-    }
-
-    if (this.subscriber.batch_internal) {
-      this.subscriber.batch_internal.unsubscribe();
-    }
-
-    this.loading.batch_internal = true;
-    this.subscriber.batch_internal = this.admissionService
-      .batchInternal({
-        academic_year: this.internalForm.value.academic_year,
-        academic_year_batch: this.internalForm.value.academic_year_batch,
-        school_level_id: this.internalForm.value.school_level_id,
-        school_location_id: this.internalForm.value.school_location_id,
-        candidates: this.selected,
-      })
-      .subscribe(
-        (res) => {
-          if (res.status) {
-            this.destinations = res.data;
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.loading.batch_internal = false;
-          this.ref.detectChanges();
-        },
-        (err) => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.batch_internal = false;
-          this.ref.detectChanges();
-        },
-      );
+  onDestinationSchoolLoadingChange(isLoading: boolean): void {
+    this.loading.batch_internal = isLoading;
+    this.ref.detectChanges();
   }
 
   getStudentInternal(): void {
@@ -205,8 +196,10 @@ export class CandidateV2AddInternalComponent implements OnInit {
       .subscribe(
         (res) => {
           if (res.status) {
-            // this.destinations = res.data.destinations;
-            this.students = res.data.students;
+            // Simpan hasil ke cache
+            this.studentsCache = res.data.students || [];
+            // Set students dengan hasil dari cache (tanpa filter)
+            this.students = [...this.studentsCache];
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
@@ -219,6 +212,31 @@ export class CandidateV2AddInternalComponent implements OnInit {
           this.ref.detectChanges();
         },
       );
+  }
+
+  /**
+   * Filter students dari cache berdasarkan search term
+   * Digunakan untuk search tanpa hit API ulang
+   */
+  filterStudents(searchTerm: string): void {
+    if (!searchTerm || searchTerm.trim() === '') {
+      // Jika search kosong, tampilkan semua data dari cache
+      this.students = [...this.studentsCache];
+    } else {
+      // Filter data dari cache berdasarkan search term
+      const term = searchTerm.toLowerCase().trim();
+      this.students = this.studentsCache.filter((student) => {
+        return (
+          (student.candidate_name && student.candidate_name.toLowerCase().includes(term)) ||
+          (student.origin_school && student.origin_school.toLowerCase().includes(term)) ||
+          (student.class_name && student.class_name.toLowerCase().includes(term)) ||
+          (student.gender && student.gender.toLowerCase().includes(term)) ||
+          (student.date_of_birth && student.date_of_birth.toLowerCase().includes(term))
+        );
+      });
+    }
+
+    this.ref.detectChanges();
   }
 
   toggleExpandRow(row) {
