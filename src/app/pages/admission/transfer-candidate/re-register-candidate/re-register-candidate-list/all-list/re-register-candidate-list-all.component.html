@@ -189,7 +189,7 @@
       <h5 class="modal-title">
         {{ 'other.menu_admission.re_register_candidate.list.re_register_detail' | translate }}
       </h5>
-      <button (click)="d('dismiss')" aria-label="Close" class="close" type="button">
+      <button (click)="onCloseModal(c, d)" aria-label="Close" class="close" type="button">
         <span aria-hidden="true">&times;</span>
       </button>
     </div>
@@ -205,7 +205,7 @@
               'other.menu_admission.re_register_candidate.list.academic_year' | translate
             }}</label>
             <div>
-              {{ candidateDetail.batch_current.academic_year }}
+              {{ reRegisterDetail.batch_current.academic_year }}
             </div>
           </div>
 
@@ -214,7 +214,7 @@
               'other.menu_admission.re_register_candidate.list.school_location' | translate
             }}</label>
             <div>
-              {{ candidateDetail.batch_current.school_location_name }}
+              {{ reRegisterDetail.batch_current.school_location_name }}
             </div>
           </div>
 
@@ -223,17 +223,17 @@
               'other.menu_admission.re_register_candidate.list.batch' | translate
             }}</label>
             <div>
-              {{ candidateDetail.batch_current.batch_name }}
+              {{ reRegisterDetail.batch_current.batch_name }}
             </div>
           </div>
 
-          <ng-container *ngIf="candidateDetail.year_level_name_current">
+          <ng-container *ngIf="reRegisterDetail.year_level_name_current">
             <div class="form-group">
               <label class="label" for="yearLevelNameCurrent">{{
                 'other.menu_admission.re_register_candidate.list.year_level' | translate
               }}</label>
               <div>
-                {{ candidateDetail.year_level_name_current }}
+                {{ reRegisterDetail.year_level_name_current }}
               </div>
             </div>
           </ng-container>
@@ -249,7 +249,7 @@
               'other.menu_admission.re_register_candidate.list.academic_year' | translate
             }}</label>
             <div>
-              {{ candidateDetail.batch_target.academic_year }}
+              {{ reRegisterDetail.batch_target.academic_year }}
             </div>
           </div>
 
@@ -258,7 +258,7 @@
               'other.menu_admission.re_register_candidate.list.school_location' | translate
             }}</label>
             <div>
-              {{ candidateDetail.batch_target.school_location_name }}
+              {{ reRegisterDetail.batch_target.school_location_name }}
             </div>
           </div>
 
@@ -267,7 +267,7 @@
               'other.menu_admission.re_register_candidate.list.batch' | translate
             }}</label>
             <div>
-              {{ candidateDetail.batch_target.batch_name }}
+              {{ reRegisterDetail.batch_target.batch_name }}
             </div>
           </div>
 
@@ -276,38 +276,38 @@
               'other.menu_admission.re_register_candidate.list.target_step' | translate
             }}</label>
             <div>
-              {{ candidateDetail.batch_step_target }}
+              {{ reRegisterDetail.batch_step_target }}
             </div>
           </div>
 
-          <ng-container *ngIf="candidateDetail.year_level_name_target">
+          <ng-container *ngIf="reRegisterDetail.year_level_name_target">
             <div class="form-group">
               <label class="label" for="yearLevelNameTarget">{{
                 'other.menu_admission.re_register_candidate.list.year_level' | translate
               }}</label>
               <div>
-                {{ candidateDetail.year_level_name_target }}
+                {{ reRegisterDetail.year_level_name_target }}
               </div>
             </div>
           </ng-container>
 
-          <div class="form-group">
+          <!-- <div class="form-group">
             <label class="label" for="isPaymentDataMoved"
               >{{ 'other.menu_admission.re_register_candidate.list.payment_data_moved' | translate }}?</label
             >
             <div>
-              <nb-toggle [disabled]="true" [checked]="candidateDetail.is_payment_data_moved">
-                {{ candidateDetail.is_payment_data_moved ? ('main.yes' | translate) : ('main.no' | translate) }}
+              <nb-toggle [disabled]="true" [checked]="reRegisterDetail.is_payment_data_moved">
+                {{ reRegisterDetail.is_payment_data_moved ? ('main.yes' | translate) : ('main.no' | translate) }}
               </nb-toggle>
             </div>
-          </div>
+          </div> -->
 
           <div class="form-group">
             <label class="label" for="movedBy">{{
               'other.menu_admission.re_register_candidate.list.moved_by' | translate
             }}</label>
             <div>
-              {{ candidateDetail.user_staff.fullname }}
+              {{ reRegisterDetail.user_staff.fullname }}
             </div>
           </div>
         </div>
@@ -324,12 +324,68 @@
                 <tr>
                   <th>{{ 'other.menu_admission.re_register_candidate.list.candidate_name' | translate }}</th>
                   <th>{{ 'other.menu_admission.re_register_candidate.list.form_number' | translate }}</th>
+                  <th>
+                    <div class="d-flex align-items-center justify-content-between flex-column">
+                      <div class="mb-2">
+                        {{ 'other.menu_admission.re_register_candidate.list.payment_data_moved' | translate }}?
+                      </div>
+                      <div>
+                        <nb-checkbox
+                          *ngIf="
+                            reRegisterDetail.batch_step_target === 'Registration Payment' ||
+                            reRegisterDetail.batch_step_target === 'Final Payment'
+                          "
+                          [(ngModel)]="toggleAllPaymentDataModal"
+                          (ngModelChange)="onToggleAllPaymentDataModal($event)"
+                          [ngModelOptions]="{ standalone: true }"
+                        >
+                          {{ 'other.menu_admission.re_register_candidate.add.toggle_all' | translate }}
+                        </nb-checkbox>
+                      </div>
+                    </div>
+                  </th>
                 </tr>
               </thead>
               <tbody>
-                <tr *ngFor="let candidate of candidateDetail.candidates">
-                  <td>{{ candidate.candidate_name }}</td>
+                <tr
+                  *ngFor="let candidate of reRegisterDetail.candidates; let i = index"
+                  [ngClass]="{ 'bg-warning': isCandidateChanged(candidate, i) }"
+                >
+                  <td>
+                    <span
+                      (click)="onDetailCandidate(candidate)"
+                      class="font-weight-bold cursor-pointer text-wrap"
+                      style="white-space: normal; word-wrap: break-word"
+                    >
+                      {{ candidate.candidate_name }}
+                    </span>
+                  </td>
                   <td>{{ candidate.form_number }}</td>
+                  <td>
+                    <div>
+                      <nb-toggle
+                        *ngIf="
+                          reRegisterDetail.batch_step_target === 'Registration Payment' ||
+                          reRegisterDetail.batch_step_target === 'Final Payment'
+                        "
+                        [(ngModel)]="candidate.is_payment_data_moved"
+                        (ngModelChange)="onCandidatePaymentDataChanged(candidate)"
+                        [ngModelOptions]="{ standalone: true }"
+                      >
+                        {{ candidate.is_payment_data_moved ? ('main.yes' | translate) : ('main.no' | translate) }}
+                      </nb-toggle>
+                      <nb-toggle
+                        *ngIf="
+                          reRegisterDetail.batch_step_target !== 'Registration Payment' &&
+                          reRegisterDetail.batch_step_target !== 'Final Payment'
+                        "
+                        [disabled]="true"
+                        [checked]="candidate.is_payment_data_moved"
+                      >
+                        {{ candidate.is_payment_data_moved ? ('main.yes' | translate) : ('main.no' | translate) }}
+                      </nb-toggle>
+                    </div>
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -339,8 +395,19 @@
     </div>
     <div class="modal-footer">
       <div class="row">
-        <div class="col-md-12">
-          <button (click)="c('close')" nbButton status="danger">{{ 'main.close' | translate }}</button>
+        <div class="col-md-12 d-flex justify-content-between">
+          <button (click)="onCloseModal(c, d)" nbButton status="danger">{{ 'main.close' | translate }}</button>
+          <button
+            *ngIf="hasUnsavedChanges"
+            class="ml-2"
+            (click)="onSaveChanges()"
+            [nbSpinner]="loading.save_changes"
+            [disabled]="loading.save_changes"
+            nbButton
+            status="success"
+          >
+            {{ 'main.save_changes' | translate }}
+          </button>
         </div>
       </div>
     </div>

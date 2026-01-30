@@ -30,6 +30,7 @@ import {
 } from '../../../../../../@core/data/permissions';
 import { saveAs } from 'file-saver';
 import { TranslateService } from '@ngx-translate/core';
+import Swal from 'sweetalert2';
 @Component({
   selector: 'skr-all-re-register-candidate-list',
   templateUrl: './re-register-candidate-list-all.component.html',
@@ -85,11 +86,13 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
     list: null,
     search: null,
     export_excel: null,
+    save_changes: null,
   };
 
   loading = {
     allCandidateList: 0,
     export_excel: false,
+    save_changes: false,
   };
 
   open = false;
@@ -99,11 +102,14 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
   search: FormControl = new FormControl(null);
   error = null;
   candidateId = null;
-  candidateDetail = null;
+  reRegisterDetail = null;
+  reRegisterDetailOriginal = null;
   rows: Array<any> = [];
   cache = [];
   sortType = SortType;
   modalRef;
+  toggleAllPaymentDataModal = false;
+  hasUnsavedChanges = false;
 
   datatableHide = false;
 
@@ -297,16 +303,37 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
     this.router.navigate(['./add-re-register-candidate'], { relativeTo: this.route });
   }
 
-  onDetailCandidate(row: any): void {
-    this.router.navigate([`/pages/admission/candidate/information/${row.candidate_id}/profile`]);
+  onDetailCandidate(candidate: any): void {
+    this.router.navigate([`/pages/admission/candidate-v2/information-v2/${candidate.candidate_id}/profile`], {
+      relativeTo: this.route,
+    });
   }
 
   onViewDetailList(row: any): void {
-    this.candidateDetail = row;
+    this.reRegisterDetail = JSON.parse(JSON.stringify(row));
+    this.reRegisterDetailOriginal = JSON.parse(JSON.stringify(row));
+
+    // Initialize is_payment_data_moved for each candidate if not exists
+    if (this.reRegisterDetail.candidates) {
+      this.reRegisterDetail.candidates = this.reRegisterDetail.candidates.map((candidate) => ({
+        ...candidate,
+        is_payment_data_moved: candidate.is_payment_data_moved !== undefined ? candidate.is_payment_data_moved : false,
+      }));
+      this.reRegisterDetailOriginal.candidates = this.reRegisterDetailOriginal.candidates.map((candidate) => ({
+        ...candidate,
+        is_payment_data_moved: candidate.is_payment_data_moved !== undefined ? candidate.is_payment_data_moved : false,
+      }));
+    }
+
+    this.hasUnsavedChanges = false;
+    this.toggleAllPaymentDataModal = false;
+
     this.modalRef = this.modal.open(this.modalViewDetail, {
       size: 'xl',
       centered: true,
       scrollable: true,
+      backdrop: 'static',
+      keyboard: false,
     });
   }
 
@@ -338,5 +365,136 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
           this.ref.markForCheck();
         },
       );
+  }
+
+  onToggleAllPaymentDataModal(value: boolean): void {
+    if (this.reRegisterDetail && this.reRegisterDetail.candidates) {
+      this.reRegisterDetail.candidates.forEach((candidate) => {
+        candidate.is_payment_data_moved = value;
+      });
+      this.checkForUnsavedChanges();
+      this.ref.detectChanges();
+    }
+  }
+
+  onCandidatePaymentDataChanged(candidate: any): void {
+    this.checkForUnsavedChanges();
+  }
+
+  checkForUnsavedChanges(): void {
+    if (!this.reRegisterDetail || !this.reRegisterDetailOriginal) {
+      this.hasUnsavedChanges = false;
+      return;
+    }
+
+    this.hasUnsavedChanges = this.reRegisterDetail.candidates.some((candidate, index) => {
+      const originalCandidate = this.reRegisterDetailOriginal.candidates[index];
+      return candidate.is_payment_data_moved !== originalCandidate.is_payment_data_moved;
+    });
+  }
+
+  isCandidateChanged(candidate: any, index: number): boolean {
+    if (!this.reRegisterDetailOriginal || !this.reRegisterDetailOriginal.candidates) {
+      return false;
+    }
+
+    const originalCandidate = this.reRegisterDetailOriginal.candidates[index];
+    if (!originalCandidate) {
+      return false;
+    }
+
+    return candidate.is_payment_data_moved !== originalCandidate.is_payment_data_moved;
+  }
+
+  onCloseModal(closeFunc: any, dismissFunc: any): void {
+    if (this.hasUnsavedChanges) {
+      this.translate
+        .get([
+          'other.menu_admission.re_register_candidate.list.unsaved_changes_title',
+          'other.menu_admission.re_register_candidate.list.unsaved_changes_text',
+          'main.yes',
+          'main.no',
+        ])
+        .subscribe((translations) => {
+          Swal.fire({
+            title: translations['other.menu_admission.re_register_candidate.list.unsaved_changes_title'],
+            text: translations['other.menu_admission.re_register_candidate.list.unsaved_changes_text'],
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: translations['main.yes'],
+            cancelButtonText: translations['main.no'],
+            reverseButtons: true,
+          }).then((result) => {
+            if (result.isConfirmed) {
+              this.hasUnsavedChanges = false;
+              closeFunc('close');
+            }
+          });
+        });
+    } else {
+      closeFunc('close');
+    }
+  }
+
+  onSaveChanges(): void {
+    if (!this.reRegisterDetail || !this.hasUnsavedChanges) {
+      return;
+    }
+
+    this.loading.save_changes = true;
+    this.ref.detectChanges();
+
+    // Get only changed candidates
+    const changedCandidates = this.reRegisterDetail.candidates
+      .map((candidate, index) => {
+        const originalCandidate = this.reRegisterDetailOriginal.candidates[index];
+        if (candidate.is_payment_data_moved !== originalCandidate.is_payment_data_moved) {
+          return {
+            candidate_id: candidate.candidate_id,
+            is_payment_data_moved: candidate.is_payment_data_moved,
+          };
+        }
+        return null;
+      })
+      .filter((candidate) => candidate !== null);
+
+    const submittedData = {
+      candidate_registration_log_id: this.reRegisterDetail.candidate_registration_log_id,
+      candidates: changedCandidates,
+    };
+
+    this.subscription.save_changes = this.admissionService.candidateReRegisterEdit(submittedData).subscribe(
+      (res: any) => {
+        if (res.status) {
+          this.toastr.success(res.message, code.success.success);
+          this.loading.save_changes = false;
+          this.hasUnsavedChanges = false;
+
+          // Update original data to reflect saved changes
+          this.reRegisterDetailOriginal = JSON.parse(JSON.stringify(this.reRegisterDetail));
+
+          // Refresh the list
+          this.setPage(null, true);
+
+          this.ref.detectChanges();
+
+          // Close modal after successful save
+          if (this.modalRef) {
+            this.modalRef.close();
+          }
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+          this.loading.save_changes = false;
+          this.ref.detectChanges();
+        }
+      },
+      (error) => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.save_changes = false;
+        this.ref.detectChanges();
+      },
+    );
   }
 }

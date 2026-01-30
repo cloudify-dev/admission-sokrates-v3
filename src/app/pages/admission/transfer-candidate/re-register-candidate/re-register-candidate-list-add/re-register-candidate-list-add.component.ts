@@ -44,6 +44,8 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
   students = [];
   destinations = [];
   submitLoading = false;
+  toggleAllPaymentData = false;
+  selectAllCandidates = false;
 
   batch = null;
   batchTarget = null;
@@ -88,7 +90,6 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
       batch_step_target: new FormControl(null, Validators.required),
       year_level_id: new FormControl(null),
       year_level_id_target: new FormControl(null, Validators.required),
-      is_payment_data_moved: new FormControl(true, Validators.required),
     });
 
     this.ref.detectChanges();
@@ -149,7 +150,6 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
     this.reRegisterForm.controls['batch_id_target'].setValue(null);
     this.reRegisterForm.controls['year_level_id_target'].setValue(null);
     this.reRegisterForm.controls['batch_step_target'].setValue(null);
-    this.reRegisterForm.controls['is_payment_data_moved'].setValue(false);
     this.item = null;
 
     this.ref.detectChanges();
@@ -182,7 +182,6 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
     this.reRegisterForm.controls['batch_id_target'].setValue(null);
     this.reRegisterForm.controls['year_level_id_target'].setValue(null);
     this.reRegisterForm.controls['batch_step_target'].setValue(null);
-    this.reRegisterForm.controls['is_payment_data_moved'].setValue(false);
 
     this.destinations = [];
     this.students = [];
@@ -205,20 +204,7 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
         this.getFeeRelationsByBatches();
       }
 
-      if (this.reRegisterForm.get('batch_step_target').value) {
-        if (
-          (this.reRegisterForm.get('batch_step_target').value === 'Registration Payment' &&
-            +this.batch.registration_payment_amount !== +this.batchTarget.registration_payment_amount) ||
-          (this.reRegisterForm.get('batch_step_target').value === 'Final Payment' &&
-            +this.feeAmountBatch > +this.feeAmountBatchTarget)
-        ) {
-          this.reRegisterForm.get('is_payment_data_moved').setValue(false);
-        } else {
-          this.reRegisterForm.get('is_payment_data_moved').setValue(true);
-        }
-      } else {
-        this.reRegisterForm.get('is_payment_data_moved').setValue(false);
-      }
+      this.updateCandidatePaymentDataMoved();
 
       if (item.year_levels.length === 0) {
         this.loading.candidates = true;
@@ -232,7 +218,10 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
               this.candidateList = (res.data || []).map((candidate) => ({
                 ...candidate,
                 formatted_status: this.formatStatus(candidate.current_status),
+                is_payment_data_moved: this.getDefaultPaymentDataMovedValue(),
               }));
+              this.updateToggleAllStatus();
+              this.updateSelectAllStatus();
             } else {
               this.toastr.danger(res.message, code.error.error);
               this.candidateList = [];
@@ -270,30 +259,14 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
       this.reRegisterForm.controls['year_level_id_target'].setValue(null);
     }
 
-    if (this.reRegisterForm.get('batch_step_target').value) {
-      if (
-        (this.reRegisterForm.get('batch_step_target').value === 'Registration Payment' &&
-          +this.batch.registration_payment_amount !== +this.batchTarget.registration_payment_amount) ||
-        (this.reRegisterForm.get('batch_step_target').value === 'Final Payment' &&
-          +this.feeAmountBatch > +this.feeAmountBatchTarget)
-      ) {
-        this.reRegisterForm.get('is_payment_data_moved').setValue(false);
-      } else {
-        this.reRegisterForm.get('is_payment_data_moved').setValue(true);
-      }
-    } else {
-      this.reRegisterForm.get('is_payment_data_moved').setValue(false);
-    }
-
     this.reRegisterForm.controls['year_level_id_target'].setValue(null);
     this.reRegisterForm.controls['batch_step_target'].setValue(null);
+    this.updateCandidatePaymentDataMoved();
   }
 
   onChangeYearLevel(item: any): void {
     this.reRegisterForm.controls['year_level_id'].markAsTouched();
     this.reRegisterForm.controls['year_level_id'].setValue(item ? item.year_level_id : null);
-
-    this.reRegisterForm.controls['is_payment_data_moved'].setValue(true);
 
     if (item) {
       this.loading.candidates = true;
@@ -307,7 +280,10 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
             this.candidateList = (res.data || []).map((candidate) => ({
               ...candidate,
               formatted_status: this.formatStatus(candidate.current_status),
+              is_payment_data_moved: this.getDefaultPaymentDataMovedValue(),
             }));
+            this.updateToggleAllStatus();
+            this.updateSelectAllStatus();
           } else {
             this.toastr.danger(res.message, code.error.error);
             this.candidateList = [];
@@ -332,26 +308,12 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
       this.filterFeeRelations();
     }
 
-    this.reRegisterForm.controls['is_payment_data_moved'].setValue(false);
+    this.updateCandidatePaymentDataMoved();
   }
 
   onChangeBatchStepTarget(item: any): void {
     this.reRegisterForm.controls['batch_step_target'].setValue(item ? item : null);
-
-    if (this.reRegisterForm.get('batch_step_target').value) {
-      if (
-        (this.reRegisterForm.get('batch_step_target').value === 'Registration Payment' &&
-          +this.batch.registration_payment_amount !== +this.batchTarget.registration_payment_amount) ||
-        (this.reRegisterForm.get('batch_step_target').value === 'Final Payment' &&
-          +this.feeAmountBatch > +this.feeAmountBatchTarget)
-      ) {
-        this.reRegisterForm.get('is_payment_data_moved').setValue(false);
-      } else {
-        this.reRegisterForm.get('is_payment_data_moved').setValue(true);
-      }
-    } else {
-      this.reRegisterForm.get('is_payment_data_moved').setValue(false);
-    }
+    this.updateCandidatePaymentDataMoved();
   }
 
   private formatStatus(status: string): string {
@@ -397,10 +359,12 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
     this.submitLoading = true;
     this.ref.detectChanges();
     try {
+      const selectedCandidates = this.candidateList.filter((candidate) => candidate.selected === true);
       const submittedData = {
-        candidate_ids: this.candidateList
-          .filter((candidate) => candidate.selected === true)
-          .map((candidate) => candidate.candidate_id),
+        candidates: selectedCandidates.map((candidate) => ({
+          candidate_id: candidate.candidate_id,
+          is_payment_data_moved: candidate.is_payment_data_moved !== undefined ? candidate.is_payment_data_moved : true,
+        })),
         filters: this.reRegisterForm.value,
       };
 
@@ -526,5 +490,104 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
         this.feeAmountBatchTarget = this.feeRelationsBatchTarget.reduce((acc, item) => acc + +item.fee_amount, 0);
       }
     }
+  }
+
+  getDefaultPaymentDataMovedValue(): boolean {
+    if (!this.reRegisterForm.get('batch_step_target').value) {
+      return false;
+    }
+
+    if (!this.batch || !this.batchTarget) {
+      return false;
+    }
+
+    if (
+      this.reRegisterForm.get('batch_step_target').value === 'Registration Payment' &&
+      +this.batch.registration_payment_amount !== +this.batchTarget.registration_payment_amount
+    ) {
+      return false;
+    }
+
+    if (
+      this.reRegisterForm.get('batch_step_target').value === 'Final Payment' &&
+      +this.feeAmountBatch > +this.feeAmountBatchTarget
+    ) {
+      return false;
+    }
+
+    if (
+      this.batch.year_levels.length > 0 &&
+      !this.reRegisterForm.get('year_level_id').value &&
+      this.batchTarget.year_levels.length > 0 &&
+      !this.reRegisterForm.get('year_level_id_target').value
+    ) {
+      return false;
+    }
+
+    if (
+      this.batch.year_levels.length === 0 &&
+      !this.reRegisterForm.get('batch_id').value &&
+      this.batchTarget.year_levels.length === 0 &&
+      !this.reRegisterForm.get('batch_id_target').value
+    ) {
+      return false;
+    }
+
+    return true;
+  }
+
+  updateCandidatePaymentDataMoved(): void {
+    const defaultValue = this.getDefaultPaymentDataMovedValue();
+    this.candidateList.forEach((candidate) => {
+      candidate.is_payment_data_moved = defaultValue;
+    });
+    this.updateToggleAllStatus();
+    this.ref.detectChanges();
+  }
+
+  onToggleAllPaymentData(value: boolean): void {
+    this.candidateList.forEach((candidate) => {
+      candidate.is_payment_data_moved = value;
+    });
+    this.ref.detectChanges();
+  }
+
+  onCandidatePaymentDataChanged(): void {
+    this.updateToggleAllStatus();
+  }
+
+  updateToggleAllStatus(): void {
+    if (this.candidateList.length === 0) {
+      this.toggleAllPaymentData = false;
+      return;
+    }
+
+    // Checkbox "Toggle All" hanya checked jika SEMUA kandidat ter-toggle (true)
+    // Jika ada minimal 1 kandidat yang false, maka checkbox menjadi false
+    const allTrue = this.candidateList.every((candidate) => candidate.is_payment_data_moved === true);
+    this.toggleAllPaymentData = allTrue;
+  }
+
+  onSelectAllCandidates(value: boolean): void {
+    this.candidateList.forEach((candidate) => {
+      candidate.selected = value;
+    });
+    this.ref.detectChanges();
+  }
+
+  onCandidateSelectionChanged(): void {
+    this.updateSelectAllStatus();
+  }
+
+  updateSelectAllStatus(): void {
+    if (this.candidateList.length === 0) {
+      this.selectAllCandidates = false;
+      return;
+    }
+
+    // Checkbox "Select All" hanya checked jika SEMUA kandidat ter-select (true)
+    // Jika ada minimal 1 kandidat yang false, maka checkbox menjadi false
+    const allSelected = this.candidateList.every((candidate) => candidate.selected === true);
+    this.selectAllCandidates = allSelected;
   }
 }

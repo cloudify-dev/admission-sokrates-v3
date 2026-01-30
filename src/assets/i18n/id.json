@@ -83,6 +83,7 @@
     "prev": "kembali",
     "submit": "kirim",
     "save": "SIMPAN",
+    "save_changes": "Simpan Perubahan",
     "is_required": "harus diisi",
     "period_name": "Nama periode",
     "all": "Semua",
@@ -152,28 +153,6 @@
     "menu_admission": {
       "re_register_candidate": {
         "add_re_register_candidate": "Tambah Kandidat Pendaftaran Ulang",
-        "list": {
-          "all_parameters_refer_to_the_batch_target": "Semua parameter di atas merujuk pada batch tujuan",
-          "batch_target_school_location": "Lokasi Sekolah Batch Tujuan",
-          "current_batch": "Batch Awal",
-          "target_batch": "Batch Tujuan",
-          "target_step": "Langkah Batch Tujuan",
-          "payment_data_moved": "Data Pembayaran Dipindahkan",
-          "responsible_staff": "Staff Penanggung Jawab",
-          "re_register_detail": "Detail Pendaftaran Ulang",
-          "candidates_moved": "Kandidat yang Dipindahkan",
-          "academic_year": "Tahun Ajaran",
-          "school_location": "Lokasi Sekolah",
-          "batch": "Batch",
-          "batch_target": "Batch Tujuan",
-          "year_level_target": "Tingkat Sekolah Tujuan",
-          "step": "Langkah",
-          "candidate_name": "Nama Kandidat",
-          "moved_by": "Dipindahkan Oleh",
-          "form_number": "Nomor Formulir",
-          "last_status": "Status Terakhir",
-          "year_level": "Tingkat Sekolah"
-        },
         "add": {
           "academic_year": "Tahun Ajaran",
           "year_level": "Tingkat Sekolah",
@@ -196,7 +175,32 @@
           "registration_payment_amount_mismatch": "Data payment tidak bisa dipindahkan karena jumlah tagihan registrasi batch awal tidak sama dengan jumlah tagihan registrasi batch tujuan.",
           "final_payment_amount_exceed": "Data payment tidak bisa dipindahkan karena jumlah final payment batch awal lebih dari jumlah final payment batch tujuan.",
           "please_select_both_batches": "Mohon pilih batch awal dan batch tujuan terlebih dahulu.",
-          "please_select_both_year_levels": "Mohon pilih tingkat sekolah awal dan tingkat sekolah tujuan terlebih dahulu."
+          "please_select_both_year_levels": "Mohon pilih tingkat sekolah awal dan tingkat sekolah tujuan terlebih dahulu.",
+          "toggle_all": "Toggle Semua"
+        },
+        "list": {
+          "all_parameters_refer_to_the_batch_target": "Semua parameter di atas merujuk pada batch tujuan",
+          "batch_target_school_location": "Lokasi Sekolah Batch Tujuan",
+          "current_batch": "Batch Awal",
+          "target_batch": "Batch Tujuan",
+          "target_step": "Langkah Batch Tujuan",
+          "payment_data_moved": "Data Pembayaran Dipindahkan",
+          "responsible_staff": "Staff Penanggung Jawab",
+          "re_register_detail": "Detail Pendaftaran Ulang",
+          "candidates_moved": "Kandidat yang Dipindahkan",
+          "academic_year": "Tahun Ajaran",
+          "school_location": "Lokasi Sekolah",
+          "batch": "Batch",
+          "batch_target": "Batch Tujuan",
+          "year_level_target": "Tingkat Sekolah Tujuan",
+          "step": "Langkah",
+          "candidate_name": "Nama Kandidat",
+          "moved_by": "Dipindahkan Oleh",
+          "form_number": "Nomor Formulir",
+          "last_status": "Status Terakhir",
+          "year_level": "Tingkat Sekolah",
+          "unsaved_changes_title": "Perubahan Belum Disimpan",
+          "unsaved_changes_text": "Anda memiliki perubahan yang belum disimpan. Apakah Anda yakin ingin menutup?"
         }
       },
       "ppdb_registration_parent": {
