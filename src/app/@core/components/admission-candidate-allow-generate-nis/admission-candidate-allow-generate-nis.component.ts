@@ -145,7 +145,7 @@ export class AdmissionCandidateAllowGenerateNisComponent implements OnInit, OnCh
 
     this.loading.payment = true;
 
-    this.subscription.payment = this.admissionService.admissionFeeTransactions({
+    this.subscription.payment = this.admissionService.admissionFeeTransactionsV2({
       academic_year: this.academicYear || null,
       school_level_id: this.schoolLevelId || null,
       school_location_id: this.schoolLocationId || null,
