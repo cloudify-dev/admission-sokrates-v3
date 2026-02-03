@@ -185,6 +185,7 @@
           "target_batch": "Target Batch",
           "target_step": "Target Step",
           "payment_data_moved": "Payment Data Moved",
+          "payment_has_been_moved": "Payment data has been moved",
           "responsible_staff": "Responsible Staff",
           "re_register_detail": "Re-Register Detail",
           "candidates_moved": "Candidates Moved",
@@ -200,7 +201,9 @@
           "last_status": "Last Status",
           "year_level": "Year Level",
           "unsaved_changes_title": "Unsaved Changes",
-          "unsaved_changes_text": "You have unsaved changes. Are you sure you want to close?"
+          "unsaved_changes_text": "You have unsaved changes. Are you sure you want to close?",
+          "confirm_save_title": "Confirm Save Changes",
+          "confirm_save_text": "<strong>Warning:</strong> Payment data that has been moved cannot be reverted back. Once you save these changes, the payment data will be permanently moved and cannot be undone.<br><br>Are you sure you want to continue?"
         }
       },
       "ppdb_registration_parent": {

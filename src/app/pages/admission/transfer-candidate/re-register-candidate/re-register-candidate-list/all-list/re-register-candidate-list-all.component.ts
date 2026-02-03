@@ -112,6 +112,7 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
   hasUnsavedChanges = false;
 
   datatableHide = false;
+  isEditingMode = false;
 
   constructor(
     private router: Router,
@@ -326,7 +327,7 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
     }
 
     this.hasUnsavedChanges = false;
-    this.toggleAllPaymentDataModal = false;
+    this.updateToggleAllPaymentDataModalStatus();
 
     this.modalRef = this.modal.open(this.modalViewDetail, {
       size: 'xl',
@@ -368,6 +369,7 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
   }
 
   onToggleAllPaymentDataModal(value: boolean): void {
+    this.isEditingMode = true;
     if (this.reRegisterDetail && this.reRegisterDetail.candidates) {
       this.reRegisterDetail.candidates.forEach((candidate) => {
         candidate.is_payment_data_moved = value;
@@ -378,7 +380,21 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
   }
 
   onCandidatePaymentDataChanged(candidate: any): void {
+    this.isEditingMode = true;
+    this.updateToggleAllPaymentDataModalStatus();
     this.checkForUnsavedChanges();
+  }
+
+  updateToggleAllPaymentDataModalStatus(): void {
+    if (!this.reRegisterDetail || !this.reRegisterDetail.candidates || this.reRegisterDetail.candidates.length === 0) {
+      this.toggleAllPaymentDataModal = false;
+      return;
+    }
+
+    // Checkbox "Toggle All" hanya checked jika SEMUA kandidat ter-toggle (true)
+    // Jika ada minimal 1 kandidat yang false, maka checkbox menjadi false
+    const allTrue = this.reRegisterDetail.candidates.every((candidate) => candidate.is_payment_data_moved === true);
+    this.toggleAllPaymentDataModal = allTrue;
   }
 
   checkForUnsavedChanges(): void {
@@ -429,13 +445,19 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
           }).then((result) => {
             if (result.isConfirmed) {
               this.hasUnsavedChanges = false;
+              this.isEditingMode = false;
               closeFunc('close');
             }
           });
         });
     } else {
+      this.isEditingMode = false;
       closeFunc('close');
     }
+  }
+
+  getCandidatePaymentDataMovedValue(candidate: any): boolean {
+    return candidate.is_payment_data_moved || this.reRegisterDetail.is_payment_data_moved;
   }
 
   onSaveChanges(): void {
@@ -443,6 +465,25 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
       return;
     }
 
+    // Show confirmation dialog
+    Swal.fire({
+      title: this.translate.instant('other.menu_admission.re_register_candidate.list.confirm_save_title'),
+      html: this.translate.instant('other.menu_admission.re_register_candidate.list.confirm_save_text'),
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: this.translate.instant('main.yes'),
+      cancelButtonText: this.translate.instant('main.cancel'),
+      reverseButtons: true,
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.performSaveChanges();
+      }
+    });
+  }
+
+  performSaveChanges(): void {
     this.loading.save_changes = true;
     this.ref.detectChanges();
 
@@ -477,6 +518,7 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
 
           // Refresh the list
           this.setPage(null, true);
+          this.isEditingMode = false;
 
           this.ref.detectChanges();
 

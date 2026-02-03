@@ -138,7 +138,7 @@
       </ng-template>
     </ngx-datatable-column>
 
-    <ngx-datatable-column
+    <!-- <ngx-datatable-column
       name="{{ 'other.menu_admission.re_register_candidate.list.payment_data_moved' | translate }}?"
       prop="is_payment_data_moved"
       [flexGrow]="1"
@@ -149,7 +149,7 @@
       <ng-template let-value="value" ngx-datatable-cell-template>
         {{ value === true ? ('main.yes' | translate) : ('main.no' | translate) }}
       </ng-template>
-    </ngx-datatable-column>
+    </ngx-datatable-column> -->
 
     <ngx-datatable-column
       name="{{ 'other.menu_admission.re_register_candidate.list.responsible_staff' | translate }}"
@@ -322,19 +322,45 @@
             <table id="candidateTable" class="table table-bordered table-striped">
               <thead>
                 <tr>
-                  <th>{{ 'other.menu_admission.re_register_candidate.list.candidate_name' | translate }}</th>
-                  <th>{{ 'other.menu_admission.re_register_candidate.list.form_number' | translate }}</th>
-                  <th>
-                    <div class="d-flex align-items-center justify-content-between flex-column">
+                  <th style="vertical-align: middle; text-align: left; width: 40%">
+                    {{ 'other.menu_admission.re_register_candidate.list.candidate_name' | translate }}
+                  </th>
+                  <th style="vertical-align: middle; text-align: left; width: 20%">
+                    {{ 'other.menu_admission.re_register_candidate.list.form_number' | translate }}
+                  </th>
+                  <th
+                    *ngIf="
+                      reRegisterDetail.batch_step_target === 'Registration Payment' ||
+                      reRegisterDetail.batch_step_target === 'Final Payment'
+                    "
+                    style="vertical-align: middle; text-align: left"
+                  >
+                    <div class="d-flex align-items-start justify-content-between flex-column">
                       <div class="mb-2">
                         {{ 'other.menu_admission.re_register_candidate.list.payment_data_moved' | translate }}?
                       </div>
-                      <div>
+
+                      <!-- Template untuk kondisi: tidak bisa move payment data -->
+                      <div
+                        *ngIf="
+                          !isEditingMode &&
+                          (reRegisterDetail.is_payment_data_moved || !reRegisterDetail.can_move_payment_data)
+                        "
+                      >
+                        <span class="text-danger d-block mb-1" style="font-weight: normal !important">
+                          <nb-icon icon="alert-circle-outline" pack="eva"></nb-icon>
+                          {{ reRegisterDetail.payment_data_cannot_move_message | translate }}
+                        </span>
+                      </div>
+
+                      <!-- Template untuk kondisi: bisa move payment data (default) -->
+                      <div
+                        *ngIf="
+                          isEditingMode ||
+                          (!reRegisterDetail.is_payment_data_moved && reRegisterDetail.can_move_payment_data)
+                        "
+                      >
                         <nb-checkbox
-                          *ngIf="
-                            reRegisterDetail.batch_step_target === 'Registration Payment' ||
-                            reRegisterDetail.batch_step_target === 'Final Payment'
-                          "
                           [(ngModel)]="toggleAllPaymentDataModal"
                           (ngModelChange)="onToggleAllPaymentDataModal($event)"
                           [ngModelOptions]="{ standalone: true }"
@@ -361,20 +387,30 @@
                     </span>
                   </td>
                   <td>{{ candidate.form_number }}</td>
-                  <td>
+                  <td
+                    *ngIf="
+                      reRegisterDetail.batch_step_target === 'Registration Payment' ||
+                      reRegisterDetail.batch_step_target === 'Final Payment'
+                    "
+                  >
                     <div>
                       <nb-toggle
-                        *ngIf="
-                          reRegisterDetail.batch_step_target === 'Registration Payment' ||
-                          reRegisterDetail.batch_step_target === 'Final Payment'
+                        [ngModel]="getCandidatePaymentDataMovedValue(candidate)"
+                        (ngModelChange)="
+                          candidate.is_payment_data_moved = $event; onCandidatePaymentDataChanged(candidate)
                         "
-                        [(ngModel)]="candidate.is_payment_data_moved"
-                        (ngModelChange)="onCandidatePaymentDataChanged(candidate)"
                         [ngModelOptions]="{ standalone: true }"
+                        [disabled]="
+                          !isEditingMode && (candidate.is_payment_data_moved || !candidate.can_move_payment_data)
+                        "
                       >
-                        {{ candidate.is_payment_data_moved ? ('main.yes' | translate) : ('main.no' | translate) }}
+                        {{
+                          getCandidatePaymentDataMovedValue(candidate)
+                            ? ('main.yes' | translate)
+                            : ('main.no' | translate)
+                        }}
                       </nb-toggle>
-                      <nb-toggle
+                      <!-- <nb-toggle
                         *ngIf="
                           reRegisterDetail.batch_step_target !== 'Registration Payment' &&
                           reRegisterDetail.batch_step_target !== 'Final Payment'
@@ -383,7 +419,7 @@
                         [checked]="candidate.is_payment_data_moved"
                       >
                         {{ candidate.is_payment_data_moved ? ('main.yes' | translate) : ('main.no' | translate) }}
-                      </nb-toggle>
+                      </nb-toggle> -->
                     </div>
                   </td>
                 </tr>
