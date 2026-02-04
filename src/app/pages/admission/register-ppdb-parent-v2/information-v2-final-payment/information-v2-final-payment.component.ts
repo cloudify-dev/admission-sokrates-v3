@@ -379,10 +379,12 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
         formArray.removeAt(index);
 
         // kalau masih ada nomor VA yang sama di formnya, jgn dienable untuk checkbox lainnya
-        for (const form of formArray.controls) {
-          if (form.value.va_number === item.va_number && form.value.va_number !== '-') {
-            this.isVaFormIncluded = true;
-            break;
+        if (this.isVaActive) {
+          for (const form of formArray.controls) {
+            if (form.value.va_number === item.va_number && form.value.va_number !== '-') {
+              this.isVaFormIncluded = true;
+              break;
+            }
           }
         }
 
@@ -407,12 +409,14 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
     this.patchValue();
 
     // cek lagi setelah patchValue
-    // kalau ada nomor VA, set final_payment_account_number jadi nomor VA-nya dan name jadi VA
+    // kalau VA-nya aktif dan ada nomor VA, set final_payment_account_number jadi nomor VA-nya dan name jadi VA
     // harus didisable fieldnya
-    for (const form of formArray.controls) {
-      if (form.value.va_number === item.va_number && form.value.va_number !== '-') {
-        this.isVaFormIncluded = true;
-        break;
+    if (this.isVaActive) {
+      for (const form of formArray.controls) {
+        if (form.value.va_number === item.va_number && form.value.va_number !== '-') {
+          this.isVaFormIncluded = true;
+          break;
+        }
       }
     }
 
@@ -476,6 +480,8 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
           if (res.data?.total_remaining < 1) {
             this.isTotallyPaid = true;
           }
+
+          this.initForm(); // ini buat ngereset formnya
 
           this.getFinalPayment();
         } else {

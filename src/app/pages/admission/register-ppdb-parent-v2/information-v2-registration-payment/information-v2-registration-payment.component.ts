@@ -20,6 +20,8 @@ import { NgbModal, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
 import swal from 'sweetalert2';
 import { environment } from '../../../../../environments/environment';
 import { TranslateService } from '@ngx-translate/core';
+import { AuthService } from '../../../../@core/api/auth.service';
+import { ConfigService } from '../../../../@core/utils/config.service';
 
 @Component({
   selector: 'skr-information-v2-registration-payment',
@@ -78,6 +80,7 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
   };
 
   itemPayment = null;
+  isReRegister = false;
 
   stepDetail = null;
 
@@ -105,6 +108,8 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
     private ref: ChangeDetectorRef,
     private modal: NgbModal,
     private translate: TranslateService,
+    private authService: AuthService,
+    private configService: ConfigService,
   ) {}
 
   ngOnInit(): void {
@@ -153,6 +158,7 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
     //   }
     // }
   }
+
   decodeHtmlEntities(text: string): string {
     const textarea = document.createElement('textarea');
     textarea.innerHTML = text;
@@ -175,8 +181,7 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
 
       if (this.currentStep === 'Registration Payment') {
         this.getCurrentStep();
-        // await this.checkPaymentIntegration();
-        this.isPaymentGatewayLoaded = true;
+        await this.checkPaymentIntegration();
       }
 
       // Eko, 17 April 2024 : trigger ambil data integrations payment di finance service
@@ -201,6 +206,14 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
       (res) => {
         if (res.status) {
           this.data = res.data;
+
+          // di registration payment, saat ini hard code dulu untuk xendit aja, sisanya jgn dimasukkin
+          if (this.data && this.data.xendit) {
+            this.data = { xendit: this.data.xendit };
+          } else {
+            this.data = {};
+          }
+
           const isEmpty = Object.keys(this.data).length === 0;
           if (!isEmpty) {
             this.isPaymentGateway = true;
@@ -331,10 +344,15 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
             (res) => {
               if (res.status) {
                 this.data = res.data;
-                if (this.data) {
-                  this.status = res.data.registration_payment_confirmation;
-                  this.itemPayment = res.data;
-                  this.patchValue();
+
+                if (this.data && this.data.length > 0) {
+                  this.status = res.data[res.data.length - 1].registration_payment_confirmation;
+                  this.itemPayment = res.data[res.data.length - 1];
+                  this.isReRegister = res.data[res.data.length - 1].is_re_register;
+
+                  if (this.status === null) {
+                    this.patchValue();
+                  }
                 }
               } else {
                 // this.error = res.message;
@@ -360,24 +378,23 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
     if (this.subscription.history) {
       this.subscription.history.unsubscribe();
     }
+
+    this.loading.history = true;
     this.subscription.history = this.admissionService.candidateRegistrationPaymentHistory(this.candidateId).subscribe(
       (res) => {
         if (res.status) {
-          this.data = res.data;
-          if (this.data) {
-            this.history = res.data;
-          }
+          this.history = res.data;
         } else {
           // this.error = res.message;
           this.toastr.danger(res.message, code.error.error);
         }
-        this.loading.detail = false;
+        this.loading.history = false;
         this.ref.detectChanges();
       },
       (err) => {
         this.error = code.error.internal_server_error;
         this.toastr.danger(this.error, code.error.error);
-        this.loading.detail = false;
+        this.loading.history = false;
         this.ref.detectChanges();
       },
     );
@@ -445,6 +462,8 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
         // Verify if file actually exists in S3
         const fileExists = await this.fileService.verifyS3Upload(s3.signed_url);
 
+        // console.log('fileExists', fileExists);
+
         if (!fileExists) {
           isError = true;
           this.loading.upload = false;
@@ -461,7 +480,7 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
 
     if (!isError) {
       this.toastr.success(code.success.file_upload_succeed, code.success.success);
-      window.location.reload();
+      // window.location.reload();
       this.loading.upload = false;
       toast.close();
       this.ref.detectChanges();
@@ -490,6 +509,8 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
             if (res.status) {
               if (res.data.s3 && res.data.file) {
                 // Mendapatkan ekstensi file dengan multiple fallback methods
+                // console.log('this.fileObject', this.fileObject);
+
                 let fileExtension = '';
 
                 // Method 1: Coba dari nama file asli
@@ -748,6 +769,7 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
       size: 'xl',
     });
   }
+
   openDetail(data): void {
     this.dataDetail = data;
     // jika environment.production true, maka urlnya https://files.sokrates.co.id
@@ -784,48 +806,66 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
 
   paymentGatewayPay(integration: any) {
     this.isPayLoading = true;
-    this.admissionService
-      .createPaymentGateway(this.candidateId, {
-        code: integration.code,
-        amount: this.candidate.candidate.batch_registration_payment_amount,
-        candidate_name: this.candidate.candidate.candidate_name,
-        payment_name: 'Registration Payment',
-      })
-      .subscribe(
-        async (res) => {
+
+    if (integration && integration.snap_payment) {
+      this.admissionService
+        .createPaymentGateway(this.candidateId, {
+          code: integration.code,
+          amount: this.candidate.candidate.batch_registration_payment_amount,
+          candidate_name: this.candidate.candidate.candidate_name,
+          payment_name: 'Registration Payment',
+        })
+        .subscribe(
+          async (res) => {
+            if (res.status) {
+              // this.toastr.success('Waiting for Payment');
+              // this.registrationPaymentStatus(res.data);
+              // window.open(res.data.pay_url, '_blank');
+              // this.processNextStep();;
+              swal
+                .fire({
+                  icon: 'success',
+                  title: 'Information',
+                  text: 'Waiting for Payment',
+                  confirmButtonText: 'OK',
+                  allowOutsideClick: false,
+                })
+                .then(async (result2) => {
+                  if (result2.isConfirmed) {
+                    await this.getCandidateProfile();
+                    await this.processNextStep();
+                    await this.checkPaymentIntegration();
+                    window.open(res.data.pay_url, '_blank');
+                  }
+                });
+              this.isPayLoading = false;
+            } else {
+              this.toastr.danger(res.message, code.error.error);
+              this.isPayLoading = false;
+            }
+          },
+          (err) => {
+            this.toastr.danger(this.error, code.error.error);
+            this.isPayLoading = false;
+          },
+        );
+      this.ref.detectChanges();
+    } else {
+      this.authService
+        .generateEncryptedToken({
+          code: integration.code,
+          amount: this.candidate.candidate.batch_registration_payment_amount,
+          candidate_id: this.candidateId,
+          candidate_name: this.candidate.candidate.candidate_name,
+          payment_name: 'Admission-Registration Payment for ' + this.candidate.candidate.candidate_name,
+        })
+        .subscribe((res) => {
           if (res.status) {
-            // this.toastr.success('Waiting for Payment');
-            // this.registrationPaymentStatus(res.data);
-            // window.open(res.data.pay_url, '_blank');
-            // this.processNextStep();
-            swal
-              .fire({
-                icon: 'success',
-                title: 'Information',
-                text: 'Waiting for Payment',
-                confirmButtonText: 'OK',
-                allowOutsideClick: false,
-              })
-              .then(async (result2) => {
-                if (result2.isConfirmed) {
-                  await this.getCandidateProfile();
-                  await this.processNextStep();
-                  await this.checkPaymentIntegration();
-                  window.open(res.data.pay_url, '_blank');
-                }
-              });
-            this.isPayLoading = false;
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-            this.isPayLoading = false;
+            const urlPayportal = this.configService.getConfig('payportal.url');
+            window.open(urlPayportal + '/?token=' + res.data.encrypted_token, '_blank');
           }
-        },
-        (err) => {
-          this.toastr.danger(this.error, code.error.error);
-          this.isPayLoading = false;
-        },
-      );
-    this.ref.detectChanges();
+        });
+    }
   }
 
   registrationPaymentStatus(data: any) {

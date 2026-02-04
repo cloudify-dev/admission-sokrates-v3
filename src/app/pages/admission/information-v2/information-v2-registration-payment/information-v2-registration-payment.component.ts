@@ -80,6 +80,7 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
   };
 
   itemPayment = null;
+  isReRegister = false;
 
   stepDetail = null;
 
@@ -343,9 +344,10 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
               if (res.status) {
                 this.data = res.data;
 
-                if (this.data.length > 0) {
+                if (this.data && this.data.length > 0) {
                   this.status = res.data[res.data.length - 1].registration_payment_confirmation;
                   this.itemPayment = res.data[res.data.length - 1];
+                  this.isReRegister = res.data[res.data.length - 1].is_re_register;
 
                   if (this.status === null) {
                     this.patchValue();
@@ -375,6 +377,8 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
     if (this.subscription.history) {
       this.subscription.history.unsubscribe();
     }
+
+    this.loading.history = true;
     this.subscription.history = this.admissionService.candidateRegistrationPaymentHistory(this.candidateId).subscribe(
       (res) => {
         if (res.status) {
@@ -383,13 +387,13 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
           // this.error = res.message;
           this.toastr.danger(res.message, code.error.error);
         }
-        this.loading.detail = false;
+        this.loading.history = false;
         this.ref.detectChanges();
       },
       (err) => {
         this.error = code.error.internal_server_error;
         this.toastr.danger(this.error, code.error.error);
-        this.loading.detail = false;
+        this.loading.history = false;
         this.ref.detectChanges();
       },
     );

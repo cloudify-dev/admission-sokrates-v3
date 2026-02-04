@@ -21,13 +21,8 @@
             {{ 'other.menu_admission.candidate.list.all_candidate.add_candidate' | translate }}
           </button>
 
-          <button
-            nbButton
-            (click)="openModal('uploadExternal')"
-            status="success"
-            class="mr-2"
-          >
-            UPLOAD EXTERNAL CANDIDATES
+          <button nbButton (click)="openModal('uploadExternal')" status="success" class="mr-2">
+            {{ 'other.menu_admission.candidate.list.all_candidate.upload_external_candidates' | translate }}
           </button>
 
           <button
@@ -150,7 +145,7 @@
         </ngx-datatable-column>
 
         <ngx-datatable-column
-          name="{{ 'Batch Name' | translate }}"
+          name="{{ 'other.menu_admission.candidate.list.all_candidate.batch_name' | translate }}"
           prop="batch_name"
           [flexGrow]="1"
           width="200"
@@ -159,8 +154,19 @@
         >
           <ng-template let-index="rowIndex" let-row="row" ngx-datatable-cell-template>
             <span class="text-wrap" style="white-space: normal; word-wrap: break-word"
-              >[{{ rows[index].participant_category }}] - {{ rows[index].batch_name }}</span
-            >
+              >[{{ rows[index].participant_category }}] - {{ rows[index].batch_name }}
+              <button
+                *ngIf="rows[index].is_re_register"
+                nbTooltip="{{ 'other.menu_admission.candidate.list.all_candidate.re_registered_from' | translate }} {{
+                  rows[index].re_register_data?.batch_current[0].batch_name
+                }}"
+                nbTooltipStatus="info"
+                nbButton
+                status="info"
+                size="tiny"
+              >
+                <nb-icon [icon]="'grid-outline'" pack="eva"></nb-icon></button
+            ></span>
           </ng-template>
         </ngx-datatable-column>
 
