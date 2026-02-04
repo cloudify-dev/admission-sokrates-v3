@@ -637,9 +637,8 @@ export class AdmissionService {
       return this.apiService.get(this.service, '/v1/academic/select-academic-year', params, true, real);
     }
     // Jika tidak ada params, gunakan cache
-    return this.masterDataCacheService.getCachedData(
-      'admission_academic_years',
-      () => this.apiService.get(this.service, '/v1/academic/select-academic-year', params, true, real),
+    return this.masterDataCacheService.getCachedData('admission_academic_years', () =>
+      this.apiService.get(this.service, '/v1/academic/select-academic-year', params, true, real),
     );
   }
 
@@ -649,9 +648,8 @@ export class AdmissionService {
       return this.apiService.get(this.service, '/v1/academic/select-academic-year-current-based', params, true, real);
     }
     // Jika tidak ada params, gunakan cache
-    return this.masterDataCacheService.getCachedData(
-      'admission_academic_years_current_based',
-      () => this.apiService.get(this.service, '/v1/academic/select-academic-year-current-based', params, true, real),
+    return this.masterDataCacheService.getCachedData('admission_academic_years_current_based', () =>
+      this.apiService.get(this.service, '/v1/academic/select-academic-year-current-based', params, true, real),
     );
   }
 
@@ -719,9 +717,8 @@ export class AdmissionService {
       return this.apiService.get(this.service, '/v1/general/religion-list', params);
     }
     // Jika tidak ada params, gunakan cache
-    return this.masterDataCacheService.getCachedData(
-      'admission_religions',
-      () => this.apiService.get(this.service, '/v1/general/religion-list', params),
+    return this.masterDataCacheService.getCachedData('admission_religions', () =>
+      this.apiService.get(this.service, '/v1/general/religion-list', params),
     );
   }
 
@@ -739,9 +736,8 @@ export class AdmissionService {
       return this.apiService.get(this.service, '/v1/general/nationality-list', params);
     }
     // Jika tidak ada params, gunakan cache
-    return this.masterDataCacheService.getCachedData(
-      'admission_nationalities',
-      () => this.apiService.get(this.service, '/v1/general/nationality-list', params),
+    return this.masterDataCacheService.getCachedData('admission_nationalities', () =>
+      this.apiService.get(this.service, '/v1/general/nationality-list', params),
     );
   }
 
@@ -825,6 +821,10 @@ export class AdmissionService {
 
   reRegisterCandidates(data: any): Observable<ApiModel<any>> {
     return this.apiService.put(this.service, '/v1/re-register/candidates', data);
+  }
+
+  candidateReRegisterEdit(data: any): Observable<ApiModel<any>> {
+    return this.apiService.patch(this.service, '/v1/re-register/candidates', data);
   }
 
   candidateWaitingList(params: any, real: boolean = false): Observable<ApiModel<AdmissionCandidateModel[]>> {

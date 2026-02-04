@@ -48,3 +48,12 @@ ngx-datatable {
   overflow-wrap: break-word !important;
   max-width: 200px; /* Sesuaikan dengan kebutuhan */
 }
+
+/* Highlight row yang ada perubahan */
+.bg-warning {
+  background-color: #fff3cd !important;
+}
+
+.bg-warning td {
+  background-color: #fff3cd !important;
+}

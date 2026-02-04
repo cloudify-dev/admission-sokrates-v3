@@ -161,135 +161,6 @@
             >
             </skr-select-batch-step>
           </div>
-
-          <ng-container
-            *ngIf="
-              reRegisterForm.get('batch_step_target').value === 'Registration Payment' ||
-              reRegisterForm.get('batch_step_target').value === 'Final Payment'
-            "
-          >
-            <div class="form-group">
-              <label class="label">
-                <ng-container
-                  *ngIf="
-                    ((batch && batch.year_levels.length > 0 && reRegisterForm.get('year_level_id').value) ||
-                      (batch && batch.year_levels.length === 0 && reRegisterForm.get('batch_id').value)) &&
-                    ((batchTarget &&
-                      batchTarget.year_levels.length > 0 &&
-                      reRegisterForm.get('year_level_id_target').value) ||
-                      (batchTarget &&
-                        batchTarget.year_levels.length === 0 &&
-                        reRegisterForm.get('batch_id_target').value))
-                  "
-                >
-                  <ng-container
-                    *ngIf="
-                      (reRegisterForm.get('batch_step_target').value === 'Registration Payment' &&
-                        +batch.registration_payment_amount === +batchTarget.registration_payment_amount) ||
-                      (reRegisterForm.get('batch_step_target').value === 'Final Payment' &&
-                        +feeAmountBatch <= +feeAmountBatchTarget)
-                    "
-                  >
-                    {{
-                      reRegisterForm.get('batch_step_target').value === 'Registration Payment'
-                        ? ('other.menu_admission.re_register_candidate.add.move_registration_payment_data' | translate)
-                        : ('other.menu_admission.re_register_candidate.add.move_final_payment_data' | translate)
-                    }}
-                  </ng-container>
-
-                  <ng-container
-                    *ngIf="
-                      +batch.registration_payment_amount !== +batchTarget.registration_payment_amount &&
-                      reRegisterForm.get('batch_step_target').value === 'Registration Payment'
-                    "
-                    class="text-danger"
-                  >
-                    {{
-                      'other.menu_admission.re_register_candidate.add.registration_payment_amount_mismatch' | translate
-                    }}
-                  </ng-container>
-
-                  <ng-container
-                    *ngIf="
-                      +feeAmountBatch > +feeAmountBatchTarget &&
-                      reRegisterForm.get('batch_step_target').value === 'Final Payment'
-                    "
-                    class="text-danger"
-                  >
-                    {{ 'other.menu_admission.re_register_candidate.add.final_payment_amount_exceed' | translate }}
-                  </ng-container>
-                </ng-container>
-
-                <ng-container *ngIf="!batch || !batchTarget">
-                  {{ 'other.menu_admission.re_register_candidate.add.please_select_both_batches' | translate }}
-                </ng-container>
-
-                <ng-container
-                  *ngIf="
-                    (batch && batch.year_levels.length > 0 && !reRegisterForm.get('year_level_id').value) ||
-                    (batchTarget &&
-                      batchTarget.year_levels.length > 0 &&
-                      !reRegisterForm.get('year_level_id_target').value)
-                  "
-                >
-                  {{ 'other.menu_admission.re_register_candidate.add.please_select_both_year_levels' | translate }}
-                </ng-container>
-              </label>
-
-              <br />
-
-              <!-- (reRegisterForm.get('batch_step_target').value === 'Final Payment' && +feeAmountBatch >
-              +feeAmountBatchTarget) || -->
-              <nb-toggle
-                [disabled]="
-                  !reRegisterForm.get('batch_step_target').value ||
-                  !batch ||
-                  !batchTarget ||
-                  (batch &&
-                    batchTarget &&
-                    +batch.registration_payment_amount !== +batchTarget.registration_payment_amount &&
-                    reRegisterForm.get('batch_step_target').value === 'Registration Payment') ||
-                  (batch &&
-                    batchTarget &&
-                    +feeAmountBatch > +feeAmountBatchTarget &&
-                    reRegisterForm.get('batch_step_target').value === 'Final Payment') ||
-                  (batch &&
-                    batch.year_levels.length > 0 &&
-                    !reRegisterForm.get('year_level_id').value &&
-                    batchTarget &&
-                    batchTarget.year_levels.length > 0 &&
-                    !reRegisterForm.get('year_level_id_target').value) ||
-                  (batch &&
-                    batch.year_levels.length === 0 &&
-                    !reRegisterForm.get('batch_id').value &&
-                    batchTarget &&
-                    batchTarget.year_levels.length === 0 &&
-                    !reRegisterForm.get('batch_id_target').value)
-                "
-                [formControl]="reRegisterForm.get('is_payment_data_moved')"
-              >
-                {{
-                  reRegisterForm.get('is_payment_data_moved').value ? ('main.yes' | translate) : ('main.no' | translate)
-                }}
-              </nb-toggle>
-
-              <!-- <br />
-
-              <label class="label">
-                <ng-container
-                  *ngIf="
-                    (reRegisterForm.get('batch_step_target').value === 'Registration Payment' &&
-                      +batch.registration_payment_amount === +batchTarget.registration_payment_amount) ||
-                    (reRegisterForm.get('batch_step_target').value === 'Final Payment' &&
-                      +feeAmountBatch <= +feeAmountBatchTarget)
-                  "
-                >
-                  *{{ 'main.note' | translate }}:
-                  {{ 'other.menu_admission.re_register_candidate.add.payment_data_moved_note' | translate }}
-                </ng-container>
-              </label> -->
-            </div>
-          </ng-container>
         </div>
       </div>
 
@@ -338,10 +209,161 @@
             <table id="candidateTable" class="table table-bordered table-striped">
               <thead>
                 <tr>
-                  <th>{{ 'main.select' | translate }}</th>
+                  <th style="width: 80px">
+                    <div class="d-flex flex-column align-items-center">
+                      <span class="mb-1">{{ 'main.select' | translate }} {{ 'main.all' | translate }}</span>
+                      <nb-checkbox
+                        [(ngModel)]="selectAllCandidates"
+                        (ngModelChange)="onSelectAllCandidates($event)"
+                        [ngModelOptions]="{ standalone: true }"
+                        [disabled]="submitLoading"
+                      >
+                      </nb-checkbox>
+                    </div>
+                  </th>
                   <th>{{ 'other.menu_admission.re_register_candidate.add.candidate_name' | translate }}</th>
-                  <th>{{ 'other.menu_admission.re_register_candidate.add.form_number' | translate }}</th>
-                  <th>{{ 'other.menu_admission.re_register_candidate.add.last_status' | translate }}</th>
+                  <th style="width: 150px">
+                    {{ 'other.menu_admission.re_register_candidate.add.form_number' | translate }}
+                  </th>
+                  <th style="width: 120px">
+                    {{ 'other.menu_admission.re_register_candidate.add.last_status' | translate }}
+                  </th>
+                  <th
+                    style="width: 40%"
+                    *ngIf="
+                      reRegisterForm.get('batch_step_target').value === 'Registration Payment' ||
+                      reRegisterForm.get('batch_step_target').value === 'Final Payment'
+                    "
+                  >
+                    <div class="d-flex flex-column">
+                      <div class="validation-info mb-2">
+                        <ng-container
+                          *ngIf="
+                            ((batch && batch.year_levels.length > 0 && reRegisterForm.get('year_level_id').value) ||
+                              (batch && batch.year_levels.length === 0 && reRegisterForm.get('batch_id').value)) &&
+                            ((batchTarget &&
+                              batchTarget.year_levels.length > 0 &&
+                              reRegisterForm.get('year_level_id_target').value) ||
+                              (batchTarget &&
+                                batchTarget.year_levels.length === 0 &&
+                                reRegisterForm.get('batch_id_target').value))
+                          "
+                        >
+                          <ng-container
+                            *ngIf="
+                              (reRegisterForm.get('batch_step_target').value === 'Registration Payment' &&
+                                +batch.registration_payment_amount === +batchTarget.registration_payment_amount) ||
+                              (reRegisterForm.get('batch_step_target').value === 'Final Payment' &&
+                                +feeAmountBatch <= +feeAmountBatchTarget)
+                            "
+                          >
+                            <span class="text-success d-block mb-1">
+                              <nb-icon icon="checkmark-circle-2-outline" pack="eva"></nb-icon>
+                              {{
+                                reRegisterForm.get('batch_step_target').value === 'Registration Payment'
+                                  ? ('other.menu_admission.re_register_candidate.add.move_registration_payment_data'
+                                    | translate)
+                                  : ('other.menu_admission.re_register_candidate.add.move_final_payment_data'
+                                    | translate)
+                              }}
+                            </span>
+                          </ng-container>
+
+                          <ng-container
+                            *ngIf="
+                              +batch.registration_payment_amount !== +batchTarget.registration_payment_amount &&
+                              reRegisterForm.get('batch_step_target').value === 'Registration Payment'
+                            "
+                          >
+                            <span class="text-danger d-block mb-1">
+                              <nb-icon icon="alert-circle-outline" pack="eva"></nb-icon>
+                              {{
+                                'other.menu_admission.re_register_candidate.add.registration_payment_amount_mismatch'
+                                  | translate
+                              }}
+                            </span>
+                          </ng-container>
+
+                          <ng-container
+                            *ngIf="
+                              +feeAmountBatch > +feeAmountBatchTarget &&
+                              reRegisterForm.get('batch_step_target').value === 'Final Payment'
+                            "
+                          >
+                            <span class="text-danger d-block mb-1">
+                              <nb-icon icon="alert-circle-outline" pack="eva"></nb-icon>
+                              {{
+                                'other.menu_admission.re_register_candidate.add.final_payment_amount_exceed' | translate
+                              }}
+                            </span>
+                          </ng-container>
+                        </ng-container>
+
+                        <ng-container *ngIf="!batch || !batchTarget">
+                          <span class="text-warning d-block mb-1">
+                            <nb-icon icon="alert-triangle-outline" pack="eva"></nb-icon>
+                            {{
+                              'other.menu_admission.re_register_candidate.add.please_select_both_batches' | translate
+                            }}
+                          </span>
+                        </ng-container>
+
+                        <ng-container
+                          *ngIf="
+                            (batch && batch.year_levels.length > 0 && !reRegisterForm.get('year_level_id').value) ||
+                            (batchTarget &&
+                              batchTarget.year_levels.length > 0 &&
+                              !reRegisterForm.get('year_level_id_target').value)
+                          "
+                        >
+                          <span class="text-warning d-block mb-1">
+                            <nb-icon icon="alert-triangle-outline" pack="eva"></nb-icon>
+                            {{
+                              'other.menu_admission.re_register_candidate.add.please_select_both_year_levels'
+                                | translate
+                            }}
+                          </span>
+                        </ng-container>
+                      </div>
+
+                      <div>
+                        <nb-checkbox
+                          [(ngModel)]="toggleAllPaymentData"
+                          (ngModelChange)="onToggleAllPaymentData($event)"
+                          [ngModelOptions]="{ standalone: true }"
+                          [disabled]="
+                            submitLoading ||
+                            !reRegisterForm.get('batch_step_target').value ||
+                            !batch ||
+                            !batchTarget ||
+                            (batch &&
+                              batchTarget &&
+                              +batch.registration_payment_amount !== +batchTarget.registration_payment_amount &&
+                              reRegisterForm.get('batch_step_target').value === 'Registration Payment') ||
+                            (batch &&
+                              batchTarget &&
+                              +feeAmountBatch > +feeAmountBatchTarget &&
+                              reRegisterForm.get('batch_step_target').value === 'Final Payment') ||
+                            (batch &&
+                              batch.year_levels.length > 0 &&
+                              !reRegisterForm.get('year_level_id').value &&
+                              batchTarget &&
+                              batchTarget.year_levels.length > 0 &&
+                              !reRegisterForm.get('year_level_id_target').value) ||
+                            (batch &&
+                              batch.year_levels.length === 0 &&
+                              !reRegisterForm.get('batch_id').value &&
+                              batchTarget &&
+                              batchTarget.year_levels.length === 0 &&
+                              !reRegisterForm.get('batch_id_target').value)
+                          "
+                          class=""
+                        >
+                          {{ 'other.menu_admission.re_register_candidate.add.toggle_all' | translate }}
+                        </nb-checkbox>
+                      </div>
+                    </div>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -349,6 +371,7 @@
                   <td>
                     <nb-checkbox
                       [(ngModel)]="candidate.selected"
+                      (ngModelChange)="onCandidateSelectionChanged()"
                       name="candidate_{{ candidate.id }}"
                       [disabled]="submitLoading"
                     >
@@ -357,6 +380,46 @@
                   <td>{{ candidate.candidate_name }}</td>
                   <td>{{ candidate.form_number }}</td>
                   <td>{{ candidate.formatted_status }}</td>
+                  <td
+                    *ngIf="
+                      reRegisterForm.get('batch_step_target').value === 'Registration Payment' ||
+                      reRegisterForm.get('batch_step_target').value === 'Final Payment'
+                    "
+                  >
+                    <nb-toggle
+                      [disabled]="
+                        submitLoading ||
+                        !reRegisterForm.get('batch_step_target').value ||
+                        !batch ||
+                        !batchTarget ||
+                        (batch &&
+                          batchTarget &&
+                          +batch.registration_payment_amount !== +batchTarget.registration_payment_amount &&
+                          reRegisterForm.get('batch_step_target').value === 'Registration Payment') ||
+                        (batch &&
+                          batchTarget &&
+                          +feeAmountBatch > +feeAmountBatchTarget &&
+                          reRegisterForm.get('batch_step_target').value === 'Final Payment') ||
+                        (batch &&
+                          batch.year_levels.length > 0 &&
+                          !reRegisterForm.get('year_level_id').value &&
+                          batchTarget &&
+                          batchTarget.year_levels.length > 0 &&
+                          !reRegisterForm.get('year_level_id_target').value) ||
+                        (batch &&
+                          batch.year_levels.length === 0 &&
+                          !reRegisterForm.get('batch_id').value &&
+                          batchTarget &&
+                          batchTarget.year_levels.length === 0 &&
+                          !reRegisterForm.get('batch_id_target').value)
+                      "
+                      [(ngModel)]="candidate.is_payment_data_moved"
+                      (ngModelChange)="onCandidatePaymentDataChanged()"
+                      [ngModelOptions]="{ standalone: true }"
+                    >
+                      {{ candidate.is_payment_data_moved ? ('main.yes' | translate) : ('main.no' | translate) }}
+                    </nb-toggle>
+                  </td>
                 </tr>
               </tbody>
             </table>
