@@ -100,19 +100,6 @@
     </ngx-datatable-column>
 
     <ngx-datatable-column
-      name="{{ 'other.menu_admission.re_register_candidate.list.current_batch' | translate }}"
-      prop="batch_current.batch_name"
-      [flexGrow]="1"
-      width="190"
-      sortable="true"
-      canAutoResize="true"
-    >
-      <ng-template let-value="value" ngx-datatable-cell-template>
-        <span class="text-wrap" style="white-space: normal; word-wrap: break-word">{{ value }}</span>
-      </ng-template>
-    </ngx-datatable-column>
-
-    <ngx-datatable-column
       name="{{ 'other.menu_admission.re_register_candidate.list.target_batch' | translate }}"
       prop="batch_target.batch_name"
       [flexGrow]="1"
@@ -138,35 +125,22 @@
       </ng-template>
     </ngx-datatable-column>
 
-    <!-- <ngx-datatable-column
-      name="{{ 'other.menu_admission.re_register_candidate.list.payment_data_moved' | translate }}?"
-      prop="is_payment_data_moved"
-      [flexGrow]="1"
-      width="170"
-      sortable="true"
-      canAutoResize="true"
-    >
-      <ng-template let-value="value" ngx-datatable-cell-template>
-        {{ value === true ? ('main.yes' | translate) : ('main.no' | translate) }}
-      </ng-template>
-    </ngx-datatable-column> -->
-
     <ngx-datatable-column
-      name="{{ 'other.menu_admission.re_register_candidate.list.responsible_staff' | translate }}"
-      prop="user_staff.fullname"
+      name="{{ 'other.menu_admission.re_register_candidate.list.total_candidates' | translate }}"
+      prop="total"
       [flexGrow]="1"
       width="150"
       sortable="true"
       canAutoResize="true"
     >
-      <ng-template let-value="value" ngx-datatable-cell-template>
-        <span class="text-wrap" style="white-space: normal; word-wrap: break-word">{{ value }}</span>
+      <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+        <span class="text-wrap" style="white-space: normal; word-wrap: break-word">{{ row.candidates.length }}</span>
       </ng-template>
     </ngx-datatable-column>
 
     <ngx-datatable-column
       name="{{ 'main.action' | translate }}"
-      prop="candidate_id"
+      prop="index"
       [flexGrow]="1"
       width="250"
       [sortable]="false"
@@ -195,119 +169,50 @@
     </div>
     <div class="modal-body">
       <div class="row form-group">
-        <div class="col-md-6">
-          <div class="form-group text-uppercase" style="border-bottom: 1px solid #e4e9f2">
-            <h6>{{ 'other.menu_admission.re_register_candidate.list.current_batch' | translate }}</h6>
-          </div>
-
-          <div class="form-group">
-            <label class="label" for="academicYear">{{
-              'other.menu_admission.re_register_candidate.list.academic_year' | translate
-            }}</label>
-            <div>
-              {{ reRegisterDetail.batch_current.academic_year }}
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label class="label" for="schoolLocation">{{
-              'other.menu_admission.re_register_candidate.list.school_location' | translate
-            }}</label>
-            <div>
-              {{ reRegisterDetail.batch_current.school_location_name }}
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label class="label" for="batchName">{{
-              'other.menu_admission.re_register_candidate.list.batch' | translate
-            }}</label>
-            <div>
-              {{ reRegisterDetail.batch_current.batch_name }}
-            </div>
-          </div>
-
-          <ng-container *ngIf="reRegisterDetail.year_level_name_current">
-            <div class="form-group">
-              <label class="label" for="yearLevelNameCurrent">{{
-                'other.menu_admission.re_register_candidate.list.year_level' | translate
-              }}</label>
-              <div>
-                {{ reRegisterDetail.year_level_name_current }}
-              </div>
-            </div>
-          </ng-container>
-        </div>
-
-        <div class="col-md-6">
+        <div class="col-md-12">
           <div class="form-group text-uppercase" style="border-bottom: 1px solid #e4e9f2">
             <h6>{{ 'other.menu_admission.re_register_candidate.list.target_batch' | translate }}</h6>
           </div>
 
-          <div class="form-group">
-            <label class="label" for="academicYear">{{
-              'other.menu_admission.re_register_candidate.list.academic_year' | translate
-            }}</label>
-            <div>
-              {{ reRegisterDetail.batch_target.academic_year }}
-            </div>
-          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label class="label" for="academicYear">{{
+                  'other.menu_admission.re_register_candidate.list.academic_year' | translate
+                }}</label>
+                <div>
+                  {{ reRegisterDetail.batch_target.academic_year }}
+                </div>
+              </div>
 
-          <div class="form-group">
-            <label class="label" for="schoolLocation">{{
-              'other.menu_admission.re_register_candidate.list.school_location' | translate
-            }}</label>
-            <div>
-              {{ reRegisterDetail.batch_target.school_location_name }}
-            </div>
-          </div>
+              <div class="form-group">
+                <label class="label" for="schoolLocation">{{
+                  'other.menu_admission.re_register_candidate.list.school_location' | translate
+                }}</label>
+                <div>
+                  {{ reRegisterDetail.batch_target.school_location_name }}
+                </div>
+              </div>
 
-          <div class="form-group">
-            <label class="label" for="batchName">{{
-              'other.menu_admission.re_register_candidate.list.batch' | translate
-            }}</label>
-            <div>
-              {{ reRegisterDetail.batch_target.batch_name }}
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label class="label" for="batchStepTarget">{{
-              'other.menu_admission.re_register_candidate.list.target_step' | translate
-            }}</label>
-            <div>
-              {{ reRegisterDetail.batch_step_target }}
-            </div>
-          </div>
-
-          <ng-container *ngIf="reRegisterDetail.year_level_name_target">
-            <div class="form-group">
-              <label class="label" for="yearLevelNameTarget">{{
-                'other.menu_admission.re_register_candidate.list.year_level' | translate
-              }}</label>
-              <div>
-                {{ reRegisterDetail.year_level_name_target }}
+              <div class="form-group">
+                <label class="label" for="batchName">{{
+                  'other.menu_admission.re_register_candidate.list.batch' | translate
+                }}</label>
+                <div>
+                  {{ reRegisterDetail.batch_target.batch_name }}
+                </div>
               </div>
             </div>
-          </ng-container>
 
-          <!-- <div class="form-group">
-            <label class="label" for="isPaymentDataMoved"
-              >{{ 'other.menu_admission.re_register_candidate.list.payment_data_moved' | translate }}?</label
-            >
-            <div>
-              <nb-toggle [disabled]="true" [checked]="reRegisterDetail.is_payment_data_moved">
-                {{ reRegisterDetail.is_payment_data_moved ? ('main.yes' | translate) : ('main.no' | translate) }}
-              </nb-toggle>
-            </div>
-          </div> -->
-
-          <div class="form-group">
-            <label class="label" for="movedBy">{{
-              'other.menu_admission.re_register_candidate.list.moved_by' | translate
-            }}</label>
-            <div>
-              {{ reRegisterDetail.user_staff.fullname }}
+            <div class="col-md-6">
+              <div class="form-group">
+                <label class="label" for="batchStepTarget">{{
+                  'other.menu_admission.re_register_candidate.list.target_step' | translate
+                }}</label>
+                <div>
+                  {{ reRegisterDetail.batch_step_target }}
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -322,59 +227,38 @@
             <table id="candidateTable" class="table table-bordered table-striped">
               <thead>
                 <tr>
-                  <th style="vertical-align: middle; text-align: left; width: 40%">
+                  <th style="vertical-align: middle; text-align: left; width: 15%">
                     {{ 'other.menu_admission.re_register_candidate.list.candidate_name' | translate }}
                   </th>
-                  <th style="vertical-align: middle; text-align: left; width: 20%">
+                  <th style="vertical-align: middle; text-align: left; width: 10%">
                     {{ 'other.menu_admission.re_register_candidate.list.form_number' | translate }}
+                  </th>
+                  <th style="vertical-align: middle; text-align: left; width: 15%">
+                    {{ 'other.menu_admission.re_register_candidate.list.current_batch' | translate }}
+                  </th>
+                  <th style="vertical-align: middle; text-align: left; width: 10%">
+                    {{ 'other.menu_admission.re_register_candidate.list.current_year_level' | translate }}
+                  </th>
+                  <th style="vertical-align: middle; text-align: left; width: 10%">
+                    {{ 'other.menu_admission.re_register_candidate.list.target_year_level' | translate }}
+                  </th>
+                  <th style="vertical-align: middle; text-align: left; width: 12%">
+                    {{ 'other.menu_admission.re_register_candidate.list.responsible_staff' | translate }}
                   </th>
                   <th
                     *ngIf="
                       reRegisterDetail.batch_step_target === 'Registration Payment' ||
                       reRegisterDetail.batch_step_target === 'Final Payment'
                     "
-                    style="vertical-align: middle; text-align: left"
+                    style="vertical-align: middle; text-align: left; width: 13%"
                   >
-                    <div class="d-flex align-items-start justify-content-between flex-column">
-                      <div class="mb-2">
-                        {{ 'other.menu_admission.re_register_candidate.list.payment_data_moved' | translate }}?
-                      </div>
-
-                      <!-- Template untuk kondisi: tidak bisa move payment data -->
-                      <div
-                        *ngIf="
-                          !isEditingMode &&
-                          (reRegisterDetail.is_payment_data_moved || !reRegisterDetail.can_move_payment_data)
-                        "
-                      >
-                        <span class="text-danger d-block mb-1" style="font-weight: normal !important">
-                          <nb-icon icon="alert-circle-outline" pack="eva"></nb-icon>
-                          {{ reRegisterDetail.payment_data_cannot_move_message | translate }}
-                        </span>
-                      </div>
-
-                      <!-- Template untuk kondisi: bisa move payment data (default) -->
-                      <div
-                        *ngIf="
-                          isEditingMode ||
-                          (!reRegisterDetail.is_payment_data_moved && reRegisterDetail.can_move_payment_data)
-                        "
-                      >
-                        <nb-checkbox
-                          [(ngModel)]="toggleAllPaymentDataModal"
-                          (ngModelChange)="onToggleAllPaymentDataModal($event)"
-                          [ngModelOptions]="{ standalone: true }"
-                        >
-                          {{ 'other.menu_admission.re_register_candidate.add.toggle_all' | translate }}
-                        </nb-checkbox>
-                      </div>
-                    </div>
+                    {{ 'other.menu_admission.re_register_candidate.list.payment_data_moved' | translate }}?
                   </th>
                 </tr>
               </thead>
               <tbody>
                 <tr
-                  *ngFor="let candidate of reRegisterDetail.candidates; let i = index"
+                  *ngFor="let candidate of reRegisterDetail.candidates; let i = index; trackBy: trackByCandidate"
                   [ngClass]="{ 'bg-warning': isCandidateChanged(candidate, i) }"
                 >
                   <td>
@@ -387,6 +271,29 @@
                     </span>
                   </td>
                   <td>{{ candidate.form_number }}</td>
+                  <td>
+                    <div class="text-wrap" style="white-space: normal; word-wrap: break-word">
+                      <div>
+                        <strong>{{ candidate.batch_current?.batch_name }}</strong>
+                      </div>
+                      <div class="text-muted small">{{ candidate.batch_current?.school_location_name }}</div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="text-wrap" style="white-space: normal; word-wrap: break-word">
+                      {{ candidate.year_level_name_current || '-' }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="text-wrap" style="white-space: normal; word-wrap: break-word">
+                      {{ candidate.year_level_name_target || '-' }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="text-wrap" style="white-space: normal; word-wrap: break-word">
+                      {{ candidate.user_staff?.fullname }}
+                    </span>
+                  </td>
                   <td
                     *ngIf="
                       reRegisterDetail.batch_step_target === 'Registration Payment' ||
@@ -395,31 +302,19 @@
                   >
                     <div>
                       <nb-toggle
-                        [ngModel]="getCandidatePaymentDataMovedValue(candidate)"
-                        (ngModelChange)="
-                          candidate.is_payment_data_moved = $event; onCandidatePaymentDataChanged(candidate)
-                        "
-                        [ngModelOptions]="{ standalone: true }"
-                        [disabled]="
-                          !isEditingMode && (candidate.is_payment_data_moved || !candidate.can_move_payment_data)
-                        "
-                      >
-                        {{
-                          getCandidatePaymentDataMovedValue(candidate)
-                            ? ('main.yes' | translate)
-                            : ('main.no' | translate)
-                        }}
-                      </nb-toggle>
-                      <!-- <nb-toggle
-                        *ngIf="
-                          reRegisterDetail.batch_step_target !== 'Registration Payment' &&
-                          reRegisterDetail.batch_step_target !== 'Final Payment'
-                        "
-                        [disabled]="true"
-                        [checked]="candidate.is_payment_data_moved"
+                        [(ngModel)]="candidate.is_payment_data_moved"
+                        (ngModelChange)="onCandidatePaymentDataChanged(candidate, i)"
+                        [disabled]="!candidate.can_move_payment_data"
                       >
                         {{ candidate.is_payment_data_moved ? ('main.yes' | translate) : ('main.no' | translate) }}
-                      </nb-toggle> -->
+                      </nb-toggle>
+                      <div
+                        *ngIf="!candidate.can_move_payment_data && candidate.payment_data_cannot_move_message"
+                        class="text-danger small mt-1"
+                      >
+                        <nb-icon icon="alert-circle-outline" pack="eva"></nb-icon>
+                        {{ candidate.payment_data_cannot_move_message | translate }}
+                      </div>
                     </div>
                   </td>
                 </tr>

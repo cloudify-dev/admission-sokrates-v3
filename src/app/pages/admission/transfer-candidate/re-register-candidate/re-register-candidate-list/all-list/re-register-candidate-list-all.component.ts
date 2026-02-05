@@ -66,11 +66,8 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
   pageParam = new PageParam({
     sorts: [
       { prop: 'batch_target.school_location_name', dir: SortDirection.asc },
-      { prop: 'batch_current.batch_name', dir: SortDirection.asc },
       { prop: 'batch_target.batch_name', dir: SortDirection.asc },
       { prop: 'batch_step_target', dir: SortDirection.asc },
-      { prop: 'is_payment_data_moved', dir: SortDirection.asc },
-      { prop: 'user_staff.fullname', dir: SortDirection.asc },
     ],
   });
 
@@ -108,11 +105,9 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
   cache = [];
   sortType = SortType;
   modalRef;
-  toggleAllPaymentDataModal = false;
   hasUnsavedChanges = false;
 
   datatableHide = false;
-  isEditingMode = false;
 
   constructor(
     private router: Router,
@@ -314,20 +309,7 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
     this.reRegisterDetail = JSON.parse(JSON.stringify(row));
     this.reRegisterDetailOriginal = JSON.parse(JSON.stringify(row));
 
-    // Initialize is_payment_data_moved for each candidate if not exists
-    if (this.reRegisterDetail.candidates) {
-      this.reRegisterDetail.candidates = this.reRegisterDetail.candidates.map((candidate) => ({
-        ...candidate,
-        is_payment_data_moved: candidate.is_payment_data_moved !== undefined ? candidate.is_payment_data_moved : false,
-      }));
-      this.reRegisterDetailOriginal.candidates = this.reRegisterDetailOriginal.candidates.map((candidate) => ({
-        ...candidate,
-        is_payment_data_moved: candidate.is_payment_data_moved !== undefined ? candidate.is_payment_data_moved : false,
-      }));
-    }
-
     this.hasUnsavedChanges = false;
-    this.updateToggleAllPaymentDataModalStatus();
 
     this.modalRef = this.modal.open(this.modalViewDetail, {
       size: 'xl',
@@ -368,33 +350,14 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
       );
   }
 
-  onToggleAllPaymentDataModal(value: boolean): void {
-    this.isEditingMode = true;
-    if (this.reRegisterDetail && this.reRegisterDetail.candidates) {
-      this.reRegisterDetail.candidates.forEach((candidate) => {
-        candidate.is_payment_data_moved = value;
-      });
-      this.checkForUnsavedChanges();
-      this.ref.detectChanges();
-    }
-  }
-
-  onCandidatePaymentDataChanged(candidate: any): void {
-    this.isEditingMode = true;
-    this.updateToggleAllPaymentDataModalStatus();
+  onCandidatePaymentDataChanged(candidate: any, index: number): void {
     this.checkForUnsavedChanges();
+    this.ref.detectChanges();
   }
 
-  updateToggleAllPaymentDataModalStatus(): void {
-    if (!this.reRegisterDetail || !this.reRegisterDetail.candidates || this.reRegisterDetail.candidates.length === 0) {
-      this.toggleAllPaymentDataModal = false;
-      return;
-    }
-
-    // Checkbox "Toggle All" hanya checked jika SEMUA kandidat ter-toggle (true)
-    // Jika ada minimal 1 kandidat yang false, maka checkbox menjadi false
-    const allTrue = this.reRegisterDetail.candidates.every((candidate) => candidate.is_payment_data_moved === true);
-    this.toggleAllPaymentDataModal = allTrue;
+  trackByCandidate(index: number, candidate: any): any {
+    // Use index because candidate_id can be duplicated in the array
+    return index;
   }
 
   checkForUnsavedChanges(): void {
@@ -405,7 +368,14 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
 
     this.hasUnsavedChanges = this.reRegisterDetail.candidates.some((candidate, index) => {
       const originalCandidate = this.reRegisterDetailOriginal.candidates[index];
-      return candidate.is_payment_data_moved !== originalCandidate.is_payment_data_moved;
+      if (!originalCandidate) {
+        return false;
+      }
+      // Normalize to boolean for comparison
+      const currentValue = candidate.is_payment_data_moved === true || candidate.is_payment_data_moved === 'true';
+      const originalValue =
+        originalCandidate.is_payment_data_moved === true || originalCandidate.is_payment_data_moved === 'true';
+      return currentValue !== originalValue;
     });
   }
 
@@ -419,7 +389,11 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
       return false;
     }
 
-    return candidate.is_payment_data_moved !== originalCandidate.is_payment_data_moved;
+    // Normalize to boolean for comparison
+    const currentValue = candidate.is_payment_data_moved === true || candidate.is_payment_data_moved === 'true';
+    const originalValue =
+      originalCandidate.is_payment_data_moved === true || originalCandidate.is_payment_data_moved === 'true';
+    return currentValue !== originalValue;
   }
 
   onCloseModal(closeFunc: any, dismissFunc: any): void {
@@ -445,19 +419,13 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
           }).then((result) => {
             if (result.isConfirmed) {
               this.hasUnsavedChanges = false;
-              this.isEditingMode = false;
               closeFunc('close');
             }
           });
         });
     } else {
-      this.isEditingMode = false;
       closeFunc('close');
     }
-  }
-
-  getCandidatePaymentDataMovedValue(candidate: any): boolean {
-    return candidate.is_payment_data_moved || this.reRegisterDetail.is_payment_data_moved;
   }
 
   onSaveChanges(): void {
@@ -491,10 +459,20 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
     const changedCandidates = this.reRegisterDetail.candidates
       .map((candidate, index) => {
         const originalCandidate = this.reRegisterDetailOriginal.candidates[index];
-        if (candidate.is_payment_data_moved !== originalCandidate.is_payment_data_moved) {
+        if (!originalCandidate) {
+          return null;
+        }
+
+        // Normalize to boolean for comparison
+        const currentValue = candidate.is_payment_data_moved === true || candidate.is_payment_data_moved === 'true';
+        const originalValue =
+          originalCandidate.is_payment_data_moved === true || originalCandidate.is_payment_data_moved === 'true';
+
+        if (currentValue !== originalValue) {
           return {
+            candidate_registration_log_id: candidate.candidate_registration_log_id,
             candidate_id: candidate.candidate_id,
-            is_payment_data_moved: candidate.is_payment_data_moved,
+            is_payment_data_moved: currentValue,
           };
         }
         return null;
@@ -502,7 +480,8 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
       .filter((candidate) => candidate !== null);
 
     const submittedData = {
-      candidate_registration_log_id: this.reRegisterDetail.candidate_registration_log_id,
+      batch_id_target: this.reRegisterDetail.batch_target.batch_id,
+      batch_step_target: this.reRegisterDetail.batch_step_target,
       candidates: changedCandidates,
     };
 
@@ -518,7 +497,6 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
 
           // Refresh the list
           this.setPage(null, true);
-          this.isEditingMode = false;
 
           this.ref.detectChanges();
 
