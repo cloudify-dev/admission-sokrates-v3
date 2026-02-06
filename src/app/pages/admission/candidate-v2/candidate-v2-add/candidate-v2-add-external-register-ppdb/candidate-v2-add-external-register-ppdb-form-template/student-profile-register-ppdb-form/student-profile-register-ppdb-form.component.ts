@@ -254,6 +254,14 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
   }
 
   patchValue(): void {
+    if (this.candidateProfile && this.candidateProfile.candidate && this.candidateProfile.candidate.gender) {
+      if (this.candidateProfile.candidate.gender === 'MALE') {
+        this.candidateProfile.candidate.gender = 'M';
+      } else {
+        this.candidateProfile.candidate.gender = 'F';
+      }
+    }
+
     this.onGetStudent()
       .at(0)
       .patchValue({
@@ -266,7 +274,7 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
           : null,
         enroll_year_level_id: this.candidateProfile ? this.candidateProfile.candidate.enroll_year_level_id : null,
         origin_school: this.candidateProfile ? this.candidateProfile.candidate.origin_school : null,
-        gender: this.candidateProfile ? (this.candidateProfile.candidate.gender === 'MALE' ? 'M' : 'F') : null,
+        gender: this.candidateProfile.candidate.gender,
         place_of_birth: this.candidateProfile ? this.candidateProfile.candidate.place_of_birth : null,
         date_of_birth: this.candidateProfile ? this.candidateProfile.candidate.date_of_birth : null,
         birth_certification_number: this.candidateProfile
