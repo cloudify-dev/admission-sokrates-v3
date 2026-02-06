@@ -63,6 +63,7 @@
                   [schoolLocationId]="
                     registrationForm.get('student_profile').value.students[0].enroll_school_location_id
                   "
+                  [studentId]="onGetSibling(siblingForm).at(siblingIdx).get('student_id').value"
                   [isFiltered]="true"
                   [isSibling]="true"
                   [usingLocalStorage]="false"

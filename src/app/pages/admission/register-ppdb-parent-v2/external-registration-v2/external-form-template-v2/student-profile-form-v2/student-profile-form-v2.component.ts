@@ -244,11 +244,11 @@ export class StudentProfileFormV2Component implements OnInit, OnDestroy {
       discount_id: new FormControl(student ? student.discount_id : []),
 
       date_of_birth_label: new FormControl(
-        student ? moment(new Date(student.date_of_birth)).format('MMM, DD YYYY') : null,
+        student && student.date_of_birth && !isNaN(new Date(student.date_of_birth).getTime()) ? moment(new Date(student.date_of_birth)).format('MMM, DD YYYY') : null,
         Validators.required,
       ),
       passport_expiry_date_label: new FormControl(
-        student ? moment(new Date(student.passport_expiry_date)).format('MMM, DD YYYY') : null,
+        student && student.passport_expiry_date && !isNaN(new Date(student.passport_expiry_date).getTime()) ? moment(new Date(student.passport_expiry_date)).format('MMM, DD YYYY') : null,
       ),
       timer: new FormControl(0),
     });
@@ -351,18 +351,20 @@ export class StudentProfileFormV2Component implements OnInit, OnDestroy {
   onCheckDateChange(index, tag, item): void {
     if (tag === 'date-of-birth') {
       this.onGetStudent().at(index).get('date_of_birth').markAsTouched();
-      this.onGetStudent().at(index).get('date_of_birth').setValue(new Date(item));
+      const dateValue = item && !isNaN(new Date(item).getTime()) ? new Date(item) : null;
+      this.onGetStudent().at(index).get('date_of_birth').setValue(dateValue);
       this.onGetStudent()
         .at(index)
         .get('date_of_birth_label')
-        .setValue(moment(new Date(item)).format('MMM DD, YYYY'));
+        .setValue(dateValue ? moment(dateValue).format('MMM DD, YYYY') : null);
     } else if (tag === 'passport-expiry-date') {
       this.onGetStudent().at(index).get('passport_expiry_date').markAsTouched();
-      this.onGetStudent().at(index).get('passport_expiry_date').setValue(new Date(item));
+      const dateValue = item && !isNaN(new Date(item).getTime()) ? new Date(item) : null;
+      this.onGetStudent().at(index).get('passport_expiry_date').setValue(dateValue);
       this.onGetStudent()
         .at(index)
         .get('passport_expiry_date_label')
-        .setValue(moment(new Date(item)).format('MMM DD, YYYY'));
+        .setValue(dateValue ? moment(dateValue).format('MMM DD, YYYY') : null);
     }
   }
 
@@ -565,3 +567,4 @@ export class StudentProfileFormV2Component implements OnInit, OnDestroy {
     }
   }
 }
+
