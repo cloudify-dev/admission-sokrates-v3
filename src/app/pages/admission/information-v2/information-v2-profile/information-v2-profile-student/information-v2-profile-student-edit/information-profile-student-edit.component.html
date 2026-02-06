@@ -768,7 +768,7 @@
             <skr-select-province
               (provinceChanged)="onChangeProvince($event)"
               [province_id]="student.province_id"
-              [localStorageName]="'client.student_edit_profile.province'"
+              [usingLocalStorage]="false"
             >
             </skr-select-province>
           </div>
@@ -785,7 +785,7 @@
               [isDisabled]="!studentForm.controls['province_id'].value"
               [province_id]="studentForm.controls['province_id'].value"
               [regency_id]="student.regency_id"
-              [localStorageName]="'client.student_edit_profile.regency'"
+              [usingLocalStorage]="false"
             >
             </skr-select-regency>
           </div>
@@ -802,7 +802,7 @@
               [isDisabled]="!studentForm.controls['regency_id'].value"
               [regency_id]="studentForm.controls['regency_id'].value"
               [subdistrict_id]="student.subdistrict_id"
-              [localStorageName]="'client.student_edit_profile.subdistrict'"
+              [usingLocalStorage]="false"
             >
             </skr-select-subdistrict>
           </div>
@@ -819,7 +819,7 @@
               [isDisabled]="!studentForm.controls['subdistrict_id'].value"
               [subdistrict_id]="studentForm.controls['subdistrict_id'].value"
               [village_id]="student.village_id"
-              [localStorageName]="'client.student_edit_profile.village'"
+              [usingLocalStorage]="false"
             >
             </skr-select-village>
           </div>

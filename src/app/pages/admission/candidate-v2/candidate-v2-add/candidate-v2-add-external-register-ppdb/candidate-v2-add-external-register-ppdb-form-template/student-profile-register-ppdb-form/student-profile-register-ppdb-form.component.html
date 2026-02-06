@@ -349,6 +349,7 @@
                 [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
                 [placeholder]="'other.menu_admission.candidate.add.external.parent_profile.select_religion' | translate"
                 [religion_id]="onGetStudent().at(studentIdx).get('religion_id').value"
+                [usingLocalStorage]="false"
               >
               </skr-select-religion>
               <ng-container
@@ -378,6 +379,7 @@
                 (nationalityChanged)="onChangeNationality($event, studentIdx)"
                 [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
                 [nationality_id]="onGetStudent().at(studentIdx).get('nationality_id').value"
+                [usingLocalStorage]="false"
               >
               </skr-select-nationality>
             </div>
@@ -955,6 +957,7 @@
                   <skr-select-province
                     (provinceChanged)="onChangeProvince($event, studentIdx)"
                     [province_id]="onGetStudent().at(studentIdx).get('province_id').value"
+                    [usingLocalStorage]="false"
                   >
                   </skr-select-province>
                 </div>
@@ -973,6 +976,7 @@
                     [isDisabled]="!onGetStudent().at(studentIdx).get('province_id').value"
                     [province_id]="onGetStudent().at(studentIdx).get('province_id').value"
                     [regency_id]="onGetStudent().at(studentIdx).get('regency_id').value"
+                    [usingLocalStorage]="false"
                   >
                   </skr-select-regency>
                 </div>
@@ -991,6 +995,7 @@
                     [isDisabled]="!onGetStudent().at(studentIdx).get('regency_id').value"
                     [regency_id]="onGetStudent().at(studentIdx).get('regency_id').value"
                     [subdistrict_id]="onGetStudent().at(studentIdx).get('subdistrict_id').value"
+                    [usingLocalStorage]="false"
                   >
                   </skr-select-subdistrict>
                 </div>
@@ -1009,6 +1014,7 @@
                     [isDisabled]="!onGetStudent().at(studentIdx).get('subdistrict_id').value"
                     [subdistrict_id]="onGetStudent().at(studentIdx).get('subdistrict_id').value"
                     [village_id]="onGetStudent().at(studentIdx).get('village_id').value"
+                    [usingLocalStorage]="false"
                   >
                   </skr-select-village>
                 </div>
