@@ -385,9 +385,6 @@ export class LoginComponent implements OnInit, OnDestroy {
         if (res.status) {
           this.hostname = res.data;
 
-          // tslint:disable-next-line:no-console
-          console.log('this.hostname check', this.hostname);
-
           this.logoUrl = this.configService.initLogo(this.hostname.tenant_uuid, this.hostname?.setting?.logo);
 
           if (this.hostname.custom_url_name) {
@@ -666,20 +663,20 @@ export class LoginComponent implements OnInit, OnDestroy {
       this.onGetStudent().at(index).get('batch_id').disable();
     }
 
-    // const data = {
-    //   school_level_id: this.onGetStudent().at(index).get('enroll_school_level_id').value,
-    //   school_location_id: this.onGetStudent().at(index).get('enroll_school_location_id').value,
-    //   tenant_uuid: this.hostname.tenant_uuid,
-    // };
+    const data = {
+      school_level_id: this.onGetStudent().at(index).get('enroll_school_level_id').value,
+      school_location_id: this.onGetStudent().at(index).get('enroll_school_location_id').value,
+      tenant_uuid: this.hostname.tenant_uuid,
+    };
 
-    // try {
-    //   setTimeout(() => {
-    //     this.getFilteredYearLevels(data, index);
-    //   }, 100);
-    // } catch (error) {
-    //   console.error(error);
-    //   this.toastr.danger(error);
-    // }
+    try {
+      setTimeout(() => {
+        this.getFilteredYearLevels(data, index);
+      }, 100);
+    } catch (error) {
+      console.error(error);
+      this.toastr.danger(error);
+    }
   }
 
   onChangeStudentBatch(index: number, item: any) {
@@ -690,27 +687,27 @@ export class LoginComponent implements OnInit, OnDestroy {
       .get('batch_id')
       .setValue(item ? +item.batch_id : null);
 
-    // if (this.batches[index] && this.batches[index].length > 0) {
-    //   this.batches[index].forEach(async (batch: any) => {
-    //     if (+batch.batch_id === +item.batch_id) {
-    //       if (batch.year_levels.length > 0) {
-    //         // kalo ada year levelnya, maka filter this.yearLevels[index] dengan batch.year_levels
-    //         // dimana hanya year_level_id yang sama dan status is_closed false
-    //         const filteredYearLevels = this.yearLevels[index].filter((yearLevel: any) => {
-    //           return batch.year_levels.some(
-    //             (batchYearLevel: any) =>
-    //               +batchYearLevel.year_level_id === +yearLevel.year_level_id && batchYearLevel.is_closed === false,
-    //           );
-    //         });
-    //         this.yearLevelsFiltered[index] = filteredYearLevels;
-    //       } else {
-    //         this.yearLevelsFiltered[index] = this.yearLevels[index];
-    //       }
+    if (this.batches[index] && this.batches[index].length > 0) {
+      this.batches[index].forEach(async (batch: any) => {
+        if (+batch.batch_id === +item.batch_id) {
+          if (batch.year_levels.length > 0) {
+            // kalo ada year levelnya, maka filter this.yearLevels[index] dengan batch.year_levels
+            // dimana hanya year_level_id yang sama dan status is_closed false
+            const filteredYearLevels = this.yearLevels[index].filter((yearLevel: any) => {
+              return batch.year_levels.some(
+                (batchYearLevel: any) =>
+                  +batchYearLevel.year_level_id === +yearLevel.year_level_id && batchYearLevel.is_closed === false,
+              );
+            });
+            this.yearLevelsFiltered[index] = filteredYearLevels;
+          } else {
+            this.yearLevelsFiltered[index] = this.yearLevels[index];
+          }
 
-    //       // await this.startWebSocket();
-    //     }
-    //   });
-    // }
+          // await this.startWebSocket();
+        }
+      });
+    }
 
     if (item) {
       if (item.year_levels.length > 0) {
@@ -720,7 +717,7 @@ export class LoginComponent implements OnInit, OnDestroy {
         this.onGetStudent().at(index).get('enroll_year_level_id').setValue(null);
       } else {
         this.onGetStudent().at(index).get('enable_year_level_batch_quota').setValue(false);
-        this.onGetStudent().at(index).get('enroll_year_level_id').disable();
+        // this.onGetStudent().at(index).get('enroll_year_level_id').disable();
       }
     } else {
       this.onGetStudent().at(index).get('enable_year_level_batch_quota').setValue(false);
@@ -1087,21 +1084,21 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     this.loading.register = true;
     this.subscription.register = this.authService
-      .registerPpdb({
-      // .registerPpdbMonolith({
+      // .registerPpdb({
+      .registerPpdbMonolith({
         tenant_uuid: this.hostname.tenant_uuid,
         batch_participant_category: 'external',
         ...value,
         // registration_payment_is_first: this.isRegistrationPaymentFirstStep,
       })
       .subscribe(
-        async (result) => {
+        async (res) => {
           // monolit itu berdasarkan error === 0
           // tslint:disable-next-line:no-console
           // console.log('res', res);
 
-          // if (res.error === 0) {
-          //   const result = res.result;
+          if (res.error === 0) {
+            const result = res.result;
 
             if (result.status === true) {
               const registeredUsers = result.data.registered_users;
@@ -1176,22 +1173,22 @@ export class LoginComponent implements OnInit, OnDestroy {
               this.formRegister.markAsUntouched();
               this.captchaRefresh();
             }
-          // } else {
-          //   this.pageRegister.message = res.message;
+          } else {
+            this.pageRegister.message = res.message;
 
-          //   swal.fire({
-          //     title: 'Error',
-          //     html: `<div>${this.pageRegister.message}</div>`,
-          //     icon: 'error',
-          //     confirmButtonColor: '#3085d6',
-          //     allowOutsideClick: false,
-          //     allowEscapeKey: false,
-          //   });
+            swal.fire({
+              title: 'Error',
+              html: `<div>${this.pageRegister.message}</div>`,
+              icon: 'error',
+              confirmButtonColor: '#3085d6',
+              allowOutsideClick: false,
+              allowEscapeKey: false,
+            });
 
-          //   // this.toastr.danger(result.message, code.error.error);
-          //   this.formRegister.markAsUntouched();
-          //   this.captchaRefresh();
-          // }
+            // this.toastr.danger(result.message, code.error.error);
+            this.formRegister.markAsUntouched();
+            this.captchaRefresh();
+          }
 
           this.loading.register = false;
           this.ref.detectChanges();
