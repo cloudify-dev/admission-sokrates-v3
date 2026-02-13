@@ -257,8 +257,10 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
     if (this.candidateProfile && this.candidateProfile.candidate && this.candidateProfile.candidate.gender) {
       if (this.candidateProfile.candidate.gender === 'MALE') {
         this.candidateProfile.candidate.gender = 'M';
-      } else {
+      } else if (this.candidateProfile.candidate.gender === 'FEMALE') {
         this.candidateProfile.candidate.gender = 'F';
+      } else {
+        this.candidateProfile.candidate.gender = null;
       }
     }
 
@@ -363,7 +365,7 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
       enroll_year_level_id: new FormControl(student ? student.enroll_year_level_id : null, Validators.required),
       origin_school: new FormControl(student ? student.origin_school : null, Validators.required),
       candidate_name: new FormControl(student ? student.candidate_name : null, Validators.required),
-      gender: new FormControl(student ? student.gender : null, Validators.required),
+      gender: new FormControl(null, Validators.required),
       place_of_birth: new FormControl(student ? student.place_of_birth : null, Validators.required),
       date_of_birth: new FormControl(student ? student.date_of_birth : null, Validators.required),
       birth_certification_number: new FormControl(student ? student.birth_certification_number : null),
