@@ -314,12 +314,14 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
         postal_code: this.candidateProfile ? this.candidateProfile.candidate.postal_code : null,
         urban_village: this.candidateProfile ? this.candidateProfile.candidate.urban_village : null,
         sub_district: this.candidateProfile ? this.candidateProfile.candidate.sub_district : null,
-        date_of_birth_label: this.candidateProfile
-          ? moment(new Date(this.candidateProfile.candidate.date_of_birth)).format('MMM, DD YYYY')
-          : null,
-        passport_expiry_date_label: this.candidateProfile
-          ? moment(new Date(this.candidateProfile.candidate.passport_expiry_date)).format('MMM, DD YYYY')
-          : null,
+        date_of_birth_label:
+          this.candidateProfile && this.candidateProfile.candidate.date_of_birth
+            ? moment(new Date(this.candidateProfile.candidate.date_of_birth)).format('MMM, DD YYYY')
+            : null,
+        passport_expiry_date_label:
+          this.candidateProfile && this.candidateProfile.candidate.passport_expiry_date
+            ? moment(new Date(this.candidateProfile.candidate.passport_expiry_date)).format('MMM, DD YYYY')
+            : null,
       });
   }
 
@@ -373,7 +375,7 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
       nationality_id: new FormControl(109),
       identification_number: new FormControl(student ? student.identification_number : null),
       passport_number: new FormControl(student ? student.passport_number : null),
-      passport_expiry_date: new FormControl(student ? student.expiry_date : null),
+      passport_expiry_date: new FormControl(student ? student.passport_expiry_date : null),
       living_with: new FormControl(student ? student.living_with : null),
       child_status: new FormControl(student ? student.child_status : null),
       child_order: new FormControl(student ? student.child_order : null),
@@ -411,11 +413,13 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
       ),
 
       date_of_birth_label: new FormControl(
-        student ? moment(new Date(student.date_of_birth)).format('MMM, DD YYYY') : null,
+        student && student.date_of_birth ? moment(new Date(student.date_of_birth)).format('MMM, DD YYYY') : null,
         Validators.required,
       ),
       passport_expiry_date_label: new FormControl(
-        student ? moment(new Date(student.passport_expiry_date)).format('MMM, DD YYYY') : null,
+        student && student.passport_expiry_date
+          ? moment(new Date(student.passport_expiry_date)).format('MMM, DD YYYY')
+          : null,
       ),
       timer: new FormControl(0),
     });

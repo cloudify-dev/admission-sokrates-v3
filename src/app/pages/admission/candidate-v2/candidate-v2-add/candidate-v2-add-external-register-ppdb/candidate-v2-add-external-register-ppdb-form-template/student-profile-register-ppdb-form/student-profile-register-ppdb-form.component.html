@@ -282,17 +282,17 @@
 
                 <input
                   [nbDatepicker]="datepickerDateBirth"
-                  [value]="onGetStudent().at(studentIdx).get('date_of_birth_label').value"
                   fullWidth
                   nbInput
                   (keydown)="(false)"
                   placeholder="{{ 'other.menu_admission.candidate.add.external.parent_profile.input_dob' | translate }}"
                   size="small"
                   type="text"
-                  formControlName="date_of_birth"
+                  formControlName="date_of_birth_label"
                 />
                 <nb-datepicker
                   #datepickerDateBirth
+                  [date]="onGetStudent().at(studentIdx).get('date_of_birth').value"
                   (dateChange)="onCheckDateChange(studentIdx, 'date-of-birth', $event)"
                   format="MMM, dd yyyy"
                 >
@@ -436,7 +436,6 @@
 
                 <input
                   [nbDatepicker]="datepickerDateExpire"
-                  [value]="onGetStudent().at(studentIdx).get('passport_expiry_date_label').value"
                   fullWidth
                   nbInput
                   (keydown)="(false)"
@@ -445,6 +444,7 @@
                     'other.menu_admission.candidate.add.external.parent_profile.input_passport_expiry_date' | translate
                   }}"
                   type="text"
+                  formControlName="passport_expiry_date_label"
                 />
                 <nb-datepicker
                   #datepickerDateExpire
