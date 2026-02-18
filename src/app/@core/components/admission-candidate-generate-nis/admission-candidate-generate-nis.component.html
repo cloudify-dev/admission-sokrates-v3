@@ -1,12 +1,12 @@
 <ng-template #modalGenerateNis let-c="close" let-d="dismiss">
   <div [formGroup]="candidateForm" class="modal-content">
-    <div class="modal-header">
+    <div class="modal-header" [nbSpinner]="loading.submit">
       <h5 class="modal-title">Generate Student ID (NIS)</h5>
       <button (click)="d('dismiss'); closeModal()" aria-label="Close" class="close" type="button">
         <span aria-hidden="true">&times;</span>
       </button>
     </div>
-    <div class="modal-body">
+    <div class="modal-body" [nbSpinner]="loading.submit">
       <div class="row">
         <div class="col-md-12">
           <div class="form-group">
@@ -273,9 +273,12 @@
         <div class="col-md-12">
           <button
             (click)="onGenerateNis()"
-            [nbSpinner]="this.loading.submit"
+            [nbSpinner]="loading.submit"
             [disabled]="
-              candidateForm.invalid || !candidateForm.controls['join_date'].value || selectedCandidates.length === 0
+              candidateForm.invalid ||
+              !candidateForm.controls['join_date'].value ||
+              selectedCandidates.length === 0 ||
+              loading.submit
             "
             nbButton
             status="success"
