@@ -316,11 +316,11 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
         sub_district: this.candidateProfile ? this.candidateProfile.candidate.sub_district : null,
         date_of_birth_label:
           this.candidateProfile && this.candidateProfile.candidate.date_of_birth
-            ? moment(new Date(this.candidateProfile.candidate.date_of_birth)).format('MMM, DD YYYY')
+            ? moment(new Date(this.candidateProfile.candidate.date_of_birth)).format('MMM DD, YYYY')
             : null,
         passport_expiry_date_label:
           this.candidateProfile && this.candidateProfile.candidate.passport_expiry_date
-            ? moment(new Date(this.candidateProfile.candidate.passport_expiry_date)).format('MMM, DD YYYY')
+            ? moment(new Date(this.candidateProfile.candidate.passport_expiry_date)).format('MMM DD, YYYY')
             : null,
       });
   }
@@ -413,12 +413,12 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
       ),
 
       date_of_birth_label: new FormControl(
-        student && student.date_of_birth ? moment(new Date(student.date_of_birth)).format('MMM, DD YYYY') : null,
+        student && student.date_of_birth ? moment(new Date(student.date_of_birth)).format('MMM DD, YYYY') : null,
         Validators.required,
       ),
       passport_expiry_date_label: new FormControl(
         student && student.passport_expiry_date
-          ? moment(new Date(student.passport_expiry_date)).format('MMM, DD YYYY')
+          ? moment(new Date(student.passport_expiry_date)).format('MMM DD, YYYY')
           : null,
       ),
       timer: new FormControl(0),
@@ -700,7 +700,30 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
         if (savedData && savedData.formData) {
           // tslint:disable-next-line:no-console
           console.log('[AutoRestore Student PPDB] Restoring form data');
-          this.studentForm.patchValue(savedData.formData, { emitEvent: false });
+
+          const formData = savedData.formData;
+
+          if (formData.students && Array.isArray(formData.students)) {
+            formData.students = formData.students.map((student) => {
+              const restoredStudent = { ...student };
+
+              if (student.date_of_birth_label) {
+                restoredStudent.date_of_birth_label = moment(new Date(student.date_of_birth_label)).format(
+                  'MMM DD, YYYY',
+                );
+              }
+
+              if (student.passport_expiry_date_label) {
+                restoredStudent.passport_expiry_date_label = moment(
+                  new Date(student.passport_expiry_date_label),
+                ).format('MMM DD, YYYY');
+              }
+
+              return restoredStudent;
+            });
+          }
+
+          this.studentForm.patchValue(formData, { emitEvent: false });
           this.ref.detectChanges();
         }
       }
