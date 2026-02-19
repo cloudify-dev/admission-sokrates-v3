@@ -79,7 +79,7 @@ export class GuardianParentFormV2Component implements OnInit, OnDestroy {
   error = null;
   skipForm = false;
 
-  constructor() {}
+  constructor(private ref: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.initForm();
@@ -170,6 +170,7 @@ export class GuardianParentFormV2Component implements OnInit, OnDestroy {
 
   checkSkipForm(checked: boolean) {
     this.skipForm = checked;
+    this.saveFormData(this.guardianForm.value);
   }
 
   onClickNext(): void {
@@ -206,6 +207,7 @@ export class GuardianParentFormV2Component implements OnInit, OnDestroy {
   private saveFormData(formValue: any): void {
     const dataToSave = {
       formData: formValue,
+      skipForm: this.skipForm,
       timestamp: new Date().toISOString(),
     };
     localStorage.setItem(this.STORAGE_KEY, JSON.stringify(dataToSave));
@@ -221,7 +223,30 @@ export class GuardianParentFormV2Component implements OnInit, OnDestroy {
         if (savedData && savedData.formData) {
           // tslint:disable-next-line:no-console
           console.log('[AutoRestore Guardian] Restoring form data');
-          this.guardianForm.patchValue(savedData.formData, { emitEvent: false });
+
+          if (savedData.skipForm !== undefined) {
+            // Force skipForm to false if this is the primary contact
+            if (this.primaryContact === 'Guardian') {
+              this.skipForm = false;
+            } else {
+              this.skipForm = savedData.skipForm;
+            }
+          }
+
+          const formData = { ...savedData.formData };
+
+          if (formData.date_of_birth_label) {
+            formData.date_of_birth_label = moment(new Date(formData.date_of_birth_label)).format('MMM DD, YYYY');
+          }
+
+          if (formData.passport_expiry_date_label) {
+            formData.passport_expiry_date_label = moment(new Date(formData.passport_expiry_date_label)).format(
+              'MMM DD, YYYY',
+            );
+          }
+
+          this.guardianForm.patchValue(formData, { emitEvent: false });
+          this.ref.detectChanges();
         }
       }
     } catch (error) {

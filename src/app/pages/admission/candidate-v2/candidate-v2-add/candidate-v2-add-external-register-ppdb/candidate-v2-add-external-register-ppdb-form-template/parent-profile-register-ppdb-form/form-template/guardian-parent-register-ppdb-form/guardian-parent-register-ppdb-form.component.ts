@@ -218,6 +218,18 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit, OnDestro
       subdistrict_name: this.candidateProfile.parents.guardian.subdistrict_name,
     };
 
+    if (this.candidateProfile.parents.guardian.date_of_birth) {
+      patchData.date_of_birth_label = moment(this.candidateProfile.parents.guardian.date_of_birth).format(
+        'MMM DD, YYYY',
+      );
+    }
+
+    if (this.candidateProfile.parents.guardian.passport_expiry_date) {
+      patchData.passport_expiry_date_label = moment(this.candidateProfile.parents.guardian.passport_expiry_date).format(
+        'MMM DD, YYYY',
+      );
+    }
+
     // Add custom questions data if they exist
     if (this.customQuestions.length > 0) {
       for (const q of this.customQuestions) {
@@ -271,6 +283,7 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit, OnDestro
 
   checkSkipForm(checked: boolean) {
     this.skipForm = checked;
+    this.saveFormData(this.guardianForm.value);
   }
 
   onClickNext(): void {
@@ -331,6 +344,7 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit, OnDestro
   private saveFormData(formValue: any): void {
     const dataToSave = {
       formData: formValue,
+      skipForm: this.skipForm,
       timestamp: new Date().toISOString(),
     };
     localStorage.setItem(this.STORAGE_KEY, JSON.stringify(dataToSave));
@@ -346,6 +360,16 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit, OnDestro
         if (savedData && savedData.formData) {
           // tslint:disable-next-line:no-console
           console.log('[AutoRestore Guardian PPDB] Restoring form data');
+
+          if (savedData.skipForm !== undefined) {
+            // Force skipForm to false if this is the primary contact
+            if (this.primaryContact === 'Guardian') {
+              this.skipForm = false;
+            } else {
+              this.skipForm = savedData.skipForm;
+            }
+          }
+
           this.guardianForm.patchValue(savedData.formData, { emitEvent: false });
           this.ref.detectChanges();
         }

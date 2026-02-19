@@ -17,6 +17,7 @@ import { AdmissionService } from '../../../../../../@core/api/admission.service'
 import { AuthService } from '../../../../../../@core/api/auth.service';
 import { code } from '../../../../../../@core/data/code';
 import { LocalStorageService } from '../../../../../../@core/utils/local-storage.service';
+import moment from 'moment';
 
 @Component({
   selector: 'skr-sibling-profile-form-v2',
@@ -76,7 +77,7 @@ export class SiblingProfileFormV2Component implements OnInit, OnDestroy {
     private ref: ChangeDetectorRef,
     private localStorageService: LocalStorageService,
     public authService: AuthService,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.localStorageService.getItem(this.localStorageName).subscribe((item) => {
@@ -188,8 +189,11 @@ export class SiblingProfileFormV2Component implements OnInit, OnDestroy {
       .setValue(item ? item.nis : null);
   }
 
-  checkSkipForm(checked: boolean) {
+  checkSkipForm(checked: boolean, skipSave: boolean = false) {
     this.skipForm = checked;
+    if (!skipSave) {
+      this.saveFormData(this.siblingForm.value);
+    }
     if (this.skipForm) {
       for (let i = 0; this.onGetSibling(this.siblingForm).length; i++) {
         this.onGetSibling(this.siblingForm).removeAt(i);
@@ -218,7 +222,9 @@ export class SiblingProfileFormV2Component implements OnInit, OnDestroy {
     }
 
     this.loading.submit = true;
-    this.subscription.submit = (await this.admissionService.candidateExternalParentCreateMonolith(this.registrationForm.value)).subscribe(
+    this.subscription.submit = (
+      await this.admissionService.candidateExternalParentCreateMonolith(this.registrationForm.value)
+    ).subscribe(
       (res) => {
         if (res.error === 0) {
           const result = res.result;
@@ -309,6 +315,7 @@ export class SiblingProfileFormV2Component implements OnInit, OnDestroy {
     const dataToSave = {
       formData: formValue,
       totalSibling: this.totalSibling,
+      skipForm: this.skipForm,
       timestamp: new Date().toISOString(),
     };
     localStorage.setItem(this.STORAGE_KEY, JSON.stringify(dataToSave));
@@ -330,7 +337,34 @@ export class SiblingProfileFormV2Component implements OnInit, OnDestroy {
             this.totalSibling = savedData.totalSibling;
           }
 
-          this.siblingForm.patchValue(savedData.formData, { emitEvent: false });
+          // Restore skipForm
+          if (savedData.skipForm !== undefined) {
+            this.skipForm = savedData.skipForm;
+          }
+
+          const formData = savedData.formData;
+
+          if (formData.siblings && Array.isArray(formData.siblings)) {
+            formData.siblings = formData.siblings.map((sibling) => {
+              const restoredSibling = { ...sibling };
+
+              if (sibling.date_of_birth_label) {
+                restoredSibling.date_of_birth_label = moment(new Date(sibling.date_of_birth_label)).format(
+                  'MMM DD, YYYY',
+                );
+              }
+
+              return restoredSibling;
+            });
+          }
+
+          this.siblingForm.patchValue(formData, { emitEvent: false });
+
+          // Apply skipForm logic after restore (skipSave = true to avoid double save)
+          if (this.skipForm !== undefined) {
+            this.checkSkipForm(this.skipForm, true);
+          }
+
           this.ref.detectChanges();
         }
       }

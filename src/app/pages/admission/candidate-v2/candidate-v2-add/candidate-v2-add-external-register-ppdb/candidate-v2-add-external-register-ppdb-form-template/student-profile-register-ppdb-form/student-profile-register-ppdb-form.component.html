@@ -288,11 +288,10 @@
                   placeholder="{{ 'other.menu_admission.candidate.add.external.parent_profile.input_dob' | translate }}"
                   size="small"
                   type="text"
-                  formControlName="date_of_birth_label"
+                  [value]="onGetStudent().at(studentIdx).get('date_of_birth_label').value"
                 />
                 <nb-datepicker
                   #datepickerDateBirth
-                  [date]="onGetStudent().at(studentIdx).get('date_of_birth').value"
                   (dateChange)="onCheckDateChange(studentIdx, 'date-of-birth', $event)"
                   format="MMM, dd yyyy"
                 >
@@ -300,12 +299,12 @@
 
                 <ng-container
                   *ngIf="
-                    onGetStudent().at(studentIdx).get('date_of_birth').touched &&
-                    onGetStudent().at(studentIdx).get('date_of_birth').invalid
+                    onGetStudent().at(studentIdx).get('date_of_birth_label').touched &&
+                    onGetStudent().at(studentIdx).get('date_of_birth_label').invalid
                   "
                 >
                   <small
-                    *ngIf="onGetStudent().at(studentIdx).get('date_of_birth').errors['required']"
+                    *ngIf="onGetStudent().at(studentIdx).get('date_of_birth_label').errors['required']"
                     class="form-text text-danger"
                   >
                     {{ 'other.menu_admission.candidate.add.external.student_profile.dob_required' | translate }}

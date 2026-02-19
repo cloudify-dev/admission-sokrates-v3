@@ -244,11 +244,15 @@ export class StudentProfileFormV2Component implements OnInit, OnDestroy {
       discount_id: new FormControl(student ? student.discount_id : []),
 
       date_of_birth_label: new FormControl(
-        student && student.date_of_birth && !isNaN(new Date(student.date_of_birth).getTime()) ? moment(new Date(student.date_of_birth)).format('MMM, DD YYYY') : null,
+        student && student.date_of_birth && !isNaN(new Date(student.date_of_birth).getTime())
+          ? moment(new Date(student.date_of_birth)).format('MMM, DD YYYY')
+          : null,
         Validators.required,
       ),
       passport_expiry_date_label: new FormControl(
-        student && student.passport_expiry_date && !isNaN(new Date(student.passport_expiry_date).getTime()) ? moment(new Date(student.passport_expiry_date)).format('MMM, DD YYYY') : null,
+        student && student.passport_expiry_date && !isNaN(new Date(student.passport_expiry_date).getTime())
+          ? moment(new Date(student.passport_expiry_date)).format('MMM, DD YYYY')
+          : null,
       ),
       timer: new FormControl(0),
     });
@@ -558,7 +562,30 @@ export class StudentProfileFormV2Component implements OnInit, OnDestroy {
         if (savedData && savedData.formData) {
           // tslint:disable-next-line:no-console
           console.log('[AutoRestore Student V2] Restoring form data');
-          this.studentForm.patchValue(savedData.formData, { emitEvent: false });
+
+          const formData = savedData.formData;
+
+          if (formData.students && Array.isArray(formData.students)) {
+            formData.students = formData.students.map((student) => {
+              const restoredStudent = { ...student };
+
+              if (student.date_of_birth_label) {
+                restoredStudent.date_of_birth_label = moment(new Date(student.date_of_birth_label)).format(
+                  'MMM DD, YYYY',
+                );
+              }
+
+              if (student.passport_expiry_date_label) {
+                restoredStudent.passport_expiry_date_label = moment(
+                  new Date(student.passport_expiry_date_label),
+                ).format('MMM DD, YYYY');
+              }
+
+              return restoredStudent;
+            });
+          }
+
+          this.studentForm.patchValue(formData, { emitEvent: false });
           this.ref.detectChanges();
         }
       }
@@ -567,4 +594,3 @@ export class StudentProfileFormV2Component implements OnInit, OnDestroy {
     }
   }
 }
-
