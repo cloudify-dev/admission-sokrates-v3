@@ -631,7 +631,30 @@ export class StudentProfileFormV2Component implements OnInit, OnDestroy {
         if (savedData && savedData.formData) {
           // tslint:disable-next-line:no-console
           console.log('[AutoRestore Student] Restoring form data');
-          this.studentForm.patchValue(savedData.formData, { emitEvent: false });
+
+          const formData = savedData.formData;
+
+          if (formData.students && Array.isArray(formData.students)) {
+            formData.students = formData.students.map((student) => {
+              const restoredStudent = { ...student };
+
+              if (student.date_of_birth_label) {
+                restoredStudent.date_of_birth_label = moment(new Date(student.date_of_birth_label)).format(
+                  'MMM DD, YYYY',
+                );
+              }
+
+              if (student.passport_expiry_date_label) {
+                restoredStudent.passport_expiry_date_label = moment(
+                  new Date(student.passport_expiry_date_label),
+                ).format('MMM DD, YYYY');
+              }
+
+              return restoredStudent;
+            });
+          }
+
+          this.studentForm.patchValue(formData, { emitEvent: false });
           this.ref.detectChanges();
         }
       }

@@ -254,6 +254,16 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
   }
 
   patchValue(): void {
+    if (this.candidateProfile && this.candidateProfile.candidate && this.candidateProfile.candidate.gender) {
+      if (this.candidateProfile.candidate.gender === 'MALE') {
+        this.candidateProfile.candidate.gender = 'M';
+      } else if (this.candidateProfile.candidate.gender === 'FEMALE') {
+        this.candidateProfile.candidate.gender = 'F';
+      } else {
+        this.candidateProfile.candidate.gender = null;
+      }
+    }
+
     this.onGetStudent()
       .at(0)
       .patchValue({
@@ -266,7 +276,7 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
           : null,
         enroll_year_level_id: this.candidateProfile ? this.candidateProfile.candidate.enroll_year_level_id : null,
         origin_school: this.candidateProfile ? this.candidateProfile.candidate.origin_school : null,
-        gender: this.candidateProfile ? (this.candidateProfile.candidate.gender === 'MALE' ? 'M' : 'F') : null,
+        gender: this.candidateProfile.candidate.gender,
         place_of_birth: this.candidateProfile ? this.candidateProfile.candidate.place_of_birth : null,
         date_of_birth: this.candidateProfile ? this.candidateProfile.candidate.date_of_birth : null,
         birth_certification_number: this.candidateProfile
@@ -304,12 +314,14 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
         postal_code: this.candidateProfile ? this.candidateProfile.candidate.postal_code : null,
         urban_village: this.candidateProfile ? this.candidateProfile.candidate.urban_village : null,
         sub_district: this.candidateProfile ? this.candidateProfile.candidate.sub_district : null,
-        date_of_birth_label: this.candidateProfile
-          ? moment(new Date(this.candidateProfile.candidate.date_of_birth)).format('MMM, DD YYYY')
-          : null,
-        passport_expiry_date_label: this.candidateProfile
-          ? moment(new Date(this.candidateProfile.candidate.passport_expiry_date)).format('MMM, DD YYYY')
-          : null,
+        date_of_birth_label:
+          this.candidateProfile && this.candidateProfile.candidate.date_of_birth
+            ? moment(new Date(this.candidateProfile.candidate.date_of_birth)).format('MMM DD, YYYY')
+            : null,
+        passport_expiry_date_label:
+          this.candidateProfile && this.candidateProfile.candidate.passport_expiry_date
+            ? moment(new Date(this.candidateProfile.candidate.passport_expiry_date)).format('MMM DD, YYYY')
+            : null,
       });
   }
 
@@ -355,7 +367,7 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
       enroll_year_level_id: new FormControl(student ? student.enroll_year_level_id : null, Validators.required),
       origin_school: new FormControl(student ? student.origin_school : null, Validators.required),
       candidate_name: new FormControl(student ? student.candidate_name : null, Validators.required),
-      gender: new FormControl(student ? student.gender : null, Validators.required),
+      gender: new FormControl(null, Validators.required),
       place_of_birth: new FormControl(student ? student.place_of_birth : null, Validators.required),
       date_of_birth: new FormControl(student ? student.date_of_birth : null, Validators.required),
       birth_certification_number: new FormControl(student ? student.birth_certification_number : null),
@@ -363,7 +375,7 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
       nationality_id: new FormControl(109),
       identification_number: new FormControl(student ? student.identification_number : null),
       passport_number: new FormControl(student ? student.passport_number : null),
-      passport_expiry_date: new FormControl(student ? student.expiry_date : null),
+      passport_expiry_date: new FormControl(student ? student.passport_expiry_date : null),
       living_with: new FormControl(student ? student.living_with : null),
       child_status: new FormControl(student ? student.child_status : null),
       child_order: new FormControl(student ? student.child_order : null),
@@ -401,11 +413,13 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
       ),
 
       date_of_birth_label: new FormControl(
-        student ? moment(new Date(student.date_of_birth)).format('MMM, DD YYYY') : null,
+        student && student.date_of_birth ? moment(new Date(student.date_of_birth)).format('MMM DD, YYYY') : null,
         Validators.required,
       ),
       passport_expiry_date_label: new FormControl(
-        student ? moment(new Date(student.passport_expiry_date)).format('MMM, DD YYYY') : null,
+        student && student.passport_expiry_date
+          ? moment(new Date(student.passport_expiry_date)).format('MMM DD, YYYY')
+          : null,
       ),
       timer: new FormControl(0),
     });
@@ -686,7 +700,30 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
         if (savedData && savedData.formData) {
           // tslint:disable-next-line:no-console
           console.log('[AutoRestore Student PPDB] Restoring form data');
-          this.studentForm.patchValue(savedData.formData, { emitEvent: false });
+
+          const formData = savedData.formData;
+
+          if (formData.students && Array.isArray(formData.students)) {
+            formData.students = formData.students.map((student) => {
+              const restoredStudent = { ...student };
+
+              if (student.date_of_birth_label) {
+                restoredStudent.date_of_birth_label = moment(new Date(student.date_of_birth_label)).format(
+                  'MMM DD, YYYY',
+                );
+              }
+
+              if (student.passport_expiry_date_label) {
+                restoredStudent.passport_expiry_date_label = moment(
+                  new Date(student.passport_expiry_date_label),
+                ).format('MMM DD, YYYY');
+              }
+
+              return restoredStudent;
+            });
+          }
+
+          this.studentForm.patchValue(formData, { emitEvent: false });
           this.ref.detectChanges();
         }
       }

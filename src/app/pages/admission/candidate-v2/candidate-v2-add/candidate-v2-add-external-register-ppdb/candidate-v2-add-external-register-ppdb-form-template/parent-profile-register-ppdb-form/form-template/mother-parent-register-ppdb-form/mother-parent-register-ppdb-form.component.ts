@@ -262,6 +262,16 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit, OnDestroy 
       subdistrict_name: this.candidateProfile.parents.mother.subdistrict_name,
     };
 
+    if (this.candidateProfile.parents.mother.date_of_birth) {
+      patchData.date_of_birth_label = moment(this.candidateProfile.parents.mother.date_of_birth).format('MMM DD, YYYY');
+    }
+
+    if (this.candidateProfile.parents.mother.passport_expiry_date) {
+      patchData.passport_expiry_date_label = moment(this.candidateProfile.parents.mother.passport_expiry_date).format(
+        'MMM DD, YYYY',
+      );
+    }
+
     // Add custom questions data if they exist
     if (this.customQuestions.length > 0) {
       for (const q of this.customQuestions) {
@@ -303,6 +313,7 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit, OnDestroy 
 
   checkSkipForm(checked: boolean): void {
     this.skipForm = checked;
+    this.saveFormData(this.motherForm.value);
   }
 
   onCheckDateChange(tag, item): void {
@@ -375,6 +386,7 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit, OnDestroy 
   private saveFormData(formValue: any): void {
     const dataToSave = {
       formData: formValue,
+      skipForm: this.skipForm,
       timestamp: new Date().toISOString(),
     };
     localStorage.setItem(this.STORAGE_KEY, JSON.stringify(dataToSave));
@@ -390,6 +402,16 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit, OnDestroy 
         if (savedData && savedData.formData) {
           // tslint:disable-next-line:no-console
           console.log('[AutoRestore Mother PPDB] Restoring form data');
+
+          if (savedData.skipForm !== undefined) {
+            // Force skipForm to false if this is the primary contact
+            if (this.primaryContact === 'Mother') {
+              this.skipForm = false;
+            } else {
+              this.skipForm = savedData.skipForm;
+            }
+          }
+
           this.motherForm.patchValue(savedData.formData, { emitEvent: false });
           this.ref.detectChanges();
         }
