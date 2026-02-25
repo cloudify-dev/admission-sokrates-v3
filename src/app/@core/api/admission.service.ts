@@ -560,6 +560,12 @@ export class AdmissionService {
     // return this.http.put<any>(url, data, await this.authService.httpOptionWithTokenMonolith());
   }
 
+  async candidateGenerateNisMonolith(data: any): Promise<Observable<any>> {
+    const url = this.configService.getConfig('client.url').concat(`/customer/admission/candidate/job/generate-nis`);
+    // const url = `http://notredame.sokrates.local/customer/admission/candidate/job/generate-nis`;
+    return this.http.post<any>(url, data, await this.authService.httpOptionWithTokenMonolith());
+  }
+
   /**
    *  REPORT [START]
    */
