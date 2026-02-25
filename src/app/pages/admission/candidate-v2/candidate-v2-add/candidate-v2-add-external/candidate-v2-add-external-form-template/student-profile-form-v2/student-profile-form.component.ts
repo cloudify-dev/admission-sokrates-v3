@@ -2,6 +2,8 @@ import {
   Component,
   EventEmitter,
   OnInit,
+  OnChanges,
+  SimpleChanges,
   ChangeDetectionStrategy,
   Output,
   Input,
@@ -33,7 +35,7 @@ import swal from 'sweetalert2';
   styleUrls: ['./student-profile-form.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class StudentProfileFormV2Component implements OnInit, OnDestroy {
+export class StudentProfileFormV2Component implements OnInit, OnChanges, OnDestroy {
   private readonly STORAGE_KEY = 'student_profile_form_draft';
   private formSubscription: any;
 
@@ -114,6 +116,7 @@ export class StudentProfileFormV2Component implements OnInit, OnDestroy {
   candidateProfile = null;
   candidateId = null;
   delayTime = 0;
+  currentStudentIndex = 0;
 
   maximumFileSize = 5000000;
   // allowedFileTypes = [
@@ -154,6 +157,37 @@ export class StudentProfileFormV2Component implements OnInit, OnDestroy {
     this.setupAutoSave();
     // this.candidateMe();
     this.me();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.totalChildren && !changes.totalChildren.firstChange && this.studentForm) {
+      const desired = +this.totalChildren || 1;
+      const current = this.onGetStudent().length;
+
+      if (desired > current) {
+        for (let i = current; i < desired; i++) {
+          this.onPushStudent();
+        }
+      } else if (desired < current) {
+        for (let i = current - 1; i >= desired; i--) {
+          this.onGetStudent().removeAt(i);
+          this.registrationBatches.splice(i, 1);
+        }
+      }
+
+      if (this.currentStudentIndex >= desired) {
+        this.currentStudentIndex = desired - 1;
+      }
+
+      this.delayTime = 0;
+      this.onGetStudent().controls.forEach((student: FormGroup) => {
+        student.get('timer').setValue(+this.delayTime);
+        this.delayTime += 0.5;
+      });
+      this.delayTime = 0;
+
+      this.ref.detectChanges();
+    }
   }
 
   candidateMe(): void {
@@ -467,6 +501,39 @@ export class StudentProfileFormV2Component implements OnInit, OnDestroy {
 
   onClickPrev(): void {
     this.onPrev.emit(null);
+  }
+
+  onNextStudent(): void {
+    if (this.currentStudentIndex < this.onGetStudent().length - 1) {
+      this.currentStudentIndex++;
+      this.scrollToTop();
+    }
+  }
+
+  onPrevStudent(): void {
+    if (this.currentStudentIndex > 0) {
+      this.currentStudentIndex--;
+      this.scrollToTop();
+    }
+  }
+
+  onTabChange(event: any): void {
+    const tabTitle: string = event.tabTitle || '';
+    const match = tabTitle.match(/^Student (\d+)/);
+    if (match) {
+      this.currentStudentIndex = +match[1] - 1;
+      this.scrollToTop();
+    }
+  }
+
+  private scrollToTop(): void {
+    const layoutContainer =
+      document.querySelector('.nb-layout-scroll-container') || document.querySelector('nb-layout-column');
+    if (layoutContainer) {
+      layoutContainer.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }
 
   async onSubmit(): Promise<void> {

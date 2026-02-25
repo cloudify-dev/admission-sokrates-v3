@@ -8,6 +8,7 @@ import { SweetAlert2Module } from '@sweetalert2/ngx-sweetalert2';
 
 // Nebular Modules
 import {
+  NbAccordionModule,
   NbAlertModule,
   NbButtonModule,
   NbCardModule,
@@ -73,6 +74,7 @@ const SHARED_MODULES = [
   SweetAlert2Module,
 
   // Nebular
+  NbAccordionModule,
   NbAlertModule,
   NbButtonModule,
   NbCardModule,
