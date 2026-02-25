@@ -78,7 +78,7 @@ export class GuardianParentFormV2Component implements OnInit, OnDestroy {
   error = null;
   skipForm = false;
 
-  constructor(private ref: ChangeDetectorRef) { }
+  constructor(private ref: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.initForm();
@@ -145,15 +145,25 @@ export class GuardianParentFormV2Component implements OnInit, OnDestroy {
       address: this.parentCandidateProfile.guardian.address,
       religion_id: this.parentCandidateProfile.guardian.religion_id,
       place_of_birth: this.parentCandidateProfile.guardian.place_of_birth,
-      date_of_birth: this.parentCandidateProfile.guardian.date_of_birth ? moment(new Date(this.parentCandidateProfile.guardian.date_of_birth)) : null,
-      date_of_birth_label: this.parentCandidateProfile.guardian.date_of_birth ? moment(new Date(this.parentCandidateProfile.guardian.date_of_birth)).format('MMM DD, YYYY') : null,
+      date_of_birth: this.parentCandidateProfile.guardian.date_of_birth
+        ? moment(new Date(this.parentCandidateProfile.guardian.date_of_birth))
+        : null,
+      date_of_birth_label: this.parentCandidateProfile.guardian.date_of_birth
+        ? moment(new Date(this.parentCandidateProfile.guardian.date_of_birth)).format('MMM DD, YYYY')
+        : null,
       nationality_id: this.parentCandidateProfile.guardian.nationality_id,
       identification_number: this.parentCandidateProfile.guardian.identification_number,
       passport_number: this.parentCandidateProfile.guardian.passport_number,
-      passport_expiry_date: this.parentCandidateProfile.guardian.passport_expiry_date ? moment(new Date(this.parentCandidateProfile.guardian.passport_expiry_date)) : null,
-      passport_expiry_date_label: this.parentCandidateProfile.guardian.passport_expiry_date ? moment(new Date(this.parentCandidateProfile.guardian.passport_expiry_date)).format('MMM DD, YYYY') : null,
+      passport_expiry_date: this.parentCandidateProfile.guardian.passport_expiry_date
+        ? moment(new Date(this.parentCandidateProfile.guardian.passport_expiry_date))
+        : null,
+      passport_expiry_date_label: this.parentCandidateProfile.guardian.passport_expiry_date
+        ? moment(new Date(this.parentCandidateProfile.guardian.passport_expiry_date)).format('MMM DD, YYYY')
+        : null,
       kitas_number: this.parentCandidateProfile.guardian.kitas_number,
-      kitas_expiry_date: this.parentCandidateProfile.guardian.kitas_expiry_date ? moment(new Date(this.parentCandidateProfile.guardian.kitas_expiry_date)) : null,
+      kitas_expiry_date: this.parentCandidateProfile.guardian.kitas_expiry_date
+        ? moment(new Date(this.parentCandidateProfile.guardian.kitas_expiry_date))
+        : null,
       education: this.parentCandidateProfile.guardian.education,
       phone_number: this.parentCandidateProfile.guardian.phone_number,
       neighbourhood_number: this.parentCandidateProfile.guardian.neighbourhood_number,
@@ -218,6 +228,7 @@ export class GuardianParentFormV2Component implements OnInit, OnDestroy {
 
   checkSkipForm(checked: boolean) {
     this.skipForm = checked;
+    this.saveFormData(this.guardianForm.value);
   }
 
   onClickNext(): void {
@@ -254,6 +265,7 @@ export class GuardianParentFormV2Component implements OnInit, OnDestroy {
   private saveFormData(formValue: any): void {
     const dataToSave = {
       formData: formValue,
+      skipForm: this.skipForm,
       timestamp: new Date().toISOString(),
     };
     localStorage.setItem(this.STORAGE_KEY, JSON.stringify(dataToSave));
@@ -269,7 +281,29 @@ export class GuardianParentFormV2Component implements OnInit, OnDestroy {
         if (savedData && savedData.formData) {
           // tslint:disable-next-line:no-console
           console.log('[AutoRestore Guardian V2] Restoring form data');
-          this.guardianForm.patchValue(savedData.formData, { emitEvent: false });
+
+          if (savedData.skipForm !== undefined) {
+            // Force skipForm to false if this is the primary contact
+            if (this.primaryContact === 'Guardian') {
+              this.skipForm = false;
+            } else {
+              this.skipForm = savedData.skipForm;
+            }
+          }
+
+          const formData = { ...savedData.formData };
+
+          if (formData.date_of_birth_label) {
+            formData.date_of_birth_label = moment(new Date(formData.date_of_birth_label)).format('MMM DD, YYYY');
+          }
+
+          if (formData.passport_expiry_date_label) {
+            formData.passport_expiry_date_label = moment(new Date(formData.passport_expiry_date_label)).format(
+              'MMM DD, YYYY',
+            );
+          }
+
+          this.guardianForm.patchValue(formData, { emitEvent: false });
           this.ref.detectChanges();
         }
       }

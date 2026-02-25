@@ -104,7 +104,20 @@
       </ngx-datatable-column>
 
       <ngx-datatable-column
-        name="{{ 'other.menu_admission.test_score.school_level' | translate }}"
+        name="{{ 'other.menu_admission.candidate.add.internal.school_origin' | translate }}"
+        prop="origin_school"
+        [flexGrow]="1"
+        width="150"
+        sortable="true"
+        canAutoResize="true"
+      >
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          {{ value ? value : '-' }}
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column
+        name="{{ 'other.menu_admission.test_score.school_location' | translate }}"
         prop="school_location_name"
         [flexGrow]="1"
         width="150"

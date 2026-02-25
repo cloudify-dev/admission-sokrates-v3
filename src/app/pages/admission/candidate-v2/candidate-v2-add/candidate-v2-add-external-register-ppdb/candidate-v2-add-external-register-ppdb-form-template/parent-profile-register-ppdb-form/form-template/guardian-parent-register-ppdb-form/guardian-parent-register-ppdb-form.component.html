@@ -24,11 +24,13 @@
           <label class="label">
             Guardian Name
             <span
-              *ngIf="(this.guardianForm.controls['parent_name'].value !== null &&
+              *ngIf="
+                (this.guardianForm.controls['parent_name'].value !== null &&
                   this.guardianForm.controls['parent_name'].value !== '') ||
-                this.guardianForm.controls['gender'].value !== null"
+                this.guardianForm.controls['gender'].value !== null
+              "
               class="text-danger"
-            >*</span
+              >*</span
             >
           </label>
           <br />
@@ -41,7 +43,7 @@
                 this.guardianForm.controls['gender'].value !== null
               "
               class="text-danger"
-            >*</span
+              >*</span
             >
           </label>
         </div>
@@ -68,7 +70,7 @@
                 this.guardianForm.controls['gender'].value !== null
               "
               class="text-danger"
-            >*</span
+              >*</span
             >
           </label>
           <br />
@@ -81,7 +83,7 @@
                 this.guardianForm.controls['gender'].value !== null
               "
               class="text-danger"
-            >*</span
+              >*</span
             >
           </label>
         </div>
@@ -98,8 +100,9 @@
 
       <div class="form-group" *ngIf="formSetting[2]['toggle']">
         <div class="text-uppercase">
-          <label class="label"> Cellular Number <span *ngIf="formSetting[2]['required']"
-                                                      class="text-danger">*</span></label>
+          <label class="label">
+            Cellular Number <span *ngIf="formSetting[2]['required']" class="text-danger">*</span></label
+          >
           <br />
           <label class="font-italic"> Nomor Handphone </label>
         </div>
@@ -125,8 +128,9 @@
 
       <div class="form-group" *ngIf="formSetting[3]['toggle']">
         <div class="text-uppercase">
-          <label class="label"> Full Address <span *ngIf="formSetting[3]['required']"
-                                                   class="text-danger">*</span></label>
+          <label class="label">
+            Full Address <span *ngIf="formSetting[3]['required']" class="text-danger">*</span></label
+          >
           <br />
           <label class="font-italic"> Alamat Lengkap </label>
         </div>
@@ -151,8 +155,10 @@
         </div>
         <skr-select-religion
           (religionChanged)="onChangeReligion($event)"
+          [religion_id]="guardianForm.controls['religion_id'].value"
           [setTimer]="1"
           [placeholder]="'other.menu_admission.candidate.add.external.parent_profile.select_religion' | translate"
+          [usingLocalStorage]="false"
         >
         </skr-select-religion>
       </div>
@@ -160,8 +166,9 @@
       <div class="row d-flex justify-content-between">
         <div class="form-group col-md-6" *ngIf="formSetting[5]['toggle']">
           <div class="text-uppercase">
-            <label class="label"> Place of Birth <span *ngIf="formSetting[5]['required']"
-                                                       class="text-danger">*</span></label>
+            <label class="label">
+              Place of Birth <span *ngIf="formSetting[5]['required']" class="text-danger">*</span></label
+            >
             <br />
             <label class="font-italic"> Tempat Lahir </label>
           </div>
@@ -177,8 +184,9 @@
 
         <div class="form-group col-md-6" *ngIf="formSetting[6]['toggle']">
           <div class="text-uppercase">
-            <label class="label"> Date of Birth <span *ngIf="formSetting[6]['required']"
-                                                      class="text-danger">*</span></label>
+            <label class="label">
+              Date of Birth <span *ngIf="formSetting[6]['required']" class="text-danger">*</span></label
+            >
             <br />
             <label class="font-italic"> Tanggal Lahir </label>
           </div>
@@ -204,8 +212,9 @@
 
       <div class="form-group" *ngIf="formSetting[7]['toggle']">
         <div class="text-uppercase">
-          <label class="label"> Nationality <span *ngIf="formSetting[7]['required']"
-                                                  class="text-danger">*</span></label>
+          <label class="label">
+            Nationality <span *ngIf="formSetting[7]['required']" class="text-danger">*</span></label
+          >
           <br />
           <label class="font-italic"> Kebangsaan </label>
         </div>
@@ -215,14 +224,16 @@
           [setTimer]="1"
           [nationality_id]="guardianForm.controls['nationality_id'].value"
           [placeholder]="'other.menu_admission.candidate.add.external.parent_profile.select_nationality' | translate"
+          [usingLocalStorage]="false"
         >
         </skr-select-nationality>
       </div>
 
       <div class="form-group" *ngIf="formSetting[8]['toggle']">
         <div class="text-uppercase">
-          <label class="label"> Nationality ID <span *ngIf="formSetting[8]['required']"
-                                                     class="text-danger">*</span></label>
+          <label class="label">
+            Nationality ID <span *ngIf="formSetting[8]['required']" class="text-danger">*</span></label
+          >
           <br />
           <label class="font-italic"> Nomor Induk Kependudukan </label>
         </div>
@@ -241,7 +252,9 @@
       <div class="row d-flex justify-content-between">
         <div class="form-group col-md-6" *ngIf="formSetting[9]['toggle']">
           <div class="text-uppercase">
-            <label class="label"> Passport Number <span *ngIf="formSetting[9]['required']" class="text-danger">*</span></label>
+            <label class="label">
+              Passport Number <span *ngIf="formSetting[9]['required']" class="text-danger">*</span></label
+            >
             <br />
             <label class="font-italic"> Nomor Paspor </label>
           </div>
@@ -259,8 +272,9 @@
 
         <div class="form-group col-md-6" *ngIf="formSetting[10]['toggle']">
           <div class="text-uppercase">
-            <label class="label"> Passport Expiry Date <span *ngIf="formSetting[10]['required']"
-                                                             class="text-danger">*</span></label>
+            <label class="label">
+              Passport Expiry Date <span *ngIf="formSetting[10]['required']" class="text-danger">*</span></label
+            >
             <br />
             <label class="font-italic"> Tanggal Masa Paspor Berakhir </label>
           </div>
@@ -305,8 +319,9 @@
 
       <div class="form-group" *ngIf="formSetting[12]['toggle']">
         <div class="text-uppercase">
-          <label class="label"> Phone Number <span *ngIf="formSetting[12]['required']"
-                                                   class="text-danger">*</span></label>
+          <label class="label">
+            Phone Number <span *ngIf="formSetting[12]['required']" class="text-danger">*</span></label
+          >
           <br />
           <label class="font-italic"> Nomor Telepon Rumah </label>
         </div>
@@ -342,13 +357,19 @@
       <ng-container *ngIf="+guardianForm.controls['nationality_id'].value === 109">
         <div class="form-group" *ngIf="formSetting[13]['toggle']">
           <div class="text-uppercase">
-            <label class="label"> Province <span *ngIf="formSetting[13]['required']"
-                                                 class="text-danger">*</span></label>
+            <label class="label">
+              Province <span *ngIf="formSetting[13]['required']" class="text-danger">*</span></label
+            >
             <br />
             <label class="font-italic"> Provinsi </label>
           </div>
 
-          <skr-select-province (provinceChanged)="onChangeProvince($event)"></skr-select-province>
+          <skr-select-province
+            (provinceChanged)="onChangeProvince($event)"
+            [province_id]="guardianForm.controls['province_id'].value"
+            [usingLocalStorage]="false"
+          >
+          </skr-select-province>
         </div>
 
         <div class="form-group" *ngIf="formSetting[14]['toggle']">
@@ -362,14 +383,17 @@
             (regencyChanged)="onChangeRegency($event)"
             [isDisabled]="!guardianForm.controls['province_id'].value"
             [province_id]="guardianForm.controls['province_id'].value"
+            [regency_id]="guardianForm.controls['regency_id'].value"
+            [usingLocalStorage]="false"
           >
           </skr-select-regency>
         </div>
 
         <div class="form-group" *ngIf="formSetting[15]['toggle']">
           <div class="text-uppercase">
-            <label class="label"> Sub District <span *ngIf="formSetting[15]['required']"
-                                                     class="text-danger">*</span></label>
+            <label class="label">
+              Sub District <span *ngIf="formSetting[15]['required']" class="text-danger">*</span></label
+            >
             <br />
             <label class="font-italic"> Kecamatan </label>
           </div>
@@ -378,6 +402,8 @@
             (subdistrictChanged)="onChangeSubdistrict($event)"
             [isDisabled]="!guardianForm.controls['regency_id'].value"
             [regency_id]="guardianForm.controls['regency_id'].value"
+            [subdistrict_id]="guardianForm.controls['subdistrict_id'].value"
+            [usingLocalStorage]="false"
           >
           </skr-select-subdistrict>
         </div>
@@ -393,6 +419,8 @@
             (villageChanged)="onChangeVillage($event)"
             [isDisabled]="!guardianForm.controls['subdistrict_id'].value"
             [subdistrict_id]="guardianForm.controls['subdistrict_id'].value"
+            [village_id]="guardianForm.controls['village_id'].value"
+            [usingLocalStorage]="false"
           >
           </skr-select-village>
         </div>
@@ -401,8 +429,9 @@
       <ng-container *ngIf="+guardianForm.controls['nationality_id'].value !== 109">
         <div class="form-group" *ngIf="formSetting[15]['toggle']">
           <div class="text-uppercase">
-            <label class="label"> Sub District <span *ngIf="formSetting[15]['required']"
-                                                     class="text-danger">*</span></label>
+            <label class="label">
+              Sub District <span *ngIf="formSetting[15]['required']" class="text-danger">*</span></label
+            >
             <br />
             <label class="font-italic"> Kecamatan </label>
           </div>
@@ -437,8 +466,9 @@
 
       <div class="form-group" *ngIf="formSetting[17]['toggle']">
         <div class="text-uppercase">
-          <label class="label"> Postal Code <span *ngIf="formSetting[17]['required']"
-                                                  class="text-danger">*</span></label>
+          <label class="label">
+            Postal Code <span *ngIf="formSetting[17]['required']" class="text-danger">*</span></label
+          >
           <br />
           <label class="font-italic"> Kode Pos </label>
         </div>
@@ -498,8 +528,9 @@
 
       <div class="form-group" *ngIf="formSetting[20]['toggle']">
         <div class="text-uppercase">
-          <label class="label"> Salary Range <span *ngIf="formSetting[20]['required']"
-                                                   class="text-danger">*</span></label>
+          <label class="label">
+            Salary Range <span *ngIf="formSetting[20]['required']" class="text-danger">*</span></label
+          >
           <br />
           <label class="font-italic"> Kisaran Upah </label>
         </div>
@@ -518,13 +549,16 @@
 
       <div class="form-group" *ngFor="let question of customQuestions; let index = index">
         <div class="text-uppercase">
-          <label class="label"> {{question.question}} </label>
+          <label class="label"> {{ question.question }} </label>
         </div>
 
-        <input fullWidth nbInput
-          placeholder="Input {{question.question}}"
+        <input
+          fullWidth
+          nbInput
+          placeholder="Input {{ question.question }}"
           [formControlName]="'question_' + question.custom_question_registration_id"
-          type="text" />
+          type="text"
+        />
       </div>
     </div>
   </div>

@@ -64,7 +64,7 @@ export class MotherParentFormV2Component implements OnInit, OnDestroy {
   error = null;
   skipForm = false;
 
-  constructor(private router: Router, private route: ActivatedRoute) {}
+  constructor(private router: Router, private route: ActivatedRoute, private ref: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.initForm(this.primaryContact);
@@ -243,6 +243,7 @@ export class MotherParentFormV2Component implements OnInit, OnDestroy {
 
   checkSkipForm(checked: boolean): void {
     this.skipForm = checked;
+    this.saveFormData(this.motherForm.value);
   }
 
   onCheckDateChange(tag, item): void {
@@ -295,6 +296,7 @@ export class MotherParentFormV2Component implements OnInit, OnDestroy {
   private saveFormData(formValue: any): void {
     const dataToSave = {
       formData: formValue,
+      skipForm: this.skipForm,
       timestamp: new Date().toISOString(),
     };
     localStorage.setItem(this.STORAGE_KEY, JSON.stringify(dataToSave));
@@ -310,7 +312,30 @@ export class MotherParentFormV2Component implements OnInit, OnDestroy {
         if (savedData && savedData.formData) {
           // tslint:disable-next-line:no-console
           console.log('[AutoRestore Mother V2] Restoring form data');
-          this.motherForm.patchValue(savedData.formData, { emitEvent: false });
+
+          if (savedData.skipForm !== undefined) {
+            // Force skipForm to false if this is the primary contact
+            if (this.primaryContact === 'Mother') {
+              this.skipForm = false;
+            } else {
+              this.skipForm = savedData.skipForm;
+            }
+          }
+
+          const formData = { ...savedData.formData };
+
+          if (formData.date_of_birth_label) {
+            formData.date_of_birth_label = moment(new Date(formData.date_of_birth_label)).format('MMM DD, YYYY');
+          }
+
+          if (formData.passport_expiry_date_label) {
+            formData.passport_expiry_date_label = moment(new Date(formData.passport_expiry_date_label)).format(
+              'MMM DD, YYYY',
+            );
+          }
+
+          this.motherForm.patchValue(formData, { emitEvent: false });
+          this.ref.detectChanges();
         }
       }
     } catch (error) {

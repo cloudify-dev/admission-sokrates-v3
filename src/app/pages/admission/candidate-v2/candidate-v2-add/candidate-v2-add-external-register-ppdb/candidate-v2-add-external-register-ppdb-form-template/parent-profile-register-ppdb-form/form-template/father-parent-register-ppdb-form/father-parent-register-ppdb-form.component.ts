@@ -273,6 +273,16 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit, OnDestroy 
       subdistrict_name: this.candidateProfile.parents.father.subdistrict_name,
     };
 
+    if (this.candidateProfile.parents.father.date_of_birth) {
+      patchData.date_of_birth_label = moment(this.candidateProfile.parents.father.date_of_birth).format('MMM DD, YYYY');
+    }
+
+    if (this.candidateProfile.parents.father.passport_expiry_date) {
+      patchData.passport_expiry_date_label = moment(this.candidateProfile.parents.father.passport_expiry_date).format(
+        'MMM DD, YYYY',
+      );
+    }
+
     // Add custom questions data if they exist
     if (this.customQuestions.length > 0) {
       for (const q of this.customQuestions) {
@@ -314,6 +324,7 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit, OnDestroy 
 
   checkSkipForm(checked: boolean) {
     this.skipForm = checked;
+    this.saveFormData(this.fatherForm.value);
   }
 
   onCheckDateChange(tag, item): void {
@@ -386,6 +397,7 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit, OnDestroy 
   private saveFormData(formValue: any): void {
     const dataToSave = {
       formData: formValue,
+      skipForm: this.skipForm,
       timestamp: new Date().toISOString(),
     };
     localStorage.setItem(this.STORAGE_KEY, JSON.stringify(dataToSave));
@@ -401,6 +413,16 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit, OnDestroy 
         if (savedData && savedData.formData) {
           // tslint:disable-next-line:no-console
           console.log('[AutoRestore Father PPDB] Restoring form data');
+
+          if (savedData.skipForm !== undefined) {
+            // Force skipForm to false if this is the primary contact
+            if (this.primaryContact === 'Father') {
+              this.skipForm = false;
+            } else {
+              this.skipForm = savedData.skipForm;
+            }
+          }
+
           this.fatherForm.patchValue(savedData.formData, { emitEvent: false });
           this.ref.detectChanges();
         }

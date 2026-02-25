@@ -282,14 +282,13 @@
 
                 <input
                   [nbDatepicker]="datepickerDateBirth"
-                  [value]="onGetStudent().at(studentIdx).get('date_of_birth_label').value"
                   fullWidth
                   nbInput
                   (keydown)="(false)"
                   placeholder="{{ 'other.menu_admission.candidate.add.external.parent_profile.input_dob' | translate }}"
                   size="small"
                   type="text"
-                  formControlName="date_of_birth"
+                  [value]="onGetStudent().at(studentIdx).get('date_of_birth_label').value"
                 />
                 <nb-datepicker
                   #datepickerDateBirth
@@ -300,12 +299,12 @@
 
                 <ng-container
                   *ngIf="
-                    onGetStudent().at(studentIdx).get('date_of_birth').touched &&
-                    onGetStudent().at(studentIdx).get('date_of_birth').invalid
+                    onGetStudent().at(studentIdx).get('date_of_birth_label').touched &&
+                    onGetStudent().at(studentIdx).get('date_of_birth_label').invalid
                   "
                 >
                   <small
-                    *ngIf="onGetStudent().at(studentIdx).get('date_of_birth').errors['required']"
+                    *ngIf="onGetStudent().at(studentIdx).get('date_of_birth_label').errors['required']"
                     class="form-text text-danger"
                   >
                     {{ 'other.menu_admission.candidate.add.external.student_profile.dob_required' | translate }}
@@ -349,6 +348,7 @@
                 [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
                 [placeholder]="'other.menu_admission.candidate.add.external.parent_profile.select_religion' | translate"
                 [religion_id]="onGetStudent().at(studentIdx).get('religion_id').value"
+                [usingLocalStorage]="false"
               >
               </skr-select-religion>
               <ng-container
@@ -378,6 +378,7 @@
                 (nationalityChanged)="onChangeNationality($event, studentIdx)"
                 [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
                 [nationality_id]="onGetStudent().at(studentIdx).get('nationality_id').value"
+                [usingLocalStorage]="false"
               >
               </skr-select-nationality>
             </div>
@@ -434,7 +435,6 @@
 
                 <input
                   [nbDatepicker]="datepickerDateExpire"
-                  [value]="onGetStudent().at(studentIdx).get('passport_expiry_date_label').value"
                   fullWidth
                   nbInput
                   (keydown)="(false)"
@@ -443,6 +443,7 @@
                     'other.menu_admission.candidate.add.external.parent_profile.input_passport_expiry_date' | translate
                   }}"
                   type="text"
+                  formControlName="passport_expiry_date_label"
                 />
                 <nb-datepicker
                   #datepickerDateExpire
@@ -955,6 +956,7 @@
                   <skr-select-province
                     (provinceChanged)="onChangeProvince($event, studentIdx)"
                     [province_id]="onGetStudent().at(studentIdx).get('province_id').value"
+                    [usingLocalStorage]="false"
                   >
                   </skr-select-province>
                 </div>
@@ -973,6 +975,7 @@
                     [isDisabled]="!onGetStudent().at(studentIdx).get('province_id').value"
                     [province_id]="onGetStudent().at(studentIdx).get('province_id').value"
                     [regency_id]="onGetStudent().at(studentIdx).get('regency_id').value"
+                    [usingLocalStorage]="false"
                   >
                   </skr-select-regency>
                 </div>
@@ -991,6 +994,7 @@
                     [isDisabled]="!onGetStudent().at(studentIdx).get('regency_id').value"
                     [regency_id]="onGetStudent().at(studentIdx).get('regency_id').value"
                     [subdistrict_id]="onGetStudent().at(studentIdx).get('subdistrict_id').value"
+                    [usingLocalStorage]="false"
                   >
                   </skr-select-subdistrict>
                 </div>
@@ -1009,6 +1013,7 @@
                     [isDisabled]="!onGetStudent().at(studentIdx).get('subdistrict_id').value"
                     [subdistrict_id]="onGetStudent().at(studentIdx).get('subdistrict_id').value"
                     [village_id]="onGetStudent().at(studentIdx).get('village_id').value"
+                    [usingLocalStorage]="false"
                   >
                   </skr-select-village>
                 </div>
