@@ -1,3 +1,12 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+::ng-deep nb-accordion-item-body .item-body {
+  overflow-x: hidden !important;
+}
+
 // buat ng-select, spesifik ke optionsnya supaya bisa wrap text
 ::ng-deep .ng-dropdown-panel .ng-option {
   white-space: normal !important;
@@ -10,4 +19,85 @@
 
 ::ng-deep .ng-dropdown-panel .ng-option.ng-option-highlighted {
   white-space: normal !important;
+}
+
+.sibling-tab-bar {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid #edf1f7;
+
+  .sibling-tab-btn {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    padding: 10px 20px;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #8f9bb3;
+    transition: all 0.15s ease;
+    outline: none;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+
+    &:hover:not([disabled]):not(.active) {
+      color: #8f9bb3;
+      border-bottom: solid 4px #8f9bb3;
+    }
+
+    &.active {
+      color: #3366ff;
+      border-bottom: solid 4px #3366ff;
+    }
+
+    &[disabled] {
+      cursor: not-allowed;
+      opacity: 0.35;
+    }
+  }
+
+  .sibling-tab-action {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    padding: 8px 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    outline: none;
+    transition: all 0.15s ease;
+
+    &[disabled] {
+      cursor: not-allowed;
+      opacity: 0.35;
+    }
+
+    ::ng-deep nb-icon {
+      font-size: 1.1rem;
+    }
+  }
+
+  .sibling-tab-action-remove {
+    ::ng-deep nb-icon {
+      color: #ff3d71;
+    }
+
+    &:hover:not([disabled]) {
+      border-bottom: solid 4px #ff3d71;
+    }
+  }
+
+  .sibling-tab-action-add {
+    ::ng-deep nb-icon {
+      color: #00d68f;
+    }
+
+    &:hover:not([disabled]) {
+      border-bottom: solid 4px #00d68f;
+    }
+  }
 }
