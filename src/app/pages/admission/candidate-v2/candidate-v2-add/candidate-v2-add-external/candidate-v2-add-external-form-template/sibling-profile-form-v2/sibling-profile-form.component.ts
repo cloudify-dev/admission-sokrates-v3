@@ -68,6 +68,7 @@ export class SiblingProfileFormV2Component implements OnInit, OnDestroy {
 
   totalSibling = 1;
   maxSibling = 5;
+  currentSiblingIndex = 0;
 
   candidateId = null;
 
@@ -155,6 +156,55 @@ export class SiblingProfileFormV2Component implements OnInit, OnDestroy {
     }
   }
 
+  onAddSibling(): void {
+    if (this.totalSibling >= this.maxSibling) {
+      return;
+    }
+    this.onPushSibling(this.siblingForm);
+    this.currentSiblingIndex = this.totalSibling - 1;
+    this.ref.detectChanges();
+  }
+
+  onRemoveSibling(): void {
+    if (this.totalSibling <= 1) {
+      return;
+    }
+    const siblings = this.onGetSibling(this.siblingForm);
+    siblings.removeAt(siblings.length - 1);
+    this.totalSibling--;
+    if (this.currentSiblingIndex >= this.totalSibling) {
+      this.currentSiblingIndex = this.totalSibling - 1;
+    }
+    this.ref.detectChanges();
+  }
+
+  onDeleteSiblingAt(index: number): void {
+    if (this.totalSibling <= 1) {
+      return;
+    }
+    const siblings = this.onGetSibling(this.siblingForm);
+    siblings.removeAt(index);
+    this.totalSibling--;
+    if (this.currentSiblingIndex >= this.totalSibling) {
+      this.currentSiblingIndex = this.totalSibling - 1;
+    } else if (this.currentSiblingIndex > index) {
+      this.currentSiblingIndex--;
+    }
+    this.ref.detectChanges();
+  }
+
+  onNextSibling(): void {
+    if (this.currentSiblingIndex < this.totalSibling - 1) {
+      this.currentSiblingIndex++;
+    }
+  }
+
+  onPrevSibling(): void {
+    if (this.currentSiblingIndex > 0) {
+      this.currentSiblingIndex--;
+    }
+  }
+
   onChangeStudent(item, index): void {
     this.onGetSibling(this.siblingForm)
       .at(index)
@@ -204,8 +254,10 @@ export class SiblingProfileFormV2Component implements OnInit, OnDestroy {
         this.onGetSibling(this.siblingForm).removeAt(0);
       }
       this.totalSibling = 0;
+      this.currentSiblingIndex = 0;
     } else {
       this.totalSibling = 0;
+      this.currentSiblingIndex = 0;
       this.onPushSibling(this.siblingForm);
     }
     this.ref.detectChanges();
@@ -361,6 +413,8 @@ export class SiblingProfileFormV2Component implements OnInit, OnDestroy {
           }
 
           const formData = savedData.formData;
+
+          this.currentSiblingIndex = 0;
 
           if (this.skipForm) {
             while (this.onGetSibling(this.siblingForm).length > 0) {

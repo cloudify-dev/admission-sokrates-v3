@@ -705,6 +705,7 @@
               "mother_identity": "Mother Identity",
               "guardian_identity": "Guardian Identity",
               "student_identity": "Student Identity",
+              "sibling_identity": "Sibling Identity",
               "total_children": "Total Children",
               "fill_validation": "You need to fill something! (1-5)",
               "min_1_validation": "You have to input minimum of 1 candidate!",

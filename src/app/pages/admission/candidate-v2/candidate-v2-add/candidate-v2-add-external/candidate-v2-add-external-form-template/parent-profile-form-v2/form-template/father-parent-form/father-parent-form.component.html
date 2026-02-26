@@ -526,9 +526,11 @@
     </div>
   </div>
 
+  <hr />
+
   <div class="row">
     <div class="col-md-12">
-      <div *ngIf="primaryContact === 'Father'" class="form-group d-flex justify-content-center">
+      <div *ngIf="primaryContact === 'Father'" class="form-group d-flex justify-content-end">
         <button
           (click)="onClickNext()"
           [disabled]="loading.page || fatherForm.invalid"
@@ -542,8 +544,8 @@
         </button>
       </div>
 
-      <div *ngIf="primaryContact !== 'Father'" class="form-group d-flex justify-content-center">
-        <button (click)="onClickPrev()" [disabled]="loading.page" class="mr-3" nbButton status="warning" type="button">
+      <div *ngIf="primaryContact !== 'Father'" class="form-group d-flex justify-content-between">
+        <button (click)="onClickPrev()" [disabled]="loading.page" nbButton status="warning" type="button">
           {{ 'other.menu_admission.candidate.add.external.parent_profile.prev_step' | translate }} -
           {{ 'other.menu_admission.candidate.add.external.parent_profile.mother_identity' | translate }}
         </button>

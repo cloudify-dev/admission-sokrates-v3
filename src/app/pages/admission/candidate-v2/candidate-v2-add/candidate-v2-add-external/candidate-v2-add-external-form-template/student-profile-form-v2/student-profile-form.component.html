@@ -960,10 +960,10 @@
 
       <!-- STUDENT NAVIGATION BUTTONS -->
       <div *ngIf="onGetStudent().length > 1" class="row mt-3 mb-3">
-        <div class="col-md-12 d-flex justify-content-between align-items-center">
+        <div class="col-md-4 d-flex align-items-center">
           <button
+            *ngIf="currentStudentIndex > 0"
             (click)="onPrevStudent()"
-            [disabled]="currentStudentIndex === 0"
             nbButton
             outline
             status="info"
@@ -971,10 +971,14 @@
           >
             &laquo; Previous Student / Siswa Sebelumnya
           </button>
+        </div>
+        <div class="col-md-4 d-flex justify-content-center align-items-center">
           <span class="text-muted"> Student {{ currentStudentIndex + 1 }} / {{ onGetStudent().length }} </span>
+        </div>
+        <div class="col-md-4 d-flex justify-content-end align-items-center">
           <button
+            *ngIf="currentStudentIndex < onGetStudent().length - 1"
             (click)="onNextStudent()"
-            [disabled]="currentStudentIndex === onGetStudent().length - 1"
             nbButton
             outline
             status="info"
@@ -988,17 +992,11 @@
       <hr />
 
       <!-- MAIN ACTION BUTTONS -->
-      <div class="row">
-        <div class="form-group col-md-12 text-center">
-          <button
-            (click)="onClickPrev()"
-            [disabled]="loading.submit"
-            class="mr-3"
-            nbButton
-            status="warning"
-            type="button"
-          >
-            {{ 'other.menu_admission.candidate.add.external.parent_profile.prev_step' | translate }}
+      <div class="row mt-3">
+        <div class="col-md-12 d-flex justify-content-between">
+          <button (click)="onClickPrev()" [disabled]="loading.submit" nbButton status="warning" type="button">
+            {{ 'other.menu_admission.candidate.add.external.parent_profile.prev_step' | translate }} -
+            {{ 'other.menu_admission.candidate.add.external.parent_profile.guardian_identity' | translate }}
           </button>
           <button
             (click)="onClickNext()"
@@ -1009,7 +1007,8 @@
             nbSpinnerStatus="success"
             status="success"
           >
-            {{ 'other.menu_admission.candidate.add.external.parent_profile.next_step' | translate }}
+            {{ 'other.menu_admission.candidate.add.external.parent_profile.next_step' | translate }} -
+            {{ 'other.menu_admission.candidate.add.external.parent_profile.sibling_identity' | translate }}
           </button>
           <button
             (click)="onSubmit()"
