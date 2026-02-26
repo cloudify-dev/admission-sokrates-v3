@@ -780,7 +780,16 @@
           "generated_nis": "Generated NIS",
           "generated_username": "Generated Username",
           "please_select_join_date": "Please Select Join Date",
-          "input_join_date_here": "Input Join Date Here"
+          "input_join_date_here": "Input Join Date Here",
+          "success": "Success",
+          "error": "Error",
+          "partial_success": "Partial Success",
+          "successfully_generated_nis": "Successfully generated NIS",
+          "success_generated_nis_for": "Successfully generated NIS for {{count}} job sequence(s).",
+          "however_failed": "However, {{count}} job sequence(s) failed:",
+          "job_sequence": "Job Sequence",
+          "candidate_name_column": "Candidate Name",
+          "form_number_column": "Form Number"
         }
       },
       "waiting_list": {
