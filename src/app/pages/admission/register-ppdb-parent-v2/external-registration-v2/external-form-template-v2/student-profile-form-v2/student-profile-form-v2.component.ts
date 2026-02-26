@@ -119,6 +119,8 @@ export class StudentProfileFormV2Component implements OnInit, OnDestroy {
 
   batches = [];
 
+  currentStudentIndex = 0;
+
   constructor(
     private academicService: AcademicService,
     private toastr: NbToastrService,
@@ -411,6 +413,50 @@ export class StudentProfileFormV2Component implements OnInit, OnDestroy {
 
   onClickPrev(): void {
     this.onPrev.emit(null);
+  }
+
+  onNextStudent(): void {
+    if (this.currentStudentIndex < this.onGetStudent().length - 1) {
+      this.currentStudentIndex++;
+      this.scrollToTop();
+    }
+  }
+
+  onPrevStudent(): void {
+    if (this.currentStudentIndex > 0) {
+      this.currentStudentIndex--;
+    }
+  }
+
+  onTabChange(event: any): void {
+    const tabTitle: string = event.tabTitle || '';
+    const match = tabTitle.match(/^Student (\d+)/);
+    if (match) {
+      this.currentStudentIndex = +match[1] - 1;
+    }
+  }
+
+  private scrollToTop(): void {
+    setTimeout(() => {
+      const selectors = [
+        '.nb-layout-scroll-container',
+        'nb-layout-column',
+        '.scrollable-container',
+        'nb-layout .layout-container .content',
+      ];
+      let scrolled = false;
+      for (const selector of selectors) {
+        const el = document.querySelector(selector);
+        if (el && el.scrollHeight > el.clientHeight) {
+          el.scrollTo({ top: 0, behavior: 'smooth' });
+          scrolled = true;
+          break;
+        }
+      }
+      if (!scrolled) {
+        document.documentElement.scrollTop = 0;
+      }
+    }, 50);
   }
 
   async onSubmit(): Promise<void> {

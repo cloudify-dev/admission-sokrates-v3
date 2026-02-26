@@ -2,7 +2,7 @@
   <nb-card>
     <nb-card-body>
       <div class="row">
-        <div class="col-md-6">
+        <div class="col-md-12">
           <div class="form-group">
             <nb-checkbox (checkedChange)="checkSkipForm($event)" [checked]="skipForm">
               Skip Sibling Information Form
@@ -12,228 +12,313 @@
         </div>
       </div>
       <ng-container *ngIf="skipForm === false" formArrayName="siblings">
-        <div *ngFor="let sibling of onGetSibling(siblingForm).controls; let siblingIdx = index" class="row mb-3">
-          <ng-container [formGroupName]="siblingIdx">
-            <div class="col-md-6">
-              <div class="row justify-content-between">
-                <div class="form-group col-md-6">
-                  <div class="text-uppercase">
-                    <h6>Sibling Information {{ siblingIdx + 1 }}</h6>
-                    <h6 class="font-italic">Informasi Saudara Kandung {{ siblingIdx + 1 }}</h6>
-                  </div>
-                </div>
+        <!-- CUSTOM TAB BAR: [ - ] [Sibling 1] [Sibling 2] ... [ + ] -->
+        <div class="sibling-tab-bar">
+          <button
+            class="sibling-tab-action sibling-tab-action-remove"
+            [disabled]="totalSibling <= 1"
+            (click)="onRemoveSibling()"
+            type="button"
+            title="Remove last sibling"
+          >
+            <nb-icon icon="minus-outline" pack="eva"></nb-icon>
+          </button>
 
-                <div class="form-group col-md-6 text-right">
-                  <button
-                    (click)="onPopSibling(siblingForm)"
-                    *ngIf="totalSibling > 1 && siblingIdx > 0"
-                    class="mr-3"
-                    nbButton
-                    size="small"
-                    status="danger"
-                    type="button"
-                  >
-                    -
-                  </button>
-                  <button nbButton size="small" type="button" status="success" (click)="onPushSibling(siblingForm)">
-                    +
-                  </button>
-                </div>
-              </div>
+          <button
+            *ngFor="let sibling of onGetSibling(siblingForm).controls; let i = index"
+            class="sibling-tab-btn"
+            [class.active]="currentSiblingIndex === i"
+            (click)="currentSiblingIndex = i"
+            type="button"
+          >
+            Sibling {{ i + 1 }}
+          </button>
 
-              <div
-                *ngIf="
-                  (onGetSibling(siblingForm).at(siblingIdx).get('full_name').value === null ||
-                    onGetSibling(siblingForm).at(siblingIdx).get('full_name').value === '') &&
-                  formSetting[0]['toggle']
-                "
-                class="form-group"
-              >
-                <div class="text-uppercase">
-                  <label class="label">
-                    Student ID <span class="text-danger" *ngIf="formSetting[0]['required']">*</span>
-                  </label>
-                  <br />
-                  <label class="font-italic"> NIS Siswa </label>
-                </div>
-
-                <skr-select-student
-                  (studentChanged)="onChangeStudent($event, siblingIdx)"
-                  [schoolLevelId]="registrationForm.get('student_profile').value.students[0].enroll_school_level_id"
-                  [schoolLocationId]="
-                    registrationForm.get('student_profile').value.students[0].enroll_school_location_id
-                  "
-                  [studentId]="onGetSibling(siblingForm).at(siblingIdx).get('student_id').value"
-                  [isFiltered]="true"
-                  [isSibling]="true"
-                  [usingLocalStorage]="false"
-                  [placeholder]="
-                    'other.menu_admission.candidate.add.external.sibling_profile.select_student_name' | translate
-                  "
-                >
-                </skr-select-student>
-              </div>
-
-              <div class="form-group" *ngIf="formSetting[1]['toggle']">
-                <div class="text-uppercase">
-                  <label class="label">
-                    Full Name <span class="text-danger" *ngIf="formSetting[1]['required']">*</span>
-                  </label>
-                  <br />
-                  <label class="font-italic"> Nama Lengkap </label>
-                </div>
-
-                <input
-                  nbInput
-                  fullWidth
-                  placeholder="{{
-                    'other.menu_admission.candidate.add.external.sibling_profile.input_full_name' | translate
-                  }}"
-                  type="text"
-                  formControlName="full_name"
-                />
-
-                <ng-container
-                  *ngIf="
-                    onGetSibling(siblingForm).at(siblingIdx).get('full_name').touched &&
-                    onGetSibling(siblingForm).at(siblingIdx).get('full_name').invalid
-                  "
-                >
-                  <small
-                    class="form-text text-danger"
-                    *ngIf="onGetSibling(siblingForm).at(siblingIdx).get('full_name').errors['required']"
-                  >
-                    {{
-                      'other.menu_admission.candidate.add.external.sibling_profile.full_name_is_required' | translate
-                    }}
-                  </small>
-                </ng-container>
-              </div>
-
-              <div class="form-group" *ngIf="formSetting[2]['toggle']">
-                <div class="text-uppercase">
-                  <label class="label">
-                    Gender <span class="text-danger" *ngIf="formSetting[2]['required']">*</span>
-                  </label>
-                  <br />
-                  <label class="font-italic"> Jenis Kelamin </label>
-                </div>
-
-                <ng-select
-                  placeholder="{{
-                    'other.menu_admission.candidate.add.external.student_profile.select_gender' | translate
-                  }}"
-                  bindLabel="label"
-                  bindValue="value"
-                  formControlName="gender"
-                  [items]="genders"
-                >
-                </ng-select>
-              </div>
-
-              <div class="row justify-content-between">
-                <div class="form-group col-md-6" *ngIf="formSetting[3]['toggle']">
-                  <div class="text-uppercase">
-                    <label class="label">
-                      Place of Birth <span class="text-danger" *ngIf="formSetting[3]['required']">*</span>
-                    </label>
-                    <br />
-                    <label class="font-italic"> Tempat Lahir </label>
-                  </div>
-                  <input
-                    nbInput
-                    fullWidth
-                    size="small"
-                    type="text"
-                    placeholder="{{
-                      'other.menu_admission.candidate.add.external.parent_profile.input_pob' | translate
-                    }}"
-                    formControlName="place_of_birth"
-                  />
-                </div>
-
-                <div class="form-group col-md-6" *ngIf="formSetting[4]['toggle']">
-                  <div class="text-uppercase">
-                    <label class="label">
-                      Date of Birth <span class="text-danger" *ngIf="formSetting[4]['required']">*</span>
-                    </label>
-                    <br />
-                    <label class="font-italic"> Tanggal Lahir </label>
-                  </div>
-
-                  <input
-                    nbInput
-                    fullWidth
-                    size="small"
-                    type="text"
-                    placeholder="{{
-                      'other.menu_admission.candidate.add.external.parent_profile.input_dob' | translate
-                    }}"
-                    formControlName="date_of_birth"
-                    (keydown)="(false)"
-                    [nbDatepicker]="datepickerDateBirth"
-                  />
-                  <nb-datepicker
-                    (dateChange)="onCheckDateChange(siblingIdx, siblingForm, 'date-of-birth', $event)"
-                    format="MMM, dd yyyy"
-                    #datepickerDateBirth
-                  >
-                  </nb-datepicker>
-                </div>
-              </div>
-
-              <div class="form-group" *ngFor="let question of customQuestions; let index = index">
-                <div class="text-uppercase">
-                  <label class="label"> {{question.question}} </label>
-                </div>
-
-                <input fullWidth nbInput
-                  placeholder="Input {{question.question}}"
-                  [formControlName]="'question_' + question.custom_question_registration_id"
-                  type="text" />
-              </div>
-            </div>
-          </ng-container>
+          <button
+            class="sibling-tab-action sibling-tab-action-add"
+            [disabled]="totalSibling >= maxSibling"
+            (click)="onAddSibling()"
+            type="button"
+            title="Add new sibling"
+          >
+            <nb-icon icon="plus-outline" pack="eva"></nb-icon>
+          </button>
         </div>
-      </ng-container>
-      <div class="row mt-3">
-        <div class="col-md-6">
-          <div class="form-group float-right">
+
+        <!-- SIBLING FORM CONTENT -->
+        <ng-container *ngFor="let sibling of onGetSibling(siblingForm).controls; let siblingIdx = index">
+          <div [formGroupName]="siblingIdx" [class.d-none]="siblingIdx !== currentSiblingIndex">
+            <!-- DELETE SPECIFIC SIBLING -->
+            <div *ngIf="totalSibling > 1" class="d-flex justify-content-end mt-3 mb-2">
+              <button
+                (click)="onDeleteSiblingAt(siblingIdx)"
+                nbButton
+                size="small"
+                status="danger"
+                outline
+                type="button"
+              >
+                Delete Sibling {{ siblingIdx + 1 }}
+              </button>
+            </div>
+
+            <nb-accordion multi>
+              <!-- SIBLING INFORMATION / INFORMASI SAUDARA KANDUNG -->
+              <nb-accordion-item [expanded]="true">
+                <nb-accordion-item-header>
+                  <div class="text-uppercase">
+                    <strong>Sibling Information</strong>
+                    <span class="font-italic d-block">Informasi Saudara Kandung</span>
+                  </div>
+                </nb-accordion-item-header>
+                <nb-accordion-item-body>
+                  <div class="row">
+                    <div
+                      *ngIf="
+                        (onGetSibling(siblingForm).at(siblingIdx).get('full_name').value === null ||
+                          onGetSibling(siblingForm).at(siblingIdx).get('full_name').value === '') &&
+                        formSetting[0]['toggle']
+                      "
+                      class="form-group col-md-6"
+                    >
+                      <div class="text-uppercase">
+                        <label class="label">
+                          Student ID <span class="text-danger" *ngIf="formSetting[0]['required']">*</span>
+                        </label>
+                        <br />
+                        <label class="font-italic"> NIS Siswa </label>
+                      </div>
+
+                      <skr-select-student
+                        (studentChanged)="onChangeStudent($event, siblingIdx)"
+                        [schoolLevelId]="
+                          registrationForm.get('student_profile').value.students[0].enroll_school_level_id
+                        "
+                        [schoolLocationId]="
+                          registrationForm.get('student_profile').value.students[0].enroll_school_location_id
+                        "
+                        [studentId]="onGetSibling(siblingForm).at(siblingIdx).get('student_id').value"
+                        [isFiltered]="true"
+                        [isSibling]="true"
+                        [usingLocalStorage]="false"
+                        [placeholder]="
+                          'other.menu_admission.candidate.add.external.sibling_profile.select_student_name' | translate
+                        "
+                      >
+                      </skr-select-student>
+                    </div>
+
+                    <div class="form-group col-md-6" *ngIf="formSetting[1]['toggle']">
+                      <div class="text-uppercase">
+                        <label class="label">
+                          Full Name <span class="text-danger" *ngIf="formSetting[1]['required']">*</span>
+                        </label>
+                        <br />
+                        <label class="font-italic"> Nama Lengkap </label>
+                      </div>
+
+                      <input
+                        nbInput
+                        fullWidth
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.sibling_profile.input_full_name' | translate
+                        }}"
+                        type="text"
+                        formControlName="full_name"
+                      />
+
+                      <ng-container
+                        *ngIf="
+                          onGetSibling(siblingForm).at(siblingIdx).get('full_name').touched &&
+                          onGetSibling(siblingForm).at(siblingIdx).get('full_name').invalid
+                        "
+                      >
+                        <small
+                          class="form-text text-danger"
+                          *ngIf="onGetSibling(siblingForm).at(siblingIdx).get('full_name').errors['required']"
+                        >
+                          {{
+                            'other.menu_admission.candidate.add.external.sibling_profile.full_name_is_required'
+                              | translate
+                          }}
+                        </small>
+                      </ng-container>
+                    </div>
+
+                    <div class="form-group col-md-6" *ngIf="formSetting[2]['toggle']">
+                      <div class="text-uppercase">
+                        <label class="label">
+                          Gender <span class="text-danger" *ngIf="formSetting[2]['required']">*</span>
+                        </label>
+                        <br />
+                        <label class="font-italic"> Jenis Kelamin </label>
+                      </div>
+
+                      <ng-select
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.student_profile.select_gender' | translate
+                        }}"
+                        bindLabel="label"
+                        bindValue="value"
+                        formControlName="gender"
+                        [items]="genders"
+                      >
+                      </ng-select>
+                    </div>
+
+                    <div class="form-group col-md-6" *ngIf="formSetting[3]['toggle']">
+                      <div class="text-uppercase">
+                        <label class="label">
+                          Place of Birth <span class="text-danger" *ngIf="formSetting[3]['required']">*</span>
+                        </label>
+                        <br />
+                        <label class="font-italic"> Tempat Lahir </label>
+                      </div>
+                      <input
+                        nbInput
+                        fullWidth
+                        size="small"
+                        type="text"
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.parent_profile.input_pob' | translate
+                        }}"
+                        formControlName="place_of_birth"
+                      />
+                    </div>
+
+                    <div class="form-group col-md-6" *ngIf="formSetting[4]['toggle']">
+                      <div class="text-uppercase">
+                        <label class="label">
+                          Date of Birth <span class="text-danger" *ngIf="formSetting[4]['required']">*</span>
+                        </label>
+                        <br />
+                        <label class="font-italic"> Tanggal Lahir </label>
+                      </div>
+
+                      <input
+                        nbInput
+                        fullWidth
+                        size="small"
+                        type="text"
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.parent_profile.input_dob' | translate
+                        }}"
+                        formControlName="date_of_birth"
+                        (keydown)="(false)"
+                        [nbDatepicker]="datepickerDateBirth"
+                      />
+                      <nb-datepicker
+                        (dateChange)="onCheckDateChange(siblingIdx, siblingForm, 'date-of-birth', $event)"
+                        format="MMM, dd yyyy"
+                        #datepickerDateBirth
+                      >
+                      </nb-datepicker>
+                    </div>
+                  </div>
+                </nb-accordion-item-body>
+              </nb-accordion-item>
+
+              <!-- ADDITIONAL INFORMATION / INFORMASI TAMBAHAN -->
+              <nb-accordion-item *ngIf="customQuestions?.length">
+                <nb-accordion-item-header>
+                  <div class="text-uppercase">
+                    <strong>Additional Information</strong>
+                    <span class="font-italic d-block">Informasi Tambahan</span>
+                  </div>
+                </nb-accordion-item-header>
+                <nb-accordion-item-body>
+                  <div class="row">
+                    <div class="form-group col-md-6" *ngFor="let question of customQuestions; let index = index">
+                      <div class="text-uppercase">
+                        <label class="label"> {{ question.question }} </label>
+                      </div>
+
+                      <input
+                        fullWidth
+                        nbInput
+                        placeholder="Input {{ question.question }}"
+                        [formControlName]="'question_' + question.custom_question_registration_id"
+                        type="text"
+                      />
+                    </div>
+                  </div>
+                </nb-accordion-item-body>
+              </nb-accordion-item>
+            </nb-accordion>
+          </div>
+        </ng-container>
+
+        <!-- SIBLING NAVIGATION -->
+        <div *ngIf="onGetSibling(siblingForm).length > 1" class="row mt-3 mb-3">
+          <div class="col-md-4 d-flex align-items-center">
             <button
-              (click)="onClickPrev()"
-              [disabled]="loading.page || loading.submit"
-              class="mr-3"
+              *ngIf="currentSiblingIndex > 0"
+              (click)="onPrevSibling()"
               nbButton
-              status="warning"
+              outline
+              status="info"
               type="button"
             >
-              {{ 'other.menu_admission.candidate.add.external.parent_profile.prev_step' | translate }}
-            </button>
-            <button
-              (confirm)="onSubmit()"
-              [disabled]="loading.page || siblingForm.invalid || loading.submit"
-              [nbSpinner]="loading.page || loading.submit"
-              [swal]="{
-                title: 'main.confirmation' | translate,
-                text:
-                  'other.menu_admission.candidate.add.external.sibling_profile.are_you_sure_data_is_valid' | translate,
-                showCloseButton: true,
-                showCancelButton: true,
-                cancelButtonColor: '#cc8800',
-                confirmButtonColor: '#3085d6',
-                icon: 'warning',
-                cancelButtonText: 'main.cancel' | translate,
-                confirmButtonText: 'main.yes' | translate,
-                reverseButtons: true
-              }"
-              nbButton
-              nbSpinnerStatus="success"
-              status="success"
-              type="submit"
-            >
-              {{ 'main.submit' | translate }}
+              &laquo; Previous Sibling
             </button>
           </div>
+          <div class="col-md-4 d-flex justify-content-center align-items-center">
+            <span class="text-muted">
+              Sibling {{ currentSiblingIndex + 1 }} / {{ onGetSibling(siblingForm).length }}
+            </span>
+          </div>
+          <div class="col-md-4 d-flex justify-content-end align-items-center">
+            <button
+              *ngIf="currentSiblingIndex < onGetSibling(siblingForm).length - 1"
+              (click)="onNextSibling()"
+              nbButton
+              outline
+              status="info"
+              type="button"
+            >
+              Next Sibling &raquo;
+            </button>
+          </div>
+        </div>
+      </ng-container>
+      <hr />
+      <div class="d-flex justify-content-between">
+        <div>
+          <button
+            (click)="onClickPrev()"
+            [disabled]="loading.page || loading.submit"
+            nbButton
+            status="warning"
+            type="button"
+          >
+            {{ 'other.menu_admission.candidate.add.external.parent_profile.prev_step' | translate }}
+          </button>
+        </div>
+        <div>
+          <button
+            (confirm)="onSubmit()"
+            [disabled]="loading.page || siblingForm.invalid || loading.submit"
+            [nbSpinner]="loading.page || loading.submit"
+            [swal]="{
+              title: 'main.confirmation' | translate,
+              text:
+                'other.menu_admission.candidate.add.external.sibling_profile.are_you_sure_data_is_valid' | translate,
+              showCloseButton: true,
+              showCancelButton: true,
+              cancelButtonColor: '#cc8800',
+              confirmButtonColor: '#3085d6',
+              icon: 'warning',
+              cancelButtonText: 'main.cancel' | translate,
+              confirmButtonText: 'main.yes' | translate,
+              reverseButtons: true
+            }"
+            nbButton
+            nbSpinnerStatus="success"
+            status="success"
+            type="submit"
+          >
+            {{ 'main.submit' | translate }}
+          </button>
         </div>
       </div>
     </nb-card-body>

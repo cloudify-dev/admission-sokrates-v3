@@ -1,385 +1,435 @@
 <form>
   <div class="row mb-3">
-    <div class="col-md-12">
-      <div class="form-group">
-        <div class="text-uppercase">
-          <h6>Father Identity</h6>
-          <h6 class="font-italic">Identitas Ayah</h6>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="row mb-3">
     <div class="col-md-6">
-      <div class="form-group" *ngIf="formSetting[0]['toggle']">
-        <div class="text-uppercase">
-          <label class="label">
-            Father Name <span *ngIf="formSetting[0]['required']" class="text-danger">*</span>
-          </label>
-          <br />
-          <label class="font-italic"> Nama Ayah </label>
-        </div>
+      <nb-accordion multi>
+        <!-- Father Identity Section -->
+        <nb-accordion-item expanded>
+          <nb-accordion-item-header>
+            <div class="text-uppercase">
+              <strong>Father Identity</strong>
+              <span class="font-italic d-block">Identitas Ayah</span>
+            </div>
+          </nb-accordion-item-header>
+          <nb-accordion-item-body>
+            <div class="row">
+              <div class="form-group col-md-6" *ngIf="formSetting[0]['toggle']">
+                <div class="text-uppercase">
+                  <label class="label">
+                    Father Name <span *ngIf="formSetting[0]['required']" class="text-danger">*</span>
+                  </label>
+                  <br />
+                  <label class="font-italic"> Nama Ayah </label>
+                </div>
 
-        <input
-          disabled
-          fullWidth
-          nbInput
-          placeholder="{{ 'other.menu_admission.candidate.add.external.parent_profile.input_father_name' | translate }}"
-          type="text" />
-      </div>
+                <input
+                  disabled
+                  fullWidth
+                  nbInput
+                  placeholder="{{
+                    'other.menu_admission.candidate.add.external.parent_profile.input_father_name' | translate
+                  }}"
+                  type="text"
+                />
+              </div>
 
-      <div class="form-group" *ngIf="formSetting[1]['toggle']">
-        <div class="text-uppercase">
-          <label class="label">
-            Cellular Number <span *ngIf="formSetting[1]['required']" class="text-danger">*</span>
-          </label>
-          <br />
-          <label class="font-italic"> Nomor Handphone </label>
-        </div>
+              <div class="form-group col-md-6" *ngIf="formSetting[1]['toggle']">
+                <div class="text-uppercase">
+                  <label class="label">
+                    Cellular Number <span *ngIf="formSetting[1]['required']" class="text-danger">*</span>
+                  </label>
+                  <br />
+                  <label class="font-italic"> Nomor Handphone </label>
+                </div>
 
-        <input
-          disabled
-          fullWidth
-          nbInput
-          placeholder="{{ 'other.menu_admission.candidate.add.external.parent_profile.input_cellular_number' | translate }}"
-          type="text"
-        />
-      </div>
+                <input
+                  disabled
+                  fullWidth
+                  nbInput
+                  placeholder="{{
+                    'other.menu_admission.candidate.add.external.parent_profile.input_cellular_number' | translate
+                  }}"
+                  type="text"
+                />
+              </div>
 
-      <div class="form-group" *ngIf="formSetting[2]['toggle']">
-        <div class="text-uppercase">
-          <label class="label">
-            Full Address <span *ngIf="formSetting[2]['required']" class="text-danger">*</span>
-          </label>
-          <br />
-          <label class="font-italic"> Alamat Lengkap </label>
-        </div>
+              <div class="form-group col-md-6" *ngIf="formSetting[2]['toggle']">
+                <div class="text-uppercase">
+                  <label class="label">
+                    Full Address <span *ngIf="formSetting[2]['required']" class="text-danger">*</span>
+                  </label>
+                  <br />
+                  <label class="font-italic"> Alamat Lengkap </label>
+                </div>
 
-        <textarea
-          disabled
-          fullWidth
-          nbInput
-          placeholder="{{
-            'other.menu_admission.candidate.add.external.parent_profile.input_full_address' | translate
-          }}"
-          rows="3"
-          type="text"
-        ></textarea>
-      </div>
+                <textarea
+                  disabled
+                  fullWidth
+                  nbInput
+                  placeholder="{{
+                    'other.menu_admission.candidate.add.external.parent_profile.input_full_address' | translate
+                  }}"
+                  rows="3"
+                  type="text"
+                ></textarea>
+              </div>
 
-      <div class="form-group" *ngIf="formSetting[3]['toggle']">
-        <div class="text-uppercase">
-          <label class="label"> Religion <span *ngIf="formSetting[3]['required']" class="text-danger">*</span></label>
-          <br />
-          <label class="font-italic"> Agama </label>
-        </div>
-        <skr-select-religion
-          [isDisabled]="true"
-          [placeholder]="'other.menu_admission.candidate.add.external.parent_profile.select_religion' | translate">
-        </skr-select-religion>
-      </div>
+              <div class="form-group col-md-6" *ngIf="formSetting[3]['toggle']">
+                <div class="text-uppercase">
+                  <label class="label">
+                    Religion <span *ngIf="formSetting[3]['required']" class="text-danger">*</span></label
+                  >
+                  <br />
+                  <label class="font-italic"> Agama </label>
+                </div>
+                <skr-select-religion
+                  [isDisabled]="true"
+                  [placeholder]="
+                    'other.menu_admission.candidate.add.external.parent_profile.select_religion' | translate
+                  "
+                >
+                </skr-select-religion>
+              </div>
 
-      <div class="row d-flex justify-content-between">
-        <div class="form-group col-md-6" *ngIf="formSetting[4]['toggle']">
-          <div class="text-uppercase">
-            <label class="label"> Place of Birth <span *ngIf="formSetting[4]['required']" class="text-danger">*</span></label>
-            <br />
-            <label class="font-italic"> Tempat Lahir </label>
-          </div>
-          <input
-            disabled
-            fullWidth
-            nbInput
-            placeholder="{{ 'other.menu_admission.candidate.add.external.parent_profile.input_pob' | translate }}"
-            size="small"
-            type="text"
-          />
-        </div>
+              <div class="form-group col-md-6" *ngIf="formSetting[4]['toggle']">
+                <div class="text-uppercase">
+                  <label class="label">
+                    Place of Birth <span *ngIf="formSetting[4]['required']" class="text-danger">*</span></label
+                  >
+                  <br />
+                  <label class="font-italic"> Tempat Lahir </label>
+                </div>
+                <input
+                  disabled
+                  fullWidth
+                  nbInput
+                  placeholder="{{ 'other.menu_admission.candidate.add.external.parent_profile.input_pob' | translate }}"
+                  size="small"
+                  type="text"
+                />
+              </div>
 
-        <div class="form-group col-md-6" *ngIf="formSetting[5]['toggle']">
-          <div class="text-uppercase">
-            <label class="label"> Date of Birth <span *ngIf="formSetting[5]['required']" class="text-danger">*</span></label>
-            <br />
-            <label class="font-italic"> Tanggal Lahir </label>
-          </div>
+              <div class="form-group col-md-6" *ngIf="formSetting[5]['toggle']">
+                <div class="text-uppercase">
+                  <label class="label">
+                    Date of Birth <span *ngIf="formSetting[5]['required']" class="text-danger">*</span></label
+                  >
+                  <br />
+                  <label class="font-italic"> Tanggal Lahir </label>
+                </div>
 
-          <input
-            [nbDatepicker]="datepickerDateBirth"
-            disabled
-            fullWidth
-            nbInput
-            (keydown)="(false)"
-            placeholder="{{ 'other.menu_admission.candidate.add.external.parent_profile.input_dob' | translate }}"
-            size="small"
-            type="text"
-          />
-          <nb-datepicker
-            #datepickerDateBirth
-            format="MMM, dd yyyy"
-          >
-          </nb-datepicker>
-        </div>
-      </div>
+                <input
+                  [nbDatepicker]="datepickerDateBirth"
+                  disabled
+                  fullWidth
+                  nbInput
+                  (keydown)="(false)"
+                  placeholder="{{ 'other.menu_admission.candidate.add.external.parent_profile.input_dob' | translate }}"
+                  size="small"
+                  type="text"
+                />
+                <nb-datepicker #datepickerDateBirth format="MMM, dd yyyy"> </nb-datepicker>
+              </div>
 
-      <div class="form-group" *ngIf="formSetting[6]['toggle']">
-        <div class="text-uppercase">
-          <label class="label"> Nationality <span *ngIf="formSetting[6]['required']" class="text-danger">*</span></label>
-          <br />
-          <label class="font-italic"> Kebangsaan </label>
-        </div>
+              <div class="form-group col-md-6" *ngIf="formSetting[6]['toggle']">
+                <div class="text-uppercase">
+                  <label class="label">
+                    Nationality <span *ngIf="formSetting[6]['required']" class="text-danger">*</span></label
+                  >
+                  <br />
+                  <label class="font-italic"> Kebangsaan </label>
+                </div>
 
-        <skr-select-nationality
-          [isDisabled]="true"
-          [placeholder]="'other.menu_admission.candidate.add.external.parent_profile.select_nationality' | translate"
-        >
-        </skr-select-nationality>
-      </div>
+                <skr-select-nationality
+                  [isDisabled]="true"
+                  [placeholder]="
+                    'other.menu_admission.candidate.add.external.parent_profile.select_nationality' | translate
+                  "
+                >
+                </skr-select-nationality>
+              </div>
 
-      <div class="form-group" *ngIf="formSetting[7]['toggle']">
-        <div class="text-uppercase">
-          <label class="label"> Nationality ID <span *ngIf="formSetting[7]['required']" class="text-danger">*</span></label>
-          <br />
-          <label class="font-italic"> Nomor Induk Kependudukan </label>
-        </div>
+              <div class="form-group col-md-6" *ngIf="formSetting[7]['toggle']">
+                <div class="text-uppercase">
+                  <label class="label">
+                    Nationality ID <span *ngIf="formSetting[7]['required']" class="text-danger">*</span></label
+                  >
+                  <br />
+                  <label class="font-italic"> Nomor Induk Kependudukan </label>
+                </div>
 
-        <input
-          disabled
-          fullWidth
-          nbInput
-          placeholder="{{
-            'other.menu_admission.candidate.add.external.parent_profile.input_nationality_id' | translate
-          }}"
-          type="text"
-        />
-      </div>
+                <input
+                  disabled
+                  fullWidth
+                  nbInput
+                  placeholder="{{
+                    'other.menu_admission.candidate.add.external.parent_profile.input_nationality_id' | translate
+                  }}"
+                  type="text"
+                />
+              </div>
 
-      <div class="row d-flex justify-content-between">
-        <div class="form-group col-md-6" *ngIf="formSetting[8]['toggle']">
-          <div class="text-uppercase">
-            <label class="label"> Passport Number <span *ngIf="formSetting[8]['required']" class="text-danger">*</span></label>
-            <br />
-            <label class="font-italic"> Nomor Paspor </label>
-          </div>
-          <input
-            disabled
-            fullWidth
-            nbInput
-            placeholder="{{
-              'other.menu_admission.candidate.add.external.parent_profile.input_passport_number' | translate
-            }}"
-            size="small"
-            type="text"
-          />
-        </div>
+              <div class="form-group col-md-6" *ngIf="formSetting[8]['toggle']">
+                <div class="text-uppercase">
+                  <label class="label">
+                    Passport Number <span *ngIf="formSetting[8]['required']" class="text-danger">*</span></label
+                  >
+                  <br />
+                  <label class="font-italic"> Nomor Paspor </label>
+                </div>
+                <input
+                  disabled
+                  fullWidth
+                  nbInput
+                  placeholder="{{
+                    'other.menu_admission.candidate.add.external.parent_profile.input_passport_number' | translate
+                  }}"
+                  size="small"
+                  type="text"
+                />
+              </div>
 
-        <div class="form-group col-md-6" *ngIf="formSetting[9]['toggle']">
-          <div class="text-uppercase">
-            <label class="label"> Passport Expiry Date <span *ngIf="formSetting[9]['required']" class="text-danger">*</span></label>
-            <br />
-            <label class="font-italic"> Tanggal Masa Paspor Berakhir </label>
-          </div>
+              <div class="form-group col-md-6" *ngIf="formSetting[9]['toggle']">
+                <div class="text-uppercase">
+                  <label class="label">
+                    Passport Expiry Date <span *ngIf="formSetting[9]['required']" class="text-danger">*</span></label
+                  >
+                  <br />
+                  <label class="font-italic"> Tanggal Masa Paspor Berakhir </label>
+                </div>
 
-          <input
-            [nbDatepicker]="datepickerDateExpire"
-            disabled
-            fullWidth
-            nbInput
-            (keydown)="(false)"
-            placeholder="{{
-              'other.menu_admission.candidate.add.external.parent_profile.input_passport_expiry_date' | translate
-            }}"
-            size="small"
-            type="text"
-          />
-          <nb-datepicker
-            #datepickerDateExpire
-            format="MMM, dd yyyy"
-          >
-          </nb-datepicker>
-        </div>
-      </div>
+                <input
+                  [nbDatepicker]="datepickerDateExpire"
+                  disabled
+                  fullWidth
+                  nbInput
+                  (keydown)="(false)"
+                  placeholder="{{
+                    'other.menu_admission.candidate.add.external.parent_profile.input_passport_expiry_date' | translate
+                  }}"
+                  size="small"
+                  type="text"
+                />
+                <nb-datepicker #datepickerDateExpire format="MMM, dd yyyy"> </nb-datepicker>
+              </div>
 
-      <div class="form-group" *ngIf="formSetting[10]['toggle']">
-        <div class="text-uppercase">
-          <label class="label"> Education <span *ngIf="formSetting[10]['required']" class="text-danger">*</span></label>
-          <br />
-          <label class="font-italic"> Pendidikan </label>
-        </div>
+              <div class="form-group col-md-6" *ngIf="formSetting[10]['toggle']">
+                <div class="text-uppercase">
+                  <label class="label">
+                    Education <span *ngIf="formSetting[10]['required']" class="text-danger">*</span></label
+                  >
+                  <br />
+                  <label class="font-italic"> Pendidikan </label>
+                </div>
 
-        <input
-          disabled
-          fullWidth
-          nbInput
-          placeholder="{{
-            'other.menu_admission.candidate.add.external.parent_profile.select_education' | translate
-          }}"
-          type="text"
-        />
-      </div>
+                <input
+                  disabled
+                  fullWidth
+                  nbInput
+                  placeholder="{{
+                    'other.menu_admission.candidate.add.external.parent_profile.select_education' | translate
+                  }}"
+                  type="text"
+                />
+              </div>
 
-      <div class="form-group" *ngIf="formSetting[11]['toggle']">
-        <div class="text-uppercase">
-          <label class="label"> Home Phone Number <span *ngIf="formSetting[11]['required']" class="text-danger">*</span></label>
-          <br />
-          <label class="font-italic"> Nomor Telepon Rumah </label>
-        </div>
+              <div class="form-group col-md-6" *ngIf="formSetting[11]['toggle']">
+                <div class="text-uppercase">
+                  <label class="label">
+                    Home Phone Number <span *ngIf="formSetting[11]['required']" class="text-danger">*</span></label
+                  >
+                  <br />
+                  <label class="font-italic"> Nomor Telepon Rumah </label>
+                </div>
 
-        <input
-          disabled
-          fullWidth
-          nbInput
-          placeholder="{{
-            'other.menu_admission.candidate.add.external.parent_profile.input_home_phone_number' | translate
-          }}"
-          type="text"
-        />
-      </div>
+                <input
+                  disabled
+                  fullWidth
+                  nbInput
+                  placeholder="{{
+                    'other.menu_admission.candidate.add.external.parent_profile.input_home_phone_number' | translate
+                  }}"
+                  type="text"
+                />
+              </div>
+            </div>
+          </nb-accordion-item-body>
+        </nb-accordion-item>
 
-      <div *ngIf="checkForm('address')">
-        <br /><br />
-        <div class="form-group">
-          <div class="text-uppercase">
-            <label class="label"> Father Address Information</label>
-            <br />
-            <label class="label font-italic"> Informasi Alamat Ayah </label>
-          </div>
-        </div>
-      </div>
+        <!-- Father Address Information Section -->
+        <nb-accordion-item>
+          <nb-accordion-item-header>
+            <div class="text-uppercase">
+              <strong>Father Address Information</strong>
+              <span class="font-italic d-block">Informasi Alamat Ayah</span>
+            </div>
+          </nb-accordion-item-header>
+          <nb-accordion-item-body>
+            <div class="row">
+              <div class="form-group col-md-6" *ngIf="formSetting[12]['toggle']">
+                <div class="text-uppercase">
+                  <label class="label">
+                    Province <span *ngIf="formSetting[12]['required']" class="text-danger">*</span></label
+                  >
+                  <br />
+                  <label class="font-italic"> Provinsi </label>
+                </div>
 
-      <ng-container>
-        <div class="form-group" *ngIf="formSetting[12]['toggle']">
-          <div class="text-uppercase">
-            <label class="label"> Province <span *ngIf="formSetting[12]['required']" class="text-danger">*</span></label>
-            <br />
-            <label class="font-italic"> Provinsi </label>
-          </div>
+                <skr-select-province [isDisabled]="true"></skr-select-province>
+              </div>
 
-          <skr-select-province [isDisabled]="true"></skr-select-province>
-        </div>
+              <div class="form-group col-md-6" *ngIf="formSetting[13]['toggle']">
+                <div class="text-uppercase">
+                  <label class="label">
+                    Regency <span *ngIf="formSetting[13]['required']" class="text-danger">*</span></label
+                  >
+                  <br />
+                  <label class="font-italic"> Kabupaten/Kota </label>
+                </div>
 
-        <div class="form-group" *ngIf="formSetting[13]['toggle']">
-          <div class="text-uppercase">
-            <label class="label"> Regency <span *ngIf="formSetting[13]['required']" class="text-danger">*</span></label>
-            <br />
-            <label class="font-italic"> Kabupaten/Kota </label>
-          </div>
+                <skr-select-regency [isDisabled]="true"> </skr-select-regency>
+              </div>
 
-          <skr-select-regency [isDisabled]="true">
-          </skr-select-regency>
-        </div>
+              <div class="form-group col-md-6" *ngIf="formSetting[14]['toggle']">
+                <div class="text-uppercase">
+                  <label class="label">
+                    Sub District <span *ngIf="formSetting[14]['required']" class="text-danger">*</span></label
+                  >
+                  <br />
+                  <label class="font-italic"> Kecamatan </label>
+                </div>
 
-        <div class="form-group" *ngIf="formSetting[14]['toggle']">
-          <div class="text-uppercase">
-            <label class="label"> Sub District <span *ngIf="formSetting[14]['required']" class="text-danger">*</span></label>
-            <br />
-            <label class="font-italic"> Kecamatan </label>
-          </div>
+                <skr-select-subdistrict [isDisabled]="true"> </skr-select-subdistrict>
+              </div>
 
-          <skr-select-subdistrict [isDisabled]="true">
-          </skr-select-subdistrict>
-        </div>
+              <div class="form-group col-md-6" *ngIf="formSetting[15]['toggle']">
+                <div class="text-uppercase">
+                  <label class="label">
+                    Village <span *ngIf="formSetting[15]['required']" class="text-danger">*</span></label
+                  >
+                  <br />
+                  <label class="font-italic"> Kelurahan </label>
+                </div>
 
-        <div class="form-group" *ngIf="formSetting[15]['toggle']">
-          <div class="text-uppercase">
-            <label class="label"> Village <span *ngIf="formSetting[15]['required']" class="text-danger">*</span></label>
-            <br />
-            <label class="font-italic"> Kelurahan </label>
-          </div>
+                <skr-select-village [isDisabled]="true"> </skr-select-village>
+              </div>
 
-          <skr-select-village [isDisabled]="true">
-          </skr-select-village>
-        </div>
-      </ng-container>
+              <div class="form-group col-md-6" *ngIf="formSetting[16]['toggle']">
+                <div class="text-uppercase">
+                  <label class="label">
+                    Postal Code <span *ngIf="formSetting[16]['required']" class="text-danger">*</span></label
+                  >
+                  <br />
+                  <label class="font-italic"> Kode Pos </label>
+                </div>
 
-      <div class="form-group" *ngIf="formSetting[16]['toggle']">
-        <div class="text-uppercase">
-          <label class="label"> Postal Code <span *ngIf="formSetting[16]['required']" class="text-danger">*</span></label>
-          <br />
-          <label class="font-italic"> Kode Pos </label>
-        </div>
+                <input
+                  disabled
+                  fullWidth
+                  nbInput
+                  placeholder="{{
+                    'other.menu_admission.candidate.add.external.parent_profile.input_postal_code' | translate
+                  }}"
+                  type="text"
+                />
+              </div>
+            </div>
+          </nb-accordion-item-body>
+        </nb-accordion-item>
 
-        <input
-          disabled
-          fullWidth
-          nbInput
-          placeholder="{{ 'other.menu_admission.candidate.add.external.parent_profile.input_postal_code' | translate }}"
-          type="text"
-        />
-      </div>
+        <!-- Father Employment Section -->
+        <nb-accordion-item>
+          <nb-accordion-item-header>
+            <div class="text-uppercase">
+              <strong>Father Employment</strong>
+              <span class="font-italic d-block">Pekerjaan Ayah</span>
+            </div>
+          </nb-accordion-item-header>
+          <nb-accordion-item-body>
+            <div class="row">
+              <div class="form-group col-md-6" *ngIf="formSetting[17]['toggle']">
+                <div class="text-uppercase">
+                  <label class="label">
+                    Company <span *ngIf="formSetting[17]['required']" class="text-danger">*</span></label
+                  >
+                  <br />
+                  <label class="font-italic"> Perusahaan </label>
+                </div>
 
-      <div *ngIf="checkForm('employment')">
-        <br /><br />
-        <div class="form-group">
-          <div class="text-uppercase">
-            <label class="label"> Father Employment </label>
-            <br />
-            <label class="label font-italic"> Pekerjaan Ayah </label>
-          </div>
-        </div>
-      </div>
+                <input
+                  disabled
+                  fullWidth
+                  nbInput
+                  placeholder="{{
+                    'other.menu_admission.candidate.add.external.parent_profile.input_company_name' | translate
+                  }}"
+                  type="text"
+                />
+              </div>
 
-      <div class="form-group" *ngIf="formSetting[17]['toggle']">
-        <div class="text-uppercase">
-          <label class="label"> Company <span *ngIf="formSetting[17]['required']" class="text-danger">*</span></label>
-          <br />
-          <label class="font-italic"> Perusahaan </label>
-        </div>
+              <div class="form-group col-md-6" *ngIf="formSetting[18]['toggle']">
+                <div class="text-uppercase">
+                  <label class="label">
+                    Job Title <span *ngIf="formSetting[19]['required']" class="text-danger">*</span></label
+                  >
+                  <br />
+                  <label class="font-italic"> Pekerjaan </label>
+                </div>
 
-        <input
-          disabled
-          fullWidth
-          nbInput
-          placeholder="{{
-            'other.menu_admission.candidate.add.external.parent_profile.input_company_name' | translate
-          }}"
-          type="text"
-        />
-      </div>
+                <input
+                  disabled
+                  fullWidth
+                  nbInput
+                  placeholder="{{
+                    'other.menu_admission.candidate.add.external.parent_profile.input_job_title' | translate
+                  }}"
+                  type="text"
+                />
+              </div>
 
-      <div class="form-group" *ngIf="formSetting[18]['toggle']">
-        <div class="text-uppercase">
-          <label class="label"> Job Title <span *ngIf="formSetting[19]['required']" class="text-danger">*</span></label>
-          <br />
-          <label class="font-italic"> Pekerjaan </label>
-        </div>
+              <div class="form-group col-md-6" *ngIf="formSetting[19]['toggle']">
+                <div class="text-uppercase">
+                  <label class="label">
+                    Salary Range <span *ngIf="formSetting[19]['required']" class="text-danger">*</span></label
+                  >
+                  <br />
+                  <label class="font-italic"> Kisaran Upah </label>
+                </div>
 
-        <input
-          disabled
-          fullWidth
-          nbInput
-          placeholder="{{ 'other.menu_admission.candidate.add.external.parent_profile.input_job_title' | translate }}"
-          type="text"
-        />
-      </div>
+                <input
+                  disabled
+                  fullWidth
+                  nbInput
+                  placeholder="{{
+                    'other.menu_admission.candidate.add.external.parent_profile.select_salary_range' | translate
+                  }}"
+                  type="text"
+                />
+              </div>
+            </div>
+          </nb-accordion-item-body>
+        </nb-accordion-item>
 
-      <div class="form-group" *ngIf="formSetting[19]['toggle']">
-        <div class="text-uppercase">
-          <label class="label"> Salary Range <span *ngIf="formSetting[19]['required']" class="text-danger">*</span></label>
-          <br />
-          <label class="font-italic"> Kisaran Upah </label>
-        </div>
+        <!-- Additional Information Section -->
+        <nb-accordion-item *ngIf="customQuestion?.length">
+          <nb-accordion-item-header>
+            <div class="text-uppercase">
+              <strong>Additional Information</strong>
+              <span class="font-italic d-block">Informasi Tambahan</span>
+            </div>
+          </nb-accordion-item-header>
+          <nb-accordion-item-body>
+            <div class="row">
+              <div class="form-group col-md-6" *ngFor="let question of customQuestion; let index = index">
+                <div class="text-uppercase">
+                  <label class="label"> {{ question.question }} </label>
+                </div>
 
-        <input
-          disabled
-          fullWidth
-          nbInput
-          placeholder="{{
-            'other.menu_admission.candidate.add.external.parent_profile.select_salary_range' | translate
-          }}"
-          type="text"
-        />
-      </div>
-
-      <div class="form-group" *ngFor="let question of customQuestion; let index = index">
-        <div class="text-uppercase">
-          <label class="label"> {{question.question}} </label>
-        </div>
-
-        <input disabled fullWidth nbInput
-          placeholder="Input {{question.question}}"
-          type="text" />
-      </div>
+                <input disabled fullWidth nbInput placeholder="Input {{ question.question }}" type="text" />
+              </div>
+            </div>
+          </nb-accordion-item-body>
+        </nb-accordion-item>
+      </nb-accordion>
     </div>
     <div class="col-md-6">
       <div class="row mt-1" *ngFor="let form of formSetting; let index = index">
@@ -396,14 +446,16 @@
           <nb-toggle
             [disabled]="formSetting[index]['force']"
             [checked]="formSetting[index]['toggle']"
-            (checkedChange)="onToggleFormArray($event, index, 'toggle')">{{ formSetting[index]['toggle'] ? 'Shown' : 'Hidden' }}
+            (checkedChange)="onToggleFormArray($event, index, 'toggle')"
+            >{{ formSetting[index]['toggle'] ? 'Shown' : 'Hidden' }}
           </nb-toggle>
         </div>
         <div class="col-md-3">
           <nb-toggle
             [disabled]="!formSetting[index]['toggle'] || formSetting[index]['force']"
             [checked]="formSetting[index]['required']"
-            (checkedChange)="onToggleFormArray($event, index, 'required')">{{ formSetting[index]['required'] ? 'Required' : 'Not Required' }}
+            (checkedChange)="onToggleFormArray($event, index, 'required')"
+            >{{ formSetting[index]['required'] ? 'Required' : 'Not Required' }}
           </nb-toggle>
         </div>
       </div>
@@ -412,35 +464,27 @@
           <div class="col-md-10">
             <skr-select-additional-category
               [additional_category_id]="question.additional_category_id"
-              (additionalCategoryChanged)="onChangeCategory($event, index)">
+              (additionalCategoryChanged)="onChangeCategory($event, index)"
+            >
             </skr-select-additional-category>
           </div>
           <div class="col-md-2">
-            <button (click)="onClickRemoveCustomQuestion(index)"
-                  nbButton
-                  status="danger"
-                  size="small">
-              Delete
-            </button>
+            <button (click)="onClickRemoveCustomQuestion(index)" nbButton status="danger" size="small">Delete</button>
           </div>
         </div>
       </div>
-      <div class="row mt-1  justify-content-end">
-        <button (click)="onClickAddCustomQuestion()"
-              nbButton
-              status="success">
-          Add Custom Question
-        </button>
+      <div class="row mt-1 justify-content-end">
+        <button (click)="onClickAddCustomQuestion()" nbButton status="success">Add Custom Question</button>
       </div>
     </div>
   </div>
   <div class="row">
-    <div class="form-group col-md-12 text-center">
-      <button (click)="onClickNext()"
-              nbButton
-              status="success">
-        {{ 'other.menu_admission.candidate.add.external.parent_profile.next_step' | translate }}
-      </button>
+    <div class="col-md-12">
+      <div class="form-group d-flex justify-content-end">
+        <button (click)="onClickNext()" nbButton status="success">
+          {{ 'other.menu_admission.candidate.add.external.parent_profile.next_step' | translate }}
+        </button>
+      </div>
     </div>
   </div>
 </form>
