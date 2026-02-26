@@ -19,6 +19,7 @@ import { AuthService } from '../../api/auth.service';
 import { TenantService } from '../../api/tenant.service';
 import { StudentDataService } from '../../api/student-data.service';
 import swal from 'sweetalert2';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'skr-admission-candidate-generate-nis',
@@ -90,6 +91,7 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
     private studentService: StudentDataService,
     private modal: NgbModal,
     private ref: ChangeDetectorRef,
+    private translate: TranslateService,
   ) {}
 
   ngOnInit(): void {}
@@ -575,46 +577,68 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
         }),
     });
 
+    const t = (key: string, params?: any) =>
+      this.translate.instant(`other.menu_admission.candidate.generate_nis.${key}`, params);
+
     this.subscription.submit = observable.subscribe(
       (res) => {
         if (res.error === 0) {
           const result = res.result;
+          const hasFailedResults = result.failed_results && result.failed_results.length > 0;
+          const hasSuccessResults = result.success_results && result.success_results.length > 0;
 
-          if (result.status === true) {
-            // this.toastr.success('Successfully generated NIS', code.success.success);
-
+          if (result.status === true && !hasFailedResults) {
             swal.fire({
-              title: 'Success',
-              html: '<div>Successfully generated NIS</div>',
+              title: t('success'),
+              html: `<div>${t('successfully_generated_nis')}</div>`,
               icon: 'success',
               confirmButtonColor: '#3085d6',
               allowOutsideClick: false,
               allowEscapeKey: false,
             });
-
+            this.closeModal();
+          } else if (result.status === true && hasFailedResults) {
+            const failedHtml = this.buildFailedResultsHtml(result.failed_results, t);
+            swal.fire({
+              title: t('partial_success'),
+              html:
+                `<div style="text-align:left;">` +
+                `<p style="color:#00d68f;font-weight:bold;">${t('success_generated_nis_for', {
+                  count: result.success_batches,
+                })}</p>` +
+                `<p style="color:#ff3d71;font-weight:bold;">${t('however_failed', {
+                  count: result.failed_batches,
+                })}</p>` +
+                failedHtml +
+                `</div>`,
+              icon: 'warning',
+              confirmButtonColor: '#3085d6',
+              allowOutsideClick: false,
+              allowEscapeKey: false,
+              width: '600px',
+            });
             this.closeModal();
           } else {
-            // ini error di microservice
-            // this.candidateForm.controls['generate_data'].setValue(false);
-            // this.candidateForm.controls['join_date'].setValue(null);
-            // this.candidateForm.controls['join_date'].clearValidators();
-            // this.candidateForm.controls['join_date'].updateValueAndValidity();
-
-            // this.toastr.danger(result.message, code.error.error);
-
+            const failedHtml = hasFailedResults
+              ? this.buildFailedResultsHtml(result.failed_results, t)
+              : `<p>${result.message}</p>`;
             swal.fire({
-              title: 'Error',
-              html: `<div>${result.message}</div>`,
+              title: t('error'),
+              html:
+                `<div style="text-align:left;">` +
+                `<p style="font-weight:bold;">${result.message}</p>` +
+                (hasFailedResults ? failedHtml : '') +
+                `</div>`,
               icon: 'error',
               confirmButtonColor: '#3085d6',
               allowOutsideClick: false,
               allowEscapeKey: false,
+              width: '600px',
             });
           }
         } else {
-          // ini error di horizon (SIS)
           swal.fire({
-            title: 'Error',
+            title: t('error'),
             html: `<div>${res.message}</div>`,
             icon: 'error',
             confirmButtonColor: '#3085d6',
@@ -627,10 +651,8 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
         this.ref.detectChanges();
       },
       (err) => {
-        // this.toastr.danger(code.error.internal_server_error, code.error.error);
-
         swal.fire({
-          title: code.error.error,
+          title: t('error'),
           html: `<div>${code.error.internal_server_error}</div>`,
           icon: 'error',
           confirmButtonColor: '#3085d6',
@@ -642,6 +664,33 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
         this.ref.detectChanges();
       },
     );
+  }
+
+  private buildFailedResultsHtml(failedResults: any[], t: (key: string, params?: any) => string): string {
+    let html = '';
+    for (const batch of failedResults) {
+      html += `<div style="margin-bottom:12px;border:1px solid #edf1f7;border-radius:4px;padding:10px;">`;
+      html += `<p style="margin:0 0 6px 0;font-weight:bold;">${t('job_sequence')} ${
+        batch.batch
+      } <span style="color:#8f9bb3;font-weight:normal;">— ${batch.message}</span></p>`;
+      if (batch.failed_candidates && batch.failed_candidates.length > 0) {
+        html += `<table style="width:100%;border-collapse:collapse;font-size:0.85rem;">`;
+        html += `<thead><tr style="background:#f7f9fc;"><th style="text-align:left;padding:4px 8px;border-bottom:1px solid #edf1f7;">${t(
+          'candidate_name_column',
+        )}</th><th style="text-align:left;padding:4px 8px;border-bottom:1px solid #edf1f7;">${t(
+          'form_number_column',
+        )}</th></tr></thead>`;
+        html += `<tbody>`;
+        for (const candidate of batch.failed_candidates) {
+          html += `<tr><td style="padding:4px 8px;border-bottom:1px solid #edf1f7;">${
+            candidate.candidate_name || '-'
+          }</td><td style="padding:4px 8px;border-bottom:1px solid #edf1f7;">${candidate.form_number || '-'}</td></tr>`;
+        }
+        html += `</tbody></table>`;
+      }
+      html += `</div>`;
+    }
+    return html;
   }
 
   setSettingFormatValidators(): void {

@@ -784,7 +784,16 @@
           "generated_nis": "NIS yang Digenerate",
           "generated_username": "Username yang Digenerate",
           "please_select_join_date": "Silakan Pilih Tanggal Masuk",
-          "input_join_date_here": "Masukkan Tanggal Masuk Di Sini"
+          "input_join_date_here": "Masukkan Tanggal Masuk Di Sini",
+          "success": "Berhasil",
+          "error": "Gagal",
+          "partial_success": "Berhasil Sebagian",
+          "successfully_generated_nis": "NIS berhasil digenerate",
+          "success_generated_nis_for": "NIS berhasil digenerate untuk {{count}} antrian proses.",
+          "however_failed": "Namun, {{count}} antrian proses gagal:",
+          "job_sequence": "Antrian Proses",
+          "candidate_name_column": "Nama Kandidat",
+          "form_number_column": "Nomor Formulir"
         }
       },
       "waiting_list": {
