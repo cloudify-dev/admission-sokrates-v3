@@ -8,13 +8,9 @@ import {
   ChangeDetectorRef,
   OnDestroy,
 } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
-import { NbToastrService } from '@nebular/theme';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import * as moment from 'moment';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
-import { code } from '../../../../../../../../../@core/data/code';
-import { GeneralService } from '../../../../../../../../../@core/api/general.service';
 
 @Component({
   selector: 'skr-guardian-parent-form-v2',

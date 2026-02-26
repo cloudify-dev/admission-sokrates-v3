@@ -698,6 +698,7 @@
               "mother_identity": "Identitas Ibu",
               "guardian_identity": "Identitas Wali",
               "student_identity": "Identitas Siswa",
+              "sibling_identity": "Identitas Saudara Kandung",
               "total_children": "Jumlah Anak",
               "fill_validation": "Anda harus mengisi sesuatu! (1-5)",
               "min_1_validation": "Anda harus mengisi minimal 1 kandidat!",

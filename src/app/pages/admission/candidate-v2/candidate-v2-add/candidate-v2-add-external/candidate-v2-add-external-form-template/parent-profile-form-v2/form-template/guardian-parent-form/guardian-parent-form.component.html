@@ -545,9 +545,11 @@
     </div>
   </div>
 
+  <hr />
+
   <div class="row">
     <div class="col-md-12">
-      <div class="form-group d-flex justify-content-center">
+      <div class="form-group d-flex justify-content-between">
         <button (click)="onClickPrev()" [disabled]="loading.page" nbButton status="warning" type="button">
           {{ 'other.menu_admission.candidate.add.external.parent_profile.prev_step' | translate }} -
           {{
@@ -561,7 +563,6 @@
           (click)="onClickNext()"
           [nbSpinner]="loading.page"
           [disabled]="guardianForm.controls['parent_name'].value && !guardianForm.controls['gender'].value"
-          class="ml-3"
           nbButton
           nbSpinnerStatus="success"
           status="success"

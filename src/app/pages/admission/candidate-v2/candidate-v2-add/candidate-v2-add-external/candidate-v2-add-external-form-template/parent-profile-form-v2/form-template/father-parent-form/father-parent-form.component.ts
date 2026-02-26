@@ -11,9 +11,6 @@ import {
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import * as moment from 'moment';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
-import { GeneralService } from '../../../../../../../../../@core/api/general.service';
-import { NbToastrService } from '@nebular/theme';
-import { code } from '../../../../../../../../../@core/data/code';
 
 @Component({
   selector: 'skr-father-parent-form-v2',
@@ -68,11 +65,7 @@ export class FatherParentFormV2Component implements OnInit, OnDestroy {
   clientUuid: string | null = null;
   clientName: string | null = null;
 
-  constructor(
-    private generalService: GeneralService,
-    private toastr: NbToastrService,
-    private ref: ChangeDetectorRef,
-  ) {}
+  constructor(private ref: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.initForm(this.primaryContact);

@@ -24,9 +24,6 @@ import {
 import { AdmissionService } from '../../../../../../../@core/api/admission.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LocalStorageService } from '../../../../../../../@core/utils/local-storage.service';
-// import { loopingCompressImage, pureImageFileTypes, validateFiles } from '../../../../../../../@core/data/file';
-// import { TranslateService } from '@ngx-translate/core';
-// import { FileService } from '../../../../../../../@core/api/file.service';
 import swal from 'sweetalert2';
 
 @Component({
@@ -513,7 +510,7 @@ export class StudentProfileFormV2Component implements OnInit, OnChanges, OnDestr
   onPrevStudent(): void {
     if (this.currentStudentIndex > 0) {
       this.currentStudentIndex--;
-      this.scrollToTop();
+      // this.scrollToTop();
     }
   }
 
@@ -522,18 +519,33 @@ export class StudentProfileFormV2Component implements OnInit, OnChanges, OnDestr
     const match = tabTitle.match(/^Student (\d+)/);
     if (match) {
       this.currentStudentIndex = +match[1] - 1;
-      this.scrollToTop();
+      // this.scrollToTop();
     }
   }
 
   private scrollToTop(): void {
-    const layoutContainer =
-      document.querySelector('.nb-layout-scroll-container') || document.querySelector('nb-layout-column');
-    if (layoutContainer) {
-      layoutContainer.scrollTo({ top: 0, behavior: 'smooth' });
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    setTimeout(() => {
+      const selectors = [
+        '.nb-layout-scroll-container',
+        'nb-layout-column',
+        '.scrollable-container',
+        'nb-layout .layout-container .content',
+      ];
+      let scrolled = false;
+      for (const selector of selectors) {
+        const el = document.querySelector(selector);
+        if (el && el.scrollHeight > el.clientHeight) {
+          el.scrollTo({ top: 0, behavior: 'smooth' });
+          scrolled = true;
+          break;
+        }
+      }
+      if (!scrolled) {
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }, 50);
   }
 
   async onSubmit(): Promise<void> {
