@@ -234,6 +234,8 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
   }
 
   onCheckFormat(item): void {
+    this.resetGenerateState();
+
     if (!item) {
       this.setCustomFormatValidators();
       this.clearSettingFormatValidators();
@@ -288,6 +290,7 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
         i.generated_username = null;
       });
     }
+    this.resetGenerateState();
   }
 
   onCheckCandidate(item, index: number): void {
@@ -300,6 +303,14 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
         i.generated_username = null;
       });
     }
+    this.resetGenerateState();
+  }
+
+  private resetGenerateState(): void {
+    this.candidateForm.controls['generate_data'].setValue(false);
+    this.candidateForm.controls['join_date'].setValue(null);
+    this.candidateForm.controls['join_date'].clearValidators();
+    this.candidateForm.controls['join_date'].updateValueAndValidity();
   }
 
   onChangeAcademicYear(item): void {
@@ -319,6 +330,18 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
     return positions.filter((item, index) => positions.indexOf(item) !== index);
   }
 
+  canGenerate(): boolean {
+    if (this.selectedCandidates.length === 0) {
+      return false;
+    }
+    const isSettingFormat = this.candidateForm.controls['generate_format'].value;
+    if (isSettingFormat) {
+      const sf = this.candidateForm.get('setting_format');
+      return sf.valid;
+    }
+    return true;
+  }
+
   onClickGenerateData(): void {
     if (this.validateStepOrder().length > 0) {
       swal.fire({
@@ -334,16 +357,20 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
     this.candidateForm.controls['generate_data'].setValue(true);
 
     this.candidateForm.controls['join_date'].clearValidators();
+    this.candidateForm.controls['join_date'].setValue(null);
     this.candidateForm.controls['join_date'].updateValueAndValidity();
 
     this.candidateForm.controls['join_date'].setValidators(Validators.required);
+    this.candidateForm.controls['join_date'].updateValueAndValidity();
+
     const format = this.candidateForm.controls['generate_format'].value;
     if (format) {
       this.generateSettingFormat();
-      return;
+    } else {
+      this.generateCustomFormat();
     }
 
-    this.generateCustomFormat();
+    this.ref.detectChanges();
   }
 
   getSettingFormatFormGroup(): FormGroup {
@@ -618,59 +645,35 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
   }
 
   setSettingFormatValidators(): void {
-    this.candidateForm.get('setting_format').get('year').get('position').setValidators(Validators.required);
-    this.candidateForm.get('setting_format').get('year').get('year').setValidators(Validators.required);
+    const fields = [
+      ['year', 'position'],
+      ['year', 'year'],
+      ['join_date', 'position'],
+      ['join_date', 'join_date'],
+      ['serial_number', 'position'],
+      ['serial_number', 'serial_number'],
+      ['start_number', 'position'],
+      ['start_number', 'start_number'],
+    ];
 
-    this.candidateForm.get('setting_format').get('join_date').get('position').setValidators(Validators.required);
-    this.candidateForm.get('setting_format').get('join_date').get('join_date').setValidators(Validators.required);
-
-    this.candidateForm.get('setting_format').get('serial_number').get('position').setValidators(Validators.required);
-    this.candidateForm
-      .get('setting_format')
-      .get('serial_number')
-      .get('serial_number')
-      .setValidators(Validators.required);
-
-    this.candidateForm.get('setting_format').get('start_number').get('position').setValidators(Validators.required);
-    this.candidateForm.get('setting_format').get('start_number').get('start_number').setValidators(Validators.required);
+    const sf = this.candidateForm.get('setting_format');
+    fields.forEach(([group, field]) => {
+      const control = sf.get(group).get(field);
+      control.setValidators(Validators.required);
+      control.updateValueAndValidity();
+    });
   }
 
   clearSettingFormatValidators(): void {
-    // YEAR
-    // this.candidateForm.get('setting_format').get('year').get('position').setValue(`Current Year (4 Char - ${new Date().getFullYear()})`);
-    // this.candidateForm.get('setting_format').get('year').get('position').clearValidators();
-    // this.candidateForm.get('setting_format').get('year').get('position').updateValueAndValidity();
+    const sf = this.candidateForm.get('setting_format');
 
-    // this.candidateForm.get('setting_format').get('year').get('year').setValue(null);
-    // this.candidateForm.get('setting_format').get('year').get('year').clearValidators();
-    // this.candidateForm.get('setting_format').get('year').get('year').updateValueAndValidity();
-
-    // JOIN DATE
-    // this.candidateForm.get('setting_format').get('join_date').get('position').setValue(null);
-    // this.candidateForm.get('setting_format').get('join_date').get('position').clearValidators();
-    // this.candidateForm.get('setting_format').get('join_date').get('position').updateValueAndValidity();
-
-    // this.candidateForm.get('setting_format').get('join_date').get('join_date').setValue(null);
-    // this.candidateForm.get('setting_format').get('join_date').get('join_date').clearValidators();
-    // this.candidateForm.get('setting_format').get('join_date').get('join_date').updateValueAndValidity();
-
-    // SERIAL NUMBER
-    // this.candidateForm.get('setting_format').get('serial_number').get('position').setValue(null);
-    // this.candidateForm.get('setting_format').get('serial_number').get('position').clearValidators();
-    // this.candidateForm.get('setting_format').get('serial_number').get('position').updateValueAndValidity();
-
-    // this.candidateForm.get('setting_format').get('serial_number').get('serial_number').setValue(null);
-    // this.candidateForm.get('setting_format').get('serial_number').get('serial_number').clearValidators();
-    // this.candidateForm.get('setting_format').get('serial_number').get('serial_number').updateValueAndValidity();
-
-    // START NUMBER
-    // this.candidateForm.get('setting_format').get('start_number').get('position').setValue(null);
-    this.candidateForm.get('setting_format').get('start_number').get('position').clearValidators();
-    this.candidateForm.get('setting_format').get('start_number').get('position').updateValueAndValidity();
-
-    // this.candidateForm.get('setting_format').get('start_number').get('start_number').setValue(null);
-    this.candidateForm.get('setting_format').get('start_number').get('start_number').clearValidators();
-    this.candidateForm.get('setting_format').get('start_number').get('start_number').updateValueAndValidity();
+    ['year', 'join_date', 'serial_number', 'start_number'].forEach((group) => {
+      const g = sf.get(group);
+      Object.keys((g as FormGroup).controls).forEach((key) => {
+        g.get(key).clearValidators();
+        g.get(key).updateValueAndValidity();
+      });
+    });
   }
 
   setCustomFormatValidators(): void {
