@@ -105,7 +105,6 @@ export class SelectBatchComponent implements OnInit, OnChanges {
   ) {}
 
   ngOnInit(): void {
-    console.log('batchId', this.batchId);
     this.setTimer = +this.setTimer * 1000;
 
     timer(+this.setTimer).subscribe(() => {

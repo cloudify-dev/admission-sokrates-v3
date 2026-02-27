@@ -368,6 +368,7 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit, OnDestro
       if (saved) {
         const savedData = JSON.parse(saved);
         if (savedData && savedData.formData) {
+          // tslint:disable-next-line:no-console
           console.log('[AutoRestore Guardian PPDB] Restoring form data (deep merge overlay)');
 
           if (savedData.skipForm !== undefined) {

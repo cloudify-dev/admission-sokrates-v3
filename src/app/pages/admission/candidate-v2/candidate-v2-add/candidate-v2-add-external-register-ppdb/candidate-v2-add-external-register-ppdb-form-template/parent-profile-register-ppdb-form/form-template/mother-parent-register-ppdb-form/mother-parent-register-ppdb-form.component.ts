@@ -409,6 +409,7 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit, OnDestroy 
       if (saved) {
         const savedData = JSON.parse(saved);
         if (savedData && savedData.formData) {
+          // tslint:disable-next-line:no-console
           console.log('[AutoRestore Mother PPDB] Restoring form data (deep merge overlay)');
 
           if (savedData.skipForm !== undefined) {

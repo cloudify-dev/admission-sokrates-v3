@@ -759,6 +759,7 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
       if (saved) {
         const savedData = JSON.parse(saved);
         if (savedData && savedData.formData) {
+          // tslint:disable-next-line:no-console
           console.log('[AutoRestore Student PPDB] Restoring form data (deep merge overlay)');
 
           const formData = savedData.formData;
