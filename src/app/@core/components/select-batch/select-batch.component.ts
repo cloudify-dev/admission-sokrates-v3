@@ -60,7 +60,7 @@ export class SelectBatchComponent implements OnInit, OnChanges {
   filterBatchId = null;
 
   @Input()
-  isUsedForRead = false; // ini validasi kalau dipakainya di list/detail saja
+  isUsedForRead = false; // ini validasi kalau dipakainya di list/detail, atau di form yang memang hanya untuk read saja
 
   @Input()
   setTimer = 0;
@@ -138,6 +138,8 @@ export class SelectBatchComponent implements OnInit, OnChanges {
           if (res.status) {
             this.items = res.data;
             this.batches.emit(this.items);
+
+            // filterBatchId adalah batchId yang akan dihilangkan dari list batch
             if (this.filterBatchId) {
               const index = this.items.findIndex((i) => +i.batch_id === this.filterBatchId);
 
@@ -146,8 +148,11 @@ export class SelectBatchComponent implements OnInit, OnChanges {
               }
             }
 
+            // batchId adalah batchId yang akan dipilih
             if (this.batchId) {
               this.item = this.items.find((i) => +i.batch_id === +this.batchId);
+
+              this.onChangeBatch(this.item);
             } else {
               // Check local storage if no batchId provided
               this.onCheckLocalStorage();
