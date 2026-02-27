@@ -1,6 +1,8 @@
 <div class="row">
   <div class="col-md-6 align-self-center">
-    <label class="font-weight-bold mb-0 mb-md-1 text-uppercase"> Achievement Information </label>
+    <label class="font-weight-bold mb-0 mb-md-1 text-uppercase">{{
+      'other.menu_admission.information.profile.achievement_information' | translate
+    }}</label>
   </div>
 
   <ng-container *ngIf="!candidate.disable_edit_button">
@@ -19,12 +21,18 @@
     </div>
   </ng-container>
 
-  <ng-container *ngIf="candidate.disable_edit_button && (status.current_status === 'payment_registration_waiting' || status.current_status === 'payment_registration_confirmation_waiting')">
+  <ng-container
+    *ngIf="
+      candidate.disable_edit_button &&
+      (status.current_status === 'payment_registration_waiting' ||
+        status.current_status === 'payment_registration_confirmation_waiting')
+    "
+  >
     <div class="col-md-6">
       <div class="float-right">
-        <small class="text-danger">
-          Please complete your registration payment!
-        </small>
+        <small class="text-danger">{{
+          'other.menu_admission.information.profile.please_complete_registration_payment' | translate
+        }}</small>
       </div>
     </div>
   </ng-container>
@@ -32,9 +40,7 @@
   <ng-container *ngIf="candidate.disable_edit_button && status.current_status === 'nis_waiting'">
     <div class="col-md-6">
       <div class="float-right">
-        <small>
-          Please wait until your NIS is generated!
-        </small>
+        <small>{{ 'other.menu_admission.information.profile.please_wait_nis_generated' | translate }}</small>
       </div>
     </div>
   </ng-container>
@@ -45,14 +51,17 @@
     <table class="table table-sm table-bordered">
       <thead class="text-center thead-dark text-nowrap">
         <tr>
-          <th>Achievement Type</th>
-          <th>Achievement Name</th>
-          <th>Level</th>
-          <th>Year</th>
-          <th>Promoter</th>
+          <th>{{ 'other.menu_admission.information.profile.achievement_type' | translate }}</th>
+          <th>{{ 'other.menu_admission.information.profile.achievement_name' | translate }}</th>
+          <th>{{ 'other.menu_admission.information.profile.level' | translate }}</th>
+          <th>{{ 'other.menu_admission.information.profile.year' | translate }}</th>
+          <th>{{ 'other.menu_admission.information.profile.promoter' | translate }}</th>
         </tr>
       </thead>
-      <tbody *ngIf="achievements.length > 0">
+      <tbody>
+        <tr *ngIf="achievements.length === 0" class="text-center">
+          <td class="align-middle" colspan="5">{{ 'No Data' | translate }}</td>
+        </tr>
         <tr *ngFor="let row of achievements; let idx = index" class="text-center">
           <td class="align-middle">
             {{ row.achievement_category }}
@@ -77,7 +86,9 @@
 
 <div class="row mt-5">
   <div class="col-md-12 align-self-center">
-    <label class="font-weight-bold mb-0 mb-md-1 text-uppercase"> Scholarship Information </label>
+    <label class="font-weight-bold mb-0 mb-md-1 text-uppercase">{{
+      'other.menu_admission.information.profile.scholarship_information' | translate
+    }}</label>
   </div>
 </div>
 
@@ -86,13 +97,16 @@
     <table class="table table-sm table-bordered">
       <thead class="text-center thead-dark text-nowrap">
         <tr>
-          <th>Scholarship Type</th>
-          <th>Description</th>
-          <th>Year Start</th>
-          <th>Year End</th>
+          <th>{{ 'other.menu_admission.information.profile.scholarship_type' | translate }}</th>
+          <th>{{ 'other.menu_admission.information.profile.description' | translate }}</th>
+          <th>{{ 'other.menu_admission.information.profile.year_start' | translate }}</th>
+          <th>{{ 'other.menu_admission.information.profile.year_end' | translate }}</th>
         </tr>
       </thead>
-      <tbody *ngIf="scholarships.length > 0" class="text-center">
+      <tbody class="text-center">
+        <tr *ngIf="scholarships.length === 0">
+          <td class="align-middle" colspan="4">{{ 'No Data' | translate }}</td>
+        </tr>
         <tr *ngFor="let row of scholarships; let idx = index">
           <td class="align-middle">
             {{ row.scholarship_type }}

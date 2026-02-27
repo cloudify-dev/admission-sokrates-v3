@@ -1,6 +1,8 @@
 <div class="row mb-4">
   <div class="col-md-6 align-self-center">
-    <label class="font-weight-bold mb-0 mb-md-1 text-uppercase"> Parent Profile </label>
+    <label class="font-weight-bold mb-0 mb-md-1 text-uppercase">{{
+      'other.menu_admission.information.profile.parent_profile' | translate
+    }}</label>
   </div>
 
   <ng-container *ngIf="!candidate.disable_edit_button">
@@ -19,12 +21,18 @@
     </div>
   </ng-container>
 
-  <ng-container *ngIf="candidate.disable_edit_button && (status.current_status === 'payment_registration_waiting' || status.current_status === 'payment_registration_confirmation_waiting')">
+  <ng-container
+    *ngIf="
+      candidate.disable_edit_button &&
+      (status.current_status === 'payment_registration_waiting' ||
+        status.current_status === 'payment_registration_confirmation_waiting')
+    "
+  >
     <div class="col-md-6">
       <div class="float-right">
-        <small class="text-danger">
-          Please complete your registration payment!
-        </small>
+        <small class="text-danger">{{
+          'other.menu_admission.information.profile.please_complete_registration_payment' | translate
+        }}</small>
       </div>
     </div>
   </ng-container>
@@ -32,552 +40,874 @@
   <ng-container *ngIf="candidate.disable_edit_button && status.current_status === 'nis_waiting'">
     <div class="col-md-6">
       <div class="float-right">
-        <small>
-          Please wait until your NIS is generated!
-        </small>
+        <small>{{ 'other.menu_admission.information.profile.please_wait_nis_generated' | translate }}</small>
       </div>
     </div>
   </ng-container>
 </div>
 
-<div class="row">
-  <div class="col-md-6">
-    <div class="row">
-      <div class="col-md-12">
-        <label class="font-weight-bold mb-0 mb-md-1 text-uppercase"> Father Identity </label>
-      </div>
+<nb-tabset>
+  <!-- Father Tab -->
+  <nb-tab [tabTitle]="'other.menu_admission.information.profile.father' | translate" tabIcon="person-outline">
+    <nb-accordion multi>
+      <nb-accordion-item expanded>
+        <nb-accordion-item-header>
+          <div class="text-uppercase">
+            <strong>Father Identity</strong>
+            <span class="font-italic d-block">Identitas Ayah</span>
+          </div>
+        </nb-accordion-item-header>
+        <nb-accordion-item-body>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.father_name' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.father?.parent_name : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.cellular_number' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.father?.cellular_number : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.phone_number' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.father?.phone_number : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.email_address' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.father?.email : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.religion' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.father?.religion_name : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.place_of_birth' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.father?.place_of_birth : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.date_of_birth' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.father?.date_of_birth : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.nationality' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.father?.nationality_name : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.nationality_id' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.father?.identification_number : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.passport_number' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.father?.passport_number : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.passport_expiry_date' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.father?.passport_expiry_date : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.education' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.father?.education : '-' }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nb-accordion-item-body>
+      </nb-accordion-item>
 
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Father Name </label>
+      <nb-accordion-item>
+        <nb-accordion-item-header>
+          <div class="text-uppercase">
+            <strong>Father Address Information</strong>
+            <span class="font-italic d-block">Informasi Alamat Ayah</span>
           </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.father?.parent_name : '-' }}</p>
+        </nb-accordion-item-header>
+        <nb-accordion-item-body>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.full_address' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.father?.address : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.neighbourhood_hamlet_number' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">
+                    {{ parents ? parents.father?.neighbourhood_number : '-' }} /
+                    {{ parents ? parents.father?.hamlet_number : '-' }}
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.urban_village' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.father?.urban_village : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.sub_district' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.father?.sub_district : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.postal_code' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.father?.postal_code : '-' }}</p>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
+        </nb-accordion-item-body>
+      </nb-accordion-item>
 
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Place of Birth </label>
+      <nb-accordion-item>
+        <nb-accordion-item-header>
+          <div class="text-uppercase">
+            <strong>Father Employment</strong>
+            <span class="font-italic d-block">Pekerjaan Ayah</span>
           </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.father?.place_of_birth : '-' }}</p>
+        </nb-accordion-item-header>
+        <nb-accordion-item-body>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.company' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.father?.employment_company : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.job_title' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.father?.job_title : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.salary_range' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.father?.salary_range : '-' }}</p>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
+        </nb-accordion-item-body>
+      </nb-accordion-item>
+    </nb-accordion>
+  </nb-tab>
 
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Date of Birth </label>
+  <!-- Mother Tab -->
+  <nb-tab [tabTitle]="'other.menu_admission.information.profile.mother' | translate" tabIcon="person-outline">
+    <nb-accordion multi>
+      <nb-accordion-item expanded>
+        <nb-accordion-item-header>
+          <div class="text-uppercase">
+            <strong>Mother Identity</strong>
+            <span class="font-italic d-block">Identitas Ibu</span>
           </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.father?.date_of_birth : '-' }}</p>
+        </nb-accordion-item-header>
+        <nb-accordion-item-body>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.mother_name' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.mother?.parent_name : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.cellular_number' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.mother?.cellular_number : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.phone_number' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.mother?.phone_number : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.email_address' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.mother?.email : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.religion' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.mother?.religion_name : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.place_of_birth' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.mother?.place_of_birth : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.date_of_birth' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.mother?.date_of_birth : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.nationality' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.mother?.nationality_name : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.nationality_id' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.mother?.identification_number : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.passport_number' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.mother?.passport_number : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.passport_expiry_date' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.mother?.passport_expiry_date : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.education' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.mother?.education : '-' }}</p>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
+        </nb-accordion-item-body>
+      </nb-accordion-item>
 
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Religion </label>
+      <nb-accordion-item>
+        <nb-accordion-item-header>
+          <div class="text-uppercase">
+            <strong>Mother Address Information</strong>
+            <span class="font-italic d-block">Informasi Alamat Ibu</span>
           </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.father?.religion_name : '-' }}</p>
+        </nb-accordion-item-header>
+        <nb-accordion-item-body>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.full_address' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.mother?.address : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.neighbourhood_hamlet_number' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">
+                    {{ parents ? parents.mother?.neighbourhood_number : '-' }} /
+                    {{ parents ? parents.mother?.hamlet_number : '-' }}
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.urban_village' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.mother?.urban_village : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.sub_district' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.mother?.sub_district : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.postal_code' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.mother?.postal_code : '-' }}</p>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
+        </nb-accordion-item-body>
+      </nb-accordion-item>
 
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Nationality </label>
+      <nb-accordion-item>
+        <nb-accordion-item-header>
+          <div class="text-uppercase">
+            <strong>Mother Employment</strong>
+            <span class="font-italic d-block">Pekerjaan Ibu</span>
           </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.father?.nationality_name : '-' }}</p>
+        </nb-accordion-item-header>
+        <nb-accordion-item-body>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.company' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.mother?.employment_company : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.job_title' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.mother?.job_title : '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.salary_range' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents ? parents.mother?.salary_range : '-' }}</p>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
+        </nb-accordion-item-body>
+      </nb-accordion-item>
+    </nb-accordion>
+  </nb-tab>
 
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Nationality ID </label>
+  <!-- Guardian Tab (only shown if guardian data exists) -->
+  <nb-tab
+    *ngIf="parents?.guardian"
+    [tabTitle]="'other.menu_admission.information.profile.guardian' | translate"
+    tabIcon="person-outline"
+  >
+    <nb-accordion multi>
+      <nb-accordion-item expanded>
+        <nb-accordion-item-header>
+          <div class="text-uppercase">
+            <strong>Guardian Identity</strong>
+            <span class="font-italic d-block">Identitas Wali</span>
           </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.father?.identification_number : '-' }}</p>
+        </nb-accordion-item-header>
+        <nb-accordion-item-body>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.guardian_name' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents?.guardian?.parent_name || '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.cellular_number' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents?.guardian?.cellular_number || '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.phone_number' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents?.guardian?.phone_number || '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.email_address' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents?.guardian?.email || '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.religion' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents?.guardian?.religion_name || '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.place_of_birth' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents?.guardian?.place_of_birth || '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.date_of_birth' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents?.guardian?.date_of_birth || '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.nationality' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents?.guardian?.nationality_name || '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.nationality_id' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents?.guardian?.identification_number || '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.passport_number' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents?.guardian?.passport_number || '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.passport_expiry_date' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents?.guardian?.passport_expiry_date || '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.education' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents?.guardian?.education || '-' }}</p>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
+        </nb-accordion-item-body>
+      </nb-accordion-item>
 
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Passport Number </label>
+      <nb-accordion-item>
+        <nb-accordion-item-header>
+          <div class="text-uppercase">
+            <strong>Guardian Address Information</strong>
+            <span class="font-italic d-block">Informasi Alamat Wali</span>
           </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.father?.passport_number : '-' }}</p>
+        </nb-accordion-item-header>
+        <nb-accordion-item-body>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.full_address' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents?.guardian?.address || '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.neighbourhood_hamlet_number' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">
+                    {{ parents?.guardian?.neighbourhood_number || '-' }} / {{ parents?.guardian?.hamlet_number || '-' }}
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.urban_village' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents?.guardian?.urban_village || '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.sub_district' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents?.guardian?.sub_district || '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.postal_code' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents?.guardian?.postal_code || '-' }}</p>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
+        </nb-accordion-item-body>
+      </nb-accordion-item>
 
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Passport Expiry Date </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.father?.passport_expiry_date : '-' }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Kitas Number </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.father?.kitas_number : '-' }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Kitas Expiry Date </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.father?.kitas_expiry_date : '-' }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Education </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.father?.education : '-' }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Phone Number </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.father?.phone_number : '-' }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Cellular Number </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.father?.cellular_number : '-' }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Email Address </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.father?.email : '-' }}</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-md-6">
-    <div class="row">
-      <div class="col-md-12">
-        <label class="font-weight-bold mb-0 mb-md-1 text-uppercase"> Mother Identity </label>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Mother Name </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.mother?.parent_name : '-' }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Place of Birth </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.mother?.place_of_birth : '-' }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Date of Birth </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.mother?.date_of_birth : '-' }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Religion </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.mother?.religion_name : '-' }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Nationality </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.mother?.nationality_name : '-' }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Nationality ID </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.mother?.identification_number : '-' }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Passport Number </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.mother?.passport_number : '-' }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Passport Expiry Date </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.mother?.passport_expiry_date : '-' }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Kitas Number </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.mother?.kitas_number : '-' }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Kitas Expiry Date </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.mother?.kitas_expiry_date : '-' }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Education </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.mother?.education : '-' }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Phone Number </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.mother?.phone_number : '-' }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Cellular Number </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.mother?.cellular_number : '-' }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Email Address </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.mother?.email : '-' }}</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-md-6 mt-3">
-    <div class="row">
-      <div class="col-md-12">
-        <label class="font-weight-bold mb-0 mb-md-1 text-uppercase"> Father Address Information </label>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Full Address </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.father?.address : '-' }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Neighbourhood/Hamlet Number </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">
-              {{ parents ? parents.mother?.neighbourhood_number : '-' }}/{{
-                parents ? parents.mother?.hamlet_number : '-'
-              }}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Urban Village </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.father?.urban_village : '-' }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Sub District </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.father?.sub_district : '-' }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Postal Code </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.father?.postal_code : '-' }}</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-md-6 mt-3">
-    <div class="row">
-      <div class="col-md-12">
-        <label class="font-weight-bold mb-0 mb-md-1 text-uppercase"> Mother Address Information </label>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Full Address </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.mother?.address : '-' }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Neighbourhood/Hamlet Number </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">
-              {{ parents ? parents.mother?.neighbourhood_number : '-' }}/{{
-                parents ? parents.mother?.hamlet_number : '-'
-              }}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Urban Village </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.mother?.urban_village : '-' }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Sub District </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.mother?.sub_district : '-' }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Postal Code </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.mother?.postal_code : '-' }}</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-md-6 mt-3">
-    <div class="row">
-      <div class="col-md-12">
-        <label class="font-weight-bold mb-0 mb-md-1 text-uppercase"> Father Employment </label>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Company </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.father?.employment_company : '-' }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Job Title </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.father?.job_title : '-' }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Salary Range </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">Rp. {{ parents ? parents.father?.salary_range : '-' }}</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="col-md-6 mt-3">
-    <div class="row">
-      <div class="col-md-12">
-        <label class="font-weight-bold mb-0 mb-md-1 text-uppercase"> Mother Employment </label>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Company </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.mother?.employment_company : '-' }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Job Title </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">{{ parents ? parents.mother?.job_title : '-' }}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-12">
-        <div class="row">
-          <div class="col-md-6">
-            <label class="mb-0 mb-md-3 text-secondary"> Salary Range </label>
-          </div>
-          <div class="col-md-6">
-            <p class="font-weight-bold">Rp. {{ parents ? parents.mother?.salary_range : '-' }}</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+      <nb-accordion-item>
+        <nb-accordion-item-header>
+          <div class="text-uppercase">
+            <strong>Guardian Employment</strong>
+            <span class="font-italic d-block">Pekerjaan Wali</span>
+          </div>
+        </nb-accordion-item-header>
+        <nb-accordion-item-body>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.company' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents?.guardian?.employment_company || '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.job_title' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents?.guardian?.job_title || '-' }}</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="mb-0 mb-md-3 text-secondary">{{
+                    'other.menu_admission.information.profile.salary_range' | translate
+                  }}</label>
+                </div>
+                <div class="col-md-6">
+                  <p class="font-weight-bold">{{ parents?.guardian?.salary_range || '-' }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </nb-accordion-item-body>
+      </nb-accordion-item>
+    </nb-accordion>
+  </nb-tab>
+</nb-tabset>

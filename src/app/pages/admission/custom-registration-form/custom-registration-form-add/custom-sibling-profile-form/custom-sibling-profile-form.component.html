@@ -72,6 +72,13 @@
                       </div>
                     </nb-accordion-item-header>
                     <nb-accordion-item-body>
+                      <nb-alert *ngIf="isSectionAllHidden(0, 4)" status="info" class="mb-3">
+                        This section will not appear in the registration form because all fields are hidden.
+                        <br />
+                        <span class="font-italic"
+                          >Bagian ini tidak akan muncul di formulir registrasi karena semua field disembunyikan.</span
+                        >
+                      </nb-alert>
                       <div class="row">
                         <div
                           *ngIf="
@@ -211,7 +218,7 @@
                   </nb-accordion-item>
 
                   <!-- ADDITIONAL INFORMATION SECTION -->
-                  <nb-accordion-item *ngIf="customQuestion.length > 0">
+                  <nb-accordion-item expanded *ngIf="customQuestion.length > 0">
                     <nb-accordion-item-header>
                       <div class="text-uppercase">
                         <strong>Additional Information</strong>
@@ -233,52 +240,59 @@
                 </nb-accordion>
               </div>
               <div class="col-md-6">
-                <div class="row mt-1" *ngFor="let form of formSetting; let index = index">
-                  <div class="col-md-5">
-                    <div class="text-uppercase">
-                      <label class="label">
-                        {{ form.english }}
-                      </label>
-                      <br />
-                      <label class="font-italic">{{ form.indo }}</label>
+                <nb-card>
+                  <nb-card-body>
+                    <div class="row mt-1" *ngFor="let form of formSetting; let index = index">
+                      <div class="col-md-5">
+                        <div class="text-uppercase">
+                          <label class="label">
+                            {{ form.english }}
+                          </label>
+                          <br />
+                          <label class="font-italic">{{ form.indo }}</label>
+                        </div>
+                      </div>
+                      <div class="col-md-3">
+                        <nb-toggle
+                          [disabled]="formSetting[index]['force']"
+                          [checked]="formSetting[index]['toggle']"
+                          (checkedChange)="onToggleFormArray($event, index, 'toggle')"
+                          >{{ formSetting[index]['toggle'] ? 'Shown' : 'Hidden' }}
+                        </nb-toggle>
+                      </div>
+                      <div class="col-md-3">
+                        <nb-toggle
+                          [disabled]="!formSetting[index]['toggle'] || formSetting[index]['force']"
+                          [checked]="formSetting[index]['required']"
+                          (checkedChange)="onToggleFormArray($event, index, 'required')"
+                          >{{ formSetting[index]['required'] ? 'Required' : 'Not Required' }}
+                        </nb-toggle>
+                      </div>
                     </div>
-                  </div>
-                  <div class="col-md-3">
-                    <nb-toggle
-                      [disabled]="formSetting[index]['force']"
-                      [checked]="formSetting[index]['toggle']"
-                      (checkedChange)="onToggleFormArray($event, index, 'toggle')"
-                      >{{ formSetting[index]['toggle'] ? 'Shown' : 'Hidden' }}
-                    </nb-toggle>
-                  </div>
-                  <div class="col-md-3">
-                    <nb-toggle
-                      [disabled]="!formSetting[index]['toggle'] || formSetting[index]['force']"
-                      [checked]="formSetting[index]['required']"
-                      (checkedChange)="onToggleFormArray($event, index, 'required')"
-                      >{{ formSetting[index]['required'] ? 'Required' : 'Not Required' }}
-                    </nb-toggle>
-                  </div>
-                </div>
-                <div class="col-12" *ngFor="let question of customQuestion; let index = index">
-                  <div class="row mb-2">
-                    <div class="col-md-10">
-                      <skr-select-additional-category
-                        [additional_category_id]="question.additional_category_id"
-                        (additionalCategoryChanged)="onChangeCategory($event, index)"
-                      >
-                      </skr-select-additional-category>
+                    <hr />
+                    <div class="col-12" *ngFor="let question of customQuestion; let index = index">
+                      <div class="row mb-2">
+                        <div class="col-md-10">
+                          <skr-select-additional-category
+                            [additional_category_id]="question.additional_category_id"
+                            (additionalCategoryChanged)="onChangeCategory($event, index)"
+                          >
+                          </skr-select-additional-category>
+                        </div>
+                        <div class="col-md-2">
+                          <button (click)="onClickRemoveCustomQuestion(index)" nbButton status="danger" size="small">
+                            Delete
+                          </button>
+                        </div>
+                      </div>
                     </div>
-                    <div class="col-md-2">
-                      <button (click)="onClickRemoveCustomQuestion(index)" nbButton status="danger" size="small">
-                        Delete
+                    <div class="d-flex mt-1 justify-content-end">
+                      <button (click)="onClickAddCustomQuestion()" nbButton status="success">
+                        Add Custom Question
                       </button>
                     </div>
-                  </div>
-                </div>
-                <div class="row mt-1 justify-content-end">
-                  <button (click)="onClickAddCustomQuestion()" nbButton status="success">Add Custom Question</button>
-                </div>
+                  </nb-card-body>
+                </nb-card>
               </div>
             </div>
           </div>

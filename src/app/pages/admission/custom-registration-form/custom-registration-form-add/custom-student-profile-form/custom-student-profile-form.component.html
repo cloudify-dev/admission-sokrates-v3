@@ -14,6 +14,13 @@
                   </div>
                 </nb-accordion-item-header>
                 <nb-accordion-item-body>
+                  <nb-alert *ngIf="isSectionAllHidden(0, 2)" status="info" class="mb-3">
+                    This section will not appear in the registration form because all fields are hidden.
+                    <br />
+                    <span class="font-italic"
+                      >Bagian ini tidak akan muncul di formulir registrasi karena semua field disembunyikan.</span
+                    >
+                  </nb-alert>
                   <div class="row">
                     <div class="form-group col-md-6" *ngIf="formSetting[0]['toggle']">
                       <div class="text-uppercase">
@@ -46,6 +53,16 @@
                           {{ 'other.menu_admission.candidate.add.internal.required_destination_school' | translate }}
                         </small>
                       </ng-container>
+                    </div>
+
+                    <div class="form-group col-md-6" *ngIf="formSetting[0]['toggle']">
+                      <div class="text-uppercase">
+                        <label class="label">
+                          Registration Batch <span class="text-danger" *ngIf="formSetting[0]['required']">*</span>
+                        </label>
+                        <br />
+                        <label class="font-italic"> Batch Registrasi </label>
+                      </div>
 
                       <skr-select-batch
                         [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
@@ -163,6 +180,13 @@
                   </div>
                 </nb-accordion-item-header>
                 <nb-accordion-item-body>
+                  <nb-alert *ngIf="isSectionAllHidden(3, 20)" status="info" class="mb-3">
+                    This section will not appear in the registration form because all fields are hidden.
+                    <br />
+                    <span class="font-italic"
+                      >Bagian ini tidak akan muncul di formulir registrasi karena semua field disembunyikan.</span
+                    >
+                  </nb-alert>
                   <div class="row">
                     <div class="form-group col-md-6" *ngIf="formSetting[3]['toggle']">
                       <div class="text-uppercase">
@@ -641,7 +665,7 @@
               </nb-accordion-item>
 
               <!-- Student Financial Assistance / Bantuan Keuangan Siswa -->
-              <nb-accordion-item>
+              <nb-accordion-item expanded>
                 <nb-accordion-item-header>
                   <div class="text-uppercase">
                     <strong>Student Financial Assistance</strong>
@@ -649,6 +673,13 @@
                   </div>
                 </nb-accordion-item-header>
                 <nb-accordion-item-body>
+                  <nb-alert *ngIf="isSectionAllHidden(21, 26)" status="info" class="mb-3">
+                    This section will not appear in the registration form because all fields are hidden.
+                    <br />
+                    <span class="font-italic"
+                      >Bagian ini tidak akan muncul di formulir registrasi karena semua field disembunyikan.</span
+                    >
+                  </nb-alert>
                   <div class="row">
                     <div class="form-group col-md-6" *ngIf="formSetting[21]['toggle']">
                       <div class="text-uppercase">
@@ -786,7 +817,7 @@
               </nb-accordion-item>
 
               <!-- Student Contact Information / Informasi Kontak Siswa -->
-              <nb-accordion-item>
+              <nb-accordion-item expanded>
                 <nb-accordion-item-header>
                   <div class="text-uppercase">
                     <strong>Student Contact Information</strong>
@@ -794,6 +825,13 @@
                   </div>
                 </nb-accordion-item-header>
                 <nb-accordion-item-body>
+                  <nb-alert *ngIf="isSectionAllHidden(27, 28)" status="info" class="mb-3">
+                    This section will not appear in the registration form because all fields are hidden.
+                    <br />
+                    <span class="font-italic"
+                      >Bagian ini tidak akan muncul di formulir registrasi karena semua field disembunyikan.</span
+                    >
+                  </nb-alert>
                   <div class="row">
                     <div class="form-group col-md-6" *ngIf="formSetting[27]['toggle']">
                       <div class="text-uppercase">
@@ -868,7 +906,7 @@
               </nb-accordion-item>
 
               <!-- Student Address Information / Informasi Alamat Siswa -->
-              <nb-accordion-item>
+              <nb-accordion-item expanded>
                 <nb-accordion-item-header>
                   <div class="text-uppercase">
                     <strong>Student Address Information</strong>
@@ -876,6 +914,13 @@
                   </div>
                 </nb-accordion-item-header>
                 <nb-accordion-item-body>
+                  <nb-alert *ngIf="isSectionAllHidden(29, 36)" status="info" class="mb-3">
+                    This section will not appear in the registration form because all fields are hidden.
+                    <br />
+                    <span class="font-italic"
+                      >Bagian ini tidak akan muncul di formulir registrasi karena semua field disembunyikan.</span
+                    >
+                  </nb-alert>
                   <div class="row">
                     <div
                       class="form-group col-md-12"
@@ -1048,7 +1093,7 @@
               </nb-accordion-item>
 
               <!-- Additional Information / Informasi Tambahan -->
-              <nb-accordion-item *ngIf="customQuestion && customQuestion.length > 0">
+              <nb-accordion-item expanded *ngIf="customQuestion && customQuestion.length > 0">
                 <nb-accordion-item-header>
                   <div class="text-uppercase">
                     <strong>Additional Information</strong>
@@ -1070,52 +1115,57 @@
             </nb-accordion>
           </div>
           <div class="col-md-6" [class.d-none]="studentIdx !== currentStudentIndex">
-            <div class="row mt-1" *ngFor="let form of formSetting; let index = index">
-              <div class="col-md-5">
-                <div class="text-uppercase">
-                  <label class="label">
-                    {{ form.english }}
-                  </label>
-                  <br />
-                  <label class="font-italic">{{ form.indo }}</label>
+            <nb-card>
+              <nb-card-body>
+                <div class="row mt-1" *ngFor="let form of formSetting; let index = index">
+                  <div class="col-md-5">
+                    <div class="text-uppercase">
+                      <label class="label">
+                        {{ form.english }}
+                      </label>
+                      <br />
+                      <label class="font-italic">{{ form.indo }}</label>
+                    </div>
+                  </div>
+                  <div class="col-md-3">
+                    <nb-toggle
+                      [disabled]="formSetting[index]['force']"
+                      [checked]="formSetting[index]['toggle']"
+                      (checkedChange)="onToggleFormArray($event, index, 'toggle')"
+                      >{{ formSetting[index]['toggle'] ? 'Shown' : 'Hidden' }}
+                    </nb-toggle>
+                  </div>
+                  <div class="col-md-3">
+                    <nb-toggle
+                      [disabled]="!formSetting[index]['toggle'] || formSetting[index]['force']"
+                      [checked]="formSetting[index]['required']"
+                      (checkedChange)="onToggleFormArray($event, index, 'required')"
+                      >{{ formSetting[index]['required'] ? 'Required' : 'Not Required' }}
+                    </nb-toggle>
+                  </div>
                 </div>
-              </div>
-              <div class="col-md-3">
-                <nb-toggle
-                  [disabled]="formSetting[index]['force']"
-                  [checked]="formSetting[index]['toggle']"
-                  (checkedChange)="onToggleFormArray($event, index, 'toggle')"
-                  >{{ formSetting[index]['toggle'] ? 'Shown' : 'Hidden' }}
-                </nb-toggle>
-              </div>
-              <div class="col-md-3">
-                <nb-toggle
-                  [disabled]="!formSetting[index]['toggle'] || formSetting[index]['force']"
-                  [checked]="formSetting[index]['required']"
-                  (checkedChange)="onToggleFormArray($event, index, 'required')"
-                  >{{ formSetting[index]['required'] ? 'Required' : 'Not Required' }}
-                </nb-toggle>
-              </div>
-            </div>
-            <div class="col-12" *ngFor="let question of customQuestion; let index = index">
-              <div class="row mb-2">
-                <div class="col-md-10">
-                  <skr-select-additional-category
-                    [additional_category_id]="question.additional_category_id"
-                    (additionalCategoryChanged)="onChangeCategory($event, index)"
-                  >
-                  </skr-select-additional-category>
+                <hr />
+                <div class="col-12" *ngFor="let question of customQuestion; let index = index">
+                  <div class="row mb-2">
+                    <div class="col-md-10">
+                      <skr-select-additional-category
+                        [additional_category_id]="question.additional_category_id"
+                        (additionalCategoryChanged)="onChangeCategory($event, index)"
+                      >
+                      </skr-select-additional-category>
+                    </div>
+                    <div class="col-md-2">
+                      <button (click)="onClickRemoveCustomQuestion(index)" nbButton status="danger" size="small">
+                        Delete
+                      </button>
+                    </div>
+                  </div>
                 </div>
-                <div class="col-md-2">
-                  <button (click)="onClickRemoveCustomQuestion(index)" nbButton status="danger" size="small">
-                    Delete
-                  </button>
+                <div class="d-flex mt-3 justify-content-end">
+                  <button (click)="onClickAddCustomQuestion()" nbButton status="success">Add Custom Question</button>
                 </div>
-              </div>
-            </div>
-            <div class="row mt-3 mr-2 justify-content-end">
-              <button (click)="onClickAddCustomQuestion()" nbButton status="success">Add Custom Question</button>
-            </div>
+              </nb-card-body>
+            </nb-card>
           </div>
         </ng-container>
       </div>

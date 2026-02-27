@@ -42,7 +42,7 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit {
     { english: 'Nationality', indo: 'Kebanggasan', toggle: true, required: false },
     { english: 'Nationality ID', indo: 'Nomor Induk Kependudukan', toggle: true, required: false },
     { english: 'Passport Number', indo: 'Nomor Passport', toggle: true, required: false },
-    { english: 'Passport Expiry Date', indo: 'Tanggal Kedaluwarsa Passport', toggle: true, required: false },
+    { english: 'Passport Expiry Date', indo: 'Tanggal Kadaluwarsa Passport', toggle: true, required: false },
     { english: 'Education', indo: 'Pendidikan', toggle: true, required: false },
     { english: 'Home Phone Number', indo: 'Nomor Telepon Rumah', toggle: true, required: false },
     { english: 'Province', indo: 'Provinsi', toggle: true, required: false },

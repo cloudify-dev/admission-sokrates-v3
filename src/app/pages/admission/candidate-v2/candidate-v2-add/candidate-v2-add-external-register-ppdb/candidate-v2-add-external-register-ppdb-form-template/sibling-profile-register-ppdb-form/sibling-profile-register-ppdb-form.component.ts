@@ -54,6 +54,20 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit, OnDestro
     { english: 'Date of Birth', indo: 'Tanggal Lahir', toggle: true, required: false, force: false },
   ];
 
+  isSectionVisible(from: number, to: number): boolean {
+    for (let i = from; i <= to && i < this.formSetting.length; i++) {
+      if (this.formSetting[i]['toggle']) return true;
+    }
+    return false;
+  }
+
+  isSectionRequired(from: number, to: number): boolean {
+    for (let i = from; i <= to && i < this.formSetting.length; i++) {
+      if (this.formSetting[i]['toggle'] && this.formSetting[i]['required']) return true;
+    }
+    return false;
+  }
+
   localStorageName = 'client.admission_candidate_profile';
 
   loading = {

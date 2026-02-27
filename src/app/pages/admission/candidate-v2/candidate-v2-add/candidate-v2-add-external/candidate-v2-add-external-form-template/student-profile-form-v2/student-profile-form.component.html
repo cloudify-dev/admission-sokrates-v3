@@ -77,7 +77,6 @@
                         [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
                         [status]="'External'"
                         [isDisabled]="!onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
-                        [quotaReached]="true"
                         [groupBy]="'academic_year'"
                       >
                       </skr-select-batch>
@@ -619,9 +618,20 @@
                       >
                       </ng-select>
                     </div>
+                  </div>
+                </nb-accordion-item-body>
+              </nb-accordion-item>
 
-                    <div class="col-md-12"><hr /></div>
-
+              <!-- STUDENT FINANCIAL ASSISTANCE / BANTUAN KEUANGAN SISWA -->
+              <nb-accordion-item>
+                <nb-accordion-item-header>
+                  <div class="text-uppercase">
+                    <strong>Student Financial Assistance</strong>
+                    <span class="font-italic d-block">Bantuan Keuangan Siswa</span>
+                  </div>
+                </nb-accordion-item-header>
+                <nb-accordion-item-body>
+                  <div class="row">
                     <div class="form-group col-md-6">
                       <div class="text-uppercase">
                         <label class="label"> KKS (KARTU KELUARGA SEJAHTERA) NUMBER </label>

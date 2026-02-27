@@ -59,6 +59,12 @@
                     </div>
 
                     <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> Registration Batch <span class="text-danger">*</span> </label>
+                        <br />
+                        <label class="font-italic"> Batch Registrasi </label>
+                      </div>
+
                       <skr-select-batch
                         [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
                         [batchId]="onGetStudent().at(studentIdx).get('batch_id').value"

@@ -53,7 +53,7 @@ export class CustomStudentProfileFormComponent implements OnInit {
     { english: 'Nationality', indo: 'Kebanggasan', toggle: true, required: false },
     { english: 'Nationality ID', indo: 'Nomor Induk Kependudukan', toggle: true, required: false },
     { english: 'Passport Number', indo: 'Nomor Passport', toggle: true, required: false },
-    { english: 'Passport Expiry Date', indo: 'Tanggal Kedaluwarsa Passport', toggle: true, required: false },
+    { english: 'Passport Expiry Date', indo: 'Tanggal Kadaluwarsa Passport', toggle: true, required: false },
     { english: 'Living with', indo: 'Tinggal bersama dengan', toggle: true, required: false },
     { english: 'Child Status', indo: 'Status Anak', toggle: true, required: false },
     { english: 'Child Order', indo: 'Anak Ke', toggle: true, required: false },
@@ -109,6 +109,13 @@ export class CustomStudentProfileFormComponent implements OnInit {
     { english: 'Sub District', indo: 'Kecamatan', toggle: true, required: false },
     { english: 'Postcode', indo: 'Kode Pos', toggle: true, required: false },
   ];
+
+  isSectionAllHidden(from: number, to: number): boolean {
+    for (let i = from; i <= to && i < this.formSetting.length; i++) {
+      if (this.formSetting[i]['toggle']) return false;
+    }
+    return true;
+  }
 
   localStorageName = 'client.admission_candidate_profile';
 

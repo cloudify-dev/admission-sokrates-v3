@@ -117,6 +117,13 @@ export class CustomSiblingProfileFormComponent implements OnInit {
 
   customQuestion = [];
 
+  isSectionAllHidden(from: number, to: number): boolean {
+    for (let i = from; i <= to && i < this.formSetting.length; i++) {
+      if (this.formSetting[i]['toggle']) return false;
+    }
+    return true;
+  }
+
   onToggleFormArray(event, index, type) {
     this.formSetting[index][type] = event;
   }

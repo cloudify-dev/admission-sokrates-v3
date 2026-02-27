@@ -313,7 +313,7 @@ const routes: Routes = [
     component: InformationProfileAchievementEditComponent,
     data: {
       breadcrumb: {
-        label: 'other.menu_admission.information.edit_sibling_profile',
+        label: 'other.menu_admission.information.edit_achievement_profile',
         info: 'edit-outline',
       },
     },
@@ -323,7 +323,7 @@ const routes: Routes = [
     component: InformationV2RegisterPpdbProfileAchievementEditComponent,
     data: {
       breadcrumb: {
-        label: 'other.menu_admission.information.edit_sibling_profile',
+        label: 'other.menu_admission.information.edit_achievement_profile',
         info: 'edit-outline',
       },
     },
