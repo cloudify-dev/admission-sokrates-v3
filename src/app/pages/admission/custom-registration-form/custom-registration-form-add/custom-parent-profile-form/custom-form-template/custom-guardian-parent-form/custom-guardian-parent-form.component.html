@@ -11,6 +11,13 @@
             </div>
           </nb-accordion-item-header>
           <nb-accordion-item-body>
+            <nb-alert *ngIf="isSectionAllHidden(0, 12)" status="info" class="mb-3">
+              This section will not appear in the registration form because all fields are hidden.
+              <br />
+              <span class="font-italic"
+                >Bagian ini tidak akan muncul di formulir registrasi karena semua field disembunyikan.</span
+              >
+            </nb-alert>
             <div class="row">
               <div class="form-group col-md-6" *ngIf="formSetting[0]['toggle']">
                 <div class="text-uppercase">
@@ -276,7 +283,7 @@
         </nb-accordion-item>
 
         <!-- Guardian Address Information Section -->
-        <nb-accordion-item>
+        <nb-accordion-item expanded>
           <nb-accordion-item-header>
             <div class="text-uppercase">
               <strong>Guardian Address Information</strong>
@@ -284,6 +291,13 @@
             </div>
           </nb-accordion-item-header>
           <nb-accordion-item-body>
+            <nb-alert *ngIf="isSectionAllHidden(13, 17)" status="info" class="mb-3">
+              This section will not appear in the registration form because all fields are hidden.
+              <br />
+              <span class="font-italic"
+                >Bagian ini tidak akan muncul di formulir registrasi karena semua field disembunyikan.</span
+              >
+            </nb-alert>
             <div class="row">
               <div class="form-group col-md-6" *ngIf="formSetting[13]['toggle']">
                 <div class="text-uppercase">
@@ -357,7 +371,7 @@
         </nb-accordion-item>
 
         <!-- Guardian Employment Section -->
-        <nb-accordion-item>
+        <nb-accordion-item expanded>
           <nb-accordion-item-header>
             <div class="text-uppercase">
               <strong>Guardian Employment</strong>
@@ -365,6 +379,13 @@
             </div>
           </nb-accordion-item-header>
           <nb-accordion-item-body>
+            <nb-alert *ngIf="isSectionAllHidden(18, 20)" status="info" class="mb-3">
+              This section will not appear in the registration form because all fields are hidden.
+              <br />
+              <span class="font-italic"
+                >Bagian ini tidak akan muncul di formulir registrasi karena semua field disembunyikan.</span
+              >
+            </nb-alert>
             <div class="row">
               <div class="form-group col-md-6" *ngIf="formSetting[18]['toggle']">
                 <div class="text-uppercase">
@@ -430,7 +451,7 @@
         </nb-accordion-item>
 
         <!-- Additional Information Section -->
-        <nb-accordion-item *ngIf="customQuestion?.length">
+        <nb-accordion-item expanded *ngIf="customQuestion?.length">
           <nb-accordion-item-header>
             <div class="text-uppercase">
               <strong>Additional Information</strong>
@@ -453,52 +474,61 @@
     </div>
 
     <div class="col-md-6">
-      <div class="row mt-1" *ngFor="let form of formSetting; let index = index">
-        <div class="col-md-5">
-          <div class="text-uppercase">
-            <label class="label">
-              {{ form.english }}
-            </label>
-            <br />
-            <label class="font-italic">{{ form.indo }}</label>
+      <nb-card>
+        <nb-card-body>
+          <div class="row mt-1" *ngFor="let form of formSetting; let index = index">
+            <div class="col-md-5">
+              <div class="text-uppercase">
+                <label class="label">
+                  {{ form.english }}
+                </label>
+                <br />
+                <label class="font-italic">{{ form.indo }}</label>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <nb-toggle
+                [disabled]="formSetting[index]['force']"
+                [checked]="formSetting[index]['toggle']"
+                (checkedChange)="onToggleFormArray($event, index, 'toggle')"
+                >{{ formSetting[index]['toggle'] ? 'Shown' : 'Hidden' }}
+              </nb-toggle>
+            </div>
+            <div class="col-md-3">
+              <nb-toggle
+                [disabled]="!formSetting[index]['toggle'] || formSetting[index]['force']"
+                [checked]="formSetting[index]['required']"
+                (checkedChange)="onToggleFormArray($event, index, 'required')"
+                >{{ formSetting[index]['required'] ? 'Required' : 'Not Required' }}
+              </nb-toggle>
+            </div>
           </div>
-        </div>
-        <div class="col-md-3">
-          <nb-toggle
-            [disabled]="formSetting[index]['force']"
-            [checked]="formSetting[index]['toggle']"
-            (checkedChange)="onToggleFormArray($event, index, 'toggle')"
-            >{{ formSetting[index]['toggle'] ? 'Shown' : 'Hidden' }}
-          </nb-toggle>
-        </div>
-        <div class="col-md-3">
-          <nb-toggle
-            [disabled]="!formSetting[index]['toggle'] || formSetting[index]['force']"
-            [checked]="formSetting[index]['required']"
-            (checkedChange)="onToggleFormArray($event, index, 'required')"
-            >{{ formSetting[index]['required'] ? 'Required' : 'Not Required' }}
-          </nb-toggle>
-        </div>
-      </div>
-      <div class="col-12" *ngFor="let question of customQuestion; let index = index">
-        <div class="row mb-2">
-          <div class="col-md-10">
-            <skr-select-additional-category
-              [additional_category_id]="question.additional_category_id"
-              (additionalCategoryChanged)="onChangeCategory($event, index)"
-            >
-            </skr-select-additional-category>
+          <hr />
+          <div class="col-12" *ngFor="let question of customQuestion; let index = index">
+            <div class="row mb-2">
+              <div class="col-md-10">
+                <skr-select-additional-category
+                  [additional_category_id]="question.additional_category_id"
+                  (additionalCategoryChanged)="onChangeCategory($event, index)"
+                >
+                </skr-select-additional-category>
+              </div>
+              <div class="col-md-2">
+                <button (click)="onClickRemoveCustomQuestion(index)" nbButton status="danger" size="small">
+                  Delete
+                </button>
+              </div>
+            </div>
           </div>
-          <div class="col-md-2">
-            <button (click)="onClickRemoveCustomQuestion(index)" nbButton status="danger" size="small">Delete</button>
+          <div class="d-flex mt-1 justify-content-end">
+            <button (click)="onClickAddCustomQuestion()" nbButton status="success">Add Custom Question</button>
           </div>
-        </div>
-      </div>
-      <div class="row mt-1 justify-content-end">
-        <button (click)="onClickAddCustomQuestion()" nbButton status="success">Add Custom Question</button>
-      </div>
+        </nb-card-body>
+      </nb-card>
     </div>
   </div>
+  <hr />
+
   <div class="row">
     <div class="col-md-12">
       <div class="form-group d-flex justify-content-between">

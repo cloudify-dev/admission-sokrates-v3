@@ -27,7 +27,10 @@
     <div class="col-md-12">
       <nb-accordion multi>
         <!-- FATHER IDENTITY / IDENTITAS AYAH -->
-        <nb-accordion-item [expanded]="primaryContact === 'Father'">
+        <nb-accordion-item
+          *ngIf="isSectionVisible(0, 11)"
+          [expanded]="primaryContact === 'Father' || isSectionRequired(0, 11)"
+        >
           <nb-accordion-item-header>
             <div class="text-uppercase">
               <strong>Father Identity</strong>
@@ -350,7 +353,7 @@
         </nb-accordion-item>
 
         <!-- FATHER ADDRESS INFORMATION / INFORMASI ALAMAT AYAH -->
-        <nb-accordion-item>
+        <nb-accordion-item *ngIf="isSectionVisible(12, 16)" [expanded]="isSectionRequired(12, 16)">
           <nb-accordion-item-header>
             <div class="text-uppercase">
               <strong>Father Address Information</strong>
@@ -501,7 +504,7 @@
         </nb-accordion-item>
 
         <!-- FATHER EMPLOYMENT / PEKERJAAN AYAH -->
-        <nb-accordion-item>
+        <nb-accordion-item *ngIf="isSectionVisible(17, 19)" [expanded]="isSectionRequired(17, 19)">
           <nb-accordion-item-header>
             <div class="text-uppercase">
               <strong>Father Employment</strong>
@@ -575,7 +578,7 @@
         </nb-accordion-item>
 
         <!-- ADDITIONAL INFORMATION / INFORMASI TAMBAHAN -->
-        <nb-accordion-item *ngIf="customQuestions?.length">
+        <nb-accordion-item expanded *ngIf="customQuestions?.length">
           <nb-accordion-item-header>
             <div class="text-uppercase">
               <strong>Additional Information</strong>

@@ -14,7 +14,10 @@
     <div class="col-md-12">
       <nb-accordion multi>
         <!-- Guardian Identity / Identitas Wali -->
-        <nb-accordion-item [expanded]="primaryContact === 'Guardian'">
+        <nb-accordion-item
+          *ngIf="isSectionVisible(0, 12)"
+          [expanded]="primaryContact === 'Guardian' || isSectionRequired(0, 12)"
+        >
           <nb-accordion-item-header>
             <div class="text-uppercase">
               <strong>Guardian Identity</strong>
@@ -363,7 +366,7 @@
         </nb-accordion-item>
 
         <!-- Guardian Address Information / Informasi Alamat Wali -->
-        <nb-accordion-item>
+        <nb-accordion-item *ngIf="isSectionVisible(13, 17)" [expanded]="isSectionRequired(13, 17)">
           <nb-accordion-item-header>
             <div class="text-uppercase">
               <strong>Guardian Address Information</strong>
@@ -514,7 +517,7 @@
         </nb-accordion-item>
 
         <!-- Guardian Employment / Pekerjaan Wali -->
-        <nb-accordion-item>
+        <nb-accordion-item *ngIf="isSectionVisible(18, 20)" [expanded]="isSectionRequired(18, 20)">
           <nb-accordion-item-header>
             <div class="text-uppercase">
               <strong>Guardian Employment</strong>
@@ -588,7 +591,7 @@
         </nb-accordion-item>
 
         <!-- Additional Information / Informasi Tambahan -->
-        <nb-accordion-item *ngIf="customQuestions.length > 0">
+        <nb-accordion-item expanded *ngIf="customQuestions.length > 0">
           <nb-accordion-item-header>
             <div class="text-uppercase">
               <strong>Additional Information</strong>

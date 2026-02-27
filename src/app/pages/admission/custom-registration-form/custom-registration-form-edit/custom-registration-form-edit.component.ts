@@ -1,15 +1,15 @@
-import {Component, OnInit, ChangeDetectionStrategy, ViewChild, ChangeDetectorRef} from '@angular/core';
-import {AuthService} from '../../../../@core/api/auth.service';
+import { Component, OnInit, ChangeDetectionStrategy, ViewChild, ChangeDetectorRef } from '@angular/core';
+import { AuthService } from '../../../../@core/api/auth.service';
 import {
   PERMISSION_ADMISSION_REGISTRATION,
   PERMISSION_ADMISSION_REGISTRATION_SIBLING,
 } from '../../../../@core/data/permissions';
-import {FormControl, FormGroup} from '@angular/forms';
-import {NbStepperComponent, NbToastrService} from '@nebular/theme';
+import { FormControl, FormGroup } from '@angular/forms';
+import { NbStepperComponent, NbToastrService } from '@nebular/theme';
 import swal from 'sweetalert2';
-import {code} from '../../../../@core/data/code';
-import {ActivatedRoute, Router} from '@angular/router';
-import {AdmissionService} from '../../../../@core/api/admission.service';
+import { code } from '../../../../@core/data/code';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AdmissionService } from '../../../../@core/api/admission.service';
 
 @Component({
   selector: 'skr-custom-registration-form-edit',
@@ -18,7 +18,6 @@ import {AdmissionService} from '../../../../@core/api/admission.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CustomRegistrationFormEditComponent implements OnInit {
-
   @ViewChild('stepper') stepper: NbStepperComponent;
 
   permissions = {
@@ -49,8 +48,7 @@ export class CustomRegistrationFormEditComponent implements OnInit {
     public authService: AuthService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
-  ) {
-  }
+  ) {}
 
   ngOnInit(): void {
     this.route.params.subscribe((params) => {
@@ -61,10 +59,7 @@ export class CustomRegistrationFormEditComponent implements OnInit {
 
   getData(): void {
     this.loading.detail = true;
-    this.admissionService
-      .customFormDetail(
-        this.customFormId,
-      ).subscribe(
+    this.admissionService.customFormDetail(this.customFormId).subscribe(
       (res) => {
         if (res.status) {
           this.customFormName = res.data.form_name;
@@ -125,19 +120,15 @@ export class CustomRegistrationFormEditComponent implements OnInit {
       // console.log('this.formSettingStudent', this.formSettingStudent);
       // console.log('this.formSettingSibling', this.formSettingSibling);
       this.subscription.save = this.admissionService
-        .customFormUpdate(
-          this.customFormId,
-          {
-            custom_form_name: this.customFormName,
-            data:
-              [...this.formSettingParents, ...this.formSettingStudent, ...this.formSettingSibling],
-          },
-        )
+        .customFormUpdate(this.customFormId, {
+          custom_form_name: this.customFormName,
+          data: [...this.formSettingParents, ...this.formSettingStudent, ...this.formSettingSibling],
+        })
         .subscribe(
           (res) => {
             if (res.status) {
               this.toastr.success(code.success.data_saved, code.success.success);
-              this.router.navigate([`../../`], {relativeTo: this.route});
+              this.router.navigate([`../../`], { relativeTo: this.route });
             } else {
               this.toastr.danger(res.message, code.error.error);
               if (res.data && res.data.pop_up) {

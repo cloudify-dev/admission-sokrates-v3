@@ -64,7 +64,7 @@
 
             <nb-accordion multi>
               <!-- SIBLING INFORMATION / INFORMASI SAUDARA KANDUNG -->
-              <nb-accordion-item [expanded]="true">
+              <nb-accordion-item *ngIf="isSectionVisible(0, 4)" [expanded]="true">
                 <nb-accordion-item-header>
                   <div class="text-uppercase">
                     <strong>Sibling Information</strong>
@@ -219,7 +219,7 @@
               </nb-accordion-item>
 
               <!-- ADDITIONAL INFORMATION / INFORMASI TAMBAHAN -->
-              <nb-accordion-item *ngIf="customQuestions?.length">
+              <nb-accordion-item *ngIf="customQuestions?.length" [expanded]="true">
                 <nb-accordion-item-header>
                   <div class="text-uppercase">
                     <strong>Additional Information</strong>

@@ -22,7 +22,7 @@
           <div [formGroupName]="studentIdx" class="col-md-12" [class.d-none]="studentIdx !== currentStudentIndex">
             <nb-accordion multi>
               <!-- REGISTRATION INFORMATION / INFORMASI PENDAFTARAN -->
-              <nb-accordion-item expanded>
+              <nb-accordion-item *ngIf="isSectionVisible(0, 1)" [expanded]="true">
                 <nb-accordion-item-header>
                   <div class="text-uppercase">
                     <strong>Registration Information</strong>
@@ -72,22 +72,20 @@
                         <label class="font-italic"> Batch Registrasi </label>
                       </div>
 
-                      <skr-select-batch-authless
+                      <skr-select-batch
                         [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
                         [batchId]="onGetStudent().at(studentIdx).get('batch_id').value"
-                        (batchChanged)="onChangeBatch($event, studentIdx)"
                         (batches)="onGetBatches(studentIdx, $event)"
+                        (batchChanged)="onChangeBatch($event, studentIdx)"
                         [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
                         [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
                         [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
-                        [status]="'External'"
-                        [tenantUuid]="profile.tenant_uuid"
-                        [isReadOnly]="true"
-                        [filterStartEndDatetime]="false"
-                        [menu]="'register_ppdb_parent'"
+                        [isDisabled]="!onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
                         [groupBy]="'academic_year'"
+                        [isReadOnly]="true"
+                        [isUsedForRead]="true"
                       >
-                      </skr-select-batch-authless>
+                      </skr-select-batch>
 
                       <ng-container
                         *ngIf="
@@ -196,7 +194,7 @@
               </nb-accordion-item>
 
               <!-- STUDENT PERSONAL INFORMATION / INFORMASI PRIBADI SISWA -->
-              <nb-accordion-item expanded>
+              <nb-accordion-item *ngIf="isSectionVisible(2, 20)" [expanded]="true">
                 <nb-accordion-item-header>
                   <div class="text-uppercase">
                     <strong>Student Personal Information</strong>
@@ -691,7 +689,7 @@
               </nb-accordion-item>
 
               <!-- STUDENT FINANCIAL ASSISTANCE / BANTUAN KEUANGAN SISWA -->
-              <nb-accordion-item>
+              <nb-accordion-item *ngIf="isSectionVisible(21, 26)" [expanded]="isSectionRequired(21, 26)">
                 <nb-accordion-item-header>
                   <div class="text-uppercase">
                     <strong>Student Financial Assistance</strong>
@@ -838,7 +836,7 @@
               </nb-accordion-item>
 
               <!-- STUDENT CONTACT INFORMATION / INFORMASI KONTAK SISWA -->
-              <nb-accordion-item>
+              <nb-accordion-item *ngIf="isSectionVisible(27, 28)" [expanded]="isSectionRequired(27, 28)">
                 <nb-accordion-item-header>
                   <div class="text-uppercase">
                     <strong>Student Contact Information</strong>
@@ -921,7 +919,7 @@
               </nb-accordion-item>
 
               <!-- STUDENT ADDRESS INFORMATION / INFORMASI ALAMAT SISWA -->
-              <nb-accordion-item>
+              <nb-accordion-item *ngIf="isSectionVisible(29, 36)" [expanded]="isSectionRequired(29, 36)">
                 <nb-accordion-item-header>
                   <div class="text-uppercase">
                     <strong>Student Address Information</strong>
@@ -1161,7 +1159,7 @@
               </nb-accordion-item>
 
               <!-- ADDITIONAL INFORMATION / INFORMASI TAMBAHAN -->
-              <nb-accordion-item *ngIf="customQuestions.length > 0">
+              <nb-accordion-item *ngIf="customQuestions.length > 0" expanded>
                 <nb-accordion-item-header>
                   <div class="text-uppercase">
                     <strong>Additional Information</strong>

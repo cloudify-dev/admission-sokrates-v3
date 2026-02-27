@@ -69,7 +69,7 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit, OnDestro
     { english: 'Nationality', indo: 'Kebanggasan', toggle: true, required: false },
     { english: 'Nationality ID', indo: 'Nomor Induk Kependudukan', toggle: true, required: false },
     { english: 'Passport Number', indo: 'Nomor Passport', toggle: true, required: false },
-    { english: 'Passport Expiry Date', indo: 'Tanggal Kedaluwarsa Passport', toggle: true, required: false },
+    { english: 'Passport Expiry Date', indo: 'Tanggal Kadaluwarsa Passport', toggle: true, required: false },
     { english: 'Education', indo: 'Pendidikan', toggle: true, required: false },
     { english: 'Home Phone Number', indo: 'Nomor Telepon Rumah', toggle: true, required: false },
     { english: 'Province', indo: 'Provinsi', toggle: true, required: false },
@@ -81,6 +81,20 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit, OnDestro
     { english: 'Job Title', indo: 'Pekerjaan', toggle: true, required: false },
     { english: 'Salary Range', indo: 'Kisaran Upah', toggle: true, required: false },
   ];
+
+  isSectionVisible(from: number, to: number): boolean {
+    for (let i = from; i <= to && i < this.formSetting.length; i++) {
+      if (this.formSetting[i]['toggle']) return true;
+    }
+    return false;
+  }
+
+  isSectionRequired(from: number, to: number): boolean {
+    for (let i = from; i <= to && i < this.formSetting.length; i++) {
+      if (this.formSetting[i]['toggle'] && this.formSetting[i]['required']) return true;
+    }
+    return false;
+  }
 
   educations = [
     { education: 'None' },
@@ -133,12 +147,8 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit, OnDestro
 
     if (this.candidateProfile.parents.guardian !== null) {
       this.patchGuardianDataValue();
-    } else {
-      // Restore form data from localStorage if no existing data
-      this.restoreFormData();
     }
-
-    // Setup autosave
+    this.restoreFormData();
     this.setupAutoSave();
   }
 
@@ -358,11 +368,9 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit, OnDestro
       if (saved) {
         const savedData = JSON.parse(saved);
         if (savedData && savedData.formData) {
-          // tslint:disable-next-line:no-console
-          console.log('[AutoRestore Guardian PPDB] Restoring form data');
+          console.log('[AutoRestore Guardian PPDB] Restoring form data (deep merge overlay)');
 
           if (savedData.skipForm !== undefined) {
-            // Force skipForm to false if this is the primary contact
             if (this.primaryContact === 'Guardian') {
               this.skipForm = false;
             } else {
@@ -370,13 +378,42 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit, OnDestro
             }
           }
 
-          this.guardianForm.patchValue(savedData.formData, { emitEvent: false });
+          const formData = savedData.formData;
+          if (formData.date_of_birth_label) {
+            formData.date_of_birth_label = moment(new Date(formData.date_of_birth_label)).format('MMM DD, YYYY');
+          }
+          if (formData.passport_expiry_date_label) {
+            formData.passport_expiry_date_label = moment(new Date(formData.passport_expiry_date_label)).format(
+              'MMM DD, YYYY',
+            );
+          }
+
+          const merged = this.deepMergeOverlay(this.guardianForm.value, formData);
+          this.guardianForm.patchValue(merged, { emitEvent: false });
           this.ref.detectChanges();
         }
       }
     } catch (error) {
       console.error('[AutoRestore Guardian PPDB] Error:', error);
     }
+  }
+
+  private deepMergeOverlay(base: any, overlay: any): any {
+    if (!overlay) return base;
+    if (!base) return overlay;
+    const result = { ...base };
+    for (const key of Object.keys(overlay)) {
+      const overlayVal = overlay[key];
+      if (overlayVal === null || overlayVal === undefined || overlayVal === '') {
+        continue;
+      }
+      if (typeof overlayVal === 'object' && !Array.isArray(overlayVal) && !(overlayVal instanceof Date)) {
+        result[key] = this.deepMergeOverlay(result[key] || {}, overlayVal);
+      } else {
+        result[key] = overlayVal;
+      }
+    }
+    return result;
   }
 
   public clearSavedData(): void {

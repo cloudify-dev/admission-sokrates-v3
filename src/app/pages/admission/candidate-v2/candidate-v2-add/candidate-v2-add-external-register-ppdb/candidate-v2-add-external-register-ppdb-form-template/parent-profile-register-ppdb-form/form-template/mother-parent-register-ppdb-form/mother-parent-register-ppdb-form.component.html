@@ -20,7 +20,10 @@
     <div class="col-md-12">
       <nb-accordion multi>
         <!-- MOTHER IDENTITY SECTION -->
-        <nb-accordion-item [expanded]="primaryContact === 'Mother'">
+        <nb-accordion-item
+          *ngIf="isSectionVisible(0, 11)"
+          [expanded]="primaryContact === 'Mother' || isSectionRequired(0, 11)"
+        >
           <nb-accordion-item-header>
             <div class="text-uppercase">
               <strong>Mother Identity</strong>
@@ -342,7 +345,7 @@
         </nb-accordion-item>
 
         <!-- MOTHER ADDRESS INFORMATION SECTION -->
-        <nb-accordion-item>
+        <nb-accordion-item *ngIf="isSectionVisible(12, 16)" [expanded]="isSectionRequired(12, 16)">
           <nb-accordion-item-header>
             <div class="text-uppercase">
               <strong>Mother Address Information</strong>
@@ -493,7 +496,7 @@
         </nb-accordion-item>
 
         <!-- MOTHER EMPLOYMENT SECTION -->
-        <nb-accordion-item>
+        <nb-accordion-item *ngIf="isSectionVisible(17, 19)" [expanded]="isSectionRequired(17, 19)">
           <nb-accordion-item-header>
             <div class="text-uppercase">
               <strong>Mother Employment</strong>
@@ -567,7 +570,7 @@
         </nb-accordion-item>
 
         <!-- ADDITIONAL INFORMATION SECTION -->
-        <nb-accordion-item *ngIf="customQuestions && customQuestions.length > 0">
+        <nb-accordion-item expanded *ngIf="customQuestions && customQuestions.length > 0">
           <nb-accordion-item-header>
             <div class="text-uppercase">
               <strong>Additional Information</strong>
