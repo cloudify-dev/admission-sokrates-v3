@@ -85,7 +85,6 @@ export class CandidateV2AddExternalRegisterPpdbComponent implements OnInit {
       this.me();
     });
 
-
     this.router.events.subscribe((res) => {
       if (res instanceof NavigationEnd && res.url !== '/pages/admission/candidate/add-external') {
         Swal.close();
@@ -93,14 +92,10 @@ export class CandidateV2AddExternalRegisterPpdbComponent implements OnInit {
     });
   }
 
-
   getFormData(): void {
     if (this.candidateProfile.candidate.custom_form_id) {
       this.loading.form_detail = true;
-      this.admissionService
-        .customFormDetail(
-          this.candidateProfile.candidate.custom_form_id,
-        ).subscribe(
+      this.admissionService.customFormDetail(this.candidateProfile.candidate.custom_form_id).subscribe(
         (res) => {
           if (res.status) {
             // this.customFormName = res.data.form_name;
@@ -113,19 +108,28 @@ export class CandidateV2AddExternalRegisterPpdbComponent implements OnInit {
             let customQuestions = this.formSettingParents[0].slice(20, this.formSettingParents[0].length);
             for (const q of customQuestions) {
               const controlName = `question_${q.custom_question_registration_id}`;
-              ((this.registrationForm.get('parent_profile') as FormGroup).get('father') as FormGroup).addControl(controlName, new FormControl(''));
+              ((this.registrationForm.get('parent_profile') as FormGroup).get('father') as FormGroup).addControl(
+                controlName,
+                new FormControl(''),
+              );
             }
 
             customQuestions = this.formSettingParents[1].slice(20, this.formSettingParents[1].length);
             for (const q of customQuestions) {
               const controlName = `question_${q.custom_question_registration_id}`;
-              ((this.registrationForm.get('parent_profile') as FormGroup).get('mother') as FormGroup).addControl(controlName, new FormControl(''));
+              ((this.registrationForm.get('parent_profile') as FormGroup).get('mother') as FormGroup).addControl(
+                controlName,
+                new FormControl(''),
+              );
             }
 
             customQuestions = this.formSettingParents[2].slice(21, this.formSettingParents[2].length);
             for (const q of customQuestions) {
               const controlName = `question_${q.custom_question_registration_id}`;
-              ((this.registrationForm.get('parent_profile') as FormGroup).get('guardian') as FormGroup).addControl(controlName, new FormControl(''));
+              ((this.registrationForm.get('parent_profile') as FormGroup).get('guardian') as FormGroup).addControl(
+                controlName,
+                new FormControl(''),
+              );
             }
           } else {
             this.toastr.danger(res.message, code.error.error);
@@ -288,49 +292,11 @@ export class CandidateV2AddExternalRegisterPpdbComponent implements OnInit {
               // kalau data ayah null, tampilin data ibu duluan
               // asumsinya data ibu ngga null
               this.primaryContactForm.controls['primary_contact'].setValue('Mother');
-            } else if (this.candidateProfile.parents.mother === null) {
-              // kalau data ibu null, tampilin data ayah duluan
-              // asumsinya data ayah ngga null
-              this.primaryContactForm.controls['primary_contact'].setValue('Father');
             } else {
-              // kalau data ayah dan ibu ngga null, validasi apakah mandatory field dari ibu/ayah itu terpenuhi semua.
-              // kalau mandatory ibu terpenuhi, maka ibu jadi kontak utama, dan begitu sebaliknya.
-              // kalau dua-duanya ada, tampilin ayah duluan
-              const mandatoryFieldFather = {
-                parent_name: this.candidateProfile.parents.father.parent_name !== null,
-                cellular_number: this.candidateProfile.parents.father.cellular_number !== null,
-                address: this.candidateProfile.parents.father.address !== null,
-              };
-
-              const mandatoryFieldMother = {
-                parent_name: this.candidateProfile.parents.mother.parent_name !== null,
-                cellular_number: this.candidateProfile.parents.mother.cellular_number !== null,
-                address: this.candidateProfile.parents.mother.address !== null,
-              };
-
-              if (
-                mandatoryFieldFather.parent_name &&
-                mandatoryFieldFather.cellular_number &&
-                mandatoryFieldFather.address &&
-                mandatoryFieldMother.parent_name &&
-                mandatoryFieldMother.cellular_number &&
-                mandatoryFieldMother.address
-              ) {
-                this.primaryContactForm.controls['primary_contact'].setValue('Father');
-              } else if (
-                mandatoryFieldFather.parent_name &&
-                mandatoryFieldFather.cellular_number &&
-                mandatoryFieldFather.address
-              ) {
-                this.primaryContactForm.controls['primary_contact'].setValue('Father');
-              } else if (
-                mandatoryFieldMother.parent_name &&
-                mandatoryFieldMother.cellular_number &&
-                mandatoryFieldMother.address
-              ) {
-                this.primaryContactForm.controls['primary_contact'].setValue('Mother');
-              }
+              // kalau dua2nya ada datanya dan kalau data ibu null, maka set ke father
+              this.primaryContactForm.controls['primary_contact'].setValue('Father');
             }
+
             this.getFormData();
           } else {
             this.toastr.danger(res.message, code.error.error);
@@ -358,49 +324,11 @@ export class CandidateV2AddExternalRegisterPpdbComponent implements OnInit {
               // kalau data ayah null, tampilin data ibu duluan
               // asumsinya data ibu ngga null
               this.primaryContactForm.controls['primary_contact'].setValue('Mother');
-            } else if (this.candidateProfile.parents.mother === null) {
-              // kalau data ibu null, tampilin data ayah duluan
-              // asumsinya data ayah ngga null
-              this.primaryContactForm.controls['primary_contact'].setValue('Father');
             } else {
-              // kalau data ayah dan ibu ngga null, validasi apakah mandatory field dari ibu/ayah itu terpenuhi semua.
-              // kalau mandatory ibu terpenuhi, maka ibu jadi kontak utama, dan begitu sebaliknya.
-              // kalau dua-duanya ada, tampilin ayah duluan
-              const mandatoryFieldFather = {
-                parent_name: this.candidateProfile.parents.father.parent_name !== null,
-                cellular_number: this.candidateProfile.parents.father.cellular_number !== null,
-                address: this.candidateProfile.parents.father.address !== null,
-              };
-
-              const mandatoryFieldMother = {
-                parent_name: this.candidateProfile.parents.mother.parent_name !== null,
-                cellular_number: this.candidateProfile.parents.mother.cellular_number !== null,
-                address: this.candidateProfile.parents.mother.address !== null,
-              };
-
-              if (
-                mandatoryFieldFather.parent_name &&
-                mandatoryFieldFather.cellular_number &&
-                mandatoryFieldFather.address &&
-                mandatoryFieldMother.parent_name &&
-                mandatoryFieldMother.cellular_number &&
-                mandatoryFieldMother.address
-              ) {
-                this.primaryContactForm.controls['primary_contact'].setValue('Father');
-              } else if (
-                mandatoryFieldFather.parent_name &&
-                mandatoryFieldFather.cellular_number &&
-                mandatoryFieldFather.address
-              ) {
-                this.primaryContactForm.controls['primary_contact'].setValue('Father');
-              } else if (
-                mandatoryFieldMother.parent_name &&
-                mandatoryFieldMother.cellular_number &&
-                mandatoryFieldMother.address
-              ) {
-                this.primaryContactForm.controls['primary_contact'].setValue('Mother');
-              }
+              // kalau dua2nya ada datanya dan kalau data ibu null, maka set ke father
+              this.primaryContactForm.controls['primary_contact'].setValue('Father');
             }
+
             this.getFormData();
           } else {
             this.toastr.danger(res.message, code.error.error);
