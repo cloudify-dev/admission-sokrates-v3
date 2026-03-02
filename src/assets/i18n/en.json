@@ -305,7 +305,8 @@
           "candidate_registered": "Registered Candidate",
           "candidate_accepted": "Accepted Candidate",
           "batch_quota_detail": "Batch Quota Detail",
-          "reset_password": "Reset Password"
+          "reset_password": "Reset Password",
+          "select_participant_category": "Select Participant Category"
         },
         "add": {
           "new_batch": "Add New Batch",
