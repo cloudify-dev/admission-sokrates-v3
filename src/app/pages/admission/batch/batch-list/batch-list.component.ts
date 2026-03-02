@@ -83,8 +83,7 @@ export class BatchListComponent implements OnInit {
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
-  ) {
-  }
+  ) {}
 
   ngOnInit(): void {
     this.initParamForm();
@@ -99,6 +98,7 @@ export class BatchListComponent implements OnInit {
         academic_year: this.paramForm.value.academic_year_val || null,
         school_level_id: this.paramForm.value.school_level_id || null,
         school_location_id: this.paramForm.value.school_location_id || null,
+        participant_category: this.paramForm.value.participant_category || null,
       })
       .pipe(
         map((i) => {
@@ -120,11 +120,17 @@ export class BatchListComponent implements OnInit {
       );
   }
 
+  participantCategories = [
+    { value: 'Internal', label: 'Internal' },
+    { value: 'External', label: 'External' },
+  ];
+
   initParamForm(): void {
     this.paramForm = new FormGroup({
       academic_year_val: new FormControl(null),
       school_location_id: new FormControl(null),
       school_level_id: new FormControl(null),
+      participant_category: new FormControl(null),
     });
   }
 
@@ -342,6 +348,14 @@ export class BatchListComponent implements OnInit {
 
     this.paramForm.controls['school_level_id'].setValue(null);
     this.paramForm.controls['school_location_id'].setValue(null);
+    this.paramForm.controls['participant_category'].setValue(null);
+
+    this.setPage(null, true);
+  }
+
+  onChangeParticipantCategory(item) {
+    this.paramForm.controls['participant_category'].markAsTouched();
+    this.paramForm.controls['participant_category'].setValue(item ? item.value : null);
 
     this.setPage(null, true);
   }
@@ -379,8 +393,8 @@ export class BatchListComponent implements OnInit {
     // current page number is determined by last call to setPage
     this.pageParam.fromPageInfo(pageInfo);
 
-    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
-    if (tempRows.some(value => !value) && this.loading.page === 0) {
+    const tempRows = this.rows.slice(this.pageParam.offset, this.pageParam.size * (this.pageParam.page_number + 1));
+    if (tempRows.some((value) => !value) && this.loading.page === 0) {
       this.cache[this.pageParam.page_number] = false;
     }
 

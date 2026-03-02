@@ -299,7 +299,8 @@
           "max_accepted": "Maks. Kandidat Lulus",
           "candidate_registered": "Kandidat Terdaftar",
           "candidate_accepted": "Kandidat Lulus",
-          "batch_quota_detail": "Detail Kuota Pendaftaran"
+          "batch_quota_detail": "Detail Kuota Pendaftaran",
+          "select_participant_category": "Pilih Kategori Peserta"
         },
         "add": {
           "new_batch": "Tambah Gelombang Baru",
