@@ -452,7 +452,7 @@
                   <br />
                   <label class="font-italic"> JARAK KE SEKOLAH </label>
                 </div>
-                <nb-form-field>
+                <div class="d-flex align-items-stretch">
                   <input
                     formControlName="distance_to_school"
                     fullWidth
@@ -460,13 +460,10 @@
                     [placeholder]="'other.menu_admission.information.profile.input_distance_to_school' | translate"
                     size="small"
                     type="number"
+                    class="flex-grow-1 unit-input-no-right-radius"
                   />
-                  <input
-                    nbInput
-                    nbSuffix
-                    [placeholder]="'other.menu_admission.information.profile.meter' | translate"
-                  />
-                </nb-form-field>
+                  <span class="unit-label">{{ 'other.menu_admission.information.profile.meter' | translate }}</span>
+                </div>
               </div>
 
               <div class="form-group col-md-6">
@@ -475,7 +472,7 @@
                   <br />
                   <label class="font-italic"> PERKIRAAN WAKTU KE SEKOLAH </label>
                 </div>
-                <nb-form-field>
+                <div class="d-flex align-items-stretch">
                   <input
                     formControlName="estimated_time_to_school"
                     fullWidth
@@ -485,13 +482,10 @@
                     "
                     size="small"
                     type="number"
+                    class="flex-grow-1 unit-input-no-right-radius"
                   />
-                  <input
-                    nbInput
-                    nbSuffix
-                    [placeholder]="'other.menu_admission.information.profile.minutes' | translate"
-                  />
-                </nb-form-field>
+                  <span class="unit-label">{{ 'other.menu_admission.information.profile.minutes' | translate }}</span>
+                </div>
               </div>
 
               <div class="form-group col-md-6">
