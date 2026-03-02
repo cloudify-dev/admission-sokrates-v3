@@ -108,7 +108,13 @@
                   <br />
                   <label class="font-italic"> Alamat Email </label>
                 </div>
-                <input formControlName="email" fullWidth nbInput [placeholder]="'other.menu_admission.information.profile.input_email_address' | translate" type="text" />
+                <input
+                  formControlName="email"
+                  fullWidth
+                  nbInput
+                  [placeholder]="'other.menu_admission.information.profile.input_email_address' | translate"
+                  type="text"
+                />
               </div>
 
               <div class="form-group col-md-6">
@@ -446,7 +452,7 @@
                   <br />
                   <label class="font-italic"> JARAK KE SEKOLAH </label>
                 </div>
-                <nb-form-field>
+                <div class="d-flex align-items-stretch">
                   <input
                     formControlName="distance_to_school"
                     fullWidth
@@ -454,9 +460,10 @@
                     [placeholder]="'other.menu_admission.information.profile.input_distance_to_school' | translate"
                     size="small"
                     type="number"
+                    class="flex-grow-1 unit-input-no-right-radius"
                   />
-                  <input nbInput nbSuffix [placeholder]="'other.menu_admission.information.profile.meter' | translate" />
-                </nb-form-field>
+                  <span class="unit-label">{{ 'other.menu_admission.information.profile.meter' | translate }}</span>
+                </div>
               </div>
 
               <div class="form-group col-md-6">
@@ -465,17 +472,20 @@
                   <br />
                   <label class="font-italic"> PERKIRAAN WAKTU KE SEKOLAH </label>
                 </div>
-                <nb-form-field>
+                <div class="d-flex align-items-stretch">
                   <input
                     formControlName="estimated_time_to_school"
                     fullWidth
                     nbInput
-                    [placeholder]="'other.menu_admission.information.profile.input_estimated_time_to_school' | translate"
+                    [placeholder]="
+                      'other.menu_admission.information.profile.input_estimated_time_to_school' | translate
+                    "
                     size="small"
                     type="number"
+                    class="flex-grow-1 unit-input-no-right-radius"
                   />
-                  <input nbInput nbSuffix [placeholder]="'other.menu_admission.information.profile.minutes' | translate" />
-                </nb-form-field>
+                  <span class="unit-label">{{ 'other.menu_admission.information.profile.minutes' | translate }}</span>
+                </div>
               </div>
 
               <div class="form-group col-md-6">
@@ -583,7 +593,13 @@
                   <br />
                   <label class="font-italic"> NOMOR KIP (KARTU INDONESIA PINTAR) </label>
                 </div>
-                <input formControlName="kip_number" fullWidth nbInput [placeholder]="'other.menu_admission.information.profile.input_kip_number' | translate" type="text" />
+                <input
+                  formControlName="kip_number"
+                  fullWidth
+                  nbInput
+                  [placeholder]="'other.menu_admission.information.profile.input_kip_number' | translate"
+                  type="text"
+                />
               </div>
 
               <div class="form-group col-md-6">
@@ -620,7 +636,13 @@
                   <br />
                   <label class="font-italic"> Nomor Telepon </label>
                 </div>
-                <input formControlName="phone_number" fullWidth nbInput [placeholder]="'other.menu_admission.information.profile.input_phone_number' | translate" type="text" />
+                <input
+                  formControlName="phone_number"
+                  fullWidth
+                  nbInput
+                  [placeholder]="'other.menu_admission.information.profile.input_phone_number' | translate"
+                  type="text"
+                />
               </div>
 
               <div class="form-group col-md-6">
@@ -770,7 +792,13 @@
                     <br />
                     <label class="font-italic"> Kelurahan </label>
                   </div>
-                  <input formControlName="urban_village" fullWidth nbInput [placeholder]="'other.menu_admission.information.profile.input_village' | translate" type="text" />
+                  <input
+                    formControlName="urban_village"
+                    fullWidth
+                    nbInput
+                    [placeholder]="'other.menu_admission.information.profile.input_village' | translate"
+                    type="text"
+                  />
                 </div>
 
                 <div class="form-group col-md-6">
@@ -795,7 +823,13 @@
                   <br />
                   <label class="font-italic"> Kode Pos </label>
                 </div>
-                <input formControlName="postal_code" fullWidth nbInput [placeholder]="'other.menu_admission.information.profile.input_postal_code' | translate" type="text" />
+                <input
+                  formControlName="postal_code"
+                  fullWidth
+                  nbInput
+                  [placeholder]="'other.menu_admission.information.profile.input_postal_code' | translate"
+                  type="text"
+                />
               </div>
             </div>
           </nb-accordion-item-body>
