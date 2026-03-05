@@ -22,7 +22,6 @@ import { timer } from 'rxjs';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NationalityComponent implements OnInit, OnChanges {
-
   @ViewChild('selectNationality') selectNationality: NbSelectComponent;
 
   localStorageName = 'client.select_nationality';
@@ -68,8 +67,7 @@ export class NationalityComponent implements OnInit, OnChanges {
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private config: ConfigService,
-  ) {
-  }
+  ) {}
 
   ngOnInit(): void {
     this.setTimer = +this.setTimer * 1000;
@@ -103,13 +101,14 @@ export class NationalityComponent implements OnInit, OnChanges {
       this.subscriber.unsubscribe();
     }
 
-    this.subscriber = this.generalService.getNationalities()
-      .subscribe(res => {
+    // OPTIMIZED: Use cache (via AdmissionService with MasterDataCacheService)
+    this.subscriber = this.generalService.getNationalities().subscribe(
+      (res) => {
         if (res.status) {
           this.items = res.data.slice();
 
           if (this.nationality_id) {
-            this.selectedItem = this.items.find(t => +t.nationality_id === +this.nationality_id);
+            this.selectedItem = this.items.find((t) => +t.nationality_id === +this.nationality_id);
             this.onChangeSelected();
             this.ref.detectChanges();
           } else {
@@ -120,32 +119,40 @@ export class NationalityComponent implements OnInit, OnChanges {
         }
         this.loading = false;
         this.ref.detectChanges();
-      }, err => {
+      },
+      (err) => {
         this.toastr.danger(code.error.internal_server_error);
         this.loading = false;
         this.ref.detectChanges();
-      });
+      },
+    );
   }
 
   onCheckLocalStorage() {
     if (!this.localStorageName || !this.usingLocalStorage) {
+      // Set default to INDONESIAN even if not using localStorage
+      this.setDefaultIndonesian();
       return;
     }
 
     const val = this.config.getConfig(this.localStorageName);
 
     if (!val) {
+      // Set default to INDONESIAN if no saved value
+      this.setDefaultIndonesian();
       return;
     }
 
     const val_json = JSON.parse(val);
 
-    this.selectedItem = this.items
-      .find(nationality => +nationality.nationality_id === +val_json.nationality_id);
+    this.selectedItem = this.items.find((nationality) => +nationality.nationality_id === +val_json.nationality_id);
 
     if (!this.selectedItem) {
+      // Set default to INDONESIAN if saved value not found
+      this.setDefaultIndonesian();
       this.loading = false;
       this.ref.detectChanges();
+      return;
     }
 
     this.onChangeSelected();
@@ -153,20 +160,37 @@ export class NationalityComponent implements OnInit, OnChanges {
     this.ref.detectChanges();
   }
 
+  private setDefaultIndonesian() {
+    // Find INDONESIAN nationality and set as default
+    const indonesian = this.items.find(
+      (nationality) => nationality.nationality_name && nationality.nationality_name.toUpperCase() === 'INDONESIAN',
+    );
+
+    if (indonesian) {
+      this.selectedItem = indonesian;
+      this.onChangeSelected();
+      this.loading = false;
+      this.ref.detectChanges();
+    }
+  }
+
   onSaveLocalStorage() {
     if (!this.selectedItem) {
       return;
     }
 
-    this.config.setConfig(this.localStorageName, JSON.stringify({
-      nationality_id: this.selectedItem.nationality_id,
-    }));
+    this.config.setConfig(
+      this.localStorageName,
+      JSON.stringify({
+        nationality_id: this.selectedItem.nationality_id,
+      }),
+    );
   }
 
   ngOnChanges(changes: any): void {
     if (changes.nationality_id) {
       if (this.items.length > 0 && this.nationality_id !== null) {
-        this.selectedItem = this.items.find(i => +i.nationality_id === +this.nationality_id);
+        this.selectedItem = this.items.find((i) => +i.nationality_id === +this.nationality_id);
         this.onChangeSelected();
       } else {
         this.getNationality();
@@ -175,5 +199,4 @@ export class NationalityComponent implements OnInit, OnChanges {
       this.onCheckLocalStorage();
     }
   }
-
 }

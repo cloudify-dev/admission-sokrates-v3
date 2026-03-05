@@ -128,8 +128,10 @@
         </div>
         <skr-select-religion
           (religionChanged)="onChangeReligion($event)"
+          [religion_id]="fatherForm.controls['religion_id'].value"
           [setTimer]="primaryContact === 'Father' ? 0 : 0.5"
           [placeholder]="'other.menu_admission.candidate.add.external.parent_profile.select_religion' | translate"
+          [usingLocalStorage]="false"
         >
         </skr-select-religion>
       </div>
@@ -195,6 +197,7 @@
           [setTimer]="primaryContact === 'Father' ? 0 : 0.5"
           [nationality_id]="fatherForm.controls['nationality_id'].value"
           [placeholder]="'other.menu_admission.candidate.add.external.parent_profile.select_nationality' | translate"
+          [usingLocalStorage]="false"
         >
         </skr-select-nationality>
       </div>
@@ -334,7 +337,12 @@
             <label class="font-italic"> Provinsi </label>
           </div>
 
-          <skr-select-province (provinceChanged)="onChangeProvince($event)"></skr-select-province>
+          <skr-select-province
+            (provinceChanged)="onChangeProvince($event)"
+            [province_id]="fatherForm.controls['province_id'].value"
+            [usingLocalStorage]="false"
+          >
+          </skr-select-province>
         </div>
 
         <div class="form-group" *ngIf="formSetting[13]['toggle']">
@@ -348,6 +356,8 @@
             (regencyChanged)="onChangeRegency($event)"
             [isDisabled]="!fatherForm.controls['province_id'].value"
             [province_id]="fatherForm.controls['province_id'].value"
+            [regency_id]="fatherForm.controls['regency_id'].value"
+            [usingLocalStorage]="false"
           >
           </skr-select-regency>
         </div>
@@ -365,6 +375,8 @@
             (subdistrictChanged)="onChangeSubdistrict($event)"
             [isDisabled]="!fatherForm.controls['regency_id'].value"
             [regency_id]="fatherForm.controls['regency_id'].value"
+            [subdistrict_id]="fatherForm.controls['subdistrict_id'].value"
+            [usingLocalStorage]="false"
           >
           </skr-select-subdistrict>
         </div>
@@ -380,6 +392,8 @@
             (villageChanged)="onChangeVillage($event)"
             [isDisabled]="!fatherForm.controls['subdistrict_id'].value"
             [subdistrict_id]="fatherForm.controls['subdistrict_id'].value"
+            [village_id]="fatherForm.controls['village_id'].value"
+            [usingLocalStorage]="false"
           >
           </skr-select-village>
         </div>

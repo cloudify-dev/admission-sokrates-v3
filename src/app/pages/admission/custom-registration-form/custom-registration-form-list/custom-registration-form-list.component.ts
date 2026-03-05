@@ -1,31 +1,23 @@
-import {
-  Component,
-  OnInit,
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  ViewChild,
-} from '@angular/core';
-import {CKEditor5} from '../../../../@core/utils/plugins/ckeditor5-angular';
-import {FormArray, FormControl, FormGroup} from '@angular/forms';
-import {ActivatedRoute, Router} from '@angular/router';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { FormControl, FormGroup } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../../@core/api/auth.service';
-import {NbToastrService} from '@nebular/theme';
-import {code} from '../../../../@core/data/code';
-import {AdmissionService} from '../../../../@core/api/admission.service';
-import {AdmissionAgreementModel} from '../../../../@core/data/admission-agreement';
-import {PagedData, PageInfo, PageParam} from '../../../../@core/data/page';
-import {SortDirection, SortType} from '@swimlane/ngx-datatable';
-import {Observable, Subscription} from 'rxjs';
-import {map} from 'rxjs/operators';
-import Swal from 'sweetalert2/dist/sweetalert2.js';
+import { NbToastrService } from '@nebular/theme';
+import { code } from '../../../../@core/data/code';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { AdmissionAgreementModel } from '../../../../@core/data/admission-agreement';
+import { PagedData, PageInfo, PageParam } from '../../../../@core/data/page';
+import { SortDirection, SortType } from '@swimlane/ngx-datatable';
+import { Observable, Subscription } from 'rxjs';
+import { map } from 'rxjs/operators';
 import {
   PERMISSION_ADMISSION_AGREEMENT_ADD,
   PERMISSION_ADMISSION_AGREEMENT_EDIT,
   PERMISSION_ADMISSION_AGREEMENT_REMOVE,
   PERMISSION_ADMISSION_AGREEMENT_VIEW,
 } from '../../../../@core/data/permissions';
-import {NgbModal, NgbModalOptions} from '@ng-bootstrap/ng-bootstrap';
-import {CkeditorService} from '../../../../@core/utils/ckeditor.service';
+import { NgbModal, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
+import { CkeditorService } from '../../../../@core/utils/ckeditor.service';
 
 @Component({
   selector: 'skr-custom-registration-form-list',
@@ -39,10 +31,10 @@ export class CustomRegistrationFormListComponent implements OnInit {
 
   pageParam = new PageParam({
     sorts: [
-      {prop: 'agreement_title', dir: SortDirection.asc},
-      {prop: 'agreement_active_status', dir: SortDirection.asc},
-      {prop: 'created_at', dir: SortDirection.asc},
-      {prop: 'created_by', dir: SortDirection.asc},
+      { prop: 'agreement_title', dir: SortDirection.asc },
+      { prop: 'agreement_active_status', dir: SortDirection.asc },
+      { prop: 'created_at', dir: SortDirection.asc },
+      { prop: 'created_by', dir: SortDirection.asc },
     ],
   });
 
@@ -87,11 +79,10 @@ export class CustomRegistrationFormListComponent implements OnInit {
   participants: Array<any>;
 
   ngbModalOptions: NgbModalOptions = {
-    backdrop : 'static',
-    keyboard : false,
+    backdrop: 'static',
+    keyboard: false,
     size: 'xl',
   };
-
 
   open = {
     edit_master: false,
@@ -110,7 +101,7 @@ export class CustomRegistrationFormListComponent implements OnInit {
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     public ckeditorService: CkeditorService,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.initParamForm();
@@ -198,12 +189,13 @@ export class CustomRegistrationFormListComponent implements OnInit {
 
   getCustomFormList(): Observable<PagedData<AdmissionAgreementModel>> {
     try {
-      return this.admissionService.customFormList({
-        ...PageParam.encode(this.pageParam),
-        search: this.search.value,
-      })
+      return this.admissionService
+        .customFormList({
+          ...PageParam.encode(this.pageParam),
+          search: this.search.value,
+        })
         .pipe(
-          map(i => {
+          map((i) => {
             if (i.status) {
               return {
                 data: i.data,
@@ -226,7 +218,6 @@ export class CustomRegistrationFormListComponent implements OnInit {
   }
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
-
     if (reset) {
       this.datatableHide = true;
       this.loading.page = 0;
@@ -239,8 +230,8 @@ export class CustomRegistrationFormListComponent implements OnInit {
     // current page number is determined by last call to setPage
     this.pageParam.fromPageInfo(pageInfo);
 
-    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
-    if (tempRows.some(value => !value) && this.loading.page === 0) {
+    const tempRows = this.rows.slice(this.pageParam.offset, this.pageParam.size * (this.pageParam.page_number + 1));
+    if (tempRows.some((value) => !value) && this.loading.page === 0) {
       this.cache[this.pageParam.page_number] = false;
     }
 
@@ -254,8 +245,8 @@ export class CustomRegistrationFormListComponent implements OnInit {
     this.loading.page++;
     this.ref.detectChanges();
 
-    this.getCustomFormList()
-      .subscribe(pagedData => {
+    this.getCustomFormList().subscribe(
+      (pagedData) => {
         if (!pagedData) {
           this.loading.page--;
           this.ref.detectChanges();
@@ -264,7 +255,6 @@ export class CustomRegistrationFormListComponent implements OnInit {
 
         // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
-
 
         // create array to store data if missing
         if (!this.rows || this.rows.length === 0) {
@@ -287,14 +277,16 @@ export class CustomRegistrationFormListComponent implements OnInit {
 
         // detect changes
         this.ref.detectChanges();
-      }, error => {
+      },
+      (error) => {
         this.datatableHide = false;
 
         this.cache[this.pageParam.page_number] = false;
         this.loading.page--;
         // detect changes
         this.ref.detectChanges();
-      });
+      },
+    );
   }
 
   setPageSort($event) {
@@ -312,28 +304,22 @@ export class CustomRegistrationFormListComponent implements OnInit {
 
   onClickDelete(value): void {
     this.loading.delete[value] = true;
-    this.admissionService
-      .customFormDelete(
-        value,
-      ).subscribe(
-        (res) => {
-          if (res.status) {
-            this.toastr.success(code.success.data_saved, code.success.success);
-            this.setPage(null, true);
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.loading.delete[value] = false;
-          this.ref.detectChanges();
-        },
-        (err) => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.delete[value] = false;
-          this.ref.detectChanges();
-        },
-      );
-
+    this.admissionService.customFormDelete(value).subscribe(
+      (res) => {
+        if (res.status) {
+          this.toastr.success(code.success.data_saved, code.success.success);
+          this.setPage(null, true);
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.loading.delete[value] = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.delete[value] = false;
+        this.ref.detectChanges();
+      },
+    );
   }
-
-
 }

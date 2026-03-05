@@ -122,7 +122,7 @@ export class CustomSiblingProfileFormComponent implements OnInit {
       this.subscription.me.unsubscribe();
     }
 
-    this.subscription.me = this.authService.check().subscribe((res) => {
+    this.subscription.me = this.authService.check('custom-sibling-profile-form').subscribe((res) => {
       if (res.status) {
         this.profile = res.data;
       } else {
@@ -277,11 +277,11 @@ export class CustomSiblingProfileFormComponent implements OnInit {
         if (res.status) {
           this.toastr.success('Success Add New External Candidate', 'Success');
           if (this.profile.roles.includes('SUPERADMIN') || this.profile.roles === 'SUPERADMIN') {
-            this.router.navigate([`../candidate/information/${res.data.candidates[0].candidate_id}/profile`], {
+            this.router.navigate([`../candidate-v2/information-v2/${res.data.candidates[0].candidate_id}/profile`], {
               relativeTo: this.route,
             });
           } else {
-            this.router.navigate(['../information/profile'], { relativeTo: this.route });
+            this.router.navigate(['../information-v2/profile'], { relativeTo: this.route });
           }
         } else {
           // this.toastr.danger(res.message, code.error.error);

@@ -1,0 +1,95 @@
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { FormControl, FormGroup } from '@angular/forms';
+import { AdmissionBatchStepModel } from '../../../../../@core/data/admission-batch-step';
+import { PERMISSION_WAITING_LIST_VIEW } from '../../../../../@core/data/permissions';
+import { AuthService } from '../../../../../@core/api/auth.service';
+
+@Component({
+  selector: 'skr-re-register-candidate-list',
+  templateUrl: './re-register-candidate-list-list.component.html',
+  styleUrls: ['./re-register-candidate-list-list.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ReRegisterCandidateListListComponent implements OnInit {
+  loading = {
+    batch_step: false,
+  };
+
+  subscriber = {
+    step: null,
+  };
+
+  error = {
+    academic_year: 'Please select Academic Year',
+  };
+
+  activeTab = {
+    '1': true,
+    '2': false,
+  };
+
+  permissions = {
+    view: PERMISSION_WAITING_LIST_VIEW,
+  };
+
+  batchStep: Array<AdmissionBatchStepModel> = [];
+
+  init = false;
+  paramForm: FormGroup;
+  activeTabId = null;
+
+  assetType: FormControl = new FormControl(null);
+
+  constructor(
+    public authService: AuthService,
+  ) {}
+
+  ngOnInit(): void {
+    this.initParamForm();
+  }
+
+  initParamForm() {
+    this.paramForm = new FormGroup({
+      academic_year: new FormControl(null),
+      school_level_id: new FormControl(null),
+      school_level_name: new FormControl(null),
+      school_location_id: new FormControl(null),
+      school_location_name: new FormControl(null),
+      batch_id: new FormControl(null),
+      batch_name: new FormControl(null),
+    });
+  }
+
+  onChangeAcademicYear(item): void {
+    this.paramForm.controls['academic_year'].setValue(item ? item.academic_year_val : null);
+
+    this.paramForm.controls['school_location_id'].setValue(null);
+    this.paramForm.controls['school_location_name'].setValue(null);
+    this.paramForm.controls['school_level_id'].setValue(null);
+    this.paramForm.controls['school_level_name'].setValue(null);
+    this.paramForm.controls['batch_id'].setValue(null);
+    this.paramForm.controls['batch_name'].setValue(null);
+  }
+
+  onChangeSchoolLevelAndLocation(item) {
+    this.paramForm.controls['school_location_id'].markAsTouched();
+    this.paramForm.controls['school_location_id'].setValue(item ? item.school_location_id : null);
+    this.paramForm.controls['school_location_name'].setValue(item ? item.school_short_name : null);
+
+    this.paramForm.controls['school_level_id'].markAsTouched();
+    this.paramForm.controls['school_level_id'].setValue(item ? item.school_level_id : null);
+    this.paramForm.controls['school_level_name'].setValue(item ? item.school_level_name : null);
+
+    this.paramForm.controls['batch_id'].setValue(null);
+    this.paramForm.controls['batch_name'].setValue(null);
+  }
+
+  onChangeBatch(item): void {
+    this.paramForm.controls['batch_id'].setValue(item ? item.batch_id : null);
+    this.paramForm.controls['batch_name'].setValue(item ? item.batch_name : null);
+  }
+
+  onChangeTab(item: any): void {
+    this.activeTabId = item.tabId;
+  }
+}

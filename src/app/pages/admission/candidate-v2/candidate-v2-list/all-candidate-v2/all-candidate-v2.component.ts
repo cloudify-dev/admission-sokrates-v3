@@ -317,6 +317,11 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
         this.datatableHide = false;
         this.cache[this.pageParam.page_number] = false;
         this.loading.allCandidateList--;
+
+        // Display error toast after all retries from interceptor
+        const errorMessage = error?.error?.message || error?.message || 'Failed to load candidates';
+        this.toastr.danger(errorMessage, code.error.error);
+
         // detect changes
         this.ref.detectChanges();
       },

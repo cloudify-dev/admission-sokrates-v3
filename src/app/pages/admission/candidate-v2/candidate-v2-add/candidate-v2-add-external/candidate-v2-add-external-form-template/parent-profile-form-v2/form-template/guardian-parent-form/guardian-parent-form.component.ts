@@ -6,11 +6,13 @@ import {
   EventEmitter,
   Input,
   ChangeDetectorRef,
+  OnDestroy,
 } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NbToastrService } from '@nebular/theme';
 import * as moment from 'moment';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { code } from '../../../../../../../../../@core/data/code';
 import { GeneralService } from '../../../../../../../../../@core/api/general.service';
 
@@ -20,7 +22,9 @@ import { GeneralService } from '../../../../../../../../../@core/api/general.ser
   styleUrls: ['./guardian-parent-form.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class GuardianParentFormV2Component implements OnInit {
+export class GuardianParentFormV2Component implements OnInit, OnDestroy {
+  private readonly STORAGE_KEY = 'guardian_parent_form_draft';
+  private formSubscription: any;
   @Input()
   primaryContact: any = null;
 
@@ -75,10 +79,18 @@ export class GuardianParentFormV2Component implements OnInit {
   error = null;
   skipForm = false;
 
-  constructor() {}
+  constructor(private ref: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.initForm();
+    this.restoreFormData();
+    this.setupAutoSave();
+  }
+
+  ngOnDestroy(): void {
+    if (this.formSubscription) {
+      this.formSubscription.unsubscribe();
+    }
   }
 
   initForm(): void {
@@ -158,6 +170,7 @@ export class GuardianParentFormV2Component implements OnInit {
 
   checkSkipForm(checked: boolean) {
     this.skipForm = checked;
+    this.saveFormData(this.guardianForm.value);
   }
 
   onClickNext(): void {
@@ -166,5 +179,84 @@ export class GuardianParentFormV2Component implements OnInit {
 
   onClickPrev(): void {
     this.onPrev.emit(null);
+  }
+
+  private setupAutoSave(): void {
+    this.formSubscription = this.guardianForm.valueChanges
+      .pipe(debounceTime(1000), distinctUntilChanged())
+      .subscribe((formValue) => {
+        if (this.hasAnyValue(formValue)) {
+          this.saveFormData(formValue);
+        }
+      });
+  }
+
+  private hasAnyValue(obj: any): boolean {
+    if (!obj) return false;
+    for (const key in obj) {
+      if (obj.hasOwnProperty(key)) {
+        const value = obj[key];
+        if (value !== null && value !== undefined && value !== '') {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  private saveFormData(formValue: any): void {
+    const dataToSave = {
+      formData: formValue,
+      skipForm: this.skipForm,
+      timestamp: new Date().toISOString(),
+    };
+    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(dataToSave));
+    // tslint:disable-next-line:no-console
+    console.log('[AutoSave Guardian] Form data saved');
+  }
+
+  private restoreFormData(): void {
+    try {
+      const saved = localStorage.getItem(this.STORAGE_KEY);
+      if (saved) {
+        const savedData = JSON.parse(saved);
+        if (savedData && savedData.formData) {
+          // tslint:disable-next-line:no-console
+          console.log('[AutoRestore Guardian] Restoring form data');
+
+          if (savedData.skipForm !== undefined) {
+            // Force skipForm to false if this is the primary contact
+            if (this.primaryContact === 'Guardian') {
+              this.skipForm = false;
+            } else {
+              this.skipForm = savedData.skipForm;
+            }
+          }
+
+          const formData = { ...savedData.formData };
+
+          if (formData.date_of_birth_label) {
+            formData.date_of_birth_label = moment(new Date(formData.date_of_birth_label)).format('MMM DD, YYYY');
+          }
+
+          if (formData.passport_expiry_date_label) {
+            formData.passport_expiry_date_label = moment(new Date(formData.passport_expiry_date_label)).format(
+              'MMM DD, YYYY',
+            );
+          }
+
+          this.guardianForm.patchValue(formData, { emitEvent: false });
+          this.ref.detectChanges();
+        }
+      }
+    } catch (error) {
+      console.error('[AutoRestore Guardian] Error:', error);
+    }
+  }
+
+  public clearSavedData(): void {
+    localStorage.removeItem(this.STORAGE_KEY);
+    // tslint:disable-next-line:no-console
+    console.log('[AutoSave Guardian] Data cleared');
   }
 }

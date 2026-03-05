@@ -1,0 +1,24 @@
+import { NgModule } from '@angular/core';
+import { AgreementRoutingModule } from './agreement-routing.module';
+import { AdmissionSharedModule } from '../admission-shared.module';
+import { ThemeModule } from '../../../@theme/theme.module';
+import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
+import { AdmissionCandidateAgreementDetailModule } from '../../../@core/components/admission-candidate-agreement-detail/admission-candidate-agreement-detail.module';
+import { AdmissionCandidateAgreementUpsertModule } from '../../../@core/components/admission-candidate-agreement-upsert/admission-candidate-agreement-upsert.module';
+
+// Components
+import { AgreementComponent } from './agreement.component';
+import { AgreementListComponent } from './agreement-list/agreement-list.component';
+
+@NgModule({
+  declarations: [AgreementComponent, AgreementListComponent],
+  imports: [
+    AgreementRoutingModule,
+    AdmissionSharedModule,
+    ThemeModule,
+    CKEditorModule,
+    AdmissionCandidateAgreementDetailModule,
+    AdmissionCandidateAgreementUpsertModule,
+  ],
+})
+export class AgreementModule {}

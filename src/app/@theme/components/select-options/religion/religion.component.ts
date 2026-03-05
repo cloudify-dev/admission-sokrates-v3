@@ -103,6 +103,7 @@ export class ReligionComponent implements OnInit, OnChanges {
       this.subscriber.unsubscribe();
     }
 
+    // OPTIMIZED: Use cache (via AdmissionService with MasterDataCacheService)
     this.subscriber = this.generalService.getReligions()
       .subscribe(res => {
         if (res.status) {

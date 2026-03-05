@@ -4,12 +4,15 @@ import {
   OnInit,
   ChangeDetectionStrategy,
   Input,
-  Output, ChangeDetectorRef,
+  Output,
+  ChangeDetectorRef,
+  OnDestroy,
 } from '@angular/core';
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, NavigationEnd, Router, RoutesRecognized } from '@angular/router';
 import { NbToastrService } from '@nebular/theme';
 import * as moment from 'moment';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { AdmissionService } from '../../../../../../../@core/api/admission.service';
 import { code } from '../../../../../../../@core/data/code';
 import { LocalStorageService } from '../../../../../../../@core/utils/local-storage.service';
@@ -21,7 +24,9 @@ import { AuthService } from '../../../../../../../@core/api/auth.service';
   styleUrls: ['./sibling-profile-register-ppdb-form.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SiblingProfileRegisterPpdbFormComponent implements OnInit {
+export class SiblingProfileRegisterPpdbFormComponent implements OnInit, OnDestroy {
+  private readonly STORAGE_KEY = 'sibling_profile_register_ppdb_form_draft';
+  private formSubscription: any;
 
   @Input()
   registrationForm: FormGroup = null;
@@ -88,7 +93,7 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit {
     private ref: ChangeDetectorRef,
     private localStorageService: LocalStorageService,
     public authService: AuthService,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.me();
@@ -113,6 +118,10 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit {
       }
       this.ref.detectChanges();
     }
+
+    // Restore form data and setup autosave
+    this.restoreFormData();
+    this.setupAutoSave();
   }
 
   addValidators() {
@@ -136,55 +145,49 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit {
       this.subscription.me.unsubscribe();
     }
 
-    this.subscription.me =
-      this
-        .authService
-        .check()
-        .subscribe(res => {
-          if (res.status) {
-            this.profile = res.data;
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.ref.detectChanges();
-        });
+    this.subscription.me = this.authService
+      .check('candidate-v2-add-external-register-ppdb-sibling-profile-register-ppdb-form')
+      .subscribe((res) => {
+        if (res.status) {
+          this.profile = res.data;
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.ref.detectChanges();
+      });
   }
 
   initSiblingForm(): void {
     this.siblingForm = new FormGroup({
-      siblings: new FormArray([
-        this.onNewSibling(),
-      ]),
+      siblings: new FormArray([this.onNewSibling()]),
     });
   }
 
   onNewSibling(sibling: any = null): FormGroup {
     return new FormGroup({
-      'student_id': new FormControl(sibling ? sibling.student_id : null),
-      'full_name': new FormControl(sibling ? sibling.full_name : null, Validators.required),
-      'gender': new FormControl(sibling ? sibling.gender : null),
-      'place_of_birth': new FormControl(sibling ? sibling.place_of_birth : null),
-      'date_of_birth': new FormControl(sibling ? sibling.date_of_birth : null),
-      'religion_id': new FormControl(sibling ? sibling.religion_id : null),
-      'enroll_school_level_id': new FormControl(sibling ? sibling.enroll_school_level_id : null),
-      'enroll_school_location_id': new FormControl(sibling ? sibling.enroll_school_location_id : null),
-      'nis': new FormControl(sibling ? sibling.nis : null),
+      student_id: new FormControl(sibling ? sibling.student_id : null),
+      full_name: new FormControl(sibling ? sibling.full_name : null, Validators.required),
+      gender: new FormControl(sibling ? sibling.gender : null),
+      place_of_birth: new FormControl(sibling ? sibling.place_of_birth : null),
+      date_of_birth: new FormControl(sibling ? sibling.date_of_birth : null),
+      religion_id: new FormControl(sibling ? sibling.religion_id : null),
+      enroll_school_level_id: new FormControl(sibling ? sibling.enroll_school_level_id : null),
+      enroll_school_location_id: new FormControl(sibling ? sibling.enroll_school_location_id : null),
+      nis: new FormControl(sibling ? sibling.nis : null),
     });
   }
 
   onGetSibling(form: FormGroup): FormArray {
     if (form === this.siblingForm) {
-      return (this.siblingForm.controls['siblings']) as FormArray;
+      return this.siblingForm.controls['siblings'] as FormArray;
     } else if (form === this.registrationForm) {
-      return (this.registrationForm.controls['sibling_profile'].get('siblings')) as FormArray;
+      return this.registrationForm.controls['sibling_profile'].get('siblings') as FormArray;
     }
   }
 
   onPushSibling(form: FormGroup, sibling: any = null): void {
     this.totalSibling++;
-    this.onGetSibling(form).push(
-      this.onNewSibling(sibling),
-    );
+    this.onGetSibling(form).push(this.onNewSibling(sibling));
 
     this.addValidators();
   }
@@ -192,26 +195,54 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit {
   onPopSibling(form: FormGroup): void {
     if (this.totalSibling > 1) {
       this.totalSibling--;
-      this.onGetSibling(form).removeAt(
-        this.onGetSibling(form).length - 1,
-      );
+      this.onGetSibling(form).removeAt(this.onGetSibling(form).length - 1);
     }
   }
 
   onChangeStudent(item, index): void {
-    this.onGetSibling(this.siblingForm).at(index).get('student_id').setValue(item ? item.student_id : null);
-    this.onGetSibling(this.siblingForm).at(index).get('full_name').setValue(item ? item.student_name : null);
-    this.onGetSibling(this.siblingForm).at(index).get('gender').setValue(item ? item.gender : null);
-    this.onGetSibling(this.siblingForm).at(index).get('place_of_birth').setValue(item ? item.place_of_birth : null);
-    this.onGetSibling(this.siblingForm).at(index).get('date_of_birth').setValue(item ? new Date(item.date_of_birth) : null);
-    this.onGetSibling(this.siblingForm).at(index).get('religion_id').setValue(item ? item.religion_id : null);
-    this.onGetSibling(this.siblingForm).at(index).get('enroll_school_level_id').setValue(item ? item.enroll_school_level_id : null);
-    this.onGetSibling(this.siblingForm).at(index).get('enroll_school_location_id').setValue(item ? item.enroll_school_location_id : null);
-    this.onGetSibling(this.siblingForm).at(index).get('nis').setValue(item ? item.nis : null);
+    this.onGetSibling(this.siblingForm)
+      .at(index)
+      .get('student_id')
+      .setValue(item ? item.student_id : null);
+    this.onGetSibling(this.siblingForm)
+      .at(index)
+      .get('full_name')
+      .setValue(item ? item.student_name : null);
+    this.onGetSibling(this.siblingForm)
+      .at(index)
+      .get('gender')
+      .setValue(item ? item.gender : null);
+    this.onGetSibling(this.siblingForm)
+      .at(index)
+      .get('place_of_birth')
+      .setValue(item ? item.place_of_birth : null);
+    this.onGetSibling(this.siblingForm)
+      .at(index)
+      .get('date_of_birth')
+      .setValue(item ? new Date(item.date_of_birth) : null);
+    this.onGetSibling(this.siblingForm)
+      .at(index)
+      .get('religion_id')
+      .setValue(item ? item.religion_id : null);
+    this.onGetSibling(this.siblingForm)
+      .at(index)
+      .get('enroll_school_level_id')
+      .setValue(item ? item.enroll_school_level_id : null);
+    this.onGetSibling(this.siblingForm)
+      .at(index)
+      .get('enroll_school_location_id')
+      .setValue(item ? item.enroll_school_location_id : null);
+    this.onGetSibling(this.siblingForm)
+      .at(index)
+      .get('nis')
+      .setValue(item ? item.nis : null);
   }
 
-  checkSkipForm(checked: boolean) {
+  checkSkipForm(checked: boolean, skipSave: boolean = false) {
     this.skipForm = checked;
+    if (!skipSave) {
+      this.saveFormData(this.siblingForm.value);
+    }
     if (this.skipForm) {
       for (let i = 0; this.onGetSibling(this.siblingForm).length; i++) {
         this.onGetSibling(this.siblingForm).removeAt(i);
@@ -247,30 +278,138 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit {
       ...this.registrationForm.value,
     };
 
-    this.subscription.submit =
-      this
-        .admissionService
-        .candidateExternalRegisterPpdbCreate(data)
-        .subscribe(res => {
-          if (res.status) {
-            this.toastr.success('Success Add New External Candidate', 'Success');
-            let path = '';
-            if (this.profile.roles.includes('SUPERADMIN')) {
-              path = `/pages/admission/candidate/information/${res.data.candidates[0].candidate_id}/profile`;
-            } else {
-              path = '/pages/admission/information/profile';
-            }
-            this.router.navigate([path], { relativeTo: this.route });
+    this.subscription.submit = this.admissionService.candidateExternalRegisterPpdbCreate(data).subscribe(
+      (res) => {
+        if (res.status) {
+          // Clear localStorage setelah submit berhasil
+          localStorage.removeItem('father_parent_register_ppdb_form_draft');
+          localStorage.removeItem('mother_parent_register_ppdb_form_draft');
+          localStorage.removeItem('guardian_parent_register_ppdb_form_draft');
+          localStorage.removeItem('student_profile_register_ppdb_form_draft');
+          localStorage.removeItem('sibling_profile_register_ppdb_form_draft');
+          // tslint:disable-next-line:no-console
+          console.log('[AutoSave PPDB] All form drafts cleared after successful submission');
+
+          this.toastr.success('Success Add New External Candidate', 'Success');
+          let path = '';
+          if (this.profile.roles.includes('SUPERADMIN')) {
+            path = `/pages/admission/candidate-v2/information-v2/${res.data.candidates[0].candidate_id}/profile`;
           } else {
-            this.toastr.danger(res.message, code.error.error);
+            path = '/pages/admission/information-v2/profile';
           }
-          this.loading.submit = false;
-          this.ref.detectChanges();
-        }, err => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.submit = false;
-          this.ref.detectChanges();
-        });
+          this.router.navigate([path], { relativeTo: this.route });
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+        this.loading.submit = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.submit = false;
+        this.ref.detectChanges();
+      },
+    );
   }
 
+  ngOnDestroy(): void {
+    if (this.formSubscription) {
+      this.formSubscription.unsubscribe();
+    }
+  }
+
+  private setupAutoSave(): void {
+    this.formSubscription = this.siblingForm.valueChanges
+      .pipe(debounceTime(1000), distinctUntilChanged())
+      .subscribe((formValue) => {
+        if (this.hasAnyValue(formValue)) {
+          this.saveFormData(formValue);
+        }
+      });
+  }
+
+  private hasAnyValue(obj: any): boolean {
+    if (!obj) return false;
+    for (const key in obj) {
+      if (obj.hasOwnProperty(key)) {
+        const value = obj[key];
+        if (value === null || value === undefined || value === '') {
+          continue;
+        }
+        if (typeof value === 'object') {
+          if (Array.isArray(value) && value.length > 0) {
+            return true;
+          }
+          if (this.hasAnyValue(value)) {
+            return true;
+          }
+        } else {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  private saveFormData(formValue: any): void {
+    const dataToSave = {
+      formData: formValue,
+      totalSibling: this.totalSibling,
+      skipForm: this.skipForm,
+      timestamp: new Date().toISOString(),
+    };
+    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(dataToSave));
+    // tslint:disable-next-line:no-console
+    console.log('[AutoSave Sibling PPDB] Form data saved');
+  }
+
+  private restoreFormData(): void {
+    try {
+      const saved = localStorage.getItem(this.STORAGE_KEY);
+      if (saved) {
+        const savedData = JSON.parse(saved);
+        if (savedData && savedData.formData) {
+          // tslint:disable-next-line:no-console
+          console.log('[AutoRestore Sibling PPDB] Restoring form data');
+
+          // Restore total sibling first
+          if (savedData.totalSibling) {
+            this.totalSibling = savedData.totalSibling;
+          }
+
+          // Restore skipForm
+          if (savedData.skipForm !== undefined) {
+            this.skipForm = savedData.skipForm;
+          }
+
+          const formData = savedData.formData;
+
+          if (formData.siblings && Array.isArray(formData.siblings)) {
+            formData.siblings = formData.siblings.map((sibling) => {
+              const restoredSibling = { ...sibling };
+
+              if (sibling.date_of_birth_label) {
+                restoredSibling.date_of_birth_label = moment(new Date(sibling.date_of_birth_label)).format(
+                  'MMM DD, YYYY',
+                );
+              }
+
+              return restoredSibling;
+            });
+          }
+
+          this.siblingForm.patchValue(formData, { emitEvent: false });
+
+          // Apply skipForm logic after restore (skipSave = true to avoid double save)
+          if (this.skipForm !== undefined) {
+            this.checkSkipForm(this.skipForm, true);
+          }
+
+          this.ref.detectChanges();
+        }
+      }
+    } catch (error) {
+      console.error('[AutoRestore Sibling PPDB] Error:', error);
+    }
+  }
 }

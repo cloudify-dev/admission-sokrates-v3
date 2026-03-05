@@ -93,6 +93,7 @@
                 [batchId]="onGetStudent().at(studentIdx).get('batch_id').value"
                 [studentIndex]="studentIdx"
                 [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
+                [yearLevelId]="onGetStudent().at(studentIdx).get('enroll_year_level_id').value"
               >
               </skr-select-year-level-filtered>
 
@@ -363,6 +364,8 @@
                 (religionChanged)="onChangeReligion($event, studentIdx)"
                 [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
                 [placeholder]="'other.menu_admission.candidate.add.external.parent_profile.select_religion' | translate"
+                [usingLocalStorage]="false"
+                [religion_id]="onGetStudent().at(studentIdx).get('religion_id').value"
               >
               </skr-select-religion>
               <ng-container
@@ -390,6 +393,7 @@
                 (nationalityChanged)="onChangeNationality($event, studentIdx)"
                 [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
                 [nationality_id]="onGetStudent().at(studentIdx).get('nationality_id').value"
+                [usingLocalStorage]="false"
               >
               </skr-select-nationality>
             </div>

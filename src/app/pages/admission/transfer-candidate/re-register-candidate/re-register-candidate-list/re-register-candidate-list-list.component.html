@@ -1,0 +1,75 @@
+<nb-card>
+  <nb-card-body [formGroup]="paramForm">
+    <div class="col-md-12 mt-3">
+      <div class="row">
+        <div class="col-md-3 mb-3 pl-0">
+          <skr-select-academic-year
+            (academicYearChanged)="onChangeAcademicYear($event)"
+            [placeholder]="'All Academic Years' | translate"
+          >
+          </skr-select-academic-year>
+        </div>
+
+        <div class="col-md-3 mb-3 pl-0">
+          <skr-select-school-level-and-location-filtered
+            [isDisabled]="!paramForm.get('academic_year').value"
+            [academicYear]="paramForm.get('academic_year').value"
+            [usingLocalStorage]="false"
+            (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+          >
+          </skr-select-school-level-and-location-filtered>
+        </div>
+
+        <div class="col-md-3 mb-3 pl-0">
+          <skr-select-batch
+            (batchChanged)="onChangeBatch($event)"
+            [academicYear]="paramForm.controls['academic_year'].value"
+            [isDisabled]="!paramForm.controls['school_location_id'].value"
+            [schoolLevelId]="paramForm.controls['school_level_id'].value"
+            [placeholder]="'All Batches' | translate"
+            [isUsedForRead]="true"
+            [schoolLocationId]="paramForm.controls['school_location_id'].value"
+          >
+          </skr-select-batch>
+        </div>
+
+        <div class="col-md-12 mb-3 pl-0">
+          <span
+            >*{{
+              'other.menu_admission.re_register_candidate.list.all_parameters_refer_to_the_batch_target' | translate
+            }}</span
+          >
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="!paramForm.controls['academic_year'].value" class="row">
+      <div class="col-md-12">
+        <nb-alert
+          [textContent]="'other.menu_admission.admission_report.academic_year_validation' | translate"
+          status="warning"
+        >
+        </nb-alert>
+      </div>
+    </div>
+
+    <ng-container *ngIf="paramForm.controls['academic_year'].value">
+      <skr-status-loading [show]="loading.batch_step" class="mt-3"></skr-status-loading>
+
+      <ng-container>
+        <div class="row">
+          <div class="col-md-12">
+            <skr-all-re-register-candidate-list
+              [academic_year]="paramForm.controls['academic_year'].value"
+              [school_location_id]="paramForm.controls['school_location_id'].value"
+              [schoolLocationName]="paramForm.controls['school_location_name'].value"
+              [school_level_id]="paramForm.controls['school_level_id'].value"
+              [batch_id]="paramForm.controls['batch_id'].value"
+              [batchName]="paramForm.controls['batch_name'].value"
+            ></skr-all-re-register-candidate-list>
+          </div>
+        </div>
+      </ng-container>
+    </ng-container>
+  </nb-card-body>
+</nb-card>

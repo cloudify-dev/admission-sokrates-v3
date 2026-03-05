@@ -8,6 +8,7 @@ import { NationalityModel } from '../data/nationality';
 import { ProvinceModel } from '../data/province';
 import { BloodTypesModule } from '../../@theme/components/select-options/blood-types/blood-types.module';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { MasterDataCacheService } from './master-data-cache.service';
 
 @Injectable({
   providedIn: 'root',
@@ -20,6 +21,7 @@ export class GeneralService {
   constructor(
     private apiService: ApiService,
     private http: HttpClient,
+    private masterDataCacheService: MasterDataCacheService,
   ) {
   }
 
@@ -32,7 +34,10 @@ export class GeneralService {
   }
 
   getProvinces(): Observable<ApiModel<ProvinceModel[]>> {
-    return this.apiService.get(this.service, this.urlTenantHostnameV1 + '/province-list');
+    return this.masterDataCacheService.getCachedData(
+      'general_provinces',
+      () => this.apiService.get(this.service, this.urlTenantHostnameV1 + '/province-list'),
+    );
   }
 
   getRegencies(provinceId: number): Observable<ApiModel<any[]>> {
@@ -67,6 +72,14 @@ export class GeneralService {
   }
 
   getBloodTypes(params: any = null): Observable<ApiModel<BloodTypesModule[]>> {
-    return this.apiService.get(this.service, this.urlTenantHostnameV1 + '/blood-types', params);
+    // Jika ada params, tidak menggunakan cache
+    if (params) {
+      return this.apiService.get(this.service, this.urlTenantHostnameV1 + '/blood-types', params);
+    }
+    // Jika tidak ada params, gunakan cache
+    return this.masterDataCacheService.getCachedData(
+      'general_blood_types',
+      () => this.apiService.get(this.service, this.urlTenantHostnameV1 + '/blood-types', params),
+    );
   }
 }

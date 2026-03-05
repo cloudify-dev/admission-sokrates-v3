@@ -80,7 +80,7 @@ export class InternalRegistrationV2Component implements OnInit {
       this.subscriber.me.unsubscribe();
     }
 
-    this.subscriber.me = this.authService.check().subscribe((res) => {
+    this.subscriber.me = this.authService.check('register-ppdb-parent-v2-internal-registration').subscribe((res) => {
       if (res.status) {
         this.profile = res.data;
       } else {

@@ -1,7 +1,17 @@
-import { Component, OnInit, ChangeDetectionStrategy, Output, EventEmitter, Input } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ChangeDetectionStrategy,
+  Output,
+  EventEmitter,
+  Input,
+  ChangeDetectorRef,
+  OnDestroy,
+} from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import * as moment from 'moment';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 @Component({
   selector: 'skr-mother-parent-form-v2',
@@ -9,7 +19,9 @@ import * as moment from 'moment';
   styleUrls: ['./mother-parent-form-v2.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MotherParentFormV2Component implements OnInit {
+export class MotherParentFormV2Component implements OnInit, OnDestroy {
+  private readonly STORAGE_KEY = 'mother_parent_form_v2_draft';
+  private formSubscription: any;
   @Input()
   primaryContact: any = null;
 
@@ -52,10 +64,7 @@ export class MotherParentFormV2Component implements OnInit {
   error = null;
   skipForm = false;
 
-  constructor(
-    private router: Router,
-    private route: ActivatedRoute,
-  ) { }
+  constructor(private router: Router, private route: ActivatedRoute, private ref: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.initForm(this.primaryContact);
@@ -65,6 +74,15 @@ export class MotherParentFormV2Component implements OnInit {
       this.patchMotherDataValue();
     } else {
       this.skipForm = true;
+    }
+
+    this.restoreFormData();
+    this.setupAutoSave();
+  }
+
+  ngOnDestroy(): void {
+    if (this.formSubscription) {
+      this.formSubscription.unsubscribe();
     }
   }
 
@@ -154,15 +172,25 @@ export class MotherParentFormV2Component implements OnInit {
       address: this.parentCandidateProfile.mother.address,
       religion_id: this.parentCandidateProfile.mother.religion_id,
       place_of_birth: this.parentCandidateProfile.mother.place_of_birth,
-      date_of_birth: this.parentCandidateProfile.mother.date_of_birth ? moment(new Date(this.parentCandidateProfile.mother.date_of_birth)) : null,
-      date_of_birth_label: this.parentCandidateProfile.mother.date_of_birth ? moment(new Date(this.parentCandidateProfile.mother.date_of_birth)).format('MMM DD, YYYY') : null,
+      date_of_birth: this.parentCandidateProfile.mother.date_of_birth
+        ? moment(new Date(this.parentCandidateProfile.mother.date_of_birth))
+        : null,
+      date_of_birth_label: this.parentCandidateProfile.mother.date_of_birth
+        ? moment(new Date(this.parentCandidateProfile.mother.date_of_birth)).format('MMM DD, YYYY')
+        : null,
       nationality_id: this.parentCandidateProfile.mother.nationality_id,
       identification_number: this.parentCandidateProfile.mother.identification_number,
       passport_number: this.parentCandidateProfile.mother.passport_number,
-      passport_expiry_date: this.parentCandidateProfile.mother.passport_expiry_date ? moment(new Date(this.parentCandidateProfile.mother.passport_expiry_date)) : null,
-      passport_expiry_date_label: this.parentCandidateProfile.mother.passport_expiry_date ? moment(new Date(this.parentCandidateProfile.mother.passport_expiry_date)).format('MMM DD, YYYY') : null,
+      passport_expiry_date: this.parentCandidateProfile.mother.passport_expiry_date
+        ? moment(new Date(this.parentCandidateProfile.mother.passport_expiry_date))
+        : null,
+      passport_expiry_date_label: this.parentCandidateProfile.mother.passport_expiry_date
+        ? moment(new Date(this.parentCandidateProfile.mother.passport_expiry_date)).format('MMM DD, YYYY')
+        : null,
       kitas_number: this.parentCandidateProfile.mother.kitas_number,
-      kitas_expiry_date: this.parentCandidateProfile.mother.kitas_expiry_date ? moment(new Date(this.parentCandidateProfile.mother.kitas_expiry_date)) : null,
+      kitas_expiry_date: this.parentCandidateProfile.mother.kitas_expiry_date
+        ? moment(new Date(this.parentCandidateProfile.mother.kitas_expiry_date))
+        : null,
       education: this.parentCandidateProfile.mother.education,
       phone_number: this.parentCandidateProfile.mother.phone_number,
       neighbourhood_number: this.parentCandidateProfile.mother.neighbourhood_number,
@@ -215,6 +243,7 @@ export class MotherParentFormV2Component implements OnInit {
 
   checkSkipForm(checked: boolean): void {
     this.skipForm = checked;
+    this.saveFormData(this.motherForm.value);
   }
 
   onCheckDateChange(tag, item): void {
@@ -239,5 +268,78 @@ export class MotherParentFormV2Component implements OnInit {
 
   onCancel(): void {
     this.router.navigate(['/pages/admission/registration/ppdb/parent-v2'], { relativeTo: this.route });
+  }
+
+  private setupAutoSave(): void {
+    this.formSubscription = this.motherForm.valueChanges
+      .pipe(debounceTime(1000), distinctUntilChanged())
+      .subscribe((formValue) => {
+        if (this.hasAnyValue(formValue)) {
+          this.saveFormData(formValue);
+        }
+      });
+  }
+
+  private hasAnyValue(obj: any): boolean {
+    if (!obj) return false;
+    for (const key in obj) {
+      if (obj.hasOwnProperty(key)) {
+        const value = obj[key];
+        if (value !== null && value !== undefined && value !== '') {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  private saveFormData(formValue: any): void {
+    const dataToSave = {
+      formData: formValue,
+      skipForm: this.skipForm,
+      timestamp: new Date().toISOString(),
+    };
+    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(dataToSave));
+    // tslint:disable-next-line:no-console
+    console.log('[AutoSave Mother V2] Form data saved');
+  }
+
+  private restoreFormData(): void {
+    try {
+      const saved = localStorage.getItem(this.STORAGE_KEY);
+      if (saved) {
+        const savedData = JSON.parse(saved);
+        if (savedData && savedData.formData) {
+          // tslint:disable-next-line:no-console
+          console.log('[AutoRestore Mother V2] Restoring form data');
+
+          if (savedData.skipForm !== undefined) {
+            // Force skipForm to false if this is the primary contact
+            if (this.primaryContact === 'Mother') {
+              this.skipForm = false;
+            } else {
+              this.skipForm = savedData.skipForm;
+            }
+          }
+
+          const formData = { ...savedData.formData };
+
+          if (formData.date_of_birth_label) {
+            formData.date_of_birth_label = moment(new Date(formData.date_of_birth_label)).format('MMM DD, YYYY');
+          }
+
+          if (formData.passport_expiry_date_label) {
+            formData.passport_expiry_date_label = moment(new Date(formData.passport_expiry_date_label)).format(
+              'MMM DD, YYYY',
+            );
+          }
+
+          this.motherForm.patchValue(formData, { emitEvent: false });
+          this.ref.detectChanges();
+        }
+      }
+    } catch (error) {
+      console.error('[AutoRestore Mother V2] Error:', error);
+    }
   }
 }

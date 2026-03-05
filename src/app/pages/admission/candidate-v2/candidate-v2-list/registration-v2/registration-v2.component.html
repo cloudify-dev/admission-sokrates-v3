@@ -100,7 +100,20 @@
         </ngx-datatable-column>
 
         <ngx-datatable-column
-          name="{{ 'other.menu_admission.test_score.school_level' | translate }}"
+          name="{{ 'other.menu_admission.candidate.add.internal.school_origin' | translate }}"
+          prop="origin_school"
+          [flexGrow]="1"
+          width="150"
+          sortable="true"
+          canAutoResize="true"
+        >
+          <ng-template let-value="value" ngx-datatable-cell-template>
+            {{ value ? value : '-' }}
+          </ng-template>
+        </ngx-datatable-column>
+
+        <ngx-datatable-column
+          name="{{ 'other.menu_admission.test_score.school_location' | translate }}"
           prop="school_location_name"
           [flexGrow]="1"
           width="150"
@@ -111,9 +124,8 @@
             {{ value }}
           </ng-template>
         </ngx-datatable-column>
-
         <ngx-datatable-column
-          name="{{ 'Batch Name' | translate }}"
+          name="{{ 'other.menu_admission.candidate.list.all_candidate.batch_name' | translate }}"
           prop="batch_name"
           [flexGrow]="1"
           width="200"
@@ -122,8 +134,19 @@
         >
           <ng-template let-index="rowIndex" let-row="row" ngx-datatable-cell-template>
             <span class="text-wrap" style="white-space: normal; word-wrap: break-word"
-              >[{{ rows[index].participant_category }}] - {{ rows[index].batch_name }}</span
-            >
+              >[{{ rows[index].participant_category }}] - {{ rows[index].batch_name }}
+              <button
+                *ngIf="rows[index].is_re_register"
+                nbTooltip="{{ 'other.menu_admission.candidate.list.all_candidate.re_registered_from' | translate }} {{
+                  rows[index].re_register_data?.batch_current[0].batch_name
+                }}"
+                nbTooltipStatus="info"
+                nbButton
+                status="info"
+                size="tiny"
+              >
+                <nb-icon [icon]="'grid-outline'" pack="eva"></nb-icon></button
+            ></span>
           </ng-template>
         </ngx-datatable-column>
 

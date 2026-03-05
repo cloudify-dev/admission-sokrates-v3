@@ -35,8 +35,6 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
   @Input() batchDetail = null;
   @Input() agreementSteps = {};
 
-  @ViewChild('agreementModal') agreementModal: any;
-
   subscription = {
     profile: null,
     submit: null,
@@ -54,7 +52,6 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
     final_payment_detail: true,
     status: true,
     upload: false,
-    agreement: false,
   };
 
   form: FormGroup;
@@ -104,17 +101,9 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
 
   loaded = false;
 
-  agreementContent = null;
-  selectedAgreementData = null;
+  openAgreementModal: boolean = false;
+  agreements: any[] = [];
 
-  ngbModalOptions: NgbModalOptions = {
-    backdrop: 'static',
-    keyboard: false,
-    size: 'xl',
-  };
-
-  isSubmitEnabled: boolean = false;
-  agreementLoaded = false;
   isContainingDonation = false;
   anyPaymentsToBePaid = true;
 
@@ -139,47 +128,33 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
 
   ngAfterViewInit(): void {
     // Pastikan bahwa view sudah terload sempurna
+    this.candidateId = this.candidate.candidate.candidate_id;
+    this.loaded = true;
 
     if (this.currentStep === 'Final Payment') {
       this.loadAgreementContent();
-    }
-
-    this.candidateId = this.candidate.candidate.candidate_id;
-
-    this.loaded = true;
-
-    if (this.agreementLoaded) {
-      const modalBody = this.agreementModal.elementRef.nativeElement.ownerDocument.querySelector('.modal-body');
-
-      if (modalBody && modalBody.scrollHeight <= modalBody.clientHeight) {
-        this.isSubmitEnabled = true;
-      }
     }
 
     this.ref.detectChanges();
   }
 
   async loadAgreementContent() {
-    if (this.agreementSteps['Final Payment'] && this.agreementSteps['Final Payment'].length > 0) {
-      this.agreementContent = this.agreementSteps['Final Payment'][0].agreement_content;
-      this.selectedAgreementData = this.agreementSteps['Final Payment'][0];
-      this.modalRef = this.modal.open(this.agreementModal, this.ngbModalOptions);
-
-      this.loading.agreement = false;
-      this.agreementLoaded = true;
-
-      if (this.agreementLoaded) {
-        setTimeout(() => {
-          const modalBody = this.agreementModal.elementRef.nativeElement.ownerDocument.querySelector('.modal-body');
-
-          if (modalBody && modalBody.scrollHeight <= modalBody.clientHeight) {
-            this.isSubmitEnabled = true;
-          }
-          this.ref.detectChanges();
-        }, 1000);
-      }
+    // Only load agreement if current step is Final Payment
+    if (this.currentStep !== 'Final Payment') {
+      return;
     }
 
+    if (this.agreementSteps['Final Payment'] && this.agreementSteps['Final Payment'].length > 0) {
+      this.agreements = this.agreementSteps['Final Payment'];
+
+      // Check if all agreements are already signed before opening modal
+      const unsignedAgreements = this.agreements.filter((agreement) => !agreement.is_signed);
+
+      // Only open modal if there are unsigned agreements
+      if (unsignedAgreements.length > 0) {
+        this.openAgreementModal = true;
+      }
+    }
     this.ref.detectChanges();
   }
 
@@ -505,6 +480,8 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
             this.isTotallyPaid = true;
           }
 
+          this.initForm(); // ini buat ngereset formnya
+
           this.getFinalPayment();
         } else {
           this.loading.fee_relation = false;
@@ -734,6 +711,16 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
         this.loading.upload = false;
         toast.close();
         // this.toastr.danger(code.error.file_upload_error, code.error.error);
+      } else {
+        // Verify if file actually exists in S3
+        const fileExists = await this.fileService.verifyS3Upload(s3.signed_url);
+
+        if (!fileExists) {
+          isError = true;
+          this.loading.upload = false;
+          toast.close();
+          this.toastr.danger('File upload verification failed. File not found in S3.', code.error.error);
+        }
       }
     } catch (e) {
       isError = true;
@@ -771,8 +758,48 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
           async (res) => {
             if (res.status) {
               if (res.data.s3 && res.data.file) {
-                // Mendapatkan ekstensi file dari tipe file
-                const fileExtension = this.fileObject.type.split('/')[1];
+                // Mendapatkan ekstensi file dengan multiple fallback methods
+                let fileExtension = '';
+
+                // Method 1: Coba dari nama file asli
+                if (this.fileObject.name && this.fileObject.name.includes('.')) {
+                  const nameParts = this.fileObject.name.split('.');
+                  fileExtension = nameParts[nameParts.length - 1];
+                }
+
+                // Method 2: Jika masih kosong, coba dari MIME type
+                if (!fileExtension && this.fileObject.type) {
+                  const typeParts = this.fileObject.type.split('/');
+                  if (typeParts.length > 1 && typeParts[1]) {
+                    fileExtension = typeParts[1];
+
+                    // Handle special MIME types
+                    const mimeTypeMap = {
+                      jpeg: 'jpg',
+                      'svg+xml': 'svg',
+                      'vnd.openxmlformats-officedocument.wordprocessingml.document': 'docx',
+                      'vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'xlsx',
+                      'vnd.openxmlformats-officedocument.presentationml.presentation': 'pptx',
+                      'vnd.ms-excel': 'xls',
+                      'vnd.ms-powerpoint': 'ppt',
+                      msword: 'doc',
+                    };
+
+                    fileExtension = mimeTypeMap[fileExtension] || fileExtension;
+                  }
+                }
+
+                // Method 3: Default fallback berdasarkan MIME type category
+                if (!fileExtension) {
+                  if (this.fileObject.type.startsWith('image/')) {
+                    fileExtension = 'jpg'; // default untuk image
+                  } else if (this.fileObject.type.startsWith('application/pdf')) {
+                    fileExtension = 'pdf';
+                  } else {
+                    fileExtension = 'bin'; // binary default
+                  }
+                }
+
                 const newFileName = `${res.data.file.name}.${fileExtension}`;
 
                 this.file = {
@@ -990,6 +1017,53 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
   onSubmit(): void {
     this.loading.submit = true;
 
+    // Validasi file jika payment method adalah Bank Transfer
+    if (this.form.value.final_payment_method === 'Bank Transfer') {
+      if (!this.fileObject) {
+        this.translate
+          .get(['main.invalid_file_format', 'main.please_upload_payment_slip'])
+          .subscribe((translations) => {
+            swal.fire({
+              icon: 'error',
+              title: translations['main.invalid_file_format'],
+              text: translations['main.please_upload_payment_slip'] || 'Please upload payment slip',
+            });
+          });
+        this.loading.submit = false;
+        return;
+      }
+
+      // Validasi format file
+      const validFormats = ['image/jpeg', 'image/jpg', 'image/png', 'image/JPG', 'image/PNG', 'image/JPEG'];
+      if (!validFormats.includes(this.fileObject.type)) {
+        this.translate.get(['main.invalid_file_format', 'main.only_allowed_png_jpg_jpeg']).subscribe((translations) => {
+          swal.fire({
+            icon: 'error',
+            title: translations['main.invalid_file_format'],
+            text: translations['main.only_allowed_png_jpg_jpeg'],
+          });
+        });
+        this.loading.submit = false;
+        return;
+      }
+
+      // Validasi ukuran file (maksimal 2MB)
+      const maxSize = 2 * 1024 * 1024; // 2MB
+      if (this.fileObject.size > maxSize) {
+        this.translate
+          .get(['main.file_size_too_large', 'main.file_size_must_not_exceed_2mb'])
+          .subscribe((translations) => {
+            swal.fire({
+              icon: 'error',
+              title: translations['main.file_size_too_large'],
+              text: translations['main.file_size_must_not_exceed_2mb'],
+            });
+          });
+        this.loading.submit = false;
+        return;
+      }
+    }
+
     // validasi kalau ada dipilih 2 pembayaran, tapi amountnya hanya cukup untuk 1 pembayaran aja
     // misal SPP: 3 jt + DPP: 2 jt = 5 jt
     // pilih dua2nya, kemudian amountnya itu 2 jt
@@ -1064,7 +1138,7 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
         return;
       }
     } else {
-      swal.fire('Error!', 'Something went wrong', 'error');
+      swal.fire('Error!', 'Please select at least one payment item!', 'error');
       this.loading.submit = false;
       return;
     }
@@ -1168,7 +1242,13 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
     );
   }
 
-  closeModalAgreement(): void {
+  onAgreementClose(): void {
+    this.openAgreementModal = false;
+    this.ref.detectChanges();
+  }
+
+  onAllAgreementsConfirmed(): void {
+    this.openAgreementModal = false;
     this.getCandidateDetail();
   }
 
@@ -1177,9 +1257,6 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
       next: (res) => {
         if (res.status) {
           this.candidate = res.data;
-
-          this.agreementContent = null;
-          this.selectedAgreementData = null;
           this.agreementSteps = {};
           this.ref.detectChanges();
           this.candidate.steps.forEach((step) => {
@@ -1206,37 +1283,8 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
       },
       complete: async () => {
         // Kode yang dijalankan setelah subscription selesai
-        this.modal.dismissAll();
         await this.loadAgreementContent();
       },
     });
-  }
-
-  decisionAgreement(data: boolean) {
-    this.loading.agreement = true;
-    this.isSubmitEnabled = false;
-
-    this.ref.detectChanges();
-
-    this.admissionService.decisionAgreement(this.candidateId, data, this.selectedAgreementData).subscribe({
-      next: (res) => {
-        if (res.status) {
-          this.getCandidateDetail();
-          this.agreementLoaded = false;
-          this.ref.detectChanges();
-        }
-      },
-      error: (err) => {
-        console.error(err);
-        this.toastr.danger(err.message);
-      },
-      complete: () => {},
-    });
-  }
-
-  scrollingAgreementModal(event: any): void {
-    const target = event.target;
-    const atBottom = target.scrollHeight - target.scrollTop === target.clientHeight;
-    this.isSubmitEnabled = atBottom;
   }
 }

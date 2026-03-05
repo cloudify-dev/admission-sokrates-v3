@@ -1,0 +1,55 @@
+// Styling untuk validation info di header kolom Action
+.validation-info {
+  font-size: 0.875rem;
+  font-weight: normal;
+  line-height: 1.4;
+  max-width: 100%;
+
+  nb-icon {
+    font-size: 1.1rem;
+    vertical-align: middle;
+    margin-right: 0.25rem;
+  }
+
+  span {
+    display: inline-block;
+    word-wrap: break-word;
+    white-space: normal;
+  }
+}
+
+// Styling untuk text dengan status berbeda
+.text-success {
+  color: #28a745 !important;
+  font-weight: 500;
+}
+
+.text-danger {
+  color: #dc3545 !important;
+  font-weight: 500;
+}
+
+.text-warning {
+  color: #ffc107 !important;
+  font-weight: 500;
+}
+
+// Styling untuk tabel dengan kolom yang lebih kecil
+#candidateTable {
+  th,
+  td {
+    vertical-align: middle;
+
+    &:first-child {
+      text-align: center;
+    }
+  }
+
+  th {
+    font-weight: 600;
+
+    &:last-child {
+      min-width: 400px;
+    }
+  }
+}

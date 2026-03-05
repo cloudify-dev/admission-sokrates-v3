@@ -10,450 +10,535 @@
   </div>
 </ng-container>
 
-<nb-card *ngIf="!error" [nbSpinner]="loading.detail || loading.profile" nbSpinnerSize="giant">
+<nb-card *ngIf="!error">
   <nb-card-body>
-    <div class="py-3">
-      <div class="d-flex align-items-center justify-content-center flex-column">
-        <div class="text-center">
-          <ng-container *ngIf="!data">
-            <nb-icon icon="minus-circle-outline" pack="eva" status="danger" style="font-size: 5em"></nb-icon>
-            <p class="text-danger mt-5">You haven't submit your registration payment!</p>
-          </ng-container>
-          <ng-container *ngIf="currentStatus === 'payment_registration_confirmation_waiting'">
-            <nb-icon icon="clock-outline" pack="eva" status="warning" style="font-size: 5em"></nb-icon>
-            <p class="text-warning mt-5">Waiting for registration payment confirmation!</p>
-          </ng-container>
-          <ng-container *ngIf="status === true">
-            <nb-icon icon="done-all-outline" pack="eva" status="success" style="font-size: 5em"></nb-icon>
-            <p class="text-success mt-5">Thank you for your registration payment!</p>
-          </ng-container>
-        </div>
-
-        <div class="text-danger text-center">
-          <span
-            ><b
-              >Biaya pembayaran pendaftaran adalah Rp
-              {{ form.controls['batch_registration_payment_amount'].value | number }}</b
-            ></span
-          >
-
-          <br />
-
-          <span
-            ><i
-              >Registration payment fee is Rp {{ form.controls['batch_registration_payment_amount'].value | number }}</i
-            ></span
-          >
-
-          <br />
-
-          <span
-            ><b
-              >Harap melakukan pembayaran pendaftaran sebelum
-              {{ form.controls['batch_registration_payment_date'].value | date : 'dd LLLL yyyy' }}</b
-            ></span
-          >
-
-          <br />
-
-          <span
-            ><i
-              >Please make a registration confirmation payment before
-              {{ form.controls['batch_registration_payment_date'].value | date : 'dd LLLL yyyy' }}</i
-            ></span
-          >
-
-          <br />
-
-          <span><b>(*) Wajib Diisi</b></span>
-          <br />
-          <span><i>(*) Mandatory Field</i></span>
-        </div>
-      </div>
-    </div>
-    <ng-container
-      *ngIf="
-        isPaymentGateway &&
-        isPaymentGatewayLoaded &&
-        itemPayment &&
-        currentStatus === 'payment_registration_confirmation_waiting'
-      "
-    >
-      <div class="row">
-        <table class="table table-bordered">
-          <thead class="thead-dark text-center">
-            <tr>
-              <th>{{ 'other.menu_admission.candidate.list.registration_payment.payment_method' | translate }}</th>
-              <th>{{ 'other.menu_admission.candidate.list.registration_payment.payment_status' | translate }}</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody class="text-center">
-            <tr>
-              <td>{{ itemPayment.registration_payment_method }}</td>
-              <td>{{ 'other.menu_admission.candidate.list.registration_payment.waiting_payment' | translate }}</td>
-              <td>
-                <button
-                  (click)="openPaymentGatewayPay(itemPayment)"
-                  class="btn btn-primary button-sokrates payment-connect"
-                >
-                  <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
-                </button>
-                <br />
-                <span *ngIf="itemPayment.registration_payment_confirmation === null && itemPayment.is_payment_gateway"
-                  >Expiry time : {{ itemPayment.expiry_date | date : 'dd-MM-yyyy HH:mm:ss' }}</span
-                >
-              </td>
-            </tr>
-          </tbody>
-        </table>
+    <ng-container *ngIf="loading.detail || loading.profile || loading.history">
+      <div class="text-center">
+        <skr-status-loading
+          [show]="loading.detail || loading.profile || loading.history"
+          class="mt-3"
+        ></skr-status-loading>
       </div>
     </ng-container>
-    <ng-container>
-      <skr-status-loading [show]="!isPaymentGatewayLoaded" class="mt-3"></skr-status-loading>
-    </ng-container>
-    <ng-container
-      *ngIf="
-        isPaymentGateway &&
-        isPaymentGatewayLoaded &&
-        (!data || !status) &&
-        currentStatus === 'payment_registration_waiting'
-      "
-    >
-      <div class="row">
-        <ng-container *ngFor="let integration of integrations">
-          <div class="col-md-3 mb-4">
-            <div class="card payment-card">
-              <div class="card-header">
-                <img
-                  style="max-width: 100%; max-height: 100px; height: auto; width: auto"
-                  [src]="integration.logo_url"
-                />
-              </div>
-              <div class="card-body">
-                (<b>{{ integration.code }}</b
-                >) {{ integration.name }}
-                <p>{{ integration.description }}</p>
-              </div>
-              <div class="card-footer">
-                <ng-container *ngIf="integration.status === true">
-                  <ng-container *ngIf="integration.connected">
+
+    <ng-container *ngIf="!loading.detail && !loading.profile && !loading.history">
+      <div class="py-3">
+        <div class="d-flex align-items-center justify-content-center flex-column">
+          <div class="text-center">
+            <ng-container *ngIf="!data">
+              <nb-icon icon="minus-circle-outline" pack="eva" status="danger" style="font-size: 5em"></nb-icon>
+              <p class="text-danger mt-5">
+                {{ 'other.menu_admission.candidate.list.registration_payment.not_submitted' | translate }}
+              </p>
+            </ng-container>
+            <ng-container *ngIf="currentStatus === 'payment_registration_confirmation_waiting'">
+              <nb-icon icon="clock-outline" pack="eva" status="warning" style="font-size: 5em"></nb-icon>
+              <p class="text-warning mt-5">
+                {{ 'other.menu_admission.candidate.list.registration_payment.waiting_confirmation' | translate }}
+              </p>
+            </ng-container>
+            <ng-container *ngIf="status === true">
+              <nb-icon icon="done-all-outline" pack="eva" status="success" style="font-size: 5em"></nb-icon>
+              <p class="text-success mt-5">
+                {{ 'other.menu_admission.candidate.list.registration_payment.thank_you' | translate }}
+              </p>
+            </ng-container>
+          </div>
+
+          <div class="text-danger text-center">
+            <span
+              ><b
+                >Biaya pembayaran pendaftaran adalah Rp
+                {{ form.controls['batch_registration_payment_amount'].value | number }}</b
+              ></span
+            >
+
+            <br />
+
+            <span
+              ><i
+                >Registration payment fee is Rp
+                {{ form.controls['batch_registration_payment_amount'].value | number }}</i
+              ></span
+            >
+
+            <br />
+
+            <span
+              ><b
+                >Harap melakukan pembayaran pendaftaran sebelum
+                {{ form.controls['batch_registration_payment_date'].value | date : 'dd LLLL yyyy' }}</b
+              ></span
+            >
+
+            <br />
+
+            <span
+              ><i
+                >Please make a registration confirmation payment before
+                {{ form.controls['batch_registration_payment_date'].value | date : 'dd LLLL yyyy' }}</i
+              ></span
+            >
+
+            <br />
+
+            <span><b>(*) Wajib Diisi</b></span>
+            <br />
+            <span><i>(*) Mandatory Field</i></span>
+          </div>
+        </div>
+      </div>
+
+      <ng-container *ngIf="!isReRegister">
+        <ng-container
+          *ngIf="
+            isPaymentGateway &&
+            isPaymentGatewayLoaded &&
+            itemPayment &&
+            currentStatus === 'payment_registration_confirmation_waiting'
+          "
+        >
+          <div class="row">
+            <table class="table table-bordered">
+              <thead class="thead-dark text-center">
+                <tr>
+                  <th>{{ 'other.menu_admission.candidate.list.registration_payment.payment_method' | translate }}</th>
+                  <th>{{ 'other.menu_admission.candidate.list.registration_payment.payment_status' | translate }}</th>
+                  <th>{{ 'main.action' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody class="text-center">
+                <tr>
+                  <td>{{ itemPayment.registration_payment_method }}</td>
+                  <td>{{ 'other.menu_admission.candidate.list.registration_payment.waiting_payment' | translate }}</td>
+                  <td>
                     <button
-                      [nbSpinner]="isPayLoading"
-                      (click)="paymentGatewayPay(integration)"
+                      (click)="openPaymentGatewayPay(itemPayment)"
                       class="btn btn-primary button-sokrates payment-connect"
                     >
                       <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
                     </button>
-                  </ng-container>
-                </ng-container>
-              </div>
-            </div>
+                    <br />
+                    <span
+                      *ngIf="itemPayment.registration_payment_confirmation === null && itemPayment.is_payment_gateway"
+                      >{{ 'other.menu_admission.candidate.list.registration_payment.expiry_time' | translate }} :
+                      {{ itemPayment.expiry_date | date : 'dd-MM-yyyy HH:mm:ss' }}</span
+                    >
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
         </ng-container>
-      </div>
-    </ng-container>
 
-    <div *ngIf="!isPaymentGateway && isPaymentGatewayLoaded && history" style="display: flex">
-      <div class="col-md-2"></div>
-      <div class="col-md-8">
-        <ngx-datatable
-          [count]="history.length"
-          [rows]="history"
-          columnMode="force"
-          [loadingIndicator]="loading.history"
-          [headerHeight]="40"
-          [scrollbarV]="true"
-          [scrollbarH]="true"
-          [footerHeight]="30"
-          [rowHeight]="40"
-          [externalPaging]="true"
-          class="material expandable mt-3"
+        <ng-container>
+          <skr-status-loading [show]="!isPaymentGatewayLoaded" class="mt-3"></skr-status-loading>
+        </ng-container>
+
+        <ng-container
+          *ngIf="
+            isPaymentGateway &&
+            isPaymentGatewayLoaded &&
+            (!data || !status) &&
+            currentStatus === 'payment_registration_waiting'
+          "
         >
-          <ngx-datatable-column
-            name="Holder Name"
-            prop="registration_payment_holder_name"
-            [flexGrow]="1"
-            width="50"
-            canAutoResize="true"
-          >
-          </ngx-datatable-column>
-
-          <ngx-datatable-column
-            name="Amount"
-            prop="registration_payment_amount"
-            [flexGrow]="1"
-            width="30"
-            canAutoResize="true"
-          >
-            <ng-template let-value="value" ngx-datatable-cell-template>
-              <span> Rp. {{ value }} </span>
-            </ng-template>
-          </ngx-datatable-column>
-
-          <ngx-datatable-column
-            name="Date"
-            prop="registration_payment_date"
-            [flexGrow]="1"
-            width="30"
-            canAutoResize="true"
-          >
-          </ngx-datatable-column>
-
-          <ngx-datatable-column name="Status" prop="payment_status" [flexGrow]="1" width="30" canAutoResize="true">
-            <ng-template let-value="value" ngx-datatable-cell-template>
-              <span
-                style="font-weight: bold"
-                [ngClass]="{
-                  Rejected: value === 'Rejected',
-                  Pending: value === 'Pending',
-                  Accepted: value === 'Accepted'
-                }"
-              >
-                {{ value }}
-              </span>
-            </ng-template>
-          </ngx-datatable-column>
-          <ngx-datatable-column name="Details" [flexGrow]="1" width="5" canAutoResize="true">
-            <ng-template ngx-datatable-cell-template let-row="row" style="text-align: center">
-              <div style="display: flex; justify-content: center; align-items: center; height: 100%">
-                <nb-icon
-                  (click)="openDetail(row)"
-                  icon="file"
-                  pack="eva"
-                  style="font-size: 1.5em; color: gray"
-                ></nb-icon>
+          <div class="row">
+            <ng-container *ngFor="let integration of integrations">
+              <div class="col-md-3 mb-4">
+                <div class="card payment-card">
+                  <div class="card-header">
+                    <img
+                      style="max-width: 100%; max-height: 100px; height: auto; width: auto"
+                      [src]="integration.logo_url"
+                    />
+                  </div>
+                  <div class="card-body">
+                    (<b>{{ integration.code }}</b
+                    >) {{ integration.name }}
+                    <p>{{ integration.description }}</p>
+                  </div>
+                  <div class="card-footer">
+                    <ng-container *ngIf="integration.status === true">
+                      <ng-container *ngIf="integration.connected">
+                        <button
+                          [nbSpinner]="isPayLoading"
+                          (click)="paymentGatewayPay(integration)"
+                          class="btn btn-primary button-sokrates payment-connect"
+                        >
+                          <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
+                        </button>
+                      </ng-container>
+                    </ng-container>
+                  </div>
+                </div>
               </div>
-            </ng-template>
-          </ngx-datatable-column>
-        </ngx-datatable>
-      </div>
-
-      <div class="col-md-2"></div>
-    </div>
-    <div *ngIf="!isPaymentGateway && isPaymentGatewayLoaded" [formGroup]="form" class="row mt-3">
-      <div class="col-md-3"></div>
-      <div class="paymentForm col-md-6" *ngIf="!history || history[history.length - 1].payment_status === 'Rejected'">
-        <div class="form-group">
-          <label class="label">METODE PEMBAYARAN <span class="text-danger">*</span></label>
-          <br />
-          <label class="label"
-            ><i>PAYMENT METHOD <span class="text-danger">*</span></i></label
-          >
-
-          <skr-select-admission-payment-methods
-            (methodChanged)="onChangePaymentMethod($event)"
-            [isDisabled]="
-              candidate?.status?.current_status === 'payment_registration_confirmation_waiting' || status === true
-            "
-            [methodName]="form.controls['registration_payment_method'].value"
-            [allowManualPayment]="true"
-          >
-          </skr-select-admission-payment-methods>
-        </div>
-        <ng-container *ngIf="form.controls['registration_payment_method'].value">
-          <div *ngIf="form.controls['registration_payment_method'].value === 'Bank Transfer'" class="form-group">
-            <label class="label">NAMA AKUN PEMBAYAR <span class="text-danger">*</span></label
-            ><br />
-            <label class="label"
-              ><i>BANK ACCOUNT HOLDER NAME <span class="text-danger">*</span></i></label
-            >
-
-            <input
-              formControlName="registration_payment_holder_name"
-              fullWidth
-              nbInput
-              placeholder="{{ 'Bank Account Holder Name' | translate }}"
-              type="text"
-            />
-          </div>
-
-          <div *ngIf="form.controls['registration_payment_method'].value === 'Bank Transfer'" class="form-group">
-            <label class="label">NOMOR AKUN PEMBAYAR <span class="text-danger">*</span></label
-            ><br />
-            <label class="label"
-              ><i>BANK ACCOUNT NUMBER <span class="text-danger">*</span></i></label
-            >
-
-            <input
-              formControlName="registration_payment_account_number"
-              fullWidth
-              nbInput
-              placeholder="{{ 'Bank Account Number' | translate }}"
-              type="number"
-            />
-          </div>
-
-          <div *ngIf="form.controls['registration_payment_method'].value === 'Cash'" class="form-group">
-            <label class="label">NAMA PEMBAYARAN <span class="text-danger">*</span></label
-            ><br />
-            <label class="label"
-              ><i>PAYMENT NAME <span class="text-danger">*</span></i></label
-            >
-
-            <input
-              formControlName="registration_payment_name"
-              fullWidth
-              nbInput
-              placeholder="{{ 'Payment Name' | translate }}"
-              type="text"
-            />
-          </div>
-
-          <div class="form-group">
-            <label class="label">JUMLAH PEMBAYARAN <span class="text-danger">*</span></label
-            ><br />
-            <label class="label"
-              ><i>PAYMENT AMOUNT <span class="text-danger">*</span></i></label
-            >
-
-            <input
-              formControlName="registration_payment_amount"
-              fullWidth
-              nbInput
-              placeholder="{{ 'Payment Amount' | translate }}"
-              type="number"
-            />
-          </div>
-
-          <div class="form-group">
-            <label class="label">TANGGAL PEMBAYARAN <span class="text-danger">*</span></label
-            ><br />
-            <label class="label"
-              ><i>PAYMENT DATE <span class="text-danger">*</span></i></label
-            >
-
-            <input
-              (keydown)="(false)"
-              [nbDatepicker]="paymentDate"
-              formControlName="registration_payment_date"
-              fullWidth
-              nbInput
-              placeholder="{{ 'Payment Date' | translate }}"
-              type="text"
-            />
-            <nb-datepicker #paymentDate format="MMM, dd yyyy"> </nb-datepicker>
-          </div>
-
-          <div *ngIf="form.controls['registration_payment_method'].value === 'Bank Transfer'" class="form-group">
-            <label class="label">BUKTI PEMBAYARAN <span class="text-danger">*</span></label
-            ><br />
-            <label class="label"
-              ><i>PAYMENT SLIP <span class="text-danger">*</span></i></label
-            >
-
-            <input
-              (change)="onChangeFile($event)"
-              accept="image/jpeg,image/jpg,image/png"
-              formControlName="registration_payment_slip_pathfile"
-              fullWidth
-              nbInput
-              type="file"
-            />
-            <span>Maximum file size: 2MB</span> <br />
-            <span>Format File: .png, .jpg, .jpeg</span>
-
-            <div class="cursor-pointer">
-              <img
-                (click)="onClickImage()"
-                *ngIf="status"
-                [src]="safeURL || form.controls['registration_payment_slip_pathfile'].value"
-                alt="Payment Slip"
-                height="200"
-                style="object-fit: cover"
-                width="200"
-              />
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label class="label">CATATAN PEMBAYARAN</label> <br />
-            <label class="label"><i>PAYMENT NOTES</i></label>
-
-            <textarea
-              cols="30"
-              formControlName="registration_payment_notes"
-              fullWidth
-              id=""
-              name=""
-              nbInput
-              placeholder="{{ 'Payment Notes' | translate }}"
-              rows="5"
-            ></textarea>
-          </div>
-
-          <div class="form-group float-right">
-            <button
-              *ngIf="method.online"
-              (confirm)="onSubmit()"
-              [disabled]="!form.controls['registration_payment_date'].value"
-              nbButton
-              status="success"
-              [swal]="{
-                title: 'main.confirmation' | translate,
-                text: 'Are you sure you want to submit this payment?' | translate,
-                showCloseButton: true,
-                showCancelButton: true,
-                icon: 'warning',
-                cancelButtonColor: '#cc8800',
-                confirmButtonColor: '#3085d6',
-                confirmButtonText: 'OK' | translate,
-                cancelButtonText: 'main.cancel' | translate,
-                reverseButtons: true
-              }"
-            >
-              {{ 'main.submit' | translate }}
-            </button>
-            <button
-              *ngIf="!method.online"
-              (confirm)="onSubmit()"
-              [disabled]="
-                +form.controls['registration_payment_amount'].value !==
-                  +form.controls['batch_registration_payment_amount'].value ||
-                loading.submit ||
-                form.invalid ||
-                currentStatus !== 'payment_registration_waiting'
-              "
-              nbButton
-              status="success"
-              [nbSpinner]="loading.submit"
-              [swal]="{
-                title: 'main.confirmation' | translate,
-                text: 'Are you sure you want to submit this payment?' | translate,
-                showCloseButton: true,
-                showCancelButton: true,
-                icon: 'warning',
-                cancelButtonColor: '#cc8800',
-                confirmButtonColor: '#3085d6',
-                confirmButtonText: 'OK' | translate,
-                cancelButtonText: 'main.cancel' | translate,
-                reverseButtons: true
-              }"
-            >
-              {{ 'main.submit' | translate }}
-            </button>
-            <!-- <button
-              (click)="onSubmitCheck()"
-              [disabled]="
-                +form.controls['registration_payment_amount'].value !==
-                  +form.controls['batch_registration_payment_amount'].value ||
-                loading.submit ||
-                form.invalid ||
-                currentStatus !== 'payment_registration_waiting' ||
-                status === false ||
-                (status === null && data) ||
-                (status === true && data)
-              "
-              nbButton
-              status="success"
-            >
-              {{ 'main.submit' | translate }}
-            </button> -->
+            </ng-container>
           </div>
         </ng-container>
-      </div>
-    </div>
-    <div class="col-md-3"></div>
+
+        <div *ngIf="!isPaymentGateway && isPaymentGatewayLoaded && history" style="display: flex">
+          <div class="col-md-2"></div>
+          <div class="col-md-8">
+            <ngx-datatable
+              [count]="history.length"
+              [rows]="history"
+              columnMode="force"
+              [loadingIndicator]="loading.history"
+              [headerHeight]="40"
+              [scrollbarV]="true"
+              [scrollbarH]="true"
+              [footerHeight]="30"
+              [rowHeight]="40"
+              [externalPaging]="true"
+              class="material expandable mt-3"
+            >
+              <ngx-datatable-column
+                [name]="'other.menu_admission.candidate.list.registration_payment.holder_name' | translate"
+                prop="registration_payment_holder_name"
+                [flexGrow]="1"
+                width="50"
+                canAutoResize="true"
+              >
+              </ngx-datatable-column>
+
+              <ngx-datatable-column
+                [name]="'other.menu_admission.candidate.list.registration_payment.amount' | translate"
+                prop="registration_payment_amount"
+                [flexGrow]="1"
+                width="30"
+                canAutoResize="true"
+              >
+                <ng-template let-value="value" ngx-datatable-cell-template>
+                  <span> Rp. {{ value }} </span>
+                </ng-template>
+              </ngx-datatable-column>
+
+              <ngx-datatable-column
+                [name]="'other.menu_admission.candidate.list.registration_payment.date' | translate"
+                prop="registration_payment_date"
+                [flexGrow]="1"
+                width="30"
+                canAutoResize="true"
+              >
+              </ngx-datatable-column>
+
+              <ngx-datatable-column
+                [name]="'other.menu_admission.candidate.list.registration_payment.status' | translate"
+                prop="payment_status"
+                [flexGrow]="1"
+                width="30"
+                canAutoResize="true"
+              >
+                <ng-template let-value="value" ngx-datatable-cell-template>
+                  <span
+                    style="font-weight: bold"
+                    [ngClass]="{
+                      Rejected: value === 'Rejected',
+                      Pending: value === 'Pending',
+                      Accepted: value === 'Accepted'
+                    }"
+                  >
+                    {{ value }}
+                  </span>
+                </ng-template>
+              </ngx-datatable-column>
+              <ngx-datatable-column
+                [name]="'other.menu_admission.candidate.list.registration_payment.details' | translate"
+                [flexGrow]="1"
+                width="5"
+                canAutoResize="true"
+              >
+                <ng-template ngx-datatable-cell-template let-row="row" style="text-align: center">
+                  <div style="display: flex; justify-content: center; align-items: center; height: 100%">
+                    <nb-icon
+                      (click)="openDetail(row)"
+                      icon="file"
+                      pack="eva"
+                      style="font-size: 1.5em; color: gray"
+                    ></nb-icon>
+                  </div>
+                </ng-template>
+              </ngx-datatable-column>
+            </ngx-datatable>
+          </div>
+
+          <div class="col-md-2"></div>
+        </div>
+
+        <div *ngIf="!isPaymentGateway && isPaymentGatewayLoaded" [formGroup]="form" class="row mt-3">
+          <div class="col-md-3"></div>
+          <div
+            class="paymentForm col-md-6"
+            *ngIf="!history || history[history.length - 1].payment_status === 'Rejected'"
+          >
+            <div class="form-group">
+              <label class="label">METODE PEMBAYARAN <span class="text-danger">*</span></label>
+              <br />
+              <label class="label"
+                ><i>PAYMENT METHOD <span class="text-danger">*</span></i></label
+              >
+
+              <skr-select-admission-payment-methods
+                (methodChanged)="onChangePaymentMethod($event)"
+                [isDisabled]="
+                  candidate?.status?.current_status === 'payment_registration_confirmation_waiting' || status === true
+                "
+                [methodName]="form.controls['registration_payment_method'].value"
+                [allowManualPayment]="true"
+              >
+              </skr-select-admission-payment-methods>
+            </div>
+            <ng-container *ngIf="form.controls['registration_payment_method'].value">
+              <div *ngIf="form.controls['registration_payment_method'].value === 'Bank Transfer'" class="form-group">
+                <label class="label">NAMA AKUN PEMBAYAR <span class="text-danger">*</span></label
+                ><br />
+                <label class="label"
+                  ><i>BANK ACCOUNT HOLDER NAME <span class="text-danger">*</span></i></label
+                >
+
+                <input
+                  formControlName="registration_payment_holder_name"
+                  fullWidth
+                  nbInput
+                  placeholder="{{ 'Bank Account Holder Name' | translate }}"
+                  type="text"
+                />
+              </div>
+
+              <div *ngIf="form.controls['registration_payment_method'].value === 'Bank Transfer'" class="form-group">
+                <label class="label">NOMOR AKUN PEMBAYAR <span class="text-danger">*</span></label
+                ><br />
+                <label class="label"
+                  ><i>BANK ACCOUNT NUMBER <span class="text-danger">*</span></i></label
+                >
+
+                <input
+                  formControlName="registration_payment_account_number"
+                  fullWidth
+                  nbInput
+                  placeholder="{{ 'Bank Account Number' | translate }}"
+                  type="number"
+                />
+              </div>
+
+              <div *ngIf="form.controls['registration_payment_method'].value === 'Cash'" class="form-group">
+                <label class="label">NAMA PEMBAYARAN <span class="text-danger">*</span></label
+                ><br />
+                <label class="label"
+                  ><i>PAYMENT NAME <span class="text-danger">*</span></i></label
+                >
+
+                <input
+                  formControlName="registration_payment_name"
+                  fullWidth
+                  nbInput
+                  placeholder="{{ 'Payment Name' | translate }}"
+                  type="text"
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="label">JUMLAH PEMBAYARAN <span class="text-danger">*</span></label
+                ><br />
+                <label class="label"
+                  ><i>PAYMENT AMOUNT <span class="text-danger">*</span></i></label
+                >
+
+                <input
+                  formControlName="registration_payment_amount"
+                  fullWidth
+                  nbInput
+                  placeholder="{{ 'Payment Amount' | translate }}"
+                  type="number"
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="label">TANGGAL PEMBAYARAN <span class="text-danger">*</span></label
+                ><br />
+                <label class="label"
+                  ><i>PAYMENT DATE <span class="text-danger">*</span></i></label
+                >
+
+                <input
+                  (keydown)="(false)"
+                  [nbDatepicker]="paymentDate"
+                  formControlName="registration_payment_date"
+                  fullWidth
+                  nbInput
+                  placeholder="{{ 'Payment Date' | translate }}"
+                  type="text"
+                />
+                <nb-datepicker #paymentDate format="MMM, dd yyyy"> </nb-datepicker>
+              </div>
+
+              <div *ngIf="form.controls['registration_payment_method'].value === 'Bank Transfer'" class="form-group">
+                <label class="label">BUKTI PEMBAYARAN <span class="text-danger">*</span></label
+                ><br />
+                <label class="label"
+                  ><i>PAYMENT SLIP <span class="text-danger">*</span></i></label
+                >
+
+                <input
+                  (change)="onChangeFile($event)"
+                  accept="image/jpeg,image/jpg,image/png"
+                  formControlName="registration_payment_slip_pathfile"
+                  fullWidth
+                  nbInput
+                  type="file"
+                />
+                <span>{{
+                  'other.menu_admission.candidate.list.registration_payment.maximum_file_size' | translate
+                }}</span>
+                <br />
+                <span>{{ 'other.menu_admission.candidate.list.registration_payment.format_file' | translate }}</span>
+
+                <div class="cursor-pointer">
+                  <img
+                    (click)="onClickImage()"
+                    *ngIf="status"
+                    [src]="safeURL || form.controls['registration_payment_slip_pathfile'].value"
+                    alt="Payment Slip"
+                    height="200"
+                    style="object-fit: cover"
+                    width="200"
+                  />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="label">CATATAN PEMBAYARAN</label> <br />
+                <label class="label"><i>PAYMENT NOTES</i></label>
+
+                <textarea
+                  cols="30"
+                  formControlName="registration_payment_notes"
+                  fullWidth
+                  id=""
+                  name=""
+                  nbInput
+                  placeholder="{{ 'Payment Notes' | translate }}"
+                  rows="5"
+                ></textarea>
+              </div>
+
+              <div class="form-group float-right">
+                <button
+                  *ngIf="method.online"
+                  (confirm)="onSubmit()"
+                  [disabled]="!form.controls['registration_payment_date'].value"
+                  nbButton
+                  status="success"
+                  [swal]="{
+                    title: 'main.confirmation' | translate,
+                    text: 'Are you sure you want to submit this payment?' | translate,
+                    showCloseButton: true,
+                    showCancelButton: true,
+                    icon: 'warning',
+                    cancelButtonColor: '#cc8800',
+                    confirmButtonColor: '#3085d6',
+                    confirmButtonText: 'OK' | translate,
+                    cancelButtonText: 'main.cancel' | translate,
+                    reverseButtons: true
+                  }"
+                >
+                  {{ 'main.submit' | translate }}
+                </button>
+                <button
+                  *ngIf="!method.online"
+                  (confirm)="onSubmit()"
+                  [disabled]="
+                    +form.controls['registration_payment_amount'].value !==
+                      +form.controls['batch_registration_payment_amount'].value ||
+                    loading.submit ||
+                    form.invalid ||
+                    currentStatus !== 'payment_registration_waiting'
+                  "
+                  nbButton
+                  status="success"
+                  [nbSpinner]="loading.submit"
+                  [swal]="{
+                    title: 'main.confirmation' | translate,
+                    text: 'Are you sure you want to submit this payment?' | translate,
+                    showCloseButton: true,
+                    showCancelButton: true,
+                    icon: 'warning',
+                    cancelButtonColor: '#cc8800',
+                    confirmButtonColor: '#3085d6',
+                    confirmButtonText: 'OK' | translate,
+                    cancelButtonText: 'main.cancel' | translate,
+                    reverseButtons: true
+                  }"
+                >
+                  {{ 'main.submit' | translate }}
+                </button>
+                <!-- <button
+                (click)="onSubmitCheck()"
+                [disabled]="
+                  +form.controls['registration_payment_amount'].value !==
+                    +form.controls['batch_registration_payment_amount'].value ||
+                  loading.submit ||
+                  form.invalid ||
+                  currentStatus !== 'payment_registration_waiting' ||
+                  status === false ||
+                  (status === null && data) ||
+                  (status === true && data)
+                "
+                nbButton
+                status="success"
+              >
+                {{ 'main.submit' | translate }}
+              </button> -->
+              </div>
+            </ng-container>
+          </div>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="isReRegister">
+        <div class="col-md-12 mb-3 d-flex justify-content-center">
+          <div
+            style="
+              background-color: whitesmoke;
+              border-left: 4px solid #0095ff;
+              padding: 15px 20px;
+              border-radius: 4px;
+              max-width: 700px;
+              width: 100%;
+            "
+          >
+            <div class="d-flex align-items-start">
+              <nb-icon
+                icon="info-outline"
+                pack="eva"
+                style="font-size: 1.5em; margin-right: 10px; color: #0095ff"
+              ></nb-icon>
+              <div>
+                <strong style="color: #333">{{
+                  'other.menu_admission.candidate.list.registration_payment.re_register_info_title' | translate
+                }}</strong>
+                <p class="mb-0 mt-2" style="color: #555">
+                  {{ 'other.menu_admission.candidate.list.registration_payment.re_register_info_text' | translate }}
+                  <strong>{{
+                    itemPayment.batch_target && itemPayment.batch_target[0]
+                      ? itemPayment.batch_target[0].batch_name
+                      : '-'
+                  }}</strong>
+                  {{ 'other.menu_admission.candidate.list.registration_payment.re_register_info_to_step' | translate }}
+                  <strong>{{ itemPayment.batch_step_target || '-' }}</strong
+                  >,
+                  {{
+                    'other.menu_admission.candidate.list.registration_payment.re_register_info_auto_paid' | translate
+                  }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+      <div class="col-md-3"></div>
+    </ng-container>
   </nb-card-body>
 </nb-card>
 
@@ -486,38 +571,22 @@
   </div>
 </ng-template>
 
-<ng-template #agreementModal let-c="close" let-d="dismiss">
-  <div [nbSpinner]="loading.view" class="modal-content" nbSpinnerSize="giant">
-    <div class="modal-header">
-      <button (click)="closeModalAgreement()" aria-label="Close" class="close" type="button">
-        <span aria-hidden="true">&times;</span>
-      </button>
-    </div>
-    <div class="modal-body" (scroll)="scrollingAgreementModal($event)">
-      <div [innerHTML]="agreementContent"></div>
-    </div>
-    <div class="modal-footer">
-      <div class="row float-right">
-        <div class="col-md-12">
-          <button
-            (click)="decisionAgreement(true)"
-            [disabled]="!isSubmitEnabled"
-            [nbSpinner]="loading.agreement"
-            nbButton
-            status="success"
-          >
-            {{ 'main.understand' | translate }}
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-</ng-template>
+<skr-admission-candidate-agreement
+  [candidateId]="candidateId"
+  [agreements]="agreements"
+  [stepName]="'Registration Payment'"
+  [open]="openAgreementModal"
+  [autoClose]="true"
+  [forceOpen]="false"
+  (close)="onAgreementClose()"
+  (allAgreementsConfirmed)="onAllAgreementsConfirmed()"
+></skr-admission-candidate-agreement>
+
 <ng-template #paymentDetail let-c="close" let-d="dismiss">
   <div [nbSpinner]="loading.view" class="modal-content" nbSpinnerSize="giant">
     <div class="modal-header">
-      <h2>Payment Details</h2>
-      <button (click)="closeModalAgreement()" aria-label="Close" class="close" type="button">
+      <h2>{{ 'other.menu_admission.candidate.list.registration_payment.payment_details' | translate }}</h2>
+      <button (click)="d('dismiss')" aria-label="Close" class="close" type="button">
         <span aria-hidden="true">&times;</span>
       </button>
     </div>
@@ -525,28 +594,32 @@
       <ng-container class="mt-2">
         <table class="paymentDetailTable float-left">
           <tr class="col-md-12">
-            <td>Bank Holder</td>
+            <td>{{ 'other.menu_admission.candidate.list.registration_payment.bank_holder' | translate }}</td>
             <td>:</td>
             <td>{{ dataDetail.registration_payment_holder_name }}</td>
           </tr>
           <tr class="col-md-12">
-            <td>Account Number</td>
+            <td>{{ 'other.menu_admission.candidate.list.registration_payment.account_number' | translate }}</td>
             <td>:</td>
             <td>{{ dataDetail.registration_payment_account_number }}</td>
           </tr>
           <tr class="col-md-12">
-            <td>Payment Method</td>
+            <td>{{ 'other.menu_admission.candidate.list.registration_payment.payment_method' | translate }}</td>
             <td>:</td>
             <td>{{ dataDetail.registration_payment_method }}</td>
           </tr>
           <tr *ngIf="dataDetail.payment_status === 'Rejected'">
-            <td>Rejected Reason:</td>
+            <td>{{ 'other.menu_admission.candidate.list.registration_payment.rejected_reason' | translate }}</td>
           </tr>
           <tr *ngIf="dataDetail.payment_status === 'Pending'">
-            <td class="Pending">Please wait for your payment to be review</td>
+            <td class="Pending">
+              {{ 'other.menu_admission.candidate.list.registration_payment.please_wait_review' | translate }}
+            </td>
           </tr>
           <tr *ngIf="dataDetail.payment_status === 'Accepted'">
-            <td class="Accepted">Your payment has been accepted</td>
+            <td class="Accepted">
+              {{ 'other.menu_admission.candidate.list.registration_payment.payment_accepted' | translate }}
+            </td>
           </tr>
         </table>
         <div>

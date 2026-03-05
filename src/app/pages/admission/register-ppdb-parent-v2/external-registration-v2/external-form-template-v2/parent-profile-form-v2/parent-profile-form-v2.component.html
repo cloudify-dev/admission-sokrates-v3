@@ -13,7 +13,9 @@
             [stepControl]="parentProfileForm.get('father')"
             label="{{ 'other.menu_admission.candidate.add.external.parent_profile.father' | translate }}"
           >
+            <!-- OPTIMIZED: Lazy render - hanya load saat step aktif -->
             <skr-father-parent-form-v2
+              *ngIf="parentProfileStepper.selectedIndex === 0"
               [primaryContact]="primaryContact"
               [parentCandidateProfile]="parentCandidateProfile"
               (onNext)="onClickNext($event, 'father')"
@@ -25,7 +27,9 @@
             [stepControl]="parentProfileForm.get('mother')"
             label="{{ 'other.menu_admission.candidate.add.external.parent_profile.mother' | translate }}"
           >
+            <!-- OPTIMIZED: Lazy render - hanya load saat step aktif -->
             <skr-mother-parent-form-v2
+              *ngIf="parentProfileStepper.selectedIndex === 1"
               [primaryContact]="primaryContact"
               [parentCandidateProfile]="parentCandidateProfile"
               (onNext)="onClickNext($event, 'mother')"
@@ -38,7 +42,9 @@
             [stepControl]="parentProfileForm.get('guardian')"
             label="{{ 'other.menu_admission.candidate.add.external.parent_profile.guardian' | translate }}"
           >
+            <!-- OPTIMIZED: Lazy render - hanya load saat step aktif -->
             <skr-guardian-parent-form-v2
+              *ngIf="parentProfileStepper.selectedIndex === 2"
               [primaryContact]="primaryContact"
               [parentCandidateProfile]="parentCandidateProfile"
               (onNext)="onClickNext($event, 'guardian')"
@@ -55,7 +61,9 @@
             [stepControl]="parentProfileForm.get('mother')"
             label="{{ 'other.menu_admission.candidate.add.external.parent_profile.mother' | translate }}"
           >
+            <!-- OPTIMIZED: Lazy render - hanya load saat step aktif -->
             <skr-mother-parent-form-v2
+              *ngIf="parentProfileStepper.selectedIndex === 0"
               [primaryContact]="primaryContact"
               [parentCandidateProfile]="parentCandidateProfile"
               (onNext)="onClickNext($event, 'mother')"
@@ -67,7 +75,9 @@
             [stepControl]="parentProfileForm.get('father')"
             label="{{ 'other.menu_admission.candidate.add.external.parent_profile.father' | translate }}"
           >
+            <!-- OPTIMIZED: Lazy render - hanya load saat step aktif -->
             <skr-father-parent-form-v2
+              *ngIf="parentProfileStepper.selectedIndex === 1"
               [primaryContact]="primaryContact"
               [parentCandidateProfile]="parentCandidateProfile"
               (onNext)="onClickNext($event, 'father')"
@@ -80,7 +90,9 @@
             [stepControl]="parentProfileForm.get('guardian')"
             label="{{ 'other.menu_admission.candidate.add.external.parent_profile.guardian' | translate }}"
           >
+            <!-- OPTIMIZED: Lazy render - hanya load saat step aktif -->
             <skr-guardian-parent-form-v2
+              *ngIf="parentProfileStepper.selectedIndex === 2"
               [primaryContact]="primaryContact"
               [parentCandidateProfile]="parentCandidateProfile"
               [parentProfileForm]="parentProfileForm"

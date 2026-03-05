@@ -7,6 +7,14 @@ ngx-datatable {
   overflow-x: hidden;
 }
 
+.ngx-datatable.fixed-header .datatable-header .datatable-header-inner .datatable-header-cell {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: normal !important;
+  text-align: center !important;
+  vertical-align: middle !important;
+}
+
 .card-batch-detail {
   width: 70rem;
   height: 50rem;
@@ -24,4 +32,19 @@ ngx-datatable {
 
 ::ng-deep .ng-dropdown-panel .ng-option.ng-option-highlighted {
   white-space: normal !important;
+}
+
+/* Untuk cell content */
+.ngx-datatable .datatable-body-cell {
+  white-space: normal !important;
+  word-wrap: break-word !important;
+  overflow-wrap: break-word !important;
+}
+
+/* Atau lebih spesifik untuk class tertentu */
+.text-wrap {
+  white-space: normal !important;
+  word-wrap: break-word !important;
+  overflow-wrap: break-word !important;
+  max-width: 200px; /* Sesuaikan dengan kebutuhan */
 }

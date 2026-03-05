@@ -6,9 +6,11 @@ import {
   EventEmitter,
   Input,
   ChangeDetectorRef,
+  OnDestroy,
 } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import * as moment from 'moment';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 @Component({
   selector: 'skr-father-parent-register-ppdb-form',
@@ -16,7 +18,9 @@ import * as moment from 'moment';
   styleUrls: ['./father-parent-register-ppdb-form.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class FatherParentRegisterPpdbFormComponent implements OnInit {
+export class FatherParentRegisterPpdbFormComponent implements OnInit, OnDestroy {
+  private readonly STORAGE_KEY = 'father_parent_register_ppdb_form_draft';
+  private formSubscription: any;
   @Input()
   primaryContact: any = null;
 
@@ -112,7 +116,13 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
     // kalau data father ngga null, patch datanya
     if (this.candidateProfile.parents.father !== null) {
       this.patchFatherDataValue();
+    } else {
+      // Restore form data from localStorage if no existing data
+      this.restoreFormData();
     }
+
+    // Setup autosave
+    this.setupAutoSave();
   }
 
   addValidators(isPrimary: any = null) {
@@ -263,6 +273,16 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
       subdistrict_name: this.candidateProfile.parents.father.subdistrict_name,
     };
 
+    if (this.candidateProfile.parents.father.date_of_birth) {
+      patchData.date_of_birth_label = moment(this.candidateProfile.parents.father.date_of_birth).format('MMM DD, YYYY');
+    }
+
+    if (this.candidateProfile.parents.father.passport_expiry_date) {
+      patchData.passport_expiry_date_label = moment(this.candidateProfile.parents.father.passport_expiry_date).format(
+        'MMM DD, YYYY',
+      );
+    }
+
     // Add custom questions data if they exist
     if (this.customQuestions.length > 0) {
       for (const q of this.customQuestions) {
@@ -304,6 +324,7 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
 
   checkSkipForm(checked: boolean) {
     this.skipForm = checked;
+    this.saveFormData(this.fatherForm.value);
   }
 
   onCheckDateChange(tag, item): void {
@@ -332,5 +353,88 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
     } else if (type === 'employment') {
       return this.formSetting.slice(17, 19).some((form) => form.toggle);
     }
+  }
+
+  ngOnDestroy(): void {
+    if (this.formSubscription) {
+      this.formSubscription.unsubscribe();
+    }
+  }
+
+  private setupAutoSave(): void {
+    this.formSubscription = this.fatherForm.valueChanges
+      .pipe(debounceTime(1000), distinctUntilChanged())
+      .subscribe((formValue) => {
+        if (this.hasAnyValue(formValue)) {
+          this.saveFormData(formValue);
+        }
+      });
+  }
+
+  private hasAnyValue(obj: any): boolean {
+    if (!obj) return false;
+    for (const key in obj) {
+      if (obj.hasOwnProperty(key)) {
+        const value = obj[key];
+        if (value === null || value === undefined || value === '') {
+          continue;
+        }
+        if (typeof value === 'object') {
+          if (Array.isArray(value) && value.length > 0) {
+            return true;
+          }
+          if (this.hasAnyValue(value)) {
+            return true;
+          }
+        } else {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  private saveFormData(formValue: any): void {
+    const dataToSave = {
+      formData: formValue,
+      skipForm: this.skipForm,
+      timestamp: new Date().toISOString(),
+    };
+    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(dataToSave));
+    // tslint:disable-next-line:no-console
+    console.log('[AutoSave Father PPDB] Form data saved');
+  }
+
+  private restoreFormData(): void {
+    try {
+      const saved = localStorage.getItem(this.STORAGE_KEY);
+      if (saved) {
+        const savedData = JSON.parse(saved);
+        if (savedData && savedData.formData) {
+          // tslint:disable-next-line:no-console
+          console.log('[AutoRestore Father PPDB] Restoring form data');
+
+          if (savedData.skipForm !== undefined) {
+            // Force skipForm to false if this is the primary contact
+            if (this.primaryContact === 'Father') {
+              this.skipForm = false;
+            } else {
+              this.skipForm = savedData.skipForm;
+            }
+          }
+
+          this.fatherForm.patchValue(savedData.formData, { emitEvent: false });
+          this.ref.detectChanges();
+        }
+      }
+    } catch (error) {
+      console.error('[AutoRestore Father PPDB] Error:', error);
+    }
+  }
+
+  public clearSavedData(): void {
+    localStorage.removeItem(this.STORAGE_KEY);
+    // tslint:disable-next-line:no-console
+    console.log('[AutoSave Father PPDB] Cleared saved data');
   }
 }

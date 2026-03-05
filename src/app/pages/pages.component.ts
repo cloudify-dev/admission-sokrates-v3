@@ -125,7 +125,7 @@ export class PagesComponent implements OnInit, AfterViewInit {
         this.sokratesMultitenantData = res;
       });
     this.hideSidebar = false;
-    this.authService.check()
+    this.authService.check('pages')
       .subscribe(res => {
         if (res.status) {
           this.me = res.data;
@@ -133,7 +133,9 @@ export class PagesComponent implements OnInit, AfterViewInit {
             this.hideSidebar = true;
             this.router.navigate(['/pages/admission/information-v2'], {relativeTo: this.route});
           } else {
-            this.getMenuList();
+            setTimeout(() => {
+              this.getMenuList();
+            }, 1000);
             // this.getUserId();
           }
         } else {
@@ -193,7 +195,7 @@ export class PagesComponent implements OnInit, AfterViewInit {
                     text: {
                       actionMessage: 'Please Allow to get notification from Sokrates System',
                       acceptButton: 'Allow',
-                      cancelMessage: 'Reject',
+                      cancelButton: 'Reject',
                     },
                   }],
                 },

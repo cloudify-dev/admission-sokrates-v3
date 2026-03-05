@@ -1,5 +1,5 @@
 import {ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
-import {AuthService} from '../../../@core/api/auth.service';
+import {AuthService} from '../../api/auth.service';
 import {RoleModel} from '../../../@core/data/roles';
 
 @Component({

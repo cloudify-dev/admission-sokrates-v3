@@ -6,9 +6,11 @@ import {
   Output,
   Input,
   ChangeDetectorRef,
+  OnDestroy,
 } from '@angular/core';
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import * as moment from 'moment';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { NbToastrService } from '@nebular/theme';
 import { AcademicService } from '../../../../../../../@core/api/academic.service';
 import { code } from '../../../../../../../@core/data/code';
@@ -24,7 +26,9 @@ import { LocalStorageService } from '../../../../../../../@core/utils/local-stor
   styleUrls: ['./student-profile-register-ppdb-form.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class StudentProfileRegisterPpdbFormComponent implements OnInit {
+export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestroy {
+  private readonly STORAGE_KEY = 'student_profile_register_ppdb_form_draft';
+  private formSubscription: any;
   @Input()
   registrationForm: FormGroup = null;
 
@@ -227,6 +231,10 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
       }
       this.ref.detectChanges();
     }
+
+    // Restore form data and setup autosave
+    this.restoreFormData();
+    this.setupAutoSave();
   }
 
   addValidators() {
@@ -246,6 +254,16 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
   }
 
   patchValue(): void {
+    if (this.candidateProfile && this.candidateProfile.candidate && this.candidateProfile.candidate.gender) {
+      if (this.candidateProfile.candidate.gender === 'MALE') {
+        this.candidateProfile.candidate.gender = 'M';
+      } else if (this.candidateProfile.candidate.gender === 'FEMALE') {
+        this.candidateProfile.candidate.gender = 'F';
+      } else {
+        this.candidateProfile.candidate.gender = null;
+      }
+    }
+
     this.onGetStudent()
       .at(0)
       .patchValue({
@@ -257,6 +275,53 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
           ? this.candidateProfile.candidate.enroll_school_location_id
           : null,
         enroll_year_level_id: this.candidateProfile ? this.candidateProfile.candidate.enroll_year_level_id : null,
+        origin_school: this.candidateProfile ? this.candidateProfile.candidate.origin_school : null,
+        gender: this.candidateProfile.candidate.gender,
+        place_of_birth: this.candidateProfile ? this.candidateProfile.candidate.place_of_birth : null,
+        date_of_birth: this.candidateProfile ? this.candidateProfile.candidate.date_of_birth : null,
+        birth_certification_number: this.candidateProfile
+          ? this.candidateProfile.candidate.birth_certification_number
+          : null,
+        religion_id: this.candidateProfile ? this.candidateProfile.candidate.religion_id : null,
+        nationality_id: this.candidateProfile ? this.candidateProfile.candidate.nationality_id : null,
+        identification_number: this.candidateProfile ? this.candidateProfile.candidate.identification_number : null,
+        passport_number: this.candidateProfile ? this.candidateProfile.candidate.passport_number : null,
+        passport_expiry_date: this.candidateProfile ? this.candidateProfile.candidate.passport_expiry_date : null,
+        living_with: this.candidateProfile ? this.candidateProfile.candidate.living_with : null,
+        child_status: this.candidateProfile ? this.candidateProfile.candidate.child_status : null,
+        child_order: this.candidateProfile ? this.candidateProfile.candidate.child_order : null,
+        number_of_child: this.candidateProfile ? this.candidateProfile.candidate.number_of_child : null,
+        transport_to_school: this.candidateProfile ? this.candidateProfile.candidate.transport_to_school : null,
+        distance_to_school: this.candidateProfile ? this.candidateProfile.candidate.distance_to_school : null,
+        estimated_time_to_school: this.candidateProfile
+          ? this.candidateProfile.candidate.estimated_time_to_school
+          : null,
+        special_conditions: this.candidateProfile ? this.candidateProfile.candidate.special_conditions : null,
+        kks_number: this.candidateProfile ? this.candidateProfile.candidate.kks_number : null,
+        kps_kph_receiver: this.candidateProfile ? this.candidateProfile.candidate.kps_kph_receiver : null,
+        kps_pkh_number: this.candidateProfile ? this.candidateProfile.candidate.kps_kph_number : null,
+        kip_receiver: this.candidateProfile ? this.candidateProfile.candidate.kip_receiver : null,
+        kip_number: this.candidateProfile ? this.candidateProfile.candidate.kip_number : null,
+        kip_holder_name: this.candidateProfile ? this.candidateProfile.candidate.kip_holder_name : null,
+        phone_number: this.candidateProfile ? this.candidateProfile.candidate.phone_number : null,
+        address: this.candidateProfile ? this.candidateProfile.candidate.address : null,
+        neighbourhood_number: this.candidateProfile ? this.candidateProfile.candidate.neighbourhood_number : null,
+        hamlet_number: this.candidateProfile ? this.candidateProfile.candidate.hamlet_number : null,
+        province_id: this.candidateProfile ? this.candidateProfile.candidate.province_id : null,
+        regency_id: this.candidateProfile ? this.candidateProfile.candidate.regency_id : null,
+        village_id: this.candidateProfile ? this.candidateProfile.candidate.village_id : null,
+        subdistrict_id: this.candidateProfile ? this.candidateProfile.candidate.subdistrict_id : null,
+        postal_code: this.candidateProfile ? this.candidateProfile.candidate.postal_code : null,
+        urban_village: this.candidateProfile ? this.candidateProfile.candidate.urban_village : null,
+        sub_district: this.candidateProfile ? this.candidateProfile.candidate.sub_district : null,
+        date_of_birth_label:
+          this.candidateProfile && this.candidateProfile.candidate.date_of_birth
+            ? moment(new Date(this.candidateProfile.candidate.date_of_birth)).format('MMM DD, YYYY')
+            : null,
+        passport_expiry_date_label:
+          this.candidateProfile && this.candidateProfile.candidate.passport_expiry_date
+            ? moment(new Date(this.candidateProfile.candidate.passport_expiry_date)).format('MMM DD, YYYY')
+            : null,
       });
   }
 
@@ -302,7 +367,7 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
       enroll_year_level_id: new FormControl(student ? student.enroll_year_level_id : null, Validators.required),
       origin_school: new FormControl(student ? student.origin_school : null, Validators.required),
       candidate_name: new FormControl(student ? student.candidate_name : null, Validators.required),
-      gender: new FormControl(student ? student.gender : null, Validators.required),
+      gender: new FormControl(null, Validators.required),
       place_of_birth: new FormControl(student ? student.place_of_birth : null, Validators.required),
       date_of_birth: new FormControl(student ? student.date_of_birth : null, Validators.required),
       birth_certification_number: new FormControl(student ? student.birth_certification_number : null),
@@ -310,7 +375,7 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
       nationality_id: new FormControl(109),
       identification_number: new FormControl(student ? student.identification_number : null),
       passport_number: new FormControl(student ? student.passport_number : null),
-      passport_expiry_date: new FormControl(student ? student.expiry_date : null),
+      passport_expiry_date: new FormControl(student ? student.passport_expiry_date : null),
       living_with: new FormControl(student ? student.living_with : null),
       child_status: new FormControl(student ? student.child_status : null),
       child_order: new FormControl(student ? student.child_order : null),
@@ -348,11 +413,13 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
       ),
 
       date_of_birth_label: new FormControl(
-        student ? moment(new Date(student.date_of_birth)).format('MMM, DD YYYY') : null,
+        student && student.date_of_birth ? moment(new Date(student.date_of_birth)).format('MMM DD, YYYY') : null,
         Validators.required,
       ),
       passport_expiry_date_label: new FormControl(
-        student ? moment(new Date(student.passport_expiry_date)).format('MMM, DD YYYY') : null,
+        student && student.passport_expiry_date
+          ? moment(new Date(student.passport_expiry_date)).format('MMM DD, YYYY')
+          : null,
       ),
       timer: new FormControl(0),
     });
@@ -443,11 +510,20 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
     if (this.sameAddress) {
       this.village = this.parentData.village_id ? this.parentData.village_id : null;
       this.subdistrict = this.parentData.subdistrict_id ? this.parentData.subdistrict_id : null;
-      this.onGetStudent().at(studentFormIndex).get('neighbourhood_number').setValue(this.parentData.neighbourhood_number ? this.parentData.neighbourhood_number : null);
+      this.onGetStudent()
+        .at(studentFormIndex)
+        .get('neighbourhood_number')
+        .setValue(this.parentData.neighbourhood_number ? this.parentData.neighbourhood_number : null);
       this.onGetStudent().at(studentFormIndex).get('village_id').setValue(this.village);
       this.onGetStudent().at(studentFormIndex).get('subdistrict_id').setValue(this.subdistrict);
-      this.onGetStudent().at(studentFormIndex).get('address').setValue(this.parentData.address ? this.parentData.address : null);
-      this.onGetStudent().at(studentFormIndex).get('postal_code').setValue(this.parentData.postal_code ? this.parentData.postal_code : null);
+      this.onGetStudent()
+        .at(studentFormIndex)
+        .get('address')
+        .setValue(this.parentData.address ? this.parentData.address : null);
+      this.onGetStudent()
+        .at(studentFormIndex)
+        .get('postal_code')
+        .setValue(this.parentData.postal_code ? this.parentData.postal_code : null);
     } else {
       this.onGetStudent().at(studentFormIndex).get('neighbourhood_number').setValue(null);
       // this.onGetStudent().at(index).get('village_id').setValue(null);
@@ -460,7 +536,10 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
 
     for (const [key, value] of this.formSetting.entries()) {
       const controlKeys = Object.keys(formGroup.controls);
-      if (checked === true && (key === 29 || key === 30 || key === 31 || key === 32 || key === 33 || key === 34 || key === 35 || key === 36)) {
+      if (
+        checked === true &&
+        (key === 29 || key === 30 || key === 31 || key === 32 || key === 33 || key === 34 || key === 35 || key === 36)
+      ) {
         formGroup.get(controlKeys[key]).clearValidators();
         formGroup.get(controlKeys[key]).updateValueAndValidity();
       } else {
@@ -519,12 +598,21 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
     this.subscription.submit = this.admissionService.candidateExternalRegisterPpdbCreate(data).subscribe(
       (res) => {
         if (res.status) {
+          // Clear localStorage setelah submit berhasil
+          localStorage.removeItem('father_parent_register_ppdb_form_draft');
+          localStorage.removeItem('mother_parent_register_ppdb_form_draft');
+          localStorage.removeItem('guardian_parent_register_ppdb_form_draft');
+          localStorage.removeItem('student_profile_register_ppdb_form_draft');
+          localStorage.removeItem('sibling_profile_register_ppdb_form_draft');
+          // tslint:disable-next-line:no-console
+          console.log('[AutoSave PPDB] All form drafts cleared after successful submission');
+
           this.toastr.success('Success Add New External Candidate', 'Success');
           let path = '';
           if (this.profile.roles.includes('SUPERADMIN')) {
-            path = `/pages/admission/candidate/information/${res.data.candidates[0].candidate_id}/profile`;
+            path = `/pages/admission/candidate-v2/information-v2/${res.data.candidates[0].candidate_id}/profile`;
           } else {
-            path = '/pages/admission/information/profile';
+            path = '/pages/admission/information-v2/profile';
           }
           this.router.navigate([path], { relativeTo: this.route });
         } else {
@@ -553,5 +641,94 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
       }
     }
     this.ref.detectChanges();
+  }
+
+  ngOnDestroy(): void {
+    if (this.formSubscription) {
+      this.formSubscription.unsubscribe();
+    }
+  }
+
+  private setupAutoSave(): void {
+    this.formSubscription = this.studentForm.valueChanges
+      .pipe(debounceTime(1000), distinctUntilChanged())
+      .subscribe((formValue) => {
+        if (this.hasAnyValue(formValue)) {
+          this.saveFormData(formValue);
+        }
+      });
+  }
+
+  private hasAnyValue(obj: any): boolean {
+    if (!obj) return false;
+    for (const key in obj) {
+      if (obj.hasOwnProperty(key)) {
+        const value = obj[key];
+        if (value === null || value === undefined || value === '') {
+          continue;
+        }
+        if (typeof value === 'object') {
+          if (Array.isArray(value) && value.length > 0) {
+            return true;
+          }
+          if (this.hasAnyValue(value)) {
+            return true;
+          }
+        } else {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  private saveFormData(formValue: any): void {
+    const dataToSave = {
+      formData: formValue,
+      timestamp: new Date().toISOString(),
+    };
+    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(dataToSave));
+    // tslint:disable-next-line:no-console
+    console.log('[AutoSave Student PPDB] Form data saved');
+  }
+
+  private restoreFormData(): void {
+    try {
+      const saved = localStorage.getItem(this.STORAGE_KEY);
+      if (saved) {
+        const savedData = JSON.parse(saved);
+        if (savedData && savedData.formData) {
+          // tslint:disable-next-line:no-console
+          console.log('[AutoRestore Student PPDB] Restoring form data');
+
+          const formData = savedData.formData;
+
+          if (formData.students && Array.isArray(formData.students)) {
+            formData.students = formData.students.map((student) => {
+              const restoredStudent = { ...student };
+
+              if (student.date_of_birth_label) {
+                restoredStudent.date_of_birth_label = moment(new Date(student.date_of_birth_label)).format(
+                  'MMM DD, YYYY',
+                );
+              }
+
+              if (student.passport_expiry_date_label) {
+                restoredStudent.passport_expiry_date_label = moment(
+                  new Date(student.passport_expiry_date_label),
+                ).format('MMM DD, YYYY');
+              }
+
+              return restoredStudent;
+            });
+          }
+
+          this.studentForm.patchValue(formData, { emitEvent: false });
+          this.ref.detectChanges();
+        }
+      }
+    } catch (error) {
+      console.error('[AutoRestore Student PPDB] Error:', error);
+    }
   }
 }
