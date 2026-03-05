@@ -44,5 +44,11 @@ export const environment = {
   payportal: {
     url: 'https://payportal-pre.sokrates.co.id',
   },
+  survey: {
+    url: 'survey.sokrates.xyz',
+    secure: true,
+
+    // url: 'localhost:5000',
+    // secure: false,
+  }
 };
-  

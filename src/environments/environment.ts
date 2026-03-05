@@ -59,4 +59,11 @@ export const environment = {
     // url: 'http://localhost:4200',
     url: 'https://payportal.sokrates.xyz',
   },
+  survey: {
+    url: 'survey.sokrates.xyz',
+    secure: true,
+
+    // url: 'localhost:5000',
+    // secure: false,
+  },
 };
