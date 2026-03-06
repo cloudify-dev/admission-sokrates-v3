@@ -25,9 +25,6 @@ export const environment = {
       safari_web_id: 'web.onesignal.auto.0860f031-816f-4b4e-9724-08fcd0b320db',
     },
   },
-  payportal: {
-    url: 'https://payportal.sokrates.co.id',
-  },
   export: {
     url: 'export.sokrates.co.id',
     secure: true,
@@ -43,5 +40,15 @@ export const environment = {
   client: {
     url: 'CLIENT_API_URL',
     secure: true,
+  },
+  payportal: {
+    url: 'https://payportal.sokrates.co.id',
+  },
+  survey: {
+    url: 'survey.sokrates.co.id',
+    secure: true,
+
+    // url: 'localhost:5000',
+    // secure: false,
   },
 };

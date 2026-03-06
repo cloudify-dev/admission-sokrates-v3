@@ -33,7 +33,7 @@ export const environment = {
   },
   webSocket: {
     url: 'websocketserverdev.sokrates.co.id:8081/lms',
-    secure: true
+    secure: true,
   },
   system: {
     url: 'system.api.sokrates.xyz',
@@ -49,5 +49,5 @@ export const environment = {
 
     // url: 'localhost:5000',
     // secure: false,
-  }
+  },
 };
