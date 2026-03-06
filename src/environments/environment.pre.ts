@@ -45,10 +45,10 @@ export const environment = {
     url: 'https://payportal-pre.sokrates.co.id',
   },
   survey: {
-    url: 'survey.sokrates.xyz',
+    url: 'survey.sokrates.co.id',
     secure: true,
 
     // url: 'localhost:5000',
     // secure: false,
-  }
+  },
 };
