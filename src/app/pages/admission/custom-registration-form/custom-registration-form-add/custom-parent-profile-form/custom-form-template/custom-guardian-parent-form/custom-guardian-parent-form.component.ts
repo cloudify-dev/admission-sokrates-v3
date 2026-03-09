@@ -5,7 +5,8 @@ import {
   Output,
   EventEmitter,
   Input,
-  ChangeDetectorRef} from '@angular/core';
+  ChangeDetectorRef,
+} from '@angular/core';
 @Component({
   selector: 'skr-custom-guardian-parent-form',
   templateUrl: './custom-guardian-parent-form.component.html',
@@ -26,34 +27,32 @@ export class CustomGuardianParentFormComponent implements OnInit {
   onPrev = new EventEmitter();
 
   formSetting = [
-    {english: 'Guardian Name', indo: 'Nama Wali', toggle: true, required: true, force: true},
-    {english: 'Gender', indo: 'Jenis Kelamin', toggle: true, required: true, force: true},
-    {english: 'Cellular Number', indo: 'Nomor Handphone', toggle: true, required: true, force: true},
-    {english: 'Full Address', indo: 'Alamat Lengkap', toggle: true, required: true, force: true},
-    {english: 'Religion', indo: 'Agama', toggle: true, required: false},
-    {english: 'Place of Birth', indo: 'Tempat Lahir', toggle: true, required: false},
-    {english: 'Date of Birth', indo: 'Tanggal Lahir', toggle: true, required: false},
-    {english: 'Nationality', indo: 'Kebanggasan', toggle: true, required: false},
-    {english: 'Nationality ID', indo: 'Nomor Induk Kependudukan', toggle: true, required: false},
-    {english: 'Passport Number', indo: 'Nomor Passport', toggle: true, required: false},
-    {english: 'Passport Expiry Date', indo: 'Tanggal Kedaluwarsa Passport', toggle: true, required: false},
-    {english: 'Education', indo: 'Pendidikan', toggle: true, required: false},
-    {english: 'Home Phone Number', indo: 'Nomor Telepon Rumah', toggle: true, required: false},
-    {english: 'Province', indo: 'Provinsi', toggle: true, required: false},
-    {english: 'Regency', indo: 'Kabupaten/Kota', toggle: true, required: false},
-    {english: 'Sub District', indo: 'Kecamatan', toggle: true, required: false},
-    {english: 'Village', indo: 'Kelurahan', toggle: true, required: false},
-    {english: 'Postcode', indo: 'Kode Pos', toggle: true, required: false},
-    {english: 'Company', indo: 'Perusahaan', toggle: true, required: false},
-    {english: 'Job Title', indo: 'Pekerjaan', toggle: true, required: false},
-    {english: 'Salary Range', indo: 'Kisaran Upah', toggle: true, required: false},
+    { english: 'Guardian Name', indo: 'Nama Wali', toggle: true, required: true, force: true },
+    { english: 'Gender', indo: 'Jenis Kelamin', toggle: true, required: true, force: true },
+    { english: 'Cellular Number', indo: 'Nomor Handphone', toggle: true, required: true, force: true },
+    { english: 'Full Address', indo: 'Alamat Lengkap', toggle: true, required: true, force: true },
+    { english: 'Religion', indo: 'Agama', toggle: true, required: false },
+    { english: 'Place of Birth', indo: 'Tempat Lahir', toggle: true, required: false },
+    { english: 'Date of Birth', indo: 'Tanggal Lahir', toggle: true, required: false },
+    { english: 'Nationality', indo: 'Kebanggasan', toggle: true, required: false },
+    { english: 'Nationality ID', indo: 'Nomor Induk Kependudukan', toggle: true, required: false },
+    { english: 'Passport Number', indo: 'Nomor Passport', toggle: true, required: false },
+    { english: 'Passport Expiry Date', indo: 'Tanggal Kadaluwarsa Passport', toggle: true, required: false },
+    { english: 'Education', indo: 'Pendidikan', toggle: true, required: false },
+    { english: 'Home Phone Number', indo: 'Nomor Telepon Rumah', toggle: true, required: false },
+    { english: 'Province', indo: 'Provinsi', toggle: true, required: false },
+    { english: 'Regency', indo: 'Kabupaten/Kota', toggle: true, required: false },
+    { english: 'Sub District', indo: 'Kecamatan', toggle: true, required: false },
+    { english: 'Village', indo: 'Kelurahan', toggle: true, required: false },
+    { english: 'Postcode', indo: 'Kode Pos', toggle: true, required: false },
+    { english: 'Company', indo: 'Perusahaan', toggle: true, required: false },
+    { english: 'Job Title', indo: 'Pekerjaan', toggle: true, required: false },
+    { english: 'Salary Range', indo: 'Kisaran Upah', toggle: true, required: false },
   ];
 
   customQuestion = [];
 
-  constructor(
-    private ref: ChangeDetectorRef,
-  ) {}
+  constructor(private ref: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     if (this.parentForm) {
@@ -77,12 +76,19 @@ export class CustomGuardianParentFormComponent implements OnInit {
     }
   }
 
+  isSectionAllHidden(from: number, to: number): boolean {
+    for (let i = from; i <= to && i < this.formSetting.length; i++) {
+      if (this.formSetting[i]['toggle']) return false;
+    }
+    return true;
+  }
+
   onToggleFormArray(event, index, type) {
     this.formSetting[index][type] = event;
   }
 
   onClickNext(): void {
-    this.onNext.emit({formSetting: this.formSetting, customQuestion: this.customQuestion});
+    this.onNext.emit({ formSetting: this.formSetting, customQuestion: this.customQuestion });
   }
 
   onClickPrev(): void {

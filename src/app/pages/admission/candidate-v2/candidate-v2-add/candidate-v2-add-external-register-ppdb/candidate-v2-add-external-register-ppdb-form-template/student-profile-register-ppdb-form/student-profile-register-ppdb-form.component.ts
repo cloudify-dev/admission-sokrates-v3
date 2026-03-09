@@ -76,7 +76,7 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
     { english: 'Nationality', indo: 'Kebanggasan', toggle: true, required: false },
     { english: 'Nationality ID', indo: 'Nomor Induk Kependudukan', toggle: true, required: false },
     { english: 'Passport Number', indo: 'Nomor Passport', toggle: true, required: false },
-    { english: 'Passport Expiry Date', indo: 'Tanggal Kedaluwarsa Passport', toggle: true, required: false },
+    { english: 'Passport Expiry Date', indo: 'Tanggal Kadaluwarsa Passport', toggle: true, required: false },
     { english: 'Living with', indo: 'Tinggal bersama dengan', toggle: true, required: false },
     { english: 'Child Status', indo: 'Status Anak', toggle: true, required: false },
     { english: 'Child Order', indo: 'Anak Ke', toggle: true, required: false },
@@ -133,6 +133,20 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
     { english: 'Postcode', indo: 'Kode Pos', toggle: true, required: false },
   ];
 
+  isSectionVisible(from: number, to: number): boolean {
+    for (let i = from; i <= to && i < this.formSetting.length; i++) {
+      if (this.formSetting[i]['toggle']) return true;
+    }
+    return false;
+  }
+
+  isSectionRequired(from: number, to: number): boolean {
+    for (let i = from; i <= to && i < this.formSetting.length; i++) {
+      if (this.formSetting[i]['toggle'] && this.formSetting[i]['required']) return true;
+    }
+    return false;
+  }
+
   livingWiths = [
     { living_with: 'Father' },
     { living_with: 'Mother' },
@@ -187,6 +201,7 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
 
   enableSiblingForm = false;
   delayTime = 0;
+  currentStudentIndex = 0;
 
   batches = [];
   customQuestions = [];
@@ -579,6 +594,52 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
     this.onPrev.emit(null);
   }
 
+  onNextStudent(): void {
+    if (this.currentStudentIndex < this.onGetStudent().length - 1) {
+      this.currentStudentIndex++;
+      this.scrollToTop();
+    }
+  }
+
+  onPrevStudent(): void {
+    if (this.currentStudentIndex > 0) {
+      this.currentStudentIndex--;
+    }
+  }
+
+  onTabChange(event: any): void {
+    const tabTitle: string = event.tabTitle || '';
+    const match = tabTitle.match(/^Student (\d+)/);
+    if (match) {
+      this.currentStudentIndex = +match[1] - 1;
+    }
+  }
+
+  private scrollToTop(): void {
+    setTimeout(() => {
+      const selectors = [
+        '.nb-layout-scroll-container',
+        'nb-layout-column',
+        '.scrollable-container',
+        'nb-layout .layout-container .content',
+      ];
+      let scrolled = false;
+      for (const selector of selectors) {
+        const el = document.querySelector(selector);
+        if (el && el.scrollHeight > el.clientHeight) {
+          el.scrollTo({ top: 0, behavior: 'smooth' });
+          scrolled = true;
+          break;
+        }
+      }
+      if (!scrolled) {
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }, 50);
+  }
+
   onSubmit(): void {
     this.registrationForm.get('student_profile').setValue(this.studentForm.value);
 
@@ -699,7 +760,7 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
         const savedData = JSON.parse(saved);
         if (savedData && savedData.formData) {
           // tslint:disable-next-line:no-console
-          console.log('[AutoRestore Student PPDB] Restoring form data');
+          console.log('[AutoRestore Student PPDB] Restoring form data (deep merge overlay)');
 
           const formData = savedData.formData;
 
@@ -723,12 +784,48 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
             });
           }
 
-          this.studentForm.patchValue(formData, { emitEvent: false });
+          const merged = this.deepMergeOverlay(this.studentForm.value, formData);
+          this.studentForm.patchValue(merged, { emitEvent: false });
           this.ref.detectChanges();
         }
       }
     } catch (error) {
       console.error('[AutoRestore Student PPDB] Error:', error);
     }
+  }
+
+  private deepMergeOverlay(base: any, overlay: any): any {
+    if (!overlay) return base;
+    if (!base) return overlay;
+
+    if (Array.isArray(base) && Array.isArray(overlay)) {
+      const result = [...base];
+      for (let i = 0; i < overlay.length; i++) {
+        if (i < result.length) {
+          result[i] = this.deepMergeOverlay(result[i], overlay[i]);
+        }
+      }
+      return result;
+    }
+
+    if (typeof base === 'object' && typeof overlay === 'object') {
+      const result = { ...base };
+      for (const key of Object.keys(overlay)) {
+        const overlayVal = overlay[key];
+        if (overlayVal === null || overlayVal === undefined || overlayVal === '') {
+          continue;
+        }
+        if (typeof overlayVal === 'object' && !Array.isArray(overlayVal) && !(overlayVal instanceof Date)) {
+          result[key] = this.deepMergeOverlay(result[key] || {}, overlayVal);
+        } else if (Array.isArray(overlayVal)) {
+          result[key] = this.deepMergeOverlay(result[key] || [], overlayVal);
+        } else {
+          result[key] = overlayVal;
+        }
+      }
+      return result;
+    }
+
+    return overlay;
   }
 }

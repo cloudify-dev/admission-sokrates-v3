@@ -30,7 +30,7 @@ export class CustomSiblingProfileFormComponent implements OnInit {
   customFormName = null;
 
   @Input()
-  siblingsForm: any =  [];
+  siblingsForm: any = [];
 
   @Output()
   onNext = new EventEmitter();
@@ -68,6 +68,10 @@ export class CustomSiblingProfileFormComponent implements OnInit {
 
   totalSibling = 1;
 
+  maxSibling = 5;
+
+  currentSiblingIndex = 0;
+
   candidateId = null;
 
   temp = null;
@@ -104,14 +108,21 @@ export class CustomSiblingProfileFormComponent implements OnInit {
   }
 
   formSetting = [
-    {english: 'Student ID', indo: 'NIS Siswa', toggle: true, required: true, force: true},
-    {english: 'Full Name', indo: 'Nama Lengkap', toggle: true, required: true, force: true},
-    {english: 'Gender', indo: 'Jenis Kelamin', toggle: true, required: false, force: false},
-    {english: 'Place of Birth', indo: 'Tempat Lahir', toggle: true, required: false, force: false},
-    {english: 'Date of Birth', indo: 'Tanggal Lahir', toggle: true, required: false, force: false},
+    { english: 'Student ID', indo: 'NIS Siswa', toggle: true, required: true, force: true },
+    { english: 'Full Name', indo: 'Nama Lengkap', toggle: true, required: true, force: true },
+    { english: 'Gender', indo: 'Jenis Kelamin', toggle: true, required: false, force: false },
+    { english: 'Place of Birth', indo: 'Tempat Lahir', toggle: true, required: false, force: false },
+    { english: 'Date of Birth', indo: 'Tanggal Lahir', toggle: true, required: false, force: false },
   ];
 
   customQuestion = [];
+
+  isSectionAllHidden(from: number, to: number): boolean {
+    for (let i = from; i <= to && i < this.formSetting.length; i++) {
+      if (this.formSetting[i]['toggle']) return false;
+    }
+    return true;
+  }
 
   onToggleFormArray(event, index, type) {
     this.formSetting[index][type] = event;
@@ -140,15 +151,21 @@ export class CustomSiblingProfileFormComponent implements OnInit {
 
   onNewSibling(sibling: any = null): FormGroup {
     return new FormGroup({
-      student_id: new FormControl({value: sibling ? sibling.student_id : null, disabled: true}),
-      full_name: new FormControl({value: sibling ? sibling.full_name : null, disabled: true}, Validators.required),
-      gender: new FormControl({value: sibling ? sibling.gender : null, disabled: true}),
-      place_of_birth: new FormControl({value: sibling ? sibling.place_of_birth : null, disabled: true}),
-      date_of_birth: new FormControl({value: sibling ? sibling.date_of_birth : null, disabled: true}),
-      religion_id: new FormControl({value: sibling ? sibling.religion_id : null, disabled: true}),
-      enroll_school_level_id: new FormControl({value: sibling ? sibling.enroll_school_level_id : null, disabled: true}),
-      enroll_school_location_id: new FormControl({value: sibling ? sibling.enroll_school_location_id : null, disabled: true}),
-      nis: new FormControl({value: sibling ? sibling.nis : null, disabled: true}),
+      student_id: new FormControl({ value: sibling ? sibling.student_id : null, disabled: true }),
+      full_name: new FormControl({ value: sibling ? sibling.full_name : null, disabled: true }, Validators.required),
+      gender: new FormControl({ value: sibling ? sibling.gender : null, disabled: true }),
+      place_of_birth: new FormControl({ value: sibling ? sibling.place_of_birth : null, disabled: true }),
+      date_of_birth: new FormControl({ value: sibling ? sibling.date_of_birth : null, disabled: true }),
+      religion_id: new FormControl({ value: sibling ? sibling.religion_id : null, disabled: true }),
+      enroll_school_level_id: new FormControl({
+        value: sibling ? sibling.enroll_school_level_id : null,
+        disabled: true,
+      }),
+      enroll_school_location_id: new FormControl({
+        value: sibling ? sibling.enroll_school_location_id : null,
+        disabled: true,
+      }),
+      nis: new FormControl({ value: sibling ? sibling.nis : null, disabled: true }),
     });
   }
 
@@ -161,6 +178,9 @@ export class CustomSiblingProfileFormComponent implements OnInit {
   }
 
   onPushSibling(form: FormGroup, sibling: any = null): void {
+    if (this.totalSibling >= this.maxSibling) {
+      return;
+    }
     this.totalSibling++;
     this.onGetSibling(form).push(this.onNewSibling(sibling));
   }
@@ -169,6 +189,55 @@ export class CustomSiblingProfileFormComponent implements OnInit {
     if (this.totalSibling > 1) {
       this.totalSibling--;
       this.onGetSibling(form).removeAt(this.onGetSibling(form).length - 1);
+    }
+  }
+
+  onAddSibling(): void {
+    if (this.totalSibling >= this.maxSibling) {
+      return;
+    }
+    this.onPushSibling(this.siblingForm);
+    this.currentSiblingIndex = this.totalSibling - 1;
+    this.ref.detectChanges();
+  }
+
+  onRemoveSibling(): void {
+    if (this.totalSibling <= 1) {
+      return;
+    }
+    const siblings = this.onGetSibling(this.siblingForm);
+    siblings.removeAt(siblings.length - 1);
+    this.totalSibling--;
+    if (this.currentSiblingIndex >= this.totalSibling) {
+      this.currentSiblingIndex = this.totalSibling - 1;
+    }
+    this.ref.detectChanges();
+  }
+
+  onDeleteSiblingAt(index: number): void {
+    if (this.totalSibling <= 1) {
+      return;
+    }
+    const siblings = this.onGetSibling(this.siblingForm);
+    siblings.removeAt(index);
+    this.totalSibling--;
+    if (this.currentSiblingIndex >= this.totalSibling) {
+      this.currentSiblingIndex = this.totalSibling - 1;
+    } else if (this.currentSiblingIndex > index) {
+      this.currentSiblingIndex--;
+    }
+    this.ref.detectChanges();
+  }
+
+  onNextSibling(): void {
+    if (this.currentSiblingIndex < this.totalSibling - 1) {
+      this.currentSiblingIndex++;
+    }
+  }
+
+  onPrevSibling(): void {
+    if (this.currentSiblingIndex > 0) {
+      this.currentSiblingIndex--;
     }
   }
 
@@ -214,12 +283,17 @@ export class CustomSiblingProfileFormComponent implements OnInit {
   checkSkipForm(checked: boolean) {
     this.skipForm = checked;
     if (this.skipForm) {
-      for (let i = 0; this.onGetSibling(this.siblingForm).length; i++) {
-        this.onGetSibling(this.siblingForm).removeAt(i);
+      while (this.onGetSibling(this.siblingForm).length > 0) {
+        this.onGetSibling(this.siblingForm).removeAt(0);
       }
+      this.totalSibling = 0;
+      this.currentSiblingIndex = 0;
     } else {
+      this.totalSibling = 0;
+      this.currentSiblingIndex = 0;
       this.onPushSibling(this.siblingForm);
     }
+    this.ref.detectChanges();
   }
 
   onCheckDateChange(index, form, tag, item): void {
@@ -234,7 +308,7 @@ export class CustomSiblingProfileFormComponent implements OnInit {
   }
 
   onClickNext(): void {
-    this.onNext.emit([{formSetting: this.formSetting, customQuestion: this.customQuestion}]);
+    this.onNext.emit([{ formSetting: this.formSetting, customQuestion: this.customQuestion }]);
     // this.onNext.emit([this.formSetting]);
   }
 

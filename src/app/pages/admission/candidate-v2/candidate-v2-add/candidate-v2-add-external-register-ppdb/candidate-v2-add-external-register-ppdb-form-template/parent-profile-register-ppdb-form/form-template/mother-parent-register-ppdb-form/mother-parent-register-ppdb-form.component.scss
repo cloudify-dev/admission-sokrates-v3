@@ -11,3 +11,7 @@
 ::ng-deep .ng-dropdown-panel .ng-option.ng-option-highlighted {
   white-space: normal !important;
 }
+
+::ng-deep nb-accordion-item-body .item-body {
+  overflow-x: hidden !important;
+}

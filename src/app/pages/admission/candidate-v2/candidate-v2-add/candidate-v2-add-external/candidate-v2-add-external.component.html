@@ -89,10 +89,10 @@
           </nb-card-body>
         </nb-card>
 
-        <div *ngIf="registrationForm.get('student_profile').value.students.length > 0">
+        <ng-container *ngIf="registrationForm.get('student_profile').value.students.length > 0">
           <skr-sibling-profile-form-v2 (onPrev)="onClickPrev('sibling_profile')" [registrationForm]="registrationForm">
           </skr-sibling-profile-form-v2>
-        </div>
+        </ng-container>
       </nb-step>
     </nb-stepper>
   </nb-card-body>

@@ -66,6 +66,8 @@ export class SiblingProfileFormV2Component implements OnInit, OnDestroy {
   profile = null;
 
   totalSibling = 1;
+  maxSibling = 5;
+  currentSiblingIndex = 0;
 
   candidateId = null;
 
@@ -139,6 +141,9 @@ export class SiblingProfileFormV2Component implements OnInit, OnDestroy {
   }
 
   onPushSibling(form: FormGroup, sibling: any = null): void {
+    if (this.totalSibling >= this.maxSibling) {
+      return;
+    }
     this.totalSibling++;
     this.onGetSibling(form).push(this.onNewSibling(sibling));
   }
@@ -147,6 +152,55 @@ export class SiblingProfileFormV2Component implements OnInit, OnDestroy {
     if (this.totalSibling > 1) {
       this.totalSibling--;
       this.onGetSibling(form).removeAt(this.onGetSibling(form).length - 1);
+    }
+  }
+
+  onAddSibling(): void {
+    if (this.totalSibling >= this.maxSibling) {
+      return;
+    }
+    this.onPushSibling(this.siblingForm);
+    this.currentSiblingIndex = this.totalSibling - 1;
+    this.ref.detectChanges();
+  }
+
+  onRemoveSibling(): void {
+    if (this.totalSibling <= 1) {
+      return;
+    }
+    const siblings = this.onGetSibling(this.siblingForm);
+    siblings.removeAt(siblings.length - 1);
+    this.totalSibling--;
+    if (this.currentSiblingIndex >= this.totalSibling) {
+      this.currentSiblingIndex = this.totalSibling - 1;
+    }
+    this.ref.detectChanges();
+  }
+
+  onDeleteSiblingAt(index: number): void {
+    if (this.totalSibling <= 1) {
+      return;
+    }
+    const siblings = this.onGetSibling(this.siblingForm);
+    siblings.removeAt(index);
+    this.totalSibling--;
+    if (this.currentSiblingIndex >= this.totalSibling) {
+      this.currentSiblingIndex = this.totalSibling - 1;
+    } else if (this.currentSiblingIndex > index) {
+      this.currentSiblingIndex--;
+    }
+    this.ref.detectChanges();
+  }
+
+  onNextSibling(): void {
+    if (this.currentSiblingIndex < this.totalSibling - 1) {
+      this.currentSiblingIndex++;
+    }
+  }
+
+  onPrevSibling(): void {
+    if (this.currentSiblingIndex > 0) {
+      this.currentSiblingIndex--;
     }
   }
 
@@ -195,12 +249,17 @@ export class SiblingProfileFormV2Component implements OnInit, OnDestroy {
       this.saveFormData(this.siblingForm.value);
     }
     if (this.skipForm) {
-      for (let i = 0; this.onGetSibling(this.siblingForm).length; i++) {
-        this.onGetSibling(this.siblingForm).removeAt(i);
+      while (this.onGetSibling(this.siblingForm).length > 0) {
+        this.onGetSibling(this.siblingForm).removeAt(0);
       }
+      this.totalSibling = 0;
+      this.currentSiblingIndex = 0;
     } else {
+      this.totalSibling = 0;
+      this.currentSiblingIndex = 0;
       this.onPushSibling(this.siblingForm);
     }
+    this.ref.detectChanges();
   }
 
   onCheckDateChange(index, form, tag, item): void {
@@ -332,37 +391,34 @@ export class SiblingProfileFormV2Component implements OnInit, OnDestroy {
           // tslint:disable-next-line:no-console
           console.log('[AutoRestore Sibling V2] Restoring form data');
 
-          // Restore total sibling first
-          if (savedData.totalSibling) {
-            this.totalSibling = savedData.totalSibling;
-          }
-
-          // Restore skipForm
           if (savedData.skipForm !== undefined) {
             this.skipForm = savedData.skipForm;
           }
 
           const formData = savedData.formData;
 
-          if (formData.siblings && Array.isArray(formData.siblings)) {
-            formData.siblings = formData.siblings.map((sibling) => {
-              const restoredSibling = { ...sibling };
+          this.currentSiblingIndex = 0;
 
+          if (this.skipForm) {
+            while (this.onGetSibling(this.siblingForm).length > 0) {
+              this.onGetSibling(this.siblingForm).removeAt(0);
+            }
+            this.totalSibling = 0;
+          } else if (formData.siblings && Array.isArray(formData.siblings)) {
+            while (this.onGetSibling(this.siblingForm).length > 0) {
+              this.onGetSibling(this.siblingForm).removeAt(0);
+            }
+            this.totalSibling = 0;
+
+            formData.siblings.forEach((sibling: any) => {
+              const restoredSibling = { ...sibling };
               if (sibling.date_of_birth_label) {
                 restoredSibling.date_of_birth_label = moment(new Date(sibling.date_of_birth_label)).format(
                   'MMM DD, YYYY',
                 );
               }
-
-              return restoredSibling;
+              this.onPushSibling(this.siblingForm, restoredSibling);
             });
-          }
-
-          this.siblingForm.patchValue(formData, { emitEvent: false });
-
-          // Apply skipForm logic after restore (skipSave = true to avoid double save)
-          if (this.skipForm !== undefined) {
-            this.checkSkipForm(this.skipForm, true);
           }
 
           this.ref.detectChanges();

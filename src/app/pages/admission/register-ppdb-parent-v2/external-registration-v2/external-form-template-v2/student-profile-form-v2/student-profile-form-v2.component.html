@@ -1,978 +1,1039 @@
 <form [formGroup]="studentForm">
   <nb-card>
     <nb-card-body>
+      <nb-tabset *ngIf="onGetStudent().length > 1" (changeTab)="onTabChange($event)">
+        <nb-tab
+          *ngFor="let student of onGetStudent().controls; let i = index"
+          [tabTitle]="
+            'Student ' +
+            (i + 1) +
+            (onGetStudent().at(i).get('candidate_name').value
+              ? ' - ' + onGetStudent().at(i).get('candidate_name').value
+              : '')
+          "
+          [active]="currentStudentIndex === i"
+        ></nb-tab>
+      </nb-tabset>
+
       <div class="row" formArrayName="students">
         <ng-container *ngFor="let student of onGetStudent().controls; let studentIdx = index">
-          <div [formGroupName]="studentIdx" class="col-md-6">
-            <div class="form-group">
-              <div class="text-uppercase">
-                <h6>Registration Information {{ studentIdx + 1 }}</h6>
-                <h6 class="font-italic">Informasi Registrasi {{ studentIdx + 1 }}</h6>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <div class="text-uppercase">
-                <label class="label"> School Destination <span class="text-danger">*</span> </label>
-                <br />
-                <label class="font-italic"> Sekolah Tujuan </label>
-              </div>
-
-              <skr-select-school-level-and-location-filtered
-                (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation(studentIdx, $event)"
-                [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
-                [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
-              >
-              </skr-select-school-level-and-location-filtered>
-
-              <ng-container
-                *ngIf="
-                  onGetStudent().at(studentIdx).get('enroll_school_level_id').touched &&
-                  onGetStudent().at(studentIdx).get('enroll_school_level_id').invalid
-                "
-              >
-                <small
-                  *ngIf="onGetStudent().at(studentIdx).get('enroll_school_level_id').errors['required']"
-                  class="form-text text-danger"
-                >
-                  {{ 'other.menu_admission.candidate.add.internal.required_destination_school' | translate }}
-                </small>
-              </ng-container>
-            </div>
-
-            <div class="form-group">
-              <skr-select-batch
-                [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
-                [batchId]="onGetStudent().at(studentIdx).get('batch_id').value"
-                (batchChanged)="onChangeBatch($event, studentIdx)"
-                (batches)="onGetBatches(studentIdx, $event)"
-                [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
-                [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
-                [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
-                [status]="'External'"
-                [isDisabled]="!onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
-                [quotaReached]="true"
-                [filterStartEndDatetime]="true"
-                [groupBy]="'academic_year'"
-              >
-              </skr-select-batch>
-
-              <ng-container
-                *ngIf="
-                  onGetStudent().at(studentIdx).get('batch_id').touched &&
-                  onGetStudent().at(studentIdx).get('batch_id').invalid
-                "
-              >
-                <small
-                  *ngIf="onGetStudent().at(studentIdx).get('batch_id').errors['required']"
-                  class="form-text text-danger"
-                >
-                  {{
-                    'other.menu_admission.candidate.add.external.student_profile.registration_batch_required'
-                      | translate
-                  }}
-                </small>
-              </ng-container>
-            </div>
-
-            <div class="form-group" *ngIf="onGetStudent().at(studentIdx).get('batch_id').value">
-              <div class="text-uppercase">
-                <label class="label"> Year Level <span class="text-danger">*</span> </label>
-                <br />
-                <label class="font-italic"> Tingkat Sekolah </label>
-              </div>
-
-              <skr-select-year-level-filtered
-                [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
-                (yearLevelChanged)="onChangeYearLevel(studentIdx, $event)"
-                [isDisabled]="
-                  onGetStudent().at(studentIdx).get('enroll_school_level_id').value == null &&
-                  onGetStudent().at(studentIdx).get('enroll_school_location_id').value == null
-                "
-                [batches]="batches"
-                [batchId]="onGetStudent().at(studentIdx).get('batch_id').value"
-                [studentIndex]="studentIdx"
-                [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
-                [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
-              >
-              </skr-select-year-level-filtered>
-
-              <ng-container
-                *ngIf="
-                  onGetStudent().at(studentIdx).get('enroll_year_level_id').touched &&
-                  onGetStudent().at(studentIdx).get('enroll_year_level_id').invalid
-                "
-              >
-                <small
-                  *ngIf="onGetStudent().at(studentIdx).get('enroll_year_level_id').errors['required']"
-                  class="form-text text-danger"
-                >
-                  {{ 'other.menu_admission.candidate.add.external.student_profile.year_level_required' | translate }}
-                </small>
-              </ng-container>
-            </div>
-
-            <div class="form-group">
-              <div class="text-uppercase">
-                <label class="label"> Origin School <span class="text-danger">*</span> </label>
-                <br />
-                <label class="font-italic"> Sekolah Asal </label>
-              </div>
-
-              <input
-                formControlName="origin_school"
-                fullWidth
-                nbInput
-                placeholder="{{
-                  'other.menu_admission.candidate.add.external.student_profile.input_origin_school' | translate
-                }}"
-                type="text"
-              />
-
-              <ng-container
-                *ngIf="
-                  onGetStudent().at(studentIdx).get('origin_school').touched &&
-                  onGetStudent().at(studentIdx).get('origin_school').invalid
-                "
-              >
-                <small
-                  *ngIf="onGetStudent().at(studentIdx).get('origin_school').errors['required']"
-                  class="form-text text-danger"
-                >
-                  {{ 'other.menu_admission.candidate.add.external.student_profile.origin_school_required' | translate }}
-                </small>
-              </ng-container>
-            </div>
-
-            <!--            <div class="form-group">-->
-            <!--              <div class="row">-->
-            <!--                <div class="col">-->
-            <!--                  <div class="text-uppercase">-->
-            <!--                    <label class="label">-->
-            <!--                      Applicable Discount-->
-            <!--                    </label>-->
-            <!--                    <br>-->
-            <!--                    <label class="font-italic">-->
-            <!--                      Discount yang Berlaku-->
-            <!--                    </label>-->
-            <!--                  </div>-->
-            <!--                  <skr-select-master-discount-->
-            <!--                    [discountId]="onGetStudent().at(studentIdx).get('discount_id').value"-->
-            <!--                    [isMultiple]="true"-->
-            <!--                    (discountChanged)="onChangeDiscountId(studentIdx, $event)"-->
-            <!--                  ></skr-select-master-discount>-->
-            <!--                </div>-->
-            <!--              </div>-->
-
-            <!--              <div class="row mt-1">-->
-            <!--                <div class="col">-->
-            <!--                  <div class="text-uppercase">-->
-            <!--                    <label class="label">-->
-            <!--                      Upload Proof-->
-            <!--                    </label>-->
-            <!--                    <br>-->
-            <!--                    <label class="font-italic">-->
-            <!--                      Upload Bukti-->
-            <!--                    </label>-->
-            <!--                  </div>-->
-            <!--                  <input (change)="onFileChange(studentIdx, $event)" [disabled]="!this.onGetStudent().at(studentIdx).get('discount_id').value" fullWidth nbInput type="file">-->
-            <!--                  <br>-->
-            <!--                  <span class="font-weight-bold">*Maximum File Size: 5MB</span>-->
-            <!--                </div>-->
-            <!--              </div>-->
-
-            <!--              &lt;!&ndash;              <ng-container *ngIf="onGetStudent().at(studentIdx).get('origin_school').touched&ndash;&gt;-->
-            <!--              &lt;!&ndash;                                        && onGetStudent().at(studentIdx).get('origin_school').invalid">&ndash;&gt;-->
-            <!--              &lt;!&ndash;                <small *ngIf="onGetStudent().at(studentIdx).get('origin_school').errors['required']" class="form-text text-danger">&ndash;&gt;-->
-            <!--              &lt;!&ndash;                  {{'other.menu_admission.candidate.add.external.student_profile.origin_school_required' | translate}}&ndash;&gt;-->
-            <!--              &lt;!&ndash;                </small>&ndash;&gt;-->
-            <!--              &lt;!&ndash;              </ng-container>&ndash;&gt;-->
-            <!--            </div>-->
-
-            <div class="form-group mt-5">
-              <div class="text-uppercase">
-                <h6>Student Personal Information</h6>
-                <h6 class="font-italic">Informasi Pribadi Siswa</h6>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <div class="text-uppercase">
-                <label class="label"> Student Full Name <span class="text-danger">*</span> </label>
-                <br />
-                <label class="font-italic"> Nama Lengkap Siswa </label>
-              </div>
-
-              <input
-                formControlName="candidate_name"
-                fullWidth
-                nbInput
-                placeholder="{{
-                  'other.menu_admission.candidate.add.external.student_profile.input_student_full_name' | translate
-                }}"
-                type="text"
-              />
-
-              <ng-container
-                *ngIf="
-                  onGetStudent().at(studentIdx).get('candidate_name').touched &&
-                  onGetStudent().at(studentIdx).get('candidate_name').invalid
-                "
-              >
-                <small
-                  *ngIf="onGetStudent().at(studentIdx).get('candidate_name').errors['required']"
-                  class="form-text text-danger"
-                >
-                  {{
-                    'other.menu_admission.candidate.add.external.student_profile.student_full_name_required' | translate
-                  }}
-                </small>
-              </ng-container>
-            </div>
-
-            <div class="form-group">
-              <div class="text-uppercase">
-                <label class="label"> Gender <span class="text-danger">*</span> </label>
-                <br />
-                <label class="font-italic"> Jenis Kelamin </label>
-              </div>
-
-              <ng-select
-                [items]="genders"
-                bindLabel="label"
-                bindValue="value"
-                formControlName="gender"
-                placeholder="{{
-                  'other.menu_admission.candidate.add.external.student_profile.select_gender' | translate
-                }}"
-              >
-              </ng-select>
-
-              <ng-container
-                *ngIf="
-                  onGetStudent().at(studentIdx).get('gender').touched &&
-                  onGetStudent().at(studentIdx).get('gender').invalid
-                "
-              >
-                <small
-                  *ngIf="onGetStudent().at(studentIdx).get('gender').errors['required']"
-                  class="form-text text-danger"
-                >
-                  {{ 'other.menu_admission.candidate.add.external.student_profile.gender_is_required' | translate }}
-                </small>
-              </ng-container>
-            </div>
-
-            <div class="row justify-content-between">
-              <div class="form-group col-md-6">
-                <div class="text-uppercase">
-                  <label class="label"> Place of Birth <span class="text-danger">*</span> </label>
-                  <br />
-                  <label class="font-italic"> Tempat Lahir </label>
-                </div>
-                <input
-                  formControlName="place_of_birth"
-                  fullWidth
-                  nbInput
-                  placeholder="{{ 'other.menu_admission.candidate.add.external.parent_profile.input_pob' | translate }}"
-                  size="small"
-                  type="text"
-                />
-
-                <ng-container
-                  *ngIf="
-                    onGetStudent().at(studentIdx).get('place_of_birth').touched &&
-                    onGetStudent().at(studentIdx).get('place_of_birth').invalid
-                  "
-                >
-                  <small
-                    *ngIf="onGetStudent().at(studentIdx).get('place_of_birth').errors['required']"
-                    class="form-text text-danger"
-                  >
-                    {{ 'other.menu_admission.candidate.add.external.student_profile.pob_required' | translate }}
-                  </small>
-                </ng-container>
-              </div>
-
-              <div class="form-group col-md-6">
-                <div class="text-uppercase">
-                  <label class="label"> Date of Birth <span class="text-danger">*</span> </label>
-                  <br />
-                  <label class="font-italic"> Tanggal Lahir </label>
-                </div>
-
-                <input
-                  [nbDatepicker]="datepickerDateBirth"
-                  [value]="onGetStudent().at(studentIdx).get('date_of_birth_label').value"
-                  fullWidth
-                  nbInput
-                  (keydown)="(false)"
-                  placeholder="{{ 'other.menu_admission.candidate.add.external.parent_profile.input_dob' | translate }}"
-                  size="small"
-                  type="text"
-                />
-                <nb-datepicker
-                  #datepickerDateBirth
-                  [date]="onGetStudent().at(studentIdx).get('date_of_birth').value"
-                  (dateChange)="onCheckDateChange(studentIdx, 'date-of-birth', $event)"
-                  format="MMM, dd yyyy"
-                >
-                </nb-datepicker>
-
-                <ng-container
-                  *ngIf="
-                    onGetStudent().at(studentIdx).get('date_of_birth').touched &&
-                    onGetStudent().at(studentIdx).get('date_of_birth').invalid
-                  "
-                >
-                  <small
-                    *ngIf="onGetStudent().at(studentIdx).get('date_of_birth').errors['required']"
-                    class="form-text text-danger"
-                  >
-                    {{ 'other.menu_admission.candidate.add.external.student_profile.dob_required' | translate }}
-                  </small>
-                </ng-container>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <div class="text-uppercase">
-                <label class="label"> BIRTH DATE CERTIFICATION NUMBER </label>
-                <br />
-                <label class="font-italic"> NOMOR REGISTRASI AKTA LAHIR </label>
-              </div>
-
-              <input
-                formControlName="birth_certification_number"
-                fullWidth
-                nbInput
-                placeholder="{{
-                  'other.menu_admission.candidate.add.external.student_profile.input_birth_date_certif_number'
-                    | translate
-                }}"
-                type="text"
-              />
-            </div>
-
-            <div class="form-group">
-              <div class="text-uppercase">
-                <label class="label"> Religion <span class="text-danger">*</span> </label>
-                <br />
-                <label class="font-italic"> Agama </label>
-              </div>
-              <skr-select-religion
-                (religionChanged)="onChangeReligion($event, studentIdx)"
-                [religion_id]="onGetStudent().at(studentIdx).get('religion_id').value"
-                [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
-                [placeholder]="'other.menu_admission.candidate.add.external.parent_profile.select_religion' | translate"
-                [usingLocalStorage]="false"
-              >
-              </skr-select-religion>
-              <ng-container
-                *ngIf="
-                  onGetStudent().at(studentIdx).get('religion_id').touched &&
-                  onGetStudent().at(studentIdx).get('religion_id').invalid
-                "
-              >
-                <small
-                  *ngIf="onGetStudent().at(studentIdx).get('religion_id').errors['required']"
-                  class="form-text text-danger"
-                >
-                  {{ 'other.menu_admission.candidate.add.external.student_profile.religion_required' | translate }}
-                </small>
-              </ng-container>
-            </div>
-
-            <div class="form-group">
-              <div class="text-uppercase">
-                <label class="label"> Nationality </label>
-                <br />
-                <label class="font-italic"> Kebangsaan </label>
-              </div>
-              <skr-select-nationality
-                (nationalityChanged)="onChangeNationality($event, studentIdx)"
-                [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
-                [nationality_id]="onGetStudent().at(studentIdx).get('nationality_id').value"
-                [usingLocalStorage]="false"
-              >
-              </skr-select-nationality>
-            </div>
-
-            <div class="form-group">
-              <div class="text-uppercase">
-                <label class="label"> Nationality ID </label>
-                <br />
-                <label class="font-italic"> Nomor Induk Kependudukan </label>
-              </div>
-
-              <input
-                formControlName="identification_number"
-                fullWidth
-                nbInput
-                placeholder="{{
-                  'other.menu_admission.candidate.add.external.parent_profile.input_nationality_id' | translate
-                }}"
-                type="text"
-              />
-            </div>
-
-            <div class="row justify-content-between">
-              <div class="form-group col-md-6">
-                <div class="text-uppercase">
-                  <label class="label"> Passport Number </label>
-                  <br />
-                  <label class="font-italic"> Nomor Paspor </label>
-                </div>
-                <input
-                  formControlName="passport_number"
-                  fullWidth
-                  nbInput
-                  placeholder="{{
-                    'other.menu_admission.candidate.add.external.parent_profile.input_passport_number' | translate
-                  }}"
-                  size="small"
-                  type="text"
-                />
-              </div>
-
-              <div class="form-group col-md-6">
-                <div class="text-uppercase">
-                  <label class="label"> Passport Expiry Date </label>
-                  <br />
-                  <label class="font-italic"> Tanggal Masa Paspor Berakhir </label>
-                </div>
-
-                <input
-                  [nbDatepicker]="datepickerDateExpire"
-                  [value]="onGetStudent().at(studentIdx).get('passport_expiry_date_label').value"
-                  fullWidth
-                  nbInput
-                  (keydown)="(false)"
-                  size="small"
-                  placeholder="{{
-                    'other.menu_admission.candidate.add.external.parent_profile.input_passport_expiry_date' | translate
-                  }}"
-                  type="text"
-                />
-                <nb-datepicker
-                  #datepickerDateExpire
-                  [date]="onGetStudent().at(studentIdx).get('passport_expiry_date').value"
-                  (dateChange)="onCheckDateChange(studentIdx, 'passport_expiry_date', $event)"
-                  format="MMM, dd yyyy"
-                >
-                </nb-datepicker>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <div class="text-uppercase">
-                <label class="label"> Living with </label>
-                <br />
-                <label class="font-italic"> Tinggal bersama dengan </label>
-              </div>
-
-              <ng-select
-                [items]="livingWiths"
-                bindLabel="living_with"
-                bindValue="living_with"
-                formControlName="living_with"
-                placeholder="{{
-                  'other.menu_admission.candidate.add.external.student_profile.select_living_with' | translate
-                }}"
-              >
-              </ng-select>
-            </div>
-
-            <div class="form-group">
-              <div class="text-uppercase">
-                <label class="label"> Child Status </label>
-                <br />
-                <label class="font-italic"> Status Anak </label>
-              </div>
-
-              <ng-select
-                [items]="childStatus"
-                bindLabel="child_status"
-                bindValue="child_status"
-                formControlName="child_status"
-                placeholder="{{
-                  'other.menu_admission.candidate.add.external.student_profile.input_child_status' | translate
-                }}"
-              >
-              </ng-select>
-            </div>
-
-            <div class="row justify-content-between">
-              <div class="form-group col-md-6">
-                <div class="text-uppercase">
-                  <label class="label"> Child Order </label>
-                  <br />
-                  <label class="font-italic"> Anak Ke </label>
-                </div>
-                <input
-                  formControlName="child_order"
-                  fullWidth
-                  nbInput
-                  placeholder="{{
-                    'other.menu_admission.candidate.add.external.student_profile.input_child_order' | translate
-                  }}"
-                  size="small"
-                  type="number"
-                />
-              </div>
-
-              <div class="form-group col-md-6">
-                <div class="text-uppercase">
-                  <label class="label"> FROM NUMBER OF CHILD </label>
-                  <br />
-                  <label class="font-italic"> JUMLAH BERSAUDARA </label>
-                </div>
-
-                <input
-                  formControlName="number_of_child"
-                  fullWidth
-                  nbInput
-                  placeholder="{{
-                    'other.menu_admission.candidate.add.external.student_profile.input_from_number_of_child' | translate
-                  }}"
-                  size="small"
-                  type="number"
-                />
-              </div>
-            </div>
-
-            <div class="form-group">
-              <div class="text-uppercase">
-                <label class="label"> TRANSPORT TO SCHOOL </label>
-                <br />
-                <label class="font-italic"> TRANSPORTASI KE SEKOLAH </label>
-              </div>
-
-              <ng-select
-                [items]="transports"
-                bindLabel="transport"
-                bindValue="transport"
-                formControlName="transport_to_school"
-                placeholder="{{
-                  'other.menu_admission.candidate.add.external.student_profile.select_transport_to_school' | translate
-                }}"
-              >
-              </ng-select>
-            </div>
-
-            <div class="row justify-content-between">
-              <div class="form-group col-md-6">
-                <div class="text-uppercase">
-                  <label class="label"> DISTANCE TO SCHOOL </label>
-                  <br />
-                  <label class="font-italic"> JARAK KE SEKOLAH </label>
-                </div>
-
-                <nb-form-field>
-                  <input
-                    formControlName="distance_to_school"
-                    fullWidth
-                    nbInput
-                    placeholder="{{
-                      'other.menu_admission.candidate.add.external.student_profile.input_distance_to_school' | translate
-                    }}"
-                    size="small"
-                    type="number"
-                  />
-                  <input disabled nbInput nbSuffix placeholder="KM" />
-                </nb-form-field>
-              </div>
-
-              <div class="form-group col-md-6">
-                <div class="text-uppercase">
-                  <label class="label"> ESTIMATED TIME TO SCHOOL </label>
-                  <br />
-                  <label class="font-italic"> PERKIRAAN WAKTU KE SEKOLAH </label>
-                </div>
-
-                <nb-form-field>
-                  <input
-                    formControlName="estimated_time_to_school"
-                    fullWidth
-                    nbInput
-                    placeholder="{{
-                      'other.menu_admission.candidate.add.external.student_profile.input_estimated_time_to_school'
-                        | translate
-                    }}"
-                    size="small"
-                    type="number"
-                  />
-                  <input disabled nbInput nbSuffix placeholder="Minutes" />
-                </nb-form-field>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <div class="text-uppercase">
-                <label class="label"> Special Conditions </label>
-                <br />
-                <label class="font-italic"> Berkebutuhan Khusus </label>
-              </div>
-
-              <ng-select
-                [items]="conditions"
-                bindLabel="condition"
-                bindValue="condition"
-                formControlName="special_conditions"
-                placeholder="{{
-                  'other.menu_admission.candidate.add.external.student_profile.select_special_conditions' | translate
-                }}"
-              >
-              </ng-select>
-            </div>
-
-            <div class="form-group">
-              <div class="text-uppercase">
-                <label class="label"> KKS (KARTU KELUARGA SEJAHTERA) NUMBER </label>
-                <br />
-                <label class="font-italic"> NOMOR KKS (KARTU KELUARGA SEJAHTERA) </label>
-              </div>
-
-              <input
-                formControlName="kks_number"
-                fullWidth
-                nbInput
-                placeholder="{{ 'other.menu_admission.candidate.add.external.student_profile.input_kks' | translate }}"
-                type="text"
-              />
-            </div>
-
-            <div class="form-group">
-              <div class="text-uppercase">
-                <label class="label"> KPS (KARTU PERLINDUNGAN SOSIAL) / PKH (PROGRAM KELUARGA HARAPAN) RECEIVER </label>
-                <br />
-                <label class="font-italic">
-                  PENERIMA KPS (KARTU PERLINDUNGAN SOSIAL) / PKH (PROGRAM KELUARGA HARAPAN)
-                </label>
-              </div>
-
-              <ng-select
-                [items]="receivers"
-                bindLabel="receiver"
-                bindValue="receiver"
-                formControlName="kps_kph_receiver"
-                placeholder="{{
-                  'other.menu_admission.candidate.add.external.student_profile.select_kps_pkh_receiver' | translate
-                }}"
-              >
-              </ng-select>
-            </div>
-
-            <div class="form-group">
-              <div class="text-uppercase">
-                <label class="label"> KPS (KARTU PERLINDUNGAN SOSIAL) / PKH (PROGRAM KELUARGA HARAPAN) NUMBER </label>
-                <br />
-                <label class="font-italic">
-                  NOMOR KPS (KARTU PERLINDUNGAN SOSIAL) / PKH (PROGRAM KELUARGA HARAPAN)
-                </label>
-              </div>
-
-              <input
-                formControlName="kps_pkh_number"
-                fullWidth
-                nbInput
-                placeholder="{{
-                  'other.menu_admission.candidate.add.external.student_profile.input_kps_pkh_number' | translate
-                }}"
-                type="text"
-              />
-            </div>
-
-            <div class="form-group">
-              <div class="text-uppercase">
-                <label class="label"> KIP (KARTU INDONESIA PINTAR) RECEIVER </label>
-                <br />
-                <label class="font-italic"> PENERIMA KIP (KARTU INDONESIA PINTAR) </label>
-              </div>
-
-              <ng-select
-                [items]="receivers"
-                bindLabel="receiver"
-                bindValue="receiver"
-                formControlName="kip_receiver"
-                placeholder="{{
-                  'other.menu_admission.candidate.add.external.student_profile.select_kip_receiver' | translate
-                }}"
-              >
-              </ng-select>
-            </div>
-
-            <div class="form-group">
-              <div class="text-uppercase">
-                <label class="label"> KIP (KARTU INDONESIA PINTAR) NUMBER </label>
-                <br />
-                <label class="font-italic"> NOMOR KIP (KARTU INDONESIA PINTAR) </label>
-              </div>
-
-              <input
-                formControlName="kip_number"
-                fullWidth
-                nbInput
-                placeholder="{{
-                  'other.menu_admission.candidate.add.external.student_profile.input_kip_number' | translate
-                }}"
-                type="text"
-              />
-            </div>
-
-            <div class="form-group">
-              <div class="text-uppercase">
-                <label class="label"> KIP (KARTU INDONESIA PINTAR) HOLDER NAME </label>
-                <br />
-                <label class="font-italic"> NAMA PEMEGANG KIP (KARTU INDONESIA PINTAR) </label>
-              </div>
-
-              <input
-                formControlName="kip_holder_name"
-                fullWidth
-                nbInput
-                placeholder="{{
-                  'other.menu_admission.candidate.add.external.student_profile.input_kip_holder_name' | translate
-                }}"
-                type="text"
-              />
-            </div>
-
-            <div class="form-group mt-5">
-              <div class="text-uppercase">
-                <h6>STUDENT CONTACT INFORMATION</h6>
-                <h6 class="font-italic">INFORMASI KONTAK SISWA</h6>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <div class="text-uppercase">
-                <label class="label"> Home Phone Number </label>
-                <br />
-                <label class="font-italic"> Nomor Telepon Rumah </label>
-              </div>
-
-              <input
-                formControlName="phone_number"
-                fullWidth
-                nbInput
-                placeholder="{{
-                  'other.menu_admission.candidate.add.external.parent_profile.input_home_phone_number' | translate
-                }}"
-                type="text"
-              />
-
-              <ng-container
-                *ngIf="
-                  onGetStudent().at(studentIdx).get('phone_number').invalid &&
-                  this.onGetStudent().at(studentIdx).get('phone_number').touched
-                "
-              >
-                <small
-                  *ngIf="onGetStudent().at(studentIdx).get('phone_number').errors['pattern']"
-                  class="form-text text-danger"
-                >
-                  Phone Number is invalid!
-                </small>
-              </ng-container>
-            </div>
-
-            <div class="form-group">
-              <div class="text-uppercase">
-                <label class="label"> Cellular Number </label>
-                <br />
-                <label class="font-italic"> Nomor Handphone </label>
-              </div>
-
-              <input
-                formControlName="cellular_number"
-                fullWidth
-                nbInput
-                placeholder="{{
-                  'other.menu_admission.candidate.add.external.parent_profile.input_cellular_number' | translate
-                }}"
-                type="text"
-              />
-
-              <ng-container
-                *ngIf="
-                  onGetStudent().at(studentIdx).get('cellular_number').invalid &&
-                  this.onGetStudent().at(studentIdx).get('cellular_number').touched
-                "
-              >
-                <small
-                  *ngIf="onGetStudent().at(studentIdx).get('cellular_number').errors['pattern']"
-                  class="form-text text-danger"
-                >
-                  Phone Number is invalid!
-                </small>
-              </ng-container>
-            </div>
-
-            <div class="form-group mt-5">
-              <div class="text-uppercase">
-                <h6>STUDENT ADDRESS INFORMATION</h6>
-                <h6 class="font-italic">INFORMASI ALAMAT SISWA</h6>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <nb-checkbox (checkedChange)="checkSameAddress($event, studentIdx)" [checked]="sameAddress">
-                Set this address information same as parent address
-                <div class="font-weight-light font-italic">Tetapkan informasi alamat yang sama dengan orang tua</div>
-              </nb-checkbox>
-            </div>
-
-            <div class="form-group">
-              <div class="text-uppercase">
-                <label class="label"> Full Address </label>
-                <br />
-                <label class="font-italic"> Alamat Lengkap </label>
-              </div>
-
-              <textarea
-                formControlName="address"
-                fullWidth
-                nbInput
-                placeholder="{{
-                  'other.menu_admission.candidate.add.external.parent_profile.input_full_address' | translate
-                }}"
-                rows="3"
-                type="text"
-              ></textarea>
-            </div>
-
-            <div class="row justify-content-between">
-              <div class="form-group col-md-6">
-                <div class="text-uppercase">
-                  <label class="label"> NEIGHBOURHOOD NUMBER </label>
-                  <br />
-                  <label class="font-italic"> NOMOR RUKUN TETANGGA </label>
-                </div>
-                <input
-                  formControlName="neighbourhood_number"
-                  fullWidth
-                  nbInput
-                  placeholder="{{
-                    'other.menu_admission.candidate.add.external.student_profile.input_neighbourhood_number' | translate
-                  }}"
-                  size="small"
-                  type="number"
-                />
-              </div>
-
-              <div class="form-group col-md-6">
-                <div class="text-uppercase">
-                  <label class="label"> HAMLET NUMBER </label>
-                  <br />
-                  <label class="font-italic"> NO RUKUN WARGA </label>
-                </div>
-
-                <input
-                  formControlName="hamlet_number"
-                  fullWidth
-                  nbInput
-                  placeholder="{{
-                    'other.menu_admission.candidate.add.external.student_profile.input_hamlet_number' | translate
-                  }}"
-                  size="small"
-                  type="number"
-                />
-              </div>
-            </div>
-
-            <div class="form-group">
-              <div class="text-uppercase">
-                <label class="label"> Village </label>
-                <br />
-                <label class="font-italic"> Kelurahan </label>
-              </div>
-
-              <input
-                formControlName="urban_village"
-                fullWidth
-                nbInput
-                placeholder="{{
-                  'other.menu_admission.candidate.add.external.parent_profile.input_village' | translate
-                }}"
-                type="text"
-              />
-            </div>
-
-            <div class="form-group">
-              <div class="text-uppercase">
-                <label class="label"> Sub District </label>
-                <br />
-                <label class="font-italic"> Kecamatan </label>
-              </div>
-
-              <input
-                formControlName="sub_district"
-                fullWidth
-                nbInput
-                placeholder="{{
-                  'other.menu_admission.candidate.add.external.parent_profile.input_sub_district' | translate
-                }}"
-                type="text"
-              />
-            </div>
-
-            <div class="form-group">
-              <div class="text-uppercase">
-                <label class="label"> Postal Code </label>
-                <br />
-                <label class="font-italic"> Kode Pos </label>
-              </div>
-
-              <input
-                formControlName="postal_code"
-                fullWidth
-                nbInput
-                placeholder="{{
-                  'other.menu_admission.candidate.add.external.parent_profile.input_postal_code' | translate
-                }}"
-                type="text"
-              />
-            </div>
+          <div [formGroupName]="studentIdx" class="col-md-12" [class.d-none]="studentIdx !== currentStudentIndex">
+            <nb-accordion multi>
+              <!-- REGISTRATION INFORMATION / INFORMASI PENDAFTARAN -->
+              <nb-accordion-item expanded>
+                <nb-accordion-item-header>
+                  <div class="text-uppercase">
+                    <strong>Registration Information</strong>
+                    <span class="font-italic d-block">Informasi Pendaftaran</span>
+                  </div>
+                </nb-accordion-item-header>
+                <nb-accordion-item-body>
+                  <div class="row">
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> School Destination <span class="text-danger">*</span> </label>
+                        <br />
+                        <label class="font-italic"> Sekolah Tujuan </label>
+                      </div>
+
+                      <skr-select-school-level-and-location-filtered
+                        (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation(studentIdx, $event)"
+                        [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
+                        [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
+                      >
+                      </skr-select-school-level-and-location-filtered>
+
+                      <ng-container
+                        *ngIf="
+                          onGetStudent().at(studentIdx).get('enroll_school_level_id').touched &&
+                          onGetStudent().at(studentIdx).get('enroll_school_level_id').invalid
+                        "
+                      >
+                        <small
+                          *ngIf="onGetStudent().at(studentIdx).get('enroll_school_level_id').errors['required']"
+                          class="form-text text-danger"
+                        >
+                          {{ 'other.menu_admission.candidate.add.internal.required_destination_school' | translate }}
+                        </small>
+                      </ng-container>
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> Registration Batch <span class="text-danger">*</span> </label>
+                        <br />
+                        <label class="font-italic"> Batch Registrasi </label>
+                      </div>
+
+                      <skr-select-batch
+                        [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
+                        [batchId]="onGetStudent().at(studentIdx).get('batch_id').value"
+                        (batchChanged)="onChangeBatch($event, studentIdx)"
+                        (batches)="onGetBatches(studentIdx, $event)"
+                        [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
+                        [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
+                        [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
+                        [status]="'External'"
+                        [isDisabled]="!onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
+                        [quotaReached]="true"
+                        [filterStartEndDatetime]="true"
+                        [groupBy]="'academic_year'"
+                      >
+                      </skr-select-batch>
+
+                      <ng-container
+                        *ngIf="
+                          onGetStudent().at(studentIdx).get('batch_id').touched &&
+                          onGetStudent().at(studentIdx).get('batch_id').invalid
+                        "
+                      >
+                        <small
+                          *ngIf="onGetStudent().at(studentIdx).get('batch_id').errors['required']"
+                          class="form-text text-danger"
+                        >
+                          {{
+                            'other.menu_admission.candidate.add.external.student_profile.registration_batch_required'
+                              | translate
+                          }}
+                        </small>
+                      </ng-container>
+                    </div>
+
+                    <div class="form-group col-md-6" *ngIf="onGetStudent().at(studentIdx).get('batch_id').value">
+                      <div class="text-uppercase">
+                        <label class="label"> Year Level <span class="text-danger">*</span> </label>
+                        <br />
+                        <label class="font-italic"> Tingkat Sekolah </label>
+                      </div>
+
+                      <skr-select-year-level-filtered
+                        [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
+                        (yearLevelChanged)="onChangeYearLevel(studentIdx, $event)"
+                        [isDisabled]="
+                          onGetStudent().at(studentIdx).get('enroll_school_level_id').value == null &&
+                          onGetStudent().at(studentIdx).get('enroll_school_location_id').value == null
+                        "
+                        [batches]="batches"
+                        [batchId]="onGetStudent().at(studentIdx).get('batch_id').value"
+                        [studentIndex]="studentIdx"
+                        [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
+                        [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
+                      >
+                      </skr-select-year-level-filtered>
+
+                      <ng-container
+                        *ngIf="
+                          onGetStudent().at(studentIdx).get('enroll_year_level_id').touched &&
+                          onGetStudent().at(studentIdx).get('enroll_year_level_id').invalid
+                        "
+                      >
+                        <small
+                          *ngIf="onGetStudent().at(studentIdx).get('enroll_year_level_id').errors['required']"
+                          class="form-text text-danger"
+                        >
+                          {{
+                            'other.menu_admission.candidate.add.external.student_profile.year_level_required'
+                              | translate
+                          }}
+                        </small>
+                      </ng-container>
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> Origin School <span class="text-danger">*</span> </label>
+                        <br />
+                        <label class="font-italic"> Sekolah Asal </label>
+                      </div>
+
+                      <input
+                        formControlName="origin_school"
+                        fullWidth
+                        nbInput
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.student_profile.input_origin_school' | translate
+                        }}"
+                        type="text"
+                      />
+
+                      <ng-container
+                        *ngIf="
+                          onGetStudent().at(studentIdx).get('origin_school').touched &&
+                          onGetStudent().at(studentIdx).get('origin_school').invalid
+                        "
+                      >
+                        <small
+                          *ngIf="onGetStudent().at(studentIdx).get('origin_school').errors['required']"
+                          class="form-text text-danger"
+                        >
+                          {{
+                            'other.menu_admission.candidate.add.external.student_profile.origin_school_required'
+                              | translate
+                          }}
+                        </small>
+                      </ng-container>
+                    </div>
+                  </div>
+                </nb-accordion-item-body>
+              </nb-accordion-item>
+
+              <!-- STUDENT PERSONAL INFORMATION / INFORMASI PRIBADI SISWA -->
+              <nb-accordion-item expanded>
+                <nb-accordion-item-header>
+                  <div class="text-uppercase">
+                    <strong>Student Personal Information</strong>
+                    <span class="font-italic d-block">Informasi Pribadi Siswa</span>
+                  </div>
+                </nb-accordion-item-header>
+                <nb-accordion-item-body>
+                  <div class="row">
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> Student Full Name <span class="text-danger">*</span> </label>
+                        <br />
+                        <label class="font-italic"> Nama Lengkap Siswa </label>
+                      </div>
+
+                      <input
+                        formControlName="candidate_name"
+                        fullWidth
+                        nbInput
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.student_profile.input_student_full_name'
+                            | translate
+                        }}"
+                        type="text"
+                      />
+
+                      <ng-container
+                        *ngIf="
+                          onGetStudent().at(studentIdx).get('candidate_name').touched &&
+                          onGetStudent().at(studentIdx).get('candidate_name').invalid
+                        "
+                      >
+                        <small
+                          *ngIf="onGetStudent().at(studentIdx).get('candidate_name').errors['required']"
+                          class="form-text text-danger"
+                        >
+                          {{
+                            'other.menu_admission.candidate.add.external.student_profile.student_full_name_required'
+                              | translate
+                          }}
+                        </small>
+                      </ng-container>
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> Gender <span class="text-danger">*</span> </label>
+                        <br />
+                        <label class="font-italic"> Jenis Kelamin </label>
+                      </div>
+
+                      <ng-select
+                        [items]="genders"
+                        bindLabel="label"
+                        bindValue="value"
+                        formControlName="gender"
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.student_profile.select_gender' | translate
+                        }}"
+                      >
+                      </ng-select>
+
+                      <ng-container
+                        *ngIf="
+                          onGetStudent().at(studentIdx).get('gender').touched &&
+                          onGetStudent().at(studentIdx).get('gender').invalid
+                        "
+                      >
+                        <small
+                          *ngIf="onGetStudent().at(studentIdx).get('gender').errors['required']"
+                          class="form-text text-danger"
+                        >
+                          {{
+                            'other.menu_admission.candidate.add.external.student_profile.gender_is_required' | translate
+                          }}
+                        </small>
+                      </ng-container>
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> Place of Birth <span class="text-danger">*</span> </label>
+                        <br />
+                        <label class="font-italic"> Tempat Lahir </label>
+                      </div>
+                      <input
+                        formControlName="place_of_birth"
+                        fullWidth
+                        nbInput
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.parent_profile.input_pob' | translate
+                        }}"
+                        size="small"
+                        type="text"
+                      />
+
+                      <ng-container
+                        *ngIf="
+                          onGetStudent().at(studentIdx).get('place_of_birth').touched &&
+                          onGetStudent().at(studentIdx).get('place_of_birth').invalid
+                        "
+                      >
+                        <small
+                          *ngIf="onGetStudent().at(studentIdx).get('place_of_birth').errors['required']"
+                          class="form-text text-danger"
+                        >
+                          {{ 'other.menu_admission.candidate.add.external.student_profile.pob_required' | translate }}
+                        </small>
+                      </ng-container>
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> Date of Birth <span class="text-danger">*</span> </label>
+                        <br />
+                        <label class="font-italic"> Tanggal Lahir </label>
+                      </div>
+
+                      <input
+                        [nbDatepicker]="datepickerDateBirth"
+                        [value]="onGetStudent().at(studentIdx).get('date_of_birth_label').value"
+                        fullWidth
+                        nbInput
+                        (keydown)="(false)"
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.parent_profile.input_dob' | translate
+                        }}"
+                        size="small"
+                        type="text"
+                      />
+                      <nb-datepicker
+                        #datepickerDateBirth
+                        [date]="onGetStudent().at(studentIdx).get('date_of_birth').value"
+                        (dateChange)="onCheckDateChange(studentIdx, 'date-of-birth', $event)"
+                        format="MMM, dd yyyy"
+                      >
+                      </nb-datepicker>
+
+                      <ng-container
+                        *ngIf="
+                          onGetStudent().at(studentIdx).get('date_of_birth').touched &&
+                          onGetStudent().at(studentIdx).get('date_of_birth').invalid
+                        "
+                      >
+                        <small
+                          *ngIf="onGetStudent().at(studentIdx).get('date_of_birth').errors['required']"
+                          class="form-text text-danger"
+                        >
+                          {{ 'other.menu_admission.candidate.add.external.student_profile.dob_required' | translate }}
+                        </small>
+                      </ng-container>
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> BIRTH DATE CERTIFICATION NUMBER </label>
+                        <br />
+                        <label class="font-italic"> NOMOR REGISTRASI AKTA LAHIR </label>
+                      </div>
+
+                      <input
+                        formControlName="birth_certification_number"
+                        fullWidth
+                        nbInput
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.student_profile.input_birth_date_certif_number'
+                            | translate
+                        }}"
+                        type="text"
+                      />
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> Religion <span class="text-danger">*</span> </label>
+                        <br />
+                        <label class="font-italic"> Agama </label>
+                      </div>
+                      <skr-select-religion
+                        (religionChanged)="onChangeReligion($event, studentIdx)"
+                        [religion_id]="onGetStudent().at(studentIdx).get('religion_id').value"
+                        [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
+                        [placeholder]="
+                          'other.menu_admission.candidate.add.external.parent_profile.select_religion' | translate
+                        "
+                        [usingLocalStorage]="false"
+                      >
+                      </skr-select-religion>
+                      <ng-container
+                        *ngIf="
+                          onGetStudent().at(studentIdx).get('religion_id').touched &&
+                          onGetStudent().at(studentIdx).get('religion_id').invalid
+                        "
+                      >
+                        <small
+                          *ngIf="onGetStudent().at(studentIdx).get('religion_id').errors['required']"
+                          class="form-text text-danger"
+                        >
+                          {{
+                            'other.menu_admission.candidate.add.external.student_profile.religion_required' | translate
+                          }}
+                        </small>
+                      </ng-container>
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> Nationality </label>
+                        <br />
+                        <label class="font-italic"> Kebangsaan </label>
+                      </div>
+                      <skr-select-nationality
+                        (nationalityChanged)="onChangeNationality($event, studentIdx)"
+                        [setTimer]="onGetStudent().at(studentIdx).get('timer').value"
+                        [nationality_id]="onGetStudent().at(studentIdx).get('nationality_id').value"
+                        [usingLocalStorage]="false"
+                      >
+                      </skr-select-nationality>
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> Nationality ID </label>
+                        <br />
+                        <label class="font-italic"> Nomor Induk Kependudukan </label>
+                      </div>
+
+                      <input
+                        formControlName="identification_number"
+                        fullWidth
+                        nbInput
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.parent_profile.input_nationality_id' | translate
+                        }}"
+                        type="text"
+                      />
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> Passport Number </label>
+                        <br />
+                        <label class="font-italic"> Nomor Paspor </label>
+                      </div>
+                      <input
+                        formControlName="passport_number"
+                        fullWidth
+                        nbInput
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.parent_profile.input_passport_number' | translate
+                        }}"
+                        size="small"
+                        type="text"
+                      />
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> Passport Expiry Date </label>
+                        <br />
+                        <label class="font-italic"> Tanggal Masa Paspor Berakhir </label>
+                      </div>
+
+                      <input
+                        [nbDatepicker]="datepickerDateExpire"
+                        [value]="onGetStudent().at(studentIdx).get('passport_expiry_date_label').value"
+                        fullWidth
+                        nbInput
+                        (keydown)="(false)"
+                        size="small"
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.parent_profile.input_passport_expiry_date'
+                            | translate
+                        }}"
+                        type="text"
+                      />
+                      <nb-datepicker
+                        #datepickerDateExpire
+                        [date]="onGetStudent().at(studentIdx).get('passport_expiry_date').value"
+                        (dateChange)="onCheckDateChange(studentIdx, 'passport_expiry_date', $event)"
+                        format="MMM, dd yyyy"
+                      >
+                      </nb-datepicker>
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> Living with </label>
+                        <br />
+                        <label class="font-italic"> Tinggal bersama dengan </label>
+                      </div>
+
+                      <ng-select
+                        [items]="livingWiths"
+                        bindLabel="living_with"
+                        bindValue="living_with"
+                        formControlName="living_with"
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.student_profile.select_living_with' | translate
+                        }}"
+                      >
+                      </ng-select>
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> Child Status </label>
+                        <br />
+                        <label class="font-italic"> Status Anak </label>
+                      </div>
+
+                      <ng-select
+                        [items]="childStatus"
+                        bindLabel="child_status"
+                        bindValue="child_status"
+                        formControlName="child_status"
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.student_profile.input_child_status' | translate
+                        }}"
+                      >
+                      </ng-select>
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> Child Order </label>
+                        <br />
+                        <label class="font-italic"> Anak Ke </label>
+                      </div>
+                      <input
+                        formControlName="child_order"
+                        fullWidth
+                        nbInput
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.student_profile.input_child_order' | translate
+                        }}"
+                        size="small"
+                        type="number"
+                      />
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> FROM NUMBER OF CHILD </label>
+                        <br />
+                        <label class="font-italic"> JUMLAH BERSAUDARA </label>
+                      </div>
+
+                      <input
+                        formControlName="number_of_child"
+                        fullWidth
+                        nbInput
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.student_profile.input_from_number_of_child'
+                            | translate
+                        }}"
+                        size="small"
+                        type="number"
+                      />
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> TRANSPORT TO SCHOOL </label>
+                        <br />
+                        <label class="font-italic"> TRANSPORTASI KE SEKOLAH </label>
+                      </div>
+
+                      <ng-select
+                        [items]="transports"
+                        bindLabel="transport"
+                        bindValue="transport"
+                        formControlName="transport_to_school"
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.student_profile.select_transport_to_school'
+                            | translate
+                        }}"
+                      >
+                      </ng-select>
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> DISTANCE TO SCHOOL </label>
+                        <br />
+                        <label class="font-italic"> JARAK KE SEKOLAH </label>
+                      </div>
+
+                      <nb-form-field>
+                        <input
+                          formControlName="distance_to_school"
+                          fullWidth
+                          nbInput
+                          placeholder="{{
+                            'other.menu_admission.candidate.add.external.student_profile.input_distance_to_school'
+                              | translate
+                          }}"
+                          size="small"
+                          type="number"
+                        />
+                        <input disabled nbInput nbSuffix placeholder="KM" />
+                      </nb-form-field>
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> ESTIMATED TIME TO SCHOOL </label>
+                        <br />
+                        <label class="font-italic"> PERKIRAAN WAKTU KE SEKOLAH </label>
+                      </div>
+
+                      <nb-form-field>
+                        <input
+                          formControlName="estimated_time_to_school"
+                          fullWidth
+                          nbInput
+                          placeholder="{{
+                            'other.menu_admission.candidate.add.external.student_profile.input_estimated_time_to_school'
+                              | translate
+                          }}"
+                          size="small"
+                          type="number"
+                        />
+                        <input disabled nbInput nbSuffix placeholder="Minutes" />
+                      </nb-form-field>
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> Special Conditions </label>
+                        <br />
+                        <label class="font-italic"> Berkebutuhan Khusus </label>
+                      </div>
+
+                      <ng-select
+                        [items]="conditions"
+                        bindLabel="condition"
+                        bindValue="condition"
+                        formControlName="special_conditions"
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.student_profile.select_special_conditions'
+                            | translate
+                        }}"
+                      >
+                      </ng-select>
+                    </div>
+                  </div>
+                </nb-accordion-item-body>
+              </nb-accordion-item>
+
+              <!-- STUDENT FINANCIAL ASSISTANCE / BANTUAN KEUANGAN SISWA -->
+              <nb-accordion-item>
+                <nb-accordion-item-header>
+                  <div class="text-uppercase">
+                    <strong>Student Financial Assistance</strong>
+                    <span class="font-italic d-block">Bantuan Keuangan Siswa</span>
+                  </div>
+                </nb-accordion-item-header>
+                <nb-accordion-item-body>
+                  <div class="row">
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> KKS (KARTU KELUARGA SEJAHTERA) NUMBER </label>
+                        <br />
+                        <label class="font-italic"> NOMOR KKS (KARTU KELUARGA SEJAHTERA) </label>
+                      </div>
+
+                      <input
+                        formControlName="kks_number"
+                        fullWidth
+                        nbInput
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.student_profile.input_kks' | translate
+                        }}"
+                        type="text"
+                      />
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label">
+                          KPS (KARTU PERLINDUNGAN SOSIAL) / PKH (PROGRAM KELUARGA HARAPAN) RECEIVER
+                        </label>
+                        <br />
+                        <label class="font-italic">
+                          PENERIMA KPS (KARTU PERLINDUNGAN SOSIAL) / PKH (PROGRAM KELUARGA HARAPAN)
+                        </label>
+                      </div>
+
+                      <ng-select
+                        [items]="receivers"
+                        bindLabel="receiver"
+                        bindValue="receiver"
+                        formControlName="kps_kph_receiver"
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.student_profile.select_kps_pkh_receiver'
+                            | translate
+                        }}"
+                      >
+                      </ng-select>
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label">
+                          KPS (KARTU PERLINDUNGAN SOSIAL) / PKH (PROGRAM KELUARGA HARAPAN) NUMBER
+                        </label>
+                        <br />
+                        <label class="font-italic">
+                          NOMOR KPS (KARTU PERLINDUNGAN SOSIAL) / PKH (PROGRAM KELUARGA HARAPAN)
+                        </label>
+                      </div>
+
+                      <input
+                        formControlName="kps_pkh_number"
+                        fullWidth
+                        nbInput
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.student_profile.input_kps_pkh_number' | translate
+                        }}"
+                        type="text"
+                      />
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> KIP (KARTU INDONESIA PINTAR) RECEIVER </label>
+                        <br />
+                        <label class="font-italic"> PENERIMA KIP (KARTU INDONESIA PINTAR) </label>
+                      </div>
+
+                      <ng-select
+                        [items]="receivers"
+                        bindLabel="receiver"
+                        bindValue="receiver"
+                        formControlName="kip_receiver"
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.student_profile.select_kip_receiver' | translate
+                        }}"
+                      >
+                      </ng-select>
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> KIP (KARTU INDONESIA PINTAR) NUMBER </label>
+                        <br />
+                        <label class="font-italic"> NOMOR KIP (KARTU INDONESIA PINTAR) </label>
+                      </div>
+
+                      <input
+                        formControlName="kip_number"
+                        fullWidth
+                        nbInput
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.student_profile.input_kip_number' | translate
+                        }}"
+                        type="text"
+                      />
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> KIP (KARTU INDONESIA PINTAR) HOLDER NAME </label>
+                        <br />
+                        <label class="font-italic"> NAMA PEMEGANG KIP (KARTU INDONESIA PINTAR) </label>
+                      </div>
+
+                      <input
+                        formControlName="kip_holder_name"
+                        fullWidth
+                        nbInput
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.student_profile.input_kip_holder_name'
+                            | translate
+                        }}"
+                        type="text"
+                      />
+                    </div>
+                  </div>
+                </nb-accordion-item-body>
+              </nb-accordion-item>
+
+              <!-- STUDENT CONTACT INFORMATION / INFORMASI KONTAK SISWA -->
+              <nb-accordion-item>
+                <nb-accordion-item-header>
+                  <div class="text-uppercase">
+                    <strong>Student Contact Information</strong>
+                    <span class="font-italic d-block">Informasi Kontak Siswa</span>
+                  </div>
+                </nb-accordion-item-header>
+                <nb-accordion-item-body>
+                  <div class="row">
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> Home Phone Number </label>
+                        <br />
+                        <label class="font-italic"> Nomor Telepon Rumah </label>
+                      </div>
+
+                      <input
+                        formControlName="phone_number"
+                        fullWidth
+                        nbInput
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.parent_profile.input_home_phone_number'
+                            | translate
+                        }}"
+                        type="text"
+                      />
+
+                      <ng-container
+                        *ngIf="
+                          onGetStudent().at(studentIdx).get('phone_number').invalid &&
+                          this.onGetStudent().at(studentIdx).get('phone_number').touched
+                        "
+                      >
+                        <small
+                          *ngIf="onGetStudent().at(studentIdx).get('phone_number').errors['pattern']"
+                          class="form-text text-danger"
+                        >
+                          Phone Number is invalid!
+                        </small>
+                      </ng-container>
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> Cellular Number </label>
+                        <br />
+                        <label class="font-italic"> Nomor Handphone </label>
+                      </div>
+
+                      <input
+                        formControlName="cellular_number"
+                        fullWidth
+                        nbInput
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.parent_profile.input_cellular_number' | translate
+                        }}"
+                        type="text"
+                      />
+
+                      <ng-container
+                        *ngIf="
+                          onGetStudent().at(studentIdx).get('cellular_number').invalid &&
+                          this.onGetStudent().at(studentIdx).get('cellular_number').touched
+                        "
+                      >
+                        <small
+                          *ngIf="onGetStudent().at(studentIdx).get('cellular_number').errors['pattern']"
+                          class="form-text text-danger"
+                        >
+                          Phone Number is invalid!
+                        </small>
+                      </ng-container>
+                    </div>
+                  </div>
+                </nb-accordion-item-body>
+              </nb-accordion-item>
+
+              <!-- STUDENT ADDRESS INFORMATION / INFORMASI ALAMAT SISWA -->
+              <nb-accordion-item>
+                <nb-accordion-item-header>
+                  <div class="text-uppercase">
+                    <strong>Student Address Information</strong>
+                    <span class="font-italic d-block">Informasi Alamat Siswa</span>
+                  </div>
+                </nb-accordion-item-header>
+                <nb-accordion-item-body>
+                  <div class="row">
+                    <div class="form-group col-md-6">
+                      <nb-checkbox (checkedChange)="checkSameAddress($event, studentIdx)" [checked]="sameAddress">
+                        Set this address information same as parent address
+                        <div class="font-weight-light font-italic">
+                          Tetapkan informasi alamat yang sama dengan orang tua
+                        </div>
+                      </nb-checkbox>
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> Full Address </label>
+                        <br />
+                        <label class="font-italic"> Alamat Lengkap </label>
+                      </div>
+
+                      <textarea
+                        formControlName="address"
+                        fullWidth
+                        nbInput
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.parent_profile.input_full_address' | translate
+                        }}"
+                        rows="3"
+                        type="text"
+                      ></textarea>
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> NEIGHBOURHOOD NUMBER </label>
+                        <br />
+                        <label class="font-italic"> NOMOR RUKUN TETANGGA </label>
+                      </div>
+                      <input
+                        formControlName="neighbourhood_number"
+                        fullWidth
+                        nbInput
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.student_profile.input_neighbourhood_number'
+                            | translate
+                        }}"
+                        size="small"
+                        type="number"
+                      />
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> HAMLET NUMBER </label>
+                        <br />
+                        <label class="font-italic"> NO RUKUN WARGA </label>
+                      </div>
+
+                      <input
+                        formControlName="hamlet_number"
+                        fullWidth
+                        nbInput
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.student_profile.input_hamlet_number' | translate
+                        }}"
+                        size="small"
+                        type="number"
+                      />
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> Village </label>
+                        <br />
+                        <label class="font-italic"> Kelurahan </label>
+                      </div>
+
+                      <input
+                        formControlName="urban_village"
+                        fullWidth
+                        nbInput
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.parent_profile.input_village' | translate
+                        }}"
+                        type="text"
+                      />
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> Sub District </label>
+                        <br />
+                        <label class="font-italic"> Kecamatan </label>
+                      </div>
+
+                      <input
+                        formControlName="sub_district"
+                        fullWidth
+                        nbInput
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.parent_profile.input_sub_district' | translate
+                        }}"
+                        type="text"
+                      />
+                    </div>
+
+                    <div class="form-group col-md-6">
+                      <div class="text-uppercase">
+                        <label class="label"> Postal Code </label>
+                        <br />
+                        <label class="font-italic"> Kode Pos </label>
+                      </div>
+
+                      <input
+                        formControlName="postal_code"
+                        fullWidth
+                        nbInput
+                        placeholder="{{
+                          'other.menu_admission.candidate.add.external.parent_profile.input_postal_code' | translate
+                        }}"
+                        type="text"
+                      />
+                    </div>
+                  </div>
+                </nb-accordion-item-body>
+              </nb-accordion-item>
+            </nb-accordion>
           </div>
         </ng-container>
       </div>
 
-      <div class="row">
-        <div class="form-group col-md-12 text-center">
+      <div *ngIf="onGetStudent().length > 1" class="row mt-3 mb-3">
+        <div class="col-md-4 d-flex align-items-center">
           <button
-            (click)="onClickPrev()"
-            [disabled]="loading.submit"
-            class="mr-3"
+            *ngIf="currentStudentIndex > 0"
+            (click)="onPrevStudent()"
             nbButton
-            status="warning"
+            outline
+            status="info"
             type="button"
           >
-            {{ 'other.menu_admission.candidate.add.external.parent_profile.prev_step' | translate }}
-          </button>
-          <button
-            (click)="onClickNext()"
-            *ngIf="enableSiblingForm"
-            [disabled]="loading.submit || studentForm.invalid"
-            [nbSpinner]="loading.submit"
-            nbButton
-            nbSpinnerStatus="success"
-            status="success"
-          >
-            {{ 'other.menu_admission.candidate.add.external.parent_profile.next_step' | translate }}
-          </button>
-          <button
-            (click)="onSubmit()"
-            *ngIf="!enableSiblingForm"
-            [disabled]="loading.submit || studentForm.invalid"
-            [nbSpinner]="loading.submit"
-            nbButton
-            nbSpinnerStatus="success"
-            status="success"
-          >
-            {{ 'main.submit' | translate }}
+            &laquo; Previous Student / Siswa Sebelumnya
           </button>
         </div>
+        <div class="col-md-4 d-flex justify-content-center align-items-center">
+          <span class="text-muted">Student {{ currentStudentIndex + 1 }} / {{ onGetStudent().length }}</span>
+        </div>
+        <div class="col-md-4 d-flex justify-content-end align-items-center">
+          <button
+            *ngIf="currentStudentIndex < onGetStudent().length - 1"
+            (click)="onNextStudent()"
+            nbButton
+            outline
+            status="info"
+            type="button"
+          >
+            Next Student / Siswa Selanjutnya &raquo;
+          </button>
+        </div>
+      </div>
+
+      <hr />
+      <div class="d-flex justify-content-between">
+        <button (click)="onClickPrev()" [disabled]="loading.submit" nbButton status="warning" type="button">
+          {{ 'other.menu_admission.candidate.add.external.parent_profile.prev_step' | translate }}
+        </button>
+        <button
+          (click)="onClickNext()"
+          *ngIf="enableSiblingForm"
+          [disabled]="loading.submit || studentForm.invalid"
+          [nbSpinner]="loading.submit"
+          nbButton
+          nbSpinnerStatus="success"
+          status="success"
+        >
+          {{ 'other.menu_admission.candidate.add.external.parent_profile.next_step' | translate }}
+        </button>
+        <button
+          (click)="onSubmit()"
+          *ngIf="!enableSiblingForm"
+          [disabled]="loading.submit || studentForm.invalid"
+          [nbSpinner]="loading.submit"
+          nbButton
+          nbSpinnerStatus="success"
+          status="success"
+        >
+          {{ 'main.submit' | translate }}
+        </button>
       </div>
     </nb-card-body>
   </nb-card>

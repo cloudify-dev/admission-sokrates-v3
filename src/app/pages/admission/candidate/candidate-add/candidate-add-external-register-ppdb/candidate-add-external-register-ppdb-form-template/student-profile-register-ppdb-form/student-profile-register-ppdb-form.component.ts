@@ -72,7 +72,7 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit {
     { english: 'Nationality', indo: 'Kebanggasan', toggle: true, required: false },
     { english: 'Nationality ID', indo: 'Nomor Induk Kependudukan', toggle: true, required: false },
     { english: 'Passport Number', indo: 'Nomor Passport', toggle: true, required: false },
-    { english: 'Passport Expiry Date', indo: 'Tanggal Kedaluwarsa Passport', toggle: true, required: false },
+    { english: 'Passport Expiry Date', indo: 'Tanggal Kadaluwarsa Passport', toggle: true, required: false },
     { english: 'Living with', indo: 'Tinggal bersama dengan', toggle: true, required: false },
     { english: 'Child Status', indo: 'Status Anak', toggle: true, required: false },
     { english: 'Child Order', indo: 'Anak Ke', toggle: true, required: false },

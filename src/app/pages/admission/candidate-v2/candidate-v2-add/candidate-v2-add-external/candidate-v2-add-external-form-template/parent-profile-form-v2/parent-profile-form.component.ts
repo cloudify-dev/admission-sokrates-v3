@@ -5,15 +5,14 @@ import {
   ChangeDetectionStrategy,
   Output,
   ViewChild,
-  ChangeDetectorRef, Input,
+  ChangeDetectorRef,
+  Input,
 } from '@angular/core';
-import {NbStepperComponent, NbToastrService} from '@nebular/theme';
-import {FormBuilder, FormControl, FormGroup, Validators} from '@angular/forms';
-import {ActivatedRoute, NavigationEnd, Router} from '@angular/router';
+import { NbStepperComponent, NbToastrService } from '@nebular/theme';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import Swal from 'sweetalert2';
-import {TranslateService} from '@ngx-translate/core';
-import {filter} from 'rxjs/operators';
-
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'skr-parent-profile-form-v2',
@@ -22,11 +21,10 @@ import {filter} from 'rxjs/operators';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ParentProfileFormV2Component implements OnInit {
-
   @ViewChild('parentProfileStepper') stepper: NbStepperComponent;
 
   @Input()
-  primaryContact: any =  null;
+  primaryContact: any = null;
 
   @Output()
   onNext = new EventEmitter();
@@ -56,7 +54,7 @@ export class ParentProfileFormV2Component implements OnInit {
     private toastr: NbToastrService,
     private fb: FormBuilder,
     private translate: TranslateService,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.initTotalChildrenForm();
@@ -169,10 +167,8 @@ export class ParentProfileFormV2Component implements OnInit {
 
   initTotalChildrenForm(): void {
     this.totalChildrenForm = new FormGroup({
-      total_children: new FormControl( null, {
-        validators: [
-          Validators.required,
-        ],
+      total_children: new FormControl(null, {
+        validators: [Validators.required],
       }),
     });
   }
@@ -188,10 +184,10 @@ export class ParentProfileFormV2Component implements OnInit {
   }
 
   onClickNext(data, step: any = null) {
-  const primary = this.primaryContact.toLowerCase();
-  if (step === primary) {
-    this.primaryData.emit(data);
-  }
+    const primary = this.primaryContact.toLowerCase();
+    if (step === primary) {
+      this.primaryData.emit(data);
+    }
     if (step === 'father') {
       this.parentProfileForm.get('father').patchValue(data);
     } else if (step === 'mother') {
@@ -217,7 +213,22 @@ export class ParentProfileFormV2Component implements OnInit {
   }
 
   onClickStudentProfile(): void {
-    this.translate.get('other.menu_admission.candidate.add.external.parent_profile').subscribe(text => {
+    let defaultTotal = 1;
+
+    try {
+      const saved = localStorage.getItem('student_profile_form_draft');
+      if (saved) {
+        const savedData = JSON.parse(saved);
+        if (savedData?.formData?.students && Array.isArray(savedData.formData.students)) {
+          const count = savedData.formData.students.length;
+          if (count >= 1 && count <= 5) {
+            defaultTotal = count;
+          }
+        }
+      }
+    } catch (e) {}
+
+    this.translate.get('other.menu_admission.candidate.add.external.parent_profile').subscribe((text) => {
       Swal.fire({
         title: text.total_children,
         input: 'number',
@@ -226,8 +237,8 @@ export class ParentProfileFormV2Component implements OnInit {
         allowEnterKey: false,
         confirmButtonColor: '#3085d6',
         confirmButtonText: 'OK',
-        inputLabel: 'Input ' + text.total_children,
-        inputValue: 1,
+        inputLabel: 'Input ' + text.total_children + ' (Max. 5)',
+        inputValue: defaultTotal,
         inputAttributes: {
           min: '1',
           max: '5',
@@ -242,7 +253,7 @@ export class ParentProfileFormV2Component implements OnInit {
             return text.max_5_validation;
           }
         },
-      }).then(btn => {
+      }).then((btn) => {
         if (btn.isConfirmed) {
           this.totalChildrenForm.controls['total_children'].setValue(+btn.value);
           this.onTotalChildren.emit(this.totalChildrenForm.value);
