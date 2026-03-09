@@ -19,7 +19,7 @@ build-branch:
     - nvm use 12
   script:
     # - whoami
-    # - rm -rf node_modules
+    # - rm -rf node_modules,
     # - rm package-lock.json
     - npm install
     - npm i @ng-icons/core@13.3.0 @ng-icons/heroicons@13.3.0 @ng-icons/feather-icons@13.3.0
