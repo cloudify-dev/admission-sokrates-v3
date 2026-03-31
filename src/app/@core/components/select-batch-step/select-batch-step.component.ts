@@ -110,6 +110,9 @@ export class SelectBatchStepComponent implements OnInit, OnChanges {
             // tambahin step Completed, a.k.a Generate NIS
             this.items.push('Completed');
 
+            // hilangkan step Test Result
+            this.items = this.items.filter((i) => i !== 'Test Result');
+
             this.batchSteps.emit(this.items);
 
             if (this.stepName) {

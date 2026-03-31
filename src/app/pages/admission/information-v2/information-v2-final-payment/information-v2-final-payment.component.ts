@@ -106,6 +106,8 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
 
   isContainingDonation = false;
   anyPaymentsToBePaid = true;
+  isReRegister = false;
+  itemPayment = null;
 
   constructor(
     private sanitizer: DomSanitizer,
@@ -526,27 +528,17 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
                 this.confirmedFinalPayments =
                   res.data.confirmed_final_payments.length > 0 ? res.data.confirmed_final_payments.sort() : [];
                 this.status = res.data.status;
-
-                // validasi kalau ada final payment
-                // if (res.data.last_final_payment) {
-                //   this.isWaiting =
-                //     res.data.last_final_payment.confirmed === null && res.data.last_final_payment.rejected === null;
-                // } else {
-                //   // kalau ngga ada, isWaiting dibikin false
-                //   this.isWaiting = false;
-                // }
+                this.isReRegister = res.data.is_re_register || false;
+                if (this.isReRegister) {
+                  this.itemPayment = {
+                    batch_target: res.data.batch_target,
+                    batch_step_target: res.data.batch_step_target,
+                  };
+                }
 
                 this.waitingForVerificationFinalPayments = res.data.waiting_for_verification_final_payments;
 
-                // valdiasi kalau final paymentnya sudah diacc (completed) atau masih nunggu diacc (waiting)
-                // if (this.isCompleted || this.isWaiting) {
-                //   this.data = res.data.last_final_payment;
-                //   this.isDisabled = true;
-                // } else {
-                // kalau ngga ada dua2nya dibuat null dulu existing data final paymentnya dan disablenya dibikin false
                 this.data = null;
-                // this.isDisabled = false;
-                // }
 
                 this.patchValue();
               } else {
