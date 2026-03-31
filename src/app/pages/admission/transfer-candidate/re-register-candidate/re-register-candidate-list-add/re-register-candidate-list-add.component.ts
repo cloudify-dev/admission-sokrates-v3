@@ -363,7 +363,8 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
       const submittedData = {
         candidates: selectedCandidates.map((candidate) => ({
           candidate_id: candidate.candidate_id,
-          is_payment_data_moved: candidate.is_payment_data_moved !== undefined ? candidate.is_payment_data_moved : true,
+          is_payment_data_moved:
+            candidate.is_payment_data_moved !== undefined ? candidate.is_payment_data_moved : false,
         })),
         filters: this.reRegisterForm.value,
       };
@@ -493,47 +494,13 @@ export class ReRegisterCandidateListAddComponent implements OnInit, OnChanges {
   }
 
   getDefaultPaymentDataMovedValue(): boolean {
-    if (!this.reRegisterForm.get('batch_step_target').value) {
+    const stepTarget = this.reRegisterForm.get('batch_step_target').value;
+    if (!stepTarget) {
       return false;
     }
 
-    if (!this.batch || !this.batchTarget) {
-      return false;
-    }
-
-    if (
-      this.reRegisterForm.get('batch_step_target').value === 'Registration Payment' &&
-      +this.batch.registration_payment_amount !== +this.batchTarget.registration_payment_amount
-    ) {
-      return false;
-    }
-
-    if (
-      this.reRegisterForm.get('batch_step_target').value === 'Final Payment' &&
-      +this.feeAmountBatch > +this.feeAmountBatchTarget
-    ) {
-      return false;
-    }
-
-    if (
-      this.batch.year_levels.length > 0 &&
-      !this.reRegisterForm.get('year_level_id').value &&
-      this.batchTarget.year_levels.length > 0 &&
-      !this.reRegisterForm.get('year_level_id_target').value
-    ) {
-      return false;
-    }
-
-    if (
-      this.batch.year_levels.length === 0 &&
-      !this.reRegisterForm.get('batch_id').value &&
-      this.batchTarget.year_levels.length === 0 &&
-      !this.reRegisterForm.get('batch_id_target').value
-    ) {
-      return false;
-    }
-
-    return true;
+    const isPaymentStep = stepTarget === 'Registration Payment' || stepTarget === 'Final Payment';
+    return isPaymentStep;
   }
 
   updateCandidatePaymentDataMoved(): void {
