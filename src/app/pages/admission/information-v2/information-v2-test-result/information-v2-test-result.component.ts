@@ -66,6 +66,9 @@ export class InformationV2TestResultComponent implements OnInit, OnChanges, Afte
 
   announcementDate = null;
 
+  isReRegister = false;
+  reRegisterData = null;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -211,6 +214,13 @@ export class InformationV2TestResultComponent implements OnInit, OnChanges, Afte
                 this.status = res.data?.status;
                 this.scores = res.data?.scores;
                 this.announcementDate = res.data?.announcement_date;
+                this.isReRegister = res.data?.is_re_register || false;
+                if (this.isReRegister) {
+                  this.reRegisterData = {
+                    batch_target: res.data.batch_target,
+                    batch_step_target: res.data.batch_step_target,
+                  };
+                }
               }
               this.loading.check = false;
               this.ref.detectChanges();

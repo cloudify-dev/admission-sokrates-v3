@@ -59,13 +59,15 @@ export class InformationV2TestResultComponent implements OnInit, OnChanges, Afte
 
   loaded = false;
 
+  openAgreementModal: boolean = false;
+  agreements: any[] = [];
+
   form: FormGroup;
 
   announcementDate = null;
 
-  // New agreement component properties
-  openAgreementModal: boolean = false;
-  agreements: any[] = [];
+  isReRegister = false;
+  reRegisterData = null;
 
   constructor(
     private router: Router,
@@ -98,11 +100,17 @@ export class InformationV2TestResultComponent implements OnInit, OnChanges, Afte
     this.stepDetail = this.batchDetail.registration_steps.find((step: any) => step.step_name === 'Test Result');
 
     // strip html tags buat step_notes
-    if (this.stepDetail) {
-      if (this.stepDetail.step_notes) {
-        this.stepDetail.step_notes = this.stepDetail.step_notes.replace(/<\/?[^>]+(>|$)/g, '');
-      }
-    }
+    // if (this.stepDetail) {
+    //   if (this.stepDetail.step_notes) {
+    //     this.stepDetail.step_notes = this.stepDetail.step_notes.replace(/<\/?[^>]+(>|$)/g, '');
+    //   }
+    // }
+  }
+
+  decodeHtmlEntities(text: string): string {
+    const textarea = document.createElement('textarea');
+    textarea.innerHTML = text;
+    return textarea.value;
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -112,12 +120,6 @@ export class InformationV2TestResultComponent implements OnInit, OnChanges, Afte
     if (changes.candidate || changes.currentStep || this.candidate) {
       this.processNextStep();
     }
-  }
-
-  decodeHtmlEntities(text: string): string {
-    const textarea = document.createElement('textarea');
-    textarea.innerHTML = text;
-    return textarea.value;
   }
 
   async processNextStep(): Promise<void> {
@@ -212,6 +214,13 @@ export class InformationV2TestResultComponent implements OnInit, OnChanges, Afte
                 this.status = res.data?.status;
                 this.scores = res.data?.scores;
                 this.announcementDate = res.data?.announcement_date;
+                this.isReRegister = res.data?.is_re_register || false;
+                if (this.isReRegister) {
+                  this.reRegisterData = {
+                    batch_target: res.data.batch_target,
+                    batch_step_target: res.data.batch_step_target,
+                  };
+                }
               }
               this.loading.check = false;
               this.ref.detectChanges();
@@ -286,7 +295,6 @@ export class InformationV2TestResultComponent implements OnInit, OnChanges, Afte
       next: (res) => {
         if (res.status) {
           this.candidate = res.data;
-
           this.agreementSteps = {};
           this.ref.detectChanges();
           this.candidate.steps.forEach((step) => {
@@ -309,7 +317,6 @@ export class InformationV2TestResultComponent implements OnInit, OnChanges, Afte
       },
       complete: async () => {
         // Kode yang dijalankan setelah subscription selesai
-        this.modalService.dismissAll();
         await this.processNextStep();
       },
     });

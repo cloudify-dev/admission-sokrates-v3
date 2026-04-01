@@ -65,6 +65,9 @@ export class InformationV2TestScheduleComponent implements OnInit, OnChanges, Af
 
   loaded = false;
 
+  isReRegister = false;
+  reRegisterData = null;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -187,7 +190,14 @@ export class InformationV2TestScheduleComponent implements OnInit, OnChanges, Af
             (res) => {
               if (res.status) {
                 this.data = res.data;
-                this.schedules = this.data ? this.data.schedules : [];
+                this.isReRegister = res.data?.is_re_register || false;
+                if (this.isReRegister) {
+                  this.reRegisterData = {
+                    batch_target: res.data.batch_target,
+                    batch_step_target: res.data.batch_step_target,
+                  };
+                }
+                this.schedules = this.data?.schedules || [];
                 this.schedules.forEach(function (part, index) {
                   part.start_time = new Date(part.start_date).toLocaleTimeString('it-IT');
                   part.end_time = new Date(part.end_date).toLocaleTimeString('it-IT');
