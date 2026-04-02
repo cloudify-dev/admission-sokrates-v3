@@ -1,17 +1,17 @@
-import {AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, ViewChild} from '@angular/core';
-import {MENU_ITEMS} from './pages-menu';
-import {LangChangeEvent, TranslateService} from '@ngx-translate/core';
-import {MenuItem} from '../@theme/custom-nebular/menu-item';
-import {ShepherdService} from 'angular-shepherd';
-import {AuthService} from '../@core/api/auth.service';
-import {IdleService} from '../@core/utils/idle.service';
+import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
+import { MENU_ITEMS } from './pages-menu';
+import { LangChangeEvent, TranslateService } from '@ngx-translate/core';
+import { MenuItem } from '../@theme/custom-nebular/menu-item';
+import { ShepherdService } from 'angular-shepherd';
+import { AuthService } from '../@core/api/auth.service';
+import { IdleService } from '../@core/utils/idle.service';
 // import {environment} from '../../environments/environment';
-import {AdmissionService} from '../@core/api/admission.service';
-import {NbToastrService} from '@nebular/theme';
-import {code} from '../@core/data/code';
-import {ActivatedRoute, Router} from '@angular/router';
+import { AdmissionService } from '../@core/api/admission.service';
+import { NbToastrService } from '@nebular/theme';
+import { code } from '../@core/data/code';
+import { ActivatedRoute, Router } from '@angular/router';
 import { SurveyService } from '../@core/api/survey.service';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { OneSignal } from 'onesignal-ngx';
 import { ConfigService } from '../@core/utils/config.service';
 import { NotificationService } from '../@core/api/notification.service';
@@ -34,10 +34,14 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
     <!-- Survey Modal untuk microservice -->
     <ng-template #surveydetailMicroService let-modal>
       <div class="modal-header survey-modal-header">
-        <h4 class="modal-title survey-modal-title">
-          <i class="fa fa-clipboard-list"></i> Survey
-        </h4>
-        <button *ngIf="!surveyMandatory" type="button" class="close survey-modal-close" aria-label="Close" (click)="modal.dismiss('Cross click')">
+        <h4 class="modal-title survey-modal-title"><i class="fa fa-clipboard-list"></i> Survey</h4>
+        <button
+          *ngIf="!surveyMandatory"
+          type="button"
+          class="close survey-modal-close"
+          aria-label="Close"
+          (click)="modal.dismiss('Cross click')"
+        >
           <span aria-hidden="true">&times;</span>
         </button>
       </div>
@@ -51,14 +55,13 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PagesComponent implements OnInit, AfterViewInit {
-
   // @ViewChild('surveydetail') private content;
   @ViewChild('surveydetailMicroService') private survey;
 
   hideSidebar = false;
 
   loading = true;
-  menu = [{title: ''}, {title: ''}];
+  menu = [{ title: '' }, { title: '' }];
 
   me = null;
 
@@ -75,10 +78,10 @@ export class PagesComponent implements OnInit, AfterViewInit {
 
   activeMenus: {
     [key: string]: {
-      link_old: string,
-      link_new: string,
-      status: 'old' | 'new',
-    },
+      link_old: string;
+      link_new: string;
+      status: 'old' | 'new';
+    };
   } = {};
 
   // userId = null;
@@ -111,8 +114,7 @@ export class PagesComponent implements OnInit, AfterViewInit {
     private configService: ConfigService,
     private notificationService: NotificationService,
     private sanitizer: DomSanitizer,
-  ) {
-  }
+  ) {}
 
   async ngOnInit() {
     await this.notificationInit();
@@ -120,112 +122,123 @@ export class PagesComponent implements OnInit, AfterViewInit {
     // Setup message listener untuk survey microservice
     window.addEventListener('message', this.handleMessage.bind(this));
 
-    this.authService.getSokratesMultitenantData()
-      .subscribe(res => {
-        this.sokratesMultitenantData = res;
-      });
+    this.authService.getSokratesMultitenantData().subscribe((res) => {
+      this.sokratesMultitenantData = res;
+    });
     this.hideSidebar = false;
-    this.authService.check('pages')
-      .subscribe(res => {
+    this.authService.check('pages').subscribe(
+      (res) => {
         if (res.status) {
           this.me = res.data;
           if (this.me.roles.includes('CANDIDATE')) {
             this.hideSidebar = true;
-            this.router.navigate(['/pages/admission/information-v2'], {relativeTo: this.route});
+            this.router.navigate(['/pages/admission/information-v2'], { relativeTo: this.route });
           } else {
             setTimeout(() => {
               this.getMenuList();
             }, 1000);
             // this.getUserId();
           }
+
+          this.authService.handleForceChangeDefaultPassword();
         } else {
           this.toastr.danger(res.message, code.error.error);
         }
         this.ref.detectChanges();
-      }, err => {
+      },
+      (err) => {
         this.toastr.danger(code.error.internal_server_error, code.error.error);
         this.ref.detectChanges();
-      });
+      },
+    );
 
-    this.translate.onLangChange
-      .subscribe((event: LangChangeEvent) => { // Live reload
-        this.translateMenu();
-      });
+    this.translate.onLangChange.subscribe((event: LangChangeEvent) => {
+      // Live reload
+      this.translateMenu();
+    });
 
+    this.authService.getTokenExpiresIn().subscribe((expiresIn) => {
+      if (expiresIn) {
+        this.tokenExpiredIn = new Date(expiresIn);
+      } else {
+        this.tokenExpiredIn = new Date(new Date().setMinutes(new Date().getMinutes() + 60));
+      }
 
-    this.authService.getTokenExpiresIn()
-      .subscribe(expiresIn => {
-        if (expiresIn) {
-          this.tokenExpiredIn = new Date(expiresIn);
-        } else {
-          this.tokenExpiredIn = new Date((new Date).setMinutes((new Date()).getMinutes() + 60));
-        }
-
-        this.initializeClock();
-        this.sessionTimeout();
-      });
+      this.initializeClock();
+      this.sessionTimeout();
+    });
   }
 
-  async notificationInit () {
-    this.notificationService.getTenantNotificationSetting().subscribe(res => {
+  async notificationInit() {
+    this.notificationService.getTenantNotificationSetting().subscribe((res) => {
       if (res.status) {
         const data = res.data;
 
-        data.forEach(async item => {
+        data.forEach(async (item) => {
           if (item.push_service === 'onesignal' && +item.product_id === 4) {
-            this.oneSignal.init({
-              appId: item.api_key.appId,
-              safari_web_id: item.api_key.safari_web_id,
-              autoRegister: true,
-              serviceWorkerPath: 'OneSignalSDKWorker.js',
-              promptOptions: {
-                slidedown: {
-                  prompts: [{
-                    type: 'push',
-                    autoPrompt: true,
-                    delay: {
-                      pageViews: 1,
-                      timeDelay: 0,
-                    },
-                    categories: [],
-                    text: {
-                      actionMessage: 'Please Allow to get notification from Sokrates System',
-                      acceptButton: 'Allow',
-                      cancelButton: 'Reject',
-                    },
-                  }],
+            // enable kalo mau dijalanin di local
+            // if (item.push_service === 'onesignal_local' && +item.product_id === 4) {
+            this.oneSignal
+              .init({
+                appId: item.api_key.appId,
+                safari_web_id: item.api_key.safari_web_id,
+                autoRegister: true,
+                serviceWorkerPath: 'OneSignalSDKWorker.js',
+                // enable kalo mau jalanin di local
+                // allowLocalhostAsSecureOrigin: true,
+                promptOptions: {
+                  slidedown: {
+                    prompts: [
+                      {
+                        type: 'push',
+                        autoPrompt: true,
+                        delay: {
+                          pageViews: 1,
+                          timeDelay: 0,
+                        },
+                        categories: [],
+                        text: {
+                          actionMessage: 'Please Allow to get notification from Sokrates System',
+                          acceptButton: 'Allow',
+                          cancelButton: 'Reject',
+                        },
+                      },
+                    ],
+                  },
                 },
-              },
-            }).then(() => {
-              // // tslint:disable-next-line:no-console
-              // console.log('onesignal ', this.oneSignal);
+              })
+              .then(() => {
+                // // tslint:disable-next-line:no-console
+                // console.log('onesignal ', this.oneSignal);
 
-              // // tslint:disable-next-line:no-console
-              // console.log('onesignal subs id', this.oneSignal.User.PushSubscription.id);
+                // // tslint:disable-next-line:no-console
+                // console.log('onesignal subs id', this.oneSignal.User.PushSubscription.id);
 
-              this.oneSignalUserId = this.oneSignal.User.PushSubscription.id;
+                this.oneSignalUserId = this.oneSignal.User.PushSubscription.id;
 
-              this.ref.detectChanges();
+                this.ref.detectChanges();
 
-              // tslint:disable-next-line:no-console
-              // console.log('onesignal subs id param', this.oneSignalUserId);
+                // tslint:disable-next-line:no-console
+                // console.log('onesignal subs id param', this.oneSignalUserId);
 
-              // kalo udah ada valuenya aja baru update ke db
-              if (typeof this.oneSignalUserId !== 'undefined') {
-                this.notificationService.updateUserSubscription({
-                  push_service: 'onesignal',
-                  product_id: 4, // dihardcode dulu karena admission microservice pakai id 4
-                  subscription_id: this.oneSignalUserId,
-                }).subscribe(res2 => {
-                  if (res2.status) {
-                    this.oneSignalUserInfo = res2.data;
-                    this.ref.detectChanges();
-                  } else {
-                    this.toastr.danger(res2.message, code.error.error);
-                  }
-                });
-              }
-            });
+                // kalo udah ada valuenya aja baru update ke db
+                if (typeof this.oneSignalUserId !== 'undefined') {
+                  this.notificationService
+                    .updateUserSubscription({
+                      push_service: 'onesignal',
+                      product_id: 4, // dihardcode dulu karena admission microservice pakai id 4
+                      subscription_id: this.oneSignalUserId,
+                    })
+                    .subscribe((res2) => {
+                      if (res2.status) {
+                        this.oneSignalUserInfo = res2.data;
+                        this.ref.detectChanges();
+                      } else {
+                        this.toastr.danger(res2.message, code.error.error);
+                      }
+                    });
+                }
+              });
 
             this.oneSignal.Notifications.addEventListener('permissionChange', this.oneSignalPermissionChangeListener);
           }
@@ -241,10 +254,9 @@ export class PagesComponent implements OnInit, AfterViewInit {
   }
 
   getMenuList() {
-    this.admissionService.menuList()
-      .subscribe(async res => {
+    this.admissionService.menuList().subscribe(
+      async (res) => {
         if (res.status) {
-
           this.ref.detach();
 
           const isSuperAdmin = await this.authService.userIsSuperAdmin;
@@ -263,26 +275,22 @@ export class PagesComponent implements OnInit, AfterViewInit {
 
           this.ref.reattach();
           this.ref.detectChanges();
-
         } else {
           this.toastr.danger(res.message, code.error.error);
         }
-      }, err => {
+      },
+      (err) => {
         this.toastr.danger(code.error.internal_server_error, code.error.error);
-      });
+      },
+    );
   }
 
   sessionTimeout() {
-    const idleCallback = timeout => {
+    const idleCallback = (timeout) => {
       idle.clear();
       this.doLogout();
     };
-    const idle = new IdleService(
-      60 * 60,
-      idleCallback,
-      () => {
-      },
-    );
+    const idle = new IdleService(60 * 60, idleCallback, () => {});
   }
 
   initializeClock() {
@@ -290,8 +298,8 @@ export class PagesComponent implements OnInit, AfterViewInit {
       const t = this.tokenExpiredIn - new Date().getTime();
       const hours = Math.floor((t / (1000 * 60 * 60)) % 24);
       return {
-        'total': t,
-        'hours': hours,
+        total: t,
+        hours: hours,
       };
     };
     const updateClock = () => {
@@ -316,15 +324,14 @@ export class PagesComponent implements OnInit, AfterViewInit {
     }
 
     this.tokenIsRefreshing = true;
-    this.authService.refresh()
-      .subscribe((response) => {
-        if (response.status) {
-          this.authService.setSokratesMultitenantData(response.data.sokrates_multitenant);
-          this.authService.setToken(response.data.token);
-          this.tokenIsRefreshing = false;
-          this.tokenExpiredIn = new Date(response.data.token.expires_in);
-        }
-      });
+    this.authService.refresh().subscribe((response) => {
+      if (response.status) {
+        this.authService.setSokratesMultitenantData(response.data.sokrates_multitenant);
+        this.authService.setToken(response.data.token);
+        this.tokenIsRefreshing = false;
+        this.tokenExpiredIn = new Date(response.data.token.expires_in);
+      }
+    });
   }
 
   doLogout() {
@@ -332,24 +339,20 @@ export class PagesComponent implements OnInit, AfterViewInit {
   }
 
   filterMenuByPermissions(permission: any) {
-    this.menu = MENU_ITEMS
-      .filter(menuItem => {
-
-        if (!menuItem.children) {
-          if (!menuItem.task) {
-            return false;
-          }
-          return permission[menuItem.task];
+    this.menu = MENU_ITEMS.filter((menuItem) => {
+      if (!menuItem.children) {
+        if (!menuItem.task) {
+          return false;
         }
+        return permission[menuItem.task];
+      }
 
-        menuItem.children = menuItem.children
-          .filter(child => {
-            return !child.task ? false : permission[child.task];
-          });
+      menuItem.children = menuItem.children.filter((child) => {
+        return !child.task ? false : permission[child.task];
+      });
 
-        return menuItem.children.length !== 0;
-      })
-      .map(this.remapActiveMenu);
+      return menuItem.children.length !== 0;
+    }).map(this.remapActiveMenu);
   }
 
   ngAfterViewInit() {
@@ -361,7 +364,7 @@ export class PagesComponent implements OnInit, AfterViewInit {
       cancelIcon: {
         enabled: true,
       },
-      scrollTo: {behavior: 'smooth', block: 'center'},
+      scrollTo: { behavior: 'smooth', block: 'center' },
     };
     this.shepherdService.modal = true;
     this.shepherdService.confirmCancel = false;
@@ -475,9 +478,7 @@ export class PagesComponent implements OnInit, AfterViewInit {
   private translateMenuTitle(menuItem: MenuItem, prefix: string = ''): void {
     let key = '';
     try {
-      key = (prefix !== '')
-        ? PagesComponent.getMenuItemKey(menuItem, prefix)
-        : PagesComponent.getMenuItemKey(menuItem);
+      key = prefix !== '' ? PagesComponent.getMenuItemKey(menuItem, prefix) : PagesComponent.getMenuItemKey(menuItem);
     } catch (e) {
       // Key not found, don't change the menu item
       return;
@@ -530,7 +531,7 @@ export class PagesComponent implements OnInit, AfterViewInit {
     if (menuItem.children && menuItem.children.length > 0) {
       menuItem.children = menuItem.children.map(this.remapActiveMenu);
       if (this.isSuperAdmin) {
-        menuItem.children = menuItem.children.filter(i => i.title !== 'Register PPDB');
+        menuItem.children = menuItem.children.filter((i) => i.title !== 'Register PPDB');
       }
     }
     // else {
@@ -562,11 +563,7 @@ export class PagesComponent implements OnInit, AfterViewInit {
   handleMessage(event: MessageEvent) {
     const surveyUrl = this.configService.getConfig('survey.url');
 
-    if (
-      surveyUrl &&
-      event.origin === surveyUrl &&
-      event.data === 'survey-completed'
-    ) {
+    if (surveyUrl && event.origin === surveyUrl && event.data === 'survey-completed') {
       this.toastr.success('Survey Successfully Filled', 'Success');
       this.modal.dismissAll();
 
@@ -654,7 +651,7 @@ export class PagesComponent implements OnInit, AfterViewInit {
 
     this.surveyMandatory = survey.is_mandatory;
 
-    this.authService.getToken().subscribe(token => {
+    this.authService.getToken().subscribe((token) => {
       if (!token) {
         this.toastr.danger('Token tidak ditemukan', code.error.error);
         return;
