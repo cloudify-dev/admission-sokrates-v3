@@ -557,7 +557,7 @@ export class PagesComponent implements OnInit, AfterViewInit {
       // url,
       // target: url ? '_self' : undefined,
     };
-  };
+  }
 
   // Handle message dari iframe survey microservice
   handleMessage(event: MessageEvent) {
