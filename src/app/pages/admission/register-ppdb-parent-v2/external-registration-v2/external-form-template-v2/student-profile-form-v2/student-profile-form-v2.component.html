@@ -40,6 +40,7 @@
                         (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation(studentIdx, $event)"
                         [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
                         [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
+                        [skipUserAccessValidation]="true"
                       >
                       </skr-select-school-level-and-location-filtered>
 
