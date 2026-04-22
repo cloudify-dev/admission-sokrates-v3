@@ -620,7 +620,15 @@
             "restore_student": "Kembalikan Kandidat",
             "cancelled_registration": "Proses Registrasi Kandidat ini telah Dibatalkan!",
             "reason": "Alasan",
-            "no_reason": "Tidak ada alasan"
+            "no_reason": "Tidak ada alasan",
+            "tap_to_see_reason": "Tap/Klik untuk melihat alasan!",
+            "cancel_reason": "Alasan Pembatalan",
+            "no_reason_provided": "Tidak ada alasan yang diberikan",
+            "cancellation_details": "Detail Pembatalan",
+            "candidate_registration_canceled": "Pendaftaran kandidat ini telah dibatalkan.",
+            "canceled_on": "Dibatalkan pada",
+            "current_status": "Status Saat Ini",
+            "cancellation_reason": "Alasan Pembatalan"
           },
           "discount_approval": {
             "detail": "Detail",

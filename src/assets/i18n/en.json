@@ -623,7 +623,15 @@
             "restore_student": "Restore Student",
             "cancelled_registration": "Candidate's Registration Process was Cancelled!",
             "reason": "Reason",
-            "no_reason": "No reason"
+            "no_reason": "No reason",
+            "tap_to_see_reason": "Tap/Click to see the reason!",
+            "cancel_reason": "Cancel Reason",
+            "no_reason_provided": "No reason provided",
+            "cancellation_details": "Cancellation Details",
+            "candidate_registration_canceled": "This candidate registration was canceled.",
+            "canceled_on": "Canceled on",
+            "current_status": "Current Status",
+            "cancellation_reason": "Cancellation Reason"
           },
           "discount_approval": {
             "detail": "Detail",
