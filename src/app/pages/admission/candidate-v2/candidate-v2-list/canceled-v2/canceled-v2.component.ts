@@ -241,7 +241,6 @@ export class CanceledV2Component implements OnInit, OnChanges {
         rows.splice(start, pagedData.page.size, ...pagedData.data);
         // Set rows to our new rows for display
         this.rows = rows;
-        console.log('rows', this.rows);
 
         this.loading.canceledList--;
         this.loading.page = false;
