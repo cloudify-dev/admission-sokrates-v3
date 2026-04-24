@@ -34,6 +34,15 @@ export class ParentProfileRegisterPpdbFormComponent implements OnInit, OnChanges
   @Input()
   formSetting: any =  [];
 
+  @Input()
+  isAddCandidateMode = false;
+
+  @Input()
+  maxNewChildren = 1;
+
+  @Input()
+  existingSiblingsCount = 0;
+
   @Output()
   onNext = new EventEmitter();
 
@@ -272,10 +281,53 @@ export class ParentProfileRegisterPpdbFormComponent implements OnInit, OnChanges
     // console.log('Custom questions in mother:', customQuestionsInMother);
     // console.log('Custom questions in guardian:', customQuestionsInGuardian);
 
-    this.totalChildrenForm.controls['total_children'].setValue(1);
-    this.onTotalChildren.emit(this.totalChildrenForm.value);
-    this.onNext.emit(this.parentProfileForm.value);
-    this.ref.detectChanges();
+    if (!this.isAddCandidateMode) {
+      this.totalChildrenForm.controls['total_children'].setValue(1);
+      this.onTotalChildren.emit(this.totalChildrenForm.value);
+      this.onNext.emit(this.parentProfileForm.value);
+      this.ref.detectChanges();
+      return;
+    }
+
+    this.translate.get('other.menu_admission.candidate.add.external.parent_profile').subscribe((text) => {
+      const infoMessage = (text.existing_candidates_info || '')
+        .replace('{count}', String(this.existingSiblingsCount))
+        .replace('{max}', String(this.maxNewChildren));
+
+      Swal.fire({
+        title: text.total_children,
+        html: `<p style="color: #6c757d; font-size: 14px; margin-bottom: 8px;">${infoMessage}</p>`,
+        input: 'number',
+        allowEscapeKey: false,
+        allowOutsideClick: false,
+        allowEnterKey: false,
+        confirmButtonColor: '#3085d6',
+        confirmButtonText: 'OK',
+        inputLabel: 'Input ' + text.total_children,
+        inputValue: 1,
+        inputAttributes: {
+          min: '1',
+          max: String(this.maxNewChildren),
+          step: '1',
+        },
+        inputValidator: (value) => {
+          if (!value) {
+            return text.fill_validation;
+          } else if (+value < 1) {
+            return text.min_1_validation;
+          } else if (+value > this.maxNewChildren) {
+            return text.max_5_validation;
+          }
+        },
+      }).then((btn) => {
+        if (btn.isConfirmed) {
+          this.totalChildrenForm.controls['total_children'].setValue(+btn.value);
+          this.onTotalChildren.emit(this.totalChildrenForm.value);
+          this.onNext.emit(this.parentProfileForm.value);
+        }
+        this.ref.detectChanges();
+      });
+    });
   }
 
   private ensureCustomQuestionsExist(parentType: string, data: any): void {

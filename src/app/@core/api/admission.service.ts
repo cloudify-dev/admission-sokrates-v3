@@ -191,6 +191,10 @@ export class AdmissionService {
     return this.apiService.put(this.service, '/v1/candidates/registration/external/register-ppdb', data);
   }
 
+  candidateExternalRegisterCandidateRole(data: any): Observable<ApiModel<any>> {
+    return this.apiService.put(this.service, '/v1/candidates/registration/external/register-candidate-role', data);
+  }
+
   checkParticipant(batchId: number): Observable<ApiModel<any[]>> {
     return this.apiService.get(this.service, `/v1/candidates/check-participant/${batchId}`);
   }

@@ -44,7 +44,7 @@
                         (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation(studentIdx, $event)"
                         [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
                         [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
-                        [isReadOnly]="true"
+                        [isReadOnly]="!isAddCandidateMode"
                       >
                       </skr-select-school-level-and-location-filtered>
 
@@ -82,8 +82,8 @@
                         [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
                         [isDisabled]="!onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
                         [groupBy]="'academic_year'"
-                        [isReadOnly]="true"
-                        [isUsedForRead]="true"
+                        [isReadOnly]="!isAddCandidateMode"
+                        [isUsedForRead]="!isAddCandidateMode"
                       >
                       </skr-select-batch>
 

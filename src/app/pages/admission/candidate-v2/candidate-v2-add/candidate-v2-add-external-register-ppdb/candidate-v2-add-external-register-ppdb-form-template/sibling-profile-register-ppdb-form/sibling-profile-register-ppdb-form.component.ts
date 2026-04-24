@@ -40,6 +40,9 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit, OnDestro
   @Input()
   formSettings: any = [];
 
+  @Input()
+  isAddCandidateMode = false;
+
   @Output()
   onNext = new EventEmitter();
 
@@ -359,7 +362,11 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit, OnDestro
       ...this.registrationForm.value,
     };
 
-    this.subscription.submit = this.admissionService.candidateExternalRegisterPpdbCreate(data).subscribe(
+    const apiCall = this.isAddCandidateMode
+      ? this.admissionService.candidateExternalRegisterCandidateRole(data)
+      : this.admissionService.candidateExternalRegisterPpdbCreate(data);
+
+    this.subscription.submit = apiCall.subscribe(
       (res) => {
         if (res.status) {
           // Clear localStorage setelah submit berhasil

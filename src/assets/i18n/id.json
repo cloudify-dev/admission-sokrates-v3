@@ -421,6 +421,7 @@
             "cancel_admission_process": "Batalkan Proses Admisi untuk ",
             "delete_admission_process": "Hapus Proses Admisi untuk ",
             "add_candidate": "Tambah Kandidat",
+            "first_sibling_tooltip": "Ini adalah kandidat utama",
             "upload_external_candidates": "Unggah Kandidat Eksternal",
             "show_all_candidate_list": "Menampilkan semua list kandidat",
             "batch_name": "Nama Gelombang",
@@ -710,6 +711,7 @@
               "select_salary_range": "Pilih Kisaran Upah",
               "next_step": "Tahap Berikutnya",
               "prev_step": "Tahap Sebelumnya",
+              "back_to_home": "Kembali ke Beranda",
               "father_identity": "Identitas Ayah",
               "mother_identity": "Identitas Ibu",
               "guardian_identity": "Identitas Wali",
@@ -718,7 +720,8 @@
               "total_children": "Jumlah Anak",
               "fill_validation": "Anda harus mengisi sesuatu! (1-5)",
               "min_1_validation": "Anda harus mengisi minimal 1 kandidat!",
-              "max_5_validation": "Anda hanya dapat mengisi maksimal 5 kandidat!"
+              "max_5_validation": "Anda hanya dapat mengisi maksimal 5 kandidat!",
+              "existing_candidates_info": "Saat ini Anda sudah memiliki {count} kandidat. Anda dapat menambahkan maksimal {max} lagi."
             },
             "student_profile": {
               "student_profile": "Profil Siswa",

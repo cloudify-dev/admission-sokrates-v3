@@ -4,7 +4,7 @@
   nbSpinnerSize="giant"
 >
   <nb-card-body>
-    <div *ngIf="siblings.length > 1; then thenBlock; else elseBlock"></div>
+    <div *ngIf="siblings.length > 0; then thenBlock; else elseBlock"></div>
   </nb-card-body>
 </nb-card>
 
@@ -16,10 +16,11 @@
           *ngFor="let sibling of siblings; let index = index"
           [tabId]="sibling.candidate_id"
           [tabIndex]="index"
-          [tabTitle]="sibling.candidate_name"
+          [tabTitle]="sibling.is_first_sibling ? (sibling.candidate_name + ' ⭐') : sibling.candidate_name"
           responsive
           tabIcon="person-outline"
         >
+          <!-- Add Candidate button (old - replaced by "+" tab in outer tabset)
           <button
             *ngIf="isParent"
             [nbContextMenuTrigger]="'hover'"
@@ -31,6 +32,7 @@
           >
             {{ 'main.add' | translate }} {{ 'menu.admission.candidate' | translate }}
           </button>
+          -->
 
           <ng-container *ngIf="candidate !== null && candidate.status.current_status !== 'canceled'">
             <ng-container *ngIf="!loading.step && !loading.batch_detail">
@@ -144,6 +146,21 @@
             </div>
           </ng-container>
         </nb-tab>
+
+        <!-- Tab "+" untuk Add Candidate -->
+        <nb-tab
+          *ngIf="isCandidate && isFirstSibling && siblings.length < maxSiblings"
+          [tabTitle]="'other.menu_admission.candidate.list.all_candidate.add_candidate' | translate"
+          tabId="add-candidate"
+          tabIcon="plus-outline"
+          responsive
+        >
+          <div class="d-flex justify-content-center align-items-center" style="min-height: 57vh">
+            <h5 class="text-muted">
+              {{ 'other.menu_admission.candidate.list.all_candidate.add_candidate' | translate }}...
+            </h5>
+          </div>
+        </nb-tab>
       </nb-tabset>
     </div>
   </div>
@@ -152,6 +169,7 @@
 <ng-template #elseBlock>
   <div class="row">
     <div class="col-md-12">
+      <!-- Add Candidate button (old - replaced by "+" tab in outer tabset)
       <button
         *ngIf="isParent"
         [nbContextMenuTrigger]="'hover'"
@@ -163,6 +181,7 @@
       >
         {{ 'main.add' | translate }} {{ 'menu.admission.candidate' | translate }}
       </button>
+      -->
 
       <ng-container *ngIf="candidate !== null && candidate.status.current_status !== 'canceled'">
         <ng-container *ngIf="!loading.step && !loading.batch_detail">

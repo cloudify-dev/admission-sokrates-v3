@@ -1,0 +1,25 @@
+::ng-deep nb-tabset > ul.tabset > li.tab.add-candidate-tab {
+  transition: flex 0.3s ease, max-width 0.3s ease;
+
+  a.tab-link {
+    transition: padding 0.3s ease, color 0.3s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    color: #28a745;
+    font-weight: 600;
+  }
+
+  nb-icon {
+    transition: color 0.3s ease;
+    color: #28a745;
+  }
+
+  &:hover {
+    a.tab-link {
+      color: #218838;
+    }
+    nb-icon {
+      color: #218838;
+    }
+  }
+}
