@@ -9,6 +9,7 @@ import {
   OnDestroy,
 } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import * as moment from 'moment';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
@@ -106,7 +107,11 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit, OnDestroy 
   clientName: string | null = null;
   customQuestions = [];
 
-  constructor(private ref: ChangeDetectorRef) {}
+  constructor(private ref: ChangeDetectorRef, private router: Router) {}
+
+  goBackHome(): void {
+    this.router.navigate(['/pages/admission/information-v2/profile']);
+  }
 
   ngOnInit(): void {
     this.initForm(this.primaryContact);

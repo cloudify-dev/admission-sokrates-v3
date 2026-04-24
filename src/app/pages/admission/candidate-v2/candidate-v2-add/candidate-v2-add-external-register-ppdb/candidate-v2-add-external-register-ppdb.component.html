@@ -33,6 +33,9 @@
             *ngIf="primaryContactForm.controls['primary_contact'].value !== null"
             [primaryContact]="primaryContactForm.controls['primary_contact'].value"
             [candidateProfile]="candidateProfile"
+            [isAddCandidateMode]="isAddCandidateMode"
+            [maxNewChildren]="maxNewChildren"
+            [existingSiblingsCount]="existingSiblingsCount"
           >
           </skr-parent-profile-register-ppdb-form>
         </ng-container>
@@ -71,6 +74,7 @@
           [primary]="this.primaryContactForm.get('primary_contact').value"
           [candidateProfile]="candidateProfile"
           [candidateId]="candidateId"
+          [isAddCandidateMode]="isAddCandidateMode"
         >
         </skr-student-profile-register-ppdb-form>
       </nb-step>
@@ -104,6 +108,7 @@
             [registrationForm]="registrationForm"
             [candidateProfile]="candidateProfile"
             [candidateId]="candidateId"
+            [isAddCandidateMode]="isAddCandidateMode"
           >
           </skr-sibling-profile-register-ppdb-form>
         </div>

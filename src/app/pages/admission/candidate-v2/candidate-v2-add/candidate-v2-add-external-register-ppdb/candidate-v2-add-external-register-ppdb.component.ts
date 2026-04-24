@@ -43,12 +43,17 @@ export class CandidateV2AddExternalRegisterPpdbComponent implements OnInit {
   candidateProfile = null;
   profile = null;
   primaryData = null;
+  isAddCandidateMode = false;
+  existingSiblingsCount = 0;
+  maxNewChildren = 1;
 
   subscription = {
     submit: null,
     candidateMe: null,
     detail: null,
     me: null,
+    siblingCheck: null,
+    siblingDetail: null,
   };
 
   loading = {
@@ -78,11 +83,13 @@ export class CandidateV2AddExternalRegisterPpdbComponent implements OnInit {
   ngOnInit(): void {
     this.initPrimaryContactForm();
     this.initRegistrationForm();
+    this.isAddCandidateMode = this.route.snapshot.queryParamMap.get('mode') === 'add-candidate';
 
     this.localStorageService.getItem(this.localStorageName).subscribe((item) => {
       this.candidateId = item;
       this.candidateMe();
       this.me();
+      this.loadExistingSiblingsCount();
     });
 
     this.router.events.subscribe((res) => {
@@ -102,9 +109,6 @@ export class CandidateV2AddExternalRegisterPpdbComponent implements OnInit {
             this.formSettingParents = [res.data.form_setting[0], res.data.form_setting[1], res.data.form_setting[2]];
             this.formSettingStudent = res.data.form_setting[3];
             this.formSettingSibling = res.data.form_setting[4];
-            if (this.openModal) {
-              this.initModal();
-            }
             let customQuestions = this.formSettingParents[0].slice(20, this.formSettingParents[0].length);
             for (const q of customQuestions) {
               const controlName = `question_${q.custom_question_registration_id}`;
@@ -143,10 +147,6 @@ export class CandidateV2AddExternalRegisterPpdbComponent implements OnInit {
           this.ref.detectChanges();
         },
       );
-    } else {
-      if (this.openModal) {
-        this.initModal();
-      }
     }
   }
 
@@ -279,71 +279,137 @@ export class CandidateV2AddExternalRegisterPpdbComponent implements OnInit {
 
     this.loading.candidate_detail = true;
 
+    const handleCandidateData = (res) => {
+      if (res.status) {
+        this.candidateProfile = res.data;
+        this.candidateId = this.candidateId || this.candidateProfile?.candidate?.candidate_id;
+
+        if (this.candidateProfile.parents.father === null && this.candidateProfile.parents.mother === null) {
+          this.tryLoadParentFromSiblings();
+        } else if (this.candidateProfile.parents.father === null) {
+          this.primaryContactForm.controls['primary_contact'].setValue('Mother');
+        } else {
+          this.primaryContactForm.controls['primary_contact'].setValue('Father');
+        }
+
+        this.getFormData();
+        this.loadExistingSiblingsCount();
+      } else {
+        this.toastr.danger(res.message, code.error.error);
+      }
+
+      this.loading.candidate_detail = false;
+      this.ref.detectChanges();
+    };
+
+    const handleError = () => {
+      this.loading.candidate_detail = false;
+      this.toastr.danger(code.error.internal_server_error, code.error.error);
+      this.ref.detectChanges();
+    };
+
     if (this.candidateId !== null) {
-      this.subscription.detail = this.admissionService.candidateDetail(this.candidateId).subscribe(
-        (res) => {
-          if (res.status) {
-            this.candidateProfile = res.data;
-
-            // kalau belum ada data ortu, tampilin pop up primary contact
-            if (this.candidateProfile.parents.father === null && this.candidateProfile.parents.mother === null) {
-              this.openModal = true;
-            } else if (this.candidateProfile.parents.father === null) {
-              // kalau data ayah null, tampilin data ibu duluan
-              // asumsinya data ibu ngga null
-              this.primaryContactForm.controls['primary_contact'].setValue('Mother');
-            } else {
-              // kalau dua2nya ada datanya dan kalau data ibu null, maka set ke father
-              this.primaryContactForm.controls['primary_contact'].setValue('Father');
-            }
-
-            this.getFormData();
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-
-          this.loading.candidate_detail = false;
-          this.ref.detectChanges();
-        },
-        (err) => {
-          this.loading.candidate_detail = false;
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.ref.detectChanges();
-        },
-      );
+      this.subscription.detail = this.admissionService
+        .candidateDetail(this.candidateId)
+        .subscribe(handleCandidateData, handleError);
     } else {
-      this.subscription.candidateMe = this.admissionService.candidateMe().subscribe(
-        (res) => {
-          if (res.status) {
-            this.candidateProfile = res.data;
-
-            // kalau belum ada data ortu, tampilin pop up primary contact
-            if (this.candidateProfile.parents.father === null && this.candidateProfile.parents.mother === null) {
-              this.openModal = true;
-            } else if (this.candidateProfile.parents.father === null) {
-              // kalau data ayah null, tampilin data ibu duluan
-              // asumsinya data ibu ngga null
-              this.primaryContactForm.controls['primary_contact'].setValue('Mother');
-            } else {
-              // kalau dua2nya ada datanya dan kalau data ibu null, maka set ke father
-              this.primaryContactForm.controls['primary_contact'].setValue('Father');
-            }
-
-            this.getFormData();
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-
-          this.loading.candidate_detail = false;
-          this.ref.detectChanges();
-        },
-        (err) => {
-          this.loading.candidate_detail = false;
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.ref.detectChanges();
-        },
-      );
+      this.subscription.candidateMe = this.admissionService.candidateMe().subscribe(handleCandidateData, handleError);
     }
+  }
+
+  private loadExistingSiblingsCount(): void {
+    if (!this.isAddCandidateMode || !this.candidateId) {
+      this.maxNewChildren = 1;
+      return;
+    }
+
+    if (this.subscription.siblingCheck) {
+      this.subscription.siblingCheck.unsubscribe();
+    }
+
+    this.subscription.siblingCheck = this.admissionService.candidateCheckSiblings(+this.candidateId).subscribe(
+      (res) => {
+        if (res.status) {
+          this.existingSiblingsCount = (res.data || []).length;
+          this.maxNewChildren = Math.max(1, 5 - this.existingSiblingsCount);
+        } else {
+          this.existingSiblingsCount = 0;
+          this.maxNewChildren = 1;
+        }
+        this.ref.detectChanges();
+      },
+      () => {
+        this.existingSiblingsCount = 0;
+        this.maxNewChildren = 1;
+        this.ref.detectChanges();
+      },
+    );
+  }
+
+  private tryLoadParentFromSiblings(): void {
+    if (!this.candidateId) {
+      this.openModal = true;
+      this.initModal();
+      return;
+    }
+
+    if (this.subscription.siblingDetail) {
+      this.subscription.siblingDetail.unsubscribe();
+    }
+
+    this.admissionService.candidateCheckSiblings(+this.candidateId).subscribe(
+      (res) => {
+        if (!res.status || !res.data || res.data.length === 0) {
+          this.openModal = true;
+          this.initModal();
+          this.ref.detectChanges();
+          return;
+        }
+
+        const siblingWithParent = res.data.find((s) => s.candidate_id && s.candidate_id !== +this.candidateId);
+
+        if (!siblingWithParent) {
+          this.openModal = true;
+          this.initModal();
+          this.ref.detectChanges();
+          return;
+        }
+
+        this.subscription.siblingDetail = this.admissionService
+          .candidateDetail(siblingWithParent.candidate_id)
+          .subscribe(
+            (sibRes) => {
+              if (
+                sibRes.status &&
+                sibRes.data?.parents &&
+                (sibRes.data.parents.father !== null || sibRes.data.parents.mother !== null)
+              ) {
+                this.candidateProfile.parents = sibRes.data.parents;
+
+                if (this.candidateProfile.parents.father === null) {
+                  this.primaryContactForm.controls['primary_contact'].setValue('Mother');
+                } else {
+                  this.primaryContactForm.controls['primary_contact'].setValue('Father');
+                }
+              } else {
+                this.openModal = true;
+                this.initModal();
+              }
+              this.ref.detectChanges();
+            },
+            () => {
+              this.openModal = true;
+              this.initModal();
+              this.ref.detectChanges();
+            },
+          );
+      },
+      () => {
+        this.openModal = true;
+        this.initModal();
+        this.ref.detectChanges();
+      },
+    );
   }
 
   me(): void {

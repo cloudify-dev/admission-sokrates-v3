@@ -58,6 +58,9 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
   @Input()
   parentData: any = null;
 
+  @Input()
+  isAddCandidateMode = false;
+
   village = null;
   subdistrict = null;
 
@@ -247,8 +250,11 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
       this.ref.detectChanges();
     }
 
-    // Restore form data and setup autosave
-    this.restoreFormData();
+    if (this.isAddCandidateMode) {
+      localStorage.removeItem(this.STORAGE_KEY);
+    } else {
+      this.restoreFormData();
+    }
     this.setupAutoSave();
   }
 
@@ -269,6 +275,10 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
   }
 
   patchValue(): void {
+    if (this.isAddCandidateMode) {
+      return;
+    }
+
     if (this.candidateProfile && this.candidateProfile.candidate && this.candidateProfile.candidate.gender) {
       if (this.candidateProfile.candidate.gender === 'MALE') {
         this.candidateProfile.candidate.gender = 'M';
@@ -655,8 +665,11 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
       ...this.registrationForm.value,
     };
 
-    // ini harus diubah jadi api sendiri
-    this.subscription.submit = this.admissionService.candidateExternalRegisterPpdbCreate(data).subscribe(
+    const apiCall = this.isAddCandidateMode
+      ? this.admissionService.candidateExternalRegisterCandidateRole(data)
+      : this.admissionService.candidateExternalRegisterPpdbCreate(data);
+
+    this.subscription.submit = apiCall.subscribe(
       (res) => {
         if (res.status) {
           // Clear localStorage setelah submit berhasil

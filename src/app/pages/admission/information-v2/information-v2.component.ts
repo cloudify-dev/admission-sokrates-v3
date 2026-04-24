@@ -1,15 +1,18 @@
 import {
   Component,
   OnInit,
+  OnDestroy,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   ViewChild,
-  AfterContentInit,
+  ElementRef,
   AfterViewInit,
+  NgZone,
 } from '@angular/core';
 import { NbMenuService, NbTabComponent, NbTabsetComponent, NbToastrService } from '@nebular/theme';
 import { ActivatedRoute, Router } from '@angular/router';
 import Swal from 'sweetalert2';
+import { TranslateService } from '@ngx-translate/core';
 import { AdmissionService } from '../../../@core/api/admission.service';
 import { code } from '../../../@core/data/code';
 import { AuthService } from '../../../@core/api/auth.service';
@@ -24,7 +27,7 @@ import { LocalStorageService } from '../../../@core/utils/local-storage.service'
   styleUrls: ['./information-v2.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class InformationV2Component implements OnInit {
+export class InformationV2Component implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('tabset') singleProfile: NbTabsetComponent;
   @ViewChild('childrenTab') doubleProfile: NbTabsetComponent;
 
@@ -136,6 +139,8 @@ export class InformationV2Component implements OnInit {
 
   isParent = false;
   isSuperadmin = false;
+  isCandidate = false;
+  isFirstSibling = false;
   tabChangedCounter = 0;
   isRegistrationPaymentFirstStepExist = false;
 
@@ -148,6 +153,11 @@ export class InformationV2Component implements OnInit {
   isFinalPaymentAvailable = true;
   isTestResultAvailable = false;
 
+  maxSiblings = 5;
+  // addCandidateLabel = '+';
+  private addTabHoverListeners: (() => void)[] = [];
+  private addTabObserver: MutationObserver = null;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -157,13 +167,90 @@ export class InformationV2Component implements OnInit {
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
     private localStorageService: LocalStorageService,
+    private elRef: ElementRef,
+    private ngZone: NgZone,
+    private translate: TranslateService,
   ) {}
 
   ngOnInit(): void {
     this.check();
-    this.initContextMenu();
+    // initContextMenu disabled — replaced by "+" tab in outer tabset
+    // this.initContextMenu();
     this.getParams();
   }
+
+  ngAfterViewInit(): void {
+    // this.setupAddTabObserver();
+  }
+
+  ngOnDestroy(): void {
+    // this.cleanupAddTabListeners();
+    if (this.addTabObserver) {
+      this.addTabObserver.disconnect();
+      this.addTabObserver = null;
+    }
+  }
+
+  // private setupAddTabObserver(): void {
+  //   this.ngZone.runOutsideAngular(() => {
+  //     this.addTabObserver = new MutationObserver(() => {
+  //       this.bindAddTabHoverEvents();
+  //     });
+  //     const container = this.elRef.nativeElement;
+  //     this.addTabObserver.observe(container, { childList: true, subtree: true });
+  //     setTimeout(() => this.bindAddTabHoverEvents(), 300);
+  //   });
+  // }
+
+  // private cleanupAddTabListeners(): void {
+  //   this.addTabHoverListeners.forEach((cleanup) => cleanup());
+  //   this.addTabHoverListeners = [];
+  // }
+
+  // private bindAddTabHoverEvents(): void {
+  //   const tabHeaders: NodeListOf<HTMLElement> = this.elRef.nativeElement.querySelectorAll(
+  //     'nb-tabset > ul.tabset > li.tab a.tab-link',
+  //   );
+
+  //   let addTabHeader: HTMLElement = null;
+  //   tabHeaders.forEach((header) => {
+  //     const text = header.textContent?.trim();
+  //     if (text === '+' || text === this.translate.instant('other.menu_admission.candidate.list.all_candidate.add_candidate')) {
+  //       addTabHeader = header.closest('li.tab') as HTMLElement;
+  //     }
+  //   });
+
+  //   if (!addTabHeader || addTabHeader.dataset.hoverBound === 'true') {
+  //     return;
+  //   }
+
+  //   addTabHeader.dataset.hoverBound = 'true';
+  //   addTabHeader.classList.add('add-candidate-tab');
+
+  //   const onEnter = () => {
+  //     this.ngZone.run(() => {
+  //       this.addCandidateLabel = this.translate.instant(
+  //         'other.menu_admission.candidate.list.all_candidate.add_candidate',
+  //       );
+  //       this.ref.detectChanges();
+  //     });
+  //   };
+
+  //   const onLeave = () => {
+  //     this.ngZone.run(() => {
+  //       this.addCandidateLabel = '+';
+  //       this.ref.detectChanges();
+  //     });
+  //   };
+
+  //   addTabHeader.addEventListener('mouseenter', onEnter);
+  //   addTabHeader.addEventListener('mouseleave', onLeave);
+
+  //   this.addTabHoverListeners.push(() => {
+  //     addTabHeader.removeEventListener('mouseenter', onEnter);
+  //     addTabHeader.removeEventListener('mouseleave', onLeave);
+  //   });
+  // }
 
   check(): void {
     this.authService.check('information-v2').subscribe(
@@ -171,6 +258,7 @@ export class InformationV2Component implements OnInit {
         if (res.status) {
           this.isParent = res.data.roles.includes('ORANGTUA');
           this.isSuperadmin = res.data.roles.includes('SUPERADMIN');
+          this.isCandidate = res.data.roles.includes('CANDIDATE');
         } else {
           this.toastr.danger(res.message, code.error.error);
         }
@@ -183,21 +271,22 @@ export class InformationV2Component implements OnInit {
     );
   }
 
-  initContextMenu(): void {
-    this.nbMenuService
-      .onItemClick()
-      .pipe(
-        filter(({ tag }) => tag === 'menu'),
-        map(({ item: { title } }) => title),
-      )
-      .subscribe((res) => {
-        if (res === 'Internal') {
-          this.router.navigate(['/pages/admission/internal-parent'], { relativeTo: this.route });
-        } else {
-          this.router.navigate(['/pages/admission/registration'], { relativeTo: this.route });
-        }
-      });
-  }
+  // initContextMenu disabled — replaced by "+" tab in outer tabset
+  // initContextMenu(): void {
+  //   this.nbMenuService
+  //     .onItemClick()
+  //     .pipe(
+  //       filter(({ tag }) => tag === 'menu'),
+  //       map(({ item: { title } }) => title),
+  //     )
+  //     .subscribe((res) => {
+  //       if (res === 'Internal') {
+  //         this.router.navigate(['/pages/admission/internal-parent'], { relativeTo: this.route });
+  //       } else {
+  //         this.router.navigate(['/pages/admission/registration'], { relativeTo: this.route });
+  //       }
+  //     });
+  // }
 
   // ini bakal selalu jadi data candidate pertama yang diload kalau dilihat berdasarkan ngOnInit
   getParams(): void {
@@ -743,6 +832,8 @@ export class InformationV2Component implements OnInit {
       (res) => {
         if (res.status) {
           this.siblings = res.data || [];
+          const currentSibling = this.siblings.find((s) => +s.candidate_id === +this.candidateId);
+          this.isFirstSibling = currentSibling ? currentSibling.is_first_sibling === true : false;
         } else {
           this.toastr.danger(res.message, code.error.error);
         }
@@ -825,6 +916,16 @@ export class InformationV2Component implements OnInit {
   }
 
   onChangeParentTab(tab: any): void {
+    if (tab.tabId === 'add-candidate') {
+      // old redirect:
+      // this.router.navigate(['/pages/admission/registration/ppdb'], { relativeTo: this.route });
+      this.router.navigate(['/pages/admission/registration/ppdb'], {
+        relativeTo: this.route,
+        queryParams: { mode: 'add-candidate' },
+      });
+      return;
+    }
+
     // tambahin counter untuk lihat berapa kali tabnya diganti
     // ini buat validasi biar gk loading 2 kali pas pertama kali load
     this.tabChangedCounter++;

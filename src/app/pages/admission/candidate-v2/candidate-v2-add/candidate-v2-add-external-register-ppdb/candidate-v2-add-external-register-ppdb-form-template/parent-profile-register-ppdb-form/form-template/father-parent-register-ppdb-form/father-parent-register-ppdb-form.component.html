@@ -611,7 +611,11 @@
 
   <div class="row">
     <div class="col-md-12">
-      <div *ngIf="primaryContact === 'Father'" class="form-group d-flex justify-content-end">
+      <div *ngIf="primaryContact === 'Father'" class="form-group d-flex justify-content-between">
+        <button (click)="goBackHome()" nbButton status="warning" type="button">
+          <nb-icon icon="home-outline"></nb-icon>
+          {{ 'other.menu_admission.candidate.add.external.parent_profile.back_to_home' | translate }}
+        </button>
         <button
           (click)="onClickNext()"
           [disabled]="loading.page || fatherForm.invalid"
