@@ -402,7 +402,7 @@
                                 *ngIf="formRegister.get('phone_number').errors['pattern']"
                                 class="form-text text-danger"
                               >
-                                Phone number must be a valid Indonesia number (start with +62, 62, or 08) and doesn't contain letters (a-z).
+                                Phone number must be a valid Indonesia number (start with +62, 62, or 08, 10-13 digits long) and doesn't contain letters (a-z).
                               </small>
                             </ng-container>
                           </div>
@@ -433,7 +433,7 @@
                                 *ngIf="formRegister.get('email').errors['pattern']"
                                 class="form-text text-danger"
                               >
-                                Email must be lowercase letters only
+                                Email must use a standard format (i.e, @gmail.com/@outlook.co, etc)
                               </small>
                             </ng-container>
                             <ng-container *ngIf="emailExists && formRegister.get('email').valid">
