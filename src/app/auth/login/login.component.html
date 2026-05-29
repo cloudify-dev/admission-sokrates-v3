@@ -364,6 +364,13 @@
                               >
                                 Full Name is required
                               </small>
+
+                              <small
+                                *ngIf="formRegister.get('candidate_name').errors['pattern']"
+                                class="form-text text-danger d-block"
+                              >
+                                Full Name must be proper letters and spaces only (e.g., John Doe)
+                              </small>
                             </ng-container>
                           </div>
 
@@ -374,7 +381,8 @@
                               nbInput
                               placeholder="Enter Phone Number"
                               shape="rectangle"
-                              type="text"
+                              type="tel"
+                              pattern="^(?:\+62|62|08)(\d{3,4}-?){2}\d{2,4}$"
                             />
 
                             <ng-container
@@ -394,7 +402,7 @@
                                 *ngIf="formRegister.get('phone_number').errors['pattern']"
                                 class="form-text text-danger"
                               >
-                                Phone Number is invalid!
+                                Phone number must be a valid Indonesia number (start with +62, 62, or 08) and doesn't contain letters (a-z).
                               </small>
                             </ng-container>
                           </div>
@@ -420,8 +428,12 @@
                               <small *ngIf="formRegister.get('email').errors['required']" class="form-text text-danger">
                                 Email is required
                               </small>
-                              <small *ngIf="formRegister.get('email').errors['email']" class="form-text text-danger">
-                                Email is invalid!
+
+                              <small
+                                *ngIf="formRegister.get('email').errors['pattern']"
+                                class="form-text text-danger"
+                              >
+                                Email must be lowercase letters only
                               </small>
                             </ng-container>
                             <ng-container *ngIf="emailExists && formRegister.get('email').valid">

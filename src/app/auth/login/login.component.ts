@@ -164,6 +164,8 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.initStudentForm();
     this.initFormResetPasswordRequest();
 
+    this.setupRegistrationNormalization();
+
     this.configService.initTheme();
     this.hostnameLookup();
 
@@ -871,13 +873,19 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   initFormRegister(): void {
     this.formRegister = new FormGroup({
-      candidate_name: new FormControl(null, Validators.required),
+      candidate_name: new FormControl(null, [
+        Validators.required,
+        Validators.pattern(/^[A-Z][a-z]+(?: [A-Z][a-z]+)+$/),
+      ]),
       phone_number: new FormControl(null, [
         Validators.required,
-        Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/),
+        Validators.pattern(/^(?:\+62|62|08)(\d{3,4}-?){2}\d{2,4}$/),
       ]),
       email: new FormControl(null, {
-        validators: [Validators.required, Validators.email],
+        validators: [
+          Validators.required,
+          Validators.pattern(/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/),
+        ],
         updateOn: 'change',
       }),
       password: new FormControl(null, [Validators.required, Validators.minLength(7)]),
@@ -922,6 +930,47 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.formRegister.controls['captcha'].setValue(null);
 
     this.emailExists = false;
+  }
+
+  private setupRegistrationNormalization(): void {
+    // Email: always lowercase
+    const emailCtrl = this.formRegister?.get('email');
+    if (emailCtrl) {
+      emailCtrl.valueChanges.subscribe((value: string) => {
+        if (value && typeof value === 'string') {
+          const lowered = value.toLowerCase();
+          if (value !== lowered) {
+            emailCtrl.setValue(lowered, { emitEvent: false });
+            this.ref.detectChanges();
+          }
+        }
+      });
+    }
+
+    // Name: if user types all lowercase or all uppercase, convert to Proper (title case).
+    const nameCtrl = this.formRegister?.get('candidate_name');
+    if (nameCtrl) {
+      nameCtrl.valueChanges.subscribe((value: string) => {
+        if (value && typeof value === 'string') {
+          const trimmed = value.trim();
+          const lettersOnly = trimmed.replace(/\s+/g, ' ');
+          const isAllLower = lettersOnly === lettersOnly.toLowerCase() && /[a-z]/.test(lettersOnly);
+          const isAllUpper = lettersOnly === lettersOnly.toUpperCase() && /[A-Z]/.test(lettersOnly);
+
+          if (isAllLower || isAllUpper) {
+            const proper = lettersOnly
+              .split(' ')
+              .filter(Boolean)
+              .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+              .join(' ');
+            if (proper !== value) {
+              nameCtrl.setValue(proper, { emitEvent: false });
+              this.ref.detectChanges();
+            }
+          }
+        }
+      });
+    }
   }
 
   clearFormLogin(): void {
