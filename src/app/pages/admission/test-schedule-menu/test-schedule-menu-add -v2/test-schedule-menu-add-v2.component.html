@@ -135,7 +135,11 @@
                       </h6>
                     </div>
                     
-                    <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+                    <div
+                      class="table-responsive"
+                      style="max-height: 300px; overflow-y: auto;"
+                      (scroll)="onCandidateScroll($event)"
+                    >
                       <table class="table table-bordered table-sm">
                         <thead class="text-center thead-dark text-nowrap">
                           <tr>
@@ -154,7 +158,7 @@
                           </tr>
                         </thead>
                         <tbody>
-                          <ng-container *ngFor="let candidate of getAvailableCandidatesForGroup(groupIdx)">
+                          <ng-container *ngFor="let candidate of getAvailableCandidatesForGroup(groupIdx); trackBy: trackByCandidateId">
                             <tr *ngIf="candidate">
                               <td class="text-center" style="padding: 0.5em;">
                                 <nb-checkbox 
@@ -168,9 +172,14 @@
                               <td>{{ candidate.date_of_birth | date : 'dd LLLL YYYY' }}</td>
                             </tr>
                           </ng-container>
+                          <tr *ngIf="loading.candidate > 0 && candidates.length > 0">
+                            <td colspan="5" class="text-center text-muted py-2">
+                              <skr-status-loading [show]="true"></skr-status-loading>
+                            </td>
+                          </tr>
                         </tbody>
                       </table>
-                      <div *ngIf="getAvailableCandidatesForGroup(groupIdx).length === 0" class="text-center text-muted py-3">
+                      <div *ngIf="getAvailableCandidatesForGroup(groupIdx).length === 0 && loading.candidate === 0" class="text-center text-muted py-3">
                         {{ 'other.menu_admission.test_schedule.add.no_candidates' | translate }}
                       </div>
                     </div>
