@@ -11,14 +11,12 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NbToastrService } from '@nebular/theme';
-import { NgbModal, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { AdmissionService } from '../../../../@core/api/admission.service';
 import { code } from '../../../../@core/data/code';
 import { AuthService } from '../../../../@core/api/auth.service';
 import { TenantService } from '../../../../@core/api/tenant.service';
-import { switchMap } from 'rxjs/operators';
-import { BehaviorSubject } from 'rxjs/internal/BehaviorSubject';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'skr-information-v2-test-schedule',
@@ -62,12 +60,13 @@ export class InformationV2TestScheduleComponent implements OnInit, OnChanges, Af
   modalRef;
 
   candidateId = null;
+  openAgreementModal: boolean = false;
+  agreements: any[] = [];
 
   loaded = false;
 
-  // New agreement component properties
-  openAgreementModal: boolean = false;
-  agreements: any[] = [];
+  isReRegister = false;
+  reRegisterData = null;
 
   constructor(
     private router: Router,
@@ -90,7 +89,6 @@ export class InformationV2TestScheduleComponent implements OnInit, OnChanges, Af
     // Pastikan bahwa view sudah terload sempurna
     this.candidateId = this.candidate.candidate.candidate_id;
     this.loaded = true;
-    this.loadAgreementContent();
     this.ref.detectChanges();
   }
 
@@ -115,12 +113,6 @@ export class InformationV2TestScheduleComponent implements OnInit, OnChanges, Af
     this.ref.detectChanges();
   }
 
-  decodeHtmlEntities(text: string): string {
-    const textarea = document.createElement('textarea');
-    textarea.innerHTML = text;
-    return textarea.value;
-  }
-
   me(): void {
     if (this.subscription.me) {
       this.subscription.me.unsubscribe();
@@ -141,11 +133,17 @@ export class InformationV2TestScheduleComponent implements OnInit, OnChanges, Af
     this.stepDetail = this.batchDetail.registration_steps.find((step: any) => step.step_name === 'Test Schedule');
 
     // strip html tags buat step_notes
-    if (this.stepDetail) {
-      if (this.stepDetail.step_notes) {
-        this.stepDetail.step_notes = this.stepDetail.step_notes.replace(/<\/?[^>]+(>|$)/g, '');
-      }
-    }
+    // if (this.stepDetail) {
+    //   if (this.stepDetail.step_notes) {
+    //     this.stepDetail.step_notes = this.stepDetail.step_notes.replace(/<\/?[^>]+(>|$)/g, '');
+    //   }
+    // }
+  }
+
+  decodeHtmlEntities(text: string): string {
+    const textarea = document.createElement('textarea');
+    textarea.innerHTML = text;
+    return textarea.value;
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -192,7 +190,14 @@ export class InformationV2TestScheduleComponent implements OnInit, OnChanges, Af
             (res) => {
               if (res.status) {
                 this.data = res.data;
-                this.schedules = this.data ? this.data.schedules : [];
+                this.isReRegister = res.data?.is_re_register || false;
+                if (this.isReRegister) {
+                  this.reRegisterData = {
+                    batch_target: res.data.batch_target,
+                    batch_step_target: res.data.batch_step_target,
+                  };
+                }
+                this.schedules = this.data?.schedules || [];
                 this.schedules.forEach(function (part, index) {
                   part.start_time = new Date(part.start_date).toLocaleTimeString('it-IT');
                   part.end_time = new Date(part.end_date).toLocaleTimeString('it-IT');
@@ -286,7 +291,6 @@ export class InformationV2TestScheduleComponent implements OnInit, OnChanges, Af
       next: (res) => {
         if (res.status) {
           this.candidate = res.data;
-
           this.agreementSteps = {};
           this.ref.detectChanges();
           this.candidate.steps.forEach((step) => {
@@ -309,7 +313,6 @@ export class InformationV2TestScheduleComponent implements OnInit, OnChanges, Af
       },
       complete: async () => {
         // Kode yang dijalankan setelah subscription selesai
-        this.modal.dismissAll();
         await this.processNextStep();
       },
     });
