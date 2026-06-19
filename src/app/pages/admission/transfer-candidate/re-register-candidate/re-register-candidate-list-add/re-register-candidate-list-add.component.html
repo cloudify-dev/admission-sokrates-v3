@@ -56,7 +56,7 @@
             </skr-select-batch>
           </div>
 
-          <ng-container *ngIf="batch && batch.year_levels.length > 0">
+          <ng-container *ngIf="batch && batch.fee_relation_year_levels.length > 0">
             <div class="form-group">
               <label class="label" for="batchTargetName">{{
                 'other.menu_admission.re_register_candidate.add.year_level' | translate
@@ -126,7 +126,7 @@
             </skr-select-batch>
           </div>
 
-          <ng-container *ngIf="batchTarget && batchTarget.year_levels.length > 0">
+          <ng-container *ngIf="batchTarget && batchTarget.fee_relation_year_levels.length > 0">
             <div class="form-group">
               <label class="label" for="batchTargetName">{{
                 'other.menu_admission.re_register_candidate.add.year_level' | translate
@@ -177,7 +177,7 @@
         <ng-container
           *ngIf="
             reRegisterForm.get('batch_id').value &&
-            batch.year_levels.length > 0 &&
+            batch.fee_relation_year_levels.length > 0 &&
             !reRegisterForm.get('year_level_id').value
           "
         >
@@ -189,8 +189,8 @@
         <ng-container
           *ngIf="
             reRegisterForm.get('batch_id').value &&
-            (batch.year_levels.length === 0 ||
-              (batch.year_levels.length > 0 && reRegisterForm.get('year_level_id').value))
+            (batch.fee_relation_year_levels.length === 0 ||
+              (batch.fee_relation_year_levels.length > 0 && reRegisterForm.get('year_level_id').value))
           "
         >
           <ng-container *ngIf="loading.candidates">
@@ -239,13 +239,13 @@
                       <div class="validation-info mb-2">
                         <ng-container
                           *ngIf="
-                            ((batch && batch.year_levels.length > 0 && reRegisterForm.get('year_level_id').value) ||
-                              (batch && batch.year_levels.length === 0 && reRegisterForm.get('batch_id').value)) &&
+                            ((batch && batch.fee_relation_year_levels.length > 0 && reRegisterForm.get('year_level_id').value) ||
+                              (batch && batch.fee_relation_year_levels.length === 0 && reRegisterForm.get('batch_id').value)) &&
                             ((batchTarget &&
-                              batchTarget.year_levels.length > 0 &&
+                              batchTarget.fee_relation_year_levels.length > 0 &&
                               reRegisterForm.get('year_level_id_target').value) ||
                               (batchTarget &&
-                                batchTarget.year_levels.length === 0 &&
+                                batchTarget.fee_relation_year_levels.length === 0 &&
                                 reRegisterForm.get('batch_id_target').value))
                           "
                         >
@@ -310,9 +310,9 @@
 
                         <ng-container
                           *ngIf="
-                            (batch && batch.year_levels.length > 0 && !reRegisterForm.get('year_level_id').value) ||
+                            (batch && batch.fee_relation_year_levels.length > 0 && !reRegisterForm.get('year_level_id').value) ||
                             (batchTarget &&
-                              batchTarget.year_levels.length > 0 &&
+                              batchTarget.fee_relation_year_levels.length > 0 &&
                               !reRegisterForm.get('year_level_id_target').value)
                           "
                         >
@@ -345,16 +345,16 @@
                               +feeAmountBatch > +feeAmountBatchTarget &&
                               reRegisterForm.get('batch_step_target').value === 'Final Payment') ||
                             (batch &&
-                              batch.year_levels.length > 0 &&
+                              batch.fee_relation_year_levels.length > 0 &&
                               !reRegisterForm.get('year_level_id').value &&
                               batchTarget &&
-                              batchTarget.year_levels.length > 0 &&
+                              batchTarget.fee_relation_year_levels.length > 0 &&
                               !reRegisterForm.get('year_level_id_target').value) ||
                             (batch &&
-                              batch.year_levels.length === 0 &&
+                              batch.fee_relation_year_levels.length === 0 &&
                               !reRegisterForm.get('batch_id').value &&
                               batchTarget &&
-                              batchTarget.year_levels.length === 0 &&
+                              batchTarget.fee_relation_year_levels.length === 0 &&
                               !reRegisterForm.get('batch_id_target').value)
                           "
                           class=""
@@ -401,16 +401,16 @@
                           +feeAmountBatch > +feeAmountBatchTarget &&
                           reRegisterForm.get('batch_step_target').value === 'Final Payment') ||
                         (batch &&
-                          batch.year_levels.length > 0 &&
+                          batch.fee_relation_year_levels.length > 0 &&
                           !reRegisterForm.get('year_level_id').value &&
                           batchTarget &&
-                          batchTarget.year_levels.length > 0 &&
+                          batchTarget.fee_relation_year_levels.length > 0 &&
                           !reRegisterForm.get('year_level_id_target').value) ||
                         (batch &&
-                          batch.year_levels.length === 0 &&
+                          batch.fee_relation_year_levels.length === 0 &&
                           !reRegisterForm.get('batch_id').value &&
                           batchTarget &&
-                          batchTarget.year_levels.length === 0 &&
+                          batchTarget.fee_relation_year_levels.length === 0 &&
                           !reRegisterForm.get('batch_id_target').value)
                       "
                       [(ngModel)]="candidate.is_payment_data_moved"

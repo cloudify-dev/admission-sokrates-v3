@@ -160,8 +160,15 @@
           sortable="true"
           canAutoResize="true"
         >
-          <ng-template let-value="value" ngx-datatable-cell-template>
-            <span class="text-wrap" style="white-space: normal; word-wrap: break-word">{{ value }}</span>
+          <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+            <span
+              class="text-wrap font-weight-bold cursor-pointer"
+              style="white-space: normal; word-wrap: break-word"
+              nbTooltip="{{ 'other.menu_admission.candidate.list.canceled.tap_to_see_reason' | translate }}"
+              nbTooltipStatus="info"
+              (click)="onShowCancelReason(row)"
+              >{{ value }}</span
+            >
           </ng-template>
         </ngx-datatable-column>
 

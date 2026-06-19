@@ -85,6 +85,9 @@ export class SchoolLevelAndLocationFilteredComponent implements OnInit, OnChange
   @Input()
   isReadOnly = false;
 
+  @Input()
+  skipUserAccessValidation = false;
+
   @Output()
   schoolLevelAndLocationChanged = new EventEmitter();
 
@@ -145,11 +148,16 @@ export class SchoolLevelAndLocationFilteredComponent implements OnInit, OnChange
         period_id: this.periodId,
         period_ids: this.periodIds,
         angkatan: this.angkatan,
+        skip_user_access_validation: this.skipUserAccessValidation,
       })
       .subscribe(
         async (res) => {
           if (res.status) {
-            this.items = await this.authService.filterItemsByUserAccess(res.data);
+            if (!this.skipUserAccessValidation) {
+              this.items = await this.authService.filterItemsByUserAccess(res.data);
+            } else {
+              this.items = res.data;
+            }
 
             if (this.schoolLevelId && this.schoolLocationId) {
               this.selectedItem = this.items.find(
