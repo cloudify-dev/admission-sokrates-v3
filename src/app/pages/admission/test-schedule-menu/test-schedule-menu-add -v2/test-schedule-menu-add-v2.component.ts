@@ -360,8 +360,6 @@ export class TestScheduleMenuAddV2Component implements OnInit {
       // Include if: not selected in other groups OR already selected in current group
       return !otherGroupCandidateIds.includes(c.candidate_id) || currentGroupIds.includes(c.candidate_id);
     });
-
-    return this.sortSelectedCandidatesFirst(candidates, currentGroupIds);
   }
 
   getAvailableCandidateCount(groupIndex: number): number {
