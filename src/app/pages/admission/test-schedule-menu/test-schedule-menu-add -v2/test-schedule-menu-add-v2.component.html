@@ -134,7 +134,24 @@
                         <span class="ml-2 text-muted">({{ getSelectedCandidateCount(groupIdx) }} {{ 'other.menu_admission.test_schedule.add.selected' | translate }})</span>
                       </h6>
                     </div>
-                    
+
+                    <div class="row mb-3">
+                      <div class="col-md-6">
+                        <nb-form-field>
+                          <input
+                            nbInput
+                            fullWidth
+                            type="text"
+                            [formControl]="search"
+                            placeholder="{{ 'other.menu_admission.batch.list.search' | translate }}"
+                          />
+                          <button nbSuffix nbButton ghost type="button">
+                            <nb-icon icon="search-outline" pack="eva" aria-label="Search candidates"></nb-icon>
+                          </button>
+                        </nb-form-field>
+                      </div>
+                    </div>
+
                     <div
                       class="table-responsive"
                       style="max-height: 300px; overflow-y: auto;"
@@ -147,6 +164,7 @@
                               <nb-checkbox
                                 [indeterminate]="hasPartialCandidateSelection(groupIdx)"
                                 [checked]="isAllCandidatesSelectedInGroup(groupIdx)"
+                                [disabled]="isLoadingAllCandidates(groupIdx)"
                                 (checkedChange)="onToggleAllCandidatesInGroup($event, groupIdx)"
                                 aria-label="Toggle all candidates in group"
                               ></nb-checkbox>
