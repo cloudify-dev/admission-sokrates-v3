@@ -12,101 +12,148 @@
 
 <nb-card *ngIf="!error" [nbSpinner]="loading.profile" nbSpinnerSize="giant">
   <nb-card-body>
-    <div class="row content-registration align-items-center">
-      <div class="col-md-12 text-center">
-        <ng-container *ngIf="status === true">
-          <div>
-            <nb-icon icon="smiling-face-outline" pack="eva" status="success" style="font-size: 10em"></nb-icon>
-            <h5 class="text-success font-weight-normal">Congratulations you passed the exam!</h5>
-          </div>
-
-          <!-- <div class="table mt-1 mb-1" *ngIf="this.scores !== null">
-            <table class="table table-bordered">
-              <tr>
-                <th>Assessment</th>
-                <th>Score</th>
-                <th>Passing Score</th>
-              </tr>
-              <tr *ngFor="let score of scores">
-                <td>{{ score.assessment_name }}</td>
-                <td>{{ score.test_score }}</td>
-                <td>{{ score.criteria_min_score }}</td>
-              </tr>
-            </table>
-          </div> -->
-
-          <p>Please forward to the next step</p>
-          <button nbButton status="success">{{ 'Next Step' | translate }}</button>
-        </ng-container>
-
-        <ng-container *ngIf="status === null || status === 'Waiting'">
-          <div>
-            <nb-icon icon="clock-outline" pack="eva" status="basic" style="font-size: 10em"></nb-icon>
-          </div>
-          <div class="">
-            <h5 class="font-weight-normal">
-              Sorry, Test result will be announced at {{ announcementDate | date : 'dd LLLL yyyy, HH:mm' }}
-            </h5>
-          </div>
-        </ng-container>
-
-        <ng-container *ngIf="status === false">
-          <div class="border-bottom">
-            <nb-icon icon="close-circle-outline" pack="eva" status="danger" style="font-size: 10em"></nb-icon>
-            <h5 class="text-danger font-weight-normal">Sorry you didn't pass the exam!</h5>
-          </div>
-
-          <div class="form-group">
-            <h5 class="font-weight-normal">Do you want to try register in another school?</h5>
-            <h5><i>Apakah anda mau mencoba mendaftar di sekolah lainnya?</i></h5>
-          </div>
-
-          <div class="row justify-content-center">
-            <div class="col-md-6">
-              <div class="form-group">
-                <ng-select
-                  (change)="onChangeSchoolLevel($event)"
-                  [items]="items.schools"
-                  bindLabel="school_short_name"
-                  groupBy="school_locations"
-                  placeholder="Select School Level"
-                >
-                  <ng-template let-item="item" ng-optgroup-tmp>
-                    {{ item.school_name || 'Unnamed group' }}
-                  </ng-template>
-
-                  <ng-template let-item="item" ng-option-tmp>
-                    {{ item.school_short_name || 'Unnamed value' }}
-                  </ng-template>
-                </ng-select>
-              </div>
-
-              <div class="form-group">
-                <skr-select-batch
-                  (batchChanged)="onChangeBatch($event)"
-                  [filterBatchId]="candidate?.candidate?.batch_id"
-                  [isDisabled]="!form.controls['school_level_id'].value"
-                  [placeholder]="'Select Admission Batch'"
-                  [schoolLevelId]="form.controls['school_level_id'].value"
-                  [schoolLocationId]="form.controls['school_location_id'].value"
-                  [isUsedForRead]="true"
-                  [status]="candidate?.candidate?.participant_category"
-                >
-                </skr-select-batch>
+    <ng-container *ngIf="isReRegister">
+      <div class="row content-registration align-items-center">
+        <div class="col-md-12 mb-3 d-flex justify-content-center">
+          <div
+            style="
+              background-color: whitesmoke;
+              border-left: 4px solid #0095ff;
+              padding: 15px 20px;
+              border-radius: 4px;
+              max-width: 700px;
+              width: 100%;
+            "
+          >
+            <div class="d-flex align-items-start">
+              <nb-icon
+                icon="info-outline"
+                pack="eva"
+                style="font-size: 1.5em; margin-right: 10px; color: #0095ff"
+              ></nb-icon>
+              <div>
+                <strong style="color: #333">{{
+                  'other.menu_admission.candidate.list.registration_payment.re_register_info_title' | translate
+                }}</strong>
+                <p class="mb-0 mt-2" style="color: #555">
+                  {{ 'other.menu_admission.candidate.list.registration_payment.re_register_info_text' | translate }}
+                  <strong>{{
+                    reRegisterData && reRegisterData.batch_target && reRegisterData.batch_target[0]
+                      ? reRegisterData.batch_target[0].batch_name
+                      : '-'
+                  }}</strong>
+                  {{ 'other.menu_admission.candidate.list.registration_payment.re_register_info_to_step' | translate }}
+                  <strong>{{ reRegisterData?.batch_step_target || '-' }}</strong
+                  >,
+                  {{
+                    'other.menu_admission.candidate.list.registration_payment.re_register_info_auto_paid_test_result'
+                      | translate
+                  }}
+                </p>
               </div>
             </div>
           </div>
-
-          <div class="row justify-content-center">
-            <div class="col-md-6">
-              <button (click)="onSubmit()" [disabled]="form.invalid" fullWidth nbButton status="success">
-                {{ 'main.submit' | translate }}
-              </button>
-            </div>
-          </div>
-        </ng-container>
+        </div>
       </div>
-    </div>
+    </ng-container>
+
+    <ng-container *ngIf="!isReRegister">
+      <div class="row content-registration align-items-center">
+        <div class="col-md-12 text-center">
+          <ng-container *ngIf="status === true">
+            <div>
+              <nb-icon icon="smiling-face-outline" pack="eva" status="success" style="font-size: 10em"></nb-icon>
+              <h5 class="text-success font-weight-normal">Congratulations you passed the exam!</h5>
+            </div>
+
+            <!-- <div class="table mt-1 mb-1" *ngIf="this.scores !== null">
+              <table class="table table-bordered">
+                <tr>
+                  <th>Assessment</th>
+                  <th>Score</th>
+                  <th>Passing Score</th>
+                </tr>
+                <tr *ngFor="let score of scores">
+                  <td>{{ score.assessment_name }}</td>
+                  <td>{{ score.test_score }}</td>
+                  <td>{{ score.criteria_min_score }}</td>
+                </tr>
+              </table>
+            </div> -->
+
+            <p>Please forward to the next step</p>
+            <button nbButton status="success">{{ 'Next Step' | translate }}</button>
+          </ng-container>
+
+          <ng-container *ngIf="status === null || status === 'Waiting'">
+            <div>
+              <nb-icon icon="clock-outline" pack="eva" status="basic" style="font-size: 10em"></nb-icon>
+            </div>
+            <div class="">
+              <h5 class="font-weight-normal">
+                Sorry, Test result will be announced at {{ announcementDate | date : 'dd LLLL yyyy, HH:mm' }}
+              </h5>
+            </div>
+          </ng-container>
+
+          <ng-container *ngIf="status === false">
+            <div class="border-bottom">
+              <nb-icon icon="close-circle-outline" pack="eva" status="danger" style="font-size: 10em"></nb-icon>
+              <h5 class="text-danger font-weight-normal">Sorry you didn't pass the exam!</h5>
+            </div>
+
+            <div class="form-group">
+              <h5 class="font-weight-normal">Do you want to try register in another school?</h5>
+              <h5><i>Apakah anda mau mencoba mendaftar di sekolah lainnya?</i></h5>
+            </div>
+
+            <div class="row justify-content-center">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <ng-select
+                    (change)="onChangeSchoolLevel($event)"
+                    [items]="items.schools"
+                    bindLabel="school_short_name"
+                    groupBy="school_locations"
+                    placeholder="Select School Level"
+                  >
+                    <ng-template let-item="item" ng-optgroup-tmp>
+                      {{ item.school_name || 'Unnamed group' }}
+                    </ng-template>
+
+                    <ng-template let-item="item" ng-option-tmp>
+                      {{ item.school_short_name || 'Unnamed value' }}
+                    </ng-template>
+                  </ng-select>
+                </div>
+
+                <div class="form-group">
+                  <skr-select-batch
+                    (batchChanged)="onChangeBatch($event)"
+                    [filterBatchId]="candidate?.candidate?.batch_id"
+                    [isDisabled]="!form.controls['school_level_id'].value"
+                    [placeholder]="'Select Admission Batch'"
+                    [schoolLevelId]="form.controls['school_level_id'].value"
+                    [schoolLocationId]="form.controls['school_location_id'].value"
+                    [isUsedForRead]="true"
+                    [status]="candidate?.candidate?.participant_category"
+                  >
+                  </skr-select-batch>
+                </div>
+              </div>
+            </div>
+
+            <div class="row justify-content-center">
+              <div class="col-md-6">
+                <button (click)="onSubmit()" [disabled]="form.invalid" fullWidth nbButton status="success">
+                  {{ 'main.submit' | translate }}
+                </button>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </ng-container>
   </nb-card-body>
 </nb-card>
 
