@@ -10,7 +10,7 @@
           <skr-select-school-level-and-location-filtered
             [isDisabled]="!paramForm.get('academic_year').value"
             [academicYear]="paramForm.get('academic_year').value"
-            [usingLocalStorage]="false"
+            [usingLocalStorage]="true"
             (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
           >
           </skr-select-school-level-and-location-filtered>
@@ -25,6 +25,7 @@
             [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
             [isUsedForRead]="true"
             [schoolLocationId]="paramForm.controls['school_location_id'].value"
+            [usingLocalStorage]="true"
           >
           </skr-select-batch>
         </div>
