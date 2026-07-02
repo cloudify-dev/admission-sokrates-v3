@@ -20,6 +20,7 @@ import { TenantService } from '../../api/tenant.service';
 import { StudentDataService } from '../../api/student-data.service';
 import swal from 'sweetalert2';
 import { TranslateService } from '@ngx-translate/core';
+import { debounceTime } from 'rxjs/operators';
 
 @Component({
   selector: 'skr-admission-candidate-generate-nis',
@@ -30,15 +31,17 @@ import { TranslateService } from '@ngx-translate/core';
 export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges {
   @ViewChild('modalGenerateNis') modalGenerateNis: any;
 
-  @Input() academicYear = null;
-  @Input() schoolLevelId = null;
-  @Input() schoolLocationId = null;
-  @Input() schoolLocationName = null;
-  @Input() batchId = null;
+  academicYear = null;
+  schoolLevelId = null;
+  schoolLocationId = null;
+  schoolLocationName = null;
+  batchId = null;
   @Input() open = false;
   @Input() currentStatus = 'nis_waiting';
 
   @Output() close = new EventEmitter();
+
+  search: FormControl = new FormControl(null);
 
   FIRSTNAME_SECONDNAME = 'firstname_secondname';
 
@@ -58,6 +61,7 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
     nis: null,
     me: null,
     generateNisPreview: null,
+    search: null,
   };
 
   years = [
@@ -94,7 +98,18 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
     private translate: TranslateService,
   ) {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.filter();
+  }
+
+  filter(): void {
+    if (this.subscription.search) {
+      this.subscription.search.unsubscribe();
+    }
+    this.subscription.search = this.search.valueChanges.pipe(debounceTime(1000)).subscribe((res) => {
+      this.getCandidates();
+    });
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.open && changes.open.currentValue) {
@@ -262,6 +277,7 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
         school_location_id: this.schoolLocationId,
         batch_id: this.batchId,
         current_status: this.currentStatus,
+        search: this.search.value,
       })
       .subscribe(
         (res) => {
@@ -315,11 +331,31 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
     this.candidateForm.controls['join_date'].updateValueAndValidity();
   }
 
-  onChangeAcademicYear(item): void {
+  onChangeAcademicYear(item: any): void {
+    this.academicYear = item ? item.academic_year_val : null;
+    this.ref.detectChanges();
+  }
+
+  onChangeAcademicYearGenerateFormatTrue(item: any): void {
     this.getSettingFormatFormGroup()
       .get('year')
       .get('academic_year')
-      .setValue(item ? item.academic_year : null);
+      .setValue(item ? item.academic_year_val : null);
+    this.ref.detectChanges();
+  }
+
+  onChangeSchoolLevelAndLocation(item: any): void {
+    this.schoolLevelId = item ? item.school_level_id : null;
+    this.schoolLocationId = item ? item.school_location_id : null;
+    this.schoolLocationName = item ? item.school_location_name : null;
+    this.ref.detectChanges();
+    this.getCandidates();
+  }
+
+  onChangeBatch(item: any): void {
+    this.batchId = item ? item.batch_id : null;
+    this.ref.detectChanges();
+    this.getCandidates();
   }
 
   validateStepOrder(): Array<number> {
