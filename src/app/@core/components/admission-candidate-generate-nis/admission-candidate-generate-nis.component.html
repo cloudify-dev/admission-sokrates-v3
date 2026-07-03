@@ -7,6 +7,18 @@
       </button>
     </div>
     <div class="modal-body" [nbSpinner]="loading.submit">
+      <div class="row form-group" *ngIf="loading.submit && generateNisProgress.total > 1">
+        <div class="col-12">
+          <p class="mb-1">
+            {{
+              'other.menu_admission.candidate.generate_nis.processing_batches'
+                | translate : { current: generateNisProgress.current, total: generateNisProgress.total }
+            }}
+          </p>
+          <nb-progress-bar [value]="generateNisProgressPercent" status="primary" [displayValue]="true">
+          </nb-progress-bar>
+        </div>
+      </div>
       <div class="row form-group">
         <div class="col-md-3">
           <skr-select-academic-year (academicYearChanged)="onChangeAcademicYear($event)"> </skr-select-academic-year>
