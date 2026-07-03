@@ -635,7 +635,7 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
 
     const chunks = this.chunkArray(candidates, this.GENERATE_NIS_CHUNK_SIZE);
 
-    this.generateNisProgress = { current: 0, total: chunks.length };
+    this.generateNisProgress = { current: 1, total: chunks.length };
 
     if (chunks.length > 1) {
       this.progressModalRef = this.modal.open(this.modalGenerateNisProgress, {
