@@ -801,7 +801,8 @@
           "however_failed": "Namun, {{count}} antrian proses gagal:",
           "job_sequence": "Antrian Proses",
           "candidate_name_column": "Nama Kandidat",
-          "form_number_column": "Nomor Formulir"
+          "form_number_column": "Nomor Formulir",
+          "processing_batches": "Memproses batch {{current}} dari {{total}}..."
         }
       },
       "waiting_list": {

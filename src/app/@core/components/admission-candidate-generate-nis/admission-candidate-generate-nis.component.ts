@@ -87,6 +87,18 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
 
   keys = null;
 
+  generateNisProgress = {
+    current: 0,
+    total: 0,
+  };
+
+  get generateNisProgressPercent(): number {
+    if (!this.generateNisProgress.total) {
+      return 0;
+    }
+    return Math.round((this.generateNisProgress.current / this.generateNisProgress.total) * 100);
+  }
+
   constructor(
     private toastr: NbToastrService,
     private admissionService: AdmissionService,
@@ -591,7 +603,7 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
     this.getNisPreview();
   }
 
-  readonly GENERATE_NIS_CHUNK_SIZE = 10;
+  readonly GENERATE_NIS_CHUNK_SIZE = 15;
 
   private chunkArray<T>(items: T[], size: number): T[][] {
     const chunks: T[][] = [];
@@ -619,6 +631,9 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
       });
 
     const chunks = this.chunkArray(candidates, this.GENERATE_NIS_CHUNK_SIZE);
+
+    this.generateNisProgress = { current: 0, total: chunks.length };
+    this.ref.detectChanges();
 
     const t = (key: string, params?: any) =>
       this.translate.instant(`other.menu_admission.candidate.generate_nis.${key}`, params);
@@ -673,9 +688,13 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
         mergedResult.status = false;
         mergedResult.failed_batches += chunk.length;
       }
+
+      this.generateNisProgress = { ...this.generateNisProgress, current: this.generateNisProgress.current + 1 };
+      this.ref.detectChanges();
     }
 
     this.loading.submit = false;
+    this.generateNisProgress = { current: 0, total: 0 };
 
     const hasFailedResults = mergedResult.failed_results.length > 0 || hardError;
     const hasSuccessResults = mergedResult.success_results.length > 0;

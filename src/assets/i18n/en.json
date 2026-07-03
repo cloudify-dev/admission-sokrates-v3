@@ -801,7 +801,8 @@
           "however_failed": "However, {{count}} job sequence(s) failed:",
           "job_sequence": "Job Sequence",
           "candidate_name_column": "Candidate Name",
-          "form_number_column": "Form Number"
+          "form_number_column": "Form Number",
+          "processing_batches": "Processing batch {{current}} of {{total}}..."
         }
       },
       "waiting_list": {
