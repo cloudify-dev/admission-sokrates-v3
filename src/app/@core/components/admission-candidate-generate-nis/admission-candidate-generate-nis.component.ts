@@ -591,115 +591,147 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
     this.getNisPreview();
   }
 
+  readonly GENERATE_NIS_CHUNK_SIZE = 15;
+
+  private chunkArray<T>(items: T[], size: number): T[][] {
+    const chunks: T[][] = [];
+    for (let i = 0; i < items.length; i += size) {
+      chunks.push(items.slice(i, i + size));
+    }
+    return chunks;
+  }
+
   async onGenerateNis(): Promise<void> {
     if (this.subscription.submit) {
       this.subscription.submit.unsubscribe();
     }
 
     this.loading.submit = true;
-    const temp = this.selectedCandidates;
 
-    // const observable = await this.admissionService.candidateGenerateNis({
-    const observable = await this.admissionService.candidateGenerateNisMonolith({
-      join_date: this.candidateForm.value.join_date,
-      candidates: temp
-        .filter((i) => i.checked === true)
-        .map((item) => {
-          return {
-            ...item,
-            gender: item.gender ? (item.gender === 'MALE' ? 'M' : 'F') : null,
-            generated_password: this.generatedPassword,
-          };
-        }),
-    });
+    const candidates = this.selectedCandidates
+      .filter((i) => i.checked === true)
+      .map((item) => {
+        return {
+          ...item,
+          gender: item.gender ? (item.gender === 'MALE' ? 'M' : 'F') : null,
+          generated_password: this.generatedPassword,
+        };
+      });
+
+    const chunks = this.chunkArray(candidates, this.GENERATE_NIS_CHUNK_SIZE);
 
     const t = (key: string, params?: any) =>
       this.translate.instant(`other.menu_admission.candidate.generate_nis.${key}`, params);
 
-    this.subscription.submit = observable.subscribe(
-      (res) => {
-        if (res.error === 0) {
-          const result = res.result;
-          const hasFailedResults = result.failed_results && result.failed_results.length > 0;
-          const hasSuccessResults = result.success_results && result.success_results.length > 0;
+    const mergedResult = {
+      status: true,
+      message: null,
+      success_batches: 0,
+      failed_batches: 0,
+      success_results: [],
+      failed_results: [],
+    };
 
-          if (result.status === true && !hasFailedResults) {
-            swal.fire({
-              title: t('success'),
-              html: `<div>${t('successfully_generated_nis')}</div>`,
-              icon: 'success',
-              confirmButtonColor: '#3085d6',
-              allowOutsideClick: false,
-              allowEscapeKey: false,
-            });
-            this.closeModal();
-          } else if (result.status === true && hasFailedResults) {
-            const failedHtml = this.buildFailedResultsHtml(result.failed_results, t);
-            swal.fire({
-              title: t('partial_success'),
-              html:
-                `<div style="text-align:left;">` +
-                `<p style="color:#00d68f;font-weight:bold;">${t('success_generated_nis_for', {
-                  count: result.success_batches,
-                })}</p>` +
-                `<p style="color:#ff3d71;font-weight:bold;">${t('however_failed', {
-                  count: result.failed_batches,
-                })}</p>` +
-                failedHtml +
-                `</div>`,
-              icon: 'warning',
-              confirmButtonColor: '#3085d6',
-              allowOutsideClick: false,
-              allowEscapeKey: false,
-              width: '600px',
-            });
-            this.closeModal();
-          } else {
-            const failedHtml = hasFailedResults
-              ? this.buildFailedResultsHtml(result.failed_results, t)
-              : `<p>${result.message}</p>`;
-            swal.fire({
-              title: t('error'),
-              html:
-                `<div style="text-align:left;">` +
-                `<p style="font-weight:bold;">${result.message}</p>` +
-                (hasFailedResults ? failedHtml : '') +
-                `</div>`,
-              icon: 'error',
-              confirmButtonColor: '#3085d6',
-              allowOutsideClick: false,
-              allowEscapeKey: false,
-              width: '600px',
-            });
-          }
-        } else {
-          swal.fire({
-            title: t('error'),
-            html: `<div>${res.message}</div>`,
-            icon: 'error',
-            confirmButtonColor: '#3085d6',
-            allowOutsideClick: false,
-            allowEscapeKey: false,
-          });
-        }
+    let hardError = false;
 
-        this.loading.submit = false;
-        this.ref.detectChanges();
-      },
-      (err) => {
-        swal.fire({
-          title: t('error'),
-          html: `<div>${code.error.internal_server_error}</div>`,
-          icon: 'error',
-          confirmButtonColor: '#3085d6',
-          allowOutsideClick: false,
-          allowEscapeKey: false,
+    for (const chunk of chunks) {
+      try {
+        const observable = await this.admissionService.candidateGenerateNisMonolith({
+          join_date: this.candidateForm.value.join_date,
+          candidates: chunk,
         });
 
-        this.loading.submit = false;
-        this.ref.detectChanges();
-      },
-    );
+        const res: any = await observable.toPromise();
+
+        if (res.error === 0) {
+          const result = res.result;
+          mergedResult.status = mergedResult.status && result.status === true;
+          mergedResult.success_batches += result.success_batches || 0;
+          mergedResult.failed_batches += result.failed_batches || 0;
+          if (result.success_results) {
+            mergedResult.success_results.push(...result.success_results);
+          }
+          if (result.failed_results) {
+            mergedResult.failed_results.push(...result.failed_results);
+          }
+          if (result.status !== true && !mergedResult.message) {
+            mergedResult.message = result.message;
+          }
+        } else {
+          hardError = true;
+          if (!mergedResult.message) {
+            mergedResult.message = res.message;
+          }
+          mergedResult.status = false;
+          mergedResult.failed_batches += chunk.length;
+        }
+      } catch (err) {
+        hardError = true;
+        if (!mergedResult.message) {
+          mergedResult.message = code.error.internal_server_error;
+        }
+        mergedResult.status = false;
+        mergedResult.failed_batches += chunk.length;
+      }
+    }
+
+    this.loading.submit = false;
+
+    const hasFailedResults = mergedResult.failed_results.length > 0 || hardError;
+    const hasSuccessResults = mergedResult.success_results.length > 0;
+
+    if (mergedResult.status === true && !hasFailedResults) {
+      swal.fire({
+        title: t('success'),
+        html: `<div>${t('successfully_generated_nis')}</div>`,
+        icon: 'success',
+        confirmButtonColor: '#3085d6',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+      });
+      this.closeModal();
+    } else if (hasSuccessResults && hasFailedResults) {
+      const failedHtml = this.buildFailedResultsHtml(mergedResult.failed_results, t);
+      swal.fire({
+        title: t('partial_success'),
+        html:
+          `<div style="text-align:left;">` +
+          `<p style="color:#00d68f;font-weight:bold;">${t('success_generated_nis_for', {
+            count: mergedResult.success_batches,
+          })}</p>` +
+          `<p style="color:#ff3d71;font-weight:bold;">${t('however_failed', {
+            count: mergedResult.failed_batches,
+          })}</p>` +
+          failedHtml +
+          `</div>`,
+        icon: 'warning',
+        confirmButtonColor: '#3085d6',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        width: '600px',
+      });
+      this.closeModal();
+    } else {
+      const failedHtml =
+        mergedResult.failed_results.length > 0
+          ? this.buildFailedResultsHtml(mergedResult.failed_results, t)
+          : `<p>${mergedResult.message}</p>`;
+      swal.fire({
+        title: t('error'),
+        html:
+          `<div style="text-align:left;">` +
+          (mergedResult.message ? `<p style="font-weight:bold;">${mergedResult.message}</p>` : '') +
+          failedHtml +
+          `</div>`,
+        icon: 'error',
+        confirmButtonColor: '#3085d6',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        width: '600px',
+      });
+    }
+
+    this.ref.detectChanges();
   }
 
   private buildFailedResultsHtml(failedResults: any[], t: (key: string, params?: any) => string): string {
