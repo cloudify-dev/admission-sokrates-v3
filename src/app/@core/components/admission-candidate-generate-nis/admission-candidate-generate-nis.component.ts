@@ -591,7 +591,7 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
     this.getNisPreview();
   }
 
-  readonly GENERATE_NIS_CHUNK_SIZE = 15;
+  readonly GENERATE_NIS_CHUNK_SIZE = 10;
 
   private chunkArray<T>(items: T[], size: number): T[][] {
     const chunks: T[][] = [];
