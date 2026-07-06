@@ -1,4 +1,4 @@
-import {ChangeDetectorRef, Component, OnDestroy, OnInit, TemplateRef, ViewChild} from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import {
   NbDialogService,
   NbMediaBreakpointsService,
@@ -7,19 +7,19 @@ import {
   NbThemeService,
 } from '@nebular/theme';
 
-import {map, takeUntil} from 'rxjs/operators';
-import {Subject, Subscription} from 'rxjs';
-import {AuthService} from '../../../@core/api/auth.service';
-import {UserService} from '../../../@core/mock/users.service';
-import {UserModel} from '../../../@core/data/users';
-import {LocalStorageService} from '../../../@core/utils/local-storage.service';
-import {LangChangeEvent, TranslateService} from '@ngx-translate/core';
-import {Router} from '@angular/router';
-import {ROLE, RoleModel} from '../../../@core/data/roles';
-import {code} from '../../../@core/data/code';
-import {ConfigService} from '../../../@core/utils/config.service';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
-import {WebSocketService} from '../../../@core/api/web-socket.service';
+import { map, takeUntil } from 'rxjs/operators';
+import { Subject, Subscription } from 'rxjs';
+import { AuthService } from '../../../@core/api/auth.service';
+import { UserService } from '../../../@core/mock/users.service';
+import { UserModel } from '../../../@core/data/users';
+import { LocalStorageService } from '../../../@core/utils/local-storage.service';
+import { LangChangeEvent, TranslateService } from '@ngx-translate/core';
+import { Router } from '@angular/router';
+import { ROLE, RoleModel } from '../../../@core/data/roles';
+import { code } from '../../../@core/data/code';
+import { ConfigService } from '../../../@core/utils/config.service';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { WebSocketService } from '../../../@core/api/web-socket.service';
 
 interface SwitchAccountData {
   error: string | null;
@@ -36,7 +36,6 @@ interface SwitchAccountData {
   templateUrl: './header.component.html',
 })
 export class HeaderComponent implements OnInit, OnDestroy {
-
   private destroy$: Subject<void> = new Subject<void>();
   private menuSubs$: Subscription;
   private statusCheckInterval: any;
@@ -47,7 +46,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   dialogRef;
 
   isSuperAdmin = false;
-  @ViewChild('modalSwitchAccount', {static: true}) modalSwitchAccount: TemplateRef<any>;
+  @ViewChild('modalSwitchAccount', { static: true }) modalSwitchAccount: TemplateRef<any>;
   switchAccountData: SwitchAccountData = this.switchAccountDataReset();
 
   @ViewChild('accountBlocked') modalPreview;
@@ -62,13 +61,13 @@ export class HeaderComponent implements OnInit, OnDestroy {
   lang;
   langs;
   langsName = {
-    'id': 'Indonesia',
-    'en': 'English',
+    id: 'Indonesia',
+    en: 'English',
   };
 
   userMenu = [
-    {key: 'account', icon: 'person-outline'},
-    {key: 'logout', icon: 'log-out-outline'},
+    { key: 'account', icon: 'person-outline' },
+    { key: 'logout', icon: 'log-out-outline' },
   ];
 
   products;
@@ -92,7 +91,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private modal: NgbModal,
     private websocketService: WebSocketService,
   ) {
-
     const tenantUuid = configService.getConfig('client.uuid');
     const tenantName = configService.getConfig('client.name');
     const logoUrl = configService.getConfig('client.logo');
@@ -104,15 +102,14 @@ export class HeaderComponent implements OnInit, OnDestroy {
       this.tenantName = tenantName;
     }
 
-    this.authService._checkRole(ROLE.superadmin, true)
-      .subscribe(res => {
-        this.isSuperAdmin = res;
+    this.authService._checkRole(ROLE.superadmin, true).subscribe((res) => {
+      this.isSuperAdmin = res;
 
-        if (this.isSuperAdmin) {
-          this.userMenu.splice(1, 0, {key: 'switch_account', icon: 'eye-outline'});
-          this.translateMenu();
-        }
-      });
+      if (this.isSuperAdmin) {
+        this.userMenu.splice(1, 0, { key: 'switch_account', icon: 'eye-outline' });
+        this.translateMenu();
+      }
+    });
   }
 
   async ngOnInit() {
@@ -129,7 +126,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
         if (retryCount <= maxRetries) {
           const delay = baseDelay * Math.pow(2, retryCount);
           console.warn(`WebSocket connection failed, retrying in ${delay}ms...`);
-          await new Promise(resolve => setTimeout(resolve, delay));
+          await new Promise((resolve) => setTimeout(resolve, delay));
           await connectWithRetry();
         } else {
           console.error('Maximum WebSocket connection retries reached');
@@ -165,74 +162,70 @@ export class HeaderComponent implements OnInit, OnDestroy {
       this.ref.detectChanges();
     });
 
-    this.authService.getLanguage()
-      .subscribe(res => {
-        this.lang = res;
-        this.translate.use(res);
-      });
+    this.authService.getLanguage().subscribe((res) => {
+      this.lang = res;
+      this.translate.use(res);
+    });
 
-    this.langs = this.translate.langs.map(lang => {
+    this.langs = this.translate.langs.map((lang) => {
       return {
         lang: lang,
         title: this.langsName[lang],
       };
     });
 
-    this.authService.getProducts()
-      .subscribe(res => {
-
-        if (res.length < 1) {
-          this.products = [{
+    this.authService.getProducts().subscribe((res) => {
+      if (res.length < 1) {
+        this.products = [
+          {
             url: null,
             title: 'No Products',
-          }];
-        } else {
-          this.products = res.map(p => {
-            return {
-              url: p.url,
-              title: p.name,
-            };
-          });
-        }
-
-      });
-
-    this.authService.getUser(true)
-      .subscribe(res => {
-        this.userReal = res;
-      });
-    this.authService.getUser()
-      .subscribe(res => {
-        this.user = res;
-
-        this.imageExists(this.user.photo_url, exists => {
-          if (exists) {
-            this.picture = this.user.photo_url;
-            this.ref.detectChanges();
-          }
+          },
+        ];
+      } else {
+        this.products = res.map((p) => {
+          return {
+            url: p.url,
+            title: p.name,
+          };
         });
+      }
+    });
 
-        this.ref.detectChanges();
+    this.authService.getUser(true).subscribe((res) => {
+      this.userReal = res;
+    });
+    this.authService.getUser().subscribe((res) => {
+      this.user = res;
+
+      this.imageExists(this.user.photo_url, (exists) => {
+        if (exists) {
+          this.picture = this.user.photo_url;
+          this.ref.detectChanges();
+        }
       });
 
-    const {xl} = this.breakpointService.getBreakpointsMap();
-    this.themeService.onMediaQueryChange()
+      this.ref.detectChanges();
+    });
+
+    const { xl } = this.breakpointService.getBreakpointsMap();
+    this.themeService
+      .onMediaQueryChange()
       .pipe(
         map(([, currentBreakpoint]) => currentBreakpoint.width < xl),
         takeUntil(this.destroy$),
       )
-      .subscribe((isLessThanXl: boolean) => this.userPictureOnly = isLessThanXl);
+      .subscribe((isLessThanXl: boolean) => (this.userPictureOnly = isLessThanXl));
 
-    this.menuSubs$ = this.menuService.onItemClick()
-      .subscribe((event: any) => {
-        this.onContextItemSelection(event.tag, event.item);
-      });
+    this.menuSubs$ = this.menuService.onItemClick().subscribe((event: any) => {
+      this.onContextItemSelection(event.tag, event.item);
+    });
 
     this.translateMenu();
-    this.translate.onLangChange
-      .subscribe((event: LangChangeEvent) => { // Live reload
-        this.translateMenu();
-      });
+    this.translate.onLangChange.subscribe((event: LangChangeEvent) => {
+      // Live reload
+      this.translateMenu();
+    });
   }
 
   private translateMenu(): void {
@@ -333,51 +326,58 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   switchLang(lang) {
     this.lang = lang;
-    this.authService.userLanguageSetting({
-      setting_key: 'lang',
-      setting_value: lang,
-    })
-      .subscribe(res => {
-        if (res.status) {
-          this.translate.use(lang);
-          this.authService.setLanguage(lang);
-          // this.translate.setDefaultLang(lang);
-          window.location.reload();
+    this.authService
+      .userLanguageSetting({
+        setting_key: 'lang',
+        setting_value: lang,
+      })
+      .subscribe(
+        (res) => {
+          if (res.status) {
+            this.translate.use(lang);
+            this.authService.setLanguage(lang);
+            // this.translate.setDefaultLang(lang);
+            window.location.reload();
+            this.ref.detectChanges();
+          }
           this.ref.detectChanges();
-        }
-        this.ref.detectChanges();
-      }, err => {
-        this.ref.detectChanges();
-      });
+        },
+        (err) => {
+          this.ref.detectChanges();
+        },
+      );
   }
 
   switchAccount(user: UserModel) {
     this.switchAccountData.loading = true;
     this.ref.detectChanges();
 
-    this.authService.switchAccount({
-      user_id: user.user_id,
-    })
-      .subscribe(res => {
-        if (res.status) {
-          if (res.data.user.blocked === true) {
-            this.accountBlockedPopUp();
-          } else {
-            this.authService.loginSelect(res.data, false)
-              .subscribe(() => {
+    this.authService
+      .switchAccount({
+        user_id: user.user_id,
+      })
+      .subscribe(
+        (res) => {
+          if (res.status) {
+            if (res.data.user.blocked === true) {
+              this.accountBlockedPopUp();
+            } else {
+              this.authService.loginSelect(res.data, false).subscribe(() => {
                 window.location.reload();
               });
+            }
+          } else {
+            this.switchAccountData.error = res.message;
+            this.switchAccountData.loading = false;
+            this.ref.detectChanges();
           }
-        } else {
-          this.switchAccountData.error = res.message;
+        },
+        (err) => {
+          this.switchAccountData.error = code.error.internal_server_error;
           this.switchAccountData.loading = false;
           this.ref.detectChanges();
-        }
-      }, err => {
-        this.switchAccountData.error = code.error.internal_server_error;
-        this.switchAccountData.loading = false;
-        this.ref.detectChanges();
-      });
+        },
+      );
   }
 
   switchAccountDataReset(): SwitchAccountData {
@@ -394,47 +394,61 @@ export class HeaderComponent implements OnInit, OnDestroy {
   switchAccountGetRoles() {
     this.switchAccountData.error = null;
     this.switchAccountData.loading = true;
-    this.authService.getRoles({
-      size: 100,
-      offset: 0,
-    }, true)
-      .subscribe(res => {
-        if (res.status) {
-          this.switchAccountData.roles = res.data;
-        } else {
-          this.switchAccountData.error = res.message;
-        }
-        this.switchAccountData.loading = false;
-        this.ref.detectChanges();
-      }, err => {
-        this.switchAccountData.error = code.error.internal_server_error;
-        this.switchAccountData.loading = false;
-        this.ref.detectChanges();
-      });
+    this.authService
+      .getRoles(
+        {
+          size: 100,
+          offset: 0,
+        },
+        true,
+      )
+      .subscribe(
+        (res) => {
+          if (res.status) {
+            this.switchAccountData.roles = res.data;
+          } else {
+            this.switchAccountData.error = res.message;
+          }
+          this.switchAccountData.loading = false;
+          this.ref.detectChanges();
+        },
+        (err) => {
+          this.switchAccountData.error = code.error.internal_server_error;
+          this.switchAccountData.loading = false;
+          this.ref.detectChanges();
+        },
+      );
   }
 
   switchAccountGetUsers() {
     this.switchAccountData.error = null;
     this.switchAccountData.loading = true;
-    this.authService.getUsers({
-      size: 10,
-      offset: 0,
-      search: this.switchAccountData.search,
-      role_id: this.switchAccountData.role_id,
-    }, true)
-      .subscribe(res => {
-        if (res.status) {
-          this.switchAccountData.users = res.data;
-        } else {
-          this.switchAccountData.error = res.message;
-        }
-        this.switchAccountData.loading = false;
-        this.ref.detectChanges();
-      }, err => {
-        this.switchAccountData.error = code.error.internal_server_error;
-        this.switchAccountData.loading = false;
-        this.ref.detectChanges();
-      });
+    this.authService
+      .getUsers(
+        {
+          size: 10,
+          offset: 0,
+          search: this.switchAccountData.search,
+          role_id: this.switchAccountData.role_id,
+        },
+        true,
+      )
+      .subscribe(
+        (res) => {
+          if (res.status) {
+            this.switchAccountData.users = res.data;
+          } else {
+            this.switchAccountData.error = res.message;
+          }
+          this.switchAccountData.loading = false;
+          this.ref.detectChanges();
+        },
+        (err) => {
+          this.switchAccountData.error = code.error.internal_server_error;
+          this.switchAccountData.loading = false;
+          this.ref.detectChanges();
+        },
+      );
   }
 
   switchAccountOnChangeRole() {
