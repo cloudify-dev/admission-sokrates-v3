@@ -74,7 +74,7 @@ export class AgreementListComponent implements OnInit {
 
   datatableHide = false;
   expandedRowId: any = null;
-  
+
   constructor(
     public auth: AuthService,
     private admissionService: AdmissionService,
