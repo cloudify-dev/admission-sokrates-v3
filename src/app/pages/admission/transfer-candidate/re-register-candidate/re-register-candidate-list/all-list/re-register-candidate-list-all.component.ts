@@ -108,7 +108,8 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
   hasUnsavedChanges = false;
 
   datatableHide = false;
-
+  expandedRowId: any = null;
+  
   constructor(
     private router: Router,
     private route: ActivatedRoute,

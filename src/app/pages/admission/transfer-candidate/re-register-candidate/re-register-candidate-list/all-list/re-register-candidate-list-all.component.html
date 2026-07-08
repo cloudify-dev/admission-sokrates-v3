@@ -30,7 +30,7 @@
     </button>
   </div>
   <div class="col-md-3 col-12">
-    <nb-form-field class="align-self-lg-end">
+    <nb-form-field class="align-self-lg-end w-100">
       <input
         type="text"
         fullWidth
@@ -46,117 +46,161 @@
 </div>
 
 <ng-container *ngIf="!datatableHide">
-  <ngx-datatable
-    #tableAllCandidateList
-    class="material expandable mt-3"
-    [rows]="rows"
-    [scrollbarH]="true"
-    [loadingIndicator]="loading.allCandidateList > 0"
-    [headerHeight]="40"
-    [scrollbarV]="true"
-    columnMode="force"
-    [footerHeight]="30"
-    [rowHeight]="60"
-    [externalPaging]="true"
-    [externalSorting]="true"
-    [sortType]="sortType.multi"
-    [count]="pageParam.total_elements"
-    (sort)="setPageSort($event)"
-    [sorts]="this.pageParam.sorts"
-    (page)="setPage($event)"
-  >
-    Column Templates
-    <ngx-datatable-column
-      [resizeable]="false"
-      [sortable]="false"
-      [draggable]="false"
-      width="20"
-      [canAutoResize]="true"
-      *skrColumnHideDesktop
+  <!-- ========================================== -->
+  <!-- DESKTOP VIEW: Traditional Grid Layout      -->
+  <!-- ========================================== -->
+  <div class="d-none d-md-block table-responsive">
+    <ngx-datatable
+      #tableAllCandidateList
+      class="material mt-3"
+      [rows]="rows"
+      [scrollbarH]="true"
+      [loadingIndicator]="loading.allCandidateList > 0"
+      [headerHeight]="40"
+      [scrollbarV]="true"
+      columnMode="force"
+      [footerHeight]="30"
+      [rowHeight]="60"
+      [externalPaging]="true"
+      [externalSorting]="true"
+      [sortType]="sortType.multi"
+      [count]="pageParam.total_elements"
+      (sort)="setPageSort($event)"
+      [sorts]="this.pageParam.sorts"
+      (page)="setPage($event)"
     >
-      <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>
-        <a
-          [class.datatable-icon-right]="!expanded"
-          [class.datatable-icon-down]="expanded"
-          title="Expand/Collapse Row"
-          (click)="toggleExpandRow(row)"
-          class="desktop-hidden cursor-pointer"
-        >
-        </a>
-      </ng-template>
-    </ngx-datatable-column>
+      <ngx-datatable-column
+        name="{{ 'other.menu_admission.re_register_candidate.list.batch_target_school_location' | translate }}"
+        prop="batch_target.school_location_name"
+        [flexGrow]="1"
+        width="210"
+        sortable="true"
+      >
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          <span class="text-wrap">{{ value }}</span>
+        </ng-template>
+      </ngx-datatable-column>
 
-    <ngx-datatable-column
-      name="{{ 'other.menu_admission.re_register_candidate.list.batch_target_school_location' | translate }}"
-      prop="batch_target.school_location_name"
-      [flexGrow]="1"
-      width="210"
-      sortable="true"
-      canAutoResize="true"
-    >
-      <ng-template let-value="value" ngx-datatable-cell-template>
-        <span class="text-wrap" style="white-space: normal; word-wrap: break-word">{{ value }}</span>
-      </ng-template>
-    </ngx-datatable-column>
+      <ngx-datatable-column
+        name="{{ 'other.menu_admission.re_register_candidate.list.target_batch' | translate }}"
+        prop="batch_target.batch_name"
+        [flexGrow]="1"
+        width="190"
+        sortable="true"
+      >
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          <span class="text-wrap">{{ value }}</span>
+        </ng-template>
+      </ngx-datatable-column>
 
-    <ngx-datatable-column
-      name="{{ 'other.menu_admission.re_register_candidate.list.target_batch' | translate }}"
-      prop="batch_target.batch_name"
-      [flexGrow]="1"
-      width="190"
-      sortable="true"
-      canAutoResize="true"
-    >
-      <ng-template let-value="value" ngx-datatable-cell-template>
-        <span class="text-wrap" style="white-space: normal; word-wrap: break-word">{{ value }}</span>
-      </ng-template>
-    </ngx-datatable-column>
+      <ngx-datatable-column
+        name="{{ 'other.menu_admission.re_register_candidate.list.target_step' | translate }}"
+        prop="batch_step_target"
+        [flexGrow]="1"
+        width="170"
+        sortable="true"
+      >
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          <span class="text-wrap">{{ value }}</span>
+        </ng-template>
+      </ngx-datatable-column>
 
-    <ngx-datatable-column
-      name="{{ 'other.menu_admission.re_register_candidate.list.target_step' | translate }}"
-      prop="batch_step_target"
-      [flexGrow]="1"
-      width="170"
-      sortable="true"
-      canAutoResize="true"
-    >
-      <ng-template let-value="value" ngx-datatable-cell-template>
-        <span class="text-wrap" style="white-space: normal; word-wrap: break-word">{{ value }}</span>
-      </ng-template>
-    </ngx-datatable-column>
+      <ngx-datatable-column
+        name="{{ 'other.menu_admission.re_register_candidate.list.total_candidates' | translate }}"
+        prop="total"
+        [flexGrow]="1"
+        width="150"
+        sortable="true"
+      >
+        <ng-template let-row="row" ngx-datatable-cell-template>
+          <span class="text-wrap">{{ row.candidates.length }}</span>
+        </ng-template>
+      </ngx-datatable-column>
 
-    <ngx-datatable-column
-      name="{{ 'other.menu_admission.re_register_candidate.list.total_candidates' | translate }}"
-      prop="total"
-      [flexGrow]="1"
-      width="150"
-      sortable="true"
-      canAutoResize="true"
-    >
-      <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-        <span class="text-wrap" style="white-space: normal; word-wrap: break-word">{{ row.candidates.length }}</span>
-      </ng-template>
-    </ngx-datatable-column>
+      <ngx-datatable-column
+        name="{{ 'main.action' | translate }}"
+        prop="index"
+        [flexGrow]="1"
+        width="250"
+        [sortable]="false"
+      >
+        <ng-template let-row="row" ngx-datatable-cell-template>
+          <div class="button-action-group">
+            <button (click)="onViewDetailList(row)" nbButton size="small" status="info">
+              {{ 'detail' | translate }}
+            </button>
+          </div>
+        </ng-template>
+      </ngx-datatable-column>
+    </ngx-datatable>
+  </div>
 
-    <ngx-datatable-column
-      name="{{ 'main.action' | translate }}"
-      prop="index"
-      [flexGrow]="1"
-      width="250"
-      [sortable]="false"
-      canAutoResize="true"
-    >
-      <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-        <div>
-          <button (click)="onViewDetailList(row)" nbButton size="small" status="info">
-            {{ 'detail' | translate }}
-          </button>
+  <!-- ========================================== -->
+  <!-- MOBILE VIEW: Auto-Closing Accordion Cards  -->
+  <!-- ========================================== -->
+  <div class="d-block d-md-none mobile-cards-container mt-3">
+    <div *ngIf="rows && rows.length > 0; else noDataFallback">
+      
+      <!-- Track dynamic opening using an arbitrary row index or standard unique key string combo -->
+      <div *ngFor="let row of rows; let idx = index" 
+           class="collapsible-mobile-card mb-2" 
+           [class.is-expanded]="expandedRowId === idx">
+        
+        <!-- Header Strip -->
+        <div class="card-mobile-header" (click)="expandedRowId = (expandedRowId === idx ? null : idx)">
+          <div class="header-left">
+            <nb-icon 
+              [icon]="expandedRowId === idx ? 'chevron-down-outline' : 'chevron-right-outline'" 
+              pack="eva" 
+              class="mr-2 toggle-chevron">
+            </nb-icon>
+            <h6 class="mobile-title">
+              {{ row.batch_target?.batch_name }}
+            </h6>
+          </div>
+          <span class="mobile-status-badge">
+            {{ row.candidates.length }} Candidates
+          </span>
         </div>
-      </ng-template>
-    </ngx-datatable-column>
-  </ngx-datatable>
+
+        <!-- Single Active Panel Drawer -->
+        <div class="card-mobile-drawer" *ngIf="expandedRowId === idx">
+          <div class="card-mobile-body">
+            <div class="mb-2">
+              <span class="meta-label">{{ 'other.menu_admission.re_register_candidate.list.batch_target_school_location' | translate }}</span>
+              <span class="meta-value-stamp font-weight-bold">{{ row.batch_target?.school_location_name }}</span>
+            </div>
+
+            <div class="mobile-meta-grid mt-2">
+              <div>
+                <span class="meta-label">{{ 'other.menu_admission.re_register_candidate.list.target_step' | translate }}</span>
+                <span class="meta-value">{{ row.batch_step_target }}</span>
+              </div>
+              <div>
+                <span class="meta-label">{{ 'other.menu_admission.re_register_candidate.list.total_candidates' | translate }}</span>
+                <span class="meta-value">{{ row.candidates.length }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions Strip -->
+          <div class="card-mobile-footer">
+            <button (click)="onViewDetailList(row); $event.stopPropagation()" nbButton size="small" status="info" class="w-100">
+              {{ 'detail' | translate }}
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+    <ng-template #noDataFallback>
+      <div class="text-center text-muted py-4">No data available</div>
+    </ng-template>
+  </div>
 </ng-container>
 
+<!-- Modal View Detail Template Structure -->
 <ng-template #modalViewDetail let-c="close" let-d="dismiss">
   <div class="modal-content" nbSpinnerSize="large" nbSpinnerStatus="success">
     <div class="modal-header">
@@ -223,7 +267,7 @@
           <label class="label" for="candidates">{{
             'other.menu_admission.re_register_candidate.list.candidates_moved' | translate
           }}</label>
-          <div>
+          <div class="table-responsive">
             <table id="candidateTable" class="table table-bordered table-striped">
               <thead>
                 <tr>
@@ -265,14 +309,13 @@
                     <span
                       (click)="onDetailCandidate(candidate)"
                       class="font-weight-bold cursor-pointer text-wrap"
-                      style="white-space: normal; word-wrap: break-word"
                     >
                       {{ candidate.candidate_name }}
                     </span>
                   </td>
                   <td>{{ candidate.form_number }}</td>
                   <td>
-                    <div class="text-wrap" style="white-space: normal; word-wrap: break-word">
+                    <div class="text-wrap">
                       <div>
                         <strong>{{ candidate.batch_current?.batch_name }}</strong>
                       </div>
@@ -280,17 +323,17 @@
                     </div>
                   </td>
                   <td>
-                    <span class="text-wrap" style="white-space: normal; word-wrap: break-word">
+                    <span class="text-wrap">
                       {{ candidate.year_level_name_current || '-' }}
                     </span>
                   </td>
                   <td>
-                    <span class="text-wrap" style="white-space: normal; word-wrap: break-word">
+                    <span class="text-wrap">
                       {{ candidate.year_level_name_target || '-' }}
                     </span>
                   </td>
                   <td>
-                    <span class="text-wrap" style="white-space: normal; word-wrap: break-word">
+                    <span class="text-wrap">
                       {{ candidate.user_staff?.fullname }}
                     </span>
                   </td>
@@ -325,8 +368,8 @@
       </div>
     </div>
     <div class="modal-footer">
-      <div class="row">
-        <div class="col-md-12 d-flex justify-content-between">
+      <div class="row w-100">
+        <div class="col-md-12 d-flex justify-content-between p-0">
           <button (click)="onCloseModal(c, d)" nbButton status="danger">{{ 'main.close' | translate }}</button>
           <button
             *ngIf="hasUnsavedChanges"
