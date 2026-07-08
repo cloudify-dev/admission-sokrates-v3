@@ -277,7 +277,7 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
 
     if (this.subscription.list) {
       this.subscription.list.unsubscribe(); // Cancel the previous HTTP request
-      this.loading.allCandidateList = Math.max(0, this.loading.allCandidateList - 1); 
+      this.loading.allCandidateList = Math.max(0, this.loading.allCandidateList - 1);
 
       // Revert the cache for the cancelled page to prevent permanent blank pages
       if (this.pendingPageNumber !== null) {
