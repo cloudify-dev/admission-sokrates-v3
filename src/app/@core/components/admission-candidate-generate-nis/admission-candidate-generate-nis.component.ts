@@ -122,7 +122,9 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
       this.subscription.search.unsubscribe();
     }
     this.subscription.search = this.search.valueChanges.pipe(debounceTime(1000)).subscribe((res) => {
-      this.getCandidates();
+      if (this.academicYear) {
+        this.getCandidates();
+      }
     });
   }
 
@@ -130,7 +132,9 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
     if (changes.open && changes.open.currentValue) {
       this.initCandidateForm();
       this.me();
-      this.getCandidates();
+      if (this.academicYear) {
+        this.getCandidates();
+      }
       this.initModal();
       this.getMaximumNis();
 
@@ -364,13 +368,19 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
     this.schoolLocationId = item ? item.school_location_id : null;
     this.schoolLocationName = item ? item.school_location_name : null;
     this.ref.detectChanges();
-    this.getCandidates();
+
+    if (this.academicYear) {
+      this.getCandidates();
+    }
   }
 
   onChangeBatch(item: any): void {
     this.batchId = item ? item.batch_id : null;
     this.ref.detectChanges();
-    this.getCandidates();
+
+    if (this.academicYear) {
+      this.getCandidates();
+    }
   }
 
   validateStepOrder(): Array<number> {
