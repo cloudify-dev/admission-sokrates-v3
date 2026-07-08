@@ -11,6 +11,7 @@ import {
   NbFormFieldModule,
   NbIconModule,
   NbProgressBarModule,
+  NbAlertModule,
 } from '@nebular/theme';
 import { AdmissionService } from '../../api/admission.service';
 import { AdmissionCandidateGenerateNisComponent } from './admission-candidate-generate-nis.component';
@@ -43,6 +44,7 @@ import { SelectBatchModule } from '../select-batch/select-batch.module';
     NbIconModule,
     NbFormFieldModule,
     NbProgressBarModule,
+    NbAlertModule,
   ],
   providers: [AdmissionService, TenantService],
 })
