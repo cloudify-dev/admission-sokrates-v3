@@ -140,6 +140,8 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
 
   datatableHide = false;
 
+  pendingPageNumber: number | null = null;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -273,12 +275,27 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
     }
     this.cache[this.pageParam.page_number] = true;
 
+    if (this.subscription.list) {
+      this.subscription.list.unsubscribe(); // Cancel the previous HTTP request
+      this.loading.allCandidateList = Math.max(0, this.loading.allCandidateList - 1); 
+
+      // Revert the cache for the cancelled page to prevent permanent blank pages
+      if (this.pendingPageNumber !== null) {
+        this.cache[this.pendingPageNumber] = false;
+      }
+    }
+
+    this.pendingPageNumber = this.pageParam.page_number; // Track the page we are about to fetch
+    this.cache[this.pageParam.page_number] = true;
+
     // counter of pages loading
     this.loading.allCandidateList++;
     this.ref.detectChanges();
 
     this.getAllCandidates().subscribe(
       (pagedData) => {
+        this.pendingPageNumber = null; // Clear tracking variable on success
+
         if (!pagedData) {
           this.loading.allCandidateList--;
           this.ref.detectChanges();
