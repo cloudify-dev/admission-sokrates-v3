@@ -551,7 +551,8 @@ export class AdmissionService {
 
   async candidateGenerateNis(data: any): Promise<Observable<ApiModel<any>>> {
     const token = await this.localStorageService.getItem(ConfigService.localStorage.token_monolith).toPromise();
-    return this.apiService.put(this.service, '/v1/candidates/generate-nis', { payload: data, token_monolith: token });
+    // return this.apiService.put(this.service, '/v1/candidates/generate-nis', { payload: data, token_monolith: token }); // api dulu
+    return this.apiService.post(this.service, '/v1/candidates/process-batched-nis', data); // api sekarang
     // const url = this.configService.getConfig('api.url').concat(`/${this.service}/v1/candidates/generate-nis`);
     // return this.http.put<any>(url, data, await this.authService.httpOptionWithTokenMonolith());
   }
