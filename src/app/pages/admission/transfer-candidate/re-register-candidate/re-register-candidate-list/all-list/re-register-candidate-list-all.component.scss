@@ -76,7 +76,7 @@ ngx-datatable {
   &.is-expanded {
     border-color: #3366ff;
     box-shadow: 0 4px 12px rgba(51, 102, 255, 0.08);
-    
+
     .card-mobile-header {
       background-color: #f0f4ff;
     }
@@ -99,7 +99,7 @@ ngx-datatable {
       display: flex;
       align-items: center;
       flex: 1;
-      min-width: 0; 
+      min-width: 0;
     }
 
     .toggle-chevron {
@@ -116,7 +116,7 @@ ngx-datatable {
       line-height: 1.3;
       white-space: nowrap;
       overflow: hidden;
-      text-overflow: ellipsis; 
+      text-overflow: ellipsis;
     }
 
     .mobile-status-badge {
@@ -139,7 +139,7 @@ ngx-datatable {
 
   .card-mobile-body {
     padding: 1rem;
-    
+
     .mobile-meta-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -175,7 +175,7 @@ ngx-datatable {
     border-top: 1px solid #edf1f7;
     display: flex;
     gap: 0.5rem;
-    
+
     button {
       margin: 0 !important;
     }
