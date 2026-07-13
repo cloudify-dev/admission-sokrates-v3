@@ -82,7 +82,7 @@
 
         <ngx-datatable-column
           name="{{ 'other.menu_admission.test_attendance.candidate_name' | translate }}"
-          prop="candidate_id"
+          prop="candidate_name"
           [flexGrow]="1"
           width="200"
           sortable="true"
@@ -209,7 +209,7 @@
           prop="candidate_id"
           [flexGrow]="1"
           width="250"
-          sortable="true"
+          [sortable]="false"
           canAutoResize="true"
         >
           <ng-template let-value="value" ngx-datatable-cell-template>
