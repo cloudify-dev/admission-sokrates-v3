@@ -60,7 +60,9 @@
             }}</span>
             <div *ngIf="!academicYear">
               <nb-alert
-                [textContent]="('other.menu_admission.admission_report.academic_year_validation' | translate).concat('!')"
+                [textContent]="
+                  ('other.menu_admission.admission_report.academic_year_validation' | translate).concat('!')
+                "
                 status="warning"
               ></nb-alert>
             </div>
@@ -389,7 +391,9 @@
                 <tbody class="text-center">
                   <tr *ngFor="let candidate of selectedCandidates; let index = index">
                     <td>{{ candidate.candidate_name }}</td>
-                    <td>{{ candidate.generated_nis }}</td>
+                    <td [nbSpinner]="loading.generateNisPreview">
+                      <ng-container *ngIf="!loading.generateNisPreview">{{ candidate.generated_nis }}</ng-container>
+                    </td>
                     <td>{{ candidate.generated_username }}</td>
                   </tr>
                 </tbody>
