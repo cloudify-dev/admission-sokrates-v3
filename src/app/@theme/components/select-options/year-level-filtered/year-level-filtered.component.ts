@@ -17,6 +17,7 @@ import { ConfigService } from '../../../../@core/utils/config.service';
 import { AuthService } from '../../../../@core/api/auth.service';
 import { timer } from 'rxjs';
 import { FormArray } from '@angular/forms';
+import swal from 'sweetalert2';
 
 @Component({
   selector: 'skr-select-year-level-filtered',
@@ -125,6 +126,23 @@ export class YearLevelFilteredComponent implements OnInit, OnChanges {
   }
 
   onChangeSelected() {
+    if (this.selectedItem && this.selectedItem.year_level_batch_full) {
+      swal
+        .fire({
+          title: 'Year Level is Full',
+          text: 'Please Select Another Year Level',
+          icon: 'warning',
+          confirmButtonColor: '#3085d6',
+          confirmButtonText: 'OK',
+          allowOutsideClick: false,
+        })
+        .then(() => {
+          this.selectedItem = null;
+          this.ref.detectChanges();
+        });
+      return;
+    }
+
     this.yearLevelChanged.emit(this.selectedItem);
 
     if (this.selectedItem !== null) {
@@ -154,6 +172,7 @@ export class YearLevelFilteredComponent implements OnInit, OnChanges {
         school_level_id: this.schoolLevelId,
         school_location_id: this.schoolLocationId,
         group_by_pathway: this.groupByPathway,
+        batch_id: this.batchId,
       })
       .subscribe(
         async (res) => {

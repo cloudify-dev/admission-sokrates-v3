@@ -131,6 +131,7 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   yearLevels = [];
   yearLevelsFiltered = [];
+  yearLevelsLoading = [];
   selectedYearLevel = null;
 
   batches = [];
@@ -664,24 +665,9 @@ export class LoginComponent implements OnInit, OnDestroy {
     } else {
       this.onGetStudent().at(index).get('batch_id').disable();
     }
-
-    const data = {
-      school_level_id: this.onGetStudent().at(index).get('enroll_school_level_id').value,
-      school_location_id: this.onGetStudent().at(index).get('enroll_school_location_id').value,
-      tenant_uuid: this.hostname.tenant_uuid,
-    };
-
-    try {
-      setTimeout(() => {
-        this.getFilteredYearLevels(data, index);
-      }, 100);
-    } catch (error) {
-      console.error(error);
-      this.toastr.danger(error);
-    }
   }
 
-  onChangeStudentBatch(index: number, item: any) {
+  async onChangeStudentBatch(index: number, item: any) {
     this.onGetStudent().at(index).get('batch_id').markAsTouched();
 
     this.onGetStudent()
@@ -689,29 +675,43 @@ export class LoginComponent implements OnInit, OnDestroy {
       .get('batch_id')
       .setValue(item ? +item.batch_id : null);
 
-    if (this.batches[index] && this.batches[index].length > 0) {
-      this.batches[index].forEach(async (batch: any) => {
-        if (+batch.batch_id === +item.batch_id) {
-          if (batch.year_levels.length > 0) {
-            // kalo ada year levelnya, maka filter this.yearLevels[index] dengan batch.year_levels
-            // dimana hanya year_level_id yang sama dan status is_closed false
-            const filteredYearLevels = this.yearLevels[index].filter((yearLevel: any) => {
-              return batch.year_levels.some(
-                (batchYearLevel: any) =>
-                  +batchYearLevel.year_level_id === +yearLevel.year_level_id && batchYearLevel.is_closed === false,
-              );
-            });
-            this.yearLevelsFiltered[index] = filteredYearLevels;
-          } else {
-            this.yearLevelsFiltered[index] = this.yearLevels[index];
-          }
-
-          // await this.startWebSocket();
-        }
-      });
-    }
-
     if (item) {
+      const data = {
+        school_level_id: this.onGetStudent().at(index).get('enroll_school_level_id').value,
+        school_location_id: this.onGetStudent().at(index).get('enroll_school_location_id').value,
+        tenant_uuid: this.hostname.tenant_uuid,
+        batch_id: this.onGetStudent().at(index).get('batch_id').value,
+      };
+
+      try {
+        await this.getFilteredYearLevels(data, index);
+      } catch (error) {
+        console.error(error);
+        this.toastr.danger(error);
+      }
+
+      if (this.batches[index] && this.batches[index].length > 0) {
+        this.batches[index].forEach(async (batch: any) => {
+          if (+batch.batch_id === +item.batch_id) {
+            if (batch.year_levels.length > 0) {
+              // kalo ada year levelnya, maka filter this.yearLevels[index] dengan batch.year_levels
+              // dimana hanya year_level_id yang sama dan status is_closed false
+              const filteredYearLevels = this.yearLevels[index].filter((yearLevel: any) => {
+                return batch.year_levels.some(
+                  (batchYearLevel: any) =>
+                    +batchYearLevel.year_level_id === +yearLevel.year_level_id && batchYearLevel.is_closed === false,
+                );
+              });
+              this.yearLevelsFiltered[index] = filteredYearLevels;
+            } else {
+              this.yearLevelsFiltered[index] = this.yearLevels[index];
+            }
+
+            // await this.startWebSocket();
+          }
+        });
+      }
+
       if (item.year_levels.length > 0) {
         this.onGetStudent().at(index).get('enable_year_level_batch_quota').setValue(true);
         this.onGetStudent().at(index).get('enroll_year_level_id').enable();
@@ -732,6 +732,23 @@ export class LoginComponent implements OnInit, OnDestroy {
   onYearLevelChange(index: number, event: any) {
     const studentForm = this.onGetStudent().at(index) as FormGroup;
     this.onGetStudent().at(index).get('enroll_year_level_id').markAsTouched();
+
+    if (event && event.year_level_batch_full) {
+      swal
+        .fire({
+          title: 'Year Level is Full',
+          text: 'Please Select Another Year Level',
+          icon: 'warning',
+          confirmButtonColor: '#3085d6',
+          confirmButtonText: 'OK',
+          allowOutsideClick: false,
+        })
+        .then(() => {
+          this.onGetStudent().at(index).get('enroll_year_level_id').setValue(null);
+          this.ref.detectChanges();
+        });
+      return;
+    }
 
     if (typeof event === 'undefined') {
       if (!studentForm.contains('selected_year_level_id')) {
@@ -762,23 +779,30 @@ export class LoginComponent implements OnInit, OnDestroy {
     }
   }
 
-  getFilteredYearLevels(data: any, index: number) {
-    this.admissionService.getFilteredYearLevelsAuthless(data).subscribe(
-      async (res) => {
-        if (res.status) {
-          this.yearLevels[index] = res.data;
-          this.yearLevelsFiltered[index] = res.data;
-        } else {
-          this.toastr.danger(res.message, code.error.error);
-        }
-        this.ref.detectChanges();
-      },
-      (err) => {
-        console.error(err);
-        this.toastr.danger(code.error.internal_server_error, code.error.error);
-        this.ref.detectChanges();
-      },
-    );
+  getFilteredYearLevels(data: any, index: number): Promise<void> {
+    this.yearLevelsLoading[index] = true;
+    return new Promise((resolve, reject) => {
+      this.admissionService.getFilteredYearLevelsAuthless(data).subscribe(
+        (res) => {
+          if (res.status) {
+            this.yearLevels[index] = res.data;
+            this.yearLevelsFiltered[index] = res.data;
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.yearLevelsLoading[index] = false;
+          this.ref.detectChanges();
+          resolve();
+        },
+        (err) => {
+          console.error(err);
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.yearLevelsLoading[index] = false;
+          this.ref.detectChanges();
+          reject(err);
+        },
+      );
+    });
   }
 
   // onChangeBatch(item: any) {
@@ -882,10 +906,7 @@ export class LoginComponent implements OnInit, OnDestroy {
         Validators.pattern(/^(?:\+62|62|08)(\d{3,4}-?){2}\d{2,4}$/),
       ]),
       email: new FormControl(null, {
-        validators: [
-          Validators.required,
-          Validators.pattern(/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/),
-        ],
+        validators: [Validators.required, Validators.pattern(/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/)],
         updateOn: 'change',
       }),
       password: new FormControl(null, [Validators.required, Validators.minLength(7)]),
