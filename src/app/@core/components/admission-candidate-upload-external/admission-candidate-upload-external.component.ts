@@ -120,12 +120,14 @@ export class AdmissionCandidateUploadExternalComponent implements OnInit, OnChan
         school_location_id: this.paramForm.controls['school_location_id'].value,
         school_level_id: this.paramForm.controls['school_level_id'].value,
         batch_id: this.paramForm.controls['batch_id'].value,
+        batch_name: this.paramForm.controls['batch_name'].value,
         back_url: window.location.href,
         permission_admission_admin_registration: this.auth.userPermission[PERMISSION_ADMISSION_ADMIN_REGISTRATION],
       };
 
       const searchParams = new URLSearchParams(data);
 
+      // window.open(`http://localhost:3001/candidate-new.html?${searchParams.toString()}`, '_blank');
       window.open(`${environment.spreadsheets.url}/candidate-new.html?${searchParams.toString()}`, '_blank');
     });
   }

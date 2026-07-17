@@ -281,6 +281,17 @@ export class CandidateV2AddInternalComponent implements OnInit {
 
             // this.toastr.danger(result.message);
           }
+        } else {
+          this.error = code.error.internal_server_error;
+
+          swal.fire({
+            title: code.error.error,
+            html: `<div>${response.message ?? code.error.internal_server_error}. Please contact support.</div>`,
+            icon: 'error',
+            confirmButtonColor: '#3085d6',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+          });
         }
 
         this.loading.save = false;
