@@ -32,12 +32,6 @@ const routes: Routes = [
         loadChildren: () => import('./setting/setting.module')
           .then(m => m.SettingModule),
       },
-      {
-        path: 'notification',
-        loadChildren: () => import('./notification/notification.module')
-          .then(m => m.NotificationModule),
-        data: { breadcrumb: { label: 'Notifications', info: 'bell-outline' } },
-      },
     ],
     data: {
       breadcrumb: {

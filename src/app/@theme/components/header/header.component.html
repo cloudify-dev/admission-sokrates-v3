@@ -24,10 +24,14 @@
     <!--      <nb-search type="rotate-layout"></nb-search>-->
     <!--    </nb-action>-->
     <!-- <nb-action class="control-item" icon="email-outline" routerLink="/pages/private-message"></nb-action> -->
-    <nb-action [nbPopover]="notificationTemplate" class="control-item" icon="bell-outline"
-               [badgeText]="unreadCount > 0 ? (unreadCount > 99 ? '99+' : unreadCount.toString()) : ''"
-               badgeStatus="danger"
-               badgePosition="top end">
+    <nb-action
+      *ngIf="notifications.length > 0"
+      [nbPopover]="notificationTemplate"
+      class="control-item"
+      icon="bell-outline"
+      [badgeText]="notifications.length"
+      badgeStatus="primary"
+    >
     </nb-action>
     <nb-action
       class="control-item"

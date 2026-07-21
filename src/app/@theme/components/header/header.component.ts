@@ -10,7 +10,6 @@ import {
 import { map, takeUntil } from 'rxjs/operators';
 import { Subject, Subscription } from 'rxjs';
 import { AuthService } from '../../../@core/api/auth.service';
-import { NotificationService } from '../../../@core/api/notification.service';
 import { UserService } from '../../../@core/mock/users.service';
 import { UserModel } from '../../../@core/data/users';
 import { LocalStorageService } from '../../../@core/utils/local-storage.service';
@@ -68,9 +67,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
     en: 'English',
   };
 
-  unreadCount = 0;
-  private unreadInterval: any;
-
   userMenu = [
     { key: 'account', icon: 'person-outline' },
     { key: 'logout', icon: 'log-out-outline' },
@@ -99,7 +95,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private modal: NgbModal,
     private notificationService: NotificationService,
     private websocketService: WebSocketService,
-    private notificationService: NotificationService,
   ) {
     const tenantUuid = configService.getConfig('client.uuid');
     const tenantName = configService.getConfig('client.name');
@@ -237,10 +232,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
       this.translateMenu();
     });
 
-    this.fetchUnreadCount();
-    this.unreadInterval = setInterval(() => {
-      this.fetchUnreadCount();
-    }, 30000);
+    this.getNotification();
+    // setiap 60 detik cek notifikasi
+    interval(60000).subscribe(() => this.getNotification());
   }
 
   private translateMenu(): void {
@@ -294,23 +288,8 @@ export class HeaderComponent implements OnInit, OnDestroy {
     }
   }
 
-  private fetchUnreadCount(): void {
-    this.notificationService.getList(4).subscribe(
-      (res) => {
-        if (res.status) {
-          const data: any[] = res.data || [];
-          this.unreadCount = data.filter((n) => !n.is_read).length;
-          this.ref.detectChanges();
-        }
-      },
-    );
-  }
-
   ngOnDestroy() {
     // Clear interval dan batalkan semua pending operations
-    if (this.unreadInterval) {
-      clearInterval(this.unreadInterval);
-    }
     if (this.statusCheckInterval) {
       clearInterval(this.statusCheckInterval);
     }
