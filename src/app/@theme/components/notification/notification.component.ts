@@ -12,10 +12,6 @@ import { code } from '../../../@core/data/code';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NotificationComponent implements OnInit {
-  @ViewChild('modalPayment') modalPayment: TemplateRef<any>;
-  dialogRef: NbDialogRef<any>;
-  @Input() notifications: any;
-  @Output() onRead: EventEmitter<any> = new EventEmitter<any>();
 
   notifications: NotificationModel[] = [];
   loading = false;
