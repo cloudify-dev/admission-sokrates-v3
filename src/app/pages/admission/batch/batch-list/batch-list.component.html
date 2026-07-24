@@ -409,6 +409,9 @@
                       <th>
                         {{ 'other.menu_admission.batch.add.registration_max_quota' | translate }}
                       </th>
+                      <th>
+                        {{ 'other.menu_admission.batch.list.candidate_registered' | translate }}
+                      </th>
                       <ng-container *ngIf="batchDetail.year_levels[0].max_accepted">
                         <th>
                           {{ 'other.menu_admission.batch.add.accepted_max_quota' | translate }}
@@ -426,6 +429,9 @@
                           </td>
                           <td class="text-center align-middle">
                             {{ yearLevel.max_register }}
+                          </td>
+                          <td class="text-center align-middle">
+                            {{ yearLevel.candidate_registered }}
                           </td>
 
                           <ng-container *ngIf="batchDetail.year_levels[0].max_accepted">
