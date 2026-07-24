@@ -126,6 +126,7 @@ export class AllCandidateWaitingListComponent implements OnInit, OnChanges {
   modalRef;
 
   datatableHide = false;
+  expandedRowId: any = null;
 
   constructor(
     private router: Router,
