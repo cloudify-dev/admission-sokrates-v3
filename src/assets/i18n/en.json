@@ -761,6 +761,8 @@
         },
         "generate_nis": {
           "title": "Generate Student ID (NIS)",
+          "missing_generated_data": "Please generate the Student ID (NIS) and Username for all selected candidates before saving.",
+          "no_candidate_selected": "Please select at least one candidate before saving.",
           "select_candidate": "Select Candidate",
           "form_number": "Form Number",
           "candidate_name": "Candidate Name",

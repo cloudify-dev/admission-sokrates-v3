@@ -558,8 +558,11 @@ export class InformationV2FinalPaymentComponent implements OnInit, OnChanges, Af
             },
           );
         } else {
-          // tampilkan sweet alert error lalu ketika OK maka reload page
-          window.location.reload();
+          this.loading.final_payment_detail = false;
+          this.errorGetData = true;
+          this.error = res1.message;
+          this.toastr.danger(this.error, code.error.error);
+          this.ref.detectChanges();
         }
       },
       (err) => {
