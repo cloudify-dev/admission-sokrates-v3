@@ -768,6 +768,8 @@
         },
         "generate_nis": {
           "title": "Generate Nomor Induk Siswa (NIS)",
+          "missing_generated_data": "Silakan generate Nomor Induk Siswa (NIS) dan Username untuk semua kandidat yang dipilih sebelum menyimpan.",
+          "no_candidate_selected": "Silakan pilih minimal satu kandidat sebelum menyimpan.",
           "select_candidate": "Pilih Kandidat",
           "form_number": "Nomor Formulir",
           "candidate_name": "Nama Kandidat",
