@@ -10,6 +10,7 @@ import { NbToastrService } from '@nebular/theme';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../../../@core/api/auth.service';
 import { PagedData, PageInfo, PageParam } from '../../../../../@core/data/page';
+import { PaginationHelper } from '../../../../../@core/utils/pagination';
 import { SortDirection, SortType } from '@swimlane/ngx-datatable';
 import { Observable, Subscription } from 'rxjs';
 import { AdmissionService } from '../../../../../@core/api/admission.service';
@@ -55,9 +56,7 @@ export class StoreV2Component implements OnInit, OnChanges {
     export: PERMISSION_ADMISSION_CANDIDATE_EXPORT,
   };
 
-  rows: Array<any> = [];
-
-  cache = [];
+  paginationHelper: PaginationHelper<AdmissionCandidateModel>;
 
   sortType = SortType;
 
@@ -66,13 +65,10 @@ export class StoreV2Component implements OnInit, OnChanges {
 
   loading = {
     view: false,
-    storeList: 0,
     resend: false,
-    page: false,
   };
 
   subscription = {
-    list: null,
     resend: null,
   };
 
@@ -96,6 +92,15 @@ export class StoreV2Component implements OnInit, OnChanges {
   ) { }
 
   ngOnInit(): void {
+    this.paginationHelper = new PaginationHelper<AdmissionCandidateModel>({
+      getData: (pageParam) => this.getCandidateListStoreStep(pageParam),
+      pageParam: this.pageParam,
+      getTablePageSize: () => this.table?.pageSize,
+      changeDetectorRef: this.ref,
+      toastr: this.toastr,
+      onPageLoad: () => { this.datatableHide = false; },
+      onPageError: () => { this.datatableHide = false; },
+    });
     this.filter();
   }
 
@@ -127,9 +132,9 @@ export class StoreV2Component implements OnInit, OnChanges {
       });
   }
 
-  getCandidateListStoreStep(): Observable<PagedData<AdmissionCandidateModel>> {
+  getCandidateListStoreStep(pageParam: PageParam): Observable<PagedData<AdmissionCandidateModel> | undefined> {
     return this.admissionService.candidateListV2({
-      ...PageParam.encode(this.pageParam),
+      ...PageParam.encode(pageParam),
       search: this.search.value,
       academic_year: this.academic_year,
       school_location_id: this.school_location_id,
@@ -170,89 +175,9 @@ export class StoreV2Component implements OnInit, OnChanges {
   }
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
-
-    if (
-      !this.academic_year
-      || !this.activeTab
-      || this.activeTab !== 'store'
-    ) {
-      return;
-    }
-
-    this.loading.page = true;
-
-    if (reset) {
-      this.datatableHide = true;
-      this.loading.storeList = 0;
-      // reset Page
-      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
-      this.rows = [];
-      this.cache = [];
-    }
-
-    // current page number is determined by last call to setPage
-    this.pageParam.fromPageInfo(pageInfo);
-
-    // don't load same data twice
-    if (this.cache[this.pageParam.page_number]) {
-      this.loading.page = false;
-      return;
-    }
-    this.cache[this.pageParam.page_number] = true;
-
-    // counter of pages loading
-    this.loading.storeList++;
-    this.ref.detectChanges();
-
-    this.getCandidateListStoreStep()
-      .subscribe(pagedData => {
-        if (!pagedData) {
-          this.loading.page = false;
-          this.loading.storeList--;
-          this.ref.detectChanges();
-          return;
-        }
-
-        // update total count
-        this.pageParam.total_elements = pagedData.page.total_elements;
-
-        const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
-        if (tempRows.some(value => !value) && this.loading.storeList === 0) {
-          this.cache[this.pageParam.page_number] = false;
-        }
-
-        // create array to store data if missing
-        if (!this.rows || this.rows.length === 0) {
-          // length should be total count
-          this.rows = new Array<AdmissionCandidateModel>(pagedData.page.total_elements || 0);
-        }
-
-        // calc starting index
-        const start = pagedData.page.offset - pagedData.page.size;
-        // add new items in correct position
-        const rows = [...this.rows];
-        // Insert new rows into correct position
-        rows.splice(start, pagedData.page.size, ...pagedData.data);
-        // Set rows to our new rows for display
-        this.rows = rows;
-
-        this.loading.storeList--;
-        this.loading.page = false;
-
-        this.datatableHide = false;
-
-        // detect changes
-        this.ref.detectChanges();
-      }, error => {
-        this.loading.page = false;
-        this.datatableHide = false;
-        this.cache[this.pageParam.page_number] = false;
-
-        this.loading.storeList--;
-
-        // detect changes
-        this.ref.detectChanges();
-      });
+    if (!this.academic_year || !this.activeTab || this.activeTab !== 'store') return;
+    if (reset) this.datatableHide = true;
+    this.paginationHelper.setPage(pageInfo, reset);
   }
 
   toggleExpandRow(row) {
