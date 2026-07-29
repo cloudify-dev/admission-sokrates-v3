@@ -29,4 +29,19 @@
       border-bottom: 1px solid nb-theme(color-basic-300);
     }
   }
+
+  // ng-select: wrap long option/group labels instead of truncating with "..."
+  .ng-dropdown-panel .ng-option,
+  .ng-dropdown-panel .ng-optgroup {
+    white-space: normal !important;
+    word-wrap: break-word;
+    line-height: 1.4;
+    padding: 8px 12px;
+    height: auto;
+    min-height: auto;
+  }
+
+  .ng-dropdown-panel .ng-option.ng-option-highlighted {
+    white-space: normal !important;
+  }
 }
