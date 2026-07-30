@@ -24,6 +24,7 @@ export class NotificationComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
+    this.fetchNotifications();
   }
 
   fetchNotifications(): void {
