@@ -39,7 +39,7 @@
               nbButton
               (click)="onExportPDFCandidateProfilePerBatch()"
               status="success"
-              [disabled]="!batch_id || rows.length === 0"
+              [disabled]="!batch_id || paginationHelper.rows.length === 0"
             >
               {{ 'main.export_pdf' | translate }}
             </button>
@@ -68,16 +68,16 @@
     </div>
 
     <div class="mt-3">
-      <skr-status-loading [show]="datatableHide && loading.allCandidateList > 0" class=""></skr-status-loading>
+      <skr-status-loading [show]="datatableHide && paginationHelper.isLoading()" class=""></skr-status-loading>
     </div>
 
     <ng-container *ngIf="!datatableHide">
       <ngx-datatable
         #tableAllCandidateList
         class="material expandable mt-3"
-        [rows]="rows"
+        [rows]="paginationHelper.rows"
         [scrollbarH]="true"
-        [loadingIndicator]="loading.allCandidateList > 0"
+        [loadingIndicator]="paginationHelper.isLoading()"
         [headerHeight]="40"
         [scrollbarV]="true"
         columnMode="force"
@@ -86,7 +86,8 @@
         [externalPaging]="true"
         [externalSorting]="true"
         [sortType]="sortType.multi"
-        [count]="pageParam.total_elements"
+        [count]="paginationHelper.totalElements"
+        [pageSize]="paginationHelper.pageSize"
         (sort)="setPageSort($event)"
         [sorts]="this.pageParam.sorts"
         (page)="setPage($event)"
@@ -122,11 +123,12 @@
         >
           <ng-template let-index="rowIndex" let-row="row" ngx-datatable-cell-template>
             <span
+              *ngIf="row"
               (click)="onDetailCandidate(row)"
               class="font-weight-bold cursor-pointer text-wrap"
               style="white-space: normal; word-wrap: break-word"
             >
-              {{ rows[index].candidate_name }}
+              {{ row.candidate_name }}
             </span>
           </ng-template>
         </ngx-datatable-column>
@@ -165,21 +167,23 @@
           sortable="true"
           canAutoResize="true"
         >
-          <ng-template let-index="rowIndex" let-row="row" ngx-datatable-cell-template>
-            <span class="text-wrap" style="white-space: normal; word-wrap: break-word"
-              >[{{ rows[index].participant_category }}] - {{ rows[index].batch_name }}
-              <button
-                *ngIf="rows[index].is_re_register"
-                nbTooltip="{{ 'other.menu_admission.candidate.list.all_candidate.re_registered_from' | translate }} {{
-                  rows[index].re_register_data?.batch_current[0].batch_name
-                }}"
-                nbTooltipStatus="info"
-                nbButton
-                status="info"
-                size="tiny"
-              >
-                <nb-icon [icon]="'grid-outline'" pack="eva"></nb-icon></button
-            ></span>
+          <ng-template let-row="row" ngx-datatable-cell-template>
+            <ng-container *ngIf="row">
+              <span class="text-wrap" style="white-space: normal; word-wrap: break-word"
+                >[{{ row.participant_category }}] - {{ row.batch_name }}
+                <button
+                  *ngIf="row.is_re_register"
+                  nbTooltip="{{ 'other.menu_admission.candidate.list.all_candidate.re_registered_from' | translate }} {{
+                    row.re_register_data?.batch_current[0].batch_name
+                  }}"
+                  nbTooltipStatus="info"
+                  nbButton
+                  status="info"
+                  size="tiny"
+                >
+                  <nb-icon [icon]="'grid-outline'" pack="eva"></nb-icon></button
+              ></span>
+            </ng-container>
           </ng-template>
         </ngx-datatable-column>
 
@@ -245,15 +249,13 @@
           [sortable]="false"
           canAutoResize="true"
         >
-          <ng-template let-value="value" ngx-datatable-cell-template>
-            <ng-container *ngFor="let row of rows">
-              <ng-container *ngIf="row?.candidate_id === value">
-                Email:<br />
-                <span>{{ row.email }}</span
-                ><br />
-                {{ 'other.menu_admission.candidate.list.all_candidate.phone' | translate }}:<br />
-                <span>{{ row.phone_number }}</span>
-              </ng-container>
+          <ng-template let-row="row" ngx-datatable-cell-template>
+            <ng-container *ngIf="row">
+              Email:<br />
+              <span>{{ row.email }}</span
+              ><br />
+              {{ 'other.menu_admission.candidate.list.all_candidate.phone' | translate }}:<br />
+              <span>{{ row.phone_number }}</span>
             </ng-container>
           </ng-template>
         </ngx-datatable-column>
@@ -267,7 +269,7 @@
           canAutoResize="true"
         >
           <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-            <div>
+            <div *ngIf="row">
               <button (click)="onClickFiles(value)" class="mr-2" nbButton size="small" status="info">
                 {{ 'other.menu_admission.candidate.list.all_candidate.files' | translate }}
               </button>

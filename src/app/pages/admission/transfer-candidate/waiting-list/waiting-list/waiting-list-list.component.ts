@@ -40,7 +40,7 @@ export class WaitingListListComponent implements OnInit {
 
   init = false;
   paramForm: FormGroup;
-  activeTabId = null;
+  activeTabId = 'all';
 
   assetType: FormControl = new FormControl(null);
 

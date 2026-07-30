@@ -2,6 +2,7 @@ import swal from 'sweetalert2';
 import {
   Component,
   OnInit,
+  AfterViewInit,
   ChangeDetectionStrategy,
   ViewChild,
   ChangeDetectorRef,
@@ -27,6 +28,7 @@ import {
   PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW,
   PERMISSION_ADMISSION_FINAL_PAYMENT_STATUS_SYNC,
 } from '../../../../../@core/data/permissions';
+import { PaginationHelper } from '../../../../../@core/utils/pagination';
 
 @Component({
   selector: 'skr-final-payment-v2',
@@ -34,7 +36,7 @@ import {
   styleUrls: ['./final-payment-v2.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class FinalPaymentV2Component implements OnInit, OnChanges {
+export class FinalPaymentV2Component implements OnInit, OnChanges, AfterViewInit {
   @ViewChild('tableFinalPaymentList') table: any;
 
   @Input() activeTab = null;
@@ -68,13 +70,10 @@ export class FinalPaymentV2Component implements OnInit, OnChanges {
 
   loading = {
     view: false,
-    finalPaymentList: 0,
     payment: false,
-    page: false,
   };
 
   subscription = {
-    list: null,
     payment: null,
     toggle_allow_payment: {} as { [key: number]: Subscription | null },
   };
@@ -86,9 +85,7 @@ export class FinalPaymentV2Component implements OnInit, OnChanges {
     discount_approval: false,
   };
 
-  rows: Array<any> = [];
-
-  cache = [];
+  paginationHelper: PaginationHelper<AdmissionCandidateModel>;
 
   sortType = SortType;
 
@@ -115,7 +112,22 @@ export class FinalPaymentV2Component implements OnInit, OnChanges {
   ) {}
 
   ngOnInit(): void {
+    this.paginationHelper = new PaginationHelper<AdmissionCandidateModel>({
+      getData: (pageParam) => this.getFinalPayments(pageParam),
+      pageParam: this.pageParam,
+      getTablePageSize: () => this.table?.pageSize,
+      changeDetectorRef: this.ref,
+      toastr: this.toastr,
+      onPageLoad: () => { this.datatableHide = false; },
+      onPageError: () => { this.datatableHide = false; },
+    });
     this.filter();
+  }
+
+  ngAfterViewInit(): void {
+    if (this.activeTab === 'final_payment' && this.academic_year) {
+      this.setPage(null, true);
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -158,10 +170,10 @@ export class FinalPaymentV2Component implements OnInit, OnChanges {
     });
   }
 
-  getFinalPayments(): Observable<PagedData<AdmissionCandidateModel>> {
+  getFinalPayments(pageParam: PageParam): Observable<PagedData<AdmissionCandidateModel> | undefined> {
     return this.admissionService
       .candidateListV2({
-        ...PageParam.encode(this.pageParam),
+        ...PageParam.encode(pageParam),
         search: this.search.value,
         academic_year: this.academic_year,
         school_location_id: this.school_location_id,
@@ -200,83 +212,10 @@ export class FinalPaymentV2Component implements OnInit, OnChanges {
   }
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
-    if (!this.academic_year || !this.activeTab || this.activeTab !== 'final_payment') {
-      return;
-    }
-
-    this.loading.page = true;
-
-    if (reset) {
-      this.datatableHide = true;
-      this.loading.finalPaymentList = 0;
-      // reset Page
-      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
-      this.rows = [];
-      this.cache = [];
-    }
-
-    // current page number is determined by last call to setPage
-    this.pageParam.fromPageInfo(pageInfo);
-
-    // don't load same data twice
-    if (this.cache[this.pageParam.page_number]) {
-      this.loading.page = false;
-      return;
-    }
-    this.cache[this.pageParam.page_number] = true;
-
-    // counter of pages loading
-    this.loading.finalPaymentList++;
-    this.ref.detectChanges();
-
-    this.getFinalPayments().subscribe(
-      (pagedData) => {
-        if (!pagedData) {
-          this.loading.page = false;
-          this.loading.finalPaymentList--;
-          this.ref.detectChanges();
-          return;
-        }
-
-        // update total count
-        this.pageParam.total_elements = pagedData.page.total_elements;
-
-        // create array to store data if missing
-        if (!this.rows || this.rows.length === 0) {
-          // length should be total count
-          this.rows = new Array<AdmissionCandidateModel>(pagedData.page.total_elements || 0);
-        }
-
-        // calc starting index
-        const start = pagedData.page.offset - pagedData.page.size;
-        // add new items in correct position
-        const rows = [...this.rows];
-        // Insert new rows into correct position
-        rows.splice(start, pagedData.page.size, ...pagedData.data);
-        // Set rows to our new rows for display
-        this.rows = rows;
-
-        // this.rows.forEach((row: any) => {
-        //   row.allow_manual_payment = new FormControl(row.allow_manual_payment);
-        // });
-
-        this.loading.finalPaymentList--;
-        this.loading.page = false;
-
-        this.datatableHide = false;
-
-        // detect changes
-        this.ref.detectChanges();
-      },
-      (error) => {
-        this.loading.page = false;
-        this.datatableHide = false;
-        this.cache[this.pageParam.page_number] = false;
-        this.loading.finalPaymentList--;
-        // detect changes
-        this.ref.detectChanges();
-      },
-    );
+    if (!this.academic_year || !this.activeTab || this.activeTab !== 'final_payment') return;
+    if (reset) this.datatableHide = true;
+    if (!this.paginationHelper) return;
+    this.paginationHelper.setPage(pageInfo, reset);
   }
 
   toggleExpandRow(row) {
@@ -324,10 +263,10 @@ export class FinalPaymentV2Component implements OnInit, OnChanges {
   }
 
   onToggleManualPayment(row: any, checked: any) {
-    const rowIndexClicked = this.rows.findIndex((rowData: any) => +rowData.candidate_id === +row.candidate_id);
+    const rowIndexClicked = this.paginationHelper.rows.findIndex((rowData: any) => +rowData.candidate_id === +row.candidate_id);
 
     if (rowIndexClicked !== -1) {
-      this.rows[rowIndexClicked].loading = true;
+      (this.paginationHelper.rows[rowIndexClicked] as any).loading = true;
     }
 
     // Simpan nilai awal sebelum mencoba perubahan
@@ -351,7 +290,7 @@ export class FinalPaymentV2Component implements OnInit, OnChanges {
           async (res) => {
             if (res.status) {
               if (rowIndexClicked !== -1) {
-                this.rows[rowIndexClicked].loading = false;
+                (this.paginationHelper.rows[rowIndexClicked] as any).loading = false;
               }
 
               if (res.data.length === 0) {
@@ -363,7 +302,7 @@ export class FinalPaymentV2Component implements OnInit, OnChanges {
               }
             } else {
               if (rowIndexClicked !== -1) {
-                this.rows[rowIndexClicked].loading = false;
+                (this.paginationHelper.rows[rowIndexClicked] as any).loading = false;
               }
 
               row.allow_manual_payment = originalValue;
@@ -376,7 +315,7 @@ export class FinalPaymentV2Component implements OnInit, OnChanges {
             this.toastr.danger(this.error, code.error.error);
 
             if (rowIndexClicked !== -1) {
-              this.rows[rowIndexClicked].loading = false;
+              (this.paginationHelper.rows[rowIndexClicked] as any).loading = false;
             }
 
             row.allow_manual_payment = originalValue;

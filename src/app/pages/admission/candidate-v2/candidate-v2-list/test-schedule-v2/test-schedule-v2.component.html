@@ -41,16 +41,16 @@
     </div>
 
     <div class="mt-3">
-      <skr-status-loading [show]="datatableHide && loading.testScheduleList > 0" class=""></skr-status-loading>
+      <skr-status-loading [show]="datatableHide && paginationHelper.isLoading()" class=""></skr-status-loading>
     </div>
 
     <ng-container *ngIf="!datatableHide">
       <ngx-datatable
         #tableTestScheduleList
         class="material expandable mt-3"
-        [rows]="rows"
+        [rows]="paginationHelper.rows"
         [scrollbarH]="true"
-        [loadingIndicator]="loading.testScheduleList > 0"
+        [loadingIndicator]="paginationHelper.isLoading()"
         [headerHeight]="40"
         [scrollbarV]="true"
         columnMode="force"
@@ -59,8 +59,8 @@
         [externalPaging]="true"
         [externalSorting]="true"
         [sortType]="sortType.multi"
-        [count]="pageParam.total_elements"
-        [offset]="pageParam.page_number"
+        [count]="paginationHelper.totalElements"
+        [pageSize]="paginationHelper.pageSize"
         (sort)="setPageSort($event)"
         [sorts]="this.pageParam.sorts"
         (page)="setPage($event)"
@@ -94,13 +94,14 @@
           sortable="true"
           canAutoResize="true"
         >
-          <ng-template let-index="rowIndex" let-row="row" ngx-datatable-cell-template>
+          <ng-template let-row="row" ngx-datatable-cell-template>
             <span
+              *ngIf="row"
               (click)="onDetailCandidate(row)"
               class="font-weight-bold cursor-pointer text-wrap"
               style="white-space: normal; word-wrap: break-word"
             >
-              {{ rows[index].candidate_name }}
+              {{ row.candidate_name }}
             </span>
           </ng-template>
         </ngx-datatable-column>
@@ -139,21 +140,23 @@
           sortable="true"
           canAutoResize="true"
         >
-          <ng-template let-index="rowIndex" let-row="row" ngx-datatable-cell-template>
-            <span class="text-wrap" style="white-space: normal; word-wrap: break-word"
-              >[{{ rows[index].participant_category }}] - {{ rows[index].batch_name }}
-              <button
-                *ngIf="rows[index].is_re_register"
-                nbTooltip="{{ 'other.menu_admission.candidate.list.all_candidate.re_registered_from' | translate }} {{
-                  rows[index].re_register_data?.batch_current[0].batch_name
-                }}"
-                nbTooltipStatus="info"
-                nbButton
-                status="info"
-                size="tiny"
-              >
-                <nb-icon [icon]="'grid-outline'" pack="eva"></nb-icon></button
-            ></span>
+          <ng-template let-row="row" ngx-datatable-cell-template>
+            <ng-container *ngIf="row">
+              <span class="text-wrap" style="white-space: normal; word-wrap: break-word"
+                >[{{ row.participant_category }}] - {{ row.batch_name }}
+                <button
+                  *ngIf="row.is_re_register"
+                  nbTooltip="{{ 'other.menu_admission.candidate.list.all_candidate.re_registered_from' | translate }} {{
+                    row.re_register_data?.batch_current[0].batch_name
+                  }}"
+                  nbTooltipStatus="info"
+                  nbButton
+                  status="info"
+                  size="tiny"
+                >
+                  <nb-icon [icon]="'grid-outline'" pack="eva"></nb-icon></button
+              ></span>
+            </ng-container>
           </ng-template>
         </ngx-datatable-column>
 

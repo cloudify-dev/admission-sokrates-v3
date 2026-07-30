@@ -1,6 +1,7 @@
 import {
   Component,
   OnInit,
+  AfterViewInit,
   ChangeDetectionStrategy,
   ViewChild,
   ChangeDetectorRef,
@@ -19,6 +20,7 @@ import { AdmissionCandidateModel } from '../../../../../@core/data/admission-can
 import { code } from '../../../../../@core/data/code';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { PERMISSION_ADMISSION_CANDIDATE_EXPORT, PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW } from '../../../../../@core/data/permissions';
+import { PaginationHelper } from '../../../../../@core/utils/pagination';
 
 @Component({
   selector: 'skr-registration-payment-v2',
@@ -26,7 +28,7 @@ import { PERMISSION_ADMISSION_CANDIDATE_EXPORT, PERMISSION_ADMISSION_FEE_TRANSAC
   styleUrls: ['./registration-payment-v2.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RegistrationPaymentV2Component implements OnInit, OnChanges {
+export class RegistrationPaymentV2Component implements OnInit, OnChanges, AfterViewInit {
 
   @ViewChild('tableAllCandidateList') table: any;
 
@@ -56,21 +58,17 @@ export class RegistrationPaymentV2Component implements OnInit, OnChanges {
     view_fee_transaction: PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW,
   };
 
-  rows: Array<any> = [];
-  cache = [];
+  paginationHelper: PaginationHelper<AdmissionCandidateModel>;
   sortType = SortType;
   search: FormControl = new FormControl(null);
   searchSubscription: Subscription;
 
   loading = {
     view: false,
-    registrationPaymentList: 0,
     payment: false,
-    page: false,
   };
 
   subscription = {
-    list: null,
     payment: null,
   };
 
@@ -96,7 +94,22 @@ export class RegistrationPaymentV2Component implements OnInit, OnChanges {
   ) { }
 
   ngOnInit(): void {
+    this.paginationHelper = new PaginationHelper<AdmissionCandidateModel>({
+      getData: (pageParam) => this.getRegistrationPayments(pageParam),
+      pageParam: this.pageParam,
+      getTablePageSize: () => this.table?.pageSize,
+      changeDetectorRef: this.ref,
+      toastr: this.toastr,
+      onPageLoad: () => { this.datatableHide = false; },
+      onPageError: () => { this.datatableHide = false; },
+    });
     this.filter();
+  }
+
+  ngAfterViewInit(): void {
+    if (this.activeTab === 'registration_payment' && this.academic_year) {
+      this.setPage(null, true);
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -142,9 +155,9 @@ export class RegistrationPaymentV2Component implements OnInit, OnChanges {
       });
   }
 
-  getRegistrationPayments(): Observable<PagedData<AdmissionCandidateModel>> {
+  getRegistrationPayments(pageParam: PageParam): Observable<PagedData<AdmissionCandidateModel> | undefined> {
     return this.admissionService.candidateListV2({
-      ...PageParam.encode(this.pageParam),
+      ...PageParam.encode(pageParam),
       search: this.search.value,
       academic_year: this.academic_year,
       school_location_id: this.school_location_id,
@@ -185,89 +198,10 @@ export class RegistrationPaymentV2Component implements OnInit, OnChanges {
   }
 
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
-
-    if (
-      !this.academic_year
-      || !this.activeTab
-      || this.activeTab !== 'registration_payment'
-    ) {
-      return;
-    }
-
-    this.loading.page = true;
-
-    if (reset) {
-      this.datatableHide = true;
-      this.loading.registrationPaymentList = 0;
-      // reset Page
-      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
-      this.rows = [];
-      this.cache = [];
-    }
-
-    // current page number is determined by last call to setPage
-    this.pageParam.fromPageInfo(pageInfo);
-
-    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
-    if (tempRows.some(value => !value) && this.loading.registrationPaymentList === 0) {
-      this.cache[this.pageParam.page_number] = false;
-    }
-
-    // don't load same data twice
-    if (this.cache[this.pageParam.page_number]) {
-      this.loading.page = false;
-      return;
-    }
-    this.cache[this.pageParam.page_number] = true;
-
-    // counter of pages loading
-    this.loading.registrationPaymentList++;
-    this.ref.detectChanges();
-
-    this.getRegistrationPayments()
-      .subscribe(pagedData => {
-        if (!pagedData) {
-          this.loading.page = false;
-          this.loading.registrationPaymentList--;
-          this.ref.detectChanges();
-          return;
-        }
-
-        // update total count
-        this.pageParam.total_elements = pagedData.page.total_elements;
-
-
-        // create array to store data if missing
-        if (!this.rows || this.rows.length === 0) {
-          // length should be total count
-          this.rows = new Array<AdmissionCandidateModel>(pagedData.page.total_elements || 0);
-        }
-
-        // calc starting index
-        const start = pagedData.page.offset - pagedData.page.size;
-        // add new items in correct position
-        const rows = [...this.rows];
-        // Insert new rows into correct position
-        rows.splice(start, pagedData.page.size, ...pagedData.data);
-        // Set rows to our new rows for display
-        this.rows = rows;
-
-        this.loading.registrationPaymentList--;
-        this.loading.page = false;
-
-        this.datatableHide = false;
-
-        // detect changes
-        this.ref.detectChanges();
-      }, error => {
-        this.loading.page = false;
-        this.datatableHide = false;
-        this.cache[this.pageParam.page_number] = false;
-
-        this.loading.registrationPaymentList--;
-        // detect changes
-        this.ref.detectChanges();
-      });
+    if (!this.academic_year || !this.activeTab || this.activeTab !== 'registration_payment') return;
+    if (reset) this.datatableHide = true;
+    if (!this.paginationHelper) return;
+    this.paginationHelper.setPage(pageInfo, reset);
   }
 
   toggleExpandRow(row) {

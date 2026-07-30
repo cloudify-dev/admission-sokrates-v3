@@ -51,7 +51,7 @@ export class CandidateV2ListComponent implements OnInit {
 
   init = false;
   paramForm: FormGroup;
-  activeTabId = null;
+  activeTabId = 'all';
   profile = null;
   isParent = false;
   isSuperadmin = false;
