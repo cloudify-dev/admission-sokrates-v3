@@ -19,8 +19,6 @@ import { ROLE, RoleModel } from '../../../@core/data/roles';
 import { code } from '../../../@core/data/code';
 import { ConfigService } from '../../../@core/utils/config.service';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { NotificationService } from '../../../@core/api/notification.service';
-import { interval } from 'rxjs';
 import { WebSocketService } from '../../../@core/api/web-socket.service';
 
 interface SwitchAccountData {
@@ -74,8 +72,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   products;
 
-  notifications = [];
-
   userStatusSubscription: Subscription;
   status = 'offline';
 
@@ -93,7 +89,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private dialogService: NbDialogService,
     private configService: ConfigService,
     private modal: NgbModal,
-    private notificationService: NotificationService,
     private websocketService: WebSocketService,
   ) {
     const tenantUuid = configService.getConfig('client.uuid');
@@ -232,9 +227,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
       this.translateMenu();
     });
 
-    this.getNotification();
-    // setiap 60 detik cek notifikasi
-    interval(60000).subscribe(() => this.getNotification());
+    this.fetchUnreadCount();
+    this.unreadInterval = setInterval(() => {
+      this.fetchUnreadCount();
+    }, 30000);
   }
 
   private translateMenu(): void {
@@ -475,19 +471,5 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   closePopUp() {
     this.modal.dismissAll();
-  }
-
-  getNotification() {
-    this.notificationService.getNotification().subscribe((res) => {
-      if (res.status) {
-        this.notifications = res.data;
-        this.ref.detectChanges();
-      }
-    });
-  }
-
-  onRead(data: any) {
-    this.notifications = data;
-    this.ref.detectChanges();
   }
 }
