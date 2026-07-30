@@ -1,6 +1,7 @@
 import {
   Component,
   OnInit,
+  AfterViewInit,
   ChangeDetectionStrategy,
   ViewChild,
   ChangeDetectorRef, Input, OnChanges, SimpleChanges,
@@ -25,7 +26,7 @@ import { PaginationHelper } from '../../../../../@core/utils/pagination';
   styleUrls: ['./test-schedule-v2.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TestScheduleV2Component implements OnInit, OnChanges {
+export class TestScheduleV2Component implements OnInit, OnChanges, AfterViewInit {
 
   @ViewChild('tableTestScheduleList') table: any;
 
@@ -107,6 +108,12 @@ export class TestScheduleV2Component implements OnInit, OnChanges {
     });
 
     this.filter();
+  }
+
+  ngAfterViewInit(): void {
+    if (this.activeTab === 'test_schedule' && this.academic_year) {
+      this.setPage(null, true);
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -209,6 +216,7 @@ export class TestScheduleV2Component implements OnInit, OnChanges {
       this.datatableHide = true;
     }
 
+    if (!this.paginationHelper) return;
     this.paginationHelper.setPage(pageInfo, reset);
   }
 

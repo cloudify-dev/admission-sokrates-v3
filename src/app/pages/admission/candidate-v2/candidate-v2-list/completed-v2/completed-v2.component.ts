@@ -1,6 +1,7 @@
 import {
   Component,
   OnInit,
+  AfterViewInit,
   ChangeDetectionStrategy,
   ViewChild,
   ChangeDetectorRef, Input, OnChanges, SimpleChanges,
@@ -30,7 +31,7 @@ import { PaginationHelper } from '../../../../../@core/utils/pagination';
   styleUrls: ['./completed-v2.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CompletedV2Component implements OnInit, OnChanges {
+export class CompletedV2Component implements OnInit, OnChanges, AfterViewInit {
 
   @ViewChild('tabletable') table: any;
 
@@ -125,6 +126,12 @@ export class CompletedV2Component implements OnInit, OnChanges {
     this.filter();
   }
 
+  ngAfterViewInit(): void {
+    if (this.activeTab === 'completed' && this.academic_year) {
+      this.setPage(null, true);
+    }
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
 
     if (
@@ -209,6 +216,7 @@ export class CompletedV2Component implements OnInit, OnChanges {
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
     if (!this.academic_year || !this.activeTab || this.activeTab !== 'completed') return;
     if (reset) this.datatableHide = true;
+    if (!this.paginationHelper) return;
     this.paginationHelper.setPage(pageInfo, reset);
   }
 

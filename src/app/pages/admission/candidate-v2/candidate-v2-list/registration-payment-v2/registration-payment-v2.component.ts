@@ -1,6 +1,7 @@
 import {
   Component,
   OnInit,
+  AfterViewInit,
   ChangeDetectionStrategy,
   ViewChild,
   ChangeDetectorRef,
@@ -27,7 +28,7 @@ import { PaginationHelper } from '../../../../../@core/utils/pagination';
   styleUrls: ['./registration-payment-v2.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RegistrationPaymentV2Component implements OnInit, OnChanges {
+export class RegistrationPaymentV2Component implements OnInit, OnChanges, AfterViewInit {
 
   @ViewChild('tableAllCandidateList') table: any;
 
@@ -103,6 +104,12 @@ export class RegistrationPaymentV2Component implements OnInit, OnChanges {
       onPageError: () => { this.datatableHide = false; },
     });
     this.filter();
+  }
+
+  ngAfterViewInit(): void {
+    if (this.activeTab === 'registration_payment' && this.academic_year) {
+      this.setPage(null, true);
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -193,6 +200,7 @@ export class RegistrationPaymentV2Component implements OnInit, OnChanges {
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
     if (!this.academic_year || !this.activeTab || this.activeTab !== 'registration_payment') return;
     if (reset) this.datatableHide = true;
+    if (!this.paginationHelper) return;
     this.paginationHelper.setPage(pageInfo, reset);
   }
 

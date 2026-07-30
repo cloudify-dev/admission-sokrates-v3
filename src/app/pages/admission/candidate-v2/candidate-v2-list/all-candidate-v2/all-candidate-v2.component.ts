@@ -5,6 +5,7 @@ import {
   Input,
   OnChanges,
   OnInit,
+  AfterViewInit,
   SimpleChanges,
   ViewChild,
 } from '@angular/core';
@@ -39,7 +40,7 @@ import { PaginationHelper } from '../../../../../@core/utils/pagination';
   styleUrls: ['./all-candidate-v2.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AllCandidateV2Component implements OnInit, OnChanges {
+export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit {
   @ViewChild('tableAllCandidateList') table: any;
   @ViewChild('modalExportExcel') modalExportExcel: any;
   @ViewChild('modalViewFiles') modalViewFiles: any;
@@ -173,6 +174,12 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
     this.filter();
   }
 
+  ngAfterViewInit(): void {
+    if (this.activeTab === 'all' && this.academic_year) {
+      this.setPage(null, true);
+    }
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
     if (
       changes.academic_year ||
@@ -261,6 +268,7 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
       this.datatableHide = true;
     }
 
+    if (!this.paginationHelper) return;
     this.paginationHelper.setPage(pageInfo, reset);
   }
 

@@ -1,6 +1,7 @@
 import {
   Component,
   OnInit,
+  AfterViewInit,
   ChangeDetectionStrategy,
   ViewChild,
   ChangeDetectorRef, Input, OnChanges, SimpleChanges,
@@ -26,7 +27,7 @@ import { PaginationHelper } from '../../../../../@core/utils/pagination';
   styleUrls: ['./registration-v2.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class RegistrationV2Component implements OnInit, OnChanges {
+export class RegistrationV2Component implements OnInit, OnChanges, AfterViewInit {
 
   @ViewChild('tableRegistrationList') table: any;
   @ViewChild('modalResendEmail') modalResendEmail: any;
@@ -104,6 +105,12 @@ export class RegistrationV2Component implements OnInit, OnChanges {
     this.filter();
   }
 
+  ngAfterViewInit(): void {
+    if (this.activeTab === 'registration' && this.academic_year) {
+      this.setPage(null, true);
+    }
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
 
     if (
@@ -177,6 +184,7 @@ export class RegistrationV2Component implements OnInit, OnChanges {
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
     if (!this.academic_year || !this.activeTab || this.activeTab !== 'registration') return;
     if (reset) this.datatableHide = true;
+    if (!this.paginationHelper) return;
     this.paginationHelper.setPage(pageInfo, reset);
   }
 

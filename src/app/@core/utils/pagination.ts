@@ -100,11 +100,11 @@ export class PaginationHelper<T> {
 
         this.loadingCount--;
 
-        this.detectChanges();
-
         if (this.config.onPageLoad) {
           this.config.onPageLoad();
         }
+
+        this.detectChanges();
       },
       error: (error) => {
         if (this.pendingPageNumber !== null) {
@@ -118,11 +118,11 @@ export class PaginationHelper<T> {
           this.config.toastr.danger(errorMessage, code.error.error);
         }
 
-        this.detectChanges();
-
         if (this.config.onPageError) {
           this.config.onPageError(error);
         }
+
+        this.detectChanges();
       },
     });
   }

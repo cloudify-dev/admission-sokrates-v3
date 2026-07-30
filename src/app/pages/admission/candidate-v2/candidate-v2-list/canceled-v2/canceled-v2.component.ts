@@ -1,6 +1,7 @@
 import {
   Component,
   OnInit,
+  AfterViewInit,
   ChangeDetectionStrategy,
   ViewChild,
   ChangeDetectorRef,
@@ -31,7 +32,7 @@ import { PaginationHelper } from '../../../../../@core/utils/pagination';
   styleUrls: ['./canceled-v2.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CanceledV2Component implements OnInit, OnChanges {
+export class CanceledV2Component implements OnInit, OnChanges, AfterViewInit {
   @ViewChild('tableCanceledList') table: any;
 
   @Input() activeTab = null;
@@ -102,6 +103,12 @@ export class CanceledV2Component implements OnInit, OnChanges {
       onPageError: () => { this.datatableHide = false; },
     });
     this.filter();
+  }
+
+  ngAfterViewInit(): void {
+    if (this.activeTab === 'canceled' && this.academic_year) {
+      this.setPage(null, true);
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -188,6 +195,7 @@ export class CanceledV2Component implements OnInit, OnChanges {
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
     if (!this.academic_year || !this.activeTab || this.activeTab !== 'canceled') return;
     if (reset) this.datatableHide = true;
+    if (!this.paginationHelper) return;
     this.paginationHelper.setPage(pageInfo, reset);
   }
 
