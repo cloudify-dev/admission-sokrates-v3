@@ -10,6 +10,7 @@ import {
 import { map, takeUntil } from 'rxjs/operators';
 import { Subject, Subscription } from 'rxjs';
 import { AuthService } from '../../../@core/api/auth.service';
+import { NotificationService } from '../../../@core/api/notification.service';
 import { UserService } from '../../../@core/mock/users.service';
 import { UserModel } from '../../../@core/data/users';
 import { LocalStorageService } from '../../../@core/utils/local-storage.service';
@@ -65,6 +66,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
     en: 'English',
   };
 
+  unreadCount = 0;
+  private unreadInterval: any;
+
   userMenu = [
     { key: 'account', icon: 'person-outline' },
     { key: 'logout', icon: 'log-out-outline' },
@@ -90,6 +94,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private configService: ConfigService,
     private modal: NgbModal,
     private websocketService: WebSocketService,
+    private notificationService: NotificationService,
   ) {
     const tenantUuid = configService.getConfig('client.uuid');
     const tenantName = configService.getConfig('client.name');
@@ -284,8 +289,23 @@ export class HeaderComponent implements OnInit, OnDestroy {
     }
   }
 
+  private fetchUnreadCount(): void {
+    this.notificationService.getList(4).subscribe(
+      (res) => {
+        if (res.status) {
+          const data: any[] = res.data || [];
+          this.unreadCount = data.filter((n) => !n.is_read).length;
+          this.ref.detectChanges();
+        }
+      },
+    );
+  }
+
   ngOnDestroy() {
     // Clear interval dan batalkan semua pending operations
+    if (this.unreadInterval) {
+      clearInterval(this.unreadInterval);
+    }
     if (this.statusCheckInterval) {
       clearInterval(this.statusCheckInterval);
     }
