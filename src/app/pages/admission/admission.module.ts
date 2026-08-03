@@ -46,6 +46,7 @@ import { StudentProfileFormV2Component } from './candidate-v2/candidate-v2-add/c
 import { SiblingProfileFormV2Component } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external-form-template/sibling-profile-form-v2/sibling-profile-form.component';
 import { FinalPaymentListComponent } from './final-payment-report/final-payment-report-list/final-payment-report-list.component';
 import { FinalPaymentReportComponent } from './final-payment-report/final-payment-report.component';
+import { AdmissionFinalPaymentExportExcelModule } from '../../@core/components/admission-final-payment-export-excel/admission-final-payment-export-excel.module';
 
 import { AdditionalCategoryModule } from '../../@theme/components/select-options/additional-category/additional-category.module';
 import { SelectBatchStepModule } from '../../@core/components/select-batch-step/select-batch-step.module';
@@ -106,6 +107,7 @@ import { SelectBatchStepModule } from '../../@core/components/select-batch-step/
     CandidateModule,
     SelectBatchStepModule,
     AdditionalCategoryModule,
+    AdmissionFinalPaymentExportExcelModule,
   ],
 })
 export class AdmissionModule {}
