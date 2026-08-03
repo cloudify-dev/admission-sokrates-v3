@@ -45,6 +45,9 @@ import { GuardianParentFormV2Component } from './candidate-v2/candidate-v2-add/c
 import { StudentProfileFormV2Component } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external-form-template/student-profile-form-v2/student-profile-form.component';
 import { SiblingProfileFormV2Component } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external-form-template/sibling-profile-form-v2/sibling-profile-form.component';
 
+import { AdditionalCategoryModule } from '../../@theme/components/select-options/additional-category/additional-category.module';
+import { SelectBatchStepModule } from '../../@core/components/select-batch-step/select-batch-step.module';
+
 @NgModule({
   declarations: [
     AdmissionComponent,
@@ -97,6 +100,8 @@ import { SiblingProfileFormV2Component } from './candidate-v2/candidate-v2-add/c
 
     // Legacy Candidate Module (for StoreComponent)
     CandidateModule,
+    SelectBatchStepModule,
+    AdditionalCategoryModule,
   ],
 })
 export class AdmissionModule {}
