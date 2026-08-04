@@ -34,7 +34,10 @@ import { ApiModel } from '../../@core/data/api';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginComponent implements OnInit, OnDestroy {
+  private readonly accountNotVerifiedMessage = 'Account not verified yet, please check and verify your email!';
+
   @ViewChild('accountBlocked') modalPreview: TemplateRef<any>;
+  @ViewChild('accountNotVerified') modalAccountNotVerified: TemplateRef<any>;
   @ViewChild('inputCandidates') inputCandidates: TemplateRef<any>;
   @ViewChild('templateVerifyMFA') modalTemplateVerifyMFA: TemplateRef<any>;
   @ViewChild('resetPasswordRequest') resetPasswordRequest: TemplateRef<any>;
@@ -66,6 +69,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     mfa: false,
     validate_captcha: false,
     reset_password_request: false,
+    resend_verification: false,
   };
 
   page = {
@@ -109,6 +113,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     register: null,
     validate_captcha: null,
     reset_password_request: null,
+    resend_verification: null,
   };
 
   isFlipped: boolean = false;
@@ -124,10 +129,15 @@ export class LoginComponent implements OnInit, OnDestroy {
   modalRef = null;
   registerPPDB: string;
   interval: any;
+  resendVerificationInterval: any;
 
   popUpMessage = null;
   studentForm: FormGroup;
   delayTime = 0;
+  resendVerificationCooldown = 0;
+  resendVerificationMessage = null;
+  resendVerificationError = null;
+  lastLoginPayload = null;
 
   yearLevels = [];
   yearLevelsFiltered = [];
@@ -273,6 +283,14 @@ export class LoginComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     if (this.subscription.loading_full) {
       this.subscription.loading_full.unsubscribe();
+    }
+
+    if (this.subscription.resend_verification) {
+      this.subscription.resend_verification.unsubscribe();
+    }
+
+    if (this.resendVerificationInterval) {
+      clearInterval(this.resendVerificationInterval);
     }
 
     // if (this.wsMessages) {
@@ -509,6 +527,7 @@ export class LoginComponent implements OnInit, OnDestroy {
       tenantUuid: this.hostname.tenant_uuid,
       key: this.captcha.key,
     };
+    this.lastLoginPayload = data;
 
     this.authService.login(data).subscribe(
       async (res) => {
@@ -548,10 +567,17 @@ export class LoginComponent implements OnInit, OnDestroy {
 
           this.formLogin.markAsUntouched();
           this.loading.login = false;
-          this.captchaRefresh();
+
+          if (this.isAccountNotVerifiedResponse(res)) {
+            this.accountNotVerifiedPopUp();
+          } else {
+            this.captchaRefresh();
+          }
         }
 
-        await this.saveLoginInfoToLocalStorage(res.data);
+        if (res.status && res.data) {
+          await this.saveLoginInfoToLocalStorage(res.data);
+        }
 
         this.loading.login = false;
         this.ref.detectChanges();
@@ -564,6 +590,86 @@ export class LoginComponent implements OnInit, OnDestroy {
         this.captchaRefresh();
       },
     );
+  }
+
+  private isAccountNotVerifiedResponse(res: any): boolean {
+    return res && res.status === false && res.message === this.accountNotVerifiedMessage;
+  }
+
+  accountNotVerifiedPopUp(): void {
+    this.resendVerificationMessage = null;
+    this.resendVerificationError = null;
+    this.modalRef = this.modal.open(this.modalAccountNotVerified, {
+      size: 'md',
+      // backdrop: 'static',
+      keyboard: false,
+      centered: true,
+    });
+  }
+
+  resendVerificationEmail(): void {
+    if (this.loading.resend_verification || this.resendVerificationCooldown > 0 || !this.lastLoginPayload) {
+      return;
+    }
+
+    if (this.subscription.resend_verification) {
+      this.subscription.resend_verification.unsubscribe();
+    }
+
+    this.loading.resend_verification = true;
+    this.resendVerificationMessage = null;
+    this.resendVerificationError = null;
+
+    this.subscription.resend_verification = this.authService
+      .resendAdmissionVerificationEmail(this.lastLoginPayload)
+      .subscribe(
+        (res) => {
+          this.loading.resend_verification = false;
+
+          if (res.status) {
+            this.resendVerificationMessage = 'Verification email sent. Please check your inbox.';
+            this.startResendVerificationCooldown();
+          } else {
+            this.resendVerificationError = res.message || 'Unable to resend verification email. Please try again.';
+            this.refreshCaptchaForResendError(this.resendVerificationError);
+          }
+
+          this.ref.detectChanges();
+        },
+        (err) => {
+          this.loading.resend_verification = false;
+          this.resendVerificationError =
+            err?.error?.message || err?.message || 'Unable to resend verification email. Please try again.';
+          this.refreshCaptchaForResendError(this.resendVerificationError);
+          this.ref.detectChanges();
+        },
+      );
+  }
+
+  private startResendVerificationCooldown(): void {
+    this.resendVerificationCooldown = 60;
+
+    if (this.resendVerificationInterval) {
+      clearInterval(this.resendVerificationInterval);
+    }
+
+    this.resendVerificationInterval = setInterval(() => {
+      this.resendVerificationCooldown -= 1;
+
+      if (this.resendVerificationCooldown <= 0) {
+        this.resendVerificationCooldown = 0;
+        clearInterval(this.resendVerificationInterval);
+        this.resendVerificationInterval = null;
+      }
+
+      this.ref.detectChanges();
+    }, 1000);
+  }
+
+  private refreshCaptchaForResendError(message: string): void {
+    if (message && message.toLowerCase().includes('captcha')) {
+      this.captchaRefresh();
+    }
   }
 
   accountBlockedPopUp(): void {
