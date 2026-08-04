@@ -459,6 +459,11 @@ export class AuthService {
     return this.http.post<any>(url, data);
   }
 
+  resendAdmissionVerificationEmail(data: any): Observable<any> {
+    const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/email/resend-verification`);
+    return this.http.post<any>(url, data);
+  }
+
   verifyMFA(token: number, tokenType: string, username: string, password: string) {
     const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/authless/verify-mfa`);
 
