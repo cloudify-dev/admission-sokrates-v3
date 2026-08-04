@@ -137,7 +137,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   resendVerificationCooldown = 0;
   resendVerificationMessage = null;
   resendVerificationError = null;
-  lastLoginPayload = null;
+  resendVerificationPayload = null;
 
   yearLevels = [];
   yearLevelsFiltered = [];
@@ -527,7 +527,11 @@ export class LoginComponent implements OnInit, OnDestroy {
       tenantUuid: this.hostname.tenant_uuid,
       key: this.captcha.key,
     };
-    this.lastLoginPayload = data;
+    this.resendVerificationPayload = {
+      username: data.username,
+      password: data.password,
+      tenantUuid: data.tenantUuid,
+    };
 
     this.authService.login(data).subscribe(
       async (res) => {
@@ -608,7 +612,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   resendVerificationEmail(): void {
-    if (this.loading.resend_verification || this.resendVerificationCooldown > 0 || !this.lastLoginPayload) {
+    if (this.loading.resend_verification || this.resendVerificationCooldown > 0 || !this.resendVerificationPayload) {
       return;
     }
 
@@ -621,7 +625,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.resendVerificationError = null;
 
     this.subscription.resend_verification = this.authService
-      .resendAdmissionVerificationEmail(this.lastLoginPayload)
+      .resendAdmissionVerificationEmail(this.resendVerificationPayload)
       .subscribe(
         (res) => {
           this.loading.resend_verification = false;
@@ -630,17 +634,14 @@ export class LoginComponent implements OnInit, OnDestroy {
             this.resendVerificationMessage = 'Verification email sent. Please check your inbox.';
             this.startResendVerificationCooldown();
           } else {
-            this.resendVerificationError = res.message || 'Unable to resend verification email. Please try again.';
-            this.refreshCaptchaForResendError(this.resendVerificationError);
+            this.resendVerificationError = this.getResendVerificationErrorMessage(res.message);
           }
 
           this.ref.detectChanges();
         },
         (err) => {
           this.loading.resend_verification = false;
-          this.resendVerificationError =
-            err?.error?.message || err?.message || 'Unable to resend verification email. Please try again.';
-          this.refreshCaptchaForResendError(this.resendVerificationError);
+          this.resendVerificationError = this.getResendVerificationErrorMessage(err?.error?.message || err?.message);
           this.ref.detectChanges();
         },
       );
@@ -666,10 +667,12 @@ export class LoginComponent implements OnInit, OnDestroy {
     }, 1000);
   }
 
-  private refreshCaptchaForResendError(message: string): void {
-    if (message && message.toLowerCase().includes('captcha')) {
-      this.captchaRefresh();
+  private getResendVerificationErrorMessage(message: string): string {
+    if (!message || message.toLowerCase().includes('captcha')) {
+      return 'Unable to resend verification email. Please try again.';
     }
+
+    return message;
   }
 
   accountBlockedPopUp(): void {
