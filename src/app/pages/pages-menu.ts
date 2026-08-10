@@ -44,13 +44,13 @@ export const MENU_ITEMS: MenuItem[] = [
   //   task: 'ADMISSION_REGISTER_PPDB_VIEW',
   //   icon: 'plus-outline',
   // },
-  {
-    title: 'Register PPDB', // V2
-    link: '/pages/admission/information-v2',
-    key: 'admission.register_ppdb',
-    task: 'ADMISSION_REGISTER_PPDB_VIEW',
-    icon: 'plus-outline',
-  },
+  // {
+  //   title: 'Register PPDB', // V2
+  //   link: '/pages/admission/information-v2',
+  //   key: 'admission.register_ppdb',
+  //   task: 'ADMISSION_REGISTER_PPDB_VIEW',
+  //   icon: 'plus-outline',
+  // },
   {
     title: 'Test Criteria',
     link: '/pages/admission/test-criteria',
@@ -102,14 +102,14 @@ export const MENU_ITEMS: MenuItem[] = [
     children: [
       {
         title: 'Waiting List',
-        link: '/pages/admission/waiting-list',
+        link: '/pages/admission/transfer-candidate/waiting-list',
         key: 'waiting_list',
         task: 'ADMISSION_WAITING_LIST_VIEW',
         // icon: 'people-outline',
       },
       {
         title: 'Re-Register Candidate',
-        link: '/pages/admission/re-register-candidate',
+        link: '/pages/admission/transfer-candidate/re-register-candidate',
         key: 're_register_candidate',
         task: 'ADMISSION_RE_REGISTER_CANDIDATE_VIEW',
         // icon: 'people-outline',
@@ -190,13 +190,13 @@ export const MENU_ITEMS: MenuItem[] = [
     children: [
       {
         title: 'Summary Report',
-        link: '/pages/admission/report',
+        link: '/pages/admission/report/admission',
         // key: 'admission.current_report',
         task: 'ADMISSION_REPORT_VIEW',
       },
       {
         title: 'Candidate Report',
-        link: '/pages/admission/candidate-report',
+        link: '/pages/admission/report/candidate',
         // key: 'admission.candidate_report',
         task: 'ADMISSION_CANDIDATE_REPORT_VIEW',
       },

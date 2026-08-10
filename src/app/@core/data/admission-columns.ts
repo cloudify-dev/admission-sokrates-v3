@@ -44,11 +44,11 @@ const admissionColumns = [
     is_checked: false,
   },
   {
-    column_name: 'Parent Name',
+    column_name: 'Candidate Status',
     is_checked: false,
   },
   {
-    column_name: 'Candidate Status',
+    column_name: 'Parent Name',
     is_checked: false,
   },
   {

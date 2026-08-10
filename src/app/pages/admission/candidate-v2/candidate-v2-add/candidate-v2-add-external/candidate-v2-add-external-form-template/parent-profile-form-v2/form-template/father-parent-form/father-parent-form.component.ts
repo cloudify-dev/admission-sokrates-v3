@@ -6,12 +6,11 @@ import {
   EventEmitter,
   Input,
   ChangeDetectorRef,
+  OnDestroy,
 } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import * as moment from 'moment';
-import { GeneralService } from '../../../../../../../../../@core/api/general.service';
-import { NbToastrService } from '@nebular/theme';
-import { code } from '../../../../../../../../../@core/data/code';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 @Component({
   selector: 'skr-father-parent-form-v2',
@@ -19,7 +18,9 @@ import { code } from '../../../../../../../../../@core/data/code';
   styleUrls: ['./father-parent-form.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class FatherParentFormV2Component implements OnInit {
+export class FatherParentFormV2Component implements OnInit, OnDestroy {
+  private readonly STORAGE_KEY = 'father_parent_form_draft';
+  private formSubscription: any;
   @Input()
   primaryContact: any = null;
 
@@ -64,15 +65,19 @@ export class FatherParentFormV2Component implements OnInit {
   clientUuid: string | null = null;
   clientName: string | null = null;
 
-  constructor(
-    private generalService: GeneralService,
-    private toastr: NbToastrService,
-    private ref: ChangeDetectorRef,
-  ) {}
+  constructor(private ref: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.initForm(this.primaryContact);
     this.loadClientData();
+    this.restoreFormData();
+    this.setupAutoSave();
+  }
+
+  ngOnDestroy(): void {
+    if (this.formSubscription) {
+      this.formSubscription.unsubscribe();
+    }
   }
 
   loadClientData(): void {
@@ -100,9 +105,7 @@ export class FatherParentFormV2Component implements OnInit {
         kitas_number: new FormControl(null),
         kitas_expiry_date: new FormControl(null),
         education: new FormControl(null),
-        phone_number: new FormControl(null, [
-          Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/),
-        ]),
+        phone_number: new FormControl(null), // [Validators.pattern(/^(\+62|62|0)([2-7]|9)\d(\d)?[2-9](\d){6,7}$/)]
         neighbourhood_number: new FormControl(null),
         hamlet_number: new FormControl(null),
         province_id: new FormControl(null),
@@ -136,7 +139,7 @@ export class FatherParentFormV2Component implements OnInit {
         kitas_number: new FormControl(null),
         kitas_expiry_date: new FormControl(null),
         education: new FormControl(null),
-        phone_number: new FormControl(null, [Validators.pattern(/^(\+62|62|0)([2-7]|9)\d(\d)?[2-9](\d){6,7}$/)]),
+        phone_number: new FormControl(null), // [Validators.pattern(/^(\+62|62|0)([2-7]|9)\d(\d)?[2-9](\d){6,7}$/)]
         neighbourhood_number: new FormControl(null),
         hamlet_number: new FormControl(null),
         province_id: new FormControl(null),
@@ -186,6 +189,7 @@ export class FatherParentFormV2Component implements OnInit {
 
   checkSkipForm(checked: boolean) {
     this.skipForm = checked;
+    this.saveFormData(this.fatherForm.value);
   }
 
   onCheckDateChange(tag, item): void {
@@ -206,5 +210,84 @@ export class FatherParentFormV2Component implements OnInit {
 
   onClickPrev(): void {
     this.onPrev.emit(null);
+  }
+
+  private setupAutoSave(): void {
+    this.formSubscription = this.fatherForm.valueChanges
+      .pipe(debounceTime(1000), distinctUntilChanged())
+      .subscribe((formValue) => {
+        if (this.hasAnyValue(formValue)) {
+          this.saveFormData(formValue);
+        }
+      });
+  }
+
+  private hasAnyValue(obj: any): boolean {
+    if (!obj) return false;
+    for (const key in obj) {
+      if (obj.hasOwnProperty(key)) {
+        const value = obj[key];
+        if (value !== null && value !== undefined && value !== '') {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  private saveFormData(formValue: any): void {
+    const dataToSave = {
+      formData: formValue,
+      skipForm: this.skipForm,
+      timestamp: new Date().toISOString(),
+    };
+    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(dataToSave));
+    // tslint:disable-next-line:no-console
+    console.log('[AutoSave Father] Form data saved');
+  }
+
+  private restoreFormData(): void {
+    try {
+      const saved = localStorage.getItem(this.STORAGE_KEY);
+      if (saved) {
+        const savedData = JSON.parse(saved);
+        if (savedData && savedData.formData) {
+          // tslint:disable-next-line:no-console
+          console.log('[AutoRestore Father] Restoring form data');
+
+          if (savedData.skipForm !== undefined) {
+            // Force skipForm to false if this is the primary contact
+            if (this.primaryContact === 'Father') {
+              this.skipForm = false;
+            } else {
+              this.skipForm = savedData.skipForm;
+            }
+          }
+
+          const formData = { ...savedData.formData };
+
+          if (formData.date_of_birth_label) {
+            formData.date_of_birth_label = moment(new Date(formData.date_of_birth_label)).format('MMM DD, YYYY');
+          }
+
+          if (formData.passport_expiry_date_label) {
+            formData.passport_expiry_date_label = moment(new Date(formData.passport_expiry_date_label)).format(
+              'MMM DD, YYYY',
+            );
+          }
+
+          this.fatherForm.patchValue(formData, { emitEvent: false });
+          this.ref.detectChanges();
+        }
+      }
+    } catch (error) {
+      console.error('[AutoRestore Father] Error:', error);
+    }
+  }
+
+  public clearSavedData(): void {
+    localStorage.removeItem(this.STORAGE_KEY);
+    // tslint:disable-next-line:no-console
+    console.log('[AutoSave Father] Data cleared');
   }
 }

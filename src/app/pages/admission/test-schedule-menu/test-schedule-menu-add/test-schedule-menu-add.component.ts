@@ -20,7 +20,6 @@ import { TenantService } from '../../../../@core/api/tenant.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TestScheduleMenuAddComponent implements OnInit {
-
   @ViewChild('tableCandidateList') table: any;
   @ViewChild('quizListModal', { static: true }) quizListModal: TemplateRef<any>;
 
@@ -38,7 +37,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
 
   loading = {
     save: false,
-    candidate: false,
+    candidate: 0,
     quiz: [],
     quizIds: [],
   };
@@ -65,6 +64,8 @@ export class TestScheduleMenuAddComponent implements OnInit {
   profile = null;
   tenantProducts = null;
 
+  datatableHide = false;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -75,8 +76,7 @@ export class TestScheduleMenuAddComponent implements OnInit {
     public ckeditorService: CkeditorService,
     private authService: AuthService,
     private tenantService: TenantService,
-  ) {
-  }
+  ) {}
 
   ngOnInit(): void {
     this.initScheduleForm();
@@ -172,12 +172,12 @@ export class TestScheduleMenuAddComponent implements OnInit {
 
   onNewScheduleForm(form: any = null): FormGroup {
     return new FormGroup({
-      'criteria_id': new FormControl(form ? form.criteria_id : null, Validators.required),
-      'assessment_id': new FormControl(form ? form.assessment_id : null, Validators.required),
-      'date': new FormControl(form ? form.date : null, Validators.required),
-      'start_time': new FormControl(form ? form.start_time : null, Validators.required),
-      'end_time': new FormControl(form ? form.end_time : null, Validators.required),
-      'room_id': new FormControl(form ? form.room_id : null, Validators.required),
+      criteria_id: new FormControl(form ? form.criteria_id : null, Validators.required),
+      assessment_id: new FormControl(form ? form.assessment_id : null, Validators.required),
+      date: new FormControl(form ? form.date : null, Validators.required),
+      start_time: new FormControl(form ? form.start_time : null, Validators.required),
+      end_time: new FormControl(form ? form.end_time : null, Validators.required),
+      room_id: new FormControl(form ? form.room_id : null, Validators.required),
     });
   }
 
@@ -199,15 +199,16 @@ export class TestScheduleMenuAddComponent implements OnInit {
   }
 
   getParticipants(): Observable<PagedData<any>> {
-    return this.admissionService.candidateFiltered({
-      ...PageParam.encode(this.pageParam),
-      academic_year: this.scheduleForm.controls['academic_year'].value,
-      school_level_id: this.scheduleForm.controls['school_level_id'].value,
-      school_location_id: this.scheduleForm.controls['school_location_id'].value,
-      batch_id: this.scheduleForm.controls['batch_id'].value,
-    })
+    return this.admissionService
+      .candidateFiltered({
+        ...PageParam.encode(this.pageParam),
+        academic_year: this.scheduleForm.controls['academic_year'].value,
+        school_level_id: this.scheduleForm.controls['school_level_id'].value,
+        school_location_id: this.scheduleForm.controls['school_location_id'].value,
+        batch_id: this.scheduleForm.controls['batch_id'].value,
+      })
       .pipe(
-        map(i => {
+        map((i) => {
           if (i.status) {
             return {
               data: i.data,
@@ -242,6 +243,8 @@ export class TestScheduleMenuAddComponent implements OnInit {
 
     if (reset) {
       // reset Page
+      this.datatableHide = true;
+      this.loading.candidate = 0;
       pageInfo = this.pageParam.resetPage(this.table?.pageSize);
       this.candidates = [];
       this.cache = [];
@@ -250,6 +253,14 @@ export class TestScheduleMenuAddComponent implements OnInit {
     // current page number is determined by last call to setPage
     this.pageParam.fromPageInfo(pageInfo);
 
+    const tempRows = this.candidates.slice(
+      this.pageParam.offset,
+      this.pageParam.size * (this.pageParam.page_number + 1),
+    );
+    if (tempRows.some((value) => !value) && this.loading.candidate === 0) {
+      this.cache[this.pageParam.page_number] = false;
+    }
+
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
       return;
@@ -257,13 +268,13 @@ export class TestScheduleMenuAddComponent implements OnInit {
     this.cache[this.pageParam.page_number] = true;
 
     // counter of pages loading
-    this.loading.candidate = true;
+    this.loading.candidate++;
     this.ref.detectChanges();
 
-    this.getParticipants()
-      .subscribe(pagedData => {
+    this.getParticipants().subscribe(
+      (pagedData) => {
         if (!pagedData) {
-          this.loading.candidate = false;
+          this.loading.candidate--;
           this.ref.detectChanges();
           return;
         }
@@ -286,15 +297,20 @@ export class TestScheduleMenuAddComponent implements OnInit {
         // Set rows to our new rows for display
         this.candidates = rows;
 
-        this.loading.candidate = false;
+        this.loading.candidate--;
+        this.datatableHide = false;
 
         // detect changes
         this.ref.detectChanges();
-      }, error => {
-        this.loading.candidate = false;
+      },
+      (error) => {
+        this.loading.candidate--;
+        this.datatableHide = false;
+        this.cache[this.pageParam.page_number] = false;
         // detect changes
         this.ref.detectChanges();
-      });
+      },
+    );
   }
 
   onSelectCandidate(items: any): void {
@@ -306,7 +322,10 @@ export class TestScheduleMenuAddComponent implements OnInit {
   }
 
   onChangeCriteria(item, index): void {
-    this.onGetScheduleForms().at(index).get('criteria_id').setValue(item ? +item.criteria_id : null);
+    this.onGetScheduleForms()
+      .at(index)
+      .get('criteria_id')
+      .setValue(item ? +item.criteria_id : null);
 
     this.onGetScheduleForms().at(index).get('assessment_id').setValue(null);
   }
@@ -315,15 +334,24 @@ export class TestScheduleMenuAddComponent implements OnInit {
     const startDate = new Date(this.scheduleForm.controls['batch_start_date'].value);
     const endDate = new Date(this.scheduleForm.controls['batch_end_date'].value);
     const testDate = new Date(item);
-    this.onGetScheduleForms().at(index).get('valid').setValue(testDate.getTime() <= endDate.getTime() && testDate.getTime() >= startDate.getTime());
+    this.onGetScheduleForms()
+      .at(index)
+      .get('valid')
+      .setValue(testDate.getTime() <= endDate.getTime() && testDate.getTime() >= startDate.getTime());
   }
 
   onChangeAssessment(item, index): void {
-    this.onGetScheduleForms().at(index).get('assessment_id').setValue(item ? +item.assessment_id : null);
+    this.onGetScheduleForms()
+      .at(index)
+      .get('assessment_id')
+      .setValue(item ? +item.assessment_id : null);
   }
 
   onChangeRoom(item, index): void {
-    this.onGetScheduleForms().at(index).get('room_id').setValue(item ? +item.room_id : null);
+    this.onGetScheduleForms()
+      .at(index)
+      .get('room_id')
+      .setValue(item ? +item.room_id : null);
 
     // COMMENT DULU YANG BERKAITAN DENGAN LMS TEACHER
     // Mulai cek ke BE apakah quiznya sudah ada atau belum.
@@ -376,16 +404,19 @@ export class TestScheduleMenuAddComponent implements OnInit {
   }
 
   onCancel(): void {
-    this.admissionService.deleteQuizDraft(
-      {
+    this.admissionService
+      .deleteQuizDraft({
         quiz_ids: this.newQuizId,
       })
-      .subscribe(res => {
-        this.router.navigate([`../`], { relativeTo: this.route });
-      }, err => {
-        this.router.navigate([`../`], { relativeTo: this.route });
-        this.ref.detectChanges();
-      });
+      .subscribe(
+        (res) => {
+          this.router.navigate([`../`], { relativeTo: this.route });
+        },
+        (err) => {
+          this.router.navigate([`../`], { relativeTo: this.route });
+          this.ref.detectChanges();
+        },
+      );
   }
 
   checkDate(): boolean {
@@ -440,14 +471,13 @@ export class TestScheduleMenuAddComponent implements OnInit {
     }
 
     this.loading.save = true;
-    this.subscriber.save =
-      this
-        .admissionService
-        .scheduleAdd({
-          ...this.scheduleForm.value,
-          candidates: this.selectedCandidates,
-        })
-        .subscribe(res => {
+    this.subscriber.save = this.admissionService
+      .scheduleAdd({
+        ...this.scheduleForm.value,
+        candidates: this.selectedCandidates,
+      })
+      .subscribe(
+        (res) => {
           if (res.status) {
             this.toastr.success(code.success.data_saved, code.success.success);
             this.onCancel();
@@ -456,11 +486,13 @@ export class TestScheduleMenuAddComponent implements OnInit {
           }
           this.loading.save = false;
           this.ref.detectChanges();
-        }, err => {
+        },
+        (err) => {
           this.toastr.danger(code.error.internal_server_error, code.error.error);
           this.loading.save = false;
           this.ref.detectChanges();
-        });
+        },
+      );
   }
 
   async onCreateQuiz(elm, idx) {
@@ -484,25 +516,27 @@ export class TestScheduleMenuAddComponent implements OnInit {
       if (res.dismiss && res.dismiss === swal.DismissReason.close) {
         this.loading.quiz[idx].save = false;
       } else if (res.dismiss && res.dismiss === swal.DismissReason.cancel) {
-        this
-          .admissionService
+        this.admissionService
           .getFilteredCopyQuiz(idx, {
             ...this.scheduleForm.value,
             candidates: this.selectedCandidates,
           })
-          .subscribe(response => {
-            this.loading.quiz[idx].save = false;
-            if (response.status) {
-              this.dialogService.open(this.quizListModal, { hasScroll: true });
-            } else {
-              this.toastr.danger(response.message, code.error.error);
-            }
-            this.ref.detectChanges();
-          }, err => {
-            this.toastr.danger(code.error.internal_server_error, code.error.error);
-            this.loading.quiz[idx].save = false;
-            this.ref.detectChanges();
-          });
+          .subscribe(
+            (response) => {
+              this.loading.quiz[idx].save = false;
+              if (response.status) {
+                this.dialogService.open(this.quizListModal, { hasScroll: true });
+              } else {
+                this.toastr.danger(response.message, code.error.error);
+              }
+              this.ref.detectChanges();
+            },
+            (err) => {
+              this.toastr.danger(code.error.internal_server_error, code.error.error);
+              this.loading.quiz[idx].save = false;
+              this.ref.detectChanges();
+            },
+          );
       }
     }
   }
@@ -521,14 +555,13 @@ export class TestScheduleMenuAddComponent implements OnInit {
     }
 
     this.loading.quiz[idx].save = true;
-    this.subscriber.save =
-      this
-        .admissionService
-        .createQuiz(idx, {
-          ...this.scheduleForm.value,
-          candidates: this.selectedCandidates,
-        })
-        .subscribe(async res => {
+    this.subscriber.save = this.admissionService
+      .createQuiz(idx, {
+        ...this.scheduleForm.value,
+        candidates: this.selectedCandidates,
+      })
+      .subscribe(
+        async (res) => {
           if (res.status) {
             this.toastr.success(code.success.data_saved, code.success.success);
             const data = res.data;
@@ -550,11 +583,13 @@ export class TestScheduleMenuAddComponent implements OnInit {
           }
           this.loading.quiz[idx].save = false;
           this.ref.detectChanges();
-        }, err => {
+        },
+        (err) => {
           this.toastr.danger(code.error.internal_server_error, code.error.error);
           this.loading.quiz[idx].save = false;
           this.ref.detectChanges();
-        });
+        },
+      );
   }
 
   async redirectToLMSTeacher(quizId): Promise<void> {
@@ -574,32 +609,26 @@ export class TestScheduleMenuAddComponent implements OnInit {
       this.subscription.me.unsubscribe();
     }
 
-    this.subscription.me =
-      this
-        .authService
-        .check()
-        .subscribe(res => {
-          if (res.status) {
-            this.profile = res.data;
-            this.getTenantProductList();
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.ref.detectChanges();
-        });
+    this.subscription.me = this.authService.check('test-schedule-menu-add').subscribe((res) => {
+      if (res.status) {
+        this.profile = res.data;
+        this.getTenantProductList();
+      } else {
+        this.toastr.danger(res.message, code.error.error);
+      }
+      this.ref.detectChanges();
+    });
   }
-
 
   getTenantProductList(): void {
     if (this.subscription.tenant_products) {
       this.subscription.tenant_products.unsubscribe();
     }
 
-    this.subscription.tenant_products =
-      this
-        .tenantService
-        .getSokratesTenantProducts(this.profile.tenant_uuid)
-        .subscribe(res => {
+    this.subscription.tenant_products = this.tenantService
+      .getSokratesTenantProducts(this.profile.tenant_uuid)
+      .subscribe(
+        (res) => {
           if (res.status) {
             this.tenantProducts = res.result.data;
           } else {
@@ -608,11 +637,12 @@ export class TestScheduleMenuAddComponent implements OnInit {
           }
 
           this.ref.detectChanges();
-        }, err => {
+        },
+        (err) => {
           this.error = code.error.internal_server_error;
           this.toastr.danger(this.error, code.error.error);
           this.ref.detectChanges();
-        });
+        },
+      );
   }
-
 }

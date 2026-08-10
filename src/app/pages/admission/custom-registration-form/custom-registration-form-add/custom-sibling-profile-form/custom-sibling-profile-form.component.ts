@@ -30,7 +30,7 @@ export class CustomSiblingProfileFormComponent implements OnInit {
   customFormName = null;
 
   @Input()
-  siblingsForm: any =  [];
+  siblingsForm: any = [];
 
   @Output()
   onNext = new EventEmitter();
@@ -68,6 +68,10 @@ export class CustomSiblingProfileFormComponent implements OnInit {
 
   totalSibling = 1;
 
+  maxSibling = 5;
+
+  currentSiblingIndex = 0;
+
   candidateId = null;
 
   temp = null;
@@ -93,20 +97,32 @@ export class CustomSiblingProfileFormComponent implements OnInit {
     if (this.siblingsForm) {
       for (const [key, value] of this.siblingsForm.entries()) {
         // @ts-ignore
-        this.formSetting[key].toggle = value.toggle;
+        if ('toggle' in value) this.formSetting[key].toggle = value.toggle;
         // @ts-ignore
-        this.formSetting[key].required = value.required;
+        if ('required' in value) this.formSetting[key].required = value.required;
+        if ('custom_question_registration_id' in value) {
+          this.customQuestion.push(value);
+        }
       }
     }
   }
 
   formSetting = [
-    {english: 'Student ID', indo: 'NIS Siswa', toggle: true, required: true, force: true},
-    {english: 'Full Name', indo: 'Nama Lengkap', toggle: true, required: true, force: true},
-    {english: 'Gender', indo: 'Jenis Kelamin', toggle: true, required: false, force: false},
-    {english: 'Place of Birth', indo: 'Tempat Lahir', toggle: true, required: false, force: false},
-    {english: 'Date of Birth', indo: 'Tanggal Lahir', toggle: true, required: false, force: false},
- ];
+    { english: 'Student ID', indo: 'NIS Siswa', toggle: true, required: true, force: true },
+    { english: 'Full Name', indo: 'Nama Lengkap', toggle: true, required: true, force: true },
+    { english: 'Gender', indo: 'Jenis Kelamin', toggle: true, required: false, force: false },
+    { english: 'Place of Birth', indo: 'Tempat Lahir', toggle: true, required: false, force: false },
+    { english: 'Date of Birth', indo: 'Tanggal Lahir', toggle: true, required: false, force: false },
+  ];
+
+  customQuestion = [];
+
+  isSectionAllHidden(from: number, to: number): boolean {
+    for (let i = from; i <= to && i < this.formSetting.length; i++) {
+      if (this.formSetting[i]['toggle']) return false;
+    }
+    return true;
+  }
 
   onToggleFormArray(event, index, type) {
     this.formSetting[index][type] = event;
@@ -117,7 +133,7 @@ export class CustomSiblingProfileFormComponent implements OnInit {
       this.subscription.me.unsubscribe();
     }
 
-    this.subscription.me = this.authService.check().subscribe((res) => {
+    this.subscription.me = this.authService.check('custom-sibling-profile-form').subscribe((res) => {
       if (res.status) {
         this.profile = res.data;
       } else {
@@ -134,17 +150,24 @@ export class CustomSiblingProfileFormComponent implements OnInit {
   }
 
   onNewSibling(sibling: any = null): FormGroup {
-    return new FormGroup({
-      student_id: new FormControl({value: sibling ? sibling.student_id : null, disabled: true}),
-      full_name: new FormControl({value: sibling ? sibling.full_name : null, disabled: true}, Validators.required),
-      gender: new FormControl({value: sibling ? sibling.gender : null, disabled: true}),
-      place_of_birth: new FormControl({value: sibling ? sibling.place_of_birth : null, disabled: true}),
-      date_of_birth: new FormControl({value: sibling ? sibling.date_of_birth : null, disabled: true}),
-      religion_id: new FormControl({value: sibling ? sibling.religion_id : null, disabled: true}),
-      enroll_school_level_id: new FormControl({value: sibling ? sibling.enroll_school_level_id : null, disabled: true}),
-      enroll_school_location_id: new FormControl({value: sibling ? sibling.enroll_school_location_id : null, disabled: true}),
-      nis: new FormControl({value: sibling ? sibling.nis : null, disabled: true}),
+    const siblingGroup = new FormGroup({
+      student_id: new FormControl(sibling ? sibling.student_id : null),
+      full_name: new FormControl(sibling ? sibling.full_name : null, Validators.required),
+      gender: new FormControl(sibling ? sibling.gender : null),
+      place_of_birth: new FormControl(sibling ? sibling.place_of_birth : null),
+      date_of_birth: new FormControl(sibling ? sibling.date_of_birth : null),
+      religion_id: new FormControl(sibling ? sibling.religion_id : null),
+      enroll_school_level_id: new FormControl(sibling ? sibling.enroll_school_level_id : null),
+      enroll_school_location_id: new FormControl(sibling ? sibling.enroll_school_location_id : null),
+      nis: new FormControl(sibling ? sibling.nis : null),
+      is_external_sibling: new FormControl(sibling ? sibling.is_external_sibling : false),
     });
+
+    if (sibling && sibling.is_external_sibling) {
+      siblingGroup.get('nis').disable();
+    }
+
+    return siblingGroup;
   }
 
   onGetSibling(form: FormGroup): FormArray {
@@ -156,6 +179,9 @@ export class CustomSiblingProfileFormComponent implements OnInit {
   }
 
   onPushSibling(form: FormGroup, sibling: any = null): void {
+    if (this.totalSibling >= this.maxSibling) {
+      return;
+    }
     this.totalSibling++;
     this.onGetSibling(form).push(this.onNewSibling(sibling));
   }
@@ -167,54 +193,166 @@ export class CustomSiblingProfileFormComponent implements OnInit {
     }
   }
 
+  onAddSibling(): void {
+    if (this.totalSibling >= this.maxSibling) {
+      return;
+    }
+    this.onPushSibling(this.siblingForm);
+    this.currentSiblingIndex = this.totalSibling - 1;
+    this.ref.detectChanges();
+  }
+
+  onRemoveSibling(): void {
+    if (this.totalSibling <= 1) {
+      return;
+    }
+    const siblings = this.onGetSibling(this.siblingForm);
+    siblings.removeAt(siblings.length - 1);
+    this.totalSibling--;
+    if (this.currentSiblingIndex >= this.totalSibling) {
+      this.currentSiblingIndex = this.totalSibling - 1;
+    }
+    this.ref.detectChanges();
+  }
+
+  onDeleteSiblingAt(index: number): void {
+    if (this.totalSibling <= 1) {
+      return;
+    }
+    const siblings = this.onGetSibling(this.siblingForm);
+    siblings.removeAt(index);
+    this.totalSibling--;
+    if (this.currentSiblingIndex >= this.totalSibling) {
+      this.currentSiblingIndex = this.totalSibling - 1;
+    } else if (this.currentSiblingIndex > index) {
+      this.currentSiblingIndex--;
+    }
+    this.ref.detectChanges();
+  }
+
+  onNextSibling(): void {
+    if (this.currentSiblingIndex < this.totalSibling - 1) {
+      this.currentSiblingIndex++;
+    }
+  }
+
+  onPrevSibling(): void {
+    if (this.currentSiblingIndex > 0) {
+      this.currentSiblingIndex--;
+    }
+  }
+
   onChangeStudent(item, index): void {
+    if (!item) {
+      this.clearSibling(index);
+      return;
+    }
+
     this.onGetSibling(this.siblingForm)
       .at(index)
       .get('student_id')
-      .setValue(item ? item.student_id : null);
+      .setValue(item.student_id);
     this.onGetSibling(this.siblingForm)
       .at(index)
       .get('full_name')
-      .setValue(item ? item.student_name : null);
+      .setValue(item.student_name);
     this.onGetSibling(this.siblingForm)
       .at(index)
       .get('gender')
-      .setValue(item ? item.gender : null);
+      .setValue(item.gender);
     this.onGetSibling(this.siblingForm)
       .at(index)
       .get('place_of_birth')
-      .setValue(item ? item.place_of_birth : null);
+      .setValue(item.place_of_birth);
     this.onGetSibling(this.siblingForm)
       .at(index)
       .get('date_of_birth')
-      .setValue(item ? new Date(item.date_of_birth) : null);
+      .setValue(item.date_of_birth ? new Date(item.date_of_birth) : null);
     this.onGetSibling(this.siblingForm)
       .at(index)
       .get('religion_id')
-      .setValue(item ? item.religion_id : null);
+      .setValue(item.religion_id);
     this.onGetSibling(this.siblingForm)
       .at(index)
       .get('enroll_school_level_id')
-      .setValue(item ? item.enroll_school_level_id : null);
+      .setValue(item.enroll_school_level_id);
     this.onGetSibling(this.siblingForm)
       .at(index)
       .get('enroll_school_location_id')
-      .setValue(item ? item.enroll_school_location_id : null);
+      .setValue(item.enroll_school_location_id);
     this.onGetSibling(this.siblingForm)
       .at(index)
       .get('nis')
-      .setValue(item ? item.nis : null);
+      .enable();
+    this.onGetSibling(this.siblingForm)
+      .at(index)
+      .get('nis')
+      .setValue(item.nis);
+    this.onGetSibling(this.siblingForm)
+      .at(index)
+      .get('is_external_sibling')
+      .setValue(false);
+  }
+
+  onManualSiblingNameInput(index: number): void {
+    const sibling = this.onGetSibling(this.siblingForm).at(index);
+    if (sibling.get('student_id').value) {
+      return;
+    }
+
+    sibling.get('is_external_sibling').setValue(!!sibling.get('full_name').value);
+    sibling.get('nis').setValue(null);
+    sibling.get('nis').disable();
+  }
+
+  clearSibling(index: number): void {
+    this.onGetSibling(this.siblingForm).at(index).reset({
+      student_id: null,
+      full_name: null,
+      gender: null,
+      place_of_birth: null,
+      date_of_birth: null,
+      religion_id: null,
+      enroll_school_level_id: null,
+      enroll_school_location_id: null,
+      nis: null,
+      is_external_sibling: false,
+    });
+    this.onGetSibling(this.siblingForm).at(index).get('nis').enable();
+  }
+
+  isStudentSiblingSelected(index: number): boolean {
+    return !!this.onGetSibling(this.siblingForm).at(index).get('student_id').value;
+  }
+
+  shouldShowStudentSelect(index: number): boolean {
+    const sibling = this.onGetSibling(this.siblingForm).at(index);
+    return !sibling.get('full_name').value || !!sibling.get('student_id').value;
+  }
+
+  getNisDisplay(index: number): string {
+    const nis = this.onGetSibling(this.siblingForm).at(index).get('nis').value;
+    return nis === null || nis === undefined || nis === '' ? '-' : nis;
+  }
+
+  shouldShowNis(index: number): boolean {
+    return this.isStudentSiblingSelected(index);
   }
 
   checkSkipForm(checked: boolean) {
     this.skipForm = checked;
     if (this.skipForm) {
-      for (let i = 0; this.onGetSibling(this.siblingForm).length; i++) {
-        this.onGetSibling(this.siblingForm).removeAt(i);
+      while (this.onGetSibling(this.siblingForm).length > 0) {
+        this.onGetSibling(this.siblingForm).removeAt(0);
       }
+      this.totalSibling = 0;
+      this.currentSiblingIndex = 0;
     } else {
+      this.totalSibling = 0;
+      this.currentSiblingIndex = 0;
       this.onPushSibling(this.siblingForm);
     }
+    this.ref.detectChanges();
   }
 
   onCheckDateChange(index, form, tag, item): void {
@@ -229,7 +367,35 @@ export class CustomSiblingProfileFormComponent implements OnInit {
   }
 
   onClickNext(): void {
-    this.onNext.emit([this.formSetting]);
+    this.onNext.emit([{ formSetting: this.formSetting, customQuestion: this.customQuestion }]);
+    // this.onNext.emit([this.formSetting]);
+  }
+
+  onClickAddCustomQuestion(): void {
+    this.customQuestion.push({
+      question: '',
+      additional_category_id: null,
+    });
+  }
+
+  onClickRemoveCustomQuestion(index: number): void {
+    this.customQuestion.splice(index, 1);
+  }
+
+  onChangeCategory(event, index): void {
+    if (event) {
+      this.customQuestion[index] = {
+        question: event.category_desc,
+        additional_category_id: event.additional_category_id,
+      };
+    } else {
+      this.customQuestion[index] = {
+        question: '',
+        additional_category_id: null,
+      };
+    }
+
+    this.ref.detectChanges();
   }
 
   onSubmit(): void {
@@ -244,11 +410,11 @@ export class CustomSiblingProfileFormComponent implements OnInit {
         if (res.status) {
           this.toastr.success('Success Add New External Candidate', 'Success');
           if (this.profile.roles.includes('SUPERADMIN') || this.profile.roles === 'SUPERADMIN') {
-            this.router.navigate([`../candidate/information/${res.data.candidates[0].candidate_id}/profile`], {
+            this.router.navigate([`../candidate-v2/information-v2/${res.data.candidates[0].candidate_id}/profile`], {
               relativeTo: this.route,
             });
           } else {
-            this.router.navigate(['../information/profile'], { relativeTo: this.route });
+            this.router.navigate(['../information-v2/profile'], { relativeTo: this.route });
           }
         } else {
           // this.toastr.danger(res.message, code.error.error);

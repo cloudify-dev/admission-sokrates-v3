@@ -80,7 +80,7 @@ export class CandidateV2ListComponent implements OnInit {
       this.subscriber.me.unsubscribe();
     }
 
-    this.subscriber.me = this.authService.check().subscribe(
+    this.subscriber.me = this.authService.check('candidate-v2-list').subscribe(
       (res) => {
         if (res.status) {
           this.profile = res.data;
@@ -135,7 +135,7 @@ export class CandidateV2ListComponent implements OnInit {
   onChangeSchoolLevelAndLocation(item) {
     this.paramForm.controls['school_location_id'].markAsTouched();
     this.paramForm.controls['school_location_id'].setValue(item ? item.school_location_id : null);
-    this.paramForm.controls['school_location_name'].setValue(item ? item.school_location_name : null);
+    this.paramForm.controls['school_location_name'].setValue(item ? (item.school_location_name || item.school_short_name) : null);
 
     this.paramForm.controls['school_level_id'].markAsTouched();
     this.paramForm.controls['school_level_id'].setValue(item ? item.school_level_id : null);

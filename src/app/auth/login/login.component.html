@@ -115,7 +115,7 @@
                   <form (ngSubmit)="login()" [formGroup]="formLogin" class="flex-grow-1 m-0 mb-3" ngForm>
                     <div class="col-12">
                       <div class="row mt-3">
-                        <div class="col-12 form-control-group">
+                        <div class="col-12 form-group">
                           <label class="d-none" for="username">Username</label>
                           <input
                             [ngClass]="{
@@ -152,12 +152,7 @@
                           </ng-container>
                         </div>
 
-                        <div class="col-12 form-control-group">
-                          <span class="d-flex justify-content-end pb-1">
-                            <label for="password" class="d-none">Password</label>
-                            <a class="forgot-password caption-2" href="/" target="_blank">Forgot password?</a>
-                          </span>
-
+                        <div class="col-12 form-group">
                           <nb-form-field class="w-100">
                             <input
                               [autocomplete]="pageLogin.password_shown ? 'off' : 'password'"
@@ -273,7 +268,7 @@
                       class="col-12 align-self-end"
                     >
                       <div class="row d-flex flex-column-reverse flex-md-column">
-                        <div class="col-12">
+                        <div class="col-12 form-group">
                           <button
                             [disabled]="loading.login || formLogin.invalid"
                             [nbSpinner]="loading.login"
@@ -285,6 +280,16 @@
                           >
                             LOGIN
                           </button>
+                        </div>
+
+                        <div class="col-12 form-group">
+                          <span class="d-flex justify-content-center">
+                            Forgot password?&nbsp;
+
+                            <span class="reset-password" (click)="onOpenResetPasswordRequestPopUp()"
+                              >Reset password</span
+                            >
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -359,6 +364,13 @@
                               >
                                 Full Name is required
                               </small>
+
+                              <small
+                                *ngIf="formRegister.get('candidate_name').errors['pattern']"
+                                class="form-text text-danger d-block"
+                              >
+                                Full Name must be proper letters and spaces only (e.g., John Doe)
+                              </small>
                             </ng-container>
                           </div>
 
@@ -369,7 +381,8 @@
                               nbInput
                               placeholder="Enter Phone Number"
                               shape="rectangle"
-                              type="text"
+                              type="tel"
+                              pattern="^(?:\+62|62|08)(\d{3,4}-?){2}\d{2,4}$"
                             />
 
                             <ng-container
@@ -389,7 +402,8 @@
                                 *ngIf="formRegister.get('phone_number').errors['pattern']"
                                 class="form-text text-danger"
                               >
-                                Phone Number is invalid!
+                                Phone number must be a valid Indonesia number (start with +62, 62, or 08, 10-13 digits
+                                long) and doesn't contain letters (a-z).
                               </small>
                             </ng-container>
                           </div>
@@ -406,17 +420,22 @@
                               (input)="checkEmailExists()"
                             />
 
-                            <ng-container *ngIf="formRegister.get('email').invalid && 
-                                                (formRegister.get('email').touched || formRegister.get('email').dirty)">
-                                <small *ngIf="formRegister.get('email').errors['required']" class="form-text text-danger">
-                                    Email is required
-                                </small>
-                                <small *ngIf="formRegister.get('email').errors['email']" class="form-text text-danger">
-                                    Email is invalid!
-                                </small>
+                            <ng-container
+                              *ngIf="
+                                formRegister.get('email').invalid &&
+                                (formRegister.get('email').touched || formRegister.get('email').dirty)
+                              "
+                            >
+                              <small *ngIf="formRegister.get('email').errors['required']" class="form-text text-danger">
+                                Email is required
+                              </small>
+
+                              <small *ngIf="formRegister.get('email').errors['pattern']" class="form-text text-danger">
+                                Email must use a standard format (i.e, @gmail.com/@outlook.co, etc)
+                              </small>
                             </ng-container>
                             <ng-container *ngIf="emailExists && formRegister.get('email').valid">
-                                <small class="form-text text-danger">Email is already taken!</small>
+                              <small class="form-text text-danger">Email is already taken!</small>
                             </ng-container>
                           </div>
 
@@ -718,7 +737,6 @@
                   [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
                   [status]="'External'"
                   [isDisabled]="!onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
-                  [quotaReached]="true"
                   [tenantUuid]="this.hostname.tenant_uuid"
                   [filterStartEndDatetime]="true"
                 >
@@ -743,21 +761,24 @@
               </div>
 
               <div class="form-group" *ngIf="onGetStudent().at(studentIdx).get('batch_id').value">
-                <div>
-                  <ng-select
-                    [items]="yearLevelsFiltered[studentIdx]"
-                    bindLabel="description"
-                    bindValue="year_level_id"
-                    formControlName="enroll_year_level_id"
-                    placeholder="Pilih Tingkat Kelas"
-                    [disabled]="!yearLevelsFiltered[studentIdx] || yearLevelsFiltered[studentIdx].length === 0"
-                    (change)="onYearLevelChange(studentIdx, $event)"
-                  >
-                    <ng-template ng-option-tmp let-item="item">
-                      {{ item.description }} ({{ item.grade_description }})
-                    </ng-template>
-                  </ng-select>
-                </div>
+                <ng-select
+                  [items]="yearLevelsFiltered[studentIdx]"
+                  bindLabel="description"
+                  bindValue="year_level_id"
+                  formControlName="enroll_year_level_id"
+                  placeholder="Pilih Tingkat Kelas"
+                  [disabled]="
+                    yearLevelsLoading[studentIdx] ||
+                    !yearLevelsFiltered[studentIdx] ||
+                    yearLevelsFiltered[studentIdx].length === 0
+                  "
+                  (change)="onYearLevelChange(studentIdx, $event)"
+                  [loading]="yearLevelsLoading[studentIdx]"
+                >
+                  <ng-template ng-option-tmp let-item="item">
+                    {{ item.description }} ({{ item.grade_description }})
+                  </ng-template>
+                </ng-select>
 
                 <ng-container
                   *ngIf="
@@ -966,4 +987,106 @@
       <!--    <button (click)="onVerifySecret()" class="btn button-sokrates btn-green" type="button">LOGIN</button>-->
     </div>
   </form>
+</ng-template>
+
+<ng-template #resetPasswordRequest let-modal>
+  <div class="modal-content">
+    <div class="modal-header font-weight-bold">
+      <span>{{ successResetPasswordRequest ? 'Request Reset Password Success' : 'Reset Password' }}</span>
+
+      <button
+        [disabled]="loading.register"
+        (click)="closePopUp('reset_password_request')"
+        aria-label="Close"
+        class="close"
+        type="button"
+      >
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <ng-container *ngIf="!successResetPasswordRequest">
+        <div class="row pl-5 pr-5" [formGroup]="formResetPasswordRequest">
+          <div class="col-md-12">
+            <div class="form-group">
+              <input
+                type="text"
+                formControlName="email"
+                placeholder="Please enter your email"
+                nbInput
+                autofocus
+                fullWidth
+              />
+
+              <ng-container
+                *ngIf="formResetPasswordRequest.get('email').invalid && formResetPasswordRequest.get('email').touched"
+              >
+                <ng-container *ngIf="formResetPasswordRequest.get('email').errors['required']">
+                  <small class="form-text text-danger">Email is required!</small>
+                </ng-container>
+
+                <ng-container *ngIf="formResetPasswordRequest.get('email').errors['email']">
+                  <small class="form-text text-danger">Email is invalid!</small>
+                </ng-container>
+              </ng-container>
+            </div>
+          </div>
+
+          <div class="col-md-12">
+            <button
+              (click)="onClickResetPasswordRequest()"
+              [disabled]="loading.reset_password_request || formResetPasswordRequest.invalid"
+              [nbSpinner]="loading.reset_password_request"
+              nbButton
+              nbSpinnerStatus="info"
+              status="success"
+              type="submit"
+              fullWidth
+            >
+              Reset Password
+            </button>
+          </div>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="successResetPasswordRequest">
+        <div class="row pl-5 pr-5" [formGroup]="formResetPasswordRequest">
+          <div class="col-md-12 text-center">
+            If the email you've entered exists, we've sent a password reset link to your email. Please check your inbox
+            or spam folder.
+          </div>
+        </div>
+      </ng-container>
+    </div>
+
+    <div class="modal-footer d-flex justify-content-center align-items-center">
+      <div class="row">
+        <div class="col-md-12">
+          <ng-container *ngIf="!successResetPasswordRequest">
+            <span>
+              Already have an account?&nbsp;
+
+              <span class="reset-password" (click)="closePopUp('reset_password_request')">Login instead</span>
+            </span>
+          </ng-container>
+
+          <ng-container *ngIf="successResetPasswordRequest">
+            <div class="col-md-12">
+              <button
+                (click)="closePopUp('reset_password_request')"
+                nbButton
+                nbSpinnerStatus="info"
+                status="success"
+                type="submit"
+                fullWidth
+              >
+                Back to Login Page
+              </button>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </div>
+  </div>
 </ng-template>

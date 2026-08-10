@@ -348,29 +348,51 @@ export class InformationV2RegisterPpdbProfileParentEditComponent implements OnIn
 
   onChangeProvince(item: any, parentType: string): void {
     this.parentForm
-        .get(parentType)
-        .get('province_id')
-        .setValue(item ? +item.province_id : null);
+      .get(parentType)
+      .get('province_id')
+      .setValue(item ? +item.province_id : null);
+
+    this.parentForm.get(parentType).get('regency_id').setValue(null);
+    this.parentForm.get(parentType).get('subdistrict_id').setValue(null);
+    this.parentForm.get(parentType).get('sub_district').setValue(null);
+    this.parentForm.get(parentType).get('village_id').setValue(null);
+    this.parentForm.get(parentType).get('urban_village').setValue(null);
   }
 
   onChangeRegency(item: any, parentType: string): void {
     this.parentForm
-        .get(parentType)
-        .get('regency_id')
-        .setValue(item ? +item.regency_id : null);
+      .get(parentType)
+      .get('regency_id')
+      .setValue(item ? +item.regency_id : null);
+
+    this.parentForm.get(parentType).get('subdistrict_id').setValue(null);
+    this.parentForm.get(parentType).get('sub_district').setValue(null);
+    this.parentForm.get(parentType).get('village_id').setValue(null);
+    this.parentForm.get(parentType).get('urban_village').setValue(null);
   }
 
   onChangeSubdistrict(item: any, parentType: string): void {
     this.parentForm
-        .get(parentType)
-        .get('subdistrict_id')
-        .setValue(item ? +item.subdistrict_id : null);
+      .get(parentType)
+      .get('subdistrict_id')
+      .setValue(item ? +item.subdistrict_id : null);
+    this.parentForm
+      .get(parentType)
+      .get('sub_district')
+      .setValue(item ? item.subdistrict_name : null);
+
+    this.parentForm.get(parentType).get('village_id').setValue(null);
+    this.parentForm.get(parentType).get('urban_village').setValue(null);
   }
 
   onChangeVillage(item: any, parentType: string): void {
     this.parentForm
-        .get(parentType)
-        .get('village_id')
-        .setValue(item ? +item.village_id : null);
+      .get(parentType)
+      .get('village_id')
+      .setValue(item ? +item.village_id : null);
+    this.parentForm
+      .get(parentType)
+      .get('urban_village')
+      .setValue(item ? item.village_name : null);
   }
 }

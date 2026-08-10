@@ -1,87 +1,102 @@
 <form [formGroup]="parentProfileForm" id="parentFormContainer">
-  <skr-alert-introduce-sokrates-next menu="Admission External Candidate Parent Profile"></skr-alert-introduce-sokrates-next>
+  <skr-alert-introduce-sokrates-next
+    menu="Admission External Candidate Parent Profile"
+  ></skr-alert-introduce-sokrates-next>
 
-  <nb-alert *ngIf="error"
-            [closable]="false"
-            [textContent]="error"
-            status="danger">
-  </nb-alert>
+  <nb-alert *ngIf="error" [closable]="false" [textContent]="error" status="danger"> </nb-alert>
 
   <ng-container *ngIf="!error">
     <nb-card *ngIf="primaryContact !== null">
-
       <nb-card-body *ngIf="primaryContact === 'Father'">
-        <nb-stepper
-          #parentProfileStepper
-          disableStepNavigation
-          [linear]="linearMode">
-          <nb-step [stepControl]="parentProfileForm.get('father')"
-                   label="{{ 'other.menu_admission.candidate.add.external.parent_profile.father' | translate }}">
+        <nb-stepper #parentProfileStepper disableStepNavigation [linear]="linearMode">
+          <nb-step
+            [stepControl]="parentProfileForm.get('father')"
+            label="{{ 'other.menu_admission.candidate.add.external.parent_profile.father' | translate }}"
+          >
+            <!-- OPTIMIZED: Lazy render - hanya load saat step aktif -->
             <skr-father-parent-form-v2
+              *ngIf="parentProfileStepper.selectedIndex === 0"
               [primaryContact]="primaryContact"
-              (onNext)="onClickNext($event, 'father')">
+              (onNext)="onClickNext($event, 'father')"
+            >
             </skr-father-parent-form-v2>
           </nb-step>
 
-          <nb-step [stepControl]="parentProfileForm.get('mother')"
-                   label="{{ 'other.menu_admission.candidate.add.external.parent_profile.mother' | translate }}">
+          <nb-step
+            [stepControl]="parentProfileForm.get('mother')"
+            label="{{ 'other.menu_admission.candidate.add.external.parent_profile.mother' | translate }}"
+          >
+            <!-- OPTIMIZED: Lazy render - hanya load saat step aktif -->
             <skr-mother-parent-form-v2
+              *ngIf="parentProfileStepper.selectedIndex === 1"
               [primaryContact]="primaryContact"
               (onNext)="onClickNext($event, 'mother')"
-              (onPrev)="onClickPrev('mother')">
+              (onPrev)="onClickPrev('mother')"
+            >
             </skr-mother-parent-form-v2>
           </nb-step>
 
-          <nb-step [stepControl]="parentProfileForm.get('guardian')"
-                   label="{{ 'other.menu_admission.candidate.add.external.parent_profile.guardian' | translate }}">
+          <nb-step
+            [stepControl]="parentProfileForm.get('guardian')"
+            label="{{ 'other.menu_admission.candidate.add.external.parent_profile.guardian' | translate }}"
+          >
+            <!-- OPTIMIZED: Lazy render - hanya load saat step aktif -->
             <skr-guardian-parent-form-v2
+              *ngIf="parentProfileStepper.selectedIndex === 2"
               [primaryContact]="primaryContact"
               (onNext)="onClickNext($event, 'guardian')"
-              (onPrev)="onClickPrev('guardian')">
+              (onPrev)="onClickPrev('guardian')"
+            >
             </skr-guardian-parent-form-v2>
           </nb-step>
         </nb-stepper>
       </nb-card-body>
 
       <nb-card-body *ngIf="primaryContact === 'Mother'">
-        <nb-stepper
-          #parentProfileStepper
-          disableStepNavigation
-          [linear]="linearMode">
-
-          <nb-step [stepControl]="parentProfileForm.get('mother')"
-                   label="{{ 'other.menu_admission.candidate.add.external.parent_profile.mother' | translate }}">
+        <nb-stepper #parentProfileStepper disableStepNavigation [linear]="linearMode">
+          <nb-step
+            [stepControl]="parentProfileForm.get('mother')"
+            label="{{ 'other.menu_admission.candidate.add.external.parent_profile.mother' | translate }}"
+          >
+            <!-- OPTIMIZED: Lazy render - hanya load saat step aktif -->
             <skr-mother-parent-form-v2
+              *ngIf="parentProfileStepper.selectedIndex === 0"
               [primaryContact]="primaryContact"
-              (onNext)="onClickNext($event, 'mother')">
+              (onNext)="onClickNext($event, 'mother')"
+            >
             </skr-mother-parent-form-v2>
           </nb-step>
 
-          <nb-step [stepControl]="parentProfileForm.get('father')"
-                   label="{{ 'other.menu_admission.candidate.add.external.parent_profile.father' | translate }}">
+          <nb-step
+            [stepControl]="parentProfileForm.get('father')"
+            label="{{ 'other.menu_admission.candidate.add.external.parent_profile.father' | translate }}"
+          >
+            <!-- OPTIMIZED: Lazy render - hanya load saat step aktif -->
             <skr-father-parent-form-v2
+              *ngIf="parentProfileStepper.selectedIndex === 1"
               [primaryContact]="primaryContact"
               (onNext)="onClickNext($event, 'father')"
-              (onPrev)="onClickPrev('father')">
+              (onPrev)="onClickPrev('father')"
+            >
             </skr-father-parent-form-v2>
           </nb-step>
 
-          <nb-step [stepControl]="parentProfileForm.get('guardian')"
-                   label="{{ 'other.menu_admission.candidate.add.external.parent_profile.guardian' | translate }}">
+          <nb-step
+            [stepControl]="parentProfileForm.get('guardian')"
+            label="{{ 'other.menu_admission.candidate.add.external.parent_profile.guardian' | translate }}"
+          >
+            <!-- OPTIMIZED: Lazy render - hanya load saat step aktif -->
             <skr-guardian-parent-form-v2
+              *ngIf="parentProfileStepper.selectedIndex === 2"
               [primaryContact]="primaryContact"
               [parentProfileForm]="parentProfileForm"
               (onNext)="onClickNext($event, 'guardian')"
-              (onPrev)="onClickPrev('guardian')">
+              (onPrev)="onClickPrev('guardian')"
+            >
             </skr-guardian-parent-form-v2>
           </nb-step>
-
         </nb-stepper>
-
       </nb-card-body>
-
     </nb-card>
-
   </ng-container>
 </form>
-

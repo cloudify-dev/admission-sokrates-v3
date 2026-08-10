@@ -1,0 +1,170 @@
+ngx-datatable {
+  min-height: 10rem;
+  height: calc(100vh - 4 * 5.5rem);
+}
+
+.ngx-datatable.scroll-vertical .datatable-body {
+  overflow-x: hidden;
+}
+
+.ngx-datatable.fixed-header .datatable-header .datatable-header-inner .datatable-header-cell {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: normal !important;
+  text-align: center !important;
+  vertical-align: middle !important;
+}
+
+.agreement-content-card {
+  min-height: 70vh;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+/* Untuk cell content */
+.ngx-datatable .datatable-body-cell {
+  white-space: normal !important;
+  word-wrap: break-word !important;
+  overflow-wrap: break-word !important;
+}
+
+/* Atau lebih spesifik untuk class tertentu */
+.text-wrap {
+  white-space: normal !important;
+  word-wrap: break-word !important;
+  overflow-wrap: break-word !important;
+  max-width: 200px; /* Sesuaikan dengan kebutuhan */
+}
+
+.scroll-indicator {
+  position: absolute;
+  bottom: 40px;
+  right: 35px;
+  z-index: 10;
+  background: rgba(0, 123, 255, 0.9);
+  color: white;
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  animation: bounce 2s infinite;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background 0.3s ease, transform 0.2s ease;
+
+  &:hover {
+    background: rgba(0, 123, 255, 1);
+    transform: scale(1.1);
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+
+  nb-icon {
+    font-size: 22px;
+  }
+}
+
+@keyframes bounce {
+  0%,
+  20%,
+  50%,
+  80%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-10px);
+  }
+  60% {
+    transform: translateY(-5px);
+  }
+}
+
+/* Layar kecil */
+@media (max-width: 599px) {
+  .scroll-indicator {
+    bottom: 30px;
+    right: 25px;
+    width: 40px;
+    height: 40px;
+
+    nb-icon {
+      font-size: 20px;
+    }
+  }
+}
+
+/* Layar sedang */
+@media (min-width: 600px) and (max-width: 1199px) {
+  .scroll-indicator {
+    bottom: 35px;
+    right: 30px;
+  }
+}
+
+/* Layar besar */
+@media (min-width: 1200px) {
+}
+
+/* Revision History Modal Styles */
+.revision-history-modal {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+
+  .modal-header {
+    flex-shrink: 0;
+  }
+
+  .modal-body.revision-history-body {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .modal-footer {
+    flex-shrink: 0;
+  }
+}
+
+/* Accordion Hover Effect */
+.revision-accordion {
+  ::ng-deep {
+    nb-accordion-item {
+      // transition: background-color 0.3s ease, box-shadow 0.3s ease;
+      // cursor: pointer;
+      // border-radius: 8px;
+
+      // &:hover {
+      //   background-color: whitesmoke;
+      //   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      // }
+
+      nb-accordion-item-body {
+        overflow: hidden !important;
+
+        .item-body {
+          padding: 1rem;
+          overflow: hidden !important;
+        }
+      }
+    }
+  }
+}
+
+// Global fix for modal to prevent horizontal scrollbar
+::ng-deep {
+  .modal-dialog {
+    overflow-x: hidden !important;
+
+    .modal-content {
+      overflow-x: hidden !important;
+    }
+  }
+}

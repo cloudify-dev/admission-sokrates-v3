@@ -56,7 +56,7 @@ export class GenerateNisDialogComponent implements OnInit {
   }
 
   me(): void {
-    this.authService.check()
+    this.authService.check('generate-nis-dialog')
       .subscribe(res => {
         if (res.status) {
           this.generateData(res.data.tenant_uuid);

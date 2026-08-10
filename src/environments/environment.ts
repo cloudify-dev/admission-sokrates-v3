@@ -33,7 +33,8 @@ export const environment = {
     },
   },
   export: {
-    url: 'export.sokrates.xyz:4430',
+    // url: 'export.sokrates.xyz:4430',
+    url: 'export.sokrates.xyz:6969',
     secure: true,
   },
   webSocket: {
@@ -57,5 +58,12 @@ export const environment = {
   payportal: {
     // url: 'http://localhost:4200',
     url: 'https://payportal.sokrates.xyz',
+  },
+  survey: {
+    url: 'survey.sokrates.xyz',
+    secure: true,
+
+    // url: 'localhost:5000',
+    // secure: false,
   },
 };

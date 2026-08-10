@@ -38,3 +38,27 @@ input[type=number] {
 .nb-flip-card {
   width: 50%;
 }
+
+// buat ng-select, spesifik ke optionsnya supaya bisa wrap text
+::ng-deep .ng-dropdown-panel .ng-option {
+  white-space: normal !important;
+  word-wrap: break-word;
+  line-height: 1.4;
+  padding: 8px 12px;
+  height: auto;
+  min-height: auto;
+}
+
+::ng-deep .ng-dropdown-panel .ng-option.ng-option-highlighted {
+  white-space: normal !important;
+}
+
+.reset-password {
+  text-decoration: none;
+  color: #007bff;
+}
+
+.reset-password:hover {
+  color: black;
+  cursor: pointer;
+}

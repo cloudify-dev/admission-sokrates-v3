@@ -5,9 +5,12 @@ import {
   Output,
   EventEmitter,
   Input,
+  OnDestroy,
+  ChangeDetectorRef,
 } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import moment from 'moment';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 @Component({
   selector: 'skr-guardian-parent-form-v2',
@@ -15,7 +18,9 @@ import moment from 'moment';
   styleUrls: ['./guardian-parent-form-v2.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class GuardianParentFormV2Component implements OnInit {
+export class GuardianParentFormV2Component implements OnInit, OnDestroy {
+  private readonly STORAGE_KEY = 'guardian_parent_form_v2_draft';
+  private formSubscription: any;
   @Input()
   primaryContact: any = null;
 
@@ -73,7 +78,7 @@ export class GuardianParentFormV2Component implements OnInit {
   error = null;
   skipForm = false;
 
-  constructor() { }
+  constructor(private ref: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.initForm();
@@ -82,6 +87,15 @@ export class GuardianParentFormV2Component implements OnInit {
       this.patchGuardianDataValue();
     } else {
       this.skipForm = true;
+    }
+
+    this.restoreFormData();
+    this.setupAutoSave();
+  }
+
+  ngOnDestroy(): void {
+    if (this.formSubscription) {
+      this.formSubscription.unsubscribe();
     }
   }
 
@@ -100,9 +114,7 @@ export class GuardianParentFormV2Component implements OnInit {
       kitas_number: new FormControl(null),
       kitas_expiry_date: new FormControl(null),
       education: new FormControl(null),
-      phone_number: new FormControl(null, [
-        Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/),
-      ]),
+      phone_number: new FormControl(null), // [Validators.pattern(/^(\+62|62|0)([2-7]|9)\d(\d)?[2-9](\d){6,7}$/)]
       neighbourhood_number: new FormControl(null),
       hamlet_number: new FormControl(null),
       province_id: new FormControl(null),
@@ -133,15 +145,25 @@ export class GuardianParentFormV2Component implements OnInit {
       address: this.parentCandidateProfile.guardian.address,
       religion_id: this.parentCandidateProfile.guardian.religion_id,
       place_of_birth: this.parentCandidateProfile.guardian.place_of_birth,
-      date_of_birth: this.parentCandidateProfile.guardian.date_of_birth ? moment(new Date(this.parentCandidateProfile.guardian.date_of_birth)) : null,
-      date_of_birth_label: this.parentCandidateProfile.guardian.date_of_birth ? moment(new Date(this.parentCandidateProfile.guardian.date_of_birth)).format('MMM DD, YYYY') : null,
+      date_of_birth: this.parentCandidateProfile.guardian.date_of_birth
+        ? moment(new Date(this.parentCandidateProfile.guardian.date_of_birth))
+        : null,
+      date_of_birth_label: this.parentCandidateProfile.guardian.date_of_birth
+        ? moment(new Date(this.parentCandidateProfile.guardian.date_of_birth)).format('MMM DD, YYYY')
+        : null,
       nationality_id: this.parentCandidateProfile.guardian.nationality_id,
       identification_number: this.parentCandidateProfile.guardian.identification_number,
       passport_number: this.parentCandidateProfile.guardian.passport_number,
-      passport_expiry_date: this.parentCandidateProfile.guardian.passport_expiry_date ? moment(new Date(this.parentCandidateProfile.guardian.passport_expiry_date)) : null,
-      passport_expiry_date_label: this.parentCandidateProfile.guardian.passport_expiry_date ? moment(new Date(this.parentCandidateProfile.guardian.passport_expiry_date)).format('MMM DD, YYYY') : null,
+      passport_expiry_date: this.parentCandidateProfile.guardian.passport_expiry_date
+        ? moment(new Date(this.parentCandidateProfile.guardian.passport_expiry_date))
+        : null,
+      passport_expiry_date_label: this.parentCandidateProfile.guardian.passport_expiry_date
+        ? moment(new Date(this.parentCandidateProfile.guardian.passport_expiry_date)).format('MMM DD, YYYY')
+        : null,
       kitas_number: this.parentCandidateProfile.guardian.kitas_number,
-      kitas_expiry_date: this.parentCandidateProfile.guardian.kitas_expiry_date ? moment(new Date(this.parentCandidateProfile.guardian.kitas_expiry_date)) : null,
+      kitas_expiry_date: this.parentCandidateProfile.guardian.kitas_expiry_date
+        ? moment(new Date(this.parentCandidateProfile.guardian.kitas_expiry_date))
+        : null,
       education: this.parentCandidateProfile.guardian.education,
       phone_number: this.parentCandidateProfile.guardian.phone_number,
       neighbourhood_number: this.parentCandidateProfile.guardian.neighbourhood_number,
@@ -206,6 +228,7 @@ export class GuardianParentFormV2Component implements OnInit {
 
   checkSkipForm(checked: boolean) {
     this.skipForm = checked;
+    this.saveFormData(this.guardianForm.value);
   }
 
   onClickNext(): void {
@@ -214,5 +237,78 @@ export class GuardianParentFormV2Component implements OnInit {
 
   onClickPrev(): void {
     this.onPrev.emit(null);
+  }
+
+  private setupAutoSave(): void {
+    this.formSubscription = this.guardianForm.valueChanges
+      .pipe(debounceTime(1000), distinctUntilChanged())
+      .subscribe((formValue) => {
+        if (this.hasAnyValue(formValue)) {
+          this.saveFormData(formValue);
+        }
+      });
+  }
+
+  private hasAnyValue(obj: any): boolean {
+    if (!obj) return false;
+    for (const key in obj) {
+      if (obj.hasOwnProperty(key)) {
+        const value = obj[key];
+        if (value !== null && value !== undefined && value !== '') {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  private saveFormData(formValue: any): void {
+    const dataToSave = {
+      formData: formValue,
+      skipForm: this.skipForm,
+      timestamp: new Date().toISOString(),
+    };
+    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(dataToSave));
+    // tslint:disable-next-line:no-console
+    console.log('[AutoSave Guardian V2] Form data saved');
+  }
+
+  private restoreFormData(): void {
+    try {
+      const saved = localStorage.getItem(this.STORAGE_KEY);
+      if (saved) {
+        const savedData = JSON.parse(saved);
+        if (savedData && savedData.formData) {
+          // tslint:disable-next-line:no-console
+          console.log('[AutoRestore Guardian V2] Restoring form data');
+
+          if (savedData.skipForm !== undefined) {
+            // Force skipForm to false if this is the primary contact
+            if (this.primaryContact === 'Guardian') {
+              this.skipForm = false;
+            } else {
+              this.skipForm = savedData.skipForm;
+            }
+          }
+
+          const formData = { ...savedData.formData };
+
+          if (formData.date_of_birth_label) {
+            formData.date_of_birth_label = moment(new Date(formData.date_of_birth_label)).format('MMM DD, YYYY');
+          }
+
+          if (formData.passport_expiry_date_label) {
+            formData.passport_expiry_date_label = moment(new Date(formData.passport_expiry_date_label)).format(
+              'MMM DD, YYYY',
+            );
+          }
+
+          this.guardianForm.patchValue(formData, { emitEvent: false });
+          this.ref.detectChanges();
+        }
+      }
+    } catch (error) {
+      console.error('[AutoRestore Guardian V2] Error:', error);
+    }
   }
 }

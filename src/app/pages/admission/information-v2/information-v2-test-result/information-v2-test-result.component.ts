@@ -28,7 +28,6 @@ export class InformationV2TestResultComponent implements OnInit, OnChanges, Afte
   @Input() currentStep = null;
   @Input() batchDetail = null;
   @Input() agreementSteps = {};
-  @ViewChild('agreementModal') agreementModal: any;
 
   subscription = {
     profile: null,
@@ -45,7 +44,6 @@ export class InformationV2TestResultComponent implements OnInit, OnChanges, Afte
     check: false,
     batch: false,
     schools: false,
-    agreement: false,
   };
 
   items = {
@@ -61,23 +59,15 @@ export class InformationV2TestResultComponent implements OnInit, OnChanges, Afte
 
   loaded = false;
 
-  agreementContent = null;
-  selectedAgreementData = null;
+  openAgreementModal: boolean = false;
+  agreements: any[] = [];
 
   form: FormGroup;
 
-  ngbModalOptions: NgbModalOptions = {
-    backdrop : 'static',
-    keyboard : false,
-    size: 'xl',
-  };
-
-  modalRef: NgbModalRef;
-
-  isSubmitEnabled: boolean = false;
-  agreementLoaded = false;
-
   announcementDate = null;
+
+  isReRegister = false;
+  reRegisterData = null;
 
   constructor(
     private router: Router,
@@ -96,20 +86,11 @@ export class InformationV2TestResultComponent implements OnInit, OnChanges, Afte
 
   ngAfterViewInit(): void {
     // Pastikan bahwa view sudah terload sempurna
-    if (this.currentStep === 'Test Result') {
-      this.loadAgreementContent();
-    }
-
     this.candidateId = this.candidate.candidate.candidate_id;
-
     this.loaded = true;
 
-    if (this.agreementLoaded) {
-      const modalBody = this.agreementModal.elementRef.nativeElement.ownerDocument.querySelector('.modal-body');
-
-      if (modalBody && modalBody.scrollHeight <= modalBody.clientHeight) {
-        this.isSubmitEnabled = true;
-      }
+    if (this.currentStep === 'Test Result') {
+      this.loadAgreementContent();
     }
 
     this.ref.detectChanges();
@@ -168,27 +149,23 @@ export class InformationV2TestResultComponent implements OnInit, OnChanges, Afte
   }
 
   async loadAgreementContent() {
-    if (this.agreementSteps['Test Result'] && this.agreementSteps['Test Result'].length > 0) {
-      this.modalService.dismissAll();
-      this.agreementContent = this.agreementSteps['Test Result'][0].agreement_content;
-      this.selectedAgreementData = this.agreementSteps['Test Result'][0];
-      this.modalRef = this.modalService.open(this.agreementModal, this.ngbModalOptions);
-
-      this.loading.agreement = false;
-      this.agreementLoaded = true;
-
-      if (this.agreementLoaded) {
-        setTimeout(() => {
-          const modalBody = this.agreementModal.elementRef.nativeElement.ownerDocument.querySelector('.modal-body');
-
-          if (modalBody && modalBody.scrollHeight <= modalBody.clientHeight) {
-            this.isSubmitEnabled = true;
-          }
-          this.ref.detectChanges();
-        }, 1000);
-      }
+    // Only load agreement if current step is Test Result
+    if (this.currentStep !== 'Test Result') {
+      return;
     }
 
+    if (this.agreementSteps['Test Result'] && this.agreementSteps['Test Result'].length > 0) {
+      this.modalService.dismissAll();
+      this.agreements = this.agreementSteps['Test Result'];
+
+      // Check if all agreements are already signed before opening modal
+      const unsignedAgreements = this.agreements.filter((agreement) => !agreement.is_signed);
+
+      // Only open modal if there are unsigned agreements
+      if (unsignedAgreements.length > 0) {
+        this.openAgreementModal = true;
+      }
+    }
     this.ref.detectChanges();
   }
 
@@ -227,8 +204,9 @@ export class InformationV2TestResultComponent implements OnInit, OnChanges, Afte
 
     this.loading.check = true;
 
-    this.subscription.check_steps = this.admissionService.checkSteps(this.candidateId, 'test_result').subscribe(
-      (res1) => {
+    this.subscription.check_steps = this.admissionService
+      .checkSteps(this.candidateId, 'test_result')
+      .subscribe((res1) => {
         if (res1.status) {
           this.subscription.check = this.admissionService.checkTestResult(this.candidateId).subscribe(
             (res) => {
@@ -236,6 +214,13 @@ export class InformationV2TestResultComponent implements OnInit, OnChanges, Afte
                 this.status = res.data?.status;
                 this.scores = res.data?.scores;
                 this.announcementDate = res.data?.announcement_date;
+                this.isReRegister = res.data?.is_re_register || false;
+                if (this.isReRegister) {
+                  this.reRegisterData = {
+                    batch_target: res.data.batch_target,
+                    batch_step_target: res.data.batch_step_target,
+                  };
+                }
               }
               this.loading.check = false;
               this.ref.detectChanges();
@@ -250,8 +235,7 @@ export class InformationV2TestResultComponent implements OnInit, OnChanges, Afte
         } else {
           window.location.reload();
         }
-      },
-    );
+      });
   }
 
   onSubmit(): void {
@@ -296,7 +280,13 @@ export class InformationV2TestResultComponent implements OnInit, OnChanges, Afte
     this.form.controls['batch_id'].setValue(item ? +item.batch_id : null);
   }
 
-  closeModalAgreement(): void {
+  onAgreementClose(): void {
+    this.openAgreementModal = false;
+    this.ref.detectChanges();
+  }
+
+  onAllAgreementsConfirmed(): void {
+    this.openAgreementModal = false;
     this.getCandidateDetail();
   }
 
@@ -305,9 +295,6 @@ export class InformationV2TestResultComponent implements OnInit, OnChanges, Afte
       next: (res) => {
         if (res.status) {
           this.candidate = res.data;
-
-          this.agreementContent = null;
-          this.selectedAgreementData = null;
           this.agreementSteps = {};
           this.ref.detectChanges();
           this.candidate.steps.forEach((step) => {
@@ -330,38 +317,7 @@ export class InformationV2TestResultComponent implements OnInit, OnChanges, Afte
       },
       complete: async () => {
         // Kode yang dijalankan setelah subscription selesai
-        this.modalService.dismissAll();
         await this.processNextStep();
-      },
-    });
-  }
-
-  scrollingAgreementModal(event: any): void {
-    const target = event.target;
-    const atBottom = target.scrollHeight - target.scrollTop === target.clientHeight;
-    this.isSubmitEnabled = atBottom;
-  }
-
-  decisionAgreement(data: boolean) {
-    this.loading.agreement = true;
-    this.isSubmitEnabled = false;
-
-    this.ref.detectChanges();
-
-    this.admissionService.decisionAgreement(this.candidateId, data, this.selectedAgreementData).subscribe({
-      next: (res) => {
-        if (res.status) {
-          this.getCandidateDetail();
-          this.agreementLoaded = false;
-          this.ref.detectChanges();
-        }
-      },
-      error: (err) => {
-        console.error(err);
-        this.toastr.danger(err.message);
-      },
-      complete: () => {
-
       },
     });
   }

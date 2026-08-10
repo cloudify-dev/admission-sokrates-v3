@@ -111,7 +111,12 @@
                   [tabTitle]="tabs[7].title"
                   responsive
                 >
-                  <skr-information-v2-file [candidate]="candidate" [currentStep]="currentStep" [batchDetail]="batchDetail">
+                  <skr-information-v2-file
+                    [candidate]="candidate"
+                    [currentStep]="currentStep"
+                    [batchDetail]="batchDetail"
+                    [agreementStepsAll]="agreementSteps"
+                  >
                   </skr-information-v2-file>
                 </nb-tab>
               </nb-tabset>
@@ -238,7 +243,12 @@
               [tabTitle]="tabs[7].title"
               responsive
             >
-              <skr-information-v2-file [candidate]="candidate" [currentStep]="currentStep" [batchDetail]="batchDetail">
+              <skr-information-v2-file
+                [candidate]="candidate"
+                [currentStep]="currentStep"
+                [batchDetail]="batchDetail"
+                [agreementStepsAll]="agreementSteps"
+              >
               </skr-information-v2-file>
             </nb-tab>
           </nb-tabset>

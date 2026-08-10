@@ -1,0 +1,85 @@
+<ng-template #modalUploadExternal let-c="close" let-d="dismiss">
+  <div [nbSpinner]="loading" class="modal-content" nbSpinnerSize="giant">
+    <div class="modal-header">
+      <h5 class="modal-title">Upload External Candidates</h5>
+      <button (click)="closeModal()" aria-label="Close" class="close" type="button">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="row">
+        <div class="col-md-3">
+          <skr-select-academic-year (academicYearChanged)="onChangeAcademicYear($event)"> </skr-select-academic-year>
+        </div>
+
+        <div class="col-md-3">
+          <skr-select-school-level-and-location-filtered
+            [isDisabled]="!paramForm.get('academic_year').value"
+            [academicYear]="paramForm.get('academic_year').value"
+            [usingLocalStorage]="false"
+            (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+          >
+          </skr-select-school-level-and-location-filtered>
+        </div>
+
+        <div class="col-md-3">
+          <skr-select-batch
+            (batchChanged)="onChangeBatch($event)"
+            [academicYear]="paramForm.controls['academic_year'].value"
+            [isDisabled]="!paramForm.controls['school_location_id'].value"
+            [schoolLevelId]="paramForm.controls['school_level_id'].value"
+            [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
+            [isUsedForRead]="true"
+            [schoolLocationId]="paramForm.controls['school_location_id'].value"
+          >
+          </skr-select-batch>
+        </div>
+
+        <div class="col-md-12">
+          <div
+            *ngIf="
+              !paramForm.controls['academic_year'].value ||
+              !paramForm.controls['school_location_id'].value ||
+              !paramForm.controls['batch_id'].value
+            "
+            class="mt-3"
+          >
+            <nb-alert
+              [textContent]="
+                (
+                  (!paramForm.controls['academic_year'].value
+                    ? 'other.menu_admission.admission_report.academic_year_validation'
+                    : !paramForm.controls['school_location_id'].value
+                    ? 'other.menu_admission.candidate.list.registration.school_location_validation'
+                    : !paramForm.controls['batch_id'].value
+                    ? 'other.menu_admission.candidate.list.registration.batch_validation'
+                    : ''
+                  ) | translate
+                ).concat('!')
+              "
+              status="warning"
+            >
+            </nb-alert>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <div class="row">
+        <div class="col-md-12">
+          <button (click)="closeModal()" class="mr-3" nbButton status="warning">{{ 'main.cancel' | translate }}</button>
+          <button
+            (click)="onUploadExternal(); closeModal()"
+            nbButton
+            status="success"
+            [disabled]="!paramForm.get('batch_id').value"
+          >
+            {{ 'Add Candidates' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>

@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnDestroy,
+  OnInit,
+  TemplateRef,
+  ViewChild,
+} from '@angular/core';
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { DomSanitizer, Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -17,6 +25,7 @@ import { debounceTime, switchMap } from 'rxjs/operators';
 // import { WebSocketService } from '../../@core/api/web-socket.service';
 import { Subscription } from 'rxjs';
 import { NULL_EXPR } from '@angular/compiler/src/output/output_ast';
+import { ApiModel } from '../../@core/data/api';
 
 @Component({
   selector: 'skr-login',
@@ -25,9 +34,10 @@ import { NULL_EXPR } from '@angular/compiler/src/output/output_ast';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginComponent implements OnInit, OnDestroy {
-  @ViewChild('accountBlocked') modalPreview;
-  @ViewChild('inputCandidates') inputCandidates;
-  @ViewChild('templateVerifyMFA') modalTemplateVerifyMFA;
+  @ViewChild('accountBlocked') modalPreview: TemplateRef<any>;
+  @ViewChild('inputCandidates') inputCandidates: TemplateRef<any>;
+  @ViewChild('templateVerifyMFA') modalTemplateVerifyMFA: TemplateRef<any>;
+  @ViewChild('resetPasswordRequest') resetPasswordRequest: TemplateRef<any>;
 
   logoUrl = 'https://files.sokrates.co.id/sokrates.png';
 
@@ -55,6 +65,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     batch: false,
     mfa: false,
     validate_captcha: false,
+    reset_password_request: false,
   };
 
   page = {
@@ -80,6 +91,7 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   formLogin: FormGroup;
   formRegister: FormGroup;
+  formResetPasswordRequest: FormGroup;
 
   captcha = {
     svg: null,
@@ -96,6 +108,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     batches: null,
     register: null,
     validate_captcha: null,
+    reset_password_request: null,
   };
 
   isFlipped: boolean = false;
@@ -118,11 +131,13 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   yearLevels = [];
   yearLevelsFiltered = [];
+  yearLevelsLoading = [];
   selectedYearLevel = null;
 
   batches = [];
 
   emailExists: boolean = false;
+  successResetPasswordRequest: boolean = false;
 
   // wsMessages: Subscription;
   // webSocketServiceOnOpen: Subscription;
@@ -148,6 +163,9 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.initFormLogin();
     this.initFormRegister();
     this.initStudentForm();
+    this.initFormResetPasswordRequest();
+
+    this.setupRegistrationNormalization();
 
     this.configService.initTheme();
     this.hostnameLookup();
@@ -297,8 +315,29 @@ export class LoginComponent implements OnInit, OnDestroy {
 
           // cek di config apakah client.url itu null atau tidak
           const clientUrl = this.configService.getConfig('client.url');
+
+          // tslint:disable-next-line:no-console
+          // console.log('this.hostname', this.hostname);
+
+          // tslint:disable-next-line:no-console
+          // console.log('clientUrl', clientUrl);
+
           if (!clientUrl) {
             let cleanHostname = this.hostname.fqdn.replace(/^https?:\/\//, '');
+
+            // validasi khusus tenant pnk yang prod
+            if (
+              this.hostname.fqdn.includes('pelita') &&
+              this.hostname.fqdn.includes('nusantara') &&
+              this.hostname.fqdn.includes('kasih') &&
+              this.hostname.fqdn.includes('sokrates.co.id')
+            ) {
+              let splitFqdn = this.hostname.fqdn.split('.');
+              splitFqdn.splice(0, 1);
+              splitFqdn = splitFqdn.join('.');
+              cleanHostname = `pelita-nusantara-kasih.${splitFqdn}`;
+            }
+
             this.configService.setClientHostname(cleanHostname);
 
             if (cleanHostname.includes('admission')) {
@@ -536,8 +575,16 @@ export class LoginComponent implements OnInit, OnDestroy {
     });
   }
 
-  closePopUp() {
+  closePopUp(modal: string) {
     this.modal.dismissAll();
+
+    if (modal === 'reset_password_request') {
+      // kasih setTimeout biar pas animasi fade out ke atas itu smooth, ngga langsung berubah
+      setTimeout(() => {
+        this.isFlipped = false;
+        this.successResetPasswordRequest = false;
+      }, 500);
+    }
   }
 
   getTenantProducts(data: any) {
@@ -618,24 +665,9 @@ export class LoginComponent implements OnInit, OnDestroy {
     } else {
       this.onGetStudent().at(index).get('batch_id').disable();
     }
-
-    const data = {
-      school_level_id: this.onGetStudent().at(index).get('enroll_school_level_id').value,
-      school_location_id: this.onGetStudent().at(index).get('enroll_school_location_id').value,
-      tenant_uuid: this.hostname.tenant_uuid,
-    };
-
-    try {
-      setTimeout(() => {
-        this.getFilteredYearLevels(data, index);
-      }, 100);
-    } catch (error) {
-      console.error(error);
-      this.toastr.danger(error);
-    }
   }
 
-  onChangeStudentBatch(index: number, item: any) {
+  async onChangeStudentBatch(index: number, item: any) {
     this.onGetStudent().at(index).get('batch_id').markAsTouched();
 
     this.onGetStudent()
@@ -643,29 +675,43 @@ export class LoginComponent implements OnInit, OnDestroy {
       .get('batch_id')
       .setValue(item ? +item.batch_id : null);
 
-    if (this.batches[index] && this.batches[index].length > 0) {
-      this.batches[index].forEach(async (batch: any) => {
-        if (+batch.batch_id === +item.batch_id) {
-          if (batch.year_levels.length > 0) {
-            // kalo ada year levelnya, maka filter this.yearLevels[index] dengan batch.year_levels
-            // dimana hanya year_level_id yang sama dan status is_closed false
-            const filteredYearLevels = this.yearLevels[index].filter((yearLevel: any) => {
-              return batch.year_levels.some(
-                (batchYearLevel: any) =>
-                  +batchYearLevel.year_level_id === +yearLevel.year_level_id && batchYearLevel.is_closed === false,
-              );
-            });
-            this.yearLevelsFiltered[index] = filteredYearLevels;
-          } else {
-            this.yearLevelsFiltered[index] = this.yearLevels[index];
-          }
-
-          // await this.startWebSocket();
-        }
-      });
-    }
-
     if (item) {
+      const data = {
+        school_level_id: this.onGetStudent().at(index).get('enroll_school_level_id').value,
+        school_location_id: this.onGetStudent().at(index).get('enroll_school_location_id').value,
+        tenant_uuid: this.hostname.tenant_uuid,
+        batch_id: this.onGetStudent().at(index).get('batch_id').value,
+      };
+
+      try {
+        await this.getFilteredYearLevels(data, index);
+      } catch (error) {
+        console.error(error);
+        this.toastr.danger(error);
+      }
+
+      if (this.batches[index] && this.batches[index].length > 0) {
+        this.batches[index].forEach(async (batch: any) => {
+          if (+batch.batch_id === +item.batch_id) {
+            if (batch.year_levels.length > 0) {
+              // kalo ada year levelnya, maka filter this.yearLevels[index] dengan batch.year_levels
+              // dimana hanya year_level_id yang sama dan status is_closed false
+              const filteredYearLevels = this.yearLevels[index].filter((yearLevel: any) => {
+                return batch.year_levels.some(
+                  (batchYearLevel: any) =>
+                    +batchYearLevel.year_level_id === +yearLevel.year_level_id && batchYearLevel.is_closed === false,
+                );
+              });
+              this.yearLevelsFiltered[index] = filteredYearLevels;
+            } else {
+              this.yearLevelsFiltered[index] = this.yearLevels[index];
+            }
+
+            // await this.startWebSocket();
+          }
+        });
+      }
+
       if (item.year_levels.length > 0) {
         this.onGetStudent().at(index).get('enable_year_level_batch_quota').setValue(true);
         this.onGetStudent().at(index).get('enroll_year_level_id').enable();
@@ -686,6 +732,23 @@ export class LoginComponent implements OnInit, OnDestroy {
   onYearLevelChange(index: number, event: any) {
     const studentForm = this.onGetStudent().at(index) as FormGroup;
     this.onGetStudent().at(index).get('enroll_year_level_id').markAsTouched();
+
+    if (event && event.year_level_batch_full) {
+      swal
+        .fire({
+          title: 'Year Level is Full',
+          text: 'Please Select Another Year Level',
+          icon: 'warning',
+          confirmButtonColor: '#3085d6',
+          confirmButtonText: 'OK',
+          allowOutsideClick: false,
+        })
+        .then(() => {
+          this.onGetStudent().at(index).get('enroll_year_level_id').setValue(null);
+          this.ref.detectChanges();
+        });
+      return;
+    }
 
     if (typeof event === 'undefined') {
       if (!studentForm.contains('selected_year_level_id')) {
@@ -716,23 +779,30 @@ export class LoginComponent implements OnInit, OnDestroy {
     }
   }
 
-  getFilteredYearLevels(data: any, index: number) {
-    this.admissionService.getFilteredYearLevelsAuthless(data).subscribe(
-      async (res) => {
-        if (res.status) {
-          this.yearLevels[index] = res.data;
-          this.yearLevelsFiltered[index] = res.data;
-        } else {
-          this.toastr.danger(res.message, code.error.error);
-        }
-        this.ref.detectChanges();
-      },
-      (err) => {
-        console.error(err);
-        this.toastr.danger(code.error.internal_server_error, code.error.error);
-        this.ref.detectChanges();
-      },
-    );
+  getFilteredYearLevels(data: any, index: number): Promise<void> {
+    this.yearLevelsLoading[index] = true;
+    return new Promise((resolve, reject) => {
+      this.admissionService.getFilteredYearLevelsAuthless(data).subscribe(
+        (res) => {
+          if (res.status) {
+            this.yearLevels[index] = res.data;
+            this.yearLevelsFiltered[index] = res.data;
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.yearLevelsLoading[index] = false;
+          this.ref.detectChanges();
+          resolve();
+        },
+        (err) => {
+          console.error(err);
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.yearLevelsLoading[index] = false;
+          this.ref.detectChanges();
+          reject(err);
+        },
+      );
+    });
   }
 
   // onChangeBatch(item: any) {
@@ -816,15 +886,27 @@ export class LoginComponent implements OnInit, OnDestroy {
     });
   }
 
-  initFormRegister(): void {
-    this.formRegister = new FormGroup({
-      candidate_name: new FormControl(null, Validators.required),
-      phone_number: new FormControl(null, [
-        Validators.required,
-        Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/),
-      ]),
+  initFormResetPasswordRequest(): void {
+    this.formResetPasswordRequest = new FormGroup({
       email: new FormControl(null, {
         validators: [Validators.required, Validators.email],
+        updateOn: 'change',
+      }),
+    });
+  }
+
+  initFormRegister(): void {
+    this.formRegister = new FormGroup({
+      candidate_name: new FormControl(null, [
+        Validators.required,
+        Validators.pattern(/^[A-Z][a-z]+(?: [A-Z][a-z]+)+$/),
+      ]),
+      phone_number: new FormControl(null, [
+        Validators.required,
+        Validators.pattern(/^(?:\+62|62|08)(\d{3,4}-?){2}\d{2,4}$/),
+      ]),
+      email: new FormControl(null, {
+        validators: [Validators.required, Validators.pattern(/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/)],
         updateOn: 'change',
       }),
       password: new FormControl(null, [Validators.required, Validators.minLength(7)]),
@@ -871,6 +953,47 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.emailExists = false;
   }
 
+  private setupRegistrationNormalization(): void {
+    // Email: always lowercase
+    const emailCtrl = this.formRegister?.get('email');
+    if (emailCtrl) {
+      emailCtrl.valueChanges.subscribe((value: string) => {
+        if (value && typeof value === 'string') {
+          const lowered = value.toLowerCase();
+          if (value !== lowered) {
+            emailCtrl.setValue(lowered, { emitEvent: false });
+            this.ref.detectChanges();
+          }
+        }
+      });
+    }
+
+    // Name: if user types all lowercase or all uppercase, convert to Proper (title case).
+    const nameCtrl = this.formRegister?.get('candidate_name');
+    if (nameCtrl) {
+      nameCtrl.valueChanges.subscribe((value: string) => {
+        if (value && typeof value === 'string') {
+          const trimmed = value.trim();
+          const lettersOnly = trimmed.replace(/\s+/g, ' ');
+          const isAllLower = lettersOnly === lettersOnly.toLowerCase() && /[a-z]/.test(lettersOnly);
+          const isAllUpper = lettersOnly === lettersOnly.toUpperCase() && /[A-Z]/.test(lettersOnly);
+
+          if (isAllLower || isAllUpper) {
+            const proper = lettersOnly
+              .split(' ')
+              .filter(Boolean)
+              .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+              .join(' ');
+            if (proper !== value) {
+              nameCtrl.setValue(proper, { emitEvent: false });
+              this.ref.detectChanges();
+            }
+          }
+        }
+      });
+    }
+  }
+
   clearFormLogin(): void {
     this.formLogin.controls['username'].markAsUntouched();
     this.formLogin.controls['username'].setValue(null);
@@ -880,6 +1003,15 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     this.formLogin.controls['captcha'].markAsUntouched();
     this.formLogin.controls['captcha'].setValue(null);
+  }
+
+  onOpenResetPasswordRequestPopUp(): void {
+    this.modalRef = this.modal.open(this.resetPasswordRequest, {
+      size: 'md',
+      backdrop: 'static',
+      keyboard: false,
+      centered: true,
+    });
   }
 
   // kebutuhan input candidate
@@ -1191,5 +1323,62 @@ export class LoginComponent implements OnInit, OnDestroy {
           // this.toastr.error('[Social detail] Cannot access server endpoint!', 'Connection Error');
         },
       );
+  }
+
+  onClickResetPasswordRequest() {
+    this.formResetPasswordRequest.markAllAsTouched();
+
+    const error = [];
+
+    for (const key of Object.keys(this.formResetPasswordRequest.controls)) {
+      this.formResetPasswordRequest.controls[key].markAsDirty();
+
+      if (this.formResetPasswordRequest.controls[key].errors) {
+        error.push(key);
+      }
+    }
+
+    if (error.length > 0) {
+      return;
+    }
+
+    if (this.subscription.reset_password_request) {
+      this.subscription.reset_password_request.unsubscribe();
+    }
+
+    this.formResetPasswordRequest.disable();
+    this.loading.reset_password_request = true;
+
+    this.subscription.reset_password_request = this.admissionService
+      .resetPasswordRequest({
+        email: this.formResetPasswordRequest.value.email,
+        tenant_uuid: this.hostname.tenant_uuid,
+      })
+      .subscribe({
+        next: (res: ApiModel<any>) => {
+          this.loading.reset_password_request = false;
+          this.formResetPasswordRequest.enable();
+
+          if (res.status === false && res.message === 'Too many requests are sent, please try again later!') {
+            swal.fire({
+              title: 'Too Many Requests!',
+              html: '<div>Too many requests are sent for this email, please try again later!</div>',
+              icon: 'error',
+              confirmButtonColor: '#3085d6',
+              allowOutsideClick: false,
+              allowEscapeKey: false,
+            });
+          } else {
+            this.formResetPasswordRequest.reset();
+            this.successResetPasswordRequest = true;
+          }
+        },
+        error: (err: any) => {
+          this.successResetPasswordRequest = false;
+          this.loading.reset_password_request = false;
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.formResetPasswordRequest.enable();
+        },
+      });
   }
 }

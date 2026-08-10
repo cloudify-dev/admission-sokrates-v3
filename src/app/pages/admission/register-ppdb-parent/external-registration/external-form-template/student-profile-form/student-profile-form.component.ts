@@ -161,7 +161,7 @@ export class StudentProfileFormComponent implements OnInit {
     this.subscription.me =
       this
         .authService
-        .check()
+        .check('register-ppdb-parent-external-registration-student-profile-form')
         .subscribe(res => {
           if (res.status) {
             this.profile = res.data;
@@ -402,7 +402,7 @@ export class StudentProfileFormComponent implements OnInit {
 
             if (result.status === true) {
               this.toastr.success('Successfully Add New External Candidate!', 'Success');
-              const path = 'pages/admission/registration/ppdb/parent';
+              const path = 'pages/admission/registration/ppdb/parent-v2/profile';
               this.router.navigate([path], { relativeTo: this.route });
             } else {
               // this.toastr.danger(result.message, code.error.error);

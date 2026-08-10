@@ -26,7 +26,6 @@ import { ConfigService } from '../../../../@core/utils/config.service';
 export class SchoolLevelAndLocationFilteredComponent implements OnInit, OnChanges {
   @ViewChild('selectSchoolLevelAndLocationFiltered') selectSchoolLevelAndLocationFiltered: NbSelectComponent;
 
-  localStorageName = 'client.select_school_level_and_location_filtered';
   loading = false;
 
   @Input()
@@ -81,7 +80,13 @@ export class SchoolLevelAndLocationFilteredComponent implements OnInit, OnChange
   usingLocalStorage = true;
 
   @Input()
+  localStorageName = 'client.select_school_level_and_location_filtered';
+
+  @Input()
   isReadOnly = false;
+
+  @Input()
+  skipUserAccessValidation = false;
 
   @Output()
   schoolLevelAndLocationChanged = new EventEmitter();
@@ -103,7 +108,7 @@ export class SchoolLevelAndLocationFilteredComponent implements OnInit, OnChange
     private localStorageService: LocalStorageService,
     private authService: AuthService,
     private config: ConfigService,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     if (this.location === true) {
@@ -117,6 +122,7 @@ export class SchoolLevelAndLocationFilteredComponent implements OnInit, OnChange
     if (!this.selectedItem) {
       this.selectedItem = null;
       this.schoolLevelAndLocationChanged.emit(null);
+      this.onClearLocalStorage();
       return;
     }
 
@@ -142,11 +148,16 @@ export class SchoolLevelAndLocationFilteredComponent implements OnInit, OnChange
         period_id: this.periodId,
         period_ids: this.periodIds,
         angkatan: this.angkatan,
+        skip_user_access_validation: this.skipUserAccessValidation,
       })
       .subscribe(
         async (res) => {
           if (res.status) {
-            this.items = await this.authService.filterItemsByUserAccess(res.data);
+            if (!this.skipUserAccessValidation) {
+              this.items = await this.authService.filterItemsByUserAccess(res.data);
+            } else {
+              this.items = res.data;
+            }
 
             if (this.schoolLevelId && this.schoolLocationId) {
               this.selectedItem = this.items.find(
@@ -157,8 +168,7 @@ export class SchoolLevelAndLocationFilteredComponent implements OnInit, OnChange
               this.onChangeSelected();
             } else if (this.schoolLocationId) {
               this.selectedItem = this.items.find(
-                (school_location) =>
-                  +school_location.school_location_id === +this.schoolLocationId,
+                (school_location) => +school_location.school_location_id === +this.schoolLocationId,
               );
               this.onChangeSelected();
             } else {
@@ -219,6 +229,14 @@ export class SchoolLevelAndLocationFilteredComponent implements OnInit, OnChange
         school_location_id: +this.selectedItem.school_location_id,
       }),
     );
+  }
+
+  onClearLocalStorage() {
+    if (!this.usingLocalStorage) {
+      return;
+    }
+
+    this.config.unsetConfig(this.localStorageName);
   }
 
   ngOnChanges(changes: any): void {

@@ -1,7 +1,7 @@
 <div class="row mb-4">
   <div class="col-md-6 align-self-center">
     <label class="font-weight-bold mb-0 mb-md-1 text-uppercase">
-      {{ 'Student Personal Information' | translate }}
+      {{ 'Student Profile' | translate }}
     </label>
   </div>
 
@@ -21,12 +21,18 @@
     </div>
   </ng-container>
 
-  <ng-container *ngIf="candidate.disable_edit_button && (status.current_status === 'payment_registration_waiting' || status.current_status === 'payment_registration_confirmation_waiting')">
+  <ng-container
+    *ngIf="
+      candidate.disable_edit_button &&
+      (status.current_status === 'payment_registration_waiting' ||
+        status.current_status === 'payment_registration_confirmation_waiting')
+    "
+  >
     <div class="col-md-6">
       <div class="float-right">
-        <small class="text-danger">
-          Please complete your registration payment!
-        </small>
+        <small class="text-danger">{{
+          'other.menu_admission.information.profile.please_complete_registration_payment' | translate
+        }}</small>
       </div>
     </div>
   </ng-container>
@@ -34,316 +40,462 @@
   <ng-container *ngIf="candidate.disable_edit_button && status.current_status === 'nis_waiting'">
     <div class="col-md-6">
       <div class="float-right">
-        <small>
-          Please wait until your NIS is generated!
-        </small>
+        <small>{{ 'other.menu_admission.information.profile.please_wait_nis_generated' | translate }}</small>
       </div>
     </div>
   </ng-container>
 </div>
 
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary">
-      {{ 'Gender' | translate }}
-    </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? candidate.gender : '-' }}</p>
-  </div>
-</div>
+<nb-accordion multi>
+  <nb-accordion-item expanded>
+    <nb-accordion-item-header>
+      <div class="text-uppercase">
+        <strong>Student Personal Information</strong>
+        <span class="font-italic d-block">Informasi Pribadi Siswa</span>
+      </div>
+    </nb-accordion-item-header>
+    <nb-accordion-item-body>
+      <div class="row">
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.gender' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">{{ candidate ? candidate.gender : '-' }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.place_of_birth' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">{{ candidate ? candidate.place_of_birth : '-' }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.date_of_birth' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">{{ candidate ? (candidate.date_of_birth | date : 'dd LLLL yyyy') : '-' }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.birth_certificate_number' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">{{ candidate ? candidate.birth_certificate_number : '-' }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.religion' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">{{ candidate ? candidate.religion_name : '-' }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.nationality' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">{{ candidate ? candidate.nationality_name : '-' }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.nationality_id' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">{{ candidate ? candidate.identification_number : '-' }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.passport_number' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">{{ candidate ? candidate.passport_number : '-' }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.passport_expiry_date' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">
+                {{ candidate ? (candidate.passport_expiry_date | date : 'dd LLLL yyyy') : '-' }}
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.kitas_number' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">{{ candidate ? candidate.kitas_number : '-' }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.kitas_expiry_date' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">
+                {{ candidate ? (candidate.kitas_expiry_date | date : 'dd LLLL yyyy') : '-' }}
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.living_with' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">{{ candidate ? candidate.living_with : '-' }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.child_status' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">{{ candidate ? candidate.child_status : '-' }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.child_order' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">{{ candidate ? candidate.child_order : '-' }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.transport_to_school' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">{{ candidate ? candidate.transport_to_school : '-' }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.distance_to_school' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">{{ candidate ? candidate.distance_to_school : '-' }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.estimated_time_to_school' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">{{ candidate ? candidate.estimated_time_to_school : '-' }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.special_conditions' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">{{ candidate ? candidate.special_conditions : '-' }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nb-accordion-item-body>
+  </nb-accordion-item>
 
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary"> Place of Birth </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? candidate.place_of_birth : '-' }}</p>
-  </div>
-</div>
+  <nb-accordion-item>
+    <nb-accordion-item-header>
+      <div class="text-uppercase">
+        <strong>Student Financial Assistance</strong>
+        <span class="font-italic d-block">Bantuan Keuangan Siswa</span>
+      </div>
+    </nb-accordion-item-header>
+    <nb-accordion-item-body>
+      <div class="row">
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.kks_number' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">{{ candidate ? candidate.kks_number : '-' }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.kps_pkh_receiver' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">
+                <ng-container *ngIf="candidate">{{
+                  candidate.kps_pkh_receiver ? ('main.yes' | translate) : ('main.no' | translate)
+                }}</ng-container
+                ><ng-container *ngIf="!candidate">-</ng-container>
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.kps_pkh_number' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">{{ candidate ? candidate.kps_pkh_number : '-' }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.kip_receiver' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">
+                <ng-container *ngIf="candidate">{{
+                  candidate.kip_receiver ? ('main.yes' | translate) : ('main.no' | translate)
+                }}</ng-container
+                ><ng-container *ngIf="!candidate">-</ng-container>
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.kip_number' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">{{ candidate ? candidate.kip_number : '-' }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.kip_holder_name' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">{{ candidate ? candidate.kip_holder_name : '-' }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nb-accordion-item-body>
+  </nb-accordion-item>
 
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary"> Date of Birth </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? (candidate.date_of_birth | date : 'dd LLLL yyyy') : '-' }}</p>
-  </div>
-</div>
+  <nb-accordion-item>
+    <nb-accordion-item-header>
+      <div class="text-uppercase">
+        <strong>Student Contact Information</strong>
+        <span class="font-italic d-block">Informasi Kontak Siswa</span>
+      </div>
+    </nb-accordion-item-header>
+    <nb-accordion-item-body>
+      <div class="row">
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.phone_number' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">{{ candidate ? candidate.phone_number : '-' }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.cellular_number' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">{{ candidate ? candidate.cellular_number : '-' }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.email_address' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">{{ candidate ? candidate.email : '-' }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nb-accordion-item-body>
+  </nb-accordion-item>
 
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary"> Birth Certificate Registration Number </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? candidate.birth_certificate_number : '-' }}</p>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary"> Religion </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? candidate.religion_name : '-' }}</p>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary"> Nationality </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? candidate.nationality_name : '-' }}</p>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary"> Nationality ID </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? candidate.identification_number : '-' }}</p>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary"> Passport Number </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? candidate.passport_number : '-' }}</p>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary"> Passport Expiry Date </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? (candidate.passport_expiry_date | date : 'dd LLLL yyyy') : '-' }}</p>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary"> Kitas Number </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? candidate.kitas_number : '-' }}</p>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary"> Kitas Expiry Date </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? (candidate.kitas_expiry_date | date : 'dd LLLL yyyy') : '-' }}</p>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary"> Living with </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? candidate.living_with : '-' }}</p>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary"> Child Status </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? candidate.child_status : '-' }}</p>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary"> Child Order </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? candidate.child_order : '-' }}</p>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary"> Transport To School </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? candidate.transport_to_school : '-' }}</p>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary"> Distance To School </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? candidate.distance_to_school : '-' }}</p>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary"> Estimated Time To School </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? candidate.estimated_time_to_school : '-' }}</p>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary"> Special Conditions </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? candidate.special_conditions : '-' }}</p>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary"> KKS (Kartu Keluarga Sejahtera) Number </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? candidate.kks_number : '-' }}</p>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary">
-      KPS (Kartu Perlindungan Sosial) / PKH (Program Keluarga Harapan) Receiver
-    </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? (candidate.kps_pkh_receiver ? 'Yes' : 'No') : '-' }}</p>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary">
-      KPS (Kartu Perlindungan Sosial) / PKH (Program Keluarga Harapan) Number
-    </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? candidate.kps_pkh_number : '-' }}</p>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary"> KIP (Kartu Indonesia Pintar) Receiver </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? (candidate.kip_receiver ? 'Yes' : 'No') : '-' }}</p>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary"> KIP (Kartu Indonesia Pintar) Number </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? candidate.kip_number : '-' }}</p>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary"> KIP (Kartu Indonesia Pintar) Holder Name </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? candidate.kip_holder_name : '-' }}</p>
-  </div>
-</div>
-
-<div class="row mt-3">
-  <div class="col-md-6">
-    <label class="font-weight-bold mb-0 mb-md-1 text-uppercase"> Student Contact Information </label>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary"> Phone Number </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? candidate.phone_number : '-' }}</p>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary"> Cellular Number </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? candidate.cellular_number : '-' }}</p>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary"> Email Address </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? candidate.email : '-' }}</p>
-  </div>
-</div>
-
-<div class="row mt-3">
-  <div class="col-md-6">
-    <label class="font-weight-bold mb-0 mb-md-1 text-uppercase"> Student Address Information </label>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary"> Full Address </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? candidate.address : '-' }}</p>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary"> Neighbourhood/Hamlet Number </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? candidate.hamlet_number : '-' }}</p>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary"> Urban Village </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? candidate.urban_village : '-' }}</p>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary"> Sub District </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? candidate.sub_district : '-' }}</p>
-  </div>
-</div>
-
-<div class="row">
-  <div class="col-md-6">
-    <label class="mb-0 mb-md-3 text-secondary"> Postal Code </label>
-  </div>
-  <div class="col-md-6">
-    <p class="font-weight-bold">{{ candidate ? candidate.postal_code : '-' }}</p>
-  </div>
-</div>
+  <nb-accordion-item>
+    <nb-accordion-item-header>
+      <div class="text-uppercase">
+        <strong>Student Address Information</strong>
+        <span class="font-italic d-block">Informasi Alamat Siswa</span>
+      </div>
+    </nb-accordion-item-header>
+    <nb-accordion-item-body>
+      <div class="row">
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.full_address' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">{{ candidate ? candidate.address : '-' }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.neighbourhood_hamlet_number' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">
+                {{ candidate ? candidate.neighbourhood_number : '-' }} / {{ candidate ? candidate.hamlet_number : '-' }}
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.urban_village' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">{{ candidate ? candidate.urban_village : '-' }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.sub_district' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">{{ candidate ? candidate.sub_district : '-' }}</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="row">
+            <div class="col-md-6">
+              <label class="mb-0 mb-md-3 text-secondary">{{
+                'other.menu_admission.information.profile.postal_code' | translate
+              }}</label>
+            </div>
+            <div class="col-md-6">
+              <p class="font-weight-bold">{{ candidate ? candidate.postal_code : '-' }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </nb-accordion-item-body>
+  </nb-accordion-item>
+</nb-accordion>

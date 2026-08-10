@@ -16,7 +16,7 @@
           <ng-container [formGroupName]="siblingIdx">
             <div class="col-md-6">
               <div class="row justify-content-between">
-                <div class="form-group col-md-6">
+              <div class="form-group col-md-6">
                   <div class="text-uppercase">
                     <h6>Sibling Information {{ siblingIdx + 1 }}</h6>
                     <h6 class="font-italic">Informasi Saudara Kandung {{ siblingIdx + 1 }}</h6>
@@ -42,10 +42,7 @@
               </div>
 
               <div
-                *ngIf="
-                  onGetSibling(siblingForm).at(siblingIdx).get('full_name').value === null ||
-                  onGetSibling(siblingForm).at(siblingIdx).get('full_name').value === ''
-                "
+                *ngIf="shouldShowStudentSelect(siblingIdx)"
                 class="form-group"
               >
                 <div class="text-uppercase">
@@ -85,6 +82,9 @@
                   }}"
                   type="text"
                   formControlName="full_name"
+                  [readonly]="isStudentSiblingSelected(siblingIdx)"
+                  [class.readonly-disabled]="isStudentSiblingSelected(siblingIdx)"
+                  (input)="onManualSiblingNameInput(siblingIdx)"
                 />
 
                 <ng-container
@@ -119,8 +119,18 @@
                   bindValue="value"
                   formControlName="gender"
                   [items]="genders"
+                  [class.readonly-disabled]="isStudentSiblingSelected(siblingIdx)"
                 >
                 </ng-select>
+              </div>
+
+              <div *ngIf="shouldShowNis(siblingIdx)" class="form-group">
+                <div class="text-uppercase">
+                  <label class="label"> NIS </label>
+                  <br />
+                  <label class="font-italic"> NIS </label>
+                </div>
+                <input nbInput fullWidth type="text" [value]="getNisDisplay(siblingIdx)" readonly class="readonly-disabled" />
               </div>
 
               <div class="row justify-content-between">
@@ -139,6 +149,8 @@
                       'other.menu_admission.candidate.add.external.parent_profile.input_pob' | translate
                     }}"
                     formControlName="place_of_birth"
+                    [readonly]="isStudentSiblingSelected(siblingIdx)"
+                    [class.readonly-disabled]="isStudentSiblingSelected(siblingIdx)"
                   />
                 </div>
 
@@ -160,6 +172,8 @@
                     formControlName="date_of_birth"
                     (keydown)="(false)"
                     [nbDatepicker]="datepickerDateBirth"
+                    [readonly]="isStudentSiblingSelected(siblingIdx)"
+                    [class.readonly-disabled]="isStudentSiblingSelected(siblingIdx)"
                   />
                   <nb-datepicker
                     (dateChange)="onCheckDateChange(siblingIdx, siblingForm, 'date-of-birth', $event)"

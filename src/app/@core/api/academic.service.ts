@@ -21,6 +21,7 @@ import {TeacherSubjectModel} from '../data/teacher-subject';
 import {PeriodModel} from '../data/period';
 import {SchoolSettingSubjectsModel} from '../data/school-setting-subjects';
 import {SchoolSettingSubjectDetailModel} from '../data/school-setting-subject-detail';
+import { MasterDataCacheService } from './master-data-cache.service';
 
 @Injectable({
   providedIn: 'root',
@@ -38,6 +39,7 @@ export class AcademicService {
     private configService: ConfigService,
     private localStorageService: LocalStorageService,
     private apiService: ApiService,
+    private masterDataCacheService: MasterDataCacheService,
   ) {}
 
   // SCHOOL
@@ -170,10 +172,16 @@ export class AcademicService {
         });
       }
       getAcademicYears(): Observable<ApiModel<AcademicYearModel[]>> {
-        return this.apiService.get(this.service, `${this.basePathAPI}/academic-calendars/select`);
+        return this.masterDataCacheService.getCachedData(
+          'academic_years',
+          () => this.apiService.get(this.service, `${this.basePathAPI}/academic-calendars/select`),
+        );
       }
       getCurrentAcademicYear(): Observable<ApiModel<AcademicYearModel>> {
-        return this.apiService.get(this.service, `${this.basePathAPI}/academic-calendars/current`);
+        return this.masterDataCacheService.getCachedData(
+          'academic_current_year',
+          () => this.apiService.get(this.service, `${this.basePathAPI}/academic-calendars/current`),
+        );
       }
       saveAcademicCalendar(data: any): Observable<ApiModel<any>> {
         return this.apiService.post(this.service, `${this.basePathAPI}/academic-calendars`, data);

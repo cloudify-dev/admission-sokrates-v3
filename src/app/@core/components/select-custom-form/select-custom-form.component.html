@@ -1,10 +1,12 @@
-<ng-select (change)="onChangeCustomForm($event)"
-           [(ngModel)]="item"
-           [disabled]="isDisabled"
-           [items]="items"
-           [loading]="loading"
-           [multiple]="isMultiple "
-           [placeholder]="placeholder"
-           bindLabel="custom_registration_form_name"
-           bindValue="custom_registration_form_id">
+<ng-select
+  (change)="onChangeCustomForm($event)"
+  [(ngModel)]="item"
+  [disabled]="isDisabled"
+  [items]="items"
+  [loading]="loading"
+  [multiple]="isMultiple"
+  [placeholder]="placeholder"
+  bindLabel="custom_registration_form_name"
+  bindValue="custom_registration_form_id"
+>
 </ng-select>

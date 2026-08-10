@@ -6,9 +6,11 @@ import {
   EventEmitter,
   Input,
   ChangeDetectorRef,
+  OnDestroy,
 } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import * as moment from 'moment';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 @Component({
   selector: 'skr-father-parent-register-ppdb-form',
@@ -16,7 +18,9 @@ import * as moment from 'moment';
   styleUrls: ['./father-parent-register-ppdb-form.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class FatherParentRegisterPpdbFormComponent implements OnInit {
+export class FatherParentRegisterPpdbFormComponent implements OnInit, OnDestroy {
+  private readonly STORAGE_KEY = 'father_parent_register_ppdb_form_draft';
+  private formSubscription: any;
   @Input()
   primaryContact: any = null;
 
@@ -42,7 +46,7 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
     { english: 'Nationality', indo: 'Kebanggasan', toggle: true, required: false },
     { english: 'Nationality ID', indo: 'Nomor Induk Kependudukan', toggle: true, required: false },
     { english: 'Passport Number', indo: 'Nomor Passport', toggle: true, required: false },
-    { english: 'Passport Expiry Date', indo: 'Tanggal Kedaluwarsa Passport', toggle: true, required: false },
+    { english: 'Passport Expiry Date', indo: 'Tanggal Kadaluwarsa Passport', toggle: true, required: false },
     { english: 'Education', indo: 'Pendidikan', toggle: true, required: false },
     { english: 'Home Phone Number', indo: 'Nomor Telepon Rumah', toggle: true, required: false },
     { english: 'Province', indo: 'Provinsi', toggle: true, required: false },
@@ -54,6 +58,20 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
     { english: 'Job Title', indo: 'Pekerjaan', toggle: true, required: false },
     { english: 'Salary Range', indo: 'Kisaran Upah', toggle: true, required: false },
   ];
+
+  isSectionVisible(from: number, to: number): boolean {
+    for (let i = from; i <= to && i < this.formSetting.length; i++) {
+      if (this.formSetting[i]['toggle']) return true;
+    }
+    return false;
+  }
+
+  isSectionRequired(from: number, to: number): boolean {
+    for (let i = from; i <= to && i < this.formSetting.length; i++) {
+      if (this.formSetting[i]['toggle'] && this.formSetting[i]['required']) return true;
+    }
+    return false;
+  }
 
   salaryRanges = [
     { salary_range: '< Rp 1.000.000' },
@@ -86,6 +104,7 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
   skipForm = false;
   clientUuid: string | null = null;
   clientName: string | null = null;
+  customQuestions = [];
 
   constructor(private ref: ChangeDetectorRef) {}
 
@@ -95,30 +114,49 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
     if (this.formSettings) {
       for (const [key, value] of this.formSettings.entries()) {
         // @ts-ignore
-        this.formSetting[key].toggle = value.toggle;
+        if ('toggle' in value) this.formSetting[key].toggle = value.toggle;
         // @ts-ignore
-        this.formSetting[key].required = value.required;
+        if ('required' in value) this.formSetting[key].required = value.required;
       }
       this.addValidators(this.primaryContact);
+      this.customQuestions = this.formSettings.slice(20, this.formSettings.length);
+      for (const q of this.customQuestions) {
+        const controlName = `question_${q.custom_question_registration_id}`;
+        this.fatherForm.addControl(controlName, new FormControl(''));
+      }
+      this.ref.detectChanges();
     }
 
-    // kalau data father ngga null, patch datanya
     if (this.candidateProfile.parents.father !== null) {
       this.patchFatherDataValue();
     }
+    this.restoreFormData();
+    this.setupAutoSave();
   }
 
   addValidators(isPrimary: any = null) {
     if (isPrimary === 'Father') {
+      const controlKeys = Object.keys(this.fatherForm.controls);
+      // console.log(controlKeys);
       for (const [key, value] of this.formSetting.entries()) {
-        const controlKeys = Object.keys(this.fatherForm.controls);
         if (value.toggle) {
           if (value.required) {
+            // console.log(controlKeys[key]);
+            // console.log(key);
             this.fatherForm.get(controlKeys[key]).setValidators(Validators.required);
             this.fatherForm.get(controlKeys[key]).updateValueAndValidity();
           }
         }
       }
+
+      // let howMany = 0;
+      // Object.keys(this.fatherForm.controls).forEach((control) => {
+      //   let abstractControl = this.fatherForm.controls[control];
+      //   const isRequired = abstractControl.hasValidator(Validators.required);
+      //   console.log(control, isRequired);
+      //   howMany++;
+      // });
+      // console.log(howMany);
     }
   }
 
@@ -146,7 +184,7 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
         passport_expiry_date: new FormControl(null),
         education: new FormControl(null),
         phone_number: new FormControl(null, [
-          Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/),
+          // Validators.pattern(/^(?:\+62|\(0\d{2,3}\)|0)\s?(?:361|8[17]\s?\d?)?(?:[ -]?\d{3,4}){2,3}$/),
         ]),
         province_id: new FormControl(null),
         regency_id: new FormControl(null),
@@ -155,8 +193,10 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
         postal_code: new FormControl(null),
         employment_company: new FormControl(null),
         job_title: new FormControl(null),
-        neighbourhood_number: new FormControl(null),
         salary_range: new FormControl(null),
+        // SAMPAI SINI URUTANNYA HARUS GINI
+
+        neighbourhood_number: new FormControl(null),
         hamlet_number: new FormControl(null),
         urban_village: new FormControl(null),
         sub_district: new FormControl(null),
@@ -183,7 +223,9 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
         kitas_number: new FormControl(null),
         kitas_expiry_date: new FormControl(null),
         education: new FormControl(null),
-        phone_number: new FormControl(null, [Validators.pattern(/^(\+62|62|0)([2-7]|9)\d(\d)?[2-9](\d){6,7}$/)]),
+        phone_number: new FormControl(null, [
+          // Validators.pattern(/^(\+62|62|0)([2-7]|9)\d(\d)?[2-9](\d){6,7}$/),
+        ]),
         neighbourhood_number: new FormControl(null),
         hamlet_number: new FormControl(null),
         province_id: new FormControl(null),
@@ -206,7 +248,7 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
   }
 
   patchFatherDataValue() {
-    this.fatherForm.patchValue({
+    const patchData: any = {
       parent_name: this.candidateProfile.parents.father.parent_name,
       cellular_number: this.candidateProfile.parents.father.cellular_number,
       address: this.candidateProfile.parents.father.address,
@@ -238,7 +280,29 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
       nationality_name: this.candidateProfile.parents.father.nationality_name,
       village_name: this.candidateProfile.parents.father.village_name,
       subdistrict_name: this.candidateProfile.parents.father.subdistrict_name,
-    });
+    };
+
+    if (this.candidateProfile.parents.father.date_of_birth) {
+      patchData.date_of_birth_label = moment(this.candidateProfile.parents.father.date_of_birth).format('MMM DD, YYYY');
+    }
+
+    if (this.candidateProfile.parents.father.passport_expiry_date) {
+      patchData.passport_expiry_date_label = moment(this.candidateProfile.parents.father.passport_expiry_date).format(
+        'MMM DD, YYYY',
+      );
+    }
+
+    // Add custom questions data if they exist
+    if (this.customQuestions.length > 0) {
+      for (const q of this.customQuestions) {
+        const controlName = `question_${q.custom_question_registration_id}`;
+        if (this.candidateProfile.parents.father[controlName]) {
+          patchData[controlName] = this.candidateProfile.parents.father[controlName];
+        }
+      }
+    }
+
+    this.fatherForm.patchValue(patchData);
   }
 
   onChangeProvince(item: any): void {
@@ -269,6 +333,7 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
 
   checkSkipForm(checked: boolean) {
     this.skipForm = checked;
+    this.saveFormData(this.fatherForm.value);
   }
 
   onCheckDateChange(tag, item): void {
@@ -297,5 +362,116 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit {
     } else if (type === 'employment') {
       return this.formSetting.slice(17, 19).some((form) => form.toggle);
     }
+  }
+
+  ngOnDestroy(): void {
+    if (this.formSubscription) {
+      this.formSubscription.unsubscribe();
+    }
+  }
+
+  private setupAutoSave(): void {
+    this.formSubscription = this.fatherForm.valueChanges
+      .pipe(debounceTime(1000), distinctUntilChanged())
+      .subscribe((formValue) => {
+        if (this.hasAnyValue(formValue)) {
+          this.saveFormData(formValue);
+        }
+      });
+  }
+
+  private hasAnyValue(obj: any): boolean {
+    if (!obj) return false;
+    for (const key in obj) {
+      if (obj.hasOwnProperty(key)) {
+        const value = obj[key];
+        if (value === null || value === undefined || value === '') {
+          continue;
+        }
+        if (typeof value === 'object') {
+          if (Array.isArray(value) && value.length > 0) {
+            return true;
+          }
+          if (this.hasAnyValue(value)) {
+            return true;
+          }
+        } else {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  private saveFormData(formValue: any): void {
+    const dataToSave = {
+      formData: formValue,
+      skipForm: this.skipForm,
+      timestamp: new Date().toISOString(),
+    };
+    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(dataToSave));
+    // tslint:disable-next-line:no-console
+    console.log('[AutoSave Father PPDB] Form data saved');
+  }
+
+  private restoreFormData(): void {
+    try {
+      const saved = localStorage.getItem(this.STORAGE_KEY);
+      if (saved) {
+        const savedData = JSON.parse(saved);
+        if (savedData && savedData.formData) {
+          // tslint:disable-next-line:no-console
+          console.log('[AutoRestore Father PPDB] Restoring form data (deep merge overlay)');
+
+          if (savedData.skipForm !== undefined) {
+            if (this.primaryContact === 'Father') {
+              this.skipForm = false;
+            } else {
+              this.skipForm = savedData.skipForm;
+            }
+          }
+
+          const formData = savedData.formData;
+          if (formData.date_of_birth_label) {
+            formData.date_of_birth_label = moment(new Date(formData.date_of_birth_label)).format('MMM DD, YYYY');
+          }
+          if (formData.passport_expiry_date_label) {
+            formData.passport_expiry_date_label = moment(new Date(formData.passport_expiry_date_label)).format(
+              'MMM DD, YYYY',
+            );
+          }
+
+          const merged = this.deepMergeOverlay(this.fatherForm.value, formData);
+          this.fatherForm.patchValue(merged, { emitEvent: false });
+          this.ref.detectChanges();
+        }
+      }
+    } catch (error) {
+      console.error('[AutoRestore Father PPDB] Error:', error);
+    }
+  }
+
+  private deepMergeOverlay(base: any, overlay: any): any {
+    if (!overlay) return base;
+    if (!base) return overlay;
+    const result = { ...base };
+    for (const key of Object.keys(overlay)) {
+      const overlayVal = overlay[key];
+      if (overlayVal === null || overlayVal === undefined || overlayVal === '') {
+        continue;
+      }
+      if (typeof overlayVal === 'object' && !Array.isArray(overlayVal) && !(overlayVal instanceof Date)) {
+        result[key] = this.deepMergeOverlay(result[key] || {}, overlayVal);
+      } else {
+        result[key] = overlayVal;
+      }
+    }
+    return result;
+  }
+
+  public clearSavedData(): void {
+    localStorage.removeItem(this.STORAGE_KEY);
+    // tslint:disable-next-line:no-console
+    console.log('[AutoSave Father PPDB] Cleared saved data');
   }
 }

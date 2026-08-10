@@ -72,6 +72,9 @@ export class SelectBatchAuthlessComponent implements OnInit, OnChanges {
   @Input()
   yearLevelId = null;
 
+  @Input()
+  menu = null;
+
   @Output()
   batchChanged = new EventEmitter();
 
@@ -101,7 +104,7 @@ export class SelectBatchAuthlessComponent implements OnInit, OnChanges {
   }
 
   getBatches(): void {
-    if (this.isDisabled) {
+    if (this.isDisabled && this.menu !== 'register_ppdb_parent') {
       return;
     }
 
@@ -124,7 +127,7 @@ export class SelectBatchAuthlessComponent implements OnInit, OnChanges {
             this.items = res.data;
             this.batches.emit(this.items);
 
-            const index = this.items.findIndex((i) => +i.batch_id === this.filterBatchId);
+            const index = this.items.findIndex((i) => +i.batch_id === +this.filterBatchId);
             if (index !== -1) {
               this.items.splice(index, 1);
             }

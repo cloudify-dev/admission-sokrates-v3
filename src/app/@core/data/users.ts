@@ -1,6 +1,7 @@
 import {S3Model} from './s3';
 
 export interface UserModel {
+  tenant_uuid: any;
   user_id?: number;
   user_uuid?: string;
   username?: string;

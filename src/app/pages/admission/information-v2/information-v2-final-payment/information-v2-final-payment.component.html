@@ -17,7 +17,10 @@
         <div class="col-md-12 d-flex align-items-center justify-content-center">
           <!-- Final Payment Status -->
           <div *ngIf="loading.status" class="mb-3">
-            <skr-status-loading [show]="loading.status" [text]="'Loading status'"></skr-status-loading>
+            <skr-status-loading
+              [show]="loading.status"
+              [text]="'other.menu_admission.candidate.list.final_payment.loading_status' | translate"
+            ></skr-status-loading>
           </div>
 
           <div *ngIf="!loading.status" class="card-body">
@@ -26,7 +29,9 @@
               class="justify-content-center align-items-center h-100 d-flex flex-column"
             >
               <nb-icon icon="minus-circle-outline" pack="eva" status="danger" style="font-size: 5em"></nb-icon>
-              <p class="text-danger mt-5">You haven't submit your final payment!</p>
+              <p class="text-danger mt-5">
+                {{ 'other.menu_admission.candidate.list.final_payment.not_submitted' | translate }}
+              </p>
             </div>
 
             <div
@@ -34,7 +39,9 @@
               class="justify-content-center align-items-center h-100 d-flex flex-column"
             >
               <nb-icon icon="clock-outline" pack="eva" status="warning" style="font-size: 5em"></nb-icon>
-              <p class="text-warning mt-5">Waiting for final payment confirmation!</p>
+              <p class="text-warning mt-5">
+                {{ 'other.menu_admission.candidate.list.final_payment.waiting_confirmation' | translate }}
+              </p>
             </div>
 
             <div
@@ -42,16 +49,64 @@
               class="justify-content-center align-items-center h-100 d-flex flex-column"
             >
               <nb-icon icon="done-all-outline" pack="eva" status="success" style="font-size: 5em"></nb-icon>
-              <p class="text-success mt-5">Thank you for your final payment!</p>
+              <p class="text-success mt-5">
+                {{ 'other.menu_admission.candidate.list.final_payment.thank_you' | translate }}
+              </p>
             </div>
           </div>
         </div>
       </div>
 
+      <ng-container *ngIf="isReRegister">
+        <div class="col-md-12 mb-3 d-flex justify-content-center">
+          <div
+            style="
+              background-color: whitesmoke;
+              border-left: 4px solid #0095ff;
+              padding: 15px 20px;
+              border-radius: 4px;
+              max-width: 700px;
+              width: 100%;
+            "
+          >
+            <div class="d-flex align-items-start">
+              <nb-icon
+                icon="info-outline"
+                pack="eva"
+                style="font-size: 1.5em; margin-right: 10px; color: #0095ff"
+              ></nb-icon>
+              <div>
+                <strong style="color: #333">{{
+                  'other.menu_admission.candidate.list.registration_payment.re_register_info_title' | translate
+                }}</strong>
+                <p class="mb-0 mt-2" style="color: #555">
+                  {{ 'other.menu_admission.candidate.list.registration_payment.re_register_info_text' | translate }}
+                  <strong>{{
+                    itemPayment && itemPayment.batch_target && itemPayment.batch_target[0]
+                      ? itemPayment.batch_target[0].batch_name
+                      : '-'
+                  }}</strong>
+                  {{ 'other.menu_admission.candidate.list.registration_payment.re_register_info_to_step' | translate }}
+                  <strong>{{ itemPayment?.batch_step_target || '-' }}</strong
+                  >,
+                  {{
+                    'other.menu_admission.candidate.list.registration_payment.re_register_info_auto_paid_final_payment'
+                      | translate
+                  }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
       <div class="row">
         <div class="col-md-12">
           <div *ngIf="loading.fee_relation" class="mb-3">
-            <skr-status-loading [show]="loading.fee_relation" [text]="'Loading final payments'"></skr-status-loading>
+            <skr-status-loading
+              [show]="loading.fee_relation"
+              [text]="'other.menu_admission.candidate.list.final_payment.loading_final_payments' | translate"
+            ></skr-status-loading>
           </div>
 
           <div
@@ -61,14 +116,18 @@
             <table class="table table-bordered">
               <thead class="text-center thead-dark">
                 <tr>
-                  <th>Name Of Payment</th>
-                  <th *ngIf="isVaActive">Virtual Account Number</th>
-                  <th *ngIf="isVaActive">Bank Name</th>
-                  <th>Amount</th>
-                  <th>Payment</th>
-                  <th>Remaining</th>
-                  <th>Due Date</th>
-                  <th>Status</th>
+                  <th>{{ 'other.menu_admission.candidate.list.final_payment.name_of_payment' | translate }}</th>
+                  <th *ngIf="isVaActive">
+                    {{ 'other.menu_admission.candidate.list.final_payment.virtual_account_number' | translate }}
+                  </th>
+                  <th *ngIf="isVaActive">
+                    {{ 'other.menu_admission.candidate.list.final_payment.bank_name' | translate }}
+                  </th>
+                  <th>{{ 'other.menu_admission.candidate.list.final_payment.amount' | translate }}</th>
+                  <th>{{ 'other.menu_admission.candidate.list.final_payment.payment' | translate }}</th>
+                  <th>{{ 'other.menu_admission.candidate.list.final_payment.remaining' | translate }}</th>
+                  <th>{{ 'other.menu_admission.candidate.list.final_payment.due_date' | translate }}</th>
+                  <th>{{ 'other.menu_admission.candidate.list.final_payment.status' | translate }}</th>
                 </tr>
               </thead>
 
@@ -81,11 +140,18 @@
                     <span *ngIf="feeRelation.discounts.length === 0">Rp{{ feeRelation.total_amount | number }}</span>
                     <ng-container *ngIf="feeRelation.discounts.length > 0">
                       <div class="text-left">
-                        <strong>Before Discount:</strong> Rp{{ feeRelation.before_discount | number }}
+                        <strong
+                          >{{
+                            'other.menu_admission.candidate.list.final_payment.before_discount' | translate
+                          }}:</strong
+                        >
+                        Rp{{ feeRelation.before_discount | number }}
                       </div>
 
                       <div class="mt-2 text-left">
-                        <strong>Discounts:</strong>
+                        <strong
+                          >{{ 'other.menu_admission.candidate.list.final_payment.discounts' | translate }}:</strong
+                        >
                         <ul class="list-unstyled">
                           <li class="default-fs" *ngFor="let discount of feeRelation.discounts; let i = index">
                             <span
@@ -97,11 +163,16 @@
                         </ul>
 
                         <div class="mt-2 text-left">
-                          <strong>Total Discount: </strong> -Rp{{ feeRelation.total_discount | number }}
+                          <strong
+                            >{{ 'other.menu_admission.candidate.list.final_payment.total_discount' | translate }}:
+                          </strong>
+                          -Rp{{ feeRelation.total_discount | number }}
                         </div>
 
                         <div class="mt-2 text-left">
-                          <strong>After Discount: </strong>
+                          <strong
+                            >{{ 'other.menu_admission.candidate.list.final_payment.after_discount' | translate }}:
+                          </strong>
                           <span class="text-success"
                             ><strong
                               >Rp{{ feeRelation.before_discount - feeRelation.total_discount | number }}</strong
@@ -122,10 +193,12 @@
                           +feeRelation.remaining === +feeRelation.fee_amount &&
                           +feeRelation.fee_amount > 0 &&
                           !feeRelation.is_paid) ||
-                        (+feeRelation.total_amount === 0 && !feeRelation.is_paid)
+                        (+feeRelation.total_amount === 0 &&
+                          !feeRelation.is_paid &&
+                          (feeRelation.type_va === 'O' || feeRelation.type_va === '-' || !feeRelation.type_va))
                       "
                       class="text-danger"
-                      >{{ 'Unpaid' }}</span
+                      >{{ 'other.menu_admission.candidate.list.final_payment.unpaid' | translate }}</span
                     >
 
                     <span
@@ -136,10 +209,12 @@
                         !feeRelation.is_paid
                       "
                       class="text-danger"
-                      >{{ 'Partially Paid' }}</span
+                      >{{ 'other.menu_admission.candidate.list.final_payment.partially_paid' | translate }}</span
                     >
 
-                    <span *ngIf="feeRelation.is_paid" class="text-success">{{ 'Paid' }}</span>
+                    <span *ngIf="feeRelation.is_paid" class="text-success">{{
+                      'other.menu_admission.candidate.list.final_payment.paid' | translate
+                    }}</span>
                   </td>
                 </tr>
 
@@ -151,7 +226,7 @@
               <tfoot *ngIf="feeRelations.length > 0" class="text-center">
                 <tr>
                   <td [colSpan]="isVaActive ? 5 : 3" style="border-right: none !important">
-                    {{ 'Total Remaining' | translate }}
+                    {{ 'other.menu_admission.candidate.list.final_payment.total_remaining' | translate }}
                   </td>
                   <!-- <td style="border-left: none !important; border-right: none !important">&nbsp;</td>
                   <td style="border-left: none !important; border-right: none !important">&nbsp;</td> -->
@@ -167,14 +242,16 @@
         </div>
       </div>
 
-      <div class="row">
+      <div class="row" *ngIf="!isReRegister">
         <div class="col-md-12">
-          <label class="label">Payment History</label>
+          <label class="label">{{
+            'other.menu_admission.candidate.list.final_payment.payment_history' | translate
+          }}</label>
 
           <div *ngIf="loading.final_payment_detail" class="mb-3">
             <skr-status-loading
               [show]="loading.final_payment_detail"
-              [text]="'Loading payment history'"
+              [text]="'other.menu_admission.candidate.list.final_payment.loading_payment_history' | translate"
             ></skr-status-loading>
           </div>
 
@@ -182,14 +259,30 @@
             <table class="table table-bordered">
               <thead class="text-center thead-dark">
                 <tr>
-                  <th style="vertical-align: middle">Payment Method</th>
-                  <th style="vertical-align: middle">Payment Name</th>
-                  <th style="vertical-align: middle">Payment Amount</th>
-                  <th style="vertical-align: middle">Payment Date</th>
-                  <th style="vertical-align: middle">Payment Notes</th>
-                  <th style="vertical-align: middle">Payment Status</th>
-                  <th style="vertical-align: middle">Payment Items</th>
-                  <th style="vertical-align: middle">Action</th>
+                  <th style="vertical-align: middle">
+                    {{ 'other.menu_admission.candidate.list.final_payment.payment_method' | translate }}
+                  </th>
+                  <th style="vertical-align: middle">
+                    {{ 'other.menu_admission.candidate.list.final_payment.payment_name' | translate }}
+                  </th>
+                  <th style="vertical-align: middle">
+                    {{ 'other.menu_admission.candidate.list.final_payment.payment_amount' | translate }}
+                  </th>
+                  <th style="vertical-align: middle">
+                    {{ 'other.menu_admission.candidate.list.final_payment.payment_date' | translate }}
+                  </th>
+                  <th style="vertical-align: middle">
+                    {{ 'other.menu_admission.candidate.list.final_payment.payment_notes' | translate }}
+                  </th>
+                  <th style="vertical-align: middle">
+                    {{ 'other.menu_admission.candidate.list.final_payment.payment_status' | translate }}
+                  </th>
+                  <th style="vertical-align: middle">
+                    {{ 'other.menu_admission.candidate.list.final_payment.payment_items' | translate }}
+                  </th>
+                  <th style="vertical-align: middle">
+                    {{ 'other.menu_admission.candidate.list.final_payment.action' | translate }}
+                  </th>
                 </tr>
               </thead>
 
@@ -197,7 +290,7 @@
                 <ng-container *ngIf="finalPayments.length === 0">
                   <tr>
                     <td style="vertical-align: middle" colspan="8">
-                      {{ 'No payments have been made yet!' | translate }}
+                      {{ 'other.menu_admission.candidate.list.final_payment.no_payments_made' | translate }}
                     </td>
                   </tr>
                 </ng-container>
@@ -212,7 +305,7 @@
                           [href]="finalPayment.final_payment_slip"
                           class="text-success font-weight-bold text-decoration-none"
                           target="_blank"
-                          >{{ 'Preview' }}</a
+                          >{{ 'other.menu_admission.candidate.list.final_payment.preview' | translate }}</a
                         >
                       </ng-container>
                       <ng-container *ngIf="finalPayment.final_payment_method === 'Cash'">
@@ -234,21 +327,23 @@
                     </td>
                     <td style="vertical-align: middle">{{ finalPayment.final_payment_notes }}</td>
                     <td style="vertical-align: middle" class="font-weight-bold">
-                      <!--                      <span *ngIf="finalPayment.confirmed === false" class="text-danger">{{ 'Unpaid' | translate }}</span>-->
+                      <!--                      <span *ngIf="finalPayment.confirmed === false" class="text-danger">{{ 'other.menu_admission.candidate.list.final_payment.unpaid' | translate }}</span>-->
                       <span
                         *ngIf="finalPayment.confirmed === true && finalPayment.rejected === null"
                         class="text-success"
-                        >{{ 'Paid' | translate }}</span
+                        >{{ 'other.menu_admission.candidate.list.final_payment.paid' | translate }}</span
                       >
                       <span
                         *ngIf="finalPayment.rejected === true && finalPayment.confirmed === null"
                         class="text-danger"
-                        >{{ 'Rejected' | translate }}</span
+                        >{{ 'other.menu_admission.candidate.list.final_payment.rejected' | translate }}</span
                       >
                       <span
                         *ngIf="finalPayment.confirmed === null && finalPayment.rejected === null"
                         class="text-warning"
-                        ><i>{{ 'Waiting for Verification' | translate }}</i></span
+                        ><i>{{
+                          'other.menu_admission.candidate.list.final_payment.waiting_for_verification' | translate
+                        }}</i></span
                       >
                     </td>
                     <td style="vertical-align: middle">
@@ -260,7 +355,9 @@
                         <!-- </div> -->
                       </div>
                       <div *ngIf="!finalPayment.final_payment_items || finalPayment.final_payment_items.length === 0">
-                        <span class="text-success">General Payment</span>
+                        <span class="text-success">{{
+                          'other.menu_admission.candidate.list.final_payment.general_payment' | translate
+                        }}</span>
                       </div>
                     </td>
                     <td style="vertical-align: middle">
@@ -289,7 +386,8 @@
                             finalPayment.rejected === null &&
                             finalPayment.is_payment_gateway
                           "
-                          >Expiry time : {{ finalPayment.expiry_date | date : 'dd-MM-yyyy HH:mm:ss' }}</span
+                          >{{ 'other.menu_admission.candidate.list.final_payment.expiry_time' | translate }} :
+                          {{ finalPayment.expiry_date | date : 'dd-MM-yyyy HH:mm:ss' }}</span
                         >
                       </div>
 
@@ -311,354 +409,385 @@
         </div>
       </div>
 
-      <div
-        *ngIf="isPaymentGatewayLoaded && anyPaymentsToBePaid && !allChecked && !nullFinalPaymentItemsWaitingVerif"
-        class="row"
-      >
-        <div class="col-md-12">
-          <div class="row">
-            <div class="col-md-6">
-              <div class="text-uppercase">
-                <label class="label"> Metode Pembayaran <span class="text-danger">*</span> </label>
-                <br />
-                <label class="label">
-                  <i>Payment Method <span class="text-danger">*</span> </i></label
-                >
-              </div>
-
-              <div
-                *ngIf="loading.fee_relation || loading.check_payment_integration || loading.final_payment_detail"
-                class="mb-3"
-              >
-                <skr-status-loading
-                  [show]="loading.fee_relation || loading.check_payment_integration || loading.final_payment_detail"
-                  [text]="'Loading payment methods'"
-                ></skr-status-loading>
-              </div>
-
-              <div
-                *ngIf="
-                  !loading.fee_relation &&
-                  !loading.check_payment_integration &&
-                  !loading.final_payment_detail &&
-                  !loading.status
-                "
-                class="form-group"
-              >
-                <skr-select-admission-payment-methods
-                  (methodChanged)="onChangePaymentMethod($event)"
-                  [isDisabled]="isDisabled && form.controls['final_payment_method'].value"
-                  [methodName]="form.controls['final_payment_method'].value"
-                  [allowManualPayment]="allowManualPayment"
-                  [isVaNumberAvailable]="isVaNumberAvailable"
-                  [isNonVaActive]="isNonVaActive"
-                  [anyPaymentGatewayActive]="isPaymentGateway"
-                >
-                </skr-select-admission-payment-methods>
-
-                <ng-container
-                  *ngIf="form.controls['final_payment_method'].touched && form.controls['final_payment_method'].invalid"
-                >
-                  <small *ngIf="form.controls['final_payment_method'].errors['required']" class="form-text text-danger">
-                    Payment Method is Required
-                  </small>
-                </ng-container>
-              </div>
-            </div>
-          </div>
-
-          <ng-container *ngIf="form.controls['final_payment_method'].value === 'Payment Gateway'">
+      <ng-container *ngIf="!isReRegister">
+        <div
+          *ngIf="isPaymentGatewayLoaded && anyPaymentsToBePaid && !allChecked && !nullFinalPaymentItemsWaitingVerif"
+          class="row"
+        >
+          <div class="col-md-12">
             <div class="row">
-              <ng-container *ngFor="let integration of integrations">
-                <ng-container *ngIf="integration.code !== 'BCA'">
-                  <div class="col-md-3 mb-4">
-                    <div class="card payment-card">
-                      <div class="card-header">
-                        <img
-                          style="max-width: 100%; max-height: 100px; height: auto; width: auto"
-                          [src]="integration.logo_url"
-                        />
-                      </div>
+              <div class="col-md-6">
+                <div class="text-uppercase">
+                  <label class="label"> Metode Pembayaran <span class="text-danger">*</span> </label>
+                  <br />
+                  <label class="label">
+                    <i>Payment Method <span class="text-danger">*</span> </i></label
+                  >
+                </div>
 
-                      <div class="card-body">
-                        (<b>{{ integration.code }}</b
-                        >) {{ integration.name }}
-                        <p>{{ integration.description }}</p>
-                      </div>
+                <div
+                  *ngIf="loading.fee_relation || loading.check_payment_integration || loading.final_payment_detail"
+                  class="mb-3"
+                >
+                  <skr-status-loading
+                    [show]="loading.fee_relation || loading.check_payment_integration || loading.final_payment_detail"
+                    [text]="'other.menu_admission.candidate.list.final_payment.loading_payment_methods' | translate"
+                  ></skr-status-loading>
+                </div>
 
-                      <div class="card-footer">
-                        <ng-container *ngIf="integration.status === true">
-                          <ng-container *ngIf="integration.connected">
-                            <button
-                              [nbSpinner]="isPayLoading"
-                              (click)="paymentGatewayFinalPaymentPay(integration)"
-                              class="btn btn-primary button-sokrates payment-connect"
-                            >
-                              <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
-                            </button>
-                          </ng-container>
-                        </ng-container>
-                      </div>
-                    </div>
-                  </div>
-                </ng-container>
-              </ng-container>
+                <div
+                  *ngIf="
+                    !loading.fee_relation &&
+                    !loading.check_payment_integration &&
+                    !loading.final_payment_detail &&
+                    !loading.status
+                  "
+                  class="form-group"
+                >
+                  <skr-select-admission-payment-methods
+                    (methodChanged)="onChangePaymentMethod($event)"
+                    [isDisabled]="isDisabled && form.controls['final_payment_method'].value"
+                    [methodName]="form.controls['final_payment_method'].value"
+                    [allowManualPayment]="allowManualPayment"
+                    [isVaNumberAvailable]="isVaNumberAvailable"
+                    [isNonVaActive]="isNonVaActive"
+                    [anyPaymentGatewayActive]="isPaymentGateway"
+                  >
+                  </skr-select-admission-payment-methods>
 
-              <ng-container *ngIf="!isNonVaActive && isVaActive">
-                <div class="col-md-6">
-                  <ng-container *ngIf="isVaNumberAvailable">
-                    <div>
-                      <strong>Mohon cek Nomor Virtual Account Anda di atas!</strong>
-                    </div>
-
-                    <div>
-                      <strong><i>Please check your Virtual Account Number above!</i></strong>
-                    </div>
+                  <ng-container
+                    *ngIf="
+                      form.controls['final_payment_method'].touched && form.controls['final_payment_method'].invalid
+                    "
+                  >
+                    <small
+                      *ngIf="form.controls['final_payment_method'].errors['required']"
+                      class="form-text text-danger"
+                    >
+                      {{ 'other.menu_admission.candidate.list.final_payment.payment_method_required' | translate }}
+                    </small>
                   </ng-container>
                 </div>
-              </ng-container>
+              </div>
             </div>
-          </ng-container>
 
-          <div
-            *ngIf="this.allowManualPayment && form.controls['final_payment_method'].value !== 'Payment Gateway'"
-            class="row"
-          >
-            <div class="col-md-6">
-              <ng-container *ngIf="form.controls['final_payment_method'].value">
-                <!-- <div *ngIf="isContainingDonation"> -->
-                <div class="form-group">
-                  <label class="label">Pilih item pembayaran</label>
-                  <div *ngFor="let feeRelation of feeRelations">
-                    <nb-checkbox
-                      [value]="feeRelation"
-                      (checkedChange)="onCheckboxItemPaymentChange($event, feeRelation)"
-                      [disabled]="
-                        (feeRelation.remaining <= 0 && feeRelation.total_amount > 0) ||
-                        feeRelation.is_disabled ||
-                        isDisabled
-                      "
-                      [checked]="feeRelation.is_checked"
+            <ng-container *ngIf="form.controls['final_payment_method'].value === 'Payment Gateway'">
+              <div class="row">
+                <ng-container *ngFor="let integration of integrations">
+                  <ng-container *ngIf="integration.code !== 'BCA'">
+                    <div class="col-md-3 mb-4">
+                      <div class="card payment-card">
+                        <div class="card-header">
+                          <img
+                            style="max-width: 100%; max-height: 100px; height: auto; width: auto"
+                            [src]="integration.logo_url"
+                          />
+                        </div>
+
+                        <div class="card-body">
+                          (<b>{{ integration.code }}</b
+                          >) {{ integration.name }}
+                          <p>{{ integration.description }}</p>
+                        </div>
+
+                        <div class="card-footer">
+                          <ng-container *ngIf="integration.status === true">
+                            <ng-container *ngIf="integration.connected">
+                              <button
+                                [nbSpinner]="isPayLoading"
+                                (click)="paymentGatewayFinalPaymentPay(integration)"
+                                class="btn btn-primary button-sokrates payment-connect"
+                              >
+                                <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
+                              </button>
+                            </ng-container>
+                          </ng-container>
+                        </div>
+                      </div>
+                    </div>
+                  </ng-container>
+                </ng-container>
+
+                <ng-container *ngIf="!isNonVaActive && isVaActive">
+                  <div class="col-md-6">
+                    <ng-container *ngIf="isVaNumberAvailable">
+                      <div>
+                        <strong>{{
+                          'other.menu_admission.candidate.list.final_payment.check_va_number' | translate
+                        }}</strong>
+                      </div>
+
+                      <div>
+                        <strong
+                          ><i>{{
+                            'other.menu_admission.candidate.list.final_payment.check_va_number' | translate
+                          }}</i></strong
+                        >
+                      </div>
+                    </ng-container>
+                  </div>
+                </ng-container>
+              </div>
+            </ng-container>
+
+            <div
+              *ngIf="this.allowManualPayment && form.controls['final_payment_method'].value !== 'Payment Gateway'"
+              class="row"
+            >
+              <div class="col-md-6">
+                <ng-container *ngIf="form.controls['final_payment_method'].value">
+                  <!-- <div *ngIf="isContainingDonation"> -->
+                  <div class="form-group">
+                    <label class="label text-uppercase">{{ 'Pilih item pembayaran' | translate }}</label>
+                    <br />
+                    <label class="label text-uppercase"
+                      ><i>Select Payment Items <span class="text-danger">*</span></i></label
                     >
-                      {{ feeRelation.fee_name }}
-                      <span *ngIf="feeRelation.remaining > 0">
-                        - {{ 'other.menu_admission.admission_fee_transaction.remaining_payment' | translate }} = Rp{{
-                          feeRelation.remaining | number
-                        }}</span
+                    <div *ngFor="let feeRelation of feeRelations">
+                      <nb-checkbox
+                        [value]="feeRelation"
+                        (checkedChange)="onCheckboxItemPaymentChange($event, feeRelation)"
+                        [disabled]="
+                          (feeRelation.remaining <= 0 && feeRelation.total_amount > 0) ||
+                          feeRelation.is_disabled ||
+                          isDisabled
+                        "
+                        [checked]="feeRelation.is_checked"
                       >
-                    </nb-checkbox>
+                        {{ feeRelation.fee_name }}
+                        <span *ngIf="feeRelation.remaining > 0">
+                          - {{ 'other.menu_admission.admission_fee_transaction.remaining_payment' | translate }} = Rp{{
+                            feeRelation.remaining | number
+                          }}</span
+                        >
+                      </nb-checkbox>
+                    </div>
                   </div>
-                </div>
-                <!-- </div> -->
-                <div *ngIf="form.controls['final_payment_method'].value === 'Bank Transfer'" class="form-group">
-                  <label class="label">NAMA AKUN PEMBAYAR <span class="text-danger">*</span></label> <br />
-                  <label class="label"
-                    ><i>BANK ACCOUNT HOLDER NAME <span class="text-danger">*</span></i></label
-                  >
-                  <input
-                    class="{{ isVaFormIncluded ? 'read-only' : '' }}"
-                    formControlName="final_payment_holder_name"
-                    fullWidth
-                    nbInput
-                    placeholder="{{ 'Bank Account Holder Name' | translate }}"
-                    type="text"
-                    [readOnly]="isVaFormIncluded"
-                  />
-                </div>
-
-                <div *ngIf="form.controls['final_payment_method'].value === 'Bank Transfer'" class="form-group">
-                  <label class="label">NOMOR AKUN PEMBAYAR <span class="text-danger">*</span></label> <br />
-                  <label class="label"
-                    ><i>BANK ACCOUNT NUMBER <span class="text-danger">*</span></i></label
-                  >
-
-                  <input
-                    class="{{ isVaFormIncluded ? 'read-only' : '' }}"
-                    formControlName="final_payment_account_number"
-                    fullWidth
-                    nbInput
-                    placeholder="{{ 'Bank Account Number' | translate }}"
-                    type="text"
-                    [readOnly]="isVaFormIncluded"
-                  />
-                </div>
-
-                <div *ngIf="form.controls['final_payment_method'].value === 'Cash'" class="form-group">
-                  <div class="text-uppercase label">
-                    <label class=""> Nama Pembayaran <span class="text-danger">*</span> </label><br />
+                  <!-- </div> -->
+                  <div *ngIf="form.controls['final_payment_method'].value === 'Bank Transfer'" class="form-group">
+                    <label class="label">NAMA AKUN PEMBAYAR <span class="text-danger">*</span></label> <br />
                     <label class="label"
-                      ><i> Payment Name <span class="text-danger">*</span> </i></label
+                      ><i>BANK ACCOUNT HOLDER NAME <span class="text-danger">*</span></i></label
                     >
-                  </div>
-
-                  <div>
                     <input
                       class="{{ isVaFormIncluded ? 'read-only' : '' }}"
-                      formControlName="final_payment_name"
+                      formControlName="final_payment_holder_name"
                       fullWidth
                       nbInput
-                      placeholder="Input Payment Name"
+                      placeholder="{{ 'Bank Account Holder Name' | translate }}"
                       type="text"
                       [readOnly]="isVaFormIncluded"
                     />
-
-                    <ng-container
-                      *ngIf="form.controls['final_payment_name'].touched && form.controls['final_payment_name'].invalid"
-                    >
-                      <small
-                        *ngIf="form.controls['final_payment_name'].errors['required']"
-                        class="form-text text-danger"
-                      >
-                        Payment Name is Required
-                      </small>
-                    </ng-container>
-                  </div>
-                </div>
-
-                <div class="form-group">
-                  <div class="text-uppercase">
-                    <label class="label"> Jumlah Pembayaran <span class="text-danger">*</span> </label><br />
-                    <label class="label">
-                      <i> Payment Amount <span class="text-danger">*</span> </i></label
-                    >
                   </div>
 
-                  <div>
+                  <div *ngIf="form.controls['final_payment_method'].value === 'Bank Transfer'" class="form-group">
+                    <label class="label">NOMOR AKUN PEMBAYAR <span class="text-danger">*</span></label> <br />
+                    <label class="label"
+                      ><i>BANK ACCOUNT NUMBER <span class="text-danger">*</span></i></label
+                    >
+
                     <input
-                      formControlName="final_payment_amount"
+                      class="{{ isVaFormIncluded ? 'read-only' : '' }}"
+                      formControlName="final_payment_account_number"
                       fullWidth
                       nbInput
-                      placeholder="Input Payment Amount"
-                      type="number"
-                    />
-
-                    <ng-container
-                      *ngIf="
-                        form.controls['final_payment_amount'].touched && form.controls['final_payment_amount'].invalid
-                      "
-                    >
-                      <small
-                        *ngIf="form.controls['final_payment_amount'].errors['required']"
-                        class="form-text text-danger"
-                      >
-                        Payment amount is Required
-                      </small>
-                    </ng-container>
-                  </div>
-                </div>
-
-                <div class="form-group">
-                  <div class="text-uppercase">
-                    <label class="label"> Tanggal Pembayaran <span class="text-danger">*</span> </label>
-                    <br />
-                    <label class="label">
-                      <i> Payment Date <span class="text-danger">*</span> </i></label
-                    >
-                  </div>
-
-                  <div>
-                    <input
-                      (keydown)="(false)"
-                      [nbDatepicker]="datepickerDatePayment"
-                      formControlName="final_payment_date"
-                      fullWidth
-                      nbInput
-                      placeholder="Input Payment Date"
+                      placeholder="{{ 'Bank Account Number' | translate }}"
                       type="text"
+                      [readOnly]="isVaFormIncluded"
                     />
-                    <nb-datepicker #datepickerDatePayment format="MMM, dd yyyy"></nb-datepicker>
+                  </div>
 
-                    <ng-container
-                      *ngIf="form.controls['final_payment_date'].touched && form.controls['final_payment_date'].invalid"
-                    >
-                      <small
-                        *ngIf="form.controls['final_payment_date'].errors['required']"
-                        class="form-text text-danger"
+                  <div *ngIf="form.controls['final_payment_method'].value === 'Cash'" class="form-group">
+                    <div class="text-uppercase label">
+                      <label class=""> Nama Pembayaran <span class="text-danger">*</span> </label><br />
+                      <label class="label"
+                        ><i> Payment Name <span class="text-danger">*</span> </i></label
                       >
-                        Payment Date is Required
-                      </small>
-                    </ng-container>
+                    </div>
+
+                    <div>
+                      <input
+                        class="{{ isVaFormIncluded ? 'read-only' : '' }}"
+                        formControlName="final_payment_name"
+                        fullWidth
+                        nbInput
+                        placeholder="{{
+                          'other.menu_admission.candidate.list.final_payment.input_payment_name' | translate
+                        }}"
+                        type="text"
+                        [readOnly]="isVaFormIncluded"
+                      />
+
+                      <ng-container
+                        *ngIf="
+                          form.controls['final_payment_name'].touched && form.controls['final_payment_name'].invalid
+                        "
+                      >
+                        <small
+                          *ngIf="form.controls['final_payment_name'].errors['required']"
+                          class="form-text text-danger"
+                        >
+                          {{ 'other.menu_admission.candidate.list.final_payment.payment_name_required' | translate }}
+                        </small>
+                      </ng-container>
+                    </div>
                   </div>
-                </div>
 
-                <div *ngIf="form.controls['final_payment_method'].value === 'Bank Transfer'" class="form-group">
-                  <label class="label">BUKTI PEMBAYARAN <span class="text-danger">*</span></label>
-                  <br />
-                  <label class="label"
-                    ><i>PAYMENT SLIP <span class="text-danger">*</span></i></label
-                  >
+                  <div class="form-group">
+                    <div class="text-uppercase">
+                      <label class="label"> Jumlah Pembayaran <span class="text-danger">*</span> </label><br />
+                      <label class="label">
+                        <i> Payment Amount <span class="text-danger">*</span> </i></label
+                      >
+                    </div>
 
-                  <input
-                    (change)="onChangeFile($event)"
-                    accept="image/jpeg,image/jpg,image/png"
-                    formControlName="final_payment_slip_pathfile"
-                    fullWidth
-                    nbInput
-                    type="file"
-                  />
-                  <span>Maximum file size: 2MB</span> <br />
-                  <span>Format File: .png, .jpg, .jpeg</span>
+                    <div>
+                      <input
+                        formControlName="final_payment_amount"
+                        fullWidth
+                        nbInput
+                        placeholder="{{
+                          'other.menu_admission.candidate.list.final_payment.input_payment_amount' | translate
+                        }}"
+                        type="number"
+                      />
 
-                  <div class="cursor-pointer" *ngIf="safeURL">
-                    <img
-                      (click)="onClickImage()"
-                      *ngIf="status"
-                      [src]="safeURL"
-                      alt="Payment Slip"
-                      height="200"
-                      style="object-fit: cover"
-                      width="200"
-                    />
+                      <ng-container
+                        *ngIf="
+                          form.controls['final_payment_amount'].touched && form.controls['final_payment_amount'].invalid
+                        "
+                      >
+                        <small
+                          *ngIf="form.controls['final_payment_amount'].errors['required']"
+                          class="form-text text-danger"
+                        >
+                          {{ 'other.menu_admission.candidate.list.final_payment.payment_amount_required' | translate }}
+                        </small>
+                      </ng-container>
+                    </div>
                   </div>
-                </div>
 
-                <div class="form-group">
-                  <div class="text-uppercase">
-                    <label class="label"> Catatan Pembayaran </label>
+                  <div class="form-group">
+                    <div class="text-uppercase">
+                      <label class="label"> Tanggal Pembayaran <span class="text-danger">*</span> </label>
+                      <br />
+                      <label class="label">
+                        <i> Payment Date <span class="text-danger">*</span> </i></label
+                      >
+                    </div>
+
+                    <div>
+                      <input
+                        (keydown)="(false)"
+                        [nbDatepicker]="datepickerDatePayment"
+                        formControlName="final_payment_date"
+                        fullWidth
+                        nbInput
+                        placeholder="{{
+                          'other.menu_admission.candidate.list.final_payment.input_payment_date' | translate
+                        }}"
+                        type="text"
+                      />
+                      <nb-datepicker #datepickerDatePayment format="MMM, dd yyyy"></nb-datepicker>
+
+                      <ng-container
+                        *ngIf="
+                          form.controls['final_payment_date'].touched && form.controls['final_payment_date'].invalid
+                        "
+                      >
+                        <small
+                          *ngIf="form.controls['final_payment_date'].errors['required']"
+                          class="form-text text-danger"
+                        >
+                          {{ 'other.menu_admission.candidate.list.final_payment.payment_date_required' | translate }}
+                        </small>
+                      </ng-container>
+                    </div>
+                  </div>
+
+                  <div *ngIf="form.controls['final_payment_method'].value === 'Bank Transfer'" class="form-group">
+                    <label class="label">BUKTI PEMBAYARAN <span class="text-danger">*</span></label>
                     <br />
-                    <label class="label"> <i>Payment Notes</i> </label>
-                  </div>
-
-                  <textarea
-                    formControlName="final_payment_notes"
-                    fullWidth
-                    nbInput
-                    placeholder="Input Payment Notes"
-                    rows="3"
-                    type="text"
-                  ></textarea>
-                </div>
-
-                <div class="row float-right">
-                  <div class="col-12">
-                    <button
-                      (confirm)="onSubmit()"
-                      [disabled]="form.invalid || loading.submit || isCompleted || isDisabled"
-                      [nbSpinner]="loading.submit"
-                      [swal]="{
-                        title: 'main.confirmation' | translate,
-                        text: 'Are you sure you want to submit this payment?' | translate,
-                        showCloseButton: true,
-                        showCancelButton: true,
-                        icon: 'warning',
-                        cancelButtonColor: '#cc8800',
-                        confirmButtonColor: '#3085d6',
-                        confirmButtonText: 'OK' | translate,
-                        cancelButtonText: 'main.cancel' | translate,
-                        reverseButtons: true
-                      }"
-                      nbButton
-                      status="success"
+                    <label class="label"
+                      ><i>PAYMENT SLIP <span class="text-danger">*</span></i></label
                     >
-                      {{ 'main.submit' | translate }}
-                    </button>
+
+                    <input
+                      (change)="onChangeFile($event)"
+                      accept="image/jpeg,image/jpg,image/png"
+                      formControlName="final_payment_slip_pathfile"
+                      fullWidth
+                      nbInput
+                      type="file"
+                    />
+                    <span>{{ 'other.menu_admission.candidate.list.final_payment.maximum_file_size' | translate }}</span>
+                    <br />
+                    <span>{{ 'other.menu_admission.candidate.list.final_payment.format_file' | translate }}</span>
+
+                    <div class="cursor-pointer" *ngIf="safeURL">
+                      <img
+                        (click)="onClickImage()"
+                        *ngIf="status"
+                        [src]="safeURL"
+                        alt="Payment Slip"
+                        height="200"
+                        style="object-fit: cover"
+                        width="200"
+                      />
+                    </div>
                   </div>
-                </div>
-              </ng-container>
+
+                  <div class="form-group">
+                    <div class="text-uppercase">
+                      <label class="label"> Catatan Pembayaran </label>
+                      <br />
+                      <label class="label"> <i>Payment Notes</i> </label>
+                    </div>
+
+                    <textarea
+                      formControlName="final_payment_notes"
+                      fullWidth
+                      nbInput
+                      placeholder="{{
+                        'other.menu_admission.candidate.list.final_payment.input_payment_notes' | translate
+                      }}"
+                      rows="3"
+                      type="text"
+                    ></textarea>
+                  </div>
+
+                  <div class="row float-right">
+                    <div class="col-12">
+                      <button
+                        (confirm)="onSubmit()"
+                        [disabled]="form.invalid || loading.submit || isCompleted || isDisabled"
+                        [nbSpinner]="loading.submit"
+                        [swal]="{
+                          title: 'main.confirmation' | translate,
+                          text:
+                            'other.menu_admission.candidate.list.final_payment.submit_payment_confirmation' | translate,
+                          showCloseButton: true,
+                          showCancelButton: true,
+                          icon: 'warning',
+                          cancelButtonColor: '#cc8800',
+                          confirmButtonColor: '#3085d6',
+                          confirmButtonText: 'OK' | translate,
+                          cancelButtonText: 'main.cancel' | translate,
+                          reverseButtons: true
+                        }"
+                        nbButton
+                        status="success"
+                      >
+                        {{ 'main.submit' | translate }}
+                      </button>
+                    </div>
+                  </div>
+                </ng-container>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </ng-container>
     </form>
   </nb-card-body>
 </nb-card>
@@ -692,30 +821,13 @@
   </div>
 </ng-template>
 
-<ng-template #agreementModal let-c="close" let-d="dismiss">
-  <div [nbSpinner]="loading.view" class="modal-content" nbSpinnerSize="giant">
-    <div class="modal-header">
-      <button (click)="closeModalAgreement()" aria-label="Close" class="close" type="button">
-        <span aria-hidden="true">&times;</span>
-      </button>
-    </div>
-    <div class="modal-body" (scroll)="scrollingAgreementModal($event)">
-      <div [innerHTML]="agreementContent"></div>
-    </div>
-    <div class="modal-footer">
-      <div class="row float-right">
-        <div class="col-md-12">
-          <button
-            (click)="decisionAgreement(true)"
-            [disabled]="!isSubmitEnabled"
-            [nbSpinner]="loading.agreement"
-            nbButton
-            status="success"
-          >
-            {{ 'main.understand' | translate }}
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-</ng-template>
+<skr-admission-candidate-agreement
+  [candidateId]="candidateId"
+  [agreements]="agreements"
+  [stepName]="'Final Payment'"
+  [open]="openAgreementModal"
+  [autoClose]="true"
+  [forceOpen]="false"
+  (close)="onAgreementClose()"
+  (allAgreementsConfirmed)="onAllAgreementsConfirmed()"
+></skr-admission-candidate-agreement>

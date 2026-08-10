@@ -1,0 +1,389 @@
+<!-- <div class="row">
+  <div class="col-12">
+    <p>{{ 'other.menu_admission.candidate.list.all_candidate.show_all_candidate_list' | translate }}</p>
+  </div>
+</div> -->
+
+<div class="row">
+  <div class="col-md-9 col-12 mb-3 mb-md-0">
+    <button
+      nbButton
+      *ngIf="auth.userPermission[permissions.add]"
+      status="success"
+      type="button"
+      (click)="addReRegisterCandidate()"
+      class="mr-2"
+    >
+      <ng-icon name="feather-user-plus" class="mr-2"></ng-icon>
+      <span>{{ 'other.menu_admission.candidate.list.all_candidate.add_candidate' | translate }}</span>
+    </button>
+    <button
+      nbButton
+      *ngIf="auth.userPermission[permissions.export]"
+      (click)="onClickExportToExcel()"
+      [disabled]="rows.length === 0 || loading.export_excel"
+      [nbSpinner]="loading.export_excel"
+      status="success"
+    >
+      <ng-icon name="feather-download" class="mr-2"></ng-icon>
+      <span>{{ 'main.export_excel' | translate }}</span>
+    </button>
+  </div>
+  <div class="col-md-3 col-12">
+    <nb-form-field class="align-self-lg-end w-100">
+      <input
+        type="text"
+        fullWidth
+        nbInput
+        [formControl]="search"
+        placeholder="{{ 'other.menu_admission.batch.list.search' | translate }}"
+      />
+      <button nbSuffix nbButton ghost>
+        <nb-icon [icon]="'search-outline'" pack="eva" [attr.aria-label]="'search data  '"> </nb-icon>
+      </button>
+    </nb-form-field>
+  </div>
+</div>
+
+<ng-container *ngIf="!datatableHide">
+  <!-- ========================================== -->
+  <!-- DESKTOP VIEW: Traditional Grid Layout      -->
+  <!-- ========================================== -->
+  <div class="d-none d-md-block table-responsive">
+    <ngx-datatable
+      #tableAllCandidateList
+      class="material mt-3"
+      [rows]="rows"
+      [scrollbarH]="true"
+      [loadingIndicator]="loading.allCandidateList > 0"
+      [headerHeight]="40"
+      [scrollbarV]="true"
+      columnMode="force"
+      [footerHeight]="30"
+      [rowHeight]="60"
+      [externalPaging]="true"
+      [externalSorting]="true"
+      [sortType]="sortType.multi"
+      [count]="pageParam.total_elements"
+      (sort)="setPageSort($event)"
+      [sorts]="this.pageParam.sorts"
+      (page)="setPage($event)"
+    >
+      <ngx-datatable-column
+        name="{{ 'other.menu_admission.re_register_candidate.list.batch_target_school_location' | translate }}"
+        prop="batch_target.school_location_name"
+        [flexGrow]="1"
+        width="210"
+        sortable="true"
+      >
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          <span class="text-wrap">{{ value }}</span>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column
+        name="{{ 'other.menu_admission.re_register_candidate.list.target_batch' | translate }}"
+        prop="batch_target.batch_name"
+        [flexGrow]="1"
+        width="190"
+        sortable="true"
+      >
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          <span class="text-wrap">{{ value }}</span>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column
+        name="{{ 'other.menu_admission.re_register_candidate.list.target_step' | translate }}"
+        prop="batch_step_target"
+        [flexGrow]="1"
+        width="170"
+        sortable="true"
+      >
+        <ng-template let-value="value" ngx-datatable-cell-template>
+          <span class="text-wrap">{{ value }}</span>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column
+        name="{{ 'other.menu_admission.re_register_candidate.list.total_candidates' | translate }}"
+        prop="total"
+        [flexGrow]="1"
+        width="150"
+        sortable="true"
+      >
+        <ng-template let-row="row" ngx-datatable-cell-template>
+          <span class="text-wrap">{{ row.candidates.length }}</span>
+        </ng-template>
+      </ngx-datatable-column>
+
+      <ngx-datatable-column
+        name="{{ 'main.action' | translate }}"
+        prop="index"
+        [flexGrow]="1"
+        width="250"
+        [sortable]="false"
+      >
+        <ng-template let-row="row" ngx-datatable-cell-template>
+          <div class="button-action-group">
+            <button (click)="onViewDetailList(row)" nbButton size="small" status="info">
+              {{ 'detail' | translate }}
+            </button>
+          </div>
+        </ng-template>
+      </ngx-datatable-column>
+    </ngx-datatable>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MOBILE VIEW: Auto-Closing Accordion Cards  -->
+  <!-- ========================================== -->
+  <div class="d-block d-md-none mobile-cards-container mt-3">
+    <div *ngIf="rows && rows.length > 0; else noDataFallback">
+      
+      <!-- Track dynamic opening using an arbitrary row index or standard unique key string combo -->
+      <div *ngFor="let row of rows; let idx = index" 
+           class="collapsible-mobile-card mb-2" 
+           [class.is-expanded]="expandedRowId === idx">
+        
+        <!-- Header Strip -->
+        <div class="card-mobile-header" (click)="expandedRowId = (expandedRowId === idx ? null : idx)">
+          <div class="header-left">
+            <nb-icon 
+              [icon]="expandedRowId === idx ? 'chevron-down-outline' : 'chevron-right-outline'" 
+              pack="eva" 
+              class="mr-2 toggle-chevron">
+            </nb-icon>
+            <h6 class="mobile-title">
+              {{ row.batch_target?.batch_name }}
+            </h6>
+          </div>
+          <span class="mobile-status-badge">
+            {{ row.candidates.length }} Candidates
+          </span>
+        </div>
+
+        <!-- Single Active Panel Drawer -->
+        <div class="card-mobile-drawer" *ngIf="expandedRowId === idx">
+          <div class="card-mobile-body">
+            <div class="mb-2">
+              <span class="meta-label">{{ 'other.menu_admission.re_register_candidate.list.batch_target_school_location' | translate }}</span>
+              <span class="meta-value-stamp font-weight-bold">{{ row.batch_target?.school_location_name }}</span>
+            </div>
+
+            <div class="mobile-meta-grid mt-2">
+              <div>
+                <span class="meta-label">{{ 'other.menu_admission.re_register_candidate.list.target_step' | translate }}</span>
+                <span class="meta-value">{{ row.batch_step_target }}</span>
+              </div>
+              <div>
+                <span class="meta-label">{{ 'other.menu_admission.re_register_candidate.list.total_candidates' | translate }}</span>
+                <span class="meta-value">{{ row.candidates.length }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions Strip -->
+          <div class="card-mobile-footer">
+            <button (click)="onViewDetailList(row); $event.stopPropagation()" nbButton size="small" status="info" class="w-100">
+              {{ 'detail' | translate }}
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+    <ng-template #noDataFallback>
+      <div class="text-center text-muted py-4">No data available</div>
+    </ng-template>
+  </div>
+</ng-container>
+
+<!-- Modal View Detail Template Structure -->
+<ng-template #modalViewDetail let-c="close" let-d="dismiss">
+  <div class="modal-content" nbSpinnerSize="large" nbSpinnerStatus="success">
+    <div class="modal-header">
+      <h5 class="modal-title">
+        {{ 'other.menu_admission.re_register_candidate.list.re_register_detail' | translate }}
+      </h5>
+      <button (click)="onCloseModal(c, d)" aria-label="Close" class="close" type="button">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="row form-group">
+        <div class="col-md-12">
+          <div class="form-group text-uppercase" style="border-bottom: 1px solid #e4e9f2">
+            <h6>{{ 'other.menu_admission.re_register_candidate.list.target_batch' | translate }}</h6>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label class="label" for="academicYear">{{
+                  'other.menu_admission.re_register_candidate.list.academic_year' | translate
+                }}</label>
+                <div>
+                  {{ reRegisterDetail.batch_target.academic_year }}
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="label" for="schoolLocation">{{
+                  'other.menu_admission.re_register_candidate.list.school_location' | translate
+                }}</label>
+                <div>
+                  {{ reRegisterDetail.batch_target.school_location_name }}
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="label" for="batchName">{{
+                  'other.menu_admission.re_register_candidate.list.batch' | translate
+                }}</label>
+                <div>
+                  {{ reRegisterDetail.batch_target.batch_name }}
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="form-group">
+                <label class="label" for="batchStepTarget">{{
+                  'other.menu_admission.re_register_candidate.list.target_step' | translate
+                }}</label>
+                <div>
+                  {{ reRegisterDetail.batch_step_target }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row form-group">
+        <div class="col-md-12">
+          <label class="label" for="candidates">{{
+            'other.menu_admission.re_register_candidate.list.candidates_moved' | translate
+          }}</label>
+          <div class="table-responsive">
+            <table id="candidateTable" class="table table-bordered table-striped">
+              <thead>
+                <tr>
+                  <th style="vertical-align: middle; text-align: left; width: 15%">
+                    {{ 'other.menu_admission.re_register_candidate.list.candidate_name' | translate }}
+                  </th>
+                  <th style="vertical-align: middle; text-align: left; width: 10%">
+                    {{ 'other.menu_admission.re_register_candidate.list.form_number' | translate }}
+                  </th>
+                  <th style="vertical-align: middle; text-align: left; width: 15%">
+                    {{ 'other.menu_admission.re_register_candidate.list.current_batch' | translate }}
+                  </th>
+                  <th style="vertical-align: middle; text-align: left; width: 10%">
+                    {{ 'other.menu_admission.re_register_candidate.list.current_year_level' | translate }}
+                  </th>
+                  <th style="vertical-align: middle; text-align: left; width: 10%">
+                    {{ 'other.menu_admission.re_register_candidate.list.target_year_level' | translate }}
+                  </th>
+                  <th style="vertical-align: middle; text-align: left; width: 12%">
+                    {{ 'other.menu_admission.re_register_candidate.list.responsible_staff' | translate }}
+                  </th>
+                  <th
+                    *ngIf="
+                      reRegisterDetail.batch_step_target === 'Registration Payment' ||
+                      reRegisterDetail.batch_step_target === 'Final Payment'
+                    "
+                    style="vertical-align: middle; text-align: left; width: 13%"
+                  >
+                    {{ 'other.menu_admission.re_register_candidate.list.payment_data_moved' | translate }}?
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr
+                  *ngFor="let candidate of reRegisterDetail.candidates; let i = index; trackBy: trackByCandidate"
+                  [ngClass]="{ 'bg-warning': isCandidateChanged(candidate, i) }"
+                >
+                  <td>
+                    <span
+                      (click)="onDetailCandidate(candidate)"
+                      class="font-weight-bold cursor-pointer text-wrap"
+                    >
+                      {{ candidate.candidate_name }}
+                    </span>
+                  </td>
+                  <td>{{ candidate.form_number }}</td>
+                  <td>
+                    <div class="text-wrap">
+                      <div>
+                        <strong>{{ candidate.batch_current?.batch_name }}</strong>
+                      </div>
+                      <div class="text-muted small">{{ candidate.batch_current?.school_location_name }}</div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="text-wrap">
+                      {{ candidate.year_level_name_current || '-' }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="text-wrap">
+                      {{ candidate.year_level_name_target || '-' }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="text-wrap">
+                      {{ candidate.user_staff?.fullname }}
+                    </span>
+                  </td>
+                  <td
+                    *ngIf="
+                      reRegisterDetail.batch_step_target === 'Registration Payment' ||
+                      reRegisterDetail.batch_step_target === 'Final Payment'
+                    "
+                  >
+                    <div>
+                      <nb-toggle
+                        [(ngModel)]="candidate.is_payment_data_moved"
+                        (ngModelChange)="onCandidatePaymentDataChanged(candidate, i)"
+                        [disabled]="!candidate.can_move_payment_data"
+                      >
+                        {{ candidate.is_payment_data_moved ? ('main.yes' | translate) : ('main.no' | translate) }}
+                      </nb-toggle>
+                      <div
+                        *ngIf="!candidate.can_move_payment_data && candidate.payment_data_cannot_move_message"
+                        class="text-danger small mt-1"
+                      >
+                        <nb-icon icon="alert-circle-outline" pack="eva"></nb-icon>
+                        {{ candidate.payment_data_cannot_move_message | translate }}
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="row w-100">
+        <div class="col-md-12 d-flex justify-content-between p-0">
+          <button (click)="onCloseModal(c, d)" nbButton status="danger">{{ 'main.close' | translate }}</button>
+          <button
+            *ngIf="hasUnsavedChanges"
+            class="ml-2"
+            (click)="onSaveChanges()"
+            [nbSpinner]="loading.save_changes"
+            [disabled]="loading.save_changes"
+            nbButton
+            status="success"
+          >
+            {{ 'main.save_changes' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>
