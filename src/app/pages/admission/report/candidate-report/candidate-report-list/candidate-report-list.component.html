@@ -38,85 +38,41 @@
     </div>
     <br>
     <ng-container *ngIf="!datatableHide">
-      <ngx-datatable
-        #tableAdmissionCandidateReportList
-        (page)="setPage($event)"
-        (sort)="setPageSort($event)"
-        [count]="pageParam.total_elements"
-        [externalPaging]="true"
-        [externalSorting]="true"
-        [footerHeight]="40"
-        [headerHeight]="40"
-        [loadingIndicator]="loading.table > 0"
-        [offset]="pageParam.page_number"
-        [rowHeight]="40"
-        [rows]="rows"
-        [scrollbarV]="true"
-        [scrollbarH]="true"
-        [sortType]="sortType.multi"
-        [sorts]="this.pageParam.sorts"
-        [rowClass]="getRowClass"
-        class="material expandable"
-        columnMode="force">
-
-        <ngx-datatable-column
-          [flexGrow]="1"
-          canAutoResize="true"
-          name="{{'other.menu_admission.candidate.add.internal.candidate_name' | translate}}"
-          prop="candidate_name"
-          sortable="true"
-          width="250">
-          <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-            {{ value }}
-          </ng-template>
-        </ngx-datatable-column>
-
-        <ngx-datatable-column
-          [flexGrow]="1"
-          canAutoResize="true"
-          name="{{'other.menu_admission.batch.list.registration_batch' | translate}}"
-          prop="batch_name"
-          sortable="true"
-          width="250">
-          <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-            {{ value }}
-          </ng-template>
-        </ngx-datatable-column>
-
-        <ngx-datatable-column
-          [flexGrow]="1"
-          canAutoResize="true"
-          name="{{'other.menu_admission.candidate_report.to' | translate}}"
-          prop="school_location_name"
-          sortable="false"
-          width="250">
-          <ng-template let-value="value" ngx-datatable-cell-template>
-            {{ value }}
-          </ng-template>
-        </ngx-datatable-column>
-
-        <ngx-datatable-column
-          [flexGrow]="1"
-          canAutoResize="true"
-          name="{{'Status' | translate}}"
-          prop="current_status"
-          sortable="true"
-          width="250">
-          <ng-template let-value="value" ngx-datatable-cell-template>
-            {{ value }}
-          </ng-template>
-        </ngx-datatable-column>
-
-        <ngx-datatable-column
-          [flexGrow]="1"
-          [sortable]="false"
-          canAutoResize="true"
-          name="{{'main.action' | translate}}"
-          prop="candidate_id"
-          width="250">
-          <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-            <div *ngIf="row.current_status !== 'canceled'">
-              <button (confirm)="onClickCancel(value, $event)"
+      <div class="skr-data-table" #dataTable>
+        <skr-status-loading [show]="loading.table > 0"></skr-status-loading>
+        <div class="table-responsive">
+          <table class="table table-bordered table-sm">
+            <thead class="text-center thead-dark text-nowrap">
+              <tr>
+                <th
+                  *ngFor="let col of columns"
+                  [skrSortableColumn]="col"
+                  [pageParam]="pageParam"
+                  (sort)="onSort($event)"
+                  #colHeader="skrSortableColumn"
+                  [class.sortable]="col.sortable"
+                >
+                  {{ col.header | translate }}
+                  <span
+                    *ngIf="col.sortable"
+                    class="skr-sort-icon"
+                    [class.asc]="colHeader.dir === 'asc'"
+                    [class.desc]="colHeader.dir === 'desc'"
+                  ></span>
+                </th>
+                <th>{{ 'main.action' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of rows" [class.row-canceled]="row.current_status === 'canceled'">
+                <td>{{ row.candidate_name }}</td>
+                <td>{{ row.batch_name }}</td>
+                <td>{{ row.school_location_name }}</td>
+                <td>{{ row.current_status }}</td>
+                <td>
+                  <div *ngIf="row.current_status !== 'canceled'">
+                    <button
+                      (confirm)="onClickCancel(row.candidate_id, $event)"
                       [swal]="{
                             title: 'main.confirmation' | translate,
                             text: ('other.menu_admission.candidate.list.all_candidate.cancel_admission_process' | translate) + (row.candidate_name) + ' ?',
@@ -127,19 +83,36 @@
                             icon: 'warning',
                             cancelButtonText: 'main.abort' | translate,
                             confirmButtonText: 'main.yes' | translate,
-                            input:'text',
+                            input: 'text',
                             inputPlaceholder: 'Enter your cancellation reason',
                             reverseButtons: true
                           }"
                       class="mr-2"
                       nbButton
                       size="small"
-                      status="warning">{{ 'main.cancel' | translate }}
-              </button>
-            </div>
-          </ng-template>
-        </ngx-datatable-column>
-      </ngx-datatable>
+                      status="warning"
+                    >
+                      {{ 'main.cancel' | translate }}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr *ngIf="rows?.length === 0">
+                <td [attr.colspan]="columns.length + 1" class="text-center text-muted py-4">
+                  {{ 'main.data_not_found' | translate }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <skr-pagination
+          [currentPage]="currentPage"
+          [totalElements]="pageParam.total_elements"
+          [pageSize]="15"
+          (pageChange)="setPage($event)"
+        ></skr-pagination>
+      </div>
     </ng-container>
   </nb-card-body>
 </nb-card>

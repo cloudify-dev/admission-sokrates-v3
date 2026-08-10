@@ -209,176 +209,64 @@
       </div>
 
       <ng-container *ngIf="!datatableHide">
-        <ngx-datatable
-          #tableCandidateList
-          [rows]="rows"
-          (page)="setPage($event)"
-          (sort)="setPageSort($event)"
-          [headerHeight]="40"
-          [scrollbarV]="true"
-          [count]="pageParam.total_elements"
-          [externalSorting]="true"
-          [footerHeight]="30"
-          [externalPaging]="true"
-          [loadingIndicator]="loading.table > 0"
-          [rowHeight]="100"
-          [scrollbarH]="true"
-          [sortType]="sortType.multi"
-          [sorts]="this.pageParam.sorts"
-          columnMode="force">
+        <div class="skr-data-table" #dataTable>
+          <skr-status-loading [show]="loading.table > 0"></skr-status-loading>
+          <div class="table-responsive">
+            <table class="table table-bordered table-sm">
+              <thead class="text-center thead-dark text-nowrap">
+                <tr>
+                  <th
+                    *ngFor="let col of columns"
+                    [skrSortableColumn]="col"
+                    [pageParam]="pageParam"
+                    (sort)="onSort($event)"
+                    #colHeader="skrSortableColumn"
+                    [class.sortable]="col.sortable"
+                  >
+                    {{ col.header | translate }}
+                    <span
+                      *ngIf="col.sortable"
+                      class="skr-sort-icon"
+                      [class.asc]="colHeader.dir === 'asc'"
+                      [class.desc]="colHeader.dir === 'desc'"
+                    ></span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let row of rows">
+                  <td>{{ row.school_level_name }}</td>
+                  <td>{{ row.username }}</td>
+                  <td>
+                    <a (click)="onRedirectToCandidateDetail(row)" class="cursor-pointer font-weight-bold">
+                      {{ row.candidate_name || '-' }}
+                    </a>
+                  </td>
+                  <td>{{ row.gender }}</td>
+                  <td>{{ row.date_of_birth | date : 'dd LLLL YYYY' }}</td>
+                  <td>{{ row.current_status }}</td>
+                  <td>{{ row.participant_category }}</td>
+                  <td>{{ row.origin_school }}</td>
+                  <td>{{ row.year_level_name }}</td>
+                  <td>{{ row.form_number }}</td>
+                  <td>{{ row.created_at | date : 'dd LLLL YYYY' }}</td>
+                </tr>
+                <tr *ngIf="rows?.length === 0">
+                  <td [attr.colspan]="columns.length" class="text-center text-muted py-4">
+                    {{ 'main.data_not_found' | translate }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
-          Column Templates
-          <ngx-datatable-column
-            [resizeable]="false"
-            [sortable]="false"
-            [draggable]="false"
-            [canAutoResize]="false" *skrColumnHideDesktop>
-            <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>
-              <a
-                [class.datatable-icon-right]="!expanded"
-                [class.datatable-icon-down]="expanded"
-                title="Expand/Collapse Row"
-                (click)="toggleExpandRow(row)"
-                class="desktop-hidden cursor-pointer">
-              </a>
-            </ng-template>
-          </ngx-datatable-column>
-
-          <ngx-datatable-column
-            name="{{'other.menu_admission.report.list.school_level' | translate}}"
-            prop="school_level_name"
-            [flexGrow]="1"
-            sortable="false"
-            width="250"
-            canAutoResize="true">
-            <ng-template let-value="value" ngx-datatable-cell-template>
-              {{ value }}
-            </ng-template>
-          </ngx-datatable-column>
-
-          <ngx-datatable-column
-            name="{{'other.menu_admission.report.list.username' | translate}}"
-            prop="username"
-            [flexGrow]="1"
-            sortable="true"
-            width="250"
-            canAutoResize="true">
-            <ng-template let-value="value" ngx-datatable-cell-template>
-              {{ value }}
-            </ng-template>
-          </ngx-datatable-column>
-
-          <ngx-datatable-column
-            name="{{'other.menu_admission.report.list.candidate_name' | translate}}"
-            prop="candidate_name"
-            [flexGrow]="1"
-            sortable="true"
-            width="250"
-            canAutoResize="true">
-            <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
-              <a (click)="onRedirectToCandidateDetail(row)" class="cursor-pointer font-weight-bold">
-                {{ value || '-' }}
-              </a>
-            </ng-template>
-          </ngx-datatable-column>
-
-          <ngx-datatable-column
-            name="{{'other.menu_admission.report.list.gender' | translate}}"
-            prop="gender"
-            [flexGrow]="1"
-            sortable="true"
-            width="250"
-            canAutoResize="true">
-            <ng-template let-value="value" ngx-datatable-cell-template>
-              <span>{{ value }}</span>
-            </ng-template>
-          </ngx-datatable-column>
-
-          <ngx-datatable-column
-            name="{{'other.menu_admission.report.list.date_of_birth' | translate}}"
-            prop="date_of_birth"
-            [flexGrow]="1"
-            sortable="true"
-            width="250"
-            canAutoResize="true">
-            <ng-template let-value="value" ngx-datatable-cell-template>
-              <span>{{ value | date:'dd LLLL YYYY' }}</span>
-            </ng-template>
-          </ngx-datatable-column>
-
-          <ngx-datatable-column
-            name="{{'other.menu_admission.report.list.current_status' | translate}}"
-            prop="current_status"
-            [flexGrow]="1"
-            sortable="true"
-            width="250"
-            canAutoResize="true">
-            <ng-template let-value="value" ngx-datatable-cell-template>
-              <span>{{ value }}</span>
-            </ng-template>
-          </ngx-datatable-column>
-
-          <ngx-datatable-column
-            name="{{'other.menu_admission.report.list.participant_category' | translate}}"
-            prop="participant_category"
-            [flexGrow]="1"
-            sortable="true"
-            width="250"
-            canAutoResize="true">
-            <ng-template let-value="value" ngx-datatable-cell-template>
-              <span>{{ value }}</span>
-            </ng-template>
-          </ngx-datatable-column>
-
-          <ngx-datatable-column
-            name="{{'other.menu_admission.report.list.school_origin' | translate}}"
-            prop="origin_school"
-            [flexGrow]="1"
-            sortable="true"
-            width="250"
-            canAutoResize="true">
-            <ng-template let-value="value" ngx-datatable-cell-template>
-              <span>{{ value }}</span>
-            </ng-template>
-          </ngx-datatable-column>
-
-          <ngx-datatable-column
-            name="{{'other.menu_admission.report.list.year_level' | translate}}"
-            prop="year_level_name"
-            [flexGrow]="1"
-            sortable="true"
-            width="250"
-            canAutoResize="true">
-            <ng-template let-value="value" ngx-datatable-cell-template>
-              <span>{{ value }}</span>
-            </ng-template>
-          </ngx-datatable-column>
-
-          <ngx-datatable-column
-            name="{{'other.menu_admission.report.list.form_number' | translate}}"
-            prop="form_number"
-            [flexGrow]="1"
-            sortable="true"
-            width="250"
-            canAutoResize="true">
-            <ng-template let-value="value" ngx-datatable-cell-template>
-              <span>{{ value }}</span>
-            </ng-template>
-          </ngx-datatable-column>
-
-          <ngx-datatable-column
-            name="{{'other.menu_admission.report.list.registration_date' | translate}}"
-            prop="created_at"
-            [flexGrow]="1"
-            sortable="true"
-            width="250"
-            canAutoResize="true">
-            <ng-template let-value="value" ngx-datatable-cell-template>
-              <span>{{ value | date:'dd LLLL YYYY' }}</span>
-            </ng-template>
-          </ngx-datatable-column>
-
-        </ngx-datatable>
+          <skr-pagination
+            [currentPage]="currentPage"
+            [totalElements]="pageParam.total_elements"
+            [pageSize]="15"
+            (pageChange)="setPage($event)"
+          ></skr-pagination>
+        </div>
       </ng-container>
     </nb-card-body>
 

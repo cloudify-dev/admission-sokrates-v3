@@ -9,13 +9,15 @@ import {
   Input,
   OnChanges,
   SimpleChanges,
+  ElementRef,
 } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { NbToastrService } from '@nebular/theme';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../../../@core/api/auth.service';
-import { PagedData, PageInfo, PageParam } from '../../../../../@core/data/page';
-import { SortDirection, SortType } from '@swimlane/ngx-datatable';
+import { PagedData, PageParam } from '../../../../../@core/data/page';
+import { SortDirection } from '@swimlane/ngx-datatable';
+import { SortableColumn, SortEvent } from '../../../../../@theme/directives/sortable-column.directive';
 import { Observable, Subscription } from 'rxjs';
 import { AdmissionService } from '../../../../../@core/api/admission.service';
 import { debounceTime, map } from 'rxjs/operators';
@@ -37,7 +39,7 @@ import { PaginationHelper } from '../../../../../@core/utils/pagination';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FinalPaymentV2Component implements OnInit, OnChanges, AfterViewInit {
-  @ViewChild('tableFinalPaymentList') table: any;
+  @ViewChild('dataTable') dataTable: ElementRef;
 
   @Input() activeTab = null;
   @Input() academic_year: any = null;
@@ -87,7 +89,24 @@ export class FinalPaymentV2Component implements OnInit, OnChanges, AfterViewInit
 
   paginationHelper: PaginationHelper<AdmissionCandidateModel>;
 
-  sortType = SortType;
+  columns: Array<SortableColumn> = [
+    { prop: 'candidate_name', header: 'other.menu_admission.test_attendance.candidate_name', sortable: true },
+    { prop: 'origin_school', header: 'other.menu_admission.candidate.add.internal.school_origin', sortable: true },
+    { prop: 'school_location_name', header: 'other.menu_admission.test_score.school_location', sortable: true },
+    { prop: 'batch_name', header: 'other.menu_admission.candidate.list.all_candidate.batch_name', sortable: true },
+    {
+      prop: 'current_status_label',
+      header: 'other.menu_admission.candidate.list.all_candidate.current_status',
+      sortable: true,
+    },
+    { prop: 'gender', header: 'other.menu_admission.test_attendance.gender', sortable: true },
+    { prop: 'date_of_birth', header: 'other.menu_admission.test_attendance.dob', sortable: true },
+    {
+      prop: 'final_payment_status',
+      header: 'other.menu_admission.candidate.list.test_schedule.final_payment_status',
+      sortable: true,
+    },
+  ];
 
   search: FormControl = new FormControl(null);
 
@@ -115,10 +134,12 @@ export class FinalPaymentV2Component implements OnInit, OnChanges, AfterViewInit
     this.paginationHelper = new PaginationHelper<AdmissionCandidateModel>({
       getData: (pageParam) => this.getFinalPayments(pageParam),
       pageParam: this.pageParam,
-      getTablePageSize: () => this.table?.pageSize,
       changeDetectorRef: this.ref,
       toastr: this.toastr,
-      onPageLoad: () => { this.datatableHide = false; },
+      onPageLoad: () => {
+        this.datatableHide = false;
+        this.scrollTableToTop();
+      },
       onPageError: () => { this.datatableHide = false; },
     });
     this.filter();
@@ -201,25 +222,27 @@ export class FinalPaymentV2Component implements OnInit, OnChanges, AfterViewInit
       );
   }
 
-  setPageSort($event) {
-    if (!$event) {
+  onSort(event: SortEvent) {
+    if (!event) {
       return;
     }
-    // set sorting
-    this.pageParam.sorts = $event.sorts;
-    // get data & reset page
-    this.setPage(null, true);
+    this.pageParam.sorts = [
+      { prop: event.prop, dir: event.dir === SortDirection.desc ? SortDirection.desc : SortDirection.asc },
+    ];
+    this.setPage(1, true);
   }
 
-  setPage(pageInfo: PageInfo = null, reset: boolean = false) {
+  setPage(pageNumber: number = 1, reset: boolean = false) {
     if (!this.academic_year || !this.activeTab || this.activeTab !== 'final_payment') return;
     if (reset) this.datatableHide = true;
     if (!this.paginationHelper) return;
-    this.paginationHelper.setPage(pageInfo, reset);
+    this.paginationHelper.setPage(pageNumber, reset);
   }
 
-  toggleExpandRow(row) {
-    this.table.rowDetail.toggleExpandRow(row);
+  scrollTableToTop(): void {
+    if (this.dataTable) {
+      this.dataTable.nativeElement.scrollIntoView();
+    }
   }
 
   onDetailCandidate(row): void {

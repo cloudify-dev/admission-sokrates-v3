@@ -8,14 +8,16 @@ import {
   AfterViewInit,
   SimpleChanges,
   ViewChild,
+  ElementRef,
 } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { NbMenuService, NbToastRef, NbToastrService } from '@nebular/theme';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../../../@core/api/auth.service';
 import { debounceTime, filter, map } from 'rxjs/operators';
-import { PagedData, PageInfo, PageParam } from '../../../../../@core/data/page';
-import { SortDirection, SortType } from '@swimlane/ngx-datatable';
+import { PagedData, PageParam } from '../../../../../@core/data/page';
+import { SortDirection } from '@swimlane/ngx-datatable';
+import { SortableColumn, SortEvent } from '../../../../../@theme/directives/sortable-column.directive';
 import { Observable } from 'rxjs';
 import { AdmissionService } from '../../../../../@core/api/admission.service';
 import { code } from '../../../../../@core/data/code';
@@ -41,7 +43,7 @@ import { PaginationHelper } from '../../../../../@core/utils/pagination';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit {
-  @ViewChild('tableAllCandidateList') table: any;
+  @ViewChild('dataTable') dataTable: ElementRef;
   @ViewChild('modalExportExcel') modalExportExcel: any;
   @ViewChild('modalViewFiles') modalViewFiles: any;
   @ViewChild('templateModalExportPdf', { static: true }) templateModalExportPdf: NgbModalRef | undefined;
@@ -132,7 +134,17 @@ export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit
   search: FormControl = new FormControl(null);
   error = null;
   candidateId = null;
-  sortType = SortType;
+  columns: Array<SortableColumn> = [
+    { prop: 'candidate_name', header: 'other.menu_admission.test_attendance.candidate_name', sortable: true },
+    { prop: 'origin_school', header: 'other.menu_admission.candidate.add.internal.school_origin', sortable: true },
+    { prop: 'school_location_name', header: 'other.menu_admission.test_score.school_location', sortable: true },
+    { prop: 'batch_name', header: 'other.menu_admission.candidate.list.all_candidate.batch_name', sortable: true },
+    { prop: 'current_status_label', header: 'other.menu_admission.candidate.list.all_candidate.current_status', sortable: true },
+    { prop: 'gender', header: 'other.menu_admission.test_attendance.gender', sortable: true },
+    { prop: 'date_of_birth', header: 'other.menu_admission.test_attendance.dob', sortable: true },
+    { prop: 'username', header: 'Username', sortable: true },
+    { prop: 'contact', header: 'other.menu_admission.candidate.list.all_candidate.contact', sortable: false },
+  ];
   staffId = null;
   tenantUuid = null;
   modalRef;
@@ -157,11 +169,11 @@ export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit
     this.paginationHelper = new PaginationHelper<AdmissionCandidateModel>({
       getData: (pageParam) => this.getAllCandidates(pageParam),
       pageParam: this.pageParam,
-      getTablePageSize: () => this.table?.pageSize,
       changeDetectorRef: this.ref,
       toastr: this.toastr,
       onPageLoad: () => {
         this.datatableHide = false;
+        this.scrollTableToTop();
       },
       onPageError: () => {
         this.datatableHide = false;
@@ -251,15 +263,17 @@ export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit
       );
   }
 
-  setPageSort($event) {
-    if (!$event) {
+  onSort(event: SortEvent) {
+    if (!event) {
       return;
     }
-    this.pageParam.sorts = $event.sorts;
-    this.setPage(null, true);
+    this.pageParam.sorts = [
+      { prop: event.prop, dir: event.dir === SortDirection.desc ? SortDirection.desc : SortDirection.asc },
+    ];
+    this.setPage(1, true);
   }
 
-  setPage(pageInfo: PageInfo = null, reset: boolean = false) {
+  setPage(pageNumber: number = 1, reset: boolean = false) {
     if (!this.academic_year || !this.activeTab || this.activeTab !== 'all') {
       return;
     }
@@ -269,11 +283,13 @@ export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit
     }
 
     if (!this.paginationHelper) return;
-    this.paginationHelper.setPage(pageInfo, reset);
+    this.paginationHelper.setPage(pageNumber, reset);
   }
 
-  toggleExpandRow(row) {
-    this.table.rowDetail.toggleExpandRow(row);
+  scrollTableToTop(): void {
+    if (this.dataTable) {
+      this.dataTable.nativeElement.scrollIntoView();
+    }
   }
 
   initContextMenuAddCandidate(): void {

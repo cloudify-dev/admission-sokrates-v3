@@ -24,100 +24,89 @@
     </div>
 
     <ng-container *ngIf="!datatableHide">
-      <ngx-datatable
-        #tableCustomForm
-        class="material expandable"
-        [rows]="rows"
-        [loadingIndicator]="loading.page > 0"
-        [headerHeight]="40"
-        [scrollbarV]="true"
-        [scrollbarH]="false"
-        [footerHeight]="40"
-        [rowHeight]="40"
-        [externalPaging]="true"
-        [externalSorting]="true"
-        [sortType]="sortType.multi"
-        [count]="pageParam.total_elements"
-        [offset]="pageParam.page_number"
-        (sort)="setPageSort($event)"
-        [sorts]="pageParam.sorts"
-        (page)="setPage($event)"
-        columnMode="force"
-      >
-        <ngx-datatable-column
-          name="{{ 'other.menu_admission.custom_registration_form.custom_registration_form_name' | translate }}"
-          prop="custom_registration_form_name"
-          [flexGrow]="1"
-          [sortable]="true"
-          [width]="100"
-          canAutoResize="true"
-        >
-          <ng-template let-value="value" ngx-datatable-cell-template>
-            {{ value }}
-          </ng-template>
-        </ngx-datatable-column>
-
-        <ngx-datatable-column
-          name="{{ 'other.menu_admission.custom_registration_form.created_at' | translate }}"
-          prop="created_at"
-          [flexGrow]="1"
-          [sortable]="true"
-          [width]="100"
-          canAutoResize="true"
-        >
-          <ng-template let-value="value" ngx-datatable-cell-template>
-            {{ value }}
-          </ng-template>
-        </ngx-datatable-column>
-
-        <ngx-datatable-column
-          name="{{ 'main.action' | translate }}"
-          prop="custom_registration_form_id"
-          [flexGrow]="1"
-          [sortable]="false"
-          [width]="100"
-          canAutoResize="true"
-        >
-          <ng-template let-value="value" ngx-datatable-cell-template>
-            <div>
-              <button
-                nbButton
-                status="warning"
-                size="small"
-                class="mr-2"
-                *ngIf="auth.userPermission[permissions.edit]"
-                [nbSpinner]="!!loading.edit[value]"
-                (click)="onClickEdit(value)"
-              >
-                {{ 'main.edit' | translate }}
-              </button>
-              <button
-                nbButton
-                status="danger"
-                size="small"
-                *ngIf="auth.userPermission[permissions.delete]"
-                class="mr-2"
-                [nbSpinner]="!!loading.delete[value]"
-                [swal]="{
-                  title: 'main.confirmation' | translate,
-                  text: ('other.menu_admission.master_discount.list.confirmation_delete' | translate),
-                  showCloseButton: true,
-                  showCancelButton: true,
-                  confirmButtonColor: '#3085d6',
-                  cancelButtonColor: '#cc8800',
-                  icon: 'warning',
-                  cancelButtonText: 'main.cancel' | translate,
-                  confirmButtonText: 'main.yes' | translate,
-                  reverseButtons: true
-                }"
-                (confirm)="onClickDelete(value)"
-              >
-                {{ 'main.delete' | translate }}
-              </button>
-            </div>
-          </ng-template>
-        </ngx-datatable-column>
-      </ngx-datatable>
+      <div class="skr-data-table" #dataTable>
+        <skr-status-loading [show]="loading.page > 0"></skr-status-loading>
+        <div class="table-responsive">
+          <table class="table table-bordered table-sm">
+            <thead class="text-center thead-dark text-nowrap">
+              <tr>
+                <th
+                  *ngFor="let col of columns"
+                  [skrSortableColumn]="col"
+                  [pageParam]="pageParam"
+                  (sort)="onSort($event)"
+                  #colHeader="skrSortableColumn"
+                  [class.sortable]="col.sortable"
+                >
+                  {{ col.header | translate }}
+                  <span
+                    *ngIf="col.sortable"
+                    class="skr-sort-icon"
+                    [class.asc]="colHeader.dir === 'asc'"
+                    [class.desc]="colHeader.dir === 'desc'"
+                  ></span>
+                </th>
+                <th>{{ 'main.action' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of rows">
+                <td>{{ row.custom_registration_form_name }}</td>
+                <td>{{ row.created_at }}</td>
+                <td>
+                  <div>
+                    <button
+                      nbButton
+                      status="warning"
+                      size="small"
+                      class="mr-2"
+                      *ngIf="auth.userPermission[permissions.edit]"
+                      [nbSpinner]="!!loading.edit[row.custom_registration_form_id]"
+                      (click)="onClickEdit(row.custom_registration_form_id)"
+                    >
+                      {{ 'main.edit' | translate }}
+                    </button>
+                    <button
+                      nbButton
+                      status="danger"
+                      size="small"
+                      *ngIf="auth.userPermission[permissions.delete]"
+                      class="mr-2"
+                      [nbSpinner]="!!loading.delete[row.custom_registration_form_id]"
+                      [swal]="{
+                        title: 'main.confirmation' | translate,
+                        text: ('other.menu_admission.master_discount.list.confirmation_delete' | translate),
+                        showCloseButton: true,
+                        showCancelButton: true,
+                        confirmButtonColor: '#3085d6',
+                        cancelButtonColor: '#cc8800',
+                        icon: 'warning',
+                        cancelButtonText: 'main.cancel' | translate,
+                        confirmButtonText: 'main.yes' | translate,
+                        reverseButtons: true
+                      }"
+                      (confirm)="onClickDelete(row.custom_registration_form_id)"
+                    >
+                      {{ 'main.delete' | translate }}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr *ngIf="rows?.length === 0">
+                <td [attr.colspan]="columns.length + 1" class="text-center text-muted py-4">
+                  {{ 'main.data_not_found' | translate }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <skr-pagination
+          [currentPage]="currentPage"
+          [totalElements]="pageParam.total_elements"
+          [pageSize]="15"
+          (pageChange)="setPage($event)"
+        ></skr-pagination>
+      </div>
     </ng-container>
   </nb-card-body>
 </nb-card>
