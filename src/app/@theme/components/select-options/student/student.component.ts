@@ -24,7 +24,7 @@ export class StudentComponent implements OnInit, OnChanges, OnDestroy {
   localStorageName = 'client.select_student';
   loading = false;
   minSearchLength = 3;
-  searchDelayMs = 1600;
+  searchDelayMs = 2000;
 
   @Input()
   shape = 'Rectangle';
@@ -73,6 +73,9 @@ export class StudentComponent implements OnInit, OnChanges, OnDestroy {
 
   @Input()
   studentId = null;
+
+  @Input()
+  selectedStudent = null;
 
   @Output()
   studentChanged = new EventEmitter();
@@ -258,8 +261,9 @@ export class StudentComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnChanges(changes): void {
-    this.selectedItem = null;
-    this.items = [];
+    if (changes.selectedStudent) {
+      this.selectedItem = this.selectedStudent || null;
+    }
 
     if (
       changes.academicYear ||
@@ -274,6 +278,9 @@ export class StudentComponent implements OnInit, OnChanges, OnDestroy {
       changes.isFiltered ||
       changes.excludeStudentId
     ) {
+      if (!this.selectedItem) {
+        this.items = [];
+      }
       this.onSearch(this.searchTerm);
     }
   }

@@ -69,6 +69,7 @@ export class SiblingProfileFormV2Component implements OnInit, OnDestroy {
   totalSibling = 1;
   maxSibling = 5;
   currentSiblingIndex = 0;
+  selectedSiblingStudents: any[] = [];
 
   candidateId = null;
 
@@ -120,17 +121,29 @@ export class SiblingProfileFormV2Component implements OnInit, OnDestroy {
   }
 
   onNewSibling(sibling: any = null): FormGroup {
-    return new FormGroup({
-      student_id: new FormControl(sibling ? sibling.student_id : null),
-      full_name: new FormControl(sibling ? sibling.full_name : null, Validators.required),
-      gender: new FormControl(sibling ? sibling.gender : null),
-      place_of_birth: new FormControl(sibling ? sibling.place_of_birth : null),
-      date_of_birth: new FormControl(sibling ? sibling.date_of_birth : null),
-      religion_id: new FormControl(sibling ? sibling.religion_id : null),
-      enroll_school_level_id: new FormControl(sibling ? sibling.enroll_school_level_id : null),
-      enroll_school_location_id: new FormControl(sibling ? sibling.enroll_school_location_id : null),
-      nis: new FormControl(sibling ? sibling.nis : null),
+    const normalizedSibling = this.normalizeSibling(sibling);
+
+    const siblingGroup = new FormGroup({
+      student_id: new FormControl(normalizedSibling ? normalizedSibling.student_id : null),
+      full_name: new FormControl(normalizedSibling ? normalizedSibling.full_name : null, Validators.required),
+      gender: new FormControl(normalizedSibling ? normalizedSibling.gender : null),
+      place_of_birth: new FormControl(normalizedSibling ? normalizedSibling.place_of_birth : null),
+      date_of_birth: new FormControl(normalizedSibling ? normalizedSibling.date_of_birth : null),
+      religion_id: new FormControl(normalizedSibling ? normalizedSibling.religion_id : null),
+      enroll_school_level_id: new FormControl(normalizedSibling ? normalizedSibling.enroll_school_level_id : null),
+      enroll_school_location_id: new FormControl(
+        normalizedSibling ? normalizedSibling.enroll_school_location_id : null,
+      ),
+      nis: new FormControl(normalizedSibling ? normalizedSibling.nis : null),
+      is_external_sibling: new FormControl(normalizedSibling ? normalizedSibling.is_external_sibling : false),
+      is_selected_student: new FormControl(normalizedSibling ? normalizedSibling.is_selected_student : false),
     });
+
+    if (normalizedSibling && normalizedSibling.is_external_sibling) {
+      siblingGroup.get('nis').disable();
+    }
+
+    return siblingGroup;
   }
 
   onGetSibling(form: FormGroup): FormArray {
@@ -147,6 +160,7 @@ export class SiblingProfileFormV2Component implements OnInit, OnDestroy {
     }
     this.totalSibling++;
     this.onGetSibling(form).push(this.onNewSibling(sibling));
+    this.selectedSiblingStudents[this.onGetSibling(form).length - 1] = this.createSelectedStudentOption(sibling);
   }
 
   onPopSibling(form: FormGroup): void {
@@ -171,6 +185,7 @@ export class SiblingProfileFormV2Component implements OnInit, OnDestroy {
     }
     const siblings = this.onGetSibling(this.siblingForm);
     siblings.removeAt(siblings.length - 1);
+    this.selectedSiblingStudents.splice(siblings.length, 1);
     this.totalSibling--;
     if (this.currentSiblingIndex >= this.totalSibling) {
       this.currentSiblingIndex = this.totalSibling - 1;
@@ -184,6 +199,7 @@ export class SiblingProfileFormV2Component implements OnInit, OnDestroy {
     }
     const siblings = this.onGetSibling(this.siblingForm);
     siblings.removeAt(index);
+    this.selectedSiblingStudents.splice(index, 1);
     this.totalSibling--;
     if (this.currentSiblingIndex >= this.totalSibling) {
       this.currentSiblingIndex = this.totalSibling - 1;
@@ -206,42 +222,130 @@ export class SiblingProfileFormV2Component implements OnInit, OnDestroy {
   }
 
   onChangeStudent(item, index): void {
-    this.onGetSibling(this.siblingForm)
-      .at(index)
-      .get('student_id')
-      .setValue(item ? item.student_id : null);
-    this.onGetSibling(this.siblingForm)
-      .at(index)
-      .get('full_name')
-      .setValue(item ? item.student_name : null);
-    this.onGetSibling(this.siblingForm)
-      .at(index)
-      .get('gender')
-      .setValue(item ? item.gender : null);
-    this.onGetSibling(this.siblingForm)
-      .at(index)
-      .get('place_of_birth')
-      .setValue(item ? item.place_of_birth : null);
-    this.onGetSibling(this.siblingForm)
-      .at(index)
-      .get('date_of_birth')
-      .setValue(item ? new Date(item.date_of_birth) : null);
-    this.onGetSibling(this.siblingForm)
-      .at(index)
-      .get('religion_id')
-      .setValue(item ? item.religion_id : null);
-    this.onGetSibling(this.siblingForm)
-      .at(index)
-      .get('enroll_school_level_id')
-      .setValue(item ? item.enroll_school_level_id : null);
-    this.onGetSibling(this.siblingForm)
-      .at(index)
-      .get('enroll_school_location_id')
-      .setValue(item ? item.enroll_school_location_id : null);
-    this.onGetSibling(this.siblingForm)
-      .at(index)
-      .get('nis')
-      .setValue(item ? item.nis : null);
+    if (!item) {
+      this.clearSibling(index);
+      return;
+    }
+
+    this.patchSelectedStudent(item, index);
+  }
+
+  onManualSiblingNameInput(index: number): void {
+    const sibling = this.onGetSibling(this.siblingForm).at(index);
+    if (sibling.get('student_id').value) {
+      return;
+    }
+
+    sibling.get('is_external_sibling').setValue(!!sibling.get('full_name').value);
+    sibling.get('is_selected_student').setValue(false);
+    sibling.get('nis').setValue(null);
+    sibling.get('nis').disable();
+    this.selectedSiblingStudents[index] = null;
+  }
+
+  clearSibling(index: number): void {
+    this.onGetSibling(this.siblingForm).at(index).reset({
+      student_id: null,
+      full_name: null,
+      gender: null,
+      place_of_birth: null,
+      date_of_birth: null,
+      religion_id: null,
+      enroll_school_level_id: null,
+      enroll_school_location_id: null,
+      nis: null,
+      is_external_sibling: false,
+      is_selected_student: false,
+    });
+    this.onGetSibling(this.siblingForm).at(index).get('nis').enable();
+    this.selectedSiblingStudents[index] = null;
+  }
+
+  isStudentSiblingSelected(index: number): boolean {
+    return !!this.onGetSibling(this.siblingForm).at(index).get('is_selected_student').value;
+  }
+
+  shouldShowStudentSelect(index: number): boolean {
+    const sibling = this.onGetSibling(this.siblingForm).at(index);
+    return !sibling.get('is_external_sibling').value || !!sibling.get('is_selected_student').value;
+  }
+
+  getNisDisplay(index: number): string {
+    const nis = this.onGetSibling(this.siblingForm).at(index).get('nis').value;
+    return nis === null || nis === undefined || nis === '' ? '-' : nis;
+  }
+
+  shouldShowNis(index: number): boolean {
+    return this.isStudentSiblingSelected(index);
+  }
+
+  getSelectedStudent(index: number): any {
+    return this.selectedSiblingStudents[index] || null;
+  }
+
+  private patchSelectedStudent(item: any, index: number): void {
+    const sibling = this.onGetSibling(this.siblingForm).at(index);
+    sibling.get('nis').enable();
+    sibling.patchValue({
+      student_id: item.student_id,
+      full_name: item.student_name || item.full_name,
+      gender: item.gender,
+      place_of_birth: item.place_of_birth,
+      date_of_birth: item.date_of_birth ? new Date(item.date_of_birth) : null,
+      religion_id: item.religion_id,
+      enroll_school_level_id: item.enroll_school_level_id,
+      enroll_school_location_id: item.enroll_school_location_id,
+      nis: item.nis,
+      is_external_sibling: false,
+      is_selected_student: true,
+    });
+    this.selectedSiblingStudents[index] = this.createSelectedStudentOption(item);
+  }
+
+  private normalizeSibling(sibling: any): any {
+    if (!sibling) {
+      return null;
+    }
+
+    const hasStudentId = sibling.student_id !== null && sibling.student_id !== undefined && sibling.student_id !== '';
+    const hasFullName = sibling.full_name !== null && sibling.full_name !== undefined && sibling.full_name !== '';
+    const isSelectedStudent =
+      sibling.is_selected_student === true || (hasStudentId && sibling.is_external_sibling !== true);
+
+    return {
+      ...sibling,
+      date_of_birth: sibling.date_of_birth ? new Date(sibling.date_of_birth) : null,
+      is_external_sibling: hasFullName && !isSelectedStudent,
+      is_selected_student: isSelectedStudent,
+    };
+  }
+
+  private createSelectedStudentOption(sibling: any): any {
+    const normalizedSibling = this.normalizeSibling(sibling);
+    if (!normalizedSibling || !normalizedSibling.is_selected_student) {
+      return null;
+    }
+
+    return {
+      student_id: normalizedSibling.student_id,
+      student_name: normalizedSibling.student_name || normalizedSibling.full_name,
+      label:
+        normalizedSibling.label ||
+        `${this.getDisplayValue(normalizedSibling.nis)} - ${
+          normalizedSibling.student_name || normalizedSibling.full_name
+        }`,
+      gender: normalizedSibling.gender,
+      place_of_birth: normalizedSibling.place_of_birth,
+      date_of_birth: normalizedSibling.date_of_birth,
+      nis: normalizedSibling.nis,
+      enroll_school_level_id: normalizedSibling.enroll_school_level_id,
+      enroll_school_location_id: normalizedSibling.enroll_school_location_id,
+      religion_id: normalizedSibling.religion_id,
+    };
+  }
+
+  private getDisplayValue(value: any): string {
+    return value === null || value === undefined || value === '' ? '-' : value;
   }
 
   checkSkipForm(checked: boolean, skipSave: boolean = false) {
