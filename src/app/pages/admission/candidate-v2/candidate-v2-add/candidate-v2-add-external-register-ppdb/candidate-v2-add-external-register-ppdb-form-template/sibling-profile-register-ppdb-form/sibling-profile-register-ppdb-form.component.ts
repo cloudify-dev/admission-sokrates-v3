@@ -183,7 +183,7 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit, OnDestro
   }
 
   onNewSibling(sibling: any = null): FormGroup {
-    return new FormGroup({
+    const siblingGroup = new FormGroup({
       student_id: new FormControl(sibling ? sibling.student_id : null),
       full_name: new FormControl(sibling ? sibling.full_name : null, Validators.required),
       gender: new FormControl(sibling ? sibling.gender : null),
@@ -193,7 +193,14 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit, OnDestro
       enroll_school_level_id: new FormControl(sibling ? sibling.enroll_school_level_id : null),
       enroll_school_location_id: new FormControl(sibling ? sibling.enroll_school_location_id : null),
       nis: new FormControl(sibling ? sibling.nis : null),
+      is_external_sibling: new FormControl(sibling ? sibling.is_external_sibling : false),
     });
+
+    if (sibling && sibling.is_external_sibling) {
+      siblingGroup.get('nis').disable();
+    }
+
+    return siblingGroup;
   }
 
   onGetSibling(form: FormGroup): FormArray {
@@ -279,42 +286,100 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit, OnDestro
   }
 
   onChangeStudent(item, index): void {
+    if (!item) {
+      this.clearSibling(index);
+      return;
+    }
+
     this.onGetSibling(this.siblingForm)
       .at(index)
       .get('student_id')
-      .setValue(item ? item.student_id : null);
+      .setValue(item.student_id);
     this.onGetSibling(this.siblingForm)
       .at(index)
       .get('full_name')
-      .setValue(item ? item.student_name : null);
+      .setValue(item.student_name);
     this.onGetSibling(this.siblingForm)
       .at(index)
       .get('gender')
-      .setValue(item ? item.gender : null);
+      .setValue(item.gender);
     this.onGetSibling(this.siblingForm)
       .at(index)
       .get('place_of_birth')
-      .setValue(item ? item.place_of_birth : null);
+      .setValue(item.place_of_birth);
     this.onGetSibling(this.siblingForm)
       .at(index)
       .get('date_of_birth')
-      .setValue(item ? new Date(item.date_of_birth) : null);
+      .setValue(item.date_of_birth ? new Date(item.date_of_birth) : null);
     this.onGetSibling(this.siblingForm)
       .at(index)
       .get('religion_id')
-      .setValue(item ? item.religion_id : null);
+      .setValue(item.religion_id);
     this.onGetSibling(this.siblingForm)
       .at(index)
       .get('enroll_school_level_id')
-      .setValue(item ? item.enroll_school_level_id : null);
+      .setValue(item.enroll_school_level_id);
     this.onGetSibling(this.siblingForm)
       .at(index)
       .get('enroll_school_location_id')
-      .setValue(item ? item.enroll_school_location_id : null);
+      .setValue(item.enroll_school_location_id);
     this.onGetSibling(this.siblingForm)
       .at(index)
       .get('nis')
-      .setValue(item ? item.nis : null);
+      .enable();
+    this.onGetSibling(this.siblingForm)
+      .at(index)
+      .get('nis')
+      .setValue(item.nis);
+    this.onGetSibling(this.siblingForm)
+      .at(index)
+      .get('is_external_sibling')
+      .setValue(false);
+  }
+
+  onManualSiblingNameInput(index: number): void {
+    const sibling = this.onGetSibling(this.siblingForm).at(index);
+    if (sibling.get('student_id').value) {
+      return;
+    }
+
+    sibling.get('is_external_sibling').setValue(!!sibling.get('full_name').value);
+    sibling.get('nis').setValue(null);
+    sibling.get('nis').disable();
+  }
+
+  clearSibling(index: number): void {
+    this.onGetSibling(this.siblingForm).at(index).reset({
+      student_id: null,
+      full_name: null,
+      gender: null,
+      place_of_birth: null,
+      date_of_birth: null,
+      religion_id: null,
+      enroll_school_level_id: null,
+      enroll_school_location_id: null,
+      nis: null,
+      is_external_sibling: false,
+    });
+    this.onGetSibling(this.siblingForm).at(index).get('nis').enable();
+  }
+
+  isStudentSiblingSelected(index: number): boolean {
+    return !!this.onGetSibling(this.siblingForm).at(index).get('student_id').value;
+  }
+
+  shouldShowStudentSelect(index: number): boolean {
+    const sibling = this.onGetSibling(this.siblingForm).at(index);
+    return !sibling.get('full_name').value || !!sibling.get('student_id').value;
+  }
+
+  getNisDisplay(index: number): string {
+    const nis = this.onGetSibling(this.siblingForm).at(index).get('nis').value;
+    return nis === null || nis === undefined || nis === '' ? '-' : nis;
+  }
+
+  shouldShowNis(index: number): boolean {
+    return this.isStudentSiblingSelected(index);
   }
 
   checkSkipForm(checked: boolean, skipSave: boolean = false) {

@@ -15,33 +15,18 @@
       <ng-container *ngIf="skipForm === false" formArrayName="siblings">
         <!-- CUSTOM TAB BAR: [ - ] [Sibling 1] [Sibling 2] ... [ + ] -->
         <div class="sibling-tab-bar">
-          <button
-            class="sibling-tab-action sibling-tab-action-remove"
-            [disabled]="totalSibling <= 1"
-            (click)="onRemoveSibling()"
-            type="button"
-            title="Remove last sibling"
-          >
+          <button class="sibling-tab-action sibling-tab-action-remove" [disabled]="totalSibling <= 1"
+            (click)="onRemoveSibling()" type="button" title="Remove last sibling">
             <nb-icon icon="minus-outline" pack="eva"></nb-icon>
           </button>
 
-          <button
-            *ngFor="let sibling of onGetSibling(siblingForm).controls; let i = index"
-            class="sibling-tab-btn"
-            [class.active]="currentSiblingIndex === i"
-            (click)="currentSiblingIndex = i"
-            type="button"
-          >
+          <button *ngFor="let sibling of onGetSibling(siblingForm).controls; let i = index" class="sibling-tab-btn"
+            [class.active]="currentSiblingIndex === i" (click)="currentSiblingIndex = i" type="button">
             Sibling {{ i + 1 }}
           </button>
 
-          <button
-            class="sibling-tab-action sibling-tab-action-add"
-            [disabled]="totalSibling >= maxSibling"
-            (click)="onAddSibling()"
-            type="button"
-            title="Add new sibling"
-          >
+          <button class="sibling-tab-action sibling-tab-action-add" [disabled]="totalSibling >= maxSibling"
+            (click)="onAddSibling()" type="button" title="Add new sibling">
             <nb-icon icon="plus-outline" pack="eva"></nb-icon>
           </button>
         </div>
@@ -51,46 +36,29 @@
           <div [formGroupName]="siblingIdx" [class.d-none]="siblingIdx !== currentSiblingIndex">
             <!-- DELETE SPECIFIC SIBLING -->
             <div *ngIf="totalSibling > 1" class="d-flex justify-content-end mt-3 mb-2">
-              <button
-                (click)="onDeleteSiblingAt(siblingIdx)"
-                nbButton
-                size="small"
-                status="danger"
-                outline
-                type="button"
-              >
+              <button (click)="onDeleteSiblingAt(siblingIdx)" nbButton size="small" status="danger" outline
+                type="button">
                 Delete Sibling {{ siblingIdx + 1 }}
               </button>
             </div>
 
             <div class="row" [class.mt-3]="totalSibling <= 1">
-              <div
-                *ngIf="
-                  onGetSibling(siblingForm).at(siblingIdx).get('full_name').value === null ||
-                  onGetSibling(siblingForm).at(siblingIdx).get('full_name').value === ''
-                "
-                class="form-group col-md-6"
-              >
+              <div *ngIf="shouldShowStudentSelect(siblingIdx)" class="form-group col-md-6">
                 <div class="text-uppercase">
                   <label class="label"> Student ID <span class="text-danger">*</span> </label>
                   <br />
                   <label class="font-italic"> NIS Siswa </label>
                 </div>
 
-                <skr-select-student
-                  (studentChanged)="onChangeStudent($event, siblingIdx)"
+                <skr-select-student (studentChanged)="onChangeStudent($event, siblingIdx)"
                   [schoolLevelId]="registrationForm.get('student_profile').value.students[0].enroll_school_level_id"
                   [schoolLocationId]="
                     registrationForm.get('student_profile').value.students[0].enroll_school_location_id
-                  "
-                  [studentId]="onGetSibling(siblingForm).at(siblingIdx).get('student_id').value"
-                  [isFiltered]="true"
-                  [isSibling]="true"
-                  [usingLocalStorage]="false"
-                  [placeholder]="
+                  " [studentId]="onGetSibling(siblingForm).at(siblingIdx).get('student_id').value"
+                  [selectedStudent]="getSelectedStudent(siblingIdx)" [isFiltered]="true" [isSibling]="true"
+                  [usingLocalStorage]="false" [placeholder]="
                     'other.menu_admission.candidate.add.external.sibling_profile.select_student_name' | translate
-                  "
-                >
+                  ">
                 </skr-select-student>
               </div>
 
@@ -101,28 +69,20 @@
                   <label class="font-italic"> Nama Lengkap </label>
                 </div>
 
-                <input
-                  nbInput
-                  fullWidth
-                  placeholder="{{
+                <input nbInput fullWidth placeholder="{{
                     'other.menu_admission.candidate.add.external.sibling_profile.input_full_name' | translate
-                  }}"
-                  type="text"
-                  formControlName="full_name"
-                />
+                  }}" type="text" formControlName="full_name" [readonly]="isStudentSiblingSelected(siblingIdx)"
+                  [class.readonly-disabled]="isStudentSiblingSelected(siblingIdx)"
+                  (input)="onManualSiblingNameInput(siblingIdx)" />
 
-                <ng-container
-                  *ngIf="
+                <ng-container *ngIf="
                     onGetSibling(siblingForm).at(siblingIdx).get('full_name').touched &&
                     onGetSibling(siblingForm).at(siblingIdx).get('full_name').invalid
-                  "
-                >
-                  <small
-                    class="form-text text-danger"
-                    *ngIf="onGetSibling(siblingForm).at(siblingIdx).get('full_name').errors['required']"
-                  >
+                  ">
+                  <small class="form-text text-danger"
+                    *ngIf="onGetSibling(siblingForm).at(siblingIdx).get('full_name').errors['required']">
                     {{
-                      'other.menu_admission.candidate.add.external.sibling_profile.full_name_is_required' | translate
+                    'other.menu_admission.candidate.add.external.sibling_profile.full_name_is_required' | translate
                     }}
                   </small>
                 </ng-container>
@@ -135,16 +95,21 @@
                   <label class="font-italic"> Jenis Kelamin </label>
                 </div>
 
-                <ng-select
-                  placeholder="{{
+                <ng-select placeholder="{{
                     'other.menu_admission.candidate.add.external.student_profile.select_gender' | translate
-                  }}"
-                  bindLabel="label"
-                  bindValue="value"
-                  formControlName="gender"
-                  [items]="genders"
-                >
+                  }}" bindLabel="label" bindValue="value" formControlName="gender" [items]="genders"
+                  [class.readonly-disabled]="isStudentSiblingSelected(siblingIdx)">
                 </ng-select>
+              </div>
+
+              <div *ngIf="shouldShowNis(siblingIdx)" class="form-group col-md-6">
+                <div class="text-uppercase">
+                  <label class="label"> NIS </label>
+                  <br />
+                  <label class="font-italic"> NIS </label>
+                </div>
+                <input nbInput fullWidth type="text" [value]="getNisDisplay(siblingIdx)" readonly
+                  class="readonly-disabled" />
               </div>
 
               <div class="form-group col-md-6">
@@ -153,13 +118,10 @@
                   <br />
                   <label class="font-italic"> Tempat Lahir </label>
                 </div>
-                <input
-                  nbInput
-                  fullWidth
-                  type="text"
+                <input nbInput fullWidth type="text"
                   placeholder="{{ 'other.menu_admission.candidate.add.external.parent_profile.input_pob' | translate }}"
-                  formControlName="place_of_birth"
-                />
+                  formControlName="place_of_birth" [readonly]="isStudentSiblingSelected(siblingIdx)"
+                  [class.readonly-disabled]="isStudentSiblingSelected(siblingIdx)" />
               </div>
 
               <div class="form-group col-md-6">
@@ -169,20 +131,13 @@
                   <label class="font-italic"> Tanggal Lahir </label>
                 </div>
 
-                <input
-                  nbInput
-                  fullWidth
-                  type="text"
+                <input nbInput fullWidth type="text"
                   placeholder="{{ 'other.menu_admission.candidate.add.external.parent_profile.input_dob' | translate }}"
-                  formControlName="date_of_birth"
-                  (keydown)="(false)"
-                  [nbDatepicker]="datepickerDateBirth"
-                />
-                <nb-datepicker
-                  (dateChange)="onCheckDateChange(siblingIdx, siblingForm, 'date-of-birth', $event)"
-                  format="MMM, dd yyyy"
-                  #datepickerDateBirth
-                >
+                  formControlName="date_of_birth" (keydown)="(false)" [nbDatepicker]="datepickerDateBirth"
+                  [readonly]="isStudentSiblingSelected(siblingIdx)"
+                  [class.readonly-disabled]="isStudentSiblingSelected(siblingIdx)" />
+                <nb-datepicker (dateChange)="onCheckDateChange(siblingIdx, siblingForm, 'date-of-birth', $event)"
+                  format="MMM, dd yyyy" #datepickerDateBirth>
                 </nb-datepicker>
               </div>
             </div>
@@ -192,14 +147,8 @@
         <!-- SIBLING NAVIGATION -->
         <div *ngIf="onGetSibling(siblingForm).length > 1" class="row mt-3 mb-3">
           <div class="col-md-4 d-flex align-items-center">
-            <button
-              *ngIf="currentSiblingIndex > 0"
-              (click)="onPrevSibling()"
-              nbButton
-              outline
-              status="info"
-              type="button"
-            >
+            <button *ngIf="currentSiblingIndex > 0" (click)="onPrevSibling()" nbButton outline status="info"
+              type="button">
               &laquo; Previous Sibling
             </button>
           </div>
@@ -209,14 +158,8 @@
             </span>
           </div>
           <div class="col-md-4 d-flex justify-content-end align-items-center">
-            <button
-              *ngIf="currentSiblingIndex < onGetSibling(siblingForm).length - 1"
-              (click)="onNextSibling()"
-              nbButton
-              outline
-              status="info"
-              type="button"
-            >
+            <button *ngIf="currentSiblingIndex < onGetSibling(siblingForm).length - 1" (click)="onNextSibling()"
+              nbButton outline status="info" type="button">
               Next Sibling &raquo;
             </button>
           </div>
@@ -227,23 +170,15 @@
 
       <div class="d-flex justify-content-between">
         <div>
-          <button
-            (click)="onClickPrev()"
-            [disabled]="loading.page || loading.submit"
-            nbButton
-            status="warning"
-            type="button"
-          >
+          <button (click)="onClickPrev()" [disabled]="loading.page || loading.submit" nbButton status="warning"
+            type="button">
             {{ 'other.menu_admission.candidate.add.external.parent_profile.prev_step' | translate }} -
             {{ 'other.menu_admission.candidate.add.external.parent_profile.student_identity' | translate }}
           </button>
         </div>
         <div>
-          <button
-            (confirm)="onSubmit()"
-            [disabled]="loading.page || siblingForm.invalid || loading.submit"
-            [nbSpinner]="loading.page || loading.submit"
-            [swal]="{
+          <button (confirm)="onSubmit()" [disabled]="loading.page || siblingForm.invalid || loading.submit"
+            [nbSpinner]="loading.page || loading.submit" [swal]="{
               title: 'main.confirmation' | translate,
               text:
                 'other.menu_admission.candidate.add.external.sibling_profile.are_you_sure_data_is_valid' | translate,
@@ -255,12 +190,7 @@
               cancelButtonText: 'main.cancel' | translate,
               confirmButtonText: 'main.yes' | translate,
               reverseButtons: true
-            }"
-            nbButton
-            nbSpinnerStatus="success"
-            status="success"
-            type="submit"
-          >
+            }" nbButton nbSpinnerStatus="success" status="success" type="submit">
             {{ 'main.submit' | translate }}
           </button>
         </div>

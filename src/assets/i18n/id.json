@@ -757,6 +757,9 @@
             "sibling_profile": {
               "sibling_profile": "Profil Saudara",
               "select_student_name": "Pilih Nama Siswa",
+              "minimum_3_characters": "Silakan masukkan minimal 3 karakter terlebih dahulu",
+              "loading_students": "Memuat...",
+              "no_students_found": "Siswa tidak ditemukan",
               "input_full_name": "Masukkan Nama Lengkap",
               "full_name_is_required": "Nama Lengkap tidak boleh kosong",
               "are_you_sure_data_is_valid": "Apakah kamu yakin data yang dimasukkan sudah benar?"
