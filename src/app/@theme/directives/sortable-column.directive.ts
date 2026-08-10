@@ -1,4 +1,4 @@
-import { Directive, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { Directive, EventEmitter, HostListener, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { PageParam } from '../../@core/data/page';
 import { SortDirection } from '@swimlane/ngx-datatable';
 
@@ -17,6 +17,7 @@ export interface SortEvent {
 
 @Directive({
   selector: '[skrSortableColumn]',
+  exportAs: 'skrSortableColumn',
 })
 export class SortableColumnDirective implements OnChanges {
   @Input('skrSortableColumn') column: SortableColumn;
@@ -44,6 +45,7 @@ export class SortableColumnDirective implements OnChanges {
     this.dir = current.dir === SortDirection.desc ? 'desc' : 'asc';
   }
 
+  @HostListener('click')
   onClick(): void {
     if (!this.column || !this.column.sortable) {
       return;
