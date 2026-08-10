@@ -750,6 +750,9 @@
             "sibling_profile": {
               "sibling_profile": "Sibling Profile",
               "select_student_name": "Select Student Name",
+              "minimum_3_characters": "Please input minimum 3 characters first",
+              "loading_students": "Loading...",
+              "no_students_found": "No students found",
               "input_full_name": "Input Full Name",
               "full_name_is_required": "Full Name is required",
               "are_you_sure_data_is_valid": "Are you sure the data you inputted is valid?"
