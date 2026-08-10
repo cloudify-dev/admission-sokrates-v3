@@ -7,20 +7,78 @@
       </button>
     </div>
     <div class="modal-body" [nbSpinner]="loading.submit">
+      <div class="row form-group">
+        <div class="col-md-3">
+          <skr-select-academic-year (academicYearChanged)="onChangeAcademicYear($event)"> </skr-select-academic-year>
+        </div>
+
+        <div class="col-md-3">
+          <skr-select-school-level-and-location-filtered
+            [isDisabled]="!academicYear"
+            [academicYear]="academicYear"
+            [usingLocalStorage]="true"
+            (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+          >
+          </skr-select-school-level-and-location-filtered>
+        </div>
+
+        <div class="col-md-3">
+          <skr-select-batch
+            (batchChanged)="onChangeBatch($event)"
+            [academicYear]="academicYear"
+            [isDisabled]="!schoolLocationId"
+            [schoolLevelId]="schoolLevelId"
+            [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
+            [isUsedForRead]="true"
+            [schoolLocationId]="schoolLocationId"
+            [usingLocalStorage]="true"
+          >
+          </skr-select-batch>
+        </div>
+
+        <div class="col-md-3 col-12">
+          <nb-form-field class="align-self-lg-end">
+            <input
+              type="text"
+              fullWidth
+              nbInput
+              [formControl]="search"
+              placeholder="{{ 'other.menu_admission.batch.list.search' | translate }}"
+            />
+            <button nbSuffix nbButton ghost>
+              <nb-icon [icon]="'search-outline'" pack="eva" [attr.aria-label]="'search data  '"> </nb-icon>
+            </button>
+          </nb-form-field>
+        </div>
+      </div>
+
       <div class="row">
         <div class="col-md-12">
           <div class="form-group">
             <span class="font-weight-bold">{{
               'other.menu_admission.candidate.generate_nis.select_candidate' | translate
             }}</span>
-            <div class="table-responsive mt-3 table-wrapper-scroll-y">
+            <div *ngIf="!academicYear">
+              <nb-alert
+                [textContent]="
+                  ('other.menu_admission.admission_report.academic_year_validation' | translate).concat('!')
+                "
+                status="warning"
+              ></nb-alert>
+            </div>
+            <div *ngIf="academicYear" class="table-responsive mt-3 table-wrapper-scroll-y">
               <table class="table table-bordered">
                 <thead class="thead-dark text-center">
                   <tr>
                     <th>
-                      <nb-checkbox (checkedChange)="onCheckAllCandidate($event)" [checked]="allCandidateChecked">
+                      <nb-checkbox
+                        (checkedChange)="onCheckAllCandidate($event)"
+                        [checked]="allCandidateChecked"
+                        [disabled]="candidates && candidates.length === 0"
+                      >
                       </nb-checkbox>
                     </th>
+                    <th>{{ 'other.menu_admission.test_score.school_location' | translate }}</th>
                     <th>{{ 'other.menu_admission.candidate.generate_nis.form_number' | translate }}</th>
                     <th>{{ 'other.menu_admission.candidate.generate_nis.candidate_name' | translate }}</th>
                     <th>{{ 'other.menu_admission.candidate.generate_nis.gender' | translate }}</th>
@@ -29,21 +87,32 @@
                 </thead>
                 <tbody class="text-center">
                   <tr *ngIf="loading.list">
-                    <td colspan="5">
+                    <td colspan="6">
                       <skr-status-loading [show]="loading.list" class="mt-3"></skr-status-loading>
                     </td>
                   </tr>
                   <ng-container *ngIf="!loading.list">
-                    <tr *ngFor="let candidate of candidates; let index = index">
-                      <td>
-                        <nb-checkbox (checkedChange)="onCheckCandidate($event, index)" [checked]="candidate.checked">
-                        </nb-checkbox>
-                      </td>
-                      <td>{{ candidate.form_number }}</td>
-                      <td>{{ candidate.candidate_name }}</td>
-                      <td>{{ candidate.gender }}</td>
-                      <td>{{ candidate.date_of_birth | date : 'dd LLLL yyyy' }}</td>
-                    </tr>
+                    <ng-container *ngIf="candidates && candidates.length > 0">
+                      <tr *ngFor="let candidate of candidates; let index = index">
+                        <td>
+                          <nb-checkbox (checkedChange)="onCheckCandidate($event, index)" [checked]="candidate.checked">
+                          </nb-checkbox>
+                        </td>
+                        <td>{{ candidate.school_location_name }}</td>
+                        <td>{{ candidate.form_number }}</td>
+                        <td>{{ candidate.candidate_name }}</td>
+                        <td>{{ candidate.gender }}</td>
+                        <td>{{ candidate.date_of_birth | date : 'dd LLLL yyyy' }}</td>
+                      </tr>
+                    </ng-container>
+
+                    <ng-container *ngIf="candidates && candidates.length === 0">
+                      <tr>
+                        <td colspan="6" class="text-center">
+                          {{ 'other.menu_admission.ppdb_registration_parent.no_candidates_found' | translate }}
+                        </td>
+                      </tr>
+                    </ng-container>
                   </ng-container>
                 </tbody>
               </table>
@@ -51,6 +120,7 @@
           </div>
         </div>
       </div>
+
       <div class="row mt-3">
         <div class="col-md-12">
           <div class="form-group border border-bottom p-md-3">
@@ -69,6 +139,7 @@
               }}</nb-radio>
             </nb-radio-group>
           </div>
+
           <div class="form-group">
             <div class="border">
               <div class="bg-secondary p-md-3">
@@ -78,6 +149,7 @@
                     : ('other.menu_admission.candidate.generate_nis.custom_format' | translate)
                 }}</span>
               </div>
+
               <div *ngIf="candidateForm.controls['generate_format'].value === false">
                 <div class="form-row p-md-3" formGroupName="custom_format">
                   <div class="col-md-4">
@@ -96,6 +168,7 @@
                   </div>
                 </div>
               </div>
+
               <div *ngIf="candidateForm.controls['generate_format'].value === true">
                 <div formGroupName="setting_format">
                   <div class="form-row" formGroupName="year">
@@ -104,6 +177,7 @@
                         'other.menu_admission.candidate.generate_nis.year' | translate
                       }}</label>
                     </div>
+
                     <div class="col-md-4 p-md-3">
                       <input
                         formControlName="position"
@@ -113,6 +187,7 @@
                         type="number"
                       />
                     </div>
+
                     <div class="col-md-4 p-md-3">
                       <ng-select
                         [items]="years"
@@ -120,20 +195,24 @@
                         [placeholder]="'other.menu_admission.candidate.generate_nis.select_year' | translate"
                       >
                       </ng-select>
+
                       <skr-select-academic-year
-                        (academicYearChanged)="onChangeAcademicYear($event)"
+                        (academicYearChanged)="onChangeAcademicYearGenerateFormatTrue($event)"
                         *ngIf="candidateForm.get('setting_format').get('year').get('year').value === 'Academic Year'"
                         academicYearOnly="true"
+                        [localStorageName]="'academic_year_generate_format_true'"
                       >
                       </skr-select-academic-year>
                     </div>
                   </div>
+
                   <div class="form-row" formGroupName="join_date">
                     <div class="col-md-4 p-md-3">
                       <label class="label font-weight-bold">{{
                         'other.menu_admission.candidate.generate_nis.join_date' | translate
                       }}</label>
                     </div>
+
                     <div class="col-md-4 p-md-3">
                       <input
                         formControlName="position"
@@ -143,6 +222,7 @@
                         type="number"
                       />
                     </div>
+
                     <div class="col-md-4 p-md-3">
                       <input
                         (keydown)="(false)"
@@ -156,12 +236,14 @@
                       <nb-datepicker #settingJoinDatePicker format="yyyy-MM-dd"> </nb-datepicker>
                     </div>
                   </div>
+
                   <div class="form-row" formGroupName="serial_number">
                     <div class="col-md-4 p-md-3">
                       <label class="label font-weight-bold">{{
                         'other.menu_admission.candidate.generate_nis.serial_number' | translate
                       }}</label>
                     </div>
+
                     <div class="col-md-4 p-md-3">
                       <input
                         formControlName="position"
@@ -171,6 +253,7 @@
                         type="number"
                       />
                     </div>
+
                     <div class="col-md-4 p-md-3">
                       <input
                         formControlName="serial_number"
@@ -181,6 +264,7 @@
                       />
                     </div>
                   </div>
+
                   <div class="form-row" formGroupName="start_number">
                     <div class="col-md-4 p-md-3">
                       <label class="label font-weight-bold"
@@ -188,6 +272,7 @@
                         <span class="text-danger">*</span></label
                       >
                     </div>
+
                     <div class="col-md-4 p-md-3">
                       <input
                         formControlName="position"
@@ -197,6 +282,7 @@
                         type="number"
                       />
                     </div>
+
                     <div class="col-md-4 p-md-3">
                       <input
                         formControlName="start_number"
@@ -211,15 +297,18 @@
               </div>
             </div>
           </div>
+
           <div [nbSpinner]="loading.username" class="form-group border p-md-3" formGroupName="generate_username">
             <label class="label">{{
               'other.menu_admission.candidate.generate_nis.generate_username' | translate
             }}</label>
+
             <div class="form-check">
               <nb-checkbox (checkedChange)="getMaximumUsername()" formControlName="by_school">{{
                 'other.menu_admission.candidate.generate_nis.generate_by_school' | translate
               }}</nb-checkbox>
             </div>
+
             <div class="form-row">
               <div class="col-md-4">
                 <label class="label font-weight-bold">{{
@@ -237,16 +326,19 @@
               </div>
             </div>
           </div>
+
           <div class="form-group border p-md-3">
             <label class="label font-weight-bold">{{
               'other.menu_admission.candidate.generate_nis.generate_password' | translate
             }}</label>
+
             <div class="form-row">
               <div class="col-md-4">
                 <label class="label font-weight-bold">{{
                   'other.menu_admission.candidate.generate_nis.password_format' | translate
                 }}</label>
               </div>
+
               <div class="col-md-8">
                 <input
                   [placeholder]="placeholder.password"
@@ -260,6 +352,7 @@
           </div>
         </div>
       </div>
+
       <div class="row mt-3">
         <div class="col-md-12">
           <button
@@ -283,6 +376,7 @@
             }}</span>
           </div>
         </div>
+
         <div class="col-md-12">
           <div class="form-group">
             <div class="table-responsive table-wrapper-scroll-y">
@@ -297,7 +391,9 @@
                 <tbody class="text-center">
                   <tr *ngFor="let candidate of selectedCandidates; let index = index">
                     <td>{{ candidate.candidate_name }}</td>
-                    <td>{{ candidate.generated_nis }}</td>
+                    <td [nbSpinner]="loading.generateNisPreview">
+                      <ng-container *ngIf="!loading.generateNisPreview">{{ candidate.generated_nis }}</ng-container>
+                    </td>
                     <td>{{ candidate.generated_username }}</td>
                   </tr>
                 </tbody>
@@ -316,6 +412,7 @@
                 'other.menu_admission.candidate.generate_nis.please_select_join_date' | translate
               }}</label>
             </div>
+
             <div class="col-md-6">
               <input
                 (keydown)="(false)"
@@ -332,6 +429,7 @@
         </div>
       </div>
     </div>
+
     <div class="modal-footer">
       <div class="row float-right">
         <div class="col-md-12">
@@ -351,6 +449,20 @@
           </button>
         </div>
       </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #modalGenerateNisProgress>
+  <div class="modal-content">
+    <div class="modal-body p-4">
+      <p class="mb-2 text-center">
+        {{
+          'other.menu_admission.candidate.generate_nis.processing_batches'
+            | translate : { current: generateNisProgress.current, total: generateNisProgress.total }
+        }}
+      </p>
+      <nb-progress-bar [value]="generateNisProgressPercent" status="primary" [displayValue]="true"> </nb-progress-bar>
     </div>
   </div>
 </ng-template>

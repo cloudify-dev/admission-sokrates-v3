@@ -20,6 +20,7 @@ import { TenantService } from '../../api/tenant.service';
 import { StudentDataService } from '../../api/student-data.service';
 import swal from 'sweetalert2';
 import { TranslateService } from '@ngx-translate/core';
+import { debounceTime } from 'rxjs/operators';
 
 @Component({
   selector: 'skr-admission-candidate-generate-nis',
@@ -29,16 +30,21 @@ import { TranslateService } from '@ngx-translate/core';
 })
 export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges {
   @ViewChild('modalGenerateNis') modalGenerateNis: any;
+  @ViewChild('modalGenerateNisProgress') modalGenerateNisProgress: any;
 
-  @Input() academicYear = null;
-  @Input() schoolLevelId = null;
-  @Input() schoolLocationId = null;
-  @Input() schoolLocationName = null;
-  @Input() batchId = null;
+  progressModalRef;
+
+  academicYear = null;
+  schoolLevelId = null;
+  schoolLocationId = null;
+  schoolLocationName = null;
+  batchId = null;
   @Input() open = false;
   @Input() currentStatus = 'nis_waiting';
 
   @Output() close = new EventEmitter();
+
+  search: FormControl = new FormControl(null);
 
   FIRSTNAME_SECONDNAME = 'firstname_secondname';
 
@@ -58,6 +64,7 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
     nis: null,
     me: null,
     generateNisPreview: null,
+    search: null,
   };
 
   years = [
@@ -83,6 +90,18 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
 
   keys = null;
 
+  generateNisProgress = {
+    current: 0,
+    total: 0,
+  };
+
+  get generateNisProgressPercent(): number {
+    if (!this.generateNisProgress.total) {
+      return 0;
+    }
+    return Math.round((this.generateNisProgress.current / this.generateNisProgress.total) * 100);
+  }
+
   constructor(
     private toastr: NbToastrService,
     private admissionService: AdmissionService,
@@ -94,13 +113,28 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
     private translate: TranslateService,
   ) {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.filter();
+  }
+
+  filter(): void {
+    if (this.subscription.search) {
+      this.subscription.search.unsubscribe();
+    }
+    this.subscription.search = this.search.valueChanges.pipe(debounceTime(1000)).subscribe((res) => {
+      if (this.academicYear) {
+        this.getCandidates();
+      }
+    });
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.open && changes.open.currentValue) {
       this.initCandidateForm();
       this.me();
-      this.getCandidates();
+      if (this.academicYear) {
+        this.getCandidates();
+      }
       this.initModal();
       this.getMaximumNis();
 
@@ -262,6 +296,7 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
         school_location_id: this.schoolLocationId,
         batch_id: this.batchId,
         current_status: this.currentStatus,
+        search: this.search.value,
       })
       .subscribe(
         (res) => {
@@ -315,11 +350,37 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
     this.candidateForm.controls['join_date'].updateValueAndValidity();
   }
 
-  onChangeAcademicYear(item): void {
+  onChangeAcademicYear(item: any): void {
+    this.academicYear = item ? item.academic_year_val : null;
+    this.ref.detectChanges();
+  }
+
+  onChangeAcademicYearGenerateFormatTrue(item: any): void {
     this.getSettingFormatFormGroup()
       .get('year')
       .get('academic_year')
-      .setValue(item ? item.academic_year : null);
+      .setValue(item ? item.academic_year_val : null);
+    this.ref.detectChanges();
+  }
+
+  onChangeSchoolLevelAndLocation(item: any): void {
+    this.schoolLevelId = item ? item.school_level_id : null;
+    this.schoolLocationId = item ? item.school_location_id : null;
+    this.schoolLocationName = item ? item.school_location_name : null;
+    this.ref.detectChanges();
+
+    if (this.academicYear) {
+      this.getCandidates();
+    }
+  }
+
+  onChangeBatch(item: any): void {
+    this.batchId = item ? item.batch_id : null;
+    this.ref.detectChanges();
+
+    if (this.academicYear) {
+      this.getCandidates();
+    }
   }
 
   validateStepOrder(): Array<number> {
@@ -555,115 +616,191 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
     this.getNisPreview();
   }
 
+  readonly GENERATE_NIS_CHUNK_SIZE = 15;
+
+  private chunkArray<T>(items: T[], size: number): T[][] {
+    const chunks: T[][] = [];
+    for (let i = 0; i < items.length; i += size) {
+      chunks.push(items.slice(i, i + size));
+    }
+    return chunks;
+  }
+
   async onGenerateNis(): Promise<void> {
     if (this.subscription.submit) {
       this.subscription.submit.unsubscribe();
     }
 
-    this.loading.submit = true;
-    const temp = this.selectedCandidates;
+    const checkedCandidates = this.selectedCandidates.filter((i) => i.checked === true);
 
-    // const observable = await this.admissionService.candidateGenerateNis({
-    const observable = await this.admissionService.candidateGenerateNisMonolith({
-      join_date: this.candidateForm.value.join_date,
-      candidates: temp
-        .filter((i) => i.checked === true)
-        .map((item) => {
-          return {
-            ...item,
-            gender: item.gender ? (item.gender === 'MALE' ? 'M' : 'F') : null,
-            generated_password: this.generatedPassword,
-          };
-        }),
-    });
+    if (checkedCandidates.length === 0) {
+      this.toastr.danger(
+        this.translate.instant('other.menu_admission.candidate.generate_nis.no_candidate_selected'),
+        code.error.error,
+      );
+      return;
+    }
+
+    const hasMissingGeneratedData = checkedCandidates.some(
+      (i) => !i.generated_nis || !i.generated_username,
+    );
+
+    if (hasMissingGeneratedData) {
+      this.toastr.danger(
+        this.translate.instant('other.menu_admission.candidate.generate_nis.missing_generated_data'),
+        code.error.error,
+      );
+      return;
+    }
+
+    this.loading.submit = true;
+
+    const candidates = this.selectedCandidates
+      .filter((i) => i.checked === true)
+      .map((item) => {
+        return {
+          ...item,
+          gender: item.gender ? (item.gender === 'MALE' ? 'M' : 'F') : null,
+          generated_password: this.generatedPassword,
+        };
+      });
+
+    const chunks = this.chunkArray(candidates, this.GENERATE_NIS_CHUNK_SIZE);
+
+    this.generateNisProgress = { current: 1, total: chunks.length };
+
+    if (chunks.length > 1) {
+      this.progressModalRef = this.modal.open(this.modalGenerateNisProgress, {
+        size: 'sm',
+        centered: true,
+        backdrop: 'static',
+        keyboard: false,
+      });
+    }
+
+    this.ref.detectChanges();
 
     const t = (key: string, params?: any) =>
       this.translate.instant(`other.menu_admission.candidate.generate_nis.${key}`, params);
 
-    this.subscription.submit = observable.subscribe(
-      (res) => {
-        if (res.error === 0) {
-          const result = res.result;
-          const hasFailedResults = result.failed_results && result.failed_results.length > 0;
-          const hasSuccessResults = result.success_results && result.success_results.length > 0;
+    const mergedResult = {
+      status: true,
+      message: null,
+      success_batches: 0,
+      failed_batches: 0,
+      success_results: [],
+      failed_results: [],
+    };
 
-          if (result.status === true && !hasFailedResults) {
-            swal.fire({
-              title: t('success'),
-              html: `<div>${t('successfully_generated_nis')}</div>`,
-              icon: 'success',
-              confirmButtonColor: '#3085d6',
-              allowOutsideClick: false,
-              allowEscapeKey: false,
-            });
-            this.closeModal();
-          } else if (result.status === true && hasFailedResults) {
-            const failedHtml = this.buildFailedResultsHtml(result.failed_results, t);
-            swal.fire({
-              title: t('partial_success'),
-              html:
-                `<div style="text-align:left;">` +
-                `<p style="color:#00d68f;font-weight:bold;">${t('success_generated_nis_for', {
-                  count: result.success_batches,
-                })}</p>` +
-                `<p style="color:#ff3d71;font-weight:bold;">${t('however_failed', {
-                  count: result.failed_batches,
-                })}</p>` +
-                failedHtml +
-                `</div>`,
-              icon: 'warning',
-              confirmButtonColor: '#3085d6',
-              allowOutsideClick: false,
-              allowEscapeKey: false,
-              width: '600px',
-            });
-            this.closeModal();
-          } else {
-            const failedHtml = hasFailedResults
-              ? this.buildFailedResultsHtml(result.failed_results, t)
-              : `<p>${result.message}</p>`;
-            swal.fire({
-              title: t('error'),
-              html:
-                `<div style="text-align:left;">` +
-                `<p style="font-weight:bold;">${result.message}</p>` +
-                (hasFailedResults ? failedHtml : '') +
-                `</div>`,
-              icon: 'error',
-              confirmButtonColor: '#3085d6',
-              allowOutsideClick: false,
-              allowEscapeKey: false,
-              width: '600px',
-            });
-          }
-        } else {
-          swal.fire({
-            title: t('error'),
-            html: `<div>${res.message}</div>`,
-            icon: 'error',
-            confirmButtonColor: '#3085d6',
-            allowOutsideClick: false,
-            allowEscapeKey: false,
-          });
-        }
+    let hardError = false;
 
-        this.loading.submit = false;
-        this.ref.detectChanges();
-      },
-      (err) => {
-        swal.fire({
-          title: t('error'),
-          html: `<div>${code.error.internal_server_error}</div>`,
-          icon: 'error',
-          confirmButtonColor: '#3085d6',
-          allowOutsideClick: false,
-          allowEscapeKey: false,
+    for (const chunk of chunks) {
+      try {
+        const observable = await this.admissionService.candidateGenerateNisMonolith({
+          join_date: this.candidateForm.value.join_date,
+          candidates: chunk,
         });
 
-        this.loading.submit = false;
-        this.ref.detectChanges();
-      },
-    );
+        const res: any = await observable.toPromise();
+
+        if (res.error === 0) {
+          const result = res.result;
+          mergedResult.status = mergedResult.status && result.status === true;
+          mergedResult.success_batches += result.success_batches || 0;
+          mergedResult.failed_batches += result.failed_batches || 0;
+          if (result.success_results) {
+            mergedResult.success_results.push(...result.success_results);
+          }
+          if (result.failed_results) {
+            mergedResult.failed_results.push(...result.failed_results);
+          }
+          if (result.status !== true && !mergedResult.message) {
+            mergedResult.message = result.message;
+          }
+        } else {
+          hardError = true;
+          if (!mergedResult.message) {
+            mergedResult.message = res.message;
+          }
+          mergedResult.status = false;
+          mergedResult.failed_batches += chunk.length;
+        }
+      } catch (err) {
+        hardError = true;
+        if (!mergedResult.message) {
+          mergedResult.message = code.error.internal_server_error;
+        }
+        mergedResult.status = false;
+        mergedResult.failed_batches += chunk.length;
+      }
+
+      this.generateNisProgress = { ...this.generateNisProgress, current: this.generateNisProgress.current + 1 };
+      this.ref.detectChanges();
+    }
+
+    this.loading.submit = false;
+    this.generateNisProgress = { current: 0, total: 0 };
+
+    if (this.progressModalRef) {
+      this.progressModalRef.close();
+      this.progressModalRef = null;
+    }
+
+    const hasFailedResults = mergedResult.failed_results.length > 0 || hardError;
+    const hasSuccessResults = mergedResult.success_results.length > 0;
+
+    if (mergedResult.status === true && !hasFailedResults) {
+      swal.fire({
+        title: t('success'),
+        html: `<div>${t('successfully_generated_nis')}</div>`,
+        icon: 'success',
+        confirmButtonColor: '#3085d6',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+      });
+      this.closeModal();
+    } else if (hasSuccessResults && hasFailedResults) {
+      const failedHtml = this.buildFailedResultsHtml(mergedResult.failed_results, t);
+      swal.fire({
+        title: t('partial_success'),
+        html:
+          `<div style="text-align:left;">` +
+          `<p style="color:#00d68f;font-weight:bold;">${t('success_generated_nis_for', {
+            count: mergedResult.success_batches,
+          })}</p>` +
+          `<p style="color:#ff3d71;font-weight:bold;">${t('however_failed', {
+            count: mergedResult.failed_batches,
+          })}</p>` +
+          failedHtml +
+          `</div>`,
+        icon: 'warning',
+        confirmButtonColor: '#3085d6',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        width: '600px',
+      });
+      this.closeModal();
+    } else {
+      const failedHtml =
+        mergedResult.failed_results.length > 0
+          ? this.buildFailedResultsHtml(mergedResult.failed_results, t)
+          : `<p>${mergedResult.message}</p>`;
+      swal.fire({
+        title: t('error'),
+        html:
+          `<div style="text-align:left;">` +
+          (mergedResult.message ? `<p style="font-weight:bold;">${mergedResult.message}</p>` : '') +
+          failedHtml +
+          `</div>`,
+        icon: 'error',
+        confirmButtonColor: '#3085d6',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        width: '600px',
+      });
+    }
+
+    this.ref.detectChanges();
   }
 
   private buildFailedResultsHtml(failedResults: any[], t: (key: string, params?: any) => string): string {

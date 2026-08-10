@@ -295,10 +295,10 @@
           "amount": "Amount",
           "registration_payment": "Registration Payment",
           "add_batch": "Add Batch",
-          "max_register": "Max. Registered Candidate",
-          "max_accepted": "Max. Accepted Candidate",
-          "candidate_registered": "Registered Candidate",
-          "candidate_accepted": "Accepted Candidate",
+          "max_register": "Max. Registered Candidates",
+          "max_accepted": "Max. Accepted Candidates",
+          "candidate_registered": "Registered Candidates",
+          "candidate_accepted": "Accepted Candidates",
           "batch_quota_detail": "Batch Quota Detail",
           "select_participant_category": "Select Participant Category"
         },
@@ -761,6 +761,8 @@
         },
         "generate_nis": {
           "title": "Generate Student ID (NIS)",
+          "missing_generated_data": "Please generate the Student ID (NIS) and Username for all selected candidates before saving.",
+          "no_candidate_selected": "Please select at least one candidate before saving.",
           "select_candidate": "Select Candidate",
           "form_number": "Form Number",
           "candidate_name": "Candidate Name",
@@ -801,7 +803,8 @@
           "however_failed": "However, {{count}} job sequence(s) failed:",
           "job_sequence": "Job Sequence",
           "candidate_name_column": "Candidate Name",
-          "form_number_column": "Form Number"
+          "form_number_column": "Form Number",
+          "processing_batches": "Processing batch {{current}} of {{total}}..."
         }
       },
       "waiting_list": {
