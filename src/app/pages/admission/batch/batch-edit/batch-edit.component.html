@@ -63,10 +63,12 @@
                 [nbDatepicker]="datepickerStart"
                 [placeholder]="'other.menu_admission.batch.add.input_start_date' | translate"
                 [value]="batchForm.get('start_datetime_label').value"
+                [disabled]="hasCompletedParticipants"
                 formControlName="start_datetime"
                 autocomplete="off"
                 fullWidth
                 nbInput
+                class="{{ hasCompletedParticipants ? 'read-only' : '' }}"
               />
               <nb-datepicker
                 #datepickerStart
@@ -105,12 +107,14 @@
                 [nbDatepicker]="datepickerEnd"
                 [placeholder]="'other.menu_admission.batch.add.input_end_date' | translate"
                 [value]="batchForm.get('end_datetime_label').value"
+                [disabled]="hasCompletedParticipants"
                 formControlName="end_datetime"
                 autocomplete="off"
                 fullWidth
                 id="input-end-date"
                 nbInput
                 size="small"
+                class="{{ hasCompletedParticipants ? 'read-only' : '' }}"
               />
               <nb-datepicker
                 #datepickerEnd
@@ -150,10 +154,12 @@
                 [nbTimepicker]="startTimepicker"
                 [value]="batchForm.get('start_time_label').value"
                 [disabled]="hasCompletedParticipants"
+                [readOnly]="hasCompletedParticipants"
                 formControlName="start_time"
                 autocomplete="off"
                 fullWidth
                 nbInput
+                class="{{ hasCompletedParticipants ? 'read-only' : '' }}"
               />
               <nb-timepicker #startTimepicker (onSelectTime)="onChangeTime('start_time', $event)"> </nb-timepicker>
               <ng-container
@@ -187,11 +193,13 @@
                 [nbTimepicker]="endTimepicker"
                 [value]="batchForm.get('end_time_label').value"
                 [disabled]="hasCompletedParticipants"
+                [readOnly]="hasCompletedParticipants"
                 formControlName="end_time"
                 autocomplete="off"
                 fullWidth
                 nbInput
                 size="small"
+                class="{{ hasCompletedParticipants ? 'read-only' : '' }}"
               />
               <nb-timepicker #endTimepicker (onSelectTime)="onChangeTime('end_time', $event)"> </nb-timepicker>
               <ng-container *ngIf="batchForm.controls['end_time'].touched && batchForm.controls['end_time'].invalid">
@@ -705,7 +713,7 @@
                       </td>
                       <td class="text-center align-middle">
                         <div class="row justify-content-md-center">
-                          <div class="col-md-10">
+                          <div class="col-md-10" [class.read-only]="hasCompletedParticipants">
                             <ckeditor
                               (ready)="ckeditorService.onReady($event)"
                               [config]="ckeditorService.config"
@@ -951,13 +959,13 @@
                         <input
                           (keydown)="(false)"
                           [nbDatepicker]="dueDate"
-                          [readOnly]="!isAllowedEditBatch"
+                          [readOnly]="!isAllowedEditBatch && !hasCompletedParticipants"
                           autocomplete="off"
                           formControlName="due_date"
                           fullWidth
                           nbInput
                           placeholder="{{ 'other.menu_admission.batch.list.due_date' | translate }}"
-                          class="{{ !isAllowedEditBatch ? 'read-only' : '' }}"
+                          class="{{ !isAllowedEditBatch && !hasCompletedParticipants ? 'read-only' : '' }}"
                         />
                         <nb-datepicker #dueDate format="MMM dd, yyyy"> </nb-datepicker>
                       </td>

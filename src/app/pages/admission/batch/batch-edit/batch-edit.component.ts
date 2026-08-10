@@ -114,7 +114,9 @@ export class BatchEditComponent implements OnInit {
     this.admissionService.checkParticipant(batchId).subscribe((response) => {
       if (response.status) {
         const participants = response.data;
-        this.hasCompletedParticipants = participants.some((p: any) => p.current_status === 'completed');
+        this.hasCompletedParticipants =
+          participants.length > 0 &&
+          participants.every((p: any) => !p.current_status || p.current_status === 'completed');
         this.getBatchDetail();
         this.ref.detectChanges();
       } else {
