@@ -66,249 +66,155 @@
     </div>
 
     <ng-container *ngIf="!datatableHide">
-      <ngx-datatable
-        #tableFinalPaymentList
-        (page)="setPage($event)"
-        [rows]="paginationHelper.rows"
-        [scrollbarH]="true"
-        [loadingIndicator]="paginationHelper.isLoading()"
-        [headerHeight]="40"
-        [scrollbarV]="true"
-        columnMode="force"
-        [footerHeight]="30"
-        [rowHeight]="100"
-        [externalPaging]="true"
-        [externalSorting]="true"
-        [sortType]="sortType.multi"
-        (sort)="setPageSort($event)"
-        [sorts]="this.pageParam.sorts"
-        [count]="paginationHelper.totalElements"
-        [pageSize]="paginationHelper.pageSize"
-        class="material expandable mt-3"
-      >
-        Column Templates
-        <ngx-datatable-column
-          [resizeable]="false"
-          [sortable]="false"
-          [draggable]="false"
-          width="50"
-          [canAutoResize]="true"
-          *skrColumnHideDesktop
-        >
-          <ng-template let-row="row" let-expanded="expanded" ngx-datatable-cell-template>
-            <a
-              [class.datatable-icon-right]="!expanded"
-              [class.datatable-icon-down]="expanded"
-              title="Expand/Collapse Row"
-              (click)="toggleExpandRow(row)"
-              class="desktop-hidden cursor-pointer"
-            >
-            </a>
-          </ng-template>
-        </ngx-datatable-column>
-
-        <ngx-datatable-column
-          name="{{ 'other.menu_admission.test_attendance.candidate_name' | translate }}"
-          prop="candidate_name"
-          [flexGrow]="1"
-          width="200"
-          sortable="true"
-          canAutoResize="true"
-        >
-          <ng-template let-row="row" ngx-datatable-cell-template>
-            <span
-              *ngIf="row"
-              (click)="onDetailCandidate(row)"
-              class="font-weight-bold cursor-pointer text-wrap"
-              style="white-space: normal; word-wrap: break-word"
-            >
-              {{ row.candidate_name }}
-            </span>
-          </ng-template>
-        </ngx-datatable-column>
-
-        <ngx-datatable-column
-          name="{{ 'other.menu_admission.candidate.add.internal.school_origin' | translate }}"
-          prop="origin_school"
-          [flexGrow]="1"
-          width="150"
-          sortable="true"
-          canAutoResize="true"
-        >
-          <ng-template let-value="value" ngx-datatable-cell-template>
-            {{ value ? value : '-' }}
-          </ng-template>
-        </ngx-datatable-column>
-
-        <ngx-datatable-column
-          name="{{ 'other.menu_admission.test_score.school_location' | translate }}"
-          prop="school_location_name"
-          [flexGrow]="1"
-          width="150"
-          sortable="true"
-          canAutoResize="true"
-        >
-          <ng-template let-value="value" ngx-datatable-cell-template>
-            {{ value }}
-          </ng-template>
-        </ngx-datatable-column>
-
-        <ngx-datatable-column
-          name="{{ 'other.menu_admission.candidate.list.all_candidate.batch_name' | translate }}"
-          prop="batch_name"
-          [flexGrow]="1"
-          width="200"
-          sortable="true"
-          canAutoResize="true"
-        >
-          <ng-template let-row="row" ngx-datatable-cell-template>
-            <span *ngIf="row" class="text-wrap" style="white-space: normal; word-wrap: break-word"
-              >[{{ row.participant_category }}] - {{ row.batch_name }}
-              <button
-                *ngIf="row.is_re_register"
-                nbTooltip="{{ 'other.menu_admission.candidate.list.all_candidate.re_registered_from' | translate }} {{
-                  row.re_register_data?.batch_current[0].batch_name
-                }}"
-                nbTooltipStatus="info"
-                nbButton
-                status="info"
-                size="tiny"
-              >
-                <nb-icon [icon]="'grid-outline'" pack="eva"></nb-icon></button
-            ></span>
-          </ng-template>
-        </ngx-datatable-column>
-
-        <ngx-datatable-column
-          name="{{ 'other.menu_admission.candidate.list.all_candidate.current_status' | translate }}"
-          prop="current_status_label"
-          [flexGrow]="1"
-          width="150"
-          sortable="true"
-          canAutoResize="true"
-        >
-          <ng-template let-value="value" ngx-datatable-cell-template>
-            <span class="text-wrap" style="white-space: normal; word-wrap: break-word">{{ value }}</span>
-          </ng-template>
-        </ngx-datatable-column>
-
-        <ngx-datatable-column
-          name="{{ 'other.menu_admission.test_attendance.gender' | translate }}"
-          prop="gender"
-          [flexGrow]="1"
-          width="90"
-          sortable="true"
-          canAutoResize="true"
-        >
-          <ng-template let-value="value" ngx-datatable-cell-template>
-            <span class="text-wrap" style="white-space: normal; word-wrap: break-word">{{ value }}</span>
-          </ng-template>
-        </ngx-datatable-column>
-
-        <ngx-datatable-column
-          name="{{ 'other.menu_admission.test_attendance.dob' | translate }}"
-          prop="date_of_birth"
-          [flexGrow]="1"
-          width="150"
-          sortable="true"
-          canAutoResize="true"
-        >
-          <ng-template let-value="value" ngx-datatable-cell-template>
-            <span class="text-wrap" style="white-space: normal; word-wrap: break-word">{{
-              value | date : 'dd LLLL yyyy'
-            }}</span>
-          </ng-template>
-        </ngx-datatable-column>
-
-        <ngx-datatable-column
-          name="{{ 'other.menu_admission.candidate.list.test_schedule.final_payment_status' | translate }}"
-          prop="final_payment_status"
-          [flexGrow]="1"
-          width="180"
-          sortable="true"
-          canAutoResize="true"
-        >
-          <ng-template let-value="value" ngx-datatable-cell-template>
-            <span *ngIf="value === 'paid'" class="final-payment-paid">{{ 'PAID' }}</span>
-            <span *ngIf="value === 'unpaid'" class="final-payment-unpaid">{{ 'UNPAID' }}</span>
-            <span class="final-payment-not-paid-unpaid" *ngIf="value !== 'paid' && value !== 'unpaid'">{{
-              value
-            }}</span>
-          </ng-template>
-        </ngx-datatable-column>
-
-        <ngx-datatable-column
-          name="{{ 'main.action' | translate }}"
-          prop="candidate_id"
-          [flexGrow]="1"
-          width="150"
-          [sortable]="false"
-          canAutoResize="true"
-        >
-          <ng-template let-row="row" let-index="index" ngx-datatable-cell-template>
-            <div class="d-flex flex-column align-items-center justify-content-center">
-              <div>
-                {{ 'Allow Manual Payment' | translate }}
-              </div>
-
-              <div>
-                <skr-status-loading [show]="row.loading" [text]="'Loading'"></skr-status-loading>
-
-                <nb-toggle
-                  *ngIf="!row.loading"
-                  status="basic"
-                  [disabled]="row.loading"
-                  [checked]="row.allow_manual_payment"
-                  (checkedChange)="onToggleManualPayment(row, $event)"
+      <div class="skr-data-table mt-3" #dataTable>
+        <skr-status-loading [show]="paginationHelper.isLoading()"></skr-status-loading>
+        <div class="table-responsive">
+          <table class="table table-bordered table-sm">
+            <thead class="text-center thead-dark text-nowrap">
+              <tr>
+                <th
+                  *ngFor="let col of columns"
+                  [skrSortableColumn]="col"
+                  [pageParam]="pageParam"
+                  (sort)="onSort($event)"
+                  #colHeader="skrSortableColumn"
+                  [class.sortable]="col.sortable"
                 >
-                  <span *ngIf="row.allow_manual_payment">
-                    {{ 'main.yes' | translate }}
+                  {{ col.header | translate }}
+                  <span
+                    *ngIf="col.sortable"
+                    class="skr-sort-icon"
+                    [class.asc]="colHeader.dir === 'asc'"
+                    [class.desc]="colHeader.dir === 'desc'"
+                  ></span>
+                </th>
+                <th>{{ 'main.action' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of paginationHelper.rows">
+                <td>
+                  <span
+                    *ngIf="row"
+                    (click)="onDetailCandidate(row)"
+                    class="font-weight-bold cursor-pointer text-wrap"
+                    style="white-space: normal; word-wrap: break-word"
+                  >
+                    {{ row.candidate_name }}
                   </span>
+                </td>
+                <td>{{ row.origin_school ? row.origin_school : '-' }}</td>
+                <td>{{ row.school_location_name }}</td>
+                <td>
+                  <ng-container *ngIf="row">
+                    <span class="text-wrap" style="white-space: normal; word-wrap: break-word"
+                      >[{{ row.participant_category }}] - {{ row.batch_name }}
+                      <button
+                        *ngIf="row.is_re_register"
+                        nbTooltip="{{ 'other.menu_admission.candidate.list.all_candidate.re_registered_from' | translate }} {{
+                          row.re_register_data?.batch_current[0].batch_name
+                        }}"
+                        nbTooltipStatus="info"
+                        nbButton
+                        status="info"
+                        size="tiny"
+                      >
+                        <nb-icon [icon]="'grid-outline'" pack="eva"></nb-icon></button
+                    ></span>
+                  </ng-container>
+                </td>
+                <td>
+                  <span class="text-wrap" style="white-space: normal; word-wrap: break-word">{{
+                    row.current_status_label
+                  }}</span>
+                </td>
+                <td>
+                  <span class="text-wrap" style="white-space: normal; word-wrap: break-word">{{ row.gender }}</span>
+                </td>
+                <td>
+                  <span class="text-wrap" style="white-space: normal; word-wrap: break-word">{{
+                    row.date_of_birth | date : 'dd LLLL yyyy'
+                  }}</span>
+                </td>
+                <td>
+                  <span *ngIf="row.final_payment_status === 'paid'" class="final-payment-paid"
+                    >{{ 'PAID' }}</span
+                  >
+                  <span *ngIf="row.final_payment_status === 'unpaid'" class="final-payment-unpaid"
+                    >{{ 'UNPAID' }}</span
+                  >
+                  <span
+                    class="final-payment-not-paid-unpaid"
+                    *ngIf="row.final_payment_status !== 'paid' && row.final_payment_status !== 'unpaid'"
+                    >{{ row.final_payment_status }}</span
+                  >
+                </td>
+                <td>
+                  <div class="d-flex flex-column align-items-center justify-content-center">
+                    <div>
+                      {{ 'Allow Manual Payment' | translate }}
+                    </div>
 
-                  <span *ngIf="!row.allow_manual_payment">
-                    {{ 'main.no' | translate }}
-                  </span>
-                </nb-toggle>
-              </div>
+                    <div>
+                      <skr-status-loading [show]="row.loading" [text]="'Loading'"></skr-status-loading>
 
-              <div
-                *ngIf="
-                  (row?.waiting_for_verification_final_payments.length > 0 ||
-                    row?.confirmed_final_payments.length > 0) &&
-                  auth.userPermission[permissions.view_fee_transaction]
-                "
-              >
-                <button
-                  (click)="openModal('payment_detail', row.candidate_id)"
-                  class=""
-                  nbButton
-                  size="small"
-                  status="{{
-                    row.waiting_for_verification_final_payments.length > 0 &&
-                    auth.userPermission[permissions.view_fee_transaction]
-                      ? 'warning'
-                      : 'info'
-                  }}"
-                >
-                  {{ 'other.menu_admission.candidate.list.registration_payment.payment_detail' | translate }}
-                </button>
-              </div>
-            </div>
+                      <nb-toggle
+                        *ngIf="!row.loading"
+                        status="basic"
+                        [disabled]="row.loading"
+                        [checked]="row.allow_manual_payment"
+                        (checkedChange)="onToggleManualPayment(row, $event)"
+                      >
+                        <span *ngIf="row.allow_manual_payment">
+                          {{ 'main.yes' | translate }}
+                        </span>
 
-            <!--      <div div *ngIf="row?.need_discount_validation === true">-->
-            <!--        <button-->
-            <!--            (click)="openModal('discount_approval', row.candidate_id)"-->
-            <!--            *ngIf="row?.need_discount_validation === true"-->
-            <!--            class="mr-2"-->
-            <!--            nbButton-->
-            <!--            size="small"-->
-            <!--            status="info">-->
-            <!--            Approval Discount-->
-            <!--        </button>-->
-            <!--      </div>-->
-          </ng-template>
-        </ngx-datatable-column>
-      </ngx-datatable>
+                        <span *ngIf="!row.allow_manual_payment">
+                          {{ 'main.no' | translate }}
+                        </span>
+                      </nb-toggle>
+                    </div>
+
+                    <div
+                      *ngIf="
+                        (row?.waiting_for_verification_final_payments.length > 0 ||
+                          row?.confirmed_final_payments.length > 0) &&
+                        auth.userPermission[permissions.view_fee_transaction]
+                      "
+                    >
+                      <button
+                        (click)="openModal('payment_detail', row.candidate_id)"
+                        nbButton
+                        size="small"
+                        status="{{
+                          row.waiting_for_verification_final_payments.length > 0 &&
+                          auth.userPermission[permissions.view_fee_transaction]
+                            ? 'warning'
+                            : 'info'
+                        }}"
+                      >
+                        {{ 'other.menu_admission.candidate.list.registration_payment.payment_detail' | translate }}
+                      </button>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              <tr *ngIf="paginationHelper.rows?.length === 0">
+                <td [attr.colspan]="columns.length + 1" class="text-center text-muted py-4">
+                  {{ 'main.data_not_found' | translate }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <skr-pagination
+          [currentPage]="paginationHelper.currentPage"
+          [totalElements]="paginationHelper.totalElements"
+          [pageSize]="paginationHelper.pageSize"
+          (pageChange)="setPage($event)"
+        ></skr-pagination>
+      </div>
     </ng-container>
   </div>
 </div>

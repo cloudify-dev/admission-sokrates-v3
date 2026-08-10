@@ -1,8 +1,9 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { debounceTime, map, distinctUntilChanged } from 'rxjs/operators';
-import { SortDirection, SortType } from '@swimlane/ngx-datatable';
-import { PagedData, PageInfo, PageParam } from '../../../../../@core/data/page';
+import { SortDirection } from '@swimlane/ngx-datatable';
+import { SortableColumn, SortEvent } from '../../../../../@theme/directives/sortable-column.directive';
+import { PagedData, PageParam } from '../../../../../@core/data/page';
 import { Observable } from 'rxjs';
 import { code } from '../../../../../@core/data/code';
 import { NbToastrService } from '@nebular/theme';
@@ -17,7 +18,7 @@ import { PERMISSION_ADMISSION_CANDIDATE_REPORT_VIEW } from '../../../../../@core
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CandidateReportListComponent implements OnInit {
-  @ViewChild('tableAdmissionCandidateReportList') table;
+  @ViewChild('dataTable') dataTable: ElementRef;
 
   pageParam = new PageParam({
     sorts: [
@@ -47,8 +48,17 @@ export class CandidateReportListComponent implements OnInit {
 
   error = null;
   rows: Array<any> = [];
-  cache = [];
-  sortType = SortType;
+  currentPage = 1;
+  columns: Array<SortableColumn> = [
+    {
+      prop: 'candidate_name',
+      header: 'other.menu_admission.candidate.add.internal.candidate_name',
+      sortable: true,
+    },
+    { prop: 'batch_name', header: 'other.menu_admission.batch.list.registration_batch', sortable: true },
+    { prop: 'school_location_name', header: 'other.menu_admission.candidate_report.to', sortable: false },
+    { prop: 'current_status', header: 'Status', sortable: true },
+  ];
   row = null;
   search: FormControl = new FormControl(null);
   searchText = '';
@@ -108,41 +118,32 @@ export class CandidateReportListComponent implements OnInit {
     this.setPage(null, true);
   }
 
-  setPageSort($event) {
-    if (!$event) {
+  onSort(event: SortEvent) {
+    if (!event) {
       return;
     }
     // set sorting
-    this.pageParam.sorts = $event.sorts;
+    this.pageParam.sorts = [
+      { prop: event.prop, dir: event.dir === SortDirection.desc ? SortDirection.desc : SortDirection.asc },
+    ];
     // get data & reset page
-    this.setPage(null, true);
+    this.setPage(1, true);
   }
 
-  setPage(pageInfo: PageInfo = null, reset: boolean = false) {
+  setPage(pageNumber: number = 1, reset: boolean = false) {
     if (reset) {
       this.datatableHide = true;
       this.loading.table = 0;
-      // reset Page
-      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
+      this.pageParam.resetPage(15);
       this.rows = [];
-      this.cache = [];
+      this.currentPage = 1;
     }
 
-    // current page number is determined by last call to setPage
-    this.pageParam.fromPageInfo(pageInfo);
+    this.currentPage = pageNumber;
+    this.pageParam.page_number = pageNumber - 1;
+    this.pageParam.size = 15;
+    this.pageParam.offset = (pageNumber - 1) * 15;
 
-    const tempRows = this.rows.slice(this.pageParam.offset, this.pageParam.size * (this.pageParam.page_number + 1));
-    if (tempRows.some((value) => !value) && this.loading.table === 0) {
-      this.cache[this.pageParam.page_number] = false;
-    }
-
-    // don't load same data twice
-    if (this.cache[this.pageParam.page_number]) {
-      return;
-    }
-    this.cache[this.pageParam.page_number] = true;
-
-    // counter of pages loading
     this.loading.table++;
     this.ref.detectChanges();
 
@@ -157,20 +158,7 @@ export class CandidateReportListComponent implements OnInit {
         // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
 
-        // create array to store data if missing
-        if (!this.rows || this.rows.length === 0) {
-          // length should be total count
-          this.rows = new Array<any>(pagedData.page.total_elements || 0);
-        }
-
-        // calc starting index
-        const start = pagedData.page.offset - pagedData.page.size;
-        // add new items in correct position
-        const rows = [...this.rows];
-        // Insert new rows into correct position
-        rows.splice(start, pagedData.page.size, ...pagedData.data);
-        // Set rows to our new rows for display
-        this.rows = rows;
+        this.rows = pagedData.data || [];
 
         this.loading.table--;
 
@@ -178,16 +166,23 @@ export class CandidateReportListComponent implements OnInit {
 
         // detect changes
         this.ref.detectChanges();
+
+        this.scrollTableToTop();
       },
       (error) => {
         this.datatableHide = false;
-        this.cache[this.pageParam.page_number] = false;
 
         this.loading.table--;
         // detect changes
         this.ref.detectChanges();
       },
     );
+  }
+
+  scrollTableToTop(): void {
+    if (this.dataTable) {
+      this.dataTable.nativeElement.scrollIntoView();
+    }
   }
 
   getReports(): Observable<PagedData<any>> {
@@ -217,10 +212,6 @@ export class CandidateReportListComponent implements OnInit {
           }
         }),
       );
-  }
-
-  getRowClass(row: any): string {
-    return row.current_status === 'canceled' ? 'row-canceled' : '';
   }
 
   onClickCancel(candidateId: number, cancellation) {

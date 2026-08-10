@@ -1,10 +1,11 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
 import { AuthService } from '../../../../@core/api/auth.service';
 import { NbToastrService } from '@nebular/theme';
 import { code } from '../../../../@core/data/code';
-import { PageInfo, PageParam } from '../../../../@core/data/page';
-import { ColumnMode, SortDirection, SortType } from '@swimlane/ngx-datatable';
+import { PageParam } from '../../../../@core/data/page';
+import { SortDirection } from '@swimlane/ngx-datatable';
+import { SortableColumn, SortEvent } from '../../../../@theme/directives/sortable-column.directive';
 import { Subscription } from 'rxjs';
 import { debounceTime, map } from 'rxjs/operators';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
@@ -24,7 +25,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MasterDiscountListComponent implements OnInit {
-  @ViewChild('tableMasterDiscountList') table: any;
+  @ViewChild('dataTable') dataTable: ElementRef;
   @ViewChild('templateAddMasterDiscount') modalTemplateAddMasterDiscount: any;
   @ViewChild('templateEditMasterDiscount') modalTemplateEditMasterDiscount: any;
 
@@ -70,8 +71,13 @@ export class MasterDiscountListComponent implements OnInit {
 
   error = null;
   rows: Array<any> = [];
-  cache = [];
-  sortType = SortType;
+  currentPage = 1;
+  columns: Array<SortableColumn> = [
+    { prop: 'school_location_name', header: 'other.menu_admission.master_discount.school_location', sortable: false },
+    { prop: 'discount_name', header: 'other.menu_admission.master_discount.discount_name', sortable: true },
+    { prop: 'discount_type', header: 'other.menu_admission.master_discount.discount_type', sortable: true },
+    { prop: 'discount_value', header: 'other.menu_admission.master_discount.discount_value', sortable: true },
+  ];
   search: FormControl = new FormControl(null);
   searchSubscription: Subscription;
   masterDiscountForm: FormGroup;
@@ -176,43 +182,32 @@ export class MasterDiscountListComponent implements OnInit {
     discountValue.updateValueAndValidity();
   }
 
-  setPageSort($event) {
-    if (!$event) {
+  onSort(event: SortEvent) {
+    if (!event) {
       return;
     }
 
-    // set sorting
-    this.pageParam.sorts = $event.sorts;
+    this.pageParam.sorts = [
+      { prop: event.prop, dir: event.dir === SortDirection.desc ? SortDirection.desc : SortDirection.asc },
+    ];
     // get data & reset page
-    this.setPage(null, true);
+    this.setPage(1, true);
   }
 
-  setPage(pageInfo: PageInfo = null, reset: boolean = false) {
+  setPage(pageNumber: number = 1, reset: boolean = false) {
     if (reset) {
       this.datatableHide = true;
       this.loading.page = 0;
-      // reset Page
-      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
+      this.pageParam.resetPage(15);
       this.rows = [];
-      this.cache = [];
+      this.currentPage = 1;
     }
 
-    // current page number is determined by last call to setPage
-    this.pageParam.fromPageInfo(pageInfo);
+    this.currentPage = pageNumber;
+    this.pageParam.page_number = pageNumber - 1;
+    this.pageParam.size = 15;
+    this.pageParam.offset = (pageNumber - 1) * 15;
 
-    const tempRows = this.rows.slice(this.pageParam.offset, this.pageParam.size * (this.pageParam.page_number + 1));
-    if (tempRows.some((value) => !value) && this.loading.page === 0) {
-      this.cache[this.pageParam.page_number] = false;
-    }
-
-    // don't load same data twice
-    if (this.cache[this.pageParam.page_number]) {
-      return;
-    }
-
-    this.cache[this.pageParam.page_number] = true;
-
-    // counter of pages loading
     this.loading.page++;
     this.ref.detectChanges();
 
@@ -227,20 +222,8 @@ export class MasterDiscountListComponent implements OnInit {
         // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
 
-        // create array to store data if missing
-        if (!this.rows || this.rows.length === 0) {
-          // length should be total count
-          this.rows = new Array<any>(pagedData.page.total_elements || 0);
-        }
-
-        // calc starting index
-        const start = pagedData.page.offset - pagedData.page.size;
-        // add new items in correct position
-        const rows = [...this.rows];
-        // Insert new rows into correct position
-        rows.splice(start, pagedData.page.size, ...pagedData.data);
-        // Set rows to our new rows for display
-        this.rows = rows;
+        // replace rows with current page data
+        this.rows = pagedData.data || [];
 
         this.loading.page--;
 
@@ -248,16 +231,23 @@ export class MasterDiscountListComponent implements OnInit {
 
         // detect changes
         this.ref.detectChanges();
+
+        this.scrollTableToTop();
       },
       (error) => {
         this.datatableHide = false;
 
-        this.cache[this.pageParam.page_number] = false;
         this.loading.page--;
         // detect changes
         this.ref.detectChanges();
       },
     );
+  }
+
+  scrollTableToTop(): void {
+    if (this.dataTable) {
+      this.dataTable.nativeElement.scrollIntoView();
+    }
   }
 
   onClickAddMasterDiscount() {

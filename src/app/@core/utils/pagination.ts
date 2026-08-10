@@ -1,8 +1,10 @@
 import { Observable, Subscription } from 'rxjs';
-import { PagedData, PageInfo, PageParam } from '../data/page';
+import { PagedData, PageParam } from '../data/page';
 import { ChangeDetectorRef } from '@angular/core';
 import { NbToastrService } from '@nebular/theme';
 import { code } from '../data/code';
+
+export const DEFAULT_PAGE_SIZE = 15;
 
 export interface PaginationConfig<T> {
   getData: (pageParam: PageParam) => Observable<PagedData<T> | undefined>;
@@ -18,87 +20,66 @@ export class PaginationHelper<T> {
   rows: T[] = [];
   loadingCount = 0;
   totalElements = 0;
+  pageSize = DEFAULT_PAGE_SIZE;
+  currentPage = 1;
 
-  private cache: Map<number, boolean> = new Map();
   private config: PaginationConfig<T>;
   private currentSubscription: Subscription | null = null;
-  private pendingPageNumber: number | null = null;
 
   constructor(config: PaginationConfig<T>) {
     this.config = config;
   }
 
-  reset(pageSize?: number): PageInfo {
-    this.rows = [];
-    this.cache.clear();
-    this.loadingCount = 0;
-    this.totalElements = 0;
-    this.config.pageParam.total_elements = 0;
-    this.config.pageParam.page_number = 0;
-    return this.config.pageParam.resetPage(pageSize);
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.totalElements / this.pageSize));
   }
 
-  setPage(pageInfo: PageInfo | null = null, reset = false): void {
+  reset(): void {
+    this.rows = [];
+    this.loadingCount = 0;
+    this.totalElements = 0;
+    this.currentPage = 1;
+    this.config.pageParam.total_elements = 0;
+    this.config.pageParam.page_number = 0;
+    this.config.pageParam.size = this.pageSize;
+    this.config.pageParam.offset = 0;
+  }
+
+  setPage(pageNumber: number | null = null, reset = false): void {
     if (reset) {
-      const pageSize = this.config.getTablePageSize?.();
-      pageInfo = this.reset(pageSize);
-      this.detectChanges();
+      this.reset();
     }
 
-    this.config.pageParam.fromPageInfo(pageInfo);
-
-    const pageNumber = this.config.pageParam.page_number;
-    const offset = this.config.pageParam.offset;
-    const size = this.config.pageParam.size;
-
-    const tempRows = this.rows.slice(offset, size * (pageNumber + 1));
-    if (tempRows.some((v) => !v) && this.loadingCount === 0) {
-      this.cache.set(pageNumber, false);
-    }
-
-    if (this.cache.get(pageNumber)) {
-      return;
-    }
+    const nextPage = pageNumber || this.currentPage;
+    this.currentPage = Math.min(Math.max(1, nextPage), this.totalPages);
 
     if (this.currentSubscription) {
       this.currentSubscription.unsubscribe();
       this.loadingCount = Math.max(0, this.loadingCount - 1);
-      if (this.pendingPageNumber !== null) {
-        this.cache.set(this.pendingPageNumber, false);
-      }
     }
 
-    this.pendingPageNumber = pageNumber;
-    this.cache.set(pageNumber, true);
+    this.config.pageParam.page_number = this.currentPage - 1;
+    this.config.pageParam.size = this.pageSize;
+    this.config.pageParam.offset = (this.currentPage - 1) * this.pageSize;
+
     this.loadingCount++;
     this.detectChanges();
 
     this.currentSubscription = this.config.getData(this.config.pageParam).subscribe({
       next: (pagedData) => {
-        this.pendingPageNumber = null;
+        this.loadingCount--;
 
         if (!pagedData) {
-          this.loadingCount--;
-          this.detectChanges();
           if (this.config.onPageError) {
             this.config.onPageError(new Error('No data returned'));
           }
+          this.detectChanges();
           return;
         }
 
         this.config.pageParam.total_elements = pagedData.page.total_elements;
         this.totalElements = pagedData.page.total_elements || 0;
-
-        if (!this.rows || this.rows.length < this.totalElements) {
-          this.rows = new Array<T>(this.totalElements);
-        }
-
-        const start = offset;
-        const newRows = [...this.rows];
-        newRows.splice(start, pagedData.page.size, ...pagedData.data);
-        this.rows = newRows;
-
-        this.loadingCount--;
+        this.rows = pagedData.data || [];
 
         if (this.config.onPageLoad) {
           this.config.onPageLoad();
@@ -107,10 +88,6 @@ export class PaginationHelper<T> {
         this.detectChanges();
       },
       error: (error) => {
-        if (this.pendingPageNumber !== null) {
-          this.cache.set(this.pendingPageNumber, false);
-        }
-        this.pendingPageNumber = null;
         this.loadingCount--;
 
         const errorMessage = error?.error?.message || error?.message || 'Failed to load data';
@@ -139,14 +116,6 @@ export class PaginationHelper<T> {
     return this.rows.findIndex(predicate);
   }
 
-  get currentPage(): number {
-    return this.config.pageParam.page_number;
-  }
-
-  get pageSize(): number {
-    return this.config.pageParam.size || 30;
-  }
-
   isLoading(): boolean {
     return this.loadingCount > 0;
   }
@@ -156,7 +125,6 @@ export class PaginationHelper<T> {
       this.currentSubscription.unsubscribe();
       this.currentSubscription = null;
     }
-    this.cache.clear();
     this.rows = [];
     this.loadingCount = 0;
     this.totalElements = 0;

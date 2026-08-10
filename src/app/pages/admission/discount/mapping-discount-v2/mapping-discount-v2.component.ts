@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import {
   PERMISSION_ADMISSION_DISCOUNT_MAPPING_ADD,
   PERMISSION_ADMISSION_DISCOUNT_MAPPING_DELETE,
@@ -10,11 +10,12 @@ import { AdmissionService } from '../../../../@core/api/admission.service';
 import { NbToastrService } from '@nebular/theme';
 import { AuthService } from '../../../../@core/api/auth.service';
 import { code } from '../../../../@core/data/code';
-import { PagedData, PageInfo, PageParam } from '../../../../@core/data/page';
+import { PagedData, PageParam } from '../../../../@core/data/page';
 import { AdmissionCandidateModel } from '../../../../@core/data/admission-candidate';
 import { Observable, Subscription } from 'rxjs';
 import { debounceTime, map } from 'rxjs/operators';
-import { SortDirection, SortType } from '@swimlane/ngx-datatable';
+import { SortDirection } from '@swimlane/ngx-datatable';
+import { SortableColumn, SortEvent } from '../../../../@theme/directives/sortable-column.directive';
 import { FinanceService } from '../../../../@core/api/finance.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
@@ -28,7 +29,7 @@ import { TranslateService } from '@ngx-translate/core';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MappingDiscountV2Component implements OnInit, OnDestroy {
-  @ViewChild('tableCandidateList') table: any;
+  @ViewChild('dataTable') dataTable: ElementRef;
   @ViewChild('modalTableAddDiscount') modalTableAddDiscount: any;
   @ViewChild('modalTableShowFeeRelation') modalTableShowFeeRelation: any;
 
@@ -44,7 +45,13 @@ export class MappingDiscountV2Component implements OnInit, OnDestroy {
     ],
   });
 
-  sortType = SortType;
+  columns: Array<SortableColumn> = [
+    { prop: 'school_location_name', header: 'other.menu_admission.test_score.school_level', sortable: true },
+    { prop: 'username', header: 'Username', sortable: false },
+    { prop: 'candidate_name', header: 'other.menu_admission.candidate.list.registration.candidate_name', sortable: false },
+    { prop: 'gender', header: 'other.menu_admission.test_attendance.gender', sortable: false },
+    { prop: 'current_status_label', header: 'other.menu_admission.candidate.list.all_candidate.current_status', sortable: false },
+  ];
 
   loading = {
     candidateList: 0,
@@ -79,7 +86,7 @@ export class MappingDiscountV2Component implements OnInit, OnDestroy {
   paramForm: FormGroup;
   search: FormControl = new FormControl(null);
   rows: Array<any> = [];
-  cache = [];
+  currentPage = 1;
   open = false;
   candidateId = null;
   modalRef;
@@ -218,44 +225,35 @@ export class MappingDiscountV2Component implements OnInit, OnDestroy {
       );
   }
 
-  setPageSort($event) {
-    if (!$event) {
+  onSort(event: SortEvent) {
+    if (!event) {
       return;
     }
     // set sorting
-    this.pageParam.sorts = $event.sorts;
+    this.pageParam.sorts = [
+      { prop: event.prop, dir: event.dir === SortDirection.desc ? SortDirection.desc : SortDirection.asc },
+    ];
     // get data & reset page
-    this.setPage(null, true);
+    this.setPage(1, true);
   }
 
-  setPage(pageInfo: PageInfo = null, reset: boolean = false, openDetail = false) {
+  setPage(pageNumber: number = 1, reset: boolean = false, openDetail = false) {
     if (!this.paramForm.controls['academic_year'].value) {
       return;
     }
     if (reset) {
       this.datatableHide = true;
       this.loading.candidateList = 0;
-      // reset Page
-      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
+      this.pageParam.resetPage(15);
       this.rows = [];
-      this.cache = [];
-    }
-    // current page number is determined by last call to setPage
-
-    this.pageParam.fromPageInfo(pageInfo);
-
-    const tempRows = this.rows.slice(this.pageParam.offset, this.pageParam.size * (this.pageParam.page_number + 1));
-    if (tempRows.some((value) => !value) && this.loading.candidateList === 0) {
-      this.cache[this.pageParam.page_number] = false;
+      this.currentPage = 1;
     }
 
-    // don't load same data twice
-    if (this.cache[this.pageParam.page_number]) {
-      return;
-    }
-    this.cache[this.pageParam.page_number] = true;
+    this.currentPage = pageNumber;
+    this.pageParam.page_number = pageNumber - 1;
+    this.pageParam.size = 15;
+    this.pageParam.offset = (pageNumber - 1) * 15;
 
-    // counter of pages loading
     this.loading.candidateList++;
     this.ref.detectChanges();
 
@@ -270,20 +268,8 @@ export class MappingDiscountV2Component implements OnInit, OnDestroy {
         // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
 
-        // create array to store data if missing
-        if (!this.rows || this.rows.length === 0) {
-          // length should be total count
-          this.rows = new Array<AdmissionCandidateModel>(pagedData.page.total_elements || 0);
-        }
-
-        // calc starting index
-        const start = pagedData.page.offset - pagedData.page.size;
-        // add new items in correct position
-        const rows = [...this.rows];
-        // Insert new rows into correct position
-        rows.splice(start, pagedData.page.size, ...pagedData.data);
-        // Set rows to our new rows for display
-        this.rows = rows;
+        // replace rows with current page data
+        this.rows = pagedData.data || [];
 
         this.loading.candidateList--;
 
@@ -294,16 +280,23 @@ export class MappingDiscountV2Component implements OnInit, OnDestroy {
 
         if (openDetail) {
           this.getCandidateFeeRelationV2(this.discountCandidate.row, this.discountCandidate.index, true);
+        } else {
+          this.scrollTableToTop();
         }
       },
       (error) => {
         this.datatableHide = false;
-        this.cache[this.pageParam.page_number] = false;
         this.loading.candidateList--;
         // detect changes
         this.ref.detectChanges();
       },
     );
+  }
+
+  scrollTableToTop(): void {
+    if (this.dataTable) {
+      this.dataTable.nativeElement.scrollIntoView();
+    }
   }
 
   openModal(): void {

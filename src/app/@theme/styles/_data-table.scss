@@ -1,0 +1,42 @@
+.skr-data-table {
+  .table {
+    margin-bottom: 0;
+    vertical-align: middle;
+  }
+
+  thead th {
+    white-space: nowrap;
+  }
+
+  th.sortable {
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .skr-sort-icon {
+    display: inline-block;
+    width: 0.9rem;
+    margin-left: 0.25rem;
+    text-align: center;
+    font-size: 0.65rem;
+
+    &::before {
+      content: '\2195';
+      color: var(--color-basic-400);
+    }
+
+    &.asc::before {
+      content: '\25B2';
+      color: var(--color-primary-500, #3366ff);
+    }
+
+    &.desc::before {
+      content: '\25BC';
+      color: var(--color-primary-500, #3366ff);
+    }
+  }
+
+  tbody tr:hover {
+    background-color: var(--color-basic-50);
+  }
+}

@@ -43,6 +43,8 @@ import {BreadcrumbModule} from 'xng-breadcrumb';
 import {TranslateModule} from '@ngx-translate/core';
 import {FormsModule} from '@angular/forms';
 import { StatusLoadingComponent } from './components/status-loading/status-loading.component';
+import { PaginationComponent } from './components/pagination/pagination.component';
+import { SortableColumnDirective } from './directives/sortable-column.directive';
 import {NgxDatatableModule} from '@swimlane/ngx-datatable';
 import {NgSelectModule} from '@ng-select/ng-select';
 import {RouterModule} from '@angular/router';
@@ -71,6 +73,8 @@ const COMPONENTS = [
   ThreeColumnsLayoutComponent,
   TwoColumnsLayoutComponent,
   StatusLoadingComponent,
+  PaginationComponent,
+  SortableColumnDirective,
 ];
 const PIPES = [
   CapitalizePipe,
