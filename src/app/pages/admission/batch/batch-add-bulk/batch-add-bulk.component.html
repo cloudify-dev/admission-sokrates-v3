@@ -1,0 +1,863 @@
+<nb-card [nbSpinner]="loading.save" nbSpinnerStatus="primary">
+  <nb-card-body>
+    <div class="bulk-header">
+      <div>
+        <h4>{{ 'other.menu_admission.batch.bulk_add.title' | translate }}</h4>
+      </div>
+      <div class="summary-pill" *ngIf="activeStep === 4">
+        <strong>{{ getTotalCreatedCount() }}</strong>
+        <span>{{ 'other.menu_admission.batch.bulk_add.total' | translate }}</span>
+      </div>
+    </div>
+
+    <div class="bulk-stepper">
+      <button
+        type="button"
+        *ngFor="let step of [0, 1, 2, 3, 4]"
+        nbButton
+        ghost
+        [status]="activeStep === step ? 'primary' : activeStep > step ? 'success' : 'basic'"
+        class="step-item"
+        (click)="goToStep(step)"
+      >
+        <span class="step-number">{{ activeStep > step ? '✓' : step + 1 }}</span>
+        <span>
+          <strong>{{ ('other.menu_admission.batch.bulk_add.step_' + step) | translate }}</strong>
+          <small>{{ ('other.menu_admission.batch.bulk_add.step_hint_' + step) | translate }}</small>
+        </span>
+      </button>
+    </div>
+
+    <form [formGroup]="bulkForm">
+      <div *ngIf="activeStep < 4" class="batch-tabs">
+        <button
+          type="button"
+          *ngFor="let slot of batchSlots.controls; let i = index"
+          nbButton
+          ghost
+          size="small"
+          [status]="activeSlotIndex === i ? 'primary' : 'basic'"
+          (click)="setActiveSlot(i)"
+        >
+          {{ slot.get('batch_name').value || ('other.menu_admission.batch.bulk_add.batch' | translate) + ' ' + (i + 1) }}
+        </button>
+      </div>
+
+      <div class="step-copy-toolbar" *ngIf="activeStep === 1 || activeStep === 2 || activeStep === 3">
+        <div>
+          <strong>
+            {{
+              (activeStep === 1
+                ? 'other.menu_admission.batch.bulk_add.copy_template_from_batch'
+                : activeStep === 2
+                ? 'other.menu_admission.batch.bulk_add.copy_payment_from_batch'
+                : 'other.menu_admission.batch.bulk_add.copy_school_setup_from_batch'
+              ) | translate
+            }}
+          </strong>
+        </div>
+        <div class="copy-row">
+          <ng-select
+            [items]="copySourceOptions"
+            bindLabel="label"
+            bindValue="value"
+            [ngModel]="copySourceIndex"
+            [ngModelOptions]="{ standalone: true }"
+            [clearable]="true"
+            [disabled]="batchSlots.length < 2"
+            [placeholder]="'other.menu_admission.batch.bulk_add.select_batch_to_copy' | translate"
+            (ngModelChange)="onChangeCopySource($event)"
+          ></ng-select>
+          <button
+            type="button"
+            nbButton
+            outline
+            status="basic"
+            [disabled]="copySourceIndex === null || copySourceIndex === undefined"
+            (click)="
+              activeStep === 1
+                ? copyTemplateFromSlotToActive(copySourceIndex)
+                : activeStep === 2
+                ? copyPaymentFromSlotToActive(copySourceIndex)
+                : copySchoolSetupFromSlotToActive(copySourceIndex)
+            "
+          >
+            <nb-icon icon="copy-outline"></nb-icon>
+            {{ 'other.menu_admission.batch.bulk_add.copy' | translate }}
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="activeStep === 0">
+        <div class="row form-group">
+          <div class="col-md-12">
+            <label class="label">
+              {{ 'other.menu_admission.batch.add.academic_year' | translate }} <span class="text-danger">*</span>
+            </label>
+            <skr-select-academic-year-current (academicYearChanged)="onChangeAcademicYear($event)">
+            </skr-select-academic-year-current>
+            <small
+              class="form-text text-danger"
+              *ngIf="bulkForm.get('academic_year').touched && bulkForm.get('academic_year').invalid"
+            >
+              {{ 'other.menu_admission.batch.add.required_academic_year' | translate }}
+            </small>
+          </div>
+        </div>
+
+        <ng-container *ngIf="activeSlotEditorVisible" [formGroup]="activeSlot">
+          <div class="section-title">
+            <h5>{{ activeSlot.get('batch_name').value }}</h5>
+            <button
+              type="button"
+              nbButton
+              ghost
+              status="danger"
+              size="small"
+              *ngIf="batchSlots.length > 1"
+              (click)="removeBatchSlot(activeSlotIndex)"
+            >
+              <nb-icon icon="trash-2-outline"></nb-icon>
+              {{ 'main.remove' | translate }}
+            </button>
+          </div>
+
+          <div class="row">
+            <div class="form-group col-md-6">
+              <label class="label">
+                {{ 'other.menu_admission.batch.add.registration_batch_name' | translate }}
+                <span class="text-danger">*</span>
+              </label>
+              <input nbInput fullWidth formControlName="batch_name" (input)="refreshCopySourceOptions()" />
+            </div>
+            <div class="form-group col-md-6">
+              <label class="label">{{ 'other.menu_admission.batch.bulk_add.copy_from_batch_label' | translate }}</label>
+              <div class="copy-row">
+                <ng-select
+                  [items]="copySourceOptions"
+                  bindLabel="label"
+                  bindValue="value"
+                  [ngModel]="copySourceIndex"
+                  [ngModelOptions]="{ standalone: true }"
+                  [clearable]="true"
+                  [disabled]="batchSlots.length < 2"
+                  [placeholder]="'other.menu_admission.batch.bulk_add.select_batch_to_copy' | translate"
+                  (ngModelChange)="onChangeCopySource($event)"
+                ></ng-select>
+                <button
+                  type="button"
+                  nbButton
+                  outline
+                  status="basic"
+                  [disabled]="copySourceIndex === null || copySourceIndex === undefined"
+                  (click)="copyFromSlotToActive(copySourceIndex)"
+                >
+                  <nb-icon icon="copy-outline"></nb-icon>
+                  {{ 'other.menu_admission.batch.bulk_add.copy' | translate }}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="form-group col-md-3">
+              <label class="label">{{ 'other.menu_admission.batch.add.start_date' | translate }} *</label>
+              <input nbInput fullWidth formControlName="start_datetime" [nbDatepicker]="startDatePicker" />
+              <nb-datepicker #startDatePicker format="MMM dd, yyyy"></nb-datepicker>
+            </div>
+            <div class="form-group col-md-3">
+              <label class="label">{{ 'other.menu_admission.batch.add.end_date' | translate }} *</label>
+              <input nbInput fullWidth formControlName="end_datetime" [nbDatepicker]="endDatePicker" />
+              <nb-datepicker #endDatePicker format="MMM dd, yyyy"></nb-datepicker>
+            </div>
+            <div class="form-group col-md-3">
+              <label class="label">{{ 'other.menu_admission.batch.add.start_time' | translate }} *</label>
+              <input nbInput fullWidth formControlName="start_time" [nbTimepicker]="startTimePicker" />
+              <nb-timepicker #startTimePicker></nb-timepicker>
+            </div>
+            <div class="form-group col-md-3">
+              <label class="label">{{ 'other.menu_admission.batch.add.end_time' | translate }} *</label>
+              <input nbInput fullWidth formControlName="end_time" [nbTimepicker]="endTimePicker" />
+              <nb-timepicker #endTimePicker></nb-timepicker>
+            </div>
+          </div>
+          <small class="form-text text-danger" *ngIf="!isSlotDateValid(activeSlot)">
+            {{ 'other.menu_admission.batch.add.start_date_validation' | translate }}
+          </small>
+        </ng-container>
+      </div>
+
+      <div *ngIf="activeStep === 1" [formGroup]="activeSlot">
+        <div class="toggle-row">
+          <nb-checkbox formControlName="agreement_document" (checkedChange)="onChangeAgreementDocument(activeSlot, $event)">
+            {{ 'other.menu_admission.batch.add.toggle_agreement' | translate }}
+          </nb-checkbox>
+        </div>
+
+        <h5>{{ 'other.menu_admission.batch.add.registration_step' | translate }} *</h5>
+        <div class="table-responsive">
+          <table class="table table-bordered table-sm registration-step-table">
+            <thead>
+              <tr>
+                <th class="step-check-cell"></th>
+                <th>{{ 'other.menu_admission.batch.add.step' | translate }}</th>
+                <th>{{ 'other.menu_admission.batch.add.step_order' | translate }}</th>
+                <th>{{ 'other.menu_admission.batch.add.step_note' | translate }}</th>
+                <th *ngIf="activeSlot.get('agreement_document').value">
+                  {{ 'other.menu_admission.batch.add.agreement_document' | translate }}
+                </th>
+              </tr>
+            </thead>
+            <tbody formArrayName="registration_steps">
+              <tr *ngFor="let step of getRegistrationSteps().controls; let i = index" [formGroupName]="i">
+                <td class="step-check-cell">
+                  <nb-icon
+                    *ngIf="isRegistrationStep(step); else optionalStepCheckbox"
+                    icon="checkmark-circle-2-outline"
+                    status="success"
+                  ></nb-icon>
+                  <ng-template #optionalStepCheckbox>
+                    <nb-checkbox formControlName="checked" (checkedChange)="onToggleStep(activeSlot, step, $event)"></nb-checkbox>
+                  </ng-template>
+                </td>
+                <td class="font-weight-bold">{{ step.get('step_name').value }}</td>
+                <td class="step-order-cell">
+                  <input
+                    nbInput
+                    fullWidth
+                    class="step-order-input"
+                    type="number"
+                    formControlName="step_order"
+                    [attr.disabled]="!step.get('checked').value ? true : null"
+                    (change)="validateStepOrder(activeSlot, step)"
+                  />
+                </td>
+                <td class="step-notes-cell">
+                  <textarea
+                    nbInput
+                    fullWidth
+                    class="step-notes-input"
+                    formControlName="step_notes"
+                    [attr.disabled]="!step.get('checked').value ? true : null"
+                  ></textarea>
+                </td>
+                <td class="agreement-cell" *ngIf="activeSlot.get('agreement_document').value">
+                  <ng-select
+                    *ngIf="step.get('checked').value"
+                    [items]="agreementData"
+                    bindLabel="agreement_title"
+                    bindValue="agreement_master_id"
+                    [multiple]="true"
+                    [loading]="loading.agreements"
+                    formControlName="agreement_ids"
+                    [placeholder]="'other.menu_admission.agreement.list.add' | translate"
+                    (change)="syncAgreementDocuments(activeSlot)"
+                  ></ng-select>
+                  <span *ngIf="!step.get('checked').value">-</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="row">
+          <div class="form-group col-md-6">
+            <label class="label">{{ 'other.menu_admission.batch.add.registration_form' | translate }} *</label>
+            <skr-select-custom-form
+              [formId]="activeSlot.get('custom_form_id').value"
+              (customFormChanged)="onChangeCustomForm($event)"
+            ></skr-select-custom-form>
+          </div>
+          <div class="form-group col-md-6">
+            <label class="label">{{ 'other.menu_admission.batch.add.form_code' | translate }} *</label>
+            <input
+              nbInput
+              fullWidth
+              formControlName="form_code"
+              [placeholder]="'other.menu_admission.batch.bulk_add.form_code_prefix' | translate"
+              (input)="refreshPreview()"
+            />
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="form-group col-md-4">
+            <label class="label">{{ 'other.menu_admission.batch.add.registration_participant' | translate }} *</label>
+            <ng-select
+              [items]="participantCategories"
+              formControlName="participant_category"
+              [clearable]="false"
+              [placeholder]="'other.menu_admission.batch.add.select_registration_participant' | translate"
+            ></ng-select>
+          </div>
+          <div class="form-group col-md-4">
+            <label class="label">{{ 'other.menu_admission.batch.bulk_add.registration_channel' | translate }}</label>
+            <div class="channel-row">
+              <nb-checkbox formControlName="is_online">{{ 'other.menu_admission.batch.bulk_add.online' | translate }}</nb-checkbox>
+              <nb-checkbox formControlName="is_offline">{{ 'other.menu_admission.batch.bulk_add.offline' | translate }}</nb-checkbox>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="label">{{ 'other.menu_admission.batch.add.registration_note' | translate }} *</label>
+          <textarea
+            nbInput
+            fullWidth
+            rows="4"
+            formControlName="batch_notes"
+            [placeholder]="'other.menu_admission.batch.add.input_registration_notes' | translate"
+          ></textarea>
+        </div>
+      </div>
+
+      <div *ngIf="activeStep === 2" [formGroup]="activeSlot">
+        <nb-alert
+          status="info"
+          class="payment-empty-state"
+          *ngIf="!isStepChecked(activeSlot, 'Registration Payment') && !isStepChecked(activeSlot, 'Final Payment')"
+        >
+          {{ 'other.menu_admission.batch.bulk_add.no_payment_steps_active' | translate }}
+        </nb-alert>
+
+        <div class="registration-payment-panel" *ngIf="isStepChecked(activeSlot, 'Registration Payment')">
+          <h5>{{ 'other.menu_admission.batch.add.registration_payment' | translate }}</h5>
+          <div class="row">
+            <div class="form-group col-md-6">
+              <label class="label">
+                {{ 'other.menu_admission.batch.add.registration_payment_due_date' | translate }}
+                <span class="text-danger">*</span>
+              </label>
+              <input nbInput fullWidth formControlName="registration_payment_date" [nbDatepicker]="registrationPaymentPicker" />
+              <nb-datepicker #registrationPaymentPicker format="MMM dd, yyyy"></nb-datepicker>
+            </div>
+            <div class="form-group col-md-6">
+              <label class="label">
+                {{ 'other.menu_admission.batch.add.registration_payment_amount' | translate }}
+                <span class="text-danger">*</span>
+              </label>
+              <input nbInput fullWidth type="number" formControlName="registration_payment_amount" (input)="refreshPreview()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="payment-options" *ngIf="isStepChecked(activeSlot, 'Final Payment')">
+          <nb-checkbox formControlName="final_payment_year_level" (checkedChange)="onFinalPaymentYearLevelChange($event)">
+            {{ 'other.menu_admission.batch.add.toggle_fp_year_levels' | translate }}
+          </nb-checkbox>
+          <nb-checkbox formControlName="accumulation">
+            {{ 'other.menu_admission.batch.edit.accumulation' | translate }}
+          </nb-checkbox>
+        </div>
+
+        <div class="table-responsive" *ngIf="isStepChecked(activeSlot, 'Final Payment')">
+          <table class="table table-bordered table-sm">
+            <thead>
+              <tr>
+                <th>{{ 'other.menu_admission.batch.edit.priority' | translate }}</th>
+                <th>{{ 'other.menu_admission.batch.edit.fee' | translate }}</th>
+                <th>{{ 'other.menu_admission.batch.edit.payment_name' | translate }}</th>
+                <th>{{ 'other.menu_admission.batch.list.due_date' | translate }}</th>
+                <th>{{ 'main.action' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody formArrayName="final_payments">
+              <tr *ngFor="let payment of getFinalPayments().controls; let i = index" [formGroupName]="i">
+                <td>{{ i + 1 }}</td>
+                <td>
+                  <input nbInput fullWidth type="number" formControlName="fee" (input)="calculateTotalFee(activeSlot)" />
+                </td>
+                <td>
+                  <ng-select
+                    [items]="feeCategories"
+                    formControlName="name"
+                    [loading]="loading.category"
+                    bindLabel="category_name"
+                    bindValue="category_name"
+                    [placeholder]="'other.menu_admission.batch.add.select_category' | translate"
+                  ></ng-select>
+                </td>
+                <td>
+                  <input nbInput fullWidth formControlName="due_date" [nbDatepicker]="finalPaymentPicker" />
+                  <nb-datepicker #finalPaymentPicker format="MMM dd, yyyy"></nb-datepicker>
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    nbButton
+                    ghost
+                    status="danger"
+                    size="small"
+                    *ngIf="getFinalPayments().length > 1"
+                    (click)="removeFinalPayment(i)"
+                  >
+                    <nb-icon icon="trash-2-outline"></nb-icon>
+                    {{ 'main.remove' | translate }}
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="payment-footer" *ngIf="isStepChecked(activeSlot, 'Final Payment')">
+          <button type="button" nbButton status="success" (click)="addFinalPayment()">
+            <nb-icon icon="plus-outline"></nb-icon>
+            {{ 'other.menu_admission.batch.bulk_add.add_final_payment' | translate }}
+          </button>
+          <strong>
+            {{ 'other.menu_admission.batch.edit.total_fee' | translate }}:
+            {{ activeSlot.get('total_fee').value | currency:'Rp. ':'symbol':'1.0-0' }}
+          </strong>
+        </div>
+      </div>
+
+      <div *ngIf="activeStep === 3" [formGroup]="activeSlot">
+        <div class="toggle-row quota-toggle-row">
+          <nb-checkbox formControlName="include_all_year_levels">
+            {{ 'other.menu_admission.batch.add.toggle_all_year_levels' | translate }}
+          </nb-checkbox>
+          <nb-checkbox formControlName="accepted_quota">
+            {{ 'other.menu_admission.batch.add.toggle_quota' | translate }}
+          </nb-checkbox>
+        </div>
+
+        <div class="school-toolbar">
+          <h5>{{ 'other.menu_admission.batch.bulk_add.school_location' | translate }} *</h5>
+          <div>
+            <span class="mr-3">
+              {{ getSelectedSchoolCount() }} {{ 'other.menu_admission.batch.bulk_add.selected' | translate }}
+            </span>
+            <button type="button" nbButton outline status="basic" size="small" (click)="selectAllSchools()">
+              {{ 'other.menu_admission.batch.bulk_add.select_all' | translate }}
+            </button>
+            <button type="button" nbButton outline status="basic" size="small" class="ml-2" (click)="clearSchools()">
+              {{ 'other.menu_admission.batch.bulk_add.clear' | translate }}
+            </button>
+          </div>
+        </div>
+
+        <nb-alert *ngIf="!bulkForm.get('academic_year').value" status="warning">
+          {{ 'other.menu_admission.batch.bulk_add.validation.select_academic_year_first' | translate }}
+        </nb-alert>
+
+        <div class="school-grid" *ngIf="bulkForm.get('academic_year').value">
+          <div class="school-group" *ngFor="let group of schoolGroups">
+            <div class="school-group-header">
+              <nb-checkbox [checked]="isGroupSelected(group)" (checkedChange)="onToggleGroup(group, $event)">
+                <strong>{{ group.school_name }}</strong>
+              </nb-checkbox>
+              <span>{{ getGroupSelectedCount(group) }}/{{ group.rows.length }}</span>
+            </div>
+            <label class="school-row" *ngFor="let school of group.rows" [class.selected]="isSchoolSelected(school)">
+              <nb-checkbox [checked]="isSchoolSelected(school)" (checkedChange)="onToggleSchool(school, $event)">
+                <span class="school-name">{{ school.display_name }}</span>
+              </nb-checkbox>
+              <span class="year-levels">{{ getSchoolYearLevelText(school) }}</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="row" *ngIf="!activeSlot.get('include_all_year_levels').value">
+          <div class="form-group col-md-6">
+            <label class="label">{{ 'other.menu_admission.batch.add.registration_max_quota' | translate }} *</label>
+            <input nbInput fullWidth type="number" formControlName="registration_max" />
+          </div>
+          <div class="form-group col-md-6" *ngIf="activeSlot.get('accepted_quota').value">
+            <label class="label">{{ 'other.menu_admission.batch.add.accepted_max_quota' | translate }} *</label>
+            <input nbInput fullWidth type="number" formControlName="accepted_max" />
+          </div>
+        </div>
+
+        <div class="quota-header">
+          <h5>{{ 'other.menu_admission.batch.bulk_add.year_level_quotas' | translate }}</h5>
+          <div class="quota-mode" *ngIf="activeSlot.get('include_all_year_levels').value">
+            <button
+              type="button"
+              nbButton
+              size="small"
+              [status]="activeSlot.get('quota_mode').value === quotaModes.shared ? 'primary' : 'basic'"
+              (click)="activeSlot.get('quota_mode').setValue(quotaModes.shared)"
+            >
+              {{ 'other.menu_admission.batch.bulk_add.shared' | translate }}
+            </button>
+            <button
+              type="button"
+              nbButton
+              size="small"
+              [status]="activeSlot.get('quota_mode').value === quotaModes.perSchool ? 'primary' : 'basic'"
+              (click)="activeSlot.get('quota_mode').setValue(quotaModes.perSchool)"
+            >
+              {{ 'other.menu_admission.batch.bulk_add.per_school' | translate }}
+            </button>
+          </div>
+        </div>
+
+        <div
+          class="table-responsive"
+          *ngIf="activeSlot.get('include_all_year_levels').value && activeSlot.get('quota_mode').value === quotaModes.shared"
+        >
+          <table class="table table-bordered table-sm" formArrayName="shared_year_levels">
+            <thead>
+              <tr>
+                <th>{{ 'other.menu_admission.batch.add.year_level_name' | translate }}</th>
+                <th>{{ 'other.menu_admission.batch.add.year_level_not_open' | translate }}</th>
+                <th>{{ 'other.menu_admission.batch.add.registration_max_quota' | translate }}</th>
+                <th *ngIf="activeSlot.get('accepted_quota').value">
+                  {{ 'other.menu_admission.batch.add.accepted_max_quota' | translate }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let quota of getSharedYearLevels().controls; let i = index" [formGroupName]="i">
+                <td>{{ quota.get('year_level_name').value }}</td>
+                <td><nb-checkbox formControlName="year_level_is_closed"></nb-checkbox></td>
+                <td><input nbInput fullWidth type="number" formControlName="registration_max" /></td>
+                <td *ngIf="activeSlot.get('accepted_quota').value">
+                  <input nbInput fullWidth type="number" formControlName="accepted_max" />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <nb-accordion *ngIf="activeSlot.get('include_all_year_levels').value && activeSlot.get('quota_mode').value === quotaModes.perSchool">
+          <nb-accordion-item *ngFor="let schoolQuota of getSchoolQuotas().controls">
+            <nb-accordion-item-header>
+              {{ schoolQuota.get('display_name').value }}
+              <span class="ml-auto">{{ getSchoolQuotaYearLevels(schoolQuota).length }} {{ 'other.menu_admission.batch.bulk_add.levels' | translate }}</span>
+            </nb-accordion-item-header>
+            <nb-accordion-item-body>
+              <button type="button" nbButton outline status="basic" size="small" (click)="copyQuotaToSameUnit(schoolQuota)">
+                <nb-icon icon="copy-outline"></nb-icon>
+                {{ 'other.menu_admission.batch.bulk_add.copy_to_same_unit' | translate }}
+              </button>
+              <div class="table-responsive mt-3">
+                <table class="table table-bordered table-sm">
+                  <thead>
+                    <tr>
+                      <th>{{ 'other.menu_admission.batch.add.year_level_name' | translate }}</th>
+                      <th>{{ 'other.menu_admission.batch.add.year_level_not_open' | translate }}</th>
+                      <th>{{ 'other.menu_admission.batch.add.registration_max_quota' | translate }}</th>
+                      <th *ngIf="activeSlot.get('accepted_quota').value">
+                        {{ 'other.menu_admission.batch.add.accepted_max_quota' | translate }}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody [formGroup]="schoolQuota">
+                    <ng-container formArrayName="year_levels">
+                      <tr *ngFor="let quota of getSchoolQuotaYearLevels(schoolQuota).controls; let i = index" [formGroupName]="i">
+                        <td>{{ quota.get('year_level_name').value }}</td>
+                        <td><nb-checkbox formControlName="year_level_is_closed"></nb-checkbox></td>
+                        <td><input nbInput fullWidth type="number" formControlName="registration_max" /></td>
+                        <td *ngIf="activeSlot.get('accepted_quota').value">
+                          <input nbInput fullWidth type="number" formControlName="accepted_max" />
+                        </td>
+                      </tr>
+                    </ng-container>
+                  </tbody>
+                </table>
+              </div>
+            </nb-accordion-item-body>
+          </nb-accordion-item>
+        </nb-accordion>
+
+        <div
+          class="year-level-payment-section"
+          *ngIf="
+            activeSlot.get('include_all_year_levels').value &&
+            isStepChecked(activeSlot, 'Final Payment') &&
+            activeSlot.get('final_payment_year_level').value &&
+            activeSlot.get('quota_mode').value === quotaModes.shared
+          "
+        >
+          <div class="section-title">
+            <h5>{{ 'other.menu_admission.batch.bulk_add.final_payment_per_year_level' | translate }}</h5>
+          </div>
+          <nb-accordion formArrayName="shared_year_levels">
+            <nb-accordion-item *ngFor="let quota of getSharedYearLevels().controls; let i = index" [formGroupName]="i">
+              <nb-accordion-item-header>
+                {{ quota.get('year_level_name').value }}
+                <span class="ml-auto">
+                  {{ calculateYearLevelFinalPaymentTotal(quota) | currency:'Rp. ':'symbol':'1.0-0' }}
+                </span>
+              </nb-accordion-item-header>
+              <nb-accordion-item-body>
+                <div class="table-responsive" formArrayName="final_payments">
+                  <table class="table table-bordered table-sm">
+                    <thead>
+                      <tr>
+                        <th>{{ 'other.menu_admission.batch.edit.priority' | translate }}</th>
+                        <th>{{ 'other.menu_admission.batch.edit.fee' | translate }}</th>
+                        <th>{{ 'other.menu_admission.batch.edit.payment_name' | translate }}</th>
+                        <th>{{ 'other.menu_admission.batch.list.due_date' | translate }}</th>
+                        <th>{{ 'main.action' | translate }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr
+                        *ngFor="let payment of getYearLevelFinalPayments(quota).controls; let paymentIndex = index"
+                        [formGroupName]="paymentIndex"
+                      >
+                        <td>{{ paymentIndex + 1 }}</td>
+                        <td>
+                          <input
+                            nbInput
+                            fullWidth
+                            type="number"
+                            formControlName="fee"
+                            (input)="calculateYearLevelPaymentTotals(activeSlot)"
+                          />
+                        </td>
+                        <td>
+                          <ng-select
+                            [items]="feeCategories"
+                            formControlName="name"
+                            [loading]="loading.category"
+                            bindLabel="category_name"
+                            bindValue="category_name"
+                            [placeholder]="'other.menu_admission.batch.add.select_category' | translate"
+                          ></ng-select>
+                        </td>
+                        <td>
+                          <input nbInput fullWidth formControlName="due_date" [nbDatepicker]="sharedLevelPaymentPicker" />
+                          <nb-datepicker #sharedLevelPaymentPicker format="MMM dd, yyyy"></nb-datepicker>
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            nbButton
+                            ghost
+                            status="danger"
+                            size="small"
+                            *ngIf="getYearLevelFinalPayments(quota).length > 1"
+                            (click)="removeYearLevelFinalPayment(quota, paymentIndex)"
+                          >
+                            <nb-icon icon="trash-2-outline"></nb-icon>
+                            {{ 'main.remove' | translate }}
+                          </button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="payment-footer">
+                  <button type="button" nbButton status="success" (click)="addYearLevelFinalPayment(quota)">
+                    <nb-icon icon="plus-outline"></nb-icon>
+                    {{ 'other.menu_admission.batch.bulk_add.add_final_payment' | translate }}
+                  </button>
+                  <strong>
+                    {{ 'other.menu_admission.batch.edit.total_fee' | translate }}:
+                    {{ calculateYearLevelFinalPaymentTotal(quota) | currency:'Rp. ':'symbol':'1.0-0' }}
+                  </strong>
+                </div>
+              </nb-accordion-item-body>
+            </nb-accordion-item>
+          </nb-accordion>
+        </div>
+
+        <div
+          class="year-level-payment-section"
+          *ngIf="
+            activeSlot.get('include_all_year_levels').value &&
+            isStepChecked(activeSlot, 'Final Payment') &&
+            activeSlot.get('final_payment_year_level').value &&
+            activeSlot.get('quota_mode').value === quotaModes.perSchool
+          "
+        >
+          <div class="section-title">
+            <h5>{{ 'other.menu_admission.batch.bulk_add.final_payment_per_year_level' | translate }}</h5>
+          </div>
+          <div formArrayName="school_quotas">
+            <nb-accordion>
+              <nb-accordion-item *ngFor="let schoolQuota of getSchoolQuotas().controls; let schoolIndex = index" [formGroupName]="schoolIndex">
+                <nb-accordion-item-header>
+                  {{ schoolQuota.get('display_name').value }}
+                  <span class="ml-auto">
+                    {{ getSchoolQuotaYearLevels(schoolQuota).length }} {{ 'other.menu_admission.batch.bulk_add.levels' | translate }}
+                  </span>
+                </nb-accordion-item-header>
+                <nb-accordion-item-body>
+                  <button type="button" nbButton outline status="basic" size="small" (click)="copyQuotaToSameUnit(schoolQuota)">
+                    <nb-icon icon="copy-outline"></nb-icon>
+                    {{ 'other.menu_admission.batch.bulk_add.copy_quota_payment_to_same_unit' | translate }}
+                  </button>
+                  <div formArrayName="year_levels" class="mt-3">
+                    <nb-accordion>
+                      <nb-accordion-item
+                        *ngFor="let quota of getSchoolQuotaYearLevels(schoolQuota).controls; let yearIndex = index"
+                        [formGroupName]="yearIndex"
+                      >
+                        <nb-accordion-item-header>
+                          {{ quota.get('year_level_name').value }}
+                          <span class="ml-auto">
+                            {{ calculateYearLevelFinalPaymentTotal(quota) | currency:'Rp. ':'symbol':'1.0-0' }}
+                          </span>
+                        </nb-accordion-item-header>
+                        <nb-accordion-item-body>
+                          <div class="table-responsive" formArrayName="final_payments">
+                            <table class="table table-bordered table-sm">
+                              <thead>
+                                <tr>
+                                  <th>{{ 'other.menu_admission.batch.edit.priority' | translate }}</th>
+                                  <th>{{ 'other.menu_admission.batch.edit.fee' | translate }}</th>
+                                  <th>{{ 'other.menu_admission.batch.edit.payment_name' | translate }}</th>
+                                  <th>{{ 'other.menu_admission.batch.list.due_date' | translate }}</th>
+                                  <th>{{ 'main.action' | translate }}</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                <tr
+                                  *ngFor="let payment of getYearLevelFinalPayments(quota).controls; let paymentIndex = index"
+                                  [formGroupName]="paymentIndex"
+                                >
+                                  <td>{{ paymentIndex + 1 }}</td>
+                                  <td>
+                                    <input
+                                      nbInput
+                                      fullWidth
+                                      type="number"
+                                      formControlName="fee"
+                                      (input)="calculateYearLevelPaymentTotals(activeSlot)"
+                                    />
+                                  </td>
+                                  <td>
+                                    <ng-select
+                                      [items]="feeCategories"
+                                      formControlName="name"
+                                      [loading]="loading.category"
+                                      bindLabel="category_name"
+                                      bindValue="category_name"
+                                      [placeholder]="'other.menu_admission.batch.add.select_category' | translate"
+                                    ></ng-select>
+                                  </td>
+                                  <td>
+                                    <input nbInput fullWidth formControlName="due_date" [nbDatepicker]="schoolLevelPaymentPicker" />
+                                    <nb-datepicker #schoolLevelPaymentPicker format="MMM dd, yyyy"></nb-datepicker>
+                                  </td>
+                                  <td>
+                                    <button
+                                      type="button"
+                                      nbButton
+                                      ghost
+                                      status="danger"
+                                      size="small"
+                                      *ngIf="getYearLevelFinalPayments(quota).length > 1"
+                                      (click)="removeYearLevelFinalPayment(quota, paymentIndex)"
+                                    >
+                                      <nb-icon icon="trash-2-outline"></nb-icon>
+                                      {{ 'main.remove' | translate }}
+                                    </button>
+                                  </td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </div>
+                          <div class="payment-footer">
+                            <button type="button" nbButton status="success" (click)="addYearLevelFinalPayment(quota)">
+                              <nb-icon icon="plus-outline"></nb-icon>
+                              {{ 'other.menu_admission.batch.bulk_add.add_final_payment' | translate }}
+                            </button>
+                            <strong>
+                              {{ 'other.menu_admission.batch.edit.total_fee' | translate }}:
+                              {{ calculateYearLevelFinalPaymentTotal(quota) | currency:'Rp. ':'symbol':'1.0-0' }}
+                            </strong>
+                          </div>
+                        </nb-accordion-item-body>
+                      </nb-accordion-item>
+                    </nb-accordion>
+                  </div>
+                </nb-accordion-item-body>
+              </nb-accordion-item>
+            </nb-accordion>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="activeStep === 4">
+        <div class="preview-summary">
+          <div>
+            <strong>{{ getTotalCreatedCount() }}</strong>
+            <span>{{ 'other.menu_admission.batch.bulk_add.total' | translate }}</span>
+          </div>
+          <div>
+            <strong>{{ batchSlots.length }}</strong>
+            <span>{{ 'other.menu_admission.batch.bulk_add.batch' | translate }}</span>
+          </div>
+          <div>
+            <strong>{{ getTotalSchoolCount() }}</strong>
+            <span>{{ 'other.menu_admission.batch.bulk_add.school' | translate }}</span>
+          </div>
+          <div>
+            <strong>{{ bulkForm.get('academic_year').value || '-' }}</strong>
+            <span>{{ 'other.menu_admission.batch.add.academic_year' | translate }}</span>
+          </div>
+        </div>
+
+        <div class="preview-card" *ngFor="let batch of previewBatches">
+          <div class="preview-card-header">
+            <div>
+              <h5>{{ batch.batch_name }}</h5>
+              <span>{{ batch.start_datetime | date:'yyyy-MM-dd HH:mm' }} → {{ batch.end_datetime | date:'yyyy-MM-dd HH:mm' }}</span>
+            </div>
+            <span class="school-count">{{ batch.schools.length }} {{ 'other.menu_admission.batch.bulk_add.school' | translate }}</span>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-bordered table-sm">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>{{ 'other.menu_admission.batch.bulk_add.school' | translate }}</th>
+                  <th>{{ 'other.menu_admission.batch.add.form_code' | translate }}</th>
+                  <th>{{ 'other.menu_admission.batch.list.registration_payment' | translate }}</th>
+                  <th>{{ 'other.menu_admission.batch.edit.final_payment' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let school of batch.schools; let i = index">
+                  <td>{{ i + 1 }}</td>
+                  <td class="font-weight-bold">{{ school.display_name }}</td>
+                  <td><code>{{ school.form_code }}</code></td>
+                  <td>
+                    {{ school.registration_payment_amount | currency:'Rp. ':'symbol':'1.0-0' }}
+                    <br />
+                    <small>{{ school.registration_payment_date | date:'yyyy-MM-dd' }}</small>
+                  </td>
+                  <td>{{ school.final_payment_amount | currency:'Rp. ':'symbol':'1.0-0' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <div class="bulk-actions">
+      <button type="button" nbButton status="warning" (click)="confirmCancel()">
+        {{ 'main.cancel' | translate }}
+      </button>
+      <div>
+        <button type="button" nbButton status="basic" class="mr-2" *ngIf="activeStep > 0" (click)="previousStep()">
+          {{ 'other.menu_admission.batch.bulk_add.back' | translate }}
+        </button>
+        <button type="button" nbButton status="success" *ngIf="activeStep < 4" (click)="nextStep()">
+          {{ 'other.menu_admission.batch.bulk_add.next' | translate }}
+        </button>
+        <button type="button" nbButton status="success" *ngIf="activeStep === 4" (click)="submit()">
+          {{ 'other.menu_admission.batch.bulk_add.save_batches' | translate:{ count: getTotalCreatedCount() } }}
+        </button>
+      </div>
+    </div>
+
+    <div class="slot-actions" *ngIf="activeStep === 0">
+      <button type="button" nbButton status="success" (click)="addBatchSlot()">
+        <nb-icon icon="plus-outline"></nb-icon>
+        {{ 'other.menu_admission.batch.bulk_add.add_batch_slot' | translate }}
+      </button>
+      <button type="button" nbButton outline status="basic" [disabled]="batchSlots.length === 0" (click)="addBatchSlot(activeSlotIndex)">
+        <nb-icon icon="copy-outline"></nb-icon>
+        {{ 'other.menu_admission.batch.bulk_add.duplicate_active_batch' | translate }}
+      </button>
+    </div>
+  </nb-card-body>
+</nb-card>
