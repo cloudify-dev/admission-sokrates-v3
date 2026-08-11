@@ -6,6 +6,7 @@
 
   thead th {
     white-space: nowrap;
+    background-color: var(--color-primary-500);
   }
 
   th.sortable {
@@ -38,5 +39,8 @@
 
   tbody tr:hover {
     background-color: var(--color-basic-50);
+  }
+  tr span {
+    font-size: 0.7rem;
   }
 }
