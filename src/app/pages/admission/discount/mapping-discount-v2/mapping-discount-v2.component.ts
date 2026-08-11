@@ -238,6 +238,7 @@ export class MappingDiscountV2Component implements OnInit, OnDestroy {
   }
 
   setPage(pageNumber: number = 1, reset: boolean = false, openDetail = false) {
+    pageNumber = reset ? 1 : (pageNumber || this.currentPage || 1);
     if (!this.paramForm.controls['academic_year'].value) {
       return;
     }

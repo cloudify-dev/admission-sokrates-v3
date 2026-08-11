@@ -131,6 +131,7 @@ export class CandidateReportListComponent implements OnInit {
   }
 
   setPage(pageNumber: number = 1, reset: boolean = false) {
+    pageNumber = reset ? 1 : (pageNumber || this.currentPage || 1);
     if (reset) {
       this.datatableHide = true;
       this.loading.table = 0;

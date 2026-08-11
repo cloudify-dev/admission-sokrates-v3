@@ -195,7 +195,9 @@ export class TestAttendanceListComponent implements OnInit {
       );
   }
 
-  setPage(pageNumber: number = 1, reset: boolean = false) {    if (reset) {
+  setPage(pageNumber: number = 1, reset: boolean = false) {
+    pageNumber = reset ? 1 : (pageNumber || this.currentPage || 1);
+    if (reset) {
       this.datatableHide = true;
       this.loading.table = 0;
       this.pageParam.resetPage(15);

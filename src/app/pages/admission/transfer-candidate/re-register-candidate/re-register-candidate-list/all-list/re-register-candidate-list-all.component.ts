@@ -208,6 +208,7 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
   }
 
   setPage(pageNumber: number = 1, reset: boolean = false) {
+    pageNumber = reset ? 1 : (pageNumber || this.currentPage || 1);
     if (!this.academic_year) {
       return;
     }
