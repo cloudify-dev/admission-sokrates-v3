@@ -4,8 +4,10 @@
     vertical-align: middle;
   }
 
-  thead th {
-    white-space: nowrap;
+  .table .thead-dark th {
+    color: #fff;
+    border-color: #454d55;
+    background-color: var(--color-primary-500, #3366ff);
   }
 
   th.sortable {
@@ -38,5 +40,8 @@
 
   tbody tr:hover {
     background-color: var(--color-basic-50);
+  }
+  td {
+    font-size: 0.7rem;
   }
 }
