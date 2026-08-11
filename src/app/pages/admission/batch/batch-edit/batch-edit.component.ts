@@ -74,6 +74,9 @@ export class BatchEditComponent implements OnInit {
   agreementSteps = [];
   agreementData = null;
   hasCompletedParticipants = false;
+  isFormLockedForCompleted = false;
+  formDisabledSnapshot: any = null;
+  quotaDisabledSnapshot: any = null;
 
   ngbModalOptions: NgbModalOptions = {
     backdrop: 'static',
@@ -114,9 +117,7 @@ export class BatchEditComponent implements OnInit {
     this.admissionService.checkParticipant(batchId).subscribe((response) => {
       if (response.status) {
         const participants = response.data;
-        this.hasCompletedParticipants =
-          participants.length > 0 &&
-          participants.every((p: any) => !p.current_status || p.current_status === 'completed');
+        this.hasCompletedParticipants = participants.some((p: any) => p.current_status === 'completed');
         this.getBatchDetail();
         this.ref.detectChanges();
       } else {
@@ -380,6 +381,12 @@ export class BatchEditComponent implements OnInit {
             step_order: steps[index].step_order,
             step_notes: this.decodeHtmlEntities(steps[index].step_notes),
           });
+        } else {
+          control.get('checked').setValue(false);
+          control.get('step_order').setValue(null);
+          control.get('step_notes').setValue(null);
+          control.get('step_order').disable();
+          control.get('step_notes').disable();
         }
       });
     } else {
@@ -408,6 +415,7 @@ export class BatchEditComponent implements OnInit {
   onChangeRegistrationDate(item: any): void {
     this.batchForm.controls['registration_payment_date'].setValue(moment(new Date(item)).toISOString());
     this.batchForm.controls['registration_payment_date'].setValue(moment(new Date(item)).format('MMM DD,  YYYY'));
+    this.batchForm.controls['registration_payment_date_label'].setValue(moment(new Date(item)).format('MMM DD, YYYY'));
   }
 
   onCheckStep(item: any, step): void {
@@ -625,6 +633,9 @@ export class BatchEditComponent implements OnInit {
       this.subscription.init.unsubscribe();
     }
     this.loading.init = true;
+    if (!this.hasCompletedParticipants) {
+      this.enableFormForEditableBatch();
+    }
     this.subscription.init = this.admissionService.batchDetail(this.batchForm.controls['batch_id'].value).subscribe(
       (response) => {
         if (response.status) {
@@ -635,6 +646,9 @@ export class BatchEditComponent implements OnInit {
 
           if (this.batch.year_levels.length > 0) {
             this.batchForm.get('include_all_year_levels').setValue(true);
+            while (this.onGetYearLevels().length > 0) {
+              this.onGetYearLevels().removeAt(0);
+            }
             this.generateAllYearLevelInput();
           }
 
@@ -706,19 +720,65 @@ export class BatchEditComponent implements OnInit {
     );
   }
 
+  captureDisabledState(control: AbstractControl): any {
+    if (control instanceof FormGroup) {
+      const group: any = {};
+      Object.keys(control.controls).forEach((key) => {
+        group[key] = this.captureDisabledState(control.controls[key]);
+      });
+      return group;
+    } else if (control instanceof FormArray) {
+      return control.controls.map((child) => this.captureDisabledState(child));
+    }
+    return control.disabled;
+  }
+
+  restoreDisabledState(control: AbstractControl, snapshot: any): void {
+    if (control instanceof FormGroup) {
+      Object.keys(snapshot).forEach((key) => {
+        if (control.controls[key]) {
+          this.restoreDisabledState(control.controls[key], snapshot[key]);
+        }
+      });
+    } else if (control instanceof FormArray) {
+      control.controls.forEach((child, index) => {
+        if (snapshot[index]) {
+          this.restoreDisabledState(child, snapshot[index]);
+        }
+      });
+    } else {
+      if (snapshot) {
+        control.enable();
+      } else {
+        control.disable();
+      }
+    }
+  }
+
   disableFormForCompletedParticipants(): void {
+    this.formDisabledSnapshot = this.captureDisabledState(this.batchForm);
+    this.quotaDisabledSnapshot = this.captureDisabledState(this.batchQuotaForm);
+
     Object.keys(this.batchForm.controls).forEach((key) => {
       this.batchForm.get(key).disable();
     });
 
-    this.getFinalPayments().controls.forEach((control) => {
-      const formGroup = control as FormGroup;
-      if (formGroup.get('due_date')) {
-        formGroup.get('due_date').enable();
-      }
-    });
+    this.batchForm.controls['registration_payment_date'].enable();
+    this.batchForm.controls['registration_payment_date_label'].enable();
 
     this.batchQuotaForm.disable();
+    this.isFormLockedForCompleted = true;
+  }
+
+  enableFormForEditableBatch(): void {
+    if (!this.isFormLockedForCompleted || !this.formDisabledSnapshot) {
+      return;
+    }
+    this.restoreDisabledState(this.batchForm, this.formDisabledSnapshot);
+    this.restoreDisabledState(this.batchQuotaForm, this.quotaDisabledSnapshot);
+    this.formDisabledSnapshot = null;
+    this.quotaDisabledSnapshot = null;
+    this.isFormLockedForCompleted = false;
   }
 
   generateAllYearLevelInput() {
@@ -811,6 +871,11 @@ export class BatchEditComponent implements OnInit {
 
     if (data) {
       this.pushRegistrationStep(data.registration_steps);
+
+      while (this.getFinalPayments().length > 0) {
+        this.getFinalPayments().removeAt(0);
+      }
+      this.removedFinalPayment = [];
 
       this.addFinalPayment(data.final_payments);
       this.calculateTotalFee();

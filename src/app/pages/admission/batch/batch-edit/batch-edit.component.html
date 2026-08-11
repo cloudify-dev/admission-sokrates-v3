@@ -682,6 +682,7 @@
                                     >Show Final/Detailed Score <span class="text-danger">*</span></label
                                   ><br />
                                   <nb-toggle
+                                    [disabled]="!isAllowedEditBatch || hasCompletedParticipants"
                                     (checkedChange)="onChangeTestResult($event)"
                                     [(checked)]="batchForm.value.test_result_detail"
                                     status="primary"
