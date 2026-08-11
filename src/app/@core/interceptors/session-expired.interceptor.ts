@@ -17,6 +17,8 @@ export class SessionExpiredInterceptor implements HttpInterceptor {
     '/validate-captcha',
     '/register/',
     '/check-email',
+    '/email/send-verification',
+    '/email/resend-verification',
     '/login-admission/customer/auth/login-direct',
     '/login-admission/login/token',
     '/login/token',
