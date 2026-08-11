@@ -63,10 +63,12 @@
                 [nbDatepicker]="datepickerStart"
                 [placeholder]="'other.menu_admission.batch.add.input_start_date' | translate"
                 [value]="batchForm.get('start_datetime_label').value"
+                [disabled]="hasCompletedParticipants"
                 formControlName="start_datetime"
                 autocomplete="off"
                 fullWidth
                 nbInput
+                class="{{ hasCompletedParticipants ? 'read-only' : '' }}"
               />
               <nb-datepicker
                 #datepickerStart
@@ -105,12 +107,14 @@
                 [nbDatepicker]="datepickerEnd"
                 [placeholder]="'other.menu_admission.batch.add.input_end_date' | translate"
                 [value]="batchForm.get('end_datetime_label').value"
+                [disabled]="hasCompletedParticipants"
                 formControlName="end_datetime"
                 autocomplete="off"
                 fullWidth
                 id="input-end-date"
                 nbInput
                 size="small"
+                class="{{ hasCompletedParticipants ? 'read-only' : '' }}"
               />
               <nb-datepicker
                 #datepickerEnd
@@ -149,10 +153,13 @@
                 (keydown)="(false)"
                 [nbTimepicker]="startTimepicker"
                 [value]="batchForm.get('start_time_label').value"
+                [disabled]="hasCompletedParticipants"
+                [readOnly]="hasCompletedParticipants"
                 formControlName="start_time"
                 autocomplete="off"
                 fullWidth
                 nbInput
+                class="{{ hasCompletedParticipants ? 'read-only' : '' }}"
               />
               <nb-timepicker #startTimepicker (onSelectTime)="onChangeTime('start_time', $event)"> </nb-timepicker>
               <ng-container
@@ -185,11 +192,14 @@
                 (keydown)="(false)"
                 [nbTimepicker]="endTimepicker"
                 [value]="batchForm.get('end_time_label').value"
+                [disabled]="hasCompletedParticipants"
+                [readOnly]="hasCompletedParticipants"
                 formControlName="end_time"
                 autocomplete="off"
                 fullWidth
                 nbInput
                 size="small"
+                class="{{ hasCompletedParticipants ? 'read-only' : '' }}"
               />
               <nb-timepicker #endTimepicker (onSelectTime)="onChangeTime('end_time', $event)"> </nb-timepicker>
               <ng-container *ngIf="batchForm.controls['end_time'].touched && batchForm.controls['end_time'].invalid">
@@ -525,7 +535,7 @@
             <div class="row">
               <div class="col-md-12">
                 <nb-toggle
-                  [disabled]="!isAllowedEditBatch"
+                  [disabled]="!isAllowedEditBatch || hasCompletedParticipants"
                   formControlName="agreement_document"
                   (checkedChange)="onChangeIncludeAgreementDocument($event)"
                 >
@@ -548,7 +558,7 @@
                 <tr>
                   <th style="width: 5%">
                     <nb-checkbox
-                      [disabled]="!isAllowedEditBatch"
+                      [disabled]="!isAllowedEditBatch || hasCompletedParticipants"
                       (checkedChange)="onCheckAllStep($event)"
                       [checked]="allRegistrationStep"
                     >
@@ -703,7 +713,7 @@
                       </td>
                       <td class="text-center align-middle">
                         <div class="row justify-content-md-center">
-                          <div class="col-md-10">
+                          <div class="col-md-10" [class.read-only]="hasCompletedParticipants">
                             <ckeditor
                               (ready)="ckeditorService.onReady($event)"
                               [config]="ckeditorService.config"
@@ -745,7 +755,7 @@
                                     "
                                   >
                                     <button
-                                      [disabled]="!isAllowedEditBatch"
+                                      [disabled]="!isAllowedEditBatch || hasCompletedParticipants"
                                       *ngIf="
                                         agreementData.length > 0 &&
                                         onGetRegistrationStep().at(stepIndex).get('checked').value === true
@@ -775,7 +785,7 @@
                               status="success"
                               size="small"
                               class="mr-2"
-                              [disabled]="!isAllowedEditBatch"
+                              [disabled]="!isAllowedEditBatch || hasCompletedParticipants"
                               [nbSpinner]="!!loading.add.agreement[step.get('step_name').value]"
                               (click)="openModalAddDocument(step.get('step_name').value)"
                             >
@@ -859,7 +869,7 @@
                 nbButton
                 size="small"
                 status="success"
-                [disabled]="isFinalPaymentYearLevel || !isAllowedEditBatch"
+                [disabled]="isFinalPaymentYearLevel || !isAllowedEditBatch || hasCompletedParticipants"
               >
                 Add Final Payment
               </button>
@@ -869,7 +879,7 @@
                 size="small"
                 status="success"
                 class="ml-3"
-                [disabled]="isFinalPaymentYearLevel || !isAllowedEditBatch"
+                [disabled]="isFinalPaymentYearLevel || !isAllowedEditBatch || hasCompletedParticipants"
               >
                 Add Payment Category
               </button>
@@ -879,7 +889,7 @@
               <br />
               <nb-toggle
                 formControlName="final_payment_year_level"
-                [disabled]="isFinalPaymentYearLevel || !isAllowedEditBatch"
+                [disabled]="isFinalPaymentYearLevel || !isAllowedEditBatch || hasCompletedParticipants"
                 (checkedChange)="onChangeFinalPaymentAllYearLevel($event)"
               >
                 {{ isFinalPaymentYearLevel ? 'Yes' : 'No' }}
@@ -909,11 +919,11 @@
                           formControlName="fee"
                           fullWidth
                           nbInput
-                          [readOnly]="!isAllowedEditBatch"
+                          [readOnly]="!isAllowedEditBatch || hasCompletedParticipants"
                           (ngModelChange)="calculateTotalFee()"
                           placeholder="{{ 'other.menu_admission.batch.edit.input_fee' | translate }}"
                           type="number"
-                          class="{{ !isAllowedEditBatch ? 'read-only' : '' }}"
+                          class="{{ !isAllowedEditBatch || hasCompletedParticipants ? 'read-only' : '' }}"
                         />
                       </td>
                       <td>
@@ -924,7 +934,7 @@
                           bindValue="category_name"
                           formControlName="name"
                           id="fee-name"
-                          [readonly]="!isAllowedEditBatch"
+                          [readonly]="!isAllowedEditBatch || hasCompletedParticipants"
                           placeholder="{{ 'other.menu_admission.batch.add.select_category' | translate }}"
                         >
                         </ng-select>
@@ -940,7 +950,7 @@
                           [schoolLevelId]="batch.school_level_id"
                           [usingLocalStorage]="false"
                           [yearLevelId]="getYearLevelId(index)"
-                          [isReadOnly]="isFinalPaymentYearLevel"
+                          [isReadOnly]="isFinalPaymentYearLevel || hasCompletedParticipants"
                           [schoolLocationId]="batch.school_location_id"
                         >
                         </skr-select-year-level-filtered>
@@ -949,19 +959,19 @@
                         <input
                           (keydown)="(false)"
                           [nbDatepicker]="dueDate"
-                          [readOnly]="!isAllowedEditBatch"
+                          [readOnly]="!isAllowedEditBatch && !hasCompletedParticipants"
                           autocomplete="off"
                           formControlName="due_date"
                           fullWidth
                           nbInput
                           placeholder="{{ 'other.menu_admission.batch.list.due_date' | translate }}"
-                          class="{{ !isAllowedEditBatch ? 'read-only' : '' }}"
+                          class="{{ !isAllowedEditBatch && !hasCompletedParticipants ? 'read-only' : '' }}"
                         />
                         <nb-datepicker #dueDate format="MMM dd, yyyy"> </nb-datepicker>
                       </td>
                       <td *ngIf="getFinalPayments().length > 1">
                         <button
-                          [disabled]="isFinalPaymentYearLevel || !isAllowedEditBatch"
+                          [disabled]="isFinalPaymentYearLevel || !isAllowedEditBatch || hasCompletedParticipants"
                           (click)="removeFinalPayment(index)"
                           nbButton
                           size="tiny"
@@ -998,7 +1008,7 @@
           <div class="col-md-6">
             <div class="form-group">
               <label class="label">{{ 'other.menu_admission.batch.edit.accumulation' | translate }}</label> <br />
-              <nb-toggle [disabled]="!isAllowedEditBatch" formControlName="accumulation">
+              <nb-toggle [disabled]="!isAllowedEditBatch || hasCompletedParticipants" formControlName="accumulation">
                 {{
                   batchForm.controls['accumulation'].value
                     ? ('other.menu_admission.batch.add.yes' | translate)
