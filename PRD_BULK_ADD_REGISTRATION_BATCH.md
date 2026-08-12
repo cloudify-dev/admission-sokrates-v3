@@ -97,9 +97,9 @@ The new page title should be `Bulk Add Registration Batch`.
 The workflow should be a 5-step wizard matching the reference images:
 
 1. Batch: names and periods.
-2. Template: registration steps and form settings.
+2. Template: registration steps, form settings, and master batch quota.
 3. Payment: registration payment and final payment settings.
-4. Sekolah: school locations and quotas.
+4. School Setup: school locations, year-level quotas, and per-year-level final payments.
 5. Preview: summary before submission.
 
 Use a Nebular-friendly stepper/wizard presentation. If the current project does not already use `nb-stepper`, the implementation can use a custom horizontal stepper styled with Nebular theme variables and existing Bootstrap layout, matching the screenshots.
@@ -148,7 +148,7 @@ Validation:
 
 ### 5.3 Step 2: Template
 
-Purpose: configure registration steps and registration form settings for each batch slot.
+Purpose: configure registration steps, registration form settings, and master batch quota for each batch slot.
 
 The UI should retain batch tabs so users can configure each batch slot separately. If most batch slots should share the same settings, provide `Copy from Batch X` on this step.
 
@@ -166,16 +166,22 @@ Template copy behavior:
   - `participant_category`
   - `batch_notes`
   - `form_code`
-- It must not copy Step 1 period fields, Step 3 payment values, Step 4 schools/quotas, or preview state.
+  - `accepted_quota`
+  - `registration_max`
+  - `accepted_max`
+- It must not copy Step 1 period fields, Step 3 payment values, Step 4 school locations, per-year-level quota values, per-year-level final-payment values, or preview state.
 
 Shared controls per selected batch slot:
 
 - `agreement_document`
 
-Quota-related controls are configured in Step 4 because they control quota fields:
+Master quota controls are configured in Step 2 because they act as the default quota data for the batch:
 
-- `include_all_year_levels`
 - `accepted_quota`
+- `registration_max`
+- `accepted_max`, visible and required only when `accepted_quota` is true
+
+`include_all_year_levels` remains in Step 4 because it controls whether the Step 2 master quota is expanded into editable year-level quota rows after school locations and year levels are available.
 
 Registration steps table:
 
@@ -232,7 +238,6 @@ Controls:
 - Registration payment section, shown only when the `Registration Payment` registration step is checked:
   - `registration_payment_date`
   - `registration_payment_amount`
-- `final_payment_year_level`
 - `accumulation`
 - Final payment table:
   - `priority`
@@ -242,7 +247,7 @@ Controls:
 - `Add Final Payment`
 - `Remove`
 - Computed `total_fee` when not per year level.
-- When `final_payment_year_level` is true, Step 3 still only captures the base final-payment rows. The per-year-level payment rows are expanded and edited in Step 4 after school locations and year levels are known.
+- Step 3 captures the base/master final-payment rows. If Step 4 later enables `final_payment_year_level`, these Step 3 rows become the default template copied into each year-level payment section.
 
 Final payment controls are shown only when the `Final Payment` registration step is checked. When users check `Final Payment`, frontend should create one empty final-payment row automatically so the table is immediately editable instead of showing only headers.
 
@@ -252,7 +257,6 @@ Payment copy behavior:
 - It copies only payment-related fields from the selected source batch into the active batch:
   - `registration_payment_date`
   - `registration_payment_amount`
-  - `final_payment_year_level`
   - `accumulation`
   - `final_payments`
   - computed payment totals
@@ -267,11 +271,11 @@ Validation:
 - `fee`, `name`, and `due_date` are required for each final payment row.
 - `fee` must be numeric and greater than or equal to 0.
 - `priority` should be generated or normalized by the frontend based on row order before submitting.
-- If `final_payment_year_level` is true, Step 3 final payment rows do not require `year_level_id`; Step 4 creates the year-level-specific rows and each submitted expanded payment includes `year_level_id`.
+- Step 3 final payment rows do not require `year_level_id`; Step 4 creates the year-level-specific rows and each submitted expanded payment includes `year_level_id` when `final_payment_year_level` is enabled there.
 
-### 5.5 Step 4: Sekolah
+### 5.5 Step 4: School Setup
 
-Purpose: select one or more school locations for each batch slot, then configure quotas.
+Purpose: select one or more school locations for each batch slot, then optionally configure year-level quotas and per-year-level final payments.
 
 The UI should use batch tabs. Each batch slot can have a different set of school locations, quotas, and per-year-level final payments.
 
@@ -321,6 +325,22 @@ Quota mode:
 
 - `Shared`: one quota table applies to every selected school in the active batch slot. If `final_payment_year_level` is true, one final-payment-per-year-level section also applies to every selected school.
 - `Per school`: each selected school has its own quota table. If `final_payment_year_level` is true, each selected school also has its own final-payment-per-year-level section.
+- Step 4 should visually separate major sections with subtle horizontal dividers:
+  - School Location
+  - Year Level Quotas
+  - Final Payment
+  - Final Payment per Year Level
+- School Location must be the first Step 4 section after `Copy school setup from batch`.
+- `Include All Year Levels` belongs in the Step 4 quota setup area because it controls whether the Step 2 master quota is expanded into per-year-level quota rows.
+- `Include Accepted Quota` is configured as master quota data in Step 2 and is carried into Step 4 as a linked setting. When enabled, Step 4 year-level quota rows include `accepted_max`; when disabled, they only include `registration_max`.
+- `Include All Year Levels` affects only batch quota input layout and must not control final-payment visibility.
+- Finance-related controls, including `Set Final Payment per Year Levels`, belong inside the Step 4 final-payment section and should not be placed in the quota section.
+- If `Include All Year Levels` is false, Step 4 does not show the master quota inputs again; the submitted batch uses the Step 2 master `registration_max`/`accepted_max` values.
+- If `Include All Year Levels` is false, do not show the `Year Level Quotas` title.
+- Per-school accordions should be sorted/grouped by `school_name`, then `school_location_id`, then `order_number`/display name so the order matches the school selector instead of click order.
+- Step 4 accordions should allow multiple sections to remain open at once.
+- Accordion header metadata, such as total fee or level count, should not overlap with the accordion expand/collapse icon. Use a dedicated header content layout with reserved icon space.
+- Step 4 tables should center row and column content vertically and horizontally for easier scanning.
 
 Quota fields:
 
@@ -336,16 +356,16 @@ Shared mode behavior:
 - Shared year levels are deduplicated by unique year-level description, not by `year_level_id`, because different school locations can return different ids for equivalent levels.
 - If selected schools do not all share the same year levels, display all involved year-level descriptions and apply only to schools that have that year-level description.
 - Backend should ignore or reject impossible school/year-level combinations. Recommended behavior: frontend sends explicit per-school quotas after expanding shared values, so backend receives clear data.
-- If `final_payment_year_level` is true, show `Final Payment per Year Level` below the quota table. Each year-level section contains editable final-payment rows copied from the Step 3 base final-payment template by default.
+- If `final_payment_year_level` is true, show `Final Payment per Year Level` below the standalone Step 4 final-payment section, regardless of whether `Include All Year Levels` is enabled for batch quotas. Each year-level section contains editable final-payment rows copied from the Step 3 base final-payment template by default.
 - In shared mode, quota and final-payment-per-year-level values are expanded to each selected school that has the matching year-level description.
 
 Per school mode behavior:
 
 - Show collapsible sections per selected school.
 - Each section contains year level quota rows for that school.
-- If `final_payment_year_level` is true, show `Final Payment per Year Level` per selected school. Each selected school is treated independently, and each year level under that school has its own editable final-payment rows.
+- If `final_payment_year_level` is true, show `Final Payment per Year Level` per selected school below the standalone Step 4 final-payment section, regardless of whether `Include All Year Levels` is enabled for batch quotas. Each selected school is treated independently, and each year level under that school has its own editable final-payment rows.
 - Provide `Copy to same unit`, which copies the current school/location quota values and per-year-level final-payment values to selected rows with the same `school_name` group when they share matching year levels.
-- Step 4 should also provide a scoped `Copy school setup from batch` action that copies only Step 4 data from another batch slot: selected school locations, quota mode, quota values, and per-year-level final-payment values. It must not copy Step 1 batch dates, Step 2 template fields, or Step 3 base payment settings.
+- Step 4 should also provide a scoped `Copy school setup from batch` action that copies only Step 4 data from another batch slot: selected school locations, `include_all_year_levels`, quota mode, year-level quota values, `final_payment_year_level`, and per-year-level final-payment values. Master quota fields (`accepted_quota`, `registration_max`, and `accepted_max`) belong to Step 2 and should be copied by the Step 2 template copy action instead. It must not copy Step 1 batch dates or Step 3 base payment settings.
 
 Year level API behavior:
 
@@ -362,11 +382,18 @@ Validation:
   - `registration_max` is required and must be greater than or equal to 0.
   - If `accepted_quota` is true, `accepted_max` is required, greater than or equal to 0, and less than or equal to `registration_max`.
 - If `year_level_is_closed` is true, quota values may be empty or 0 based on backend preference. Recommended: submit `registration_max: 0`, `accepted_max: 0`, and `year_level_is_closed: true`.
+- Match the single add form behavior for closed year levels: quota inputs should become non-editable/read-only in the UI while the closed flag is active.
 - If `Final Payment` and `final_payment_year_level` are both active, each visible per-year-level payment section must contain at least one row with valid `fee`, `name`, and `due_date`.
 
 ### 5.6 Step 5: Preview
 
 Purpose: summarize the records that will be created before submitting.
+
+Temporary frontend approval behavior:
+
+- Until the backend endpoint is ready and coworkers approve the frontend payload, the submit action should display a modal containing the exact JSON payload that would be sent.
+- The real API call should remain disabled/commented out during this approval phase.
+- After approval, submit should call the bulk endpoint described in Section 7.
 
 Summary cards:
 

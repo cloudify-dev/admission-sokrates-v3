@@ -45,6 +45,15 @@ interface PreviewBatch {
 })
 export class BatchAddBulkComponent implements OnInit, OnDestroy {
   private readonly draftStorageKey = 'admission.batch.bulk_add.draft';
+  private readonly duplicateToastWindowMs = 4000;
+  private lastWarningToast = {
+    message: '',
+    timestamp: 0,
+  };
+  private lastMasterFinalPaymentDueDates: { [key: string]: any } = {};
+  private lastYearLevelFinalPaymentDueDates: { [key: string]: any } = {};
+  private lastSchoolFinalPaymentDueDates: { [key: string]: any } = {};
+
   readonly steps = ['Registration', 'Registration Payment', 'Test Schedule', 'Test Result', 'Store', 'Final Payment'];
   readonly participantCategories = ['Internal', 'External'];
   readonly quotaModes = {
@@ -157,7 +166,8 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
 
   addBatchSlot(copyFromIndex: number = null): void {
     const nextIndex = this.batchSlots.length;
-    const slot = copyFromIndex === null ? this.createBatchSlot(nextIndex) : this.cloneBatchSlot(copyFromIndex, nextIndex, true);
+    const slot =
+      copyFromIndex === null ? this.createBatchSlot(nextIndex) : this.cloneBatchSlot(copyFromIndex, nextIndex, true);
     this.batchSlots.push(slot);
     this.setActiveSlot(nextIndex);
     this.refreshPreview();
@@ -226,6 +236,9 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
       participant_category: source.participant_category,
       batch_notes: source.batch_notes,
       form_code: source.form_code,
+      accepted_quota: source.accepted_quota,
+      registration_max: source.registration_max,
+      accepted_max: source.accepted_max,
       agreements: source.agreements || [],
     });
     this.replaceFormArray(this.getRegistrationSteps(this.activeSlot), source.registration_steps, (item) =>
@@ -246,15 +259,43 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
     }
 
     const source = (this.batchSlots.at(sourceIndex) as FormGroup).getRawValue();
-    this.activeSlot.patchValue({
-      registration_payment_date: source.registration_payment_date ? new Date(source.registration_payment_date) : null,
-      registration_payment_amount: source.registration_payment_amount,
-      final_payment_year_level: source.final_payment_year_level,
-      accumulation: source.accumulation,
-      total_fee: source.total_fee,
-      total_fee_per_year_level: source.total_fee_per_year_level || {},
-    });
-    this.replaceFormArray(this.getFinalPayments(this.activeSlot), source.final_payments, (item) => this.createFinalPayment(item));
+    const sourceRegistrationPaymentActive = this.isRawStepChecked(source, 'Registration Payment');
+    const sourceFinalPaymentActive = this.isRawStepChecked(source, 'Final Payment');
+    const targetRegistrationPaymentActive = this.isStepChecked(this.activeSlot, 'Registration Payment');
+    const targetFinalPaymentActive = this.isStepChecked(this.activeSlot, 'Final Payment');
+
+    if (!sourceRegistrationPaymentActive && !sourceFinalPaymentActive) {
+      this.showWarningToast(
+        this.translate.instant('other.menu_admission.batch.bulk_add.validation.copy_payment_no_active_steps'),
+      );
+      return;
+    }
+
+    if (sourceRegistrationPaymentActive) {
+      this.activeSlot.patchValue({
+        registration_payment_date: source.registration_payment_date ? new Date(source.registration_payment_date) : null,
+        registration_payment_amount: source.registration_payment_amount,
+      });
+    } else if (targetRegistrationPaymentActive) {
+      this.showWarningToast(
+        this.translate.instant('other.menu_admission.batch.bulk_add.validation.copy_registration_payment_inactive'),
+      );
+    }
+
+    if (sourceFinalPaymentActive) {
+      this.activeSlot.patchValue({
+        accumulation: source.accumulation,
+        total_fee: source.total_fee,
+      });
+      this.replaceFormArray(this.getFinalPayments(this.activeSlot), source.final_payments, (item) =>
+        this.createFinalPayment(item),
+      );
+    } else if (targetFinalPaymentActive) {
+      this.showWarningToast(
+        this.translate.instant('other.menu_admission.batch.bulk_add.validation.copy_final_payment_inactive'),
+      );
+    }
+
     this.calculateTotalFee(this.activeSlot);
     this.ensurePaymentRows(this.activeSlot);
     this.updateRegistrationPaymentValidators(this.activeSlot);
@@ -271,10 +312,9 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
     const source = (this.batchSlots.at(sourceIndex) as FormGroup).getRawValue();
     this.activeSlot.patchValue({
       include_all_year_levels: source.include_all_year_levels,
-      accepted_quota: source.accepted_quota,
-      registration_max: source.registration_max,
-      accepted_max: source.accepted_max,
       quota_mode: source.quota_mode,
+      final_payment_year_level: source.final_payment_year_level,
+      total_fee_per_year_level: source.total_fee_per_year_level || {},
       selected_school_keys: source.selected_school_keys || [],
     });
 
@@ -295,7 +335,9 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
   refreshCopySourceOptions(): void {
     this.copySourceOptions = this.batchSlots.controls
       .map((slot: FormGroup, index: number) => ({
-        label: slot.get('batch_name').value || `${this.translate.instant('other.menu_admission.batch.bulk_add.batch')} ${index + 1}`,
+        label:
+          slot.get('batch_name').value ||
+          `${this.translate.instant('other.menu_admission.batch.bulk_add.batch')} ${index + 1}`,
         value: index,
       }))
       .filter((item) => item.value !== this.activeSlotIndex);
@@ -308,7 +350,10 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
   createBatchSlot(index: number): FormGroup {
     const slot = new FormGroup({
       client_batch_slot_id: new FormControl(`batch-${index + 1}`),
-      batch_name: new FormControl(`${this.translate.instant('other.menu_admission.batch.bulk_add.batch')} ${index + 1}`, Validators.required),
+      batch_name: new FormControl(
+        `${this.translate.instant('other.menu_admission.batch.bulk_add.batch')} ${index + 1}`,
+        Validators.required,
+      ),
       start_datetime: new FormControl(null, Validators.required),
       end_datetime: new FormControl(null, Validators.required),
       start_time: new FormControl(null, Validators.required),
@@ -394,7 +439,9 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
       agreements: clone.agreements || [],
     });
 
-    this.replaceFormArray(this.getRegistrationSteps(slot), clone.registration_steps, (item) => this.createRegistrationStep(item));
+    this.replaceFormArray(this.getRegistrationSteps(slot), clone.registration_steps, (item) =>
+      this.createRegistrationStep(item),
+    );
     this.ensureRegistrationStepLocked(slot);
     this.restoreStepAgreementIds(slot, clone.agreements || []);
     this.updateRegistrationPaymentValidators(slot);
@@ -434,15 +481,34 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
   }
 
   createYearLevelQuota(yearLevel: any, data: any = null, slot: FormGroup = null): FormGroup {
+    const registrationMax = this.resolveYearLevelQuotaValue(data, 'registration_max', slot);
+    const acceptedMax = this.resolveYearLevelQuotaValue(data, 'accepted_max', slot);
+
     return new FormGroup({
       year_level_id: new FormControl(+yearLevel.year_level_id),
       year_level_name: new FormControl(yearLevel.description || yearLevel.year_level_name || yearLevel.name),
       year_level_is_closed: new FormControl(data ? !!data.year_level_is_closed : false),
-      registration_max: new FormControl(data ? data.registration_max : null),
-      accepted_max: new FormControl(data ? data.accepted_max : null),
+      registration_max: new FormControl(registrationMax),
+      accepted_max: new FormControl(acceptedMax),
       final_payments: this.createYearLevelFinalPayments(yearLevel, data, slot),
       total_fee: new FormControl(data ? data.total_fee : 0),
     });
+  }
+
+  resolveYearLevelQuotaValue(data: any, field: 'registration_max' | 'accepted_max', slot: FormGroup = null): any {
+    if (data && data[field] !== null && data[field] !== undefined && data[field] !== '') {
+      return data[field];
+    }
+
+    if (!slot) {
+      return null;
+    }
+
+    if (field === 'accepted_max' && !slot.get('accepted_quota').value) {
+      return null;
+    }
+
+    return slot.get(field).value;
   }
 
   createYearLevelFinalPayments(yearLevel: any, data: any = null, slot: FormGroup = null): FormArray {
@@ -472,7 +538,9 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
     });
 
     const yearLevels = this.yearLevelsBySchoolKey[school.key] || [];
-    yearLevels.forEach((yearLevel) => this.getSchoolQuotaYearLevels(quota).push(this.createYearLevelQuota(yearLevel, null, slot)));
+    yearLevels.forEach((yearLevel) =>
+      this.getSchoolQuotaYearLevels(quota).push(this.createYearLevelQuota(yearLevel, null, slot)),
+    );
 
     return quota;
   }
@@ -548,7 +616,9 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
         this.batchSlots.removeAt(0);
       }
 
-      draft.form.batch_slots.forEach((slotRaw, index) => this.batchSlots.push(this.createBatchSlotFromRaw(slotRaw, index)));
+      draft.form.batch_slots.forEach((slotRaw, index) =>
+        this.batchSlots.push(this.createBatchSlotFromRaw(slotRaw, index)),
+      );
       this.activeSlotIndex = Math.max(0, Math.min(this.activeSlotIndex, this.batchSlots.length - 1));
       this.refreshCopySourceOptions();
       this.refreshPreview();
@@ -608,7 +678,9 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
       { emitEvent: false },
     );
 
-    this.replaceFormArray(this.getRegistrationSteps(slot), raw.registration_steps, (item) => this.createRegistrationStep(item));
+    this.replaceFormArray(this.getRegistrationSteps(slot), raw.registration_steps, (item) =>
+      this.createRegistrationStep(item),
+    );
     this.ensureRegistrationStepLocked(slot);
     this.restoreStepAgreementIds(slot, raw.agreements || []);
     this.updateRegistrationPaymentValidators(slot);
@@ -682,26 +754,33 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
 
   setSchoolGroups(rows: any[]): void {
     const groups = {};
+    const groupOrder: string[] = [];
     this.schoolMap = {};
 
     rows
       .map((row) => this.normalizeSchoolRow(row))
-      .sort((a, b) => (a.order_number || 0) - (b.order_number || 0) || a.display_name.localeCompare(b.display_name))
       .forEach((row) => {
         if (!groups[row.school_name]) {
           groups[row.school_name] = [];
+          groupOrder.push(row.school_name);
         }
         groups[row.school_name].push(row);
         this.schoolMap[row.key] = row;
       });
 
-    this.schoolGroups = Object.keys(groups)
-      .sort()
-      .map((schoolName) => ({
-        school_name: schoolName,
-        rows: groups[schoolName],
-      }));
+    this.schoolGroups = groupOrder.map((schoolName) => ({
+      school_name: schoolName,
+      rows: groups[schoolName],
+    }));
     this.saveDraft();
+  }
+
+  compareSchoolRows(a: SchoolLocationRow, b: SchoolLocationRow): number {
+    return (
+      (a.school_name || '').localeCompare(b.school_name || '') ||
+      (+a.order_number || 0) - (+b.order_number || 0) ||
+      (a.display_name || '').localeCompare(b.display_name || '')
+    );
   }
 
   normalizeSchoolRow(row: any): SchoolLocationRow {
@@ -814,8 +893,8 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
   }
 
   ensureRegistrationStepLocked(slot: FormGroup): void {
-    const registrationStep = this.getRegistrationSteps(slot).controls.find(
-      (step: FormGroup) => this.isRegistrationStep(step),
+    const registrationStep = this.getRegistrationSteps(slot).controls.find((step: FormGroup) =>
+      this.isRegistrationStep(step),
     ) as FormGroup;
 
     if (registrationStep) {
@@ -838,9 +917,14 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
     return !!(step && step.get('checked').value);
   }
 
+  isRawStepChecked(rawSlot: any, stepName: string): boolean {
+    const step = (rawSlot.registration_steps || []).find((item) => item.step_name === stepName);
+    return !!(step && step.checked);
+  }
+
   normalizeStepOrders(slot: FormGroup): void {
-    const checkedSteps = this.getRegistrationSteps(slot).controls
-      .filter((step: FormGroup) => step.get('checked').value)
+    const checkedSteps = this.getRegistrationSteps(slot)
+      .controls.filter((step: FormGroup) => step.get('checked').value)
       .sort((first: FormGroup, second: FormGroup) => {
         const firstOrder = +first.get('step_order').value || this.steps.indexOf(first.get('step_name').value) + 100;
         const secondOrder = +second.get('step_order').value || this.steps.indexOf(second.get('step_name').value) + 100;
@@ -928,8 +1012,8 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
   }
 
   nextStepOrder(slot: FormGroup): number {
-    const orders = this.getRegistrationSteps(slot).value
-      .filter((step) => step.checked && step.step_order)
+    const orders = this.getRegistrationSteps(slot)
+      .value.filter((step) => step.checked && step.step_order)
       .map((step) => +step.step_order);
 
     return orders.length ? Math.max(...orders) + 1 : 1;
@@ -973,6 +1057,7 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
 
   addFinalPayment(slot: FormGroup = this.activeSlot): void {
     this.getFinalPayments(slot).push(this.createFinalPayment({ priority: this.getFinalPayments(slot).length + 1 }));
+    this.syncMasterFinalPaymentToYearLevels(slot, this.getFinalPayments(slot).length - 1, true);
     this.calculateTotalFee(slot);
   }
 
@@ -983,6 +1068,7 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
   }
 
   removeFinalPayment(index: number, slot: FormGroup = this.activeSlot): void {
+    this.removeMasterFinalPaymentFromYearLevels(slot, index);
     this.getFinalPayments(slot).removeAt(index);
     this.calculateTotalFee(slot);
   }
@@ -1001,12 +1087,118 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
     this.saveDraft();
   }
 
+  isFinalPaymentYearLevelActive(slot: FormGroup = this.activeSlot): boolean {
+    return this.isStepChecked(slot, 'Final Payment') && slot.get('final_payment_year_level').value;
+  }
+
   calculateTotalFee(slot: FormGroup = this.activeSlot): void {
     const payments = this.getFinalPayments(slot).value || [];
     const totalFee = payments.map((payment) => +payment.fee || 0).reduce((sum, fee) => sum + fee, 0);
     slot.get('total_fee').setValue(totalFee);
     this.calculateYearLevelPaymentTotals(slot);
     this.refreshPreview();
+  }
+
+  onMasterFinalPaymentChange(slot: FormGroup, paymentIndex: number, categoryChanged: boolean = false): void {
+    this.syncMasterFinalPaymentToYearLevels(slot, paymentIndex, categoryChanged);
+    this.calculateTotalFee(slot);
+    this.saveDraft();
+  }
+
+  onMasterFinalPaymentDueDateChange(slot: FormGroup, paymentIndex: number): void {
+    const payment = this.getFinalPayments(slot).at(paymentIndex) as FormGroup;
+    this.rememberMasterFinalPaymentDueDate(slot, payment.get('due_date').value);
+    this.onMasterFinalPaymentChange(slot, paymentIndex);
+  }
+
+  setMasterFinalPaymentDueDatesFromFirst(slot: FormGroup = this.activeSlot): void {
+    const payments = this.getFinalPayments(slot);
+    const dueDate = this.getRememberedMasterFinalPaymentDueDate(slot) || this.getFirstFilledDueDate(payments);
+    if (!dueDate) {
+      return;
+    }
+
+    payments.controls.forEach((payment: FormGroup, index: number) => {
+      payment.get('due_date').setValue(this.cloneDateValue(dueDate), { emitEvent: false });
+      this.syncMasterFinalPaymentToYearLevels(slot, index);
+    });
+    this.rememberMasterFinalPaymentDueDate(slot, dueDate);
+    this.calculateTotalFee(slot);
+    this.saveDraft();
+  }
+
+  syncMasterFinalPaymentToYearLevels(slot: FormGroup, paymentIndex: number, categoryChanged: boolean = false): void {
+    if (!this.isFinalPaymentYearLevelActive(slot)) {
+      return;
+    }
+
+    const masterPayment = this.getFinalPayments(slot).at(paymentIndex) as FormGroup;
+    if (!masterPayment) {
+      return;
+    }
+
+    this.getAllYearLevelQuotaControls(slot).forEach((quota: FormGroup) => {
+      const payments = this.getYearLevelFinalPayments(quota);
+      const targetIndex = this.findYearLevelPaymentIndex(payments, masterPayment, paymentIndex, categoryChanged);
+
+      if (targetIndex >= 0) {
+        (payments.at(targetIndex) as FormGroup).patchValue(
+          this.buildYearLevelPaymentValue(masterPayment, quota, targetIndex),
+          { emitEvent: false },
+        );
+        return;
+      }
+
+      payments.push(this.createFinalPayment(this.buildYearLevelPaymentValue(masterPayment, quota, payments.length)));
+    });
+
+    this.calculateYearLevelPaymentTotals(slot);
+  }
+
+  removeMasterFinalPaymentFromYearLevels(slot: FormGroup, paymentIndex: number): void {
+    const masterPayment = this.getFinalPayments(slot).at(paymentIndex) as FormGroup;
+    if (!masterPayment) {
+      return;
+    }
+
+    this.getAllYearLevelQuotaControls(slot).forEach((quota: FormGroup) => {
+      const payments = this.getYearLevelFinalPayments(quota);
+      const targetIndex = this.findYearLevelPaymentIndex(payments, masterPayment, paymentIndex, false);
+      if (targetIndex >= 0 && payments.length > 1) {
+        payments.removeAt(targetIndex);
+      }
+    });
+  }
+
+  findYearLevelPaymentIndex(
+    payments: FormArray,
+    masterPayment: FormGroup,
+    paymentIndex: number,
+    categoryChanged: boolean,
+  ): number {
+    if (categoryChanged && payments.at(paymentIndex)) {
+      return paymentIndex;
+    }
+
+    const categoryName = masterPayment.get('name').value;
+    if (categoryName) {
+      const categoryIndex = payments.controls.findIndex(
+        (payment: FormGroup) => payment.get('name').value === categoryName,
+      );
+      if (categoryIndex >= 0) {
+        return categoryIndex;
+      }
+    }
+
+    return payments.at(paymentIndex) ? paymentIndex : -1;
+  }
+
+  buildYearLevelPaymentValue(masterPayment: FormGroup, quota: FormGroup, priorityIndex: number): any {
+    return {
+      ...masterPayment.getRawValue(),
+      priority: priorityIndex + 1,
+      year_level_id: quota.get('year_level_id').value,
+    };
   }
 
   addYearLevelFinalPayment(yearLevelQuota: FormGroup, slot: FormGroup = this.activeSlot): void {
@@ -1027,6 +1219,63 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
     }
     payments.removeAt(index);
     this.calculateYearLevelPaymentTotals(slot);
+  }
+
+  onYearLevelFinalPaymentDueDateChange(
+    yearLevelQuota: FormGroup,
+    paymentIndex: number,
+    slot: FormGroup = this.activeSlot,
+    schoolQuota: FormGroup = null,
+  ): void {
+    const payment = this.getYearLevelFinalPayments(yearLevelQuota).at(paymentIndex) as FormGroup;
+    const dueDate = payment.get('due_date').value;
+    this.rememberYearLevelFinalPaymentDueDate(yearLevelQuota, dueDate, slot, schoolQuota);
+    this.calculateYearLevelPaymentTotals(slot);
+    this.saveDraft();
+  }
+
+  setYearLevelFinalPaymentDueDatesFromFirst(
+    yearLevelQuota: FormGroup,
+    slot: FormGroup = this.activeSlot,
+    schoolQuota: FormGroup = null,
+  ): void {
+    const payments = this.getYearLevelFinalPayments(yearLevelQuota);
+    const dueDate =
+      this.getRememberedYearLevelFinalPaymentDueDate(yearLevelQuota, slot, schoolQuota) ||
+      this.getFirstFilledDueDate(payments);
+    if (!dueDate) {
+      return;
+    }
+
+    payments.controls.forEach((payment: FormGroup) => {
+      payment.get('due_date').setValue(this.cloneDateValue(dueDate), { emitEvent: false });
+    });
+    this.rememberYearLevelFinalPaymentDueDate(yearLevelQuota, dueDate, slot, schoolQuota);
+    this.calculateYearLevelPaymentTotals(slot);
+    this.saveDraft();
+  }
+
+  setSchoolFinalPaymentDueDatesFromFirst(schoolQuota: FormGroup, slot: FormGroup = this.activeSlot): void {
+    const yearLevels = this.getSchoolQuotaYearLevels(schoolQuota).controls as FormGroup[];
+    const dueDate =
+      this.getRememberedSchoolFinalPaymentDueDate(schoolQuota, slot) ||
+      yearLevels
+        .map((quota) => this.getFirstFilledDueDate(this.getYearLevelFinalPayments(quota)))
+        .find((value) => !!value);
+
+    if (!dueDate) {
+      return;
+    }
+
+    yearLevels.forEach((quota) => {
+      this.getYearLevelFinalPayments(quota).controls.forEach((payment: FormGroup) => {
+        payment.get('due_date').setValue(this.cloneDateValue(dueDate), { emitEvent: false });
+      });
+      this.rememberYearLevelFinalPaymentDueDate(quota, dueDate, slot, schoolQuota);
+    });
+    this.rememberSchoolFinalPaymentDueDate(schoolQuota, dueDate, slot);
+    this.calculateYearLevelPaymentTotals(slot);
+    this.saveDraft();
   }
 
   calculateYearLevelFinalPaymentTotal(yearLevelQuota: FormGroup): number {
@@ -1098,6 +1347,18 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
     this.refreshPreview();
   }
 
+  onChangeQuotaMode(mode: string): void {
+    if (this.activeSlot.get('quota_mode').value === mode) {
+      this.applyMasterQuotaDefaults(this.activeSlot);
+      this.saveDraft();
+      return;
+    }
+
+    this.activeSlot.get('quota_mode').setValue(mode);
+    this.rebuildQuotaForms(this.activeSlot);
+    this.saveDraft();
+  }
+
   loadYearLevelsForSchool(school: SchoolLocationRow): void {
     if (this.yearLevelsBySchoolKey[school.key] || this.loading.yearLevels[school.key]) {
       return;
@@ -1156,25 +1417,25 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
     }
 
     const union = {};
-    selectedKeys.forEach((key) => {
-      const school = this.schoolMap[key];
-      if (!school) {
-        return;
-      }
+    selectedKeys
+      .map((key) => this.schoolMap[key])
+      .filter((school) => !!school)
+      .forEach((school) => {
+        (this.yearLevelsBySchoolKey[school.key] || []).forEach((yearLevel) => {
+          union[this.getYearLevelKey(yearLevel)] = yearLevel;
+        });
 
-      (this.yearLevelsBySchoolKey[key] || []).forEach((yearLevel) => {
-        union[this.getYearLevelKey(yearLevel)] = yearLevel;
+        const schoolQuota = this.createSchoolQuota(school, slot);
+        this.getSchoolQuotaYearLevels(schoolQuota).controls.forEach((quota: FormGroup) => {
+          const previous = existingSchoolQuotas[school.key]
+            ? existingSchoolQuotas[school.key][quota.get('year_level_id').value]
+            : null;
+          if (previous) {
+            quota.patchValue(previous);
+          }
+        });
+        this.getSchoolQuotas(slot).push(schoolQuota);
       });
-
-      const schoolQuota = this.createSchoolQuota(school, slot);
-      this.getSchoolQuotaYearLevels(schoolQuota).controls.forEach((quota: FormGroup) => {
-        const previous = existingSchoolQuotas[key] ? existingSchoolQuotas[key][quota.get('year_level_id').value] : null;
-        if (previous) {
-          quota.patchValue(previous);
-        }
-      });
-      this.getSchoolQuotas(slot).push(schoolQuota);
-    });
 
     Object.keys(union)
       .map((key) => union[key])
@@ -1185,7 +1446,55 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
         );
       });
 
+    this.applyMasterQuotaDefaults(slot);
     this.calculateYearLevelPaymentTotals(slot);
+  }
+
+  applyMasterQuotaDefaults(slot: FormGroup): void {
+    const applyDefaults = (quota: FormGroup) => {
+      if (quota.get('year_level_is_closed').value) {
+        return;
+      }
+
+      if (this.isEmptyValue(quota.get('registration_max').value)) {
+        quota.get('registration_max').setValue(slot.get('registration_max').value, { emitEvent: false });
+      }
+
+      if (slot.get('accepted_quota').value && this.isEmptyValue(quota.get('accepted_max').value)) {
+        quota.get('accepted_max').setValue(slot.get('accepted_max').value, { emitEvent: false });
+      }
+    };
+
+    this.getSharedYearLevels(slot).controls.forEach((quota: FormGroup) => applyDefaults(quota));
+    this.getSchoolQuotas(slot).controls.forEach((schoolQuota: FormGroup) => {
+      this.getSchoolQuotaYearLevels(schoolQuota).controls.forEach((quota: FormGroup) => applyDefaults(quota));
+    });
+  }
+
+  syncMasterQuotaToYearLevels(slot: FormGroup): void {
+    this.getAllYearLevelQuotaControls(slot).forEach((quota: FormGroup) => {
+      quota.patchValue(
+        {
+          registration_max: slot.get('registration_max').value,
+          accepted_max: slot.get('accepted_quota').value ? slot.get('accepted_max').value : null,
+        },
+        { emitEvent: false },
+      );
+    });
+    this.saveDraft();
+  }
+
+  getAllYearLevelQuotaControls(slot: FormGroup = this.activeSlot): FormGroup[] {
+    const sharedQuotas = this.getSharedYearLevels(slot).controls as FormGroup[];
+    const schoolQuotas = this.getSchoolQuotas(slot).controls.reduce((result, schoolQuota: FormGroup) => {
+      return [...result, ...(this.getSchoolQuotaYearLevels(schoolQuota).controls as FormGroup[])];
+    }, []);
+
+    return [...sharedQuotas, ...schoolQuotas];
+  }
+
+  isEmptyValue(value: any): boolean {
+    return value === null || value === undefined || value === '';
   }
 
   indexQuotasByYearLevel(quotas: any[]): any {
@@ -1258,11 +1567,31 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
             registration_max: sourceValue.registration_max,
             accepted_max: sourceValue.accepted_max,
           });
+        }
+      });
+    });
+    this.calculateYearLevelPaymentTotals(this.activeSlot);
+    this.saveDraft();
+  }
+
+  copyFinalPaymentsToSameUnit(sourceQuota: FormGroup): void {
+    const sourceSchoolName = sourceQuota.get('school_name').value;
+    const sourceValues = this.indexQuotasByYearLevel(this.getSchoolQuotaYearLevels(sourceQuota).value);
+
+    this.getSchoolQuotas(this.activeSlot).controls.forEach((targetQuota: FormGroup) => {
+      if (targetQuota === sourceQuota || targetQuota.get('school_name').value !== sourceSchoolName) {
+        return;
+      }
+
+      this.getSchoolQuotaYearLevels(targetQuota).controls.forEach((quota: FormGroup) => {
+        const sourceValue = sourceValues[+quota.get('year_level_id').value];
+        if (sourceValue) {
           this.replaceYearLevelFinalPayments(quota, sourceValue.final_payments || []);
         }
       });
     });
     this.calculateYearLevelPaymentTotals(this.activeSlot);
+    this.saveDraft();
   }
 
   replaceYearLevelFinalPayments(yearLevelQuota: FormGroup, payments: any[]): void {
@@ -1295,6 +1624,90 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
       .sort((a, b) => +a.year_level_id - +b.year_level_id);
   }
 
+  getFirstFilledDueDate(payments: FormArray): any {
+    const payment = (payments.controls as FormGroup[]).find((item) => !!item.get('due_date').value);
+    return payment ? payment.get('due_date').value : null;
+  }
+
+  getSlotDueDateKey(slot: FormGroup = this.activeSlot): string {
+    return slot.get('client_batch_slot_id').value;
+  }
+
+  getYearLevelDueDateKey(
+    yearLevelQuota: FormGroup,
+    slot: FormGroup = this.activeSlot,
+    schoolQuota: FormGroup = null,
+  ): string {
+    const schoolKey = schoolQuota ? schoolQuota.get('school_key').value : 'shared';
+    return `${this.getSlotDueDateKey(slot)}:${schoolKey}:${yearLevelQuota.get('year_level_id').value}`;
+  }
+
+  getSchoolDueDateKey(schoolQuota: FormGroup, slot: FormGroup = this.activeSlot): string {
+    return `${this.getSlotDueDateKey(slot)}:${schoolQuota.get('school_key').value}`;
+  }
+
+  rememberMasterFinalPaymentDueDate(slot: FormGroup, dueDate: any): void {
+    if (!dueDate) {
+      return;
+    }
+    this.lastMasterFinalPaymentDueDates[this.getSlotDueDateKey(slot)] = this.cloneDateValue(dueDate);
+  }
+
+  getRememberedMasterFinalPaymentDueDate(slot: FormGroup): any {
+    const dueDate = this.lastMasterFinalPaymentDueDates[this.getSlotDueDateKey(slot)];
+    return dueDate ? this.cloneDateValue(dueDate) : null;
+  }
+
+  rememberYearLevelFinalPaymentDueDate(
+    yearLevelQuota: FormGroup,
+    dueDate: any,
+    slot: FormGroup = this.activeSlot,
+    schoolQuota: FormGroup = null,
+  ): void {
+    if (!dueDate) {
+      return;
+    }
+    this.lastYearLevelFinalPaymentDueDates[this.getYearLevelDueDateKey(yearLevelQuota, slot, schoolQuota)] =
+      this.cloneDateValue(dueDate);
+    if (schoolQuota) {
+      this.rememberSchoolFinalPaymentDueDate(schoolQuota, dueDate, slot);
+    }
+  }
+
+  getRememberedYearLevelFinalPaymentDueDate(
+    yearLevelQuota: FormGroup,
+    slot: FormGroup = this.activeSlot,
+    schoolQuota: FormGroup = null,
+  ): any {
+    const dueDate =
+      this.lastYearLevelFinalPaymentDueDates[this.getYearLevelDueDateKey(yearLevelQuota, slot, schoolQuota)];
+    return dueDate ? this.cloneDateValue(dueDate) : null;
+  }
+
+  rememberSchoolFinalPaymentDueDate(schoolQuota: FormGroup, dueDate: any, slot: FormGroup = this.activeSlot): void {
+    if (!dueDate) {
+      return;
+    }
+    this.lastSchoolFinalPaymentDueDates[this.getSchoolDueDateKey(schoolQuota, slot)] = this.cloneDateValue(dueDate);
+  }
+
+  getRememberedSchoolFinalPaymentDueDate(schoolQuota: FormGroup, slot: FormGroup = this.activeSlot): any {
+    const dueDate = this.lastSchoolFinalPaymentDueDates[this.getSchoolDueDateKey(schoolQuota, slot)];
+    return dueDate ? this.cloneDateValue(dueDate) : null;
+  }
+
+  cloneDateValue(value: any): any {
+    if (!value) {
+      return null;
+    }
+
+    if (value instanceof Date) {
+      return new Date(value.getTime());
+    }
+
+    return new Date(value);
+  }
+
   getSelectedSchoolCount(slot: FormGroup = this.activeSlot): number {
     return (slot.get('selected_school_keys').value || []).length;
   }
@@ -1318,6 +1731,27 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
 
   canGoNext(): boolean {
     return this.validateCurrentStep(false);
+  }
+
+  onStepperHeaderClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    const stepElement = target.closest('.step') as HTMLElement;
+    const headerElement = target.closest('.header') as HTMLElement;
+
+    if (!stepElement || !headerElement) {
+      return;
+    }
+
+    const stepElements = Array.from(headerElement.querySelectorAll('.step')) as HTMLElement[];
+    const targetStepIndex = stepElements.indexOf(stepElement);
+
+    if (targetStepIndex < 0) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    this.goToStep(targetStepIndex);
   }
 
   goToStep(step: number): void {
@@ -1424,11 +1858,27 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
               batch: invalidSlotIndex + 1,
             })
           : this.translate.instant('other.menu_admission.batch.bulk_add.validation.select_academic_year_first');
-      this.toastr.warning(message, code.warning.warning);
+      this.showWarningToast(message);
       this.ref.detectChanges();
     }
 
     return valid;
+  }
+
+  showWarningToast(message: string): void {
+    const now = Date.now();
+    const isDuplicate =
+      this.lastWarningToast.message === message && now - this.lastWarningToast.timestamp < this.duplicateToastWindowMs;
+
+    if (isDuplicate) {
+      return;
+    }
+
+    this.lastWarningToast = {
+      message,
+      timestamp: now,
+    };
+    this.toastr.warning(message, code.warning.warning);
   }
 
   isSlotDateValid(slot: FormGroup): boolean {
@@ -1463,8 +1913,20 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
       slot.get('custom_form_id').valid &&
       slot.get('participant_category').valid &&
       slot.get('batch_notes').valid &&
-      slot.get('form_code').valid
+      slot.get('form_code').valid &&
+      this.isMasterQuotaValid(slot)
     );
+  }
+
+  isMasterQuotaValid(slot: FormGroup): boolean {
+    const registrationMax = slot.get('registration_max').value;
+    const acceptedMax = slot.get('accepted_max').value;
+    const registrationValid = registrationMax !== null && registrationMax !== '' && +registrationMax >= 0;
+    const acceptedValid =
+      !slot.get('accepted_quota').value ||
+      (acceptedMax !== null && acceptedMax !== '' && +acceptedMax >= 0 && +acceptedMax <= +registrationMax);
+
+    return registrationValid && acceptedValid;
   }
 
   isPaymentValid(slot: FormGroup): boolean {
@@ -1481,9 +1943,12 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
       return registrationPaymentValid;
     }
 
-    return this.getFinalPayments(slot).length > 0 && this.getFinalPayments(slot).controls.every((payment: FormGroup) => {
-      return payment.get('fee').valid && payment.get('name').valid && payment.get('due_date').valid;
-    });
+    return (
+      this.getFinalPayments(slot).length > 0 &&
+      this.getFinalPayments(slot).controls.every((payment: FormGroup) => {
+        return payment.get('fee').valid && payment.get('name').valid && payment.get('due_date').valid;
+      })
+    );
   }
 
   isSchoolAndQuotaValid(slot: FormGroup): boolean {
@@ -1491,44 +1956,37 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
       return false;
     }
 
-    if (!slot.get('include_all_year_levels').value) {
-      const registrationMax = slot.get('registration_max').value;
-      const acceptedMax = slot.get('accepted_max').value;
-      const registrationValid = registrationMax !== null && registrationMax !== '' && +registrationMax >= 0;
-      const acceptedValid =
-        !slot.get('accepted_quota').value ||
-        (acceptedMax !== null && acceptedMax !== '' && +acceptedMax >= 0 && +acceptedMax <= +registrationMax);
+    let quotaValid = true;
 
-      return registrationValid && acceptedValid;
+    if (slot.get('include_all_year_levels').value) {
+      const quotas =
+        slot.get('quota_mode').value === this.quotaModes.shared
+          ? this.getSharedYearLevels(slot).controls
+          : this.getSchoolQuotas(slot).controls.reduce((result, schoolQuota: FormGroup) => {
+              return [...result, ...this.getSchoolQuotaYearLevels(schoolQuota).controls];
+            }, []);
+
+      quotaValid = quotas.every((quota: FormGroup) => {
+        if (quota.get('year_level_is_closed').value) {
+          return true;
+        }
+
+        const registrationMax = quota.get('registration_max').value;
+        const acceptedMax = quota.get('accepted_max').value;
+        const registrationValid = registrationMax !== null && registrationMax !== '' && +registrationMax >= 0;
+        const acceptedValid =
+          !slot.get('accepted_quota').value ||
+          (acceptedMax !== null && acceptedMax !== '' && +acceptedMax >= 0 && +acceptedMax <= +registrationMax);
+
+        return registrationValid && acceptedValid;
+      });
     }
-
-    const quotas =
-      slot.get('quota_mode').value === this.quotaModes.shared
-        ? this.getSharedYearLevels(slot).controls
-        : this.getSchoolQuotas(slot).controls.reduce((result, schoolQuota: FormGroup) => {
-            return [...result, ...this.getSchoolQuotaYearLevels(schoolQuota).controls];
-          }, []);
-
-    const quotaValid = quotas.every((quota: FormGroup) => {
-      if (quota.get('year_level_is_closed').value) {
-        return true;
-      }
-
-      const registrationMax = quota.get('registration_max').value;
-      const acceptedMax = quota.get('accepted_max').value;
-      const registrationValid = registrationMax !== null && registrationMax !== '' && +registrationMax >= 0;
-      const acceptedValid =
-        !slot.get('accepted_quota').value ||
-        (acceptedMax !== null && acceptedMax !== '' && +acceptedMax >= 0 && +acceptedMax <= +registrationMax);
-
-      return registrationValid && acceptedValid;
-    });
 
     if (!quotaValid) {
       return false;
     }
 
-    if (!this.isStepChecked(slot, 'Final Payment') || !slot.get('final_payment_year_level').value) {
+    if (!this.isFinalPaymentYearLevelActive(slot)) {
       return true;
     }
 
@@ -1544,9 +2002,12 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
 
   isYearLevelPaymentValid(yearLevelQuota: FormGroup): boolean {
     const payments = this.getYearLevelFinalPayments(yearLevelQuota);
-    return payments.length > 0 && payments.controls.every((payment: FormGroup) => {
-      return payment.get('fee').valid && payment.get('name').valid && payment.get('due_date').valid;
-    });
+    return (
+      payments.length > 0 &&
+      payments.controls.every((payment: FormGroup) => {
+        return payment.get('fee').valid && payment.get('name').valid && payment.get('due_date').valid;
+      })
+    );
   }
 
   markAllTouched(): void {
@@ -1704,7 +2165,7 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
           is_offline: slot.get('is_offline').value,
           participant_category: slot.get('participant_category').value,
           batch_notes: slot.get('batch_notes').value,
-          form_code: this.buildFormCode(slot, school, slotIndex),
+          form_code: this.getRawFormCode(slot),
           payment_first: slot.get('payment_first').value,
           final_payments: finalPayments,
           accumulation: slot.get('accumulation').value,
@@ -1717,7 +2178,7 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
           agreement_document: slot.get('agreement_document').value,
           total_fee: this.isStepChecked(slot, 'Final Payment') ? slot.get('total_fee').value : 0,
           include_all_year_levels: slot.get('include_all_year_levels').value,
-          final_payment_year_level: this.isStepChecked(slot, 'Final Payment') && slot.get('final_payment_year_level').value,
+          final_payment_year_level: this.isFinalPaymentYearLevelActive(slot),
           total_fee_per_year_level: this.getPayloadTotalFeePerYearLevel(slot, school),
           year_levels: yearLevels,
           agreements: this.getPayloadAgreements(slot),
@@ -1749,7 +2210,9 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
       (quota: FormGroup) => quota.get('school_key').value === school.key,
     ) as FormGroup;
 
-    return schoolQuota ? this.getSchoolQuotaYearLevels(schoolQuota).value.map((quota) => this.normalizeQuota(slot, quota, quota)) : [];
+    return schoolQuota
+      ? this.getSchoolQuotaYearLevels(schoolQuota).value.map((quota) => this.normalizeQuota(slot, quota, quota))
+      : [];
   }
 
   normalizeQuota(slot: FormGroup, yearLevel: any, quota: any): any {
@@ -1759,11 +2222,14 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
       year_level_name: yearLevel.description || yearLevel.year_level_name || yearLevel.name,
       year_level_is_closed: isClosed,
       registration_max: isClosed ? 0 : +quota.registration_max,
-      accepted_max: isClosed ? 0 : quota.accepted_max === null || quota.accepted_max === '' ? null : +quota.accepted_max,
-      final_payments:
-        this.isStepChecked(slot, 'Final Payment') && slot.get('final_payment_year_level').value
-          ? this.normalizeYearLevelFinalPayments(yearLevel, quota.final_payments || [])
-          : [],
+      accepted_max: isClosed
+        ? 0
+        : quota.accepted_max === null || quota.accepted_max === ''
+        ? null
+        : +quota.accepted_max,
+      final_payments: this.isFinalPaymentYearLevelActive(slot)
+        ? this.normalizeYearLevelFinalPayments(yearLevel, quota.final_payments || [])
+        : [],
     };
   }
 
@@ -1772,7 +2238,7 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
       return [];
     }
 
-    if (!slot.get('final_payment_year_level').value) {
+    if (!this.isFinalPaymentYearLevelActive(slot)) {
       return this.getFinalPayments(slot).value.map((payment, index) => ({
         ...payment,
         priority: index + 1,
@@ -1785,12 +2251,15 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
   }
 
   getPayloadTotalFeePerYearLevel(slot: FormGroup, school: SchoolLocationRow): any {
-    if (!this.isStepChecked(slot, 'Final Payment') || !slot.get('final_payment_year_level').value) {
+    if (!this.isFinalPaymentYearLevelActive(slot)) {
       return {};
     }
 
     return this.getPayloadYearLevelPaymentRows(slot, school).reduce((result, item) => {
-      result[item.yearLevel.year_level_id] = this.normalizeYearLevelFinalPayments(item.yearLevel, item.quota.final_payments || [])
+      result[item.yearLevel.year_level_id] = this.normalizeYearLevelFinalPayments(
+        item.yearLevel,
+        item.quota.final_payments || [],
+      )
         .map((payment) => +payment.fee || 0)
         .reduce((sum, fee) => sum + fee, 0);
       return result;
@@ -1827,11 +2296,12 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
     }));
   }
 
-  buildFormCode(slot: FormGroup, school: SchoolLocationRow, slotIndex: number): string {
-    const prefix = this.sanitizeCode(slot.get('form_code').value);
-    const schoolCode = this.sanitizeCode(school.school_short_name || school.display_name);
-    const batchCode = this.sanitizeCode(slot.get('batch_name').value || `${slotIndex + 1}`);
-    return [prefix, schoolCode, batchCode].filter((item) => !!item).join('-');
+  getRawFormCode(slot: FormGroup): string {
+    return (slot.get('form_code').value || '').toString().trim();
+  }
+
+  buildFormCode(slot: FormGroup, _school: SchoolLocationRow, _slotIndex: number): string {
+    return this.getRawFormCode(slot);
   }
 
   sanitizeCode(value: string): string {
@@ -1846,9 +2316,11 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
     this.previewBatches = this.batchSlots.controls.map((slot: FormGroup) => {
       const schools = this.getSelectedSchools(slot).map((school) => ({
         ...school,
-        form_code: this.buildFormCode(slot, school, this.batchSlots.controls.indexOf(slot)),
+        form_code: this.getRawFormCode(slot),
+        registration_payment_active: this.isStepChecked(slot, 'Registration Payment'),
         registration_payment_amount: slot.get('registration_payment_amount').value,
         registration_payment_date: slot.get('registration_payment_date').value,
+        final_payment_active: this.isStepChecked(slot, 'Final Payment'),
         final_payment_amount: this.isStepChecked(slot, 'Final Payment') ? slot.get('total_fee').value : 0,
       }));
 
@@ -1885,61 +2357,66 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
       }
     }
 
-    const payload = this.buildPayload();
-    const saveText = this.translate.instant('other.menu_admission.batch.bulk_add.confirm_save', {
-      count: payload.batches.length,
-    });
+    this.activeStep = 4;
+    this.refreshPreview();
+    this.saveDraft();
 
-    swal
-      .fire({
-        title: this.translate.instant('main.confirmation'),
-        text: saveText,
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonColor: '#00b894',
-        cancelButtonColor: '#f39c12',
-        confirmButtonText: this.translate.instant('main.save'),
-        cancelButtonText: this.translate.instant('main.cancel'),
-      })
-      .then((result) => {
-        if (result.isConfirmed) {
-          this.submitPayload(payload);
-        }
-      });
+    const payload = this.buildPayload();
+    swal.fire({
+      title: this.translate.instant('other.menu_admission.batch.bulk_add.payload_preview_title'),
+      html: `<pre style="max-height: 70vh; overflow: auto; text-align: left; white-space: pre-wrap;">${this.escapeHtml(
+        JSON.stringify(payload, null, 2),
+      )}</pre>`,
+      width: '80rem',
+      showCancelButton: false,
+      confirmButtonColor: '#3366ff',
+      confirmButtonText: 'OK',
+    });
   }
 
-  submitPayload(payload: any): void {
-    if (this.subscription.save) {
-      this.subscription.save.unsubscribe();
-    }
+  submitPayload(_payload: any): void {
+    // TODO: Enable this API call after the frontend payload is approved and the backend endpoint is ready.
+    // The payload is currently previewed in the submit modal instead of being sent.
+    // if (this.subscription.save) {
+    //   this.subscription.save.unsubscribe();
+    // }
+    //
+    // this.loading.save = true;
+    // this.subscription.save = this.admissionService.batchBulkCreate(payload).subscribe(
+    //   (res) => {
+    //     if (res.status) {
+    //       this.toastr.success(code.success.data_saved, code.success.success);
+    //       this.clearDraft();
+    //       this.navigateBack();
+    //     } else {
+    //       this.toastr.danger(res.message, code.error.error);
+    //       if (res.data && res.data.errors) {
+    //         swal.fire({
+    //           icon: 'error',
+    //           title: this.translate.instant('main.error'),
+    //           text: res.message,
+    //           confirmButtonText: 'OK',
+    //         });
+    //       }
+    //     }
+    //     this.loading.save = false;
+    //     this.ref.detectChanges();
+    //   },
+    //   () => {
+    //     this.toastr.danger(code.error.internal_server_error, code.error.error);
+    //     this.loading.save = false;
+    //     this.ref.detectChanges();
+    //   },
+    // );
+  }
 
-    this.loading.save = true;
-    this.subscription.save = this.admissionService.batchBulkCreate(payload).subscribe(
-      (res) => {
-        if (res.status) {
-          this.toastr.success(code.success.data_saved, code.success.success);
-          this.clearDraft();
-          this.navigateBack();
-        } else {
-          this.toastr.danger(res.message, code.error.error);
-          if (res.data && res.data.errors) {
-            swal.fire({
-              icon: 'error',
-              title: this.translate.instant('main.error'),
-              text: res.message,
-              confirmButtonText: 'OK',
-            });
-          }
-        }
-        this.loading.save = false;
-        this.ref.detectChanges();
-      },
-      () => {
-        this.toastr.danger(code.error.internal_server_error, code.error.error);
-        this.loading.save = false;
-        this.ref.detectChanges();
-      },
-    );
+  escapeHtml(value: string): string {
+    return (value || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
   }
 
   confirmCancel(): void {
