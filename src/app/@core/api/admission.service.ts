@@ -53,6 +53,10 @@ export class AdmissionService {
     return this.apiService.put(this.service, '/v1/batches', data);
   }
 
+  batchBulkCreate(data: any): Observable<ApiModel<any>> {
+    return this.apiService.put(this.service, '/v1/batches/bulk', data);
+  }
+
   batchDetail(batchId: number): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `/v1/batches/${batchId}`);
   }

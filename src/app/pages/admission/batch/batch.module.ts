@@ -16,6 +16,7 @@ import { AlertIntroduceSokratesNextModule } from '../../../@core/components/aler
 import { BatchComponent } from './batch.component';
 import { BatchListComponent } from './batch-list/batch-list.component';
 import { BatchAddComponent } from './batch-add/batch-add.component';
+import { BatchAddBulkComponent } from './batch-add-bulk/batch-add-bulk.component';
 import { BatchEditComponent } from './batch-edit/batch-edit.component';
 import { SelectCustomFormModule } from '../../../@core/components/select-custom-form/select-custom-form.module';
 
@@ -24,6 +25,7 @@ import { SelectCustomFormModule } from '../../../@core/components/select-custom-
     BatchComponent,
     BatchListComponent,
     BatchAddComponent,
+    BatchAddBulkComponent,
     BatchEditComponent,
   ],
   imports: [
