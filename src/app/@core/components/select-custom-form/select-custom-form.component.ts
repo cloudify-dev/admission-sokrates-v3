@@ -37,6 +37,7 @@ export class SelectCustomFormComponent implements OnInit, OnChanges {
 
   loading = false;
   subscriber = null;
+  initialized = false;
 
   items = [];
   item = null;
@@ -50,22 +51,28 @@ export class SelectCustomFormComponent implements OnInit, OnChanges {
   ) {}
 
   ngOnInit(): void {
-    this.getCustomForms();
+    this.initialized = true;
+    this.getCustomForms(true);
   }
 
-  onChangeCustomForm(item): void {
-    if (!this.item) {
+  onChangeCustomForm(selectedId): void {
+    if (selectedId === null || selectedId === undefined || selectedId === '') {
       this.item = null;
       this.customFormChanged.emit(null);
       this.ref.detectChanges();
       return;
     }
 
-    this.customFormChanged.emit(item);
+    const selectedItem = this.items.find(
+      (customForm) => +customForm.custom_registration_form_id === +selectedId,
+    );
+
+    this.item = selectedItem ? selectedItem.custom_registration_form_id : null;
+    this.customFormChanged.emit(selectedItem || null);
     this.ref.detectChanges();
   }
 
-  getCustomForms(): void {
+  getCustomForms(emitSelection = false): void {
     if (this.isDisabled) {
       return;
     }
@@ -87,20 +94,9 @@ export class SelectCustomFormComponent implements OnInit, OnChanges {
               },
               ...res.data,
             ];
-            if (this.formId) {
-              const formIdSelected = this.items.find(
-                (customForms) => +customForms.custom_registration_form_id === +this.formId,
-              );
-              if (formIdSelected) {
-                this.item = formIdSelected;
-                this.onChangeCustomForm(this.item);
-              }
-            } else {
-              this.item = -1;
-              this.onChangeCustomForm({
-                custom_registration_form_name: 'Default Form',
-                custom_registration_form_id: -1,
-              });
+            this.syncSelectedFormId();
+            if (emitSelection) {
+              this.emitSelectedForm();
             }
           } else {
             this.toastr.danger(res.message, code.error.error);
@@ -118,11 +114,44 @@ export class SelectCustomFormComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    this.item = null;
-    this.items = [];
-
-    if (changes.isDisabled || changes.custom_registration_form_id || changes.form_id || changes.formId) {
-      this.getCustomForms();
+    if (!this.initialized) {
+      return;
     }
+
+    if (changes.isDisabled) {
+      this.getCustomForms();
+      return;
+    }
+
+    if (changes.formId) {
+      if (this.items.length) {
+        this.syncSelectedFormId();
+      } else {
+        this.getCustomForms();
+      }
+    }
+  }
+
+  private syncSelectedFormId(): void {
+    const hasFormId = this.formId !== null && this.formId !== undefined && this.formId !== '';
+    const selectedId = hasFormId ? this.formId : -1;
+    const selectedItem = this.items.find(
+      (customForm) => +customForm.custom_registration_form_id === +selectedId,
+    );
+
+    this.item = selectedItem ? selectedItem.custom_registration_form_id : null;
+    this.ref.detectChanges();
+  }
+
+  private emitSelectedForm(): void {
+    if (this.item === null || this.item === undefined || this.item === '') {
+      this.customFormChanged.emit(null);
+      return;
+    }
+
+    const selectedItem = this.items.find(
+      (customForm) => +customForm.custom_registration_form_id === +this.item,
+    );
+    this.customFormChanged.emit(selectedItem || null);
   }
 }
