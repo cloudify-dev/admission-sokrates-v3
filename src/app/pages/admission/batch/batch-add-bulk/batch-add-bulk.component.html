@@ -54,14 +54,22 @@
         <nb-step [label]="schoolStepLabel" [completed]="activeStep > 3"></nb-step>
         <nb-step [label]="previewStepLabel"></nb-step>
       </nb-stepper>
+      <div class="bulk-step-note">
+        <strong>{{ ('other.menu_admission.batch.bulk_add.step_note_title_' + activeStep) | translate }}</strong>
+        <span>{{ ('other.menu_admission.batch.bulk_add.step_note_body_' + activeStep) | translate }}</span>
+      </div>
     </div>
 
     <form [formGroup]="bulkForm">
       <div *ngIf="activeStep < 4" class="batch-tabs">
-        <button type="button" *ngFor="let slot of batchSlots.controls; let i = index" nbButton ghost size="small"
-          [status]="activeSlotIndex === i ? 'primary' : 'basic'" (click)="setActiveSlot(i)">
+        <button type="button" *ngFor="let slot of batchSlots.controls; let i = index" class="batch-tab-btn"
+          [class.active]="activeSlotIndex === i" (click)="setActiveSlot(i)">
           {{ slot.get('batch_name').value || ('other.menu_admission.batch.bulk_add.batch' | translate) + ' ' + (i + 1)
           }}
+        </button>
+        <button type="button" class="batch-tab-action batch-tab-action-add"
+          [title]="'other.menu_admission.batch.bulk_add.add_batch_slot' | translate" (click)="addBatchSlot()">
+          <nb-icon icon="plus-outline" pack="eva"></nb-icon>
         </button>
       </div>
 
@@ -103,8 +111,10 @@
             <label class="label">
               {{ 'other.menu_admission.batch.add.academic_year' | translate }} <span class="text-danger">*</span>
             </label>
-            <skr-select-academic-year-current (academicYearChanged)="onChangeAcademicYear($event)">
-            </skr-select-academic-year-current>
+            <div [class.bulk-invalid-pulse]="isInvalidField('academic_year')">
+              <skr-select-academic-year-current (academicYearChanged)="onChangeAcademicYear($event)">
+              </skr-select-academic-year-current>
+            </div>
             <small class="form-text text-danger"
               *ngIf="bulkForm.get('academic_year').touched && bulkForm.get('academic_year').invalid">
               {{ 'other.menu_admission.batch.add.required_academic_year' | translate }}
@@ -128,7 +138,8 @@
                 {{ 'other.menu_admission.batch.add.registration_batch_name' | translate }}
                 <span class="text-danger">*</span>
               </label>
-              <input nbInput fullWidth formControlName="batch_name" (input)="refreshCopySourceOptions()" />
+              <input nbInput fullWidth formControlName="batch_name" (input)="refreshCopySourceOptions()"
+                [class.bulk-invalid-pulse]="isInvalidField('batch_name')" />
             </div>
             <div class="form-group col-md-6">
               <label class="label">{{ 'other.menu_admission.batch.bulk_add.copy_from_batch_label' | translate }}</label>
@@ -150,22 +161,26 @@
           <div class="row">
             <div class="form-group col-md-3">
               <label class="label">{{ 'other.menu_admission.batch.add.start_date' | translate }} *</label>
-              <input nbInput fullWidth formControlName="start_datetime" [nbDatepicker]="startDatePicker" />
+              <input nbInput fullWidth formControlName="start_datetime" [nbDatepicker]="startDatePicker"
+                [class.bulk-invalid-pulse]="isInvalidField('start_datetime') || isInvalidField('date_range')" />
               <nb-datepicker #startDatePicker format="MMM dd, yyyy"></nb-datepicker>
             </div>
             <div class="form-group col-md-3">
               <label class="label">{{ 'other.menu_admission.batch.add.end_date' | translate }} *</label>
-              <input nbInput fullWidth formControlName="end_datetime" [nbDatepicker]="endDatePicker" />
+              <input nbInput fullWidth formControlName="end_datetime" [nbDatepicker]="endDatePicker"
+                [class.bulk-invalid-pulse]="isInvalidField('end_datetime') || isInvalidField('date_range')" />
               <nb-datepicker #endDatePicker format="MMM dd, yyyy"></nb-datepicker>
             </div>
             <div class="form-group col-md-3">
               <label class="label">{{ 'other.menu_admission.batch.add.start_time' | translate }} *</label>
-              <input nbInput fullWidth formControlName="start_time" [nbTimepicker]="startTimePicker" />
+              <input nbInput fullWidth formControlName="start_time" [nbTimepicker]="startTimePicker"
+                [class.bulk-invalid-pulse]="isInvalidField('start_time') || isInvalidField('date_range')" />
               <nb-timepicker #startTimePicker></nb-timepicker>
             </div>
             <div class="form-group col-md-3">
               <label class="label">{{ 'other.menu_admission.batch.add.end_time' | translate }} *</label>
-              <input nbInput fullWidth formControlName="end_time" [nbTimepicker]="endTimePicker" />
+              <input nbInput fullWidth formControlName="end_time" [nbTimepicker]="endTimePicker"
+                [class.bulk-invalid-pulse]="isInvalidField('end_time') || isInvalidField('date_range')" />
               <nb-timepicker #endTimePicker></nb-timepicker>
             </div>
           </div>
@@ -184,63 +199,83 @@
         </div>
 
         <h5>{{ 'other.menu_admission.batch.add.registration_step' | translate }} *</h5>
-        <div class="table-responsive">
-          <table class="table table-bordered table-sm registration-step-table">
-            <thead>
-              <tr>
-                <th class="step-check-cell"></th>
-                <th>{{ 'other.menu_admission.batch.add.step' | translate }}</th>
-                <th>{{ 'other.menu_admission.batch.add.step_order' | translate }}</th>
-                <th>{{ 'other.menu_admission.batch.add.step_note' | translate }}</th>
-                <th *ngIf="activeSlot.get('agreement_document').value">
-                  {{ 'other.menu_admission.batch.add.agreement_document' | translate }}
-                </th>
-              </tr>
-            </thead>
-            <tbody formArrayName="registration_steps">
-              <tr *ngFor="let step of getRegistrationSteps().controls; let i = index" [formGroupName]="i">
-                <td class="step-check-cell">
-                  <nb-icon *ngIf="isRegistrationStep(step); else optionalStepCheckbox" icon="checkmark-circle-2-outline"
+        <div class="registration-step-builder">
+          <div class="step-builder-panel">
+            <div class="step-builder-header">
+              <span>{{ 'other.menu_admission.batch.bulk_add.available_registration_steps' | translate }}</span>
+              <small>{{ 'other.menu_admission.batch.bulk_add.available_registration_steps_note' | translate }}</small>
+            </div>
+
+            <div class="step-picker-list">
+              <div class="step-picker-item" *ngFor="let step of getRegistrationStepControls()" [formGroup]="step">
+                <div class="step-picker-control">
+                  <nb-icon *ngIf="isRegistrationStep(step); else optionalStepToggle" icon="checkmark-circle-2-outline"
                     status="success"></nb-icon>
-                  <ng-template #optionalStepCheckbox>
+                  <ng-template #optionalStepToggle>
                     <nb-checkbox formControlName="checked"
                       (checkedChange)="onToggleStep(activeSlot, step, $event)"></nb-checkbox>
                   </ng-template>
-                </td>
-                <td class="font-weight-bold">{{ step.get('step_name').value }}</td>
-                <td class="step-order-cell">
-                  <input nbInput fullWidth class="step-order-input" type="number" formControlName="step_order"
-                    [attr.disabled]="!step.get('checked').value ? true : null"
-                    (change)="validateStepOrder(activeSlot, step)" />
-                </td>
-                <td class="step-notes-cell">
-                  <textarea nbInput fullWidth class="step-notes-input" formControlName="step_notes"
-                    [attr.disabled]="!step.get('checked').value ? true : null"></textarea>
-                </td>
-                <td class="agreement-cell" *ngIf="activeSlot.get('agreement_document').value">
-                  <ng-select *ngIf="step.get('checked').value" [items]="agreementData" bindLabel="agreement_title"
-                    bindValue="agreement_master_id" [multiple]="true" [loading]="loading.agreements"
-                    formControlName="agreement_ids"
-                    [placeholder]="'other.menu_admission.agreement.list.add' | translate"
-                    (change)="syncAgreementDocuments(activeSlot)"></ng-select>
-                  <span *ngIf="!step.get('checked').value">-</span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+                </div>
+                <div>
+                  <strong>{{ getRegistrationStepDisplayName(step.get('step_name').value) }}</strong>
+                  <small *ngIf="isRegistrationStep(step)">
+                    {{ 'other.menu_admission.batch.bulk_add.registration_step_locked_note' | translate }}
+                  </small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-builder-panel">
+            <div class="step-builder-header">
+              <span>{{ 'other.menu_admission.batch.bulk_add.registration_step_order' | translate }}</span>
+              <small>{{ 'other.menu_admission.batch.bulk_add.registration_step_order_note' | translate }}</small>
+            </div>
+
+            <div class="ordered-step-list">
+              <div cdkDropList [cdkDropListData]="getOrderedRegistrationStepControls()"
+                (cdkDropListDropped)="onDropRegistrationStep($event)" class="ordered-step-drop-list">
+                <div class="ordered-step-item" *ngFor="let step of getOrderedRegistrationStepControls()" cdkDrag
+                  [formGroup]="step">
+                  <button type="button" nbButton ghost status="basic" size="small" cdkDragHandle
+                    class="drag-handle-button"
+                    [title]="'other.menu_admission.batch.bulk_add.drag_to_reorder' | translate">
+                    <nb-icon icon="move-outline"></nb-icon>
+                  </button>
+                  <span class="ordered-step-index">{{ step.get('step_order').value }}</span>
+                  <div class="ordered-step-body">
+                    <strong>{{ getRegistrationStepDisplayName(step.get('step_name').value) }}</strong>
+                    <textarea nbInput fullWidth rows="2" formControlName="step_notes"
+                      [placeholder]="'other.menu_admission.batch.add.step_note' | translate"></textarea>
+                    <ng-select *ngIf="activeSlot.get('agreement_document').value" [items]="agreementData"
+                      bindLabel="agreement_title" bindValue="agreement_master_id" [multiple]="true"
+                      [loading]="loading.agreements" formControlName="agreement_ids"
+                      [placeholder]="'other.menu_admission.agreement.list.add' | translate"
+                      (change)="syncAgreementDocuments(activeSlot)"></ng-select>
+                  </div>
+                </div>
+
+                <div class="ordered-step-empty" *ngIf="getOrderedRegistrationStepControls().length === 0">
+                  {{ 'other.menu_admission.batch.bulk_add.no_optional_steps_selected' | translate }}
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="row">
           <div class="form-group col-md-6">
             <label class="label">{{ 'other.menu_admission.batch.add.registration_form' | translate }} *</label>
-            <skr-select-custom-form [formId]="activeSlot.get('custom_form_id').value"
-              (customFormChanged)="onChangeCustomForm($event)"></skr-select-custom-form>
+            <div [class.bulk-invalid-pulse]="isInvalidField('custom_form_id')">
+              <skr-select-custom-form [formId]="activeSlot.get('custom_form_id').value"
+                (customFormChanged)="onChangeCustomForm($event, activeSlot)"></skr-select-custom-form>
+            </div>
           </div>
           <div class="form-group col-md-6">
             <label class="label">{{ 'other.menu_admission.batch.add.form_code' | translate }} *</label>
             <input nbInput fullWidth formControlName="form_code"
               [placeholder]="'other.menu_admission.batch.bulk_add.form_code_prefix' | translate"
-              (input)="refreshPreview()" />
+              (input)="refreshPreview()" [class.bulk-invalid-pulse]="isInvalidField('form_code')" />
           </div>
         </div>
 
@@ -248,11 +283,12 @@
           <div class="form-group col-md-4">
             <label class="label">{{ 'other.menu_admission.batch.add.registration_participant' | translate }} *</label>
             <ng-select [items]="participantCategories" formControlName="participant_category" [clearable]="false"
-              [placeholder]="'other.menu_admission.batch.add.select_registration_participant' | translate"></ng-select>
+              [placeholder]="'other.menu_admission.batch.add.select_registration_participant' | translate"
+              [class.bulk-invalid-pulse]="isInvalidField('participant_category')"></ng-select>
           </div>
           <div class="form-group col-md-4">
             <label class="label">{{ 'other.menu_admission.batch.bulk_add.registration_channel' | translate }}</label>
-            <div class="channel-row">
+            <div class="channel-row" [class.bulk-invalid-pulse]="isInvalidField('registration_channel')">
               <nb-checkbox formControlName="is_online">{{ 'other.menu_admission.batch.bulk_add.online' | translate
                 }}</nb-checkbox>
               <nb-checkbox formControlName="is_offline">{{ 'other.menu_admission.batch.bulk_add.offline' | translate
@@ -264,7 +300,8 @@
         <div class="form-group">
           <label class="label">{{ 'other.menu_admission.batch.add.registration_note' | translate }} *</label>
           <textarea nbInput fullWidth rows="4" formControlName="batch_notes"
-            [placeholder]="'other.menu_admission.batch.add.input_registration_notes' | translate"></textarea>
+            [placeholder]="'other.menu_admission.batch.add.input_registration_notes' | translate"
+            [class.bulk-invalid-pulse]="isInvalidField('batch_notes')"></textarea>
         </div>
 
         <div class="bulk-section">
@@ -283,12 +320,14 @@
             <div class="form-group col-md-6">
               <label class="label">{{ 'other.menu_admission.batch.add.registration_max_quota' | translate }} *</label>
               <input nbInput fullWidth type="number" formControlName="registration_max"
-                (input)="syncMasterQuotaToYearLevels(activeSlot)" />
+                (input)="syncMasterQuotaToYearLevels(activeSlot)"
+                [class.bulk-invalid-pulse]="isInvalidField('registration_max')" />
             </div>
             <div class="form-group col-md-6" *ngIf="activeSlot.get('accepted_quota').value">
               <label class="label">{{ 'other.menu_admission.batch.add.accepted_max_quota' | translate }} *</label>
               <input nbInput fullWidth type="number" formControlName="accepted_max"
-                (input)="syncMasterQuotaToYearLevels(activeSlot)" />
+                (input)="syncMasterQuotaToYearLevels(activeSlot)"
+                [class.bulk-invalid-pulse]="isInvalidField('accepted_max')" />
             </div>
           </div>
         </div>
@@ -309,7 +348,7 @@
                 <span class="text-danger">*</span>
               </label>
               <input nbInput fullWidth type="number" formControlName="registration_payment_amount"
-                (input)="refreshPreview()" />
+                (input)="refreshPreview()" [class.bulk-invalid-pulse]="isInvalidField('registration_payment_amount')" />
             </div>
             <div class="form-group col-md-6">
               <label class="label">
@@ -317,7 +356,8 @@
                 <span class="text-danger">*</span>
               </label>
               <input nbInput fullWidth formControlName="registration_payment_date"
-                [nbDatepicker]="registrationPaymentPicker" />
+                [nbDatepicker]="registrationPaymentPicker"
+                [class.bulk-invalid-pulse]="isInvalidField('registration_payment_date')" />
               <nb-datepicker #registrationPaymentPicker format="MMM dd, yyyy"></nb-datepicker>
             </div>
           </div>
@@ -353,17 +393,22 @@
                   <td class="priority-cell">{{ i + 1 }}</td>
                   <td>
                     <input nbInput fullWidth type="number" formControlName="fee"
-                      (input)="onMasterFinalPaymentChange(activeSlot, i)" />
+                      (input)="onMasterFinalPaymentChange(activeSlot, i)"
+                      [class.bulk-invalid-pulse]="isInvalidField('final_payment_fee')" />
                   </td>
                   <td>
                     <ng-select [items]="feeCategories" formControlName="name" [loading]="loading.category"
                       bindLabel="category_name" bindValue="category_name"
                       [placeholder]="'other.menu_admission.batch.add.select_category' | translate"
-                      (change)="onMasterFinalPaymentChange(activeSlot, i, true)"></ng-select>
+                      (change)="onMasterFinalPaymentChange(activeSlot, i, true)"
+                      [class.bulk-invalid-pulse]="isInvalidField('final_payment_name')"></ng-select>
                   </td>
                   <td>
                     <input nbInput fullWidth formControlName="due_date" [nbDatepicker]="finalPaymentPicker"
-                      (change)="onMasterFinalPaymentDueDateChange(activeSlot, i)" />
+                      (input)="onMasterFinalPaymentDueDateChange(activeSlot, i, $event)"
+                      (change)="onMasterFinalPaymentDueDateChange(activeSlot, i, $event)"
+                      (blur)="onMasterFinalPaymentDueDateChange(activeSlot, i, $event)"
+                      [class.bulk-invalid-pulse]="isInvalidField('final_payment_due_date')" />
                     <nb-datepicker #finalPaymentPicker format="MMM dd, yyyy"></nb-datepicker>
                   </td>
                   <td class="action-cell">
@@ -418,7 +463,8 @@
           {{ 'other.menu_admission.batch.bulk_add.validation.select_academic_year_first' | translate }}
         </nb-alert>
 
-        <div class="school-grid" *ngIf="bulkForm.get('academic_year').value">
+        <div class="school-grid" *ngIf="bulkForm.get('academic_year').value"
+          [class.bulk-invalid-pulse]="isInvalidField('selected_school_keys')">
           <div class="school-group" *ngFor="let group of schoolGroups">
             <div class="school-group-header">
               <nb-checkbox [checked]="isGroupSelected(group)" (checkedChange)="onToggleGroup(group, $event)">
@@ -488,12 +534,14 @@
                 <td>
                   <input nbInput fullWidth type="number" formControlName="registration_max"
                     [attr.disabled]="quota.get('year_level_is_closed').value ? 'disabled' : null"
-                    [readOnly]="quota.get('year_level_is_closed').value" />
+                    [readOnly]="quota.get('year_level_is_closed').value"
+                    [class.bulk-invalid-pulse]="isInvalidField('year_level_registration_max')" />
                 </td>
                 <td *ngIf="activeSlot.get('accepted_quota').value">
                   <input nbInput fullWidth type="number" formControlName="accepted_max"
                     [attr.disabled]="quota.get('year_level_is_closed').value ? 'disabled' : null"
-                    [readOnly]="quota.get('year_level_is_closed').value" />
+                    [readOnly]="quota.get('year_level_is_closed').value"
+                    [class.bulk-invalid-pulse]="isInvalidField('year_level_accepted_max')" />
                 </td>
               </tr>
             </tbody>
@@ -518,6 +566,9 @@
                 <nb-icon icon="copy-outline"></nb-icon>
                 {{ 'other.menu_admission.batch.bulk_add.copy_quotas_to_same_unit' | translate }}
               </button>
+              <small class="same-unit-note">
+                {{ 'other.menu_admission.batch.bulk_add.copy_quotas_same_unit_note' | translate }}
+              </small>
               <div class="table-responsive mt-3">
                 <table class="table table-bordered table-sm step-four-table">
                   <thead>
@@ -539,12 +590,14 @@
                         <td>
                           <input nbInput fullWidth type="number" formControlName="registration_max"
                             [attr.disabled]="quota.get('year_level_is_closed').value ? 'disabled' : null"
-                            [readOnly]="quota.get('year_level_is_closed').value" />
+                            [readOnly]="quota.get('year_level_is_closed').value"
+                            [class.bulk-invalid-pulse]="isInvalidField('year_level_registration_max')" />
                         </td>
                         <td *ngIf="activeSlot.get('accepted_quota').value">
                           <input nbInput fullWidth type="number" formControlName="accepted_max"
                             [attr.disabled]="quota.get('year_level_is_closed').value ? 'disabled' : null"
-                            [readOnly]="quota.get('year_level_is_closed').value" />
+                            [readOnly]="quota.get('year_level_is_closed').value"
+                            [class.bulk-invalid-pulse]="isInvalidField('year_level_accepted_max')" />
                         </td>
                       </tr>
                     </ng-container>
@@ -619,7 +672,9 @@
                         </td>
                         <td>
                           <input nbInput fullWidth formControlName="due_date" [nbDatepicker]="sharedLevelPaymentPicker"
-                            (change)="onYearLevelFinalPaymentDueDateChange(quota, paymentIndex, activeSlot)" />
+                            (input)="onYearLevelFinalPaymentDueDateChange(quota, paymentIndex, activeSlot, null, $event)"
+                            (change)="onYearLevelFinalPaymentDueDateChange(quota, paymentIndex, activeSlot, null, $event)"
+                            (blur)="onYearLevelFinalPaymentDueDateChange(quota, paymentIndex, activeSlot, null, $event)" />
                           <nb-datepicker #sharedLevelPaymentPicker format="MMM dd, yyyy"></nb-datepicker>
                         </td>
                         <td>
@@ -731,7 +786,9 @@
                                   <td>
                                     <input nbInput fullWidth formControlName="due_date"
                                       [nbDatepicker]="schoolLevelPaymentPicker"
-                                      (change)="onYearLevelFinalPaymentDueDateChange(quota, paymentIndex, activeSlot, schoolQuota)" />
+                                      (input)="onYearLevelFinalPaymentDueDateChange(quota, paymentIndex, activeSlot, schoolQuota, $event)"
+                                      (change)="onYearLevelFinalPaymentDueDateChange(quota, paymentIndex, activeSlot, schoolQuota, $event)"
+                                      (blur)="onYearLevelFinalPaymentDueDateChange(quota, paymentIndex, activeSlot, schoolQuota, $event)" />
                                     <nb-datepicker #schoolLevelPaymentPicker format="MMM dd, yyyy"></nb-datepicker>
                                   </td>
                                   <td>
@@ -865,18 +922,6 @@
           {{ 'other.menu_admission.batch.bulk_add.save_batches' | translate:{ count: getTotalCreatedCount() } }}
         </button>
       </div>
-    </div>
-
-    <div class="slot-actions" *ngIf="activeStep === 0">
-      <button type="button" nbButton status="success" (click)="addBatchSlot()">
-        <nb-icon icon="plus-outline"></nb-icon>
-        {{ 'other.menu_admission.batch.bulk_add.add_batch_slot' | translate }}
-      </button>
-      <button type="button" nbButton outline status="basic" [disabled]="batchSlots.length === 0"
-        (click)="addBatchSlot(activeSlotIndex)">
-        <nb-icon icon="copy-outline"></nb-icon>
-        {{ 'other.menu_admission.batch.bulk_add.duplicate_active_batch' | translate }}
-      </button>
     </div>
   </nb-card-body>
 </nb-card>

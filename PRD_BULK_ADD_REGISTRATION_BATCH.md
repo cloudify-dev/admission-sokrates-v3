@@ -102,7 +102,13 @@ The workflow should be a 5-step wizard matching the reference images:
 4. School Setup: school locations, year-level quotas, and per-year-level final payments.
 5. Preview: summary before submission.
 
-Use a Nebular-friendly stepper/wizard presentation. If the current project does not already use `nb-stepper`, the implementation can use a custom horizontal stepper styled with Nebular theme variables and existing Bootstrap layout, matching the screenshots.
+Use Nebular `nb-stepper` for the wizard presentation. Step numbers should be clickable and should keep the familiar Nebular layout: step number above, label below, and a visible connector line between steps.
+
+Stepper navigation rules:
+
+- Clicking `Next`, `Back`, or a step number must run the same step validation rules.
+- If validation fails, keep or move the user to the invalid step and invalid batch tab, show a translated warning, and highlight the specific invalid field.
+- If navigation succeeds, reset the active batch tab to the first batch slot in the destination step. This prevents users from entering a new step while accidentally focused on a later batch slot.
 
 ### 5.1 Entry Point
 
@@ -133,7 +139,7 @@ Fields:
 
 Actions:
 
-- `Add Batch Slot`: adds a new batch slot with default name `Batch N`.
+- `+` tab: adds a new batch slot with default name `Batch N` and forces the wizard back to Step 1 because the new slot has required period fields.
 - `Remove`: removes the selected slot, except at least one slot must remain.
 - `Copy from Batch X`: copies configurable fields from another batch slot.
 - `Cancel`
@@ -145,6 +151,7 @@ Validation:
 - Every batch slot must have a name, start date/time, and end date/time.
 - End datetime must be greater than or equal to start datetime.
 - Batch names should be unique within the submitted bulk request when the same school location is selected for more than one slot. Backend should enforce the final uniqueness rule.
+- Time values must be saved as stable `HH:mm` strings in draft storage and restored into the time inputs after refresh.
 
 ### 5.3 Step 2: Template
 
@@ -183,13 +190,20 @@ Master quota controls are configured in Step 2 because they act as the default q
 
 `include_all_year_levels` remains in Step 4 because it controls whether the Step 2 master quota is expanded into editable year-level quota rows after school locations and year levels are available.
 
-Registration steps table:
+Registration steps UI:
 
-- Checkbox per step.
-- `step_name`
-- `step_order`
-- `step_notes`
-- Input controls for an unchecked step should be disabled or readonly so users cannot edit step order, notes, or agreement documents until that step is active.
+- Use a two-column layout:
+  - Available steps: check/uncheck which steps are active.
+  - Step order: drag active steps to set the candidate flow order.
+- Use Angular CDK drag/drop for ordering. No additional paid dependency is required.
+- `Registration` is always active, but it can still be dragged so all active steps can be reordered consistently.
+- `Store` is not used yet and should remain commented out/hidden until the business process needs it.
+- Each active step has:
+  - `step_name`
+  - generated `step_order` based on drag order
+  - `step_notes`
+  - optional step-level agreement document selection when agreement documents are enabled
+- Input controls for an unchecked step should be disabled, readonly, or absent so users cannot edit step order, notes, or agreement documents until that step is active.
 
 Step-specific fields:
 
@@ -225,8 +239,8 @@ Validation:
 - At least one registration step must be selected.
 - `Registration` should remain selected by default and should not be accidentally omitted unless current business rules allow it.
 - Checked steps require unique `step_order`.
-- When a checked step is unchecked, frontend should renumber the remaining checked steps sequentially by their current order so there are no gaps. Example: if `Registration Payment` order `2` is unchecked, `Final Payment` order `3` becomes `2`, and `Test Result` order `4` becomes `3`.
-- `Test Schedule` order must be before `Test Result` when both are checked, matching current validation.
+- Drag order is the source of truth for `step_order`; before submit, frontend normalizes active steps sequentially with no gaps.
+- `Test Schedule` order must be before `Test Result` when both are checked. If a drag/drop action violates this rule, show a warning toastr explaining that Test Result cannot be placed before Test Schedule and prevent or revert the invalid order.
 - Registration payment date and amount are required only when `Registration Payment` is checked, and are edited in Step 3.
 
 ### 5.4 Step 3: Payment
@@ -236,8 +250,8 @@ Purpose: configure registration payment and final payments for each batch slot.
 Controls:
 
 - Registration payment section, shown only when the `Registration Payment` registration step is checked:
-  - `registration_payment_date`
   - `registration_payment_amount`
+  - `registration_payment_date`
 - `accumulation`
 - Final payment table:
   - `priority`
@@ -246,6 +260,7 @@ Controls:
   - `due_date`
 - `Add Final Payment`
 - `Remove`
+- `Set Same Due Date`, which copies the last edited due date in the current payment scope to all rows in that same scope.
 - Computed `total_fee` when not per year level.
 - Step 3 captures the base/master final-payment rows. If Step 4 later enables `final_payment_year_level`, these Step 3 rows become the default template copied into each year-level payment section.
 
@@ -260,6 +275,7 @@ Payment copy behavior:
   - `accumulation`
   - `final_payments`
   - computed payment totals
+- It must only copy fields for payment steps that are active in the selected source batch. Example: if the source batch does not have `Final Payment` active, do not overwrite the active batch's final payment rows with empty data.
 - It must not copy Step 1 period fields, Step 2 template/step activation, Step 4 schools/quotas, or preview state.
 - If the active batch has neither `Registration Payment` nor `Final Payment` selected, Step 3 should show an informational empty state telling users that no payment steps are active for the current batch and that they can switch batch tabs or return to Template to enable payment steps.
 
@@ -314,9 +330,9 @@ School location selector:
 - Each school row has:
   - Checkbox.
   - School location display name. Prefer `school_short_name` when available; fallback to a readable combination of `school_level_name` and `school_name`.
-  - Preserve `school_id`, `school_name`, `school_location_id`, `school_level_id`, `school_level_name`, `school_short_name`, and `order_number` in frontend state for payload generation, sorting, and preview.
+  - Preserve `school_id`, `school_name`, `school_location_id`, `school_level_id`, `school_level_name`, `school_short_name`, and `order_number` in frontend state for payload generation and preview.
   - Available year levels, such as `1, 2, 3, 4, 5, 6`.
-- Sort groups and rows using `order_number` when available, then by display name.
+- Preserve the API order after grouping by `school_name`. Do not re-sort child rows by `school_location_id`, because the API order is expected to reflect the tenant's intended display order.
 - Selected rows use the existing theme primary highlight.
 - Include `Select all` and `Clear`.
 - Show selected count.
@@ -337,10 +353,16 @@ Quota mode:
 - Finance-related controls, including `Set Final Payment per Year Levels`, belong inside the Step 4 final-payment section and should not be placed in the quota section.
 - If `Include All Year Levels` is false, Step 4 does not show the master quota inputs again; the submitted batch uses the Step 2 master `registration_max`/`accepted_max` values.
 - If `Include All Year Levels` is false, do not show the `Year Level Quotas` title.
-- Per-school accordions should be sorted/grouped by `school_name`, then `school_location_id`, then `order_number`/display name so the order matches the school selector instead of click order.
+- Per-school accordions should follow the selected school selector order after grouping by `school_name`, instead of sorting by click order or by `school_location_id`.
 - Step 4 accordions should allow multiple sections to remain open at once.
 - Accordion header metadata, such as total fee or level count, should not overlap with the accordion expand/collapse icon. Use a dedicated header content layout with reserved icon space.
+- Nested final-payment accordions in `Per school` mode should be visually indented so the school/location accordion and year-level accordion are easy to distinguish.
 - Step 4 tables should center row and column content vertically and horizontally for easier scanning.
+- Step 4 should show concise section notes:
+  - For quotas, if `Include All Year Levels` is enabled: Step 2 batch quota values are used as the master template, and per-year-level quotas are edited in Step 4 after school year levels are available.
+  - For quotas, if `Include All Year Levels` is disabled: users can skip this section if they do not want to set quotas per year level.
+  - For final payment, if `Set Final Payment per Year Levels` is enabled: Step 3 final-payment rows are used as the master template, and per-year-level payments are edited in Step 4 after school year levels are available.
+  - For final payment, if `Set Final Payment per Year Levels` is disabled: users can skip this section if they do not want to set final payments per year level.
 
 Quota fields:
 
@@ -364,7 +386,11 @@ Per school mode behavior:
 - Show collapsible sections per selected school.
 - Each section contains year level quota rows for that school.
 - If `final_payment_year_level` is true, show `Final Payment per Year Level` per selected school below the standalone Step 4 final-payment section, regardless of whether `Include All Year Levels` is enabled for batch quotas. Each selected school is treated independently, and each year level under that school has its own editable final-payment rows.
-- Provide `Copy to same unit`, which copies the current school/location quota values and per-year-level final-payment values to selected rows with the same `school_name` group when they share matching year levels.
+- Provide separate copy actions for each section:
+  - `Copy quotas to same unit` copies only quota values from the current school/location to other selected rows in the same `school_name` group when they share matching year levels.
+  - `Copy payments to same unit` copies only per-year-level final-payment values from the current school/location to other selected rows in the same `school_name` group when they share matching year levels.
+  - These actions must not copy unrelated section data.
+  - Show a concise explanation near the copy action so users understand it only copies to selected schools in the same unit/group.
 - Step 4 should also provide a scoped `Copy school setup from batch` action that copies only Step 4 data from another batch slot: selected school locations, `include_all_year_levels`, quota mode, year-level quota values, `final_payment_year_level`, and per-year-level final-payment values. Master quota fields (`accepted_quota`, `registration_max`, and `accepted_max`) belong to Step 2 and should be copied by the Step 2 template copy action instead. It must not copy Step 1 batch dates or Step 3 base payment settings.
 
 Year level API behavior:
@@ -401,6 +427,7 @@ Summary cards:
 - Total batch slots.
 - Total school locations.
 - Academic year.
+- Display the value on top and the label below.
 
 Per-batch preview:
 
@@ -413,6 +440,13 @@ Per-batch preview:
   - Form code.
   - Registration payment.
   - Final payment.
+
+Preview display rules:
+
+- Form code should display the originally entered `form_code` value for the batch record. Do not generate a school/batch suffix in the preview unless product later reintroduces generated final form codes.
+- If `Registration Payment` is not active for a batch, display `Not activated` instead of `Rp. 0`.
+- If `Final Payment` is not active for a batch, display `Not activated` instead of `Rp. 0`.
+- Preview table headers and cells should be centered horizontally and vertically.
 
 Actions:
 
@@ -491,13 +525,33 @@ The current frontend submits a flat object:
 
 ### 7.2 Recommended Bulk Payload Shape
 
-Use a wrapper object with request metadata and a `batches` array. Each item inside `batches` should be as close as possible to the existing single-batch payload, with explicit school location and year-level quota data.
+Use expanded batch-location records. Each item inside a submitted `batches` array should be as close as possible to the existing single-batch payload, with explicit school location and year-level quota data.
+
+Frontend submit preview shape:
+
+- During frontend approval, the payload modal shows a top-level planning object.
+- The planning object contains `api_calls[]`.
+- Each `api_calls[].payload` is the actual backend request body that should be sent after the backend endpoint is approved.
+- The real API call remains commented out until coworker approval.
+
+Chunking rule:
+
+- The frontend should send at most 10 expanded batch-location records per backend API call.
+- A batch slot's selected school locations should stay together in one call when possible.
+- If adding a whole batch slot would make the current call exceed 10 records, start a new call for that batch slot.
+- If a single batch slot has more than 10 selected school locations, split that batch slot by school locations into chunks of 10.
+- Examples:
+  - Batch A with 5 schools + Batch B with 6 schools = 2 API calls: first 5, second 6.
+  - Batch A with 5 schools + Batch B with 5 schools + Batch C with 1 school = 2 API calls: first 10, second 1.
+  - Batch A with 5 schools + Batch B with 4 schools + Batch C with 3 schools = 2 API calls: first 9, second 3.
+
+Current frontend implementation uses expanded-record chunking by `client_batch_slot_id`: it keeps a batch slot group together when the group fits within the 10-record limit, and splits only when a single slot exceeds the limit.
 
 Recommended endpoint:
 
 - `PUT /v1/batches/bulk`
 
-Recommended request:
+Recommended backend request body for each `api_calls[].payload`:
 
 ```json
 {
@@ -751,7 +805,10 @@ Error display:
 
 - Use existing Nebular form error style and `small.form-text.text-danger`.
 - Use `NbToastrService` for general success/failure.
+- Avoid stacking duplicate toastr messages. If the same validation warning is triggered repeatedly, show only one current instance unless the message content is different.
 - Use SweetAlert for blocking warnings that already match current batch behavior.
+- Validation warnings should specify the invalid field where possible, not only the step or batch slot.
+- Invalid fields should receive a short visual highlight animation, such as a subtle glowing/dimming border, so users can quickly find the problem.
 - For backend record-level errors, show:
   - A general toaster/error alert.
   - Highlight invalid batch tab.
@@ -759,28 +816,25 @@ Error display:
 
 Loading states:
 
-- Disable `Next`, `Back`, `Save N Batches`, `Add Batch Slot`, and destructive actions while submitting.
+- Disable `Next`, `Back`, `Save N Batches`, the `+` batch tab, and destructive actions while submitting.
 - Show `loading.save` equivalent for submit action.
 
-## 10. Form Code Generation
+Table styling:
 
-The reference preview shows generated form codes such as:
+- For all tables inside `batch-add-bulk`, table headers should use background color `#343a40`.
+- Table headers should be centered horizontally and vertically.
+- Step 3 final-payment table should center the `Priority` and `Action` columns horizontally and vertically; other body columns should be vertically centered.
 
-- `s-STRADASA-Batch1`
-- `s-STRADABH-Batch2`
+## 10. Form Code
+
+The current agreed behavior is to keep bulk add close to the single-batch form code behavior.
 
 Requirements:
 
-- User enters a base `form_code` or prefix on the Template step.
-- Frontend preview should display the final generated form code per school and batch slot.
+- User enters `form_code` on the Template step.
+- Frontend preview should display the original entered `form_code` value for each expanded batch-location record.
+- Frontend should not generate school/batch suffixes such as `prefix-school-batch` unless product later reintroduces that rule.
 - Backend must be the source of truth for uniqueness.
-- Recommended formula:
-  - `final_form_code = sanitized_prefix + "-" + school_short_code + "-" + sanitized_batch_name`
-- If school short code is not available from the school location API, backend should provide it or frontend should use an explicit returned/display field.
-
-Open decision:
-
-- Confirm whether the existing single-batch `form_code` should remain manually entered, or whether bulk should always generate a per-school suffix.
 
 ## 11. Data Loading Requirements
 
@@ -890,6 +944,7 @@ The bulk page should follow the same permission rules as single add:
 - User can copy settings from a previous batch slot.
 - User can preview expanded records before submitting.
 - Submit sends an expanded `batches[]` payload where each item is close to current single-batch payload.
+- Submit preview groups expanded records into `api_calls[]`, where each `api_calls[].payload.batches` contains at most 10 expanded batch-location records unless a future backend contract explicitly changes the limit.
 - Frontend displays backend validation errors with enough context to identify the batch slot and school.
 - No batch records are created when atomic backend validation fails.
 - All new user-facing labels, button text, table headers, validation messages, toastr messages, and SweetAlert text use translation keys.
@@ -913,6 +968,7 @@ The bulk page should follow the same permission rules as single add:
   - `nb-icon`
 - Use `ng-select` only where it already fits existing selection behavior.
 - Avoid adding new dependencies for the wizard.
+- Use Angular CDK drag/drop for registration-step ordering; do not add a paid or unnecessary drag/drop package.
 - Build a grouped school selector by transforming `select-school-location-list` rows into groups keyed by `school_name`.
 - Preserve the original API row values in selected-school state so the payload can use exact IDs and preview can use API display names.
 - Add i18n keys at the same time as the component template and TypeScript messages; translation should not be treated as cleanup after implementation.
@@ -921,10 +977,8 @@ The bulk page should follow the same permission rules as single add:
 ## 17. Open Questions
 
 - Should bulk creation be atomic, or should partial success be allowed?
-- Should `form_code` be manually entered per batch slot, generated per school, or both?
 - Should `custom_form_id` be per batch slot or per school location?
 - Should agreements be copied per batch slot only, or can they differ per school?
 - Should registration and final payment dates be allowed to differ per school, or only per batch slot?
 - What is the exact backend uniqueness rule for `batch_name` and `form_code`?
 - Should closed year levels be submitted with empty quotas or zero quotas?
-- Is there a maximum number of batch records allowed in one bulk request?
