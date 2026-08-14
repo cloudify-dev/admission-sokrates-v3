@@ -12,6 +12,7 @@ import { NbDateFnsDateModule } from '@nebular/date-fns';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { DirectiveModule } from '../../../@core/directives/directive.module';
 import { AlertIntroduceSokratesNextModule } from '../../../@core/components/alert-introduce-sokrates-next/alert-introduce-sokrates-next.module';
+import { PaymentCategoryModalModule } from '../../../@core/components/payment-category-modal/payment-category-modal.module';
 
 // Components
 import { BatchComponent } from './batch.component';
@@ -44,6 +45,7 @@ import { SelectCustomFormModule } from '../../../@core/components/select-custom-
     DirectiveModule,
     AlertIntroduceSokratesNextModule,
     SelectCustomFormModule,
+    PaymentCategoryModalModule,
   ],
 })
 export class BatchModule {}
