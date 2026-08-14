@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, TemplateRef, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
 import { FormArray, FormControl, FormGroup, Validators, AbstractControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NbToastrService } from '@nebular/theme';
@@ -9,6 +9,7 @@ import { code } from '../../../../@core/data/code';
 import swal from 'sweetalert2';
 
 import { PaymentCategoryService } from '../../../../@core/api/payment-category.service';
+import { PaymentCategoryModalComponent } from '../../../../@core/components/payment-category-modal/payment-category-modal.component';
 import { NgbModal, NgbModalRef, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateService } from '@ngx-translate/core';
 
@@ -19,7 +20,6 @@ import { TranslateService } from '@ngx-translate/core';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BatchAddComponent implements OnInit {
-  @ViewChild('paymentCategoryModal', { static: false }) paymentCategoryModal: TemplateRef<any>;
   @ViewChild('modalAddStepDocument') modalAddStepDocument: any;
   @ViewChild('modalEditAgreement') modalEditAgreement: any;
 
@@ -29,7 +29,6 @@ export class BatchAddComponent implements OnInit {
   loading = {
     save: false,
     category: false,
-    addPaymentCategory: false,
     getPaymentSource: false,
     yearLevel: false,
     add: {
@@ -42,7 +41,6 @@ export class BatchAddComponent implements OnInit {
   subscription = {
     save: null,
     category: null,
-    addPaymentCategory: null,
     getPaymentSource: null,
     yearLevel: null,
     agreement: null,
@@ -61,7 +59,6 @@ export class BatchAddComponent implements OnInit {
   };
 
   batchForm: FormGroup;
-  paymentCategoryForm: FormGroup;
   batchQuotaForm: FormGroup;
   editAgreementForm: FormGroup;
   error = null;
@@ -145,14 +142,6 @@ export class BatchAddComponent implements OnInit {
       total_fee_per_year_level: new FormControl({}),
     });
     this.initRegistrationStep();
-  }
-
-  initPaymentCategoryForm() {
-    this.paymentCategoryForm = new FormGroup({
-      category_name: new FormControl(null, Validators.required),
-      description: new FormControl(null),
-      // payment_source_id: new FormControl(null, Validators.required),
-    });
   }
 
   initBatchQuotaForm() {
@@ -864,59 +853,18 @@ export class BatchAddComponent implements OnInit {
   }
 
   openPaymentCategoryModal() {
-    this.initPaymentCategoryForm();
-    // this.getPaymentSource();
-    this.modalRef = this.modalService.open(this.paymentCategoryModal, {
-      size: 'xl',
+    this.modalRef = this.modalService.open(PaymentCategoryModalComponent, {
+      size: 'md',
       backdrop: 'static',
       centered: true,
     });
-  }
-
-  async addPaymentCategory() {
-    if (this.paymentCategoryForm.invalid) {
-      this.toastr.warning('Please complete the form', 'Form Incomplete');
-      return;
-    }
-
-    this.loading.addPaymentCategory = true;
-
-    if (this.subscription.addPaymentCategory) {
-      this.subscription.addPaymentCategory.unsubscribe();
-    }
-
-    const data = {
-      category_name: this.paymentCategoryForm.controls['category_name'].value,
-      description: this.paymentCategoryForm.controls['description'].value,
-      payment_source_id: 2,
-    };
-
-    this.subscription.addPaymentCategory = this.paymentCategoryService.createDataPaymentCategorySetting(data).subscribe(
-      (res: any) => {
-        if (res.status) {
-          this.toastr.success(code.success.data_saved, code.success.success);
+    this.modalRef.result.then(
+      (created) => {
+        if (created) {
           this.getDataPaymentCategorySetting();
-          this.modalRef.close();
-        } else {
-          // this.toastr.danger(res.message, code.error.error);
-          swal.fire({
-            title: 'Warning!',
-            text: res.message,
-            icon: 'warning',
-            confirmButtonColor: '#3085d6',
-            confirmButtonText: 'OK',
-            allowOutsideClick: false,
-          });
         }
-
-        this.loading.addPaymentCategory = false;
-        this.ref.detectChanges();
       },
-      (e) => {
-        this.toastr.danger(code.error.internal_server_error, code.error.error);
-        this.loading.addPaymentCategory = false;
-        this.ref.detectChanges();
-      },
+      () => {},
     );
   }
 
