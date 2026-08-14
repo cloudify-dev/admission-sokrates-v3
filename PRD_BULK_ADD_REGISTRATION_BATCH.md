@@ -20,7 +20,7 @@ Recommended product and technical approach:
 - Allow each batch slot to target one or more school locations.
 - Support copying configuration from a previous batch slot to reduce repetitive input.
 - Preserve existing single-batch behavior and payload compatibility.
-- Provide a clear, backend-friendly bulk payload that is close to the existing single-batch `PUT /v1/batches` payload.
+- Provide a clear, backend-friendly bulk payload that is close to the existing single-batch `PUT /v1/batches` payload, expanded as one created batch record per batch slot and selected school location.
 - Align UI with the installed frontend stack and current theme:
   - Angular 12 reactive forms.
   - Nebular 8 components and statuses.
@@ -102,7 +102,7 @@ The workflow should be a 5-step wizard matching the reference images:
 4. School Setup: school locations, year-level quotas, and per-year-level final payments.
 5. Preview: summary before submission.
 
-Use Nebular `nb-stepper` for the wizard presentation. Step numbers should be clickable and should keep the familiar Nebular layout: step number above, label below, and a visible connector line between steps.
+Use Nebular `nb-stepper` for the wizard presentation. Step numbers should be clickable and should keep the familiar Nebular layout: step number above, label below, and a visible connector line between steps. Completed step indicators should use Nebular success green, matching `#00d68f`, to avoid confusing completed steps with the active step.
 
 Stepper navigation rules:
 
@@ -227,6 +227,7 @@ Step-specific fields:
 
 Registration form fields:
 
+- `custom_form_id` required. The default generated registration form should be auto-selected when the custom form list is loaded and no saved draft value overrides it.
 - `is_online`
 - `is_offline`
 - At least one of `is_online` or `is_offline` must be true.
@@ -259,6 +260,7 @@ Controls:
   - `name`, selected from the admission payment category dropdown.
   - `due_date`
 - `Add Final Payment`
+- `Add Payment Category`, using the same payment-category creation concept as single add, shown in a compact modal.
 - `Remove`
 - `Set Same Due Date`, which copies the last edited due date in the current payment scope to all rows in that same scope.
 - Computed `total_fee` when not per year level.
@@ -288,6 +290,7 @@ Validation:
 - `fee` must be numeric and greater than or equal to 0.
 - `priority` should be generated or normalized by the frontend based on row order before submitting.
 - Step 3 final payment rows do not require `year_level_id`; Step 4 creates the year-level-specific rows and each submitted expanded payment includes `year_level_id` when `final_payment_year_level` is enabled there.
+- Final-payment table actions should sit above the table on the left in this order: `Add Final Payment`, `Add Payment Category`, `Set Same Due Date`. Total fee should be displayed below the table on the left.
 
 ### 5.5 Step 4: School Setup
 
@@ -387,10 +390,12 @@ Per school mode behavior:
 - Each section contains year level quota rows for that school.
 - If `final_payment_year_level` is true, show `Final Payment per Year Level` per selected school below the standalone Step 4 final-payment section, regardless of whether `Include All Year Levels` is enabled for batch quotas. Each selected school is treated independently, and each year level under that school has its own editable final-payment rows.
 - Provide separate copy actions for each section:
-  - `Copy quotas to same unit` copies only quota values from the current school/location to other selected rows in the same `school_name` group when they share matching year levels.
-  - `Copy payments to same unit` copies only per-year-level final-payment values from the current school/location to other selected rows in the same `school_name` group when they share matching year levels.
+  - `Copy quotas to same unit` copies only quota values from the current school/location to other selected rows in the same unit, identified by matching school level/unit such as SD-to-SD, when they share matching year levels.
+  - `Copy payments to same unit` copies only per-year-level final-payment values from the current school/location to other selected rows in the same unit, identified by matching school level/unit such as SD-to-SD, when they share matching year levels.
   - These actions must not copy unrelated section data.
-  - Show a concise explanation near the copy action so users understand it only copies to selected schools in the same unit/group.
+  - Show a concise explanation near the copy action so users understand it only copies to selected schools in the same unit with matching year levels.
+- For per-school final payment, opening a selected school/location accordion should automatically open its nested year-level accordions so users can immediately review or edit all year-level payment rows.
+- Per-year-level final-payment actions should mirror Step 3 action placement and order: `Add Final Payment`, `Add Payment Category`, `Set Same Due Date`. The `Set Same Due Date` value must come from the last edited due date in that exact scope, not from the first row.
 - Step 4 should also provide a scoped `Copy school setup from batch` action that copies only Step 4 data from another batch slot: selected school locations, `include_all_year_levels`, quota mode, year-level quota values, `final_payment_year_level`, and per-year-level final-payment values. Master quota fields (`accepted_quota`, `registration_max`, and `accepted_max`) belong to Step 2 and should be copied by the Step 2 template copy action instead. It must not copy Step 1 batch dates or Step 3 base payment settings.
 
 Year level API behavior:
@@ -415,11 +420,12 @@ Validation:
 
 Purpose: summarize the records that will be created before submitting.
 
-Temporary frontend approval behavior:
+Submit behavior:
 
-- Until the backend endpoint is ready and coworkers approve the frontend payload, the submit action should display a modal containing the exact JSON payload that would be sent.
-- The real API call should remain disabled/commented out during this approval phase.
-- After approval, submit should call the bulk endpoint described in Section 7.
+- Clicking `Save N Batches` should validate all steps and then display a confirmation modal containing the exact JSON planning payload, including `api_calls[]`, that will be sent to the backend.
+- If the user cancels the modal, remain on the Preview step and do not call the backend.
+- If the user confirms, submit each `api_calls[].payload` sequentially to the bulk endpoint described in Section 7.
+- While submitting, show a progress indicator for chunk submission. The active final chunk may show `99%` while waiting for the backend response; after all chunks succeed, show `100%`, clear the bulk draft, show a success message, and redirect to `/pages/admission/batch` after 5 seconds.
 
 Summary cards:
 
@@ -437,13 +443,14 @@ Per-batch preview:
 - Table columns:
   - Number.
   - School.
-  - Form code.
+  - Total batch quota.
   - Registration payment.
   - Final payment.
 
 Preview display rules:
 
-- Form code should display the originally entered `form_code` value for the batch record. Do not generate a school/batch suffix in the preview unless product later reintroduces generated final form codes.
+- Total batch quota should use the same effective data source as final payment: Step 2 master quota when per-year-level quota is disabled, or the sum of Step 4 year-level quota rows when `include_all_year_levels` is enabled.
+- The originally entered `form_code` remains part of the backend payload, but is not displayed as a main Preview table column in the current UX.
 - If `Registration Payment` is not active for a batch, display `Not activated` instead of `Rp. 0`.
 - If `Final Payment` is not active for a batch, display `Not activated` instead of `Rp. 0`.
 - Preview table headers and cells should be centered horizontally and vertically.
@@ -529,10 +536,11 @@ Use expanded batch-location records. Each item inside a submitted `batches` arra
 
 Frontend submit preview shape:
 
-- During frontend approval, the payload modal shows a top-level planning object.
+- The payload modal shows a top-level planning object before the backend call starts.
 - The planning object contains `api_calls[]`.
-- Each `api_calls[].payload` is the actual backend request body that should be sent after the backend endpoint is approved.
-- The real API call remains commented out until coworker approval.
+- Each `api_calls[].payload` is one actual backend request body sent to `PUT /v1/batches/bulk`.
+- The frontend submits each planned API call sequentially after the user confirms the modal.
+- This wrapper is frontend-facing for review, chunking, progress display, and debugging. Backend only needs to accept the nested `api_calls[].payload` body for each request.
 
 Chunking rule:
 
@@ -560,9 +568,14 @@ Recommended backend request body for each `api_calls[].payload`:
   "batches": [
     {
       "client_batch_slot_id": "batch-1",
+      "academic_year": "2027-2028",
       "batch_name": "Batch 1",
+      "school_id": 2,
+      "school_name": "Puri",
       "school_level_id": 2,
+      "school_level_name": "SD",
       "school_location_id": 101,
+      "school_short_name": "SD NOTRE DAME",
       "start_datetime": "2026-08-11T01:00:00.000Z",
       "end_datetime": "2026-08-11T09:00:00.000Z",
       "custom_form_id": 1,
@@ -593,7 +606,7 @@ Recommended backend request body for each `api_calls[].payload`:
       "is_offline": true,
       "participant_category": "External",
       "batch_notes": "Input Registration Notes",
-      "form_code": "s-STRADASA-Batch1",
+      "form_code": "PPDB2728",
       "payment_first": false,
       "final_payments": [
         {
@@ -611,6 +624,8 @@ Recommended backend request body for each `api_calls[].payload`:
       ],
       "accumulation": true,
       "accepted_quota": true,
+      "registration_max": null,
+      "accepted_max": null,
       "agreement_document": false,
       "total_fee": 2000000,
       "include_all_year_levels": true,
@@ -638,7 +653,43 @@ Recommended backend request body for each `api_calls[].payload`:
 }
 ```
 
-When `final_payment_year_level` is `true`, Step 4 owns the expanded final-payment values. The frontend should still keep `final_payments` close to the existing single-batch shape by submitting a flattened list with `year_level_id` and `year_level_name`, and should also include the same expanded rows inside the matching `year_levels[]` item for readability:
+Frontend planning wrapper example:
+
+```json
+{
+  "academic_year": "2027-2028",
+  "source": "bulk_add_registration_batch",
+  "max_batches_per_api_call": 10,
+  "total_generated_batches": 11,
+  "total_api_calls": 2,
+  "api_calls": [
+    {
+      "call_index": 1,
+      "total_batches": 10,
+      "client_batch_slot_ids": ["batch-1", "batch-2"],
+      "payload": {
+        "academic_year": "2027-2028",
+        "source": "bulk_add_registration_batch",
+        "batches": []
+      }
+    },
+    {
+      "call_index": 2,
+      "total_batches": 1,
+      "client_batch_slot_ids": ["batch-3"],
+      "payload": {
+        "academic_year": "2027-2028",
+        "source": "bulk_add_registration_batch",
+        "batches": []
+      }
+    }
+  ]
+}
+```
+
+In the real modal, each `payload.batches` array is populated with the expanded records. Empty arrays are shown above only to keep the wrapper example readable.
+
+When `final_payment_year_level` is `true`, Step 4 owns the expanded final-payment values. The frontend keeps `final_payments` close to the existing single-batch shape by submitting a flattened list with `year_level_id` and `year_level_name`, and also includes the same expanded rows inside the matching `year_levels[]` item for readability:
 
 ```json
 {
@@ -764,7 +815,7 @@ Success:
         "batch_id": 9001,
         "school_location_id": 101,
         "batch_name": "Batch 1",
-        "form_code": "s-STRADASA-Batch1"
+        "form_code": "PPDB2728"
       }
     ]
   }
@@ -832,7 +883,8 @@ The current agreed behavior is to keep bulk add close to the single-batch form c
 Requirements:
 
 - User enters `form_code` on the Template step.
-- Frontend preview should display the original entered `form_code` value for each expanded batch-location record.
+- Frontend should submit the original entered `form_code` value for each expanded batch-location record.
+- Frontend preview currently displays total batch quota instead of form code, but the payload still includes the raw `form_code`.
 - Frontend should not generate school/batch suffixes such as `prefix-school-batch` unless product later reintroduces that rule.
 - Backend must be the source of truth for uniqueness.
 
@@ -873,7 +925,7 @@ Recommended backend/API support:
 }
 ```
 
-Response should include school display names, school level groups, available year levels, and any school code needed for form code generation.
+Response should include school display names, school level groups, and available year levels. School codes are useful for display or future generated-code rules, but the current agreed payload submits the raw user-entered `form_code`.
 
 ## 12. Translation Requirements
 
@@ -945,8 +997,9 @@ The bulk page should follow the same permission rules as single add:
 - User can preview expanded records before submitting.
 - Submit sends an expanded `batches[]` payload where each item is close to current single-batch payload.
 - Submit preview groups expanded records into `api_calls[]`, where each `api_calls[].payload.batches` contains at most 10 expanded batch-location records unless a future backend contract explicitly changes the limit.
+- After user confirmation, frontend submits `api_calls[]` sequentially, shows chunk progress, reaches `100%` on success, clears the draft, and redirects to `/pages/admission/batch` after 5 seconds.
 - Frontend displays backend validation errors with enough context to identify the batch slot and school.
-- No batch records are created when atomic backend validation fails.
+- No batch records are created inside a failed API call when backend validation fails for that call. Because frontend submits multiple chunks sequentially, already successful chunks may remain created unless backend later provides a global bulk transaction endpoint.
 - All new user-facing labels, button text, table headers, validation messages, toastr messages, and SweetAlert text use translation keys.
 - Required translation keys are added to all supported language JSON files.
 
