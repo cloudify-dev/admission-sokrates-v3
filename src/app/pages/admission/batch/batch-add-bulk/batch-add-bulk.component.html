@@ -1,4 +1,4 @@
-<nb-card [nbSpinner]="loading.save" nbSpinnerStatus="primary">
+<nb-card [nbSpinner]="loading.save && !submitProgress.active" nbSpinnerStatus="primary">
   <nb-card-body>
     <div class="bulk-header">
       <div>
@@ -58,6 +58,15 @@
         <strong>{{ ('other.menu_admission.batch.bulk_add.step_note_title_' + activeStep) | translate }}</strong>
         <span>{{ ('other.menu_admission.batch.bulk_add.step_note_body_' + activeStep) | translate }}</span>
       </div>
+    </div>
+
+    <div class="submit-progress-panel" *ngIf="submitProgress.active">
+      <div class="submit-progress-header" [class.text-danger]="submitProgress.error">
+        <strong>{{ submitProgress.message }}</strong>
+        <span>{{ submitProgress.percent }}%</span>
+      </div>
+      <nb-progress-bar [value]="submitProgress.percent" [status]="submitProgress.error ? 'danger' : 'success'">
+      </nb-progress-bar>
     </div>
 
     <form [formGroup]="bulkForm">
@@ -377,6 +386,22 @@
             </nb-checkbox>
           </div>
 
+          <div class="payment-table-toolbar">
+            <button type="button" nbButton status="success" (click)="addFinalPayment()">
+              <nb-icon icon="plus-outline"></nb-icon>
+              {{ 'other.menu_admission.batch.bulk_add.add_final_payment' | translate }}
+            </button>
+            <button type="button" nbButton status="success" (click)="openPaymentCategoryModal()">
+              <nb-icon icon="plus-outline"></nb-icon>
+              {{ 'other.menu_admission.batch.bulk_add.add_payment_category' | translate }}
+            </button>
+            <button type="button" nbButton outline status="basic"
+              (click)="setMasterFinalPaymentDueDatesFromFirst(activeSlot)">
+              <nb-icon icon="calendar-outline"></nb-icon>
+              {{ 'other.menu_admission.batch.bulk_add.set_same_due_date' | translate }}
+            </button>
+          </div>
+
           <div class="table-responsive">
             <table class="table table-bordered table-sm master-payment-table">
               <thead>
@@ -424,17 +449,6 @@
           </div>
 
           <div class="payment-footer">
-            <div class="payment-footer-actions">
-              <button type="button" nbButton outline status="basic"
-                (click)="setMasterFinalPaymentDueDatesFromFirst(activeSlot)">
-                <nb-icon icon="calendar-outline"></nb-icon>
-                {{ 'other.menu_admission.batch.bulk_add.set_same_due_date' | translate }}
-              </button>
-              <button type="button" nbButton status="success" (click)="addFinalPayment()">
-                <nb-icon icon="plus-outline"></nb-icon>
-                {{ 'other.menu_admission.batch.bulk_add.add_final_payment' | translate }}
-              </button>
-            </div>
             <strong>
               {{ 'other.menu_admission.batch.edit.total_fee' | translate }}:
               {{ activeSlot.get('total_fee').value | currency:'Rp. ':'symbol':'1.0-0' }}
@@ -646,6 +660,21 @@
                 </div>
               </nb-accordion-item-header>
               <nb-accordion-item-body>
+                <div class="payment-table-toolbar">
+                  <button type="button" nbButton status="success" (click)="addYearLevelFinalPayment(quota)">
+                    <nb-icon icon="plus-outline"></nb-icon>
+                    {{ 'other.menu_admission.batch.bulk_add.add_final_payment' | translate }}
+                  </button>
+                  <button type="button" nbButton status="success" (click)="openPaymentCategoryModal()">
+                    <nb-icon icon="plus-outline"></nb-icon>
+                    {{ 'other.menu_admission.batch.bulk_add.add_payment_category' | translate }}
+                  </button>
+                  <button type="button" nbButton outline status="basic"
+                    (click)="setYearLevelFinalPaymentDueDatesFromFirst(quota, activeSlot)">
+                    <nb-icon icon="calendar-outline"></nb-icon>
+                    {{ 'other.menu_admission.batch.bulk_add.set_same_due_date' | translate }}
+                  </button>
+                </div>
                 <div class="table-responsive" formArrayName="final_payments">
                   <table class="table table-bordered table-sm step-four-table">
                     <thead>
@@ -690,17 +719,6 @@
                   </table>
                 </div>
                 <div class="payment-footer">
-                  <div class="payment-footer-actions">
-                    <button type="button" nbButton outline status="basic"
-                      (click)="setYearLevelFinalPaymentDueDatesFromFirst(quota, activeSlot)">
-                      <nb-icon icon="calendar-outline"></nb-icon>
-                      {{ 'other.menu_admission.batch.bulk_add.set_same_due_date' | translate }}
-                    </button>
-                    <button type="button" nbButton status="success" (click)="addYearLevelFinalPayment(quota)">
-                      <nb-icon icon="plus-outline"></nb-icon>
-                      {{ 'other.menu_admission.batch.bulk_add.add_final_payment' | translate }}
-                    </button>
-                  </div>
                   <strong>
                     {{ 'other.menu_admission.batch.edit.total_fee' | translate }}:
                     {{ calculateYearLevelFinalPaymentTotal(quota) | currency:'Rp. ':'symbol':'1.0-0' }}
@@ -748,7 +766,7 @@
                     <nb-accordion [multi]="true">
                       <nb-accordion-item
                         *ngFor="let quota of getSchoolQuotaYearLevels(schoolQuota).controls; let yearIndex = index"
-                        [formGroupName]="yearIndex">
+                        [formGroupName]="yearIndex" [expanded]="true">
                         <nb-accordion-item-header>
                           <div class="accordion-header-content">
                             <span>{{ quota.get('year_level_name').value }}</span>
@@ -758,6 +776,21 @@
                           </div>
                         </nb-accordion-item-header>
                         <nb-accordion-item-body>
+                          <div class="payment-table-toolbar">
+                            <button type="button" nbButton status="success" (click)="addYearLevelFinalPayment(quota)">
+                              <nb-icon icon="plus-outline"></nb-icon>
+                              {{ 'other.menu_admission.batch.bulk_add.add_final_payment' | translate }}
+                            </button>
+                            <button type="button" nbButton status="success" (click)="openPaymentCategoryModal()">
+                              <nb-icon icon="plus-outline"></nb-icon>
+                              {{ 'other.menu_admission.batch.bulk_add.add_payment_category' | translate }}
+                            </button>
+                            <button type="button" nbButton outline status="basic"
+                              (click)="setYearLevelFinalPaymentDueDatesFromFirst(quota, activeSlot, schoolQuota)">
+                              <nb-icon icon="calendar-outline"></nb-icon>
+                              {{ 'other.menu_admission.batch.bulk_add.set_same_due_date' | translate }}
+                            </button>
+                          </div>
                           <div class="table-responsive" formArrayName="final_payments">
                             <table class="table table-bordered table-sm step-four-table">
                               <thead>
@@ -804,17 +837,6 @@
                             </table>
                           </div>
                           <div class="payment-footer">
-                            <div class="payment-footer-actions">
-                              <button type="button" nbButton outline status="basic"
-                                (click)="setYearLevelFinalPaymentDueDatesFromFirst(quota, activeSlot, schoolQuota)">
-                                <nb-icon icon="calendar-outline"></nb-icon>
-                                {{ 'other.menu_admission.batch.bulk_add.set_same_due_date' | translate }}
-                              </button>
-                              <button type="button" nbButton status="success" (click)="addYearLevelFinalPayment(quota)">
-                                <nb-icon icon="plus-outline"></nb-icon>
-                                {{ 'other.menu_admission.batch.bulk_add.add_final_payment' | translate }}
-                              </button>
-                            </div>
                             <strong>
                               {{ 'other.menu_admission.batch.edit.total_fee' | translate }}:
                               {{ calculateYearLevelFinalPaymentTotal(quota) | currency:'Rp. ':'symbol':'1.0-0' }}
@@ -858,7 +880,7 @@
               <span>{{ batch.start_datetime | date:'yyyy-MM-dd HH:mm' }} → {{ batch.end_datetime | date:'yyyy-MM-dd
                 HH:mm' }}</span>
             </div>
-            <span class="school-count">{{ batch.schools.length }} {{ 'other.menu_admission.batch.bulk_add.school' |
+            <span class="school-count">{{ batch.schools.length }} {{ 'other.menu_admission.batch.bulk_add.schools' |
               translate }}</span>
           </div>
           <div class="table-responsive">
@@ -867,7 +889,7 @@
                 <tr>
                   <th>#</th>
                   <th>{{ 'other.menu_admission.batch.bulk_add.school' | translate }}</th>
-                  <th>{{ 'other.menu_admission.batch.add.form_code' | translate }}</th>
+                  <th>{{ 'other.menu_admission.batch.bulk_add.total_batch_quota' | translate }}</th>
                   <th>{{ 'other.menu_admission.batch.list.registration_payment' | translate }}</th>
                   <th>{{ 'other.menu_admission.batch.edit.final_payment' | translate }}</th>
                 </tr>
@@ -876,7 +898,7 @@
                 <tr *ngFor="let school of batch.schools; let i = index">
                   <td>{{ i + 1 }}</td>
                   <td class="font-weight-bold">{{ school.display_name }}</td>
-                  <td><code>{{ school.form_code }}</code></td>
+                  <td>{{ school.batch_quota_total | number:'1.0-0' }}</td>
                   <td>
                     <ng-container *ngIf="school.registration_payment_active; else registrationPaymentInactive">
                       {{ school.registration_payment_amount | currency:'Rp. ':'symbol':'1.0-0' }}
@@ -908,20 +930,68 @@
     </form>
 
     <div class="bulk-actions">
-      <button type="button" nbButton status="warning" (click)="confirmCancel()">
+      <button type="button" nbButton status="warning" [disabled]="loading.save" (click)="confirmCancel()">
         {{ 'main.cancel' | translate }}
       </button>
       <div>
-        <button type="button" nbButton status="basic" class="mr-2" *ngIf="activeStep > 0" (click)="previousStep()">
+        <button type="button" nbButton status="basic" class="mr-2" *ngIf="activeStep > 0" [disabled]="loading.save"
+          (click)="previousStep()">
           {{ 'other.menu_admission.batch.bulk_add.back' | translate }}
         </button>
-        <button type="button" nbButton status="success" *ngIf="activeStep < 4" (click)="nextStep()">
+        <button type="button" nbButton status="success" *ngIf="activeStep < 4" [disabled]="loading.save"
+          (click)="nextStep()">
           {{ 'other.menu_admission.batch.bulk_add.next' | translate }}
         </button>
-        <button type="button" nbButton status="success" *ngIf="activeStep === 4" (click)="submit()">
+        <button type="button" nbButton status="success" *ngIf="activeStep === 4" [disabled]="loading.save"
+          (click)="submit()">
           {{ 'other.menu_admission.batch.bulk_add.save_batches' | translate:{ count: getTotalCreatedCount() } }}
         </button>
       </div>
     </div>
   </nb-card-body>
 </nb-card>
+
+<ng-template #paymentCategoryModal>
+  <nb-card class="payment-category-card">
+    <nb-card-header>
+      {{ 'other.menu_admission.batch.bulk_add.add_payment_category' | translate }}
+    </nb-card-header>
+    <nb-card-body>
+      <form [formGroup]="paymentCategoryForm" class="payment-category-form">
+        <div class="form-group">
+          <label class="label" for="bulk_payment_category_name">
+            {{ 'other.menu_admission.batch.bulk_add.category_name' | translate }} *
+          </label>
+          <input nbInput fullWidth id="bulk_payment_category_name" type="text" formControlName="category_name"
+            [placeholder]="'other.menu_admission.batch.bulk_add.category_name_placeholder' | translate" />
+          <small class="text-danger" *ngIf="
+              paymentCategoryForm &&
+              paymentCategoryForm.get('category_name').touched &&
+              paymentCategoryForm.get('category_name').invalid
+            ">
+            {{ 'other.menu_admission.batch.bulk_add.category_name_required' | translate }}
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label class="label" for="bulk_payment_category_description">
+            {{ 'other.menu_admission.batch.bulk_add.description' | translate }}
+          </label>
+          <textarea nbInput fullWidth id="bulk_payment_category_description" rows="3" formControlName="description"
+            [placeholder]="'other.menu_admission.batch.bulk_add.description_placeholder' | translate"></textarea>
+        </div>
+
+        <div class="payment-category-actions">
+          <button type="button" nbButton status="warning" size="small" [disabled]="loading.addPaymentCategory"
+            (click)="modalRef.close()">
+            {{ 'main.cancel' | translate }}
+          </button>
+          <button type="button" nbButton status="success" size="small" [disabled]="loading.addPaymentCategory"
+            [nbSpinner]="loading.addPaymentCategory" (click)="addPaymentCategory()">
+            {{ 'main.submit' | translate }}
+          </button>
+        </div>
+      </form>
+    </nb-card-body>
+  </nb-card>
+</ng-template>

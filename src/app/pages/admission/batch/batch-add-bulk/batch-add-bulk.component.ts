@@ -1,8 +1,17 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnDestroy,
+  OnInit,
+  TemplateRef,
+  ViewChild,
+} from '@angular/core';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NbToastrService } from '@nebular/theme';
+import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
@@ -51,6 +60,8 @@ interface ValidationIssue {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BatchAddBulkComponent implements OnInit, OnDestroy {
+  @ViewChild('paymentCategoryModal', { static: false }) paymentCategoryModal: TemplateRef<any>;
+
   private readonly draftStorageKey = 'admission.batch.bulk_add.draft';
   private readonly duplicateToastWindowMs = 4000;
   private readonly maxBatchesPerApiCall = 10;
@@ -82,6 +93,8 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
   };
 
   bulkForm: FormGroup;
+  paymentCategoryForm: FormGroup;
+  modalRef: NgbModalRef = null;
   activeStep = 0;
   activeSlotIndex = 0;
   activeSlotEditorVisible = true;
@@ -100,13 +113,24 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
     yearLevels: {},
     agreements: false,
     category: false,
+    addPaymentCategory: false,
     save: false,
+  };
+
+  submitProgress = {
+    active: false,
+    currentCall: 0,
+    totalCalls: 0,
+    percent: 0,
+    message: '',
+    error: false,
   };
 
   subscription = {
     schools: null,
     agreements: null,
     category: null,
+    addPaymentCategory: null,
     save: null,
   };
   formSubscription: Subscription = null;
@@ -122,11 +146,13 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
     private toastr: NbToastrService,
     private translate: TranslateService,
     private configService: ConfigService,
+    private modalService: NgbModal,
     private ref: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
     this.initForm();
+    this.initPaymentCategoryForm();
     if (!this.restoreDraft()) {
       this.addBatchSlot();
     }
@@ -151,6 +177,13 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
     this.bulkForm = new FormGroup({
       academic_year: new FormControl(null, Validators.required),
       batch_slots: new FormArray([]),
+    });
+  }
+
+  initPaymentCategoryForm(): void {
+    this.paymentCategoryForm = new FormGroup({
+      category_name: new FormControl(null, Validators.required),
+      description: new FormControl(null),
     });
   }
 
@@ -399,7 +432,7 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
       batch_notes: new FormControl(null, Validators.required),
       form_code: new FormControl(null, Validators.required),
       payment_first: new FormControl(false),
-      final_payment_year_level: new FormControl(false),
+      final_payment_year_level: new FormControl(true),
       final_payments: new FormArray([]),
       accumulation: new FormControl(true),
       total_fee: new FormControl(0),
@@ -683,7 +716,7 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
         end_datetime: raw.end_datetime ? new Date(raw.end_datetime) : null,
         start_time: this.coerceTimepickerValue(raw.start_time),
         end_time: this.coerceTimepickerValue(raw.end_time),
-        include_all_year_levels: raw.include_all_year_levels,
+        include_all_year_levels: raw.include_all_year_levels === undefined ? true : raw.include_all_year_levels,
         accepted_quota: raw.accepted_quota,
         agreement_document: raw.agreement_document,
         registration_max: raw.registration_max,
@@ -698,7 +731,7 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
         batch_notes: raw.batch_notes,
         form_code: raw.form_code,
         payment_first: raw.payment_first,
-        final_payment_year_level: raw.final_payment_year_level,
+        final_payment_year_level: raw.final_payment_year_level === undefined ? true : raw.final_payment_year_level,
         accumulation: raw.accumulation,
         total_fee: raw.total_fee,
         total_fee_per_year_level: raw.total_fee_per_year_level || {},
@@ -899,6 +932,66 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
       () => {
         this.loading.category = false;
         this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.ref.detectChanges();
+      },
+    );
+  }
+
+  openPaymentCategoryModal(): void {
+    this.initPaymentCategoryForm();
+    this.modalRef = this.modalService.open(this.paymentCategoryModal, {
+      size: 'md',
+      backdrop: 'static',
+      centered: true,
+    });
+  }
+
+  addPaymentCategory(): void {
+    if (this.paymentCategoryForm.invalid) {
+      this.paymentCategoryForm.markAllAsTouched();
+      this.showWarningToast(
+        this.translate.instant('other.menu_admission.batch.bulk_add.payment_category_form_incomplete'),
+      );
+      return;
+    }
+
+    this.loading.addPaymentCategory = true;
+
+    if (this.subscription.addPaymentCategory) {
+      this.subscription.addPaymentCategory.unsubscribe();
+    }
+
+    const data = {
+      category_name: this.paymentCategoryForm.get('category_name').value,
+      description: this.paymentCategoryForm.get('description').value,
+      payment_source_id: 2,
+    };
+
+    this.subscription.addPaymentCategory = this.paymentCategoryService.createDataPaymentCategorySetting(data).subscribe(
+      (res: any) => {
+        if (res.status) {
+          this.toastr.success(code.success.data_saved, code.success.success);
+          this.getDataPaymentCategorySetting();
+          if (this.modalRef) {
+            this.modalRef.close();
+          }
+        } else {
+          swal.fire({
+            title: 'Warning!',
+            text: res.message,
+            icon: 'warning',
+            confirmButtonColor: '#3085d6',
+            confirmButtonText: 'OK',
+            allowOutsideClick: false,
+          });
+        }
+
+        this.loading.addPaymentCategory = false;
+        this.ref.detectChanges();
+      },
+      () => {
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.loading.addPaymentCategory = false;
         this.ref.detectChanges();
       },
     );
@@ -1571,6 +1664,7 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
             : null;
           if (previous) {
             quota.patchValue(previous);
+            this.replaceYearLevelFinalPayments(quota, previous.final_payments || []);
           }
         });
         this.getSchoolQuotas(slot).push(schoolQuota);
@@ -2818,8 +2912,9 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
         registration_payment_active: this.isStepChecked(slot, 'Registration Payment'),
         registration_payment_amount: slot.get('registration_payment_amount').value,
         registration_payment_date: slot.get('registration_payment_date').value,
+        batch_quota_total: this.getPreviewBatchQuotaTotal(slot, school),
         final_payment_active: this.isStepChecked(slot, 'Final Payment'),
-        final_payment_amount: this.isStepChecked(slot, 'Final Payment') ? slot.get('total_fee').value : 0,
+        final_payment_amount: this.getPreviewFinalPaymentAmount(slot, school),
       }));
 
       return {
@@ -2830,6 +2925,43 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
         schools,
       };
     });
+  }
+
+  getPreviewBatchQuotaTotal(slot: FormGroup, school: SchoolLocationRow): number {
+    if (!slot.get('include_all_year_levels').value) {
+      return +slot.get('registration_max').value || 0;
+    }
+
+    const yearLevelRows = this.getPayloadYearLevelPaymentRows(slot, school);
+
+    if (!yearLevelRows.length) {
+      return +slot.get('registration_max').value || 0;
+    }
+
+    return yearLevelRows
+      .map((item) => {
+        const quota = this.normalizeQuota(slot, item.yearLevel, item.quota || {});
+        return +quota.registration_max || 0;
+      })
+      .reduce((sum, quota) => sum + quota, 0);
+  }
+
+  getPreviewFinalPaymentAmount(slot: FormGroup, school: SchoolLocationRow): number {
+    if (!this.isStepChecked(slot, 'Final Payment')) {
+      return 0;
+    }
+
+    if (!this.isFinalPaymentYearLevelActive(slot)) {
+      return +slot.get('total_fee').value || 0;
+    }
+
+    return this.getPayloadYearLevelPaymentRows(slot, school)
+      .map((item) =>
+        this.normalizeYearLevelFinalPayments(item.yearLevel, item.quota.final_payments || [])
+          .map((payment) => +payment.fee || 0)
+          .reduce((sum, fee) => sum + fee, 0),
+      )
+      .reduce((sum, total) => sum + total, 0);
   }
 
   getTotalCreatedCount(): number {
@@ -2860,9 +2992,10 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
     this.saveDraft();
 
     const payload = this.buildPayload();
-    swal.fire({
-      title: this.translate.instant('other.menu_admission.batch.bulk_add.payload_preview_title'),
-      html: `
+    swal
+      .fire({
+        title: this.translate.instant('other.menu_admission.batch.bulk_add.payload_preview_title'),
+        html: `
         <p style="text-align: left; margin-bottom: 0.75rem;">
           ${this.escapeHtml(
             this.translate.instant('other.menu_admission.batch.bulk_add.payload_preview_note', {
@@ -2875,49 +3008,128 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
         <pre style="max-height: 70vh; overflow: auto; text-align: left; white-space: pre-wrap;">${this.escapeHtml(
           JSON.stringify(payload, null, 2),
         )}</pre>`,
-      width: '80rem',
-      showCancelButton: false,
-      confirmButtonColor: '#3366ff',
-      confirmButtonText: 'OK',
-    });
+        width: '80rem',
+        showCancelButton: true,
+        confirmButtonColor: '#00d68f',
+        cancelButtonColor: '#8f9bb3',
+        confirmButtonText: this.translate.instant('other.menu_admission.batch.bulk_add.save_batches', {
+          count: payload.total_generated_batches,
+        }),
+        cancelButtonText: this.translate.instant('other.menu_admission.batch.bulk_add.payload_preview_cancel'),
+      })
+      .then((result) => {
+        if (result.isConfirmed) {
+          this.submitPayload(payload);
+        }
+      });
   }
 
-  submitPayload(_payload: any): void {
-    // TODO: Enable this API call after the frontend payload is approved and the backend endpoint is ready.
-    // The payload is currently previewed in the submit modal instead of being sent.
-    // Send each `_payload.api_calls[index].payload` separately so every API request contains
-    // at most `max_batches_per_api_call` generated batch-location records.
-    // if (this.subscription.save) {
-    //   this.subscription.save.unsubscribe();
-    // }
-    //
-    // this.loading.save = true;
-    // this.subscription.save = this.admissionService.batchBulkCreate(payload).subscribe(
-    //   (res) => {
-    //     if (res.status) {
-    //       this.toastr.success(code.success.data_saved, code.success.success);
-    //       this.clearDraft();
-    //       this.navigateBack();
-    //     } else {
-    //       this.toastr.danger(res.message, code.error.error);
-    //       if (res.data && res.data.errors) {
-    //         swal.fire({
-    //           icon: 'error',
-    //           title: this.translate.instant('main.error'),
-    //           text: res.message,
-    //           confirmButtonText: 'OK',
-    //         });
-    //       }
-    //     }
-    //     this.loading.save = false;
-    //     this.ref.detectChanges();
-    //   },
-    //   () => {
-    //     this.toastr.danger(code.error.internal_server_error, code.error.error);
-    //     this.loading.save = false;
-    //     this.ref.detectChanges();
-    //   },
-    // );
+  submitPayload(payload: any): void {
+    const apiCalls = payload && Array.isArray(payload.api_calls) ? payload.api_calls : [];
+
+    if (!apiCalls.length) {
+      this.toastr.warning(
+        this.translate.instant('other.menu_admission.batch.bulk_add.submit_no_payload'),
+        code.warning.warning,
+      );
+      return;
+    }
+
+    if (this.subscription.save) {
+      this.subscription.save.unsubscribe();
+    }
+
+    this.loading.save = true;
+    this.submitProgress = {
+      active: true,
+      currentCall: 0,
+      totalCalls: apiCalls.length,
+      percent: 0,
+      message: this.translate.instant('other.menu_admission.batch.bulk_add.submit_progress_title'),
+      error: false,
+    };
+    this.ref.detectChanges();
+    this.submitPayloadChunk(payload, 0);
+  }
+
+  submitPayloadChunk(payload: any, index: number): void {
+    const apiCalls = payload.api_calls || [];
+    const totalCalls = apiCalls.length;
+    const apiCall = apiCalls[index];
+
+    if (!apiCall) {
+      this.handleSubmitPayloadSuccess();
+      return;
+    }
+
+    this.submitProgress.currentCall = index + 1;
+    this.submitProgress.totalCalls = totalCalls;
+    this.submitProgress.percent = index === totalCalls - 1 ? 99 : Math.floor((index / totalCalls) * 99);
+    this.submitProgress.message = this.translate.instant('other.menu_admission.batch.bulk_add.submit_progress_detail', {
+      current: index + 1,
+      total: totalCalls,
+    });
+    this.submitProgress.error = false;
+    this.ref.detectChanges();
+
+    this.subscription.save = this.admissionService.batchBulkCreate(apiCall.payload).subscribe(
+      (res) => {
+        if (res.status) {
+          if (index + 1 < totalCalls) {
+            this.submitPayloadChunk(payload, index + 1);
+            return;
+          }
+
+          this.handleSubmitPayloadSuccess();
+          return;
+        }
+
+        this.handleSubmitPayloadError(
+          res && res.message ? res.message : code.error.internal_server_error,
+          index + 1,
+          totalCalls,
+        );
+      },
+      () => {
+        this.handleSubmitPayloadError(code.error.internal_server_error, index + 1, totalCalls);
+      },
+    );
+  }
+
+  handleSubmitPayloadSuccess(): void {
+    this.submitProgress.percent = 100;
+    this.submitProgress.message = this.translate.instant(
+      'other.menu_admission.batch.bulk_add.submit_progress_complete',
+    );
+    this.submitProgress.error = false;
+    this.loading.save = false;
+    this.clearDraft();
+    this.toastr.success(code.success.data_saved, code.success.success);
+    this.ref.detectChanges();
+
+    setTimeout(() => {
+      this.router.navigate(['/pages/admission/batch']);
+    }, 5000);
+  }
+
+  handleSubmitPayloadError(message: string, currentCall: number, totalCalls: number): void {
+    this.loading.save = false;
+    this.submitProgress.active = true;
+    this.submitProgress.currentCall = currentCall;
+    this.submitProgress.totalCalls = totalCalls;
+    this.submitProgress.error = true;
+    this.submitProgress.message = this.translate.instant('other.menu_admission.batch.bulk_add.submit_progress_failed', {
+      current: currentCall,
+      total: totalCalls,
+    });
+    this.toastr.danger(message, code.error.error);
+    swal.fire({
+      icon: 'error',
+      title: this.translate.instant('main.error'),
+      text: message,
+      confirmButtonText: 'OK',
+    });
+    this.ref.detectChanges();
   }
 
   escapeHtml(value: string): string {
