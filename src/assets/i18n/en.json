@@ -478,6 +478,7 @@
           "final_payment_step_master_note": "You can set final payments per year level later in the School Setup step.",
           "final_payment_master_note": "Step 3 final payment rows are used as the master template. Per-year-level payments are edited here after school year levels are available.",
           "final_payment_year_level_inactive_note": "You can skip this section if the master final payment should apply to all selected year levels.",
+          "year_level_quota_closed_final_payment_note": "This year level quota is marked as not open for this batch. Open the quota first if final payment needs to be configured for this year level.",
           "no_payment_steps_active": "Registration Payment and Final Payment are not active for this batch. Select another batch tab to fill payment details, or go back to Template to enable payment steps.",
           "school_location": "School Location",
           "select_all": "Select all",
