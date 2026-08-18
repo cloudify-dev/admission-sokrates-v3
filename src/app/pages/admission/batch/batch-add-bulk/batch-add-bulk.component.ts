@@ -3517,6 +3517,7 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
         cancelButtonColor: '#8f9bb3',
         confirmButtonText: this.translate.instant('main.yes'),
         cancelButtonText: this.translate.instant('main.no'),
+        reverseButtons: true,
       })
       .then((result) => {
         if (result.isConfirmed) {
