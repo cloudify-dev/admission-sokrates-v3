@@ -880,102 +880,109 @@
                 </div>
               </nb-accordion-item-header>
               <nb-accordion-item-body>
-                <div class="payment-table-toolbar">
-                  <button type="button" nbButton status="success" (click)="addYearLevelFinalPayment(quota)">
-                    <nb-icon icon="plus-outline"></nb-icon>
-                    {{ 'other.menu_admission.batch.bulk_add.add_final_payment' | translate }}
-                  </button>
-                  <button type="button" nbButton status="success" (click)="openPaymentCategoryModal()">
-                    <nb-icon icon="plus-outline"></nb-icon>
-                    {{ 'other.menu_admission.batch.bulk_add.add_payment_category' | translate }}
-                  </button>
-                  <button
-                    type="button"
-                    nbButton
-                    outline
-                    status="basic"
-                    (click)="setYearLevelFinalPaymentDueDatesFromFirst(quota, activeSlot)"
-                  >
-                    <nb-icon icon="calendar-outline"></nb-icon>
-                    {{ 'other.menu_admission.batch.bulk_add.set_same_due_date' | translate }}
-                  </button>
+                <div class="bulk-info-message" *ngIf="isYearLevelQuotaClosed(quota)">
+                  {{ 'other.menu_admission.batch.bulk_add.year_level_quota_closed_final_payment_note' | translate }}
                 </div>
-                <div class="table-responsive" formArrayName="final_payments">
-                  <table class="table table-bordered table-sm step-four-table">
-                    <thead>
-                      <tr>
-                        <th>{{ 'other.menu_admission.batch.edit.priority' | translate }}</th>
-                        <th>{{ 'other.menu_admission.batch.edit.fee' | translate }}</th>
-                        <th>{{ 'other.menu_admission.batch.edit.payment_name' | translate }}</th>
-                        <th>{{ 'other.menu_admission.batch.list.due_date' | translate }}</th>
-                        <th>{{ 'main.action' | translate }}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr
-                        *ngFor="let payment of getYearLevelFinalPayments(quota).controls; let paymentIndex = index"
-                        [formGroupName]="paymentIndex"
-                      >
-                        <td>{{ paymentIndex + 1 }}</td>
-                        <td>
-                          <input
-                            nbInput
-                            fullWidth
-                            type="number"
-                            formControlName="fee"
-                            (input)="calculateYearLevelPaymentTotals(activeSlot)"
-                          />
-                        </td>
-                        <td>
-                          <ng-select
-                            [items]="feeCategories"
-                            formControlName="name"
-                            [loading]="loading.category"
-                            bindLabel="category_name"
-                            bindValue="category_name"
-                            [placeholder]="'other.menu_admission.batch.add.select_category' | translate"
-                          ></ng-select>
-                        </td>
-                        <td>
-                          <input
-                            nbInput
-                            fullWidth
-                            formControlName="due_date"
-                            [nbDatepicker]="sharedLevelPaymentPicker"
-                            (input)="
-                              onYearLevelFinalPaymentDueDateChange(quota, paymentIndex, activeSlot, null, $event)
-                            "
-                            (change)="
-                              onYearLevelFinalPaymentDueDateChange(quota, paymentIndex, activeSlot, null, $event)
-                            "
-                            (blur)="onYearLevelFinalPaymentDueDateChange(quota, paymentIndex, activeSlot, null, $event)"
-                          />
-                          <nb-datepicker #sharedLevelPaymentPicker format="MMM dd, yyyy"></nb-datepicker>
-                        </td>
-                        <td>
-                          <button
-                            type="button"
-                            nbButton
-                            ghost
-                            status="danger"
-                            size="small"
-                            *ngIf="getYearLevelFinalPayments(quota).length > 1"
-                            (click)="removeYearLevelFinalPayment(quota, paymentIndex)"
-                          >
-                            <nb-icon icon="trash-2-outline"></nb-icon>
-                            {{ 'main.remove' | translate }}
-                          </button>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-                <div class="payment-footer">
-                  <strong>
-                    {{ 'other.menu_admission.batch.edit.total_fee' | translate }}:
-                    {{ calculateYearLevelFinalPaymentTotal(quota) | currency : 'Rp. ' : 'symbol' : '1.0-0' }}
-                  </strong>
-                </div>
+                <ng-container *ngIf="!isYearLevelQuotaClosed(quota)">
+                  <div class="payment-table-toolbar">
+                    <button type="button" nbButton status="success" (click)="addYearLevelFinalPayment(quota)">
+                      <nb-icon icon="plus-outline"></nb-icon>
+                      {{ 'other.menu_admission.batch.bulk_add.add_final_payment' | translate }}
+                    </button>
+                    <button type="button" nbButton status="success" (click)="openPaymentCategoryModal()">
+                      <nb-icon icon="plus-outline"></nb-icon>
+                      {{ 'other.menu_admission.batch.bulk_add.add_payment_category' | translate }}
+                    </button>
+                    <button
+                      type="button"
+                      nbButton
+                      outline
+                      status="basic"
+                      (click)="setYearLevelFinalPaymentDueDatesFromFirst(quota, activeSlot)"
+                    >
+                      <nb-icon icon="calendar-outline"></nb-icon>
+                      {{ 'other.menu_admission.batch.bulk_add.set_same_due_date' | translate }}
+                    </button>
+                  </div>
+                  <div class="table-responsive" formArrayName="final_payments">
+                    <table class="table table-bordered table-sm step-four-table">
+                      <thead>
+                        <tr>
+                          <th>{{ 'other.menu_admission.batch.edit.priority' | translate }}</th>
+                          <th>{{ 'other.menu_admission.batch.edit.fee' | translate }}</th>
+                          <th>{{ 'other.menu_admission.batch.edit.payment_name' | translate }}</th>
+                          <th>{{ 'other.menu_admission.batch.list.due_date' | translate }}</th>
+                          <th>{{ 'main.action' | translate }}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr
+                          *ngFor="let payment of getYearLevelFinalPayments(quota).controls; let paymentIndex = index"
+                          [formGroupName]="paymentIndex"
+                        >
+                          <td>{{ paymentIndex + 1 }}</td>
+                          <td>
+                            <input
+                              nbInput
+                              fullWidth
+                              type="number"
+                              formControlName="fee"
+                              (input)="calculateYearLevelPaymentTotals(activeSlot)"
+                            />
+                          </td>
+                          <td>
+                            <ng-select
+                              [items]="feeCategories"
+                              formControlName="name"
+                              [loading]="loading.category"
+                              bindLabel="category_name"
+                              bindValue="category_name"
+                              [placeholder]="'other.menu_admission.batch.add.select_category' | translate"
+                            ></ng-select>
+                          </td>
+                          <td>
+                            <input
+                              nbInput
+                              fullWidth
+                              formControlName="due_date"
+                              [nbDatepicker]="sharedLevelPaymentPicker"
+                              (input)="
+                                onYearLevelFinalPaymentDueDateChange(quota, paymentIndex, activeSlot, null, $event)
+                              "
+                              (change)="
+                                onYearLevelFinalPaymentDueDateChange(quota, paymentIndex, activeSlot, null, $event)
+                              "
+                              (blur)="
+                                onYearLevelFinalPaymentDueDateChange(quota, paymentIndex, activeSlot, null, $event)
+                              "
+                            />
+                            <nb-datepicker #sharedLevelPaymentPicker format="MMM dd, yyyy"></nb-datepicker>
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              nbButton
+                              ghost
+                              status="danger"
+                              size="small"
+                              *ngIf="getYearLevelFinalPayments(quota).length > 1"
+                              (click)="removeYearLevelFinalPayment(quota, paymentIndex)"
+                            >
+                              <nb-icon icon="trash-2-outline"></nb-icon>
+                              {{ 'main.remove' | translate }}
+                            </button>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="payment-footer">
+                    <strong>
+                      {{ 'other.menu_admission.batch.edit.total_fee' | translate }}:
+                      {{ calculateYearLevelFinalPaymentTotal(quota) | currency : 'Rp. ' : 'symbol' : '1.0-0' }}
+                    </strong>
+                  </div>
+                </ng-container>
               </nb-accordion-item-body>
             </nb-accordion-item>
           </nb-accordion>
@@ -1046,125 +1053,135 @@
                           </div>
                         </nb-accordion-item-header>
                         <nb-accordion-item-body>
-                          <div class="payment-table-toolbar">
-                            <button type="button" nbButton status="success" (click)="addYearLevelFinalPayment(quota)">
-                              <nb-icon icon="plus-outline"></nb-icon>
-                              {{ 'other.menu_admission.batch.bulk_add.add_final_payment' | translate }}
-                            </button>
-                            <button type="button" nbButton status="success" (click)="openPaymentCategoryModal()">
-                              <nb-icon icon="plus-outline"></nb-icon>
-                              {{ 'other.menu_admission.batch.bulk_add.add_payment_category' | translate }}
-                            </button>
-                            <button
-                              type="button"
-                              nbButton
-                              outline
-                              status="basic"
-                              (click)="setYearLevelFinalPaymentDueDatesFromFirst(quota, activeSlot, schoolQuota)"
-                            >
-                              <nb-icon icon="calendar-outline"></nb-icon>
-                              {{ 'other.menu_admission.batch.bulk_add.set_same_due_date' | translate }}
-                            </button>
+                          <div class="bulk-info-message" *ngIf="isYearLevelQuotaClosed(quota)">
+                            {{
+                              'other.menu_admission.batch.bulk_add.year_level_quota_closed_final_payment_note'
+                                | translate
+                            }}
                           </div>
-                          <div class="table-responsive" formArrayName="final_payments">
-                            <table class="table table-bordered table-sm step-four-table">
-                              <thead>
-                                <tr>
-                                  <th>{{ 'other.menu_admission.batch.edit.priority' | translate }}</th>
-                                  <th>{{ 'other.menu_admission.batch.edit.fee' | translate }}</th>
-                                  <th>{{ 'other.menu_admission.batch.edit.payment_name' | translate }}</th>
-                                  <th>{{ 'other.menu_admission.batch.list.due_date' | translate }}</th>
-                                  <th>{{ 'main.action' | translate }}</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                <tr
-                                  *ngFor="
-                                    let payment of getYearLevelFinalPayments(quota).controls;
-                                    let paymentIndex = index
-                                  "
-                                  [formGroupName]="paymentIndex"
-                                >
-                                  <td>{{ paymentIndex + 1 }}</td>
-                                  <td>
-                                    <input
-                                      nbInput
-                                      fullWidth
-                                      type="number"
-                                      formControlName="fee"
-                                      (input)="calculateYearLevelPaymentTotals(activeSlot)"
-                                    />
-                                  </td>
-                                  <td>
-                                    <ng-select
-                                      [items]="feeCategories"
-                                      formControlName="name"
-                                      [loading]="loading.category"
-                                      bindLabel="category_name"
-                                      bindValue="category_name"
-                                      [placeholder]="'other.menu_admission.batch.add.select_category' | translate"
-                                    ></ng-select>
-                                  </td>
-                                  <td>
-                                    <input
-                                      nbInput
-                                      fullWidth
-                                      formControlName="due_date"
-                                      [nbDatepicker]="schoolLevelPaymentPicker"
-                                      (input)="
-                                        onYearLevelFinalPaymentDueDateChange(
-                                          quota,
-                                          paymentIndex,
-                                          activeSlot,
-                                          schoolQuota,
-                                          $event
-                                        )
-                                      "
-                                      (change)="
-                                        onYearLevelFinalPaymentDueDateChange(
-                                          quota,
-                                          paymentIndex,
-                                          activeSlot,
-                                          schoolQuota,
-                                          $event
-                                        )
-                                      "
-                                      (blur)="
-                                        onYearLevelFinalPaymentDueDateChange(
-                                          quota,
-                                          paymentIndex,
-                                          activeSlot,
-                                          schoolQuota,
-                                          $event
-                                        )
-                                      "
-                                    />
-                                    <nb-datepicker #schoolLevelPaymentPicker format="MMM dd, yyyy"></nb-datepicker>
-                                  </td>
-                                  <td>
-                                    <button
-                                      type="button"
-                                      nbButton
-                                      ghost
-                                      status="danger"
-                                      size="small"
-                                      *ngIf="getYearLevelFinalPayments(quota).length > 1"
-                                      (click)="removeYearLevelFinalPayment(quota, paymentIndex)"
-                                    >
-                                      <nb-icon icon="trash-2-outline"></nb-icon>
-                                      {{ 'main.remove' | translate }}
-                                    </button>
-                                  </td>
-                                </tr>
-                              </tbody>
-                            </table>
-                          </div>
-                          <div class="payment-footer">
-                            <strong>
-                              {{ 'other.menu_admission.batch.edit.total_fee' | translate }}:
-                              {{ calculateYearLevelFinalPaymentTotal(quota) | currency : 'Rp. ' : 'symbol' : '1.0-0' }}
-                            </strong>
-                          </div>
+                          <ng-container *ngIf="!isYearLevelQuotaClosed(quota)">
+                            <div class="payment-table-toolbar">
+                              <button type="button" nbButton status="success" (click)="addYearLevelFinalPayment(quota)">
+                                <nb-icon icon="plus-outline"></nb-icon>
+                                {{ 'other.menu_admission.batch.bulk_add.add_final_payment' | translate }}
+                              </button>
+                              <button type="button" nbButton status="success" (click)="openPaymentCategoryModal()">
+                                <nb-icon icon="plus-outline"></nb-icon>
+                                {{ 'other.menu_admission.batch.bulk_add.add_payment_category' | translate }}
+                              </button>
+                              <button
+                                type="button"
+                                nbButton
+                                outline
+                                status="basic"
+                                (click)="setYearLevelFinalPaymentDueDatesFromFirst(quota, activeSlot, schoolQuota)"
+                              >
+                                <nb-icon icon="calendar-outline"></nb-icon>
+                                {{ 'other.menu_admission.batch.bulk_add.set_same_due_date' | translate }}
+                              </button>
+                            </div>
+                            <div class="table-responsive" formArrayName="final_payments">
+                              <table class="table table-bordered table-sm step-four-table">
+                                <thead>
+                                  <tr>
+                                    <th>{{ 'other.menu_admission.batch.edit.priority' | translate }}</th>
+                                    <th>{{ 'other.menu_admission.batch.edit.fee' | translate }}</th>
+                                    <th>{{ 'other.menu_admission.batch.edit.payment_name' | translate }}</th>
+                                    <th>{{ 'other.menu_admission.batch.list.due_date' | translate }}</th>
+                                    <th>{{ 'main.action' | translate }}</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  <tr
+                                    *ngFor="
+                                      let payment of getYearLevelFinalPayments(quota).controls;
+                                      let paymentIndex = index
+                                    "
+                                    [formGroupName]="paymentIndex"
+                                  >
+                                    <td>{{ paymentIndex + 1 }}</td>
+                                    <td>
+                                      <input
+                                        nbInput
+                                        fullWidth
+                                        type="number"
+                                        formControlName="fee"
+                                        (input)="calculateYearLevelPaymentTotals(activeSlot)"
+                                      />
+                                    </td>
+                                    <td>
+                                      <ng-select
+                                        [items]="feeCategories"
+                                        formControlName="name"
+                                        [loading]="loading.category"
+                                        bindLabel="category_name"
+                                        bindValue="category_name"
+                                        [placeholder]="'other.menu_admission.batch.add.select_category' | translate"
+                                      ></ng-select>
+                                    </td>
+                                    <td>
+                                      <input
+                                        nbInput
+                                        fullWidth
+                                        formControlName="due_date"
+                                        [nbDatepicker]="schoolLevelPaymentPicker"
+                                        (input)="
+                                          onYearLevelFinalPaymentDueDateChange(
+                                            quota,
+                                            paymentIndex,
+                                            activeSlot,
+                                            schoolQuota,
+                                            $event
+                                          )
+                                        "
+                                        (change)="
+                                          onYearLevelFinalPaymentDueDateChange(
+                                            quota,
+                                            paymentIndex,
+                                            activeSlot,
+                                            schoolQuota,
+                                            $event
+                                          )
+                                        "
+                                        (blur)="
+                                          onYearLevelFinalPaymentDueDateChange(
+                                            quota,
+                                            paymentIndex,
+                                            activeSlot,
+                                            schoolQuota,
+                                            $event
+                                          )
+                                        "
+                                      />
+                                      <nb-datepicker #schoolLevelPaymentPicker format="MMM dd, yyyy"></nb-datepicker>
+                                    </td>
+                                    <td>
+                                      <button
+                                        type="button"
+                                        nbButton
+                                        ghost
+                                        status="danger"
+                                        size="small"
+                                        *ngIf="getYearLevelFinalPayments(quota).length > 1"
+                                        (click)="removeYearLevelFinalPayment(quota, paymentIndex)"
+                                      >
+                                        <nb-icon icon="trash-2-outline"></nb-icon>
+                                        {{ 'main.remove' | translate }}
+                                      </button>
+                                    </td>
+                                  </tr>
+                                </tbody>
+                              </table>
+                            </div>
+                            <div class="payment-footer">
+                              <strong>
+                                {{ 'other.menu_admission.batch.edit.total_fee' | translate }}:
+                                {{
+                                  calculateYearLevelFinalPaymentTotal(quota) | currency : 'Rp. ' : 'symbol' : '1.0-0'
+                                }}
+                              </strong>
+                            </div>
+                          </ng-container>
                         </nb-accordion-item-body>
                       </nb-accordion-item>
                     </nb-accordion>

@@ -472,6 +472,7 @@
           "final_payment_step_master_note": "Anda dapat mengatur pembayaran akhir per jenjang nanti di langkah Pengaturan Sekolah.",
           "final_payment_master_note": "Baris pembayaran akhir di Langkah 3 digunakan sebagai template utama. Pembayaran per jenjang diedit di sini setelah jenjang sekolah tersedia.",
           "final_payment_year_level_inactive_note": "Anda dapat melewati bagian ini jika pembayaran akhir utama berlaku untuk semua jenjang yang dipilih.",
+          "year_level_quota_closed_final_payment_note": "Kuota jenjang ini ditandai tidak dibuka untuk gelombang ini. Buka kuota terlebih dahulu jika pembayaran akhir perlu diatur untuk jenjang ini.",
           "no_payment_steps_active": "Pembayaran Pendaftaran dan Pembayaran Akhir tidak aktif untuk gelombang ini. Pilih tab gelombang lain untuk mengisi detail pembayaran, atau kembali ke Template untuk mengaktifkan langkah pembayaran.",
           "school_location": "Lokasi Sekolah",
           "select_all": "Pilih semua",

@@ -611,7 +611,7 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
       checked: step.step_name === 'Registration' ? true : !!step.checked,
       step_name: step.step_name,
       step_order: step.step_order,
-      step_notes: step.step_notes,
+      step_notes: this.normalizeEditorHtml(step.step_notes),
       agreement_ids: agreementIds,
     };
   }
@@ -853,9 +853,28 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
       checked: new FormControl(isRegistration ? true : !!data.checked),
       step_name: new FormControl(data.step_name),
       step_order: new FormControl(isRegistration && !data.step_order ? 1 : data.step_order),
-      step_notes: new FormControl(data.step_notes),
+      step_notes: new FormControl(this.normalizeEditorHtml(data.step_notes)),
       agreement_ids: new FormControl(data.agreement_ids || []),
     });
+  }
+
+  normalizeEditorHtml(value: any): any {
+    if (value === null || value === undefined || typeof value !== 'string') {
+      return value;
+    }
+
+    if (typeof document === 'undefined') {
+      return value
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&amp;/g, '&')
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'");
+    }
+
+    const textarea = document.createElement('textarea');
+    textarea.innerHTML = value;
+    return textarea.value;
   }
 
   createFinalPayment(data: any = null): FormGroup {
@@ -2014,6 +2033,10 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
     return value === null || value === undefined || value === '';
   }
 
+  isYearLevelQuotaClosed(quota: FormGroup): boolean {
+    return !!quota && !!quota.get('year_level_is_closed') && !!quota.get('year_level_is_closed').value;
+  }
+
   indexQuotasByYearLevel(quotas: any[]): any {
     return (quotas || []).reduce((result, quota) => {
       result[+quota.year_level_id] = quota;
@@ -2791,6 +2814,10 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
   }
 
   isYearLevelPaymentValid(yearLevelQuota: FormGroup): boolean {
+    if (this.isYearLevelQuotaClosed(yearLevelQuota)) {
+      return true;
+    }
+
     const payments = this.getYearLevelFinalPayments(yearLevelQuota);
     return (
       payments.length > 0 &&
@@ -3103,7 +3130,7 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
         : quota.accepted_max === null || quota.accepted_max === ''
         ? null
         : +quota.accepted_max,
-      final_payments: this.isFinalPaymentYearLevelActive(slot)
+      final_payments: this.isFinalPaymentYearLevelActive(slot) && !isClosed
         ? this.normalizeYearLevelFinalPayments(yearLevel, quota.final_payments || [])
         : [],
     };
@@ -3145,10 +3172,12 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
   getPayloadYearLevelPaymentRows(slot: FormGroup, school: SchoolLocationRow): any[] {
     if (slot.get('quota_mode').value === this.quotaModes.shared) {
       const shared = this.indexQuotasBySharedYearLevel(this.getSharedYearLevels(slot).value);
-      return (this.yearLevelsBySchoolKey[school.key] || []).map((yearLevel) => ({
-        yearLevel,
-        quota: shared[this.getYearLevelKey(yearLevel)] || {},
-      }));
+      return (this.yearLevelsBySchoolKey[school.key] || [])
+        .map((yearLevel) => ({
+          yearLevel,
+          quota: shared[this.getYearLevelKey(yearLevel)] || {},
+        }))
+        .filter((item) => !item.quota.year_level_is_closed);
     }
 
     const schoolQuota = this.getSchoolQuotas(slot).controls.find(
@@ -3156,10 +3185,12 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
     ) as FormGroup;
 
     return schoolQuota
-      ? this.getSchoolQuotaYearLevels(schoolQuota).value.map((quota) => ({
-          yearLevel: quota,
-          quota,
-        }))
+      ? this.getSchoolQuotaYearLevels(schoolQuota).value
+          .filter((quota) => !quota.year_level_is_closed)
+          .map((quota) => ({
+            yearLevel: quota,
+            quota,
+          }))
       : [];
   }
 
