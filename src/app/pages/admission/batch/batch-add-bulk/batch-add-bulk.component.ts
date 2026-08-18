@@ -506,7 +506,9 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
 
     this.replaceFormArray(
       this.getRegistrationSteps(this.activeSlot),
-      this.filterSupportedSteps(source.registration_steps || []).map((step) => this.normalizeExistingRegistrationStep(step)),
+      this.filterSupportedSteps(source.registration_steps || []).map((step) =>
+        this.normalizeExistingRegistrationStep(step),
+      ),
       (item) => this.createRegistrationStep(item),
     );
     this.ensureRegistrationStepLocked(this.activeSlot);
@@ -543,10 +545,13 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
       this.activeSlot.patchValue({
         accumulation: !!source.accumulation,
         total_fee: +source.total_fee || 0,
-        final_payment_year_level: source.final_payment_year_level === undefined ? true : !!source.final_payment_year_level,
+        final_payment_year_level:
+          source.final_payment_year_level === undefined ? true : !!source.final_payment_year_level,
       });
-      this.replaceFormArray(this.getFinalPayments(this.activeSlot), this.normalizeExistingMasterFinalPayments(source), (item) =>
-        this.createFinalPayment(item),
+      this.replaceFormArray(
+        this.getFinalPayments(this.activeSlot),
+        this.normalizeExistingMasterFinalPayments(source),
+        (item) => this.createFinalPayment(item),
       );
     } else if (targetFinalPaymentActive) {
       this.showWarningToast(
@@ -577,7 +582,8 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
       include_all_year_levels: source.include_all_year_levels === undefined ? true : !!source.include_all_year_levels,
       accepted_quota: !!source.accepted_quota,
       quota_mode: this.quotaModes.perSchool,
-      final_payment_year_level: source.final_payment_year_level === undefined ? true : !!source.final_payment_year_level,
+      final_payment_year_level:
+        source.final_payment_year_level === undefined ? true : !!source.final_payment_year_level,
       total_fee_per_year_level: source.total_fee_per_year_level || {},
       selected_school_keys: [schoolKey],
       registration_max: this.getExistingRegistrationMax(source),
@@ -869,7 +875,7 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
         .replace(/&gt;/g, '>')
         .replace(/&amp;/g, '&')
         .replace(/&quot;/g, '"')
-        .replace(/&#39;/g, "'");
+        .replace(/&#39;/g, '\'');
     }
 
     const textarea = document.createElement('textarea');
@@ -3130,9 +3136,10 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
         : quota.accepted_max === null || quota.accepted_max === ''
         ? null
         : +quota.accepted_max,
-      final_payments: this.isFinalPaymentYearLevelActive(slot) && !isClosed
-        ? this.normalizeYearLevelFinalPayments(yearLevel, quota.final_payments || [])
-        : [],
+      final_payments:
+        this.isFinalPaymentYearLevelActive(slot) && !isClosed
+          ? this.normalizeYearLevelFinalPayments(yearLevel, quota.final_payments || [])
+          : [],
     };
   }
 
@@ -3185,8 +3192,8 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
     ) as FormGroup;
 
     return schoolQuota
-      ? this.getSchoolQuotaYearLevels(schoolQuota).value
-          .filter((quota) => !quota.year_level_is_closed)
+      ? this.getSchoolQuotaYearLevels(schoolQuota)
+          .value.filter((quota) => !quota.year_level_is_closed)
           .map((quota) => ({
             yearLevel: quota,
             quota,
