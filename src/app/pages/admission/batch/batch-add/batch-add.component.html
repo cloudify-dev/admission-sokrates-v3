@@ -1063,66 +1063,6 @@
   </nb-card-body>
 </nb-card>
 
-<ng-template #paymentCategoryModal let-ref="dialogRef">
-  <nb-card class="w-95 m-4">
-    <nb-card-header>Add Payment Category</nb-card-header>
-    <nb-card-body>
-      <form [formGroup]="paymentCategoryForm">
-        <div class="row">
-          <div class="col-md-6 col-12 form-group">
-            <label class="label" for="category_name"> Category Name </label>
-            <input
-              nbInput
-              type="text"
-              placeholder="Input Category Name"
-              id="category_name"
-              formControlName="category_name"
-              fullWidth
-            />
-          </div>
-        </div>
-        <div class="row">
-          <div class="col-md-6 col-12 form-group">
-            <label class="label" for="description"> Description </label>
-            <textarea
-              nbInput
-              placeholder="Input Description (Optional)"
-              fullWidth
-              id="description"
-              formControlName="description"
-            ></textarea>
-          </div>
-        </div>
-        <div class="row">
-          <div class="col-md-6 col-12 text-right">
-            <button
-              [disabled]="loading.addPaymentCategory"
-              (click)="modalRef.close()"
-              nbButton
-              status="warning"
-              class="mr-4"
-              size="small"
-            >
-              Cancel
-            </button>
-            <button
-              [disabled]="loading.addPaymentCategory"
-              [nbSpinner]="loading.addPaymentCategory"
-              (click)="addPaymentCategory()"
-              nbButton
-              status="success"
-              class=""
-              size="small"
-            >
-              Submit
-            </button>
-          </div>
-        </div>
-      </form>
-    </nb-card-body>
-  </nb-card>
-</ng-template>
-
 <ng-template #modalAddStepDocument let-c="close" let-d="dismiss">
   <div [nbSpinner]="loading.view" class="modal-content" nbSpinnerSize="giant">
     <div class="modal-header">
