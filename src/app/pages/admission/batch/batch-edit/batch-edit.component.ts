@@ -766,6 +766,15 @@ export class BatchEditComponent implements OnInit {
     this.batchForm.controls['registration_payment_date'].enable();
     this.batchForm.controls['registration_payment_date_label'].enable();
 
+    this.batchForm.controls['start_datetime'].enable();
+    this.batchForm.controls['start_datetime_label'].enable();
+    this.batchForm.controls['end_datetime'].enable();
+    this.batchForm.controls['end_datetime_label'].enable();
+    this.batchForm.controls['start_time'].enable();
+    this.batchForm.controls['start_time_label'].enable();
+    this.batchForm.controls['end_time'].enable();
+    this.batchForm.controls['end_time_label'].enable();
+
     this.batchQuotaForm.disable();
     this.isFormLockedForCompleted = true;
   }
