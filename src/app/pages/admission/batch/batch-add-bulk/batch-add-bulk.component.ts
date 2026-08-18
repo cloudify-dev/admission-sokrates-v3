@@ -2039,8 +2039,16 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
     return value === null || value === undefined || value === '';
   }
 
-  isYearLevelQuotaClosed(quota: FormGroup): boolean {
-    return !!quota && !!quota.get('year_level_is_closed') && !!quota.get('year_level_is_closed').value;
+  isYearLevelQuotaClosed(quota: FormGroup, slot: FormGroup = this.activeSlot): boolean {
+    const includeYearLevels =
+      !!slot && !!slot.get('include_all_year_levels') && !!slot.get('include_all_year_levels').value;
+    return includeYearLevels && !!quota && !!quota.get('year_level_is_closed') && !!quota.get('year_level_is_closed').value;
+  }
+
+  isYearLevelQuotaClosedValue(slot: FormGroup, quota: any): boolean {
+    const includeYearLevels =
+      !!slot && !!slot.get('include_all_year_levels') && !!slot.get('include_all_year_levels').value;
+    return includeYearLevels && !!quota && !!quota.year_level_is_closed;
   }
 
   indexQuotasByYearLevel(quotas: any[]): any {
@@ -2648,7 +2656,9 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
           : this.getSchoolQuotas(slot).controls.reduce((result, schoolQuota: FormGroup) => {
               return [...result, ...(this.getSchoolQuotaYearLevels(schoolQuota).controls as FormGroup[])];
             }, []);
-      const invalidPaymentQuota = paymentQuotaControls.find((quota: FormGroup) => !this.isYearLevelPaymentValid(quota));
+      const invalidPaymentQuota = paymentQuotaControls.find(
+        (quota: FormGroup) => !this.isYearLevelPaymentValid(quota, slot),
+      );
       if (invalidPaymentQuota) {
         return 'year_level_final_payment';
       }
@@ -2816,11 +2826,11 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
             return [...result, ...this.getSchoolQuotaYearLevels(schoolQuota).controls];
           }, []);
 
-    return paymentQuotas.every((quota: FormGroup) => this.isYearLevelPaymentValid(quota as FormGroup));
+    return paymentQuotas.every((quota: FormGroup) => this.isYearLevelPaymentValid(quota as FormGroup, slot));
   }
 
-  isYearLevelPaymentValid(yearLevelQuota: FormGroup): boolean {
-    if (this.isYearLevelQuotaClosed(yearLevelQuota)) {
+  isYearLevelPaymentValid(yearLevelQuota: FormGroup, slot: FormGroup = this.activeSlot): boolean {
+    if (this.isYearLevelQuotaClosed(yearLevelQuota, slot)) {
       return true;
     }
 
@@ -3125,7 +3135,7 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
   }
 
   normalizeQuota(slot: FormGroup, yearLevel: any, quota: any): any {
-    const isClosed = !!quota.year_level_is_closed;
+    const isClosed = this.isYearLevelQuotaClosedValue(slot, quota);
     return {
       year_level_id: +yearLevel.year_level_id,
       year_level_name: yearLevel.description || yearLevel.year_level_name || yearLevel.name,
@@ -3177,6 +3187,8 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
   }
 
   getPayloadYearLevelPaymentRows(slot: FormGroup, school: SchoolLocationRow): any[] {
+    const includeYearLevels = !!slot.get('include_all_year_levels').value;
+
     if (slot.get('quota_mode').value === this.quotaModes.shared) {
       const shared = this.indexQuotasBySharedYearLevel(this.getSharedYearLevels(slot).value);
       return (this.yearLevelsBySchoolKey[school.key] || [])
@@ -3184,7 +3196,7 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
           yearLevel,
           quota: shared[this.getYearLevelKey(yearLevel)] || {},
         }))
-        .filter((item) => !item.quota.year_level_is_closed);
+        .filter((item) => !includeYearLevels || !item.quota.year_level_is_closed);
     }
 
     const schoolQuota = this.getSchoolQuotas(slot).controls.find(
@@ -3193,7 +3205,7 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
 
     return schoolQuota
       ? this.getSchoolQuotaYearLevels(schoolQuota)
-          .value.filter((quota) => !quota.year_level_is_closed)
+          .value.filter((quota) => !includeYearLevels || !quota.year_level_is_closed)
           .map((quota) => ({
             yearLevel: quota,
             quota,

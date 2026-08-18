@@ -880,10 +880,10 @@
                 </div>
               </nb-accordion-item-header>
               <nb-accordion-item-body>
-                <div class="bulk-info-message" *ngIf="isYearLevelQuotaClosed(quota)">
+                <div class="bulk-info-message" *ngIf="isYearLevelQuotaClosed(quota, activeSlot)">
                   {{ 'other.menu_admission.batch.bulk_add.year_level_quota_closed_final_payment_note' | translate }}
                 </div>
-                <ng-container *ngIf="!isYearLevelQuotaClosed(quota)">
+                <ng-container *ngIf="!isYearLevelQuotaClosed(quota, activeSlot)">
                   <div class="payment-table-toolbar">
                     <button type="button" nbButton status="success" (click)="addYearLevelFinalPayment(quota)">
                       <nb-icon icon="plus-outline"></nb-icon>
@@ -1053,13 +1053,13 @@
                           </div>
                         </nb-accordion-item-header>
                         <nb-accordion-item-body>
-                          <div class="bulk-info-message" *ngIf="isYearLevelQuotaClosed(quota)">
+                          <div class="bulk-info-message" *ngIf="isYearLevelQuotaClosed(quota, activeSlot)">
                             {{
                               'other.menu_admission.batch.bulk_add.year_level_quota_closed_final_payment_note'
                                 | translate
                             }}
                           </div>
-                          <ng-container *ngIf="!isYearLevelQuotaClosed(quota)">
+                          <ng-container *ngIf="!isYearLevelQuotaClosed(quota, activeSlot)">
                             <div class="payment-table-toolbar">
                               <button type="button" nbButton status="success" (click)="addYearLevelFinalPayment(quota)">
                                 <nb-icon icon="plus-outline"></nb-icon>
