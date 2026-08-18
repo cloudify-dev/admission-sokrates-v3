@@ -19,8 +19,10 @@ import swal from 'sweetalert2';
 import { AdmissionService } from '../../../../@core/api/admission.service';
 import { AuthService } from '../../../../@core/api/auth.service';
 import { PaymentCategoryService } from '../../../../@core/api/payment-category.service';
+import { CopyBatchSourceOption } from '../../../../@core/components/copy-batch-source/copy-batch-source.component';
 import { PaymentCategoryModalComponent } from '../../../../@core/components/payment-category-modal/payment-category-modal.component';
 import { code } from '../../../../@core/data/code';
+import { CkeditorService } from '../../../../@core/utils/ckeditor.service';
 import { ConfigService } from '../../../../@core/utils/config.service';
 
 interface SchoolLocationRow {
@@ -53,6 +55,8 @@ interface ValidationIssue {
   slotIndex?: number;
   fieldKey?: string;
 }
+
+type CopySourceMode = 'batch' | 'batchHeader' | 'template' | 'payment' | 'school';
 
 @Component({
   selector: 'skr-batch-add-bulk',
@@ -145,6 +149,7 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
     private paymentCategoryService: PaymentCategoryService,
     private toastr: NbToastrService,
     private translate: TranslateService,
+    public ckeditorService: CkeditorService,
     private configService: ConfigService,
     private modalService: NgbModal,
     private ref: ChangeDetectorRef,
@@ -273,6 +278,26 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
     this.refreshPreview();
   }
 
+  copyBatchHeaderFromSlotToActive(sourceIndex: number): void {
+    if (sourceIndex === null || sourceIndex === undefined || sourceIndex === this.activeSlotIndex) {
+      return;
+    }
+
+    const source = this.batchSlots.at(sourceIndex) as FormGroup;
+    this.activeSlot.patchValue({
+      batch_name: this.buildCopiedBatchName(source.get('batch_name').value || this.activeSlot.get('batch_name').value),
+      start_datetime: source.get('start_datetime').value,
+      end_datetime: source.get('end_datetime').value,
+      start_time: source.get('start_time').value,
+      end_time: source.get('end_time').value,
+    });
+    this.normalizeSlotTimepickerValues(this.activeSlot);
+    this.copySourceIndex = null;
+    this.refreshCopySourceOptions();
+    this.refreshPreview();
+    this.saveDraft();
+  }
+
   copyTemplateFromSlotToActive(sourceIndex: number): void {
     if (sourceIndex === null || sourceIndex === undefined || sourceIndex === this.activeSlotIndex) {
       return;
@@ -393,12 +418,319 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
           slot.get('batch_name').value ||
           `${this.translate.instant('other.menu_admission.batch.bulk_add.batch')} ${index + 1}`,
         value: index,
+        draftIndex: index,
       }))
       .filter((item) => item.value !== this.activeSlotIndex);
   }
 
   onChangeCopySource(value: number): void {
     this.copySourceIndex = value === null || value === undefined ? null : +value;
+  }
+
+  onCopySourceRequested(source: CopyBatchSourceOption, mode: CopySourceMode): void {
+    if (!source) {
+      return;
+    }
+
+    if (source.type === 'draft') {
+      const sourceIndex = +source.draftIndex;
+      if (mode === 'batch') {
+        this.copyFromSlotToActive(sourceIndex);
+      } else if (mode === 'batchHeader') {
+        this.copyBatchHeaderFromSlotToActive(sourceIndex);
+      } else if (mode === 'template') {
+        this.copyTemplateFromSlotToActive(sourceIndex);
+      } else if (mode === 'payment') {
+        this.copyPaymentFromSlotToActive(sourceIndex);
+      } else {
+        this.copySchoolSetupFromSlotToActive(sourceIndex);
+      }
+      return;
+    }
+
+    this.copyExistingBatchToActive(source.batch, mode);
+  }
+
+  copyExistingBatchToActive(source: any, mode: CopySourceMode): void {
+    if (!source) {
+      return;
+    }
+
+    if (mode === 'batch') {
+      this.copyExistingBatchHeaderToActive(source);
+      this.copyExistingTemplateToActive(source);
+      this.copyExistingPaymentToActive(source);
+      this.copyExistingSchoolSetupToActive(source);
+    } else if (mode === 'batchHeader') {
+      this.copyExistingBatchHeaderToActive(source);
+    } else if (mode === 'template') {
+      this.copyExistingTemplateToActive(source);
+    } else if (mode === 'payment') {
+      this.copyExistingPaymentToActive(source);
+    } else {
+      this.copyExistingSchoolSetupToActive(source);
+    }
+
+    this.copySourceIndex = null;
+    this.refreshCopySourceOptions();
+    this.refreshPreview();
+    this.saveDraft();
+  }
+
+  copyExistingBatchHeaderToActive(source: any): void {
+    this.activeSlot.patchValue({
+      batch_name: this.buildCopiedBatchName(source.batch_name || this.activeSlot.get('batch_name').value),
+      start_datetime: source.start_datetime ? new Date(source.start_datetime) : null,
+      end_datetime: source.end_datetime ? new Date(source.end_datetime) : null,
+      start_time: this.coerceTimepickerValue(source.start_datetime),
+      end_time: this.coerceTimepickerValue(source.end_datetime),
+    });
+    this.normalizeSlotTimepickerValues(this.activeSlot);
+  }
+
+  copyExistingTemplateToActive(source: any): void {
+    this.activeSlot.patchValue({
+      agreement_document: !!source.agreement_document,
+      custom_form_id: this.normalizeCustomFormId(source.custom_form_id),
+      test_result_detail: !!source.test_result_detail,
+      is_online: !!source.is_online,
+      is_offline: !!source.is_offline,
+      participant_category: source.participant_category || 'External',
+      batch_notes: source.batch_notes,
+      form_code: source.form_code,
+      accepted_quota: !!source.accepted_quota,
+      registration_max: this.getExistingRegistrationMax(source),
+      accepted_max: this.getExistingAcceptedMax(source),
+      agreements: source.agreements || [],
+    });
+
+    this.replaceFormArray(
+      this.getRegistrationSteps(this.activeSlot),
+      this.filterSupportedSteps(source.registration_steps || []).map((step) => this.normalizeExistingRegistrationStep(step)),
+      (item) => this.createRegistrationStep(item),
+    );
+    this.ensureRegistrationStepLocked(this.activeSlot);
+    this.restoreStepAgreementIds(this.activeSlot, source.agreements || []);
+    this.normalizeStepOrders(this.activeSlot);
+    this.updateRegistrationPaymentValidators(this.activeSlot);
+  }
+
+  copyExistingPaymentToActive(source: any): void {
+    const sourceRegistrationPaymentActive = this.isRawStepChecked(source, 'Registration Payment');
+    const sourceFinalPaymentActive = this.isRawStepChecked(source, 'Final Payment');
+    const targetRegistrationPaymentActive = this.isStepChecked(this.activeSlot, 'Registration Payment');
+    const targetFinalPaymentActive = this.isStepChecked(this.activeSlot, 'Final Payment');
+
+    if (!sourceRegistrationPaymentActive && !sourceFinalPaymentActive) {
+      this.showWarningToast(
+        this.translate.instant('other.menu_admission.batch.bulk_add.validation.copy_payment_no_active_steps'),
+      );
+      return;
+    }
+
+    if (sourceRegistrationPaymentActive) {
+      this.activeSlot.patchValue({
+        registration_payment_date: source.registration_payment_date ? new Date(source.registration_payment_date) : null,
+        registration_payment_amount: source.registration_payment_amount,
+      });
+    } else if (targetRegistrationPaymentActive) {
+      this.showWarningToast(
+        this.translate.instant('other.menu_admission.batch.bulk_add.validation.copy_registration_payment_inactive'),
+      );
+    }
+
+    if (sourceFinalPaymentActive) {
+      this.activeSlot.patchValue({
+        accumulation: !!source.accumulation,
+        total_fee: +source.total_fee || 0,
+        final_payment_year_level: source.final_payment_year_level === undefined ? true : !!source.final_payment_year_level,
+      });
+      this.replaceFormArray(this.getFinalPayments(this.activeSlot), this.normalizeExistingMasterFinalPayments(source), (item) =>
+        this.createFinalPayment(item),
+      );
+    } else if (targetFinalPaymentActive) {
+      this.showWarningToast(
+        this.translate.instant('other.menu_admission.batch.bulk_add.validation.copy_final_payment_inactive'),
+      );
+    }
+
+    this.calculateTotalFee(this.activeSlot);
+    this.ensurePaymentRows(this.activeSlot);
+    this.updateRegistrationPaymentValidators(this.activeSlot);
+  }
+
+  copyExistingSchoolSetupToActive(source: any): void {
+    const schoolKey = this.getSchoolKeyFromExistingBatch(source);
+    if (!schoolKey || !this.schoolMap[schoolKey]) {
+      if (!this.bulkForm.get('academic_year').value) {
+        return;
+      }
+
+      this.showWarningToast(
+        this.translate.instant('other.menu_admission.batch.bulk_add.validation.copy_source_school_not_available'),
+      );
+      return;
+    }
+
+    this.seedYearLevelsFromExistingBatch(source, schoolKey);
+    this.activeSlot.patchValue({
+      include_all_year_levels: source.include_all_year_levels === undefined ? true : !!source.include_all_year_levels,
+      accepted_quota: !!source.accepted_quota,
+      quota_mode: this.quotaModes.perSchool,
+      final_payment_year_level: source.final_payment_year_level === undefined ? true : !!source.final_payment_year_level,
+      total_fee_per_year_level: source.total_fee_per_year_level || {},
+      selected_school_keys: [schoolKey],
+      registration_max: this.getExistingRegistrationMax(source),
+      accepted_max: this.getExistingAcceptedMax(source),
+    });
+
+    this.rebuildQuotaForms(this.activeSlot);
+    const yearLevels = this.normalizeExistingYearLevelQuotas(source);
+    this.copyQuotaValuesFromRaw(this.activeSlot, {
+      shared_year_levels: yearLevels,
+      school_quotas: [
+        {
+          school_key: schoolKey,
+          year_levels: yearLevels,
+        },
+      ],
+    });
+    this.applyMasterQuotaDefaults(this.activeSlot);
+    this.calculateYearLevelPaymentTotals(this.activeSlot);
+  }
+
+  normalizeExistingRegistrationStep(step: any): any {
+    const agreementIds =
+      step.agreement_ids && step.agreement_ids.length
+        ? step.agreement_ids
+        : (step.agreement_batch_settings || [])
+            .map((agreement) => +agreement.agreement_master_id)
+            .filter((agreementId) => !!agreementId);
+
+    return {
+      checked: step.step_name === 'Registration' ? true : !!step.checked,
+      step_name: step.step_name,
+      step_order: step.step_order,
+      step_notes: step.step_notes,
+      agreement_ids: agreementIds,
+    };
+  }
+
+  getExistingRegistrationMax(source: any): any {
+    return source.registration_max === undefined ? source.max_register : source.registration_max;
+  }
+
+  getExistingAcceptedMax(source: any): any {
+    return source.accepted_max === undefined ? source.max_accepted : source.accepted_max;
+  }
+
+  getSchoolKeyFromExistingBatch(source: any): string {
+    const schoolLocationId = +source.school_location_id;
+    const schoolLevelId = +source.school_level_id;
+    const exactKey = Object.keys(this.schoolMap).find((key) => {
+      const school = this.schoolMap[key];
+      return +school.school_location_id === schoolLocationId && +school.school_level_id === schoolLevelId;
+    });
+
+    if (exactKey) {
+      return exactKey;
+    }
+
+    return Object.keys(this.schoolMap).find((key) => +this.schoolMap[key].school_location_id === schoolLocationId);
+  }
+
+  seedYearLevelsFromExistingBatch(source: any, schoolKey: string): void {
+    if (!source.year_levels || !source.year_levels.length) {
+      return;
+    }
+
+    this.yearLevelsBySchoolKey[schoolKey] = source.year_levels.map((yearLevel) => ({
+      ...yearLevel,
+      school_location_id: source.school_location_id,
+      school_level_id: source.school_level_id,
+      year_level_id: +yearLevel.year_level_id,
+      description:
+        yearLevel.description || yearLevel.year_level_name || yearLevel.grade_description || yearLevel.year_level_id,
+      year_level_name:
+        yearLevel.year_level_name || yearLevel.description || yearLevel.grade_description || yearLevel.year_level_id,
+    }));
+  }
+
+  normalizeExistingMasterFinalPayments(source: any): any[] {
+    const finalPayments = source.final_payments || [];
+    if (!finalPayments.length) {
+      return [];
+    }
+
+    const nonYearLevelPayments = finalPayments.filter((payment) => this.isEmptyValue(payment.year_level_id));
+    const sourceRows = nonYearLevelPayments.length
+      ? nonYearLevelPayments
+      : this.getFirstExistingYearLevelFinalPayments(finalPayments);
+
+    return this.normalizeExistingFinalPaymentRows(sourceRows, null);
+  }
+
+  getFirstExistingYearLevelFinalPayments(finalPayments: any[]): any[] {
+    const yearLevelIds = finalPayments
+      .filter((payment) => !this.isEmptyValue(payment.year_level_id))
+      .map((payment) => +payment.year_level_id)
+      .sort((first, second) => first - second);
+
+    if (!yearLevelIds.length) {
+      return finalPayments;
+    }
+
+    const firstYearLevelId = yearLevelIds[0];
+    return finalPayments.filter((payment) => +payment.year_level_id === firstYearLevelId);
+  }
+
+  normalizeExistingFinalPaymentsForYear(source: any, yearLevelId: any): any[] {
+    const finalPayments = source.final_payments || [];
+    if (!finalPayments.length) {
+      return [];
+    }
+
+    if (source.final_payment_year_level) {
+      const yearLevelPayments = finalPayments.filter((payment) => +payment.year_level_id === +yearLevelId);
+      return this.normalizeExistingFinalPaymentRows(yearLevelPayments, yearLevelId);
+    }
+
+    return this.normalizeExistingFinalPaymentRows(this.normalizeExistingMasterFinalPayments(source), yearLevelId);
+  }
+
+  normalizeExistingFinalPaymentRows(rows: any[], yearLevelId: any): any[] {
+    return (rows || [])
+      .slice()
+      .sort((first, second) => (+first.priority || 0) - (+second.priority || 0))
+      .map((payment, index) => ({
+        priority: index + 1,
+        fee: payment.fee,
+        name: payment.name,
+        due_date: payment.due_date ? new Date(payment.due_date) : null,
+        year_level_id: yearLevelId,
+      }));
+  }
+
+  normalizeExistingYearLevelQuotas(source: any): any[] {
+    return (source.year_levels || []).map((yearLevel) => {
+      const finalPayments = this.normalizeExistingFinalPaymentsForYear(source, yearLevel.year_level_id);
+      const totalFee = finalPayments.map((payment) => +payment.fee || 0).reduce((sum, fee) => sum + fee, 0);
+
+      return {
+        year_level_id: +yearLevel.year_level_id,
+        year_level_name:
+          yearLevel.year_level_name || yearLevel.description || yearLevel.grade_description || yearLevel.year_level_id,
+        description:
+          yearLevel.description || yearLevel.year_level_name || yearLevel.grade_description || yearLevel.year_level_id,
+        year_level_is_closed:
+          yearLevel.year_level_is_closed === undefined ? !!yearLevel.is_closed : !!yearLevel.year_level_is_closed,
+        registration_max:
+          yearLevel.registration_max === undefined ? yearLevel.max_register : yearLevel.registration_max,
+        accepted_max: yearLevel.accepted_max === undefined ? yearLevel.max_accepted : yearLevel.accepted_max,
+        final_payments: finalPayments,
+        total_fee: totalFee,
+      };
+    });
   }
 
   createBatchSlot(index: number): FormGroup {
@@ -3031,6 +3363,7 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
     this.submitProgress.details = [];
     this.loading.save = false;
     this.clearDraft();
+    this.admissionService.clearBatchCopySourcesCache();
     this.toastr.success(code.success.data_saved, code.success.success);
     this.ref.detectChanges();
 
@@ -3138,6 +3471,7 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
       .then((result) => {
         if (result.isConfirmed) {
           this.clearDraft();
+          this.admissionService.clearBatchCopySourcesCache();
           this.navigateBack();
         }
       });

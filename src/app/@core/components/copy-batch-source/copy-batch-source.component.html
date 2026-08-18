@@ -1,0 +1,17 @@
+<div class="copy-batch-source">
+  <ng-select
+    [items]="options"
+    bindLabel="label"
+    groupBy="groupLabel"
+    [(ngModel)]="selectedSource"
+    [clearable]="true"
+    [loading]="loading"
+    [disabled]="disabled"
+    [placeholder]="placeholder"
+  >
+  </ng-select>
+  <button type="button" nbButton outline status="basic" [disabled]="!selectedSource || disabled" (click)="onCopy()">
+    <nb-icon icon="copy-outline"></nb-icon>
+    {{ 'other.menu_admission.batch.bulk_add.copy' | translate }}
+  </button>
+</div>
