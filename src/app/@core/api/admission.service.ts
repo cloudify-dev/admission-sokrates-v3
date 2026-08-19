@@ -228,9 +228,12 @@ export class AdmissionService {
     return this.http.post<any>(url, data, await this.authService.httpOptionWithTokenMonolith());
   }
 
+  // ===================================================================================================== //
+  // ditandain dulu karena fungsi ini tidak dipakai. jangan dicomment karena nanti bakal error di file lain
   candidateExternalRegisterPpdbCreate(data: any): Observable<ApiModel<any>> {
     return this.apiService.put(this.service, '/v1/candidates/registration/external/register-ppdb', data);
   }
+  // ===================================================================================================== //
 
   candidateExternalRegisterCandidateRole(data: any): Observable<ApiModel<any>> {
     return this.apiService.put(this.service, '/v1/candidates/registration/external/register-candidate-role', data);
