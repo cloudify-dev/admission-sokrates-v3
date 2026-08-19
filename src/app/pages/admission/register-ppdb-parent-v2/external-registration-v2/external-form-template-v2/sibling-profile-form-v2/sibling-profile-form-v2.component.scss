@@ -3,10 +3,6 @@
   width: 100%;
 }
 
-::ng-deep nb-accordion-item-body .item-body {
-  overflow-x: hidden !important;
-}
-
 .sibling-tab-bar {
   display: flex;
   align-items: stretch;
