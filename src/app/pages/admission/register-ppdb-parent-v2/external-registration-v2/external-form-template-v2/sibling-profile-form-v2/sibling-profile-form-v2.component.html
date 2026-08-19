@@ -37,121 +37,103 @@
             </div>
 
             <div class="row" [class.mt-3]="totalSibling <= 1">
-              <nb-accordion multi>
-                <!-- SIBLING INFORMATION SECTION -->
-                <nb-accordion-item expanded>
-                  <nb-accordion-item-header>
-                    <div class="text-uppercase">
-                      <strong>Sibling Information</strong>
-                      <span class="font-italic d-block">Informasi Saudara Kandung</span>
-                    </div>
-                  </nb-accordion-item-header>
-                  <nb-accordion-item-body>
-                    <div class="row">
-                      <div *ngIf="shouldShowStudentSelect(siblingIdx)" class="form-group col-md-6">
-                        <div class="text-uppercase">
-                          <label class="label"> Student ID <span class="text-danger">*</span> </label>
-                          <br />
-                          <label class="font-italic"> NIS Siswa </label>
-                        </div>
+              <div *ngIf="shouldShowStudentSelect(siblingIdx)" class="form-group col-md-6">
+                <div class="text-uppercase">
+                  <label class="label"> Student ID <span class="text-danger">*</span> </label>
+                  <br />
+                  <label class="font-italic"> NIS Siswa </label>
+                </div>
 
-                        <skr-select-student (studentChanged)="onChangeStudent($event, siblingIdx)" [schoolLevelId]="
-                            registrationForm.get('student_profile').value.students[0].enroll_school_level_id
-                          " [schoolLocationId]="
-                            registrationForm.get('student_profile').value.students[0].enroll_school_location_id
-                          " [studentId]="onGetSibling(siblingForm).at(siblingIdx).get('student_id').value"
-                          [selectedStudent]="getSelectedStudent(siblingIdx)"
-                          [isFiltered]="true" [isSibling]="true" [usingLocalStorage]="false" [placeholder]="
-                            'other.menu_admission.candidate.add.external.sibling_profile.select_student_name'
-                              | translate
-                          ">
-                        </skr-select-student>
-                      </div>
+                <skr-select-student (studentChanged)="onChangeStudent($event, siblingIdx)"
+                  [schoolLevelId]="registrationForm.get('student_profile').value.students[0].enroll_school_level_id"
+                  [schoolLocationId]="
+                    registrationForm.get('student_profile').value.students[0].enroll_school_location_id
+                  " [studentId]="onGetSibling(siblingForm).at(siblingIdx).get('student_id').value"
+                  [selectedStudent]="getSelectedStudent(siblingIdx)" [isFiltered]="true" [isSibling]="true"
+                  [usingLocalStorage]="false" [placeholder]="
+                    'other.menu_admission.candidate.add.external.sibling_profile.select_student_name' | translate
+                  ">
+                </skr-select-student>
+              </div>
 
-                      <div class="form-group col-md-6">
-                        <div class="text-uppercase">
-                          <label class="label"> Full Name <span class="text-danger">*</span> </label>
-                          <br />
-                          <label class="font-italic"> Nama Lengkap </label>
-                        </div>
+              <div class="form-group col-md-6">
+                <div class="text-uppercase">
+                  <label class="label"> Full Name <span class="text-danger">*</span> </label>
+                  <br />
+                  <label class="font-italic"> Nama Lengkap </label>
+                </div>
 
-                        <input nbInput fullWidth placeholder="{{
-                          'other.menu_admission.candidate.add.external.sibling_profile.input_full_name' | translate
-                        }}" type="text" formControlName="full_name" [readonly]="isStudentSiblingSelected(siblingIdx)"
-                          [class.readonly-disabled]="isStudentSiblingSelected(siblingIdx)"
-                          (input)="onManualSiblingNameInput(siblingIdx)" />
+                <input nbInput fullWidth placeholder="{{
+                    'other.menu_admission.candidate.add.external.sibling_profile.input_full_name' | translate
+                  }}" type="text" formControlName="full_name" [readonly]="isStudentSiblingSelected(siblingIdx)"
+                  [class.readonly-disabled]="isStudentSiblingSelected(siblingIdx)"
+                  (input)="onManualSiblingNameInput(siblingIdx)" />
 
-                        <ng-container *ngIf="
-                            onGetSibling(siblingForm).at(siblingIdx).get('full_name').touched &&
-                            onGetSibling(siblingForm).at(siblingIdx).get('full_name').invalid
-                          ">
-                          <small class="form-text text-danger"
-                            *ngIf="onGetSibling(siblingForm).at(siblingIdx).get('full_name').errors['required']">
-                            {{
-                            'other.menu_admission.candidate.add.external.sibling_profile.full_name_is_required'
-                            | translate
-                            }}
-                          </small>
-                        </ng-container>
-                      </div>
+                <ng-container *ngIf="
+                    onGetSibling(siblingForm).at(siblingIdx).get('full_name').touched &&
+                    onGetSibling(siblingForm).at(siblingIdx).get('full_name').invalid
+                  ">
+                  <small class="form-text text-danger"
+                    *ngIf="onGetSibling(siblingForm).at(siblingIdx).get('full_name').errors['required']">
+                    {{
+                    'other.menu_admission.candidate.add.external.sibling_profile.full_name_is_required' | translate
+                    }}
+                  </small>
+                </ng-container>
+              </div>
 
-                      <div class="form-group col-md-6">
-                        <div class="text-uppercase">
-                          <label class="label"> Gender </label>
-                          <br />
-                          <label class="font-italic"> Jenis Kelamin </label>
-                        </div>
+              <div class="form-group col-md-6">
+                <div class="text-uppercase">
+                  <label class="label"> Gender </label>
+                  <br />
+                  <label class="font-italic"> Jenis Kelamin </label>
+                </div>
 
-                        <ng-select placeholder="{{
-                            'other.menu_admission.candidate.add.external.student_profile.select_gender' | translate
-                          }}" bindLabel="label" bindValue="value" formControlName="gender" [items]="genders"
-                          [class.readonly-disabled]="isStudentSiblingSelected(siblingIdx)">
-                        </ng-select>
-                      </div>
+                <ng-select placeholder="{{
+                    'other.menu_admission.candidate.add.external.student_profile.select_gender' | translate
+                  }}" bindLabel="label" bindValue="value" formControlName="gender" [items]="genders"
+                  [class.readonly-disabled]="isStudentSiblingSelected(siblingIdx)">
+                </ng-select>
+              </div>
 
-                      <div *ngIf="shouldShowNis(siblingIdx)" class="form-group col-md-6">
-                        <div class="text-uppercase">
-                          <label class="label"> NIS </label>
-                          <br />
-                          <label class="font-italic"> NIS </label>
-                        </div>
-                        <input nbInput fullWidth type="text" [value]="getNisDisplay(siblingIdx)" readonly
-                          class="readonly-disabled" />
-                      </div>
+              <div *ngIf="shouldShowNis(siblingIdx)" class="form-group col-md-6">
+                <div class="text-uppercase">
+                  <label class="label"> NIS </label>
+                  <br />
+                  <label class="font-italic"> NIS </label>
+                </div>
+                <input nbInput fullWidth type="text" [value]="getNisDisplay(siblingIdx)" readonly
+                  class="readonly-disabled" />
+              </div>
 
-                      <div class="form-group col-md-6">
-                        <div class="text-uppercase">
-                          <label class="label"> Place of Birth </label>
-                          <br />
-                          <label class="font-italic"> Tempat Lahir </label>
-                        </div>
-                        <input nbInput fullWidth size="small" type="text" placeholder="{{
-                            'other.menu_admission.candidate.add.external.parent_profile.input_pob' | translate
-                          }}" formControlName="place_of_birth" [readonly]="isStudentSiblingSelected(siblingIdx)"
-                          [class.readonly-disabled]="isStudentSiblingSelected(siblingIdx)" />
-                      </div>
+              <div class="form-group col-md-6">
+                <div class="text-uppercase">
+                  <label class="label"> Place of Birth </label>
+                  <br />
+                  <label class="font-italic"> Tempat Lahir </label>
+                </div>
+                <input nbInput fullWidth type="text"
+                  placeholder="{{ 'other.menu_admission.candidate.add.external.parent_profile.input_pob' | translate }}"
+                  formControlName="place_of_birth" [readonly]="isStudentSiblingSelected(siblingIdx)"
+                  [class.readonly-disabled]="isStudentSiblingSelected(siblingIdx)" />
+              </div>
 
-                      <div class="form-group col-md-6">
-                        <div class="text-uppercase">
-                          <label class="label"> Date of Birth </label>
-                          <br />
-                          <label class="font-italic"> Tanggal Lahir </label>
-                        </div>
+              <div class="form-group col-md-6">
+                <div class="text-uppercase">
+                  <label class="label"> Date of Birth </label>
+                  <br />
+                  <label class="font-italic"> Tanggal Lahir </label>
+                </div>
 
-                        <input nbInput fullWidth size="small" type="text" placeholder="{{
-                            'other.menu_admission.candidate.add.external.parent_profile.input_dob' | translate
-                          }}" formControlName="date_of_birth" (keydown)="(false)" [nbDatepicker]="datepickerDateBirth"
-                          [readonly]="isStudentSiblingSelected(siblingIdx)"
-                          [class.readonly-disabled]="isStudentSiblingSelected(siblingIdx)" />
-                        <nb-datepicker
-                          (dateChange)="onCheckDateChange(siblingIdx, siblingForm, 'date-of-birth', $event)"
-                          format="MMM, dd yyyy" #datepickerDateBirth>
-                        </nb-datepicker>
-                      </div>
-                    </div>
-                  </nb-accordion-item-body>
-                </nb-accordion-item>
-              </nb-accordion>
+                <input nbInput fullWidth type="text"
+                  placeholder="{{ 'other.menu_admission.candidate.add.external.parent_profile.input_dob' | translate }}"
+                  formControlName="date_of_birth" (keydown)="(false)" [nbDatepicker]="datepickerDateBirth"
+                  [readonly]="isStudentSiblingSelected(siblingIdx)"
+                  [class.readonly-disabled]="isStudentSiblingSelected(siblingIdx)" />
+                <nb-datepicker (dateChange)="onCheckDateChange(siblingIdx, siblingForm, 'date-of-birth', $event)"
+                  format="MMM, dd yyyy" #datepickerDateBirth>
+                </nb-datepicker>
+              </div>
             </div>
           </div>
         </ng-container>
@@ -160,17 +142,18 @@
           <div class="col-md-4 d-flex align-items-center">
             <button *ngIf="currentSiblingIndex > 0" (click)="onPrevSibling()" nbButton outline status="info"
               type="button">
-              &laquo; Previous Sibling / Saudara Sebelumnya
+              &laquo; Previous Sibling
             </button>
           </div>
           <div class="col-md-4 d-flex justify-content-center align-items-center">
-            <span class="text-muted">Sibling {{ currentSiblingIndex + 1 }} / {{ onGetSibling(siblingForm).length
-              }}</span>
+            <span class="text-muted">
+              Sibling {{ currentSiblingIndex + 1 }} / {{ onGetSibling(siblingForm).length }}
+            </span>
           </div>
           <div class="col-md-4 d-flex justify-content-end align-items-center">
             <button *ngIf="currentSiblingIndex < onGetSibling(siblingForm).length - 1" (click)="onNextSibling()"
               nbButton outline status="info" type="button">
-              Next Sibling / Saudara Selanjutnya &raquo;
+              Next Sibling &raquo;
             </button>
           </div>
         </div>
@@ -180,7 +163,8 @@
         <div>
           <button (click)="onClickPrev()" [disabled]="loading.page || loading.submit" nbButton status="warning"
             type="button">
-            {{ 'other.menu_admission.candidate.add.external.parent_profile.prev_step' | translate }}
+            {{ 'other.menu_admission.candidate.add.external.parent_profile.prev_step' | translate }} -
+            {{ 'other.menu_admission.candidate.add.external.parent_profile.student_identity' | translate }}
           </button>
         </div>
         <div>
