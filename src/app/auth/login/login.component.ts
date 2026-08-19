@@ -34,7 +34,10 @@ import { ApiModel } from '../../@core/data/api';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginComponent implements OnInit, OnDestroy {
+  private readonly accountNotVerifiedMessage = 'Account not verified yet, please check and verify your email!';
+
   @ViewChild('accountBlocked') modalPreview: TemplateRef<any>;
+  @ViewChild('accountNotVerified') modalAccountNotVerified: TemplateRef<any>;
   @ViewChild('inputCandidates') inputCandidates: TemplateRef<any>;
   @ViewChild('templateVerifyMFA') modalTemplateVerifyMFA: TemplateRef<any>;
   @ViewChild('resetPasswordRequest') resetPasswordRequest: TemplateRef<any>;
@@ -66,6 +69,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     mfa: false,
     validate_captcha: false,
     reset_password_request: false,
+    resend_verification: false,
   };
 
   page = {
@@ -109,6 +113,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     register: null,
     validate_captcha: null,
     reset_password_request: null,
+    resend_verification: null,
   };
 
   isFlipped: boolean = false;
@@ -124,13 +129,19 @@ export class LoginComponent implements OnInit, OnDestroy {
   modalRef = null;
   registerPPDB: string;
   interval: any;
+  resendVerificationInterval: any;
 
   popUpMessage = null;
   studentForm: FormGroup;
   delayTime = 0;
+  resendVerificationCooldown = 0;
+  resendVerificationMessage = null;
+  resendVerificationError = null;
+  resendVerificationPayload = null;
 
   yearLevels = [];
   yearLevelsFiltered = [];
+  yearLevelsLoading = [];
   selectedYearLevel = null;
 
   batches = [];
@@ -163,6 +174,8 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.initFormRegister();
     this.initStudentForm();
     this.initFormResetPasswordRequest();
+
+    this.setupRegistrationNormalization();
 
     this.configService.initTheme();
     this.hostnameLookup();
@@ -270,6 +283,14 @@ export class LoginComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     if (this.subscription.loading_full) {
       this.subscription.loading_full.unsubscribe();
+    }
+
+    if (this.subscription.resend_verification) {
+      this.subscription.resend_verification.unsubscribe();
+    }
+
+    if (this.resendVerificationInterval) {
+      clearInterval(this.resendVerificationInterval);
     }
 
     // if (this.wsMessages) {
@@ -506,6 +527,11 @@ export class LoginComponent implements OnInit, OnDestroy {
       tenantUuid: this.hostname.tenant_uuid,
       key: this.captcha.key,
     };
+    this.resendVerificationPayload = {
+      username: data.username,
+      password: data.password,
+      tenantUuid: data.tenantUuid,
+    };
 
     this.authService.login(data).subscribe(
       async (res) => {
@@ -545,10 +571,17 @@ export class LoginComponent implements OnInit, OnDestroy {
 
           this.formLogin.markAsUntouched();
           this.loading.login = false;
-          this.captchaRefresh();
+
+          if (this.isAccountNotVerifiedResponse(res)) {
+            this.accountNotVerifiedPopUp();
+          } else {
+            this.captchaRefresh();
+          }
         }
 
-        await this.saveLoginInfoToLocalStorage(res.data);
+        if (res.status && res.data) {
+          await this.saveLoginInfoToLocalStorage(res.data);
+        }
 
         this.loading.login = false;
         this.ref.detectChanges();
@@ -561,6 +594,85 @@ export class LoginComponent implements OnInit, OnDestroy {
         this.captchaRefresh();
       },
     );
+  }
+
+  private isAccountNotVerifiedResponse(res: any): boolean {
+    return res && res.status === false && res.message === this.accountNotVerifiedMessage;
+  }
+
+  accountNotVerifiedPopUp(): void {
+    this.resendVerificationMessage = null;
+    this.resendVerificationError = null;
+    this.modalRef = this.modal.open(this.modalAccountNotVerified, {
+      size: 'md',
+      // backdrop: 'static',
+      keyboard: false,
+      centered: true,
+    });
+  }
+
+  resendVerificationEmail(): void {
+    if (this.loading.resend_verification || this.resendVerificationCooldown > 0 || !this.resendVerificationPayload) {
+      return;
+    }
+
+    if (this.subscription.resend_verification) {
+      this.subscription.resend_verification.unsubscribe();
+    }
+
+    this.loading.resend_verification = true;
+    this.resendVerificationMessage = null;
+    this.resendVerificationError = null;
+
+    this.subscription.resend_verification = this.authService
+      .resendAdmissionVerificationEmail(this.resendVerificationPayload)
+      .subscribe(
+        (res) => {
+          this.loading.resend_verification = false;
+
+          if (res.status) {
+            this.resendVerificationMessage = 'Verification email sent. Please check your inbox.';
+            this.startResendVerificationCooldown();
+          } else {
+            this.resendVerificationError = this.getResendVerificationErrorMessage(res.message);
+          }
+
+          this.ref.detectChanges();
+        },
+        (err) => {
+          this.loading.resend_verification = false;
+          this.resendVerificationError = this.getResendVerificationErrorMessage(err?.error?.message || err?.message);
+          this.ref.detectChanges();
+        },
+      );
+  }
+
+  private startResendVerificationCooldown(): void {
+    this.resendVerificationCooldown = 60;
+
+    if (this.resendVerificationInterval) {
+      clearInterval(this.resendVerificationInterval);
+    }
+
+    this.resendVerificationInterval = setInterval(() => {
+      this.resendVerificationCooldown -= 1;
+
+      if (this.resendVerificationCooldown <= 0) {
+        this.resendVerificationCooldown = 0;
+        clearInterval(this.resendVerificationInterval);
+        this.resendVerificationInterval = null;
+      }
+
+      this.ref.detectChanges();
+    }, 1000);
+  }
+
+  private getResendVerificationErrorMessage(message: string): string {
+    if (!message || message.toLowerCase().includes('captcha')) {
+      return 'Unable to resend verification email. Please try again.';
+    }
+
+    return message;
   }
 
   accountBlockedPopUp(): void {
@@ -662,24 +774,9 @@ export class LoginComponent implements OnInit, OnDestroy {
     } else {
       this.onGetStudent().at(index).get('batch_id').disable();
     }
-
-    const data = {
-      school_level_id: this.onGetStudent().at(index).get('enroll_school_level_id').value,
-      school_location_id: this.onGetStudent().at(index).get('enroll_school_location_id').value,
-      tenant_uuid: this.hostname.tenant_uuid,
-    };
-
-    try {
-      setTimeout(() => {
-        this.getFilteredYearLevels(data, index);
-      }, 100);
-    } catch (error) {
-      console.error(error);
-      this.toastr.danger(error);
-    }
   }
 
-  onChangeStudentBatch(index: number, item: any) {
+  async onChangeStudentBatch(index: number, item: any) {
     this.onGetStudent().at(index).get('batch_id').markAsTouched();
 
     this.onGetStudent()
@@ -687,29 +784,43 @@ export class LoginComponent implements OnInit, OnDestroy {
       .get('batch_id')
       .setValue(item ? +item.batch_id : null);
 
-    if (this.batches[index] && this.batches[index].length > 0) {
-      this.batches[index].forEach(async (batch: any) => {
-        if (+batch.batch_id === +item.batch_id) {
-          if (batch.year_levels.length > 0) {
-            // kalo ada year levelnya, maka filter this.yearLevels[index] dengan batch.year_levels
-            // dimana hanya year_level_id yang sama dan status is_closed false
-            const filteredYearLevels = this.yearLevels[index].filter((yearLevel: any) => {
-              return batch.year_levels.some(
-                (batchYearLevel: any) =>
-                  +batchYearLevel.year_level_id === +yearLevel.year_level_id && batchYearLevel.is_closed === false,
-              );
-            });
-            this.yearLevelsFiltered[index] = filteredYearLevels;
-          } else {
-            this.yearLevelsFiltered[index] = this.yearLevels[index];
-          }
-
-          // await this.startWebSocket();
-        }
-      });
-    }
-
     if (item) {
+      const data = {
+        school_level_id: this.onGetStudent().at(index).get('enroll_school_level_id').value,
+        school_location_id: this.onGetStudent().at(index).get('enroll_school_location_id').value,
+        tenant_uuid: this.hostname.tenant_uuid,
+        batch_id: this.onGetStudent().at(index).get('batch_id').value,
+      };
+
+      try {
+        await this.getFilteredYearLevels(data, index);
+      } catch (error) {
+        console.error(error);
+        this.toastr.danger(error);
+      }
+
+      if (this.batches[index] && this.batches[index].length > 0) {
+        this.batches[index].forEach(async (batch: any) => {
+          if (+batch.batch_id === +item.batch_id) {
+            if (batch.year_levels.length > 0) {
+              // kalo ada year levelnya, maka filter this.yearLevels[index] dengan batch.year_levels
+              // dimana hanya year_level_id yang sama dan status is_closed false
+              const filteredYearLevels = this.yearLevels[index].filter((yearLevel: any) => {
+                return batch.year_levels.some(
+                  (batchYearLevel: any) =>
+                    +batchYearLevel.year_level_id === +yearLevel.year_level_id && batchYearLevel.is_closed === false,
+                );
+              });
+              this.yearLevelsFiltered[index] = filteredYearLevels;
+            } else {
+              this.yearLevelsFiltered[index] = this.yearLevels[index];
+            }
+
+            // await this.startWebSocket();
+          }
+        });
+      }
+
       if (item.year_levels.length > 0) {
         this.onGetStudent().at(index).get('enable_year_level_batch_quota').setValue(true);
         this.onGetStudent().at(index).get('enroll_year_level_id').enable();
@@ -730,6 +841,23 @@ export class LoginComponent implements OnInit, OnDestroy {
   onYearLevelChange(index: number, event: any) {
     const studentForm = this.onGetStudent().at(index) as FormGroup;
     this.onGetStudent().at(index).get('enroll_year_level_id').markAsTouched();
+
+    if (event && event.year_level_batch_full) {
+      swal
+        .fire({
+          title: 'Year Level is Full',
+          text: 'Please Select Another Year Level',
+          icon: 'warning',
+          confirmButtonColor: '#3085d6',
+          confirmButtonText: 'OK',
+          allowOutsideClick: false,
+        })
+        .then(() => {
+          this.onGetStudent().at(index).get('enroll_year_level_id').setValue(null);
+          this.ref.detectChanges();
+        });
+      return;
+    }
 
     if (typeof event === 'undefined') {
       if (!studentForm.contains('selected_year_level_id')) {
@@ -760,23 +888,30 @@ export class LoginComponent implements OnInit, OnDestroy {
     }
   }
 
-  getFilteredYearLevels(data: any, index: number) {
-    this.admissionService.getFilteredYearLevelsAuthless(data).subscribe(
-      async (res) => {
-        if (res.status) {
-          this.yearLevels[index] = res.data;
-          this.yearLevelsFiltered[index] = res.data;
-        } else {
-          this.toastr.danger(res.message, code.error.error);
-        }
-        this.ref.detectChanges();
-      },
-      (err) => {
-        console.error(err);
-        this.toastr.danger(code.error.internal_server_error, code.error.error);
-        this.ref.detectChanges();
-      },
-    );
+  getFilteredYearLevels(data: any, index: number): Promise<void> {
+    this.yearLevelsLoading[index] = true;
+    return new Promise((resolve, reject) => {
+      this.admissionService.getFilteredYearLevelsAuthless(data).subscribe(
+        (res) => {
+          if (res.status) {
+            this.yearLevels[index] = res.data;
+            this.yearLevelsFiltered[index] = res.data;
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.yearLevelsLoading[index] = false;
+          this.ref.detectChanges();
+          resolve();
+        },
+        (err) => {
+          console.error(err);
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.yearLevelsLoading[index] = false;
+          this.ref.detectChanges();
+          reject(err);
+        },
+      );
+    });
   }
 
   // onChangeBatch(item: any) {
@@ -871,13 +1006,16 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   initFormRegister(): void {
     this.formRegister = new FormGroup({
-      candidate_name: new FormControl(null, Validators.required),
+      candidate_name: new FormControl(null, [
+        Validators.required,
+        Validators.pattern(/^[A-Z][a-z]+(?: [A-Z][a-z]+)+$/),
+      ]),
       phone_number: new FormControl(null, [
         Validators.required,
-        Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/),
+        Validators.pattern(/^(?:\+62|62|08)(\d{3,4}-?){2}\d{2,4}$/),
       ]),
       email: new FormControl(null, {
-        validators: [Validators.required, Validators.email],
+        validators: [Validators.required, Validators.pattern(/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/)],
         updateOn: 'change',
       }),
       password: new FormControl(null, [Validators.required, Validators.minLength(7)]),
@@ -922,6 +1060,47 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.formRegister.controls['captcha'].setValue(null);
 
     this.emailExists = false;
+  }
+
+  private setupRegistrationNormalization(): void {
+    // Email: always lowercase
+    const emailCtrl = this.formRegister?.get('email');
+    if (emailCtrl) {
+      emailCtrl.valueChanges.subscribe((value: string) => {
+        if (value && typeof value === 'string') {
+          const lowered = value.toLowerCase();
+          if (value !== lowered) {
+            emailCtrl.setValue(lowered, { emitEvent: false });
+            this.ref.detectChanges();
+          }
+        }
+      });
+    }
+
+    // Name: if user types all lowercase or all uppercase, convert to Proper (title case).
+    const nameCtrl = this.formRegister?.get('candidate_name');
+    if (nameCtrl) {
+      nameCtrl.valueChanges.subscribe((value: string) => {
+        if (value && typeof value === 'string') {
+          const trimmed = value.trim();
+          const lettersOnly = trimmed.replace(/\s+/g, ' ');
+          const isAllLower = lettersOnly === lettersOnly.toLowerCase() && /[a-z]/.test(lettersOnly);
+          const isAllUpper = lettersOnly === lettersOnly.toUpperCase() && /[A-Z]/.test(lettersOnly);
+
+          if (isAllLower || isAllUpper) {
+            const proper = lettersOnly
+              .split(' ')
+              .filter(Boolean)
+              .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+              .join(' ');
+            if (proper !== value) {
+              nameCtrl.setValue(proper, { emitEvent: false });
+              this.ref.detectChanges();
+            }
+          }
+        }
+      });
+    }
   }
 
   clearFormLogin(): void {

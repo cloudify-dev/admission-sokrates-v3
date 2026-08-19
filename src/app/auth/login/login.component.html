@@ -37,9 +37,7 @@
                 </nb-card-body>
 
                 <nb-card-footer class="text-center text-muted">
-                  <small
-                    >Powered by&nbsp;<b><a href="https://sokrates.id" target="_blank">Sokrates</a></b></small
-                  >
+                  <small>Powered by&nbsp;<b><a href="https://sokrates.id" target="_blank">Sokrates</a></b></small>
                   <br />
                   <small>
                     <a href="https://changelog.sokrates.co.id" target="_blank">v-next</a>
@@ -58,11 +56,8 @@
                   <form class="my-3">
                     <div class="col-md-12 text-center mb-5">
                       <h3 class="title">
-                        <nb-icon
-                          (click)="pageHostname.show_fqdn = !pageHostname.show_fqdn"
-                          class="cursor-pointer"
-                          icon="settings-outline"
-                        ></nb-icon>
+                        <nb-icon (click)="pageHostname.show_fqdn = !pageHostname.show_fqdn" class="cursor-pointer"
+                          icon="settings-outline"></nb-icon>
                         &nbsp;We&rsquo;ll be back soon!
                       </h3>
                     </div>
@@ -75,37 +70,22 @@
                       </p>
                     </div>
 
-                    <nb-spinner
-                      *ngIf="loading.hostname_check"
-                      class="bg-white"
-                      message="Checking backend API"
-                      status="primary"
-                    ></nb-spinner>
+                    <nb-spinner *ngIf="loading.hostname_check" class="bg-white" message="Checking backend API"
+                      status="primary"></nb-spinner>
 
                     <div *ngIf="pageHostname.show_fqdn && !loading.hostname_check" class="col-12 form-control-group">
                       <label for="fqdn">FQDN</label>
                       <div class="input-group">
                         <nb-form-field class="w-100">
-                          <input
-                            [(ngModel)]="pageHostname.fqdn"
-                            [disabled]="loading.hostname_check"
-                            [ngModelOptions]="{ standalone: true }"
-                            aria-describedby="fqdnHelp"
-                            class="form-control"
-                            fullWidth
-                            id="fqdn"
-                            nbInput
-                            placeholder="Enter FQDN"
-                            shape="rectangle"
-                            type="text"
-                          />
+                          <input [(ngModel)]="pageHostname.fqdn" [disabled]="loading.hostname_check"
+                            [ngModelOptions]="{ standalone: true }" aria-describedby="fqdnHelp" class="form-control"
+                            fullWidth id="fqdn" nbInput placeholder="Enter FQDN" shape="rectangle" type="text" />
 
                           <button (click)="hostnameCheck()" ghost nbButton nbSuffix>GO</button>
                         </nb-form-field>
                       </div>
-                      <small *ngIf="pageHostname.message !== null" class="form-text text-danger" id="fqdnHelp"
-                        >FQDN not found!</small
-                      >
+                      <small *ngIf="pageHostname.message !== null" class="form-text text-danger" id="fqdnHelp">FQDN not
+                        found!</small>
                     </div>
                   </form>
                 </ng-template>
@@ -117,36 +97,21 @@
                       <div class="row mt-3">
                         <div class="col-12 form-group">
                           <label class="d-none" for="username">Username</label>
-                          <input
-                            [ngClass]="{
+                          <input [ngClass]="{
                               'is-invalid': formLogin.get('username').invalid && this.formLogin.get('username').touched
-                            }"
-                            aria-describedby="usernameHelp"
-                            class="form-control"
-                            formControlName="username"
-                            fullWidth
-                            id="username"
-                            nbInput
-                            placeholder="Enter Username / Email"
-                            shape="rectangle"
-                            tabindex="1"
-                            type="text"
-                            autofocus
-                          />
+                            }" aria-describedby="usernameHelp" class="form-control" formControlName="username"
+                            fullWidth id="username" nbInput placeholder="Enter Username / Email" shape="rectangle"
+                            tabindex="1" type="text" autofocus />
 
                           <ng-container *ngIf="this.formLogin.get('username').untouched">
-                            <small class="form-text text-muted" id="usernameHelp"
-                              >We'll never share your email with anyone else.</small
-                            >
+                            <small class="form-text text-muted" id="usernameHelp">We'll never share your email with
+                              anyone else.</small>
                           </ng-container>
 
                           <ng-container
-                            *ngIf="formLogin.get('username').invalid && this.formLogin.get('username').touched"
-                          >
-                            <small
-                              *ngIf="formLogin.get('username').errors['required']"
-                              class="form-text invalid-feedback"
-                            >
+                            *ngIf="formLogin.get('username').invalid && this.formLogin.get('username').touched">
+                            <small *ngIf="formLogin.get('username').errors['required']"
+                              class="form-text invalid-feedback">
                               Username / Email is required
                             </small>
                           </ng-container>
@@ -154,55 +119,31 @@
 
                         <div class="col-12 form-group">
                           <nb-form-field class="w-100">
-                            <input
-                              [autocomplete]="pageLogin.password_shown ? 'off' : 'password'"
-                              [type]="pageLogin.password_shown ? 'text' : 'password'"
-                              aria-describedby="passwordHelp"
-                              formControlName="password"
-                              fullWidth
-                              id="password"
-                              nbInput
-                              placeholder="Enter Password"
-                              shape="rectangle"
-                              tabindex="2"
-                            />
+                            <input [autocomplete]="pageLogin.password_shown ? 'off' : 'password'"
+                              [type]="pageLogin.password_shown ? 'text' : 'password'" aria-describedby="passwordHelp"
+                              formControlName="password" fullWidth id="password" nbInput placeholder="Enter Password"
+                              shape="rectangle" tabindex="2" />
 
-                            <button
-                              (click)="pageLogin.password_shown = !pageLogin.password_shown"
-                              ghost
-                              nbButton
-                              nbSuffix
-                              type="button"
-                            >
-                              <nb-icon
-                                [attr.aria-label]="pageLogin.password_shown ? 'hide password' : 'show password'"
-                                [icon]="pageLogin.password_shown ? 'eye-outline' : 'eye-off-2-outline'"
-                                pack="eva"
-                              >
+                            <button (click)="pageLogin.password_shown = !pageLogin.password_shown" ghost nbButton
+                              nbSuffix type="button">
+                              <nb-icon [attr.aria-label]="pageLogin.password_shown ? 'hide password' : 'show password'"
+                                [icon]="pageLogin.password_shown ? 'eye-outline' : 'eye-off-2-outline'" pack="eva">
                               </nb-icon>
                             </button>
                           </nb-form-field>
 
                           <ng-container
-                            *ngIf="formLogin.get('password').invalid && this.formLogin.get('password').touched"
-                          >
-                            <small
-                              *ngIf="formLogin.get('password').errors['required']"
-                              class="form-text invalid-feedback d-block"
-                            >
+                            *ngIf="formLogin.get('password').invalid && this.formLogin.get('password').touched">
+                            <small *ngIf="formLogin.get('password').errors['required']"
+                              class="form-text invalid-feedback d-block">
                               Password is required
                             </small>
                           </ng-container>
                         </div>
 
                         <div class="col-12 mt-3">
-                          <nb-card
-                            [nbSpinner]="loading.captcha"
-                            class="form-control-group text-center mb-0"
-                            nbSpinnerMessage=""
-                            nbSpinnerSize="large"
-                            nbSpinnerStatus="primary"
-                          >
+                          <nb-card [nbSpinner]="loading.captcha" class="form-control-group text-center mb-0"
+                            nbSpinnerMessage="" nbSpinnerSize="large" nbSpinnerStatus="primary">
                             <nb-card-body>
                               <ng-container *ngIf="!loading.captcha">
                                 <ng-container *ngIf="!captcha.svg">
@@ -223,32 +164,19 @@
 
                         <div class="col-12 form-control-group mt-3">
                           <label class="d-none" for="captcha-login">Captcha</label>
-                          <input
-                            [autocomplete]="'off'"
-                            [ngClass]="{
+                          <input [autocomplete]="'off'" [ngClass]="{
                               'is-invalid': formLogin.get('captcha').invalid && this.formLogin.get('captcha').touched
-                            }"
-                            aria-describedby="captchaHelp"
-                            class="form-control"
-                            formControlName="captcha"
-                            fullWidth
-                            id="captcha-login"
-                            nbInput
-                            placeholder="Enter Captcha"
-                            shape="rectangle"
-                            tabindex="3"
-                            pattern="^[a-zA-Z0-9]{4}$"
-                          />
+                            }" aria-describedby="captchaHelp" class="form-control" formControlName="captcha" fullWidth
+                            id="captcha-login" nbInput placeholder="Enter Captcha" shape="rectangle" tabindex="3"
+                            pattern="^[a-zA-Z0-9]{4}$" />
 
                           <ng-container *ngIf="this.formLogin.get('captcha').untouched">
-                            <small class="form-text text-muted" id="captchaHelp"
-                              >Please type the CAPTCHA what you see above.</small
-                            >
+                            <small class="form-text text-muted" id="captchaHelp">Please type the CAPTCHA what you see
+                              above.</small>
                           </ng-container>
 
                           <ng-container
-                            *ngIf="formLogin.get('captcha').invalid && this.formLogin.get('captcha').touched"
-                          >
+                            *ngIf="formLogin.get('captcha').invalid && this.formLogin.get('captcha').touched">
                             <small *ngIf="formLogin.get('captcha').errors.required" class="form-text invalid-feedback">
                               Captcha is required
                             </small>
@@ -263,21 +191,12 @@
                       </div>
                     </ng-container>
 
-                    <div
-                      [ngClass]="!!pageLogin.message && formLogin.untouched ? 'mt-3' : 'mt-5'"
-                      class="col-12 align-self-end"
-                    >
+                    <div [ngClass]="!!pageLogin.message && formLogin.untouched ? 'mt-3' : 'mt-5'"
+                      class="col-12 align-self-end">
                       <div class="row d-flex flex-column-reverse flex-md-column">
                         <div class="col-12 form-group">
-                          <button
-                            [disabled]="loading.login || formLogin.invalid"
-                            [nbSpinner]="loading.login"
-                            fullWidth
-                            nbButton
-                            nbSpinnerStatus="info"
-                            status="primary"
-                            type="submit"
-                          >
+                          <button [disabled]="loading.login || formLogin.invalid" [nbSpinner]="loading.login" fullWidth
+                            nbButton nbSpinnerStatus="info" status="primary" type="submit">
                             LOGIN
                           </button>
                         </div>
@@ -286,9 +205,8 @@
                           <span class="d-flex justify-content-center">
                             Forgot password?&nbsp;
 
-                            <span class="reset-password" (click)="onOpenResetPasswordRequestPopUp()"
-                              >Reset password</span
-                            >
+                            <span class="reset-password" (click)="onOpenResetPasswordRequestPopUp()">Reset
+                              password</span>
                           </span>
                         </div>
                       </div>
@@ -297,14 +215,8 @@
                     <div class="col-12 align-self-end mt-3">
                       <div class="row d-flex flex-column-reverse flex-md-column">
                         <div class="col-12">
-                          <button
-                            (click)="onClickPPDB(); clearFormRegister()"
-                            fullWidth
-                            nbButton
-                            nbSpinnerStatus="info"
-                            status="success"
-                            type="button"
-                          >
+                          <button (click)="onClickPPDB(); clearFormRegister()" fullWidth nbButton nbSpinnerStatus="info"
+                            status="success" type="button">
                             {{ registerPPDB ? registerPPDB : 'Register PPDB' }}
                           </button>
                         </div>
@@ -342,86 +254,61 @@
                           </div>
 
                           <div class="col-12 form-control-group mt-3">
-                            <input
-                              formControlName="candidate_name"
-                              fullWidth
-                              nbInput
-                              placeholder="Enter Full Name"
-                              shape="rectangle"
-                              type="text"
-                              (input)="onInputCandidateName(formRegister.get('candidate_name').value)"
-                            />
+                            <input formControlName="candidate_name" fullWidth nbInput placeholder="Enter Full Name"
+                              shape="rectangle" type="text"
+                              (input)="onInputCandidateName(formRegister.get('candidate_name').value)" />
 
-                            <ng-container
-                              *ngIf="
+                            <ng-container *ngIf="
                                 formRegister.get('candidate_name').invalid &&
                                 this.formRegister.get('candidate_name').touched
-                              "
-                            >
-                              <small
-                                *ngIf="formRegister.get('candidate_name').errors['required']"
-                                class="form-text text-danger"
-                              >
+                              ">
+                              <small *ngIf="formRegister.get('candidate_name').errors['required']"
+                                class="form-text text-danger">
                                 Full Name is required
+                              </small>
+
+                              <small *ngIf="formRegister.get('candidate_name').errors['pattern']"
+                                class="form-text text-danger d-block">
+                                Full Name must be proper letters and spaces only (e.g., John Doe)
                               </small>
                             </ng-container>
                           </div>
 
                           <div class="col-12 form-control-group mt-2">
-                            <input
-                              formControlName="phone_number"
-                              fullWidth
-                              nbInput
-                              placeholder="Enter Phone Number"
-                              shape="rectangle"
-                              type="text"
-                            />
+                            <input formControlName="phone_number" fullWidth nbInput placeholder="Enter Phone Number"
+                              shape="rectangle" type="tel" pattern="^(?:\+62|62|08)(\d{3,4}-?){2}\d{2,4}$" />
 
-                            <ng-container
-                              *ngIf="
+                            <ng-container *ngIf="
                                 formRegister.get('phone_number').invalid &&
                                 this.formRegister.get('phone_number').touched
-                              "
-                            >
-                              <small
-                                *ngIf="formRegister.get('phone_number').errors['required']"
-                                class="form-text text-danger"
-                              >
+                              ">
+                              <small *ngIf="formRegister.get('phone_number').errors['required']"
+                                class="form-text text-danger">
                                 Phone Number is required
                               </small>
 
-                              <small
-                                *ngIf="formRegister.get('phone_number').errors['pattern']"
-                                class="form-text text-danger"
-                              >
-                                Phone Number is invalid!
+                              <small *ngIf="formRegister.get('phone_number').errors['pattern']"
+                                class="form-text text-danger">
+                                Phone number must be a valid Indonesia number (start with +62, 62, or 08, 10-13 digits
+                                long) and doesn't contain letters (a-z).
                               </small>
                             </ng-container>
                           </div>
 
                           <div class="col-12 form-control-group mt-2">
-                            <input
-                              autocomplete="off"
-                              formControlName="email"
-                              fullWidth
-                              nbInput
-                              placeholder="Enter Email"
-                              shape="rectangle"
-                              type="text"
-                              (input)="checkEmailExists()"
-                            />
+                            <input autocomplete="off" formControlName="email" fullWidth nbInput
+                              placeholder="Enter Email" shape="rectangle" type="text" (input)="checkEmailExists()" />
 
-                            <ng-container
-                              *ngIf="
+                            <ng-container *ngIf="
                                 formRegister.get('email').invalid &&
                                 (formRegister.get('email').touched || formRegister.get('email').dirty)
-                              "
-                            >
+                              ">
                               <small *ngIf="formRegister.get('email').errors['required']" class="form-text text-danger">
                                 Email is required
                               </small>
-                              <small *ngIf="formRegister.get('email').errors['email']" class="form-text text-danger">
-                                Email is invalid!
+
+                              <small *ngIf="formRegister.get('email').errors['pattern']" class="form-text text-danger">
+                                Email must use a standard format (i.e, @gmail.com/@outlook.co, etc)
                               </small>
                             </ng-container>
                             <ng-container *ngIf="emailExists && formRegister.get('email').valid">
@@ -430,72 +317,45 @@
                           </div>
 
                           <div class="col-12 form-control-group mt-2">
-                            <input
-                              autocomplete="off"
-                              formControlName="password"
-                              fullWidth
-                              nbInput
-                              placeholder="Enter Password"
-                              shape="rectangle"
-                              type="password"
-                            />
+                            <input autocomplete="off" formControlName="password" fullWidth nbInput
+                              placeholder="Enter Password" shape="rectangle" type="password" />
 
                             <ng-container
-                              *ngIf="formRegister.get('password').invalid && this.formRegister.get('password').touched"
-                            >
-                              <small
-                                *ngIf="formRegister.get('password').errors['required']"
-                                class="form-text text-danger"
-                              >
+                              *ngIf="formRegister.get('password').invalid && this.formRegister.get('password').touched">
+                              <small *ngIf="formRegister.get('password').errors['required']"
+                                class="form-text text-danger">
                                 Password is required
                               </small>
 
-                              <small
-                                *ngIf="formRegister.get('password').errors['minlength']"
-                                class="form-text text-danger"
-                              >
+                              <small *ngIf="formRegister.get('password').errors['minlength']"
+                                class="form-text text-danger">
                                 Password Minimum Length is 7 Characters
                               </small>
                             </ng-container>
                           </div>
 
                           <div class="col-12 form-control-group mt-2">
-                            <input
-                              formControlName="confirm_password"
-                              fullWidth
-                              nbInput
-                              placeholder="Confirm Password"
-                              shape="rectangle"
-                              type="password"
-                            />
+                            <input formControlName="confirm_password" fullWidth nbInput placeholder="Confirm Password"
+                              shape="rectangle" type="password" />
 
-                            <ng-container
-                              *ngIf="
+                            <ng-container *ngIf="
                                 formRegister.get('confirm_password').invalid &&
                                 this.formRegister.get('confirm_password').touched
-                              "
-                            >
-                              <small
-                                *ngIf="formRegister.get('confirm_password').errors['required']"
-                                class="form-text text-danger"
-                              >
+                              ">
+                              <small *ngIf="formRegister.get('confirm_password').errors['required']"
+                                class="form-text text-danger">
                                 Please confirm your password!
                               </small>
                             </ng-container>
 
-                            <ng-container
-                              *ngIf="
+                            <ng-container *ngIf="
                                 !formRegister.get('confirm_password')?.errors?.required &&
                                 formRegister.get('confirm_password').value !== formRegister.get('password').value &&
                                 formRegister.get('confirm_password').touched
-                              "
-                            >
-                              <small
-                                *ngIf="
+                              ">
+                              <small *ngIf="
                                   formRegister.get('confirm_password').value !== formRegister.get('password').value
-                                "
-                                class="form-text text-danger"
-                              >
+                                " class="form-text text-danger">
                                 Password doesn't match!
                               </small>
                             </ng-container>
@@ -529,38 +389,25 @@
                           </div> -->
 
                           <div class="col-12 form-control-group mt-2">
-                            <input
-                              formControlName="total_child"
-                              fullWidth
-                              nbInput
-                              placeholder="Input total candidate to be registered (1-5)"
-                              shape="rectangle"
-                              type="number"
-                            />
+                            <input formControlName="total_child" fullWidth nbInput
+                              placeholder="Input total candidate to be registered (1-5)" shape="rectangle"
+                              type="number" />
 
-                            <ng-container
-                              *ngIf="
+                            <ng-container *ngIf="
                                 formRegister.get('total_child').invalid && this.formRegister.get('total_child').touched
-                              "
-                            >
-                              <small
-                                *ngIf="formRegister.get('total_child').errors['required']"
-                                class="form-text text-danger"
-                              >
+                              ">
+                              <small *ngIf="formRegister.get('total_child').errors['required']"
+                                class="form-text text-danger">
                                 Please input total candidate to be registered!
                               </small>
 
-                              <small
-                                *ngIf="formRegister.get('total_child').errors['min']"
-                                class="form-text text-danger"
-                              >
+                              <small *ngIf="formRegister.get('total_child').errors['min']"
+                                class="form-text text-danger">
                                 You have to input minimum of 1 candidate!
                               </small>
 
-                              <small
-                                *ngIf="formRegister.get('total_child').errors['max']"
-                                class="form-text text-danger"
-                              >
+                              <small *ngIf="formRegister.get('total_child').errors['max']"
+                                class="form-text text-danger">
                                 You can only input up to 5 total candidates!
                               </small>
                             </ng-container>
@@ -574,21 +421,12 @@
                         </div>
                       </ng-container>
 
-                      <div
-                        [ngClass]="!!pageRegister.message && formRegister.untouched ? 'mt-3' : 'mt-5'"
-                        class="col-12 align-self-end"
-                      >
+                      <div [ngClass]="!!pageRegister.message && formRegister.untouched ? 'mt-3' : 'mt-5'"
+                        class="col-12 align-self-end">
                         <div class="row">
                           <div class="col-md-12">
-                            <button
-                              (click)="onOpenCandidatesPopUp()"
-                              fullWidth
-                              nbButton
-                              nbSpinnerStatus="info"
-                              status="primary"
-                              type="submit"
-                              [disabled]="formRegister.invalid || emailExists"
-                            >
+                            <button (click)="onOpenCandidatesPopUp()" fullWidth nbButton nbSpinnerStatus="info"
+                              status="primary" type="submit" [disabled]="formRegister.invalid || emailExists">
                               REGISTER
                             </button>
                           </div>
@@ -598,16 +436,9 @@
                       <div class="col-12 align-self-end mt-3">
                         <div class="row">
                           <div class="col-md-12">
-                            <button
-                              (click)="onClickPPDB(); clearFormLogin()"
-                              [nbSpinner]="loading.register"
-                              [disabled]="loading.register"
-                              fullWidth
-                              nbButton
-                              nbSpinnerStatus="info"
-                              status="success"
-                              type="button"
-                            >
+                            <button (click)="onClickPPDB(); clearFormLogin()" [nbSpinner]="loading.register"
+                              [disabled]="loading.register" fullWidth nbButton nbSpinnerStatus="info" status="success"
+                              type="button">
                               Login
                             </button>
                           </div>
@@ -617,9 +448,7 @@
                   </nb-card-body>
 
                   <nb-card-footer class="text-center text-muted">
-                    <small
-                      >Powered by&nbsp;<b><a href="https://sokrates.id" target="_blank">Sokrates</a></b></small
-                    >
+                    <small>Powered by&nbsp;<b><a href="https://sokrates.id" target="_blank">Sokrates</a></b></small>
                     <br />
                     <small>
                       <a href="https://changelog.sokrates.co.id" target="_blank">v-next</a>
@@ -638,7 +467,7 @@
 <ng-template #accountBlocked let-modal>
   <div class="modal-content">
     <div class="modal-header">
-      <button (click)="closePopUp()" aria-label="Close" class="close" type="button">
+      <button (click)="closePopUp('account_blocked')" aria-label="Close" class="close" type="button">
         <span aria-hidden="true">&times;</span>
       </button>
     </div>
@@ -667,7 +496,63 @@
 
     <div class="modal-body">
       <div style="text-align: center">
-        <button nbButton status="success" (click)="closePopUp()" type="button" size="large">OK</button>
+        <button nbButton status="success" (click)="closePopUp('account_blocked')" type="button" size="large">OK</button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #accountNotVerified let-modal>
+  <div class="modal-content">
+    <div class="modal-header">
+      <button (click)="closePopUp('account_not_verified')" aria-label="Close" class="close" type="button">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="row text-center">
+        <div class="col">
+          <nb-icon icon="email-outline" pack="eva" status="warning" style="font-size: 5em"></nb-icon>
+        </div>
+      </div>
+
+      <div class="row text-center mt-3">
+        <div class="col">
+          <h4>Account Not Verified</h4>
+        </div>
+      </div>
+
+      <div class="row text-center mt-2">
+        <div class="col">
+          <p class="mb-0">
+            Your account email is not verified yet. Please check your email inbox and verify your account before
+            logging in.
+          </p>
+        </div>
+      </div>
+
+      <div *ngIf="resendVerificationMessage" class="alert alert-success text-center mt-4 mb-0" role="alert">
+        {{ resendVerificationMessage }}
+      </div>
+
+      <div *ngIf="resendVerificationError" class="alert alert-danger text-center mt-4 mb-0" role="alert">
+        {{ resendVerificationError }}
+      </div>
+    </div>
+
+    <div class="modal-body pt-0">
+      <div class="text-center">
+        <button (click)="resendVerificationEmail()"
+          [disabled]="loading.resend_verification || resendVerificationCooldown > 0"
+          [nbSpinner]="loading.resend_verification" nbButton nbSpinnerStatus="info" status="primary" type="button"
+          size="medium">
+          Resend verification email
+        </button>
+
+        <div *ngIf="resendVerificationCooldown > 0" class="form-text text-muted mt-2">
+          You can resend again in {{ resendVerificationCooldown }}s
+        </div>
       </div>
     </div>
   </div>
@@ -678,7 +563,8 @@
     <div class="modal-header">
       <span class="font-weight-normal">Candidates Detail</span>
 
-      <button [disabled]="loading.register" (click)="closePopUp()" aria-label="Close" class="close" type="button">
+      <button [disabled]="loading.register" (click)="closePopUp('input_candidates')" aria-label="Close" class="close"
+        type="button">
         <span aria-hidden="true">&times;</span>
       </button>
     </div>
@@ -691,9 +577,7 @@
               <div class="form-group">
                 <div class="text-uppercase">
                   <h6>Informasi Registrasi Kandidat {{ studentIdx + 1 }}</h6>
-                  <h7 class=""
-                    ><i>Candidate Registration Information {{ studentIdx + 1 }}</i></h7
-                  >
+                  <h6><i>Candidate Registration Information {{ studentIdx + 1 }}</i></h6>
                 </div>
               </div>
 
@@ -707,76 +591,57 @@
                 <div>
                   <skr-select-school-level-relation-authless-v2
                     (schoolLevelRelationChanged)="onChangeStudentSchoolLevelAndLocation(studentIdx, $event)"
-                    [setTimer]="100"
-                    [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
+                    [setTimer]="100" [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
                     [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
-                    [tenantUuid]="this.hostname.tenant_uuid"
-                  >
+                    [tenantUuid]="this.hostname.tenant_uuid">
                   </skr-select-school-level-relation-authless-v2>
                 </div>
               </div>
 
               <div class="form-group">
-                <skr-select-batch-authless
-                  [setTimer]="100"
+                <skr-select-batch-authless [setTimer]="100"
                   [batchId]="onGetStudent().at(studentIdx).get('batch_id').value"
-                  (batchChanged)="onChangeStudentBatch(studentIdx, $event)"
-                  (batches)="onGetBatches(studentIdx, $event)"
+                  (batchChanged)="onChangeStudentBatch(studentIdx, $event)" (batches)="onGetBatches(studentIdx, $event)"
                   [schoolLevelId]="onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
                   [schoolLocationId]="onGetStudent().at(studentIdx).get('enroll_school_location_id').value"
                   [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
                   [status]="'External'"
                   [isDisabled]="!onGetStudent().at(studentIdx).get('enroll_school_level_id').value"
-                  [tenantUuid]="this.hostname.tenant_uuid"
-                  [filterStartEndDatetime]="true"
-                >
+                  [tenantUuid]="this.hostname.tenant_uuid" [filterStartEndDatetime]="true">
                 </skr-select-batch-authless>
 
-                <ng-container
-                  *ngIf="
+                <ng-container *ngIf="
                     onGetStudent().at(studentIdx).get('batch_id').touched &&
                     onGetStudent().at(studentIdx).get('batch_id').invalid
-                  "
-                >
-                  <small
-                    *ngIf="onGetStudent().at(studentIdx).get('batch_id').errors['required']"
-                    class="form-text text-danger"
-                  >
+                  ">
+                  <small *ngIf="onGetStudent().at(studentIdx).get('batch_id').errors['required']"
+                    class="form-text text-danger">
                     {{
-                      'other.menu_admission.candidate.add.external.student_profile.registration_batch_required'
-                        | translate
+                    'other.menu_admission.candidate.add.external.student_profile.registration_batch_required'
+                    | translate
                     }}
                   </small>
                 </ng-container>
               </div>
 
               <div class="form-group" *ngIf="onGetStudent().at(studentIdx).get('batch_id').value">
-                <div>
-                  <ng-select
-                    [items]="yearLevelsFiltered[studentIdx]"
-                    bindLabel="description"
-                    bindValue="year_level_id"
-                    formControlName="enroll_year_level_id"
-                    placeholder="Pilih Tingkat Kelas"
-                    [disabled]="!yearLevelsFiltered[studentIdx] || yearLevelsFiltered[studentIdx].length === 0"
-                    (change)="onYearLevelChange(studentIdx, $event)"
-                  >
-                    <ng-template ng-option-tmp let-item="item">
-                      {{ item.description }} ({{ item.grade_description }})
-                    </ng-template>
-                  </ng-select>
-                </div>
+                <ng-select [items]="yearLevelsFiltered[studentIdx]" bindLabel="description" bindValue="year_level_id"
+                  formControlName="enroll_year_level_id" placeholder="Pilih Tingkat Kelas" [disabled]="
+                    yearLevelsLoading[studentIdx] ||
+                    !yearLevelsFiltered[studentIdx] ||
+                    yearLevelsFiltered[studentIdx].length === 0
+                  " (change)="onYearLevelChange(studentIdx, $event)" [loading]="yearLevelsLoading[studentIdx]">
+                  <ng-template ng-option-tmp let-item="item">
+                    {{ item.description }} ({{ item.grade_description }})
+                  </ng-template>
+                </ng-select>
 
-                <ng-container
-                  *ngIf="
+                <ng-container *ngIf="
                     onGetStudent().at(studentIdx).get('enroll_year_level_id').touched &&
                     onGetStudent().at(studentIdx).get('enroll_year_level_id').invalid
-                  "
-                >
-                  <small
-                    *ngIf="onGetStudent().at(studentIdx).get('enroll_year_level_id').errors['required']"
-                    class="form-text text-danger"
-                  >
+                  ">
+                  <small *ngIf="onGetStudent().at(studentIdx).get('enroll_year_level_id').errors['required']"
+                    class="form-text text-danger">
                     {{ 'other.menu_admission.candidate.add.internal.required_destination_school' | translate }}
                   </small>
                 </ng-container>
@@ -820,30 +685,20 @@
                   <label class=""> <i>Student Full Name</i> <span class="text-danger">*</span> </label>
                 </div>
 
-                <input
-                  formControlName="candidate_name"
-                  fullWidth
-                  nbInput
-                  placeholder="{{
+                <input formControlName="candidate_name" fullWidth nbInput placeholder="{{
                     'other.menu_admission.candidate.add.external.student_profile.input_student_full_name' | translate
-                  }}"
-                  type="text"
-                  (input)="onInputStudentCandidateName(studentIdx, onGetStudent().at(0).get('candidate_name').value)"
-                />
+                  }}" type="text"
+                  (input)="onInputStudentCandidateName(studentIdx, onGetStudent().at(0).get('candidate_name').value)" />
 
-                <ng-container
-                  *ngIf="
+                <ng-container *ngIf="
                     onGetStudent().at(studentIdx).get('candidate_name').touched &&
                     onGetStudent().at(studentIdx).get('candidate_name').invalid
-                  "
-                >
-                  <small
-                    *ngIf="onGetStudent().at(studentIdx).get('candidate_name').errors['required']"
-                    class="form-text text-danger"
-                  >
+                  ">
+                  <small *ngIf="onGetStudent().at(studentIdx).get('candidate_name').errors['required']"
+                    class="form-text text-danger">
                     {{
-                      'other.menu_admission.candidate.add.external.student_profile.student_full_name_required'
-                        | translate
+                    'other.menu_admission.candidate.add.external.student_profile.student_full_name_required'
+                    | translate
                     }}
                   </small>
                 </ng-container>
@@ -858,13 +713,8 @@
           <div class="d-flex flex-column justify-content-center align-items-center">
             <div class="col-md-4 p-3 mt-3" style="background-color: whitesmoke; border-radius: 1rem">
               <div class="mt-2">
-                <nb-card
-                  [nbSpinner]="loading.captcha"
-                  class="form-control-group text-center mb-0"
-                  nbSpinnerMessage=""
-                  nbSpinnerSize="large"
-                  nbSpinnerStatus="primary"
-                >
+                <nb-card [nbSpinner]="loading.captcha" class="form-control-group text-center mb-0" nbSpinnerMessage=""
+                  nbSpinnerSize="large" nbSpinnerStatus="primary">
                   <nb-card-body>
                     <ng-container *ngIf="!loading.captcha">
                       <ng-container *ngIf="!captcha.svg">
@@ -885,27 +735,15 @@
 
               <div class="form-control-group mt-3">
                 <label class="d-none" for="captcha-register">Captcha</label>
-                <input
-                  [autocomplete]="'off'"
-                  [ngClass]="{
+                <input [autocomplete]="'off'" [ngClass]="{
                     'is-invalid': !formRegister.get('captcha').value && this.formRegister.get('captcha').touched
-                  }"
-                  aria-describedby="captchaHelp"
-                  class="form-control"
-                  formControlName="captcha"
-                  fullWidth
-                  id="captcha-register"
-                  nbInput
-                  placeholder="Enter Captcha"
-                  shape="rectangle"
-                  tabindex="3"
-                  pattern="^[a-zA-Z0-9]{4}$"
-                />
+                  }" aria-describedby="captchaHelp" class="form-control" formControlName="captcha" fullWidth
+                  id="captcha-register" nbInput placeholder="Enter Captcha" shape="rectangle" tabindex="3"
+                  pattern="^[a-zA-Z0-9]{4}$" />
 
                 <ng-container *ngIf="this.formRegister.get('captcha').untouched">
-                  <small class="form-text text-muted" id="captchaHelp"
-                    >Please type the CAPTCHA that you see above.</small
-                  >
+                  <small class="form-text text-muted" id="captchaHelp">Please type the CAPTCHA that you see
+                    above.</small>
                 </ng-container>
 
                 <ng-container *ngIf="!formRegister.get('captcha').value && this.formRegister.get('captcha').touched">
@@ -919,17 +757,9 @@
     </div>
 
     <div class="modal-footer">
-      <button
-        (click)="onSubmitRegister()"
-        [disabled]="
+      <button (click)="onSubmitRegister()" [disabled]="
           loading.register || formRegister.invalid || studentForm.invalid || !formRegister.get('captcha').value
-        "
-        [nbSpinner]="loading.register"
-        nbButton
-        nbSpinnerStatus="info"
-        status="success"
-        type="submit"
-      >
+        " [nbSpinner]="loading.register" nbButton nbSpinnerStatus="info" status="success" type="submit">
         SUBMIT
       </button>
     </div>
@@ -950,10 +780,8 @@
       <div class="modal-body">
         <div class="row my-5">
           <div class="col-md-12 form-group d-flex justify-content-center">
-            <ng-otp-input
-              (onInputChange)="onOtpChange($event)"
-              [config]="{ length: 6, isPasswordInput: true, disableAutoFocus: false }"
-            >
+            <ng-otp-input (onInputChange)="onOtpChange($event)"
+              [config]="{ length: 6, isPasswordInput: true, disableAutoFocus: false }">
             </ng-otp-input>
           </div>
         </div>
@@ -961,14 +789,8 @@
     </ng-container>
 
     <div class="modal-footer">
-      <button
-        [disabled]="!token || token.length !== 6 || loading.mfa"
-        type="submit"
-        nbButton
-        status="success"
-        nbSpinnerStatus="info"
-        [nbSpinner]="loading.mfa"
-      >
+      <button [disabled]="!token || token.length !== 6 || loading.mfa" type="submit" nbButton status="success"
+        nbSpinnerStatus="info" [nbSpinner]="loading.mfa">
         Login
       </button>
       <!--    <button (click)="onVerifySecret()" class="btn button-sokrates btn-green" type="button">LOGIN</button>-->
@@ -981,13 +803,8 @@
     <div class="modal-header font-weight-bold">
       <span>{{ successResetPasswordRequest ? 'Request Reset Password Success' : 'Reset Password' }}</span>
 
-      <button
-        [disabled]="loading.register"
-        (click)="closePopUp('reset_password_request')"
-        aria-label="Close"
-        class="close"
-        type="button"
-      >
+      <button [disabled]="loading.register" (click)="closePopUp('reset_password_request')" aria-label="Close"
+        class="close" type="button">
         <span aria-hidden="true">&times;</span>
       </button>
     </div>
@@ -997,18 +814,11 @@
         <div class="row pl-5 pr-5" [formGroup]="formResetPasswordRequest">
           <div class="col-md-12">
             <div class="form-group">
-              <input
-                type="text"
-                formControlName="email"
-                placeholder="Please enter your email"
-                nbInput
-                autofocus
-                fullWidth
-              />
+              <input type="text" formControlName="email" placeholder="Please enter your email" nbInput autofocus
+                fullWidth />
 
               <ng-container
-                *ngIf="formResetPasswordRequest.get('email').invalid && formResetPasswordRequest.get('email').touched"
-              >
+                *ngIf="formResetPasswordRequest.get('email').invalid && formResetPasswordRequest.get('email').touched">
                 <ng-container *ngIf="formResetPasswordRequest.get('email').errors['required']">
                   <small class="form-text text-danger">Email is required!</small>
                 </ng-container>
@@ -1021,16 +831,10 @@
           </div>
 
           <div class="col-md-12">
-            <button
-              (click)="onClickResetPasswordRequest()"
+            <button (click)="onClickResetPasswordRequest()"
               [disabled]="loading.reset_password_request || formResetPasswordRequest.invalid"
-              [nbSpinner]="loading.reset_password_request"
-              nbButton
-              nbSpinnerStatus="info"
-              status="success"
-              type="submit"
-              fullWidth
-            >
+              [nbSpinner]="loading.reset_password_request" nbButton nbSpinnerStatus="info" status="success"
+              type="submit" fullWidth>
               Reset Password
             </button>
           </div>
@@ -1060,14 +864,8 @@
 
           <ng-container *ngIf="successResetPasswordRequest">
             <div class="col-md-12">
-              <button
-                (click)="closePopUp('reset_password_request')"
-                nbButton
-                nbSpinnerStatus="info"
-                status="success"
-                type="submit"
-                fullWidth
-              >
+              <button (click)="closePopUp('reset_password_request')" nbButton nbSpinnerStatus="info" status="success"
+                type="submit" fullWidth>
                 Back to Login Page
               </button>
             </div>

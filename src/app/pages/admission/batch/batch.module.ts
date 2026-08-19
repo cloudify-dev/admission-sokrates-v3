@@ -9,13 +9,17 @@ import { SchoolLocationModule } from '../../../@theme/components/select-options/
 import { YearLevelFilteredModule } from '../../../@theme/components/select-options/year-level-filtered/year-level-filtered.module';
 import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
 import { NbDateFnsDateModule } from '@nebular/date-fns';
+import { DragDropModule } from '@angular/cdk/drag-drop';
 import { DirectiveModule } from '../../../@core/directives/directive.module';
 import { AlertIntroduceSokratesNextModule } from '../../../@core/components/alert-introduce-sokrates-next/alert-introduce-sokrates-next.module';
+import { PaymentCategoryModalModule } from '../../../@core/components/payment-category-modal/payment-category-modal.module';
+import { CopyBatchSourceModule } from '../../../@core/components/copy-batch-source/copy-batch-source.module';
 
 // Components
 import { BatchComponent } from './batch.component';
 import { BatchListComponent } from './batch-list/batch-list.component';
 import { BatchAddComponent } from './batch-add/batch-add.component';
+import { BatchAddBulkComponent } from './batch-add-bulk/batch-add-bulk.component';
 import { BatchEditComponent } from './batch-edit/batch-edit.component';
 import { SelectCustomFormModule } from '../../../@core/components/select-custom-form/select-custom-form.module';
 
@@ -24,6 +28,7 @@ import { SelectCustomFormModule } from '../../../@core/components/select-custom-
     BatchComponent,
     BatchListComponent,
     BatchAddComponent,
+    BatchAddBulkComponent,
     BatchEditComponent,
   ],
   imports: [
@@ -37,9 +42,12 @@ import { SelectCustomFormModule } from '../../../@core/components/select-custom-
     YearLevelFilteredModule,
     CKEditorModule,
     NbDateFnsDateModule,
+    DragDropModule,
     DirectiveModule,
     AlertIntroduceSokratesNextModule,
     SelectCustomFormModule,
+    PaymentCategoryModalModule,
+    CopyBatchSourceModule,
   ],
 })
 export class BatchModule {}

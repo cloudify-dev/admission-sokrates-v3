@@ -4,13 +4,15 @@
       <nb-icon icon="menu-2-outline" status="primary"></nb-icon>
     </a>
     <a class="logo" href="#" (click)="navigateHome()">
-      <img [src]="logoUrl" alt="Sokrates">
+      <img [src]="logoUrl" alt="Sokrates" />
       <span>{{ tenantName }}</span>
     </a>
-    <span class="status-indicator" 
-          [class.text-success]="status === 'online'"
-          [class.text-danger]="status === 'offline'"
-          [class.text-warning]="status === 'away'">
+    <span
+      class="status-indicator"
+      [class.text-success]="status === 'online'"
+      [class.text-danger]="status === 'offline'"
+      [class.text-warning]="status === 'away'"
+    >
       {{ status | uppercase }}
     </span>
   </div>
@@ -18,32 +20,31 @@
 
 <div class="header-container header-right">
   <nb-actions size="small">
-
-<!--    <nb-action class="control-item">-->
-<!--      <nb-search type="rotate-layout"></nb-search>-->
-<!--    </nb-action>-->
-    <nb-action class="control-item"
-               icon="email-outline"
-               routerLink="/pages/private-message"></nb-action>
-    <nb-action [nbPopover]="notificationTemplate"
-               class="control-item"
-               icon="bell-outline">
+    <!--    <nb-action class="control-item">-->
+    <!--      <nb-search type="rotate-layout"></nb-search>-->
+    <!--    </nb-action>-->
+    <!-- <nb-action class="control-item" icon="email-outline" routerLink="/pages/private-message"></nb-action> -->
+    <nb-action [nbPopover]="notificationTemplate" class="control-item" icon="bell-outline"
+               [badgeText]="unreadCount > 0 ? (unreadCount > 99 ? '99+' : unreadCount.toString()) : ''"
+               badgeStatus="danger"
+               badgePosition="top end">
     </nb-action>
-    <nb-action class="control-item" icon="globe-outline" [badgeText]="lang"
-               [nbContextMenu]="langs"
-               nbContextMenuTag="lang"
-               badgePosition="bottom end"
-               badgeStatus="primary">
+    <nb-action
+      class="control-item"
+      icon="globe-outline"
+      [badgeText]="lang"
+      [nbContextMenu]="langs"
+      nbContextMenuTag="lang"
+      badgePosition="bottom end"
+      badgeStatus="primary"
+    >
     </nb-action>
     <!-- <nb-action class="control-item" icon="grid-outline"
                [nbContextMenu]="products"
                nbContextMenuTag="product">
     </nb-action> -->
     <nb-action class="user-action">
-      <nb-user [nbContextMenu]="userMenu"
-               [onlyPicture]="userPictureOnly"
-               [picture]="picture"
-               [name]="user?.name">
+      <nb-user [nbContextMenu]="userMenu" [onlyPicture]="userPictureOnly" [picture]="picture" [name]="user?.name">
       </nb-user>
     </nb-action>
   </nb-actions>
@@ -65,95 +66,94 @@
 </ng-template>
 
 <ng-template #modalSwitchAccount>
-  <nb-card size="large" style="width: 36.5625rem"
-           [nbSpinner]="switchAccountData.loading"
-           nbSpinnerSize="large"
-           nbSpinnerStatus="primary">
+  <nb-card
+    size="large"
+    style="width: 36.5625rem"
+    [nbSpinner]="switchAccountData.loading"
+    nbSpinnerSize="large"
+    nbSpinnerStatus="primary"
+  >
     <nb-card-header>
       <div class="d-flex justify-content-between">
-        <ng-select (change)="switchAccountOnChangeRole()"
-                   [items]="switchAccountData.roles"
-                   bindLabel="role_name"
-                   [(ngModel)]="switchAccountData.role_id"
-                   bindValue="role_id"
-                   class="mr-3"
-                   placeholder="Select Role"
-                   style="flex: 2"></ng-select>
-<!--        <nb-select class="mr-3" style="flex: 2"-->
-<!--                   [(ngModel)]="switchAccountData.role_id"-->
-<!--                   (selectedChange)="switchAccountOnChangeRole()"-->
-<!--                   placeholder="Select role"-->
-<!--                   size="medium"-->
-<!--                   status="basic">-->
-<!--          <nb-option *ngFor="let role of switchAccountData.roles" [value]="role.role_id">-->
-<!--            {{ role.role_name }}-->
-<!--          </nb-option>-->
-<!--        </nb-select>-->
+        <ng-select
+          (change)="switchAccountOnChangeRole()"
+          [items]="switchAccountData.roles"
+          bindLabel="role_name"
+          [(ngModel)]="switchAccountData.role_id"
+          bindValue="role_id"
+          class="mr-3"
+          placeholder="Select Role"
+          style="flex: 2"
+        ></ng-select>
+        <!--        <nb-select class="mr-3" style="flex: 2"-->
+        <!--                   [(ngModel)]="switchAccountData.role_id"-->
+        <!--                   (selectedChange)="switchAccountOnChangeRole()"-->
+        <!--                   placeholder="Select role"-->
+        <!--                   size="medium"-->
+        <!--                   status="basic">-->
+        <!--          <nb-option *ngFor="let role of switchAccountData.roles" [value]="role.role_id">-->
+        <!--            {{ role.role_name }}-->
+        <!--          </nb-option>-->
+        <!--        </nb-select>-->
         <nb-form-field style="flex: 3">
-          <input nbInput [(ngModel)]="switchAccountData.search"
-                 placeholder="Search by username / fullname..."
-                 (keyup.enter)="switchAccountGetUsers()"
-                 type="text" status="basic" autofocus>
-          <button nbSuffix nbButton ghost
-                  (click)="switchAccountGetUsers()">
-            <nb-icon icon="search-outline"
-                     pack="eva">
-            </nb-icon>
+          <input
+            nbInput
+            [(ngModel)]="switchAccountData.search"
+            placeholder="Search by username / fullname..."
+            (keyup.enter)="switchAccountGetUsers()"
+            type="text"
+            status="basic"
+            autofocus
+          />
+          <button nbSuffix nbButton ghost (click)="switchAccountGetUsers()">
+            <nb-icon icon="search-outline" pack="eva"> </nb-icon>
           </button>
         </nb-form-field>
       </div>
     </nb-card-header>
     <nb-card-body>
       <ng-template #switchAccountError>
-        <nb-alert status="danger"
-                  [closable]="false"
-                  [textContent]="switchAccountData.error | translate">
-        </nb-alert>
+        <nb-alert status="danger" [closable]="false" [textContent]="switchAccountData.error | translate"> </nb-alert>
       </ng-template>
       <ng-container *ngIf="switchAccountData.error === null; else switchAccountError">
         <table class="table table-bordered">
           <thead class="thead-dark">
-          <tr class="text-center">
-            <th>Username</th>
-            <th>Full Name</th>
-            <th>Action</th>
-          </tr>
+            <tr class="text-center">
+              <th>Username</th>
+              <th>Full Name</th>
+              <th>Action</th>
+            </tr>
           </thead>
           <tbody>
-          <ng-container *ngIf="!switchAccountData.role_id; else switchAccountSelectedRole">
-            <tr>
-              <td colspan="3" class="text-center">
-            <span class="text-warning">
-              Please select role!
-            </span>
-              </td>
-            </tr>
-          </ng-container>
-          <ng-template #switchAccountSelectedRole>
-            <ng-container *ngIf="switchAccountData.users.length === 0; else switchAccountShowUsers">
+            <ng-container *ngIf="!switchAccountData.role_id; else switchAccountSelectedRole">
               <tr>
                 <td colspan="3" class="text-center">
-            <span class="text-warning">
-              No user found!
-            </span>
+                  <span class="text-warning"> Please select role! </span>
                 </td>
               </tr>
             </ng-container>
-            <ng-template #switchAccountShowUsers>
-              <ng-container *ngFor="let user of switchAccountData.users">
+            <ng-template #switchAccountSelectedRole>
+              <ng-container *ngIf="switchAccountData.users.length === 0; else switchAccountShowUsers">
                 <tr>
-                  <td>{{ user.username }}</td>
-                  <td>{{ user.name }}</td>
-                  <td class="text-center">
-                    <a class="link text-success cursor-pointer font-weight-bold"
-                       (click)="switchAccount(user)">
-                      Switch
-                    </a>
+                  <td colspan="3" class="text-center">
+                    <span class="text-warning"> No user found! </span>
                   </td>
                 </tr>
               </ng-container>
+              <ng-template #switchAccountShowUsers>
+                <ng-container *ngFor="let user of switchAccountData.users">
+                  <tr>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.name }}</td>
+                    <td class="text-center">
+                      <a class="link text-success cursor-pointer font-weight-bold" (click)="switchAccount(user)">
+                        Switch
+                      </a>
+                    </td>
+                  </tr>
+                </ng-container>
+              </ng-template>
             </ng-template>
-          </ng-template>
           </tbody>
         </table>
       </ng-container>
@@ -161,8 +161,9 @@
     <nb-card-footer>
       <div class="d-flex justify-content-between align-items-center">
         <button nbButton status="warning" size="small" (click)="dialogClose()">CANCEL</button>
-        <a href="#" (click)="$event.preventDefault();switchAccount(userReal)">back to
-          <strong>{{ userReal?.name }}</strong></a>
+        <a href="#" (click)="$event.preventDefault(); switchAccount(userReal)"
+          >back to <strong>{{ userReal?.name }}</strong></a
+        >
       </div>
     </nb-card-footer>
   </nb-card>

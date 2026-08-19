@@ -73,6 +73,7 @@ export class AgreementListComponent implements OnInit {
   openAgreementSignatureModal = false;
 
   datatableHide = false;
+  expandedRowId: any = null;
 
   constructor(
     public auth: AuthService,

@@ -114,7 +114,7 @@
 
         <ngx-datatable-column
           name="{{ 'other.menu_admission.test_attendance.candidate_name' | translate }}"
-          prop="candidate_id"
+          prop="candidate_name"
           [flexGrow]="1"
           width="200"
           sortable="true"
@@ -278,12 +278,7 @@
 
 <skr-admission-candidate-generate-nis
   (close)="closeModal('generate_nis', $event)"
-  [academicYear]="academic_year"
-  [batchId]="batch_id"
   [open]="open.generate_nis"
-  [schoolLevelId]="school_level_id"
-  [schoolLocationId]="school_location_id"
-  [schoolLocationName]="schoolLocationName"
 >
 </skr-admission-candidate-generate-nis>
 
