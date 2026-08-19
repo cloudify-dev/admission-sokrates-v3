@@ -147,6 +147,19 @@ ngb-modal-backdrop {
   background-color: #e4e9f2;
 }
 
+.readonly-disabled {
+  background-color: #e4e9f2 !important;
+  color: #8f9bb3 !important;
+  cursor: not-allowed !important;
+  pointer-events: none;
+}
+
+ng-select.readonly-disabled .ng-select-container {
+  background-color: #e4e9f2 !important;
+  color: #8f9bb3 !important;
+  cursor: not-allowed !important;
+}
+
 .sokrates-buttons {
   > button {
     margin-right: 0.5rem;

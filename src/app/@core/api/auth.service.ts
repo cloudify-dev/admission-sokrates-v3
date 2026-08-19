@@ -459,6 +459,11 @@ export class AuthService {
     return this.http.post<any>(url, data);
   }
 
+  resendAdmissionVerificationEmail(data: any): Observable<any> {
+    const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/email/resend-verification`);
+    return this.http.post<any>(url, data);
+  }
+
   verifyMFA(token: number, tokenType: string, username: string, password: string) {
     const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/authless/verify-mfa`);
 
@@ -668,6 +673,37 @@ export class AuthService {
     this.clearCheckCache(); // Clear cache on logout
     this.localStorageService.clear();
     window.location.reload();
+  }
+
+  private sessionExpiredHandled = false;
+
+  /**
+   * Forces logout when either the admission (microservice) token or the
+   * monolith token has expired (401), since a valid session requires both.
+   */
+  async forceLogoutSessionExpired(): Promise<void> {
+    if (this.sessionExpiredHandled) {
+      return;
+    }
+    this.sessionExpiredHandled = true;
+
+    const Swal = (await import('sweetalert2')).default;
+    const lang = (await this.getLanguage().toPromise()) || 'id';
+    const t =
+      lang === 'id'
+        ? { title: 'Sesi Berakhir', text: 'Sesi Anda telah berakhir. Silakan login kembali.', confirm: 'OK' }
+        : { title: 'Session Expired', text: 'Your session has expired. Please log in again.', confirm: 'OK' };
+
+    await Swal.fire({
+      icon: 'warning',
+      title: t.title,
+      text: t.text,
+      confirmButtonText: t.confirm,
+      allowOutsideClick: false,
+      allowEscapeKey: false,
+    });
+
+    this.logout();
   }
 
   interceptAutoLogin() {

@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { ConfigService } from '../utils/config.service';
 import { ApiService } from './api.service';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { ApiModel } from '../data/api';
 import { AdmissionBatchModel } from '../data/admission-batch';
 import { AdmissionCandidateModel } from '../data/admission-candidate';
@@ -17,7 +17,7 @@ import { CountryModel } from '../data/country';
 import { NationalityModel } from '../data/nationality';
 import { ProvinceModel } from '../data/province';
 import { AdmissionAgreementModel } from '../data/admission-agreement';
-import { tap } from 'rxjs/operators';
+import { finalize, shareReplay, tap } from 'rxjs/operators';
 import { AuthService } from './auth.service';
 import { StudentAdditionalCategoryModel } from '../data/student-addtional-category';
 import { MasterDataCacheService } from './master-data-cache.service';
@@ -28,6 +28,8 @@ import { MasterDataCacheService } from './master-data-cache.service';
 export class AdmissionService {
   private service = 'admission-http';
   private urlTenantHostnameV1 = '/v1';
+  private batchCopySourcesCache: ApiModel<any[]> = null;
+  private batchCopySourcesRequest$: Observable<ApiModel<any[]>> = null;
 
   constructor(
     private http: HttpClient,
@@ -51,6 +53,45 @@ export class AdmissionService {
 
   batchCreate(data: any): Observable<ApiModel<any>> {
     return this.apiService.put(this.service, '/v1/batches', data);
+  }
+
+  batchBulkCreate(data: any): Observable<ApiModel<any>> {
+    return this.apiService.put(this.service, '/v1/batches/bulk', data);
+  }
+
+  batchCopySources(data: any = {}, useCache: boolean = false): Observable<ApiModel<any[]>> {
+    if (useCache && this.batchCopySourcesCache) {
+      return of(this.batchCopySourcesCache);
+    }
+
+    if (useCache && this.batchCopySourcesRequest$) {
+      return this.batchCopySourcesRequest$;
+    }
+
+    const request$ = this.apiService.post(this.service, '/v1/batches/copy-sources', data).pipe(
+      tap((response: ApiModel<any[]>) => {
+        if (useCache && response && response.status) {
+          this.batchCopySourcesCache = response;
+        }
+      }),
+      finalize(() => {
+        if (useCache) {
+          this.batchCopySourcesRequest$ = null;
+        }
+      }),
+      shareReplay(1),
+    );
+
+    if (useCache) {
+      this.batchCopySourcesRequest$ = request$;
+    }
+
+    return request$;
+  }
+
+  clearBatchCopySourcesCache(): void {
+    this.batchCopySourcesCache = null;
+    this.batchCopySourcesRequest$ = null;
   }
 
   batchDetail(batchId: number): Observable<ApiModel<any>> {
@@ -187,9 +228,12 @@ export class AdmissionService {
     return this.http.post<any>(url, data, await this.authService.httpOptionWithTokenMonolith());
   }
 
+  // ===================================================================================================== //
+  // ditandain dulu karena fungsi ini tidak dipakai. jangan dicomment karena nanti bakal error di file lain
   candidateExternalRegisterPpdbCreate(data: any): Observable<ApiModel<any>> {
     return this.apiService.put(this.service, '/v1/candidates/registration/external/register-ppdb', data);
   }
+  // ===================================================================================================== //
 
   checkParticipant(batchId: number): Observable<ApiModel<any[]>> {
     return this.apiService.get(this.service, `/v1/candidates/check-participant/${batchId}`);

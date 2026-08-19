@@ -9,6 +9,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { NgModule } from '@angular/core';
 import { HttpClient, HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { SequentialApiInterceptor } from './@core/interceptors/sequential-api.interceptor';
+import { SessionExpiredInterceptor } from './@core/interceptors/session-expired.interceptor';
 import { CoreModule } from './@core/core.module';
 import { ThemeModule } from './@theme/theme.module';
 import { AppComponent } from './app.component';
@@ -110,6 +111,12 @@ export function createTranslateLoader(http: HttpClient) {
     {
       provide: HTTP_INTERCEPTORS,
       useClass: SequentialApiInterceptor,
+      multi: true,
+    },
+    // Session Expired Interceptor - forces logout when the admission or monolith token expires (401)
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: SessionExpiredInterceptor,
       multi: true,
     },
   ],

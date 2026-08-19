@@ -631,6 +631,28 @@ export class AdmissionCandidateGenerateNisComponent implements OnInit, OnChanges
       this.subscription.submit.unsubscribe();
     }
 
+    const checkedCandidates = this.selectedCandidates.filter((i) => i.checked === true);
+
+    if (checkedCandidates.length === 0) {
+      this.toastr.danger(
+        this.translate.instant('other.menu_admission.candidate.generate_nis.no_candidate_selected'),
+        code.error.error,
+      );
+      return;
+    }
+
+    const hasMissingGeneratedData = checkedCandidates.some(
+      (i) => !i.generated_nis || !i.generated_username,
+    );
+
+    if (hasMissingGeneratedData) {
+      this.toastr.danger(
+        this.translate.instant('other.menu_admission.candidate.generate_nis.missing_generated_data'),
+        code.error.error,
+      );
+      return;
+    }
+
     this.loading.submit = true;
 
     const candidates = this.selectedCandidates
