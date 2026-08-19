@@ -173,23 +173,7 @@ export class BatchListComponent implements OnInit {
   }
 
   onClickEdit(value) {
-    this.loading.checkParticipant[value] = true;
-    this.participants = null;
-    this.admissionService.checkParticipant(value).subscribe((response) => {
-      if (response.status) {
-        this.participants = response.data;
-        if (this.participants.length !== 0) {
-          this.onShowSweetAlertParticipant();
-        } else {
-          this.router.navigate([`./${value}/edit`], { relativeTo: this.route });
-        }
-        this.loading.checkParticipant[value] = false;
-      } else {
-        this.error = code.error.internal_server_error;
-        this.toastr.danger(code.error.internal_server_error);
-        this.loading.checkParticipant[value] = false;
-      }
-    });
+    this.router.navigate([`./${value}/edit`], { relativeTo: this.route });
   }
 
   onClickDelete(value): void {
