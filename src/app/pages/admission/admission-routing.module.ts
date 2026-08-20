@@ -1,10 +1,5 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { AdmissionComponent } from './admission.component';
-import { InformationProfileStudentEditComponent } from './information/information-profile/information-profile-student/information-profile-student-edit/information-profile-student-edit.component';
-import { InformationProfileParentEditComponent } from './information/information-profile/information-profile-parent/information-profile-parent-edit/information-profile-parent-edit.component';
-import { InformationProfileSiblingsEditComponent } from './information/information-profile/information-profile-siblings/information-profile-siblings-edit/information-profile-siblings-edit.component';
-import { InformationProfileAchievementEditComponent } from './information/information-profile/information-profile-achievement/information-profile-achievement-edit/information-profile-achievement-edit.component';
 import { CandidateV2AddExternalComponent } from './candidate-v2/candidate-v2-add/candidate-v2-add-external/candidate-v2-add-external.component';
 import { InformationV2RegisterPpdbProfileAchievementEditComponent } from './register-ppdb-parent-v2/information-v2-profile/information-v2-profile-achievement/information-v2-profile-achievement-edit/information-profile-achievement-edit.component';
 import { InformationV2RegisterPpdbProfileParentEditComponent } from './register-ppdb-parent-v2/information-v2-profile/information-v2-profile-parent/information-v2-profile-parent-edit/information-profile-parent-edit.component';
@@ -38,11 +33,6 @@ const routes: Routes = [
     data: {
       breadcrumb: { skip: true },
     },
-  },
-  {
-    path: 'registration/ppdb/parent',
-    loadChildren: () =>
-      import('./register-ppdb-parent/register-ppdb-parent.module').then((m) => m.RegisterPpdbParentModule),
   },
   {
     path: 'registration/ppdb/parent-v2',
@@ -206,50 +196,15 @@ const routes: Routes = [
   // LEGACY/DEPRECATED ROUTES (Keep for backward compatibility)
   // ========================================
 
-  // Admission Fee Transaction (Legacy - Lazy Loaded)
-  {
-    path: 'admission-fee-transaction',
-    loadChildren: () =>
-      import('./admission-fee-transaction/admission-fee-transaction.module').then(
-        (m) => m.AdmissionFeeTransactionModule,
-      ),
-    data: {
-      breadcrumb: {
-        label: 'menu.admission.admission_fee_transaction',
-        info: 'percent-outline',
-      },
-    },
-  },
-
   // ========================================
   // INFORMATION EDIT ROUTES (Shared by multiple modules)
   // ========================================
-  {
-    path: 'information/student/edit',
-    component: InformationProfileStudentEditComponent,
-    data: {
-      breadcrumb: {
-        label: 'other.menu_admission.information.edit_student_profile',
-        info: 'edit-outline',
-      },
-    },
-  },
   {
     path: 'information-v2/student/edit',
     component: InformationV2RegisterPpdbProfileStudentEditComponent,
     data: {
       breadcrumb: {
         label: 'other.menu_admission.information.edit_student_profile',
-        info: 'edit-outline',
-      },
-    },
-  },
-  {
-    path: 'information/parent/edit',
-    component: InformationProfileParentEditComponent,
-    data: {
-      breadcrumb: {
-        label: 'other.menu_admission.information.edit_parent_profile',
         info: 'edit-outline',
       },
     },
@@ -265,31 +220,11 @@ const routes: Routes = [
     },
   },
   {
-    path: 'information/sibling/edit',
-    component: InformationProfileSiblingsEditComponent,
-    data: {
-      breadcrumb: {
-        label: 'other.menu_admission.information.edit_sibling_profile',
-        info: 'edit-outline',
-      },
-    },
-  },
-  {
     path: 'information-v2/sibling/edit',
     component: InformationV2RegisterPpdbProfileSiblingsEditComponent,
     data: {
       breadcrumb: {
         label: 'other.menu_admission.information.edit_sibling_profile',
-        info: 'edit-outline',
-      },
-    },
-  },
-  {
-    path: 'information/achievement/edit',
-    component: InformationProfileAchievementEditComponent,
-    data: {
-      breadcrumb: {
-        label: 'other.menu_admission.information.edit_achievement_profile',
         info: 'edit-outline',
       },
     },
@@ -308,15 +243,6 @@ const routes: Routes = [
   // ========================================
   // INFORMATION LAZY LOADED MODULES
   // ========================================
-  {
-    path: 'information',
-    loadChildren: () => import('./information/information.module').then((m) => m.InformationModule),
-    data: {
-      breadcrumb: {
-        skip: true,
-      },
-    },
-  },
   {
     path: 'information-v2',
     loadChildren: () => import('./information-v2/information-v2.module').then((m) => m.InformationV2Module),

@@ -154,52 +154,6 @@ export class InternalRegistrationV2Component implements OnInit {
       );
   }
 
-  getStudentInternal(): void {
-    if (
-      !this.internalForm.controls['school_location_id'].value ||
-      !this.internalForm.controls['school_level_id'].value
-    ) {
-      return;
-    }
-
-    if (this.subscriber.internal) {
-      this.subscriber.internal.unsubscribe();
-    }
-
-    this.loading.internal = true;
-    this.subscriber.internal = this.admissionService
-      .studentInternalParent({
-        academic_year: this.internalForm.value.academic_year,
-        school_level_id: this.internalForm.value.school_level_id,
-        school_location_id: this.internalForm.value.school_location_id,
-        candidates: this.selected,
-        profile: this.profile,
-      })
-      .subscribe(
-        (res) => {
-          if (res.status) {
-            // this.destinations = res.data.destinations;
-            // if (this.destinations) {
-            //   this.destinations = this.destinations.filter((i) => i.participant_category === 'Internal');
-            //   this.destinations.forEach((i) => {
-            //     i.label = `${i.school_location_name} - [${i.participant_category}] ${i.batch_name}`;
-            //   });
-            // }
-            this.students = res.data.students;
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.loading.internal = false;
-          this.ref.detectChanges();
-        },
-        (err) => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.internal = false;
-          this.ref.detectChanges();
-        },
-      );
-  }
-
   onChangeStudent(item: any) {
     this.selected = [];
     this.internalForm.controls['student_name'].markAsTouched();

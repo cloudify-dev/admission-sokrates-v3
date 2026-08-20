@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { ConfigService } from '../utils/config.service';
 import { ApiService } from './api.service';
-import { Observable, of } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { ApiModel } from '../data/api';
 import { AdmissionBatchModel } from '../data/admission-batch';
 import { AdmissionCandidateModel } from '../data/admission-candidate';
@@ -17,7 +17,7 @@ import { CountryModel } from '../data/country';
 import { NationalityModel } from '../data/nationality';
 import { ProvinceModel } from '../data/province';
 import { AdmissionAgreementModel } from '../data/admission-agreement';
-import { finalize, shareReplay, tap } from 'rxjs/operators';
+import { catchError, finalize, shareReplay, tap } from 'rxjs/operators';
 import { AuthService } from './auth.service';
 import { StudentAdditionalCategoryModel } from '../data/student-addtional-category';
 import { MasterDataCacheService } from './master-data-cache.service';
@@ -131,10 +131,6 @@ export class AdmissionService {
     return this.apiService.get(this.service, '/v1/students/internal', params);
   }
 
-  studentInternalParent(body: any): Observable<ApiModel<any>> {
-    return this.apiService.post(this.service, '/v1/batches/student-internal/parent', body);
-  }
-
   getAvailableBatchInternalParent(body: any): Observable<ApiModel<any>> {
     return this.apiService.post(this.service, '/v1/batches/student-internal/parent/available-batch', body);
   }
@@ -207,7 +203,7 @@ export class AdmissionService {
 
   async candidateInternalCreateMonolith(data: any): Promise<Observable<any>> {
     const url = this.configService.getConfig('client.url').concat(`/customer/admission/registration/internal`);
-    return this.http.post<any>(url, data, await this.authService.httpOptionWithTokenMonolith());
+    return this.postMonolith(url, data);
   }
 
   candidateExternalCreate(data: AdmissionCandidateModel): Observable<ApiModel<any>> {
@@ -216,7 +212,7 @@ export class AdmissionService {
 
   async candidateExternalCreateMonolith(data: any): Promise<Observable<any>> {
     const url = this.configService.getConfig('client.url').concat(`/customer/admission/registration/external`);
-    return this.http.post<any>(url, data, await this.authService.httpOptionWithTokenMonolith());
+    return this.postMonolith(url, data);
   }
 
   candidateExternalParentCreate(data: AdmissionCandidateModel): Observable<ApiModel<any>> {
@@ -225,7 +221,7 @@ export class AdmissionService {
 
   async candidateExternalParentCreateMonolith(data: any): Promise<Observable<any>> {
     const url = this.configService.getConfig('client.url').concat(`/customer/admission/registration/external/parent`);
-    return this.http.post<any>(url, data, await this.authService.httpOptionWithTokenMonolith());
+    return this.postMonolith(url, data);
   }
 
   // ===================================================================================================== //
@@ -604,7 +600,59 @@ export class AdmissionService {
   async candidateGenerateNisMonolith(data: any): Promise<Observable<any>> {
     const url = this.configService.getConfig('client.url').concat(`/customer/admission/candidate/job/generate-nis`);
     // const url = `http://notredame.sokrates.local/customer/admission/candidate/job/generate-nis`;
-    return this.http.post<any>(url, data, await this.authService.httpOptionWithTokenMonolith());
+    return this.postMonolith(url, data);
+  }
+
+  private async postMonolith(url: string, data: any): Promise<Observable<any>> {
+    return this.http.post<any>(url, data, await this.authService.httpOptionWithTokenMonolith()).pipe(
+      catchError((error: HttpErrorResponse) => {
+        const message = this.getMonolithDumpMessage(error);
+
+        if (message) {
+          return of({
+            error: 0,
+            result: {
+              status: false,
+              message,
+            },
+          });
+        }
+
+        return throwError(error);
+      }),
+    );
+  }
+
+  private getMonolithDumpMessage(error: HttpErrorResponse): string {
+    const response = typeof error.error === 'string' ? error.error : null;
+
+    if (!response || !response.includes('sf-dump-protected') || !response.includes('>message</span>')) {
+      return null;
+    }
+
+    const match = response.match(
+      /<span class=sf-dump-protected title="Protected property">message<\/span>[\s\S]*?:\s*"(<span[^>]*>)?([\s\S]*?)(<\/span>)?\s*"/,
+    );
+
+    if (!match || !match[2]) {
+      return null;
+    }
+
+    return this.decodeHtmlEntities(this.stripHtmlTags(match[2])).trim();
+  }
+
+  private stripHtmlTags(value: string): string {
+    return value.replace(/<[^>]*>/g, '');
+  }
+
+  private decodeHtmlEntities(value: string): string {
+    return value
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#039;/g, "'")
+      .replace(/&apos;/g, "'")
+      .replace(/&amp;/g, '&');
   }
 
   /**
