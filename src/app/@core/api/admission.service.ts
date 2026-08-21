@@ -801,8 +801,8 @@ export class AdmissionService {
     return this.apiService.post(this.service, `/v1/student/student-select`, params);
   }
 
-  studentSelectOptionParent(): Observable<ApiModel<Student[]>> {
-    return this.apiService.get(this.service, `/v1/student/student-select/parent`);
+  studentSelectOptionParent(params: any = null): Observable<ApiModel<Student[]>> {
+    return this.apiService.get(this.service, `/v1/student/student-select/parent`, params);
   }
 
   getAdditionalCategory(params: any = null): Observable<ApiModel<StudentAdditionalCategoryModel[]>> {
