@@ -1,0 +1,35 @@
+.skr-pagination {
+  padding: 0.5rem 0;
+
+  .skr-pagination-info {
+    font-size: 0.75rem;
+  }
+
+  .skr-pagination-nav {
+    .pagination {
+      .page-item {
+        &.active {
+          .page-link {
+            background-color: var(--color-primary-500, #3366ff);
+            border-color: var(--color-primary-500, #3366ff);
+            color: #ffffff;
+          }
+        }
+
+        .page-link {
+          color: var(--color-primary-500, #3366ff);
+          border-color: var(--color-basic-400, #e4e9f2);
+          min-width: 2rem;
+          text-align: center;
+          cursor: pointer;
+          padding: 0.25rem 0.5rem;
+
+          &:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../../@core/api/auth.service';
@@ -6,8 +6,9 @@ import { NbToastrService } from '@nebular/theme';
 import { code } from '../../../../@core/data/code';
 import { AdmissionService } from '../../../../@core/api/admission.service';
 import { AdmissionAgreementModel } from '../../../../@core/data/admission-agreement';
-import { PagedData, PageInfo, PageParam } from '../../../../@core/data/page';
-import { SortDirection, SortType } from '@swimlane/ngx-datatable';
+import { PagedData, PageParam } from '../../../../@core/data/page';
+import { SortDirection } from '@swimlane/ngx-datatable';
+import { SortableColumn, SortEvent } from '../../../../@theme/directives/sortable-column.directive';
 import { Observable, Subscription } from 'rxjs';
 import { map } from 'rxjs/operators';
 import {
@@ -26,7 +27,7 @@ import { CkeditorService } from '../../../../@core/utils/ckeditor.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CustomRegistrationFormListComponent implements OnInit {
-  @ViewChild('tableCustomForm') table: any;
+  @ViewChild('dataTable') dataTable: ElementRef;
   @ViewChild('editor') editorRef: any;
 
   pageParam = new PageParam({
@@ -65,8 +66,15 @@ export class CustomRegistrationFormListComponent implements OnInit {
 
   error = null;
   rows: Array<any> = [];
-  cache = {};
-  sortType = SortType;
+  currentPage = 1;
+  columns: Array<SortableColumn> = [
+    {
+      prop: 'custom_registration_form_name',
+      header: 'other.menu_admission.custom_registration_form.custom_registration_form_name',
+      sortable: true,
+    },
+    { prop: 'created_at', header: 'other.menu_admission.custom_registration_form.created_at', sortable: true },
+  ];
   search: FormControl = new FormControl(null);
   searchSubscription: Subscription;
   paramForm: FormGroup;
@@ -217,29 +225,20 @@ export class CustomRegistrationFormListComponent implements OnInit {
     }
   }
 
-  setPage(pageInfo: PageInfo = null, reset: boolean = false) {
+  setPage(pageNumber: number = 1, reset: boolean = false) {
+    pageNumber = reset ? 1 : (pageNumber || this.currentPage || 1);
     if (reset) {
       this.datatableHide = true;
       this.loading.page = 0;
-      // reset Page
-      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
+      this.pageParam.resetPage(15);
       this.rows = [];
-      this.cache = {};
+      this.currentPage = 1;
     }
 
-    // current page number is determined by last call to setPage
-    this.pageParam.fromPageInfo(pageInfo);
-
-    const tempRows = this.rows.slice(this.pageParam.offset, this.pageParam.size * (this.pageParam.page_number + 1));
-    if (tempRows.some((value) => !value) && this.loading.page === 0) {
-      this.cache[this.pageParam.page_number] = false;
-    }
-
-    // don't load same data twice
-    if (this.cache[this.pageParam.page_number]) {
-      return;
-    }
-    this.cache[this.pageParam.page_number] = true;
+    this.currentPage = pageNumber;
+    this.pageParam.page_number = pageNumber - 1;
+    this.pageParam.size = 15;
+    this.pageParam.offset = (pageNumber - 1) * 15;
 
     // counter of pages loading
     this.loading.page++;
@@ -256,20 +255,7 @@ export class CustomRegistrationFormListComponent implements OnInit {
         // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
 
-        // create array to store data if missing
-        if (!this.rows || this.rows.length === 0) {
-          // length should be total count
-          this.rows = new Array<AdmissionAgreementModel>(pagedData.page.total_elements || 0);
-        }
-
-        // calc starting index
-        const start = pagedData.page.offset - pagedData.page.size;
-        // add new items in correct position
-        const rows = [...this.rows];
-        // Insert new rows into correct position
-        rows.splice(start, pagedData.page.size, ...pagedData.data);
-        // Set rows to our new rows for display
-        this.rows = rows;
+        this.rows = pagedData.data || [];
 
         this.loading.page--;
 
@@ -277,11 +263,12 @@ export class CustomRegistrationFormListComponent implements OnInit {
 
         // detect changes
         this.ref.detectChanges();
+
+        this.scrollTableToTop();
       },
       (error) => {
         this.datatableHide = false;
 
-        this.cache[this.pageParam.page_number] = false;
         this.loading.page--;
         // detect changes
         this.ref.detectChanges();
@@ -289,15 +276,24 @@ export class CustomRegistrationFormListComponent implements OnInit {
     );
   }
 
-  setPageSort($event) {
-    if (!$event) {
+  onSort(event: SortEvent) {
+    if (!event) {
       return;
     }
     // set sorting
-    this.pageParam.sorts = $event.sorts;
+    this.pageParam.sorts = [
+      { prop: event.prop, dir: event.dir === SortDirection.desc ? SortDirection.desc : SortDirection.asc },
+    ];
     // get data & reset page
-    this.setPage(null, true);
+    this.setPage(1, true);
   }
+
+  scrollTableToTop(): void {
+    if (this.dataTable) {
+      this.dataTable.nativeElement.scrollIntoView();
+    }
+  }
+
   onClickEdit(value) {
     this.router.navigate([`./edit/${value}`], { relativeTo: this.route });
   }

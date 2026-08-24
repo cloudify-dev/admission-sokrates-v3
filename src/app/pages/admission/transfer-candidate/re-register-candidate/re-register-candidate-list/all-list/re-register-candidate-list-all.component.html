@@ -49,90 +49,60 @@
   <!-- ========================================== -->
   <!-- DESKTOP VIEW: Traditional Grid Layout      -->
   <!-- ========================================== -->
-  <div class="d-none d-md-block table-responsive">
-    <ngx-datatable
-      #tableAllCandidateList
-      class="material mt-3"
-      [rows]="rows"
-      [scrollbarH]="true"
-      [loadingIndicator]="loading.allCandidateList > 0"
-      [headerHeight]="40"
-      [scrollbarV]="true"
-      columnMode="force"
-      [footerHeight]="30"
-      [rowHeight]="60"
-      [externalPaging]="true"
-      [externalSorting]="true"
-      [sortType]="sortType.multi"
-      [count]="pageParam.total_elements"
-      (sort)="setPageSort($event)"
-      [sorts]="this.pageParam.sorts"
-      (page)="setPage($event)"
-    >
-      <ngx-datatable-column
-        name="{{ 'other.menu_admission.re_register_candidate.list.batch_target_school_location' | translate }}"
-        prop="batch_target.school_location_name"
-        [flexGrow]="1"
-        width="210"
-        sortable="true"
-      >
-        <ng-template let-value="value" ngx-datatable-cell-template>
-          <span class="text-wrap">{{ value }}</span>
-        </ng-template>
-      </ngx-datatable-column>
+  <div class="d-none d-md-block skr-data-table mt-3" #dataTable>
+    <skr-status-loading [show]="loading.allCandidateList > 0"></skr-status-loading>
+    <div class="table-responsive">
+      <table class="table table-bordered table-sm">
+        <thead class="text-center thead-dark text-nowrap">
+          <tr>
+            <th
+              *ngFor="let col of columns"
+              [skrSortableColumn]="col"
+              [pageParam]="pageParam"
+              (sort)="onSort($event)"
+              #colHeader="skrSortableColumn"
+              [class.sortable]="col.sortable"
+            >
+              {{ col.header | translate }}
+              <span
+                *ngIf="col.sortable"
+                class="skr-sort-icon"
+                [class.asc]="colHeader.dir === 'asc'"
+                [class.desc]="colHeader.dir === 'desc'"
+              ></span>
+            </th>
+            <th>{{ 'main.action' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of rows">
+            <td><span class="text-wrap">{{ row.batch_target.school_location_name }}</span></td>
+            <td><span class="text-wrap">{{ row.batch_target.batch_name }}</span></td>
+            <td><span class="text-wrap">{{ row.batch_step_target }}</span></td>
+            <td><span class="text-wrap">{{ row.candidates.length }}</span></td>
+            <td>
+              <div class="button-action-group">
+                <button (click)="onViewDetailList(row)" nbButton size="small" status="info">
+                  {{ 'detail' | translate }}
+                </button>
+              </div>
+            </td>
+          </tr>
+          <tr *ngIf="rows?.length === 0">
+            <td [attr.colspan]="columns.length + 1" class="text-center text-muted py-4">
+              {{ 'main.data_not_found' | translate }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
-      <ngx-datatable-column
-        name="{{ 'other.menu_admission.re_register_candidate.list.target_batch' | translate }}"
-        prop="batch_target.batch_name"
-        [flexGrow]="1"
-        width="190"
-        sortable="true"
-      >
-        <ng-template let-value="value" ngx-datatable-cell-template>
-          <span class="text-wrap">{{ value }}</span>
-        </ng-template>
-      </ngx-datatable-column>
-
-      <ngx-datatable-column
-        name="{{ 'other.menu_admission.re_register_candidate.list.target_step' | translate }}"
-        prop="batch_step_target"
-        [flexGrow]="1"
-        width="170"
-        sortable="true"
-      >
-        <ng-template let-value="value" ngx-datatable-cell-template>
-          <span class="text-wrap">{{ value }}</span>
-        </ng-template>
-      </ngx-datatable-column>
-
-      <ngx-datatable-column
-        name="{{ 'other.menu_admission.re_register_candidate.list.total_candidates' | translate }}"
-        prop="total"
-        [flexGrow]="1"
-        width="150"
-        sortable="true"
-      >
-        <ng-template let-row="row" ngx-datatable-cell-template>
-          <span class="text-wrap">{{ row.candidates.length }}</span>
-        </ng-template>
-      </ngx-datatable-column>
-
-      <ngx-datatable-column
-        name="{{ 'main.action' | translate }}"
-        prop="index"
-        [flexGrow]="1"
-        width="250"
-        [sortable]="false"
-      >
-        <ng-template let-row="row" ngx-datatable-cell-template>
-          <div class="button-action-group">
-            <button (click)="onViewDetailList(row)" nbButton size="small" status="info">
-              {{ 'detail' | translate }}
-            </button>
-          </div>
-        </ng-template>
-      </ngx-datatable-column>
-    </ngx-datatable>
+    <skr-pagination
+      [currentPage]="currentPage"
+      [totalElements]="pageParam.total_elements"
+      [pageSize]="15"
+      (pageChange)="setPage($event)"
+    ></skr-pagination>
   </div>
 
   <!-- ========================================== -->

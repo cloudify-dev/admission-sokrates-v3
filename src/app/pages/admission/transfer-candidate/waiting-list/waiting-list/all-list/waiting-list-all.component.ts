@@ -7,14 +7,16 @@ import {
   OnInit,
   SimpleChanges,
   ViewChild,
+  ElementRef,
 } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { NbMenuService, NbToastRef, NbToastrService } from '@nebular/theme';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../../../../@core/api/auth.service';
 import { debounceTime, filter, map } from 'rxjs/operators';
-import { PagedData, PageInfo, PageParam } from '../../../../../../@core/data/page';
-import { SortDirection, SortType } from '@swimlane/ngx-datatable';
+import { PagedData, PageParam } from '../../../../../../@core/data/page';
+import { SortDirection } from '@swimlane/ngx-datatable';
+import { SortableColumn, SortEvent } from '../../../../../../@theme/directives/sortable-column.directive';
 import { Observable } from 'rxjs';
 import { AdmissionService } from '../../../../../../@core/api/admission.service';
 import { code } from '../../../../../../@core/data/code';
@@ -48,7 +50,7 @@ import {
   ],
 })
 export class AllCandidateWaitingListComponent implements OnInit, OnChanges {
-  @ViewChild('tableAllCandidateList') table: any;
+  @ViewChild('dataTable') dataTable: ElementRef;
   @ViewChild('modalExportExcel') modalExportExcel: any;
   @ViewChild('modalViewFiles') modalViewFiles: any;
 
@@ -120,8 +122,24 @@ export class AllCandidateWaitingListComponent implements OnInit, OnChanges {
   error = null;
   candidateId = null;
   rows: Array<any> = [];
-  cache = [];
-  sortType = SortType;
+  currentPage = 1;
+  columns: Array<SortableColumn> = [
+    { prop: 'school_location_name', header: 'other.menu_admission.test_score.school_level', sortable: true },
+    { prop: 'username', header: 'Username', sortable: true },
+    { prop: 'contact', header: 'other.menu_admission.candidate.list.all_candidate.contact', sortable: false },
+    { prop: 'candidate_name', header: 'other.menu_admission.test_attendance.candidate_name', sortable: true },
+    { prop: 'gender', header: 'other.menu_admission.test_attendance.gender', sortable: true },
+    { prop: 'date_of_birth', header: 'other.menu_admission.test_attendance.dob', sortable: true },
+    { prop: 'current_status_label', header: 'other.menu_admission.candidate.list.all_candidate.current_status', sortable: true },
+    { prop: 'waiting_list_assigned_by', header: 'other.menu_admission.waiting_list.all_list.assigned_by', sortable: true },
+    { prop: 'batch_details_previous', header: 'other.menu_admission.waiting_list.all_list.batch_previous', sortable: true },
+    { prop: 'batch_details_targets', header: 'other.menu_admission.waiting_list.all_list.batch_target', sortable: true },
+    {
+      prop: 'participant_category',
+      header: 'other.menu_admission.candidate.list.all_candidate.participant_category',
+      sortable: true,
+    },
+  ];
   staffId = null;
   modalRef;
 
@@ -218,43 +236,36 @@ export class AllCandidateWaitingListComponent implements OnInit, OnChanges {
       );
   }
 
-  setPageSort($event) {
-    if (!$event) {
+  onSort(event: SortEvent) {
+    if (!event) {
       return;
     }
     // set sorting
-    this.pageParam.sorts = $event.sorts;
+    this.pageParam.sorts = [
+      { prop: event.prop, dir: event.dir === SortDirection.desc ? SortDirection.desc : SortDirection.asc },
+    ];
     // get data & reset page
-    this.setPage(null, true);
+    this.setPage(1, true);
   }
 
-  setPage(pageInfo: PageInfo = null, reset: boolean = false) {
+  setPage(pageNumber: number = 1, reset: boolean = false) {
+    pageNumber = reset ? 1 : (pageNumber || this.currentPage || 1);
     if (!this.academic_year || !this.activeTab || this.activeTab !== 'all') {
       return;
     }
 
     if (reset) {
       this.datatableHide = true;
-      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
+      this.pageParam.resetPage(15);
       this.rows = [];
-      this.cache = [];
+      this.currentPage = 1;
     }
 
-    // current page number is determined by last call to setPage
-    this.pageParam.fromPageInfo(pageInfo);
+    this.currentPage = pageNumber;
+    this.pageParam.page_number = pageNumber - 1;
+    this.pageParam.size = 15;
+    this.pageParam.offset = (pageNumber - 1) * 15;
 
-    const tempRows = this.rows.slice(this.pageParam.offset, this.pageParam.size * (this.pageParam.page_number + 1));
-    if (tempRows.some((value) => !value) && this.loading.allCandidateList === 0) {
-      this.cache[this.pageParam.page_number] = false;
-    }
-
-    // don't load same data twice
-    if (this.cache[this.pageParam.page_number]) {
-      return;
-    }
-    this.cache[this.pageParam.page_number] = true;
-
-    // counter of pages loading
     this.loading.allCandidateList++;
     this.ref.detectChanges();
 
@@ -269,20 +280,7 @@ export class AllCandidateWaitingListComponent implements OnInit, OnChanges {
         // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
 
-        // create array to store data if missing
-        if (!this.rows || this.rows.length === 0) {
-          // length should be total count
-          this.rows = new Array<AdmissionCandidateModel>(pagedData.page.total_elements || 0);
-        }
-
-        // calc starting index
-        const start = pagedData.page.offset - pagedData.page.size;
-        // add new items in correct position
-        const rows = [...this.rows];
-        // Insert new rows into correct position
-        rows.splice(start, pagedData.page.size, ...pagedData.data);
-        // Set rows to our new rows for display
-        this.rows = rows;
+        this.rows = pagedData.data || [];
 
         this.loading.allCandidateList--;
 
@@ -290,10 +288,11 @@ export class AllCandidateWaitingListComponent implements OnInit, OnChanges {
 
         // detect changes
         this.ref.detectChanges();
+
+        this.scrollTableToTop();
       },
       (error) => {
         this.datatableHide = false;
-        this.cache[this.pageParam.page_number] = false;
         this.loading.allCandidateList--;
         // detect changes
         this.ref.detectChanges();
@@ -301,8 +300,10 @@ export class AllCandidateWaitingListComponent implements OnInit, OnChanges {
     );
   }
 
-  toggleExpandRow(row) {
-    this.table.rowDetail.toggleExpandRow(row);
+  scrollTableToTop(): void {
+    if (this.dataTable) {
+      this.dataTable.nativeElement.scrollIntoView();
+    }
   }
 
   initContextMenuAddCandidate(): void {

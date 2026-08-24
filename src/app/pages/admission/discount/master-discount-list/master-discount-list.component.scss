@@ -1,16 +1,3 @@
-ngx-datatable {
-  min-height: 10rem;
-  height: calc(100vh - 4 * 4.5rem);
-}
-
-.ngx-datatable.scroll-vertical .datatable-body {
-  overflow-x: hidden;
-}
-
-datatable-scroller {
-  width: 100% !important;
-}
-
 // buat ng-select, spesifik ke optionsnya supaya bisa wrap text
 ::ng-deep .ng-dropdown-panel .ng-option {
   white-space: normal !important;

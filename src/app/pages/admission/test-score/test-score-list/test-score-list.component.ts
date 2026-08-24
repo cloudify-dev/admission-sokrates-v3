@@ -1,12 +1,13 @@
-import {Component, OnInit, ChangeDetectionStrategy, ViewChild, ChangeDetectorRef, TemplateRef} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy, ViewChild, ChangeDetectorRef, TemplateRef, ElementRef} from '@angular/core';
 import {FormControl, FormGroup} from '@angular/forms';
-import {PagedData, PageInfo, PageParam} from '../../../../@core/data/page';
-import {SortDirection, SortType} from '@swimlane/ngx-datatable';
+import {PagedData, PageParam} from '../../../../@core/data/page';
+import {SortDirection} from '@swimlane/ngx-datatable';
 import {Observable, Subscription} from 'rxjs';
 import {NbToastrService} from '@nebular/theme';
 import {AdmissionService} from '../../../../@core/api/admission.service';
 import {code} from '../../../../@core/data/code';
 import {map} from 'rxjs/operators';
+import {SortableColumn, SortEvent} from '../../../../@theme/directives/sortable-column.directive';
 import {
   ApexAxisChartSeries,
   ApexChart,
@@ -40,7 +41,7 @@ interface ChartOptions {
 export class TestScoreListComponent implements OnInit {
 
   @ViewChild('modalViewDetail') modalDetail: any;
-  @ViewChild('testScoreList') table: any;
+  @ViewChild('dataTable') dataTable: ElementRef;
 
   paramForm: FormGroup;
 
@@ -76,8 +77,12 @@ export class TestScoreListComponent implements OnInit {
   };
 
   rows: Array<any> = [];
-  cache = [];
-  sortType = SortType;
+  currentPage = 1;
+  columns: Array<SortableColumn> = [
+    {prop: 'school_name', header: 'other.menu_admission.test_score.school_name', sortable: true},
+    {prop: 'school_level_name', header: 'other.menu_admission.test_score.school_level', sortable: true},
+    {prop: 'candidate_name', header: 'other.menu_admission.test_score.student_name', sortable: true},
+  ];
   batchData: Array<any> = [];
 
   search: FormControl = new FormControl(null);
@@ -196,43 +201,30 @@ export class TestScoreListComponent implements OnInit {
       );
   }
 
-  setPageSort($event) {
-    if (!$event) {
-      return;
-    }
-    // set sorting
-    this.pageParam.sorts = $event.sorts;
+  onSort(event: SortEvent) {
+    this.pageParam.sorts = [
+      {prop: event.prop, dir: event.dir === SortDirection.desc ? SortDirection.desc : SortDirection.asc},
+    ];
     // get data & reset page
-    this.setPage(null, true);
+    this.setPage(1, true);
   }
 
-  setPage(pageInfo: PageInfo = null, reset: boolean = false) {
+  setPage(pageNumber: number = 1, reset: boolean = false) {
+    pageNumber = reset ? 1 : (pageNumber || this.currentPage || 1);
 
     if (reset) {
       this.datatableHide = true;
       this.loading.table = 0;
-
-      // reset Page
-      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
+      this.pageParam.resetPage(15);
       this.rows = [];
-      this.cache = [];
+      this.currentPage = 1;
     }
 
-    // current page number is determined by last call to setPage
-    this.pageParam.fromPageInfo(pageInfo);
+    this.currentPage = pageNumber;
+    this.pageParam.page_number = pageNumber - 1;
+    this.pageParam.size = 15;
+    this.pageParam.offset = (pageNumber - 1) * 15;
 
-    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
-    if (tempRows.some(value => !value) && this.loading.table === 0) {
-      this.cache[this.pageParam.page_number] = false;
-    }
-
-    // don't load same data twice
-    if (this.cache[this.pageParam.page_number]) {
-      return;
-    }
-    this.cache[this.pageParam.page_number] = true;
-
-    // counter of pages loading
     this.loading.table++;
     this.ref.detectChanges();
 
@@ -253,21 +245,7 @@ export class TestScoreListComponent implements OnInit {
           // update total count
           this.pageParam.total_elements = pagedData.page.total_elements;
 
-
-          // create array to store data if missing
-          if (!this.rows || this.rows.length === 0) {
-            // length should be total count
-            this.rows = new Array<any>(pagedData.page.total_elements || 0);
-          }
-
-          // calc starting index
-          const start = pagedData.page.offset - pagedData.page.size;
-          // add new items in correct position
-          const rows = [...this.rows];
-          // Insert new rows into correct position
-          rows.splice(start, pagedData.page.size, ...pagedData.data);
-          // Set rows to our new rows for display
-          this.rows = rows;
+          this.rows = pagedData.data || [];
 
           this.loading.table--;
 
@@ -275,14 +253,21 @@ export class TestScoreListComponent implements OnInit {
 
           // detect changes
           this.ref.detectChanges();
+
+          this.scrollTableToTop();
         }, error => {
           this.datatableHide = false;
 
-          this.cache[this.pageParam.page_number] = false;
           this.loading.table--;
           // detect changes
           this.ref.detectChanges();
         });
+  }
+
+  scrollTableToTop(): void {
+    if (this.dataTable) {
+      this.dataTable.nativeElement.scrollIntoView();
+    }
   }
 
   onChangeAcademicYear(item): void {
@@ -329,10 +314,6 @@ export class TestScoreListComponent implements OnInit {
   onChangeStatus(item): void {
     this.paramForm.controls['status'].setValue(item ? (item === 'Pass') : null);
     this.setPage(null, true);
-  }
-
-  toggleExpandRow(row) {
-    this.table.rowDetail.toggleExpandRow(row);
   }
 
   onClickDetail(item) {

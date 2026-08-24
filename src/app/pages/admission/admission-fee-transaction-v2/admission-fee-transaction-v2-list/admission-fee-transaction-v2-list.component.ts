@@ -1,14 +1,15 @@
-import { Component, OnInit, ChangeDetectionStrategy, ViewChild, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ViewChild, ChangeDetectorRef, ElementRef } from '@angular/core';
 import { AuthService } from '../../../../@core/api/auth.service';
 import { AdmissionService } from '../../../../@core/api/admission.service';
 import { FormControl, FormGroup, Validators, FormBuilder, FormArray } from '@angular/forms';
 import { NbToastrService } from '@nebular/theme';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { code } from '../../../../@core/data/code';
-import { PagedData, PageInfo, PageParam } from '../../../../@core/data/page';
+import { PagedData, PageParam } from '../../../../@core/data/page';
 import { Observable } from 'rxjs';
 import { debounceTime, map } from 'rxjs/operators';
-import { SortDirection, SortType } from '@swimlane/ngx-datatable';
+import { SortDirection } from '@swimlane/ngx-datatable';
+import { SortableColumn, SortEvent } from '../../../../@theme/directives/sortable-column.directive';
 import {
   PERMISSION_ADMISSION_FEE_TRANSACTION_DELETE,
   PERMISSION_ADMISSION_FEE_TRANSACTION_EDIT,
@@ -27,7 +28,7 @@ import { TranslateService } from '@ngx-translate/core';
 })
 export class AdmissionFeeTransactionV2ListComponent implements OnInit {
 
-  @ViewChild('tableAdmissionFeeTransactionList') table;
+  @ViewChild('dataTable') dataTable: ElementRef;
   @ViewChild('modalEditAdmissionFeePayment') modalEditAdmissionFeePayment;
   @ViewChild('modalCreateInstallment') modalCreateInstallment;
 
@@ -71,8 +72,20 @@ export class AdmissionFeeTransactionV2ListComponent implements OnInit {
 
   error = null;
   rows: Array<any> = [];
-  cache = [];
-  sortType = SortType;
+  currentPage = 1;
+  columns: Array<SortableColumn> = [
+    { prop: 'school_location_name', header: 'other.menu_admission.test_schedule.list.school_name', sortable: true },
+    { prop: 'candidate_name', header: 'other.menu_admission.test_schedule.add.student_name', sortable: true },
+    { prop: 'current_status', header: 'other.menu_admission.candidate.list.all_candidate.current_status', sortable: true },
+    { prop: 'fee_name', header: 'other.menu_admission.admission_fee_transaction.fee_name', sortable: true },
+    { prop: 'va_number', header: 'other.menu_admission.admission_fee_transaction.va_number', sortable: true },
+    { prop: 'bank_code', header: 'other.menu_admission.admission_fee_transaction.bank_code', sortable: true },
+    { prop: 'fee_amount_original', header: 'other.menu_admission.admission_fee_transaction.amount', sortable: true },
+    { prop: 'total_discount', header: 'other.menu_admission.admission_fee_transaction.total_discount', sortable: true },
+    { prop: 'fee_amount', header: 'other.menu_admission.admission_fee_transaction.total_fee_after_discount', sortable: true },
+    { prop: 'final_payment_amount', header: 'other.menu_admission.admission_fee_transaction.total_payment', sortable: true },
+    { prop: 'status', header: 'Status', sortable: true },
+  ];
   row = null;
   search: FormControl = new FormControl(null);
 
@@ -384,40 +397,39 @@ export class AdmissionFeeTransactionV2ListComponent implements OnInit {
     }
   }
 
-  setPageSort($event) {
-    if (!$event) {
-      return;
+  formatAmount(value: any): string {
+    if (value === null || value === undefined) {
+      return '';
     }
-    // set sorting
-    this.pageParam.sorts = $event.sorts;
-    // get data & reset page
-    this.setPage(null, true);
+    if (this.auth.userPermission[this.permissions.numberView]) {
+      return 'Rp' + Number(value).toLocaleString('id-ID');
+    }
+    return 'Rp. ' + '*'.repeat(value.toString().length - 1) + value.toString().slice(-1);
   }
 
-  setPage(pageInfo: PageInfo = null, reset: boolean = false) {
+  onSort(event: SortEvent) {
+    this.pageParam.sorts = [
+      { prop: event.prop, dir: event.dir === SortDirection.desc ? SortDirection.desc : SortDirection.asc },
+    ];
+    // get data & reset page
+    this.setPage(1, true);
+  }
+
+  setPage(pageNumber: number = 1, reset: boolean = false) {
+    pageNumber = reset ? 1 : (pageNumber || this.currentPage || 1);
     if (reset) {
       this.datatableHide = true;
-      // reset Page
-      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
+      this.loading.table = 0;
+      this.pageParam.resetPage(15);
       this.rows = [];
-      this.cache = [];
+      this.currentPage = 1;
     }
 
-    // current page number is determined by last call to setPage
-    this.pageParam.fromPageInfo(pageInfo);
+    this.currentPage = pageNumber;
+    this.pageParam.page_number = pageNumber - 1;
+    this.pageParam.size = 15;
+    this.pageParam.offset = (pageNumber - 1) * 15;
 
-    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
-    if (tempRows.some(value => !value) && this.loading.table === 0) {
-      this.cache[this.pageParam.page_number] = false;
-    }
-
-    // don't load same data twice
-    if (this.cache[this.pageParam.page_number]) {
-      return;
-    }
-    this.cache[this.pageParam.page_number] = true;
-
-    // counter of pages loading
     this.loading.table++;
     this.ref.detectChanges();
 
@@ -432,34 +444,27 @@ export class AdmissionFeeTransactionV2ListComponent implements OnInit {
         // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
 
-        // create array to store data if missing
-        if (!this.rows || this.rows.length === 0) {
-          // length should be total count
-          this.rows = new Array<any>(pagedData.page.total_elements || 0);
-        }
-
-        // calc starting index
-        const start = pagedData.page.offset - pagedData.page.size;
-        // add new items in correct position
-        const rows = [...this.rows];
-        // Insert new rows into correct position
-        rows.splice(start, pagedData.page.size, ...pagedData.data);
-
-        // Set rows to our new rows for display
-        this.rows = rows;
+        this.rows = pagedData.data || [];
         this.loading.table--;
 
         this.datatableHide = false;
 
         // detect changes
         this.ref.detectChanges();
+
+        this.scrollTableToTop();
       }, error => {
         this.datatableHide = false;
-        this.cache[this.pageParam.page_number] = false;
         this.loading.table--;
         // detect changes
         this.ref.detectChanges();
       });
+  }
+
+  scrollTableToTop(): void {
+    if (this.dataTable) {
+      this.dataTable.nativeElement.scrollIntoView();
+    }
   }
 
   getTransactions(): Observable<PagedData<any>> {

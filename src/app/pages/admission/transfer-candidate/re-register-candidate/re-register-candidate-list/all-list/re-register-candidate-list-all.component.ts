@@ -8,14 +8,16 @@ import {
   OnInit,
   SimpleChanges,
   ViewChild,
+  ElementRef,
 } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { NbMenuService, NbToastRef, NbToastrService } from '@nebular/theme';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../../../../@core/api/auth.service';
 import { debounceTime, filter, map } from 'rxjs/operators';
-import { PagedData, PageInfo, PageParam } from '../../../../../../@core/data/page';
-import { SortDirection, SortType } from '@swimlane/ngx-datatable';
+import { PagedData, PageParam } from '../../../../../../@core/data/page';
+import { SortDirection } from '@swimlane/ngx-datatable';
+import { SortableColumn, SortEvent } from '../../../../../../@theme/directives/sortable-column.directive';
 import { Observable } from 'rxjs';
 import { AdmissionService } from '../../../../../../@core/api/admission.service';
 import { code } from '../../../../../../@core/data/code';
@@ -50,7 +52,7 @@ import Swal from 'sweetalert2';
   ],
 })
 export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, AfterViewInit {
-  @ViewChild('tableAllCandidateList') table: any;
+  @ViewChild('dataTable') dataTable: ElementRef;
   @ViewChild('modalViewDetail') modalViewDetail: any;
 
   @Input() academic_year: any = null;
@@ -102,8 +104,17 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
   reRegisterDetail = null;
   reRegisterDetailOriginal = null;
   rows: Array<any> = [];
-  cache = [];
-  sortType = SortType;
+  currentPage = 1;
+  columns: Array<SortableColumn> = [
+    {
+      prop: 'batch_target.school_location_name',
+      header: 'other.menu_admission.re_register_candidate.list.batch_target_school_location',
+      sortable: true,
+    },
+    { prop: 'batch_target.batch_name', header: 'other.menu_admission.re_register_candidate.list.target_batch', sortable: true },
+    { prop: 'batch_step_target', header: 'other.menu_admission.re_register_candidate.list.target_step', sortable: true },
+    { prop: 'total', header: 'other.menu_admission.re_register_candidate.list.total_candidates', sortable: true },
+  ];
   modalRef;
   hasUnsavedChanges = false;
 
@@ -184,17 +195,20 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
       );
   }
 
-  setPageSort($event) {
-    if (!$event) {
+  onSort(event: SortEvent) {
+    if (!event) {
       return;
     }
     // set sorting
-    this.pageParam.sorts = $event.sorts;
+    this.pageParam.sorts = [
+      { prop: event.prop, dir: event.dir === SortDirection.desc ? SortDirection.desc : SortDirection.asc },
+    ];
     // get data & reset page
-    this.setPage(null, true);
+    this.setPage(1, true);
   }
 
-  setPage(pageInfo: PageInfo = null, reset: boolean = false) {
+  setPage(pageNumber: number = 1, reset: boolean = false) {
+    pageNumber = reset ? 1 : (pageNumber || this.currentPage || 1);
     if (!this.academic_year) {
       return;
     }
@@ -203,26 +217,16 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
       this.datatableHide = true;
       this.loading.allCandidateList = 0;
 
-      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
+      this.pageParam.resetPage(15);
       this.rows = [];
-      this.cache = [];
+      this.currentPage = 1;
     }
 
-    // current page number is determined by last call to setPage
-    this.pageParam.fromPageInfo(pageInfo);
+    this.currentPage = pageNumber;
+    this.pageParam.page_number = pageNumber - 1;
+    this.pageParam.size = 15;
+    this.pageParam.offset = (pageNumber - 1) * 15;
 
-    const tempRows = this.rows.slice(this.pageParam.offset, this.pageParam.size * (this.pageParam.page_number + 1));
-    if (tempRows.some((value) => !value) && this.loading.allCandidateList === 0) {
-      this.cache[this.pageParam.page_number] = false;
-    }
-
-    // don't load same data twice
-    if (this.cache[this.pageParam.page_number]) {
-      return;
-    }
-    this.cache[this.pageParam.page_number] = true;
-
-    // counter of pages loading
     this.loading.allCandidateList++;
     this.ref.detectChanges();
 
@@ -237,20 +241,7 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
         // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
 
-        // create array to store data if missing
-        if (!this.rows || this.rows.length === 0) {
-          // length should be total count
-          this.rows = new Array<AdmissionCandidateModel>(pagedData.page.total_elements || 0);
-        }
-
-        // calc starting index
-        const start = pagedData.page.offset - pagedData.page.size;
-        // add new items in correct position
-        const rows = [...this.rows];
-        // Insert new rows into correct position
-        rows.splice(start, pagedData.page.size, ...pagedData.data);
-        // Set rows to our new rows for display
-        this.rows = rows;
+        this.rows = pagedData.data || [];
 
         this.loading.allCandidateList--;
 
@@ -258,10 +249,11 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
 
         // detect changes
         this.ref.detectChanges();
+
+        this.scrollTableToTop();
       },
       (error) => {
         this.datatableHide = false;
-        this.cache[this.pageParam.page_number] = false;
         this.loading.allCandidateList--;
         // detect changes
         this.ref.detectChanges();
@@ -269,8 +261,10 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
     );
   }
 
-  toggleExpandRow(row) {
-    this.table.rowDetail.toggleExpandRow(row);
+  scrollTableToTop(): void {
+    if (this.dataTable) {
+      this.dataTable.nativeElement.scrollIntoView();
+    }
   }
 
   initParamForm(): void {

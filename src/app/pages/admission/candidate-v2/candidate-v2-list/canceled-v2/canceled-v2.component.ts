@@ -1,19 +1,22 @@
 import {
   Component,
   OnInit,
+  AfterViewInit,
   ChangeDetectionStrategy,
   ViewChild,
   ChangeDetectorRef,
   Input,
   SimpleChanges,
   OnChanges,
+  ElementRef,
 } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { NbDialogRef, NbDialogService, NbToastrService } from '@nebular/theme';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../../../@core/api/auth.service';
-import { PagedData, PageInfo, PageParam } from '../../../../../@core/data/page';
-import { SortDirection, SortType } from '@swimlane/ngx-datatable';
+import { PagedData, PageParam } from '../../../../../@core/data/page';
+import { SortDirection } from '@swimlane/ngx-datatable';
+import { SortableColumn, SortEvent } from '../../../../../@theme/directives/sortable-column.directive';
 import { Observable, Subscription } from 'rxjs';
 import { AdmissionService } from '../../../../../@core/api/admission.service';
 import { debounceTime, map } from 'rxjs/operators';
@@ -23,6 +26,7 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateService } from '@ngx-translate/core';
 import swal from 'sweetalert2';
 import { PERMISSION_ADMISSION_CANDIDATE_EXPORT } from '../../../../../@core/data/permissions';
+import { PaginationHelper } from '../../../../../@core/utils/pagination';
 
 @Component({
   selector: 'skr-canceled-v2',
@@ -30,8 +34,8 @@ import { PERMISSION_ADMISSION_CANDIDATE_EXPORT } from '../../../../../@core/data
   styleUrls: ['./canceled-v2.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CanceledV2Component implements OnInit, OnChanges {
-  @ViewChild('tableCanceledList') table: any;
+export class CanceledV2Component implements OnInit, OnChanges, AfterViewInit {
+  @ViewChild('dataTable') dataTable: ElementRef;
 
   @Input() activeTab = null;
   @Input() academic_year: any = null;
@@ -58,8 +62,9 @@ export class CanceledV2Component implements OnInit, OnChanges {
     export: PERMISSION_ADMISSION_CANDIDATE_EXPORT,
   };
 
+  paginationHelper: PaginationHelper<AdmissionCandidateModel>;
+
   subscription = {
-    list: null,
     restore: null,
   };
 
@@ -67,14 +72,20 @@ export class CanceledV2Component implements OnInit, OnChanges {
     view: false,
     buttonRestoreStudent: {},
     restore: {},
-    canceledList: 0,
-    page: false,
   };
-
-  rows: Array<any> = [];
-
-  cache = [];
-  sortType = SortType;
+  columns: Array<SortableColumn> = [
+    { prop: 'candidate_name', header: 'other.menu_admission.test_attendance.candidate_name', sortable: true },
+    { prop: 'origin_school', header: 'other.menu_admission.candidate.add.internal.school_origin', sortable: true },
+    { prop: 'school_location_name', header: 'other.menu_admission.test_score.school_location', sortable: true },
+    { prop: 'batch_name', header: 'other.menu_admission.candidate.list.all_candidate.batch_name', sortable: true },
+    {
+      prop: 'current_status_label',
+      header: 'other.menu_admission.candidate.list.all_candidate.current_status',
+      sortable: true,
+    },
+    { prop: 'gender', header: 'other.menu_admission.test_attendance.gender', sortable: true },
+    { prop: 'date_of_birth', header: 'other.menu_admission.test_attendance.dob', sortable: true },
+  ];
   search: FormControl = new FormControl(null);
   searchSubscription: Subscription;
   paramForm: FormGroup;
@@ -96,7 +107,24 @@ export class CanceledV2Component implements OnInit, OnChanges {
   ) {}
 
   ngOnInit(): void {
+    this.paginationHelper = new PaginationHelper<AdmissionCandidateModel>({
+      getData: (pageParam) => this.getCanceledList(pageParam),
+      pageParam: this.pageParam,
+      changeDetectorRef: this.ref,
+      toastr: this.toastr,
+      onPageLoad: () => {
+        this.datatableHide = false;
+        this.scrollTableToTop();
+      },
+      onPageError: () => { this.datatableHide = false; },
+    });
     this.filter();
+  }
+
+  ngAfterViewInit(): void {
+    if (this.activeTab === 'canceled' && this.academic_year) {
+      this.setPage(null, true);
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -138,10 +166,10 @@ export class CanceledV2Component implements OnInit, OnChanges {
     });
   }
 
-  getCanceledList(): Observable<PagedData<AdmissionCandidateModel>> {
+  getCanceledList(pageParam: PageParam): Observable<PagedData<AdmissionCandidateModel> | undefined> {
     return this.admissionService
       .candidateListV2({
-        ...PageParam.encode(this.pageParam),
+        ...PageParam.encode(pageParam),
         search: this.search.value,
         academic_year: this.academic_year,
         school_location_id: this.school_location_id,
@@ -164,106 +192,33 @@ export class CanceledV2Component implements OnInit, OnChanges {
           } else {
             this.error = i.message;
             this.toastr.danger(i.message, code.error.error);
+            return undefined;
           }
         }),
       );
   }
 
-  setPageSort($event) {
-    if (!$event) {
+  onSort(event: SortEvent) {
+    if (!event) {
       return;
     }
-    // set sorting
-    this.pageParam.sorts = $event.sorts;
-    // get data & reset page
-    this.setPage(null, true);
+    this.pageParam.sorts = [
+      { prop: event.prop, dir: event.dir === SortDirection.desc ? SortDirection.desc : SortDirection.asc },
+    ];
+    this.setPage(1, true);
   }
 
-  setPage(pageInfo: PageInfo = null, reset: boolean = false) {
-    if (!this.academic_year || !this.activeTab || this.activeTab !== 'canceled') {
-      return;
-    }
-
-    this.loading.page = true;
-
-    if (reset) {
-      this.datatableHide = true;
-      this.loading.canceledList = 0;
-
-      // reset Page
-      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
-      this.rows = [];
-      this.cache = [];
-    }
-
-    // current page number is determined by last call to setPage
-    this.pageParam.fromPageInfo(pageInfo);
-
-    const tempRows = this.rows.slice(this.pageParam.offset, this.pageParam.size * (this.pageParam.page_number + 1));
-    if (tempRows.some((value) => !value) && this.loading.canceledList === 0) {
-      this.cache[this.pageParam.page_number] = false;
-    }
-
-    // don't load same data twice
-    if (this.cache[this.pageParam.page_number]) {
-      this.loading.page = false;
-      return;
-    }
-    this.cache[this.pageParam.page_number] = true;
-
-    // counter of pages loading
-    this.loading.canceledList++;
-    this.ref.detectChanges();
-
-    this.getCanceledList().subscribe(
-      (pagedData) => {
-        if (!pagedData) {
-          this.loading.page = false;
-          this.loading.canceledList--;
-          this.ref.detectChanges();
-          return;
-        }
-
-        // update total count
-        this.pageParam.total_elements = pagedData.page.total_elements;
-
-        // create array to store data if missing
-        if (!this.rows || this.rows.length === 0) {
-          // length should be total count
-          this.rows = new Array<AdmissionCandidateModel>(pagedData.page.total_elements || 0);
-        }
-
-        // calc starting index
-        const start = pagedData.page.offset - pagedData.page.size;
-        // add new items in correct position
-        const rows = [...this.rows];
-        // Insert new rows into correct position
-        rows.splice(start, pagedData.page.size, ...pagedData.data);
-        // Set rows to our new rows for display
-        this.rows = rows;
-
-        this.loading.canceledList--;
-        this.loading.page = false;
-
-        this.datatableHide = false;
-
-        // detect changes
-        this.ref.detectChanges();
-      },
-      (error) => {
-        this.loading.page = false;
-        this.datatableHide = false;
-        this.cache[this.pageParam.page_number] = false;
-        this.loading.canceledList--;
-
-        // detect changes
-        this.ref.detectChanges();
-      },
-    );
+  setPage(pageNumber: number = 1, reset: boolean = false) {
+    if (!this.academic_year || !this.activeTab || this.activeTab !== 'canceled') return;
+    if (reset) this.datatableHide = true;
+    if (!this.paginationHelper) return;
+    this.paginationHelper.setPage(pageNumber, reset);
   }
 
-  toggleExpandRow(row) {
-    this.table.rowDetail.toggleExpandRow(row);
+  scrollTableToTop(): void {
+    if (this.dataTable) {
+      this.dataTable.nativeElement.scrollIntoView();
+    }
   }
 
   onDetailCandidate(row): void {
@@ -279,8 +234,10 @@ export class CanceledV2Component implements OnInit, OnChanges {
     this.subscription.restore = this.admissionService.restoreCandidate(candidateId).subscribe(
       (res) => {
         if (res.status) {
-          const index = this.rows.findIndex((row) => +row.candidate_id === candidateId);
-          this.rows.splice(index, 1);
+          const index = this.paginationHelper.findRowIndex((row: any) => +row.candidate_id === candidateId);
+          if (index >= 0) {
+            this.paginationHelper.removeRowAt(index);
+          }
           this.toastr.success(code.success.data_updated, code.success.success);
         } else {
           this.toastr.danger(res.message, code.error.error);

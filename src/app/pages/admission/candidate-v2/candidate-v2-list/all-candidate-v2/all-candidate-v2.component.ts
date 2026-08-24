@@ -5,16 +5,19 @@ import {
   Input,
   OnChanges,
   OnInit,
+  AfterViewInit,
   SimpleChanges,
   ViewChild,
+  ElementRef,
 } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { NbMenuService, NbToastRef, NbToastrService } from '@nebular/theme';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../../../@core/api/auth.service';
 import { debounceTime, filter, map } from 'rxjs/operators';
-import { PagedData, PageInfo, PageParam } from '../../../../../@core/data/page';
-import { SortDirection, SortType } from '@swimlane/ngx-datatable';
+import { PagedData, PageParam } from '../../../../../@core/data/page';
+import { SortDirection } from '@swimlane/ngx-datatable';
+import { SortableColumn, SortEvent } from '../../../../../@theme/directives/sortable-column.directive';
 import { Observable } from 'rxjs';
 import { AdmissionService } from '../../../../../@core/api/admission.service';
 import { code } from '../../../../../@core/data/code';
@@ -31,6 +34,7 @@ import { io } from 'socket.io-client';
 import { ConfigService } from '../../../../../@core/utils/config.service';
 import swal from 'sweetalert2';
 import { TranslateService } from '@ngx-translate/core';
+import { PaginationHelper } from '../../../../../@core/utils/pagination';
 
 @Component({
   selector: 'skr-all-candidate-v2',
@@ -38,8 +42,8 @@ import { TranslateService } from '@ngx-translate/core';
   styleUrls: ['./all-candidate-v2.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AllCandidateV2Component implements OnInit, OnChanges {
-  @ViewChild('tableAllCandidateList') table: any;
+export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit {
+  @ViewChild('dataTable') dataTable: ElementRef;
   @ViewChild('modalExportExcel') modalExportExcel: any;
   @ViewChild('modalViewFiles') modalViewFiles: any;
   @ViewChild('templateModalExportPdf', { static: true }) templateModalExportPdf: NgbModalRef | undefined;
@@ -53,6 +57,8 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
   @Input() schoolLevelName = null;
   @Input() batch_id: any = null;
   @Input() batchName = null;
+
+  paginationHelper: PaginationHelper<AdmissionCandidateModel>;
 
   pageParam = new PageParam({
     sorts: [
@@ -78,7 +84,6 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
   };
 
   subscription = {
-    list: null,
     search: null,
     update: null,
     delete: null,
@@ -91,10 +96,8 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
   };
 
   loading = {
-    page: false,
     view: false,
     delete: {},
-    allCandidateList: 0,
     upload: false,
     cancel: {},
     file: false,
@@ -131,16 +134,22 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
   search: FormControl = new FormControl(null);
   error = null;
   candidateId = null;
-  rows: Array<any> = [];
-  cache = [];
-  sortType = SortType;
+  columns: Array<SortableColumn> = [
+    { prop: 'candidate_name', header: 'other.menu_admission.test_attendance.candidate_name', sortable: true },
+    { prop: 'origin_school', header: 'other.menu_admission.candidate.add.internal.school_origin', sortable: true },
+    { prop: 'school_location_name', header: 'other.menu_admission.test_score.school_location', sortable: true },
+    { prop: 'batch_name', header: 'other.menu_admission.candidate.list.all_candidate.batch_name', sortable: true },
+    { prop: 'current_status_label', header: 'other.menu_admission.candidate.list.all_candidate.current_status', sortable: true },
+    { prop: 'gender', header: 'other.menu_admission.test_attendance.gender', sortable: true },
+    { prop: 'date_of_birth', header: 'other.menu_admission.test_attendance.dob', sortable: true },
+    { prop: 'username', header: 'Username', sortable: true },
+    { prop: 'contact', header: 'other.menu_admission.candidate.list.all_candidate.contact', sortable: false },
+  ];
   staffId = null;
   tenantUuid = null;
   modalRef;
 
   datatableHide = false;
-
-  pendingPageNumber: number | null = null;
 
   constructor(
     private router: Router,
@@ -157,10 +166,30 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
   ) {}
 
   ngOnInit(): void {
+    this.paginationHelper = new PaginationHelper<AdmissionCandidateModel>({
+      getData: (pageParam) => this.getAllCandidates(pageParam),
+      pageParam: this.pageParam,
+      changeDetectorRef: this.ref,
+      toastr: this.toastr,
+      onPageLoad: () => {
+        this.datatableHide = false;
+        this.scrollTableToTop();
+      },
+      onPageError: () => {
+        this.datatableHide = false;
+      },
+    });
+
     this.getCurrentUser();
     this.initContextMenuAddCandidate();
     this.initParamForm();
     this.filter();
+  }
+
+  ngAfterViewInit(): void {
+    if (this.activeTab === 'all' && this.academic_year) {
+      this.setPage(null, true);
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -203,10 +232,10 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
     });
   }
 
-  getAllCandidates(): Observable<PagedData<AdmissionCandidateModel>> {
+  getAllCandidates(pageParam: PageParam): Observable<PagedData<AdmissionCandidateModel> | undefined> {
     return this.admissionService
       .candidateListV2({
-        ...PageParam.encode(this.pageParam),
+        ...PageParam.encode(pageParam),
         search: this.search.value,
         academic_year: this.academic_year,
         school_location_id: this.school_location_id,
@@ -234,119 +263,33 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
       );
   }
 
-  setPageSort($event) {
-    if (!$event) {
+  onSort(event: SortEvent) {
+    if (!event) {
       return;
     }
-    // set sorting
-    this.pageParam.sorts = $event.sorts;
-    // get data & reset page
-    this.setPage(null, true);
+    this.pageParam.sorts = [
+      { prop: event.prop, dir: event.dir === SortDirection.desc ? SortDirection.desc : SortDirection.asc },
+    ];
+    this.setPage(1, true);
   }
 
-  setPage(pageInfo: PageInfo = null, reset: boolean = false) {
+  setPage(pageNumber: number = 1, reset: boolean = false) {
     if (!this.academic_year || !this.activeTab || this.activeTab !== 'all') {
       return;
     }
 
-    this.loading.page = true;
-
     if (reset) {
       this.datatableHide = true;
-      this.loading.allCandidateList = 0;
-
-      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
-      this.rows = [];
-      this.cache = [];
     }
 
-    // current page number is determined by last call to setPage
-    this.pageParam.fromPageInfo(pageInfo);
-
-    const tempRows = this.rows.slice(this.pageParam.offset, this.pageParam.size * (this.pageParam.page_number + 1));
-    if (tempRows.some((value) => !value) && this.loading.allCandidateList === 0) {
-      this.cache[this.pageParam.page_number] = false;
-    }
-
-    // don't load same data twice
-    if (this.cache[this.pageParam.page_number]) {
-      this.loading.page = false;
-      return;
-    }
-    this.cache[this.pageParam.page_number] = true;
-
-    if (this.subscription.list) {
-      this.subscription.list.unsubscribe(); // Cancel the previous HTTP request
-      this.loading.allCandidateList = Math.max(0, this.loading.allCandidateList - 1);
-
-      // Revert the cache for the cancelled page to prevent permanent blank pages
-      if (this.pendingPageNumber !== null) {
-        this.cache[this.pendingPageNumber] = false;
-      }
-    }
-
-    this.pendingPageNumber = this.pageParam.page_number; // Track the page we are about to fetch
-    this.cache[this.pageParam.page_number] = true;
-
-    // counter of pages loading
-    this.loading.allCandidateList++;
-    this.ref.detectChanges();
-
-    this.getAllCandidates().subscribe(
-      (pagedData) => {
-        this.pendingPageNumber = null; // Clear tracking variable on success
-
-        if (!pagedData) {
-          this.loading.allCandidateList--;
-          this.ref.detectChanges();
-          this.loading.page = false;
-          return;
-        }
-
-        // update total count
-        this.pageParam.total_elements = pagedData.page.total_elements;
-
-        // create array to store data if missing
-        if (!this.rows || this.rows.length === 0) {
-          // length should be total count
-          this.rows = new Array<AdmissionCandidateModel>(pagedData.page.total_elements || 0);
-        }
-
-        // calc starting index
-        const start = pagedData.page.offset - pagedData.page.size;
-        // add new items in correct position
-        const rows = [...this.rows];
-        // Insert new rows into correct position
-        rows.splice(start, pagedData.page.size, ...pagedData.data);
-        // Set rows to our new rows for display
-        this.rows = rows;
-
-        this.loading.allCandidateList--;
-        this.loading.page = false;
-
-        this.datatableHide = false;
-
-        // detect changes
-        this.ref.detectChanges();
-      },
-      (error) => {
-        this.loading.page = false;
-        this.datatableHide = false;
-        this.cache[this.pageParam.page_number] = false;
-        this.loading.allCandidateList--;
-
-        // Display error toast after all retries from interceptor
-        const errorMessage = error?.error?.message || error?.message || 'Failed to load candidates';
-        this.toastr.danger(errorMessage, code.error.error);
-
-        // detect changes
-        this.ref.detectChanges();
-      },
-    );
+    if (!this.paginationHelper) return;
+    this.paginationHelper.setPage(pageNumber, reset);
   }
 
-  toggleExpandRow(row) {
-    this.table.rowDetail.toggleExpandRow(row);
+  scrollTableToTop(): void {
+    if (this.dataTable) {
+      this.dataTable.nativeElement.scrollIntoView();
+    }
   }
 
   initContextMenuAddCandidate(): void {
@@ -401,8 +344,10 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
       .subscribe(
         (res) => {
           if (res.status) {
-            const index = this.rows.findIndex((row) => +row.candidate_id === candidateId);
-            this.rows.splice(index, 1);
+            const index = this.paginationHelper.findRowIndex((row: any) => +row.candidate_id === candidateId);
+            if (index >= 0) {
+              this.paginationHelper.removeRowAt(index);
+            }
             this.toastr.success(code.success.data_updated, code.success.success);
             this.setPage(null, true);
           } else {
@@ -428,8 +373,10 @@ export class AllCandidateV2Component implements OnInit, OnChanges {
     this.subscription.cancel = this.admissionService.deleteCandidate(candidateId).subscribe(
       (res) => {
         if (res.status) {
-          const index = this.rows.findIndex((row) => +row.candidate_id === candidateId);
-          this.rows.splice(index, 1);
+          const index = this.paginationHelper.findRowIndex((row: any) => +row.candidate_id === candidateId);
+          if (index >= 0) {
+            this.paginationHelper.removeRowAt(index);
+          }
           this.toastr.success(code.success.data_updated, code.success.success);
           this.setPage(null, true);
         } else {

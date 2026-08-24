@@ -1,4 +1,12 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  ViewChild,
+  ElementRef,
+} from '@angular/core';
 import {
   PERMISSION_ADMISSION_DISCOUNT_APPROVAL_APPROVE,
   PERMISSION_ADMISSION_DISCOUNT_APPROVAL_VIEW,
@@ -8,11 +16,12 @@ import { AdmissionService } from '../../../../@core/api/admission.service';
 import { NbToastrService } from '@nebular/theme';
 import { AuthService } from '../../../../@core/api/auth.service';
 import { code } from '../../../../@core/data/code';
-import { PagedData, PageInfo, PageParam } from '../../../../@core/data/page';
+import { PagedData, PageParam } from '../../../../@core/data/page';
 import { AdmissionCandidateModel } from '../../../../@core/data/admission-candidate';
 import { Observable, Subscription } from 'rxjs';
 import { debounceTime, map } from 'rxjs/operators';
-import { SortDirection, SortType } from '@swimlane/ngx-datatable';
+import { SortDirection } from '@swimlane/ngx-datatable';
+import { SortableColumn, SortEvent } from '../../../../@theme/directives/sortable-column.directive';
 import { FinanceService } from '../../../../@core/api/finance.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
@@ -26,7 +35,7 @@ import { TranslateService } from '@ngx-translate/core';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DiscountApprovalV2Component implements OnInit, OnDestroy {
-  @ViewChild('tableCandidateList') table: any;
+  @ViewChild('dataTable') dataTable: ElementRef;
   @ViewChild('modalTableAddDiscount') modalTableAddDiscount: any;
   @ViewChild('modalTableShowFeeRelation') modalTableShowFeeRelation: any;
 
@@ -42,7 +51,21 @@ export class DiscountApprovalV2Component implements OnInit, OnDestroy {
     ],
   });
 
-  sortType = SortType;
+  columns: Array<SortableColumn> = [
+    { prop: 'school_location_name', header: 'other.menu_admission.test_score.school_level', sortable: true },
+    { prop: 'username', header: 'Username', sortable: true },
+    {
+      prop: 'candidate_id',
+      header: 'other.menu_admission.candidate.list.registration.candidate_name',
+      sortable: true,
+    },
+    { prop: 'total_remaining', header: 'other.menu_admission.candidate.list.all_candidate.total_fee', sortable: true },
+    {
+      prop: 'total_remaining_before_discount',
+      header: 'other.menu_admission.candidate.list.all_candidate.total_fee_before_discount',
+      sortable: true,
+    },
+  ];
 
   loading = {
     candidateList: false,
@@ -75,7 +98,7 @@ export class DiscountApprovalV2Component implements OnInit, OnDestroy {
   paramForm: FormGroup;
   search: FormControl = new FormControl(null);
   rows: Array<any> = [];
-  cache = {};
+  currentPage = 1;
   open = false;
   candidateId = null;
   modalRef;
@@ -207,40 +230,34 @@ export class DiscountApprovalV2Component implements OnInit, OnDestroy {
       );
   }
 
-  setPageSort($event) {
-    if (!$event) {
+  onSort(event: SortEvent) {
+    if (!event) {
       return;
     }
-    // set sorting
-    this.pageParam.sorts = $event.sorts;
-    // get data & reset page
-    this.setPage(null, true);
+    this.pageParam.sorts = [
+      { prop: event.prop, dir: event.dir === SortDirection.desc ? SortDirection.desc : SortDirection.asc },
+    ];
+    this.setPage(1, true);
   }
 
-  setPage(pageInfo: PageInfo = null, reset: boolean = false) {
+  setPage(pageNumber: number = 1, reset: boolean = false) {
+    pageNumber = reset ? 1 : (pageNumber || this.currentPage || 1);
     if (!this.paramForm.controls['academic_year'].value && !this.paramForm.controls['school_location_id'].value) {
       return;
     }
 
     if (reset) {
-      // reset Page
-      pageInfo = this.pageParam.resetPage(20);
+      this.pageParam.resetPage(20);
       this.rows = [];
-      this.cache = [];
+      this.currentPage = 1;
       this.selectedCandidates = [];
     }
 
-    // current page number is determined by last call to setPage
-    this.pageParam.fromPageInfo(pageInfo);
+    this.currentPage = pageNumber;
+    this.pageParam.page_number = pageNumber - 1;
+    this.pageParam.size = 20;
+    this.pageParam.offset = (pageNumber - 1) * 20;
 
-    // don't load same data twice
-    if (this.cache[this.pageParam.page_number]) {
-      return;
-    }
-
-    this.cache[this.pageParam.page_number] = true;
-
-    // counter of pages loading
     this.loading.candidateList = true;
     this.ref.detectChanges();
 
@@ -255,25 +272,14 @@ export class DiscountApprovalV2Component implements OnInit, OnDestroy {
         // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
 
-        // create array to store data if missing
-        if (!this.rows || this.rows.length === 0) {
-          // length should be total count
-          this.rows = new Array<AdmissionCandidateModel>(pagedData.page.total_elements || 0);
-        }
-
-        // calc starting index
-        const start = pagedData.page.offset - pagedData.page.size;
-        // add new items in correct position
-        const rows = [...this.rows];
-        // Insert new rows into correct position
-        rows.splice(start, pagedData.page.size, ...pagedData.data);
-        // Set rows to our new rows for display
-        this.rows = rows;
+        // replace rows with current page data
+        this.rows = pagedData.data || [];
 
         this.loading.candidateList = false;
 
         // detect changes
         this.ref.detectChanges();
+        this.scrollTableToTop();
       }, error => {
         this.loading.candidateList = false;
         // detect changes
@@ -343,9 +349,49 @@ export class DiscountApprovalV2Component implements OnInit, OnDestroy {
         });
   }
 
-  onSelectCandidate(items): void {
-    this.selectedCandidates = [];
-    this.selectedCandidates.push(...items.selected);
+  scrollTableToTop(): void {
+    if (this.dataTable) {
+      this.dataTable.nativeElement.scrollIntoView();
+    }
+  }
+
+  onSelectCandidate(row: any, checked: boolean): void {
+    if (checked) {
+      if (!this.isCandidateSelected(row.candidate_id)) {
+        this.selectedCandidates.push(row);
+      }
+    } else {
+      this.selectedCandidates = this.selectedCandidates.filter(
+        (candidate) => typeof candidate !== 'object' || +candidate.candidate_id !== +row.candidate_id,
+      );
+    }
+  }
+
+  isCandidateSelected(candidateId: number): boolean {
+    return this.selectedCandidates.some(
+      (candidate) =>
+        (typeof candidate === 'object' && +candidate.candidate_id === +candidateId) || +candidate === +candidateId,
+    );
+  }
+
+  isAllPageSelected(): boolean {
+    return this.rows.length > 0 && this.rows.every((row) => this.isCandidateSelected(row.candidate_id));
+  }
+
+  onSelectAllCurrentPage(checked: boolean): void {
+    if (checked) {
+      this.rows.forEach((row) => {
+        if (!this.isCandidateSelected(row.candidate_id)) {
+          this.selectedCandidates.push(row);
+        }
+      });
+    } else {
+      this.selectedCandidates = this.selectedCandidates.filter(
+        (candidate) =>
+          typeof candidate !== 'object' ||
+          !this.rows.some((row) => +row.candidate_id === +candidate.candidate_id),
+      );
+    }
   }
 
   candidateApproval(approval: boolean, candidateId = null) {

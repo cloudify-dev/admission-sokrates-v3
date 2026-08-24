@@ -37,6 +37,266 @@
   </div>
 </ng-container>
 
-<div class="text-center border-top py-2 mt-1">
-  <a class="cursor-pointer text-primary small" (click)="viewAll()">View all notifications</a>
-</div>
+<!-- Template untuk modal -->
+<ng-template #modalPayment let-ref="dialogRef">
+  <div [nbSpinner]="loading.payment" class="modal-content">
+    <div class="modal-header">
+      <h5  class="modal-title">{{'other.menu_admission.candidate.list.registration_payment.payment_detail' | translate}}</h5>
+      <button (click)="ref.close()" aria-label="Close" class="close" type="button">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <!--      REGISTRATION PAYMENT-->
+      <div *ngIf="items.registration_payment.length > 0" class="row">
+        <div class="col-md-12">
+          <label class="label font-weight-bold">{{'other.menu_admission.candidate.list.final_payment.registration_payment' | translate}}</label>
+          <div class="table-responsive">
+            <table class="table table-bordered">
+              <thead class="thead-dark text-center">
+              <tr>
+                <th>{{ 'other.menu_admission.candidate.list.registration_payment.payment_method' | translate }}</th>
+                <th>{{ 'other.menu_admission.candidate.list.final_payment.payment_name' | translate }}</th>
+                <th>{{ 'other.menu_admission.candidate.list.registration_payment.payment_amount' | translate }}</th>
+                <th>{{ 'other.menu_admission.candidate.list.registration_payment.payment_date' | translate }}</th>
+                <th>{{ 'other.menu_admission.candidate.list.registration_payment.payment_notes' | translate }}</th>
+                <th>{{ 'other.menu_admission.candidate.list.registration_payment.payment_status' | translate }}</th>
+              </tr>
+              </thead>
+              <tbody class="text-center">
+              <tr *ngFor="let item of items.registration_payment">
+                <td>{{ item.registration_payment_method }}</td>
+                <td>
+                  <div class="row">
+                    <div class="col-md-12">
+                      {{ item.registration_payment_holder_name }}
+                      <span *ngIf="item.registration_payment_method === 'Bank Transfer'">({{ item.registration_payment_account_number }})</span>
+                    </div>
+                  </div>
+                  <div *ngIf="item.registration_payment_method === 'Bank Transfer'" class="row">
+                    <div class="col-md-12" >
+                      <a [href]="item.registration_payment_slip"
+                         class="text-decoration-none font-weight-bold text-success"
+                         target="_blank">
+                        {{ 'Preview' | translate }}
+                      </a>
+                    </div>
+                  </div>
+                </td>
+                <td>Rp.{{ item.registration_payment_amount | number }}</td>
+                <td>{{ item.registration_payment_date | date: 'dd LLLL yyyy' }}</td>
+                <td>{{ item.registration_payment_notes }}</td>
+                <td>
+                  <button *ngIf="item.is_payment_gateway" (click)="openPaymentGatewayPay(item.registration_payment_slip_pathfile)" class="btn btn-primary button-sokrates payment-connect">
+                    <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
+                  </button>
+                <span
+                  *ngIf="item.registration_payment_status === false"
+                  class="text-danger font-weight-bold">
+                  {{ 'other.menu_admission.candidate.list.registration_payment.unpaid' | translate }}
+                </span>
+                  <span
+                    *ngIf="item.registration_payment_status === true"
+                    class="text-success font-weight-bold">
+                  {{ 'other.menu_admission.candidate.list.registration_payment.paid' | translate }}
+                </span>
+                  <span
+                    *ngIf="item.registration_payment_status === null"
+                    class="text-warning font-weight-bold">
+                  <i *ngIf="!isPaymentGateway">
+                    {{ 'other.menu_admission.candidate.list.registration_payment.waiting_for_verification' | translate }}
+                  </i>
+                </span>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <ng-container *ngIf="!registrationOnly">
+        <!--      FEE RELATION-->
+        <ng-container *ngIf="items.fee_relation.length > 0">
+          <div class="row">
+            <div class="col-md-12">
+              <label class="label font-weight-bold">{{'other.menu_admission.candidate.list.final_payment.final_admission_fee' | translate}}</label>
+              <div class="table-responsive">
+                <table class="table table-bordered">
+                  <thead class="thead-dark text-center">
+                  <tr>
+                    <th>{{ 'other.menu_admission.candidate.list.completed.name_of_payment' | translate }}</th>
+                    <th>{{ 'other.menu_admission.candidate.list.completed.amount' | translate }}</th>
+                    <th>{{ 'other.menu_admission.candidate.list.completed.payment' | translate }}</th>
+                    <th>{{ 'other.menu_admission.candidate.list.completed.remaining' | translate }}</th>
+                    <th>{{ 'other.menu_admission.candidate.list.completed.due_date' | translate }}</th>
+                    <th>{{ 'Status' | translate }}</th>
+                  </tr>
+                  </thead>
+                  <tbody class="text-center">
+                  <tr *ngFor="let item of items.fee_relation">
+                    <td>{{ item.fee_name }}</td>
+                    <td>Rp.{{ item.fee_amount | number }}</td>
+                    <td>Rp.{{ item.payment | number }}</td>
+                    <td>Rp.{{ item.remaining | number }}</td>
+                    <td>{{ item.due_date | date: 'dd LLLL yyyy' }}</td>
+                    <td>
+                <span
+                  *ngIf="item.remaining === item.fee_amount"
+                  class="text-danger font-weight-bold">
+                  {{ 'other.menu_admission.candidate.list.registration_payment.unpaid' | translate }}
+                </span>
+                      <span
+                        *ngIf="item.remaining === 0"
+                        class="text-success font-weight-bold">
+                  {{ 'other.menu_admission.candidate.list.registration_payment.paid' | translate }}
+                </span>
+                      <span
+                        *ngIf="item.remaining < item.fee_amount && item.remaining > 0"
+                        class="text-danger font-weight-bold">
+                  <i>
+                    {{ 'Partially Paid' | translate }}
+                  </i>
+                </span>
+                    </td>
+                  </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-4">
+              <div class="form-row">
+                <div class="col-md-6">
+                  <label class="label font-weight-bold">{{ 'other.menu_admission.candidate.list.final_payment.total_remaining' | translate }}:</label>
+                </div>
+                <div class="col-md-6">
+                  Rp. {{ items.total_remaining | number }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+        <!--      FINAL PAYMENT-->
+        <div *ngIf="items.final_payment" class="row">
+          <div class="col-md-12">
+            <label class="label font-weight-bold">{{ 'other.menu_admission.candidate.list.final_payment.final_payment' | translate }}</label>
+            <div class="table-responsive">
+              <table class="table table-bordered">
+                <thead class="thead-dark text-center">
+                <tr>
+                  <th>{{ 'other.menu_admission.candidate.list.registration_payment.payment_method' | translate }}</th>
+                  <th>{{ 'other.menu_admission.candidate.list.registration_payment.account_name' | translate }}</th>
+                  <!--              account_name -> payment_name?-->
+                  <th>{{ 'other.menu_admission.candidate.list.registration_payment.payment_amount' | translate }}</th>
+                  <th>{{ 'other.menu_admission.candidate.list.registration_payment.payment_date' | translate }}</th>
+                  <th>{{ 'other.menu_admission.candidate.list.registration_payment.payment_notes' | translate }}</th>
+                  <th>{{ 'other.menu_admission.candidate.list.registration_payment.payment_status' | translate }}</th>
+                </tr>
+                </thead>
+                <tbody class="text-center">
+                <tr *ngFor="let item of items.final_payment">
+                  <td>
+                    <div class="row">
+                      <div class="col-md-12">
+                        {{ item.final_payment_method }}
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="row">
+                      <div class="col-md-12">
+                        {{ item.final_holder_deposito_name }}
+                        <span *ngIf="item.final_payment_method === 'Bank Transfer'">({{ item.final_bank_account_number }})</span>
+                      </div>
+                    </div>
+                    <div *ngIf="item.final_payment_method === 'Bank Transfer' && item.final_payment_slip" class="row">
+                      <div class="col-md-12" >
+                        <a [href]="item.final_payment_slip"
+                           class="text-decoration-none font-weight-bold text-success"
+                           target="_blank">
+                          {{ 'Preview' | translate }}
+                        </a>
+                      </div>
+                    </div>
+                  </td>
+                  <td>Rp.{{ item.final_payment_amount | number }}</td>
+                  <td>{{ item.final_payment_date | date:'dd LLLL yyyy' }}</td>
+                  <!-- <td>{{ item.final_payment_notes }}</td> -->
+                  <td>
+                    <ng-container *ngIf="item.is_payment_gateway">
+                      <span *ngIf="item.confirmed">
+                        {{ item.payment_method }} - {{ item.payment_channel }}
+                        <br />at {{ item.paid_at }}
+                      </span>
+                      <span *ngIf="!item.confirmed && !item.rejected">
+                        {{ item.final_payment_method }}
+                      </span>
+                    </ng-container>
+                  </td>
+                  <td>
+                 <span
+                   *ngIf="item.final_payment_amount === 0"
+                   class="text-danger font-weight-bold">
+                  {{ 'other.menu_admission.candidate.list.registration_payment.unpaid' | translate }}
+                </span>
+                    <span
+                      *ngIf="item.confirmed === null && item.rejected === true"
+                      class="text-danger font-weight-bold">
+                  {{ 'Rejected' | translate }}
+                </span>
+                    <span
+                      *ngIf="item.confirmed && item.rejected === null"
+                      class="text-success font-weight-bold">
+                  {{ 'other.menu_admission.candidate.list.registration_payment.paid' | translate }}
+                </span>
+                    <span
+                      *ngIf="item.confirmed === null && item.rejected === null"
+                      class="text-warning font-weight-bold">
+                  <i>
+                    {{ 'other.menu_admission.candidate.list.registration_payment.waiting_for_verification' | translate }}
+                    <br /><br />
+                    <button *ngIf="item.confirmed === null && item.rejected === null && item.is_payment_gateway" (click)="openPaymentGatewayPay(item.final_payment_slip_pathfile)" class="btn btn-primary button-sokrates payment-connect">
+                      <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
+                    </button>
+                  </i>
+                </span>
+                  </td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <!--      PAYMENT CONFIRMATION-->
+      <div *ngIf="!isPaymentGateway && lastPaymentNeedApproval" class="row">
+        <div class="col-md-12 align-items-center">
+          <div class="text-center">
+            <button (click)="confirmPayment(true)"
+                    [nbSpinner]="loading.confirmation"
+                    [disabled]="loading.confirmation"
+                    class="mr-2"
+                    nbButton
+                    size="small"
+                    status="success">{{ 'other.menu_admission.candidate.list.registration_payment.accept' | translate }}</button>
+            <button (click)="confirmPayment(false)"
+                    [nbSpinner]="loading.confirmation"
+                    [disabled]="loading.confirmation"
+                    nbButton
+                    size="small"
+                    status="danger">{{ 'other.menu_admission.candidate.list.registration_payment.reject' | translate }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div class="row">
+        <div class="col-md-12">
+          <button (click)="ref.close()" nbButton status="danger">{{ 'main.close' | translate }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>

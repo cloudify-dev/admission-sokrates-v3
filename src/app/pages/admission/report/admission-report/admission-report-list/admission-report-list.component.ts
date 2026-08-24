@@ -17,9 +17,10 @@ import { PERMISSION_ADMISSION_REPORT_VIEW } from '../../../../../@core/data/perm
 import { code } from '../../../../../@core/data/code';
 import { saveAs } from 'file-saver';
 import { Observable } from 'rxjs';
-import { PagedData, PageInfo, PageParam } from '../../../../../@core/data/page';
+import { PagedData, PageParam } from '../../../../../@core/data/page';
 import { debounceTime, map } from 'rxjs/operators';
-import { SortDirection, SortType } from '@swimlane/ngx-datatable';
+import { SortDirection } from '@swimlane/ngx-datatable';
+import { SortableColumn, SortEvent } from '../../../../../@theme/directives/sortable-column.directive';
 
 interface ChartOptions {
   series: ApexNonAxisChartSeries;
@@ -41,7 +42,7 @@ export class AdmissionReportListComponent implements OnInit {
   @ViewChild('chart-school-origin') chartSchoolOrigin: ChartComponent;
   @ViewChild('chart-year-level') chartYearLevel: ChartComponent;
 
-  @ViewChild('tableCandidateList') table: any;
+  @ViewChild('dataTable') dataTable: ElementRef;
 
   pageParam = new PageParam({
     sorts: [
@@ -74,8 +75,20 @@ export class AdmissionReportListComponent implements OnInit {
   };
 
   rows = [];
-  cache = {};
-  sortType = SortType;
+  currentPage = 1;
+  columns: Array<SortableColumn> = [
+    { prop: 'school_level_name', header: 'other.menu_admission.report.list.school_level', sortable: false },
+    { prop: 'username', header: 'other.menu_admission.report.list.username', sortable: true },
+    { prop: 'candidate_name', header: 'other.menu_admission.report.list.candidate_name', sortable: true },
+    { prop: 'gender', header: 'other.menu_admission.report.list.gender', sortable: true },
+    { prop: 'date_of_birth', header: 'other.menu_admission.report.list.date_of_birth', sortable: true },
+    { prop: 'current_status', header: 'other.menu_admission.report.list.current_status', sortable: true },
+    { prop: 'participant_category', header: 'other.menu_admission.report.list.participant_category', sortable: true },
+    { prop: 'origin_school', header: 'other.menu_admission.report.list.school_origin', sortable: true },
+    { prop: 'year_level_name', header: 'other.menu_admission.report.list.year_level', sortable: true },
+    { prop: 'form_number', header: 'other.menu_admission.report.list.form_number', sortable: true },
+    { prop: 'created_at', header: 'other.menu_admission.report.list.registration_date', sortable: true },
+  ];
 
   open = false;
 
@@ -320,8 +333,16 @@ export class AdmissionReportListComponent implements OnInit {
     this.modal.close();
   }
 
-  toggleExpandRow(row) {
-    this.table.rowDetail.toggleExpandRow(row);
+  onSort(event: SortEvent) {
+    if (!event) {
+      return;
+    }
+    // set sorting
+    this.pageParam.sorts = [
+      { prop: event.prop, dir: event.dir === SortDirection.desc ? SortDirection.desc : SortDirection.asc },
+    ];
+    // get data & reset page
+    this.setPage(1, true);
   }
 
   onExportExcel(): void {
@@ -370,35 +391,21 @@ export class AdmissionReportListComponent implements OnInit {
       );
   }
 
-  setPageSort($event) {
-    if (!$event) {
-      return;
-    }
-    // set sorting
-    this.pageParam.sorts = $event.sorts;
-    // get data & reset page
-    this.setPage(null, true);
-  }
-
-  setPage(pageInfo: PageInfo = null, reset: boolean = false) {
+  setPage(pageNumber: number = 1, reset: boolean = false) {
+    pageNumber = reset ? 1 : (pageNumber || this.currentPage || 1);
     if (reset) {
       this.datatableHide = true;
-      // reset Page
-      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
+      this.loading.table = 0;
+      this.pageParam.resetPage(15);
       this.rows = [];
-      this.cache = [];
+      this.currentPage = 1;
     }
 
-    // current page number is determined by last call to setPage
-    this.pageParam.fromPageInfo(pageInfo);
+    this.currentPage = pageNumber;
+    this.pageParam.page_number = pageNumber - 1;
+    this.pageParam.size = 15;
+    this.pageParam.offset = (pageNumber - 1) * 15;
 
-    // don't load same data twice
-    if (this.cache[this.pageParam.page_number]) {
-      return;
-    }
-    this.cache[this.pageParam.page_number] = true;
-
-    // counter of pages loading
     this.loading.table++;
     this.ref.detectChanges();
 
@@ -417,20 +424,7 @@ export class AdmissionReportListComponent implements OnInit {
         // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
 
-        // create array to store data if missing
-        if (!this.rows || this.rows.length === 0) {
-          // length should be total count
-          this.rows = new Array<any>(pagedData.page.total_elements || 0);
-        }
-
-        // calc starting index
-        const start = pagedData.page.offset - pagedData.page.size;
-        // add new items in correct position
-        const rows = [...this.rows];
-        // Insert new rows into correct position
-        rows.splice(start, pagedData.page.size, ...pagedData.data);
-        // Set rows to our new rows for display
-        this.rows = rows;
+        this.rows = pagedData.data || [];
 
         this.loading.table--;
 
@@ -438,6 +432,8 @@ export class AdmissionReportListComponent implements OnInit {
 
         // detect changes
         this.ref.detectChanges();
+
+        this.scrollTableToTop();
       },
       (error) => {
         this.datatableHide = false;
@@ -447,6 +443,12 @@ export class AdmissionReportListComponent implements OnInit {
         this.ref.detectChanges();
       },
     );
+  }
+
+  scrollTableToTop(): void {
+    if (this.dataTable) {
+      this.dataTable.nativeElement.scrollIntoView();
+    }
   }
 
   openModal(): void {

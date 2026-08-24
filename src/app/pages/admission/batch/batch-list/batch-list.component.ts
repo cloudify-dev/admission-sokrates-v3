@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { FormArray, FormControl, FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../../@core/api/auth.service';
@@ -6,8 +6,8 @@ import { NbToastrService } from '@nebular/theme';
 import { code } from '../../../../@core/data/code';
 import { AdmissionService } from '../../../../@core/api/admission.service';
 import { AdmissionBatchModel } from '../../../../@core/data/admission-batch';
-import { PagedData, PageInfo, PageParam } from '../../../../@core/data/page';
-import { SortDirection, SortType } from '@swimlane/ngx-datatable';
+import { PagedData, PageParam } from '../../../../@core/data/page';
+import { SortDirection } from '@swimlane/ngx-datatable';
 import { Observable, Subscription } from 'rxjs';
 import { map } from 'rxjs/operators';
 import Swal from 'sweetalert2/dist/sweetalert2.js';
@@ -19,6 +19,7 @@ import {
   PERMISSION_ADMISSION_BATCH_VIEW,
 } from '../../../../@core/data/permissions';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { SortableColumn, SortEvent } from '../../../../@theme/directives/sortable-column.directive';
 
 @Component({
   selector: 'skr-batch-list',
@@ -28,7 +29,7 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 })
 export class BatchListComponent implements OnInit {
   @ViewChild('modalViewBatchDetail') modalViewBatchDetail: any;
-  @ViewChild('tableBatchList') table: any;
+  @ViewChild('dataTable') dataTable: ElementRef;
 
   pageParam = new PageParam({
     sorts: [
@@ -63,8 +64,17 @@ export class BatchListComponent implements OnInit {
 
   error = null;
   rows: Array<any> = [];
-  cache = [];
-  sortType = SortType;
+  currentPage = 1;
+  columns: Array<SortableColumn> = [
+    { prop: 'school_location_name', header: 'other.menu_admission.batch.list.school_name', sortable: true },
+    { prop: 'batch_name', header: 'other.menu_admission.batch.list.registration_batch', sortable: true },
+    { prop: 'start_datetime', header: 'other.menu_admission.batch.list.start_date', sortable: true },
+    { prop: 'end_datetime', header: 'other.menu_admission.batch.list.end_date', sortable: true },
+    { prop: 'candidate_registered', header: 'other.menu_admission.batch.list.candidate_registered', sortable: true },
+    { prop: 'max_register', header: 'other.menu_admission.batch.list.max_register', sortable: true },
+    { prop: 'candidate_accepted', header: 'other.menu_admission.batch.list.candidate_accepted', sortable: true },
+    { prop: 'max_accepted', header: 'other.menu_admission.batch.list.max_accepted', sortable: true },
+  ];
   search: FormControl = new FormControl(null);
   searchSubscription: Subscription;
   paramForm: FormGroup;
@@ -354,39 +364,28 @@ export class BatchListComponent implements OnInit {
     this.setPage(null, true);
   }
 
-  setPageSort($event) {
-    if (!$event) {
-      return;
-    }
-    // set sorting
-    this.pageParam.sorts = $event.sorts;
+  onSort(event: SortEvent) {
+    this.pageParam.sorts = [
+      { prop: event.prop, dir: event.dir === SortDirection.desc ? SortDirection.desc : SortDirection.asc },
+    ];
     // get data & reset page
-    this.setPage(null, true);
+    this.setPage(1, true);
   }
 
-  setPage(pageInfo: PageInfo = null, reset: boolean = false) {
+  setPage(pageNumber: number = 1, reset: boolean = false) {
+    pageNumber = reset ? 1 : (pageNumber || this.currentPage || 1);
     if (reset) {
       this.datatableHide = true;
       this.loading.page = 0;
-      // reset Page
-      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
+      this.pageParam.resetPage(15);
       this.rows = [];
-      this.cache = [];
+      this.currentPage = 1;
     }
 
-    // current page number is determined by last call to setPage
-    this.pageParam.fromPageInfo(pageInfo);
-
-    const tempRows = this.rows.slice(this.pageParam.offset, this.pageParam.size * (this.pageParam.page_number + 1));
-    if (tempRows.some((value) => !value) && this.loading.page === 0) {
-      this.cache[this.pageParam.page_number] = false;
-    }
-
-    // don't load same data twice
-    if (this.cache[this.pageParam.page_number]) {
-      return;
-    }
-    this.cache[this.pageParam.page_number] = true;
+    this.currentPage = pageNumber;
+    this.pageParam.page_number = pageNumber - 1;
+    this.pageParam.size = 15;
+    this.pageParam.offset = (pageNumber - 1) * 15;
 
     // counter of pages loading
     this.loading.page++;
@@ -403,36 +402,30 @@ export class BatchListComponent implements OnInit {
         // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
 
-        // create array to store data if missing
-        if (!this.rows || this.rows.length === 0) {
-          // length should be total count
-          this.rows = new Array<AdmissionBatchModel>(pagedData.page.total_elements || 0);
-        }
-
-        // calc starting index
-        const start = pagedData.page.offset - pagedData.page.size;
-        // add new items in correct position
-        const rows = [...this.rows];
-        // Insert new rows into correct position
-        rows.splice(start, pagedData.page.size, ...pagedData.data);
-        // Set rows to our new rows for display
-        this.rows = rows;
+        this.rows = pagedData.data || [];
 
         this.loading.page--;
 
         this.datatableHide = false;
         // detect changes
         this.ref.detectChanges();
+
+        this.scrollTableToTop();
       },
       (error) => {
         this.datatableHide = false;
 
-        this.cache[this.pageParam.page_number] = false;
         this.loading.page--;
         // detect changes
         this.ref.detectChanges();
       },
     );
+  }
+
+  scrollTableToTop(): void {
+    if (this.dataTable) {
+      this.dataTable.nativeElement.scrollIntoView();
+    }
   }
 
   onShowSweetAlertParticipant(): void {
@@ -470,9 +463,5 @@ export class BatchListComponent implements OnInit {
 
   onPushStep(step: any = null): void {
     this.onGetRegistrationStep().push(this.onNewStep(step));
-  }
-
-  toggleExpandRow(row) {
-    this.table.rowDetail.toggleExpandRow(row);
   }
 }

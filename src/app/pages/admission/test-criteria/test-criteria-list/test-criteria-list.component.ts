@@ -1,4 +1,4 @@
-import {Component, OnInit, ChangeDetectionStrategy, ViewChild, ChangeDetectorRef} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy, ViewChild, ChangeDetectorRef, ElementRef} from '@angular/core';
 import {FormControl, FormGroup} from '@angular/forms';
 import {ActivatedRoute, Router} from '@angular/router';
 import {AuthService} from '../../../../@core/api/auth.service';
@@ -12,9 +12,10 @@ import {
   PERMISSION_ADMISSION_TEST_CRITERIA_REMOVE,
   PERMISSION_ADMISSION_TEST_CRITERIA_VIEW,
 } from '../../../../@core/data/permissions';
-import {PagedData, PageInfo, PageParam} from '../../../../@core/data/page';
+import {PagedData, PageParam} from '../../../../@core/data/page';
 import {Observable} from 'rxjs';
 import {map} from 'rxjs/operators';
+import {SortableColumn} from '../../../../@theme/directives/sortable-column.directive';
 
 @Component({
   selector: 'skr-test-criteria-list',
@@ -24,7 +25,7 @@ import {map} from 'rxjs/operators';
 })
 export class TestCriteriaListComponent implements OnInit {
 
-  @ViewChild('tableTestCriteria') table: any;
+  @ViewChild('dataTable') dataTable: ElementRef;
 
   pageParam = new PageParam();
 
@@ -37,7 +38,13 @@ export class TestCriteriaListComponent implements OnInit {
   };
 
   rows: Array<any> = [];
-  cache = [];
+  currentPage = 1;
+  columns: Array<SortableColumn> = [
+    {prop: 'academic_year', header: 'other.menu_admission.test_criteria.list.academic_year'},
+    {prop: 'school_location_name', header: 'other.menu_admission.test_criteria.list.school_location'},
+    {prop: 'criterias', header: 'other.menu_admission.test_criteria.list.total_criteria'},
+    {prop: 'total_assessment', header: 'other.menu_admission.test_criteria.list.total_assessment'},
+  ];
   error = null;
   criteria: any = null;
 
@@ -98,40 +105,31 @@ export class TestCriteriaListComponent implements OnInit {
     this.setPage(null, true);
   }
 
-  setPageSort($event) {
-    if (!$event) {
-      return;
-    }
-    // set sorting
-    this.pageParam.sorts = $event.sorts;
-    // get data & reset page
-    this.setPage(null, true);
+  toggleExpandRow(row): void {
+    row.expanded = !row.expanded;
   }
 
-  setPage(pageInfo: PageInfo = null, reset: boolean = false) {
+  onSort(event: any): void {
+    this.pageParam.sorts = [{ prop: event.prop, dir: event.dir }];
+    // get data & reset page
+    this.setPage(1, true);
+  }
+
+  setPage(pageNumber: number = 1, reset: boolean = false) {
+    pageNumber = reset ? 1 : (pageNumber || this.currentPage || 1);
 
     if (reset) {
       this.datatableHide = true;
       this.loading.list = 0;
-      // reset Page
-      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
+      this.pageParam.resetPage(15);
       this.rows = [];
-      this.cache = [];
+      this.currentPage = 1;
     }
 
-    // current page number is determined by last call to setPage
-    this.pageParam.fromPageInfo(pageInfo);
-
-    const tempRows = this.rows.slice(this.pageParam.offset, (this.pageParam.size * (this.pageParam.page_number + 1)));
-    if (tempRows.some(value => !value) && this.loading.list === 0) {
-      this.cache[this.pageParam.page_number] = false;
-    }
-
-    // don't load same data twice
-    if (this.cache[this.pageParam.page_number]) {
-      return;
-    }
-    this.cache[this.pageParam.page_number] = true;
+    this.currentPage = pageNumber;
+    this.pageParam.page_number = pageNumber - 1;
+    this.pageParam.size = 15;
+    this.pageParam.offset = (pageNumber - 1) * 15;
 
     // counter of pages loading
     this.loading.list++;
@@ -152,21 +150,7 @@ export class TestCriteriaListComponent implements OnInit {
         // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
 
-
-        // create array to store data if missing
-        if (!this.rows || this.rows.length === 0) {
-          // length should be total count
-          this.rows = new Array<any>(pagedData.page.total_elements || 0);
-        }
-
-        // calc starting index
-        const start = pagedData.page.offset - pagedData.page.size;
-        // add new items in correct position
-        const rows = [...this.rows];
-        // Insert new rows into correct position
-        rows.splice(start, pagedData.page.size, ...pagedData.data);
-        // Set rows to our new rows for display
-        this.rows = rows;
+        this.rows = pagedData.data || [];
 
         this.loading.list--;
 
@@ -174,13 +158,20 @@ export class TestCriteriaListComponent implements OnInit {
 
         // detect changes
         this.ref.detectChanges();
+
+        this.scrollTableToTop();
       }, error => {
         this.datatableHide = false;
-        this.cache[this.pageParam.page_number] = false;
         this.loading.list--;
         // detect changes
         this.ref.detectChanges();
       });
+  }
+
+  scrollTableToTop(): void {
+    if (this.dataTable) {
+      this.dataTable.nativeElement.scrollIntoView();
+    }
   }
 
   getCriteriaList(): Observable<PagedData<any>> {
