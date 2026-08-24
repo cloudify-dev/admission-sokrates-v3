@@ -108,13 +108,14 @@ export class OneColumnLayoutComponent implements OnInit, OnDestroy {
     this.menuService
       .onItemClick()
       .pipe(takeUntil(this.destroy$))
-      .subscribe(() => {
-        if (this.isMobile) {
-          setTimeout(() => {
-            this.sidebarService.collapse('menu-sidebar');
-            this.isSidebarOpen = false;
-            this.ref.detectChanges();
-          }, 0);
+      .subscribe(({ item }) => {
+        const isMobileNow = window.innerWidth < this.breakpointService.getBreakpointsMap().md;
+        const isLeafItem = !!item.link || !item.children?.length;
+
+        if (isMobileNow && isLeafItem) {
+          this.sidebarService.collapse('menu-sidebar');
+          this.isSidebarOpen = false;
+          this.ref.detectChanges();
         }
       });
   }
