@@ -83,31 +83,34 @@ export class OneColumnLayoutComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.lang = this.translate.currentLang;
+
     this.translate.onLangChange
-      .subscribe((_) => {
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
         this.lang = this.translate.currentLang;
+        this.ref.detectChanges();
       });
 
-    // Pantau breakpoint biar tau kapan lagi mobile
     const { md } = this.breakpointService.getBreakpointsMap();
-    this.themeService.onMediaQueryChange()
+
+    this.themeService
+      .onMediaQueryChange()
       .pipe(
         map(([, currentBreakpoint]) => currentBreakpoint.width < md),
         takeUntil(this.destroy$),
       )
-      .subscribe((isLessThanBreakpoint: boolean) => {
-        this.isMobile = isLessThanBreakpoint;
+      .subscribe((isMobile: boolean) => {
+        this.isMobile = isMobile;
         this.ref.detectChanges();
       });
 
-    // Auto-tutup drawer saat menu item diklik, khusus di mobile
-    this.menuService.onItemClick()
+    // Tutup sidebar setelah menu dipilih di mobile
+    this.menuService
+      .onItemClick()
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => {
-        if (this.isMobile && this.isSidebarOpen) {
-          setTimeout(() => {
-            this.sidebarService.toggle(false, 'menu-sidebar');
-          });
+        if (this.isMobile) {
+          this.sidebarService.collapse('menu-sidebar');
         }
       });
   }
