@@ -2,8 +2,348 @@
 @import '~bootstrap/scss/mixins/breakpoints';
 @import '~@nebular/theme/styles/global/breakpoints';
 
+/* ═══════════════════════════════════════════════════════════════
+   1. RESET BAWAAN NEBULAR
+   - Rapikan padding scrollable & list menu, terutama saat sidebar
+     dalam mode "compacted" (collapsed jadi cuma icon).
+   ═══════════════════════════════════════════════════════════════ */
 @include nb-install-component() {
   .menu-sidebar ::ng-deep .scrollable {
     padding-top: nb-theme(layout-padding-top);
   }
+
+  nb-sidebar.compacted {
+    ::ng-deep .scrollable {
+      padding-left: 0px !important;
+      padding-right: 0px !important;
+    }
+
+    ::ng-deep ul.menu-items {
+      width: 100% !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch; // tiap <li> full width, biar bisa kita center-kan isinya
+    }
+  }
+}
+
+nb-select ::ng-deep {
+  .select-button {
+    min-width: 50px;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   2. BACKGROUND & LEBAR SIDEBAR (mode terbuka/expanded)
+   ═══════════════════════════════════════════════════════════════ */
+::ng-deep nb-sidebar.menu-sidebar {
+  .main-container {
+    background: linear-gradient(
+      170deg,
+      rgba(12, 74, 110, 0.95) 0%,
+      rgba(2, 100, 153, 0.92) 50%,
+      rgba(10, 60, 100, 0.95) 100%
+    ) !important;
+    width: 18rem !important;
+  }
+
+  /* Hilangkan garis/indikator biru bawaan Nebular di item aktif,
+     karena kita pakai style background sendiri di bawah. */
+  ::ng-deep .menu-item.active a,
+  ::ng-deep .menu-item a.active {
+    border-left: none !important;
+  }
+
+  ::ng-deep .menu-item.active::before,
+  ::ng-deep .menu-item a.active::before,
+  ::ng-deep .menu-item.active a::before {
+    display: none !important;
+    content: none !important;
+  }
+
+  ::ng-deep .menu-item.active {
+    border-left: none !important;
+    box-shadow: none !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   3. STYLE MENU ITEM — kondisi normal (non-active) & hover
+   ═══════════════════════════════════════════════════════════════ */
+::ng-deep nb-sidebar.menu-sidebar {
+  ::ng-deep .menu-item a {
+    color: rgba(255, 255, 255, 0.75) !important;
+    font-family: 'Inter', sans-serif !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    border-radius: 14px !important;
+    margin: 2px 4px !important;
+    padding: 12px 16px !important;
+  }
+
+  ::ng-deep .menu-item nb-icon {
+    color: rgba(255, 255, 255, 0.75) !important;
+    margin-right: 12px !important; // jarak icon ke label teks (mode expanded)
+  }
+
+  ::ng-deep .menu-item a:hover {
+    background: rgba(255, 255, 255, 0.15) !important;
+    color: #fff !important;
+    transform: translateX(3px);
+  }
+
+  ::ng-deep .menu-item a:hover nb-icon {
+    color: #fff !important;
+  }
+
+  /* Item yang sedang aktif */
+  ::ng-deep .menu-item.active a,
+  ::ng-deep .menu-item a.active {
+    background: rgba(255, 255, 255, 0.22) !important;
+    color: #fff !important;
+    font-weight: 600 !important;
+    border-radius: 14px !important;
+    box-shadow: none !important;
+  }
+
+  ::ng-deep .menu-item.active nb-icon,
+  ::ng-deep .menu-item a.active nb-icon {
+    color: #fff !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   3b. STYLE SUBMENU ITEM
+   ═══════════════════════════════════════════════════════════════ */
+::ng-deep nb-sidebar.menu-sidebar {
+  // submenu container: kasih sedikit indent kiri biar kebeda level-nya
+  ::ng-deep .menu-item .menu-items {
+    padding-left: 8px !important;
+  }
+
+  ::ng-deep .menu-item .menu-items .menu-item a {
+    color: rgba(255, 255, 255, 0.75) !important;
+    font-family: 'Inter', sans-serif !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    border-radius: 12px !important;
+    margin: 2px 4px !important;
+    padding: 10px 14px !important;
+  }
+
+  ::ng-deep .menu-item .menu-items .menu-item a:hover {
+    background: rgba(255, 255, 255, 0.15) !important;
+    color: #fff !important;
+    transform: translateX(3px);
+  }
+
+  // Submenu item aktif — background & border-radius sama persis
+  // dengan item level 1 yang aktif
+  ::ng-deep .menu-item .menu-items .menu-item.active a,
+  ::ng-deep .menu-item .menu-items .menu-item a.active {
+    background: rgba(255, 255, 255, 0.22) !important;
+    color: #fff !important;
+    font-weight: 600 !important;
+    border-radius: 12px !important;
+    box-shadow: none !important;
+  }
+
+  ::ng-deep .menu-item .menu-items .menu-item.active nb-icon,
+  ::ng-deep .menu-item .menu-items .menu-item a.active nb-icon {
+    color: #fff !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   4. RESET LIST-STYLE (hilangkan bullet/titik bawaan <li>)
+   ═══════════════════════════════════════════════════════════════ */
+::ng-deep nb-sidebar.menu-sidebar {
+  ul,
+  li,
+  .menu-items,
+  .menu-item {
+    list-style: none !important;
+    list-style-type: none !important;
+  }
+
+  /* ─────────────────────────────────────────────
+     5. ANIMASI BUKA/TUTUP SIDEBAR
+     Transisi lebar & fade teks saat toggle compact.
+     ───────────────────────────────────────────── */
+  .main-container {
+    transition:
+      width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+      min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+      margin-right 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    overflow: hidden !important;
+  }
+
+  // host <nb-sidebar> ikut dianimasikan juga, bukan cuma isinya
+  transition:
+    width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+
+  // Label teks: fade + slide out saat collapse
+  ::ng-deep .menu-item a span,
+  ::ng-deep .menu-item a .menu-title,
+  ::ng-deep .menu-item nb-icon + span {
+    transition: opacity 0.2s ease, transform 0.2s ease, max-width 0.2s ease !important;
+    opacity: 1;
+    white-space: nowrap;
+  }
+
+  ::ng-deep .menu-item nb-icon {
+    transition: margin 0.2s ease !important;
+    flex-shrink: 0;
+  }
+
+  ::ng-deep .menu-item a {
+    transition:
+      background 0.22s ease,
+      transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+      margin 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   6. MODE COMPACT (collapsed) — hanya tampil icon
+   Di sinilah fix centering icon dilakukan.
+   ═══════════════════════════════════════════════════════════════ */
+::ng-deep nb-sidebar.menu-sidebar.compacted {
+  // Host <nb-sidebar> ikut melebar (bukan cuma .main-container),
+  // supaya jatah ruang di flex-layout ikut menyesuaikan.
+  width: calc(4.5rem + 10px) !important;
+  min-width: calc(4.5rem + 10px) !important;
+  background: transparent !important;
+
+  .main-container {
+    width: 4.5rem !important;
+    min-width: 4.5rem !important;
+    margin-right: 0 !important;
+  }
+
+  ::ng-deep nb-menu {
+    width: 100% !important;
+    margin: 0 !important;
+  }
+
+  // Sembunyikan label teks
+  ::ng-deep .menu-item a span,
+  ::ng-deep .menu-item a .menu-title {
+    opacity: 0 !important;
+    max-width: 0 !important;
+    transform: translateX(-8px);
+    pointer-events: none;
+  }
+
+  ::ng-deep .menu-item a {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 46px !important;
+    height: 46px !important;
+    padding: 0 !important;
+    margin: 6px auto !important;
+    border-radius: 13px !important;
+  }
+
+  ::ng-deep .menu-item nb-icon {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    font-size: 20px !important;
+  }
+
+  // Sembunyikan panah expand submenu, biar tidak numpang di box icon
+  ::ng-deep .menu-item .expand-state,
+  ::ng-deep .menu-item nb-icon.expand-state {
+    display: none !important;
+  }
+
+  ::ng-deep .menu-item a:hover {
+    background: rgba(255, 255, 255, 0.15) !important;
+  }
+
+  ::ng-deep .menu-item.active a,
+  ::ng-deep .menu-item a.active {
+    background: rgba(255, 255, 255, 0.22) !important;
+    box-shadow: none !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   7. TOMBOL & WIDGET CHAT MENGAMBANG 
+   ═══════════════════════════════════════════════════════════════ */
+#chat-button {
+  display: none;
+  position: fixed;
+  width: 60px;
+  height: 60px;
+  bottom: 80px;
+  right: 30px;
+  background-color: #199bd7;
+  color: #fff;
+  border-radius: 50px;
+  text-align: center;
+  box-shadow: 2px 2px 3px #999;
+  font-size: 30px;
+  cursor: grab;
+  z-index: 1031;
+
+  &:active {
+    cursor: grabbing;
+  }
+  &:hover {
+    background-color: #63c6f6;
+  }
+  &:focus {
+    background-color: #0077b8;
+  }
+  i {
+    margin-top: 15px;
+    cursor: pointer;
+  }
+}
+
+#chat-wrapper {
+  display: flex;
+  position: fixed;
+  width: 350px;
+  height: 70vh;
+  bottom: 40px;
+  right: 30px;
+  border-radius: 4px;
+  box-shadow: 0px 0px 3px #999;
+  flex-direction: column;
+  background-color: white;
+  z-index: 1032;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   8. UTILITY CLASSES
+   ═══════════════════════════════════════════════════════════════ */
+.sidebar-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.sidebar-spacer {
+  height: 50px;
+  flex-shrink: 0;
+}
+
+.show {
+  display: block !important;
+}
+
+.none {
+  display: none !important;
+}
+
+.item {
+  position: absolute;
 }

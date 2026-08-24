@@ -22,7 +22,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
   styleUrls: ['pages.component.scss'],
   template: `
     <skr-one-column-layout [hideSidebar]="hideSidebar">
-      <nb-menu [items]="menu" [nbSpinner]="loading"></nb-menu>
+      <nb-menu [items]="menu" tag="menu-sidebar" [nbSpinner]="loading"></nb-menu>
       <router-outlet></router-outlet>
     </skr-one-column-layout>
 

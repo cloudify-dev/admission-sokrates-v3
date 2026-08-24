@@ -4,6 +4,13 @@
   "menu": {
     "trigger": "Trigger",
     "survey": "Survei",
+    "test": {
+      "test": "Tes",
+      "test_criteria": "Kriteria Tes",
+      "test_schedule": "Jadwal Tes",
+      "test_score": "Hasil Tes",
+      "test_attendance": "Kehadiran Tes"
+    },
     "discount": {
       "discount": "Diskon",
       "master_discount": "Master Diskon",
