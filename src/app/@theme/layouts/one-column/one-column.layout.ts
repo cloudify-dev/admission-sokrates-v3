@@ -1,6 +1,10 @@
-import {ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnInit} from '@angular/core';
+// admission pakai one-column layout
+import {ChangeDetectorRef, Component, Input, OnDestroy, OnInit} from '@angular/core';
 import {TranslateService} from '@ngx-translate/core';
 import {AuthService} from '../../../@core/api/auth.service';
+import {NbMediaBreakpointsService, NbMenuService, NbSidebarService, NbThemeService} from '@nebular/theme';
+import {Subject} from 'rxjs';
+import {map, takeUntil} from 'rxjs/operators';
 
 @Component({
   selector: 'skr-one-column-layout',
@@ -13,11 +17,22 @@ import {AuthService} from '../../../@core/api/auth.service';
 
       <nb-sidebar
         *ngIf="!hideSidebar"
-        class="menu-sidebar" tag="menu-sidebar" responsive start>
+        class="menu-sidebar" tag="menu-sidebar" responsive start
+        (stateChange)="onSidebarStateChange($event)">
         <ng-content select="nb-menu"></ng-content>
       </nb-sidebar>
 
       <nb-layout-column class="pt-0">
+        <!-- Mobile drawer backdrop. Fixed position, jadi posisinya di sini
+             (di dalam projected column) nggak ngaruh ke layout. Cuma keliatan
+             di mobile (lewat media query CSS) saat drawer kebuka. -->
+        <div
+          *ngIf="!hideSidebar"
+          class="sidebar-backdrop"
+          [class.show]="isSidebarOpen"
+          (click)="closeSidebarOnMobile()">
+        </div>
+
         <div class="d-flex flex-row justify-content-between py-3">
           <xng-breadcrumb [separator]="separator">
             <ng-container *xngBreadcrumbItem="let breadcrumb; let info = info; let first = first">
@@ -44,25 +59,73 @@ import {AuthService} from '../../../@core/api/auth.service';
     </nb-layout>
   `,
 })
-export class OneColumnLayoutComponent implements OnInit {
+export class OneColumnLayoutComponent implements OnInit, OnDestroy {
 
   @Input() hideSidebar = false;
 
   now: number = Date.now();
   lang;
 
+  isSidebarOpen = false;
+  isMobile = false;
+  private destroy$ = new Subject<void>();
+
   constructor(
     private translate: TranslateService,
     private authService: AuthService,
     private ref: ChangeDetectorRef,
+    private sidebarService: NbSidebarService,
+    private menuService: NbMenuService,
+    private breakpointService: NbMediaBreakpointsService,
+    private themeService: NbThemeService,
   ) {
   }
 
   ngOnInit() {
     this.lang = this.translate.currentLang;
+
     this.translate.onLangChange
-      .subscribe((_) => {
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
         this.lang = this.translate.currentLang;
+        this.ref.detectChanges();
       });
+
+    const { md } = this.breakpointService.getBreakpointsMap();
+
+    this.themeService
+      .onMediaQueryChange()
+      .pipe(
+        map(([, currentBreakpoint]) => currentBreakpoint.width < md),
+        takeUntil(this.destroy$),
+      )
+      .subscribe((isMobile: boolean) => {
+        this.isMobile = isMobile;
+        this.ref.detectChanges();
+      });
+
+    // Tutup sidebar setelah menu dipilih di mobile
+    this.menuService
+      .onItemClick()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
+        if (this.isMobile) {
+          this.sidebarService.collapse('menu-sidebar');
+        }
+      });
+  }
+
+  onSidebarStateChange(state: string): void {
+    this.isSidebarOpen = state === 'expanded';
+    this.ref.detectChanges();
+  }
+
+  closeSidebarOnMobile(): void {
+    this.sidebarService.collapse('menu-sidebar');
+  }
+
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

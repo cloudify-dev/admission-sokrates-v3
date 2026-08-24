@@ -226,6 +226,15 @@ export class HeaderComponent implements OnInit, OnDestroy {
       this.onContextItemSelection(event.tag, event.item);
     });
 
+    // Auto-close submenu yang lagi terbuka saat sidebar di-compact
+    this.sidebarService.onToggle()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(({ tag, compact }) => {
+        if (tag === 'menu-sidebar' && compact) {
+          this.menuService.collapseAll('menu-sidebar');
+        }
+      });
+
     this.translateMenu();
     this.translate.onLangChange.subscribe((event: LangChangeEvent) => {
       // Live reload

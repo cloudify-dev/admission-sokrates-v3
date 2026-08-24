@@ -4,6 +4,13 @@
   "menu": {
     "trigger": "Trigger",
     "survey": "Survey",
+    "test": {
+      "test": "Test",
+      "test_criteria": "Test Criteria",
+      "test_schedule": "Test Schedule",
+      "test_score": "Test Score",
+      "test_attendance": "Test Attendance"
+    },
     "discount": {
       "discount": "Discount",
       "master_discount": "Master Discount",
