@@ -104,13 +104,17 @@ export class OneColumnLayoutComponent implements OnInit, OnDestroy {
         this.ref.detectChanges();
       });
 
-    // Tutup sidebar setelah menu dipilih di mobile
+    // Tutup sidebar setelah menu dipilih
     this.menuService
       .onItemClick()
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => {
         if (this.isMobile) {
-          this.sidebarService.collapse('menu-sidebar');
+          setTimeout(() => {
+            this.sidebarService.collapse('menu-sidebar');
+            this.isSidebarOpen = false;
+            this.ref.detectChanges();
+          }, 0);
         }
       });
   }
@@ -122,6 +126,8 @@ export class OneColumnLayoutComponent implements OnInit, OnDestroy {
 
   closeSidebarOnMobile(): void {
     this.sidebarService.collapse('menu-sidebar');
+    this.isSidebarOpen = false;
+    this.ref.detectChanges();
   }
 
   ngOnDestroy() {
