@@ -7,30 +7,27 @@
       <img [src]="logoUrl" alt="Sokrates" />
       <span>{{ tenantName }}</span>
     </a>
-    <span
-      class="status-indicator"
-      [class.text-success]="status === 'online'"
-      [class.text-danger]="status === 'offline'"
-      [class.text-warning]="status === 'away'"
-    >
-      {{ status | uppercase }}
-    </span>
   </div>
 </div>
 
 <div class="header-container header-right">
+  <span
+    class="status-indicator me-3 d-flex align-items-center"
+    [class.text-success]="status === 'online'"
+    [class.text-danger]="status === 'offline'"
+    [class.text-warning]="status === 'away'"
+  >
+    <i class="fa fa-circle me-1" style="font-size: 0.5rem;"></i>{{ status | uppercase }}
+  </span>
+
   <nb-actions size="small">
-    <!--    <nb-action class="control-item">-->
-    <!--      <nb-search type="rotate-layout"></nb-search>-->
-    <!--    </nb-action>-->
-    <!-- <nb-action class="control-item" icon="email-outline" routerLink="/pages/private-message"></nb-action> -->
-    <nb-action [nbPopover]="notificationTemplate" class="control-item" icon="bell-outline"
+    <nb-action [nbPopover]="notificationTemplate" class="control-item me-2" icon="bell-outline"
                [badgeText]="unreadCount > 0 ? (unreadCount > 99 ? '99+' : unreadCount.toString()) : ''"
                badgeStatus="danger"
                badgePosition="top end">
     </nb-action>
     <nb-action
-      class="control-item"
+      class="control-item me-2"
       icon="globe-outline"
       [badgeText]="lang"
       [nbContextMenu]="langs"
@@ -39,10 +36,6 @@
       badgeStatus="primary"
     >
     </nb-action>
-    <!-- <nb-action class="control-item" icon="grid-outline"
-               [nbContextMenu]="products"
-               nbContextMenuTag="product">
-    </nb-action> -->
     <nb-action class="user-action">
       <nb-user [nbContextMenu]="userMenu" [onlyPicture]="userPictureOnly" [picture]="picture" [name]="user?.name">
       </nb-user>

@@ -1,17 +1,11 @@
-@import '~bootstrap/scss/mixins/breakpoints';
-@import '~@nebular/theme/styles/global/breakpoints';
+@import 'bootstrap/scss/mixins/breakpoints';
+@import '@nebular/theme/styles/global/breakpoints';
 @import '../../styles/themes';
 
 @include nb-install-component() {
   display: flex;
   justify-content: space-between;
   width: 100%;
-
-  .logo-container {
-    display: flex;
-    align-items: center;
-    width: calc(#{nb-theme(sidebar-width)} - #{nb-theme(header-padding)});
-  }
 
   nb-action {
     height: auto;
@@ -27,6 +21,20 @@
     cursor: pointer;
   }
 
+  ::ng-deep nb-user .user-container {
+    flex-direction: row-reverse;
+    align-items: center;
+    text-align: right;
+  }
+
+  ::ng-deep nb-user .user-name {
+    margin-right: 8px;
+  }
+
+  ::ng-deep nb-user .user-title {
+    margin-right: 8px;
+  }
+
   ::ng-deep nb-search button {
     padding: 0 !important;
   }
@@ -40,32 +48,67 @@
     align-items: center;
     width: auto;
 
-    .sidebar-toggle {
-      @include nb-ltr(padding-right, 1.25rem);
-      @include nb-rtl(padding-left, 1.25rem);
-      text-decoration: none;
-      color: nb-theme(text-hint-color);
+    &.header-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      flex-wrap: nowrap;
+      overflow: visible;
+      min-width: 0;
 
-      nb-icon {
-        font-size: 1.75rem;
+      @include nb-ltr(padding-right, 0.5rem);
+      @include nb-rtl(padding-left, 0.5rem);
+
+      nb-actions,
+      nb-action,
+      nb-user {
+        flex: 0 0 auto;
       }
     }
 
-    .logo {
-      padding: 0 1.25rem;
-      font-size: 1.75rem;
-      @include nb-ltr(border-left, 1px solid nb-theme(divider-color));
-      @include nb-rtl(border-right, 1px solid nb-theme(divider-color));
-      white-space: nowrap;
-      text-decoration: none;
+    .logo-container {
+      display: flex;
+      align-items: center;
+      width: calc(#{nb-theme(sidebar-width)} - #{nb-theme(header-padding)});
 
-      img {
-        max-height: 2.5rem;
+      .sidebar-toggle {
+        @include nb-ltr(padding-right, 1.25rem);
+        @include nb-rtl(padding-left, 1.25rem);
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        color: nb-theme(text-hint-color);
+
+        nb-icon {
+          font-size: 1.75rem;
+          line-height: 1;
+          display: block;
+          transform: translateX(10px);
+        }
       }
 
-      span {
-        font-size: 1rem;
-        margin-left: 1rem;
+      // diadaptasi dari CSS kedua: pemisah visual setelah logo
+      .logo {
+        display: flex;
+        align-items: center;
+        padding: 0 1.25rem;
+        font-size: 1.75rem;
+        @include nb-ltr(border-left, 1px solid nb-theme(divider-color));
+        @include nb-rtl(border-right, 1px solid nb-theme(divider-color));
+        white-space: nowrap;
+        text-decoration: none;
+
+        img {
+          max-height: 2.5rem;
+        }
+
+        span {
+          font-size: 1rem;
+          margin-left: 1rem;
+        }
       }
     }
   }
@@ -79,9 +122,59 @@
     .control-item {
       display: none;
     }
+
+    .status-text {
+      display: none;
+    }
+
     .user-action {
       border: none;
       padding: 0;
+    }
+
+    #tenantName {
+      display: none;
+    }
+
+    &.header-right {
+      @include nb-ltr(padding-right, 0);
+      @include nb-rtl(padding-left, 0);
+      gap: 0.25rem;
+    }
+
+    .user-action {
+      background: transparent !important;
+      padding: 0 !important;
+    }
+
+    ::ng-deep nb-user {
+      background: transparent !important;
+      padding: 0 !important;
+      border-radius: 50% !important;
+      width: 2rem !important;
+      height: 2rem !important;
+    }
+
+    ::ng-deep nb-user .user-container {
+      position: relative !important;
+      width: 2rem !important;
+      height: 2rem !important;
+      min-width: 2rem !important;
+      padding: 0 !important;
+      background: transparent !important;
+    }
+
+    ::ng-deep nb-user .user-picture,
+    ::ng-deep nb-user img {
+      position: absolute !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      min-width: 100% !important;
+      border-radius: 50% !important;
+      object-fit: cover !important;
+      z-index: 1;
     }
   }
 
@@ -97,29 +190,189 @@
   overflow-y: scroll;
 }
 
+::ng-deep .dropdown-menu {
+  padding: 0;
+}
+
+::ng-deep .dropdown-toggle::after {
+  content: none;
+}
+
 .navbar-brand img {
   padding-top: 2px;
   padding-bottom: 2px;
 }
 
+// status indicator: cuma bola kecil (icon), TIDAK termasuk teks
 .status-indicator {
-  font-size: 0.7rem;
-  font-weight: bold;
-  letter-spacing: 0.5px;
-  padding: 2px 6px;
-  border-radius: 10px;
-  background-color: rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease;
-  margin-left: 10px;
-  display: inline-block;
-  
-  &.text-success {
-    background-color: rgba(40, 167, 69, 0.15);
+  font-size: 0.6rem;
+  vertical-align: middle;
+}
+
+// teks status ("OFFLINE" dst) — dipisah dari .status-indicator
+.status-text {
+  font-size: 0.875rem;
+  font-weight: 600;         // diadaptasi dari CSS kedua
+  letter-spacing: 0.3px;    // diadaptasi dari CSS kedua
+  margin-right: 0.5rem;
+}
+
+#bg-task-dropdown {
+  width: 15rem;
+  text-align: center;
+}
+
+.dropdown-item {
+  height: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bg-dropdown-item {
+  text-decoration: none;
+  color: #3a3b45;
+}
+
+.bg-dropdown-item:hover {
+  color: #3a3b45;
+}
+
+.custom-left-adjustment {
+  transform: translateX(-100px);
+}
+
+.user-header {
+  .h6 {
+    font-weight: 700;
+    color: #3366ff;
   }
-  &.text-danger {
-    background-color: rgba(220, 53, 69, 0.15);
+}
+
+.row.mt-3 {
+  margin-bottom: 5px;
+}
+
+.table {
+  margin-bottom: 0;
+
+  th {
+    font-size: 0.85rem;
+    padding: 12px;
+    vertical-align: middle;
   }
-  &.text-warning {
-    background-color: rgba(255, 193, 7, 0.15);
+
+  td {
+    font-size: 0.85rem;
+    padding: 10px;
+    vertical-align: middle;
   }
+}
+
+.pagination-wrapper {
+  ::ng-deep .ngx-pagination {
+    margin-bottom: 0;
+    padding: 0.5rem;
+  }
+}
+
+#change-language-modal {
+  width: 320px;
+  max-width: 90vw;
+  border-radius: 16px;
+  position: relative;
+  padding: 1.5rem 1rem 1.75rem;
+
+  nb-card-header {
+    padding: 0.85rem 1rem 0.5rem;
+    border-bottom: none;
+  }
+
+  .lang-header {
+    .lang-title {
+      font-weight: 700;
+      color: #1a2138;
+      font-size: 1.05rem;
+    }
+
+    .lang-close-btn {
+      background-color: #eef1f8;
+      width: 1.75rem;
+      height: 1.75rem;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      box-shadow: none;
+      outline: none;
+
+      &:hover,
+      &:focus,
+      &:active {
+        border: none !important;
+        box-shadow: none !important;
+        outline: none !important;
+      }
+    }
+  }
+
+  nb-card-body {
+    padding: 0.25rem 0.85rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .lang-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #fff;
+    color: #2b2b2b;
+    border: 1px solid #e2e6ee;
+    border-radius: 8px;
+    padding: 0.55rem 0.9rem;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+
+    &:hover:not(:disabled):not(.active) {
+      border-color: #3366ff;
+    }
+
+    &.active {
+      background-color: #3366ff;
+      border-color: #3366ff;
+      color: #fff;
+      font-weight: 600;
+
+      nb-icon {
+        color: #fff;
+      }
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+}
+
+// Fix teks context-menu (Switch Account, Account, Log Out, Language)
+// yang putih di atas background popover putih.
+// Discope KHUSUS ke .context-menu supaya nb-menu di sidebar / tempat lain tidak ikut kena.
+::ng-deep .nb-theme-default nb-menu.context-menu .menu-item a {
+  color: #2b2b2b !important;
+
+  &:hover,
+  &:focus {
+    color: nb-theme(color-primary-600) !important;
+    background-color: rgba(0, 0, 0, 0.04) !important;
+  }
+}
+
+::ng-deep .nb-theme-default nb-menu.context-menu .menu-item .menu-icon {
+  color: #2b2b2b !important;
 }
