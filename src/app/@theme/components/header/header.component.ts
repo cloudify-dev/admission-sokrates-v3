@@ -170,11 +170,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.authService.getLanguage().subscribe((res) => {
       this.lang = res;
       this.translate.use(res);
-      this.updateLangs(); 
+      this.updateLangs();
     });
 
     this.updateLangs();
-    
 
     this.authService.getProducts().subscribe((res) => {
       if (res.length < 1) {
