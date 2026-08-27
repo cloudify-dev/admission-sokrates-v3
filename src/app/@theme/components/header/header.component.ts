@@ -170,14 +170,11 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.authService.getLanguage().subscribe((res) => {
       this.lang = res;
       this.translate.use(res);
+      this.updateLangs(); 
     });
 
-    this.langs = this.translate.langs.map((lang) => {
-      return {
-        lang: lang,
-        title: this.langsName[lang],
-      };
-    });
+    this.updateLangs();
+    
 
     this.authService.getProducts().subscribe((res) => {
       if (res.length < 1) {
@@ -258,6 +255,16 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
     this.translate.get(key).subscribe((translation: string) => {
       menuItem.title = translation;
+    });
+  }
+
+  private updateLangs(): void {
+    this.langs = this.translate.langs.map((lang) => {
+      return {
+        lang: lang,
+        title: this.langsName[lang],
+        icon: lang === this.lang ? 'checkmark-outline' : null,
+      };
     });
   }
 

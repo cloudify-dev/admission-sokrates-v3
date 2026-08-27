@@ -1,20 +1,266 @@
 @import 'bootstrap/scss/mixins/breakpoints';
 @import '@nebular/theme/styles/global/breakpoints';
 @import '../../styles/themes';
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+// =========================================================
+// 1. DESIGN TOKENS
+// =========================================================
+:host {
+  --spring:   cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --blue-mid:  #199bd7;
+  --blue-deep: #026499;
+  --blue-dark: #0c4a6e;
+}
+
+// =========================================================
+// 2. HEADER SHELL (nb-layout-header sebagai satu-satunya
+// pemilik background/blur/border/shadow header, supaya tidak
+// ada dua permukaan bayangan yang ketemu di titik sambung
+// antar .header-container dan bikin garis strip)
+// =========================================================
+::ng-deep nb-layout-header,
+::ng-deep nb-layout-header.fixed {
+  position: relative;
+  z-index: 10 !important;
+  width: 100% !important;
+  margin: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  background: rgba(240, 249, 255, 0.75) !important;
+  backdrop-filter: blur(10px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(140%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.75) !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset,
+              0 2px 12px rgba(2, 100, 153, 0.06) !important;
+}
+
+::ng-deep nb-sidebar {
+  z-index: 5 !important;
+}
 
 @include nb-install-component() {
   display: flex;
   justify-content: space-between;
   width: 100%;
+  font-family: 'Inter', sans-serif;
 
   nb-action {
     height: auto;
     display: flex;
     align-content: center;
+    overflow: visible;
+  }
+
+  // nb-actions punya negative margin/overflow bawaan yang
+  // motong border kiri tombol pertama (bell) — dibuka lagi
+  nb-actions {
+    overflow: visible !important;
+  }
+
+  .header-container {
+    display: flex;
+    align-items: center;
+    width: auto;
+    height: 64px;
+    box-sizing: border-box;
+    margin: 0 !important;
+
+    // semua visual (background/blur/border/shadow) sudah
+    // dipegang penuh oleh nb-layout-header di parent
+    background: transparent !important;
+    border-bottom: none !important;
+    box-shadow: none !important;
+
+    &.header-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      flex-wrap: nowrap;
+      overflow: visible;
+      min-width: 0;
+
+      @include nb-ltr(padding-right, 1.25rem);
+      @include nb-rtl(padding-left, 1.25rem);
+
+      nb-actions,
+      nb-action,
+      nb-user {
+        flex: 0 0 auto;
+      }
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      width: calc(#{nb-theme(sidebar-width)} - #{nb-theme(header-padding)});
+
+      // hamburger — disamakan dengan .hamburger-btn
+      .sidebar-toggle {
+        @include nb-ltr(margin-right, 0.5rem);
+        @include nb-rtl(margin-left, 0.5rem);
+
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 2.5rem !important;
+        height: 2.5rem !important;
+        aspect-ratio: 1 / 1;
+        box-sizing: border-box !important;
+        flex-shrink: 0;
+        text-decoration: none;
+        color: #0369a1;
+        border-radius: 8px !important;
+        border: 1px solid transparent !important;
+        background: transparent !important;
+        overflow: hidden;
+        transition: background 0.18s ease, border-color 0.18s ease;
+
+        &:hover {
+          background: rgba(25, 155, 215, 0.12) !important;
+          border-color: rgba(25, 155, 215, 0.22) !important;
+        }
+
+        &:active {
+          background: rgba(25, 155, 215, 0.18) !important;
+        }
+
+        nb-icon {
+          font-size: 1.6rem;
+          line-height: 1;
+          display: block;
+          border-radius: 0 !important; 
+        }
+      }
+
+      // logo — disamakan dengan .toolbar-logo
+      .logo {
+        display: flex;
+        align-items: center;
+        padding: 0 1.25rem;
+        font-size: 1.75rem;
+        border-left: none;
+        white-space: nowrap;
+        text-decoration: none;
+
+        img {
+          max-height: 2.5rem;
+          border-radius: 10px;
+          padding: 3px;
+          background: #fff;
+          box-shadow: 0 1px 5px rgba(0, 0, 0, 0.10);
+          transition: transform 0.3s var(--spring), box-shadow 0.2s ease;
+
+          &:hover {
+            transform: scale(1.08) rotate(-2deg);
+            box-shadow: 0 3px 12px rgba(2, 100, 153, 0.18);
+          }
+        }
+
+        span {
+          font-size: 1rem;
+          margin-left: 1rem;
+          font-weight: 600;
+          letter-spacing: -0.01em;
+          color: var(--blue-dark);
+        }
+      }
+    }
+  }
+
+  // -------------------------------------------------------
+  // 3. HEADER BUTTONS — bell / globe (.control-item),
+  // profile (.user-action)
+  // -------------------------------------------------------
+  .control-item {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 36px;
+    min-height: 36px;
+    margin: 0 0.5rem 0 0;
+    padding: 6px 10px;
+    border-radius: 18px;
+    border: 1px solid rgba(203, 228, 245, 0.85);
+    background: rgba(255, 255, 255, 0.72);
+    cursor: pointer;
+    color: var(--blue-dark);
+    font-family: 'Inter', sans-serif;
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: visible;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.95) inset,
+                0 1px 5px rgba(0, 0, 0, 0.06);
+    transition: all 0.22s ease;
+
+    nb-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      color: var(--blue-deep);
+    }
+
+    &:hover {
+      border-color: rgba(25, 155, 215, 0.50);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.95) inset,
+                  0 0 0 1px rgba(255, 255, 255, 0.40) inset,
+                  0 6px 24px rgba(2, 100, 153, 0.16),
+                  0 2px 8px rgba(0, 0, 0, 0.06);
+      transform: translateY(-2px) scale(1.03);
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  // notification badge dot — disamakan dengan .whats-new-dot
+  ::ng-deep .control-item nb-icon[badgetext]::after,
+  ::ng-deep .control-item .nb-badge {
+    border: 1.5px solid #fff !important;
   }
 
   .user-action {
-    padding: 0 0 0 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px 4px 4px;
+    border-radius: 40px;
+    border: 1px solid rgba(203, 228, 245, 0.85);
+    background: rgba(255, 255, 255, 0.72);
+    cursor: pointer;
+    transition: all 0.22s ease;
+    color: var(--blue-dark);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.95) inset,
+                0 1px 5px rgba(0, 0, 0, 0.06);
+
+    &:hover {
+      border-color: rgba(25, 155, 215, 0.45);
+      background: rgba(255, 255, 255, 0.90);
+      box-shadow: 0 4px 18px rgba(2, 100, 153, 0.14),
+                  0 1px 0 rgba(255, 255, 255, 0.95) inset;
+      transform: translateY(-1px);
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    &:focus {
+      outline: none;
+    }
   }
 
   nb-user {
@@ -29,10 +275,22 @@
 
   ::ng-deep nb-user .user-name {
     margin-right: 8px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--blue-dark);
   }
 
   ::ng-deep nb-user .user-title {
     margin-right: 8px;
+  }
+
+  ::ng-deep nb-user .user-picture,
+  ::ng-deep nb-user img {
+    border-radius: 50% !important;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.10);
+    object-fit: cover;
   }
 
   ::ng-deep nb-search button {
@@ -43,81 +301,14 @@
     position: static !important;
   }
 
-  .header-container {
-    display: flex;
-    align-items: center;
-    width: auto;
-
-    &.header-right {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 0.5rem;
-      flex-wrap: nowrap;
-      overflow: visible;
-      min-width: 0;
-
-      @include nb-ltr(padding-right, 0.5rem);
-      @include nb-rtl(padding-left, 0.5rem);
-
-      nb-actions,
-      nb-action,
-      nb-user {
-        flex: 0 0 auto;
-      }
-    }
-
-    .logo-container {
-      display: flex;
-      align-items: center;
-      width: calc(#{nb-theme(sidebar-width)} - #{nb-theme(header-padding)});
-
-      .sidebar-toggle {
-        @include nb-ltr(padding-right, 1.25rem);
-        @include nb-rtl(padding-left, 1.25rem);
-
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        text-decoration: none;
-        color: nb-theme(text-hint-color);
-
-        nb-icon {
-          font-size: 1.75rem;
-          line-height: 1;
-          display: block;
-          transform: translateX(10px);
-        }
-      }
-
-      // diadaptasi dari CSS kedua: pemisah visual setelah logo
-      .logo {
-        display: flex;
-        align-items: center;
-        padding: 0 1.25rem;
-        font-size: 1.75rem;
-        @include nb-ltr(border-left, 1px solid nb-theme(divider-color));
-        @include nb-rtl(border-right, 1px solid nb-theme(divider-color));
-        white-space: nowrap;
-        text-decoration: none;
-
-        img {
-          max-height: 2.5rem;
-        }
-
-        span {
-          font-size: 1rem;
-          margin-left: 1rem;
-        }
-      }
-    }
-  }
-
   .direction-switcher {
     @include nb-ltr(margin-left, 2rem);
     @include nb-rtl(margin-right, 2rem);
   }
 
+  // -------------------------------------------------------
+  // 4. RESPONSIVE
+  // -------------------------------------------------------
   @include media-breakpoint-down(sm) {
     .control-item {
       display: none;
@@ -145,6 +336,7 @@
     .user-action {
       background: transparent !important;
       padding: 0 !important;
+      box-shadow: none !important;
     }
 
     ::ng-deep nb-user {
@@ -186,193 +378,134 @@
   }
 }
 
-.with-scroll .cdk-global-overlay-wrapper {
-  overflow-y: scroll;
-}
-
-::ng-deep .dropdown-menu {
-  padding: 0;
-}
-
-::ng-deep .dropdown-toggle::after {
-  content: none;
-}
-
-.navbar-brand img {
-  padding-top: 2px;
-  padding-bottom: 2px;
-}
-
-// status indicator: cuma bola kecil (icon), TIDAK termasuk teks
+// status indicator: cuma bola kecil (icon)
 .status-indicator {
   font-size: 0.6rem;
   vertical-align: middle;
 }
 
-// teks status ("OFFLINE" dst) — dipisah dari .status-indicator
+// teks status ("OFFLINE" dst) — disamakan dengan .status-text
 .status-text {
+  font-family: 'Inter', sans-serif;
   font-size: 0.875rem;
-  font-weight: 600;         // diadaptasi dari CSS kedua
-  letter-spacing: 0.3px;    // diadaptasi dari CSS kedua
+  font-weight: 600;
+  letter-spacing: 0.3px;
   margin-right: 0.5rem;
 }
 
-#bg-task-dropdown {
-  width: 15rem;
-  text-align: center;
-}
+// =========================================================
+// 5. NOTIFICATION POPOVER (bell icon)
+// nb-popover (Nebular wrapper) → nb-card.notif-popover-card
+// → nb-tabset (Notifications / Messages)
+// =========================================================
 
-.dropdown-item {
-  height: 3rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+// 5a. Ukuran card TETAP untuk kedua tab, frosted-glass senada
+// header, dan clip biar sudut/isi tidak "bocor" keluar card.
+::ng-deep .notif-popover-card {
+  width: 22rem !important;
+  max-width: calc(100vw - 2rem) !important;
+  max-height: calc(100vh - 6rem) !important;
+  overflow: hidden !important;
 
-.bg-dropdown-item {
-  text-decoration: none;
-  color: #3a3b45;
-}
-
-.bg-dropdown-item:hover {
-  color: #3a3b45;
-}
-
-.custom-left-adjustment {
-  transform: translateX(-100px);
-}
-
-.user-header {
-  .h6 {
-    font-weight: 700;
-    color: #3366ff;
-  }
-}
-
-.row.mt-3 {
-  margin-bottom: 5px;
-}
-
-.table {
-  margin-bottom: 0;
-
-  th {
-    font-size: 0.85rem;
-    padding: 12px;
-    vertical-align: middle;
-  }
-
-  td {
-    font-size: 0.85rem;
-    padding: 10px;
-    vertical-align: middle;
-  }
-}
-
-.pagination-wrapper {
-  ::ng-deep .ngx-pagination {
-    margin-bottom: 0;
-    padding: 0.5rem;
-  }
-}
-
-#change-language-modal {
-  width: 320px;
-  max-width: 90vw;
-  border-radius: 16px;
-  position: relative;
-  padding: 1.5rem 1rem 1.75rem;
-
-  nb-card-header {
-    padding: 0.85rem 1rem 0.5rem;
-    border-bottom: none;
-  }
-
-  .lang-header {
-    .lang-title {
-      font-weight: 700;
-      color: #1a2138;
-      font-size: 1.05rem;
-    }
-
-    .lang-close-btn {
-      background-color: #eef1f8;
-      width: 1.75rem;
-      height: 1.75rem;
-      padding: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: none;
-      box-shadow: none;
-      outline: none;
-
-      &:hover,
-      &:focus,
-      &:active {
-        border: none !important;
-        box-shadow: none !important;
-        outline: none !important;
-      }
-    }
-  }
+  background: rgba(245, 251, 255, 0.92) !important;
+  backdrop-filter: blur(24px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.88) !important;
+  box-shadow: 0 8px 36px rgba(2, 100, 153, 0.16) !important;
 
   nb-card-body {
-    padding: 0.25rem 0.85rem 0.85rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+    background: transparent !important;
+    padding: 0 !important;
   }
+}
 
-  .lang-item {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background-color: #fff;
-    color: #2b2b2b;
-    border: 1px solid #e2e6ee;
-    border-radius: 8px;
-    padding: 0.55rem 0.9rem;
-    font-size: 0.95rem;
-    cursor: pointer;
-    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+// 5b. tabset & konten tab sering punya background putih sendiri
+// bawaan Nebular — ditembus transparent semua
+::ng-deep .notif-popover-card nb-tabset,
+::ng-deep .notif-popover-card .tabset,
+::ng-deep .notif-popover-card nb-tab,
+::ng-deep .notif-popover-card .tab-content,
+::ng-deep .notif-popover-card .tab {
+  background: transparent !important;
+}
 
-    &:hover:not(:disabled):not(.active) {
-      border-color: #3366ff;
-    }
+// 5c. isi tab: tinggi tetap + scroll internal (bukan card yang
+// resize saat pindah tab Notifications <-> Messages)
+::ng-deep .notif-tab-content {
+  height: 20rem;
+  max-height: calc(100vh - 10rem);
+  overflow-y: auto;
+  padding: 0.75rem 1rem;
+  background: transparent !important;
+}
 
-    &.active {
-      background-color: #3366ff;
-      border-color: #3366ff;
-      color: #fff;
-      font-weight: 600;
+// 5d. nb-popover (elemen pembungkus Nebular di luar nb-card)
+::ng-deep nb-popover.nb-overlay-bottom:has(.notif-popover-card),
+::ng-deep nb-popover.nb-overlay-top:has(.notif-popover-card) {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+// =========================================================
+// 6. CONTEXT MENU (Account / Switch Account / Log Out,
+// dan Language)
+// =========================================================
+
+// 6a. teks context-menu ketiban warna putih dari style menu
+// sidebar global (menu-text-color: color-basic-100) — override
+// khusus di sini supaya kebaca di atas background yang terang
+::ng-deep nb-menu.context-menu {
+  position: relative;
+  overflow: visible !important;
+  margin-top: 10px; // jarak untuk arrow
+
+  .menu-item {
+    a {
+      color: #2b2b2b !important;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
 
       nb-icon {
-        color: #fff;
+        color: var(--blue-deep) !important;
+      }
+
+      &:hover {
+        color: var(--blue-mid) !important;
+        background: rgba(25, 155, 215, 0.08) !important;
+
+        nb-icon {
+          color: var(--blue-mid) !important;
+        }
       }
     }
-
-    &:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
   }
-}
 
-// Fix teks context-menu (Switch Account, Account, Log Out, Language)
-// yang putih di atas background popover putih.
-// Discope KHUSUS ke .context-menu supaya nb-menu di sidebar / tempat lain tidak ikut kena.
-::ng-deep .nb-theme-default nb-menu.context-menu .menu-item a {
-  color: #2b2b2b !important;
-
-  &:hover,
-  &:focus {
-    color: nb-theme(color-primary-600) !important;
-    background-color: rgba(0, 0, 0, 0.04) !important;
+  // 6b. arrow — teknik border-triangle (bukan square rotate,
+  // supaya tidak ada efek "diamond" saat hover), di-center
+  // otomatis terhadap lebar menu-nya sendiri
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    pointer-events: none;
   }
-}
 
-::ng-deep .nb-theme-default nb-menu.context-menu .menu-item .menu-icon {
-  color: #2b2b2b !important;
+  &::before {
+    top: -9px;
+    border-bottom: 8px solid rgba(255, 255, 255, 0.88);
+  }
+
+  &::after {
+    top: -8px;
+    border-bottom: 7px solid rgba(245, 251, 255, 0.92);
+  }
 }

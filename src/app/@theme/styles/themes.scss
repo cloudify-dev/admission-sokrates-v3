@@ -5,12 +5,8 @@
 // seperti .sidenav-left, .main-header, .toolbar-action-btn).
 // =========================================================
 
-// Import framework theming Nebular (variable, mixin, fungsi nb-*)
 @import '~@nebular/theme/styles/theming';
-// Import tema default bawaan Nebular sebagai basis sebelum dioverride
 @import '~@nebular/theme/styles/themes/default';
-
-// Import font Inter dari Google Fonts — disamakan dengan font layout client
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
 $nb-themes: nb-register-theme((
@@ -18,21 +14,20 @@ $nb-themes: nb-register-theme((
   // ---------------------------------------------------
   // GLOBAL / DEFAULT
   // ---------------------------------------------------
-  border-radius: 0.875rem,           // Radius sudut default (card, button, dll)
-  shadow: none,                      // Matikan shadow default Nebular
-  button-hero-glow-size: 0 0 20px 0, // Ukuran efek glow tombol "hero"
+  border-radius: 0.875rem,
+  shadow: none,
+  button-hero-glow-size: 0 0 20px 0,
   card-border-width: 1px,
   card-border-color: border-basic-color-4,
   context-menu-border-width: 1px,
   tabs-selected: color-primary-500,
   tabs-selected-second-color: color-primary-500,
   popover-border-width: 1px,
-  popover-border-color: border-basic-color-4,
   tabset-border-radius: border-radius,
   route-tabset-border-radius: border-radius,
   user-rectangle-border-radius: border-radius,
   checkbox-border-radius: border-radius,
-  modal-border-radius: 1.75rem,      // Radius modal dibuat lebih besar dari elemen lain
+  modal-border-radius: 1.75rem,
   tabset-shadow: none,
   route-tabset-shadow: none,
   button-hero-shadow: none,
@@ -41,12 +36,10 @@ $nb-themes: nb-register-theme((
   font-size-base: 1rem,
 
   layout-padding: 1rem,
-  layout-padding-top: 0,             // Hilangkan padding atas layout (biar nempel ke header)
+  layout-padding-top: 0,
 
   // ---------------------------------------------------
   // WARNA PRIMARY
-  // Palet biru disamakan dengan variabel client:
-  // --blue-mid (500), --blue-deep (700), --blue-dark (900)
   // ---------------------------------------------------
   color-primary-100: #eaf6fd,
   color-primary-200: #cdebfb,
@@ -60,7 +53,6 @@ $nb-themes: nb-register-theme((
 
   // ---------------------------------------------------
   // WARNA BASIC (netral / grayscale)
-  // Dipakai untuk teks, background, dan border di seluruh UI
   // ---------------------------------------------------
   color-basic-100: #ffffff,
   color-basic-200: #f7f9fc,
@@ -74,7 +66,6 @@ $nb-themes: nb-register-theme((
   color-basic-1000: #151a30,
   color-basic-1100: #101426,
 
-  // Varian basic dengan transparansi (dipakai untuk hover/overlay halus)
   color-basic-transparent-100: rgba(143, 155, 179, 0.08),
   color-basic-transparent-200: rgba(143, 155, 179, 0.16),
   color-basic-transparent-300: rgba(143, 155, 179, 0.24),
@@ -108,25 +99,48 @@ $nb-themes: nb-register-theme((
 
   // ---------------------------------------------------
   // SIDEBAR
-  // Lebar & warna disamakan dengan komponen custom .sidenav-left
   // ---------------------------------------------------
-  sidebar-width: 18rem, // Sebelumnya 14rem, diperlebar
+  sidebar-width: 18rem,
   sidebar-padding: 1rem,
   sidebar-background-color: linear-gradient(170deg, #0c4a6e 0%, #026499 50%, #0a3c64 100%),
   menu-background-color: transparent,
-  context-menu-border-color: color-primary-900,
+  context-menu-border-color: rgba(255, 255, 255, 0.88),
 
   menu-text-color: color-basic-100,
   menu-group-text-color: color-basic-100,
   menu-item-icon-color: menu-text-color,
-  menu-item-icon-margin: 0 0.75rem 0 0,  // Jarak ikon ke teks menu, disamakan gap 12px
-  menu-item-divider-width: 0,            // Hilangkan garis pemisah antar item menu
+  menu-item-icon-margin: 0 0.75rem 0 0,
+  menu-item-divider-width: 0,
   menu-item-hover-text-color: color-basic-100,
   menu-item-hover-background-color: rgba(255, 255, 255, 0.15),
   menu-item-active-text-color: color-basic-100,
   menu-item-active-background-color: rgba(255, 255, 255, 0.22),
-  menu-item-padding: 0.75rem 1rem,       // 12px 16px, samakan .menu-item > span
+  menu-item-padding: 0.75rem 1rem,
   menu-submenu-item-padding: 0.5rem 1.25rem,
+
+  // ---------------------------------------------------
+  // HEADER
+  // ---------------------------------------------------
+  header-height: 4rem,
+  header-background-color: rgba(240, 249, 255, 0.75),
+  header-text-color: color-basic-1100,
+  header-shadow: 0 2px 12px rgba(2, 100, 153, 0.06),
+
+  // ---------------------------------------------------
+  // POPOVER
+  // ---------------------------------------------------
+  popover-background-color: rgba(245, 251, 255, 0.92),
+  popover-text-color: color-basic-1100,
+  popover-border-color: rgba(255, 255, 255, 0.88),
+  popover-border-radius: 1.125rem,
+  popover-shadow: 0 8px 36px rgba(2, 100, 153, 0.16),
+
+  // ---------------------------------------------------
+  // CONTEXT MENU (Account / Switch Account / Log Out / Language)
+  // ---------------------------------------------------
+  context-menu-background-color: rgba(245, 251, 255, 0.92),
+  context-menu-text-color: #2b2b2b,
+  context-menu-shadow: 0 8px 36px rgba(2, 100, 153, 0.16),
 
   // ---------------------------------------------------
   // CARD
@@ -134,7 +148,6 @@ $nb-themes: nb-register-theme((
   card-padding: 1rem,
   card-text-font-size: 13px,
 
-  // Preset tinggi card berdasarkan ukuran (tiny s/d giant)
   card-height-tiny: 13.5rem,
   card-height-small: 21.1875rem,
   card-height-medium: 28.875rem,
@@ -146,7 +159,7 @@ $nb-themes: nb-register-theme((
   card-header-with-select-padding-bottom: 0.5rem,
 
   // ---------------------------------------------------
-  // KOMPONEN LAIN (accordion, alert, select, footer, dsb)
+  // KOMPONEN LAIN
   // ---------------------------------------------------
   accordion-padding: 1rem 0,
 
@@ -154,12 +167,9 @@ $nb-themes: nb-register-theme((
 
   select-min-width: 6rem,
 
-  // Panel "slide-out" (mis. panel filter/detail yang muncul dari samping)
   slide-out-background: linear-gradient(270deg, #edf1f7 0%, #e4e9f2 100%),
   slide-out-shadow-color: 0 4px 14px 0 #8f9bb3,
   slide-out-shadow-color-rtl: 0 4px 14px 0 #8f9bb3,
-
-  header-height: 4rem, // Disamakan dengan tinggi .main-header (64px)
 
   footer-padding: 0.5em 1.25em,
   footer-text-highlight-color: text-primary-color,
@@ -167,17 +177,16 @@ $nb-themes: nb-register-theme((
 
   // ---------------------------------------------------
   // BUTTON
-  // Padding & ukuran font disamakan dengan .toolbar-action-btn / .modal-btn
   // ---------------------------------------------------
   button-filled-tiny-padding: 0.3125rem 0.625rem,
-  button-filled-small-padding: 0.375rem 0.8125rem,   // ~6px 13px
-  button-filled-medium-padding: 0.5625rem 0.875rem,  // ~9px 14px
+  button-filled-small-padding: 0.375rem 0.8125rem,
+  button-filled-medium-padding: 0.5625rem 0.875rem,
   button-filled-large-padding: 0.8125rem 1.125rem,
   button-filled-giant-padding: 0.9375rem 1.375rem,
 
   text-button-tiny-font-size: 0.625rem,
-  text-button-small-font-size: 0.78125rem,   // ~12.5px, samakan toolbar-action-btn
-  text-button-medium-font-size: 0.84375rem,  // ~13.5px, samakan menu-txt
+  text-button-small-font-size: 0.78125rem,
+  text-button-medium-font-size: 0.84375rem,
   text-button-large-font-size: 1rem,
   text-button-giant-font-size: 1.125rem,
   text-button-tiny-line-height: 0.75rem,
@@ -196,7 +205,6 @@ $nb-themes: nb-register-theme((
   input-large-padding: 0.6875rem 1rem,
   input-giant-padding: 0.9375rem 1rem,
 
-  // Input state: basic (default)
   input-basic-text-color: text-basic-color,
   input-basic-placeholder-text-color: text-hint-color,
   input-basic-background-color: background-basic-color-1,
@@ -210,263 +218,67 @@ $nb-themes: nb-register-theme((
   input-basic-disabled-text-color: text-disabled-color,
   input-basic-disabled-placeholder-text-color: text-disabled-color,
 
-  // Input select (dropdown)
   select-outline-basic-background-color: background-basic-color-1,
 
 ), default, default);
 
 // =========================================================
+// SIDEBAR MENU — item spacing & hover
+// =========================================================
+.nb-theme-default nb-sidebar .menu-item {
+  margin: 2px 0.75rem;
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.nb-theme-default nb-sidebar .menu-item a {
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+  transition: background-color 0.18s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.nb-theme-default nb-sidebar .menu-item a:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+  transform: translateX(3px);
+}
+
+.nb-theme-default nb-sidebar .menu-item.active a {
+  transform: translateX(3px);
+}
+
+// =========================================================
 // FONT FALLBACK GLOBAL
-// Nebular tidak selalu otomatis pakai font-family-primary di
-// semua elemen (tergantung versi), jadi dipaksa manual di sini.
 // =========================================================
 body, nb-layout, .menu-sidebar, .nb-theme-default {
   font-family: 'Inter', sans-serif !important;
 }
 
 // =========================================================
-// SIDEBAR OPEN/CLOSE — ANIMASI SAJA
-// Tidak menambah elemen, warna, ukuran, atau efek baru —
-// hanya menambahkan transition pada properti yang memang
-// sudah berubah nilainya saat sidebar toggle expanded/compacted.
+// HEADER — backdrop-filter global
 // =========================================================
+.nb-theme-default nb-layout-header {
+  backdrop-filter: blur(10px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(140%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.75) !important;
+  overflow: visible !important;
+}
 
-// Animasikan perubahan lebar sidebar & container utama
+.nb-theme-default .cdk-overlay-pane nb-card.popover,
+.nb-theme-default nb-menu.context-menu {
+  backdrop-filter: blur(36px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(160%) !important;
+}
+
+// =========================================================
+// SIDEBAR OPEN/CLOSE — ANIMASI SAJA
+// =========================================================
 .nb-theme-default nb-sidebar,
 .nb-theme-default nb-sidebar .main-container,
 .nb-theme-default nb-sidebar .main-container.main-container-fixed {
   transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
-// Animasikan fade teks label menu saat sidebar mengecil/membesar
 .nb-theme-default nb-sidebar nb-menu .menu-item a .menu-title,
 .nb-theme-default nb-sidebar nb-menu .menu-item a span {
   transition: opacity 0.2s ease !important;
-}
-
-
-// =========================================
-// Modern Header Styling
-// =========================================
-.nb-theme-default nb-layout-header {
-  background: transparent !important;
-
-  &.fixed nav.fixed {
-    background: rgba(255, 255, 255, 0.85) !important;
-    backdrop-filter: blur(20px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02) !important;
-    padding: 0.5rem 1.5rem !important;
-    transition: all 0.3s ease !important;
-  }
-
-  // Scrolled state - more visible
-  &.fixed.scrolled nav.fixed {
-    background: rgba(255, 255, 255, 0.95) !important;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04) !important;
-  }
-}
-
-// Header component styling
-.nb-theme-default skr-header,
-.nb-theme-default [_nghost-skr-header] {
-  display: flex !important;
-  width: 100% !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-
-  // Logo container
-  .logo-container {
-    display: flex !important;
-    align-items: center !important;
-    gap: 0.75rem !important;
-
-    .sidebar-toggle {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      width: 2.5rem !important;
-      height: 2.5rem !important;
-      border-radius: 0.75rem !important;
-      background: linear-gradient(135deg, #f8fafc, #f1f5f9) !important;
-      transition: all 0.2s ease !important;
-
-      nb-icon {
-        font-size: 1.25rem !important;
-        color: var(--color-primary-600) !important;
-      }
-
-      &:hover {
-        background: linear-gradient(135deg, #e2e8f0, #cbd5e1) !important;
-        transform: scale(1.05);
-
-        nb-icon {
-          color: var(--color-primary-700) !important;
-        }
-      }
-    }
-
-    .logo {
-      display: flex !important;
-      align-items: center !important;
-      gap: 0.625rem !important;
-      text-decoration: none !important;
-
-      img {
-        width: 2rem !important;
-        height: 2rem !important;
-        object-fit: contain !important;
-        border-radius: 0.5rem !important;
-      }
-
-      #tenantName,
-      span {
-        font-size: 1rem !important;
-        font-weight: 700 !important;
-        color: var(--color-gray-800) !important;
-        letter-spacing: -0.25px !important;
-      }
-    }
-  }
-
-  // Header right container
-  .header-container.header-right,
-  .header-right {
-    display: flex !important;
-    align-items: center !important;
-    gap: 0.5rem !important;
-
-    // Status indicator
-    .status-indicator {
-      font-size: 0.5rem !important;
-    }
-
-    .status-text {
-      font-size: 0.75rem !important;
-      font-weight: 600 !important;
-    }
-  }
-}
-
-// Action buttons in header
-.nb-theme-default nb-layout-header nb-actions {
-  display: flex !important;
-  align-items: center !important;
-  gap: 0.25rem !important;
-
-  nb-action {
-    .icon-container {
-      display: flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      width: 2.5rem !important;
-      height: 2.5rem !important;
-      border-radius: 0.75rem !important;
-      background: transparent !important;
-      transition: all 0.2s ease !important;
-      position: relative !important;
-
-      nb-icon {
-        font-size: 1.25rem !important;
-        color: var(--color-gray-600) !important;
-        transition: color 0.2s ease !important;
-      }
-
-      &:hover {
-        background: linear-gradient(135deg, #f1f5f9, #e2e8f0) !important;
-
-        nb-icon {
-          color: var(--color-primary-600) !important;
-        }
-      }
-
-      // Badge styling
-      nb-badge {
-        position: absolute !important;
-        bottom: 0.125rem !important;
-        right: 0.125rem !important;
-        min-width: 1.125rem !important;
-        height: 1.125rem !important;
-        font-size: 0.625rem !important;
-        font-weight: 700 !important;
-        border-radius: 0.375rem !important;
-        padding: 0 0.25rem !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
-      }
-    }
-  }
-
-  // User action
-  .user-action {
-    margin-left: 0.5rem !important;
-
-    nb-user {
-      .user-container {
-        display: flex !important;
-        align-items: center !important;
-        gap: 0.625rem !important;
-        padding: 0.375rem 0.75rem 0.375rem 0.375rem !important;
-        border-radius: 2rem !important;
-        background: linear-gradient(135deg, #f8fafc, #f1f5f9) !important;
-        transition: all 0.2s ease !important;
-        cursor: pointer !important;
-
-        &:hover {
-          background: linear-gradient(135deg, #e2e8f0, #cbd5e1) !important;
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08) !important;
-        }
-
-        .user-picture {
-          width: 2rem !important;
-          height: 2rem !important;
-          border-radius: 50% !important;
-          background-size: cover !important;
-          background-position: center !important;
-          border: 2px solid white !important;
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
-        }
-
-        .info-container {
-          .user-name {
-            font-size: 0.8125rem !important;
-            font-weight: 600 !important;
-            color: var(--color-gray-800) !important;
-            white-space: nowrap !important;
-          }
-
-          .user-title {
-            font-size: 0.6875rem !important;
-            color: var(--color-gray-500) !important;
-          }
-        }
-      }
-    }
-  }
-}
-
-// Dropdown menus in header
-.nb-theme-default .dropdown-menu {
-  border: none !important;
-  border-radius: 0.75rem !important;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.08) !important;
-  padding: 0.5rem !important;
-  background: rgba(255, 255, 255, 0.98) !important;
-  backdrop-filter: blur(20px) !important;
-
-  .dropdown-item {
-    border-radius: 0.5rem !important;
-    padding: 0.625rem 1rem !important;
-    font-size: 0.875rem !important;
-    color: var(--color-gray-700) !important;
-    transition: all 0.15s ease !important;
-
-    &:hover {
-      background: linear-gradient(135deg, #f1f5f9, #e2e8f0) !important;
-      color: var(--color-primary-600) !important;
-    }
-  }
 }

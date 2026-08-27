@@ -21,11 +21,16 @@
   </span>
 
   <nb-actions size="small">
-    <nb-action [nbPopover]="notificationTemplate" class="control-item me-2" icon="bell-outline"
-               [badgeText]="unreadCount > 0 ? (unreadCount > 99 ? '99+' : unreadCount.toString()) : ''"
-               badgeStatus="danger"
-               badgePosition="top end">
+    <nb-action
+      class="control-item me-2"
+      icon="bell-outline"
+      [nbPopover]="notificationTemplate"
+      [badgeText]="unreadCount > 0 ? (unreadCount > 99 ? '99+' : unreadCount.toString()) : ''"
+      badgeStatus="danger"
+      badgePosition="top end"
+    >
     </nb-action>
+
     <nb-action
       class="control-item me-2"
       icon="globe-outline"
@@ -36,22 +41,32 @@
       badgeStatus="primary"
     >
     </nb-action>
+
     <nb-action class="user-action">
-      <nb-user [nbContextMenu]="userMenu" [onlyPicture]="userPictureOnly" [picture]="picture" [name]="user?.name">
+      <nb-user
+        [nbContextMenu]="userMenu"
+        [onlyPicture]="userPictureOnly"
+        [picture]="picture"
+        [name]="user?.name"
+      >
       </nb-user>
     </nb-action>
   </nb-actions>
 </div>
 
 <ng-template #notificationTemplate>
-  <nb-card>
+  <nb-card class="notif-popover-card">
     <nb-card-body>
       <nb-tabset fullWidth>
         <nb-tab tabTitle="Notifications">
-          <skr-notification></skr-notification>
+          <div class="notif-tab-content">
+            <skr-notification></skr-notification>
+          </div>
         </nb-tab>
         <nb-tab tabTitle="Messages">
-          <skr-message></skr-message>
+          <div class="notif-tab-content">
+            <skr-message></skr-message>
+          </div>
         </nb-tab>
       </nb-tabset>
     </nb-card-body>
