@@ -1,4 +1,13 @@
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  HostListener,
+  OnDestroy,
+  OnInit,
+  TemplateRef,
+  ViewChild,
+} from '@angular/core';
 import {
   NbDialogService,
   NbMediaBreakpointsService,
@@ -57,6 +66,11 @@ export class HeaderComponent implements OnInit, OnDestroy {
   user: UserModel;
   userReal: UserModel;
 
+  // NEW: melacak apakah ada popover / context-menu yang sedang terbuka,
+  // dipakai untuk menonaktifkan efek hover-lift pada tombol trigger
+  // supaya panel yang sudah kebuka tidak ikut "naik" saat di-hover ulang.
+  isPopoverOpen = false;
+
   modalRef = null;
 
   lang;
@@ -95,6 +109,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private modal: NgbModal,
     private websocketService: WebSocketService,
     private notificationService: NotificationService,
+    private eRef: ElementRef,
   ) {
     const tenantUuid = configService.getConfig('client.uuid');
     const tenantName = configService.getConfig('client.name');
@@ -268,6 +283,9 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   onContextItemSelection(tag, item) {
+    // Item context-menu dipilih -> anggap popover/menu sudah selesai dipakai
+    this.isPopoverOpen = false;
+
     if (tag === 'product') {
       if (item.url) {
         window.open(item.url, '_blank');
@@ -301,6 +319,29 @@ export class HeaderComponent implements OnInit, OnDestroy {
         closeOnBackdropClick: false,
       });
       return;
+    }
+  }
+
+  // Dipanggil saat user klik trigger (bell / globe / user).
+  // Menandai popover/context-menu sebagai "terbuka" sehingga hover-lift
+  // pada tombol trigger dinonaktifkan (lihat .popover-open di SCSS).
+  onPopoverTriggerClick(): void {
+    this.isPopoverOpen = true;
+  }
+
+  // Tutup state saat klik terjadi di luar trigger & di luar panel
+  // popover/context-menu yang sedang terbuka.
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target as HTMLElement;
+    const clickedTrigger = target.closest('.control-item, .user-action');
+    const clickedPanel = target.closest(
+      '.notif-popover-card, nb-menu.context-menu, .cdk-overlay-container, nb-popover',
+    );
+
+    if (!clickedTrigger && !clickedPanel && this.isPopoverOpen) {
+      this.isPopoverOpen = false;
+      this.ref.detectChanges();
     }
   }
 

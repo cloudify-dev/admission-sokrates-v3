@@ -10,21 +10,28 @@
   </div>
 </div>
 
-<div class="header-container header-right">
-  <span
-    class="status-indicator me-3 d-flex align-items-center"
-    [class.text-success]="status === 'online'"
-    [class.text-danger]="status === 'offline'"
-    [class.text-warning]="status === 'away'"
-  >
-    <i class="fa fa-circle me-1" style="font-size: 0.5rem;"></i>{{ status | uppercase }}
-  </span>
+<div class="header-container header-right" [class.popover-open]="isPopoverOpen">
+  <div class="status-indicator-wrapper">
+    <span
+      class="status-dot"
+      [class.status-online]="status === 'online'"
+      [class.status-offline]="status === 'offline'"
+      [class.status-away]="status === 'away'"
+    ></span>
+    <span
+      class="status-text"
+      [class.status-online]="status === 'online'"
+      [class.status-offline]="status === 'offline'"
+      [class.status-away]="status === 'away'"
+    >{{ status | uppercase }}</span>
+  </div>
 
   <nb-actions size="small">
     <nb-action
       class="control-item me-2"
       icon="bell-outline"
       [nbPopover]="notificationTemplate"
+      (click)="onPopoverTriggerClick()"
       [badgeText]="unreadCount > 0 ? (unreadCount > 99 ? '99+' : unreadCount.toString()) : ''"
       badgeStatus="danger"
       badgePosition="top end"
@@ -37,12 +44,13 @@
       [badgeText]="lang"
       [nbContextMenu]="langs"
       nbContextMenuTag="lang"
+      (click)="onPopoverTriggerClick()"
       badgePosition="bottom end"
       badgeStatus="primary"
     >
     </nb-action>
 
-    <nb-action class="user-action">
+    <nb-action class="user-action" (click)="onPopoverTriggerClick()">
       <nb-user
         [nbContextMenu]="userMenu"
         [onlyPicture]="userPictureOnly"
