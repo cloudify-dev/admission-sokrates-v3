@@ -2,20 +2,56 @@
 @import '~bootstrap/scss/mixins/breakpoints';
 @import '~@nebular/theme/styles/global/breakpoints';
 
+@import '../../styles/themes';
+@import 'bootstrap/scss/mixins/breakpoints';
+@import '@nebular/theme/styles/global/breakpoints';
+
+/* ═══════════════════════════════════════════════════════════════
+   0. HEADER & FOOTER — full-width fixed, override default Nebular
+   ═══════════════════════════════════════════════════════════════ */
+::ng-deep nb-layout-header.fixed {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 1050 !important;
+}
+
+::ng-deep nb-layout-footer.fixed {
+  position: fixed !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  z-index: 1050 !important;
+
+  > nav {
+    width: 100% !important;
+    max-width: 100% !important;
+    justify-content: stretch !important;
+    border-top: none !important; 
+  }
+}
+
+/* Kasih ruang di konten biar nggak ketutup footer fixed */
+::ng-deep nb-layout-column {
+  padding-bottom: nb-theme(footer-height) !important;
+}
+
 /* ═══════════════════════════════════════════════════════════════
    1. RESET BAWAAN NEBULAR
-   - Rapikan padding scrollable & list menu, terutama saat sidebar
-     dalam mode "compacted" (collapsed jadi cuma icon).
    ═══════════════════════════════════════════════════════════════ */
 @include nb-install-component() {
   .menu-sidebar ::ng-deep .scrollable {
     padding-top: nb-theme(layout-padding-top);
+    padding-bottom: calc(nb-theme(footer-height) + 1rem);
   }
 
   nb-sidebar.compacted {
     ::ng-deep .scrollable {
       padding-left: 0px !important;
       padding-right: 0px !important;
+      padding-bottom: calc(nb-theme(footer-height) + 1rem) !important;
     }
 
     ::ng-deep ul.menu-items {
@@ -24,7 +60,7 @@
       margin: 0 !important;
       display: flex;
       flex-direction: column;
-      align-items: stretch; // tiap <li> full width, biar bisa kita center-kan isinya
+      align-items: stretch;
     }
   }
 }
@@ -40,6 +76,7 @@ nb-select ::ng-deep {
    ═══════════════════════════════════════════════════════════════ */
 ::ng-deep nb-sidebar.menu-sidebar {
   .main-container {
+    position: relative; // wajib buat pseudo-element strip bawah
     background: linear-gradient(
       170deg,
       rgb(12, 74, 110) 0%,
@@ -47,10 +84,26 @@ nb-select ::ng-deep {
       rgb(10, 59, 100) 100%
     ) !important;
     width: 18rem !important;
+
+    // Strip bawah — area yang ketutup footer, disamain warna bg content
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: nb-theme(footer-height);
+      background: nb-theme(background-basic-color-2) !important;
+      z-index: 1;
+      pointer-events: none;
+    }
   }
 
-  /* Hilangkan garis/indikator biru bawaan Nebular di item aktif,
-     karena kita pakai style background sendiri di bawah. */
+  ::ng-deep nb-menu {
+    position: relative;
+    z-index: 2;
+  }
+
   ::ng-deep .menu-item.active a,
   ::ng-deep .menu-item a.active {
     border-left: none !important;
@@ -68,6 +121,8 @@ nb-select ::ng-deep {
     box-shadow: none !important;
   }
 }
+
+/* ...lanjutkan sisa file sama seperti yang kamu kirim (section 2b dst)... */
 
 /* ═══════════════════════════════════════════════════════════════
    2b. RESPONSIVE SIDEBAR (mobile)
@@ -404,6 +459,12 @@ nb-select ::ng-deep {
     justify-content: center !important;
     margin: 0 !important;
     font-size: 20px !important;
+  }
+
+  ::ng-deep .scrollable {
+    padding-left: 0px !important;
+    padding-right: 0px !important;
+    padding-bottom: calc(nb-theme(footer-height) + 1rem) !important;
   }
 }
 
