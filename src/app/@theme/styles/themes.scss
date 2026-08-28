@@ -127,6 +127,16 @@ $nb-themes: nb-register-theme((
   header-shadow: 0 2px 12px rgba(2, 100, 153, 0.06),
 
   // ---------------------------------------------------
+  // FOOTER — reuse warna header, biar konsisten
+  // ---------------------------------------------------
+  footer-height: 3.5rem,
+  footer-padding: 0.5em 1.25em,
+  footer-text-highlight-color: text-primary-color,
+  footer-text-font-size: 0.75rem,
+  footer-background-color: transparent,
+  footer-shadow: 0 -2px 12px rgba(2, 100, 153, 0.06),
+
+  // ---------------------------------------------------
   // POPOVER
   // ---------------------------------------------------
   popover-background-color: rgba(245, 251, 255, 0.92),
@@ -170,10 +180,6 @@ $nb-themes: nb-register-theme((
   slide-out-background: linear-gradient(270deg, #edf1f7 0%, #e4e9f2 100%),
   slide-out-shadow-color: 0 4px 14px 0 #8f9bb3,
   slide-out-shadow-color-rtl: 0 4px 14px 0 #8f9bb3,
-
-  footer-padding: 0.5em 1.25em,
-  footer-text-highlight-color: text-primary-color,
-  footer-text-font-size: 0.75rem,
 
   // ---------------------------------------------------
   // BUTTON
@@ -220,7 +226,73 @@ $nb-themes: nb-register-theme((
 
   select-outline-basic-background-color: background-basic-color-1,
 
+  // ---------------------------------------------------
+  // GLASS SURFACE (dipakai bareng header & footer)
+  // ---------------------------------------------------
+  glass-surface-background-color: rgba(240, 249, 255, 0.75),
+  glass-surface-border-color: rgba(255, 255, 255, 0.9),
+  glass-surface-blur: blur(10px) saturate(140%),
+
+  // ---------------------------------------------------
+  // GLASS PILL BUTTON (dipakai bareng header .control-item
+  // & footer .version, atau komponen lain yang butuh gaya sama)
+  // ---------------------------------------------------
+  pill-btn-border-color: rgba(153, 197, 230, 0.9),
+  pill-btn-border-color-hover: rgba(25, 155, 215, 0.50),
+  pill-btn-background-color: rgba(255, 255, 255, 0.72),
+  pill-btn-background-color-hover: rgba(255, 255, 255, 0.88),
+  pill-btn-text-color: #0c4a6e,
+  pill-btn-text-color-hover: #199bd7,
+
 ), default, default);
+
+// =========================================================
+// GLASS PILL BUTTON — mixin dasar, dipakai header
+// (.control-item) & footer (.version), atau komponen lain.
+// Pakai @include, bukan class HTML, supaya aman lintas
+// component-scoped SCSS (ViewEncapsulation.Emulated).
+// =========================================================
+@mixin glass-pill-btn($padding: 6px 10px, $min-height: 36px) {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  min-height: $min-height;
+  padding: $padding;
+  border-radius: 18px;
+  border: 1.5px solid nb-theme(pill-btn-border-color);
+  background: nb-theme(pill-btn-background-color);
+  color: nb-theme(pill-btn-text-color);
+  font-family: 'Inter', sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.95) inset,
+              0 1px 5px rgba(0, 0, 0, 0.06);
+  transition: all 0.22s ease;
+
+  &:hover {
+    border-color: nb-theme(pill-btn-border-color-hover);
+    background: nb-theme(pill-btn-background-color-hover);
+    color: nb-theme(pill-btn-text-color-hover);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.95) inset,
+                0 0 0 1px rgba(255, 255, 255, 0.40) inset,
+                0 6px 24px rgba(2, 100, 153, 0.16),
+                0 2px 8px rgba(0, 0, 0, 0.06);
+    transform: translateY(-2px) scale(1.03);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &:focus {
+    outline: none;
+  }
+}
 
 // =========================================================
 // SIDEBAR MENU — item spacing & hover
@@ -254,19 +326,13 @@ body, nb-layout, .menu-sidebar, .nb-theme-default {
 }
 
 // =========================================================
-// HEADER — backdrop-filter global
+// HEADER — backdrop-filter + border putih di bawah
 // =========================================================
 .nb-theme-default nb-layout-header {
-  backdrop-filter: blur(10px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(10px) saturate(140%) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.75) !important;
+  backdrop-filter: nb-theme(glass-surface-blur) !important;
+  -webkit-backdrop-filter: nb-theme(glass-surface-blur) !important;
+  border-bottom: 1px solid nb-theme(glass-surface-border-color) !important;
   overflow: visible !important;
-}
-
-.nb-theme-default .cdk-overlay-pane nb-card.popover,
-.nb-theme-default nb-menu.context-menu {
-  backdrop-filter: blur(36px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(36px) saturate(160%) !important;
 }
 
 // =========================================================
@@ -281,4 +347,65 @@ body, nb-layout, .menu-sidebar, .nb-theme-default {
 .nb-theme-default nb-sidebar nb-menu .menu-item a .menu-title,
 .nb-theme-default nb-sidebar nb-menu .menu-item a span {
   transition: opacity 0.2s ease !important;
+}
+
+// =========================================================
+// FOOTER — backdrop-filter + border putih di atas
+// =========================================================
+.nb-theme-default nb-layout-footer {
+  height: nb-theme(footer-height) !important;
+  display: flex !important;
+  align-items: center !important;
+  backdrop-filter: nb-theme(glass-surface-blur) !important;
+  -webkit-backdrop-filter: nb-theme(glass-surface-blur) !important;
+  border-top: 1px solid nb-theme(glass-surface-border-color) !important;
+  background: nb-theme(footer-background-color) !important;
+  box-shadow: nb-theme(footer-shadow) !important;
+}
+
+// =========================================================
+// GLASS PILL BUTTON — dipakai header (.control-item) &
+// footer (.version), atau komponen lain. Satu sumber gaya,
+// tidak diduplikasi per komponen.
+// =========================================================
+.nb-theme-default .glass-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 30px;
+  padding: 5px 14px;
+  border-radius: 18px;
+  border: 1.5px solid nb-theme(pill-btn-border-color);
+  background: nb-theme(pill-btn-background-color);
+  color: nb-theme(pill-btn-text-color);
+  font-family: 'Inter', sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.95) inset,
+              0 1px 5px rgba(0, 0, 0, 0.06);
+  transition: all 0.22s ease;
+
+  &:hover {
+    border-color: nb-theme(pill-btn-border-color-hover);
+    background: nb-theme(pill-btn-background-color-hover);
+    color: nb-theme(pill-btn-text-color-hover);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.95) inset,
+                0 0 0 1px rgba(255, 255, 255, 0.40) inset,
+                0 6px 24px rgba(2, 100, 153, 0.16),
+                0 2px 8px rgba(0, 0, 0, 0.06);
+    transform: translateY(-2px) scale(1.03);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &:focus {
+    outline: none;
+  }
 }

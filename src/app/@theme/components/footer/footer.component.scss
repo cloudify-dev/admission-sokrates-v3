@@ -5,26 +5,33 @@
 @include nb-install-component() {
   width: 100%;
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  font-family: 'Inter', sans-serif;
 
-  .socials {
-    font-size: 2rem;
+  .created-by {
+    color: nb-theme(text-hint-color);
+    font-size: 0.875rem;
 
     a {
-      padding: 0.4rem;
-      color: nb-theme(text-hint-color);
-      transition: color ease-out 0.1s;
+      color: nb-theme(text-primary-color);
+      font-weight: 600;
+      text-decoration: none;
 
       &:hover {
-        color: nb-theme(text-basic-color);
+        text-decoration: underline;
       }
     }
   }
 
-  @include media-breakpoint-down(is) {
-    .socials {
-      font-size: 1.5rem;
-    }
+  .version a {
+    @include glass-pill-btn($padding: 5px 14px, $min-height: 30px);
+  }
+
+  @include media-breakpoint-down(xs) {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

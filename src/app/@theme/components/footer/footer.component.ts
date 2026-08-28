@@ -5,11 +5,11 @@ import { Component } from '@angular/core';
   styleUrls: ['./footer.component.scss'],
   template: `
     <span class="created-by">
-      Powered by <b><a href="https://sokrates.id" target="_blank">Sokrates</a></b>
+      Powered by <a href="https://sokrates.id" target="_blank" rel="noopener noreferrer">Sokrates</a>
     </span>
-    <div>
-      <a href="https://changelog.sokrates.co.id" target="_blank">v-next</a>
-    </div>
+    <span class="version">
+      <a href="https://changelog.sokrates.co.id" target="_blank" rel="noopener noreferrer" class="glass-pill-btn">v-next</a>
+    </span>
   `,
 })
 export class FooterComponent {
