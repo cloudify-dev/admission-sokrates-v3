@@ -2,10 +2,6 @@
 @import '~bootstrap/scss/mixins/breakpoints';
 @import '~@nebular/theme/styles/global/breakpoints';
 
-@import '../../styles/themes';
-@import 'bootstrap/scss/mixins/breakpoints';
-@import '@nebular/theme/styles/global/breakpoints';
-
 /* ═══════════════════════════════════════════════════════════════
    0. HEADER & FOOTER — full-width fixed, override default Nebular
    ═══════════════════════════════════════════════════════════════ */
@@ -41,27 +37,34 @@
 /* ═══════════════════════════════════════════════════════════════
    1. RESET BAWAAN NEBULAR
    ═══════════════════════════════════════════════════════════════ */
-@include nb-install-component() {
-  .menu-sidebar ::ng-deep .scrollable {
-    padding-top: nb-theme(layout-padding-top);
-    padding-bottom: calc(nb-theme(footer-height) + 1rem);
+::ng-deep .menu-sidebar .scrollable {
+  padding-top: nb-theme(layout-padding-top);
+  padding-bottom: calc(nb-theme(footer-height) + 1rem) !important;
+}
+
+::ng-deep .menu-sidebar nb-menu {
+  display: block;
+  padding-bottom: calc(nb-theme(footer-height) + 1rem) !important;
+}
+
+::ng-deep nb-sidebar.compacted {
+  .scrollable {
+    padding-left: 0px !important;
+    padding-right: 0px !important;
+    padding-bottom: calc(nb-theme(footer-height) + 1.5rem) !important;
   }
 
-  nb-sidebar.compacted {
-    ::ng-deep .scrollable {
-      padding-left: 0px !important;
-      padding-right: 0px !important;
-      padding-bottom: calc(nb-theme(footer-height) + 1rem) !important;
-    }
+  nb-menu {
+    padding-bottom: calc(nb-theme(footer-height) + 1.5rem) !important;
+  }
 
-    ::ng-deep ul.menu-items {
-      width: 100% !important;
-      padding: 0 !important;
-      margin: 0 !important;
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-    }
+  ul.menu-items {
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
   }
 }
 

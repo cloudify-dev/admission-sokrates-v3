@@ -101,7 +101,7 @@ $nb-themes: nb-register-theme((
   // SIDEBAR
   // ---------------------------------------------------
   sidebar-width: 18rem,
-  sidebar-padding: 1rem,
+  sidebar-padding: 1rem 1rem 3.5rem 1rem,
   sidebar-background-color: linear-gradient(170deg, #0c4a6e 0%, #026499 50%, #0a3c64 100%),
   menu-background-color: transparent,
   context-menu-border-color: rgba(255, 255, 255, 0.88),
@@ -129,11 +129,11 @@ $nb-themes: nb-register-theme((
   // ---------------------------------------------------
   // FOOTER — reuse warna header, biar konsisten
   // ---------------------------------------------------
-  footer-height: 3.5rem,
+  footer-height: 3rem,
   footer-padding: 0.5em 1.25em,
   footer-text-highlight-color: text-primary-color,
   footer-text-font-size: 0.75rem,
-  footer-background-color: transparent,
+  // footer-background-color:  rgba(240, 249, 255, 0.75),
   footer-shadow: 0 -2px 12px rgba(2, 100, 153, 0.06),
 
   // ---------------------------------------------------
