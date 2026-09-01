@@ -55,19 +55,15 @@ export class SelectCustomFormComponent implements OnInit, OnChanges {
     this.getCustomForms(true);
   }
 
-  onChangeCustomForm(selectedId): void {
-    if (selectedId === null || selectedId === undefined || selectedId === '') {
+  onChangeCustomForm(selectedItem: any): void {
+    if (selectedItem === null || selectedItem === undefined || selectedItem === '') {
       this.item = null;
       this.customFormChanged.emit(null);
       this.ref.detectChanges();
       return;
     }
 
-    const selectedItem = this.items.find(
-      (customForm) => +customForm.custom_registration_form_id === +selectedId,
-    );
-
-    this.item = selectedItem ? selectedItem.custom_registration_form_id : null;
+    this.item = selectedItem ? +selectedItem.custom_registration_form_id : null;
     this.customFormChanged.emit(selectedItem || null);
     this.ref.detectChanges();
   }
@@ -135,9 +131,7 @@ export class SelectCustomFormComponent implements OnInit, OnChanges {
   private syncSelectedFormId(): void {
     const hasFormId = this.formId !== null && this.formId !== undefined && this.formId !== '';
     const selectedId = hasFormId ? this.formId : -1;
-    const selectedItem = this.items.find(
-      (customForm) => +customForm.custom_registration_form_id === +selectedId,
-    );
+    const selectedItem = this.items.find((customForm) => +customForm.custom_registration_form_id === +selectedId);
 
     this.item = selectedItem ? selectedItem.custom_registration_form_id : null;
     this.ref.detectChanges();
@@ -149,9 +143,7 @@ export class SelectCustomFormComponent implements OnInit, OnChanges {
       return;
     }
 
-    const selectedItem = this.items.find(
-      (customForm) => +customForm.custom_registration_form_id === +this.item,
-    );
+    const selectedItem = this.items.find((customForm) => +customForm.custom_registration_form_id === +this.item);
     this.customFormChanged.emit(selectedItem || null);
   }
 }
