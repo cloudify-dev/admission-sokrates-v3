@@ -7,7 +7,7 @@ import { CkeditorService } from '../../../../@core/utils/ckeditor.service';
 import { code } from '../../../../@core/data/code';
 import { Observable } from 'rxjs';
 import { PagedData, PageInfo, PageParam } from '../../../../@core/data/page';
-import { map } from 'rxjs/operators';
+import { debounceTime, distinctUntilChanged, map } from 'rxjs/operators';
 import { SortDirection, SortType } from '@swimlane/ngx-datatable';
 import swal from 'sweetalert2';
 import { AuthService } from '../../../../@core/api/auth.service';
@@ -34,10 +34,14 @@ export class TestScheduleMenuAddV2Component implements OnInit {
 
   cache = [];
   sortType = SortType;
+  candidatePageSize = 20;
+  candidateScrollThreshold = 80;
+  candidateListVersion = 0;
 
   loading = {
     save: false,
     candidate: 0,
+    candidateAll: [],
     quiz: [],
     quizIds: [],
   };
@@ -45,6 +49,7 @@ export class TestScheduleMenuAddV2Component implements OnInit {
   subscriber = {
     save: null,
     candidate: null,
+    search: null,
   };
 
   subscription = {
@@ -55,6 +60,7 @@ export class TestScheduleMenuAddV2Component implements OnInit {
   error = null;
 
   candidates = [];
+  search: FormControl = new FormControl(null);
 
   scheduleGroupCandidates: { [groupIndex: number]: any[] } = {};
 
@@ -85,6 +91,7 @@ export class TestScheduleMenuAddV2Component implements OnInit {
 
   ngOnInit(): void {
     this.initScheduleForm();
+    this.initCandidateSearch();
     this.loading.quiz.push({
       save: false,
     });
@@ -95,6 +102,16 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     });
 
     this.me();
+  }
+
+  initCandidateSearch(): void {
+    this.subscriber.search = this.search.valueChanges
+      .pipe(debounceTime(500), distinctUntilChanged())
+      .subscribe(() => {
+        if (this.scheduleForm.controls['batch_id'].value) {
+          this.setPage(null, true);
+        }
+      });
   }
 
   initScheduleForm() {
@@ -146,6 +163,7 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     const newGroupIndex = this.onGetScheduleGroups().length;
     this.onGetScheduleGroups().push(this.onNewScheduleGroup());
     this.scheduleGroupCandidates[newGroupIndex] = [];
+    this.loading.candidateAll.push(false);
     this.loading.quiz.push({ save: false });
     this.loading.quizIds.push({ isExist: false, quizId: null });
   }
@@ -164,6 +182,7 @@ export class TestScheduleMenuAddV2Component implements OnInit {
         }
       });
       this.scheduleGroupCandidates = newCandidates;
+      this.loading.candidateAll.splice(groupIndex, 1);
       this.loading.quiz.splice(groupIndex, 1);
       this.loading.quizIds.splice(groupIndex, 1);
     }
@@ -210,14 +229,13 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     this.ref.detectChanges();
   }
 
+  isLoadingAllCandidates(groupIndex: number): boolean {
+    return !!this.loading.candidateAll[groupIndex];
+  }
+
   isAllCandidatesSelectedInGroup(groupIndex: number): boolean {
     const group = this.onGetScheduleGroups().at(groupIndex);
     if (!group) {
-      return false;
-    }
-
-    const candidateIds = group.get('candidate_ids').value || [];
-    if (!candidateIds.length) {
       return false;
     }
 
@@ -226,6 +244,7 @@ export class TestScheduleMenuAddV2Component implements OnInit {
       return false;
     }
 
+    const candidateIds = group.get('candidate_ids').value || [];
     return availableCandidates.every(candidate => candidateIds.includes(candidate.candidate_id));
   }
 
@@ -236,31 +255,78 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     }
 
     const candidateIds = group.get('candidate_ids').value || [];
-    if (!candidateIds.length) {
-      return false;
-    }
+    const availableCandidates = this.getAvailableCandidatesForGroup(groupIndex);
+    const selectedVisibleCandidates = availableCandidates.filter(candidate =>
+      candidateIds.includes(candidate.candidate_id),
+    );
 
-    return !this.isAllCandidatesSelectedInGroup(groupIndex);
+    return selectedVisibleCandidates.length > 0 && selectedVisibleCandidates.length < availableCandidates.length;
   }
 
   onToggleAllCandidatesInGroup(checked: boolean, groupIndex: number): void {
     const group = this.onGetScheduleGroups().at(groupIndex);
-    if (!group) {
+    if (!group || this.isLoadingAllCandidates(groupIndex)) {
       return;
     }
 
-    if (checked) {
-      const availableCandidates = this.getAvailableCandidatesForGroup(groupIndex);
-      const allCandidateIds = availableCandidates.map(c => c.candidate_id);
-      group.get('candidate_ids').setValue(allCandidateIds);
-      this.scheduleGroupCandidates[groupIndex] = [...availableCandidates];
-    } else {
+    const totalElements = this.pageParam.total_elements || 0;
+    if (totalElements === 0) {
       group.get('candidate_ids').setValue([]);
       this.scheduleGroupCandidates[groupIndex] = [];
+      group.get('candidate_ids').markAsTouched();
+      this.ref.detectChanges();
+      return;
     }
 
-    group.get('candidate_ids').markAsTouched();
+    this.loading.candidateAll[groupIndex] = true;
+    const requestVersion = this.candidateListVersion;
     this.ref.detectChanges();
+
+    this.getParticipants({ size: totalElements, offset: 0 }).subscribe(
+      pagedData => {
+        if (requestVersion !== this.candidateListVersion || !pagedData) {
+          this.loading.candidateAll[groupIndex] = false;
+          this.ref.detectChanges();
+          return;
+        }
+
+        const allCandidates = (pagedData && pagedData.data) || [];
+        const allCandidateIds = allCandidates.map(candidate => candidate.candidate_id);
+        const currentCandidateIds = group.get('candidate_ids').value || [];
+        const currentCandidates = this.scheduleGroupCandidates[groupIndex] || [];
+
+        if (checked) {
+          const availableCandidates = this.filterCandidatesForGroup(allCandidates, groupIndex);
+          const candidateMap = new Map<number, any>();
+          [...currentCandidates, ...availableCandidates].forEach(candidate => {
+            candidateMap.set(candidate.candidate_id, candidate);
+          });
+
+          const candidateIds = Array.from(
+            new Set([...currentCandidateIds, ...availableCandidates.map(candidate => candidate.candidate_id)]),
+          );
+          group.get('candidate_ids').setValue(candidateIds);
+          this.scheduleGroupCandidates[groupIndex] = candidateIds
+            .map(candidateId => candidateMap.get(candidateId))
+            .filter(Boolean);
+        } else {
+          const candidateIds = currentCandidateIds.filter(candidateId => !allCandidateIds.includes(candidateId));
+          group.get('candidate_ids').setValue(candidateIds);
+          this.scheduleGroupCandidates[groupIndex] = currentCandidates.filter(
+            candidate => !allCandidateIds.includes(candidate.candidate_id),
+          );
+        }
+
+        group.get('candidate_ids').markAsTouched();
+        this.loading.candidateAll[groupIndex] = false;
+        this.ref.detectChanges();
+      },
+      () => {
+        this.loading.candidateAll[groupIndex] = false;
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.ref.detectChanges();
+      },
+    );
   }
 
   getSelectedCandidateCount(groupIndex: number): number {
@@ -273,6 +339,10 @@ export class TestScheduleMenuAddV2Component implements OnInit {
   }
 
   getAvailableCandidatesForGroup(groupIndex: number): any[] {
+    return this.filterCandidatesForGroup(this.candidates, groupIndex);
+  }
+
+  filterCandidatesForGroup(candidates: any[], groupIndex: number): any[] {
     // Get all candidate IDs selected in other groups
     const otherGroupCandidateIds: number[] = [];
     for (let i = 0; i < this.onGetScheduleGroups().length; i++) {
@@ -284,7 +354,7 @@ export class TestScheduleMenuAddV2Component implements OnInit {
 
     // Filter candidates: include those not in other groups OR already selected in current group
     const currentGroupIds = this.onGetScheduleGroups().at(groupIndex).get('candidate_ids').value || [];
-    return this.candidates.filter(c => {
+    return candidates.filter(c => {
       if (!c) return false;
       // Include if: not selected in other groups OR already selected in current group
       return !otherGroupCandidateIds.includes(c.candidate_id) || currentGroupIds.includes(c.candidate_id);
@@ -293,6 +363,10 @@ export class TestScheduleMenuAddV2Component implements OnInit {
 
   getAvailableCandidateCount(groupIndex: number): number {
     return this.getAvailableCandidatesForGroup(groupIndex).length;
+  }
+
+  trackByCandidateId(index: number, candidate: any): number {
+    return candidate ? candidate.candidate_id : index;
   }
 
   onChangeAcademicYear(item): void {
@@ -382,14 +456,16 @@ export class TestScheduleMenuAddV2Component implements OnInit {
       .setValue(item ? +item.room_id : null);
   }
 
-  getParticipants(): Observable<PagedData<any>> {
+  getParticipants(pageOverrides: any = {}): Observable<PagedData<any>> {
     return this.admissionService
       .candidateFiltered({
         ...PageParam.encode(this.pageParam),
+        ...pageOverrides,
         academic_year: this.scheduleForm.controls['academic_year'].value,
         school_level_id: this.scheduleForm.controls['school_level_id'].value,
         school_location_id: this.scheduleForm.controls['school_location_id'].value,
         batch_id: this.scheduleForm.controls['batch_id'].value,
+        search: (this.search.value || '').trim(),
       })
       .pipe(
         map((i) => {
@@ -420,6 +496,37 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     this.setPage(null, true);
   }
 
+  hasMoreCandidates(): boolean {
+    const hasLoadedAnyPage = this.cache.some(Boolean);
+    return !hasLoadedAnyPage || this.candidates.length < this.pageParam.total_elements;
+  }
+
+  onCandidateScroll(event: Event): void {
+    const target = event.target as HTMLElement;
+    const isNearBottom =
+      target.scrollTop + target.clientHeight >= target.scrollHeight - this.candidateScrollThreshold;
+
+    if (isNearBottom) {
+      this.loadNextCandidatePage();
+    }
+  }
+
+  loadNextCandidatePage(): void {
+    if (this.loading.candidate > 0 || !this.hasMoreCandidates()) {
+      return;
+    }
+
+    this.setPage(
+      {
+        pageSize: this.candidatePageSize,
+        offset: (this.pageParam.page_number || 0) + 1,
+        count: this.pageParam.total_elements || 0,
+        limit: this.candidatePageSize,
+      },
+      false,
+    );
+  }
+
   setPage(pageInfo: PageInfo = null, reset: boolean = false) {
     if (!this.scheduleForm.controls['batch_id'].value) {
       return;
@@ -427,23 +534,20 @@ export class TestScheduleMenuAddV2Component implements OnInit {
 
     if (reset) {
       // reset Page
+      this.candidateListVersion++;
       this.datatableHide = true;
       this.loading.candidate = 0;
-      pageInfo = this.pageParam.resetPage(this.table?.pageSize);
+      pageInfo = this.pageParam.resetPage(this.candidatePageSize);
       this.candidates = [];
       this.cache = [];
+
+      if (this.subscriber.candidate) {
+        this.subscriber.candidate.unsubscribe();
+      }
     }
 
     // current page number is determined by last call to setPage
     this.pageParam.fromPageInfo(pageInfo);
-
-    const tempRows = this.candidates.slice(
-      this.pageParam.offset,
-      this.pageParam.size * (this.pageParam.page_number + 1),
-    );
-    if (tempRows.some((value) => !value) && this.loading.candidate === 0) {
-      this.cache[this.pageParam.page_number] = false;
-    }
 
     // don't load same data twice
     if (this.cache[this.pageParam.page_number]) {
@@ -454,7 +558,7 @@ export class TestScheduleMenuAddV2Component implements OnInit {
     this.loading.candidate++;
     this.ref.detectChanges();
 
-    this.getParticipants().subscribe(
+    this.subscriber.candidate = this.getParticipants().subscribe(
       (pagedData) => {
         if (!pagedData) {
           this.loading.candidate--;
@@ -465,20 +569,11 @@ export class TestScheduleMenuAddV2Component implements OnInit {
         // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
 
-        // create array to store data if missing
-        if (!this.candidates || this.candidates.length === 0) {
-          // length should be total count
-          this.candidates = new Array<any>(pagedData.page.total_elements || 0);
-        }
-
-        // calc starting index
-        const start = pagedData.page.offset - pagedData.page.size;
-        // add new items in correct position
-        const rows = [...this.candidates];
-        // Insert new rows into correct position
-        rows.splice(start, pagedData.page.size, ...pagedData.data);
-        // Set rows to our new rows for display
-        this.candidates = rows;
+        const loadedCandidateIds = new Set(this.candidates.map(candidate => candidate && candidate.candidate_id));
+        const newCandidates = (pagedData.data || []).filter(candidate => {
+          return candidate && !loadedCandidateIds.has(candidate.candidate_id);
+        });
+        this.candidates = [...this.candidates, ...newCandidates];
 
         this.loading.candidate--;
         this.datatableHide = false;

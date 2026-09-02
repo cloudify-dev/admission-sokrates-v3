@@ -224,12 +224,9 @@ export class AdmissionService {
     return this.postMonolith(url, data);
   }
 
-  // ===================================================================================================== //
-  // ditandain dulu karena fungsi ini tidak dipakai. jangan dicomment karena nanti bakal error di file lain
   candidateExternalRegisterPpdbCreate(data: any): Observable<ApiModel<any>> {
     return this.apiService.put(this.service, '/v1/candidates/registration/external/register-ppdb', data);
   }
-  // ===================================================================================================== //
 
   checkParticipant(batchId: number): Observable<ApiModel<any[]>> {
     return this.apiService.get(this.service, `/v1/candidates/check-participant/${batchId}`);

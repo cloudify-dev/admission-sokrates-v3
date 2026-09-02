@@ -4,7 +4,14 @@
 }
 
 .read-only {
+  border-color: #c5cee0 !important;
+  pointer-events: none !important;
+  font-size: 0.9375rem !important;
+  font-weight: 400 !important;
+  line-height: 1.5rem !important;
+  padding: 0.313rem 0.75rem !important;
   background-color: #e4e9f2 !important;
+  color: rgba(143, 155, 179, 0.48) !important;
 }
 
 // buat ng-select, spesifik ke optionsnya supaya bisa wrap text
@@ -19,4 +26,15 @@
 
 ::ng-deep .ng-dropdown-panel .ng-option.ng-option-highlighted {
   white-space: normal !important;
+}
+
+.hasCompletedParticipants {
+  border-color: #c5cee0 !important;
+  pointer-events: none !important;
+  font-size: 0.9375rem !important;
+  font-weight: 400 !important;
+  line-height: 1.5rem !important;
+  padding: 0.313rem 0.75rem !important;
+  background-color: #e4e9f2 !important;
+  color: rgba(143, 155, 179, 0.48) !important;
 }
