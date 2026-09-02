@@ -10,7 +10,7 @@
             (click)="onClickAddAgreement()"
             class="btn btn-success"
           >
-            <i class="fas fa-plus me-2"></i>{{ 'other.menu_admission.batch.list.add_data' | translate }}
+            <i class="fas fa-plus mr-2"></i>{{ 'other.menu_admission.batch.list.add_data' | translate }}
           </button>
         </div>
         <div class="col-12 col-md-6">
@@ -111,23 +111,23 @@
                     (click)="onClickDetail(row.agreement_master_id)"
                     class="btn btn-sm action-pill action-pill-info"
                   >
-                    <i class="fas fa-eye me-1"></i>{{ 'other.menu_admission.agreement.list.detail' | translate }}
+                    <i class="fas fa-eye mr-1"></i>{{ 'other.menu_admission.agreement.list.detail' | translate }}
                   </button>
                   <button
                     *ngIf="auth.userPermission[permissions.edit]"
                     [nbSpinner]="!!loading.edit[row.agreement_master_id]"
                     (click)="openModalEditAgreement(row.agreement_master_id)"
-                    class="btn btn-sm action-pill action-pill-warning"
+                    class="btn btn-sm btn-edit action-pill action-pill-warning"
                   >
-                    <i class="fas fa-edit me-1"></i>{{ 'other.menu_admission.agreement.list.edit' | translate }}
+                    <i class="fas fa-edit mr-1"></i>{{ 'other.menu_admission.agreement.list.edit' | translate }}
                   </button>
                   <button
                     *ngIf="auth.userPermission[permissions.delete]"
                     [nbSpinner]="loading.delete[row.agreement_master_id]"
                     (click)="onClickDelete(row.agreement_master_id)"
-                    class="btn btn-sm action-pill action-pill-danger"
+                    class="btn btn-sm btn-delete action-pill action-pill-danger"
                   >
-                    <i class="fas fa-trash me-1"></i>{{ 'other.menu_admission.batch.list.delete' | translate }}
+                    <i class="fas fa-trash mr-1"></i>{{ 'other.menu_admission.batch.list.delete' | translate }}
                   </button>
                 </div>
               </td>

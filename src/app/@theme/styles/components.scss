@@ -555,6 +555,57 @@
   color: var(--accent-color);
 }
 
+
+.btn-copy {
+    background: var(--primary-color);
+    color: var(--white);
+}
+
+.btn-copy:hover {
+    background: var(--primary-light);
+    color: var(--white);
+}
+
+.btn-status {
+    background: #10b981;
+    color: var(--white);
+}
+
+.btn-status:hover {
+    background: #059669;
+    color: var(--white);
+}
+
+.btn-delete {
+    background: var(--danger-color);
+    color: var(--white);
+}
+
+.btn-delete:hover {
+    background: #dc2626;
+    color: var(--white);
+}
+
+.btn-cancel {
+    background: var(--gray-200);
+    color: var(--gray-700);
+}
+
+.btn-cancel:hover {
+    background: var(--gray-300);
+    color: var(--gray-800);
+}
+
+.btn-edit {
+  background: var(--primary-color);
+  color: var(--white);
+}
+
+.btn-edit:hover {
+  background: var(--primary-light);
+  color: var(--white);
+}
+
 /* ============================
    NG-SELECT STYLES
    ============================ */

@@ -123,9 +123,18 @@ nb-select ::ng-deep {
     border-left: none !important;
     box-shadow: none !important;
   }
-}
 
-/* ...lanjutkan sisa file sama seperti yang kamu kirim (section 2b dst)... */
+  .scrollable {
+    scrollbar-width: none !important;      // Firefox
+    -ms-overflow-style: none !important;   // IE/Edge lama
+
+    &::-webkit-scrollbar {                 // Chrome, Safari, Edge baru
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+    }
+  }
+}
 
 /* ═══════════════════════════════════════════════════════════════
    2b. RESPONSIVE SIDEBAR (mobile)

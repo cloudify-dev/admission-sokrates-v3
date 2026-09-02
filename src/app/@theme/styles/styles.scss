@@ -1,11 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Wix+Madefor+Text:wght@400;500;600;700;800&display=swap');
 
-// themes - our custom or/and out of the box themes
-@import 'themes';
-@import 'components';
-@import 'variables';
-
 // framework component themes (styles tied to theme variables)
 @import '~@nebular/theme/styles/globals';
 
@@ -47,6 +42,11 @@
 
 /* Importing Bootstrap SCSS file. */
 @import '~bootstrap/scss/bootstrap';
+
+// themes - our custom or/and out of the box themes
+@import 'themes';
+@import 'components';
+@import 'variables';
 
 body {
   margin: 0;

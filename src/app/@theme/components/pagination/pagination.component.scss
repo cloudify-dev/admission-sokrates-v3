@@ -1,35 +1,82 @@
-.skr-pagination {
-  padding: 0.5rem 0;
+.pagination-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-md) 0;
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
+}
 
-  .skr-pagination-info {
-    font-size: 0.75rem;
+.pagination-info {
+  font-size: var(--font-size-sm);
+  color: var(--gray-700);
+  font-weight: var(--font-weight-medium);
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.pagination-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 var(--spacing-sm);
+  border: 1px solid var(--border-light);
+  border-radius: var(--border-radius-sm);
+  background: var(--white);
+  color: var(--gray-700);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  font-family: var(--font-family-primary);
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.pagination-btn:hover:not(:disabled):not(.active) {
+  background: var(--gray-50);
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+.pagination-btn.active {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: var(--white);
+  font-weight: var(--font-weight-semibold);
+  pointer-events: none;
+}
+
+.pagination-btn:disabled {
+  background: var(--gray-100);
+  border-color: var(--border-light);
+  color: var(--gray-400);
+  cursor: not-allowed;
+}
+
+.pagination-prev,
+.pagination-next {
+  font-size: var(--font-size-xs);
+}
+
+@media (max-width: 768px) {
+  .pagination-container {
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-md);
   }
 
-  .skr-pagination-nav {
-    .pagination {
-      .page-item {
-        &.active {
-          .page-link {
-            background-color: var(--color-primary-500, #3366ff);
-            border-color: var(--color-primary-500, #3366ff);
-            color: #ffffff;
-          }
-        }
+  .pagination-info {
+    text-align: center;
+  }
 
-        .page-link {
-          color: var(--color-primary-500, #3366ff);
-          border-color: var(--color-basic-400, #e4e9f2);
-          min-width: 2rem;
-          text-align: center;
-          cursor: pointer;
-          padding: 0.25rem 0.5rem;
-
-          &:disabled {
-            cursor: not-allowed;
-            opacity: 0.6;
-          }
-        }
-      }
-    }
+  .pagination-btn {
+    min-width: 30px;
+    height: 30px;
+    font-size: var(--font-size-xs);
   }
 }
