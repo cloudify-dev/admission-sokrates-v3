@@ -1,45 +1,43 @@
-<nb-card *ngIf="auth.userPermission[permissions.view]">
+<nb-card *ngIf="auth.userPermission[permissions.view]" class="modern-list-page">
   <nb-card-body>
-    
-    <!-- Top Row: Add Button & Search Field -->
-    <div class="row align-items-center">
-      <div class="col-12 col-sm-6 col-md-9 mb-3 mb-sm-0">
-        <button
-          *ngIf="auth.userPermission[permissions.add]"
-          nbButton
-          (click)="onClickAddAgreement()"
-          size="medium"
-          status="success"
-          class="w-100 w-sm-auto"
-        >
-          {{ 'other.menu_admission.batch.list.add_data' | translate }}
-        </button>
-      </div>
-      <div class="col-12 col-sm-6 col-md-3">
-        <nb-form-field class="w-100">
-          <input
-            type="text"
-            fullWidth
-            nbInput
-            (keyup.enter)="onChangeAcademicYear()"
-            [formControl]="search"
-            placeholder="{{ 'other.menu_admission.batch.list.search' | translate }}"
-          />
-          <button nbSuffix nbButton ghost>
-            <nb-icon [icon]="'search-outline'" pack="eva" [attr.aria-label]="'search data  '"> </nb-icon>
+
+    <!-- Page Header -->
+    <div class="page-header-section mb-3">
+      <div class="row g-2 align-items-center">
+        <div class="col-12 col-md-6 d-flex flex-wrap gap-2">
+          <button
+            *ngIf="auth.userPermission[permissions.add]"
+            (click)="onClickAddAgreement()"
+            class="btn btn-success"
+          >
+            <i class="fas fa-plus mr-2"></i>{{ 'other.menu_admission.batch.list.add_data' | translate }}
           </button>
-        </nb-form-field>
+        </div>
+        <div class="col-12 col-md-6">
+          <div class="search-box-container">
+            <div class="search-input-wrapper">
+              <i class="fas fa-search search-icon"></i>
+              <input
+                type="text"
+                class="search-input"
+                (keyup.enter)="onChangeAcademicYear()"
+                [formControl]="search"
+                placeholder="{{ 'other.menu_admission.batch.list.search' | translate }}"
+              />
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
     <!-- Filter Dropdowns Row -->
-    <div class="row mt-3">
-      <div class="col-12 col-sm-6 col-md-4 mb-3">
+    <div class="row g-3 mb-3">
+      <div class="col-12 col-sm-6 col-md-4">
         <skr-select-academic-year [usingLocalStorage]="true" (academicYearChanged)="onChangeAcademicYear($event)">
         </skr-select-academic-year>
       </div>
 
-      <div class="col-12 col-sm-6 col-md-4 mb-3">
+      <div class="col-12 col-sm-6 col-md-4">
         <skr-select-school-level-and-location-filtered
           [isDisabled]="!paramForm.get('academic_year').value"
           [academicYear]="paramForm.get('academic_year').value"
@@ -49,7 +47,7 @@
         </skr-select-school-level-and-location-filtered>
       </div>
 
-      <div class="col-12 col-sm-6 col-md-4 mb-3">
+      <div class="col-12 col-sm-6 col-md-4">
         <skr-select-batch
           (batchChanged)="onChangeBatch($event)"
           [usingLocalStorage]="true"
@@ -64,16 +62,15 @@
       </div>
     </div>
 
-    <hr class="my-4" />
-
     <!-- ========================================== -->
-    <!-- DESKTOP VIEW: Traditional Grid Layout      -->
+    <!-- DESKTOP VIEW: Modernized Grid Layout        -->
     <!-- ========================================== -->
     <div class="d-none d-md-block skr-data-table" #dataTable>
       <skr-status-loading [show]="loading.page > 0"></skr-status-loading>
-      <div class="table-responsive">
-        <table class="table table-bordered table-sm">
-          <thead class="text-center thead-dark text-nowrap">
+
+      <div class="table-responsive modern-table-wrap">
+        <table class="table modern-table mb-0">
+          <thead>
             <tr>
               <th
                 *ngFor="let col of columns"
@@ -91,13 +88,18 @@
                   [class.desc]="colHeader.dir === 'desc'"
                 ></span>
               </th>
-              <th>{{ 'other.menu_admission.agreement.list.action' | translate }}</th>
+              <th class="text-center">{{ 'other.menu_admission.agreement.list.action' | translate }}</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let row of rows">
               <td><span class="text-wrap-dynamic">{{ row.agreement_title }}</span></td>
-              <td><span class="text-wrap-dynamic">{{ row.agreement_active_status }}</span></td>
+              <td>
+                <span class="status-badge" [attr.data-status]="row.agreement_active_status">
+                  <i class="fas" [ngClass]="row.agreement_active_status === 'ACTIVE' ? 'fa-check-circle' : 'fa-circle-notch'"></i>
+                  {{ row.agreement_active_status }}
+                </span>
+              </td>
               <td><span class="text-wrap-dynamic">{{ +row.revision === 0 ? 'ORIGINAL' : row.revision }}</span></td>
               <td><span class="text-wrap-dynamic">{{ row.signature_count }}</span></td>
               <td><span class="text-wrap-dynamic">{{ row.created_at | date : 'dd LLLL yyyy H:m:s' }}</span></td>
@@ -107,37 +109,32 @@
                   <button
                     [nbSpinner]="!!loading.detail[row.agreement_master_id]"
                     (click)="onClickDetail(row.agreement_master_id)"
-                    nbButton
-                    size="small"
-                    status="info"
+                    class="btn btn-sm action-pill action-pill-info"
                   >
-                    {{ 'other.menu_admission.agreement.list.detail' | translate }}
+                    <i class="fas fa-eye mr-1"></i>{{ 'other.menu_admission.agreement.list.detail' | translate }}
                   </button>
                   <button
                     *ngIf="auth.userPermission[permissions.edit]"
                     [nbSpinner]="!!loading.edit[row.agreement_master_id]"
                     (click)="openModalEditAgreement(row.agreement_master_id)"
-                    nbButton
-                    size="small"
-                    status="warning"
+                    class="btn btn-sm btn-edit action-pill action-pill-warning"
                   >
-                    {{ 'other.menu_admission.agreement.list.edit' | translate }}
+                    <i class="fas fa-edit mr-1"></i>{{ 'other.menu_admission.agreement.list.edit' | translate }}
                   </button>
                   <button
                     *ngIf="auth.userPermission[permissions.delete]"
                     [nbSpinner]="loading.delete[row.agreement_master_id]"
                     (click)="onClickDelete(row.agreement_master_id)"
-                    nbButton
-                    size="small"
-                    status="danger"
+                    class="btn btn-sm btn-delete action-pill action-pill-danger"
                   >
-                    {{ 'other.menu_admission.batch.list.delete' | translate }}
+                    <i class="fas fa-trash mr-1"></i>{{ 'other.menu_admission.batch.list.delete' | translate }}
                   </button>
                 </div>
               </td>
             </tr>
             <tr *ngIf="rows?.length === 0">
-              <td [attr.colspan]="columns.length + 1" class="text-center text-muted py-4">
+              <td [attr.colspan]="columns.length + 1" class="text-center text-muted py-5">
+                <img src="assets/images/empty-state.svg" alt="" class="empty-state-illustration" *ngIf="false" />
                 {{ 'main.data_not_found' | translate }}
               </td>
             </tr>
@@ -145,12 +142,14 @@
         </table>
       </div>
 
-      <skr-pagination
-        [currentPage]="currentPage"
-        [totalElements]="pageParam.total_elements"
-        [pageSize]="15"
-        (pageChange)="setPage($event)"
-      ></skr-pagination>
+      <div class="d-flex justify-content-center mt-3">
+        <skr-pagination
+          [currentPage]="currentPage"
+          [totalElements]="pageParam.total_elements"
+          [pageSize]="15"
+          (pageChange)="setPage($event)"
+        ></skr-pagination>
+      </div>
     </div>
 
     <!-- ========================================== -->
@@ -158,32 +157,29 @@
     <!-- ========================================== -->
     <div class="d-block d-md-none mobile-cards-container">
       <div *ngIf="rows && rows.length > 0; else noDataFallback">
-        
-        <div 
-          *ngFor="let row of rows" 
-          class="collapsible-mobile-card mb-2" 
+
+        <div
+          *ngFor="let row of rows"
+          class="collapsible-mobile-card mb-2"
           [class.is-expanded]="expandedRowId === row.agreement_master_id"
         >
-          
-          <!-- Clickable Header Block -->
-          <div 
-            class="card-mobile-header" 
+          <div
+            class="card-mobile-header"
             (click)="expandedRowId = (expandedRowId === row.agreement_master_id ? null : row.agreement_master_id)"
           >
             <div class="header-left">
-              <nb-icon 
-                [icon]="expandedRowId === row.agreement_master_id ? 'chevron-down-outline' : 'chevron-right-outline'" 
-                pack="eva" 
+              <nb-icon
+                [icon]="expandedRowId === row.agreement_master_id ? 'chevron-down-outline' : 'chevron-right-outline'"
+                pack="eva"
                 class="mr-2 toggle-chevron">
               </nb-icon>
               <h6 class="mobile-title">{{ row.agreement_title }}</h6>
             </div>
-            <span class="mobile-status-badge" [attr.data-status]="row.agreement_active_status">
+            <span class="status-badge" [attr.data-status]="row.agreement_active_status">
               {{ row.agreement_active_status }}
             </span>
           </div>
 
-          <!-- Hidden Drawer Element (Auto-closed if another card opens) -->
           <div class="card-mobile-drawer" *ngIf="expandedRowId === row.agreement_master_id">
             <div class="card-mobile-body">
               <div class="mobile-meta-grid">
@@ -208,25 +204,22 @@
               </div>
             </div>
 
-            <!-- Footer Action Buttons -->
             <div class="card-mobile-footer">
-              <button [nbSpinner]="!!loading.detail[row.agreement_master_id]" (click)="onClickDetail(row.agreement_master_id); $event.stopPropagation()" nbButton size="small" status="info" class="flex-grow-1">
+              <button [nbSpinner]="!!loading.detail[row.agreement_master_id]" (click)="onClickDetail(row.agreement_master_id); $event.stopPropagation()" class="btn btn-sm action-pill action-pill-info flex-grow-1">
                 {{ 'other.menu_admission.agreement.list.detail' | translate }}
               </button>
-              <button *ngIf="auth.userPermission[permissions.edit]" [nbSpinner]="!!loading.edit[row.agreement_master_id]" (click)="openModalEditAgreement(row.agreement_master_id); $event.stopPropagation()" nbButton size="small" status="warning" class="flex-grow-1">
+              <button *ngIf="auth.userPermission[permissions.edit]" [nbSpinner]="!!loading.edit[row.agreement_master_id]" (click)="openModalEditAgreement(row.agreement_master_id); $event.stopPropagation()" class="btn btn-sm action-pill action-pill-warning flex-grow-1">
                 {{ 'other.menu_admission.agreement.list.edit' | translate }}
               </button>
-              <button *ngIf="auth.userPermission[permissions.delete]" [nbSpinner]="loading.delete[row.agreement_master_id]" (click)="onClickDelete(row.agreement_master_id); $event.stopPropagation()" nbButton size="small" status="danger" class="flex-grow-1">
+              <button *ngIf="auth.userPermission[permissions.delete]" [nbSpinner]="loading.delete[row.agreement_master_id]" (click)="onClickDelete(row.agreement_master_id); $event.stopPropagation()" class="btn btn-sm action-pill action-pill-danger flex-grow-1">
                 {{ 'other.menu_admission.batch.list.delete' | translate }}
               </button>
             </div>
           </div>
-
         </div>
 
       </div>
 
-      <!-- No Data Fallback Template -->
       <ng-template #noDataFallback>
         <div class="text-center text-muted py-4">No data available</div>
       </ng-template>

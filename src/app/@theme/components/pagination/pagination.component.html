@@ -1,56 +1,42 @@
-<div class="skr-pagination d-flex flex-wrap align-items-center justify-content-between">
-  <div class="skr-pagination-info text-muted" *ngIf="showTotal">
-    {{ 'main.showing' | translate }}
-    {{ startIndex }}
-    -
-    {{ endIndex }}
-    {{ 'main.of' | translate }}
-    {{ totalElements }}
-    {{ 'main.entries' | translate }}
+<div class="pagination-container" *ngIf="showTotal || totalPages > 1">
+  <div class="pagination-info" *ngIf="showTotal">
+    <span>
+      {{ 'main.showing' | translate }}
+      {{ startIndex }} - {{ endIndex }}
+      {{ 'main.of' | translate }}
+      {{ totalElements }}
+    </span>
   </div>
-  <nav class="skr-pagination-nav" *ngIf="totalPages > 1">
-    <ul class="pagination pagination-sm mb-0">
-      <li class="page-item" [class.disabled]="currentPage <= 1">
-        <button type="button" class="page-link" (click)="goToPage(1)" [disabled]="currentPage <= 1" aria-label="First page">
-          &laquo;
-        </button>
-      </li>
-      <li class="page-item" [class.disabled]="currentPage <= 1">
-        <button
-          type="button"
-          class="page-link"
-          (click)="goToPage(currentPage - 1)"
-          [disabled]="currentPage <= 1"
-          aria-label="Previous page"
-        >
-          &lsaquo;
-        </button>
-      </li>
-      <li class="page-item" *ngFor="let page of pages" [class.active]="page === currentPage">
-        <button type="button" class="page-link" (click)="goToPage(page)">{{ page }}</button>
-      </li>
-      <li class="page-item" [class.disabled]="currentPage >= totalPages">
-        <button
-          type="button"
-          class="page-link"
-          (click)="goToPage(currentPage + 1)"
-          [disabled]="currentPage >= totalPages"
-          aria-label="Next page"
-        >
-          &rsaquo;
-        </button>
-      </li>
-      <li class="page-item" [class.disabled]="currentPage >= totalPages">
-        <button
-          type="button"
-          class="page-link"
-          (click)="goToPage(totalPages)"
-          [disabled]="currentPage >= totalPages"
-          aria-label="Last page"
-        >
-          &raquo;
-        </button>
-      </li>
-    </ul>
-  </nav>
+
+  <div class="pagination-controls" *ngIf="totalPages > 1">
+    <button
+      class="pagination-btn pagination-prev"
+      [disabled]="currentPage <= 1"
+      (click)="goToPage(currentPage - 1)"
+      type="button"
+      aria-label="Previous page"
+    >
+      <i class="fas fa-chevron-left"></i>
+    </button>
+
+    <button
+      *ngFor="let page of pages"
+      class="pagination-btn"
+      [class.active]="page === currentPage"
+      (click)="goToPage(page)"
+      type="button"
+    >
+      {{ page }}
+    </button>
+
+    <button
+      class="pagination-btn pagination-next"
+      [disabled]="currentPage >= totalPages"
+      (click)="goToPage(currentPage + 1)"
+      type="button"
+      aria-label="Next page"
+    >
+      <i class="fas fa-chevron-right"></i>
+    </button>
+  </div>
 </div>
