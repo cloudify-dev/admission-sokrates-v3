@@ -29,12 +29,12 @@ interface ChartOptions {
 }
 
 @Component({
-  selector: 'skr-admission-report-list',
-  templateUrl: './admission-report-list.component.html',
-  styleUrls: ['./admission-report-list.component.scss'],
+  selector: 'skr-dashboard-list',
+  templateUrl: './dashboard-list.component.html',
+  styleUrls: ['./dashboard-list.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AdmissionReportListComponent implements OnInit {
+export class DashboardListComponent implements OnInit {
   @ViewChild('mycanvas1', { static: false }) canvas1: ElementRef;
   @ViewChild('chart-category') chartCategory: ChartComponent;
   @ViewChild('chart-gender') chartGender: ChartComponent;

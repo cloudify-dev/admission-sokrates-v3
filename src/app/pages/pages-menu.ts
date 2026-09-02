@@ -2,6 +2,13 @@ import { MenuItem } from '../@theme/custom-nebular/menu-item';
 
 export const MENU_ITEMS: MenuItem[] = [
   {
+    title: 'Dashboard',
+    link: '/pages/admission/dashboard',
+    key: 'admission.dashboard',
+    task: 'ADMISSION_REPORT_VIEW',
+    icon: 'file-text-outline',
+  },
+  {
     title: 'Agreement',
     link: '/pages/admission/agreement',
     key: 'admission.agreement',
@@ -23,7 +30,7 @@ export const MENU_ITEMS: MenuItem[] = [
   //   icon: 'people-outline',
   // },
   {
-    title: 'Register PPDB Parent',  // V2
+    title: 'Register PPDB Parent', // V2
     link: '/pages/admission/registration/ppdb/parent-v2',
     key: 'admission.register_ppdb_parent',
     task: 'ADMISSION_PARENT_REGISTRATION',
@@ -183,25 +190,25 @@ export const MENU_ITEMS: MenuItem[] = [
   //   task: 'ADMISSION_CANDIDATE_REPORT_VIEW',
   //   icon: 'file-text-outline',
   // },
-  {
-    title: 'Report',
-    // key: 'admission.report',
-    icon: 'file-text-outline',
-    children: [
-      {
-        title: 'Summary Report',
-        link: '/pages/admission/report/admission',
-        // key: 'admission.current_report',
-        task: 'ADMISSION_REPORT_VIEW',
-      },
-      {
-        title: 'Candidate Report',
-        link: '/pages/admission/report/candidate',
-        // key: 'admission.candidate_report',
-        task: 'ADMISSION_CANDIDATE_REPORT_VIEW',
-      },
-    ],
-  },
+  // {
+  //   title: 'Report',
+  //   // key: 'admission.report',
+  //   icon: 'file-text-outline',
+  //   children: [
+  //     {
+  //       title: 'Summary Report',
+  //       link: '/pages/admission/report/admission',
+  //       // key: 'admission.current_report',
+  //       task: 'ADMISSION_REPORT_VIEW',
+  //     },
+  //     {
+  //       title: 'Candidate Report',
+  //       link: '/pages/admission/report/candidate',
+  //       // key: 'admission.candidate_report',
+  //       task: 'ADMISSION_CANDIDATE_REPORT_VIEW',
+  //     },
+  //   ],
+  // },
   // {
   //   title: 'Admission',
   //   icon: 'person-add-outline',

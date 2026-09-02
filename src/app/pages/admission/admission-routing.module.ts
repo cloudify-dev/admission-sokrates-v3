@@ -13,7 +13,8 @@ const routes: Routes = [
   // ========================================
   {
     path: '',
-    redirectTo: 'candidate-v2',
+    redirectTo: 'dashboard',
+    // redirectTo: 'candidate-v2',
     pathMatch: 'full',
   },
 
@@ -43,6 +44,18 @@ const routes: Routes = [
   // ========================================
   // MAIN MENU ROUTES (Ordered as in sidebar)
   // ========================================
+
+  // Dashboard
+  {
+    path: 'dashboard',
+    loadChildren: () => import('./dashboard/dashboard.module').then((m) => m.DashboardModule),
+    data: {
+      breadcrumb: {
+        label: 'menu.admission.dashboard',
+        info: 'file-text-outline',
+      },
+    },
+  },
 
   // Agreement (Lazy Loaded)
   {
@@ -176,18 +189,6 @@ const routes: Routes = [
       breadcrumb: {
         label: 'menu.discount.discount',
         info: 'percent-outline',
-      },
-    },
-  },
-
-  // Report
-  {
-    path: 'report',
-    loadChildren: () => import('./report/report.module').then((m) => m.ReportsModule),
-    data: {
-      breadcrumb: {
-        label: 'menu.admission.report',
-        info: 'file-text-outline',
       },
     },
   },
