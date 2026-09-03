@@ -54,7 +54,7 @@ const routes: Routes = [
     data: {
       breadcrumb: {
         label: 'menu.admission.dashboard',
-        info: 'file-text-outline',
+        info: 'bar-chart-2-outline',
       },
     },
   },
@@ -79,7 +79,7 @@ const routes: Routes = [
     data: {
       breadcrumb: {
         label: 'menu.admission.registration_form',
-        info: 'file-text-outline',
+        info: 'file-add-outline',
       },
     },
   },
@@ -91,7 +91,7 @@ const routes: Routes = [
     data: {
       breadcrumb: {
         label: 'menu.admission.batch',
-        info: 'settings-outline',
+        info: 'calendar-outline',
       },
     },
   },
@@ -151,7 +151,7 @@ const routes: Routes = [
     data: {
       breadcrumb: {
         label: 'menu.admission.candidate',
-        info: 'people-outline',
+        info: 'person-outline',
       },
     },
   },
@@ -178,7 +178,7 @@ const routes: Routes = [
     data: {
       breadcrumb: {
         label: 'menu.admission.admission_fee_transaction',
-        info: 'percent-outline',
+        info: 'credit-card-outline',
       },
     },
   },
