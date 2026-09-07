@@ -60,6 +60,7 @@ export class DashboardListComponent implements OnInit {
     report: false,
     table: 0,
     export_excel: false,
+    me: false,
   };
 
   subscription = {
@@ -67,6 +68,7 @@ export class DashboardListComponent implements OnInit {
     table: null,
     export_excel: null,
     search: null,
+    me: null,
   };
 
   permissions = {
@@ -102,6 +104,10 @@ export class DashboardListComponent implements OnInit {
 
   datatableHide = false;
 
+  profile = null;
+  isParent = false;
+  isSuperadmin = false;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -113,6 +119,7 @@ export class DashboardListComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.check();
     this.initParamForm();
     this.initChartCategory();
     this.initChartGender();
@@ -120,6 +127,39 @@ export class DashboardListComponent implements OnInit {
     this.initChartYearLevel();
     this.filter();
     this.getCandidateReportChart();
+  }
+
+  check(): void {
+    this.loading.me = true;
+
+    if (this.subscription.me) {
+      this.subscription.me.unsubscribe();
+    }
+
+    this.subscription.me = this.auth.check('dashboard-list').subscribe(
+      (res) => {
+        if (res.status) {
+          this.profile = res.data;
+          // sementara ini asumsinya kalo ga ada roles ya berarti parent
+          this.isParent = !res.data.roles || res.data.roles.includes('ORANGTUA');
+          this.isSuperadmin = res.data.roles.includes('SUPERADMIN');
+        } else {
+          this.toastr.danger(res.message, code.error.error);
+        }
+
+        if (this.isParent) {
+          this.router.navigate(['/pages/admission/registration/ppdb/parent-v2'], { relativeTo: this.route });
+        }
+
+        this.loading.me = false;
+        this.ref.detectChanges();
+      },
+      (err) => {
+        this.loading.me = false;
+        this.toastr.danger(code.error.internal_server_error, code.error.error);
+        this.ref.detectChanges();
+      },
+    );
   }
 
   initParamForm(): void {
