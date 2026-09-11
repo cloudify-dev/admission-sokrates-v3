@@ -2,7 +2,7 @@
 
 <ng-container *ngIf="stepDetail && (stepDetail.step_notes !== null && stepDetail.step_notes !== '')">
   <div class="d-flex align-items-center justify-content-center flex-column mt-1 mb-4">
-    <div class="mb-2" style="font-weight: bold; font-size: 16pt; text-align: center">
+    <div class="mb-2 section-title-center">
       {{ stepDetail.step_name }} Notes
     </div>
 
@@ -15,7 +15,7 @@
     <div *ngIf="schedules.length === 0" class="row content-registration align-items-center">
       <div class="col-md-12 text-center">
         <div>
-          <nb-icon icon="close-circle-outline" pack="eva" status="basic" style="font-size: 10em"></nb-icon>
+          <nb-icon icon="close-circle-outline" pack="eva" status="basic" class="icon-4xl"></nb-icon>
           <h5 class="font-weight-normal">Sorry, no test schedule data available</h5>
         </div>
       </div>

@@ -2,7 +2,7 @@
 
 <ng-container *ngIf="stepDetail && (stepDetail.step_notes !== null && stepDetail.step_notes !== '')">
   <div class="d-flex align-items-center justify-content-center flex-column mt-1 mb-4">
-    <div class="mb-2" style="font-weight: bold; font-size: 16pt; text-align: center">
+    <div class="mb-2 section-title-center">
       {{ stepDetail.step_name }} Notes
     </div>
 
@@ -26,16 +26,11 @@
       <ng-container *ngIf="!loading.showcase && hasData.showcase">
         <div class="row">
           <div class="col-md-3 form-group">
-            <label style="font-weight: bold">{{
+            <label class="fw-bold">{{
               'other.menu_admission.candidate.list.store.showcase' | translate
             }}</label>
             <div
-              style="
-                background-color: rgb(250, 250, 250);
-                border: solid #cccccc 1px;
-                border-radius: 0.5rem;
-                min-height: 50vh;
-              "
+              class="showcase-panel"
             >
               <ng-container *ngFor="let showcase of showcases; let showcaseIndex = index">
                 <div class="p-md-2 etalase {{ showcase.active ? 'etalase-active' : '' }} d-flex align-items-center">
@@ -52,7 +47,7 @@
           </div>
 
           <div class="col-md-9 form-group">
-            <label style="font-weight: bold" class="">{{
+            <label class="fw-bold ">{{
               'other.menu_admission.candidate.list.store.product_list' | translate
             }}</label>
 
@@ -90,7 +85,7 @@
 
                         <div *ngIf="product.attachments.length === 0">
                           <div class="d-flex justify-content-center align-items-center input-file">
-                            <div style="color: #4d5244">NO IMAGE</div>
+                            <div class="text-gray-600">NO IMAGE</div>
                           </div>
                         </div>
 
@@ -188,7 +183,7 @@
                   <td style="vertical-align: top; text-align: center">
                     <div style="text-align: center" class="">
                       <label for="attachment" class="d-flex justify-content-center align-items-center input-file">
-                        <div style="color: #4d5244">NO IMAGE</div>
+                        <div class="text-gray-600">NO IMAGE</div>
                       </label>
                     </div>
                   </td>
@@ -207,14 +202,14 @@
             </div>
 
             <div class="col-md-6 form-group">
-              <label style="font-weight: bold">{{
+              <label class="fw-bold">{{
                 'other.menu_admission.candidate.list.store.school_location' | translate
               }}</label>
               <div>{{ productDetail.school_location_name }}</div>
             </div>
 
             <div class="col-md-6 form-group">
-              <label style="font-weight: bold">{{
+              <label class="fw-bold">{{
                 'other.menu_admission.candidate.list.store.product_category' | translate
               }}</label>
               <div>
@@ -229,7 +224,7 @@
               "
             >
               <div class="col-md-6 form-group">
-                <label style="font-weight: bold">{{
+                <label class="fw-bold">{{
                   'other.menu_admission.candidate.list.store.subject' | translate
                 }}</label>
                 <div>
@@ -243,7 +238,7 @@
               </div>
 
               <div class="col-md-6 form-group">
-                <label style="font-weight: bold">{{
+                <label class="fw-bold">{{
                   'other.menu_admission.candidate.list.store.publisher' | translate
                 }}</label>
                 <div>{{ productDetail.book_publisher }}</div>
@@ -251,7 +246,7 @@
             </ng-container>
 
             <div class="col-md-12 form-group">
-              <label style="font-weight: bold">{{
+              <label class="fw-bold">{{
                 'other.menu_admission.candidate.list.store.description' | translate
               }}</label>
               <div>
@@ -266,7 +261,7 @@
             <!-- ini buat yang ngaa ada tipe variant -->
             <ng-container *ngIf="+productDetail.total_variant_types === 0">
               <div class="col-md-6 form-group">
-                <label style="font-weight: bold">{{
+                <label class="fw-bold">{{
                   'other.menu_admission.candidate.list.store.quantity' | translate
                 }}</label>
                 <div>
@@ -275,7 +270,7 @@
               </div>
 
               <div class="col-md-6 form-group">
-                <label style="font-weight: bold">{{
+                <label class="fw-bold">{{
                   'other.menu_admission.candidate.list.store.sell_price' | translate
                 }}</label>
                 <div>
@@ -309,25 +304,25 @@
                     <tbody>
                       <ng-container *ngIf="+productDetail.total_variant_types === 1">
                         <tr class="text-center">
-                          <td style="vertical-align: middle">
+                          <td class="va-middle">
                             {{ productDetail.variant_type_1 }}
                           </td>
 
-                          <td style="vertical-align: middle">
+                          <td class="va-middle">
                             <ng-container *ngFor="let variantName1 of productDetail.variant_name_1; let j = index">
                               <div class="mt-2 mb-2">
                                 {{ variantName1.variant_name }}
                               </div>
                             </ng-container>
                           </td>
-                          <td style="vertical-align: middle">
+                          <td class="va-middle">
                             <ng-container *ngFor="let variantName1 of productDetail.variant_name_1; let j = index">
                               <div class="mt-2 mb-2">
                                 {{ variantName1.quantity }}
                               </div>
                             </ng-container>
                           </td>
-                          <td style="vertical-align: middle">
+                          <td class="va-middle">
                             <ng-container *ngFor="let variantName1 of productDetail.variant_name_1; let j = index">
                               <div class="mt-2 mb-2">
                                 {{ variantName1.sell_price | currency : 'Rp. ' : 'symbol' : '1.0' }}
@@ -361,38 +356,38 @@
                     <tbody>
                       <ng-container *ngIf="+productDetail.total_variant_types === 2">
                         <tr class="text-center">
-                          <td style="vertical-align: middle" [rowSpan]="productDetail.total_variant_name_1 + 1">
+                          <td class="va-middle" [rowSpan]="productDetail.total_variant_name_1 + 1">
                             {{ productDetail.variant_type_1 }}
                           </td>
                         </tr>
                         <ng-container *ngFor="let variantName1 of productDetail.variant_name_1; let j = index">
                           <tr class="text-center">
-                            <td style="vertical-align: middle">
+                            <td class="va-middle">
                               <div class="mt-2 mb-2">
                                 {{ variantName1.variant_name }}
                               </div>
                             </td>
-                            <td style="vertical-align: middle">
+                            <td class="va-middle">
                               <div class="mt-2 mb-2">
                                 {{ variantName1.variant_type_2 }}
                               </div>
                             </td>
 
-                            <td style="vertical-align: middle">
+                            <td class="va-middle">
                               <ng-container *ngFor="let variantName2 of variantName1.variant_name_2; let k = index">
                                 <div class="mt-2 mb-2">
                                   {{ variantName2.variant_name }}
                                 </div>
                               </ng-container>
                             </td>
-                            <td style="vertical-align: middle">
+                            <td class="va-middle">
                               <ng-container *ngFor="let variantName2 of variantName1.variant_name_2; let k = index">
                                 <div class="mt-2 mb-2">
                                   {{ variantName2.quantity }}
                                 </div>
                               </ng-container>
                             </td>
-                            <td style="vertical-align: middle">
+                            <td class="va-middle">
                               <ng-container *ngFor="let variantName2 of variantName1.variant_name_2; let k = index">
                                 <div class="mt-2 mb-2">
                                   {{ variantName2.sell_price | currency : 'Rp. ' : 'symbol' : '1.0' }}

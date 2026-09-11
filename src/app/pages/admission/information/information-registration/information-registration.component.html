@@ -2,7 +2,7 @@
 
 <ng-container *ngIf="stepDetail && (stepDetail.step_notes !== null && stepDetail.step_notes !== '')">
   <div class="d-flex align-items-center justify-content-center flex-column mt-1 mb-4">
-    <div class="mb-2" style="font-weight: bold; font-size: 16pt; text-align: center">
+    <div class="mb-2 section-title-center">
       {{ stepDetail.step_name }} Notes
     </div>
 
@@ -20,7 +20,7 @@
       </ng-container>
 
       <ng-container *ngIf="candidate.status.current_status !== 'registration_unfilled'">
-        <nb-icon icon="done-all-outline" pack="eva" status="success" style="font-size: 5em"></nb-icon>
+        <nb-icon icon="done-all-outline" pack="eva" status="success" class="icon-3xl"></nb-icon>
         <h5 class="mt-3">Thank You for Registering!</h5>
         <p *ngIf="maxStep === 1">You have completed your registration data.</p>
         <p *ngIf="maxStep > 1">You have completed your registration data, please forward to the next step.</p>

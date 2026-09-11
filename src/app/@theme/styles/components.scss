@@ -1299,3 +1299,95 @@ input:checked + .slider:before {
   color: var(--search-box-placeholder-color);
   font-size: var(--search-box-font-size);
 }
+
+/* ============================
+   ADMISSION GLOBAL UTILITIES
+   ============================ */
+
+/* Info banner (re-register info card / notification box) */
+.info-banner {
+  background-color: var(--gray-50);
+  border-left: 4px solid var(--primary-color);
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-radius: var(--border-radius-sm);
+  max-width: 700px;
+  width: 100%;
+}
+
+.info-banner .info-banner-icon {
+  font-size: 1.5em;
+  margin-right: var(--spacing-sm);
+  color: var(--primary-color);
+}
+
+/* Centered section title */
+.section-title-center {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+}
+
+/* Flex centering helper */
+.flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+}
+
+/* Showcase / store overview panel */
+.showcase-panel {
+  background-color: var(--gray-50);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-md);
+  min-height: 50vh;
+}
+
+/* Table cell helpers */
+.va-middle {
+  vertical-align: middle !important;
+}
+
+.no-border {
+  border-left: none !important;
+  border-right: none !important;
+}
+
+/* Font weight helpers */
+.fw-normal {
+  font-weight: normal !important;
+}
+
+.fw-bold {
+  font-weight: bold !important;
+}
+
+/* Icon sizes */
+.icon-base {
+  font-size: 1em;
+}
+
+.icon-lg {
+  font-size: 1.5em;
+}
+
+.icon-xl {
+  font-size: 2rem;
+}
+
+.icon-2xl {
+  font-size: 3rem;
+}
+
+.icon-3xl {
+  font-size: 5em;
+}
+
+.icon-4xl {
+  font-size: 10em;
+}
+
+/* Fixed rem text size (replaces 12pt) */
+.text-lg {
+  font-size: 1rem;
+}

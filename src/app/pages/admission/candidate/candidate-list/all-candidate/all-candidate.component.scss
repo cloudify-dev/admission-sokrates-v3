@@ -3,20 +3,7 @@ ngx-datatable {
   height: calc(100vh - 4 * 7rem);
 }
 
-.ngx-datatable.scroll-vertical .datatable-body {
-  overflow-x: hidden;
-}
-
-.ngx-datatable.fixed-header .datatable-header .datatable-header-inner .datatable-header-cell {
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  white-space: normal !important;
-  text-align: center !important;
-  vertical-align: middle !important;
-}
-
 .card-detail-all-candidate {
   width: 50rem;
   height: auto;
 }
-

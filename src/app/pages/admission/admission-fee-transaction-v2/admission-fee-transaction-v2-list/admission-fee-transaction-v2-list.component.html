@@ -299,12 +299,12 @@
             <ng-container *ngIf="formEdit.get('discounts').value.length > 0">
               <ol style="padding-left: 1.3rem !important">
                 <ng-container *ngFor="let discount of formEdit.get('discounts').value; let discountIndex = index">
-                  <li style="font-size: 12pt">
+                  <li class="text-lg">
                     {{ 'other.menu_admission.admission_fee_transaction.discount' | translate }}
-                    <span style="font-weight: bold" *ngIf="discount.discount_type === true"
+                    <span class="fw-bold" *ngIf="discount.discount_type === true"
                       >{{ +discount.discount_value }}%</span
                     >
-                    <span style="font-weight: bold" *ngIf="!discount.discount_type">{{
+                    <span class="fw-bold" *ngIf="!discount.discount_type">{{
                       +discount.discount_value | currency : 'Rp'
                     }}</span>
                   </li>

@@ -27,12 +27,11 @@
             [disabled]="!this.school_level_id || !this.school_location_id || !this.batch_id"
             (click)="onUploadCandidate()"
             status="success">UPLOAD CANDIDATE</button>
-    <button class="ml-2"
+    <button class="ml-2 mr-2"
             nbButton
             *ngIf="auth.userPermission[permissions.export]"
             (click)="openModal()"
             status="success"
-            class="mr-2"
             [disabled]="rows.length === 0"
           >
             {{ 'main.export_excel' | translate }}
@@ -357,7 +356,7 @@
           >
           <nb-alert *ngIf="staffs.length === 0" status="warning">
             <div>
-              <nb-icon icon="alert-triangle" pack="eva" style="font-size: 1em"></nb-icon>
+              <nb-icon icon="alert-triangle" pack="eva" class="icon-base"></nb-icon>
               <span
                 >&nbsp;
                 <i>{{ 'other.menu_admission.candidate.list.all_candidate.staff_has_no_file' | translate }}</i></span
@@ -463,7 +462,7 @@
           <h5>{{ 'other.menu_admission.candidate.list.all_candidate.candidate_files' | translate }}</h5>
           <nb-alert *ngIf="myFiles.length === 0" status="warning">
             <div>
-              <nb-icon icon="alert-triangle" pack="eva" style="font-size: 1em"></nb-icon>
+              <nb-icon icon="alert-triangle" pack="eva" class="icon-base"></nb-icon>
               <span
                 >&nbsp;
                 <i>{{ 'other.menu_admission.candidate.list.all_candidate.candidate_has_no_file' | translate }}</i></span

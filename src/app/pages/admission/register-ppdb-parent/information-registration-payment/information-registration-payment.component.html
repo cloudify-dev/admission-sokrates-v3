@@ -2,7 +2,7 @@
 
 <ng-container *ngIf="stepDetail && stepDetail.step_notes !== null && stepDetail.step_notes !== ''">
   <div class="d-flex align-items-center justify-content-center flex-column mt-1 mb-4">
-    <div class="mb-2" style="font-weight: bold; font-size: 16pt; text-align: center">
+    <div class="mb-2 section-title-center">
       {{ stepDetail.step_name }} Notes
     </div>
 
@@ -16,15 +16,15 @@
       <div class="d-flex align-items-center justify-content-center flex-column">
         <div class="text-center">
           <ng-container *ngIf="!data">
-            <nb-icon icon="minus-circle-outline" pack="eva" status="danger" style="font-size: 5em"></nb-icon>
+            <nb-icon icon="minus-circle-outline" pack="eva" status="danger" class="icon-3xl"></nb-icon>
             <p class="text-danger mt-5">You haven't submit your registration payment!</p>
           </ng-container>
           <ng-container *ngIf="currentStatus === 'payment_registration_confirmation_waiting'">
-            <nb-icon icon="clock-outline" pack="eva" status="warning" style="font-size: 5em"></nb-icon>
+            <nb-icon icon="clock-outline" pack="eva" status="warning" class="icon-3xl"></nb-icon>
             <p class="text-warning mt-5">Waiting for registration payment confirmation!</p>
           </ng-container>
           <ng-container *ngIf="status === true">
-            <nb-icon icon="done-all-outline" pack="eva" status="success" style="font-size: 5em"></nb-icon>
+            <nb-icon icon="done-all-outline" pack="eva" status="success" class="icon-3xl"></nb-icon>
             <p class="text-success mt-5">Thank you for your registration payment!</p>
           </ng-container>
         </div>
@@ -203,7 +203,7 @@
           <ngx-datatable-column name="Status" prop="payment_status" [flexGrow]="1" width="30" canAutoResize="true">
             <ng-template let-value="value" ngx-datatable-cell-template>
               <span
-                style="font-weight: bold"
+                class="fw-bold"
                 [ngClass]="{
                   Rejected: value === 'Rejected',
                   Pending: value === 'Pending',
@@ -216,12 +216,12 @@
           </ngx-datatable-column>
           <ngx-datatable-column name="Details" [flexGrow]="1" width="5" canAutoResize="true">
             <ng-template ngx-datatable-cell-template let-row="row" style="text-align: center">
-              <div style="display: flex; justify-content: center; align-items: center; height: 100%">
+              <div class="flex-center">
                 <nb-icon
                   (click)="openDetail(row)"
                   icon="file"
                   pack="eva"
-                  style="font-size: 1.5em; color: gray"
+                  class="icon-lg text-gray-600"
                 ></nb-icon>
               </div>
             </ng-template>

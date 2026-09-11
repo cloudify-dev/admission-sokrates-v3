@@ -177,6 +177,7 @@ export class AdmissionCandidateAgreementDetailComponent implements OnInit, OnCha
       centered: true,
       backdrop: 'static',
       keyboard: false,
+      windowClass: 'agreement-detail-modal',
     });
 
     // Check scroll state after modal is rendered
@@ -400,6 +401,7 @@ export class AdmissionCandidateAgreementDetailComponent implements OnInit, OnCha
       centered: true,
       backdrop: 'static',
       keyboard: false,
+      windowClass: 'revision-history-modal-window',
     });
   }
 

@@ -54,13 +54,13 @@
             >
               <div class="col-md-12">
                 <div class="d-flex justify-content-center align-items-center flex-column">
-                  <nb-icon icon="close-circle-outline" pack="eva" status="danger" style="font-size: 5em"></nb-icon>
+                  <nb-icon icon="close-circle-outline" pack="eva" status="danger" class="icon-3xl"></nb-icon>
 
                   <h5 class="">
                     {{ 'other.menu_admission.ppdb_registration_parent.no_candidates_found' | translate }}
                   </h5>
 
-                  <div class="" style="font-size: 12pt">
+                  <div class=" text-lg">
                     {{ 'other.menu_admission.ppdb_registration_parent.start_registration_process' | translate }}
                   </div>
 
@@ -207,7 +207,7 @@
 
             <ng-container *ngIf="candidate !== null && candidate.status.current_status === 'canceled'">
               <div style="min-height: 57vh" class="d-flex flex-column align-items-center justify-content-center">
-                <nb-icon icon="minus-circle-outline" pack="eva" status="danger" style="font-size: 5em"></nb-icon>
+                <nb-icon icon="minus-circle-outline" pack="eva" status="danger" class="icon-3xl"></nb-icon>
 
                 <br />
 
@@ -215,7 +215,7 @@
                   {{ 'other.menu_admission.candidate.list.canceled.cancelled_registration' | translate }}
                 </h5>
 
-                <h6 class="text-center" style="font-weight: normal !important">
+                <h6 class="text-center fw-normal">
                   {{ 'other.menu_admission.candidate.list.canceled.reason' | translate }}:
                   {{
                     !candidate.status.cancelled_notes
@@ -327,7 +327,7 @@
 
         <ng-container *ngIf="candidate !== null && candidate.status.current_status === 'canceled'">
           <div style="min-height: 57vh" class="d-flex flex-column align-items-center justify-content-center">
-            <nb-icon icon="minus-circle-outline" pack="eva" status="danger" style="font-size: 5em"></nb-icon>
+            <nb-icon icon="minus-circle-outline" pack="eva" status="danger" class="icon-3xl"></nb-icon>
 
             <br />
 
@@ -335,7 +335,7 @@
               {{ 'other.menu_admission.candidate.list.canceled.cancelled_registration' | translate }}
             </h5>
 
-            <h6 class="text-center" style="font-weight: normal !important">
+            <h6 class="text-center fw-normal">
               {{ 'other.menu_admission.candidate.list.canceled.reason' | translate }}:
               {{
                 !candidate.status.cancelled_notes

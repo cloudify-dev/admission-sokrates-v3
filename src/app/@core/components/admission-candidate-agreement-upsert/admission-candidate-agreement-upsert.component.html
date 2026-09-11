@@ -13,93 +13,76 @@
         <span aria-hidden="true">&times;</span>
       </button>
     </div>
+
     <div class="modal-body">
-      <form [formGroup]="agreementForm" class="row">
-        <div class="col-12">
-          <div class="form-group">
-            <label class="label">
+      <form [formGroup]="agreementForm" class="agreement-form">
+        <div class="row gy-3">
+          <div class="col-12">
+            <label class="form-label">
               {{ 'other.menu_admission.agreement.add.title' | translate }} <span class="text-danger">*</span>
             </label>
-            <div class="row">
-              <div class="col-md-8">
-                <input nbInput fullWidth type="text" formControlName="title" />
-              </div>
-            </div>
+            <input type="text" class="form-control" formControlName="title">
           </div>
 
-          <div class="form-group">
-            <label class="label">
+          <div class="col-12">
+            <label class="form-label">
               {{ 'other.menu_admission.agreement.add.content' | translate }} <span class="text-danger">*</span>
             </label>
-            <div *ngIf="tagging.length > 0" class="row">
-              <div class="col-md-3">
-                <div class="form-group">
-                  <label class="label">
-                    {{ 'other.menu_admission.agreement.add.tagging' | translate }}
-                  </label>
-                  <div class="row">
-                    <div class="col-md-12">
-                      <select
-                        (change)="onChangeTagging($event)"
-                        class="form-control"
-                        nbSelect
-                        fullWidth
-                        formControlName="tagging"
-                      >
-                        <option value="">{{ 'other.menu_admission.agreement.add.select' | translate }}</option>
-                        <option *ngFor="let tagging of tagging" [value]="tagging.tagging_name">
-                          {{ tagging.tagging_name }}
-                        </option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
+
+            <div *ngIf="tagging.length > 0" class="row gy-2 mb-2">
+              <div class="col-md-4">
+                <label class="form-label">
+                  {{ 'other.menu_admission.agreement.add.tagging' | translate }}
+                </label>
+                <select (change)="onChangeTagging($event)" class="form-control" formControlName="tagging">
+                  <option value="">{{ 'other.menu_admission.agreement.add.select' | translate }}</option>
+                  <option *ngFor="let tag of tagging" [value]="tag.tagging_name">
+                    {{ tag.tagging_name }}
+                  </option>
+                </select>
               </div>
             </div>
-            <div class="row">
-              <div class="col-md-12">
-                <ckeditor
-                  #editor
-                  [id]="'editor-' + mode"
-                  (ready)="ckeditorService.onReady($event)"
-                  (input)="onInputChange($event)"
-                  [config]="ckeditorService.config"
-                  [editor]="ckeditorService.editor"
-                  formControlName="agreement_content"
-                >
-                </ckeditor>
-              </div>
-            </div>
+
+            <ckeditor
+              #editor
+              [id]="'editor-' + mode"
+              (ready)="ckeditorService.onReady($event)"
+              (input)="onInputChange($event)"
+              [config]="ckeditorService.config"
+              [editor]="ckeditorService.editor"
+              formControlName="agreement_content"
+            >
+            </ckeditor>
           </div>
 
-          <div class="form-group">
-            <label class="label">
+          <div class="col-12">
+            <label class="form-label">
               {{ 'other.menu_admission.agreement.add.status' | translate }}
             </label>
-            <div class="row">
-              <div class="col-md-8">
-                <nb-toggle [checked]="isPublished" (checkedChange)="onTogglePublished($event)">
-                  {{
-                    isPublished
-                      ? ('other.menu_admission.agreement.add.published' | translate)
-                      : ('other.menu_admission.agreement.add.unpublished' | translate)
-                  }}
-                </nb-toggle>
-              </div>
+            <div class="status-toggle">
+              <nb-toggle [checked]="isPublished" (checkedChange)="onTogglePublished($event)">
+                {{
+                  isPublished
+                    ? ('other.menu_admission.agreement.add.published' | translate)
+                    : ('other.menu_admission.agreement.add.unpublished' | translate)
+                }}
+              </nb-toggle>
             </div>
           </div>
         </div>
       </form>
     </div>
+
     <div class="modal-footer">
-      <div class="row float-right">
-        <div class="col-md-12">
-          <button (click)="closeModal()" nbButton status="danger">{{ 'main.close' | translate }}</button>
-          &nbsp;
-          <button (click)="submitAgreement()" nbButton [disabled]="" [nbSpinner]="loading.submit" status="success">
-            {{ 'main.submit' | translate }}
-          </button>
-        </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-outline-secondary" (click)="closeModal()" [disabled]="loading.submit">
+          {{ 'main.close' | translate }}
+        </button>
+        <button type="button" class="btn btn-success" (click)="submitAgreement()" [disabled]="loading.submit">
+          <span *ngIf="loading.submit" class="spinner-border spinner-border-sm me-2"></span>
+          <i *ngIf="!loading.submit" class="fas me-2" [ngClass]="mode === 'edit' ? 'fa-save' : 'fa-plus'"></i>
+          {{ 'main.submit' | translate }}
+        </button>
       </div>
     </div>
   </div>
