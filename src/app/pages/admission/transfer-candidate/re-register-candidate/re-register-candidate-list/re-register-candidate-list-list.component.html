@@ -4,6 +4,7 @@
       <div class="row">
         <div class="col-md-3 mb-3 pl-0">
           <skr-select-academic-year
+            [tag]="'re_register_candidate_list'"
             (academicYearChanged)="onChangeAcademicYear($event)"
             [placeholder]="'All Academic Years' | translate"
           >
