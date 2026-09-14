@@ -25,7 +25,7 @@
 
     <div [formGroup]="paramForm" class="row mt-3">
       <div class="col-md-3 form-group">
-        <skr-select-academic-year (academicYearChanged)="onChangeAcademicYear($event)"> </skr-select-academic-year>
+        <skr-select-academic-year [tag]="'test_attendance_list'" (academicYearChanged)="onChangeAcademicYear($event)"> </skr-select-academic-year>
       </div>
       <div class="col-md-3 form-group">
         <skr-select-school-level-and-location-filtered
