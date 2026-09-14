@@ -62,6 +62,9 @@ export class AcademicYearComponent implements OnInit, OnChanges {
   @Input()
   localStorageName = 'client.select_academic_year';
 
+  @Input()
+  tag = null;
+
   @Output()
   academicYearChanged = new EventEmitter();
 
@@ -108,7 +111,7 @@ export class AcademicYearComponent implements OnInit, OnChanges {
       this.subscriber.unsubscribe();
     }
 
-    this.subscriber = this.admissionService.getAdmissionAcademicYears().subscribe(
+    this.subscriber = this.admissionService.getAdmissionAcademicYears({ tag: this.tag || null }).subscribe(
       (res) => {
         if (res.status) {
           this.items = res.data.slice();

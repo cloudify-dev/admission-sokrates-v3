@@ -9,7 +9,7 @@
     <nb-card-body style="min-height: 40vh" class="">
       <div class="row">
         <div class="col-md-4 form-group">
-          <skr-select-academic-year (academicYearChanged)="onChangeAcademicYear($event)"> </skr-select-academic-year>
+          <skr-select-academic-year [tag]="'register_ppdb_parent_v2'" (academicYearChanged)="onChangeAcademicYear($event)"> </skr-select-academic-year>
         </div>
 
         <div *ngIf="siblings.length > 0" class="col-md-4 form-group">

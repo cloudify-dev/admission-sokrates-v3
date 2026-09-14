@@ -33,7 +33,7 @@
     <!-- Filter Dropdowns Row -->
     <div class="row g-3 mb-3">
       <div class="col-12 col-sm-6 col-md-4">
-        <skr-select-academic-year [usingLocalStorage]="true" (academicYearChanged)="onChangeAcademicYear($event)">
+        <skr-select-academic-year [tag]="'agreement_list'" [usingLocalStorage]="true" (academicYearChanged)="onChangeAcademicYear($event)">
         </skr-select-academic-year>
       </div>
 
