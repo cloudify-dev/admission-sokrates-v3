@@ -149,6 +149,10 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit, OnDestro
 
       for (const [key, value] of this.formSetting.entries()) {
         const controlKeys = Object.keys(formGroup.controls);
+        if (controlKeys[key] === 'student_id') {
+          this.updateStudentIdValidator(formGroup);
+          continue;
+        }
         if (value.toggle) {
           if (value.required) {
             formGroup.get(controlKeys[key]).setValidators(Validators.required);
@@ -315,6 +319,25 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit, OnDestro
       .at(index)
       .get('nis')
       .setValue(item ? item.nis : null);
+    this.updateStudentIdValidator(this.onGetSibling(this.siblingForm).at(index) as FormGroup);
+  }
+
+  onManualSiblingNameInput(index: number): void {
+    this.updateStudentIdValidator(this.onGetSibling(this.siblingForm).at(index) as FormGroup);
+  }
+
+  private updateStudentIdValidator(sibling: FormGroup): void {
+    const studentId = sibling.get('student_id');
+    const isManualSibling = !!sibling.get('full_name').value && !studentId.value;
+    const studentIdSetting = this.formSetting[0];
+
+    if (studentIdSetting.toggle && studentIdSetting.required && !isManualSibling) {
+      studentId.setValidators(Validators.required);
+    } else {
+      studentId.clearValidators();
+    }
+
+    studentId.updateValueAndValidity({ emitEvent: false });
   }
 
   checkSkipForm(checked: boolean, skipSave: boolean = false) {
