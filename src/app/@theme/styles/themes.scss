@@ -39,17 +39,18 @@ $nb-themes: nb-register-theme((
   layout-padding-top: 0,
 
   // ---------------------------------------------------
-  // WARNA PRIMARY
+  // WARNA PRIMARY — DESIGN SYSTEM SOKRATES
+  // brand-500 #1A98D0 | brand-800 #0E3347 | brand-50 #E6F5FB
   // ---------------------------------------------------
-  color-primary-100: #eaf6fd,
-  color-primary-200: #cdebfb,
-  color-primary-300: #9fdbf7,
-  color-primary-400: #5cc3ee,
-  color-primary-500: #199bd7, // blue-mid
-  color-primary-600: #0f7fb8,
-  color-primary-700: #026499, // blue-deep
-  color-primary-800: #054f79,
-  color-primary-900: #0c4a6e, // blue-dark
+  color-primary-100: #e6f5fb, // brand-50 (soft)
+  color-primary-200: #b5e3f5,
+  color-primary-300: #84d0ee,
+  color-primary-400: #52bce4,
+  color-primary-500: #1a98d0, // brand-500 (blue-mid)
+  color-primary-600: #1583b5,
+  color-primary-700: #0f6d97,
+  color-primary-800: #0e3347, // brand-800 (secondary / blue-deep)
+  color-primary-900: #0a283a, // blue-dark
 
   // ---------------------------------------------------
   // WARNA BASIC (netral / grayscale)
@@ -74,13 +75,21 @@ $nb-themes: nb-register-theme((
   color-basic-transparent-600: rgba(143, 155, 179, 0.48),
 
   // ---------------------------------------------------
-  // WARNA TEKS
+  // WARNA STATUS — DESIGN SYSTEM SOKRATES
   // ---------------------------------------------------
-  text-basic-color: color-basic-1100,
+  color-success-500: #12b76a,
+  color-warning-500: #f79009,
+  color-danger-500: #f04438,
+
+  // ---------------------------------------------------
+  // WARNA TEKS — DESIGN SYSTEM SOKRATES
+  // Text #101828 | Text 2 #344054
+  // ---------------------------------------------------
+  text-basic-color: #101828,
   text-alternate-color: color-basic-100,
   text-control-color: color-basic-100,
   text-disabled-color: color-basic-transparent-600,
-  text-hint-color: color-basic-900,
+  text-hint-color: #344054,
   text-primary-color: color-primary-500,
 
   // ---------------------------------------------------
@@ -102,7 +111,7 @@ $nb-themes: nb-register-theme((
   // ---------------------------------------------------
   sidebar-width: 18rem,
   sidebar-padding: 0px 0px 3.5rem 0px,
-  sidebar-background-color: linear-gradient(170deg, #0c4a6e 0%, #026499 50%, #0a3c64 100%),
+  sidebar-background-color: linear-gradient(170deg, #0e3347 0%, #0f6d97 50%, #0a283a 100%),
   menu-background-color: transparent,
   context-menu-border-color: rgba(255, 255, 255, 0.88),
 
@@ -122,9 +131,9 @@ $nb-themes: nb-register-theme((
   // HEADER
   // ---------------------------------------------------
   header-height: 4.5rem,
-  header-background-color: rgba(240, 249, 255, 0.75),
+  header-background-color: rgba(230, 245, 251, 0.75),
   header-text-color: color-basic-1100,
-  header-shadow: 0 2px 12px rgba(2, 100, 153, 0.06),
+  header-shadow: 0 2px 12px rgba(14, 51, 71, 0.06),
 
   // ---------------------------------------------------
   // FOOTER — reuse warna header, biar konsisten
@@ -133,8 +142,8 @@ $nb-themes: nb-register-theme((
   footer-padding: 0.5em 1.25em,
   footer-text-highlight-color: text-primary-color,
   footer-text-font-size: 0.75rem,
-  // footer-background-color:  rgba(240, 249, 255, 0.75),
-  footer-shadow: 0 -2px 12px rgba(2, 100, 153, 0.06),
+  // footer-background-color:  rgba(230, 245, 251, 0.75),
+  footer-shadow: 0 -2px 12px rgba(14, 51, 71, 0.06),
 
   // ---------------------------------------------------
   // POPOVER
@@ -143,14 +152,14 @@ $nb-themes: nb-register-theme((
   popover-text-color: color-basic-1100,
   popover-border-color: rgba(255, 255, 255, 0.88),
   popover-border-radius: 1.125rem,
-  popover-shadow: 0 8px 36px rgba(2, 100, 153, 0.16),
+  popover-shadow: 0 8px 36px rgba(14, 51, 71, 0.16),
 
   // ---------------------------------------------------
   // CONTEXT MENU (Account / Switch Account / Log Out / Language)
   // ---------------------------------------------------
   context-menu-background-color: rgba(245, 251, 255, 0.92),
   context-menu-text-color: #2b2b2b,
-  context-menu-shadow: 0 8px 36px rgba(2, 100, 153, 0.16),
+  context-menu-shadow: 0 8px 36px rgba(14, 51, 71, 0.16),
 
   // ---------------------------------------------------
   // CARD
@@ -229,7 +238,7 @@ $nb-themes: nb-register-theme((
   // ---------------------------------------------------
   // GLASS SURFACE (dipakai bareng header & footer)
   // ---------------------------------------------------
-  glass-surface-background-color: rgba(240, 249, 255, 0.75),
+  glass-surface-background-color: rgba(230, 245, 251, 0.75),
   glass-surface-border-color: rgba(255, 255, 255, 0.9),
   glass-surface-blur: blur(10px) saturate(140%),
 
@@ -238,11 +247,11 @@ $nb-themes: nb-register-theme((
   // & footer .version, atau komponen lain yang butuh gaya sama)
   // ---------------------------------------------------
   pill-btn-border-color: rgba(153, 197, 230, 0.9),
-  pill-btn-border-color-hover: rgba(25, 155, 215, 0.50),
+  pill-btn-border-color-hover: rgba(26, 152, 208, 0.5),
   pill-btn-background-color: rgba(255, 255, 255, 0.72),
   pill-btn-background-color-hover: rgba(255, 255, 255, 0.88),
-  pill-btn-text-color: #0c4a6e,
-  pill-btn-text-color-hover: #199bd7,
+  pill-btn-text-color: #0e3347,
+  pill-btn-text-color-hover: #1a98d0,
 
 ), default, default);
 
@@ -280,7 +289,7 @@ $nb-themes: nb-register-theme((
     -webkit-backdrop-filter: blur(18px) saturate(180%);
     box-shadow: 0 1px 0 rgba(255, 255, 255, 0.95) inset,
                 0 0 0 1px rgba(255, 255, 255, 0.40) inset,
-                0 6px 24px rgba(2, 100, 153, 0.16),
+                0 6px 24px rgba(14, 51, 71, 0.16),
                 0 2px 8px rgba(0, 0, 0, 0.06);
     transform: translateY(-2px) scale(1.03);
   }
@@ -396,7 +405,7 @@ body, nb-layout, .menu-sidebar, .nb-theme-default {
     -webkit-backdrop-filter: blur(18px) saturate(180%);
     box-shadow: 0 1px 0 rgba(255, 255, 255, 0.95) inset,
                 0 0 0 1px rgba(255, 255, 255, 0.40) inset,
-                0 6px 24px rgba(2, 100, 153, 0.16),
+                0 6px 24px rgba(14, 51, 71, 0.16),
                 0 2px 8px rgba(0, 0, 0, 0.06);
     transform: translateY(-2px) scale(1.03);
   }

@@ -82,9 +82,9 @@ nb-select ::ng-deep {
     position: relative; // wajib buat pseudo-element strip bawah
     background: linear-gradient(
       170deg,
-      rgb(12, 74, 110) 0%,
-      rgb(2, 100, 153) 50%,
-      rgb(10, 59, 100) 100%
+      #0e3347 0%,
+      #0f6d97 50%,
+      #0a283a 100%
     ) !important;
     width: 18rem !important;
 
@@ -490,7 +490,7 @@ nb-select ::ng-deep {
   height: 60px;
   bottom: 80px;
   right: 30px;
-  background-color: #199bd7;
+  background-color: var(--primary-color);
   color: #fff;
   border-radius: 50px;
   text-align: center;
@@ -503,10 +503,10 @@ nb-select ::ng-deep {
     cursor: grabbing;
   }
   &:hover {
-    background-color: #63c6f6;
+    background-color: var(--brand-600);
   }
   &:focus {
-    background-color: #0077b8;
+    background-color: var(--brand-700);
   }
   i {
     margin-top: 15px;

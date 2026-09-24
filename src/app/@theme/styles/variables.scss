@@ -1,65 +1,116 @@
 /* ============================
-   CSS VARIABLES
+   DESIGN SYSTEM SOKRATES — TOKENS
+   Source of truth warna & typography seluruh aplikasi.
    ============================ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 :root {
-  /* Primary Colors */
-  --primary-color: #199bd7;
-  --primary-light: #3BAEE0;
-  --primary-lighter: #5CC4E8;
-  --primary-lightest: #C8EFFA;
-  --primary-super-duper-light: #E6F6FF;
-  --primary-bg: #F0FAFF;
+  /* ============================
+     BRAND COLORS
+     brand-500 #1A98D0 (Primary)
+     brand-800 #0E3347 (Secondary)
+     brand-50  #E6F5FB (Soft)
+     ============================ */
+  --brand-500: #1a98d0;
+  --brand-600: #1583b5;
+  --brand-700: #0f6d97;
+  --brand-800: #0e3347;
+  --brand-900: #0a283a;
+  --brand-50: #e6f5fb;
 
-  /* Secondary Colors */
-  --secondary-color: #026499;
-  --secondary-light: #0378B8;
+  /* ============================
+     STATUS / SEMANTIC COLORS
+     ============================ */
+  --success-500: #12b76a;
+  --success-600: #0fa05c;
+  --warning-500: #f79009;
+  --warning-600: #dd7a00;
+  --error-500: #f04438;
+  --error-600: #d92d20;
 
-  /* Accent Colors */
-  --accent-color: #2D9B3B;
-  --accent-light: #4DB85F;
-  --accent-lighter: #7EDB8A;
-  --accent-lightest: #C8F2C9;
-  --accent-dark: #1F7A2A;
+  /* ============================
+     TEXT COLORS
+     #101828 (Text / gray-900)
+     #344054 (Text 2 / gray-700)
+     ============================ */
+  --text-primary: #101828;
+  --text-secondary: #344054;
 
-  /* Status Colors */
-  --success-color: #1CC88A;
-  --warning-color: #F6C23E;
-  --danger-color: #E74A3B;
-  --info-color: #36B9CC;
+  /* ============================
+     ALIAS (nama lama yang sudah
+     dipakai luas di codebase)
+     ============================ */
+  --primary-color: var(--brand-500);
+  --primary-light: var(--brand-600);
+  --primary-lighter: var(--brand-600);
+  --primary-lightest: #b5e3f5;
+  --primary-super-duper-light: var(--brand-50);
+  --primary-bg: var(--brand-50);
 
-  /* Grayscale */
-  --white: #FFFFFF;
-  --gray-50: #F8F9FC;
-  --gray-100: #F7F7F7;
-  --gray-200: #EAECF4;
-  --gray-300: #DDDFEB;
-  --gray-400: #D1D3E2;
+  --secondary-color: var(--brand-800);
+
+  --success-color: var(--success-500);
+  --warning-color: var(--warning-500);
+  --danger-color: var(--error-500);
+  --info-color: var(--brand-500);
+
+  /* fallback compatibility untuk selector lama */
+  --color-primary-500: var(--brand-500);
+  --color-success-500: var(--success-500);
+  --color-warning-500: var(--warning-500);
+  --color-danger-500: var(--error-500);
+
+  /* ============================
+     GRAYSCALE
+     ============================ */
+  --white: #ffffff;
+  --gray-50: #f8f9fc;
+  --gray-100: #f7f7f7;
+  --gray-200: #eaecf4;
+  --gray-300: #dddfeb;
+  --gray-400: #d1d3e2;
   --gray-500: #4c4d56;
   --gray-600: #4c4d56;
-  --gray-700: #6E707E;
-  --gray-800: #5A5C69;
-  --gray-900: #3A3B45;
+  --gray-700: var(--text-secondary);
+  --gray-800: #5a5c69;
+  --gray-900: var(--text-primary);
   --black: #000000;
 
-  /* Border */
-  --border-color: #CECECE;
-  --border-light: #E9E9E9;
+  /* ============================
+     ACCENT (legacy, dipetakan ke success)
+     ============================ */
+  --accent-color: var(--success-500);
+  --accent-light: var(--success-500);
+  --accent-lighter: #6ce9a6;
+  --accent-lightest: #d1fadf;
+  --accent-dark: var(--success-600);
+
+  /* ============================
+     BORDER
+     ============================ */
+  --border-color: #cecece;
+  --border-light: #e9e9e9;
   --border-radius-sm: 8px;
   --border-radius-md: 12px;
   --border-radius-lg: 16px;
   --border-radius-xl: 24px;
   --border-radius-full: 100%;
 
-  /* Shadows */
+  /* ============================
+     SHADOWS
+     ============================ */
   --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.08);
   --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.12);
   --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.15);
   --shadow-xl: 0 12px 24px rgba(0, 0, 0, 0.18);
 
-  /* Typography */
-  --font-family-primary: 'Wix Madefor Text', 'Noto Sans', sans-serif;
-  --font-size-xs: 10px;
+  /* ============================
+     TYPOGRAPHY — DESIGN SYSTEM SOKRATES
+     ============================ */
+  --font-family-primary: 'Inter', sans-serif;
+
+  /* legacy */
+  --font-size-xs: 12px;
   --font-size-sm: 12px;
   --font-size-base: 14px;
   --font-size-lg: 16px;
@@ -67,12 +118,26 @@
   --font-size-xl: 20px;
   --font-size-2xl: 24px;
 
+  /* hierarchy DS */
+  --text-3xl: 30px;
+  --text-xl: 20px;
+  --text-base: 16px;
+  --text-sm: 14px;
+  --text-xs: 12px;
+  --line-height-3xl: 36px;
+  --line-height-xl: 28px;
+  --line-height-base: 24px;
+  --line-height-sm: 20px;
+  --line-height-xs: 16px;
+
   --font-weight-normal: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
 
-  /* Spacing */
+  /* ============================
+     SPACING
+     ============================ */
   --spacing-xs: 4px;
   --spacing-sm: 8px;
   --spacing-sm2: 10px;
@@ -83,16 +148,22 @@
   --spacing-xl: 32px;
   --spacing-2xl: 48px;
 
-  /* Layout */
+  /* ============================
+     LAYOUT
+     ============================ */
   --header-height: 64px;
   --sidebar-width: 260px;
   --sidebar-collapsed-width: 80px;
 
-  /* Transitions */
+  /* ============================
+     TRANSITIONS
+     ============================ */
   --transition-base: all 0.3s ease;
   --transition-fast: all 0.15s ease;
 
-  /* Search Box */
+  /* ============================
+     SEARCH BOX
+     ============================ */
   --search-box-bg: var(--white);
   --search-box-border-color: var(--gray-300);
   --search-box-border-radius: var(--border-radius-md);
@@ -102,7 +173,7 @@
   --search-box-transition: var(--transition-fast);
 
   --search-box-focus-border-color: var(--primary-color);
-  --search-box-focus-ring: 0 0 0 3px rgba(12, 69, 97, 0.1);
+  --search-box-focus-ring: 0 0 0 3px rgba(26, 152, 208, 0.12);
 
   --search-box-icon-color: var(--gray-500);
   --search-box-icon-color-focus: var(--primary-color);
