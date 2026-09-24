@@ -149,6 +149,10 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit, OnDestro
 
       for (const [key, value] of this.formSetting.entries()) {
         const controlKeys = Object.keys(formGroup.controls);
+        if (controlKeys[key] === 'student_id') {
+          this.updateStudentIdValidator(formGroup);
+          continue;
+        }
         if (value.toggle) {
           if (value.required) {
             formGroup.get(controlKeys[key]).setValidators(Validators.required);
@@ -335,6 +339,7 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit, OnDestro
       .at(index)
       .get('is_external_sibling')
       .setValue(false);
+    this.updateStudentIdValidator(this.onGetSibling(this.siblingForm).at(index) as FormGroup);
   }
 
   onManualSiblingNameInput(index: number): void {
@@ -346,6 +351,7 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit, OnDestro
     sibling.get('is_external_sibling').setValue(!!sibling.get('full_name').value);
     sibling.get('nis').setValue(null);
     sibling.get('nis').disable();
+    this.updateStudentIdValidator(sibling as FormGroup);
   }
 
   clearSibling(index: number): void {
@@ -362,6 +368,7 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit, OnDestro
       is_external_sibling: false,
     });
     this.onGetSibling(this.siblingForm).at(index).get('nis').enable();
+    this.updateStudentIdValidator(this.onGetSibling(this.siblingForm).at(index) as FormGroup);
   }
 
   isStudentSiblingSelected(index: number): boolean {
@@ -380,6 +387,20 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit, OnDestro
 
   shouldShowNis(index: number): boolean {
     return this.isStudentSiblingSelected(index);
+  }
+
+  private updateStudentIdValidator(sibling: FormGroup): void {
+    const studentId = sibling.get('student_id');
+    const isExternalSibling = sibling.get('is_external_sibling').value;
+    const studentIdSetting = this.formSetting[0];
+
+    if (studentIdSetting.toggle && studentIdSetting.required && !isExternalSibling) {
+      studentId.setValidators(Validators.required);
+    } else {
+      studentId.clearValidators();
+    }
+
+    studentId.updateValueAndValidity({ emitEvent: false });
   }
 
   checkSkipForm(checked: boolean, skipSave: boolean = false) {
