@@ -188,6 +188,7 @@ export class CandidateV2AddInternalComponent implements OnInit {
     this.subscriber.student_internal = this.admissionService
       .studentInternal({
         academic_year: this.internalForm.value.academic_year,
+        academic_year_batch: this.internalForm.value.academic_year_batch,
         school_level_id: this.internalForm.value.school_level_id,
         school_location_id: this.internalForm.value.school_location_id,
         destination_school_location_id: this.internalForm.value.destination_school_location_id,
