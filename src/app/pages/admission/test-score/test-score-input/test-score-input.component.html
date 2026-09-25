@@ -201,7 +201,7 @@
                   </tr>
                 </thead>
                 <tbody class="text-center">
-                  <tr class="col-md-12 text-center" *ngFor="let row of rows; let candidateIndex = index">
+                  <tr class="col-md-12" *ngFor="let row of rows; let candidateIndex = index" class="text-center">
                     <td class="col-md-4" [ngClass]="{'yellow-background': row.scores[0].is_waiting_list}">
                       <div>{{ row.candidate_name }}</div>
                       <div>Year Level: {{ row.year_level_name }}</div>

@@ -16,8 +16,8 @@ ngx-datatable {
 }
 
 .agreement-content-card {
-  min-height: 50vh;
-  max-height: 50vh;
+  min-height: 70vh;
+  max-height: 70vh;
   overflow-y: auto;
 }
 
@@ -111,10 +111,41 @@ ngx-datatable {
 @media (min-width: 1200px) {
 }
 
+/* Revision History Modal Styles */
+.revision-history-modal {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+
+  .modal-header {
+    flex-shrink: 0;
+  }
+
+  .modal-body.revision-history-body {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .modal-footer {
+    flex-shrink: 0;
+  }
+}
+
 /* Accordion Hover Effect */
 .revision-accordion {
   ::ng-deep {
     nb-accordion-item {
+      // transition: background-color 0.3s ease, box-shadow 0.3s ease;
+      // cursor: pointer;
+      // border-radius: 8px;
+
+      // &:hover {
+      //   background-color: whitesmoke;
+      //   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      // }
+
       nb-accordion-item-body {
         overflow: hidden !important;
 
@@ -125,60 +156,6 @@ ngx-datatable {
       }
     }
   }
-}
-
-/* =========================================================
-   FIXED MODAL SIZE + SCROLLABLE BODY
-   Pola: max-height 90vh pada dialog & content (flex column),
-   header & footer fixed, hanya .modal-body yang discroll.
-   ========================================================= */
-
-/* --- Modal: Agreement Detail --- */
-::ng-deep .agreement-detail-modal .modal-dialog {
-  max-height: 90vh;
-  display: flex;
-}
-
-::ng-deep .agreement-detail-modal .modal-content {
-  max-height: 90vh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-::ng-deep .agreement-detail-modal .modal-header,
-::ng-deep .agreement-detail-modal .modal-footer {
-  flex-shrink: 0;
-}
-
-::ng-deep .agreement-detail-modal .modal-body {
-  flex: 1 1 auto;
-  overflow-y: auto;
-  min-height: 0;
-}
-
-/* --- Modal: Revision History --- */
-::ng-deep .revision-history-modal-window .modal-dialog {
-  max-height: 90vh;
-  display: flex;
-}
-
-::ng-deep .revision-history-modal-window .modal-content {
-  max-height: 90vh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-::ng-deep .revision-history-modal-window .modal-header,
-::ng-deep .revision-history-modal-window .modal-footer {
-  flex-shrink: 0;
-}
-
-::ng-deep .revision-history-modal-window .modal-body {
-  flex: 1 1 auto;
-  overflow-y: auto;
-  min-height: 0;
 }
 
 // Global fix for modal to prevent horizontal scrollbar

@@ -2,7 +2,7 @@
 
 <ng-container *ngIf="stepDetail && stepDetail.step_notes !== null && stepDetail.step_notes !== ''">
   <div class="d-flex align-items-center justify-content-center flex-column mt-1 mb-4">
-    <div class="mb-2 section-title-center">
+    <div class="mb-2" style="font-weight: bold; font-size: 16pt; text-align: center">
       {{ stepDetail.step_name }} Notes
     </div>
 
@@ -25,7 +25,7 @@
               *ngIf="!isWaiting && !isCompleted && hasNotSubmitted"
               class="justify-content-center align-items-center h-100 d-flex flex-column"
             >
-              <nb-icon icon="minus-circle-outline" pack="eva" status="danger" class="icon-3xl"></nb-icon>
+              <nb-icon icon="minus-circle-outline" pack="eva" status="danger" style="font-size: 5em"></nb-icon>
               <p class="text-danger mt-5">You haven't submit your final payment!</p>
             </div>
 
@@ -33,7 +33,7 @@
               *ngIf="isWaiting && !isCompleted && !hasNotSubmitted"
               class="justify-content-center align-items-center h-100 d-flex flex-column"
             >
-              <nb-icon icon="clock-outline" pack="eva" status="warning" class="icon-3xl"></nb-icon>
+              <nb-icon icon="clock-outline" pack="eva" status="warning" style="font-size: 5em"></nb-icon>
               <p class="text-warning mt-5">Waiting for final payment confirmation!</p>
             </div>
 
@@ -41,7 +41,7 @@
               *ngIf="!isWaiting && isCompleted && !hasNotSubmitted"
               class="justify-content-center align-items-center h-100 d-flex flex-column"
             >
-              <nb-icon icon="done-all-outline" pack="eva" status="success" class="icon-3xl"></nb-icon>
+              <nb-icon icon="done-all-outline" pack="eva" status="success" style="font-size: 5em"></nb-icon>
               <p class="text-success mt-5">Thank you for your final payment!</p>
             </div>
           </div>
@@ -75,8 +75,8 @@
               <tbody class="text-center">
                 <tr *ngFor="let feeRelation of feeRelations">
                   <td>{{ feeRelation.fee_name }}</td>
-                  <td *ngIf="isVaActive" class="fw-bold">{{ feeRelation.va_number }}</td>
-                  <td *ngIf="isVaActive" class="fw-bold">{{ feeRelation.bank_code }}</td>
+                  <td *ngIf="isVaActive" style="font-weight: bold">{{ feeRelation.va_number }}</td>
+                  <td *ngIf="isVaActive" style="font-weight: bold">{{ feeRelation.bank_code }}</td>
                   <td>
                     <span *ngIf="feeRelation.discounts.length === 0">Rp{{ feeRelation.total_amount | number }}</span>
                     <ng-container *ngIf="feeRelation.discounts.length > 0">
@@ -150,16 +150,16 @@
 
               <tfoot *ngIf="feeRelations.length > 0" class="text-center">
                 <tr>
-                  <td [colSpan]="isVaActive ? 5 : 3" class="no-border">
+                  <td [colSpan]="isVaActive ? 5 : 3" style="border-right: none !important">
                     {{ 'Total Remaining' | translate }}
                   </td>
-                  <!-- <td class="no-border">&nbsp;</td>
-                  <td class="no-border">&nbsp;</td> -->
-                  <td class="no-border">
+                  <!-- <td style="border-left: none !important; border-right: none !important">&nbsp;</td>
+                  <td style="border-left: none !important; border-right: none !important">&nbsp;</td> -->
+                  <td style="border-left: none !important; border-right: none !important">
                     Rp{{ totalRemaining | number }}
                   </td>
-                  <td class="no-border">&nbsp;</td>
-                  <td class="no-border">&nbsp;</td>
+                  <td style="border-left: none !important; border-right: none !important">&nbsp;</td>
+                  <td style="border-left: none !important">&nbsp;</td>
                 </tr>
               </tfoot>
             </table>
@@ -182,21 +182,21 @@
             <table class="table table-bordered">
               <thead class="text-center thead-dark">
                 <tr>
-                  <th class="va-middle">Payment Method</th>
-                  <th class="va-middle">Payment Name</th>
-                  <th class="va-middle">Payment Amount</th>
-                  <th class="va-middle">Payment Date</th>
-                  <th class="va-middle">Payment Notes</th>
-                  <th class="va-middle">Payment Status</th>
-                  <th class="va-middle">Payment Items</th>
-                  <th class="va-middle">Action</th>
+                  <th style="vertical-align: middle">Payment Method</th>
+                  <th style="vertical-align: middle">Payment Name</th>
+                  <th style="vertical-align: middle">Payment Amount</th>
+                  <th style="vertical-align: middle">Payment Date</th>
+                  <th style="vertical-align: middle">Payment Notes</th>
+                  <th style="vertical-align: middle">Payment Status</th>
+                  <th style="vertical-align: middle">Payment Items</th>
+                  <th style="vertical-align: middle">Action</th>
                 </tr>
               </thead>
 
               <tbody class="text-center">
                 <ng-container *ngIf="finalPayments.length === 0">
                   <tr>
-                    <td class="va-middle" colspan="8">
+                    <td style="vertical-align: middle" colspan="8">
                       {{ 'No payments have been made yet!' | translate }}
                     </td>
                   </tr>
@@ -204,8 +204,8 @@
 
                 <ng-container *ngIf="finalPayments.length > 0">
                   <tr *ngFor="let finalPayment of finalPayments">
-                    <td class="va-middle">{{ finalPayment.final_payment_method }}</td>
-                    <td class="va-middle">
+                    <td style="vertical-align: middle">{{ finalPayment.final_payment_method }}</td>
+                    <td style="vertical-align: middle">
                       <ng-container *ngIf="finalPayment.final_payment_method === 'Bank Transfer'">
                         {{ finalPayment.final_holder_deposito_name }} ({{ finalPayment.final_bank_account_number }})
                         &nbsp;<a
@@ -228,12 +228,12 @@
                         </span>
                       </ng-container>
                     </td>
-                    <td class="va-middle">Rp{{ finalPayment.final_payment_amount | number }}</td>
-                    <td class="va-middle">
+                    <td style="vertical-align: middle">Rp{{ finalPayment.final_payment_amount | number }}</td>
+                    <td style="vertical-align: middle">
                       {{ finalPayment.final_payment_date | date : 'dd LLLL yyyy' }}
                     </td>
-                    <td class="va-middle">{{ finalPayment.final_payment_notes }}</td>
-                    <td class="va-middle font-weight-bold">
+                    <td style="vertical-align: middle">{{ finalPayment.final_payment_notes }}</td>
+                    <td style="vertical-align: middle" class="font-weight-bold">
                       <!--                      <span *ngIf="finalPayment.confirmed === false" class="text-danger">{{ 'Unpaid' | translate }}</span>-->
                       <span
                         *ngIf="finalPayment.confirmed === true && finalPayment.rejected === null"
@@ -251,7 +251,7 @@
                         ><i>{{ 'Waiting for Verification' | translate }}</i></span
                       >
                     </td>
-                    <td class="va-middle">
+                    <td style="vertical-align: middle">
                       <div *ngIf="finalPayment.final_payment_items && finalPayment.final_payment_items.length > 0">
                         {{ finalPayment.fee_names }}
                         <!-- <div *ngFor="let item of finalPayment.final_payment_items">
@@ -263,7 +263,7 @@
                         <span class="text-success">General Payment</span>
                       </div>
                     </td>
-                    <td class="va-middle">
+                    <td style="vertical-align: middle">
                       <div
                         *ngIf="
                           finalPayment.confirmed === null &&

@@ -125,7 +125,7 @@
 
           <ng-container *ngIf="candidate !== null && candidate.status.current_status === 'canceled'">
             <div style="min-height: 57vh" class="d-flex flex-column align-items-center justify-content-center">
-              <nb-icon icon="minus-circle-outline" pack="eva" status="danger" class="icon-3xl"></nb-icon>
+              <nb-icon icon="minus-circle-outline" pack="eva" status="danger" style="font-size: 5em"></nb-icon>
 
               <br />
 
@@ -133,7 +133,7 @@
                 {{ 'other.menu_admission.candidate.list.canceled.cancelled_registration' | translate }}
               </h5>
 
-              <h6 class="text-center fw-normal">
+              <h6 class="text-center" style="font-weight: normal !important">
                 {{ 'other.menu_admission.candidate.list.canceled.reason' | translate }}:
                 {{
                   !candidate.status.cancelled_notes
@@ -257,7 +257,7 @@
 
       <ng-container *ngIf="candidate !== null && candidate.status.current_status === 'canceled'">
         <div style="min-height: 57vh" class="d-flex flex-column align-items-center justify-content-center">
-          <nb-icon icon="minus-circle-outline" pack="eva" status="danger" class="icon-3xl"></nb-icon>
+          <nb-icon icon="minus-circle-outline" pack="eva" status="danger" style="font-size: 5em"></nb-icon>
 
           <br />
 
@@ -265,7 +265,7 @@
             {{ 'other.menu_admission.candidate.list.canceled.cancelled_registration' | translate }}
           </h5>
 
-          <h6 class="text-center fw-normal">
+          <h6 class="text-center" style="font-weight: normal !important">
             {{ 'other.menu_admission.candidate.list.canceled.reason' | translate }}:
             {{
               !candidate.status.cancelled_notes

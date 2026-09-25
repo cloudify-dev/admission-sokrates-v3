@@ -84,10 +84,11 @@
             class="row form-group"
           >
             <div class="col-md-12">
-              <label class="label">
-                {{ 'other.menu_admission.agreement.detail.previous_changes' | translate }}
-                ({{ 'other.menu_admission.agreement.detail.revision' | translate }})
-              </label>
+              <label class="label"
+                >{{ 'other.menu_admission.agreement.detail.previous_changes' | translate }} ({{
+                  'other.menu_admission.agreement.detail.revision' | translate
+                }})</label
+              >
               <button nbButton status="info" (click)="openRevisionHistoryModal()">
                 {{ 'other.menu_admission.agreement.detail.view_previous_changes' | translate }}
               </button>
@@ -195,7 +196,7 @@
                 (page)="setPageAgreementSignatures(agreementMasterId, $event)"
                 columnMode="force"
               >
-                <!-- Column Templates -->
+                Column Templates
                 <ngx-datatable-column
                   [resizeable]="false"
                   [sortable]="false"
@@ -212,7 +213,8 @@
                       title="Expand/Collapse Row"
                       (click)="toggleExpandRowAgreementSignatures(row)"
                       class="desktop-hidden cursor-pointer"
-                    ></a>
+                    >
+                    </a>
                   </ng-template>
                 </ngx-datatable-column>
 
@@ -348,7 +350,7 @@
               <div class="col-md-6 form-group">
                 <div class="row form-group">
                   <div class="col-md-12">
-                    <span class="font-weight-bold d-block">{{ 'other.menu_admission.agreement.detail.before' | translate }}:</span>
+                    <h8 class="font-weight-bold">{{ 'other.menu_admission.agreement.detail.before' | translate }}:</h8>
                   </div>
                 </div>
 
@@ -383,7 +385,7 @@
               <div class="col-md-6 form-group">
                 <div class="row form-group">
                   <div class="col-md-12">
-                    <span class="font-weight-bold d-block">{{ 'other.menu_admission.agreement.detail.after' | translate }}:</span>
+                    <h8 class="font-weight-bold">{{ 'other.menu_admission.agreement.detail.after' | translate }}:</h8>
                   </div>
                 </div>
 

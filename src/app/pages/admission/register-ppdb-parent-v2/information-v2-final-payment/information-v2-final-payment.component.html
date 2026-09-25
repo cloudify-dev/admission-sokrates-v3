@@ -2,7 +2,7 @@
 
 <ng-container *ngIf="stepDetail && stepDetail.step_notes !== null && stepDetail.step_notes !== ''">
   <div class="d-flex align-items-center justify-content-center flex-column mt-1 mb-4">
-    <div class="mb-2 section-title-center">
+    <div class="mb-2" style="font-weight: bold; font-size: 16pt; text-align: center">
       {{ stepDetail.step_name }} Notes
     </div>
 
@@ -28,7 +28,7 @@
               *ngIf="!isWaiting && !isCompleted && hasNotSubmitted"
               class="justify-content-center align-items-center h-100 d-flex flex-column"
             >
-              <nb-icon icon="minus-circle-outline" pack="eva" status="danger" class="icon-3xl"></nb-icon>
+              <nb-icon icon="minus-circle-outline" pack="eva" status="danger" style="font-size: 5em"></nb-icon>
               <p class="text-danger mt-5">
                 {{ 'other.menu_admission.candidate.list.final_payment.not_submitted' | translate }}
               </p>
@@ -38,7 +38,7 @@
               *ngIf="isWaiting && !isCompleted && !hasNotSubmitted"
               class="justify-content-center align-items-center h-100 d-flex flex-column"
             >
-              <nb-icon icon="clock-outline" pack="eva" status="warning" class="icon-3xl"></nb-icon>
+              <nb-icon icon="clock-outline" pack="eva" status="warning" style="font-size: 5em"></nb-icon>
               <p class="text-warning mt-5">
                 {{ 'other.menu_admission.candidate.list.final_payment.waiting_confirmation' | translate }}
               </p>
@@ -48,7 +48,7 @@
               *ngIf="!isWaiting && isCompleted && !hasNotSubmitted"
               class="justify-content-center align-items-center h-100 d-flex flex-column"
             >
-              <nb-icon icon="done-all-outline" pack="eva" status="success" class="icon-3xl"></nb-icon>
+              <nb-icon icon="done-all-outline" pack="eva" status="success" style="font-size: 5em"></nb-icon>
               <p class="text-success mt-5">
                 {{ 'other.menu_admission.candidate.list.final_payment.thank_you' | translate }}
               </p>
@@ -91,8 +91,8 @@
               <tbody class="text-center">
                 <tr *ngFor="let feeRelation of feeRelations">
                   <td>{{ feeRelation.fee_name }}</td>
-                  <td *ngIf="isVaActive" class="fw-bold">{{ feeRelation.va_number }}</td>
-                  <td *ngIf="isVaActive" class="fw-bold">{{ feeRelation.bank_code }}</td>
+                  <td *ngIf="isVaActive" style="font-weight: bold">{{ feeRelation.va_number }}</td>
+                  <td *ngIf="isVaActive" style="font-weight: bold">{{ feeRelation.bank_code }}</td>
                   <td>
                     <span *ngIf="feeRelation.discounts.length === 0">Rp{{ feeRelation.total_amount | number }}</span>
                     <ng-container *ngIf="feeRelation.discounts.length > 0">
@@ -182,16 +182,16 @@
 
               <tfoot *ngIf="feeRelations.length > 0" class="text-center">
                 <tr>
-                  <td [colSpan]="isVaActive ? 5 : 3" class="no-border">
+                  <td [colSpan]="isVaActive ? 5 : 3" style="border-right: none !important">
                     {{ 'other.menu_admission.candidate.list.final_payment.total_remaining' | translate }}
                   </td>
-                  <!-- <td class="no-border">&nbsp;</td>
-                  <td class="no-border">&nbsp;</td> -->
-                  <td class="no-border">
+                  <!-- <td style="border-left: none !important; border-right: none !important">&nbsp;</td>
+                  <td style="border-left: none !important; border-right: none !important">&nbsp;</td> -->
+                  <td style="border-left: none !important; border-right: none !important">
                     Rp{{ totalRemaining | number }}
                   </td>
-                  <td class="no-border">&nbsp;</td>
-                  <td class="no-border">&nbsp;</td>
+                  <td style="border-left: none !important; border-right: none !important">&nbsp;</td>
+                  <td style="border-left: none !important">&nbsp;</td>
                 </tr>
               </tfoot>
             </table>
@@ -202,19 +202,26 @@
       <ng-container *ngIf="isReRegister">
         <div class="col-md-12 mb-3 d-flex justify-content-center">
           <div
-            class="info-banner"
+            style="
+              background-color: whitesmoke;
+              border-left: 4px solid #0095ff;
+              padding: 15px 20px;
+              border-radius: 4px;
+              max-width: 700px;
+              width: 100%;
+            "
           >
             <div class="d-flex align-items-start">
               <nb-icon
                 icon="info-outline"
                 pack="eva"
-                class="info-banner-icon"
+                style="font-size: 1.5em; margin-right: 10px; color: #0095ff"
               ></nb-icon>
               <div>
-                <strong class="text-gray-900">{{
+                <strong style="color: #333">{{
                   'other.menu_admission.candidate.list.registration_payment.re_register_info_title' | translate
                 }}</strong>
-                <p class="mb-0 mt-2 text-gray-700">
+                <p class="mb-0 mt-2" style="color: #555">
                   {{ 'other.menu_admission.candidate.list.registration_payment.re_register_info_text' | translate }}
                   <strong>{{
                     itemPayment && itemPayment.batch_target && itemPayment.batch_target[0]
@@ -252,28 +259,28 @@
             <table class="table table-bordered">
               <thead class="text-center thead-dark">
                 <tr>
-                  <th class="va-middle">
+                  <th style="vertical-align: middle">
                     {{ 'other.menu_admission.candidate.list.final_payment.payment_method' | translate }}
                   </th>
-                  <th class="va-middle">
+                  <th style="vertical-align: middle">
                     {{ 'other.menu_admission.candidate.list.final_payment.payment_name' | translate }}
                   </th>
-                  <th class="va-middle">
+                  <th style="vertical-align: middle">
                     {{ 'other.menu_admission.candidate.list.final_payment.payment_amount' | translate }}
                   </th>
-                  <th class="va-middle">
+                  <th style="vertical-align: middle">
                     {{ 'other.menu_admission.candidate.list.final_payment.payment_date' | translate }}
                   </th>
-                  <th class="va-middle">
+                  <th style="vertical-align: middle">
                     {{ 'other.menu_admission.candidate.list.final_payment.payment_notes' | translate }}
                   </th>
-                  <th class="va-middle">
+                  <th style="vertical-align: middle">
                     {{ 'other.menu_admission.candidate.list.final_payment.payment_status' | translate }}
                   </th>
-                  <th class="va-middle">
+                  <th style="vertical-align: middle">
                     {{ 'other.menu_admission.candidate.list.final_payment.payment_items' | translate }}
                   </th>
-                  <th class="va-middle">
+                  <th style="vertical-align: middle">
                     {{ 'other.menu_admission.candidate.list.final_payment.action' | translate }}
                   </th>
                 </tr>
@@ -282,7 +289,7 @@
               <tbody class="text-center">
                 <ng-container *ngIf="finalPayments.length === 0">
                   <tr>
-                    <td class="va-middle" colspan="8">
+                    <td style="vertical-align: middle" colspan="8">
                       {{ 'other.menu_admission.candidate.list.final_payment.no_payments_made' | translate }}
                     </td>
                   </tr>
@@ -290,8 +297,8 @@
 
                 <ng-container *ngIf="finalPayments.length > 0">
                   <tr *ngFor="let finalPayment of finalPayments">
-                    <td class="va-middle">{{ finalPayment.final_payment_method }}</td>
-                    <td class="va-middle">
+                    <td style="vertical-align: middle">{{ finalPayment.final_payment_method }}</td>
+                    <td style="vertical-align: middle">
                       <ng-container *ngIf="finalPayment.final_payment_method === 'Bank Transfer'">
                         {{ finalPayment.final_holder_deposito_name }} ({{ finalPayment.final_bank_account_number }})
                         &nbsp;<a
@@ -314,12 +321,12 @@
                         </span>
                       </ng-container>
                     </td>
-                    <td class="va-middle">Rp{{ finalPayment.final_payment_amount | number }}</td>
-                    <td class="va-middle">
+                    <td style="vertical-align: middle">Rp{{ finalPayment.final_payment_amount | number }}</td>
+                    <td style="vertical-align: middle">
                       {{ finalPayment.final_payment_date | date : 'dd LLLL yyyy' }}
                     </td>
-                    <td class="va-middle">{{ finalPayment.final_payment_notes }}</td>
-                    <td class="va-middle font-weight-bold">
+                    <td style="vertical-align: middle">{{ finalPayment.final_payment_notes }}</td>
+                    <td style="vertical-align: middle" class="font-weight-bold">
                       <!--                      <span *ngIf="finalPayment.confirmed === false" class="text-danger">{{ 'other.menu_admission.candidate.list.final_payment.unpaid' | translate }}</span>-->
                       <span
                         *ngIf="finalPayment.confirmed === true && finalPayment.rejected === null"
@@ -339,7 +346,7 @@
                         }}</i></span
                       >
                     </td>
-                    <td class="va-middle">
+                    <td style="vertical-align: middle">
                       <div *ngIf="finalPayment.final_payment_items && finalPayment.final_payment_items.length > 0">
                         {{ finalPayment.fee_names }}
                         <!-- <div *ngFor="let item of finalPayment.final_payment_items">
@@ -353,7 +360,7 @@
                         }}</span>
                       </div>
                     </td>
-                    <td class="va-middle">
+                    <td style="vertical-align: middle">
                       <div
                         *ngIf="
                           finalPayment.confirmed === null &&

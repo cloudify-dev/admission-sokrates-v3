@@ -40,9 +40,8 @@ export class AdmissionCandidateAgreementUpsertComponent implements OnInit {
   ngbModalOptions: NgbModalOptions = {
     backdrop: 'static',
     keyboard: false,
-    size: 'lg',
+    size: 'xl',
     centered: true,
-    windowClass: 'agreement-modal',
   };
 
   constructor(

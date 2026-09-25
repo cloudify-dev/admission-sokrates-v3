@@ -3,6 +3,10 @@ ngx-datatable {
   height: calc(100vh - 4 * 4.5rem);
 }
 
+.ngx-datatable.scroll-vertical .datatable-body {
+  overflow-x: hidden;
+}
+
 .card-batch-detail {
   width: 70rem;
   height: 50rem;

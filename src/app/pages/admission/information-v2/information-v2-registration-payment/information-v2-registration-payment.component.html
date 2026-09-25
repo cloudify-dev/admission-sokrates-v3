@@ -2,7 +2,7 @@
 
 <ng-container *ngIf="stepDetail && stepDetail.step_notes !== null && stepDetail.step_notes !== ''">
   <div class="d-flex align-items-center justify-content-center flex-column mt-1 mb-4">
-    <div class="mb-2 section-title-center">
+    <div class="mb-2" style="font-weight: bold; font-size: 16pt; text-align: center">
       {{ stepDetail.step_name }} Notes
     </div>
 
@@ -26,19 +26,19 @@
         <div class="d-flex align-items-center justify-content-center flex-column">
           <div class="text-center">
             <ng-container *ngIf="!data">
-              <nb-icon icon="minus-circle-outline" pack="eva" status="danger" class="icon-3xl"></nb-icon>
+              <nb-icon icon="minus-circle-outline" pack="eva" status="danger" style="font-size: 5em"></nb-icon>
               <p class="text-danger mt-5">
                 {{ 'other.menu_admission.candidate.list.registration_payment.not_submitted' | translate }}
               </p>
             </ng-container>
             <ng-container *ngIf="currentStatus === 'payment_registration_confirmation_waiting'">
-              <nb-icon icon="clock-outline" pack="eva" status="warning" class="icon-3xl"></nb-icon>
+              <nb-icon icon="clock-outline" pack="eva" status="warning" style="font-size: 5em"></nb-icon>
               <p class="text-warning mt-5">
                 {{ 'other.menu_admission.candidate.list.registration_payment.waiting_confirmation' | translate }}
               </p>
             </ng-container>
             <ng-container *ngIf="status === true">
-              <nb-icon icon="done-all-outline" pack="eva" status="success" class="icon-3xl"></nb-icon>
+              <nb-icon icon="done-all-outline" pack="eva" status="success" style="font-size: 5em"></nb-icon>
               <p class="text-success mt-5">
                 {{ 'other.menu_admission.candidate.list.registration_payment.thank_you' | translate }}
               </p>
@@ -232,7 +232,7 @@
               >
                 <ng-template let-value="value" ngx-datatable-cell-template>
                   <span
-                    class="fw-bold"
+                    style="font-weight: bold"
                     [ngClass]="{
                       Rejected: value === 'Rejected',
                       Pending: value === 'Pending',
@@ -250,12 +250,12 @@
                 canAutoResize="true"
               >
                 <ng-template ngx-datatable-cell-template let-row="row" style="text-align: center">
-                  <div class="flex-center">
+                  <div style="display: flex; justify-content: center; align-items: center; height: 100%">
                     <nb-icon
                       (click)="openDetail(row)"
                       icon="file"
                       pack="eva"
-                      class="icon-lg text-gray-600"
+                      style="font-size: 1.5em; color: gray"
                     ></nb-icon>
                   </div>
                 </ng-template>
@@ -499,19 +499,26 @@
       <ng-container *ngIf="isReRegister">
         <div class="col-md-12 mb-3 d-flex justify-content-center">
           <div
-            class="info-banner"
+            style="
+              background-color: whitesmoke;
+              border-left: 4px solid #0095ff;
+              padding: 15px 20px;
+              border-radius: 4px;
+              max-width: 700px;
+              width: 100%;
+            "
           >
             <div class="d-flex align-items-start">
               <nb-icon
                 icon="info-outline"
                 pack="eva"
-                class="info-banner-icon"
+                style="font-size: 1.5em; margin-right: 10px; color: #0095ff"
               ></nb-icon>
               <div>
-                <strong class="text-gray-900">{{
+                <strong style="color: #333">{{
                   'other.menu_admission.candidate.list.registration_payment.re_register_info_title' | translate
                 }}</strong>
-                <p class="mb-0 mt-2 text-gray-700">
+                <p class="mb-0 mt-2" style="color: #555">
                   {{ 'other.menu_admission.candidate.list.registration_payment.re_register_info_text' | translate }}
                   <strong>{{
                     itemPayment.batch_target && itemPayment.batch_target[0]
