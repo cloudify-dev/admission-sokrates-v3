@@ -802,12 +802,15 @@
           "internal": {
             "internal_registration": "Registrasi Kandidat Internal",
             "academic_year": "Tahun Ajaran Siswa",
+            "registration_academic_year": "Tahun Ajaran Pendaftaran",
+            "registration_process_description": "Silahkan pilih tahun ajaran yang ingin didaftarkan, sistem akan mendeteksi secara otomatis nama kandidat beserta batch sesuai dengan jenjang yang dituju.",
             "academic_year_batch": "Tahun Ajaran Gelombang",
             "required_academic_year": "Tahun Ajaran tidak boleh kosong",
             "school_level": "Jenjang Pendidikan Siswa",
             "required_school_level": "Jenjang Pendidikan tidak boleh kosong",
             "destination_school": "Sekolah Tujuan",
             "select_student": "Pilih Siswa",
+            "student_to_register": "Siswa yang Akan Didaftarkan",
             "required_destination_school": "Sekolah Tujuan tidak boleh kosong",
             "candidate_name": "Nama Kandidat",
             "school_origin": "Asal Sekolah",
@@ -820,6 +823,7 @@
             "male": "Laki-Laki",
             "female": "Perempuan",
             "select_batch": "Pilih Gelombang",
+            "registration_batch": "Gelombang Pendaftaran",
             "register": "Daftar"
           },
           "external": {

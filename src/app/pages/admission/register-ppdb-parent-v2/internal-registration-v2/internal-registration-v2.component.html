@@ -8,10 +8,14 @@
   <nb-card *ngIf="authService.userPermission[permissions.parent_registration] && !profile.roles.includes('SUPERADMIN')">
     <nb-card-body>
       <form [formGroup]="internalForm">
+        <nb-alert status="info" [closable]="false" class="mb-3">
+          {{ 'other.menu_admission.candidate.add.internal.registration_process_description' | translate }}
+        </nb-alert>
+
         <div class="row">
           <div class="form-group col-md-4">
             <label class="label">
-              {{ 'other.menu_admission.candidate.add.internal.academic_year' | translate }}
+              {{ 'other.menu_admission.candidate.add.internal.registration_academic_year' | translate }}
               <span class="text-danger">*</span>
             </label>
             <skr-select-academic-year
@@ -24,7 +28,7 @@
 
           <div class="form-group col-md-4">
             <label class="label">
-              {{ 'other.menu_admission.candidate.add.internal.select_student' | translate }}
+              {{ 'other.menu_admission.candidate.add.internal.student_to_register' | translate }}
               <span class="text-danger">*</span>
             </label>
             <ng-select
@@ -40,7 +44,7 @@
 
           <div class="form-group col-md-4">
             <label class="label">
-              {{ 'other.menu_admission.candidate.add.internal.select_batch' | translate }}
+              {{ 'other.menu_admission.candidate.add.internal.registration_batch' | translate }}
               <span class="text-danger">*</span>
             </label>
             <ng-select
