@@ -1,13 +1,15 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NbToastrService } from '@nebular/theme';
-import { SortType } from '@swimlane/ngx-datatable';
 import swal from 'sweetalert2';
 import { AdmissionService } from '../../../../@core/api/admission.service';
 import { AuthService } from '../../../../@core/api/auth.service';
 import { code } from '../../../../@core/data/code';
-import { PERMISSION_ADMISSION_INTERNAL, PERMISSION_ADMISSION_PARENT_REGISTRATION } from '../../../../@core/data/permissions';
+import {
+  PERMISSION_ADMISSION_INTERNAL,
+  PERMISSION_ADMISSION_PARENT_REGISTRATION,
+} from '../../../../@core/data/permissions';
 
 @Component({
   selector: 'skr-internal-registration-v2',
@@ -16,8 +18,6 @@ import { PERMISSION_ADMISSION_INTERNAL, PERMISSION_ADMISSION_PARENT_REGISTRATION
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InternalRegistrationV2Component implements OnInit {
-  @ViewChild('tableCandidateList') table: any;
-
   permissions = {
     internal: PERMISSION_ADMISSION_INTERNAL,
     parent_registration: PERMISSION_ADMISSION_PARENT_REGISTRATION,
@@ -41,7 +41,6 @@ export class InternalRegistrationV2Component implements OnInit {
   };
 
   internalForm: FormGroup;
-  sortType = SortType;
 
   candidate = false;
   cache = {};
@@ -65,12 +64,11 @@ export class InternalRegistrationV2Component implements OnInit {
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
     public authService: AuthService,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
-    this.me();
-    this.getStudentsNgSelect();
     this.initInternalForm();
+    this.me();
   }
 
   me(): void {
@@ -99,14 +97,47 @@ export class InternalRegistrationV2Component implements OnInit {
       school_location_id: new FormControl(null, Validators.required),
       destination_school_level_id: new FormControl(null, Validators.required),
       destination_school_location_id: new FormControl(null, Validators.required),
-      batch_id: new FormControl(null, Validators.required),
+      batch_id: new FormControl({ value: null, disabled: true }, Validators.required),
       label_batch: new FormControl(null), // ini buat ng-select batch
       label_school_destination: new FormControl(null), // ini buat ng-select school destinations
-      student_name: new FormControl(null), // ini buat ng-select students
+      student_name: new FormControl({ value: null, disabled: true }), // ini buat ng-select students
     });
   }
 
+  onChangeAcademicYear(item: any): void {
+    this.internalForm.controls['academic_year'].markAsTouched();
+    this.internalForm.controls['academic_year'].setValue(item ? item.academic_year_val : null);
+
+    this.internalForm.controls['school_level_id'].setValue(null);
+    this.internalForm.controls['school_location_id'].setValue(null);
+    this.internalForm.controls['destination_school_level_id'].setValue(null);
+    this.internalForm.controls['destination_school_location_id'].setValue(null);
+    this.internalForm.controls['batch_id'].setValue(null);
+    this.internalForm.controls['label_batch'].setValue(null);
+    this.internalForm.controls['label_school_destination'].setValue(null);
+    this.internalForm.controls['student_name'].setValue(null);
+    this.students = [];
+    this.selected = [];
+    this.batches = [];
+    this.schoolDestinations = [];
+    this.internalForm.controls['student_name'].disable();
+    this.internalForm.controls['batch_id'].disable();
+
+    if (item) {
+      this.internalForm.controls['student_name'].enable();
+      this.getStudentsNgSelect();
+    }
+
+    this.ref.detectChanges();
+  }
+
   getStudentsNgSelect(): void {
+    if (!this.internalForm.value.academic_year) {
+      this.students = [];
+      this.selected = [];
+      return;
+    }
+
     if (this.subscriber.students) {
       this.subscriber.students.unsubscribe();
     }
@@ -114,7 +145,9 @@ export class InternalRegistrationV2Component implements OnInit {
     this.loading.students = true;
 
     this.subscriber.students = this.admissionService
-      .studentSelectOptionParent()
+      .studentSelectOptionParent({
+        academic_year: this.internalForm.value.academic_year,
+      })
       .subscribe(
         (res) => {
           if (res.status) {
@@ -154,59 +187,11 @@ export class InternalRegistrationV2Component implements OnInit {
       );
   }
 
-  getStudentInternal(): void {
-    if (
-      !this.internalForm.controls['school_location_id'].value ||
-      !this.internalForm.controls['school_level_id'].value
-    ) {
-      return;
-    }
+  onChangeStudent(item: any): void {
+    this.selected = item ? [item] : [];
 
-    if (this.subscriber.internal) {
-      this.subscriber.internal.unsubscribe();
-    }
-
-    this.loading.internal = true;
-    this.subscriber.internal = this.admissionService
-      .studentInternalParent({
-        academic_year: this.internalForm.value.academic_year,
-        school_level_id: this.internalForm.value.school_level_id,
-        school_location_id: this.internalForm.value.school_location_id,
-        candidates: this.selected,
-        profile: this.profile,
-      })
-      .subscribe(
-        (res) => {
-          if (res.status) {
-            // this.destinations = res.data.destinations;
-            // if (this.destinations) {
-            //   this.destinations = this.destinations.filter((i) => i.participant_category === 'Internal');
-            //   this.destinations.forEach((i) => {
-            //     i.label = `${i.school_location_name} - [${i.participant_category}] ${i.batch_name}`;
-            //   });
-            // }
-            this.students = res.data.students;
-          } else {
-            this.toastr.danger(res.message, code.error.error);
-          }
-          this.loading.internal = false;
-          this.ref.detectChanges();
-        },
-        (err) => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.loading.internal = false;
-          this.ref.detectChanges();
-        },
-      );
-  }
-
-  onChangeStudent(item: any) {
-    this.selected = [];
     this.internalForm.controls['student_name'].markAsTouched();
     this.internalForm.controls['student_name'].setValue(item ? item.student_name : null);
-
-    this.internalForm.controls['academic_year'].markAsTouched();
-    this.internalForm.controls['academic_year'].setValue(item ? +item.academic_year : null);
 
     this.internalForm.controls['school_level_id'].markAsTouched();
     this.internalForm.controls['school_level_id'].setValue(item ? +item.school_level_id : null);
@@ -214,35 +199,60 @@ export class InternalRegistrationV2Component implements OnInit {
     this.internalForm.controls['school_location_id'].markAsTouched();
     this.internalForm.controls['school_location_id'].setValue(item ? +item.school_location_id : null);
 
-    this.selected.push(item);
+    this.internalForm.controls['destination_school_level_id'].setValue(null);
+    this.internalForm.controls['destination_school_location_id'].setValue(null);
+    this.internalForm.controls['batch_id'].setValue(null);
+    this.internalForm.controls['label_batch'].setValue(null);
+    this.internalForm.controls['label_school_destination'].setValue(null);
+    this.batches = [];
+    this.schoolDestinations = [];
+    this.internalForm.controls['batch_id'].disable();
 
-    this.getAvailableBatch(item);
+    if (item) {
+      this.internalForm.controls['batch_id'].enable();
+      this.getAvailableBatch();
+    }
+
     this.ref.detectChanges();
   }
 
-  getAvailableBatch(item: any): void {
+  getAvailableBatch(): void {
+    if (!this.internalForm.value.academic_year || !this.internalForm.value.school_location_id) {
+      this.batches = [];
+      this.schoolDestinations = [];
+      return;
+    }
+
     if (this.subscriber.batches) {
       this.subscriber.batches.unsubscribe();
     }
 
     this.loading.batches = true;
     this.ref.detectChanges();
-    this.subscriber.batches = this.admissionService.getAvailableBatchInternalParent(item).subscribe((res) => {
-      this.loading.batches = false;
-      this.ref.detectChanges();
-      if (res.status) {
-        this.batches = res.data.batches;
-        this.schoolDestinations = res.data.school_destinations;
-      } else {
-        this.toastr.danger(res.message, code.error.error);
-      }
-      this.ref.detectChanges();
-    },
-      (err) => {
-        this.toastr.danger(err.message, code.error.error);
-        this.ref.detectChanges();
-      },
-    );
+    this.subscriber.batches = this.admissionService
+      .getAvailableBatchInternalParent({
+        academic_year: this.internalForm.value.academic_year,
+        school_level_id: this.internalForm.value.school_level_id,
+        school_location_id: this.internalForm.value.school_location_id,
+      })
+      .subscribe(
+        (res) => {
+          this.loading.batches = false;
+          this.ref.detectChanges();
+          if (res.status) {
+            this.batches = res.data.batches;
+            this.schoolDestinations = res.data.school_destinations;
+          } else {
+            this.toastr.danger(res.message, code.error.error);
+          }
+          this.ref.detectChanges();
+        },
+        (err) => {
+          this.loading.batches = false;
+          this.toastr.danger(err.message, code.error.error);
+          this.ref.detectChanges();
+        },
+      );
   }
 
   onChangeDestinationSchool(item: any): void {
@@ -271,14 +281,16 @@ export class InternalRegistrationV2Component implements OnInit {
     this.internalForm.controls['batch_id'].markAsTouched();
     this.internalForm.controls['batch_id'].setValue(item ? +item.batch_id : null);
 
-    this.internalForm.controls['academic_year'].markAsTouched();
-    this.internalForm.controls['academic_year'].setValue(item ? item.academic_year : null);
+    this.internalForm.controls['destination_school_level_id'].markAsTouched();
+    this.internalForm.controls['destination_school_level_id'].setValue(item ? +item.school_level_id : null);
+
+    this.internalForm.controls['destination_school_location_id'].markAsTouched();
+    this.internalForm.controls['destination_school_location_id'].setValue(item ? +item.school_location_id : null);
+
+    this.internalForm.controls['label_school_destination'].markAsTouched();
+    this.internalForm.controls['label_school_destination'].setValue(item ? item.school_short_name : null);
 
     this.ref.detectChanges();
-  }
-
-  toggleExpandRow(row: any) {
-    this.table.rowDetail.toggleExpandRow(row);
   }
 
   onCancel(): void {
@@ -292,57 +304,67 @@ export class InternalRegistrationV2Component implements OnInit {
 
     this.loading.save = true;
 
-    this.subscriber.save = (await this.admissionService
-      .candidateInternalCreateMonolith({
-        ...this.internalForm.value,
+    this.subscriber.save = (
+      await this.admissionService.candidateInternalCreateMonolith({
+        ...this.internalForm.getRawValue(),
         candidates: this.selected,
-      }))
-      .subscribe(
-        (response) => {
-          if (response.error === 0) {
-            const result = response.result;
+      })
+    ).subscribe(
+      (response) => {
+        if (response.error === 0) {
+          const result = response.result;
 
-            if (result.status === true) {
-              this.loading.save = false;
-              this.toastr.success(code.success.data_saved, code.success.success);
-              this.router.navigate(['pages/admission/registration/ppdb/parent'], { relativeTo: this.route });
-            } else {
-              this.loading.save = false;
-              this.error = result.message;
+          if (result.status === true) {
+            this.loading.save = false;
+            this.toastr.success(code.success.data_saved, code.success.success);
+            this.router.navigate(['pages/admission/registration/ppdb/parent'], { relativeTo: this.route });
+          } else {
+            this.loading.save = false;
+            this.error = result.message;
 
-              swal.fire({
-                title: 'Error',
-                html: `<div>${result.message}</div>`,
-                icon: 'error',
-                confirmButtonColor: '#3085d6',
-                allowOutsideClick: false,
-                allowEscapeKey: false,
-              });
+            swal.fire({
+              title: 'Error',
+              html: `<div>${result.message}</div>`,
+              icon: 'error',
+              confirmButtonColor: '#3085d6',
+              allowOutsideClick: false,
+              allowEscapeKey: false,
+            });
 
-              // this.toastr.danger(result.message);
-            }
+            // this.toastr.danger(result.message);
           }
-
-
-          this.loading.save = false;
-          this.ref.detectChanges();
-        },
-        (error) => {
-          this.loading.save = false;
+        } else {
           this.error = code.error.internal_server_error;
 
           swal.fire({
             title: code.error.error,
-            html: `<div>${code.error.internal_server_error}</div>`,
+            html: `<div>${response.message ?? code.error.internal_server_error}. Please contact support.</div>`,
             icon: 'error',
             confirmButtonColor: '#3085d6',
             allowOutsideClick: false,
             allowEscapeKey: false,
           });
+        }
 
-          // this.toastr.danger(code.error.internal_server_error, code.error.error);;
-          this.ref.detectChanges();
-        },
-      );
+        this.loading.save = false;
+        this.ref.detectChanges();
+      },
+      (error) => {
+        this.loading.save = false;
+        this.error = code.error.internal_server_error;
+
+        swal.fire({
+          title: code.error.error,
+          html: `<div>${code.error.internal_server_error}</div>`,
+          icon: 'error',
+          confirmButtonColor: '#3085d6',
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+        });
+
+        // this.toastr.danger(code.error.internal_server_error, code.error.error);;
+        this.ref.detectChanges();
+      },
+    );
   }
 }

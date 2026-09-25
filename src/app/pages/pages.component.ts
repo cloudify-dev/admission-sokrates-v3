@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { MENU_ITEMS } from './pages-menu';
 import { LangChangeEvent, TranslateService } from '@ngx-translate/core';
 import { MenuItem } from '../@theme/custom-nebular/menu-item';
@@ -9,13 +9,15 @@ import { IdleService } from '../@core/utils/idle.service';
 import { AdmissionService } from '../@core/api/admission.service';
 import { NbToastrService } from '@nebular/theme';
 import { code } from '../@core/data/code';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { SurveyService } from '../@core/api/survey.service';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { OneSignal } from 'onesignal-ngx';
 import { ConfigService } from '../@core/utils/config.service';
 import { NotificationService } from '../@core/api/notification.service';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { Subscription } from 'rxjs';
+import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'skr-pages',
@@ -54,7 +56,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PagesComponent implements OnInit, AfterViewInit {
+export class PagesComponent implements OnInit, AfterViewInit, OnDestroy {
   // @ViewChild('surveydetail') private content;
   @ViewChild('surveydetailMicroService') private survey;
 
@@ -98,6 +100,8 @@ export class PagesComponent implements OnInit, AfterViewInit {
   surveyUrl: SafeResourceUrl = null;
   surveyMandatory: boolean;
   productId = 4;
+  private routerEventsSubscription: Subscription;
+  private readonly messageHandler = this.handleMessage.bind(this);
 
   constructor(
     private translate: TranslateService,
@@ -120,7 +124,7 @@ export class PagesComponent implements OnInit, AfterViewInit {
     await this.notificationInit();
 
     // Setup message listener untuk survey microservice
-    window.addEventListener('message', this.handleMessage.bind(this));
+    window.addEventListener('message', this.messageHandler);
 
     this.authService.getSokratesMultitenantData().subscribe((res) => {
       this.sokratesMultitenantData = res;
@@ -167,6 +171,13 @@ export class PagesComponent implements OnInit, AfterViewInit {
       this.initializeClock();
       this.sessionTimeout();
     });
+
+    this.routerEventsSubscription = this.router.events
+      .pipe(filter((event) => event instanceof NavigationEnd))
+      .subscribe(() => {
+        this.selectActiveMenu();
+        this.ref.detectChanges();
+      });
   }
 
   async notificationInit() {
@@ -271,6 +282,7 @@ export class PagesComponent implements OnInit, AfterViewInit {
           }
 
           this.translateMenu();
+          this.selectActiveMenu();
           this.loading = false;
 
           this.ref.reattach();
@@ -554,9 +566,59 @@ export class PagesComponent implements OnInit, AfterViewInit {
     return {
       ...menuItem,
       link: menuItem.link,
+      pathMatch: menuItem.pathMatch || 'prefix',
       // url,
       // target: url ? '_self' : undefined,
     };
+  }
+
+  private selectActiveMenu(): void {
+    if (!this.menu || this.menu.length === 0) {
+      return;
+    }
+
+    const currentUrl = this.normalizeUrl(this.router.url);
+    this.applySelectedState(this.menu, currentUrl);
+    this.menu = [...this.menu];
+  }
+
+  private applySelectedState(items: MenuItem[], currentUrl: string): boolean {
+    let anyChildSelected = false;
+
+    items.forEach((item) => {
+      const childSelected = item.children ? this.applySelectedState(item.children, currentUrl) : false;
+      const itemSelected = this.isMenuItemActive(item, currentUrl);
+
+      item.selected = itemSelected || childSelected;
+      anyChildSelected = anyChildSelected || item.selected;
+    });
+
+    return anyChildSelected;
+  }
+
+  private isMenuItemActive(item: MenuItem, currentUrl: string): boolean {
+    if (!item.link) {
+      return false;
+    }
+
+    const link = this.normalizeUrl(item.link);
+    if (!link) {
+      return false;
+    }
+
+    return item.pathMatch === 'full' ? currentUrl === link : currentUrl === link || currentUrl.startsWith(`${link}/`);
+  }
+
+  private normalizeUrl(url: string): string {
+    return (url || '').split('?')[0].split('#')[0].replace(/\/+$/, '');
+  }
+
+  ngOnDestroy(): void {
+    if (this.routerEventsSubscription) {
+      this.routerEventsSubscription.unsubscribe();
+    }
+
+    window.removeEventListener('message', this.messageHandler);
   }
 
   // Handle message dari iframe survey microservice
