@@ -109,13 +109,15 @@
      ============================ */
   --font-family-primary: 'Inter', sans-serif;
 
-  /* legacy */
-  --font-size-xs: 12px;
-  --font-size-sm: 12px;
-  --font-size-base: 14px;
-  --font-size-lg: 16px;
+  /* legacy — remapped ke hierarchy DS SOKRATES
+     text-xs=12 | text-sm=14 | text-base=16 | text-xl=20 | text-3xl=30
+     lgr (18) & 2xl (24) = non-hierarchy, dekoratif */
+  --font-size-xs: var(--text-xs);
+  --font-size-sm: var(--text-sm);
+  --font-size-base: var(--text-base);
+  --font-size-lg: var(--text-base);
   --font-size-lgr: 18px;
-  --font-size-xl: 20px;
+  --font-size-xl: var(--text-xl);
   --font-size-2xl: 24px;
 
   /* hierarchy DS */

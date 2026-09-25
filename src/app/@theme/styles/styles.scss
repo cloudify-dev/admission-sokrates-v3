@@ -49,7 +49,7 @@ body {
   margin: 0;
   font-family: var(--font-family-primary);
   font-size: var(--text-sm);
-  font-weight: 400;
+  font-weight: var(--font-weight-normal);
   line-height: var(--line-height-sm);
   color: var(--gray-700);
   text-align: left;
@@ -61,7 +61,7 @@ body {
 }
 
 a {
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   text-decoration: none;
   cursor: pointer;
 }
@@ -132,7 +132,7 @@ a {
 }
 
 .button-sokrates-lms {
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   border-radius: 10px;
   box-shadow: 0 0 3px 0 rgba(0, 0, 0, 0.20);
 }
@@ -252,7 +252,7 @@ html * {
 }
 
 strong {
-  font-weight: bold;
+  font-weight: var(--font-weight-bold);
 }
 
 /*Pagination Table */
@@ -283,7 +283,7 @@ strong {
 
 .ngx-pagination .current {
   background: white !important;
-  font-weight: bold;
+  font-weight: var(--font-weight-bold);
 }
 
 .ngx-pagination .current span, .ngx-pagination a {
@@ -301,7 +301,7 @@ strong {
 }
 
 .ngx-pagination .current span {
-  font-weight: bold;
+  font-weight: var(--font-weight-bold);
 }
 
 .ngx-pagination a, .ngx-pagination button {
@@ -530,7 +530,7 @@ tag-input-form {
 
 .custom-responsive-table .table-header {
   background-color: var(--gray-200);
-  font-weight: bold;
+  font-weight: var(--font-weight-bold);
   padding: 0.5rem;
   text-align: center;
   border: 1px solid var(--white);
@@ -558,19 +558,19 @@ tag-input-form {
 .text-title {
   font-size: var(--text-3xl);
   line-height: var(--line-height-3xl);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   font-family: var(--font-family-primary);
   color: var(--gray-900);
 }
 
 .text-gray-normal {
   color: var(--gray-700);
-  font-weight: 400;
+  font-weight: var(--font-weight-normal);
 }
 
 .text-title-blue {
   font-size: var(--font-size-2xl);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   font-family: var(--font-family-primary);
   color: var(--brand-800);
 }
@@ -601,7 +601,7 @@ tag-input-form {
 
 .text-black-bold {
   font-size: var(--font-size-lgr);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   font-family: var(--font-family-primary);
   color: var(--gray-900);
 }
@@ -615,7 +615,7 @@ table {
 
 table th {
   font-family: var(--font-family-primary);
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   text-align: center;
   font-size: var(--text-sm);
   border-bottom: 1px solid var(--border-color);
