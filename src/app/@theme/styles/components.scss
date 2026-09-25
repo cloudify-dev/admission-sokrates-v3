@@ -1233,7 +1233,7 @@ input:checked + .slider:before {
   gap: 0.3rem;
   padding: 0.25rem 0.6rem;
   border-radius: 5px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: 0.3px;
   color: var(--white);
   background: var(--gray-600);
