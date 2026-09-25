@@ -15,8 +15,8 @@ const routes: Routes = [
   // ========================================
   {
     path: '',
-    redirectTo: 'dashboard',
-    // redirectTo: 'candidate-v2',
+    // redirectTo: 'dashboard',
+    redirectTo: 'candidate-v2',
     pathMatch: 'full',
   },
 
