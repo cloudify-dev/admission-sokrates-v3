@@ -205,6 +205,7 @@ export class AdmissionReportListComponent implements OnInit {
       chart: {
         width: 400,
         type: 'pie',
+        fontFamily: 'Inter, sans-serif',
       },
       labels: [],
       responsive: [
@@ -229,6 +230,7 @@ export class AdmissionReportListComponent implements OnInit {
       chart: {
         width: 400,
         type: 'pie',
+        fontFamily: 'Inter, sans-serif',
       },
       labels: [],
       responsive: [
@@ -253,6 +255,7 @@ export class AdmissionReportListComponent implements OnInit {
       chart: {
         width: 500,
         type: 'pie',
+        fontFamily: 'Inter, sans-serif',
       },
       labels: [],
       responsive: [
@@ -282,6 +285,7 @@ export class AdmissionReportListComponent implements OnInit {
       chart: {
         width: 400,
         type: 'pie',
+        fontFamily: 'Inter, sans-serif',
       },
       labels: [],
       responsive: [
