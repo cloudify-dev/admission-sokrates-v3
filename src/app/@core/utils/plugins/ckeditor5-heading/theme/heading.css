@@ -4,7 +4,7 @@
  */
 
 .ck.ck-heading_heading1 {
-	font-size: 20px;
+	font-size: var(--text-xl);
 }
 
 .ck.ck-heading_heading2 {
@@ -12,7 +12,7 @@
 }
 
 .ck.ck-heading_heading3 {
-	font-size: 14px;
+	font-size: var(--text-sm);
 }
 
 .ck[class*="ck-heading_heading"] {

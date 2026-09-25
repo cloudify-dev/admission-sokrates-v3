@@ -6,7 +6,7 @@
 .read-only {
   border-color: #c5cee0 !important;
   pointer-events: none !important;
-  font-size: 0.9375rem !important;
+  font-size: var(--text-base) !important;
   font-weight: 400 !important;
   line-height: 1.5rem !important;
   padding: 0.313rem 0.75rem !important;
@@ -31,7 +31,7 @@
 .hasCompletedParticipants {
   border-color: #c5cee0 !important;
   pointer-events: none !important;
-  font-size: 0.9375rem !important;
+  font-size: var(--text-base) !important;
   font-weight: 400 !important;
   line-height: 1.5rem !important;
   padding: 0.313rem 0.75rem !important;
