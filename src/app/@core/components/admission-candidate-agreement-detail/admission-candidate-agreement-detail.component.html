@@ -34,7 +34,7 @@
               <label class="label">{{ 'other.menu_admission.agreement.list.signature_count' | translate }}</label>
               <div
                 [style.cursor]="agreementCurrentDetail.signature_count > 0 ? 'pointer' : 'default'"
-                [style.color]="agreementCurrentDetail.signature_count > 0 ? '#3366ff' : 'inherit'"
+                [style.color]="agreementCurrentDetail.signature_count > 0 ? 'var(--primary-color)' : 'inherit'"
                 [style.text-decoration]="agreementCurrentDetail.signature_count > 0 ? 'underline' : 'none'"
                 (click)="scrollToCandidatesAgreed()"
               >

@@ -9,9 +9,9 @@
 :host {
   --spring:   cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --blue-mid:  #199bd7;
-  --blue-deep: #026499;
-  --blue-dark: #0c4a6e;
+  --blue-mid:  #1a98d0;
+  --blue-deep: #0e3347;
+  --blue-dark: #0e3347;
 }
 
 // =========================================================
@@ -33,7 +33,7 @@
   -webkit-backdrop-filter: blur(10px) saturate(140%) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.75) !important;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset,
-              0 2px 12px rgba(2, 100, 153, 0.06) !important;
+              0 2px 12px rgba(14, 51, 71, 0.06) !important;
 }
 
 ::ng-deep nb-sidebar {
@@ -111,7 +111,7 @@
         box-sizing: border-box !important;
         flex-shrink: 0;
         text-decoration: none;
-        color: #0369a1;
+        color: var(--blue-mid);
         border-radius: 8px !important;
         border: 1px solid transparent !important;
         background: transparent !important;
@@ -119,12 +119,12 @@
         transition: background 0.18s ease, border-color 0.18s ease;
 
         &:hover {
-          background: rgba(25, 155, 215, 0.12) !important;
-          border-color: rgba(25, 155, 215, 0.22) !important;
+          background: rgba(26, 152, 208, 0.12) !important;
+          border-color: rgba(26, 152, 208, 0.22) !important;
         }
 
         &:active {
-          background: rgba(25, 155, 215, 0.18) !important;
+          background: rgba(26, 152, 208, 0.18) !important;
         }
 
         nb-icon {
@@ -155,7 +155,7 @@
 
           &:hover {
             transform: scale(1.08) rotate(-2deg);
-            box-shadow: 0 3px 12px rgba(2, 100, 153, 0.18);
+            box-shadow: 0 3px 12px rgba(14, 51, 71, 0.18);
           }
         }
 
@@ -212,9 +212,9 @@
                 0 1px 5px rgba(0, 0, 0, 0.06);
 
     &:hover {
-      border-color: rgba(25, 155, 215, 0.45);
+      border-color: rgba(26, 152, 208, 0.45);
       background: rgba(255, 255, 255, 0.90);
-      box-shadow: 0 4px 18px rgba(2, 100, 153, 0.14),
+      box-shadow: 0 4px 18px rgba(14, 51, 71, 0.14),
                   0 1px 0 rgba(255, 255, 255, 0.95) inset;
       transform: translateY(-1px);
     }
@@ -366,16 +366,16 @@
   transition: background 0.2s ease, box-shadow 0.2s ease;
 
   &.status-online {
-    background: #2ecc71;
-    box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.20), 0 0 6px rgba(46, 204, 113, 0.55);
+    background: var(--success-color);
+    box-shadow: 0 0 0 3px rgba(18, 183, 106, 0.2), 0 0 6px rgba(18, 183, 106, 0.55);
   }
   &.status-offline {
-    background: #e74c3c;
-    box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.18);
+    background: var(--danger-color);
+    box-shadow: 0 0 0 3px rgba(240, 68, 56, 0.18);
   }
   &.status-away {
-    background: #f39c12;
-    box-shadow: 0 0 0 3px rgba(243, 156, 18, 0.18);
+    background: var(--warning-color);
+    box-shadow: 0 0 0 3px rgba(247, 144, 9, 0.18);
   }
 }
 
@@ -388,13 +388,13 @@
   transition: color 0.2s ease;
 
   &.status-online {
-    color: #2ecc71;
+    color: var(--success-color);
   }
   &.status-offline {
-    color: #e74c3c;
+    color: var(--danger-color);
   }
   &.status-away {
-    color: #f39c12;
+    color: var(--warning-color);
   }
 }
 
@@ -432,7 +432,7 @@
   backdrop-filter: blur(24px) saturate(160%) !important;
   -webkit-backdrop-filter: blur(24px) saturate(160%) !important;
   border: 1px solid rgba(255, 255, 255, 0.88) !important;
-  box-shadow: 0 8px 36px rgba(2, 100, 153, 0.16) !important;
+  box-shadow: 0 8px 36px rgba(14, 51, 71, 0.16) !important;
 
   nb-card-body {
     background: transparent !important;
@@ -493,7 +493,7 @@
       }
 
       &:hover {
-        background: rgba(25, 155, 215, 0.10) !important;
+        background: rgba(26, 152, 208, 0.1) !important;
 
         .tab-link {
           color: var(--blue-mid) !important;
@@ -531,7 +531,7 @@
                 transform 0.2s var(--spring) !important;
 
     a {
-      color: #2b2b2b !important;
+      color: var(--gray-800) !important;
       font-family: 'Inter', sans-serif;
       font-weight: 500;
       transition: color 0.2s ease;
@@ -543,7 +543,7 @@
     }
 
     &:hover {
-      background: rgba(25, 155, 215, 0.10) !important;
+      background: rgba(26, 152, 208, 0.1) !important;
       transform: translateX(3px);
 
       a {
@@ -573,7 +573,7 @@
       align-items: center !important;
       gap: 10px;
       padding: 9px 16px !important;
-      color: #2b2b2b !important;
+      color: var(--gray-800) !important;
       font-family: 'Inter', sans-serif;
       font-weight: 500;
 
@@ -590,7 +590,7 @@
 
       &:hover {
         color: var(--blue-mid) !important;
-        background: rgba(25, 155, 215, 0.08) !important;
+        background: rgba(26, 152, 208, 0.08) !important;
 
         nb-icon {
           color: var(--blue-mid) !important;

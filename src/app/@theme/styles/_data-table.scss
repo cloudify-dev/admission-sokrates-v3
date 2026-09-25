@@ -5,9 +5,9 @@
   }
 
   .table .thead-dark th {
-    color: #fff;
-    border-color: #454d55;
-    background-color: var(--color-primary-500, #3366ff);
+    color: var(--white);
+    border-color: var(--gray-800);
+    background-color: var(--primary-color);
   }
 
   th.sortable {
@@ -24,24 +24,24 @@
 
     &::before {
       content: '\2195';
-      color: var(--color-basic-400);
+      color: var(--gray-400);
     }
 
     &.asc::before {
       content: '\25B2';
-      color: var(--color-primary-500, #3366ff);
+      color: var(--primary-color);
     }
 
     &.desc::before {
       content: '\25BC';
-      color: var(--color-primary-500, #3366ff);
+      color: var(--primary-color);
     }
   }
 
   tbody tr:hover {
-    background-color: var(--color-basic-50);
+    background-color: var(--gray-50);
   }
   td {
-    font-size: 0.7rem;
+    font-size: var(--font-size-xs);
   }
 }
