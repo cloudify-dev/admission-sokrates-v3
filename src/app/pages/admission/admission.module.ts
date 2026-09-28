@@ -14,7 +14,6 @@ import { FeatherAirplay, FeatherPlus, FeatherUserPlus, FeatherDownload } from '@
 // Routing & Shared
 import { AdmissionRoutingModule } from './admission-routing.module';
 import { AdmissionSharedModule } from './admission-shared.module';
-import { CandidateModule } from './candidate/candidate.module';
 
 // Services
 import { CkeditorService } from '../../@core/utils/ckeditor.service';
@@ -94,9 +93,6 @@ import { SiblingProfileFormV2Component } from './candidate-v2/candidate-v2-add/c
       FeatherUserPlus,
       FeatherDownload,
     }),
-
-    // Legacy Candidate Module (for StoreComponent)
-    CandidateModule,
   ],
 })
 export class AdmissionModule {}
