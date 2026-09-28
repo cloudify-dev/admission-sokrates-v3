@@ -19,7 +19,7 @@
         (keyup.enter)="goToStep(0)"
       >
         <strong>{{ 'other.menu_admission.batch.bulk_add.step_0' | translate }}</strong>
-        <small>{{ 'other.menu_admission.batch.bulk_add.step_hint_0' | translate }}</small>
+        <span class="text-xs">{{ 'other.menu_admission.batch.bulk_add.step_hint_0' | translate }}</span>
       </div>
     </ng-template>
     <ng-template #templateStepLabel>
@@ -31,7 +31,7 @@
         (keyup.enter)="goToStep(1)"
       >
         <strong>{{ 'other.menu_admission.batch.bulk_add.step_1' | translate }}</strong>
-        <small>{{ 'other.menu_admission.batch.bulk_add.step_hint_1' | translate }}</small>
+        <span class="text-xs">{{ 'other.menu_admission.batch.bulk_add.step_hint_1' | translate }}</span>
       </div>
     </ng-template>
     <ng-template #paymentStepLabel>
@@ -43,7 +43,7 @@
         (keyup.enter)="goToStep(2)"
       >
         <strong>{{ 'other.menu_admission.batch.bulk_add.step_2' | translate }}</strong>
-        <small>{{ 'other.menu_admission.batch.bulk_add.step_hint_2' | translate }}</small>
+        <span class="text-xs">{{ 'other.menu_admission.batch.bulk_add.step_hint_2' | translate }}</span>
       </div>
     </ng-template>
     <ng-template #schoolStepLabel>
@@ -55,7 +55,7 @@
         (keyup.enter)="goToStep(3)"
       >
         <strong>{{ 'other.menu_admission.batch.bulk_add.step_3' | translate }}</strong>
-        <small>{{ 'other.menu_admission.batch.bulk_add.step_hint_3' | translate }}</small>
+        <span class="text-xs">{{ 'other.menu_admission.batch.bulk_add.step_hint_3' | translate }}</span>
       </div>
     </ng-template>
     <ng-template #previewStepLabel>
@@ -67,7 +67,7 @@
         (keyup.enter)="goToStep(4)"
       >
         <strong>{{ 'other.menu_admission.batch.bulk_add.step_4' | translate }}</strong>
-        <small>{{ 'other.menu_admission.batch.bulk_add.step_hint_4' | translate }}</small>
+        <span class="text-xs">{{ 'other.menu_admission.batch.bulk_add.step_hint_4' | translate }}</span>
       </div>
     </ng-template>
 
@@ -141,12 +141,12 @@
               <skr-select-academic-year-current (academicYearChanged)="onChangeAcademicYear($event)">
               </skr-select-academic-year-current>
             </div>
-            <small
-              class="form-text text-danger"
+            <span
+              class="form-text text-danger text-xs"
               *ngIf="bulkForm.get('academic_year').touched && bulkForm.get('academic_year').invalid"
             >
               {{ 'other.menu_admission.batch.add.required_academic_year' | translate }}
-            </small>
+            </span>
           </div>
         </div>
 
@@ -155,9 +155,9 @@
             <label class="label">
               {{ 'other.menu_admission.batch.bulk_add.copy_entire_batch_setup' | translate }}
             </label>
-            <small class="bulk-note-text">
+            <span class="bulk-note-text text-xs">
               {{ 'other.menu_admission.batch.bulk_add.copy_entire_batch_setup_note' | translate }}
-            </small>
+            </span>
             <skr-copy-batch-source
               [draftSources]="copySourceOptions"
               [placeholder]="'other.menu_admission.batch.bulk_add.select_batch_to_copy' | translate"
@@ -169,9 +169,9 @@
             <label class="label">
               {{ 'other.menu_admission.batch.bulk_add.copy_step_1_from_batch' | translate }}
             </label>
-            <small class="bulk-note-text">
+            <span class="bulk-note-text text-xs">
               {{ 'other.menu_admission.batch.bulk_add.copy_step_1_from_batch_note' | translate }}
-            </small>
+            </span>
             <skr-copy-batch-source
               [draftSources]="copySourceOptions"
               [placeholder]="'other.menu_admission.batch.bulk_add.select_batch_to_copy' | translate"
@@ -260,9 +260,9 @@
               <nb-timepicker #endTimePicker></nb-timepicker>
             </div>
           </div>
-          <small class="form-text text-danger" *ngIf="!isSlotDateValid(activeSlot)">
+          <span class="form-text text-danger text-xs" *ngIf="!isSlotDateValid(activeSlot)">
             {{ 'other.menu_admission.batch.add.start_date_validation' | translate }}
-          </small>
+          </span>
         </ng-container>
       </div>
 
@@ -281,7 +281,7 @@
           <div class="step-builder-panel">
             <div class="step-builder-header">
               <span>{{ 'other.menu_admission.batch.bulk_add.available_registration_steps' | translate }}</span>
-              <small>{{ 'other.menu_admission.batch.bulk_add.available_registration_steps_note' | translate }}</small>
+              <span class="text-xs">{{ 'other.menu_admission.batch.bulk_add.available_registration_steps_note' | translate }}</span>
             </div>
 
             <div class="step-picker-list">
@@ -301,9 +301,9 @@
                 </div>
                 <div>
                   <strong>{{ getRegistrationStepDisplayName(step.get('step_name').value) }}</strong>
-                  <small *ngIf="isRegistrationStep(step)">
+                  <span class="text-xs" *ngIf="isRegistrationStep(step)">
                     {{ 'other.menu_admission.batch.bulk_add.registration_step_locked_note' | translate }}
-                  </small>
+                  </span>
                 </div>
               </div>
             </div>
@@ -312,7 +312,7 @@
           <div class="step-builder-panel">
             <div class="step-builder-header">
               <span>{{ 'other.menu_admission.batch.bulk_add.registration_step_order' | translate }}</span>
-              <small>{{ 'other.menu_admission.batch.bulk_add.registration_step_order_note' | translate }}</small>
+              <span class="text-xs">{{ 'other.menu_admission.batch.bulk_add.registration_step_order_note' | translate }}</span>
             </div>
 
             <div class="ordered-step-list">
@@ -437,9 +437,9 @@
           <div class="section-title">
             <h5>{{ 'other.menu_admission.batch.bulk_add.batch_quota_detail' | translate }}</h5>
           </div>
-          <small class="master-data-note">
+          <span class="master-data-note text-xs">
             {{ 'other.menu_admission.batch.bulk_add.quota_master_note' | translate }}
-          </small>
+          </span>
           <div class="toggle-row">
             <nb-checkbox formControlName="accepted_quota" (checkedChange)="syncMasterQuotaToYearLevels(activeSlot)">
               {{ 'other.menu_admission.batch.add.toggle_quota' | translate }}
@@ -519,9 +519,9 @@
           <div class="section-title">
             <h5>{{ 'other.menu_admission.batch.edit.final_payment' | translate }}</h5>
           </div>
-          <small class="master-data-note">
+          <span class="master-data-note text-xs">
             {{ 'other.menu_admission.batch.bulk_add.final_payment_step_master_note' | translate }}
-          </small>
+          </span>
 
           <div class="payment-options">
             <nb-checkbox formControlName="accumulation">
@@ -701,12 +701,12 @@
               {{ 'other.menu_admission.batch.add.toggle_quota' | translate }}
             </nb-checkbox>
           </div>
-          <small class="master-data-note" *ngIf="activeSlot.get('include_all_year_levels').value">
+          <span class="master-data-note text-xs" *ngIf="activeSlot.get('include_all_year_levels').value">
             {{ 'other.menu_admission.batch.bulk_add.quota_year_level_active_note' | translate }}
-          </small>
-          <small class="master-data-note" *ngIf="!activeSlot.get('include_all_year_levels').value">
+          </span>
+          <span class="master-data-note text-xs" *ngIf="!activeSlot.get('include_all_year_levels').value">
             {{ 'other.menu_admission.batch.bulk_add.quota_year_level_inactive_note' | translate }}
-          </small>
+          </span>
         </div>
 
         <div
@@ -786,9 +786,9 @@
                 <nb-icon icon="copy-outline"></nb-icon>
                 {{ 'other.menu_admission.batch.bulk_add.copy_quotas_to_same_unit' | translate }}
               </button>
-              <small class="same-unit-note">
+              <span class="same-unit-note text-xs">
                 {{ 'other.menu_admission.batch.bulk_add.copy_quotas_same_unit_note' | translate }}
-              </small>
+              </span>
               <div class="table-responsive mt-3">
                 <table class="table table-bordered table-sm step-four-table">
                   <thead>
@@ -852,12 +852,12 @@
               >
                 {{ 'other.menu_admission.batch.add.toggle_fp_year_levels' | translate }}
               </nb-checkbox>
-              <small class="final-payment-master-note" *ngIf="activeSlot.get('final_payment_year_level').value">
+              <span class="final-payment-master-note text-xs" *ngIf="activeSlot.get('final_payment_year_level').value">
                 {{ 'other.menu_admission.batch.bulk_add.final_payment_master_note' | translate }}
-              </small>
-              <small class="final-payment-master-note" *ngIf="!activeSlot.get('final_payment_year_level').value">
+              </span>
+              <span class="final-payment-master-note text-xs" *ngIf="!activeSlot.get('final_payment_year_level').value">
                 {{ 'other.menu_admission.batch.bulk_add.final_payment_year_level_inactive_note' | translate }}
-              </small>
+              </span>
             </div>
           </div>
         </div>
@@ -1246,7 +1246,7 @@
                     <ng-container *ngIf="school.registration_payment_active; else registrationPaymentInactive">
                       {{ school.registration_payment_amount | currency : 'Rp. ' : 'symbol' : '1.0-0' }}
                       <br />
-                      <small>{{ school.registration_payment_date | date : 'yyyy-MM-dd' }}</small>
+                      <span class="text-xs">{{ school.registration_payment_date | date : 'yyyy-MM-dd' }}</span>
                     </ng-container>
                     <ng-template #registrationPaymentInactive>
                       <span class="inactive-payment-label">
@@ -1325,9 +1325,9 @@
       </div>
       <nb-progress-bar [value]="submitProgress.percent" [status]="submitProgress.error ? 'danger' : 'success'">
       </nb-progress-bar>
-      <small class="submit-progress-count" *ngIf="submitProgress.totalCalls">
+      <span class="submit-progress-count text-xs" *ngIf="submitProgress.totalCalls">
         {{ submitProgress.currentCall }} / {{ submitProgress.totalCalls }}
-      </small>
+      </span>
       <div class="submit-progress-errors" *ngIf="submitProgress.error && submitProgress.details.length">
         <div class="submit-progress-error" *ngFor="let detail of submitProgress.details">
           {{ detail }}

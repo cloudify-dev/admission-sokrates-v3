@@ -16,8 +16,8 @@
           formControlName="category_name"
           [placeholder]="'other.menu_admission.batch.bulk_add.category_name_placeholder' | translate"
         />
-        <small
-          class="text-danger"
+        <span
+          class="text-danger text-xs"
           *ngIf="
             paymentCategoryForm &&
             paymentCategoryForm.get('category_name').touched &&
@@ -25,7 +25,7 @@
           "
         >
           {{ 'other.menu_admission.batch.bulk_add.category_name_required' | translate }}
-        </small>
+        </span>
       </div>
 
       <div class="form-group">

@@ -30,9 +30,9 @@
   >
     <div class="col-md-6">
       <div class="float-right">
-        <small class="text-danger">
+        <span class="text-danger text-xs">
           {{ 'other.menu_admission.information.profile.please_complete_registration_payment' | translate }}
-        </small>
+        </span>
       </div>
     </div>
   </ng-container>
@@ -40,9 +40,9 @@
   <ng-container *ngIf="candidate.disable_edit_button && status.current_status === 'nis_waiting'">
     <div class="col-md-6">
       <div class="float-right">
-        <small>
+        <span class="text-sm">
           {{ 'other.menu_admission.information.profile.please_wait_nis_generated' | translate }}
-        </small>
+        </span>
       </div>
     </div>
   </ng-container>

@@ -436,9 +436,9 @@
                 <ng-container
                   *ngIf="form.controls['final_payment_method'].touched && form.controls['final_payment_method'].invalid"
                 >
-                  <small *ngIf="form.controls['final_payment_method'].errors['required']" class="form-text text-danger">
+                  <span *ngIf="form.controls['final_payment_method'].errors['required']" class="form-text text-danger text-xs">
                     Payment Method is Required
-                  </small>
+                  </span>
                 </ng-container>
               </div>
             </div>
@@ -586,12 +586,12 @@
                     <ng-container
                       *ngIf="form.controls['final_payment_name'].touched && form.controls['final_payment_name'].invalid"
                     >
-                      <small
+                      <span
                         *ngIf="form.controls['final_payment_name'].errors['required']"
-                        class="form-text text-danger"
+                        class="form-text text-danger text-xs"
                       >
                         Payment Name is Required
-                      </small>
+                      </span>
                     </ng-container>
                   </div>
                 </div>
@@ -618,12 +618,12 @@
                         form.controls['final_payment_amount'].touched && form.controls['final_payment_amount'].invalid
                       "
                     >
-                      <small
+                      <span
                         *ngIf="form.controls['final_payment_amount'].errors['required']"
-                        class="form-text text-danger"
+                        class="form-text text-danger text-xs"
                       >
                         Payment amount is Required
-                      </small>
+                      </span>
                     </ng-container>
                   </div>
                 </div>
@@ -652,12 +652,12 @@
                     <ng-container
                       *ngIf="form.controls['final_payment_date'].touched && form.controls['final_payment_date'].invalid"
                     >
-                      <small
+                      <span
                         *ngIf="form.controls['final_payment_date'].errors['required']"
-                        class="form-text text-danger"
+                        class="form-text text-danger text-xs"
                       >
                         Payment Date is Required
-                      </small>
+                      </span>
                     </ng-container>
                   </div>
                 </div>

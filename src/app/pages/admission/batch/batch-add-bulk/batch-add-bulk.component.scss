@@ -98,9 +98,8 @@
   text-align: center;
 }
 
-.bulk-step-label small {
+.bulk-step-label .text-xs {
   color: #8f9bb3;
-  font-weight: 400;
   margin-top: 0.15rem;
 }
 
@@ -198,7 +197,7 @@
 .final-payment-master-note {
   color: #8f9bb3;
   display: block;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   margin-left: 2rem;
   margin-top: 0.25rem;
 }
@@ -206,7 +205,7 @@
 .master-data-note {
   color: #8f9bb3;
   display: block;
-  font-size: 0.8125rem;
+  font-size: var(--text-sm);
   margin-bottom: 1rem;
 }
 
@@ -225,7 +224,7 @@
 }
 
 .quota-checkbox-notes .master-data-note {
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   margin-bottom: 0;
   margin-left: 2rem;
   margin-top: 0.25rem;
@@ -323,8 +322,8 @@
   font-weight: 700;
 }
 
-.step-builder-header small,
-.step-picker-item small {
+.step-builder-header .text-xs,
+.step-picker-item .text-xs {
   color: #dfdfdf;
 }
 
@@ -558,7 +557,7 @@
 .same-unit-note {
   color: #8f9bb3;
   display: block;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   margin-top: 0.5rem;
 }
 

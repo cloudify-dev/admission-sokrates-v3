@@ -316,9 +316,9 @@
         <div class="form-group">
           <input fullWidth id="email" nbInput [formControl]="email" placeholder="Input Email" type="text" />
           <ng-container *ngIf="email.invalid && email.touched">
-            <small *ngIf="email.errors['email']" class="form-text text-danger">
+            <span *ngIf="email.errors['email']" class="form-text text-danger text-xs">
               {{ 'other.menu_admission.candidate.list.registration.email_validation' | translate }}!
-            </small>
+            </span>
           </ng-container>
         </div>
       </div>

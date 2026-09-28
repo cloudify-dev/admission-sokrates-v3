@@ -470,7 +470,7 @@ nb-select ::ng-deep {
     align-items: center !important;
     justify-content: center !important;
     margin: 0 !important;
-    font-size: 20px !important;
+    font-size: var(--text-3xl) !important;
   }
 
   ::ng-deep .scrollable {
@@ -495,7 +495,7 @@ nb-select ::ng-deep {
   border-radius: 50px;
   text-align: center;
   box-shadow: 2px 2px 3px #999;
-  font-size: 30px;
+  font-size: var(--text-3xl);
   cursor: grab;
   z-index: 1031;
 

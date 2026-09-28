@@ -4,7 +4,7 @@
 
 <ng-container *ngIf="!loading && notifications.length === 0">
   <div class="text-center py-3 text-hint">
-    <nb-icon icon="bell-outline" style="font-size: 1.5rem;"></nb-icon>
+    <nb-icon icon="bell-outline" style="font-size: 24px;"></nb-icon>
     <p class="mt-2 mb-0 small">You don't have any notifications right now</p>
   </div>
 </ng-container>
@@ -26,7 +26,7 @@
       <div class="notification-content flex-grow-1">
         <div class="d-flex justify-content-between align-items-start">
           <strong class="notification-title">{{ notification.title }}</strong>
-          <small class="text-hint ml-2 text-nowrap">{{ notification.notification_timestamp | date: 'short' }}</small>
+          <span class="text-hint ml-2 text-nowrap text-xs">{{ notification.notification_timestamp | date: 'short' }}</span>
         </div>
         <p class="notification-message mb-0">{{ notification.content }}</p>
       </div>

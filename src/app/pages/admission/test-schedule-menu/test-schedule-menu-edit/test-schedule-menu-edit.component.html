@@ -82,12 +82,12 @@
                             onGetScheduleForms().at(formIdx).get('criteria_id').invalid
                           "
                         >
-                          <small
+                          <span
                             *ngIf="onGetScheduleForms().at(formIdx).get('criteria_id').errors['required']"
-                            class="form-text text-danger"
+                            class="form-text text-danger text-xs"
                           >
                             {{ 'other.menu_admission.test_schedule.add.required_test_criteria' | translate }}
-                          </small>
+                          </span>
                         </ng-container>
                       </td>
 
@@ -107,12 +107,12 @@
                             onGetScheduleForms().at(formIdx).get('assessment_id').invalid
                           "
                         >
-                          <small
+                          <span
                             *ngIf="onGetScheduleForms().at(formIdx).get('assessment_id').errors['required']"
-                            class="form-text text-danger"
+                            class="form-text text-danger text-xs"
                           >
                             {{ 'other.menu_admission.test_schedule.add.required_test_assessment' | translate }}
-                          </small>
+                          </span>
                         </ng-container>
                       </td>
 
@@ -141,12 +141,12 @@
                             onGetScheduleForms().at(formIdx).get('test_date').invalid
                           "
                         >
-                          <small
+                          <span
                             *ngIf="onGetScheduleForms().at(formIdx).get('test_date').errors['required']"
-                            class="form-text text-danger"
+                            class="form-text text-danger text-xs"
                           >
                             {{ 'other.menu_admission.test_schedule.add.required_date' | translate }}
-                          </small>
+                          </span>
                         </ng-container>
                       </td>
 
@@ -173,12 +173,12 @@
                             onGetScheduleForms().at(formIdx).get('start_time').invalid
                           "
                         >
-                          <small
+                          <span
                             *ngIf="onGetScheduleForms().at(formIdx).get('start_time').errors['required']"
-                            class="form-text text-danger"
+                            class="form-text text-danger text-xs"
                           >
                             {{ 'other.menu_admission.test_schedule.add.required_start_time' | translate }}
-                          </small>
+                          </span>
                         </ng-container>
                       </td>
 
@@ -203,12 +203,12 @@
                             onGetScheduleForms().at(formIdx).get('end_time').invalid
                           "
                         >
-                          <small
+                          <span
                             *ngIf="onGetScheduleForms().at(formIdx).get('end_time').errors['required']"
-                            class="form-text text-danger"
+                            class="form-text text-danger text-xs"
                           >
                             {{ 'other.menu_admission.test_schedule.add.required_end_time' | translate }}
-                          </small>
+                          </span>
                         </ng-container>
                       </td>
 
@@ -227,12 +227,12 @@
                             onGetScheduleForms().at(formIdx).get('room').invalid
                           "
                         >
-                          <small
+                          <span
                             *ngIf="onGetScheduleForms().at(formIdx).get('room').errors['required']"
-                            class="form-text text-danger"
+                            class="form-text text-danger text-xs"
                           >
                             {{ 'other.menu_admission.test_schedule.add.required_room' | translate }}
-                          </small>
+                          </span>
                         </ng-container>
                       </td>
                       <td>
@@ -362,12 +362,12 @@
               scheduleForm.controls['announcement_datetime'].invalid
             "
           >
-            <small
+            <span
               *ngIf="scheduleForm.controls['announcement_datetime'].errors['required']"
-              class="form-text text-danger"
+              class="form-text text-danger text-xs"
             >
               {{ 'other.menu_admission.test_schedule.add.required_announcement_date' | translate }}
-            </small>
+            </span>
           </ng-container>
         </div>
 
@@ -396,9 +396,9 @@
               scheduleForm.controls['announcement_time'].touched && scheduleForm.controls['announcement_time'].invalid
             "
           >
-            <small *ngIf="scheduleForm.controls['announcement_time'].errors['required']" class="form-text text-danger">
+            <span *ngIf="scheduleForm.controls['announcement_time'].errors['required']" class="form-text text-danger text-xs">
               {{ 'other.menu_admission.test_schedule.add.required_announcement_time' | translate }}
-            </small>
+            </span>
           </ng-container>
         </div>
 

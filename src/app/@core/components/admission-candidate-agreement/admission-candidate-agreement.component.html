@@ -34,15 +34,15 @@
             <div class="flex-grow-1">
               <strong>{{ 'other.menu_admission.agreement.list.agreement_already_confirmed' | translate }}</strong>
               <div class="mt-2" *ngIf="currentAgreement?.signature_user_name || currentAgreement?.agree_time">
-                <small class="text-muted d-block" *ngIf="currentAgreement?.signature_user_name">
+                <span class="text-muted d-block text-xs" *ngIf="currentAgreement?.signature_user_name">
                   <nb-icon icon="person-outline" class="mr-1"></nb-icon>
                   {{ 'other.menu_admission.agreement.list.signed_by' | translate }}:
                   <strong>{{ currentAgreement.signature_user_name }}</strong>
-                </small>
-                <small class="text-muted d-block" *ngIf="currentAgreement?.agree_time">
+                </span>
+                <span class="text-muted d-block text-xs" *ngIf="currentAgreement?.agree_time">
                   <nb-icon icon="clock-outline" class="mr-1"></nb-icon>
                   {{ formatAgreementDate(currentAgreement.agree_time) }}
-                </small>
+                </span>
               </div>
             </div>
           </div>

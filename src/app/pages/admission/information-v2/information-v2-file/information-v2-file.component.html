@@ -42,11 +42,11 @@
                             >
                           </div>
                           <p class="text-muted mb-0 ml-4">
-                            <small>
+                            <span class="text-xs">
                               <nb-icon icon="checkmark-circle-2-outline" class="mr-1"></nb-icon>
                               {{ step.signedAgreements }}/{{ step.totalAgreements }}
                               {{ 'other.menu_admission.agreement.list.agreement_signed' | translate }}
-                            </small>
+                            </span>
                           </p>
                         </div>
                         <button (click)="viewAgreements(step)" nbButton size="small" status="primary">
