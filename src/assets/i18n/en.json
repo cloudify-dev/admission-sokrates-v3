@@ -819,12 +819,15 @@
           "internal": {
             "internal_registration": "Internal Candidate Registration",
             "academic_year": "Student Academic Year",
+            "registration_academic_year": "Registration Academic Year",
+            "registration_process_description": "Please select the academic year you wish to register for. The system will automatically identify the candidate and the appropriate batch based on the intended school level.",
             "academic_year_batch": "Batch Academic Year",
             "required_academic_year": "Academic Year is required",
             "school_level": "Student School Level",
             "required_school_level": "School Level is required",
             "destination_school": "School Destination",
             "select_student": "Select Student",
+            "student_to_register": "Student to Register",
             "required_destination_school": "School Destination is required",
             "candidate_name": "Candidate Name",
             "school_origin": "School Origin",
@@ -837,6 +840,7 @@
             "male": "Male",
             "female": "Female",
             "select_batch": "Select Batch",
+            "registration_batch": "Registration Batch",
             "register": "Register"
           },
           "external": {

@@ -13,7 +13,7 @@ import { AuthService } from '../../../../../@core/api/auth.service';
 import { PagedData, PageParam } from '../../../../../@core/data/page';
 import { SortDirection } from '@swimlane/ngx-datatable';
 import { SortableColumn, SortEvent } from '../../../../../@theme/directives/sortable-column.directive';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { AdmissionService } from '../../../../../@core/api/admission.service';
 import { debounceTime, map } from 'rxjs/operators';
 import { AdmissionCandidateModel } from '../../../../../@core/data/admission-candidate';
@@ -83,6 +83,7 @@ export class CompletedV2Component implements OnInit, OnChanges, AfterViewInit {
   subscription = {
     search: null,
     download: null,
+    toggle_allow_payment: {} as { [key: number]: Subscription | null },
   };
 
   open = {
@@ -289,6 +290,52 @@ export class CompletedV2Component implements OnInit, OnChanges, AfterViewInit {
           this.loading.download[candidateId] = false;
           this.ref.markForCheck();
         });
+  }
+
+  onToggleManualPayment(row: any, checked: boolean): void {
+    const rows = (this.paginationHelper.rows || []) as any[];
+    const rowIndexClicked = rows.findIndex((rowData: any) => +rowData.candidate_id === +row.candidate_id);
+    const originalValue = row.allow_manual_payment;
+
+    if (rowIndexClicked !== -1) {
+      rows[rowIndexClicked].loading = true;
+    }
+
+    row.allow_manual_payment = checked;
+
+    if (this.subscription.toggle_allow_payment[+row.candidate_id]) {
+      this.subscription.toggle_allow_payment[+row.candidate_id].unsubscribe();
+    }
+
+    this.subscription.toggle_allow_payment[+row.candidate_id] = this.admissionService
+      .candidateToggleAllowManualPayment(row.candidate_id, { allow_manual_payment: checked })
+      .subscribe(
+        res => {
+          if (rowIndexClicked !== -1) {
+            rows[rowIndexClicked].loading = false;
+          }
+
+          if (res.status && res.data.length > 0) {
+            row.allow_manual_payment = res.data[0].allow_manual_payment;
+          } else {
+            row.allow_manual_payment = originalValue;
+            this.error = res.status ? 'Failed to update allow_manual_payment!' : res.message;
+            this.toastr.danger(this.error, code.error.error);
+          }
+
+          this.ref.detectChanges();
+        },
+        () => {
+          if (rowIndexClicked !== -1) {
+            rows[rowIndexClicked].loading = false;
+          }
+
+          row.allow_manual_payment = originalValue;
+          this.error = code.error.internal_server_error;
+          this.toastr.danger(this.error, code.error.error);
+          this.ref.detectChanges();
+        },
+      );
   }
 
 }

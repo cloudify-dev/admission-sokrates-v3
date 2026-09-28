@@ -142,8 +142,28 @@
                   }}</span>
                 </td>
                 <td>
-                  <div *ngIf="row" class="d-flex flex-column">
-                    <div *ngIf="auth.userPermission[permissions.view_fee_transaction]" class="d-flex flex-column">
+                  <div *ngIf="row" class="d-flex flex-column align-items-center justify-content-center">
+                    <div *ngIf="row.is_fully_paid === false" class="d-flex flex-column align-items-center mb-2">
+                      <div>{{ 'Allow Manual Payment' | translate }}</div>
+
+                      <skr-status-loading [show]="row.loading" [text]="'Loading'"></skr-status-loading>
+
+                      <nb-toggle
+                        *ngIf="!row.loading"
+                        status="basic"
+                        [disabled]="row.loading"
+                        [checked]="row.allow_manual_payment"
+                        (checkedChange)="onToggleManualPayment(row, $event)"
+                      >
+                        <span *ngIf="row.allow_manual_payment">{{ 'main.yes' | translate }}</span>
+                        <span *ngIf="!row.allow_manual_payment">{{ 'main.no' | translate }}</span>
+                      </nb-toggle>
+                    </div>
+
+                    <div
+                      *ngIf="auth.userPermission[permissions.view_fee_transaction]"
+                      class="d-flex flex-column w-100"
+                    >
                       <button
                         (click)="openModal('payment_detail', row.candidate_id, row.current_status)"
                         nbButton
