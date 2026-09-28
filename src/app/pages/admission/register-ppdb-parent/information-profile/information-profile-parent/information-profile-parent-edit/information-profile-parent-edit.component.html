@@ -30,17 +30,17 @@
             <ng-container
               *ngIf="parentForm.get('father').get('email').touched && parentForm.get('father').get('email').invalid"
             >
-              <small *ngIf="parentForm.get('father').get('email').errors['required']" class="form-text text-danger">
+              <span *ngIf="parentForm.get('father').get('email').errors['required']" class="form-text text-danger text-xs">
                 Email Address is Required
-              </small>
+              </span>
             </ng-container>
 
             <ng-container
               *ngIf="parentForm.get('father').get('email').touched && parentForm.get('father').get('email').invalid"
             >
-              <small *ngIf="parentForm.get('father').get('email').errors['email']" class="form-text text-danger">
+              <span *ngIf="parentForm.get('father').get('email').errors['email']" class="form-text text-danger text-xs">
                 Invalid Email Format
-              </small>
+              </span>
             </ng-container>
           </div>
         </div>
@@ -61,12 +61,12 @@
                 parentForm.get('father').get('parent_name').invalid
               "
             >
-              <small
+              <span
                 *ngIf="parentForm.get('father').get('parent_name').errors['required']"
-                class="form-text text-danger"
+                class="form-text text-danger text-xs"
               >
                 Father Name is Required
-              </small>
+              </span>
             </ng-container>
           </div>
         </div>
@@ -89,9 +89,9 @@
               parentForm.get('father').get('religion_id').touched && parentForm.get('father').get('religion_id').invalid
             "
           >
-            <small *ngIf="parentForm.get('father').get('religion_id').errors['required']" class="form-text text-danger">
+            <span *ngIf="parentForm.get('father').get('religion_id').errors['required']" class="form-text text-danger text-xs">
               Religion is Required
-            </small>
+            </span>
           </ng-container>
         </div>
 
@@ -117,12 +117,12 @@
                 parentForm.get('father').get('place_of_birth').invalid
               "
             >
-              <small
+              <span
                 *ngIf="parentForm.get('father').get('place_of_birth').errors['required']"
-                class="form-text text-danger"
+                class="form-text text-danger text-xs"
               >
                 Place of Birth is Required
-              </small>
+              </span>
             </ng-container>
           </div>
 
@@ -151,12 +151,12 @@
                 parentForm.get('father').get('date_of_birth').invalid
               "
             >
-              <small
+              <span
                 *ngIf="parentForm.get('father').get('date_of_birth').errors['required']"
-                class="form-text text-danger"
+                class="form-text text-danger text-xs"
               >
                 Date of Birth is Required
-              </small>
+              </span>
             </ng-container>
           </div>
         </div>
@@ -180,12 +180,12 @@
               parentForm.get('father').get('nationality_id').invalid
             "
           >
-            <small
+            <span
               *ngIf="parentForm.get('father').get('nationality_id').errors['required']"
-              class="form-text text-danger"
+              class="form-text text-danger text-xs"
             >
               Nationality is Required
-            </small>
+            </span>
           </ng-container>
         </div>
 
@@ -345,9 +345,9 @@
             <ng-container
               *ngIf="parentForm.get('father').get('address').touched && parentForm.get('father').get('address').invalid"
             >
-              <small *ngIf="parentForm.get('father').get('address').errors['required']" class="form-text text-danger">
+              <span *ngIf="parentForm.get('father').get('address').errors['required']" class="form-text text-danger text-xs">
                 Full Address is Required
-              </small>
+              </span>
             </ng-container>
           </div>
         </div>
@@ -505,9 +505,9 @@
               parentForm.get('father').get('postal_code').touched && parentForm.get('father').get('postal_code').invalid
             "
           >
-            <small *ngIf="parentForm.get('father').get('postal_code').errors['required']" class="form-text text-danger">
+            <span *ngIf="parentForm.get('father').get('postal_code').errors['required']" class="form-text text-danger text-xs">
               Postal Code is Required
-            </small>
+            </span>
           </ng-container>
         </div>
 
@@ -589,17 +589,17 @@
             <ng-container
               *ngIf="parentForm.get('mother').get('email').touched && parentForm.get('mother').get('email').invalid"
             >
-              <small *ngIf="parentForm.get('mother').get('email').errors['required']" class="form-text text-danger">
+              <span *ngIf="parentForm.get('mother').get('email').errors['required']" class="form-text text-danger text-xs">
                 Email Address is Required
-              </small>
+              </span>
             </ng-container>
 
             <ng-container
               *ngIf="parentForm.get('mother').get('email').touched && parentForm.get('mother').get('email').invalid"
             >
-              <small *ngIf="parentForm.get('mother').get('email').errors['email']" class="form-text text-danger">
+              <span *ngIf="parentForm.get('mother').get('email').errors['email']" class="form-text text-danger text-xs">
                 Invalid Email Format
-              </small>
+              </span>
             </ng-container>
           </div>
         </div>
@@ -620,12 +620,12 @@
                 parentForm.get('mother').get('parent_name').invalid
               "
             >
-              <small
+              <span
                 *ngIf="parentForm.get('mother').get('parent_name').errors['required']"
-                class="form-text text-danger"
+                class="form-text text-danger text-xs"
               >
                 Mother Name is Required
-              </small>
+              </span>
             </ng-container>
           </div>
         </div>
@@ -648,9 +648,9 @@
               parentForm.get('mother').get('religion_id').touched && parentForm.get('mother').get('religion_id').invalid
             "
           >
-            <small *ngIf="parentForm.get('mother').get('religion_id').errors['required']" class="form-text text-danger">
+            <span *ngIf="parentForm.get('mother').get('religion_id').errors['required']" class="form-text text-danger text-xs">
               Religion is Required
-            </small>
+            </span>
           </ng-container>
         </div>
 
@@ -676,12 +676,12 @@
                 parentForm.get('mother').get('place_of_birth').invalid
               "
             >
-              <small
+              <span
                 *ngIf="parentForm.get('mother').get('place_of_birth').errors['required']"
-                class="form-text text-danger"
+                class="form-text text-danger text-xs"
               >
                 Place of Birth is Required
-              </small>
+              </span>
             </ng-container>
           </div>
 
@@ -710,12 +710,12 @@
                 parentForm.get('mother').get('date_of_birth').invalid
               "
             >
-              <small
+              <span
                 *ngIf="parentForm.get('mother').get('date_of_birth').errors['required']"
-                class="form-text text-danger"
+                class="form-text text-danger text-xs"
               >
                 Date of Birth is Required
-              </small>
+              </span>
             </ng-container>
           </div>
         </div>
@@ -739,12 +739,12 @@
               parentForm.get('mother').get('nationality_id').invalid
             "
           >
-            <small
+            <span
               *ngIf="parentForm.get('mother').get('nationality_id').errors['required']"
-              class="form-text text-danger"
+              class="form-text text-danger text-xs"
             >
               Nationality is Required
-            </small>
+            </span>
           </ng-container>
         </div>
 
@@ -904,9 +904,9 @@
             <ng-container
               *ngIf="parentForm.get('mother').get('address').touched && parentForm.get('mother').get('address').invalid"
             >
-              <small *ngIf="parentForm.get('mother').get('address').errors['required']" class="form-text text-danger">
+              <span *ngIf="parentForm.get('mother').get('address').errors['required']" class="form-text text-danger text-xs">
                 Full Address is Required
-              </small>
+              </span>
             </ng-container>
           </div>
         </div>
@@ -1064,9 +1064,9 @@
               parentForm.get('mother').get('postal_code').touched && parentForm.get('mother').get('postal_code').invalid
             "
           >
-            <small *ngIf="parentForm.get('mother').get('postal_code').errors['required']" class="form-text text-danger">
+            <span *ngIf="parentForm.get('mother').get('postal_code').errors['required']" class="form-text text-danger text-xs">
               Postal Code is Required
-            </small>
+            </span>
           </ng-container>
         </div>
 
@@ -1146,17 +1146,17 @@
             <ng-container
               *ngIf="parentForm.get('guardian').get('email').touched && parentForm.get('guardian').get('email').invalid"
             >
-              <small *ngIf="parentForm.get('guardian').get('email').errors['required']" class="form-text text-danger">
+              <span *ngIf="parentForm.get('guardian').get('email').errors['required']" class="form-text text-danger text-xs">
                 Email Address is Required
-              </small>
+              </span>
             </ng-container>
 
             <ng-container
               *ngIf="parentForm.get('guardian').get('email').touched && parentForm.get('guardian').get('email').invalid"
             >
-              <small *ngIf="parentForm.get('guardian').get('email').errors['email']" class="form-text text-danger">
+              <span *ngIf="parentForm.get('guardian').get('email').errors['email']" class="form-text text-danger text-xs">
                 Invalid Email Format
-              </small>
+              </span>
             </ng-container>
           </div>
         </div>

@@ -66,12 +66,12 @@
                         onGetSibling().at(siblingIdx).get('sibling_name').invalid
                       "
                     >
-                      <small
+                      <span
                         *ngIf="onGetSibling().at(siblingIdx).get('sibling_name').errors['required']"
-                        class="form-text text-danger"
+                        class="form-text text-danger text-xs"
                       >
                         {{ 'other.menu_admission.information.profile.full_name_required' | translate }}
-                      </small>
+                      </span>
                     </ng-container>
                   </div>
 

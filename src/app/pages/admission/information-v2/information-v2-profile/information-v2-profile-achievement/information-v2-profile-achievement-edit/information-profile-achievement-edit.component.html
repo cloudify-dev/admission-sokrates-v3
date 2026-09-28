@@ -40,12 +40,12 @@
                     placeholder="{{ 'Select Achievement Type' | translate }}"
                     [clearable]="true"
                   ></ng-select>
-                  <small
+                  <span
                     *ngIf="onGetAchievement().at(i).get('achievement_category').touched && onGetAchievement().at(i).get('achievement_category').errors?.['required']"
-                    class="form-text text-danger"
+                    class="form-text text-danger text-xs"
                   >
                     {{ 'Achievement Type is Required' | translate }}
-                  </small>
+                  </span>
                 </td>
                 <td class="align-middle">
                   <input
@@ -55,12 +55,12 @@
                     placeholder="{{ 'Input Achievement Name' | translate }}"
                     type="text"
                   />
-                  <small
+                  <span
                     *ngIf="onGetAchievement().at(i).get('achievement_name').touched && onGetAchievement().at(i).get('achievement_name').errors?.['required']"
-                    class="form-text text-danger"
+                    class="form-text text-danger text-xs"
                   >
                     {{ 'Achievement Name is Required' | translate }}
-                  </small>
+                  </span>
                 </td>
                 <td class="align-middle">
                   <ng-select
@@ -137,12 +137,12 @@
                     placeholder="{{ 'Select Scholarship Type' | translate }}"
                     [clearable]="true"
                   ></ng-select>
-                  <small
+                  <span
                     *ngIf="onGetScholarship().at(i).get('scholarship_type').touched && onGetScholarship().at(i).get('scholarship_type').errors?.['required']"
-                    class="form-text text-danger"
+                    class="form-text text-danger text-xs"
                   >
                     {{ 'Scholarship Type is Required' | translate }}
-                  </small>
+                  </span>
                 </td>
                 <td class="align-middle">
                   <textarea

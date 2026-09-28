@@ -93,14 +93,14 @@
                     onGetSibling(siblingForm).at(siblingIdx).get('full_name').invalid
                   "
                 >
-                  <small
-                    class="form-text text-danger"
+                  <span
+                    class="form-text text-danger text-xs"
                     *ngIf="onGetSibling(siblingForm).at(siblingIdx).get('full_name').errors['required']"
                   >
                     {{
                       'other.menu_admission.candidate.add.external.sibling_profile.full_name_is_required' | translate
                     }}
-                  </small>
+                  </span>
                 </ng-container>
               </div>
 

@@ -47,9 +47,9 @@
           <ng-container
             *ngIf="fatherForm.controls['parent_name'].touched && fatherForm.controls['parent_name'].invalid"
           >
-            <small *ngIf="fatherForm.controls['parent_name'].errors['required']" class="form-text text-danger">
+            <span *ngIf="fatherForm.controls['parent_name'].errors['required']" class="form-text text-danger text-xs">
               {{ 'other.menu_admission.candidate.add.external.parent_profile.input_father_validation' | translate }}
-            </small>
+            </span>
           </ng-container>
         </div>
       </div>
@@ -77,16 +77,16 @@
         <ng-container
           *ngIf="fatherForm.get('cellular_number').invalid && this.fatherForm.get('cellular_number').touched"
         >
-          <small
+          <span
             *ngIf="primaryContact === 'Father' && fatherForm.get('cellular_number').errors['required']"
-            class="form-text text-danger"
+            class="form-text text-danger text-xs"
           >
             {{ 'other.menu_admission.candidate.add.external.parent_profile.cellular_number_validation' | translate }}
-          </small>
+          </span>
 
-          <small *ngIf="fatherForm.get('cellular_number').errors['pattern']" class="form-text text-danger">
+          <span *ngIf="fatherForm.get('cellular_number').errors['pattern']" class="form-text text-danger text-xs">
             Phone Number is invalid!
-          </small>
+          </span>
         </ng-container>
       </div>
 
@@ -113,9 +113,9 @@
 
         <div *ngIf="primaryContact === 'Father'">
           <ng-container *ngIf="fatherForm.controls['address'].touched && fatherForm.controls['address'].invalid">
-            <small *ngIf="fatherForm.controls['address'].errors['required']" class="form-text text-danger">
+            <span *ngIf="fatherForm.controls['address'].errors['required']" class="form-text text-danger text-xs">
               {{ 'other.menu_admission.candidate.add.external.parent_profile.full_address_validation' | translate }}
-            </small>
+            </span>
           </ng-container>
         </div>
       </div>
@@ -307,9 +307,9 @@
         />
 
         <ng-container *ngIf="fatherForm.get('phone_number').invalid && this.fatherForm.get('phone_number').touched">
-          <small *ngIf="fatherForm.get('phone_number').errors['pattern']" class="form-text text-danger">
+          <span *ngIf="fatherForm.get('phone_number').errors['pattern']" class="form-text text-danger text-xs">
             Phone Number is invalid!
-          </small>
+          </span>
         </ng-container>
       </div>
 

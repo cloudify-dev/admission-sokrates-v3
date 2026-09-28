@@ -28,7 +28,7 @@
   >
     <div class="col-md-6">
       <div class="float-right">
-        <small class="text-danger"> Please complete your registration payment! </small>
+        <span class="text-danger text-xs"> Please complete your registration payment! </span>
       </div>
     </div>
   </ng-container>
@@ -36,9 +36,7 @@
   <ng-container *ngIf="candidate.disable_edit_button && status.current_status === 'completed'">
     <div class="col-md-6">
       <div class="float-right">
-        <small>
-          <div>You have completed the registration!</div>
-        </small>
+        <div class="text-sm">You have completed the registration!</div>
       </div>
     </div>
   </ng-container>

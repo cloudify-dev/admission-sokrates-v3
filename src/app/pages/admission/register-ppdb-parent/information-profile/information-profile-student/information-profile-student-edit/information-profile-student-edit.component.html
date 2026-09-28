@@ -140,9 +140,9 @@
         <!--          </div>-->
 
         <!--&lt;!&ndash;          <ng-container *ngIf="studentForm.controls['discount_id'].touched && studentForm.controls['discount_id'].invalid">&ndash;&gt;-->
-        <!--&lt;!&ndash;            <small *ngIf="studentForm.controls['origin_school'].errors['required']" class="form-text text-danger">&ndash;&gt;-->
+        <!--&lt;!&ndash;            <span *ngIf="studentForm.controls['origin_school'].errors['required']" class="form-text text-danger text-xs">&ndash;&gt;-->
         <!--&lt;!&ndash;              {{'other.menu_admission.candidate.add.external.student_profile.origin_school_required' | translate}}&ndash;&gt;-->
-        <!--&lt;!&ndash;            </small>&ndash;&gt;-->
+        <!--&lt;!&ndash;            </span>&ndash;&gt;-->
         <!--&lt;!&ndash;          </ng-container>&ndash;&gt;-->
         <!--        </div>-->
       </div>
@@ -188,9 +188,9 @@
             <ng-container
               *ngIf="studentForm.controls['candidate_name'].touched && studentForm.controls['candidate_name'].invalid"
             >
-              <small *ngIf="studentForm.controls['candidate_name'].errors['required']" class="form-text text-danger">
+              <span *ngIf="studentForm.controls['candidate_name'].errors['required']" class="form-text text-danger text-xs">
                 Student Full Name is Required
-              </small>
+              </span>
             </ng-container>
           </div>
         </div>
@@ -214,9 +214,9 @@
             </ng-select>
 
             <ng-container *ngIf="studentForm.controls['gender'].touched && studentForm.controls['gender'].invalid">
-              <small *ngIf="studentForm.controls['gender'].errors['required']" class="form-text text-danger">
+              <span *ngIf="studentForm.controls['gender'].errors['required']" class="form-text text-danger text-xs">
                 Gender is Required
-              </small>
+              </span>
             </ng-container>
           </div>
         </div>
@@ -240,9 +240,9 @@
             <ng-container
               *ngIf="studentForm.controls['place_of_birth'].touched && studentForm.controls['place_of_birth'].invalid"
             >
-              <small *ngIf="studentForm.controls['place_of_birth'].errors['required']" class="form-text text-danger">
+              <span *ngIf="studentForm.controls['place_of_birth'].errors['required']" class="form-text text-danger text-xs">
                 Place of Birth is Required
-              </small>
+              </span>
             </ng-container>
           </div>
 
@@ -268,9 +268,9 @@
             <ng-container
               *ngIf="studentForm.controls['date_of_birth'].touched && studentForm.controls['date_of_birth'].invalid"
             >
-              <small *ngIf="studentForm.controls['date_of_birth'].errors['required']" class="form-text text-danger">
+              <span *ngIf="studentForm.controls['date_of_birth'].errors['required']" class="form-text text-danger text-xs">
                 Date of Birth is Required
-              </small>
+              </span>
             </ng-container>
           </div>
         </div>
@@ -307,9 +307,9 @@
           <ng-container
             *ngIf="studentForm.controls['religion_id'].touched && studentForm.controls['religion_id'].invalid"
           >
-            <small *ngIf="studentForm.controls['religion_id'].errors['required']" class="form-text text-danger">
+            <span *ngIf="studentForm.controls['religion_id'].errors['required']" class="form-text text-danger text-xs">
               Religion is Required
-            </small>
+            </span>
           </ng-container>
         </div>
 
@@ -329,9 +329,9 @@
           <ng-container
             *ngIf="studentForm.controls['nationality_id'].touched && studentForm.controls['nationality_id'].invalid"
           >
-            <small *ngIf="studentForm.controls['nationality_id'].errors['required']" class="form-text text-danger">
+            <span *ngIf="studentForm.controls['nationality_id'].errors['required']" class="form-text text-danger text-xs">
               Nationality is Required
-            </small>
+            </span>
           </ng-container>
         </div>
 

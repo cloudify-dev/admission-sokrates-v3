@@ -16,9 +16,9 @@
 
               <ng-container
                 *ngIf="form.controls['origin_academic_year'].touched && form.controls['origin_academic_year'].invalid">
-                <small *ngIf="form.controls['origin_academic_year'].errors['required']" class="form-text text-danger">
+                <span *ngIf="form.controls['origin_academic_year'].errors['required']" class="form-text text-danger text-xs">
                   {{ 'other.menu_admission.batch.add.required_academic_year' | translate }}
-                </small>
+                </span>
               </ng-container>
             </div>
           </div>
@@ -34,9 +34,9 @@
             </skr-select-school-level-and-location-filtered>
 
             <ng-container *ngIf="form.controls['origin_school_level_id'].touched && form.controls['origin_school_level_id'].invalid">
-              <small *ngIf="form.controls['origin_school_level_id'].errors['required']" class="form-text text-danger">
+              <span *ngIf="form.controls['origin_school_level_id'].errors['required']" class="form-text text-danger text-xs">
                 {{'other.menu_admission.test_criteria.add.school_level_validation' | translate}}
-              </small>
+              </span>
             </ng-container>
           </div>
         </div>
@@ -57,9 +57,9 @@
 
               <ng-container
                 *ngIf="form.controls['destination_academic_year'].touched && form.controls['destination_academic_year'].invalid">
-                <small *ngIf="form.controls['destination_academic_year'].errors['required']" class="form-text text-danger">
+                <span *ngIf="form.controls['destination_academic_year'].errors['required']" class="form-text text-danger text-xs">
                   {{ 'other.menu_admission.batch.add.required_academic_year' | translate }}
-                </small>
+                </span>
               </ng-container>
             </div>
           </div>
@@ -75,9 +75,9 @@
             </skr-select-school-level-and-location-filtered>
 
             <ng-container *ngIf="form.controls['destination_school_level_id'].touched && form.controls['destination_school_level_id'].invalid">
-              <small *ngIf="form.controls['destination_school_level_id'].errors['required']" class="form-text text-danger">
+              <span *ngIf="form.controls['destination_school_level_id'].errors['required']" class="form-text text-danger text-xs">
                 {{'other.menu_admission.test_criteria.add.school_level_validation' | translate}}
-              </small>
+              </span>
             </ng-container>
           </div>
         </div>

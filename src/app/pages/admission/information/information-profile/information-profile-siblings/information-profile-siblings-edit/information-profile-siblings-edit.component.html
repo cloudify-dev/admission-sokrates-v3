@@ -62,9 +62,9 @@
 
                     <ng-container *ngIf="onGetSibling().at(siblingIdx).get('sibling_name').touched
                                         && onGetSibling().at(siblingIdx).get('sibling_name').invalid">
-                      <small *ngIf="onGetSibling().at(siblingIdx).get('sibling_name').errors['required']" class="form-text text-danger">
+                      <span *ngIf="onGetSibling().at(siblingIdx).get('sibling_name').errors['required']" class="form-text text-danger text-xs">
                         Full Name is Required
-                      </small>
+                      </span>
                     </ng-container>
                   </div>
 

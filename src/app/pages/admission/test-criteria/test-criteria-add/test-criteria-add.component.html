@@ -14,9 +14,9 @@
 
             <ng-container
               *ngIf="testCriteriaForm.controls['academic_year'].touched && testCriteriaForm.controls['academic_year'].invalid">
-              <small *ngIf="testCriteriaForm.controls['academic_year'].errors['required']" class="form-text text-danger">
+              <span *ngIf="testCriteriaForm.controls['academic_year'].errors['required']" class="form-text text-danger text-xs">
                 {{ 'other.menu_admission.batch.add.required_academic_year' | translate }}
-              </small>
+              </span>
             </ng-container>
           </div>
         </div>
@@ -33,9 +33,9 @@
           </skr-select-school-level-and-location-filtered>
 
           <ng-container *ngIf="testCriteriaForm.controls['school_level_id'].touched && testCriteriaForm.controls['school_level_id'].invalid">
-            <small *ngIf="testCriteriaForm.controls['school_level_id'].errors['required']" class="form-text text-danger">
+            <span *ngIf="testCriteriaForm.controls['school_level_id'].errors['required']" class="form-text text-danger text-xs">
               {{'other.menu_admission.test_criteria.add.school_level_validation' | translate}}
-            </small>
+            </span>
           </ng-container>
         </div>
       </div>
@@ -65,9 +65,9 @@
 
                         <ng-container *ngIf="onGetCriteria().at(criteriaIdx).get('criteria_name').touched
                             && onGetCriteria().at(criteriaIdx).get('criteria_name').invalid">
-                          <small *ngIf="onGetCriteria().at(criteriaIdx).get('criteria_name').errors['required']" class="form-text text-danger">
+                          <span *ngIf="onGetCriteria().at(criteriaIdx).get('criteria_name').errors['required']" class="form-text text-danger text-xs">
                             {{ 'other.menu_admission.batch.add.required_criteria_name' | translate }}
-                          </small>
+                          </span>
                         </ng-container>
                       </div>
 
@@ -78,9 +78,9 @@
 
                         <ng-container *ngIf="onGetCriteria().at(criteriaIdx).get('criteria_min_score').touched
                             && onGetCriteria().at(criteriaIdx).get('criteria_min_score').invalid">
-                          <small *ngIf="onGetCriteria().at(criteriaIdx).get('criteria_min_score').errors['required']" class="form-text text-danger">
+                          <span *ngIf="onGetCriteria().at(criteriaIdx).get('criteria_min_score').errors['required']" class="form-text text-danger text-xs">
                             {{ 'other.menu_admission.batch.add.required_criteria_score' | translate }}
-                          </small>
+                          </span>
                         </ng-container>
                       </div>
                     </td>
@@ -97,9 +97,9 @@
                                          type="text">
                                   <ng-container *ngIf="onGetAssessments(criteriaIdx).at(assessmentIdx).get('assessment_name').touched
                                                             && onGetAssessments(criteriaIdx).at(assessmentIdx).get('assessment_name').invalid">
-                                    <small *ngIf="onGetAssessments(criteriaIdx).at(assessmentIdx).get('assessment_name').errors['required']" class="form-text text-danger">
+                                    <span *ngIf="onGetAssessments(criteriaIdx).at(assessmentIdx).get('assessment_name').errors['required']" class="form-text text-danger text-xs">
                                       {{ 'other.menu_admission.batch.add.required_testing_assessment' | translate }}
-                                    </small>
+                                    </span>
                                   </ng-container>
                                 </td>
                               </tr>

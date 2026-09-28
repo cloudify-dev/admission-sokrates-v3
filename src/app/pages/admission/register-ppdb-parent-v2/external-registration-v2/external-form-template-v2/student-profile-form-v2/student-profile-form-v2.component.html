@@ -50,12 +50,12 @@
                           onGetStudent().at(studentIdx).get('enroll_school_level_id').invalid
                         "
                       >
-                        <small
+                        <span
                           *ngIf="onGetStudent().at(studentIdx).get('enroll_school_level_id').errors['required']"
-                          class="form-text text-danger"
+                          class="form-text text-danger text-xs"
                         >
                           {{ 'other.menu_admission.candidate.add.internal.required_destination_school' | translate }}
-                        </small>
+                        </span>
                       </ng-container>
                     </div>
 
@@ -88,15 +88,15 @@
                           onGetStudent().at(studentIdx).get('batch_id').invalid
                         "
                       >
-                        <small
+                        <span
                           *ngIf="onGetStudent().at(studentIdx).get('batch_id').errors['required']"
-                          class="form-text text-danger"
+                          class="form-text text-danger text-xs"
                         >
                           {{
                             'other.menu_admission.candidate.add.external.student_profile.registration_batch_required'
                               | translate
                           }}
-                        </small>
+                        </span>
                       </ng-container>
                     </div>
 
@@ -128,15 +128,15 @@
                           onGetStudent().at(studentIdx).get('enroll_year_level_id').invalid
                         "
                       >
-                        <small
+                        <span
                           *ngIf="onGetStudent().at(studentIdx).get('enroll_year_level_id').errors['required']"
-                          class="form-text text-danger"
+                          class="form-text text-danger text-xs"
                         >
                           {{
                             'other.menu_admission.candidate.add.external.student_profile.year_level_required'
                               | translate
                           }}
-                        </small>
+                        </span>
                       </ng-container>
                     </div>
 
@@ -163,15 +163,15 @@
                           onGetStudent().at(studentIdx).get('origin_school').invalid
                         "
                       >
-                        <small
+                        <span
                           *ngIf="onGetStudent().at(studentIdx).get('origin_school').errors['required']"
-                          class="form-text text-danger"
+                          class="form-text text-danger text-xs"
                         >
                           {{
                             'other.menu_admission.candidate.add.external.student_profile.origin_school_required'
                               | translate
                           }}
-                        </small>
+                        </span>
                       </ng-container>
                     </div>
                   </div>
@@ -212,15 +212,15 @@
                           onGetStudent().at(studentIdx).get('candidate_name').invalid
                         "
                       >
-                        <small
+                        <span
                           *ngIf="onGetStudent().at(studentIdx).get('candidate_name').errors['required']"
-                          class="form-text text-danger"
+                          class="form-text text-danger text-xs"
                         >
                           {{
                             'other.menu_admission.candidate.add.external.student_profile.student_full_name_required'
                               | translate
                           }}
-                        </small>
+                        </span>
                       </ng-container>
                     </div>
 
@@ -248,14 +248,14 @@
                           onGetStudent().at(studentIdx).get('gender').invalid
                         "
                       >
-                        <small
+                        <span
                           *ngIf="onGetStudent().at(studentIdx).get('gender').errors['required']"
-                          class="form-text text-danger"
+                          class="form-text text-danger text-xs"
                         >
                           {{
                             'other.menu_admission.candidate.add.external.student_profile.gender_is_required' | translate
                           }}
-                        </small>
+                        </span>
                       </ng-container>
                     </div>
 
@@ -282,12 +282,12 @@
                           onGetStudent().at(studentIdx).get('place_of_birth').invalid
                         "
                       >
-                        <small
+                        <span
                           *ngIf="onGetStudent().at(studentIdx).get('place_of_birth').errors['required']"
-                          class="form-text text-danger"
+                          class="form-text text-danger text-xs"
                         >
                           {{ 'other.menu_admission.candidate.add.external.student_profile.pob_required' | translate }}
-                        </small>
+                        </span>
                       </ng-container>
                     </div>
 
@@ -324,12 +324,12 @@
                           onGetStudent().at(studentIdx).get('date_of_birth').invalid
                         "
                       >
-                        <small
+                        <span
                           *ngIf="onGetStudent().at(studentIdx).get('date_of_birth').errors['required']"
-                          class="form-text text-danger"
+                          class="form-text text-danger text-xs"
                         >
                           {{ 'other.menu_admission.candidate.add.external.student_profile.dob_required' | translate }}
-                        </small>
+                        </span>
                       </ng-container>
                     </div>
 
@@ -374,14 +374,14 @@
                           onGetStudent().at(studentIdx).get('religion_id').invalid
                         "
                       >
-                        <small
+                        <span
                           *ngIf="onGetStudent().at(studentIdx).get('religion_id').errors['required']"
-                          class="form-text text-danger"
+                          class="form-text text-danger text-xs"
                         >
                           {{
                             'other.menu_admission.candidate.add.external.student_profile.religion_required' | translate
                           }}
-                        </small>
+                        </span>
                       </ng-container>
                     </div>
 
@@ -797,12 +797,12 @@
                           this.onGetStudent().at(studentIdx).get('phone_number').touched
                         "
                       >
-                        <small
+                        <span
                           *ngIf="onGetStudent().at(studentIdx).get('phone_number').errors['pattern']"
-                          class="form-text text-danger"
+                          class="form-text text-danger text-xs"
                         >
                           Phone Number is invalid!
-                        </small>
+                        </span>
                       </ng-container>
                     </div>
 
@@ -829,12 +829,12 @@
                           this.onGetStudent().at(studentIdx).get('cellular_number').touched
                         "
                       >
-                        <small
+                        <span
                           *ngIf="onGetStudent().at(studentIdx).get('cellular_number').errors['pattern']"
-                          class="form-text text-danger"
+                          class="form-text text-danger text-xs"
                         >
                           Phone Number is invalid!
-                        </small>
+                        </span>
                       </ng-container>
                     </div>
                   </div>

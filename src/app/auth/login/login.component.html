@@ -37,11 +37,11 @@
                 </nb-card-body>
 
                 <nb-card-footer class="text-center text-muted">
-                  <small>Powered by&nbsp;<b><a href="https://sokrates.id" target="_blank">Sokrates</a></b></small>
+                  <span class="text-xs">Powered by&nbsp;<b><a href="https://sokrates.id" target="_blank">Sokrates</a></b></span>
                   <br />
-                  <small>
+                  <span class="text-xs">
                     <a href="https://changelog.sokrates.co.id" target="_blank">v-next</a>
-                  </small>
+                  </span>
                 </nb-card-footer>
 
                 <ng-template #templateLoading>
@@ -84,8 +84,8 @@
                           <button (click)="hostnameCheck()" ghost nbButton nbSuffix>GO</button>
                         </nb-form-field>
                       </div>
-                      <small *ngIf="pageHostname.message !== null" class="form-text text-danger" id="fqdnHelp">FQDN not
-                        found!</small>
+                      <span *ngIf="pageHostname.message !== null" class="form-text text-danger text-xs" id="fqdnHelp">FQDN not
+                        found!</span>
                     </div>
                   </form>
                 </ng-template>
@@ -104,16 +104,16 @@
                             tabindex="1" type="text" autofocus />
 
                           <ng-container *ngIf="this.formLogin.get('username').untouched">
-                            <small class="form-text text-muted" id="usernameHelp">We'll never share your email with
-                              anyone else.</small>
+                            <span class="form-text text-muted text-xs" id="usernameHelp">We'll never share your email with
+                              anyone else.</span>
                           </ng-container>
 
                           <ng-container
                             *ngIf="formLogin.get('username').invalid && this.formLogin.get('username').touched">
-                            <small *ngIf="formLogin.get('username').errors['required']"
-                              class="form-text invalid-feedback">
+                            <span *ngIf="formLogin.get('username').errors['required']"
+                              class="form-text invalid-feedback text-xs">
                               Username / Email is required
-                            </small>
+                            </span>
                           </ng-container>
                         </div>
 
@@ -134,10 +134,10 @@
 
                           <ng-container
                             *ngIf="formLogin.get('password').invalid && this.formLogin.get('password').touched">
-                            <small *ngIf="formLogin.get('password').errors['required']"
-                              class="form-text invalid-feedback d-block">
+                            <span *ngIf="formLogin.get('password').errors['required']"
+                              class="form-text invalid-feedback d-block text-xs">
                               Password is required
-                            </small>
+                            </span>
                           </ng-container>
                         </div>
 
@@ -147,16 +147,16 @@
                             <nb-card-body>
                               <ng-container *ngIf="!loading.captcha">
                                 <ng-container *ngIf="!captcha.svg">
-                                  <small class="form-text text-danger">Captcha error</small>
+                                  <span class="form-text text-danger text-xs">Captcha error</span>
                                 </ng-container>
 
                                 <ng-container *ngIf="captcha.svg">
                                   <div [innerHTML]="captcha.svg" class="captcha"></div>
                                 </ng-container>
 
-                                <small (click)="captchaRefresh()" class="form-text text-info cursor-pointer">
+                                <span (click)="captchaRefresh()" class="form-text text-info cursor-pointer text-xs">
                                   Refresh captcha
-                                </small>
+                                </span>
                               </ng-container>
                             </nb-card-body>
                           </nb-card>
@@ -171,15 +171,15 @@
                             pattern="^[a-zA-Z0-9]{4}$" />
 
                           <ng-container *ngIf="this.formLogin.get('captcha').untouched">
-                            <small class="form-text text-muted" id="captchaHelp">Please type the CAPTCHA what you see
-                              above.</small>
+                            <span class="form-text text-muted text-xs" id="captchaHelp">Please type the CAPTCHA what you see
+                              above.</span>
                           </ng-container>
 
                           <ng-container
                             *ngIf="formLogin.get('captcha').invalid && this.formLogin.get('captcha').touched">
-                            <small *ngIf="formLogin.get('captcha').errors.required" class="form-text invalid-feedback">
+                            <span *ngIf="formLogin.get('captcha').errors.required" class="form-text invalid-feedback text-xs">
                               Captcha is required
-                            </small>
+                            </span>
                           </ng-container>
                         </div>
                       </div>
@@ -262,15 +262,15 @@
                                 formRegister.get('candidate_name').invalid &&
                                 this.formRegister.get('candidate_name').touched
                               ">
-                              <small *ngIf="formRegister.get('candidate_name').errors['required']"
-                                class="form-text text-danger">
+                              <span *ngIf="formRegister.get('candidate_name').errors['required']"
+                                class="form-text text-danger text-xs">
                                 Full Name is required
-                              </small>
+                              </span>
 
-                              <small *ngIf="formRegister.get('candidate_name').errors['pattern']"
-                                class="form-text text-danger d-block">
+                              <span *ngIf="formRegister.get('candidate_name').errors['pattern']"
+                                class="form-text text-danger d-block text-xs">
                                 Full Name must be proper letters and spaces only (e.g., John Doe)
-                              </small>
+                              </span>
                             </ng-container>
                           </div>
 
@@ -282,16 +282,16 @@
                                 formRegister.get('phone_number').invalid &&
                                 this.formRegister.get('phone_number').touched
                               ">
-                              <small *ngIf="formRegister.get('phone_number').errors['required']"
-                                class="form-text text-danger">
+                              <span *ngIf="formRegister.get('phone_number').errors['required']"
+                                class="form-text text-danger text-xs">
                                 Phone Number is required
-                              </small>
+                              </span>
 
-                              <small *ngIf="formRegister.get('phone_number').errors['pattern']"
-                                class="form-text text-danger">
+                              <span *ngIf="formRegister.get('phone_number').errors['pattern']"
+                                class="form-text text-danger text-xs">
                                 Phone number must be a valid Indonesia number (start with +62, 62, or 08, 10-13 digits
                                 long) and doesn't contain letters (a-z).
-                              </small>
+                              </span>
                             </ng-container>
                           </div>
 
@@ -303,16 +303,16 @@
                                 formRegister.get('email').invalid &&
                                 (formRegister.get('email').touched || formRegister.get('email').dirty)
                               ">
-                              <small *ngIf="formRegister.get('email').errors['required']" class="form-text text-danger">
+                              <span *ngIf="formRegister.get('email').errors['required']" class="form-text text-danger text-xs">
                                 Email is required
-                              </small>
+                              </span>
 
-                              <small *ngIf="formRegister.get('email').errors['pattern']" class="form-text text-danger">
+                              <span *ngIf="formRegister.get('email').errors['pattern']" class="form-text text-danger text-xs">
                                 Email must use a standard format (i.e, @gmail.com/@outlook.co, etc)
-                              </small>
+                              </span>
                             </ng-container>
                             <ng-container *ngIf="emailExists && formRegister.get('email').valid">
-                              <small class="form-text text-danger">Email is already taken!</small>
+                              <span class="form-text text-danger text-xs">Email is already taken!</span>
                             </ng-container>
                           </div>
 
@@ -322,15 +322,15 @@
 
                             <ng-container
                               *ngIf="formRegister.get('password').invalid && this.formRegister.get('password').touched">
-                              <small *ngIf="formRegister.get('password').errors['required']"
-                                class="form-text text-danger">
+                              <span *ngIf="formRegister.get('password').errors['required']"
+                                class="form-text text-danger text-xs">
                                 Password is required
-                              </small>
+                              </span>
 
-                              <small *ngIf="formRegister.get('password').errors['minlength']"
-                                class="form-text text-danger">
+                              <span *ngIf="formRegister.get('password').errors['minlength']"
+                                class="form-text text-danger text-xs">
                                 Password Minimum Length is 7 Characters
-                              </small>
+                              </span>
                             </ng-container>
                           </div>
 
@@ -342,10 +342,10 @@
                                 formRegister.get('confirm_password').invalid &&
                                 this.formRegister.get('confirm_password').touched
                               ">
-                              <small *ngIf="formRegister.get('confirm_password').errors['required']"
-                                class="form-text text-danger">
+                              <span *ngIf="formRegister.get('confirm_password').errors['required']"
+                                class="form-text text-danger text-xs">
                                 Please confirm your password!
-                              </small>
+                              </span>
                             </ng-container>
 
                             <ng-container *ngIf="
@@ -353,11 +353,11 @@
                                 formRegister.get('confirm_password').value !== formRegister.get('password').value &&
                                 formRegister.get('confirm_password').touched
                               ">
-                              <small *ngIf="
+                              <span *ngIf="
                                   formRegister.get('confirm_password').value !== formRegister.get('password').value
-                                " class="form-text text-danger">
+                                " class="form-text text-danger text-xs">
                                 Password doesn't match!
-                              </small>
+                              </span>
                             </ng-container>
                           </div>
 
@@ -396,20 +396,20 @@
                             <ng-container *ngIf="
                                 formRegister.get('total_child').invalid && this.formRegister.get('total_child').touched
                               ">
-                              <small *ngIf="formRegister.get('total_child').errors['required']"
-                                class="form-text text-danger">
+                              <span *ngIf="formRegister.get('total_child').errors['required']"
+                                class="form-text text-danger text-xs">
                                 Please input total candidate to be registered!
-                              </small>
+                              </span>
 
-                              <small *ngIf="formRegister.get('total_child').errors['min']"
-                                class="form-text text-danger">
+                              <span *ngIf="formRegister.get('total_child').errors['min']"
+                                class="form-text text-danger text-xs">
                                 You have to input minimum of 1 candidate!
-                              </small>
+                              </span>
 
-                              <small *ngIf="formRegister.get('total_child').errors['max']"
-                                class="form-text text-danger">
+                              <span *ngIf="formRegister.get('total_child').errors['max']"
+                                class="form-text text-danger text-xs">
                                 You can only input up to 5 total candidates!
-                              </small>
+                              </span>
                             </ng-container>
                           </div>
                         </div>
@@ -448,11 +448,11 @@
                   </nb-card-body>
 
                   <nb-card-footer class="text-center text-muted">
-                    <small>Powered by&nbsp;<b><a href="https://sokrates.id" target="_blank">Sokrates</a></b></small>
+                    <span class="text-xs">Powered by&nbsp;<b><a href="https://sokrates.id" target="_blank">Sokrates</a></b></span>
                     <br />
-                    <small>
+                    <span class="text-xs">
                       <a href="https://changelog.sokrates.co.id" target="_blank">v-next</a>
-                    </small>
+                    </span>
                   </nb-card-footer>
                 </nb-card>
               </ng-container>
@@ -614,13 +614,13 @@
                     onGetStudent().at(studentIdx).get('batch_id').touched &&
                     onGetStudent().at(studentIdx).get('batch_id').invalid
                   ">
-                  <small *ngIf="onGetStudent().at(studentIdx).get('batch_id').errors['required']"
-                    class="form-text text-danger">
+                  <span *ngIf="onGetStudent().at(studentIdx).get('batch_id').errors['required']"
+                    class="form-text text-danger text-xs">
                     {{
                     'other.menu_admission.candidate.add.external.student_profile.registration_batch_required'
                     | translate
                     }}
-                  </small>
+                  </span>
                 </ng-container>
               </div>
 
@@ -640,10 +640,10 @@
                     onGetStudent().at(studentIdx).get('enroll_year_level_id').touched &&
                     onGetStudent().at(studentIdx).get('enroll_year_level_id').invalid
                   ">
-                  <small *ngIf="onGetStudent().at(studentIdx).get('enroll_year_level_id').errors['required']"
-                    class="form-text text-danger">
+                  <span *ngIf="onGetStudent().at(studentIdx).get('enroll_year_level_id').errors['required']"
+                    class="form-text text-danger text-xs">
                     {{ 'other.menu_admission.candidate.add.internal.required_destination_school' | translate }}
-                  </small>
+                  </span>
                 </ng-container>
               </div>
 
@@ -666,14 +666,14 @@
                       onGetStudent().at(studentIdx).get('enroll_year_level_id').invalid
                     "
                   >
-                    <small
+                    <span
                       *ngIf="onGetStudent().at(studentIdx).get('enroll_year_level_id').errors['required']"
-                      class="form-text text-danger"
+                      class="form-text text-danger text-xs"
                     >
                       {{
                         'other.menu_admission.candidate.add.external.student_profile.year_level_required' | translate
                       }}
-                    </small>
+                    </span>
                   </ng-container>
                 </div>
               </ng-container> -->
@@ -694,13 +694,13 @@
                     onGetStudent().at(studentIdx).get('candidate_name').touched &&
                     onGetStudent().at(studentIdx).get('candidate_name').invalid
                   ">
-                  <small *ngIf="onGetStudent().at(studentIdx).get('candidate_name').errors['required']"
-                    class="form-text text-danger">
+                  <span *ngIf="onGetStudent().at(studentIdx).get('candidate_name').errors['required']"
+                    class="form-text text-danger text-xs">
                     {{
                     'other.menu_admission.candidate.add.external.student_profile.student_full_name_required'
                     | translate
                     }}
-                  </small>
+                  </span>
                 </ng-container>
               </div>
             </div>
@@ -718,16 +718,16 @@
                   <nb-card-body>
                     <ng-container *ngIf="!loading.captcha">
                       <ng-container *ngIf="!captcha.svg">
-                        <small class="form-text text-danger">Captcha error</small>
+                        <span class="form-text text-danger text-xs">Captcha error</span>
                       </ng-container>
 
                       <ng-container *ngIf="captcha.svg">
                         <div [innerHTML]="captcha.svg" class="captcha"></div>
                       </ng-container>
 
-                      <small (click)="captchaRefresh()" class="form-text text-info cursor-pointer">
+                      <span (click)="captchaRefresh()" class="form-text text-info cursor-pointer text-xs">
                         Refresh captcha
-                      </small>
+                      </span>
                     </ng-container>
                   </nb-card-body>
                 </nb-card>
@@ -742,12 +742,12 @@
                   pattern="^[a-zA-Z0-9]{4}$" />
 
                 <ng-container *ngIf="this.formRegister.get('captcha').untouched">
-                  <small class="form-text text-muted" id="captchaHelp">Please type the CAPTCHA that you see
-                    above.</small>
+                  <span class="form-text text-muted text-xs" id="captchaHelp">Please type the CAPTCHA that you see
+                    above.</span>
                 </ng-container>
 
                 <ng-container *ngIf="!formRegister.get('captcha').value && this.formRegister.get('captcha').touched">
-                  <small class="form-text invalid-feedback"> Captcha is required </small>
+                  <span class="form-text invalid-feedback text-xs"> Captcha is required </span>
                 </ng-container>
               </div>
             </div>
@@ -820,11 +820,11 @@
               <ng-container
                 *ngIf="formResetPasswordRequest.get('email').invalid && formResetPasswordRequest.get('email').touched">
                 <ng-container *ngIf="formResetPasswordRequest.get('email').errors['required']">
-                  <small class="form-text text-danger">Email is required!</small>
+                  <span class="form-text text-danger text-xs">Email is required!</span>
                 </ng-container>
 
                 <ng-container *ngIf="formResetPasswordRequest.get('email').errors['email']">
-                  <small class="form-text text-danger">Email is invalid!</small>
+                  <span class="form-text text-danger text-xs">Email is invalid!</span>
                 </ng-container>
               </ng-container>
             </div>

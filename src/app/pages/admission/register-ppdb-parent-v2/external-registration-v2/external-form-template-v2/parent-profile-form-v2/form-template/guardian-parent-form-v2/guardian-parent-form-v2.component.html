@@ -133,9 +133,9 @@
                     guardianForm.get('cellular_number').invalid && this.guardianForm.get('cellular_number').touched
                   "
                 >
-                  <small *ngIf="guardianForm.get('cellular_number').errors['pattern']" class="form-text text-danger">
+                  <span *ngIf="guardianForm.get('cellular_number').errors['pattern']" class="form-text text-danger text-xs">
                     Phone Number is invalid!
-                  </small>
+                  </span>
                 </ng-container>
               </div>
 
@@ -338,9 +338,9 @@
                 <ng-container
                   *ngIf="guardianForm.get('phone_number').invalid && this.guardianForm.get('phone_number').touched"
                 >
-                  <small *ngIf="guardianForm.get('phone_number').errors['pattern']" class="form-text text-danger">
+                  <span *ngIf="guardianForm.get('phone_number').errors['pattern']" class="form-text text-danger text-xs">
                     Phone Number is invalid!
-                  </small>
+                  </span>
                 </ng-container>
               </div>
             </div>

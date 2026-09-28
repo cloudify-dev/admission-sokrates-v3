@@ -53,9 +53,9 @@
                    type="tel"
                    placeholder="Input Name">
             <ng-container *ngIf="form.get('name').invalid && this.form.get('name').touched">
-              <small *ngIf="form.get('name').errors['required']" class="form-text invalid-feedback d-block">
+              <span *ngIf="form.get('name').errors['required']" class="form-text invalid-feedback d-block text-xs">
                 Name is required
-              </small>
+              </span>
             </ng-container>
           </div>
 
@@ -78,14 +78,14 @@
               </button>
             </nb-form-field>
             <ng-container *ngIf="form.get('username').invalid && this.form.get('username').touched">
-              <small *ngIf="form.get('username').errors['required']" class="form-text invalid-feedback d-block">
+              <span *ngIf="form.get('username').errors['required']" class="form-text invalid-feedback d-block text-xs">
                 Username is required
-              </small>
-              <small
+              </span>
+              <span
                 *ngIf="!form.get('username').errors['required'] && this.form.get('username').touched && form.get('username').errors['usernameInvalid']"
-                class="form-text invalid-feedback d-block">
+                class="form-text invalid-feedback d-block text-xs">
                 Username is invalid or already taken
-              </small>
+              </span>
             </ng-container>
           </div>
 
@@ -109,19 +109,19 @@
               </button>
             </nb-form-field>
             <ng-container *ngIf="form.get('email').invalid && this.form.get('email').touched">
-              <small *ngIf="form.get('email').errors['required']" class="form-text invalid-feedback d-block">
+              <span *ngIf="form.get('email').errors['required']" class="form-text invalid-feedback d-block text-xs">
                 Email is required
-              </small>
-              <small
+              </span>
+              <span
                 *ngIf="!form.get('email').errors['required'] && this.form.get('email').touched && form.get('email').errors['emailFormatInvalid']"
-                class="form-text invalid-feedback d-block">
+                class="form-text invalid-feedback d-block text-xs">
                 Email is invalid
-              </small>
-              <small
+              </span>
+              <span
                 *ngIf="!form.get('email').errors['required'] && this.form.get('email').touched && form.get('email').errors['emailInvalid']"
-                class="form-text invalid-feedback d-block">
+                class="form-text invalid-feedback d-block text-xs">
                 Email is already taken
-              </small>
+              </span>
             </ng-container>
           </div>
         </fieldset>

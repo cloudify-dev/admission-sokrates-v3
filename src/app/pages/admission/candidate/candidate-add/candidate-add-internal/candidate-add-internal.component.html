@@ -21,12 +21,12 @@
                     internalForm.controls['academic_year'].touched && internalForm.controls['academic_year'].invalid
                   "
                 >
-                  <small
+                  <span
                     *ngIf="internalForm.controls['academic_year'].errors['required']"
-                    class="form-text text-danger"
+                    class="form-text text-danger text-xs"
                   >
                     {{ 'other.menu_admission.candidate.add.internal.required_academic_year' | translate }}
-                  </small>
+                  </span>
                 </ng-container>
               </div>
             </div>
@@ -50,12 +50,12 @@
                     internalForm.controls['school_level_id'].touched && internalForm.controls['school_level_id'].invalid
                   "
                 >
-                  <small
+                  <span
                     *ngIf="internalForm.controls['school_level_id'].errors['required']"
-                    class="form-text text-danger"
+                    class="form-text text-danger text-xs"
                   >
                     {{ 'other.menu_admission.candidate.add.internal.required_school_level' | translate }}
-                  </small>
+                  </span>
                 </ng-container>
               </div>
             </div>
@@ -82,9 +82,9 @@
               internalForm.controls['school_location_id'].touched && internalForm.controls['school_location_id'].invalid
             "
           >
-            <small *ngIf="internalForm.controls['school_location_id'].errors['required']" class="form-text text-danger">
+            <span *ngIf="internalForm.controls['school_location_id'].errors['required']" class="form-text text-danger text-xs">
               {{ 'other.menu_admission.candidate.add.internal.required_destination_school' | translate }}
-            </small>
+            </span>
           </ng-container>
         </div>
       </div>

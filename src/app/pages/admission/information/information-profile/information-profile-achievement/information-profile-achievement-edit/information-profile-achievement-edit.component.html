@@ -57,9 +57,9 @@
 
                     <ng-container *ngIf="onGetAchievement().at(achievementIdx).get('achievement_category').touched
                                         && onGetAchievement().at(achievementIdx).get('achievement_category').invalid">
-                      <small *ngIf="onGetAchievement().at(achievementIdx).get('achievement_category').errors['required']" class="form-text text-danger">
+                      <span *ngIf="onGetAchievement().at(achievementIdx).get('achievement_category').errors['required']" class="form-text text-danger text-xs">
                         Achievement Type is Required
-                      </small>
+                      </span>
                     </ng-container>
                   </div>
 
@@ -81,9 +81,9 @@
 
                     <ng-container *ngIf="onGetAchievement().at(achievementIdx).get('achievement_name').touched
                                         && onGetAchievement().at(achievementIdx).get('achievement_name').invalid">
-                      <small *ngIf="onGetAchievement().at(achievementIdx).get('achievement_name').errors['required']" class="form-text text-danger">
+                      <span *ngIf="onGetAchievement().at(achievementIdx).get('achievement_name').errors['required']" class="form-text text-danger text-xs">
                         Achievement Name is Required
-                      </small>
+                      </span>
                     </ng-container>
                   </div>
 
@@ -204,9 +204,9 @@
 
                     <ng-container *ngIf="onGetScholarship().at(scholarshipIdx).get('scholarship_type').touched
                                         && onGetScholarship().at(scholarshipIdx).get('scholarship_type').invalid">
-                      <small *ngIf="onGetScholarship().at(scholarshipIdx).get('scholarship_type').errors['required']" class="form-text text-danger">
+                      <span *ngIf="onGetScholarship().at(scholarshipIdx).get('scholarship_type').errors['required']" class="form-text text-danger text-xs">
                         Scholarship Type is Required
-                      </small>
+                      </span>
                     </ng-container>
                   </div>
 

@@ -33,7 +33,7 @@
             <div class="notification-content flex-grow-1">
               <div class="d-flex justify-content-between align-items-start">
                 <strong class="notification-title">{{ notification.title }}</strong>
-                <small class="text-hint ml-2 text-nowrap">{{ notification.notification_timestamp | date: 'short' }}</small>
+                <span class="text-hint ml-2 text-nowrap text-xs">{{ notification.notification_timestamp | date: 'short' }}</span>
               </div>
               <p class="notification-message mb-0">{{ notification.content }}</p>
             </div>

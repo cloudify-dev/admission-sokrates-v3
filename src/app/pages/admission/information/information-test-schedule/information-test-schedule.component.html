@@ -55,7 +55,7 @@
                     </button>
                   </ng-container>
                   <ng-container *ngIf="schedule.has_taken_attendance && profile.user_uuid !== data.user_uuid">
-                    <small>{{ 'main.no_action' | translate }}</small>
+                    <span class="text-xs">{{ 'main.no_action' | translate }}</span>
                   </ng-container>
                   </td>
                   <td *ngIf="profile.roles.includes('SUPERADMIN')">
