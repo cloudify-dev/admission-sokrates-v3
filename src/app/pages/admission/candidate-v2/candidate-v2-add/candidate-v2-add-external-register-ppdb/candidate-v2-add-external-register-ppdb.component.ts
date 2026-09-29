@@ -106,38 +106,53 @@ export class CandidateV2AddExternalRegisterPpdbComponent implements OnInit {
         (res) => {
           if (res.status) {
             // this.customFormName = res.data.form_name;
-            this.formSettingParents = [res.data.form_setting[0], res.data.form_setting[1], res.data.form_setting[2]];
-            this.formSettingStudent = res.data.form_setting[3];
-            this.formSettingSibling = res.data.form_setting[4];
-            let customQuestions = this.formSettingParents[0].slice(20, this.formSettingParents[0].length);
-            for (const q of customQuestions) {
-              const controlName = `question_${q.custom_question_registration_id}`;
-              ((this.registrationForm.get('parent_profile') as FormGroup).get('father') as FormGroup).addControl(
-                controlName,
-                new FormControl(''),
-              );
-            }
+            if (res.data.form_setting.length > 0) {
+              this.formSettingParents = [res.data.form_setting[0], res.data.form_setting[1], res.data.form_setting[2]];
+              this.formSettingStudent = res.data.form_setting[3];
+              this.formSettingSibling = res.data.form_setting[4];
 
-            customQuestions = this.formSettingParents[1].slice(20, this.formSettingParents[1].length);
-            for (const q of customQuestions) {
-              const controlName = `question_${q.custom_question_registration_id}`;
-              ((this.registrationForm.get('parent_profile') as FormGroup).get('mother') as FormGroup).addControl(
-                controlName,
-                new FormControl(''),
-              );
-            }
+              if (this.formSettingParents && this.formSettingParents.length > 0) {
+                let customQuestions =
+                  this.formSettingParents[0] && this.formSettingParents[0].length > 0
+                    ? this.formSettingParents[0].slice(20, this.formSettingParents[0].length)
+                    : [];
+                for (const q of customQuestions) {
+                  const controlName = `question_${q.custom_question_registration_id}`;
+                  ((this.registrationForm.get('parent_profile') as FormGroup).get('father') as FormGroup).addControl(
+                    controlName,
+                    new FormControl(''),
+                  );
+                }
 
-            customQuestions = this.formSettingParents[2].slice(21, this.formSettingParents[2].length);
-            for (const q of customQuestions) {
-              const controlName = `question_${q.custom_question_registration_id}`;
-              ((this.registrationForm.get('parent_profile') as FormGroup).get('guardian') as FormGroup).addControl(
-                controlName,
-                new FormControl(''),
-              );
+                customQuestions =
+                  this.formSettingParents[1] && this.formSettingParents[1].length > 0
+                    ? this.formSettingParents[1].slice(20, this.formSettingParents[1].length)
+                    : [];
+                for (const q of customQuestions) {
+                  const controlName = `question_${q.custom_question_registration_id}`;
+                  ((this.registrationForm.get('parent_profile') as FormGroup).get('mother') as FormGroup).addControl(
+                    controlName,
+                    new FormControl(''),
+                  );
+                }
+
+                customQuestions =
+                  this.formSettingParents[2] && this.formSettingParents[2].length > 0
+                    ? this.formSettingParents[2].slice(21, this.formSettingParents[2].length)
+                    : [];
+                for (const q of customQuestions) {
+                  const controlName = `question_${q.custom_question_registration_id}`;
+                  ((this.registrationForm.get('parent_profile') as FormGroup).get('guardian') as FormGroup).addControl(
+                    controlName,
+                    new FormControl(''),
+                  );
+                }
+              }
             }
           } else {
             this.toastr.danger(res.message, code.error.error);
           }
+
           this.loading.form_detail = false;
           this.ref.detectChanges();
         },
