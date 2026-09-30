@@ -73,7 +73,13 @@ export class AgreementListComponent implements OnInit {
   openAgreementSignatureModal = false;
 
   datatableHide = false;
+  hasLoaded = false;
   expandedRowId: any = null;
+  lastSearchTerm: any;
+
+  get displayRows(): Array<any> {
+    return (this.rows || []).filter((row) => !!row);
+  }
 
   constructor(
     public auth: AuthService,
@@ -153,9 +159,18 @@ export class AgreementListComponent implements OnInit {
     if (this.subscription.search) {
       this.subscription.search.unsubscribe();
     }
-    this.subscription.search = this.search.valueChanges.pipe(debounceTime(1000)).subscribe((res) => {
-      this.setPage(null, true);
+    this.subscription.search = this.search.valueChanges.pipe(debounceTime(1000)).subscribe(() => {
+      this.onSearch();
     });
+  }
+
+  onSearch(): void {
+    if (this.search.value === this.lastSearchTerm) {
+      return;
+    }
+
+    this.lastSearchTerm = this.search.value;
+    this.setPage(null, true);
   }
 
   getAgreements(): Observable<PagedData<AdmissionAgreementModel>> {
@@ -164,10 +179,10 @@ export class AgreementListComponent implements OnInit {
         .agreementList({
           ...PageParam.encode(this.pageParam),
           search: this.search.value,
-          academic_year: this.paramForm.value.academic_year || null,
-          school_level_id: this.paramForm.value.school_level_id || null,
-          school_location_id: this.paramForm.value.school_location_id || null,
-          batch_id: this.paramForm.value.batch_id || null,
+          // academic_year: this.paramForm.value.academic_year || null,
+          // school_level_id: this.paramForm.value.school_level_id || null,
+          // school_location_id: this.paramForm.value.school_location_id || null,
+          // batch_id: this.paramForm.value.batch_id || null,
         })
         .pipe(
           map((i) => {
@@ -224,6 +239,7 @@ export class AgreementListComponent implements OnInit {
       (pagedData) => {
         if (!pagedData) {
           this.loading.page--;
+          this.hasLoaded = true;
           this.ref.detectChanges();
           return;
         }
@@ -247,6 +263,7 @@ export class AgreementListComponent implements OnInit {
         this.rows = rows;
 
         this.loading.page--;
+        this.hasLoaded = true;
 
         this.datatableHide = false;
 
@@ -257,6 +274,7 @@ export class AgreementListComponent implements OnInit {
         this.datatableHide = false;
         this.cache[this.pageParam.page_number] = false;
         this.loading.page--;
+        this.hasLoaded = true;
         // detect changes
         this.ref.detectChanges();
       },

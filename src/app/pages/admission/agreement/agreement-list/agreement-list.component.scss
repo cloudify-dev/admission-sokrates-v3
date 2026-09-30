@@ -15,6 +15,12 @@ ngx-datatable {
   display: flex;
   gap: 0.35rem;
 }
+.add-data-button {
+  width: auto;
+}
+.empty-table {
+  display: none !important;
+}
 .card-batch-detail {
   width: 100%;
   max-width: 70rem;
@@ -161,7 +167,7 @@ ngx-datatable {
 }
 
 @media (max-width: 575.98px) {
-  .w-sm-auto {
+  .add-data-button {
     width: 100% !important;
   }
   .card-mobile-footer {
