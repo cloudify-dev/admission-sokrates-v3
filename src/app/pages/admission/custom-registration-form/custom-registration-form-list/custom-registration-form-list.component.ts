@@ -193,6 +193,7 @@ export class CustomRegistrationFormListComponent implements OnInit {
         .customFormList({
           ...PageParam.encode(this.pageParam),
           search: this.search.value,
+          school_location_id: this.paramForm.value.school_location_id,
         })
         .pipe(
           map((i) => {
@@ -300,6 +301,29 @@ export class CustomRegistrationFormListComponent implements OnInit {
   }
   onClickEdit(value) {
     this.router.navigate([`./edit/${value}`], { relativeTo: this.route });
+  }
+
+  getSchoolLocationNames(row: any): string {
+    if (!row) {
+      return '-';
+    }
+
+    const locations =
+      row.school_locations ||
+      row.school_location_names ||
+      row.school_location_name ||
+      row.school_location ||
+      [];
+    const values = Array.isArray(locations) ? locations : [locations];
+    const names = values
+      .map((location) =>
+        location && typeof location === 'object'
+          ? location.school_location_name || location.school_short_name || location.school_name
+          : location,
+      )
+      .filter((name) => !!name);
+
+    return names.length ? names.join(', ') : '-';
   }
 
   onClickDelete(value): void {

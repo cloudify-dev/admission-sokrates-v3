@@ -1372,7 +1372,13 @@
       },
       "custom_registration_form": {
         "custom_registration_form_name": "Nama Formulir Pendaftaran",
-        "created_at": "Waktu Dibuat"
+        "created_at": "Waktu Dibuat",
+        "school_location": "Lokasi Sekolah",
+        "selected": "dipilih",
+        "select_all": "Pilih Semua",
+        "clear": "Hapus Pilihan",
+        "required_school_location": "Silakan pilih setidaknya satu lokasi sekolah.",
+        "select_school_location": "Pilih Lokasi Sekolah"
       }
     },
     "introduce_sokrates_next": {

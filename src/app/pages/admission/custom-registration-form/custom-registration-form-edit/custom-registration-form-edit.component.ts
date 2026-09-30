@@ -10,6 +10,7 @@ import swal from 'sweetalert2';
 import { code } from '../../../../@core/data/code';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AdmissionService } from '../../../../@core/api/admission.service';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'skr-custom-registration-form-edit',
@@ -18,7 +19,7 @@ import { AdmissionService } from '../../../../@core/api/admission.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CustomRegistrationFormEditComponent implements OnInit {
-  @ViewChild('stepper') stepper: NbStepperComponent;
+  @ViewChild('formStepper') stepper: NbStepperComponent;
 
   permissions = {
     sibling: PERMISSION_ADMISSION_REGISTRATION_SIBLING,
@@ -36,6 +37,7 @@ export class CustomRegistrationFormEditComponent implements OnInit {
 
   customFormName = null;
   customFormId = null;
+  selectedSchoolLocationIds: number[] = [];
 
   formSettingParents = [];
   formSettingStudent = [];
@@ -48,6 +50,7 @@ export class CustomRegistrationFormEditComponent implements OnInit {
     public authService: AuthService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
+    private translate: TranslateService,
   ) {}
 
   ngOnInit(): void {
@@ -63,6 +66,7 @@ export class CustomRegistrationFormEditComponent implements OnInit {
       (res) => {
         if (res.status) {
           this.customFormName = res.data.form_name;
+          this.selectedSchoolLocationIds = this.getSchoolLocationIds(res.data);
           this.formSettingParents = [res.data.form_setting[0], res.data.form_setting[1], res.data.form_setting[2]];
           this.formSettingStudent = res.data.form_setting[3];
           this.formSettingSibling = res.data.form_setting[4];
@@ -110,7 +114,16 @@ export class CustomRegistrationFormEditComponent implements OnInit {
     this.stepper.previous();
   }
 
+  onCancel(): void {
+    this.router.navigate([`../../`], { relativeTo: this.route });
+  }
+
   onSubmit(): void {
+    if (!this.selectedSchoolLocationIds.length) {
+      this.showSchoolLocationValidation();
+      return;
+    }
+
     if (this.customFormName) {
       this.loading.save = true;
       if (this.subscription.save) {
@@ -122,6 +135,7 @@ export class CustomRegistrationFormEditComponent implements OnInit {
       this.subscription.save = this.admissionService
         .customFormUpdate(this.customFormId, {
           custom_form_name: this.customFormName,
+          school_location_ids: this.selectedSchoolLocationIds,
           data: [...this.formSettingParents, ...this.formSettingStudent, ...this.formSettingSibling],
         })
         .subscribe(
@@ -150,5 +164,22 @@ export class CustomRegistrationFormEditComponent implements OnInit {
           },
         );
     }
+  }
+
+  private getSchoolLocationIds(data: any): number[] {
+    const locations =
+      data.school_location_ids || data.school_locations || data.school_location_id || data.school_location || [];
+    const values = Array.isArray(locations) ? locations : [locations];
+
+    return values
+      .map((location) => +(location && typeof location === 'object' ? location.school_location_id : location))
+      .filter((id) => !!id);
+  }
+
+  private showSchoolLocationValidation(): void {
+    this.toastr.warning(
+      this.translate.instant('other.menu_admission.custom_registration_form.required_school_location'),
+      code.error.error,
+    );
   }
 }
