@@ -12,10 +12,10 @@ import { SortableColumn, SortEvent } from '../../../../@theme/directives/sortabl
 import { Observable, Subscription } from 'rxjs';
 import { map } from 'rxjs/operators';
 import {
-  PERMISSION_ADMISSION_AGREEMENT_ADD,
-  PERMISSION_ADMISSION_AGREEMENT_EDIT,
-  PERMISSION_ADMISSION_AGREEMENT_REMOVE,
-  PERMISSION_ADMISSION_AGREEMENT_VIEW,
+  PERMISSION_ADMISSION_CUSTOM_REGISTRATION_FORM_ADD,
+  PERMISSION_ADMISSION_CUSTOM_REGISTRATION_FORM_EDIT,
+  PERMISSION_ADMISSION_CUSTOM_REGISTRATION_FORM_REMOVE,
+  PERMISSION_ADMISSION_CUSTOM_REGISTRATION_FORM_VIEW,
 } from '../../../../@core/data/permissions';
 import { NgbModal, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
 import { CkeditorService } from '../../../../@core/utils/ckeditor.service';
@@ -58,10 +58,10 @@ export class CustomRegistrationFormListComponent implements OnInit {
   };
 
   permissions = {
-    add: PERMISSION_ADMISSION_AGREEMENT_ADD,
-    edit: PERMISSION_ADMISSION_AGREEMENT_EDIT,
-    delete: PERMISSION_ADMISSION_AGREEMENT_REMOVE,
-    view: PERMISSION_ADMISSION_AGREEMENT_VIEW,
+    add: PERMISSION_ADMISSION_CUSTOM_REGISTRATION_FORM_ADD,
+    edit: PERMISSION_ADMISSION_CUSTOM_REGISTRATION_FORM_EDIT,
+    delete: PERMISSION_ADMISSION_CUSTOM_REGISTRATION_FORM_REMOVE,
+    view: PERMISSION_ADMISSION_CUSTOM_REGISTRATION_FORM_VIEW,
   };
 
   error = null;

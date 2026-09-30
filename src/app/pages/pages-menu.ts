@@ -19,7 +19,7 @@ export const MENU_ITEMS: MenuItem[] = [
     title: 'Registration Form',
     link: '/pages/admission/registration-form',
     key: 'admission.registration_form',
-    task: 'ADMISSION_AGREEMENT_VIEW',
+    task: 'ADMISSION_CUSTOM_REGISTRATION_FORM_VIEW',
     icon: 'file-text-outline',
   },
   // {
