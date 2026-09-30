@@ -16,11 +16,17 @@
         <div class="col-12 col-md-6">
           <div class="search-box-container">
             <div class="search-input-wrapper">
-              <i class="fas fa-search search-icon"></i>
+              <i
+                class="fas fa-search search-icon"
+                role="button"
+                tabindex="0"
+                (click)="onSearch()"
+                (keyup.enter)="onSearch()"
+              ></i>
               <input
                 type="text"
                 class="search-input"
-                (keyup.enter)="onChangeAcademicYear()"
+                (keyup.enter)="onSearch()"
                 [formControl]="search"
                 placeholder="{{ 'other.menu_admission.batch.list.search' | translate }}"
               />
@@ -30,7 +36,7 @@
       </div>
     </div>
 
-    <!-- Filter Dropdowns Row -->
+    <!-- Filter parameters are temporarily disabled; agreement search remains available.
     <div class="row g-3 mb-3">
       <div class="col-12 col-sm-6 col-md-4">
         <skr-select-academic-year [tag]="'agreement_list'" [usingLocalStorage]="true" (academicYearChanged)="onChangeAcademicYear($event)">
@@ -61,11 +67,16 @@
         </skr-select-batch>
       </div>
     </div>
+    -->
+
+    <nb-alert *ngIf="hasLoaded && loading.page === 0 && displayRows.length === 0" status="warning" [closable]="false">
+      {{ 'main.data_not_found' | translate }}
+    </nb-alert>
 
     <!-- ========================================== -->
     <!-- DESKTOP VIEW: Modernized Grid Layout        -->
     <!-- ========================================== -->
-    <div class="d-none d-md-block skr-data-table" #dataTable>
+    <div class="d-none d-md-block skr-data-table" #dataTable *ngIf="!hasLoaded || displayRows.length > 0">
       <skr-status-loading [show]="loading.page > 0"></skr-status-loading>
 
       <div class="table-responsive modern-table-wrap">
@@ -92,7 +103,7 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let row of rows">
+            <tr *ngFor="let row of displayRows">
               <td><span class="text-wrap-dynamic">{{ row.agreement_title }}</span></td>
               <td>
                 <span class="status-badge" [attr.data-status]="row.agreement_active_status">
@@ -132,12 +143,6 @@
                 </div>
               </td>
             </tr>
-            <tr *ngIf="rows?.length === 0">
-              <td [attr.colspan]="columns.length + 1" class="text-center text-muted py-5">
-                <img src="assets/images/empty-state.svg" alt="" class="empty-state-illustration" *ngIf="false" />
-                {{ 'main.data_not_found' | translate }}
-              </td>
-            </tr>
           </tbody>
         </table>
       </div>
@@ -156,10 +161,10 @@
     <!-- MOBILE VIEW: Auto-Closing Accordion Cards  -->
     <!-- ========================================== -->
     <div class="d-block d-md-none mobile-cards-container">
-      <div *ngIf="rows && rows.length > 0; else noDataFallback">
+      <div *ngIf="displayRows.length > 0">
 
         <div
-          *ngFor="let row of rows"
+          *ngFor="let row of displayRows"
           class="collapsible-mobile-card mb-2"
           [class.is-expanded]="expandedRowId === row.agreement_master_id"
         >
@@ -220,9 +225,6 @@
 
       </div>
 
-      <ng-template #noDataFallback>
-        <div class="text-center text-muted py-4">No data available</div>
-      </ng-template>
     </div>
 
   </nb-card-body>
