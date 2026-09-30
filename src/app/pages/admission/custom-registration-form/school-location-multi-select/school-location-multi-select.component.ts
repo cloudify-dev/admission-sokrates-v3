@@ -9,6 +9,7 @@ import { code } from '../../../../@core/data/code';
 interface SchoolLocationOption {
   school_location_id: number;
   school_location_name: string;
+  school_name: string;
 }
 
 @Component({
@@ -88,6 +89,7 @@ export class SchoolLocationMultiSelectComponent implements OnInit, OnDestroy {
       locations[id] = {
         school_location_id: id,
         school_location_name: row.school_location_name || row.school_short_name || row.school_name || '-',
+        school_name: row.school_name || '-',
       };
     });
 
@@ -99,6 +101,7 @@ export class SchoolLocationMultiSelectComponent implements OnInit, OnDestroy {
       {
         school_location_id: this.allOptionId,
         school_location_name: this.translate.instant('main.all'),
+        school_name: this.translate.instant('main.all'),
       },
       ...schoolLocations,
     ];
