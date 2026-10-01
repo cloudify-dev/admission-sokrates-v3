@@ -205,7 +205,7 @@ export class BatchEditComponent implements OnInit, OnDestroy {
       registration_max: new FormControl(null, Validators.required),
       accepted_max: new FormControl(null),
 
-      custom_form_name: new FormControl({ value: null, disabled: true }, Validators.required),
+      custom_form_id: new FormControl(null, Validators.required),
 
       registration_steps: new FormArray([]),
 
@@ -895,7 +895,7 @@ export class BatchEditComponent implements OnInit, OnDestroy {
           ? null
           : null,
 
-      custom_form_name: data?.custom_registration_form_name ? data.custom_registration_form_name : 'Default Form',
+      custom_form_id: data?.custom_registration_form_id ? data.custom_registration_form_id : -1,
       accepted_quota:
         data && data.max_accepted !== null && data.max_accepted > 0
           ? true
@@ -924,6 +924,11 @@ export class BatchEditComponent implements OnInit, OnDestroy {
     }
 
     this.validateDatetime();
+  }
+
+  onChangeCustomForm(item): void {
+    this.batchForm.controls['custom_form_id'].markAsTouched();
+    this.batchForm.controls['custom_form_id'].setValue(item ? item.custom_registration_form_id : null);
   }
 
   isFinalPayment(): boolean {

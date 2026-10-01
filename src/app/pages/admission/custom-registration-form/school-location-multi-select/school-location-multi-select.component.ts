@@ -15,6 +15,7 @@ interface SchoolLocationOption {
 @Component({
   selector: 'skr-school-location-multi-select',
   templateUrl: './school-location-multi-select.component.html',
+  styleUrls: ['./school-location-multi-select.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SchoolLocationMultiSelectComponent implements OnInit, OnDestroy {
