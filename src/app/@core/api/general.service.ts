@@ -82,4 +82,14 @@ export class GeneralService {
       () => this.apiService.get(this.service, this.urlTenantHostnameV1 + '/blood-types', params),
     );
   }
+
+  getAdmissionErrorDetail(errorUuid: string): Observable<ApiModel<any>> {
+    return this.apiService.get(
+      this.service,
+      `${this.urlTenantHostnameV1}/error-detail/${encodeURIComponent(errorUuid)}`,
+      {
+        apps: 'MICROSERVICE',
+      },
+    );
+  }
 }

@@ -176,6 +176,13 @@ export const MENU_ITEMS: MenuItem[] = [
       },
     ],
   },
+  {
+    title: 'Error Lookup',
+    link: '/pages/admission/error-lookup',
+    key: 'admission.error_lookup',
+    task: 'SUPERADMIN_LOOKUP_ERROR',
+    icon: 'alert-triangle-outline',
+  },
   // {
   //   title: 'Report',
   //   link: '/pages/admission/report',

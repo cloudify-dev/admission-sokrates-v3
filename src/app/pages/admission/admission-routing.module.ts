@@ -193,6 +193,18 @@ const routes: Routes = [
     },
   },
 
+  // Error Lookup
+  {
+    path: 'error-lookup',
+    loadChildren: () => import('./error-lookup/error-lookup.module').then((m) => m.ErrorLookupModule),
+    data: {
+      breadcrumb: {
+        label: 'menu.admission.error_lookup',
+        info: 'alert-triangle-outline',
+      },
+    },
+  },
+
   // ========================================
   // LEGACY/DEPRECATED ROUTES (Keep for backward compatibility)
   // ========================================
