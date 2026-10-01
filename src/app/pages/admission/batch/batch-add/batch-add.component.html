@@ -614,6 +614,8 @@
                                         <span class="text-danger">*</span></label
                                       >
                                       <skr-select-custom-form
+                                        [formId]="batchForm.controls['custom_form_id'].value"
+                                        [schoolLocationId]="batchForm.controls['school_location_id'].value"
                                         (customFormChanged)="onChangeCustomForm($event)"
                                       ></skr-select-custom-form>
                                     </div>
