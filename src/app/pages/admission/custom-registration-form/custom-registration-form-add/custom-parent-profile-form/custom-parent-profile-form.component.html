@@ -20,7 +20,8 @@
             <skr-custom-father-parent-form
               [primaryContact]="primaryContact"
               [parentForm]="formSetting[0] || null"
-              (onNext)="onClickNext($event, 'father')">
+              (onNext)="onClickNext($event, 'father')"
+              (onCancel)="onCancel.emit()">
             </skr-custom-father-parent-form>
           </nb-step>
 

@@ -73,6 +73,11 @@ export class CustomRegistrationFormListComponent implements OnInit {
       header: 'other.menu_admission.custom_registration_form.custom_registration_form_name',
       sortable: true,
     },
+    {
+      prop: 'school_locations',
+      header: 'other.menu_admission.custom_registration_form.school_locations',
+      sortable: false,
+    },
     { prop: 'created_at', header: 'other.menu_admission.custom_registration_form.created_at', sortable: true },
   ];
   search: FormControl = new FormControl(null);
@@ -201,12 +206,13 @@ export class CustomRegistrationFormListComponent implements OnInit {
         .customFormList({
           ...PageParam.encode(this.pageParam),
           search: this.search.value,
+          school_location_id: this.paramForm.value.school_location_id,
         })
         .pipe(
           map((i) => {
             if (i.status) {
               return {
-                data: i.data,
+                data: (i.data || []).map((row) => this.normalizeCustomFormSchoolLocations(row)),
                 page: {
                   offset: i.meta.page.offset,
                   size: i.meta.page.size,
@@ -296,6 +302,64 @@ export class CustomRegistrationFormListComponent implements OnInit {
 
   onClickEdit(value) {
     this.router.navigate([`./edit/${value}`], { relativeTo: this.route });
+  }
+
+  getSchoolLocationNames(row: any): string {
+    if (!row) {
+      return '-';
+    }
+
+    const locations =
+      (Array.isArray(row.school_locations) && row.school_locations.length ? row.school_locations : null) ||
+      row.school_location_names ||
+      row.school_location_name ||
+      row.school_location ||
+      [];
+    const values = Array.isArray(locations) ? locations : [locations];
+    const names = values
+      .map((location) =>
+        location && typeof location === 'object'
+          ? location.school_location_name || location.school_short_name || location.school_name
+          : location,
+      )
+      .filter((name) => !!name);
+
+    return names.length ? names.join(', ') : '-';
+  }
+
+  hasSchoolLocations(row: any): boolean {
+    return this.normalizeSchoolLocationIds(row && row.school_location_ids).length > 0;
+  }
+
+  private normalizeCustomFormSchoolLocations(row: any): any {
+    const schoolLocations = Array.isArray(row.school_locations) ? row.school_locations : [];
+    const locationIdsFromObjects = schoolLocations
+      .map((location) => +(location && location.school_location_id))
+      .filter((id) => !!id);
+
+    return {
+      ...row,
+      school_location_ids: this.normalizeSchoolLocationIds(row.school_location_ids || locationIdsFromObjects),
+      school_locations: schoolLocations,
+    };
+  }
+
+  private normalizeSchoolLocationIds(value: any): number[] {
+    let values = value;
+
+    if (typeof values === 'string') {
+      try {
+        values = JSON.parse(values);
+      } catch {
+        values = [];
+      }
+    }
+
+    if (!Array.isArray(values)) {
+      return [];
+    }
+
+    return Array.from(new Set(values.map(Number).filter((id) => Number.isInteger(id) && id > 0)));
   }
 
   onClickDelete(value): void {

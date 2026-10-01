@@ -1,0 +1,23 @@
+<div class="form-group">
+  <div class="text-uppercase">
+    <label class="label"> School Location <span class="text-danger">*</span> </label>
+    <br />
+    <label class="font-italic"> Lokasi Sekolah </label>
+  </div>
+  <ng-select
+    [items]="items"
+    [multiple]="true"
+    [closeOnSelect]="false"
+    [loading]="loading"
+    [clearable]="true"
+    bindLabel="school_location_name"
+    bindValue="school_location_id"
+    groupBy="school_name"
+    [placeholder]="'other.menu_admission.custom_registration_form.select_school_location' | translate"
+    [ngModel]="selectedValues"
+    (ngModelChange)="onSelectionChange($event)"
+  >
+  </ng-select>
+</div>
+
+<skr-status-loading [show]="loading" class="mb-3"></skr-status-loading>

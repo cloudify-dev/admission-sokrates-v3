@@ -92,6 +92,14 @@ $nb-themes: nb-register-theme((
   text-disabled-color: color-basic-transparent-600,
   text-hint-color: #344054,
   text-primary-color: color-primary-500,
+  // STEPPER
+  // Completed steps use the same success color as status="success" buttons.
+  // Active steps retain the primary color and future steps retain the neutral defaults.
+  stepper-step-active-text-color: color-primary-default,
+  stepper-step-completed-text-color: color-success-default,
+  stepper-step-index-completed-background-color: color-success-default,
+  stepper-step-index-completed-border-color: color-success-default,
+  stepper-connector-completed-background-color: color-success-default,
 
   // ---------------------------------------------------
   // WARNA BACKGROUND & BORDER dasar
