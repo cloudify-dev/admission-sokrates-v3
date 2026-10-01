@@ -1374,6 +1374,8 @@
         "custom_registration_form_name": "Nama Formulir Pendaftaran",
         "created_at": "Waktu Dibuat",
         "school_location": "Lokasi Sekolah",
+        "school_locations": "Lokasi Sekolah",
+        "school_location_not_set_up": "Lokasi Sekolah belum diatur",
         "selected": "dipilih",
         "select_all": "Pilih Semua",
         "clear": "Hapus Pilihan",

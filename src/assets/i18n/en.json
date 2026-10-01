@@ -1375,6 +1375,8 @@
         "custom_registration_form_name": "Custom Registration Form Name",
         "created_at": "Created At",
         "school_location": "School Location",
+        "school_locations": "School Location(s)",
+        "school_location_not_set_up": "School Location has not been set up",
         "selected": "selected",
         "select_all": "Select All",
         "clear": "Clear",

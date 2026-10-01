@@ -66,20 +66,32 @@
           [width]="100"
           canAutoResize="true"
         >
-          <ng-template let-value="value" ngx-datatable-cell-template>
-            {{ value }}
+          <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
+            <div class="d-flex align-items-center">
+              <nb-icon
+                *ngIf="!hasSchoolLocations(row)"
+                class="school-location-warning-icon mr-2"
+                icon="alert-triangle-outline"
+                pack="eva"
+                [nbTooltip]="'other.menu_admission.custom_registration_form.school_location_not_set_up' | translate"
+                nbTooltipStatus="warning"
+              ></nb-icon>
+              <span>{{ value }}</span>
+            </div>
           </ng-template>
         </ngx-datatable-column>
 
         <ngx-datatable-column
-          name="{{ 'other.menu_admission.custom_registration_form.school_location' | translate }}"
+          name="{{ 'other.menu_admission.custom_registration_form.school_locations' | translate }}"
           [flexGrow]="1"
           [sortable]="false"
           [width]="180"
           canAutoResize="true"
         >
           <ng-template let-row="row" ngx-datatable-cell-template>
-            {{ getSchoolLocationNames(row) }}
+            <div class="school-location-names">
+              {{ getSchoolLocationNames(row) }}
+            </div>
           </ng-template>
         </ngx-datatable-column>
 

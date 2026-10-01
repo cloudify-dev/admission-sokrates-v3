@@ -1,7 +1,11 @@
-<nb-card id="formContainer" *ngIf="authService.userPermission[permissions.registration]">
+<nb-card
+  id="formContainer"
+  *ngIf="authService.userPermission[permissions.registration]"
+  [class.form-saving]="loading.save"
+  [attr.inert]="loading.save ? '' : null"
+  [attr.aria-busy]="loading.save"
+>
   <nb-card-body>
-    <skr-status-loading [show]="loading.save" class="mb-3"></skr-status-loading>
-
     <div class="row">
       <div class="col-md-6">
         <skr-school-location-multi-select
@@ -60,6 +64,7 @@
               >
                 <skr-custom-sibling-profile-form
                   [customFormName]="this.customFormName"
+                  [isSaving]="loading.save"
                   (onNext)="onSaveForm('sibling', $event)"
                   (onPrev)="onClickPrev()"
                 >

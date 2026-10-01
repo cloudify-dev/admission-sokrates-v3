@@ -7,6 +7,7 @@ import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
 
 // Date
 import { NbDateFnsDateModule } from '@nebular/date-fns';
+import { NbTooltipModule } from '@nebular/theme';
 
 // Additional modules
 import { SelectBatchAuthlessModule } from '../../../@core/components/select-batch-authless/select-batch-authless.module';
@@ -49,6 +50,7 @@ import { SchoolLocationMultiSelectComponent } from './school-location-multi-sele
     CustomRegistrationFormRoutingModule,
     AdmissionSharedModule,
     CKEditorModule,
+    NbTooltipModule,
     NbDateFnsDateModule.forChild({
       parseOptions: { useAdditionalWeekYearTokens: true, useAdditionalDayOfYearTokens: true },
       formatOptions: { useAdditionalWeekYearTokens: true, useAdditionalDayOfYearTokens: true },

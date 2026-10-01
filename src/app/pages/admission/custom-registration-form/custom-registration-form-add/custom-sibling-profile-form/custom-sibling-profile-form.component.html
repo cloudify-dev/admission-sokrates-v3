@@ -353,16 +353,17 @@
       </ng-container>
       <hr />
       <div class="d-flex justify-content-between">
-        <button (click)="onClickPrev()" [disabled]="loading.submit" nbButton status="warning" type="button">
+        <button (click)="onClickPrev()" [disabled]="isSaving" nbButton status="warning" type="button">
           {{ 'other.menu_admission.candidate.add.external.parent_profile.prev_step' | translate }}
         </button>
         <button
           (click)="onClickNext()"
-          [disabled]="!this.customFormName"
-          [nbSpinner]="loading.submit"
+          [disabled]="!this.customFormName || isSaving"
+          [nbSpinner]="isSaving"
           nbButton
           nbSpinnerStatus="success"
           status="success"
+          type="button"
         >
           {{ 'main.submit' | translate }}
         </button>

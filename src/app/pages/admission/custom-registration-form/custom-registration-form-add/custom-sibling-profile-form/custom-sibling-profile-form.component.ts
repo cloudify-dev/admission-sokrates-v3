@@ -30,6 +30,9 @@ export class CustomSiblingProfileFormComponent implements OnInit {
   customFormName = null;
 
   @Input()
+  isSaving = false;
+
+  @Input()
   siblingsForm: any = [];
 
   @Output()

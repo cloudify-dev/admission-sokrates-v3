@@ -104,6 +104,7 @@ export class CustomRegistrationFormEditComponent implements OnInit {
     } else if (form === 'sibling') {
       this.formSettingSibling = item;
       this.onSubmit();
+      return;
     }
     this.scrollToTop();
     this.stepper.next();
@@ -119,6 +120,10 @@ export class CustomRegistrationFormEditComponent implements OnInit {
   }
 
   onSubmit(): void {
+    if (this.loading.save) {
+      return;
+    }
+
     if (!this.selectedSchoolLocationIds.length) {
       this.showSchoolLocationValidation();
       return;
