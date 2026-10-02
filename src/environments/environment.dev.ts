@@ -49,4 +49,14 @@ export const environment = {
     // url: 'localhost:5000',
     // secure: false,
   },
+  support: {
+    url: 'https://support.sokrates.xyz',
+    src: 'support.sokrates.xyz/assets/widget/sokrates-support-widget.js',
+    jwtKey: 'auth.token',
+    product: 'admission',
+    apiUrl: 'api.sokrates.xyz',
+    wsUrl: 'websocketserverdev.sokrates.co.id:8085/support',
+    requiredTask: 'SUPPORT_CHATBOT_SIS',
+    secure: true,
+  },
 };
