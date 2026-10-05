@@ -30,6 +30,7 @@
       <div class="detail-row"><strong>Service</strong><span>{{ errorDetail.service }}</span></div>
       <div class="detail-row"><strong>UUID</strong><span>{{ errorDetail.error_uuid }}</span></div>
       <div class="detail-row"><strong>Message</strong><span>{{ errorDetail.error_message }}</span></div>
+      <div class="detail-row" *ngIf="errorDetail.error_code"><strong>Code</strong><span>{{ errorDetail.error_code }}</span></div>
       <div class="detail-row"><strong>Timestamp</strong><span>{{ errorDetail.timestamp | date: 'medium' }}</span></div>
       <div class="detail-row"><strong>User ID</strong><span>{{ errorDetail.user_id }}</span></div>
 
@@ -38,6 +39,11 @@
       </button>
 
       <pre *ngIf="showStackTrace">{{ formatTrace(errorDetail.error_trace) }}</pre>
+
+      <div *ngIf="showStackTrace && (errorDetail.error_context || errorDetail.error_query)">
+        <h6>Technical Details</h6>
+        <pre>{{ formatTechnicalDetails() }}</pre>
+      </div>
     </nb-alert>
   </nb-card-body>
 </nb-card>
