@@ -56,6 +56,20 @@ export class ErrorLookupComponent {
     return typeof trace === 'string' ? trace : JSON.stringify(trace, null, 2);
   }
 
+  formatTechnicalDetails(): string {
+    return JSON.stringify({
+      code: this.errorDetail?.error_code,
+      operation: this.errorDetail?.error_context,
+      query: this.errorDetail?.error_query,
+      detail: this.errorDetail?.error_detail?.detail,
+      hint: this.errorDetail?.error_detail?.hint,
+      position: this.errorDetail?.error_detail?.position,
+      table: this.errorDetail?.error_detail?.table,
+      column: this.errorDetail?.error_detail?.column,
+      constraint: this.errorDetail?.error_detail?.constraint,
+    }, null, 2);
+  }
+
   private resetResult(notFound: boolean): void {
     this.errorDetail = null;
     this.errorNotFound = notFound;

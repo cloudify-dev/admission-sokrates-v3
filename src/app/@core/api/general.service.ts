@@ -89,6 +89,7 @@ export class GeneralService {
       `${this.urlTenantHostnameV1}/error-detail/${encodeURIComponent(errorUuid)}`,
       {
         apps: 'MICROSERVICE',
+        service: 'ADMISSION',
       },
     );
   }
