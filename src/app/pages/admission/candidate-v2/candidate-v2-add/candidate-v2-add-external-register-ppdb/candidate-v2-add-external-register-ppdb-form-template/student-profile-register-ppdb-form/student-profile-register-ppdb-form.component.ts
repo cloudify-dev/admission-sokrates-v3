@@ -795,9 +795,8 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, AfterVie
   }
 
   private validateStudents(studentIndex: number = null): boolean {
-    const indexes = studentIndex === null
-      ? this.onGetStudent().controls.map((_control, index) => index)
-      : [studentIndex];
+    const indexes =
+      studentIndex === null ? this.onGetStudent().controls.map((_control, index) => index) : [studentIndex];
 
     for (const index of indexes) {
       const student = this.onGetStudent().at(index) as FormGroup;
@@ -893,20 +892,17 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, AfterVie
       scrollParent = scrollParent.parentElement;
     }
 
+    const fieldRect = field.getBoundingClientRect();
+    let top = window.pageYOffset + fieldRect.top - (window.innerHeight - fieldRect.height) / 2;
+
     if (scrollParent) {
-      const fieldRect = field.getBoundingClientRect();
       const parentRect = scrollParent.getBoundingClientRect();
-      const top =
-        scrollParent.scrollTop +
-        fieldRect.top -
-        parentRect.top -
-        (scrollParent.clientHeight - fieldRect.height) / 2;
+      top =
+        scrollParent.scrollTop + fieldRect.top - parentRect.top - (scrollParent.clientHeight - fieldRect.height) / 2;
       scrollParent.scrollTo({ top, left: scrollParent.scrollLeft, behavior: 'smooth' });
       return;
     }
 
-    const fieldRect = field.getBoundingClientRect();
-    const top = window.pageYOffset + fieldRect.top - (window.innerHeight - fieldRect.height) / 2;
     window.scrollTo({ top, left: window.pageXOffset, behavior: 'smooth' });
   }
 
