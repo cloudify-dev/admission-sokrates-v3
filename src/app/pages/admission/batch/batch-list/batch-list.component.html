@@ -2,14 +2,14 @@
   <nb-card-body>
     <div class="row">
       <div class="col-md-9 col-6">
-        <app-split-button
+        <skr-split-button
           *ngIf="auth.userPermission[permissions.add]"
           [label]="'main.add' | translate"
           variant="primary"
           startIcon="plus-outline"
           [actions]="addActions"
           (actionSelect)="onAddActionSelect($event)"
-        ></app-split-button>
+        ></skr-split-button>
       </div>
       <div class="col-md-3 col-6">
         <nb-form-field class="align-self-lg-end">

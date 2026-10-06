@@ -34,7 +34,7 @@
             {{ 'main.upload_candidate' | translate }}
           </button>
 
-          <app-split-button
+          <skr-split-button
             *ngIf="auth.userPermission[permissions.export]"
             [label]="'main.export' | translate"
             variant="success"
@@ -42,7 +42,7 @@
             [actions]="downloadActions"
             [disabled]="rows.length === 0"
             (actionSelect)="onDownloadSelect($event)"
-          ></app-split-button>
+          ></skr-split-button>
 
           <div style="margin-left: 0.5rem">
             {{ 'other.menu_admission.candidate.list.all_candidate.show_all_candidate_list' | translate }}

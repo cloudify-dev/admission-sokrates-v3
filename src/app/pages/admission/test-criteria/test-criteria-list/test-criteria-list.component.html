@@ -3,14 +3,14 @@
 
     <div class="row mb-3">
       <div class="col-md-12">
-        <app-split-button
+        <skr-split-button
           *ngIf="auth.userPermission[permissions.add]"
           [label]="'main.add' | translate"
           variant="primary"
           startIcon="plus-outline"
           [actions]="addActions"
           (actionSelect)="onAddActionSelect($event)"
-        ></app-split-button>
+        ></skr-split-button>
       </div>
     </div>
 
