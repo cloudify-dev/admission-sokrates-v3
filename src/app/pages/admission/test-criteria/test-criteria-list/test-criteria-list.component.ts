@@ -89,6 +89,9 @@ export class TestCriteriaListComponent implements OnInit, OnDestroy {
       this.ref.markForCheck();
     });
     this.initParamForm();
+    // Trigger the initial load so the list shows data immediately on first render.
+    // Previously only filter changes called setPage(), leaving the table empty.
+    this.setPage(null, true);
   }
 
   ngOnDestroy(): void {
