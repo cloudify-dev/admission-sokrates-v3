@@ -521,13 +521,13 @@
           </div>
 
           <div class="payment-table-toolbar">
-            <app-split-button
+            <skr-split-button
               [label]="'main.add' | translate"
               variant="primary"
               startIcon="plus-outline"
               [actions]="masterPaymentAddActions"
               (actionSelect)="onMasterPaymentAddActionSelect($event)"
-            ></app-split-button>
+            ></skr-split-button>
             <button
               type="button"
               nbButton
@@ -889,13 +889,13 @@
                 </div>
                 <ng-container *ngIf="!isYearLevelQuotaClosed(quota, activeSlot)">
                   <div class="payment-table-toolbar">
-                    <app-split-button
+                    <skr-split-button
                       [label]="'main.add' | translate"
                       variant="primary"
                       startIcon="plus-outline"
                       [actions]="paymentAddActions"
                       (actionSelect)="onPaymentAddActionSelect($event, quota)"
-                    ></app-split-button>
+                    ></skr-split-button>
                     <button
                       type="button"
                       nbButton
@@ -1065,13 +1065,13 @@
                           </div>
                           <ng-container *ngIf="!isYearLevelQuotaClosed(quota, activeSlot)">
                             <div class="payment-table-toolbar">
-                              <app-split-button
+                              <skr-split-button
                                 [label]="'main.add' | translate"
                                 variant="primary"
                                 startIcon="plus-outline"
                                 [actions]="paymentAddActions"
                                 (actionSelect)="onPaymentAddActionSelect($event, quota)"
-                              ></app-split-button>
+                              ></skr-split-button>
                               <button
                                 type="button"
                                 nbButton

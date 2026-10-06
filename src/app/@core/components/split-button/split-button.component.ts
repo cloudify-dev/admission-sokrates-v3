@@ -28,7 +28,7 @@ export type SplitButtonVariant =
 let nextUniqueId = 0;
 
 @Component({
-  selector: 'app-split-button',
+  selector: 'skr-split-button',
   templateUrl: './split-button.component.html',
   styleUrls: ['./split-button.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -91,14 +91,14 @@ export class SplitButtonComponent implements OnChanges, OnDestroy {
     }
     if ((changes['startIcon'] || changes['label']) && !this.startIcon) {
       console.warn(
-        `[app-split-button] "${this.label || '(unlabelled)'}" is missing a startIcon. ` +
+        `[skr-split-button] "${this.label || '(unlabelled)'}" is missing a startIcon. ` +
           `A startIcon keeps the button consistent with the other global buttons.`,
       );
     }
     if (changes['actions'] && Array.isArray(this.actions)) {
       this.actions.forEach(a => {
         if (!a.icon) {
-          console.warn(`[app-split-button] action id="${a.id}" ("${a.label}") has no icon.`);
+          console.warn(`[skr-split-button] action id="${a.id}" ("${a.label}") has no icon.`);
         }
       });
     }
@@ -140,9 +140,10 @@ export class SplitButtonComponent implements OnChanges, OnDestroy {
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault();
         this.open();
-        const enabled = this.enabledIndexes;
-        if (enabled.length) {
-          this.activeIndex = event.key === 'ArrowDown' ? enabled[0] : enabled[enabled.length - 1];
+        const enabledOnOpen = this.enabledIndexes;
+        if (enabledOnOpen.length) {
+          this.activeIndex =
+            event.key === 'ArrowDown' ? enabledOnOpen[0] : enabledOnOpen[enabledOnOpen.length - 1];
           this.ref.markForCheck();
           this.focusActiveItem();
         }

@@ -801,14 +801,14 @@
               <span class="text-danger">*</span></label
             >
             <div class="form-group">
-              <app-split-button
+              <skr-split-button
                 [label]="'main.add' | translate"
                 variant="primary"
                 startIcon="plus-outline"
                 [actions]="finalPaymentActions"
                 [disabled]="isFinalPaymentYearLevel || !isAllowedEditBatch || hasCompletedParticipants"
                 (actionSelect)="onFinalPaymentActionSelect($event)"
-              ></app-split-button>
+              ></skr-split-button>
             </div>
             <div class="col-md-3">
               <label class="label">{{ 'other.menu_admission.batch.add.toggle_fp_year_levels' | translate }}</label>
