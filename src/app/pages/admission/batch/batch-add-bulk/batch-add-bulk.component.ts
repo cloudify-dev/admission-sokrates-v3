@@ -21,6 +21,7 @@ import { AuthService } from '../../../../@core/api/auth.service';
 import { PaymentCategoryService } from '../../../../@core/api/payment-category.service';
 import { CopyBatchSourceOption } from '../../../../@core/components/copy-batch-source/copy-batch-source.component';
 import { PaymentCategoryModalComponent } from '../../../../@core/components/payment-category-modal/payment-category-modal.component';
+import { SplitAction } from '../../../../@core/components/split-button/split-button.model';
 import { code } from '../../../../@core/data/code';
 import { CkeditorService } from '../../../../@core/utils/ckeditor.service';
 import { ConfigService } from '../../../../@core/utils/config.service';
@@ -136,10 +137,17 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
     agreements: null,
     category: null,
     save: null,
+    language: null,
   };
   formSubscription: Subscription = null;
   restoringDraft = false;
   invalidFieldTimer: any = null;
+
+  /** Split-button dropdown items for the master final-payment table. */
+  masterPaymentAddActions: SplitAction[] = [];
+
+  /** Split-button dropdown items for the per-school / per-year-level tables. */
+  paymentAddActions: SplitAction[] = [];
 
   constructor(
     private router: Router,
@@ -156,6 +164,11 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this.buildPaymentAddActions();
+    this.subscription.language = this.translate.onLangChange.subscribe(() => {
+      this.buildPaymentAddActions();
+      this.ref.markForCheck();
+    });
     this.initForm();
     if (!this.restoreDraft()) {
       this.addBatchSlot();
@@ -163,6 +176,39 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
     this.getAgreements();
     this.getDataPaymentCategorySetting();
     this.initAutosave();
+  }
+
+  private buildPaymentAddActions(): void {
+    const items: SplitAction[] = [
+      {
+        id: 'final-payment',
+        label: this.translate.instant('other.menu_admission.batch.bulk_add.add_final_payment'),
+        icon: 'file-add-outline',
+      },
+      {
+        id: 'payment-category',
+        label: this.translate.instant('other.menu_admission.batch.bulk_add.add_payment_category'),
+        icon: 'grid-outline',
+      },
+    ];
+    this.masterPaymentAddActions = items;
+    this.paymentAddActions = items;
+  }
+
+  onMasterPaymentAddActionSelect(action: SplitAction): void {
+    if (action.id === 'final-payment') {
+      this.addFinalPayment();
+    } else if (action.id === 'payment-category') {
+      this.openPaymentCategoryModal();
+    }
+  }
+
+  onPaymentAddActionSelect(action: SplitAction, quota: FormGroup): void {
+    if (action.id === 'final-payment') {
+      this.addYearLevelFinalPayment(quota);
+    } else if (action.id === 'payment-category') {
+      this.openPaymentCategoryModal();
+    }
   }
 
   ngOnDestroy(): void {

@@ -12,6 +12,7 @@ import { PaymentCategoryService } from '../../../../@core/api/payment-category.s
 import { PaymentCategoryModalComponent } from '../../../../@core/components/payment-category-modal/payment-category-modal.component';
 import { NgbModal, NgbModalRef, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateService } from '@ngx-translate/core';
+import { SplitAction } from '../../../../@core/components/split-button/split-button.model';
 
 @Component({
   selector: 'skr-batch-add',
@@ -44,7 +45,11 @@ export class BatchAddComponent implements OnInit {
     getPaymentSource: null,
     yearLevel: null,
     agreement: null,
+    language: null,
   };
+
+  /** Dropdown actions for the "Add" split button in the Final Payment step. */
+  finalPaymentActions: SplitAction[] = [];
 
   validation = {
     date: false,
@@ -88,11 +93,39 @@ export class BatchAddComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.buildFinalPaymentActions();
+    this.subscription.language = this.translate.onLangChange.subscribe(() => {
+      this.buildFinalPaymentActions();
+      this.ref.markForCheck();
+    });
     this.initBatchForm();
     this.initBatchQuotaForm();
     this.getDataPaymentCategorySetting();
     this.getAgreements();
     this.initEditForm();
+  }
+
+  private buildFinalPaymentActions(): void {
+    this.finalPaymentActions = [
+      {
+        id: 'final-payment',
+        label: this.translate.instant('other.menu_admission.batch.bulk_add.add_final_payment'),
+        icon: 'file-add-outline',
+      },
+      {
+        id: 'payment-category',
+        label: this.translate.instant('other.menu_admission.batch.bulk_add.add_payment_category'),
+        icon: 'grid-outline',
+      },
+    ];
+  }
+
+  onFinalPaymentActionSelect(action: SplitAction): void {
+    if (action.id === 'final-payment') {
+      this.addFinalPayment();
+    } else if (action.id === 'payment-category') {
+      this.openPaymentCategoryModal();
+    }
   }
 
   initBatchForm() {

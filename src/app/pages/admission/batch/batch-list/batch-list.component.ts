@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { FormArray, FormControl, FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../../@core/api/auth.service';
@@ -19,6 +19,8 @@ import {
   PERMISSION_ADMISSION_BATCH_VIEW,
 } from '../../../../@core/data/permissions';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { TranslateService } from '@ngx-translate/core';
+import { SplitAction } from '../../../../@core/components/split-button/split-button.model';
 import { SortableColumn, SortEvent } from '../../../../@theme/directives/sortable-column.directive';
 
 @Component({
@@ -27,7 +29,7 @@ import { SortableColumn, SortEvent } from '../../../../@theme/directives/sortabl
   styleUrls: ['./batch-list.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BatchListComponent implements OnInit {
+export class BatchListComponent implements OnInit, OnDestroy {
   @ViewChild('modalViewBatchDetail') modalViewBatchDetail: any;
   @ViewChild('dataTable') dataTable: ElementRef;
 
@@ -53,6 +55,7 @@ export class BatchListComponent implements OnInit {
     list: null,
     delete: null,
     check: null,
+    language: null,
   };
 
   permissions = {
@@ -85,6 +88,9 @@ export class BatchListComponent implements OnInit {
 
   datatableHide = false;
 
+  /** Dropdown actions for the "Add Data" split button. Rebuilt on language change. */
+  addActions: SplitAction[] = [];
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -93,11 +99,44 @@ export class BatchListComponent implements OnInit {
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
+    private translate: TranslateService,
   ) {}
 
   ngOnInit(): void {
+    this.buildAddActions();
+    this.subscription.language = this.translate.onLangChange.subscribe(() => {
+      this.buildAddActions();
+      this.ref.markForCheck();
+    });
     this.initParamForm();
     this.initBatchForm();
+  }
+
+  ngOnDestroy(): void {
+    Object.values(this.subscription).forEach(sub => sub && sub.unsubscribe());
+  }
+
+  private buildAddActions(): void {
+    this.addActions = [
+      {
+        id: 'add',
+        label: this.translate.instant('other.menu_admission.batch.list.add_data'),
+        icon: 'file-add-outline',
+      },
+      {
+        id: 'add-bulk',
+        label: this.translate.instant('other.menu_admission.batch.bulk_add.entry_button'),
+        icon: 'copy-outline',
+      },
+    ];
+  }
+
+  onAddActionSelect(action: SplitAction): void {
+    if (action.id === 'add') {
+      this.router.navigate(['./add'], { relativeTo: this.route });
+    } else if (action.id === 'add-bulk') {
+      this.router.navigate(['./add-bulk'], { relativeTo: this.route });
+    }
   }
 
   getBatches(): Observable<PagedData<AdmissionBatchModel>> {

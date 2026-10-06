@@ -26,7 +26,9 @@ import {
 } from '../../../../../@core/data/permissions';
 import { io } from 'socket.io-client';
 import { ConfigService } from '../../../../../@core/utils/config.service';
-import {environment} from '../../../../../../environments/environment';
+import { environment } from '../../../../../../environments/environment';
+import { SplitAction } from '../../../../../@core/components/split-button/split-button.model';
+import { TranslateService } from '@ngx-translate/core';
 
 
 @Component({
@@ -76,6 +78,17 @@ export class AllCandidateComponent implements OnInit, OnChanges {
     cancel: PERMISSION_ADMISSION_CANDIDATE_CANCEL,
   };
 
+  /** Actions for the Export split button. Rebuilt whenever the UI language changes. */
+  downloadActions: SplitAction[] = [];
+
+  onDownloadSelect(action: SplitAction): void {
+    if (action.id === 'excel') {
+      this.openModal();
+    } else if (action.id === 'pdf') {
+      this.onExportPDFCandidateProfilePerBatch();
+    }
+  }
+
   subscription = {
     list: null,
     search: null,
@@ -87,6 +100,7 @@ export class AllCandidateComponent implements OnInit, OnChanges {
     user: null,
     delete_file: null,
     generate_pdf: null,
+    language: null,
   };
 
   loading = {
@@ -145,14 +159,27 @@ export class AllCandidateComponent implements OnInit, OnChanges {
     private ref: ChangeDetectorRef,
     private fileService: FileService,
     private configService: ConfigService,
+    private translate: TranslateService,
   ) {
   }
 
   ngOnInit(): void {
+    this.buildDownloadActions();
+    this.subscription.language = this.translate.onLangChange.subscribe(() => {
+      this.buildDownloadActions();
+      this.ref.markForCheck();
+    });
     this.getCurrentUser();
     this.initContextMenuAddCandidate();
     this.initParamForm();
     this.filter();
+  }
+
+  private buildDownloadActions(): void {
+    this.downloadActions = [
+      { id: 'excel', label: this.translate.instant('main.export_excel'), icon: 'file-text-outline' },
+      { id: 'pdf', label: this.translate.instant('main.export_pdf'), icon: 'file-outline' },
+    ];
   }
 
   ngOnChanges(changes: SimpleChanges): void {

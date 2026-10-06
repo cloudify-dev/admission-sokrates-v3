@@ -1,0 +1,51 @@
+<div class="split-btn-wrapper split-btn-wrapper--{{ variant }}" [class.split-btn--disabled]="disabled">
+  <!-- Single button: [ startIcon  Label  chevron ]. Click anywhere toggles the menu. -->
+  <button
+    #trigger
+    class="split-btn split-btn--{{ variant }}"
+    type="button"
+    [disabled]="disabled"
+    aria-haspopup="menu"
+    [attr.aria-expanded]="isOpen"
+    [attr.aria-label]="label"
+    (click)="toggle($event)"
+    (keydown)="onKeydown($event)"
+  >
+    <nb-icon *ngIf="startIcon" [icon]="startIcon" class="split-btn__icon"></nb-icon>
+
+    <span class="split-btn__label">{{ label }}</span>
+
+    <nb-icon
+      icon="chevron-down-outline"
+      class="split-btn__chevron"
+      [class.split-btn__chevron--up]="isOpen"
+      aria-hidden="true"
+    ></nb-icon>
+  </button>
+
+  <!-- Dropdown menu — left aligned, directly below the button -->
+  <ul
+    *ngIf="isOpen"
+    class="split-btn__menu"
+    role="menu"
+    [attr.aria-label]="label + ' options'"
+    [attr.aria-activedescendant]="activeDescendantId"
+    (keydown)="onKeydown($event)"
+  >
+    <li
+      *ngFor="let action of actions; let i = index"
+      #menuItem
+      class="split-btn__menu-item"
+      [id]="itemId(i)"
+      [class.split-btn__menu-item--disabled]="action.disabled"
+      [class.split-btn__menu-item--focused]="isFocused(i)"
+      role="menuitem"
+      tabindex="-1"
+      [attr.aria-disabled]="action.disabled || false"
+      (click)="select(action, $event)"
+    >
+      <nb-icon *ngIf="action.icon" [icon]="action.icon" class="split-btn__item-icon"></nb-icon>
+      <span>{{ action.label }}</span>
+    </li>
+  </ul>
+</div>

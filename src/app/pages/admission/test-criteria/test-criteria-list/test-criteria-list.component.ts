@@ -1,4 +1,4 @@
-import {Component, OnInit, ChangeDetectionStrategy, ViewChild, ChangeDetectorRef, ElementRef} from '@angular/core';
+import {Component, OnInit, OnDestroy, ChangeDetectionStrategy, ViewChild, ChangeDetectorRef, ElementRef} from '@angular/core';
 import {FormControl, FormGroup} from '@angular/forms';
 import {ActivatedRoute, Router} from '@angular/router';
 import {AuthService} from '../../../../@core/api/auth.service';
@@ -16,6 +16,8 @@ import {PagedData, PageParam} from '../../../../@core/data/page';
 import {Observable} from 'rxjs';
 import {map} from 'rxjs/operators';
 import {SortableColumn} from '../../../../@theme/directives/sortable-column.directive';
+import {TranslateService} from '@ngx-translate/core';
+import {SplitAction} from '../../../../@core/components/split-button/split-button.model';
 
 @Component({
   selector: 'skr-test-criteria-list',
@@ -23,7 +25,7 @@ import {SortableColumn} from '../../../../@theme/directives/sortable-column.dire
   styleUrls: ['./test-criteria-list.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TestCriteriaListComponent implements OnInit {
+export class TestCriteriaListComponent implements OnInit, OnDestroy {
 
   @ViewChild('dataTable') dataTable: ElementRef;
 
@@ -58,12 +60,16 @@ export class TestCriteriaListComponent implements OnInit {
     list: null,
     criteria: null,
     assessment: null,
+    language: null,
   };
 
   paramForm: FormGroup;
   initialize = false;
 
   datatableHide = false;
+
+  /** Dropdown actions for the "Tambah Kriteria" split button. */
+  addActions: SplitAction[] = [];
 
   constructor(
     private router: Router,
@@ -73,10 +79,44 @@ export class TestCriteriaListComponent implements OnInit {
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
+    private translate: TranslateService,
   ) { }
 
   ngOnInit(): void {
+    this.buildAddActions();
+    this.subscriber.language = this.translate.onLangChange.subscribe(() => {
+      this.buildAddActions();
+      this.ref.markForCheck();
+    });
     this.initParamForm();
+  }
+
+  ngOnDestroy(): void {
+    Object.values(this.subscriber).forEach(sub => sub && sub.unsubscribe());
+  }
+
+  private buildAddActions(): void {
+    this.addActions = [
+      {
+        id: 'add',
+        label: this.translate.instant('other.menu_admission.test_criteria.list.add_criteria'),
+        icon: 'file-add-outline',
+      },
+      {
+        id: 'add-from-existing',
+        label: this.translate.instant('other.menu_admission.test_criteria.list.add_from_existing'),
+        icon: 'archive-outline',
+        disabled: !this.auth.userPermission[this.permissions.add_from_existing],
+      },
+    ];
+  }
+
+  onAddActionSelect(action: SplitAction): void {
+    if (action.id === 'add') {
+      this.router.navigate(['./add'], {relativeTo: this.route});
+    } else if (action.id === 'add-from-existing') {
+      this.router.navigate(['./add-from-existing'], {relativeTo: this.route});
+    }
   }
 
   initParamForm(): void {

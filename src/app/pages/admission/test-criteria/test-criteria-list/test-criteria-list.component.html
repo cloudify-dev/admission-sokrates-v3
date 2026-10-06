@@ -3,13 +3,14 @@
 
     <div class="row mb-3">
       <div class="col-md-12">
-        <button *ngIf="auth.userPermission[permissions.add]" nbButton
-                routerLink="./add"
-                class="mr-3"
-                status="success">{{ 'other.menu_admission.test_criteria.list.add_criteria' | translate}}</button>
-        <button *ngIf="auth.userPermission[permissions.add_from_existing]"
-                nbButton routerLink="./add-from-existing"
-                status="success">{{ 'other.menu_admission.test_criteria.list.add_from_existing' | translate}}</button>
+        <app-split-button
+          *ngIf="auth.userPermission[permissions.add]"
+          [label]="'main.add' | translate"
+          variant="primary"
+          startIcon="plus-outline"
+          [actions]="addActions"
+          (actionSelect)="onAddActionSelect($event)"
+        ></app-split-button>
       </div>
     </div>
 

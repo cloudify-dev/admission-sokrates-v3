@@ -193,12 +193,35 @@ $nb-themes: nb-register-theme((
 
   // ---------------------------------------------------
   // BUTTON
+  // Bentuk kanonik solid: 44px tinggi, radius 8px,
+  // font 14/20 weight 500, padding horizontal 20px.
+  // HeightDIJAMIN lewat min-height di _overrides.scss
+  // (padding vertikal 0 -> tinggi dari min-height).
   // ---------------------------------------------------
   button-filled-tiny-padding: 0.3125rem 0.625rem,
   button-filled-small-padding: 0.375rem 0.8125rem,
-  button-filled-medium-padding: 0.5625rem 0.875rem,
   button-filled-large-padding: 0.8125rem 1.125rem,
   button-filled-giant-padding: 0.9375rem 1.375rem,
+
+  button-filled-medium-padding: 0 20px,
+  button-filled-border-width: 0,
+  button-medium-text-font-size: 0.875rem,
+  button-medium-text-line-height: 1.25rem,
+  button-text-font-weight: 500,
+  button-rectangle-border-radius: 8px,
+
+  // Aksi sekunder (View, Filter, Detail) -> biru muda (soft), teks biru
+  button-filled-info-background-color: var(--brand-50),
+  button-filled-info-border-color: var(--brand-50),
+  button-filled-info-text-color: var(--brand-500),
+  button-filled-info-focus-background-color: var(--brand-50),
+  button-filled-info-focus-border-color: var(--brand-500),
+  button-filled-info-hover-background-color: var(--primary-lightest),
+  button-filled-info-hover-border-color: var(--brand-500),
+  button-filled-info-hover-text-color: var(--brand-600),
+  button-filled-info-active-background-color: var(--primary-lightest),
+  button-filled-info-active-border-color: var(--brand-600),
+  button-filled-info-active-text-color: var(--brand-700),
 
   text-button-tiny-font-size: 0.625rem,
   text-button-small-font-size: 0.78125rem,

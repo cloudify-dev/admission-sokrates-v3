@@ -12,13 +12,14 @@
           <button
             *ngIf="loading.allCandidateList === 0"
             nbButton
-            status="success"
+            status="primary"
             type="button"
             [nbContextMenu]="dropdownAddCandidate"
             nbContextMenuTrigger="hover"
             nbContextMenuTag="add-candidate-menu"
             class="mr-2"
           >
+            <nb-icon icon="plus-outline" class="mr-1"></nb-icon>
             {{ 'other.menu_admission.candidate.list.all_candidate.add_candidate' | translate }}
           </button>
 
@@ -26,28 +27,22 @@
             nbButton
             [disabled]="!this.school_level_id || !this.school_location_id || !this.batch_id"
             (click)="onUploadCandidate()"
-            status="success">UPLOAD CANDIDATE</button>
-    <button class="ml-2"
-            nbButton
-            *ngIf="auth.userPermission[permissions.export]"
-            (click)="openModal()"
-            status="success"
+            status="primary"
             class="mr-2"
-            [disabled]="rows.length === 0"
           >
-            {{ 'main.export_excel' | translate }}
+            <nb-icon icon="cloud-upload-outline" class="mr-1"></nb-icon>
+            {{ 'main.upload_candidate' | translate }}
           </button>
 
-          <div *ngIf="auth.userPermission[permissions.export] && batch_id">
-            <button
-              nbButton
-              (click)="onExportPDFCandidateProfilePerBatch()"
-              status="success"
-              [disabled]="rows.length === 0"
-            >
-              {{ 'main.export_pdf' | translate }}
-            </button>
-          </div>
+          <app-split-button
+            *ngIf="auth.userPermission[permissions.export]"
+            [label]="'main.export' | translate"
+            variant="success"
+            startIcon="download-outline"
+            [actions]="downloadActions"
+            [disabled]="rows.length === 0"
+            (actionSelect)="onDownloadSelect($event)"
+          ></app-split-button>
 
           <div style="margin-left: 0.5rem">
             {{ 'other.menu_admission.candidate.list.all_candidate.show_all_candidate_list' | translate }}
@@ -254,11 +249,12 @@
           <ng-template let-row="row" let-value="value" ngx-datatable-cell-template>
             <div>
               <button (click)="onClickFiles(value)" class="mr-2" nbButton size="small" status="info">
+                <nb-icon icon="folder-open-outline"></nb-icon>
                 {{ 'other.menu_admission.candidate.list.all_candidate.files' | translate }}
               </button>
               <button
                 nbButton
-                status="warning"
+                status="info"
                 size="small"
                 class="mr-2"
                 *ngIf="auth.userPermission[permissions.cancel]"
@@ -282,6 +278,7 @@
                 }"
                 (confirm)="onClickCancel(value, $event)"
               >
+                <nb-icon icon="close-circle-outline"></nb-icon>
                 {{ 'main.cancel' | translate }}
               </button>
               <button
@@ -308,6 +305,7 @@
                 }"
                 (confirm)="onClickDelete(value)"
               >
+                <nb-icon icon="trash-2-outline"></nb-icon>
                 {{ 'other.menu_admission.batch.list.delete' | translate }}
               </button>
             </div>

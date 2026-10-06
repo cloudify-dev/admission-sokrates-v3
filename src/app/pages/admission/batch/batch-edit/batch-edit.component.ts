@@ -20,6 +20,7 @@ import { PaymentCategoryService } from '../../../../@core/api/payment-category.s
 import { NgbModal, NgbModalRef, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
 import { TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
+import { SplitAction } from '../../../../@core/components/split-button/split-button.model';
 
 @Component({
   selector: 'skr-batch-edit',
@@ -58,7 +59,11 @@ export class BatchEditComponent implements OnInit, OnDestroy {
     addPaymentCategory: null,
     agreement: null,
     yearLevel: null,
+    language: null,
   };
+
+  /** Dropdown actions for the "Add" split button in the Final Payment step. */
+  finalPaymentActions: SplitAction[] = [];
 
   validation = {
     date: false,
@@ -113,6 +118,11 @@ export class BatchEditComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this.buildFinalPaymentActions();
+    this.subscription.language = this.translate.onLangChange.subscribe(() => {
+      this.buildFinalPaymentActions();
+      this.ref.markForCheck();
+    });
     this.initBatchForm();
     this.initDatetimeValidationSubscriptions();
     this.getDataPaymentCategorySetting();
@@ -125,10 +135,36 @@ export class BatchEditComponent implements OnInit, OnDestroy {
     this.initEditForm();
   }
 
+  private buildFinalPaymentActions(): void {
+    this.finalPaymentActions = [
+      {
+        id: 'final-payment',
+        label: this.translate.instant('other.menu_admission.batch.bulk_add.add_final_payment'),
+        icon: 'file-add-outline',
+      },
+      {
+        id: 'payment-category',
+        label: this.translate.instant('other.menu_admission.batch.bulk_add.add_payment_category'),
+        icon: 'grid-outline',
+      },
+    ];
+  }
+
+  onFinalPaymentActionSelect(action: SplitAction): void {
+    if (action.id === 'final-payment') {
+      this.addFinalPayment();
+    } else if (action.id === 'payment-category') {
+      this.openPaymentCategoryModal();
+    }
+  }
+
   ngOnDestroy(): void {
     this.datetimeValidationSubscriptions.forEach((subscription) => subscription.unsubscribe());
     if (this.datetimeValidationTimeout) {
       clearTimeout(this.datetimeValidationTimeout);
+    }
+    if (this.subscription.language) {
+      this.subscription.language.unsubscribe();
     }
   }
 
