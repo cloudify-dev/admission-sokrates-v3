@@ -7,7 +7,7 @@
           nbButton
           (click)="onClickAddMasterDiscount()"
           size="medium"
-          status="success"
+          status="primary"
         >
           {{ 'other.menu_admission.master_discount.list.add_master_discount' | translate }}
         </button>
@@ -85,13 +85,14 @@
                   <div>
                     <button
                       nbButton
-                      status="warning"
+                      status="primary"
                       size="small"
                       class="mr-2"
                       *ngIf="auth.userPermission[permissions.edit]"
                       [nbSpinner]="!!loading.edit[row.discount_id]"
                       (click)="edit(row.discount_id)"
                     >
+                      <nb-icon icon="edit-outline"></nb-icon>
                       {{ 'main.edit' | translate }}
                     </button>
                     <button
@@ -115,6 +116,7 @@
                       }"
                       (confirm)="delete(row.discount_id)"
                     >
+                      <nb-icon icon="trash-2-outline"></nb-icon>
                       {{ 'main.delete' | translate }}
                     </button>
                   </div>

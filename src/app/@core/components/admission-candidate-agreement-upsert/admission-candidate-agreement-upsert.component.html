@@ -94,9 +94,13 @@
     <div class="modal-footer">
       <div class="row float-right">
         <div class="col-md-12">
-          <button (click)="closeModal()" nbButton status="danger">{{ 'main.close' | translate }}</button>
+          <button (click)="closeModal()" nbButton status="info">
+            <nb-icon icon="close-outline"></nb-icon>
+            {{ 'main.close' | translate }}
+          </button>
           &nbsp;
-          <button (click)="submitAgreement()" nbButton [disabled]="" [nbSpinner]="loading.submit" status="success">
+          <button (click)="submitAgreement()" nbButton [disabled]="" [nbSpinner]="loading.submit" status="primary">
+            <nb-icon icon="checkmark-outline"></nb-icon>
             {{ 'main.submit' | translate }}
           </button>
         </div>

@@ -105,6 +105,49 @@
   --shadow-xl: 0 12px 24px rgba(0, 0, 0, 0.18);
 
   /* ============================
+     BUTTON — GEOMETRI
+     Bentuk kanonik semua tombol solid (nbButton medium
+     dan <app-split-button>): tinggi 44px, radius 8px,
+     font 14/20 weight 500, padding horizontal 20px.
+     ============================ */
+  --btn-height-md: 44px;
+  --btn-radius: var(--border-radius-sm);
+  --btn-padding-x: 20px;
+  --btn-gap: var(--spacing-sm);
+  --btn-font-size: var(--text-sm);
+  --btn-line-height: var(--line-height-sm);
+  --btn-font-weight: var(--font-weight-medium);
+  --btn-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --btn-icon-size: 18px;
+  --btn-transition: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ============================
+     BUTTON — WARNA PER VARIAN
+     primary/success/danger/warning = solid, teks putih.
+     info = biru muda (soft), teks biru.
+     ============================ */
+  --btn-primary-bg: var(--brand-500);
+  --btn-primary-text: var(--white);
+  --btn-success-bg: var(--success-500);
+  --btn-success-text: var(--white);
+  --btn-danger-bg: var(--error-500);
+  --btn-danger-text: var(--white);
+  --btn-warning-bg: var(--warning-500);
+  --btn-warning-text: var(--white);
+  --btn-info-bg: var(--brand-50);
+  --btn-info-text: var(--brand-500);
+  --btn-basic-bg: var(--white);
+  --btn-basic-text: var(--gray-700);
+
+  /* Focus ring per varian (dipakai outline saat aktif/terbuka) */
+  --btn-focus-ring-primary: rgba(26, 152, 208, 0.4);
+  --btn-focus-ring-success: rgba(18, 183, 106, 0.4);
+  --btn-focus-ring-danger: rgba(240, 68, 56, 0.4);
+  --btn-focus-ring-warning: rgba(247, 144, 9, 0.4);
+  --btn-focus-ring-info: rgba(26, 152, 208, 0.4);
+  --btn-focus-ring-basic: rgba(143, 155, 179, 0.4);
+
+  /* ============================
      TYPOGRAPHY — DESIGN SYSTEM SOKRATES
      ============================ */
   --font-family-primary: 'Inter', sans-serif;

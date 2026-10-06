@@ -2,7 +2,7 @@
   <nb-card-body>
     <div class="row">
       <div class="col-md-9 col-6">
-        <button *ngIf="auth.userPermission[permissions.add]" nbButton routerLink="./add" size="medium" status="success">
+        <button *ngIf="auth.userPermission[permissions.add]" nbButton routerLink="./add" size="medium" status="primary">
           {{ 'other.menu_admission.batch.list.add_data' | translate }}
         </button>
       </div>

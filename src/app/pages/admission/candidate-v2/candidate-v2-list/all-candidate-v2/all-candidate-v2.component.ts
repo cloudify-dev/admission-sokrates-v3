@@ -33,6 +33,7 @@ import {
 import { io } from 'socket.io-client';
 import { ConfigService } from '../../../../../@core/utils/config.service';
 import swal from 'sweetalert2';
+import { SplitAction } from '../../../../../@core/components/split-button/split-button.model';
 import { TranslateService } from '@ngx-translate/core';
 import { PaginationHelper } from '../../../../../@core/utils/pagination';
 
@@ -83,6 +84,17 @@ export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit
     adminRegistration: PERMISSION_ADMISSION_ADMIN_REGISTRATION,
   };
 
+  /** Actions for the Export split button. Rebuilt whenever the UI language changes. */
+  downloadActions: SplitAction[] = [];
+
+  onDownloadSelect(action: SplitAction): void {
+    if (action.id === 'excel') {
+      this.openModal('exportExcel');
+    } else if (action.id === 'pdf') {
+      this.onExportPDFCandidateProfilePerBatch();
+    }
+  }
+
   subscription = {
     search: null,
     update: null,
@@ -93,6 +105,7 @@ export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit
     user: null,
     delete_file: null,
     generate_pdf: null,
+    language: null,
   };
 
   loading = {
@@ -166,6 +179,11 @@ export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit
   ) {}
 
   ngOnInit(): void {
+    this.buildDownloadActions();
+    this.subscription.language = this.translate.onLangChange.subscribe(() => {
+      this.buildDownloadActions();
+      this.ref.markForCheck();
+    });
     this.paginationHelper = new PaginationHelper<AdmissionCandidateModel>({
       getData: (pageParam) => this.getAllCandidates(pageParam),
       pageParam: this.pageParam,
@@ -184,6 +202,13 @@ export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit
     this.initContextMenuAddCandidate();
     this.initParamForm();
     this.filter();
+  }
+
+  private buildDownloadActions(): void {
+    this.downloadActions = [
+      { id: 'excel', label: this.translate.instant('main.export_excel'), icon: 'file-text-outline' },
+      { id: 'pdf', label: this.translate.instant('main.export_pdf'), icon: 'file-outline' },
+    ];
   }
 
   ngAfterViewInit(): void {

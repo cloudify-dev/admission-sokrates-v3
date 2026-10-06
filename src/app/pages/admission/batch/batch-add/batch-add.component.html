@@ -876,13 +876,13 @@
               <div class="col-md-10">
                 <label class="label">{{ 'Final Payment' | translate }} <span class="text-danger">*</span></label>
                 <div class="form-group">
-                  <button (click)="addFinalPayment()" nbButton size="small" status="success" class="mr-3">
-                    Add Final Payment
-                  </button>
-
-                  <button (click)="openPaymentCategoryModal()" nbButton size="small" status="success">
-                    Add Payment Category
-                  </button>
+                  <app-split-button
+                    [label]="'main.add' | translate"
+                    variant="primary"
+                    startIcon="plus-outline"
+                    [actions]="finalPaymentActions"
+                    (actionSelect)="onFinalPaymentActionSelect($event)"
+                  ></app-split-button>
                 </div>
               </div>
 

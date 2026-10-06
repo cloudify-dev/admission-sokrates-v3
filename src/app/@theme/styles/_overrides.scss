@@ -1,6 +1,22 @@
 @import './themes';
 
 @mixin nb-overrides() {
+  // Bentuk kanonik tombol medium (lihat variables.scss --btn-*):
+  // padding vertikal 0 -> tinggi minimal 44px.
+  [nbButton].appearance-filled.size-medium {
+    min-height: var(--btn-height-md);
+  }
+
+  // Nebular core memakai `vertical-align: top` untuk nb-icon, jadi ikon di
+  // dalam tombol selalu tidak rata tengah vertikal. Berlaku untuk semua
+  // ukuran karena tombol aksi di tabel memakai size small.
+  [nbButton].appearance-filled {
+    nb-icon {
+      vertical-align: middle;
+      align-self: center;
+    }
+  }
+
   nb-select.size-medium button {
     padding: 0.4375rem 2.2rem 0.4375rem 1.125rem !important;
 

@@ -60,6 +60,7 @@ import { SelectMasterDiscountModule } from '../../@core/components/select-master
 import { AdmissionCandidatePaymentDetailModule } from '../../@core/components/admission-candidate-payment-detail/admission-candidate-payment-detail.module';
 import { AdmissionCandidateDiscountApprovalModule } from '../../@core/components/admission-candidate-discount-approval/admission-candidate-discount-approval.module';
 import { AdmissionCandidateExportExcelModule } from '../../@core/components/admission-candidate-export-excel/admission-candidate-export-excel.module';
+import { SplitButtonModule } from '../../@core/components/split-button/split-button.module';
 
 // Theme & Directive
 import { ThemeModule } from '../../@theme/theme.module';
@@ -123,6 +124,7 @@ const SHARED_MODULES = [
   AdmissionCandidatePaymentDetailModule,
   AdmissionCandidateDiscountApprovalModule,
   AdmissionCandidateExportExcelModule,
+  SplitButtonModule,
 
   // Theme & Directive
   ThemeModule,

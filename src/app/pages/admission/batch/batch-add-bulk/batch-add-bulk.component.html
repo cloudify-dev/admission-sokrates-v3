@@ -521,19 +521,19 @@
           </div>
 
           <div class="payment-table-toolbar">
-            <button type="button" nbButton status="success" (click)="addFinalPayment()">
-              <nb-icon icon="plus-outline"></nb-icon>
-              {{ 'other.menu_admission.batch.bulk_add.add_final_payment' | translate }}
-            </button>
-            <button type="button" nbButton status="success" (click)="openPaymentCategoryModal()">
-              <nb-icon icon="plus-outline"></nb-icon>
-              {{ 'other.menu_admission.batch.bulk_add.add_payment_category' | translate }}
-            </button>
+            <app-split-button
+              [label]="'main.add' | translate"
+              variant="primary"
+              startIcon="plus-outline"
+              [actions]="masterPaymentAddActions"
+              (actionSelect)="onMasterPaymentAddActionSelect($event)"
+            ></app-split-button>
             <button
               type="button"
               nbButton
               outline
               status="basic"
+              class="ml-2"
               (click)="setMasterFinalPaymentDueDatesFromFirst(activeSlot)"
             >
               <nb-icon icon="calendar-outline"></nb-icon>
@@ -889,19 +889,19 @@
                 </div>
                 <ng-container *ngIf="!isYearLevelQuotaClosed(quota, activeSlot)">
                   <div class="payment-table-toolbar">
-                    <button type="button" nbButton status="success" (click)="addYearLevelFinalPayment(quota)">
-                      <nb-icon icon="plus-outline"></nb-icon>
-                      {{ 'other.menu_admission.batch.bulk_add.add_final_payment' | translate }}
-                    </button>
-                    <button type="button" nbButton status="success" (click)="openPaymentCategoryModal()">
-                      <nb-icon icon="plus-outline"></nb-icon>
-                      {{ 'other.menu_admission.batch.bulk_add.add_payment_category' | translate }}
-                    </button>
+                    <app-split-button
+                      [label]="'main.add' | translate"
+                      variant="primary"
+                      startIcon="plus-outline"
+                      [actions]="paymentAddActions"
+                      (actionSelect)="onPaymentAddActionSelect($event, quota)"
+                    ></app-split-button>
                     <button
                       type="button"
                       nbButton
                       outline
                       status="basic"
+                      class="ml-2"
                       (click)="setYearLevelFinalPaymentDueDatesFromFirst(quota, activeSlot)"
                     >
                       <nb-icon icon="calendar-outline"></nb-icon>
@@ -1065,19 +1065,19 @@
                           </div>
                           <ng-container *ngIf="!isYearLevelQuotaClosed(quota, activeSlot)">
                             <div class="payment-table-toolbar">
-                              <button type="button" nbButton status="success" (click)="addYearLevelFinalPayment(quota)">
-                                <nb-icon icon="plus-outline"></nb-icon>
-                                {{ 'other.menu_admission.batch.bulk_add.add_final_payment' | translate }}
-                              </button>
-                              <button type="button" nbButton status="success" (click)="openPaymentCategoryModal()">
-                                <nb-icon icon="plus-outline"></nb-icon>
-                                {{ 'other.menu_admission.batch.bulk_add.add_payment_category' | translate }}
-                              </button>
+                              <app-split-button
+                                [label]="'main.add' | translate"
+                                variant="primary"
+                                startIcon="plus-outline"
+                                [actions]="paymentAddActions"
+                                (actionSelect)="onPaymentAddActionSelect($event, quota)"
+                              ></app-split-button>
                               <button
                                 type="button"
                                 nbButton
                                 outline
                                 status="basic"
+                                class="ml-2"
                                 (click)="setYearLevelFinalPaymentDueDatesFromFirst(quota, activeSlot, schoolQuota)"
                               >
                                 <nb-icon icon="calendar-outline"></nb-icon>

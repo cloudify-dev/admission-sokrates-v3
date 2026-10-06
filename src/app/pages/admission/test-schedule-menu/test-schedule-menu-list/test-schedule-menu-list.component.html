@@ -10,7 +10,7 @@
           *ngIf="authService.userPermission[permissions.add]"
           class="ml-2"
           nbButton routerLink="./add-v2" size="medium"
-          status="success">{{'other.menu_admission.batch.list.add_data' | translate}}</button>
+          status="primary">{{'other.menu_admission.batch.list.add_data' | translate}}</button>
         <button
           (click)="onExportExcel()"
           *ngIf="authService.userPermission[permissions.export_excel]"
@@ -123,6 +123,7 @@
                     <td>
                       <div>
                         <button (click)="onClickDetail(row.schedule_id)" class="mr-2" nbButton size="small" status="info">
+                          <nb-icon icon="eye-outline"></nb-icon>
                           {{ 'other.menu_admission.batch.list.detail' | translate }}
                         </button>
                         <button
@@ -132,8 +133,9 @@
                           class="mr-2"
                           nbButton
                           size="small"
-                          status="warning"
+                          status="primary"
                         >
+                          <nb-icon icon="edit-outline"></nb-icon>
                           {{ 'other.menu_admission.batch.list.edit' | translate }}
                         </button>
                         <button
@@ -157,6 +159,7 @@
                           size="small"
                           status="danger"
                         >
+                          <nb-icon icon="trash-2-outline"></nb-icon>
                           {{ 'other.menu_admission.batch.list.delete' | translate }}
                         </button>
                       </div>

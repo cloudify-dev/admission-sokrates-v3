@@ -90,6 +90,7 @@
                 }})</label
               >
               <button nbButton status="info" (click)="openRevisionHistoryModal()">
+                <nb-icon icon="clock-outline"></nb-icon>
                 {{ 'other.menu_admission.agreement.detail.view_previous_changes' | translate }}
               </button>
             </div>
@@ -286,7 +287,8 @@
     <div class="modal-footer">
       <div class="row float-right">
         <div class="col-md-12">
-          <button (click)="closeModal()" nbButton status="danger">
+          <button (click)="closeModal()" nbButton status="info">
+            <nb-icon icon="close-outline"></nb-icon>
             {{ 'main.close' | translate }}
           </button>
         </div>
@@ -424,7 +426,10 @@
     <div class="modal-footer">
       <div class="row float-right">
         <div class="col-md-12">
-          <button (click)="d('dismiss')" nbButton status="danger">{{ 'main.close' | translate }}</button>
+          <button (click)="d('dismiss')" nbButton status="info">
+              <nb-icon icon="close-outline"></nb-icon>
+              {{ 'main.close' | translate }}
+            </button>
         </div>
       </div>
     </div>

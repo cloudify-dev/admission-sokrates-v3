@@ -801,25 +801,14 @@
               <span class="text-danger">*</span></label
             >
             <div class="form-group">
-              <button
-                (click)="addFinalPayment()"
-                nbButton
-                size="small"
-                status="success"
+              <app-split-button
+                [label]="'main.add' | translate"
+                variant="primary"
+                startIcon="plus-outline"
+                [actions]="finalPaymentActions"
                 [disabled]="isFinalPaymentYearLevel || !isAllowedEditBatch || hasCompletedParticipants"
-              >
-                Add Final Payment
-              </button>
-              <button
-                (click)="openPaymentCategoryModal()"
-                nbButton
-                size="small"
-                status="success"
-                class="ml-3"
-                [disabled]="isFinalPaymentYearLevel || !isAllowedEditBatch || hasCompletedParticipants"
-              >
-                Add Payment Category
-              </button>
+                (actionSelect)="onFinalPaymentActionSelect($event)"
+              ></app-split-button>
             </div>
             <div class="col-md-3">
               <label class="label">{{ 'other.menu_admission.batch.add.toggle_fp_year_levels' | translate }}</label>

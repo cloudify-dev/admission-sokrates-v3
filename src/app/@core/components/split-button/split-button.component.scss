@@ -1,0 +1,167 @@
+/*
+ * SplitButtonComponent styles
+ *
+ * Single button + dropdown:
+ *   [ icon  Label  ▾ ]
+ *      └─ click toggles the menu below
+ *
+ * Every colour comes from a CSS variable in
+ * src/app/@theme/styles/variables.scss. Geometry comes from the shared
+ * --btn-* tokens, which are the same ones driving nbButton medium
+ * (see themes.scss + _overrides.scss), so both button types render
+ * identically apart from the trailing chevron.
+ */
+
+// ── Variant map ───────────────────────────────────────────────────────────────
+// bg / text / focus-ring per variant. No literals — tokens only.
+
+$variants: (
+  primary: (bg: var(--btn-primary-bg), text: var(--btn-primary-text), focus-ring: var(--btn-focus-ring-primary)),
+  success: (bg: var(--btn-success-bg), text: var(--btn-success-text), focus-ring: var(--btn-focus-ring-success)),
+  danger:  (bg: var(--btn-danger-bg),  text: var(--btn-danger-text),  focus-ring: var(--btn-focus-ring-danger)),
+  warning: (bg: var(--btn-warning-bg), text: var(--btn-warning-text), focus-ring: var(--btn-focus-ring-warning)),
+  info:    (bg: var(--btn-info-bg),    text: var(--btn-info-text),    focus-ring: var(--btn-focus-ring-info)),
+  basic:   (bg: var(--btn-basic-bg),   text: var(--btn-basic-text),   focus-ring: var(--btn-focus-ring-basic)),
+);
+
+// ── Wrapper ───────────────────────────────────────────────────────────────────
+
+.split-btn-wrapper {
+  position:    relative;
+  display:     inline-flex;
+  // Never clip the dropdown that hangs below the button.
+  overflow:    visible;
+
+  &.split-btn--disabled {
+    opacity: 0.6;
+  }
+}
+
+// ── Button ────────────────────────────────────────────────────────────────────
+
+.split-btn {
+  display:         inline-flex;
+  align-items:     center;
+  justify-content: center;
+  gap:             var(--btn-gap);
+  height:          var(--btn-height-md);
+  padding:         0 var(--btn-padding-x);
+  border:          none;
+  border-radius:   var(--btn-radius);
+  cursor:          pointer;
+  outline:         none;
+  box-shadow:      var(--btn-shadow);
+  overflow:        visible;
+  transition:      background var(--btn-transition), color var(--btn-transition);
+
+  font-family: var(--font-family-primary);
+  font-size:   var(--btn-font-size);
+  font-weight: var(--btn-font-weight);
+  line-height: var(--btn-line-height);
+
+  @each $name, $map in $variants {
+    &.split-btn--#{$name} {
+      background: map-get($map, bg);
+      color:      map-get($map, text);
+    }
+  }
+
+  &:hover:not(:disabled) {
+    filter: brightness(0.94);
+  }
+
+  &:focus-visible {
+    @each $name, $map in $variants {
+      &.split-btn--#{$name} {
+        outline:        3px solid map-get($map, focus-ring);
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    filter: grayscale(0.4);
+  }
+}
+
+// ── Button icons ──────────────────────────────────────────────────────────────
+
+.split-btn__icon,
+.split-btn__chevron {
+  flex-shrink:  0;
+  align-self:   center;
+  line-height:  1;
+  font-size:    var(--btn-icon-size);
+  color:        currentColor;
+}
+
+.split-btn__chevron {
+  font-size: var(--text-base);
+  transition: transform var(--btn-transition);
+
+  // Closed → points down, open → flipped to point up.
+  &.split-btn__chevron--up {
+    transform: rotate(180deg);
+  }
+}
+
+// ── Dropdown menu ─────────────────────────────────────────────────────────────
+
+.split-btn__menu {
+  position:      absolute;
+  top:           calc(100% + var(--spacing-xs));
+  left:          0;
+  z-index:       1060;   // above Bootstrap modal (z-index 1050)
+  min-width:     100%;
+  margin:        0;
+  padding:       var(--spacing-xs) 0;
+  list-style:    none;
+
+  background:    var(--white);
+  border:        1px solid var(--border-light);
+  border-radius: var(--border-radius-md);
+  box-shadow:    var(--shadow-lg);
+}
+
+// ── Menu items ────────────────────────────────────────────────────────────────
+
+.split-btn__menu-item {
+  display:     flex;
+  align-items: center;
+  gap:         var(--btn-gap);
+  padding:     var(--spacing-sm2) var(--spacing-md);   // 10px 16px
+  cursor:      pointer;
+
+  color:       var(--text-primary);
+  font-family: var(--font-family-primary);
+  font-size:   var(--btn-font-size);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--btn-line-height);
+  white-space: nowrap;
+  outline:     none;
+  transition:  background var(--btn-transition), color var(--btn-transition);
+
+  &:hover,
+  &.split-btn__menu-item--focused {
+    background: var(--gray-100);
+  }
+
+  &.split-btn__menu-item--focused {
+    color: var(--primary-color);
+  }
+
+  &.split-btn__menu-item--disabled {
+    opacity:        0.45;
+    cursor:         not-allowed;
+    pointer-events: none;
+  }
+}
+
+.split-btn__item-icon {
+  flex-shrink:  0;
+  align-self:   center;
+  line-height:  1;
+  font-size:    var(--btn-icon-size);
+  color:        var(--primary-color);
+}
