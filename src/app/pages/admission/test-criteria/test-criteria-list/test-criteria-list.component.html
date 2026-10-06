@@ -86,7 +86,7 @@
                           size="small"
                           (click)="onClickEdit(row.academic_year, row.school_level_id, row.school_location_id)"
                           status="warning"
-                        >{{ 'main.edit' | translate }}</button>
+                        ><nb-icon icon="edit-outline" class="mr-1"></nb-icon>{{ 'main.edit' | translate }}</button>
                       </td>
                     </tr>
                     <tr *ngIf="row.expanded">

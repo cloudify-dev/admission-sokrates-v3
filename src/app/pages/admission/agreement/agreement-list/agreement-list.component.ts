@@ -100,6 +100,10 @@ export class AgreementListComponent implements OnInit {
     this.initParamForm();
     this.initAgreementForm();
     this.searchAgreementList();
+    // Trigger the initial load so the list shows data immediately on first render.
+    // Previously only search/filter changes called setPage(), so the table stayed empty
+    // until the user interacted with a filter.
+    this.setPage(null, true);
   }
 
   initParamForm() {
@@ -136,7 +140,7 @@ export class AgreementListComponent implements OnInit {
     this.paramForm.controls['batch_id'].setValue(null);
     this.paramForm.controls['batch_name'].setValue(null);
 
-    // this.setPage(null, true);
+    this.setPage(null, true);
     this.ref.detectChanges();
   }
 

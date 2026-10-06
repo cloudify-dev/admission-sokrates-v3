@@ -110,6 +110,10 @@ export class BatchListComponent implements OnInit, OnDestroy {
     });
     this.initParamForm();
     this.initBatchForm();
+
+    // Load the batch list immediately on init so the table shows data
+    // without requiring the user to touch a filter first.
+    this.setPage(1, true);
   }
 
   ngOnDestroy(): void {

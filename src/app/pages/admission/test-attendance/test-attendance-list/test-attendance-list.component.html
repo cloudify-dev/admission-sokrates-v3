@@ -3,6 +3,7 @@
     <div *ngIf="authService.userPermission[permissions.scan]" class="row">
       <div class="col-md-9">
         <button *ngIf="authService.userPermission[permissions.scan]" nbButton routerLink="./qr-code" status="success">
+          <nb-icon icon="camera-outline" class="mr-1"></nb-icon>
           {{ 'other.menu_admission.test_attendance.scan_qr_code' | translate }}
         </button>
       </div>
@@ -151,6 +152,7 @@
             nbButton
             status="success"
           >
+            <nb-icon icon="checkmark-outline" class="mr-1"></nb-icon>
             {{ 'main.save' | translate }}
           </button>
         </div>

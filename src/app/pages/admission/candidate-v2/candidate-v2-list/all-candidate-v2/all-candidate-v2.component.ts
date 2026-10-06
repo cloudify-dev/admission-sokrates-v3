@@ -164,6 +164,9 @@ export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit
 
   datatableHide = false;
 
+  /** Guards against the initial load firing twice across ngOnInit/ngAfterViewInit. */
+  private initialLoadDone = false;
+
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -202,6 +205,22 @@ export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit
     this.initContextMenuAddCandidate();
     this.initParamForm();
     this.filter();
+
+    // The first ngOnChanges fires before ngOnInit runs (so paginationHelper was still
+    // undefined and the initial load got dropped). Now that the helper exists, trigger
+    // the initial load here so the table shows data immediately on first render.
+    this.loadInitialData();
+  }
+
+  /** Fires the first data load once inputs are available. Safe to call from multiple hooks. */
+  private loadInitialData(): void {
+    if (this.initialLoadDone) {
+      return;
+    }
+    if (this.activeTab === 'all' && this.academic_year && this.paginationHelper) {
+      this.initialLoadDone = true;
+      this.setPage(null, true);
+    }
   }
 
   private buildDownloadActions(): void {
@@ -212,9 +231,9 @@ export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit
   }
 
   ngAfterViewInit(): void {
-    if (this.activeTab === 'all' && this.academic_year) {
-      this.setPage(null, true);
-    }
+    // Fallback: ensure the initial load runs if it hasn't already (handles the
+    // lazy tab-render timing where inputs arrive before the helper is ready).
+    this.loadInitialData();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -226,6 +245,14 @@ export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit
       changes.activeTab
     ) {
       if (this.activeTab === 'all') {
+        // ngOnChanges can run before ngOnInit on the very first change, at which point
+        // paginationHelper doesn't exist yet. Defer to loadInitialData() in that case.
+        if (!this.paginationHelper) {
+          return;
+        }
+        // Reset so subsequent filter changes always reload, and the initial-load
+        // guard doesn't block them.
+        this.initialLoadDone = true;
         this.setPage(null, true);
       }
     }

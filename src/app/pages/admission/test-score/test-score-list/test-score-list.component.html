@@ -7,7 +7,7 @@
           nbButton
           routerLink="./input"
           size="medium"
-          status="success">{{'other.menu_admission.test_score.input_score' | translate}}</button>
+          status="success"><nb-icon icon="edit-2-outline" class="mr-1"></nb-icon>{{'other.menu_admission.test_score.input_score' | translate}}</button>
         <!-- <button
           (click)="onUpload()"
           *ngIf="authService.userPermission[permissions.input]"
@@ -158,6 +158,7 @@
                     <td>
                       <div>
                         <button (click)="onClickDetail(row)" class="mr-2" nbButton size="small" status="info">
+                          <nb-icon icon="eye-outline" class="mr-1"></nb-icon>
                           Detail
                         </button>
                       </div>
@@ -284,6 +285,7 @@
           nbButton
           size="small"
           status="danger" >
+          <nb-icon icon="close-outline" class="mr-1"></nb-icon>
           {{'main.close' | translate}}
         </button>
       </div>

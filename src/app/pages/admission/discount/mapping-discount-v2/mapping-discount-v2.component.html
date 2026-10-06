@@ -101,10 +101,11 @@
                           nbButton
                           *ngIf="authService.userPermission[permissions.add]"
                           (click)="getCandidateFeeRelationV2(row, rowIndex, false, true)"
-                          status="success"
+                          status="primary"
                           size="small"
                         >
-                          ADD DISCOUNT v2
+                          <nb-icon icon="plus-outline" class="mr-1"></nb-icon>
+                          {{ 'other.menu_admission.mapping_discount.add_discount' | translate }}
                         </button>
                       </div>
                     </ng-container>
@@ -117,7 +118,8 @@
                           status="warning"
                           size="small"
                         >
-                          EDIT DISCOUNT v2
+                          <nb-icon icon="edit-outline" class="mr-1"></nb-icon>
+                          {{ 'other.menu_admission.mapping_discount.edit_discount' | translate }}
                         </button>
                       </div>
                     </ng-container>
@@ -238,7 +240,8 @@
                           status="success"
                           size="small"
                         >
-                          {{ 'other.menu_admission.mapping_discount.add_discount' | translate }} v2
+                          <nb-icon icon="plus-outline" class="mr-1"></nb-icon>
+                          {{ 'other.menu_admission.mapping_discount.add_discount' | translate }}
                         </button>
                       </ng-container>
                       <ng-container *ngIf="feeRelation.discounts.length > 0">
@@ -255,7 +258,8 @@
                           status="warning"
                           size="small"
                         >
-                          {{ 'other.menu_admission.mapping_discount.edit_discount' | translate }} v2
+                          <nb-icon icon="edit-outline" class="mr-1"></nb-icon>
+                          {{ 'other.menu_admission.mapping_discount.edit_discount' | translate }}
                         </button>
                       </ng-container>
                     </td>
@@ -285,8 +289,14 @@
     </div>
   </ng-container>
   <div class="modal-footer d-flex justify-content-between">
-    <button (click)="c('close')" nbButton status="warning">{{ 'main.close' | translate }}</button>
-    <button (click)="c('close')" nbButton status="success">{{ 'main.done' | translate }}</button>
+    <button (click)="c('close')" nbButton status="warning">
+      <nb-icon icon="close-outline" class="mr-1"></nb-icon>
+      {{ 'main.close' | translate }}
+    </button>
+    <button (click)="c('close')" nbButton status="success">
+      <nb-icon icon="checkmark-outline" class="mr-1"></nb-icon>
+      {{ 'main.done' | translate }}
+    </button>
   </div>
 </ng-template>
 
@@ -371,12 +381,16 @@
     </div>
     <div class="modal-footer d-flex justify-content-between">
       <div>
-        <button (click)="c('close')" nbButton status="warning">{{ 'main.cancel' | translate }}</button>
+        <button (click)="c('close')" nbButton status="warning">
+          <nb-icon icon="close-outline" class="mr-1"></nb-icon>
+          {{ 'main.cancel' | translate }}
+        </button>
       </div>
 
       <div>
         <button (click)="onAddDiscountToFee(activeFeeIndex, true)" nbButton status="success">
-          {{ 'main.save' | translate }} v2
+          <nb-icon icon="checkmark-outline" class="mr-1"></nb-icon>
+          {{ 'main.save' | translate }}
         </button>
       </div>
     </div>

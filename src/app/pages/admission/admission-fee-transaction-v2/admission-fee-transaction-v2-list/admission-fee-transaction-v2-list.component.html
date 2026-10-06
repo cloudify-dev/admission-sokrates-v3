@@ -135,6 +135,7 @@
                       "
                       nbTooltipStatus="primary"
                     >
+                      <nb-icon icon="edit-outline" class="mr-1"></nb-icon>
                       {{ 'main.edit' | translate }}
                     </button>
 
@@ -153,6 +154,7 @@
                       nbTooltip="Create Installment"
                       nbTooltipStatus="primary"
                     >
+                      <nb-icon icon="plus-outline" class="mr-1"></nb-icon>
                       {{ 'main.create_installment' | translate }}
                     </button>
                   </div>
@@ -355,9 +357,11 @@
       <div class="row">
         <div class="col-md-12">
           <button (click)="d('dismiss')" class="mr-3" nbButton status="warning" [disabled]="loading.save">
+            <nb-icon icon="close-outline" class="mr-1"></nb-icon>
             {{ 'main.cancel' | translate }}
           </button>
           <button (click)="onSave()" nbButton status="success" [disabled]="loading.save" [nbSpinner]="loading.save">
+            <nb-icon icon="checkmark-outline" class="mr-1"></nb-icon>
             {{ 'main.save' | translate }}
           </button>
         </div>
@@ -460,6 +464,7 @@
             nbButton
             status="warning"
           >
+            <nb-icon icon="close-outline" class="mr-1"></nb-icon>
             {{ 'main.cancel' | translate }}
           </button>
           <button
@@ -469,6 +474,7 @@
             nbButton
             status="success"
           >
+            <nb-icon icon="checkmark-outline" class="mr-1"></nb-icon>
             {{ 'main.save' | translate }}
           </button>
         </div>

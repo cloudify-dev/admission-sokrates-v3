@@ -122,6 +122,9 @@ export class TestScheduleMenuListComponent implements OnInit {
     this.initParamForm();
     this.filter();
     this.me();
+    // Trigger the initial load so the list shows data immediately on first render.
+    // Previously only filter/search changes called setPage(), leaving the table empty.
+    this.setPage(null, true);
   }
 
   me(): void {
