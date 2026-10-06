@@ -107,32 +107,38 @@
               <td><span class="text-wrap-dynamic">{{ row.created_at | date : 'dd LLLL yyyy H:m:s' }}</span></td>
               <td><span class="text-wrap-dynamic">{{ row.created_by_name }}</span></td>
               <td>
-                <div class="button-action-group">
+                <div>
                   <button
-                    type="button"
+                    nbButton
+                    status="info"
+                    size="small"
+                    class="mr-2"
                     [nbSpinner]="!!loading.detail[row.agreement_master_id]"
                     (click)="onClickDetail(row.agreement_master_id)"
-                    class="btn btn-sm action-pill action-pill-info"
                   >
-                    <i class="fas fa-eye"></i>{{ 'other.menu_admission.agreement.list.detail' | translate }}
+                    {{ 'other.menu_admission.agreement.list.detail' | translate }}
                   </button>
                   <button
                     *ngIf="auth.userPermission[permissions.edit]"
-                    type="button"
+                    nbButton
+                    status="warning"
+                    size="small"
+                    class="mr-2"
                     [nbSpinner]="!!loading.edit[row.agreement_master_id]"
                     (click)="openModalEditAgreement(row.agreement_master_id)"
-                    class="btn btn-sm action-pill action-pill-primary"
                   >
-                    <i class="fas fa-edit"></i>{{ 'other.menu_admission.agreement.list.edit' | translate }}
+                    {{ 'other.menu_admission.agreement.list.edit' | translate }}
                   </button>
                   <button
                     *ngIf="auth.userPermission[permissions.delete]"
-                    type="button"
+                    nbButton
+                    status="danger"
+                    size="small"
+                    class="mr-2"
                     [nbSpinner]="loading.delete[row.agreement_master_id]"
                     (click)="onClickDelete(row.agreement_master_id)"
-                    class="btn btn-sm action-pill action-pill-danger"
                   >
-                    <i class="fas fa-trash"></i>{{ 'other.menu_admission.batch.list.delete' | translate }}
+                    {{ 'other.menu_admission.batch.list.delete' | translate }}
                   </button>
                 </div>
               </td>
