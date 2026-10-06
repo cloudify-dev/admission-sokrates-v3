@@ -14,9 +14,7 @@
         placeholder="Paste or type the error UUID here"
       />
 
-      <button nbButton status="primary" type="submit" [disabled]="lookupForm.invalid || loading">
-        Search
-      </button>
+      <button nbButton status="primary" type="submit" [disabled]="lookupForm.invalid || loading">Search</button>
     </form>
 
     <nb-alert *ngIf="errorNotFound" status="danger">
@@ -26,13 +24,27 @@
     <nb-alert *ngIf="errorDetail" status="success">
       <h6>Error Details</h6>
 
-      <div class="detail-row"><strong>Application</strong><span>{{ errorDetail.application }}</span></div>
-      <div class="detail-row"><strong>Service</strong><span>{{ errorDetail.service }}</span></div>
-      <div class="detail-row"><strong>UUID</strong><span>{{ errorDetail.error_uuid }}</span></div>
-      <div class="detail-row"><strong>Message</strong><span>{{ errorDetail.error_message }}</span></div>
-      <div class="detail-row" *ngIf="errorDetail.error_code"><strong>Code</strong><span>{{ errorDetail.error_code }}</span></div>
-      <div class="detail-row"><strong>Timestamp</strong><span>{{ errorDetail.timestamp | date: 'medium' }}</span></div>
-      <div class="detail-row"><strong>User ID</strong><span>{{ errorDetail.user_id }}</span></div>
+      <div class="detail-row">
+        <strong>Application</strong><span>{{ errorDetail.application }}</span>
+      </div>
+      <div class="detail-row">
+        <strong>Service</strong><span>{{ errorDetail.service }}</span>
+      </div>
+      <div class="detail-row">
+        <strong>UUID</strong><span>{{ errorDetail.error_uuid }}</span>
+      </div>
+      <div class="detail-row">
+        <strong>Message</strong><span>{{ errorDetail.error_message }}</span>
+      </div>
+      <div class="detail-row" *ngIf="errorDetail.error_code">
+        <strong>Code</strong><span>{{ errorDetail.error_code }}</span>
+      </div>
+      <div class="detail-row">
+        <strong>Timestamp</strong><span>{{ errorDetail.timestamp | date : 'medium' }}</span>
+      </div>
+      <div class="detail-row">
+        <strong>User ID</strong><span>{{ errorDetail.user_id }}</span>
+      </div>
 
       <button nbButton ghost status="primary" type="button" (click)="toggleStackTrace()">
         {{ showStackTrace ? 'Hide Stack Trace' : 'Show Stack Trace' }}

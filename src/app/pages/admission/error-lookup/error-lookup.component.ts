@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { GeneralService } from '../../../@core/api/general.service';
 
 @Component({
@@ -13,7 +13,7 @@ export class ErrorLookupComponent {
   loading = false;
   showStackTrace = false;
 
-  constructor(private generalService: GeneralService) {}
+  constructor(private generalService: GeneralService, private ref: ChangeDetectorRef) {}
 
   onSearch(): void {
     const errorUuid = this.errorUuid.trim();
@@ -32,14 +32,16 @@ export class ErrorLookupComponent {
 
         if (response.status) {
           this.errorDetail = response.data;
-          return;
+        } else {
+          this.errorNotFound = true;
         }
 
-        this.errorNotFound = true;
+        this.ref.detectChanges();
       },
       () => {
         this.loading = false;
         this.errorNotFound = true;
+        this.ref.detectChanges();
       },
     );
   }
@@ -57,17 +59,21 @@ export class ErrorLookupComponent {
   }
 
   formatTechnicalDetails(): string {
-    return JSON.stringify({
-      code: this.errorDetail?.error_code,
-      operation: this.errorDetail?.error_context,
-      query: this.errorDetail?.error_query,
-      detail: this.errorDetail?.error_detail?.detail,
-      hint: this.errorDetail?.error_detail?.hint,
-      position: this.errorDetail?.error_detail?.position,
-      table: this.errorDetail?.error_detail?.table,
-      column: this.errorDetail?.error_detail?.column,
-      constraint: this.errorDetail?.error_detail?.constraint,
-    }, null, 2);
+    return JSON.stringify(
+      {
+        code: this.errorDetail?.error_code,
+        operation: this.errorDetail?.error_context,
+        query: this.errorDetail?.error_query,
+        detail: this.errorDetail?.error_detail?.detail,
+        hint: this.errorDetail?.error_detail?.hint,
+        position: this.errorDetail?.error_detail?.position,
+        table: this.errorDetail?.error_detail?.table,
+        column: this.errorDetail?.error_detail?.column,
+        constraint: this.errorDetail?.error_detail?.constraint,
+      },
+      null,
+      2,
+    );
   }
 
   private resetResult(notFound: boolean): void {
