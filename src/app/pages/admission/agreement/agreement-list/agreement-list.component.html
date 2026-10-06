@@ -116,6 +116,7 @@
                     [nbSpinner]="!!loading.detail[row.agreement_master_id]"
                     (click)="onClickDetail(row.agreement_master_id)"
                   >
+                    <nb-icon icon="eye-outline" class="mr-1"></nb-icon>
                     {{ 'other.menu_admission.agreement.list.detail' | translate }}
                   </button>
                   <button
@@ -127,6 +128,7 @@
                     [nbSpinner]="!!loading.edit[row.agreement_master_id]"
                     (click)="openModalEditAgreement(row.agreement_master_id)"
                   >
+                    <nb-icon icon="edit-outline" class="mr-1"></nb-icon>
                     {{ 'other.menu_admission.agreement.list.edit' | translate }}
                   </button>
                   <button
@@ -138,6 +140,7 @@
                     [nbSpinner]="loading.delete[row.agreement_master_id]"
                     (click)="onClickDelete(row.agreement_master_id)"
                   >
+                    <nb-icon icon="trash-2-outline" class="mr-1"></nb-icon>
                     {{ 'other.menu_admission.batch.list.delete' | translate }}
                   </button>
                 </div>
@@ -217,30 +220,39 @@
 
             <div class="card-mobile-footer">
               <button
-                type="button"
+                nbButton
+                status="info"
+                size="small"
+                class="mr-2 flex-grow-1"
                 [nbSpinner]="!!loading.detail[row.agreement_master_id]"
                 (click)="onClickDetail(row.agreement_master_id); $event.stopPropagation()"
-                class="btn btn-sm action-pill action-pill-info flex-grow-1"
               >
-                <i class="fas fa-eye"></i>{{ 'other.menu_admission.agreement.list.detail' | translate }}
+                <nb-icon icon="eye-outline" class="mr-1"></nb-icon>
+                {{ 'other.menu_admission.agreement.list.detail' | translate }}
               </button>
               <button
                 *ngIf="auth.userPermission[permissions.edit]"
-                type="button"
+                nbButton
+                status="warning"
+                size="small"
+                class="mr-2 flex-grow-1"
                 [nbSpinner]="!!loading.edit[row.agreement_master_id]"
                 (click)="openModalEditAgreement(row.agreement_master_id); $event.stopPropagation()"
-                class="btn btn-sm action-pill action-pill-primary flex-grow-1"
               >
-                <i class="fas fa-edit"></i>{{ 'other.menu_admission.agreement.list.edit' | translate }}
+                <nb-icon icon="edit-outline" class="mr-1"></nb-icon>
+                {{ 'other.menu_admission.agreement.list.edit' | translate }}
               </button>
               <button
                 *ngIf="auth.userPermission[permissions.delete]"
-                type="button"
+                nbButton
+                status="danger"
+                size="small"
+                class="flex-grow-1"
                 [nbSpinner]="loading.delete[row.agreement_master_id]"
                 (click)="onClickDelete(row.agreement_master_id); $event.stopPropagation()"
-                class="btn btn-sm action-pill action-pill-danger flex-grow-1"
               >
-                <i class="fas fa-trash"></i>{{ 'other.menu_admission.batch.list.delete' | translate }}
+                <nb-icon icon="trash-2-outline" class="mr-1"></nb-icon>
+                {{ 'other.menu_admission.batch.list.delete' | translate }}
               </button>
             </div>
           </div>

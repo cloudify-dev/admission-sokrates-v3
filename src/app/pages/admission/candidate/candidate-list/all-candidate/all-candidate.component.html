@@ -448,6 +448,7 @@
                     size="small"
                     status="danger"
                   >
+                    <nb-icon icon="trash-2-outline" class="mr-1"></nb-icon>
                     {{ 'main.delete' | translate }}
                   </button>
                 </div>
@@ -519,7 +520,10 @@
     <div class="modal-footer">
       <div class="row">
         <div class="col-md-12">
-          <button (click)="c('close')" nbButton status="danger">{{ 'main.close' | translate }}</button>
+          <button (click)="c('close')" nbButton status="danger">
+            <nb-icon icon="close-outline" class="mr-1"></nb-icon>
+            {{ 'main.close' | translate }}
+          </button>
         </div>
       </div>
     </div>
@@ -567,9 +571,9 @@
 
     <div class="mt-3 text-right">
       <button nbButton status="{{ progress.word === 'Success!' ? 'success' : 'warning' }}" (click)="cancelExportPdf()">
-        <div *ngIf="progress.word === 'Success!'">Done</div>
-
-        <div *ngIf="progress.word !== 'Success!'">Cancel</div>
+        <nb-icon [icon]="progress.word === 'Success!' ? 'checkmark-outline' : 'close-outline'" class="mr-1"></nb-icon>
+        <span *ngIf="progress.word === 'Success!'">Done</span>
+        <span *ngIf="progress.word !== 'Success!'">Cancel</span>
       </button>
     </div>
   </div>

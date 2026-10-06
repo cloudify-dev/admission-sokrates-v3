@@ -3,6 +3,7 @@
     <div class="row">
       <div class="col-md-9 col-6">
         <button *ngIf="auth.userPermission[permissions.add]" nbButton routerLink="./add" size="medium" status="primary">
+          <nb-icon icon="plus-outline" class="mr-1"></nb-icon>
           {{ 'other.menu_admission.batch.list.add_data' | translate }}
         </button>
       </div>
@@ -64,6 +65,7 @@
                       [nbSpinner]="!!loading.edit[row.custom_registration_form_id]"
                       (click)="onClickEdit(row.custom_registration_form_id)"
                     >
+                      <nb-icon icon="edit-outline" class="mr-1"></nb-icon>
                       {{ 'main.edit' | translate }}
                     </button>
                     <button
@@ -87,6 +89,7 @@
                       }"
                       (confirm)="onClickDelete(row.custom_registration_form_id)"
                     >
+                      <nb-icon icon="trash-2-outline" class="mr-1"></nb-icon>
                       {{ 'main.delete' | translate }}
                     </button>
                   </div>

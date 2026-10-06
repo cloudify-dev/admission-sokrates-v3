@@ -9,6 +9,7 @@
           size="medium"
           status="primary"
         >
+          <nb-icon icon="plus-outline" class="mr-1"></nb-icon>
           {{ 'other.menu_admission.master_discount.list.add_master_discount' | translate }}
         </button>
       </div>
@@ -280,8 +281,12 @@
     </div>
   </ng-container>
   <div class="modal-footer d-flex justify-content-between">
-    <button (click)="closeModal()" nbButton status="warning">{{ 'main.cancel' | translate }}</button>
+    <button (click)="closeModal()" nbButton status="warning">
+      <nb-icon icon="close-outline" class="mr-1"></nb-icon>
+      {{ 'main.cancel' | translate }}
+    </button>
     <button (click)="submit()" nbButton [disabled]="this.masterDiscountForm.invalid" status="success">
+      <nb-icon icon="checkmark-outline" class="mr-1"></nb-icon>
       {{ 'main.submit' | translate }}
     </button>
   </div>
@@ -426,8 +431,12 @@
     </div>
   </ng-container>
   <div class="modal-footer d-flex justify-content-between">
-    <button (click)="closeModal()" nbButton status="warning">{{ 'main.cancel' | translate }}</button>
+    <button (click)="closeModal()" nbButton status="warning">
+      <nb-icon icon="close-outline" class="mr-1"></nb-icon>
+      {{ 'main.cancel' | translate }}
+    </button>
     <button (click)="submit()" nbButton [disabled]="this.masterDiscountForm.invalid" status="success">
+      <nb-icon icon="checkmark-outline" class="mr-1"></nb-icon>
       {{ 'main.submit' | translate }}
     </button>
   </div>
