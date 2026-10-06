@@ -7,11 +7,12 @@ import {
   Input,
   ChangeDetectorRef,
   OnDestroy,
+  AfterViewInit,
 } from '@angular/core';
 import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import * as moment from 'moment';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
-import { NbToastrService } from '@nebular/theme';
+import { NbGlobalPhysicalPosition, NbToastrService } from '@nebular/theme';
 import { AcademicService } from '../../../../../../../@core/api/academic.service';
 import { code } from '../../../../../../../@core/data/code';
 import { AuthService } from '../../../../../../../@core/api/auth.service';
@@ -26,9 +27,56 @@ import { LocalStorageService } from '../../../../../../../@core/utils/local-stor
   styleUrls: ['./student-profile-register-ppdb-form.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestroy {
+export class StudentProfileRegisterPpdbFormComponent implements OnInit, AfterViewInit, OnDestroy {
   private readonly STORAGE_KEY = 'student_profile_register_ppdb_form_draft';
   private formSubscription: any;
+  private highlightedField: HTMLElement = null;
+  private highlightTimer: any;
+
+  /**
+   * Keeps the positional API payload isolated from Angular's control order.
+   * Some settings drive more than one technical control (for example school
+   * destination also owns the location and batch controls).
+   */
+  private readonly fieldControlNames: string[][] = [
+    ['enroll_school_level_id', 'enroll_school_location_id', 'batch_id'],
+    ['enroll_year_level_id'],
+    ['origin_school'],
+    ['candidate_name'],
+    ['gender'],
+    ['place_of_birth'],
+    ['date_of_birth', 'date_of_birth_label'],
+    ['birth_certification_number'],
+    ['religion_id'],
+    ['nationality_id'],
+    ['identification_number'],
+    ['passport_number'],
+    ['passport_expiry_date', 'passport_expiry_date_label'],
+    ['living_with'],
+    ['child_status'],
+    ['child_order'],
+    ['number_of_child'],
+    ['transport_to_school'],
+    ['distance_to_school'],
+    ['estimated_time_to_school'],
+    ['special_conditions'],
+    ['kks_number'],
+    ['kps_kph_receiver'],
+    ['kps_pkh_number'],
+    ['kip_receiver'],
+    ['kip_number'],
+    ['kip_holder_name'],
+    ['phone_number'],
+    ['cellular_number'],
+    ['address'],
+    ['neighbourhood_number'],
+    ['hamlet_number'],
+    ['province_id'],
+    ['regency_id'],
+    ['village_id'],
+    ['subdistrict_id'],
+    ['postal_code'],
+  ];
   @Input()
   registrationForm: FormGroup = null;
 
@@ -147,6 +195,21 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
     return false;
   }
 
+  hasFieldsInTier(from: number, to: number, required: boolean): boolean {
+    for (let i = from; i <= to && i < this.formSetting.length; i++) {
+      if (this.formSetting[i].toggle && this.formSetting[i].required === required) return true;
+    }
+    return false;
+  }
+
+  hasCustomQuestionsInTier(required: boolean): boolean {
+    return this.customQuestions.some((question) => question.toggle !== false && !!question.required === required);
+  }
+
+  hasAdditionalFields(): boolean {
+    return this.hasFieldsInTier(0, this.formSetting.length - 1, false) || this.hasCustomQuestionsInTier(false);
+  }
+
   livingWiths = [
     { living_with: 'Father' },
     { living_with: 'Mother' },
@@ -229,21 +292,22 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
 
     if (this.formSettings) {
       for (const [key, value] of this.formSettings.entries()) {
+        if (!this.formSetting[key]) continue;
         // @ts-ignore
         if ('toggle' in value) this.formSetting[key].toggle = value.toggle;
         // @ts-ignore
         if ('required' in value) this.formSetting[key].required = value.required;
       }
-      this.addValidators();
       this.customQuestions = this.formSettings.slice(37, this.formSettings.length);
       for (const q of this.customQuestions) {
         const controlName = `question_${q.custom_question_registration_id}`;
         const studentsArray = this.studentForm.get('students') as FormArray;
         for (let t = 0; t < this.totalChildren; t++) {
           const studentGroup = studentsArray.at(t) as FormGroup;
-          studentGroup.addControl(controlName, new FormControl(''));
+          studentGroup.addControl(controlName, new FormControl('', q.required ? Validators.required : null));
         }
       }
+      this.addValidators();
       this.ref.detectChanges();
     }
 
@@ -252,20 +316,40 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
     this.setupAutoSave();
   }
 
+  ngAfterViewInit(): void {
+    setTimeout(() => this.organizeFieldTiers());
+  }
+
   addValidators() {
     for (let i = 0; i < this.onGetStudent().length; i++) {
       const formGroup = this.onGetStudent().at(i) as FormGroup;
 
       for (const [key, value] of this.formSetting.entries()) {
-        const controlKeys = Object.keys(formGroup.controls);
-        if (value.toggle) {
-          if (value.required) {
-            formGroup.get(controlKeys[key]).setValidators(Validators.required);
-            formGroup.get(controlKeys[key]).updateValueAndValidity();
-          }
+        for (const controlName of this.fieldControlNames[key] || []) {
+          const control = formGroup.get(controlName);
+          if (!control) continue;
+
+          const validators = this.getBaseValidators(controlName);
+          if (value.toggle && value.required) validators.push(Validators.required);
+          control.setValidators(value.toggle ? validators : []);
+          control.updateValueAndValidity({ emitEvent: false });
         }
       }
+
+      for (const question of this.customQuestions) {
+        const control = formGroup.get(`question_${question.custom_question_registration_id}`);
+        if (!control) continue;
+        control.setValidators(question.toggle !== false && question.required ? [Validators.required] : []);
+        control.updateValueAndValidity({ emitEvent: false });
+      }
     }
+  }
+
+  private getBaseValidators(controlName: string): any[] {
+    if (controlName === 'cellular_number') {
+      return [Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/)];
+    }
+    return [];
   }
 
   patchValue(): void {
@@ -378,15 +462,15 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
 
   onNewStudent(student: any = null): FormGroup {
     return new FormGroup({
-      enroll_school_level_id: new FormControl(student ? student.enroll_school_level_id : null, Validators.required),
-      enroll_year_level_id: new FormControl(student ? student.enroll_year_level_id : null, Validators.required),
-      origin_school: new FormControl(student ? student.origin_school : null, Validators.required),
-      candidate_name: new FormControl(student ? student.candidate_name : null, Validators.required),
-      gender: new FormControl(null, Validators.required),
-      place_of_birth: new FormControl(student ? student.place_of_birth : null, Validators.required),
-      date_of_birth: new FormControl(student ? student.date_of_birth : null, Validators.required),
+      enroll_school_level_id: new FormControl(student ? student.enroll_school_level_id : null),
+      enroll_year_level_id: new FormControl(student ? student.enroll_year_level_id : null),
+      origin_school: new FormControl(student ? student.origin_school : null),
+      candidate_name: new FormControl(student ? student.candidate_name : null),
+      gender: new FormControl(null),
+      place_of_birth: new FormControl(student ? student.place_of_birth : null),
+      date_of_birth: new FormControl(student ? student.date_of_birth : null),
       birth_certification_number: new FormControl(student ? student.birth_certification_number : null),
-      religion_id: new FormControl(student ? student.religion_id : null, Validators.required),
+      religion_id: new FormControl(student ? student.religion_id : null),
       nationality_id: new FormControl(109),
       identification_number: new FormControl(student ? student.identification_number : null),
       passport_number: new FormControl(student ? student.passport_number : null),
@@ -421,15 +505,11 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
       postal_code: new FormControl(student ? student.postal_code : null),
       urban_village: new FormControl(null),
       sub_district: new FormControl(student ? student.sub_district : null),
-      batch_id: new FormControl(student ? student.batch_id : null, Validators.required),
-      enroll_school_location_id: new FormControl(
-        student ? student.enroll_school_location_id : null,
-        Validators.required,
-      ),
+      batch_id: new FormControl(student ? student.batch_id : null),
+      enroll_school_location_id: new FormControl(student ? student.enroll_school_location_id : null),
 
       date_of_birth_label: new FormControl(
         student && student.date_of_birth ? moment(new Date(student.date_of_birth)).format('MMM DD, YYYY') : null,
-        Validators.required,
       ),
       passport_expiry_date_label: new FormControl(
         student && student.passport_expiry_date
@@ -587,6 +667,7 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
   }
 
   onClickNext(): void {
+    if (!this.validateStudents()) return;
     this.onNext.emit(this.studentForm.value);
   }
 
@@ -595,6 +676,7 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
   }
 
   onNextStudent(): void {
+    if (!this.validateStudents(this.currentStudentIndex)) return;
     if (this.currentStudentIndex < this.onGetStudent().length - 1) {
       this.currentStudentIndex++;
       this.scrollToTop();
@@ -641,6 +723,7 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
   }
 
   onSubmit(): void {
+    if (!this.validateStudents()) return;
     this.registrationForm.get('student_profile').setValue(this.studentForm.value);
 
     if (this.subscription.submit) {
@@ -705,9 +788,207 @@ export class StudentProfileRegisterPpdbFormComponent implements OnInit, OnDestro
   }
 
   ngOnDestroy(): void {
+    if (this.highlightTimer) clearTimeout(this.highlightTimer);
     if (this.formSubscription) {
       this.formSubscription.unsubscribe();
     }
+  }
+
+  private validateStudents(studentIndex: number = null): boolean {
+    const indexes = studentIndex === null
+      ? this.onGetStudent().controls.map((_control, index) => index)
+      : [studentIndex];
+
+    for (const index of indexes) {
+      const student = this.onGetStudent().at(index) as FormGroup;
+      student.markAllAsTouched();
+
+      const invalidControlName = this.findFirstInvalidControl(student);
+      if (invalidControlName) {
+        this.currentStudentIndex = index;
+        this.toastr.warning(
+          'Please complete the highlighted required field. / Mohon lengkapi kolom wajib yang ditandai.',
+          'Required Field / Kolom Wajib',
+          { position: NbGlobalPhysicalPosition.TOP_RIGHT },
+        );
+        this.ref.detectChanges();
+        setTimeout(() => this.revealInvalidControl(index, invalidControlName), 50);
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  private findFirstInvalidControl(student: FormGroup): string {
+    for (let settingIndex = 0; settingIndex < this.formSetting.length; settingIndex++) {
+      const setting = this.formSetting[settingIndex];
+      if (!setting.toggle || !setting.required) continue;
+
+      for (const controlName of this.fieldControlNames[settingIndex] || []) {
+        const control = student.get(controlName);
+        if (control && control.invalid) return controlName;
+      }
+    }
+
+    for (const question of this.customQuestions) {
+      if (question.toggle === false || !question.required) continue;
+      const controlName = `question_${question.custom_question_registration_id}`;
+      const control = student.get(controlName);
+      if (control && control.invalid) return controlName;
+    }
+
+    return Object.keys(student.controls).find((controlName) => student.get(controlName).invalid) || null;
+  }
+
+  private revealInvalidControl(studentIndex: number, controlName: string): void {
+    const studentContainer = document.getElementById(`student-registration-form-${studentIndex}`);
+    if (!studentContainer) return;
+
+    let controlElement = studentContainer.querySelector(`[formcontrolname="${controlName}"]`) as HTMLElement;
+    if (!controlElement) {
+      const customSelectors = {
+        enroll_school_level_id: 'skr-select-school-level-and-location-filtered',
+        enroll_school_location_id: 'skr-select-school-level-and-location-filtered',
+        batch_id: 'skr-select-batch',
+        enroll_year_level_id: 'skr-select-year-level-filtered',
+        religion_id: 'skr-select-religion',
+        nationality_id: 'skr-select-nationality',
+        province_id: 'skr-select-province',
+        regency_id: 'skr-select-regency',
+        village_id: 'skr-select-village',
+        subdistrict_id: 'skr-select-subdistrict',
+      };
+      controlElement = studentContainer.querySelector(customSelectors[controlName]) as HTMLElement;
+    }
+
+    if (!controlElement) return;
+    const fieldContainer = (controlElement.closest('.form-group') as HTMLElement) || controlElement;
+
+    if (this.highlightedField) this.highlightedField.classList.remove('required-field-glow');
+    if (this.highlightTimer) clearTimeout(this.highlightTimer);
+
+    this.highlightedField = fieldContainer;
+    fieldContainer.classList.remove('required-field-glow');
+    void fieldContainer.offsetWidth;
+    fieldContainer.classList.add('required-field-glow');
+    this.scrollVerticallyTo(fieldContainer);
+
+    const focusTarget = controlElement.matches('input, textarea, select, button, [tabindex]')
+      ? controlElement
+      : (controlElement.querySelector('input, textarea, select, button, [tabindex]') as HTMLElement);
+    if (focusTarget) focusTarget.focus({ preventScroll: true });
+
+    this.highlightTimer = setTimeout(() => {
+      fieldContainer.classList.remove('required-field-glow');
+      if (this.highlightedField === fieldContainer) this.highlightedField = null;
+    }, 1800);
+  }
+
+  private scrollVerticallyTo(field: HTMLElement): void {
+    let scrollParent = field.parentElement;
+    while (scrollParent) {
+      const overflowY = window.getComputedStyle(scrollParent).overflowY;
+      if (/(auto|scroll)/.test(overflowY) && scrollParent.scrollHeight > scrollParent.clientHeight) break;
+      scrollParent = scrollParent.parentElement;
+    }
+
+    if (scrollParent) {
+      const fieldRect = field.getBoundingClientRect();
+      const parentRect = scrollParent.getBoundingClientRect();
+      const top =
+        scrollParent.scrollTop +
+        fieldRect.top -
+        parentRect.top -
+        (scrollParent.clientHeight - fieldRect.height) / 2;
+      scrollParent.scrollTo({ top, left: scrollParent.scrollLeft, behavior: 'smooth' });
+      return;
+    }
+
+    const fieldRect = field.getBoundingClientRect();
+    const top = window.pageYOffset + fieldRect.top - (window.innerHeight - fieldRect.height) / 2;
+    window.scrollTo({ top, left: window.pageXOffset, behavior: 'smooth' });
+  }
+
+  /**
+   * The legacy template owns the actual field controls. Move the rendered
+   * field containers into display-only tiers so the controls, values, and
+   * event bindings remain the same instances.
+   */
+  private organizeFieldTiers(): void {
+    const sections = [
+      { key: 'registration', from: 0, to: 2 },
+      { key: 'personal', from: 3, to: 20 },
+      { key: 'financial', from: 21, to: 26 },
+      { key: 'contact', from: 27, to: 28 },
+      { key: 'address', from: 29, to: 36 },
+    ];
+
+    this.onGetStudent().controls.forEach((_student, studentIndex) => {
+      const studentContainer = document.getElementById(`student-registration-form-${studentIndex}`);
+      if (!studentContainer) return;
+
+      for (const section of sections) {
+        const source = document.getElementById(`student-required-section-${section.key}-${studentIndex}`);
+        const target = document.getElementById(`student-additional-section-${section.key}-${studentIndex}`);
+
+        for (let settingIndex = section.from; settingIndex <= section.to; settingIndex++) {
+          const setting = this.formSetting[settingIndex];
+          if (!setting || !setting.toggle || setting.required || !target) continue;
+
+          for (const fieldContainer of this.findFieldContainers(studentContainer, settingIndex)) {
+            target.appendChild(fieldContainer);
+          }
+        }
+
+        if (source) source.style.display = this.hasFieldsInTier(section.from, section.to, true) ? '' : 'none';
+      }
+
+      const customSource = document.getElementById(`student-required-section-custom-${studentIndex}`);
+      const customTarget = document.getElementById(`student-additional-section-custom-${studentIndex}`);
+      if (customTarget) {
+        for (const question of this.customQuestions) {
+          if (question.toggle === false || question.required) continue;
+          const controlName = `question_${question.custom_question_registration_id}`;
+          const controlElement = studentContainer.querySelector(`[formcontrolname="${controlName}"]`) as HTMLElement;
+          const fieldContainer = controlElement ? (controlElement.closest('.form-group') as HTMLElement) : null;
+          if (fieldContainer) customTarget.appendChild(fieldContainer);
+        }
+      }
+      if (customSource) customSource.style.display = this.hasCustomQuestionsInTier(true) ? '' : 'none';
+    });
+  }
+
+  private findFieldContainers(studentContainer: HTMLElement, settingIndex: number): HTMLElement[] {
+    const elements = new Set<HTMLElement>();
+    const customSelectors = {
+      enroll_school_level_id: 'skr-select-school-level-and-location-filtered',
+      enroll_school_location_id: 'skr-select-school-level-and-location-filtered',
+      batch_id: 'skr-select-batch',
+      enroll_year_level_id: 'skr-select-year-level-filtered',
+      religion_id: 'skr-select-religion',
+      nationality_id: 'skr-select-nationality',
+      province_id: 'skr-select-province',
+      regency_id: 'skr-select-regency',
+      village_id: 'skr-select-village',
+      subdistrict_id: 'skr-select-subdistrict',
+    };
+
+    for (const controlName of this.fieldControlNames[settingIndex] || []) {
+      let controlElements = Array.from(
+        studentContainer.querySelectorAll(`[formcontrolname="${controlName}"]`),
+      ) as HTMLElement[];
+      if (controlElements.length === 0 && customSelectors[controlName]) {
+        controlElements = Array.from(studentContainer.querySelectorAll(customSelectors[controlName])) as HTMLElement[];
+      }
+
+      for (const controlElement of controlElements) {
+        const fieldContainer = controlElement.closest('.form-group') as HTMLElement;
+        if (fieldContainer) elements.add(fieldContainer);
+      }
+    }
+
+    return Array.from(elements);
   }
 
   private setupAutoSave(): void {

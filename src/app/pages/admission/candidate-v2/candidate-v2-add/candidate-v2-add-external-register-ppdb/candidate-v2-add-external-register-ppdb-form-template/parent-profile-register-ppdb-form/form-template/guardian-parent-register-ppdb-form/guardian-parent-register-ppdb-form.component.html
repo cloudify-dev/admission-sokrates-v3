@@ -1,4 +1,4 @@
-<form [formGroup]="guardianForm">
+<form [formGroup]="guardianForm" [skrInvalidFormFocus]="guardianForm">
   <div class="row mb-3">
     <div class="col-md-12">
       <div class="form-group">
@@ -12,7 +12,7 @@
 
   <div class="row mb-3" *ngIf="skipForm === false">
     <div class="col-md-12">
-      <nb-accordion multi>
+      <nb-accordion multi skrRegistrationTiers>
         <!-- Guardian Identity / Identitas Wali -->
         <nb-accordion-item
           *ngIf="isSectionVisible(0, 12)"
@@ -636,7 +636,7 @@
         <button
           (click)="onClickNext()"
           [nbSpinner]="loading.page"
-          [disabled]="guardianForm.controls['parent_name'].value && !guardianForm.controls['gender'].value"
+          [disabled]="loading.page"
           nbButton
           nbSpinnerStatus="success"
           status="success"

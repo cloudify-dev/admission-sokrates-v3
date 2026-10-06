@@ -99,6 +99,33 @@ ngx-datatable {
   }
 }
 
+.required-field-glow {
+  animation: required-field-glow 0.9s ease-in-out 0s 2;
+  border-radius: 0.35rem;
+}
+
+.required-field-glow input,
+.required-field-glow textarea,
+.required-field-glow select,
+.required-field-glow .ng-select-container,
+.required-field-glow button {
+  border-color: #ffaa00 !important;
+  box-shadow: 0 0 0 0.25rem rgba(255, 170, 0, 0.25) !important;
+}
+
+@keyframes required-field-glow {
+  0%,
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 0 rgba(255, 170, 0, 0);
+  }
+
+  50% {
+    background-color: rgba(255, 170, 0, 0.1);
+    box-shadow: 0 0 0 0.35rem rgba(255, 170, 0, 0.2);
+  }
+}
+
 /**
  * BREADCRUMB
  */
@@ -240,5 +267,92 @@ ngb-modal-backdrop {
   }
   100% {
     opacity: 0;
+  }
+}
+.registration-tier-layout {
+  width: 100%;
+}
+
+.registration-tier {
+  border-bottom: 1px solid #edf1f7;
+}
+
+.registration-tier-header,
+.registration-additional-subsection-header {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: #222b45;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+  width: 100%;
+}
+
+.registration-tier-header {
+  border-bottom: 1px solid #edf1f7;
+  padding: 1.5rem 1.25rem;
+}
+
+.registration-tier-title em,
+.registration-additional-subsection-header em {
+  display: block;
+  font-weight: 400;
+  margin-top: 0.25rem;
+}
+
+.registration-tier-meta {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+}
+
+.registration-tier-count {
+  background: #edf1f7;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  line-height: 1.5rem;
+  min-width: 1.5rem;
+  padding: 0 0.35rem;
+  text-align: center;
+}
+
+.registration-tier-chevron {
+  display: inline-block;
+  font-size: 1.2rem;
+  transform: rotate(0deg);
+  transition: transform 150ms ease;
+}
+
+.registration-tier.is-expanded > .registration-tier-header .registration-tier-chevron,
+.registration-additional-subsection.is-expanded > .registration-additional-subsection-header .registration-tier-chevron {
+  transform: rotate(180deg);
+}
+
+.registration-tier-body > .registration-subsection-accordion,
+.registration-tier-body > .registration-additional-subsection {
+  margin-right: 1.5rem;
+  margin-left: 1.5rem;
+  width: auto;
+}
+
+.registration-additional-subsection {
+  border-bottom: 1px solid #edf1f7;
+}
+
+.registration-additional-subsection-header {
+  padding: 1rem 1.5rem;
+}
+
+.registration-additional-subsection-body {
+  padding: 0 1.5rem 1rem;
+}
+
+@media (max-width: 767.98px) {
+  .registration-tier-body > .registration-subsection-accordion,
+  .registration-tier-body > .registration-additional-subsection {
+    margin-right: 0.75rem;
+    margin-left: 0.75rem;
   }
 }

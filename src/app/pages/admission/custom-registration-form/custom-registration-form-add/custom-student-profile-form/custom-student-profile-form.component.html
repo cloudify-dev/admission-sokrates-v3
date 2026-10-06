@@ -4,7 +4,7 @@
       <div class="row" formArrayName="students">
         <ng-container *ngFor="let student of onGetStudent().controls; let studentIdx = index">
           <div [formGroupName]="studentIdx" class="col-md-6">
-            <nb-accordion multi>
+            <nb-accordion multi skrRegistrationTiers>
               <!-- Registration Information / Informasi Pendaftaran -->
               <nb-accordion-item [expanded]="true">
                 <nb-accordion-item-header>
@@ -134,7 +134,7 @@
                     <div class="form-group col-md-6" *ngIf="formSetting[2]['toggle']">
                       <div class="text-uppercase">
                         <label class="label">
-                          Origin School <span class="text-danger" *ngIf="formSetting[2]['toggle']">*</span>
+                          Origin School <span class="text-danger" *ngIf="formSetting[2]['required']">*</span>
                         </label>
                         <br />
                         <label class="font-italic"> Sekolah Asal </label>

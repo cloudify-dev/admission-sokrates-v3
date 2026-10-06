@@ -1,4 +1,4 @@
-<form [formGroup]="studentForm">
+<form [formGroup]="studentForm" [skrInvalidFormFocus]="studentForm">
   <nb-card>
     <nb-card-body>
       <!-- STUDENT TABS -->
@@ -20,7 +20,7 @@
       <div class="row" formArrayName="students">
         <ng-container *ngFor="let student of onGetStudent().controls; let studentIdx = index">
           <div [formGroupName]="studentIdx" class="col-md-12" [class.d-none]="studentIdx !== currentStudentIndex">
-            <nb-accordion multi>
+            <nb-accordion multi skrRegistrationTiers>
               <!-- REGISTRATION INFORMATION SECTION -->
               <nb-accordion-item expanded>
                 <nb-accordion-item-header>
@@ -1012,7 +1012,7 @@
           <button
             (click)="onClickNext()"
             *ngIf="enableSiblingForm"
-            [disabled]="loading.submit || studentForm.invalid"
+            [disabled]="loading.submit"
             [nbSpinner]="loading.submit"
             nbButton
             nbSpinnerStatus="success"
@@ -1024,7 +1024,7 @@
           <button
             (click)="onSubmit()"
             *ngIf="!enableSiblingForm"
-            [disabled]="loading.submit || studentForm.invalid"
+            [disabled]="loading.submit"
             [nbSpinner]="loading.submit"
             nbButton
             nbSpinnerStatus="success"

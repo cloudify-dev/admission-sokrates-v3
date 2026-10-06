@@ -54,6 +54,8 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit, OnDestro
     { english: 'Date of Birth', indo: 'Tanggal Lahir', toggle: true, required: false, force: false },
   ];
 
+  private readonly fieldControlNames = ['student_id', 'full_name', 'gender', 'place_of_birth', 'date_of_birth'];
+
   isSectionVisible(from: number, to: number): boolean {
     for (let i = from; i <= to && i < this.formSetting.length; i++) {
       if (this.formSetting[i]['toggle']) return true;
@@ -117,21 +119,22 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit, OnDestro
 
     if (this.formSettings) {
       for (const [key, value] of this.formSettings.entries()) {
+        if (!this.formSetting[key]) continue;
         // @ts-ignore
         if ('toggle' in value) this.formSetting[key].toggle = value.toggle;
         // @ts-ignore
         if ('required' in value) this.formSetting[key].required = value.required;
       }
-      this.addValidators();
       this.customQuestions = this.formSettings.slice(5, this.formSettings.length);
       for (const q of this.customQuestions) {
         const controlName = `question_${q.custom_question_registration_id}`;
         const sibblingArray = this.siblingForm.get('siblings') as FormArray;
         for (let t = 0; t < this.totalSibling; t++) {
           const sibblingGroup = sibblingArray.at(t) as FormGroup;
-          sibblingGroup.addControl(controlName, new FormControl(''));
+          sibblingGroup.addControl(controlName, new FormControl('', q.required ? Validators.required : null));
         }
       }
+      this.addValidators();
       this.ref.detectChanges();
     }
 
@@ -145,13 +148,10 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit, OnDestro
       const formGroup = this.onGetSibling(this.siblingForm).at(i) as FormGroup;
 
       for (const [key, value] of this.formSetting.entries()) {
-        const controlKeys = Object.keys(formGroup.controls);
-        if (value.toggle) {
-          if (value.required) {
-            formGroup.get(controlKeys[key]).setValidators(Validators.required);
-            formGroup.get(controlKeys[key]).updateValueAndValidity();
-          }
-        }
+        const control = formGroup.get(this.fieldControlNames[key]);
+        if (!control) continue;
+        control.setValidators(value.toggle && value.required ? Validators.required : null);
+        control.updateValueAndValidity({ emitEvent: false });
       }
     }
   }
@@ -235,7 +235,7 @@ export class SiblingProfileRegisterPpdbFormComponent implements OnInit, OnDestro
       const newSiblingGroup = siblings.at(siblings.length - 1) as FormGroup;
       for (const q of this.customQuestions) {
         const controlName = `question_${q.custom_question_registration_id}`;
-        newSiblingGroup.addControl(controlName, new FormControl(''));
+        newSiblingGroup.addControl(controlName, new FormControl('', q.required ? Validators.required : null));
       }
     }
     this.currentSiblingIndex = this.totalSibling - 1;

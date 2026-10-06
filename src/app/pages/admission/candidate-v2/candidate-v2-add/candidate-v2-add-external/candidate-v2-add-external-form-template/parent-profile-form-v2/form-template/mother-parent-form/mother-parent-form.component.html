@@ -1,4 +1,11 @@
-<form [formGroup]="motherForm">
+<form
+  [formGroup]="motherForm"
+  [skrInvalidFormFocus]="motherForm"
+  [skrParentRequirements]="motherForm"
+  parentType="Mother"
+  [parentPrimaryContact]="primaryContact"
+  [parentSkipForm]="skipForm"
+>
   <div class="row mb-3">
     <div class="col-md-12">
       <div
@@ -18,7 +25,7 @@
 
   <div class="row mb-3">
     <div *ngIf="skipForm === false" class="col-md-12">
-      <nb-accordion multi>
+      <nb-accordion multi skrRegistrationTiers>
         <!-- MOTHER BASIC IDENTITY SECTION -->
         <nb-accordion-item [expanded]="primaryContact === 'Mother'">
           <nb-accordion-item-header>
@@ -32,7 +39,7 @@
               <div class="form-group col-md-6">
                 <div class="text-uppercase">
                   <label class="label">
-                    Mother Name <span *ngIf="primaryContact === 'Mother'" class="text-danger">*</span>
+                    Mother Name <span class="text-danger">*</span>
                   </label>
                   <br />
                   <label class="font-italic"> Nama Ibu </label>
@@ -48,7 +55,7 @@
                   type="text"
                 />
 
-                <div *ngIf="primaryContact === 'Mother'">
+                <div>
                   <ng-container
                     *ngIf="motherForm.controls['parent_name'].touched && motherForm.controls['parent_name'].invalid"
                   >
@@ -64,7 +71,7 @@
               <div class="form-group col-md-6">
                 <div class="text-uppercase">
                   <label class="label">
-                    Cellular Number <span *ngIf="primaryContact === 'Mother'" class="text-danger">*</span>
+                    Cellular Number <span class="text-danger">*</span>
                   </label>
                   <br />
                   <label class="font-italic"> Nomor Handphone </label>
@@ -84,7 +91,7 @@
                   *ngIf="motherForm.get('cellular_number').invalid && this.motherForm.get('cellular_number').touched"
                 >
                   <small
-                    *ngIf="primaryContact === 'Mother' && motherForm.get('cellular_number').errors['required']"
+                    *ngIf="motherForm.get('cellular_number').errors['required']"
                     class="form-text text-danger"
                   >
                     {{
@@ -128,7 +135,7 @@
               <div class="form-group col-md-6">
                 <div class="text-uppercase">
                   <label class="label">
-                    Full Address <span *ngIf="primaryContact === 'Mother'" class="text-danger">*</span>
+                    Full Address <span class="text-danger">*</span>
                   </label>
                   <br />
                   <label class="font-italic"> Alamat Lengkap </label>
@@ -145,7 +152,7 @@
                   type="text"
                 ></textarea>
 
-                <div *ngIf="primaryContact === 'Mother'">
+                <div>
                   <ng-container
                     *ngIf="motherForm.controls['address'].touched && motherForm.controls['address'].invalid"
                   >
@@ -532,7 +539,7 @@
       <div *ngIf="primaryContact === 'Mother'" class="form-group d-flex justify-content-end">
         <button
           (click)="onClickNext()"
-          [disabled]="loading.page || motherForm.invalid"
+          [disabled]="loading.page"
           [nbSpinner]="loading.page"
           nbButton
           nbSpinnerStatus="success"

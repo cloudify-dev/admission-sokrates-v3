@@ -21,6 +21,7 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 export class MotherParentRegisterPpdbFormComponent implements OnInit, OnDestroy {
   private readonly STORAGE_KEY = 'mother_parent_register_ppdb_form_draft';
   private formSubscription: any;
+  private requirementSubscription: any;
   @Input()
   primaryContact: any = null;
 
@@ -114,12 +115,17 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit, OnDestroy 
 
     if (this.formSettings) {
       for (const [key, value] of this.formSettings.entries()) {
+        if (!this.formSetting[key]) continue;
+        if (this.formSetting[key].force) {
+          this.formSetting[key].toggle = true;
+          this.formSetting[key].required = true;
+          continue;
+        }
         // @ts-ignore
         if ('toggle' in value) this.formSetting[key].toggle = value.toggle;
         // @ts-ignore
         if ('required' in value) this.formSetting[key].required = value.required;
       }
-      this.addValidators(this.primaryContact);
       this.customQuestions = this.formSettings.slice(20, this.formSettings.length);
       for (const q of this.customQuestions) {
         const controlName = `question_${q.custom_question_registration_id}`;
@@ -132,21 +138,42 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit, OnDestroy 
       this.patchMotherDataValue();
     }
     this.restoreFormData();
+    this.setupConditionalValidators();
     this.setupAutoSave();
   }
 
   addValidators(isPrimary: any = null) {
-    if (isPrimary === 'Mother') {
-      for (const [key, value] of this.formSetting.entries()) {
-        const controlKeys = Object.keys(this.motherForm.controls);
-        if (value.toggle) {
-          if (value.required) {
-            this.motherForm.get(controlKeys[key]).setValidators(Validators.required);
-            this.motherForm.get(controlKeys[key]).updateValueAndValidity();
-          }
-        }
+    const requirementsActive = this.requirementsActive;
+    const controlKeys = Object.keys(this.motherForm.controls);
+    for (const [key, value] of this.formSetting.entries()) {
+      const controlName = controlKeys[key];
+      const control = this.motherForm.get(controlName);
+      if (!control) continue;
+      const validators = [];
+      if (controlName === 'cellular_number') {
+        validators.push(Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/));
       }
+      if (requirementsActive && value.toggle && value.required) validators.push(Validators.required);
+      control.setValidators(validators);
+      control.updateValueAndValidity({ emitEvent: false });
     }
+    this.customQuestions.forEach((question) => {
+      const control = this.motherForm.get(`question_${question.custom_question_registration_id}`);
+      if (!control) return;
+      control.setValidators(requirementsActive && question.toggle && question.required ? Validators.required : null);
+      control.updateValueAndValidity({ emitEvent: false });
+    });
+  }
+
+  get requirementsActive(): boolean {
+    return !this.skipForm && (this.primaryContact === 'Mother' || !!this.motherForm.get('parent_name').value);
+  }
+
+  private setupConditionalValidators(): void {
+    this.addValidators(this.primaryContact);
+    this.requirementSubscription = this.motherForm.get('parent_name').valueChanges
+      .pipe(distinctUntilChanged())
+      .subscribe(() => this.addValidators(this.primaryContact));
   }
 
   loadClientData(): void {
@@ -322,6 +349,7 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit, OnDestroy 
 
   checkSkipForm(checked: boolean): void {
     this.skipForm = checked;
+    this.addValidators(this.primaryContact);
     this.saveFormData(this.motherForm.value);
   }
 
@@ -356,6 +384,9 @@ export class MotherParentRegisterPpdbFormComponent implements OnInit, OnDestroy 
   ngOnDestroy(): void {
     if (this.formSubscription) {
       this.formSubscription.unsubscribe();
+    }
+    if (this.requirementSubscription) {
+      this.requirementSubscription.unsubscribe();
     }
   }
 
