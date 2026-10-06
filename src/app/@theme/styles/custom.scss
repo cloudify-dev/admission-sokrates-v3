@@ -326,7 +326,9 @@ ngb-modal-backdrop {
 }
 
 .registration-tier.is-expanded > .registration-tier-header .registration-tier-chevron,
-.registration-additional-subsection.is-expanded > .registration-additional-subsection-header .registration-tier-chevron {
+.registration-additional-subsection.is-expanded
+  > .registration-additional-subsection-header
+  .registration-tier-chevron {
   transform: rotate(180deg);
 }
 
