@@ -1,4 +1,4 @@
-<form [formGroup]="siblingForm">
+<form [formGroup]="siblingForm" [skrInvalidFormFocus]="siblingForm">
   <nb-card>
     <nb-card-body>
       <div class="row">
@@ -62,7 +62,7 @@
               </button>
             </div>
 
-            <nb-accordion multi>
+            <nb-accordion multi skrRegistrationTiers>
               <!-- SIBLING INFORMATION / INFORMASI SAUDARA KANDUNG -->
               <nb-accordion-item *ngIf="isSectionVisible(0, 4)" [expanded]="true">
                 <nb-accordion-item-header>
@@ -313,7 +313,7 @@
         <div>
           <button
             (confirm)="onSubmit()"
-            [disabled]="loading.page || siblingForm.invalid || loading.submit"
+            [disabled]="loading.page || loading.submit"
             [nbSpinner]="loading.page || loading.submit"
             [swal]="{
               title: 'main.confirmation' | translate,

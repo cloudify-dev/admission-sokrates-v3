@@ -22,6 +22,7 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 export class FatherParentRegisterPpdbFormComponent implements OnInit, OnDestroy {
   private readonly STORAGE_KEY = 'father_parent_register_ppdb_form_draft';
   private formSubscription: any;
+  private requirementSubscription: any;
   @Input()
   primaryContact: any = null;
 
@@ -118,12 +119,17 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit, OnDestroy 
     this.loadClientData();
     if (this.formSettings) {
       for (const [key, value] of this.formSettings.entries()) {
+        if (!this.formSetting[key]) continue;
+        if (this.formSetting[key].force) {
+          this.formSetting[key].toggle = true;
+          this.formSetting[key].required = true;
+          continue;
+        }
         // @ts-ignore
         if ('toggle' in value) this.formSetting[key].toggle = value.toggle;
         // @ts-ignore
         if ('required' in value) this.formSetting[key].required = value.required;
       }
-      this.addValidators(this.primaryContact);
       this.customQuestions = this.formSettings.slice(20, this.formSettings.length);
       for (const q of this.customQuestions) {
         const controlName = `question_${q.custom_question_registration_id}`;
@@ -136,33 +142,42 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit, OnDestroy 
       this.patchFatherDataValue();
     }
     this.restoreFormData();
+    this.setupConditionalValidators();
     this.setupAutoSave();
   }
 
   addValidators(isPrimary: any = null) {
-    if (isPrimary === 'Father') {
-      const controlKeys = Object.keys(this.fatherForm.controls);
-      // console.log(controlKeys);
-      for (const [key, value] of this.formSetting.entries()) {
-        if (value.toggle) {
-          if (value.required) {
-            // console.log(controlKeys[key]);
-            // console.log(key);
-            this.fatherForm.get(controlKeys[key]).setValidators(Validators.required);
-            this.fatherForm.get(controlKeys[key]).updateValueAndValidity();
-          }
-        }
+    const requirementsActive = this.requirementsActive;
+    const controlKeys = Object.keys(this.fatherForm.controls);
+    for (const [key, value] of this.formSetting.entries()) {
+      const controlName = controlKeys[key];
+      const control = this.fatherForm.get(controlName);
+      if (!control) continue;
+      const validators = [];
+      if (controlName === 'cellular_number') {
+        validators.push(Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/));
       }
-
-      // let howMany = 0;
-      // Object.keys(this.fatherForm.controls).forEach((control) => {
-      //   let abstractControl = this.fatherForm.controls[control];
-      //   const isRequired = abstractControl.hasValidator(Validators.required);
-      //   console.log(control, isRequired);
-      //   howMany++;
-      // });
-      // console.log(howMany);
+      if (requirementsActive && value.toggle && value.required) validators.push(Validators.required);
+      control.setValidators(validators);
+      control.updateValueAndValidity({ emitEvent: false });
     }
+    this.customQuestions.forEach((question) => {
+      const control = this.fatherForm.get(`question_${question.custom_question_registration_id}`);
+      if (!control) return;
+      control.setValidators(requirementsActive && question.toggle && question.required ? Validators.required : null);
+      control.updateValueAndValidity({ emitEvent: false });
+    });
+  }
+
+  get requirementsActive(): boolean {
+    return !this.skipForm && (this.primaryContact === 'Father' || !!this.fatherForm.get('parent_name').value);
+  }
+
+  private setupConditionalValidators(): void {
+    this.addValidators(this.primaryContact);
+    this.requirementSubscription = this.fatherForm.get('parent_name').valueChanges
+      .pipe(distinctUntilChanged())
+      .subscribe(() => this.addValidators(this.primaryContact));
   }
 
   loadClientData(): void {
@@ -338,6 +353,7 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit, OnDestroy 
 
   checkSkipForm(checked: boolean) {
     this.skipForm = checked;
+    this.addValidators(this.primaryContact);
     this.saveFormData(this.fatherForm.value);
   }
 
@@ -372,6 +388,9 @@ export class FatherParentRegisterPpdbFormComponent implements OnInit, OnDestroy 
   ngOnDestroy(): void {
     if (this.formSubscription) {
       this.formSubscription.unsubscribe();
+    }
+    if (this.requirementSubscription) {
+      this.requirementSubscription.unsubscribe();
     }
   }
 

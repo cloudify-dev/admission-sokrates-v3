@@ -3,6 +3,9 @@ import { CommonModule } from '@angular/common';
 import { ColumnHideMobileDirective } from './column-hide-mobile.directive';
 import { ColumnHideDesktopDirective } from './column-hide-desktop.directive';
 import { AfterIfDirective } from './after-if.directive';
+import { RegistrationTiersDirective } from './registration-tiers.directive';
+import { InvalidFormFocusDirective } from './invalid-form-focus.directive';
+import { ParentConditionalRequirementsDirective } from './parent-conditional-requirements.directive';
 
 
 @NgModule({
@@ -10,6 +13,9 @@ import { AfterIfDirective } from './after-if.directive';
     ColumnHideMobileDirective,
     ColumnHideDesktopDirective,
     AfterIfDirective,
+    RegistrationTiersDirective,
+    InvalidFormFocusDirective,
+    ParentConditionalRequirementsDirective,
   ],
   imports: [
     CommonModule,
@@ -18,6 +24,9 @@ import { AfterIfDirective } from './after-if.directive';
     ColumnHideDesktopDirective,
     ColumnHideMobileDirective,
     AfterIfDirective,
+    RegistrationTiersDirective,
+    InvalidFormFocusDirective,
+    ParentConditionalRequirementsDirective,
   ],
 })
 export class DirectiveModule {

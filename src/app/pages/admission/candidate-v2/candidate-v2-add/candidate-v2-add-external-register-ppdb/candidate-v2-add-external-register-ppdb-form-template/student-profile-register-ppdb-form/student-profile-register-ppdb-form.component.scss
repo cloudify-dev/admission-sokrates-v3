@@ -2,6 +2,28 @@
   overflow-x: hidden !important;
 }
 
+// Preserve the master accordion as the primary visual level. Indenting the
+// nested accordion moves both its section headings and field content together.
+.registration-subsection-accordion {
+  margin-right: 1.5rem;
+  margin-left: 1.5rem;
+  width: auto;
+}
+
+@media (max-width: 767.98px) {
+  .registration-subsection-accordion {
+    margin-right: 0.75rem;
+    margin-left: 0.75rem;
+  }
+}
+
+// The nested accordion already provides its own vertical rhythm. Removing the
+// master item's body padding prevents a double gap above and below it.
+:host ::ng-deep .registration-tier-accordion > nb-accordion-item > nb-accordion-item-body > .item-body {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
 // buat ng-select, spesifik ke optionsnya supaya bisa wrap text
 ::ng-deep .ng-dropdown-panel .ng-option {
   white-space: normal !important;
@@ -14,4 +36,31 @@
 
 ::ng-deep .ng-dropdown-panel .ng-option.ng-option-highlighted {
   white-space: normal !important;
+}
+
+:host ::ng-deep .required-field-glow {
+  animation: requiredFieldGlow 0.9s ease-in-out 0s 2;
+  border-radius: 0.35rem;
+}
+
+:host ::ng-deep .required-field-glow input,
+:host ::ng-deep .required-field-glow textarea,
+:host ::ng-deep .required-field-glow select,
+:host ::ng-deep .required-field-glow .ng-select-container,
+:host ::ng-deep .required-field-glow button {
+  border-color: #ffaa00 !important;
+  box-shadow: 0 0 0 0.25rem rgba(255, 170, 0, 0.25) !important;
+}
+
+@keyframes requiredFieldGlow {
+  0%,
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 0 rgba(255, 170, 0, 0);
+  }
+
+  50% {
+    background-color: rgba(255, 170, 0, 0.1);
+    box-shadow: 0 0 0 0.35rem rgba(255, 170, 0, 0.2);
+  }
 }

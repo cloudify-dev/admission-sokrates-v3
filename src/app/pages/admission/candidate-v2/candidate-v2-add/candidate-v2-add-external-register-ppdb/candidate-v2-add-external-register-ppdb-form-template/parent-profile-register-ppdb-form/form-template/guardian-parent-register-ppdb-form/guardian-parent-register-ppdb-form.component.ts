@@ -25,6 +25,7 @@ import { GeneralService } from '../../../../../../../../../@core/api/general.ser
 export class GuardianParentRegisterPpdbFormComponent implements OnInit, OnDestroy {
   private readonly STORAGE_KEY = 'guardian_parent_register_ppdb_form_draft';
   private formSubscription: any;
+  private requirementSubscription: any;
   @Input()
   primaryContact: any = null;
 
@@ -82,6 +83,30 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit, OnDestro
     { english: 'Salary Range', indo: 'Kisaran Upah', toggle: true, required: false },
   ];
 
+  private readonly fieldControlNames = [
+    'parent_name',
+    'gender',
+    'cellular_number',
+    'address',
+    'religion_id',
+    'place_of_birth',
+    'date_of_birth',
+    'nationality_id',
+    'identification_number',
+    'passport_number',
+    'passport_expiry_date',
+    'education',
+    'phone_number',
+    'province_id',
+    'regency_id',
+    'subdistrict_id',
+    'village_id',
+    'postal_code',
+    'employment_company',
+    'job_title',
+    'salary_range',
+  ];
+
   isSectionVisible(from: number, to: number): boolean {
     for (let i = from; i <= to && i < this.formSetting.length; i++) {
       if (this.formSetting[i]['toggle']) return true;
@@ -131,6 +156,12 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit, OnDestro
 
     if (this.formSettings) {
       for (const [key, value] of this.formSettings.entries()) {
+        if (!this.formSetting[key]) continue;
+        if (this.formSetting[key].force) {
+          this.formSetting[key].toggle = true;
+          this.formSetting[key].required = true;
+          continue;
+        }
         // @ts-ignore
         if ('toggle' in value) this.formSetting[key].toggle = value.toggle;
         // @ts-ignore
@@ -149,6 +180,7 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit, OnDestro
       this.patchGuardianDataValue();
     }
     this.restoreFormData();
+    this.setupConditionalValidators();
     this.setupAutoSave();
   }
 
@@ -191,6 +223,39 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit, OnDestro
       kitas_number: new FormControl(null),
       kitas_expiry_date: new FormControl(null),
     });
+  }
+
+  addValidators(): void {
+    const requirementsActive = this.requirementsActive;
+    for (const [key, value] of this.formSetting.entries()) {
+      const controlName = this.fieldControlNames[key];
+      const control = this.guardianForm.get(controlName);
+      if (!control) continue;
+      const validators = [];
+      if (controlName === 'cellular_number') {
+        validators.push(Validators.pattern(/^(^\+62|62|^08)(\d{3,4}-?){2}\d{2,4}$/));
+      }
+      if (requirementsActive && value.toggle && value.required) validators.push(Validators.required);
+      control.setValidators(validators);
+      control.updateValueAndValidity({ emitEvent: false });
+    }
+    this.customQuestions.forEach((question) => {
+      const control = this.guardianForm.get(`question_${question.custom_question_registration_id}`);
+      if (!control) return;
+      control.setValidators(requirementsActive && question.toggle && question.required ? Validators.required : null);
+      control.updateValueAndValidity({ emitEvent: false });
+    });
+  }
+
+  get requirementsActive(): boolean {
+    return !this.skipForm && (this.primaryContact === 'Guardian' || !!this.guardianForm.get('parent_name').value);
+  }
+
+  private setupConditionalValidators(): void {
+    this.addValidators();
+    this.requirementSubscription = this.guardianForm.get('parent_name').valueChanges
+      .pipe(distinctUntilChanged())
+      .subscribe(() => this.addValidators());
   }
 
   patchGuardianDataValue() {
@@ -293,6 +358,7 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit, OnDestro
 
   checkSkipForm(checked: boolean) {
     this.skipForm = checked;
+    this.addValidators();
     this.saveFormData(this.guardianForm.value);
   }
 
@@ -315,6 +381,9 @@ export class GuardianParentRegisterPpdbFormComponent implements OnInit, OnDestro
   ngOnDestroy(): void {
     if (this.formSubscription) {
       this.formSubscription.unsubscribe();
+    }
+    if (this.requirementSubscription) {
+      this.requirementSubscription.unsubscribe();
     }
   }
 
