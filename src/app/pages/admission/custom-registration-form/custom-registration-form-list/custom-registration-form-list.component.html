@@ -1,37 +1,49 @@
 <nb-card *ngIf="auth.userPermission[permissions.view]">
   <nb-card-body>
-    <div class="row">
-      <div class="col-md-9 col-6">
-        <button *ngIf="auth.userPermission[permissions.add]" nbButton routerLink="./add" size="medium" status="primary">
-          <nb-icon icon="plus-outline" class="mr-1"></nb-icon>
-          {{ 'other.menu_admission.batch.list.add_data' | translate }}
-        </button>
-      </div>
-      <div class="col-md-3 col-6">
-        <nb-form-field class="align-self-lg-end">
-          <input
-            type="text"
-            fullWidth
-            nbInput
-            (keyup.enter)="setPage(null, true)"
-            [formControl]="search"
-            placeholder="{{ 'other.menu_admission.batch.list.search' | translate }}"
-          />
-          <button nbSuffix nbButton ghost>
-            <nb-icon [icon]="'search-outline'" pack="eva" [attr.aria-label]="'search data  '"> </nb-icon>
-          </button>
-        </nb-form-field>
-      </div>
-    </div>
-
     <ng-container *ngIf="!datatableHide">
-      <div class="skr-data-table" #dataTable>
+      <div class="skr-list-card" #dataTable>
+        <!-- Header Card: title + toolbar (search left, actions right) -->
+        <div class="skr-list-card__header">
+          <h2 class="skr-list-card__title">
+            <!-- {{ 'other.menu_admission.custom_registration_form.custom_registration_form_name' | translate }} -->
+          </h2>
+
+          <div class="skr-list-card__toolbar">
+            <div class="skr-list-search">
+              <i class="fas fa-search skr-list-search__icon" aria-hidden="true"></i>
+              <input
+                type="text"
+                class="skr-list-search__input"
+                (keyup.enter)="setPage(null, true)"
+                [formControl]="search"
+                placeholder="{{ 'other.menu_admission.batch.list.search' | translate }}"
+                [attr.aria-label]="'other.menu_admission.batch.list.search' | translate"
+              />
+            </div>
+
+            <div class="skr-list-card__actions">
+              <button
+                *ngIf="auth.userPermission[permissions.add]"
+                type="button"
+                class="skr-list-btn skr-list-btn--primary"
+                routerLink="./add"
+              >
+                <i class="fas fa-plus skr-list-btn__icon" aria-hidden="true"></i>
+                {{ 'other.menu_admission.batch.list.add_data' | translate }}
+              </button>
+            </div>
+          </div>
+        </div>
+
         <skr-status-loading [show]="loading.page > 0"></skr-status-loading>
-        <div class="table-responsive">
-          <table class="table table-bordered table-sm">
-            <thead class="text-center thead-dark text-nowrap">
+
+        <!-- Table (horizontal scroll on small screens) -->
+        <div class="skr-list-table-scroll">
+          <table class="skr-list-table">
+            <thead>
               <tr>
                 <th
+                  scope="col"
                   *ngFor="let col of columns"
                   [skrSortableColumn]="col"
                   [pageParam]="pageParam"
@@ -47,33 +59,32 @@
                     [class.desc]="colHeader.dir === 'desc'"
                   ></span>
                 </th>
-                <th>{{ 'main.action' | translate }}</th>
+                <th scope="col" class="skr-list-table__action-col">{{ 'main.action' | translate }}</th>
               </tr>
             </thead>
             <tbody>
               <tr *ngFor="let row of rows">
-                <td>{{ row.custom_registration_form_name }}</td>
+                <td><span class="skr-list-cell-title">{{ row.custom_registration_form_name }}</span></td>
                 <td>{{ row.created_at }}</td>
-                <td>
-                  <div>
+                <td class="skr-list-table__action-col">
+                  <div class="skr-list-action-group">
                     <button
-                      nbButton
-                      status="warning"
-                      size="small"
-                      class="mr-2"
                       *ngIf="auth.userPermission[permissions.edit]"
+                      type="button"
+                      class="skr-list-icon-btn skr-list-icon-btn--edit"
+                      [title]="'main.edit' | translate"
+                      [attr.aria-label]="'main.edit' | translate"
                       [nbSpinner]="!!loading.edit[row.custom_registration_form_id]"
                       (click)="onClickEdit(row.custom_registration_form_id)"
                     >
-                      <nb-icon icon="edit-outline" class="mr-1"></nb-icon>
-                      {{ 'main.edit' | translate }}
+                      <i class="fas fa-pen" aria-hidden="true"></i>
                     </button>
                     <button
-                      nbButton
-                      status="danger"
-                      size="small"
                       *ngIf="auth.userPermission[permissions.delete]"
-                      class="mr-2"
+                      type="button"
+                      class="skr-list-icon-btn skr-list-icon-btn--danger"
+                      [title]="'main.delete' | translate"
+                      [attr.aria-label]="'main.delete' | translate"
                       [nbSpinner]="!!loading.delete[row.custom_registration_form_id]"
                       [swal]="{
                         title: 'main.confirmation' | translate,
@@ -89,20 +100,22 @@
                       }"
                       (confirm)="onClickDelete(row.custom_registration_form_id)"
                     >
-                      <nb-icon icon="trash-2-outline" class="mr-1"></nb-icon>
-                      {{ 'main.delete' | translate }}
+                      <i class="fas fa-trash" aria-hidden="true"></i>
                     </button>
                   </div>
                 </td>
               </tr>
               <tr *ngIf="rows?.length === 0">
-                <td [attr.colspan]="columns.length + 1" class="text-center text-muted py-4">
+                <td [attr.colspan]="columns.length + 1" class="skr-list-empty-row">
                   {{ 'main.data_not_found' | translate }}
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
+      </div>
+
+      <div class="d-flex justify-content-center mt-3">
         <skr-pagination
           [currentPage]="currentPage"
           [totalElements]="pageParam.total_elements"

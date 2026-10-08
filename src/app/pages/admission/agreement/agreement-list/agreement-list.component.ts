@@ -91,18 +91,18 @@ export class AgreementListComponent implements OnInit {
   // Presentation-only: maps an agreement status to its pill modifier class.
   // Keeps the template free of if/else branching (styling concern, not business logic).
   statusClassMap: { [key: string]: string } = {
-    ACTIVE: 'status-pill--active',
-    Active: 'status-pill--active',
-    INACTIVE: 'status-pill--inactive',
-    Inactive: 'status-pill--inactive',
-    PENDING: 'status-pill--pending',
-    Pending: 'status-pill--pending',
-    VERIFIED: 'status-pill--verified',
-    Verified: 'status-pill--verified',
+    ACTIVE: 'skr-list-status-pill--active',
+    Active: 'skr-list-status-pill--active',
+    INACTIVE: 'skr-list-status-pill--inactive',
+    Inactive: 'skr-list-status-pill--inactive',
+    PENDING: 'skr-list-status-pill--pending',
+    Pending: 'skr-list-status-pill--pending',
+    VERIFIED: 'skr-list-status-pill--verified',
+    Verified: 'skr-list-status-pill--verified',
   };
 
   getStatusClass(status: string): string {
-    return this.statusClassMap[status] || 'status-pill--neutral';
+    return this.statusClassMap[status] || 'skr-list-status-pill--neutral';
   }
 
   constructor(
