@@ -1,43 +1,6 @@
 <nb-card *ngIf="auth.userPermission[permissions.view]" class="modern-list-page">
   <nb-card-body>
 
-    <!-- Page Header -->
-    <div class="page-header-section mb-3">
-      <div class="row g-2 align-items-center">
-        <div class="col-12 col-md-6 d-flex flex-wrap gap-2">
-          <button
-            *ngIf="auth.userPermission[permissions.add]"
-            nbButton
-            status="primary"
-            (click)="onClickAddAgreement()"
-          >
-            <nb-icon icon="plus-outline" class="mr-1"></nb-icon>
-            {{ 'other.menu_admission.batch.list.add_data' | translate }}
-          </button>
-        </div>
-        <div class="col-12 col-md-6">
-          <div class="search-box-container">
-            <div class="search-input-wrapper">
-              <i
-                class="fas fa-search search-icon"
-                role="button"
-                tabindex="0"
-                (click)="onSearch()"
-                (keyup.enter)="onSearch()"
-              ></i>
-              <input
-                type="text"
-                class="search-input"
-                (keyup.enter)="onSearch()"
-                [formControl]="search"
-                placeholder="{{ 'other.menu_admission.batch.list.search' | translate }}"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- Filter parameters are temporarily disabled; agreement search remains available.
     <div class="row g-3 mb-3">
       <div class="col-12 col-sm-6 col-md-4">
@@ -71,19 +34,15 @@
     </div>
     -->
 
-    <nb-alert *ngIf="hasLoaded && loading.page === 0 && displayRows.length === 0" status="warning" [closable]="false">
-      {{ 'main.data_not_found' | translate }}
-    </nb-alert>
-
     <!-- ========================================== -->
     <!-- DESKTOP VIEW: Agreement List Card           -->
     <!-- ========================================== -->
-    <div class="d-none d-md-block" #dataTable *ngIf="!hasLoaded || displayRows.length > 0">
+    <div class="d-none d-md-block" #dataTable>
       <div class="agreement-card">
         <!-- Header Card: title + toolbar (search left, actions right) -->
         <div class="agreement-card__header">
           <h2 class="agreement-card__title">
-            {{ 'other.menu_admission.agreement.list.title' | translate }}
+            <!-- {{ 'other.menu_admission.agreement.list.title' | translate }} -->Agreement
           </h2>
 
           <div class="agreement-card__toolbar">
@@ -182,7 +141,7 @@
                       class="icon-btn icon-btn--danger"
                       [title]="'other.menu_admission.batch.list.delete' | translate"
                       [attr.aria-label]="'other.menu_admission.batch.list.delete' | translate"
-                      [nbSpinner]="loading.delete[row.agreement_master_id]"
+                      [nbSpinner]="!!loading.delete[row.agreement_master_id]"
                       (click)="onClickDelete(row.agreement_master_id)"
                     >
                       <i class="fas fa-trash" aria-hidden="true"></i>
@@ -190,7 +149,7 @@
                   </div>
                 </td>
               </tr>
-              <tr *ngIf="rows?.length === 0">
+              <tr *ngIf="hasLoaded && loading.page === 0 && displayRows.length === 0">
                 <td [attr.colspan]="columns.length + 1" class="empty-row">
                   {{ 'main.data_not_found' | translate }}
                 </td>
@@ -221,15 +180,17 @@
           class="collapsible-mobile-card mb-2"
           [class.is-expanded]="expandedRowId === row.agreement_master_id"
         >
+          <!-- Clickable Header Block -->
           <div
             class="card-mobile-header"
-            (click)="expandedRowId = (expandedRowId === row.agreement_master_id ? null : row.agreement_master_id)"
+            (click)="expandedRowId = expandedRowId === row.agreement_master_id ? null : row.agreement_master_id"
           >
             <div class="header-left">
               <nb-icon
                 [icon]="expandedRowId === row.agreement_master_id ? 'chevron-down-outline' : 'chevron-right-outline'"
                 pack="eva"
-                class="mr-2 toggle-chevron">
+                class="mr-2 toggle-chevron"
+              >
               </nb-icon>
               <h6 class="mobile-title">{{ row.agreement_title }}</h6>
             </div>
@@ -264,38 +225,35 @@
 
             <div class="card-mobile-footer">
               <button
-                nbButton
-                status="info"
-                size="small"
-                class="mr-2 flex-grow-1"
                 [nbSpinner]="!!loading.detail[row.agreement_master_id]"
                 (click)="onClickDetail(row.agreement_master_id); $event.stopPropagation()"
+                nbButton
+                size="small"
+                status="info"
+                class="flex-grow-1"
               >
-                <nb-icon icon="eye-outline" class="mr-1"></nb-icon>
                 {{ 'other.menu_admission.agreement.list.detail' | translate }}
               </button>
               <button
                 *ngIf="auth.userPermission[permissions.edit]"
-                nbButton
-                status="warning"
-                size="small"
-                class="mr-2 flex-grow-1"
                 [nbSpinner]="!!loading.edit[row.agreement_master_id]"
                 (click)="openModalEditAgreement(row.agreement_master_id); $event.stopPropagation()"
+                nbButton
+                size="small"
+                status="warning"
+                class="flex-grow-1"
               >
-                <nb-icon icon="edit-outline" class="mr-1"></nb-icon>
                 {{ 'other.menu_admission.agreement.list.edit' | translate }}
               </button>
               <button
                 *ngIf="auth.userPermission[permissions.delete]"
-                nbButton
-                status="danger"
-                size="small"
-                class="flex-grow-1"
-                [nbSpinner]="loading.delete[row.agreement_master_id]"
+                [nbSpinner]="!!loading.delete[row.agreement_master_id]"
                 (click)="onClickDelete(row.agreement_master_id); $event.stopPropagation()"
+                nbButton
+                size="small"
+                status="danger"
+                class="flex-grow-1"
               >
-                <nb-icon icon="trash-2-outline" class="mr-1"></nb-icon>
                 {{ 'other.menu_admission.batch.list.delete' | translate }}
               </button>
             </div>
@@ -303,7 +261,6 @@
         </div>
 
       </div>
-
     </div>
 
   </nb-card-body>

@@ -1,17 +1,21 @@
 import {
   Component,
   OnInit,
+  OnDestroy,
   AfterViewInit,
   ChangeDetectionStrategy,
   ViewChild,
-  ChangeDetectorRef, Input, OnChanges, SimpleChanges, ElementRef,
+  ChangeDetectorRef,
+  Input,
+  OnChanges,
+  SimpleChanges,
 } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormControl, FormGroup } from '@angular/forms';
 import { NbToastrService } from '@nebular/theme';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../../../@core/api/auth.service';
 import { PagedData, PageParam } from '../../../../../@core/data/page';
-import { SortDirection } from '@swimlane/ngx-datatable';
+import { DatatableComponent, SortDirection, SortType } from '@swimlane/ngx-datatable';
 import { SortableColumn, SortEvent } from '../../../../../@theme/directives/sortable-column.directive';
 import { Observable, Subscription } from 'rxjs';
 import { AdmissionService } from '../../../../../@core/api/admission.service';
@@ -32,9 +36,10 @@ import { PaginationHelper } from '../../../../../@core/utils/pagination';
   styleUrls: ['./completed-v2.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CompletedV2Component implements OnInit, OnChanges, AfterViewInit {
+export class CompletedV2Component implements OnInit, OnChanges, AfterViewInit, OnDestroy {
 
-  @ViewChild('dataTable') dataTable: ElementRef;
+  // Template reference is #tabletable (the old 'dataTable' never matched anything)
+  @ViewChild('tabletable') table: DatatableComponent;
 
   @Input() activeTab = null;
   @Input() academic_year: any = null;
@@ -44,6 +49,9 @@ export class CompletedV2Component implements OnInit, OnChanges, AfterViewInit {
   @Input() schoolLevelName = null;
   @Input() batch_id: any = null;
   @Input() batchName = null;
+
+  // Used by the template: [sortType]="sortType.multi"
+  sortType = SortType;
 
   pageParam = new PageParam({
     sorts: [
@@ -76,13 +84,14 @@ export class CompletedV2Component implements OnInit, OnChanges, AfterViewInit {
 
   loading = {
     list: false,
+    table: 0, // Used by the template: [loadingIndicator]="loading.table > 0"
     generate_nis: false,
-    download: {},
+    download: {} as { [key: number]: boolean },
   };
 
   subscription = {
-    search: null,
-    download: null,
+    search: null as Subscription | null,
+    download: {} as { [key: number]: Subscription | null },
     toggle_allow_payment: {} as { [key: number]: Subscription | null },
   };
 
@@ -126,6 +135,14 @@ export class CompletedV2Component implements OnInit, OnChanges, AfterViewInit {
     private ref: ChangeDetectorRef,
   ) { }
 
+  /**
+   * Rows used by the template ([rows]="rows") and onToggleManualPayment.
+   * NOTE: assumes PaginationHelper exposes `rows`. Rename if your helper uses a different property.
+   */
+  get rows(): any[] {
+    return (this.paginationHelper as any)?.rows ?? [];
+  }
+
   ngOnInit(): void {
     this.paginationHelper = new PaginationHelper<AdmissionCandidateModel>({
       getData: (pageParam) => this.gettable(pageParam),
@@ -144,12 +161,11 @@ export class CompletedV2Component implements OnInit, OnChanges, AfterViewInit {
 
   ngAfterViewInit(): void {
     if (this.activeTab === 'completed' && this.academic_year) {
-      this.setPage(null, true);
+      this.setPage(1, true);
     }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-
     if (
       changes.academic_year
       || changes.school_level_id
@@ -158,20 +174,23 @@ export class CompletedV2Component implements OnInit, OnChanges, AfterViewInit {
       || changes.activeTab
     ) {
       if (this.activeTab === 'completed') {
-        this.setPage(null, true);
+        this.setPage(1, true);
       }
     }
+  }
 
+  ngOnDestroy(): void {
+    this.subscription.search?.unsubscribe();
+    Object.values(this.subscription.download).forEach(s => s?.unsubscribe());
+    Object.values(this.subscription.toggle_allow_payment).forEach(s => s?.unsubscribe());
   }
 
   filter(): void {
-    if (this.subscription.search) {
-      this.subscription.search.unsubscribe();
-    }
+    this.subscription.search?.unsubscribe();
     this.subscription.search = this.search.valueChanges
       .pipe(debounceTime(1000))
-      .subscribe(res => {
-        this.setPage(null, true);
+      .subscribe(() => {
+        this.setPage(1, true);
       });
   }
 
@@ -183,7 +202,7 @@ export class CompletedV2Component implements OnInit, OnChanges, AfterViewInit {
 
   onChangeStatus(item: any): void {
     this.paramForm.controls['other_status'].setValue(item ? item.value : null);
-    this.setPage(null, true);
+    this.setPage(1, true);
   }
 
   gettable(pageParam: PageParam): Observable<PagedData<AdmissionCandidateModel> | undefined> {
@@ -199,7 +218,6 @@ export class CompletedV2Component implements OnInit, OnChanges, AfterViewInit {
     })
       .pipe(
         map(i => {
-
           if (i.status) {
             return {
               data: i.data,
@@ -210,16 +228,29 @@ export class CompletedV2Component implements OnInit, OnChanges, AfterViewInit {
                 total_elements: i.meta.page.total_elements,
               },
             };
-          } else {
-
-            this.error = i.message;
-            this.toastr.danger(i.message, code.error.error);
           }
+
+          this.error = i.message;
+          this.toastr.danger(i.message, code.error.error);
+          return undefined;
         }),
       );
   }
 
-  onSort(event: SortEvent) {
+  /** Used by the template: (sort)="setPageSort($event)" (ngx-datatable sort event). */
+  setPageSort(event: { sorts: Array<{ prop: string; dir: string }> }): void {
+    if (!event || !event.sorts) {
+      return;
+    }
+    this.pageParam.sorts = event.sorts.map(s => ({
+      prop: s.prop,
+      dir: s.dir === 'desc' ? SortDirection.desc : SortDirection.asc,
+    }));
+    this.setPage(1, true);
+  }
+
+  /** Kept for SortableColumn directive usage. */
+  onSort(event: SortEvent): void {
     if (!event) {
       return;
     }
@@ -229,17 +260,28 @@ export class CompletedV2Component implements OnInit, OnChanges, AfterViewInit {
     this.setPage(1, true);
   }
 
-  setPage(pageNumber: number = 1, reset: boolean = false) {
+  /**
+   * Used by the template: (page)="setPage($event)".
+   * ngx-datatable emits an object ({ offset, ... }); internal calls pass a number.
+   * NOTE: the offset is passed through as-is, matching [offset]="pageParam.page_number" in the template.
+   */
+  setPage(pageInfo: number | { offset: number } = 1, reset: boolean = false): void {
     if (!this.academic_year || !this.activeTab || this.activeTab !== 'completed') return;
+
+    const pageNumber = typeof pageInfo === 'number' ? pageInfo : (pageInfo?.offset ?? 1);
+
     if (reset) this.datatableHide = true;
     if (!this.paginationHelper) return;
     this.paginationHelper.setPage(pageNumber, reset);
   }
 
+  /** Used by the template: (click)="toggleExpandRow(row)". */
+  toggleExpandRow(row: any): void {
+    this.table?.rowDetail?.toggleExpandRow(row);
+  }
+
   scrollTableToTop(): void {
-    if (this.dataTable) {
-      this.dataTable.nativeElement.scrollIntoView();
-    }
+    this.table?.element?.scrollIntoView();
   }
 
   onDetailCandidate(row): void {
@@ -272,24 +314,23 @@ export class CompletedV2Component implements OnInit, OnChanges, AfterViewInit {
   }
 
   onDownLoad(candidateId: number): void {
-    if (this.subscription.download) {
-      this.subscription.download.unsubscribe();
-    }
+    this.subscription.download[candidateId]?.unsubscribe();
 
     this.loading.download[candidateId] = true;
-    this.subscription.download[candidateId] =
-      this
-        .admissionService
-        .downloadCandidateProfile(candidateId)
-        .subscribe(res => {
+    this.subscription.download[candidateId] = this.admissionService
+      .downloadCandidateProfile(candidateId)
+      .subscribe(
+        res => {
           saveAs(res, 'candidate-profile.pdf');
           this.loading.download[candidateId] = false;
           this.ref.markForCheck();
-        }, err => {
+        },
+        () => {
           this.toastr.danger(code.error.internal_server_error, code.error.error);
           this.loading.download[candidateId] = false;
           this.ref.markForCheck();
-        });
+        },
+      );
   }
 
   onToggleManualPayment(row: any, checked: boolean): void {
@@ -303,9 +344,7 @@ export class CompletedV2Component implements OnInit, OnChanges, AfterViewInit {
 
     row.allow_manual_payment = checked;
 
-    if (this.subscription.toggle_allow_payment[+row.candidate_id]) {
-      this.subscription.toggle_allow_payment[+row.candidate_id].unsubscribe();
-    }
+    this.subscription.toggle_allow_payment[+row.candidate_id]?.unsubscribe();
 
     this.subscription.toggle_allow_payment[+row.candidate_id] = this.admissionService
       .candidateToggleAllowManualPayment(row.candidate_id, { allow_manual_payment: checked })
