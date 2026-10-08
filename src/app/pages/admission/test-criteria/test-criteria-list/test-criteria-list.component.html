@@ -2,19 +2,6 @@
   <nb-card-body>
 
     <div class="row mb-3">
-      <div class="col-md-12">
-        <skr-split-button
-          *ngIf="auth.userPermission[permissions.add]"
-          [label]="'main.add' | translate"
-          variant="primary"
-          startIcon="plus-outline"
-          [actions]="addActions"
-          (actionSelect)="onAddActionSelect($event)"
-        ></skr-split-button>
-      </div>
-    </div>
-
-    <div class="row mb-3">
       <div class="col-md-3 col-12">
         <skr-select-academic-year
           [tag]="'test_criteria_list'"
@@ -35,14 +22,35 @@
     <div class="row">
       <div class="col-md-12">
         <ng-container *ngIf="!datatableHide">
-          <div class="skr-data-table" #dataTable>
+          <div class="skr-list-card" #dataTable>
+            <!-- Header Card: title + toolbar -->
+            <div class="skr-list-card__header">
+              <h2 class="skr-list-card__title">
+                <!-- {{ 'menu.admission.test_criteria' | translate }} -->
+              </h2>
+
+              <div class="skr-list-card__toolbar">
+                <div class="skr-list-card__actions">
+                  <skr-split-button
+                    *ngIf="auth.userPermission[permissions.add]"
+                    [label]="'main.add' | translate"
+                    variant="primary"
+                    startIcon="plus-outline"
+                    [actions]="addActions"
+                    (actionSelect)="onAddActionSelect($event)"
+                  ></skr-split-button>
+                </div>
+              </div>
+            </div>
+
             <skr-status-loading [show]="loading.list > 0"></skr-status-loading>
-            <div class="table-responsive">
-              <table class="table table-bordered table-sm">
-                <thead class="text-center thead-dark text-nowrap">
+            <div class="skr-list-table-scroll">
+              <table class="skr-list-table">
+                <thead>
                   <tr>
-                    <th style="width: 50px"></th>
+                    <th scope="col" style="width: 50px"></th>
                     <th
+                      scope="col"
                       *ngFor="let col of columns"
                       [skrSortableColumn]="col"
                       [pageParam]="pageParam"
@@ -58,7 +66,7 @@
                         [class.desc]="colHeader.dir === 'desc'"
                       ></span>
                     </th>
-                    <th>{{ 'other.menu_admission.test_criteria.list.action' | translate }}</th>
+                    <th scope="col" class="skr-list-table__action-col">{{ 'other.menu_admission.test_criteria.list.action' | translate }}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -80,13 +88,18 @@
                           <span *ngSwitchDefault>{{ row[col.prop] }}</span>
                         </ng-container>
                       </td>
-                      <td>
-                        <button
-                          nbButton
-                          size="small"
-                          (click)="onClickEdit(row.academic_year, row.school_level_id, row.school_location_id)"
-                          status="warning"
-                        ><nb-icon icon="edit-outline" class="mr-1"></nb-icon>{{ 'main.edit' | translate }}</button>
+                      <td class="skr-list-table__action-col">
+                        <div class="skr-list-action-group">
+                          <button
+                            type="button"
+                            class="skr-list-icon-btn skr-list-icon-btn--edit"
+                            [title]="'main.edit' | translate"
+                            [attr.aria-label]="'main.edit' | translate"
+                            (click)="onClickEdit(row.academic_year, row.school_level_id, row.school_location_id)"
+                          >
+                            <i class="fas fa-pen" aria-hidden="true"></i>
+                          </button>
+                        </div>
                       </td>
                     </tr>
                     <tr *ngIf="row.expanded">
@@ -119,13 +132,16 @@
                     </tr>
                   </ng-container>
                   <tr *ngIf="rows?.length === 0">
-                    <td [attr.colspan]="columns.length + 2" class="text-center text-muted py-4">
+                    <td [attr.colspan]="columns.length + 2" class="skr-list-empty-row">
                       {{ 'main.data_not_found' | translate }}
                     </td>
                   </tr>
                 </tbody>
               </table>
             </div>
+          </div>
+
+          <div class="d-flex justify-content-center mt-3">
             <skr-pagination
               [currentPage]="currentPage"
               [totalElements]="pageParam.total_elements"

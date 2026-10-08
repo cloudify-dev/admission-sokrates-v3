@@ -1,45 +1,6 @@
 <nb-card *ngIf="authService.userPermission[permissions.view]">
   <nb-card-body [formGroup]="paramForm">
-    <div class="row">
-      <div class="col-9">
-        <!-- <button
-          *ngIf="authService.userPermission[permissions.add]"
-          nbButton routerLink="./add" size="medium"
-          status="success">{{'other.menu_admission.batch.list.add_data' | translate}}</button> -->
-        <button
-          *ngIf="authService.userPermission[permissions.add]"
-          class="ml-2"
-          nbButton routerLink="./add-v2" size="medium"
-          status="primary"><nb-icon icon="plus-outline" class="mr-1"></nb-icon>{{'other.menu_admission.batch.list.add_data' | translate}}</button>
-        <button
-          (click)="onExportExcel()"
-          *ngIf="authService.userPermission[permissions.export_excel]"
-          [nbSpinner]="loading.export_excel"
-          class="ml-2"
-          nbButton
-          size="medium"
-          status="success"><nb-icon icon="download-outline" class="mr-1"></nb-icon
-        >
-          {{ 'other.menu_admission.test_schedule.list.export_to_excel' | translate }}
-        </button>
-      </div>
-      <div class="col-md-3 col-12 mt-3 mt-md-0">
-        <nb-form-field class="align-self-lg-end">
-          <input
-            type="text"
-            fullWidth
-            nbInput
-            [formControl]="search"
-            placeholder="{{ 'other.menu_admission.batch.list.search' | translate }}"
-          />
-          <button nbSuffix nbButton ghost>
-            <nb-icon [icon]="'search-outline'" pack="eva" [attr.aria-label]="'search data  '"> </nb-icon>
-          </button>
-        </nb-form-field>
-      </div>
-    </div>
-
-    <div class="col-md-12 mt-3">
+    <div class="col-md-12">
       <div class="row">
         <div class="col-md-3 mb-3 pl-0">
           <skr-select-academic-year [tag]="'test_schedule_menu_list'" (academicYearChanged)="onChangeAcademicYear($event)" [usingLocalStorage]="false">
@@ -89,13 +50,56 @@
     <div *ngIf="paramForm.controls['academic_year'].value" class="row mt-1">
       <div class="col-md-12">
         <ng-container *ngIf="!datatableHide">
-          <div class="skr-data-table" #dataTable>
+          <div class="skr-list-card" #dataTable>
+            <!-- Header Card: title + toolbar (search left, actions right) -->
+            <div class="skr-list-card__header">
+              <h2 class="skr-list-card__title">
+                <!-- {{ 'menu.admission.test_schedule' | translate }} -->
+              </h2>
+
+              <div class="skr-list-card__toolbar">
+                <div class="skr-list-search">
+                  <i class="fas fa-search skr-list-search__icon" aria-hidden="true"></i>
+                  <input
+                    type="text"
+                    class="skr-list-search__input"
+                    [formControl]="search"
+                    placeholder="{{ 'other.menu_admission.batch.list.search' | translate }}"
+                    [attr.aria-label]="'other.menu_admission.batch.list.search' | translate"
+                  />
+                </div>
+
+                <div class="skr-list-card__actions">
+                  <button
+                    *ngIf="authService.userPermission[permissions.add]"
+                    type="button"
+                    class="skr-list-btn skr-list-btn--primary"
+                    routerLink="./add-v2"
+                  >
+                    <i class="fas fa-plus skr-list-btn__icon" aria-hidden="true"></i>
+                    {{ 'other.menu_admission.batch.list.add_data' | translate }}
+                  </button>
+                  <button
+                    *ngIf="authService.userPermission[permissions.export_excel]"
+                    type="button"
+                    class="skr-list-btn skr-list-btn--success"
+                    [nbSpinner]="loading.export_excel"
+                    (click)="onExportExcel()"
+                  >
+                    <i class="fas fa-download skr-list-btn__icon" aria-hidden="true"></i>
+                    {{ 'other.menu_admission.test_schedule.list.export_to_excel' | translate }}
+                  </button>
+                </div>
+              </div>
+            </div>
+
             <skr-status-loading [show]="loading.table > 0"></skr-status-loading>
-            <div class="table-responsive">
-              <table class="table table-bordered table-sm">
-                <thead class="text-center thead-dark text-nowrap">
+            <div class="skr-list-table-scroll">
+              <table class="skr-list-table">
+                <thead>
                   <tr>
                     <th
+                      scope="col"
                       *ngFor="let col of columns"
                       [skrSortableColumn]="col"
                       [pageParam]="pageParam"
@@ -111,37 +115,45 @@
                         [class.desc]="colHeader.dir === 'desc'"
                       ></span>
                     </th>
-                    <th>{{ 'main.action' | translate }}</th>
+                    <th scope="col" class="skr-list-table__action-col">{{ 'main.action' | translate }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr *ngFor="let row of rows">
-                    <td>{{ row.school_name }}</td>
+                    <td><span class="skr-list-cell-title">{{ row.school_name }}</span></td>
                     <td>{{ row.test_batch }}</td>
                     <td>{{ row.total_participant }}</td>
                     <td>{{ row.announcement | date : 'dd LLLL yyyy HH:mm' }}</td>
-                    <td>
-                      <div>
-                        <button (click)="onClickDetail(row.schedule_id)" class="mr-2" nbButton size="small" status="info">
-                          <nb-icon icon="eye-outline"></nb-icon>
-                          {{ 'other.menu_admission.batch.list.detail' | translate }}
-                        </button>
+                    <td class="skr-list-table__action-col">
+                      <div class="skr-list-action-group">
                         <button
-                          (click)="onClickEdit(row.schedule_id)"
-                          *ngIf="authService.userPermission[permissions.edit]"
-                          [nbSpinner]="loading.announcement[row.schedule_id]"
-                          class="mr-2"
-                          nbButton
-                          size="small"
-                          status="warning"
+                          type="button"
+                          class="skr-list-icon-btn skr-list-icon-btn--info"
+                          [title]="'other.menu_admission.batch.list.detail' | translate"
+                          [attr.aria-label]="'other.menu_admission.batch.list.detail' | translate"
+                          (click)="onClickDetail(row.schedule_id)"
                         >
-                          <nb-icon icon="edit-outline"></nb-icon>
-                          {{ 'other.menu_admission.batch.list.edit' | translate }}
+                          <i class="fas fa-eye" aria-hidden="true"></i>
                         </button>
                         <button
-                          (confirm)="onClickDelete(row.schedule_id)"
+                          *ngIf="authService.userPermission[permissions.edit]"
+                          type="button"
+                          class="skr-list-icon-btn skr-list-icon-btn--edit"
+                          [title]="'other.menu_admission.batch.list.edit' | translate"
+                          [attr.aria-label]="'other.menu_admission.batch.list.edit' | translate"
+                          [nbSpinner]="loading.announcement[row.schedule_id]"
+                          (click)="onClickEdit(row.schedule_id)"
+                        >
+                          <i class="fas fa-pen" aria-hidden="true"></i>
+                        </button>
+                        <button
                           *ngIf="authService.userPermission[permissions.delete]"
+                          type="button"
+                          class="skr-list-icon-btn skr-list-icon-btn--danger"
+                          [title]="'other.menu_admission.batch.list.delete' | translate"
+                          [attr.aria-label]="'other.menu_admission.batch.list.delete' | translate"
                           [nbSpinner]="!!loading.delete[row.schedule_id]"
+                          (confirm)="onClickDelete(row.schedule_id)"
                           [swal]="{
                           title: 'main.confirmation' | translate,
                           text: 'other.menu_admission.batch.list.delete_confirmation' | translate,
@@ -154,25 +166,23 @@
                           confirmButtonText: 'main.yes' | translate,
                           reverseButtons: true
                         }"
-                          class="mr-2"
-                          nbButton
-                          size="small"
-                          status="danger"
                         >
-                          <nb-icon icon="trash-2-outline"></nb-icon>
-                          {{ 'other.menu_admission.batch.list.delete' | translate }}
+                          <i class="fas fa-trash" aria-hidden="true"></i>
                         </button>
                       </div>
                     </td>
                   </tr>
                   <tr *ngIf="rows?.length === 0">
-                    <td [attr.colspan]="columns.length + 1" class="text-center text-muted py-4">
+                    <td [attr.colspan]="columns.length + 1" class="skr-list-empty-row">
                       {{ 'main.data_not_found' | translate }}
                     </td>
                   </tr>
                 </tbody>
               </table>
             </div>
+          </div>
+
+          <div class="d-flex justify-content-center mt-3">
             <skr-pagination
               [currentPage]="currentPage"
               [totalElements]="pageParam.total_elements"
