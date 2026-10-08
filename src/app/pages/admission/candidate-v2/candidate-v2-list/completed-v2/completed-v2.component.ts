@@ -375,5 +375,4 @@ export class CompletedV2Component implements OnInit, OnChanges, AfterViewInit, O
         },
       );
   }
-
 }
