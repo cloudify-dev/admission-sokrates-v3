@@ -4,7 +4,7 @@
       <div class="row">
         <ng-container [formGroup]="paramForm">
           <div class="col-md-3 mb-3 pl-0">
-            <skr-select-academic-year (academicYearChanged)="onChangeAcademicYear($event)"> </skr-select-academic-year>
+            <skr-select-academic-year [tag]="'discount_approval_v2'" (academicYearChanged)="onChangeAcademicYear($event)"> </skr-select-academic-year>
           </div>
 
           <div class="col-md-3 mb-3 pl-0">

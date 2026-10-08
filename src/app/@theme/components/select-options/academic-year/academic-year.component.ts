@@ -54,10 +54,16 @@ export class AcademicYearComponent implements OnInit, OnChanges {
   academicYear = null;
 
   @Input()
+  defaultAcademicYearOffset: number = null;
+
+  @Input()
   usingLocalStorage = true;
 
   @Input()
   localStorageName = 'client.select_academic_year';
+
+  @Input()
+  tag = null;
 
   @Output()
   academicYearChanged = new EventEmitter();
@@ -105,7 +111,7 @@ export class AcademicYearComponent implements OnInit, OnChanges {
       this.subscriber.unsubscribe();
     }
 
-    this.subscriber = this.admissionService.getAdmissionAcademicYears().subscribe(
+    this.subscriber = this.admissionService.getAdmissionAcademicYears({ tag: this.tag || null }).subscribe(
       (res) => {
         if (res.status) {
           this.items = res.data.slice();
@@ -114,6 +120,8 @@ export class AcademicYearComponent implements OnInit, OnChanges {
             this.selectedItem = this.items.find((i) => +i.academic_year_id === +this.academicYearId);
             this.onChangeSelected();
             this.ref.detectChanges();
+          } else if (this.defaultAcademicYearOffset !== null && this.defaultAcademicYearOffset !== undefined) {
+            this.onSelectDefaultAcademicYear();
           } else {
             this.onCheckLocalStorage();
           }
@@ -184,6 +192,20 @@ export class AcademicYearComponent implements OnInit, OnChanges {
     }
 
     this.onChangeSelected();
+    this.loading = false;
+    this.ref.detectChanges();
+  }
+
+  onSelectDefaultAcademicYear() {
+    const startYear = new Date().getFullYear() + +this.defaultAcademicYearOffset;
+    const academicYearVal = `${startYear}-${startYear + 1}`;
+
+    this.selectedItem = this.items.find((academicYear) => academicYear.academic_year_val === academicYearVal);
+
+    if (this.selectedItem) {
+      this.onChangeSelected();
+    }
+
     this.loading = false;
     this.ref.detectChanges();
   }
