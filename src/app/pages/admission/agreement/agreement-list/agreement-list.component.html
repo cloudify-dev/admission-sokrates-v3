@@ -1,37 +1,6 @@
 <nb-card *ngIf="auth.userPermission[permissions.view]" class="modern-list-page">
   <nb-card-body>
 
-    <!-- Page Header -->
-    <div class="page-header-section mb-3">
-      <div class="row g-2 align-items-center">
-        <div class="col-12 col-md-6 d-flex flex-wrap gap-2">
-          <button
-            *ngIf="auth.userPermission[permissions.add]"
-            nbButton
-            status="primary"
-            (click)="onClickAddAgreement()"
-          >
-            <nb-icon icon="plus-outline" class="mr-1"></nb-icon>
-            {{ 'other.menu_admission.batch.list.add_data' | translate }}
-          </button>
-        </div>
-        <div class="col-12 col-md-6">
-          <div class="search-box-container">
-            <div class="search-input-wrapper">
-              <i class="fas fa-search search-icon"></i>
-              <input
-                type="text"
-                class="search-input"
-                (keyup.enter)="onChangeAcademicYear()"
-                [formControl]="search"
-                placeholder="{{ 'other.menu_admission.batch.list.search' | translate }}"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- Filter Dropdowns Row -->
     <div class="row g-3 mb-3">
       <div class="col-12 col-sm-6 col-md-4">
@@ -65,95 +34,128 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- DESKTOP VIEW: Modernized Grid Layout        -->
+    <!-- DESKTOP VIEW: Agreement List Card           -->
     <!-- ========================================== -->
-    <div class="d-none d-md-block skr-data-table" #dataTable>
-      <skr-status-loading [show]="loading.page > 0"></skr-status-loading>
+    <div class="d-none d-md-block" #dataTable>
+      <div class="agreement-card">
+        <!-- Header Card: title + toolbar (search left, actions right) -->
+        <div class="agreement-card__header">
+          <h2 class="agreement-card__title">
+            {{ 'other.menu_admission.agreement.list.title' | translate }}
+          </h2>
 
-      <div class="table-responsive modern-table-wrap">
-        <table class="table modern-table mb-0">
-          <thead>
-            <tr>
-              <th
-                *ngFor="let col of columns"
-                [skrSortableColumn]="col"
-                [pageParam]="pageParam"
-                (sort)="onSort($event)"
-                #colHeader="skrSortableColumn"
-                [class.sortable]="col.sortable"
+          <div class="agreement-card__toolbar">
+            <div class="skr-search">
+              <i class="fas fa-search skr-search__icon" aria-hidden="true"></i>
+              <input
+                type="text"
+                class="skr-search__input"
+                [formControl]="search"
+                placeholder="{{ 'other.menu_admission.batch.list.search' | translate }}"
+                [attr.aria-label]="'other.menu_admission.batch.list.search' | translate"
+              />
+            </div>
+
+            <div class="agreement-card__actions">
+              <button
+                *ngIf="auth.userPermission[permissions.add]"
+                type="button"
+                class="skr-btn skr-btn--primary"
+                (click)="onClickAddAgreement()"
               >
-                {{ col.header | translate }}
-                <span
-                  *ngIf="col.sortable"
-                  class="skr-sort-icon"
-                  [class.asc]="colHeader.dir === 'asc'"
-                  [class.desc]="colHeader.dir === 'desc'"
-                ></span>
-              </th>
-              <th class="text-center">{{ 'other.menu_admission.agreement.list.action' | translate }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let row of rows">
-              <td><span class="text-wrap-dynamic">{{ row.agreement_title }}</span></td>
-              <td>
-                <span class="status-badge" [attr.data-status]="row.agreement_active_status">
-                  <i class="fas" [ngClass]="row.agreement_active_status === 'ACTIVE' ? 'fa-check-circle' : 'fa-circle-notch'"></i>
-                  {{ row.agreement_active_status }}
-                </span>
-              </td>
-              <td><span class="text-wrap-dynamic">{{ +row.revision === 0 ? 'ORIGINAL' : row.revision }}</span></td>
-              <td><span class="text-wrap-dynamic">{{ row.signature_count }}</span></td>
-              <td><span class="text-wrap-dynamic">{{ row.created_at | date : 'dd LLLL yyyy H:m:s' }}</span></td>
-              <td><span class="text-wrap-dynamic">{{ row.created_by_name }}</span></td>
-              <td>
-                <div>
-                  <button
-                    nbButton
-                    status="info"
-                    size="small"
-                    class="mr-2"
-                    [nbSpinner]="!!loading.detail[row.agreement_master_id]"
-                    (click)="onClickDetail(row.agreement_master_id)"
-                  >
-                    <nb-icon icon="eye-outline" class="mr-1"></nb-icon>
-                    {{ 'other.menu_admission.agreement.list.detail' | translate }}
-                  </button>
-                  <button
-                    *ngIf="auth.userPermission[permissions.edit]"
-                    nbButton
-                    status="warning"
-                    size="small"
-                    class="mr-2"
-                    [nbSpinner]="!!loading.edit[row.agreement_master_id]"
-                    (click)="openModalEditAgreement(row.agreement_master_id)"
-                  >
-                    <nb-icon icon="edit-outline" class="mr-1"></nb-icon>
-                    {{ 'other.menu_admission.agreement.list.edit' | translate }}
-                  </button>
-                  <button
-                    *ngIf="auth.userPermission[permissions.delete]"
-                    nbButton
-                    status="danger"
-                    size="small"
-                    class="mr-2"
-                    [nbSpinner]="loading.delete[row.agreement_master_id]"
-                    (click)="onClickDelete(row.agreement_master_id)"
-                  >
-                    <nb-icon icon="trash-2-outline" class="mr-1"></nb-icon>
-                    {{ 'other.menu_admission.batch.list.delete' | translate }}
-                  </button>
-                </div>
-              </td>
-            </tr>
-            <tr *ngIf="rows?.length === 0">
-              <td [attr.colspan]="columns.length + 1" class="text-center text-muted py-5">
-                <img src="assets/images/empty-state.svg" alt="" class="empty-state-illustration" *ngIf="false" />
-                {{ 'main.data_not_found' | translate }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
+                <i class="fas fa-plus skr-btn__icon" aria-hidden="true"></i>
+                {{ 'other.menu_admission.batch.list.add_data' | translate }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <skr-status-loading [show]="loading.page > 0"></skr-status-loading>
+
+        <!-- Table (horizontal scroll on small screens) -->
+        <div class="agreement-table-scroll">
+          <table class="agreement-table">
+            <thead>
+              <tr>
+                <th
+                  scope="col"
+                  *ngFor="let col of columns"
+                  [skrSortableColumn]="col"
+                  [pageParam]="pageParam"
+                  (sort)="onSort($event)"
+                  #colHeader="skrSortableColumn"
+                  [class.sortable]="col.sortable"
+                >
+                  {{ col.header | translate }}
+                  <span
+                    *ngIf="col.sortable"
+                    class="skr-sort-icon"
+                    [class.asc]="colHeader.dir === 'asc'"
+                    [class.desc]="colHeader.dir === 'desc'"
+                  ></span>
+                </th>
+                <th scope="col" class="agreement-table__action-col">
+                  {{ 'other.menu_admission.agreement.list.action' | translate }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of rows">
+                <td><span class="cell-title">{{ row.agreement_title }}</span></td>
+                <td>
+                  <span class="status-pill" [ngClass]="getStatusClass(row.agreement_active_status)">
+                    {{ row.agreement_active_status }}
+                  </span>
+                </td>
+                <td><span class="text-wrap-dynamic">{{ +row.revision === 0 ? 'ORIGINAL' : row.revision }}</span></td>
+                <td><span class="text-wrap-dynamic">{{ row.signature_count }}</span></td>
+                <td><span class="text-wrap-dynamic">{{ row.created_at | date : 'dd LLLL yyyy H:m:s' }}</span></td>
+                <td><span class="text-wrap-dynamic">{{ row.created_by_name }}</span></td>
+                <td class="agreement-table__action-col">
+                  <div class="action-group">
+                    <button
+                      type="button"
+                      class="icon-btn icon-btn--info"
+                      [title]="'other.menu_admission.agreement.list.detail' | translate"
+                      [attr.aria-label]="'other.menu_admission.agreement.list.detail' | translate"
+                      [nbSpinner]="!!loading.detail[row.agreement_master_id]"
+                      (click)="onClickDetail(row.agreement_master_id)"
+                    >
+                      <i class="fas fa-eye" aria-hidden="true"></i>
+                    </button>
+                    <button
+                      *ngIf="auth.userPermission[permissions.edit]"
+                      type="button"
+                      class="icon-btn icon-btn--edit"
+                      [title]="'other.menu_admission.agreement.list.edit' | translate"
+                      [attr.aria-label]="'other.menu_admission.agreement.list.edit' | translate"
+                      [nbSpinner]="!!loading.edit[row.agreement_master_id]"
+                      (click)="openModalEditAgreement(row.agreement_master_id)"
+                    >
+                      <i class="fas fa-pen" aria-hidden="true"></i>
+                    </button>
+                    <button
+                      *ngIf="auth.userPermission[permissions.delete]"
+                      type="button"
+                      class="icon-btn icon-btn--danger"
+                      [title]="'other.menu_admission.batch.list.delete' | translate"
+                      [attr.aria-label]="'other.menu_admission.batch.list.delete' | translate"
+                      [nbSpinner]="loading.delete[row.agreement_master_id]"
+                      (click)="onClickDelete(row.agreement_master_id)"
+                    >
+                      <i class="fas fa-trash" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr *ngIf="rows?.length === 0">
+                <td [attr.colspan]="columns.length + 1" class="empty-row">
+                  {{ 'main.data_not_found' | translate }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
 
       <div class="d-flex justify-content-center mt-3">
