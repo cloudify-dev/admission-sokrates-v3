@@ -166,3 +166,251 @@
     flex-direction: column;
   }
 }
+
+/* ============================================================= */
+/* AGREEMENT LIST — refactored table card (design reference)     */
+/* Tailwind is not configured in this project, so the design     */
+/* tokens from the spec are reproduced here as scoped SCSS.      */
+/* ============================================================= */
+
+/* 1. Card wrapper */
+.agreement-card {
+  background: #ffffff;                 /* bg-white */
+  border: 1px solid #e5e7eb;           /* border-gray-200 */
+  border-radius: 0.75rem;              /* rounded-xl */
+  overflow: hidden;                    /* overflow-hidden */
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); /* shadow-sm (max) */
+}
+
+/* 2. Header card: title + toolbar */
+.agreement-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;                        /* gap-3 */
+  padding: 1rem 1.5rem;                /* px-6 py-4 */
+}
+
+.agreement-card__title {
+  font-size: 0.875rem;                 /* text-sm */
+  font-weight: 600;                    /* font-semibold */
+  color: #111827;                      /* text-gray-900 */
+  margin: 0;
+}
+
+.agreement-card__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.agreement-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;                         /* gap-2 */
+}
+
+/* Search input: magnifier left, gray border, rounded-lg, gray placeholder */
+.skr-search {
+  position: relative;
+  width: 16rem;                        /* w-64 */
+  max-width: 100%;
+}
+
+.skr-search__icon {
+  position: absolute;
+  top: 50%;
+  left: 0.75rem;
+  transform: translateY(-50%);
+  color: #9ca3af;                      /* text-gray-400 */
+  font-size: 0.8125rem;
+  pointer-events: none;
+}
+
+.skr-search__input {
+  width: 100%;
+  height: 2.25rem;                     /* size="sm" */
+  padding: 0 0.75rem 0 2.25rem;        /* room for the icon */
+  font-size: 0.875rem;
+  color: #374151;                      /* text-gray-700 */
+  background: #ffffff;
+  border: 1px solid #d1d5db;           /* border-gray-300 */
+  border-radius: 0.5rem;               /* rounded-lg */
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &::placeholder {
+    color: #9ca3af;                    /* placeholder gray */
+  }
+
+  &:focus {
+    outline: none;
+    border-color: #38bdf8;             /* sky-400 */
+    box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.25);
+  }
+}
+
+/* Toolbar buttons (sm) */
+.skr-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 2.25rem;
+  padding: 0 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #ffffff;
+  border: none;
+  border-radius: 0.5rem;               /* rounded-lg */
+  cursor: pointer;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px rgba(14, 165, 233, 0.6);
+  }
+}
+
+.skr-btn__icon {
+  font-size: 0.75rem;
+}
+
+.skr-btn--primary {
+  background: #0ea5e9;                  /* primary / sky-500 */
+  &:hover { background: #0284c7; }
+}
+
+/* 3. Table */
+.agreement-table-scroll {
+  overflow-x: auto;                    /* responsive wrapper */
+}
+
+.agreement-table {
+  min-width: 100%;                     /* min-w-full */
+  border-collapse: collapse;
+
+  thead {
+    th {
+      background: #f9fafb;             /* bg-gray-50 */
+      border-top: 1px solid #e5e7eb;   /* border-y border-gray-200 */
+      border-bottom: 1px solid #e5e7eb;
+      padding: 0.75rem 1.5rem;         /* px-6 py-3 */
+      text-align: left;
+      font-size: 0.75rem;              /* text-xs */
+      font-weight: 600;                /* font-semibold */
+      text-transform: uppercase;       /* uppercase */
+      letter-spacing: 0.05em;          /* tracking-wide */
+      color: #4b5563;                  /* text-gray-600 */
+      white-space: nowrap;
+    }
+  }
+
+  tbody {
+    tr {
+      border-top: 1px solid #f3f4f6;   /* divide-y divide-gray-100 */
+      transition: background-color 0.15s ease;
+
+      &:first-child {
+        border-top: none;
+      }
+
+      &:hover {
+        background: rgba(240, 249, 255, 0.5); /* hover:bg-sky-50/50 */
+      }
+    }
+
+    td {
+      padding: 1rem 1.5rem;            /* px-6 py-4 */
+      font-size: 0.875rem;             /* text-sm */
+      color: #374151;                  /* text-gray-700 */
+      vertical-align: middle;
+    }
+  }
+
+  /* AKSI column aligned right */
+  .agreement-table__action-col {
+    text-align: right;
+  }
+
+  .cell-title {
+    font-weight: 500;                  /* font-medium */
+    color: #111827;                    /* text-gray-900 */
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  .empty-row {
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+    color: #9ca3af;
+    font-size: 0.875rem;
+  }
+}
+
+/* 4. Status pill */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;               /* rounded-full */
+  padding: 0.125rem 0.625rem;          /* px-2.5 py-0.5 */
+  font-size: 0.75rem;                  /* text-xs */
+  font-weight: 600;                    /* font-semibold */
+  color: #ffffff;                      /* text-white */
+  text-transform: capitalize;
+  white-space: nowrap;
+
+  &--active   { background: #10b981; } /* emerald-500 */
+  &--pending  { background: #f97316; } /* orange-500 */
+  &--verified { background: #0ea5e9; } /* sky-500 */
+  &--inactive,
+  &--neutral  { background: #9ca3af; } /* gray-400 */
+}
+
+/* 5. Action column — icon-only buttons */
+.action-group {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;           /* rata kanan */
+  gap: 0.5rem;                         /* gap-2 */
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.25rem;                     /* h-9 */
+  width: 2.25rem;                      /* w-9 */
+  border: none;
+  border-radius: 0.5rem;               /* rounded-lg */
+  cursor: pointer;
+  font-size: 0.8125rem;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px rgba(14, 165, 233, 0.6);
+  }
+
+  /* Edit (pencil, white on sky) */
+  &--edit {
+    background: #0ea5e9;               /* sky-500 */
+    color: #ffffff;
+    &:hover { background: #0284c7; }   /* sky-600 */
+  }
+
+  /* Detail / print-style (sky tint) */
+  &--info {
+    background: #e0f2fe;               /* sky-100 */
+    color: #0369a1;                    /* sky-700 */
+    &:hover { background: #bae6fd; }   /* sky-200 */
+  }
+
+  /* Delete (trash, white on red) */
+  &--danger {
+    background: #ef4444;               /* red-500 */
+    color: #ffffff;
+    &:hover { background: #dc2626; }   /* red-600 */
+  }
+}
