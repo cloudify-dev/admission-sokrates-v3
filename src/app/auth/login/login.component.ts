@@ -1412,7 +1412,10 @@ export class LoginComponent implements OnInit, OnDestroy {
   private getRegistrationFailureMessage(response: any): string {
     const errorId = response?.error_id || response?.result?.error_id;
     if (typeof errorId === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(errorId)) {
-      return `Something went wrong - ID: ${errorId}`;
+      return 'Something went wrong';
+    }
+    if (typeof response?.message === 'string' && /^Something went wrong\s*-\s*ID:/i.test(response.message)) {
+      return 'Something went wrong';
     }
     return typeof response?.message === 'string' ? response.message : 'Something went wrong';
   }
