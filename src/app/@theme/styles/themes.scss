@@ -68,6 +68,14 @@ $nb-themes: nb-register-theme((
   text-hint-color: color-basic-900,
   //
   text-primary-color: color-primary-500,
+  // STEPPER
+  // Completed steps use the same success color as status="success" buttons.
+  // Active steps retain the primary color and future steps retain the neutral defaults.
+  stepper-step-active-text-color: color-primary-default,
+  stepper-step-completed-text-color: color-success-default,
+  stepper-step-index-completed-background-color: color-success-default,
+  stepper-step-index-completed-border-color: color-success-default,
+  stepper-connector-completed-background-color: color-success-default,
   //
   background-basic-color-1: color-basic-100,
   background-basic-color-2: color-basic-200,
