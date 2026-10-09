@@ -635,23 +635,23 @@ export class SequentialApiInterceptor implements HttpInterceptor {
     const retryInfo = retryCount ? ` (Retry ${retryCount}/${this.MAX_RETRIES})` : '';
 
     switch (status) {
-      case 'START':
-        console.log(
-          `%c[API Queue] ${timestamp}`,
-          'color: #2196F3; font-weight: bold',
-          `\n  ➤ ${method} ${url}${retryInfo}`,
-          `\n  Queue: ${this.stats.queuedRequests} pending`,
-        );
-        break;
-      case 'SUCCESS':
-        console.log(
-          `%c[API Queue] ${timestamp}`,
-          'color: #4CAF50; font-weight: bold',
-          `\n  ✓ ${method} ${url}${retryInfo}`,
-          `\n  Status: ${statusCode}`,
-          `\n  Queue: ${this.stats.queuedRequests} pending`,
-        );
-        break;
+      // case 'START':
+      //   console.log(
+      //     `%c[API Queue] ${timestamp}`,
+      //     'color: #2196F3; font-weight: bold',
+      //     `\n  ➤ ${method} ${url}${retryInfo}`,
+      //     `\n  Queue: ${this.stats.queuedRequests} pending`,
+      //   );
+      //   break;
+      // case 'SUCCESS':
+      //   console.log(
+      //     `%c[API Queue] ${timestamp}`,
+      //     'color: #4CAF50; font-weight: bold',
+      //     `\n  ✓ ${method} ${url}${retryInfo}`,
+      //     `\n  Status: ${statusCode}`,
+      //     `\n  Queue: ${this.stats.queuedRequests} pending`,
+      //   );
+      //   break;
       case 'RETRY':
         console.warn(
           `%c[API Queue] ${timestamp}`,
@@ -682,15 +682,15 @@ export class SequentialApiInterceptor implements HttpInterceptor {
   private logStats(): void {
     if (!this.ENABLE_STATS_LOGGING) return;
 
-    console.log(
-      `%c[API Queue Stats]`,
-      'color: #9C27B0; font-weight: bold',
-      `\n  Total: ${this.stats.totalRequests}`,
-      `\n  Completed: ${this.stats.completedRequests}`,
-      `\n  Failed: ${this.stats.failedRequests}`,
-      `\n  Retried: ${this.stats.retriedRequests}`,
-      `\n  Queued: ${this.stats.queuedRequests}`,
-    );
+    // console.log(
+    //   `%c[API Queue Stats]`,
+    //   'color: #9C27B0; font-weight: bold',
+    //   `\n  Total: ${this.stats.totalRequests}`,
+    //   `\n  Completed: ${this.stats.completedRequests}`,
+    //   `\n  Failed: ${this.stats.failedRequests}`,
+    //   `\n  Retried: ${this.stats.retriedRequests}`,
+    //   `\n  Queued: ${this.stats.queuedRequests}`,
+    // );
   }
 
   /**
