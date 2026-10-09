@@ -58,7 +58,7 @@ export const environment = {
     product: 'admission',
     apiUrl: 'api.sokrates.co.id',
     wsUrl: 'websocketserver.sokrates.co.id:8084/support',
-    requiredTask: 'SUPPORT_CHATBOT_SIS',
+    requiredTask: 'SUPPORT_CHATBOT_ADMISSION',
     secure: true,
   },
 };
