@@ -35,6 +35,17 @@ import { ApiModel } from '../../@core/data/api';
 })
 export class LoginComponent implements OnInit, OnDestroy {
   private readonly accountNotVerifiedMessage = 'Account not verified yet, please check and verify your email!';
+  private readonly publicLoginFailureMessages = new Set([
+    'User Not Found',
+    'User Not Authorized',
+    'User Expired',
+    this.accountNotVerifiedMessage,
+    'Password Invalid',
+    'Captcha Invalid',
+    'Captcha Timeout',
+    'Invalid Credential!',
+    'Password doesn\'t match!',
+  ]);
 
   @ViewChild('accountBlocked') modalPreview: TemplateRef<any>;
   @ViewChild('accountNotVerified') modalAccountNotVerified: TemplateRef<any>;
@@ -567,12 +578,13 @@ export class LoginComponent implements OnInit, OnDestroy {
             }
           }
         } else {
-          this.pageLogin.message = res.message;
+          const message = this.getLoginFailureMessage(res);
+          this.pageLogin.message = message;
 
           this.formLogin.markAsUntouched();
           this.loading.login = false;
 
-          if (this.isAccountNotVerifiedResponse(res)) {
+          if (this.isAccountNotVerifiedResponse(message)) {
             this.accountNotVerifiedPopUp();
           } else {
             this.captchaRefresh();
@@ -588,6 +600,7 @@ export class LoginComponent implements OnInit, OnDestroy {
       },
       (err) => {
         this.loading.login = false;
+        this.pageLogin.message = this.getLoginFailureMessage(err);
         this.ref.detectChanges();
 
         this.formLogin.markAsUntouched();
@@ -596,8 +609,13 @@ export class LoginComponent implements OnInit, OnDestroy {
     );
   }
 
-  private isAccountNotVerifiedResponse(res: any): boolean {
-    return res && res.status === false && res.message === this.accountNotVerifiedMessage;
+  private getLoginFailureMessage(response: any): string {
+    const message = response?.message || response?.error?.message || response?.data?.message;
+    return this.publicLoginFailureMessages.has(message) ? message : 'Something went wrong';
+  }
+
+  private isAccountNotVerifiedResponse(message: string): boolean {
+    return message === this.accountNotVerifiedMessage;
   }
 
   accountNotVerifiedPopUp(): void {
@@ -1341,7 +1359,7 @@ export class LoginComponent implements OnInit, OnDestroy {
             } else {
               swal.fire({
                 title: 'Registration Failed!',
-                html: `<div>${result.message}</div>`,
+                text: this.getRegistrationFailureMessage(result),
                 icon: 'error',
                 confirmButtonColor: '#3085d6',
                 allowOutsideClick: false,
@@ -1353,11 +1371,11 @@ export class LoginComponent implements OnInit, OnDestroy {
               this.captchaRefresh();
             }
           } else {
-            this.pageRegister.message = res.message;
+            this.pageRegister.message = this.getRegistrationFailureMessage(res);
 
             swal.fire({
               title: 'Error',
-              html: `<div>${this.pageRegister.message}</div>`,
+              text: this.pageRegister.message,
               icon: 'error',
               confirmButtonColor: '#3085d6',
               allowOutsideClick: false,
@@ -1373,12 +1391,9 @@ export class LoginComponent implements OnInit, OnDestroy {
           this.ref.detectChanges();
         },
         (err) => {
-          // tslint:disable-next-line:no-console
-          // console.log('err', err);
-
           swal.fire({
             title: code.error.error,
-            html: `<div>${code.error.internal_server_error}</div>`,
+            text: this.getRegistrationFailureMessage(err?.error),
             icon: 'error',
             confirmButtonColor: '#3085d6',
             allowOutsideClick: false,
@@ -1392,6 +1407,14 @@ export class LoginComponent implements OnInit, OnDestroy {
           this.captchaRefresh();
         },
       );
+  }
+
+  private getRegistrationFailureMessage(response: any): string {
+    const errorId = response?.error_id || response?.result?.error_id;
+    if (typeof errorId === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(errorId)) {
+      return `Something went wrong - ID: ${errorId}`;
+    }
+    return typeof response?.message === 'string' ? response.message : 'Something went wrong';
   }
 
   onHideOrShowPin() {
