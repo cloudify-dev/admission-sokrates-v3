@@ -1,64 +1,86 @@
-<nb-card id="formContainer" *ngIf="authService.userPermission[permissions.registration]">
+<nb-card
+  id="formContainer"
+  *ngIf="authService.userPermission[permissions.registration]"
+  [class.form-saving]="loading.save"
+  [attr.inert]="loading.save ? '' : null"
+  [attr.aria-busy]="loading.save"
+>
   <nb-card-body>
-    <div class="row" *ngIf="!this.loading.detail">
-      <div class="col-md-6">
-        <div class="form-group">
-          <div class="text-uppercase">
-            <label class="label"> Custom Form Name <span class="text-danger">*</span> </label>
-            <br />
-            <label class="font-italic"> Nama Formulir </label>
-          </div>
+    <skr-status-loading [show]="loading.detail" class="mb-3"></skr-status-loading>
 
-          <input
-            nbInput
-            fullWidth
-            [(ngModel)]="customFormName"
-            placeholder="{{
-              'other.menu_admission.candidate.add.external.sibling_profile.input_full_name' | translate
-            }}"
-            type="text"
-          />
+    <ng-container *ngIf="!this.loading.detail">
+      <div class="row">
+        <div class="col-md-6">
+          <skr-school-location-multi-select
+            [selectedSchoolLocationIds]="selectedSchoolLocationIds"
+            (selectedSchoolLocationIdsChange)="selectedSchoolLocationIds = $event"
+          ></skr-school-location-multi-select>
+        </div>
+        <div class="col-md-6">
+          <div class="form-group">
+            <div class="text-uppercase">
+              <label class="label"> Custom Form Name <span class="text-danger">*</span> </label>
+              <br />
+              <label class="font-italic"> Nama Formulir </label>
+            </div>
+
+            <input
+              nbInput
+              fullWidth
+              [(ngModel)]="customFormName"
+              placeholder="{{
+                'other.menu_admission.candidate.add.external.sibling_profile.input_full_name' | translate
+              }}"
+              type="text"
+            />
+          </div>
         </div>
       </div>
-    </div>
 
-    <div
-      class="row mt-2"
-      *ngIf="formSettingParents.length > 0 && formSettingStudent.length > 0 && formSettingSibling.length > 0"
-    >
-      <div class="col-md-12">
-        <nb-stepper #stepper disableStepNavigation class="stepper-medium" linear="false">
-          <nb-step
-            label="{{ 'other.menu_admission.candidate.add.external.parent_profile.parent_profile' | translate }}"
-          >
-            <skr-custom-parent-profile-form [formSetting]="formSettingParents" (onNext)="onSaveForm('parents', $event)">
-            </skr-custom-parent-profile-form>
-          </nb-step>
-
-          <nb-step
-            label="{{ 'other.menu_admission.candidate.add.external.student_profile.student_profile' | translate }}"
-          >
-            <skr-custom-student-profile-form
-              [studentsForm]="formSettingStudent"
-              (onNext)="onSaveForm('student', $event)"
-              (onPrev)="onClickPrev()"
+      <div
+        class="row mt-2"
+        *ngIf="formSettingParents.length > 0 && formSettingStudent.length > 0 && formSettingSibling.length > 0"
+      >
+        <div class="col-md-12">
+          <nb-stepper #formStepper disableStepNavigation class="stepper-medium" linear="false">
+            <nb-step
+              label="{{ 'other.menu_admission.candidate.add.external.parent_profile.parent_profile' | translate }}"
             >
-            </skr-custom-student-profile-form>
-          </nb-step>
+              <skr-custom-parent-profile-form
+                [formSetting]="formSettingParents"
+                (onNext)="onSaveForm('parents', $event)"
+                (onCancel)="onCancel()"
+              >
+              </skr-custom-parent-profile-form>
+            </nb-step>
 
-          <nb-step
-            label="{{ 'other.menu_admission.candidate.add.external.sibling_profile.sibling_profile' | translate }}"
-          >
-            <skr-custom-sibling-profile-form
-              [siblingsForm]="formSettingSibling"
-              [customFormName]="this.customFormName"
-              (onNext)="onSaveForm('sibling', $event)"
-              (onPrev)="onClickPrev()"
+            <nb-step
+              label="{{ 'other.menu_admission.candidate.add.external.student_profile.student_profile' | translate }}"
             >
-            </skr-custom-sibling-profile-form>
-          </nb-step>
-        </nb-stepper>
+              <skr-custom-student-profile-form
+                [studentsForm]="formSettingStudent"
+                (onNext)="onSaveForm('student', $event)"
+                (onPrev)="onClickPrev()"
+              >
+              </skr-custom-student-profile-form>
+            </nb-step>
+
+            <nb-step
+              label="{{ 'other.menu_admission.candidate.add.external.sibling_profile.sibling_profile' | translate }}"
+            >
+              <skr-custom-sibling-profile-form
+                [siblingsForm]="formSettingSibling"
+                [customFormName]="this.customFormName"
+                [isSaving]="loading.save"
+                (onNext)="onSaveForm('sibling', $event)"
+                (onPrev)="onClickPrev()"
+              >
+              </skr-custom-sibling-profile-form>
+            </nb-step>
+          </nb-stepper>
+        </div>
       </div>
-    </div>
+
+    </ng-container>
   </nb-card-body>
 </nb-card>
