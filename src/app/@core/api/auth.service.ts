@@ -93,6 +93,9 @@ export class AuthService {
   setToken(token: { token; expires_in }, real: boolean = false): Observable<string> {
     // tslint:disable-next-line:no-console
     // console.log('token', token);
+
+    this.configService.setConfig(ConfigService.localStorage.token, token.token);
+
     if (real) {
       return this.localStorageService.setItem(ConfigService.localStorage.token, token.token).pipe(
         (a) => this.localStorageService.setItem(ConfigService.localStorage.token_real, token.token),
@@ -549,13 +552,13 @@ export class AuthService {
     if (this.checkCache.expiresAt) {
       isValid = now < this.checkCache.expiresAt;
       if (!isValid) {
-        console.log('[AuthService] Cache expired based on API exp');
+        // console.log('[AuthService] Cache expired based on API exp');
       }
     } else {
       // Fallback to time-based cache duration
       isValid = now - this.checkCache.timestamp < this.CHECK_CACHE_DURATION_MS;
       if (!isValid) {
-        console.log('[AuthService] Cache expired based on duration');
+        // console.log('[AuthService] Cache expired based on duration');
       }
     }
 
@@ -571,7 +574,7 @@ export class AuthService {
    */
   private getCheckCachedResult(): any | null {
     if (this.isCheckCacheValid() && this.checkCache) {
-      console.log('[AuthService] Using cached result for check()');
+      // console.log('[AuthService] Using cached result for check()');
       return this.checkCache.result;
     }
     return null;
@@ -590,13 +593,13 @@ export class AuthService {
       // Convert exp (Unix timestamp in seconds) to milliseconds
       expiresAt = exp * 1000;
       const expiresInSeconds = Math.floor((expiresAt - now) / 1000);
-      console.log(`[AuthService] Cached check() result (expires in ${expiresInSeconds}s based on API exp)`);
+      // console.log(`[AuthService] Cached check() result (expires in ${expiresInSeconds}s based on API exp)`);
     } else {
-      console.log(
-        `[AuthService] Cached check() result (expires in ${
-          this.CHECK_CACHE_DURATION_MS / 1000
-        }s based on default duration)`,
-      );
+      // console.log(
+      //   `[AuthService] Cached check() result (expires in ${
+      //     this.CHECK_CACHE_DURATION_MS / 1000
+      //   }s based on default duration)`,
+      // );
     }
 
     this.checkCache = {
@@ -611,7 +614,7 @@ export class AuthService {
    */
   public clearCheckCache(): void {
     this.checkCache = null;
-    console.log('[AuthService] Check cache cleared');
+    // console.log('[AuthService] Check cache cleared');
   }
 
   /**
@@ -623,13 +626,13 @@ export class AuthService {
     const url = this.configService.getApiUrl(this.service, `${this.urlAuthV1}/me`);
 
     // tslint:disable-next-line:no-console
-    console.log('[AuthService] check() called by:', caller);
+    // console.log('[AuthService] check() called by:', caller);
 
     // Check if this caller should bypass cache
     const shouldBypassCache = this.NO_CACHE_CALLERS.includes(caller);
 
     if (shouldBypassCache) {
-      console.log(`[AuthService] Bypassing cache for caller: ${caller} (configured to always hit API)`);
+      // console.log(`[AuthService] Bypassing cache for caller: ${caller} (configured to always hit API)`);
     } else {
       // Check cache first (for guards and other callers)
       const cachedResult = this.getCheckCachedResult();
@@ -639,7 +642,7 @@ export class AuthService {
     }
 
     // If not cached or bypass cache, call API
-    console.log(`[AuthService] Calling API /me for: ${caller}`);
+    // console.log(`[AuthService] Calling API /me for: ${caller}`);
     return this.getToken().pipe(
       switchMap((token) => {
         // tslint:disable-next-line:no-console

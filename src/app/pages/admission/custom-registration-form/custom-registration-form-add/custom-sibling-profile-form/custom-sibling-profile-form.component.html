@@ -15,7 +15,7 @@
         <div class="sibling-tab-bar">
           <button
             class="sibling-tab-action sibling-tab-action-remove"
-            [disabled]="totalSibling <= 1"
+            [disabled]="true"
             (click)="onRemoveSibling()"
             type="button"
             title="Remove last sibling"
@@ -27,6 +27,7 @@
             *ngFor="let sibling of onGetSibling(siblingForm).controls; let i = index"
             class="sibling-tab-btn"
             [class.active]="currentSiblingIndex === i"
+            [disabled]="true"
             (click)="currentSiblingIndex = i"
             type="button"
           >
@@ -35,7 +36,7 @@
 
           <button
             class="sibling-tab-action sibling-tab-action-add"
-            [disabled]="totalSibling >= maxSibling"
+            [disabled]="true"
             (click)="onAddSibling()"
             type="button"
             title="Add new sibling"
@@ -55,6 +56,7 @@
                 status="danger"
                 outline
                 type="button"
+                [disabled]="true"
               >
                 Delete Sibling {{ siblingIdx + 1 }}
               </button>
@@ -98,6 +100,7 @@
                             [isFiltered]="true"
                             [isSibling]="true"
                             [usingLocalStorage]="false"
+                            [isDisabled]="true"
                             [placeholder]="
                               'other.menu_admission.candidate.add.external.sibling_profile.select_student_name'
                                 | translate
@@ -323,6 +326,7 @@
               outline
               status="info"
               type="button"
+              [disabled]="true"
             >
               &laquo; Previous Sibling / Saudara Sebelumnya
             </button>
@@ -340,6 +344,7 @@
               outline
               status="info"
               type="button"
+              [disabled]="true"
             >
               Next Sibling / Saudara Selanjutnya &raquo;
             </button>
@@ -348,16 +353,17 @@
       </ng-container>
       <hr />
       <div class="d-flex justify-content-between">
-        <button (click)="onClickPrev()" [disabled]="loading.submit" nbButton status="warning" type="button">
+        <button (click)="onClickPrev()" [disabled]="isSaving" nbButton status="warning" type="button">
           {{ 'other.menu_admission.candidate.add.external.parent_profile.prev_step' | translate }}
         </button>
         <button
           (click)="onClickNext()"
-          [disabled]="!this.customFormName"
-          [nbSpinner]="loading.submit"
+          [disabled]="!this.customFormName || isSaving"
+          [nbSpinner]="isSaving"
           nbButton
           nbSpinnerStatus="success"
           status="success"
+          type="button"
         >
           {{ 'main.submit' | translate }}
         </button>

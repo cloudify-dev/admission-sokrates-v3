@@ -30,6 +30,9 @@ export class CustomSiblingProfileFormComponent implements OnInit {
   customFormName = null;
 
   @Input()
+  isSaving = false;
+
+  @Input()
   siblingsForm: any = [];
 
   @Output()
@@ -147,6 +150,7 @@ export class CustomSiblingProfileFormComponent implements OnInit {
     this.siblingForm = new FormGroup({
       siblings: new FormArray([this.onNewSibling()]),
     });
+    this.siblingForm.disable();
   }
 
   onNewSibling(sibling: any = null): FormGroup {

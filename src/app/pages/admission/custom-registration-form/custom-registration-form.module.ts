@@ -7,6 +7,7 @@ import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
 
 // Date
 import { NbDateFnsDateModule } from '@nebular/date-fns';
+import { NbTooltipModule } from '@nebular/theme';
 
 // Additional modules
 import { SelectBatchAuthlessModule } from '../../../@core/components/select-batch-authless/select-batch-authless.module';
@@ -29,6 +30,7 @@ import { CustomMotherParentFormComponent } from './custom-registration-form-add/
 import { CustomGuardianParentFormComponent } from './custom-registration-form-add/custom-parent-profile-form/custom-form-template/custom-guardian-parent-form/custom-guardian-parent-form.component';
 import { CustomStudentProfileFormComponent } from './custom-registration-form-add/custom-student-profile-form/custom-student-profile-form.component';
 import { CustomSiblingProfileFormComponent } from './custom-registration-form-add/custom-sibling-profile-form/custom-sibling-profile-form.component';
+import { SchoolLocationMultiSelectComponent } from './school-location-multi-select/school-location-multi-select.component';
 
 @NgModule({
   declarations: [
@@ -42,11 +44,13 @@ import { CustomSiblingProfileFormComponent } from './custom-registration-form-ad
     CustomGuardianParentFormComponent,
     CustomStudentProfileFormComponent,
     CustomSiblingProfileFormComponent,
+    SchoolLocationMultiSelectComponent,
   ],
   imports: [
     CustomRegistrationFormRoutingModule,
     AdmissionSharedModule,
     CKEditorModule,
+    NbTooltipModule,
     NbDateFnsDateModule.forChild({
       parseOptions: { useAdditionalWeekYearTokens: true, useAdditionalDayOfYearTokens: true },
       formatOptions: { useAdditionalWeekYearTokens: true, useAdditionalDayOfYearTokens: true },

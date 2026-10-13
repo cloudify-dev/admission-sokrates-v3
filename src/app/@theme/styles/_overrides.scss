@@ -46,6 +46,18 @@
     }
   }
 
+  // Nebular only gives the active step an outlined index by default.
+  // Fill the current step with primary blue while completed steps remain success green.
+  nb-stepper .header .step.selected:not(.completed) {
+    color: nb-theme(color-primary-default);
+
+    .label-index {
+      background-color: nb-theme(color-primary-default);
+      border-color: nb-theme(color-primary-default);
+      color: nb-theme(text-control-color);
+    }
+  }
+
   // ng-select: wrap long option/group labels instead of truncating with "..."
   .ng-dropdown-panel .ng-option,
   .ng-dropdown-panel .ng-optgroup {

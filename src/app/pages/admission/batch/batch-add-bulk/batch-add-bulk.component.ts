@@ -2414,6 +2414,12 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
       .filter((school) => !!school);
   }
 
+  getSelectedSchoolLocationIds(slot: FormGroup = this.activeSlot): string {
+    return [...new Set(this.getSelectedSchools(slot).map((school) => +school.school_location_id))]
+      .sort((a, b) => a - b)
+      .join(',');
+  }
+
   getSchoolYearLevelText(school: SchoolLocationRow): string {
     const levels = this.yearLevelsBySchoolKey[school.key] || [];
     if (!levels.length) {
@@ -2666,6 +2672,9 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
   getSchoolValidationField(slot: FormGroup): string {
     if (!this.getSelectedSchoolCount(slot)) {
       return 'selected_school_keys';
+    }
+    if (slot.get('custom_form_id').invalid) {
+      return 'custom_form_id';
     }
     if (slot.get('include_all_year_levels').value) {
       const quotaControls =

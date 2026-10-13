@@ -35,6 +35,9 @@ export class CustomParentProfileFormComponent implements OnInit {
   onNext = new EventEmitter();
 
   @Output()
+  onCancel = new EventEmitter<void>();
+
+  @Output()
   onTotalChildren = new EventEmitter();
 
   @Output()

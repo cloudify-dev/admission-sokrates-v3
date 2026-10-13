@@ -27,6 +27,9 @@ export class CustomFatherParentFormComponent implements OnInit {
   @Output()
   onPrev = new EventEmitter();
 
+  @Output()
+  onCancel = new EventEmitter<void>();
+
   formSetting = [
     { english: 'Father Name', indo: 'Nama Ayah', toggle: true, required: true, force: true },
     { english: 'Cellular Number', indo: 'Nomor Handphone', toggle: true, required: true, force: true },

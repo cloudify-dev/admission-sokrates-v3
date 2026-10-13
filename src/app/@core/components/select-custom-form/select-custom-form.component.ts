@@ -27,6 +27,12 @@ export class SelectCustomFormComponent implements OnInit, OnChanges {
   formId = null;
 
   @Input()
+  schoolLocationId = null;
+
+  @Input()
+  schoolLocationIds = null;
+
+  @Input()
   isMultiple = false;
 
   @Input()
@@ -78,8 +84,15 @@ export class SelectCustomFormComponent implements OnInit, OnChanges {
     }
 
     this.loading = true;
+    const params: any = { size: 9999, offset: 0, sorts: '[]', search: null };
+    if (this.schoolLocationIds) {
+      params.school_location_ids = this.schoolLocationIds;
+    } else if (this.schoolLocationId) {
+      params.school_location_id = this.schoolLocationId;
+    }
+
     this.subscriber = this.admissionService
-      .customFormList({ size: 9999, offset: 0, sorts: '[]', search: null })
+      .customFormList(params)
       .subscribe(
         (res) => {
           if (res.status) {
@@ -114,8 +127,8 @@ export class SelectCustomFormComponent implements OnInit, OnChanges {
       return;
     }
 
-    if (changes.isDisabled) {
-      this.getCustomForms();
+    if (changes.isDisabled || changes.schoolLocationId || changes.schoolLocationIds) {
+      this.getCustomForms(true);
       return;
     }
 
