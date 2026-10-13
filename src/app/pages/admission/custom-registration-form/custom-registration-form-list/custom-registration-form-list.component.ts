@@ -28,7 +28,6 @@ import { CkeditorService } from '../../../../@core/utils/ckeditor.service';
 })
 export class CustomRegistrationFormListComponent implements OnInit {
   @ViewChild('dataTable') dataTable: ElementRef;
-  @ViewChild('editor') editorRef: any;
 
   pageParam = new PageParam({
     sorts: [
@@ -118,9 +117,6 @@ export class CustomRegistrationFormListComponent implements OnInit {
 
   ngOnInit(): void {
     this.initParamForm();
-    this.initAgreementForm();
-    this.initAddNewForm();
-    this.initEditForm();
     // Trigger the initial load so the list shows data immediately on first render.
     // Previously only filter/search changes called setPage(), leaving the table empty.
     this.setPage(null, true);
