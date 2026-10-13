@@ -1,39 +1,5 @@
 <nb-card *ngIf="auth.userPermission[permissions.view]" class="modern-list-page">
   <nb-card-body>
-
-    <!-- Filter parameters are temporarily disabled; agreement search remains available.
-    <div class="row g-3 mb-3">
-      <div class="col-12 col-sm-6 col-md-4">
-        <skr-select-academic-year [tag]="'agreement_list'" [usingLocalStorage]="true" (academicYearChanged)="onChangeAcademicYear($event)">
-        </skr-select-academic-year>
-      </div>
-
-      <div class="col-12 col-sm-6 col-md-4">
-        <skr-select-school-level-and-location-filtered
-          [isDisabled]="!paramForm.get('academic_year').value"
-          [academicYear]="paramForm.get('academic_year').value"
-          [usingLocalStorage]="true"
-          (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
-        >
-        </skr-select-school-level-and-location-filtered>
-      </div>
-
-      <div class="col-12 col-sm-6 col-md-4">
-        <skr-select-batch
-          (batchChanged)="onChangeBatch($event)"
-          [usingLocalStorage]="true"
-          [academicYear]="paramForm.controls['academic_year'].value"
-          [isDisabled]="!paramForm.controls['school_location_id'].value"
-          [schoolLevelId]="paramForm.controls['school_level_id'].value"
-          [placeholder]="'other.menu_admission.test_schedule.add.all_registration_batch' | translate"
-          [isUsedForRead]="true"
-          [schoolLocationId]="paramForm.controls['school_location_id'].value"
-        >
-        </skr-select-batch>
-      </div>
-    </div>
-    -->
-
     <!-- ========================================== -->
     <!-- DESKTOP VIEW: Agreement List Card           -->
     <!-- ========================================== -->
@@ -71,6 +37,14 @@
           </div>
         </div>
 
+        <div class="row mt-3 px-3">
+          <div class="col-12 col-sm-6 col-md-4 mb-3">
+            <skr-select-school-level-and-location-filtered
+              [usingLocalStorage]="false"
+              (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+            ></skr-select-school-level-and-location-filtered>
+          </div>
+        </div>
         <skr-status-loading [show]="loading.page > 0"></skr-status-loading>
 
         <!-- Table (horizontal scroll on small screens) -->
@@ -102,16 +76,39 @@
             </thead>
             <tbody>
               <tr *ngFor="let row of displayRows">
-                <td><span class="skr-list-cell-title">{{ row.agreement_title }}</span></td>
+                <td>
+                  <div class="d-flex align-items-center">
+                    <nb-icon
+                      *ngIf="!hasSchoolLocations(row)"
+                      class="school-location-warning-icon mr-2"
+                      icon="alert-triangle-outline"
+                      pack="eva"
+                      [nbTooltip]="'other.menu_admission.agreement.list.school_location_not_set_up' | translate"
+                      nbTooltipStatus="warning"
+                    ></nb-icon>
+                    <span class="skr-list-cell-title">{{ row.agreement_title }}</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="school-location-names">{{ getSchoolLocationNames(row) }}</span>
+                </td>
                 <td>
                   <span class="skr-list-status-pill" [ngClass]="getStatusClass(row.agreement_active_status)">
                     {{ row.agreement_active_status }}
                   </span>
                 </td>
-                <td><span class="text-wrap-dynamic">{{ +row.revision === 0 ? 'ORIGINAL' : row.revision }}</span></td>
-                <td><span class="text-wrap-dynamic">{{ row.signature_count }}</span></td>
-                <td><span class="text-wrap-dynamic">{{ row.created_at | date : 'dd LLLL yyyy H:m:s' }}</span></td>
-                <td><span class="text-wrap-dynamic">{{ row.created_by_name }}</span></td>
+                <td>
+                  <span class="text-wrap-dynamic">{{ +row.revision === 0 ? 'ORIGINAL' : row.revision }}</span>
+                </td>
+                <td>
+                  <span class="text-wrap-dynamic">{{ row.signature_count }}</span>
+                </td>
+                <td>
+                  <span class="text-wrap-dynamic">{{ row.created_at | date : 'dd LLLL yyyy H:m:s' }}</span>
+                </td>
+                <td>
+                  <span class="text-wrap-dynamic">{{ row.created_by_name }}</span>
+                </td>
                 <td class="skr-list-table__action-col">
                   <div class="skr-list-action-group">
                     <button
@@ -174,7 +171,6 @@
     <!-- ========================================== -->
     <div class="d-block d-md-none mobile-cards-container">
       <div *ngIf="displayRows.length > 0">
-
         <div
           *ngFor="let row of displayRows"
           class="collapsible-mobile-card mb-2"
@@ -192,6 +188,14 @@
                 class="mr-2 toggle-chevron"
               >
               </nb-icon>
+              <nb-icon
+                *ngIf="!hasSchoolLocations(row)"
+                class="school-location-warning-icon mr-2"
+                icon="alert-triangle-outline"
+                pack="eva"
+                [nbTooltip]="'other.menu_admission.agreement.list.school_location_not_set_up' | translate"
+                nbTooltipStatus="warning"
+              ></nb-icon>
               <h6 class="mobile-title">{{ row.agreement_title }}</h6>
             </div>
             <span class="status-badge" [attr.data-status]="row.agreement_active_status">
@@ -203,11 +207,19 @@
             <div class="card-mobile-body">
               <div class="mobile-meta-grid">
                 <div>
+                  <span class="meta-label">{{
+                    'other.menu_admission.agreement.list.school_locations' | translate
+                  }}</span>
+                  <span class="meta-value">{{ getSchoolLocationNames(row) }}</span>
+                </div>
+                <div>
                   <span class="meta-label">{{ 'other.menu_admission.agreement.list.revision' | translate }}</span>
                   <span class="meta-value">{{ +row.revision === 0 ? 'ORIGINAL' : row.revision }}</span>
                 </div>
                 <div>
-                  <span class="meta-label">{{ 'other.menu_admission.agreement.list.signature_count' | translate }}</span>
+                  <span class="meta-label">{{
+                    'other.menu_admission.agreement.list.signature_count' | translate
+                  }}</span>
                   <span class="meta-value">{{ row.signature_count }}</span>
                 </div>
               </div>
@@ -259,10 +271,8 @@
             </div>
           </div>
         </div>
-
       </div>
     </div>
-
   </nb-card-body>
 </nb-card>
 

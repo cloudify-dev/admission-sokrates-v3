@@ -13,16 +13,31 @@
         <span aria-hidden="true">&times;</span>
       </button>
     </div>
-    <div class="modal-body">
+    <div class="modal-body" [class.form-disabled]="loading.submit">
       <form [formGroup]="agreementForm" class="row">
         <div class="col-12">
-          <div class="form-group">
-            <label class="label">
-              {{ 'other.menu_admission.agreement.add.title' | translate }} <span class="text-danger">*</span>
-            </label>
-            <div class="row">
-              <div class="col-md-8">
-                <input nbInput fullWidth type="text" formControlName="title" />
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label class="label">
+                  {{ 'other.menu_admission.agreement.add.school_location' | translate }}
+                  <span class="text-danger">*</span>
+                </label>
+                <skr-select-multiple-school-location
+                  [isDisabled]="loading.submit"
+                  [lockedSchoolLocations]="lockedSchoolLocations"
+                  [placeholder]="'other.menu_admission.agreement.add.select_school_location' | translate"
+                  [selectedSchoolLocationIds]="agreementForm.controls['school_location_ids'].value"
+                  (selectedSchoolLocationIdsChange)="onSchoolLocationIdsChange($event)"
+                ></skr-select-multiple-school-location>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label class="label">
+                  {{ 'other.menu_admission.agreement.add.title' | translate }} <span class="text-danger">*</span>
+                </label>
+                <input nbInput fullWidth type="text" formControlName="title" [disabled]="loading.submit" />
               </div>
             </div>
           </div>
@@ -45,6 +60,7 @@
                         nbSelect
                         fullWidth
                         formControlName="tagging"
+                        [attr.disabled]="loading.submit ? true : null"
                       >
                         <option value="">{{ 'other.menu_admission.agreement.add.select' | translate }}</option>
                         <option *ngFor="let tagging of tagging" [value]="tagging.tagging_name">
@@ -66,6 +82,7 @@
                   [config]="ckeditorService.config"
                   [editor]="ckeditorService.editor"
                   formControlName="agreement_content"
+                  [disabled]="loading.submit"
                 >
                 </ckeditor>
               </div>
@@ -78,7 +95,11 @@
             </label>
             <div class="row">
               <div class="col-md-8">
-                <nb-toggle [checked]="isPublished" (checkedChange)="onTogglePublished($event)">
+                <nb-toggle
+                  [disabled]="loading.submit"
+                  [checked]="isPublished"
+                  (checkedChange)="onTogglePublished($event)"
+                >
                   {{
                     isPublished
                       ? ('other.menu_admission.agreement.add.published' | translate)
@@ -94,12 +115,18 @@
     <div class="modal-footer">
       <div class="row float-right">
         <div class="col-md-12">
-          <button (click)="closeModal()" nbButton status="info">
+          <button (click)="closeModal()" nbButton status="info" [disabled]="loading.submit">
             <nb-icon icon="close-outline"></nb-icon>
             {{ 'main.close' | translate }}
           </button>
           &nbsp;
-          <button (click)="submitAgreement()" nbButton [disabled]="" [nbSpinner]="loading.submit" status="primary">
+          <button
+            (click)="submitAgreement()"
+            nbButton
+            [disabled]="loading.submit"
+            [nbSpinner]="loading.submit"
+            status="primary"
+          >
             <nb-icon icon="checkmark-outline"></nb-icon>
             {{ 'main.submit' | translate }}
           </button>

@@ -31,6 +31,7 @@ import { CustomGuardianParentFormComponent } from './custom-registration-form-ad
 import { CustomStudentProfileFormComponent } from './custom-registration-form-add/custom-student-profile-form/custom-student-profile-form.component';
 import { CustomSiblingProfileFormComponent } from './custom-registration-form-add/custom-sibling-profile-form/custom-sibling-profile-form.component';
 import { SchoolLocationMultiSelectComponent } from './school-location-multi-select/school-location-multi-select.component';
+import { SelectMultipleSchoolLocationModule } from '../../../@core/components/select-multiple-school-location/select-multiple-school-location.module';
 
 @NgModule({
   declarations: [
@@ -61,6 +62,7 @@ import { SchoolLocationMultiSelectComponent } from './school-location-multi-sele
     SelectMasterDiscountModule,
     SelectCustomFormModule,
     AdditionalCategoryModule,
+    SelectMultipleSchoolLocationModule,
   ],
 })
 export class CustomRegistrationFormModule {}

@@ -50,7 +50,7 @@
     display: flex;
     flex-direction: column;
     max-height: 90vh; // tinggi modal fixed, tidak akan membesar melebihi ini
-    overflow: hidden;  // biar radius & scroll rapi, konten yg overflow ditangani body
+    overflow: hidden; // biar radius & scroll rapi, konten yg overflow ditangani body
   }
 
   .modal-header {
@@ -61,7 +61,7 @@
     // biar tinggi body ikut konten, tidak dipaksa mengisi sisa ruang (itu penyebab gap)
     flex: 0 1 auto;
     max-height: calc(90vh - 130px); // sesuaikan dgn tinggi header+footer aktual
-    overflow-y: auto;   // scroll otomatis kalau konten melebihi tinggi
+    overflow-y: auto; // scroll otomatis kalau konten melebihi tinggi
     border-bottom: none !important; // body tidak punya garis sendiri
     padding-bottom: var(--spacing-md); // jarak kecil biar teks tidak mepet ke garis footer
     margin-bottom: 0;
@@ -71,7 +71,7 @@
     flex-shrink: 0;
     // garis pembatas body-footer ada DI SINI, nempel rapi di atas tombol
     border-top: 1px solid var(--border-light) !important;
-    margin-top: 0 !important;   // tidak ada gap sebelum garis
+    margin-top: 0 !important; // tidak ada gap sebelum garis
     padding-top: var(--spacing-sm) !important; // jarak kecil antara garis & tombol
   }
 
@@ -83,4 +83,9 @@
     margin-top: 0 !important;
     border-top: none !important;
   }
+}
+
+.form-disabled {
+  pointer-events: none;
+  opacity: 0.75;
 }
