@@ -1398,7 +1398,8 @@
       "school_location_setup": {
         "in_use": "Lokasi sekolah yang digunakan",
         "locked_help": "Lokasi ini digunakan oleh batch aktif dan tidak dapat dihapus. Hapus batch terkait terlebih dahulu untuk menghapus lokasi ini.",
-        "additional": "Lokasi sekolah tambahan"
+        "additional": "Lokasi sekolah tambahan",
+        "no_available_locations": "Tidak ada lokasi sekolah tersisa untuk dipilih."
       },
       "custom_registration_form": {
         "custom_registration_form_name": "Nama Formulir Pendaftaran",
