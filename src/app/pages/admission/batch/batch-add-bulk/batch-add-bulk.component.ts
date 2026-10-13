@@ -875,7 +875,7 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
         .replace(/&gt;/g, '>')
         .replace(/&amp;/g, '&')
         .replace(/&quot;/g, '"')
-        .replace(/&#39;/g, "'");
+        .replace(/&#39;/g, '\'');
     }
 
     const textarea = document.createElement('textarea');
