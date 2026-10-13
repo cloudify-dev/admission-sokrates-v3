@@ -4,21 +4,11 @@
     <br />
     <label class="font-italic"> Lokasi Sekolah </label>
   </div>
-  <ng-select
-    class="school-location-multi-select"
-    [items]="items"
-    [multiple]="true"
-    [closeOnSelect]="false"
-    [loading]="loading"
-    [clearable]="true"
-    bindLabel="school_location_name"
-    bindValue="school_location_id"
-    groupBy="school_name"
+  <skr-select-multiple-school-location
+    [lockedSchoolLocations]="lockedSchoolLocations"
+    [selectedSchoolLocationIds]="selectedSchoolLocationIds"
     [placeholder]="'other.menu_admission.custom_registration_form.select_school_location' | translate"
-    [ngModel]="selectedValues"
-    (ngModelChange)="onSelectionChange($event)"
+    (selectedSchoolLocationIdsChange)="selectedSchoolLocationIdsChange.emit($event)"
   >
-  </ng-select>
+  </skr-select-multiple-school-location>
 </div>
-
-<skr-status-loading [show]="loading" class="mb-3"></skr-status-loading>

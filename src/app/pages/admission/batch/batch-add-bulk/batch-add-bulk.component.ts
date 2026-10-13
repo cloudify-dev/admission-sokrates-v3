@@ -875,7 +875,7 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
         .replace(/&gt;/g, '>')
         .replace(/&amp;/g, '&')
         .replace(/&quot;/g, '"')
-        .replace(/&#39;/g, '\'');
+        .replace(/&#39;/g, "'");
     }
 
     const textarea = document.createElement('textarea');
@@ -1264,6 +1264,33 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
         this.ref.detectChanges();
       },
     );
+  }
+
+  getAgreementsForSlot(slot: FormGroup): any[] {
+    const selectedLocationIds = [...new Set(this.getSelectedSchools(slot).map((school) => +school.school_location_id))];
+    if (selectedLocationIds.length === 0) {
+      return [];
+    }
+
+    return (this.agreementData || []).filter((agreement) => {
+      const agreementLocationIds = this.normalizeSchoolLocationIds(agreement.school_location_ids);
+      return selectedLocationIds.every((locationId) => agreementLocationIds.includes(locationId));
+    });
+  }
+
+  private normalizeSchoolLocationIds(value: any): number[] {
+    let values = value;
+    if (typeof values === 'string') {
+      try {
+        values = JSON.parse(values);
+      } catch {
+        values = [];
+      }
+    }
+    if (!Array.isArray(values)) {
+      return [];
+    }
+    return Array.from(new Set(values.map(Number).filter((id) => Number.isInteger(id) && id > 0)));
   }
 
   getDataPaymentCategorySetting(): void {
@@ -2042,7 +2069,9 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
   isYearLevelQuotaClosed(quota: FormGroup, slot: FormGroup = this.activeSlot): boolean {
     const includeYearLevels =
       !!slot && !!slot.get('include_all_year_levels') && !!slot.get('include_all_year_levels').value;
-    return includeYearLevels && !!quota && !!quota.get('year_level_is_closed') && !!quota.get('year_level_is_closed').value;
+    return (
+      includeYearLevels && !!quota && !!quota.get('year_level_is_closed') && !!quota.get('year_level_is_closed').value
+    );
   }
 
   isYearLevelQuotaClosedValue(slot: FormGroup, quota: any): boolean {

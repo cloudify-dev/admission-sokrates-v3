@@ -1,1 +1,5 @@
 // Add your styles here if needed
+.form-disabled {
+  pointer-events: none;
+  opacity: 0.75;
+}

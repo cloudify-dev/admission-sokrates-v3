@@ -1,12 +1,36 @@
+<div *ngIf="lockedSchoolLocations.length" class="mb-3">
+  <label class="label">
+    {{ 'other.menu_admission.school_location_setup.in_use' | translate }} ({{ lockedSchoolLocations.length }})
+  </label>
+  <div
+    class="locked-school-locations"
+    tabindex="0"
+    role="region"
+    [attr.aria-label]="'other.menu_admission.school_location_setup.in_use' | translate"
+  >
+    <ul>
+      <li *ngFor="let location of lockedSchoolLocations">{{ location.school_location_name }}</li>
+    </ul>
+  </div>
+  <small class="d-block mt-2">{{ 'other.menu_admission.school_location_setup.locked_help' | translate }}</small>
+</div>
+<label *ngIf="lockedSchoolLocations.length" class="label">
+  {{ 'other.menu_admission.school_location_setup.additional' | translate }}
+</label>
 <ng-select
-  (change)="onChangeSchoolLocation($event)"
-  [(ngModel)]="item"
+  class="school-location-multi-select"
+  (ngModelChange)="onChangeSchoolLocation($event)"
+  [ngModel]="selectedValues"
   [disabled]="isDisabled"
   [groupBy]="groupBy"
-  [items]="items"
+  [items]="selectableItems"
   [loading]="loading"
   [multiple]="true"
-  placeholder="{{ 'other.library_location.select_school_location' | translate }}"
+  [hideSelected]="true"
+  [closeOnSelect]="false"
+  [clearable]="true"
+  [placeholder]="placeholder"
   bindLabel="school_location_name"
+  bindValue="school_location_id"
 >
 </ng-select>

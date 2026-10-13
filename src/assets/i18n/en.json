@@ -243,7 +243,9 @@
           "content": "Content",
           "candidates_agreed": "Candidates Agreed",
           "agreement_detail": "Agreement Detail",
-          "revision": "Revision"
+          "revision": "Revision",
+          "school_locations": "School Location(s)",
+          "school_location_not_set_up": "School Location has not been set up"
         },
         "add": {
           "title": "Document Title",
@@ -252,7 +254,10 @@
           "select": "Select",
           "status": "Publication Status",
           "published": "Published",
-          "unpublished": "Unpublished"
+          "unpublished": "Unpublished",
+          "school_location": "School Location",
+          "select_school_location": "Select School Location",
+          "required_school_location": "Please select at least one school location."
         },
         "edit": {
           "cannot_edit_warning": "You cannot edit this agreement because there are already",
@@ -1370,6 +1375,11 @@
       },
       "discount_approval": {
         "academic_year_school_location_validation": "Please Select Academic Year and School Level"
+      },
+      "school_location_setup": {
+        "in_use": "School locations in use",
+        "locked_help": "These locations are used by active batches and cannot be removed. Delete the associated batches first to remove them.",
+        "additional": "Additional school locations"
       },
       "custom_registration_form": {
         "custom_registration_form_name": "Custom Registration Form Name",

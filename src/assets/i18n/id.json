@@ -243,7 +243,9 @@
           "content": "Isi Dokumen",
           "candidates_agreed": "Kandidat yang Menyetujui",
           "agreement_detail": "Detail Dokumen Persetujuan",
-          "revision": "Revisi"
+          "revision": "Revisi",
+          "school_locations": "Lokasi Sekolah",
+          "school_location_not_set_up": "Lokasi Sekolah belum diatur"
         },
         "add": {
           "title": "Judul Dokumen",
@@ -252,7 +254,10 @@
           "select": "Pilih Salah Satu",
           "status": "Status Publikasi",
           "published": "Diterbitkan",
-          "unpublished": "Tidak Diterbitkan"
+          "unpublished": "Tidak Diterbitkan",
+          "school_location": "Lokasi Sekolah",
+          "select_school_location": "Pilih Lokasi Sekolah",
+          "required_school_location": "Silakan pilih setidaknya satu lokasi sekolah."
         },
         "edit": {
           "cannot_edit_warning": "Anda tidak dapat mengedit dokumen persetujuan ini karena sudah ada",
@@ -1369,6 +1374,11 @@
       },
       "discount_approval": {
         "academic_year_school_location_validation": "Silahkan Pilih Tahun Ajaran dan Jenjang Pendidikan"
+      },
+      "school_location_setup": {
+        "in_use": "Lokasi sekolah yang digunakan",
+        "locked_help": "Lokasi ini digunakan oleh batch aktif dan tidak dapat dihapus. Hapus batch terkait terlebih dahulu untuk menghapus lokasi ini.",
+        "additional": "Lokasi sekolah tambahan"
       },
       "custom_registration_form": {
         "custom_registration_form_name": "Nama Formulir Pendaftaran",
