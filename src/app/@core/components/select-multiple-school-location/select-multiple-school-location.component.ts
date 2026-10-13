@@ -37,6 +37,8 @@ export class SelectMultipleSchoolLocationComponent implements OnInit, OnChanges,
   loading = false;
   items = [];
   selectableItems: any[] = [];
+  private availableItems: any[] = [];
+  private allSelectedItems: any[] = [];
   selectedValues: number[] = [];
   subscription: Subscription = null;
 
@@ -146,6 +148,7 @@ export class SelectMultipleSchoolLocationComponent implements OnInit, OnChanges,
 
     const combinedIds = Array.from(new Set([...this.lockedSchoolLocationIds, ...selectedIds]));
     this.selectedSchoolLocationIds = combinedIds;
+    this.updateDropdownItems();
     this.selectedSchoolLocationIdsChange.emit([...combinedIds]);
     this.schoolLocationChanged.emit([...combinedIds]);
     this.ref.markForCheck();
@@ -158,11 +161,12 @@ export class SelectMultipleSchoolLocationComponent implements OnInit, OnChanges,
     const allIds = this.getAllSchoolLocationIds();
     this.selectedValues =
       allIds.length > 0 && allIds.every((id) => selectedIds.includes(id)) ? [this.allOptionId] : selectedIds;
+    this.updateDropdownItems();
     this.ref.markForCheck();
   }
 
   private getAllSchoolLocationIds(): number[] {
-    return this.selectableItems.map((item) => +item.school_location_id).filter((id) => id > 0);
+    return this.availableItems.map((item) => +item.school_location_id).filter((id) => id > 0);
   }
 
   get lockedSchoolLocationIds(): number[] {
@@ -174,9 +178,17 @@ export class SelectMultipleSchoolLocationComponent implements OnInit, OnChanges,
     const available = this.items.filter(
       (item) => item.school_location_id > 0 && !lockedIds.includes(item.school_location_id),
     );
-    this.selectableItems = available.length
+    this.availableItems = available.length
       ? [this.items.find((item) => item.school_location_id === this.allOptionId), ...available].filter(Boolean)
       : [];
+    this.allSelectedItems = this.availableItems.filter((item) => item.school_location_id === this.allOptionId);
+    this.updateDropdownItems();
+  }
+
+  private updateDropdownItems(): void {
+    // Keep All available for rendering its chip; hideSelected hides it in the dropdown.
+    // Store the full available list separately so the payload still includes every ID.
+    this.selectableItems = this.selectedValues.includes(this.allOptionId) ? this.allSelectedItems : this.availableItems;
   }
 
   private normalizeIds(values: any): number[] {
