@@ -38,6 +38,7 @@ export class CustomRegistrationFormEditComponent implements OnInit {
   customFormName = null;
   customFormId = null;
   selectedSchoolLocationIds: number[] = [];
+  lockedSchoolLocations: any[] = [];
 
   formSettingParents = [];
   formSettingStudent = [];
@@ -67,6 +68,13 @@ export class CustomRegistrationFormEditComponent implements OnInit {
         if (res.status) {
           this.customFormName = res.data.form_name;
           this.selectedSchoolLocationIds = this.getSchoolLocationIds(res.data);
+          this.lockedSchoolLocations = res.data.locked_school_locations || [];
+          this.selectedSchoolLocationIds = Array.from(
+            new Set([
+              ...this.selectedSchoolLocationIds,
+              ...this.lockedSchoolLocations.map((location) => +location.school_location_id),
+            ]),
+          );
           this.formSettingParents = [res.data.form_setting[0], res.data.form_setting[1], res.data.form_setting[2]];
           this.formSettingStudent = res.data.form_setting[3];
           this.formSettingSibling = res.data.form_setting[4];

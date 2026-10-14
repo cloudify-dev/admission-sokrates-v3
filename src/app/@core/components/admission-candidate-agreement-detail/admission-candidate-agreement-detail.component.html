@@ -22,6 +22,33 @@
 
           <div class="row form-group">
             <div class="col-md-12">
+              <label class="label" id="agreement-school-locations-label">
+                {{ 'other.menu_admission.agreement.list.school_locations' | translate }}
+                <span *ngIf="agreementSchoolLocations.length">({{ agreementSchoolLocations.length }})</span>
+              </label>
+              <div
+                *ngIf="agreementSchoolLocations.length; else schoolLocationsNotSetUp"
+                class="agreement-school-locations"
+                tabindex="0"
+                role="region"
+                aria-labelledby="agreement-school-locations-label"
+              >
+                <ul>
+                  <li *ngFor="let schoolLocation of agreementSchoolLocations">
+                    {{ schoolLocation.school_location_name }}
+                  </li>
+                </ul>
+              </div>
+              <ng-template #schoolLocationsNotSetUp>
+                <div class="text-warning">
+                  {{ 'other.menu_admission.agreement.list.school_location_not_set_up' | translate }}
+                </div>
+              </ng-template>
+            </div>
+          </div>
+
+          <div class="row form-group">
+            <div class="col-md-12">
               <label class="label">{{ 'other.menu_admission.agreement.list.status' | translate }}</label>
               <div>
                 {{ agreementCurrentDetail.agreement_active_status }}
@@ -96,17 +123,19 @@
           </div>
         </div>
 
-        <div class="col-md-9 form-group" style="position: relative">
+        <div class="col-md-9 form-group agreement-content-column">
           <label class="label">{{ 'other.menu_admission.agreement.list.content' | translate }}</label>
-          <nb-card class="agreement-content-card" #agreementContentCard>
-            <nb-card-body (scroll)="onAgreementContentScroll($event)">
-              <div [innerHTML]="agreementCurrentDetail.agreement_content"></div>
-              <div id="agreementContentBottom"></div>
-            </nb-card-body>
-          </nb-card>
-          <!-- Floating scroll indicator - outside nb-card so it doesn't scroll -->
-          <div class="scroll-indicator" *ngIf="showScrollIndicator" (click)="scrollToBottomAgreementContent()">
-            <nb-icon icon="arrow-downward-outline"></nb-icon>
+          <div class="agreement-content-viewport">
+            <nb-card class="agreement-content-card" #agreementContentCard>
+              <nb-card-body (scroll)="onAgreementContentScroll($event)">
+                <div [innerHTML]="agreementCurrentDetail.agreement_content"></div>
+                <div id="agreementContentBottom"></div>
+              </nb-card-body>
+            </nb-card>
+            <!-- Anchor the arrow to the content viewport, outside its scrolling body. -->
+            <div class="scroll-indicator" *ngIf="showScrollIndicator" (click)="scrollToBottomAgreementContent()">
+              <nb-icon icon="arrow-downward-outline"></nb-icon>
+            </div>
           </div>
         </div>
       </div>

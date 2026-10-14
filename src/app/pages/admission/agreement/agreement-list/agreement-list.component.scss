@@ -15,6 +15,21 @@ ngx-datatable {
   display: flex;
   gap: 0.35rem;
 }
+.school-location-warning-icon {
+  display: inline-flex;
+  flex: 0 0 1.25rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: #ffaa00;
+  font-size: 1.25rem;
+}
+.school-location-names {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .add-data-button {
   width: auto;
 }

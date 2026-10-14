@@ -354,7 +354,7 @@
                     </div>
                     <ng-select
                       *ngIf="activeSlot.get('agreement_document').value"
-                      [items]="agreementData"
+                      [items]="getAgreementsForSlot(activeSlot)"
                       bindLabel="agreement_title"
                       bindValue="agreement_master_id"
                       [multiple]="true"

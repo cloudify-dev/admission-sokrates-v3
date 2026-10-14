@@ -179,16 +179,13 @@ export class AgreementListComponent implements OnInit {
         .agreementList({
           ...PageParam.encode(this.pageParam),
           search: this.search.value,
-          // academic_year: this.paramForm.value.academic_year || null,
-          // school_level_id: this.paramForm.value.school_level_id || null,
-          // school_location_id: this.paramForm.value.school_location_id || null,
-          // batch_id: this.paramForm.value.batch_id || null,
+          school_location_id: this.paramForm.value.school_location_id || null,
         })
         .pipe(
           map((i) => {
             if (i.status) {
               return {
-                data: i.data,
+                data: (i.data || []).map((row) => this.normalizeAgreementSchoolLocations(row)),
                 page: {
                   offset: i.meta.page.offset,
                   size: i.meta.page.size,
@@ -457,5 +454,50 @@ export class AgreementListComponent implements OnInit {
   confirmed(item): void {
     this.setPage(null, true);
     this.ref.detectChanges();
+  }
+
+  getSchoolLocationNames(row: any): string {
+    const names = row && row.school_location_names;
+    if (typeof names === 'string' && names.trim()) {
+      return names;
+    }
+    const locations = row && Array.isArray(row.school_locations) ? row.school_locations : [];
+    const values = locations
+      .map(
+        (location) => location && (location.school_location_name || location.school_short_name || location.school_name),
+      )
+      .filter(Boolean);
+    return values.length ? values.join(', ') : '-';
+  }
+
+  hasSchoolLocations(row: any): boolean {
+    return this.normalizeSchoolLocationIds(row && row.school_location_ids).length > 0;
+  }
+
+  private normalizeAgreementSchoolLocations(row: any): any {
+    const schoolLocations = Array.isArray(row.school_locations) ? row.school_locations : [];
+    const fallbackIds = schoolLocations
+      .map((location) => +(location && location.school_location_id))
+      .filter((id) => id > 0);
+    return {
+      ...row,
+      school_location_ids: this.normalizeSchoolLocationIds(row.school_location_ids || fallbackIds),
+      school_locations: schoolLocations,
+    };
+  }
+
+  private normalizeSchoolLocationIds(value: any): number[] {
+    let values = value;
+    if (typeof values === 'string') {
+      try {
+        values = JSON.parse(values);
+      } catch {
+        values = [];
+      }
+    }
+    if (!Array.isArray(values)) {
+      return [];
+    }
+    return Array.from(new Set(values.map(Number).filter((id) => Number.isInteger(id) && id > 0)));
   }
 }

@@ -9,6 +9,7 @@ import {
   EventEmitter,
   OnChanges,
   SimpleChanges,
+  HostListener,
 } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { NbToastrService } from '@nebular/theme';
@@ -65,6 +66,7 @@ export class AdmissionCandidateAgreementDetailComponent implements OnInit, OnCha
   sortType = SortType;
   searchAgreementSignatures: FormControl = new FormControl(null);
   agreementCurrentDetail: any = {};
+  agreementSchoolLocations: any[] = [];
   modalRef;
   modalRevisionRef;
   datatableAgreementSignaturesHide = false;
@@ -137,6 +139,9 @@ export class AdmissionCandidateAgreementDetailComponent implements OnInit, OnCha
         if (response.status) {
           this.loading.view = false;
           this.agreementCurrentDetail = response.data;
+          this.agreementSchoolLocations = (response.data.school_locations || [])
+            .slice()
+            .sort((a, b) => a.school_location_name.localeCompare(b.school_location_name));
           this.loadingComplete.emit(true);
           this.initModal();
         } else {
@@ -185,6 +190,7 @@ export class AdmissionCandidateAgreementDetailComponent implements OnInit, OnCha
     }, 300);
   }
 
+  @HostListener('window:resize')
   checkScrollState(): void {
     const agreementCard = document.querySelector('.agreement-content-card nb-card-body');
     if (agreementCard) {

@@ -11,3 +11,32 @@
 ::ng-deep .ng-dropdown-panel .ng-option.ng-option-highlighted {
   white-space: normal !important;
 }
+:host ::ng-deep .school-location-multi-select.ng-select-multiple .ng-select-container {
+  max-height: 7.5rem;
+  overflow: hidden;
+}
+
+:host ::ng-deep .school-location-multi-select.ng-select-multiple .ng-value-container {
+  max-height: 7.25rem;
+  overflow-y: auto;
+  align-content: flex-start;
+}
+:host .locked-school-locations {
+  max-height: 12rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #e4e9f2;
+  border-radius: 0.25rem;
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    padding: 0.5rem 0.75rem;
+    overflow-wrap: anywhere;
+    + li {
+      border-top: 1px solid #e4e9f2;
+    }
+  }
+}
