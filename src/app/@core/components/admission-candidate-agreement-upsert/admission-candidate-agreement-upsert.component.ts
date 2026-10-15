@@ -194,6 +194,9 @@ export class AdmissionCandidateAgreementUpsertComponent implements OnInit {
   }
 
   submitAddNewAgreement(): void {
+    if (this.loading.submit) {
+      return;
+    }
     this.loading.submit = true;
     this.onLoadingChange.emit(true);
     this.ref.detectChanges();
@@ -306,7 +309,7 @@ export class AdmissionCandidateAgreementUpsertComponent implements OnInit {
       }).then((result) => {
         if (result.isConfirmed) {
           // User wants to create new agreement
-          this.convertEditToAdd();
+          this.submitAddNewAgreement();
         }
       });
       return;
@@ -356,35 +359,6 @@ export class AdmissionCandidateAgreementUpsertComponent implements OnInit {
         this.ref.detectChanges();
       },
     );
-  }
-
-  convertEditToAdd(): void {
-    // Close current modal
-    this.modal.dismissAll();
-
-    // Store current form values
-    const currentTitle = this.agreementForm.controls['title'].value;
-    const currentSchoolLocationIds = this.agreementForm.controls['school_location_ids'].value;
-    const currentContent = this.agreementForm.controls['agreement_content'].value;
-    const currentStatus = this.agreementForm.controls['agreement_active_status'].value;
-
-    // Switch to add mode
-    this.mode = 'add';
-    this.lockedSchoolLocations = [];
-    this.agreementMasterId = null;
-    this.signatureCount = 0;
-
-    // Reset and populate form with edited values
-    this.agreementForm.reset();
-    this.agreementForm.controls['school_location_ids'].setValue(currentSchoolLocationIds);
-    this.agreementForm.controls['title'].setValue(currentTitle);
-    this.agreementForm.controls['agreement_content'].setValue(currentContent);
-    this.agreementForm.controls['agreement_active_status'].setValue(currentStatus);
-
-    this.ref.detectChanges();
-
-    // Open add modal
-    this.modalRef = this.modal.open(this.modalAgreementUpsert, this.ngbModalOptions);
   }
 
   closeModal(): void {
