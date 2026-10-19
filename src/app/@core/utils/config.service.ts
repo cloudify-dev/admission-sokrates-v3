@@ -1,3 +1,4 @@
+import { notifyAnalyticsIdentityChanged } from '../../analytics/analytics-identity';
 import { Injectable, Injector } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { NbThemeService } from '@nebular/theme';
@@ -50,10 +51,12 @@ export class  ConfigService {
   }
 
   setConfig(key: string, value: string | null) {
+    notifyAnalyticsIdentityChanged();
     localStorage.setItem(key, value);
   }
 
   unsetConfig(key: string) {
+    notifyAnalyticsIdentityChanged();
     localStorage.removeItem(key);
   }
 
@@ -62,14 +65,17 @@ export class  ConfigService {
   }
 
   setExportConfig(key: string, value: string | null) {
+    notifyAnalyticsIdentityChanged();
     localStorage.setItem(key, value);
   }
 
   setNotificationConfig(key: string, value: string | null) {
+    notifyAnalyticsIdentityChanged();
     localStorage.setItem(key, value);
   }
 
   setPayportalConfig(key: string, value: string | null) {
+    notifyAnalyticsIdentityChanged();
     localStorage.setItem(key, value);
   }
 

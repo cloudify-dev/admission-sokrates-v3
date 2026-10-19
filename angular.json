@@ -78,6 +78,10 @@
                 {
                   "replace": "src/app/pages/pages-routing.local.module.ts",
                   "with": "src/app/pages/pages-routing.production.module.ts"
+                },
+                {
+                  "replace": "src/environments/analytics.ts",
+                  "with": "src/environments/analytics.development.ts"
                 }
               ]
             },
@@ -103,6 +107,10 @@
                 {
                   "replace": "src/app/pages/pages-routing.local.module.ts",
                   "with": "src/app/pages/pages-routing.pre-production.module.ts"
+                },
+                {
+                  "replace": "src/environments/analytics.ts",
+                  "with": "src/environments/analytics.pre-production.ts"
                 }
               ]
             },
@@ -128,6 +136,10 @@
                 {
                   "replace": "src/app/pages/pages-routing.local.module.ts",
                   "with": "src/app/pages/pages-routing.production.module.ts"
+                },
+                {
+                  "replace": "src/environments/analytics.ts",
+                  "with": "src/environments/analytics.production.ts"
                 }
               ]
             }
