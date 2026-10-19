@@ -1,3 +1,4 @@
+import { GoogleAnalyticsService } from './analytics/google-analytics.service';
 /**
  * @license
  * Copyright Akveo. All Rights Reserved.
@@ -21,6 +22,7 @@ import { AuthService } from './@core/api/auth.service';
 })
 export class AppComponent implements OnInit {
   constructor(
+    private ga: GoogleAnalyticsService,
     private analytics: AnalyticsService,
     private seoService: SeoService,
     private configService: ConfigService,
@@ -30,6 +32,7 @@ export class AppComponent implements OnInit {
     private authService: AuthService,
     @Inject(DOCUMENT) private document: Document,
   ) {
+    this.ga.start();
     this.translate.addLangs(['id']);
     this.translate.addLangs(['en']);
     // this.translate.setDefaultLang('id');

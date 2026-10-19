@@ -1,3 +1,4 @@
+import { notifyAnalyticsIdentityChanged } from '../../analytics/analytics-identity';
 import {Injectable} from '@angular/core';
 import {CachedItem, NgForage, NgForageCache} from 'ngforage';
 import {fromPromise, pipe} from 'rxjs/internal-compatibility';
@@ -26,7 +27,7 @@ export class LocalStorageService {
    * @returns {string}
    */
   public setItem<T>(key: string, value: T): Observable<T> {
-    return fromPromise(this.ngf.setItem(key, value));
+    return fromPromise(this.ngf.setItem(key, value).then(storedValue => { notifyAnalyticsIdentityChanged(); return storedValue; }));
   }
 
   /**
@@ -59,7 +60,7 @@ export class LocalStorageService {
    * @returns {string}
    */
   public removeItem(key: string): Observable<void> {
-    return fromPromise(this.ngf.removeItem(key));
+    return fromPromise(this.ngf.removeItem(key).then(storedValue => { notifyAnalyticsIdentityChanged(); return storedValue; }));
   }
 
   localStorageCacheHttp(url: string, params: any = null) {
@@ -92,7 +93,8 @@ export class LocalStorageService {
   }
 
   clear() {
-    this.ngf.clear();
+    this.ngf.clear().then(() => { notifyAnalyticsIdentityChanged(); });
+    notifyAnalyticsIdentityChanged();
     localStorage.clear();
     this.configService.initConfig();
   }
