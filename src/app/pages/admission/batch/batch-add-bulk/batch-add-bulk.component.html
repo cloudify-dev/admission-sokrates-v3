@@ -354,7 +354,7 @@
                     </div>
                     <ng-select
                       *ngIf="activeSlot.get('agreement_document').value"
-                      [items]="agreementData"
+                      [items]="getAgreementsForSlot(activeSlot)"
                       bindLabel="agreement_title"
                       bindValue="agreement_master_id"
                       [multiple]="true"
@@ -375,16 +375,7 @@
         </div>
 
         <div class="row">
-          <div class="form-group col-md-6">
-            <label class="label">{{ 'other.menu_admission.batch.add.registration_form' | translate }} *</label>
-            <div [class.bulk-invalid-pulse]="isInvalidField('custom_form_id')">
-              <skr-select-custom-form
-                [formId]="activeSlot.get('custom_form_id').value"
-                (customFormChanged)="onChangeCustomForm($event, activeSlot)"
-              ></skr-select-custom-form>
-            </div>
-          </div>
-          <div class="form-group col-md-6">
+          <div class="form-group col-md-12">
             <label class="label">{{ 'other.menu_admission.batch.add.form_code' | translate }} *</label>
             <input
               nbInput
@@ -665,6 +656,19 @@
               </nb-checkbox>
               <span class="year-levels">{{ getSchoolYearLevelText(school) }}</span>
             </label>
+          </div>
+        </div>
+
+        <div class="row bulk-section" *ngIf="getSelectedSchoolCount() > 0">
+          <div class="form-group col-md-6">
+            <label class="label">{{ 'other.menu_admission.batch.add.registration_form' | translate }} *</label>
+            <div [class.bulk-invalid-pulse]="isInvalidField('custom_form_id')">
+              <skr-select-custom-form
+                [formId]="activeSlot.get('custom_form_id').value"
+                [schoolLocationIds]="getSelectedSchoolLocationIds(activeSlot)"
+                (customFormChanged)="onChangeCustomForm($event, activeSlot)"
+              ></skr-select-custom-form>
+            </div>
           </div>
         </div>
 

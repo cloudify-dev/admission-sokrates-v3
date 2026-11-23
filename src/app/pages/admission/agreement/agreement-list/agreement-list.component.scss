@@ -15,6 +15,27 @@ ngx-datatable {
   display: flex;
   gap: 0.35rem;
 }
+.school-location-warning-icon {
+  display: inline-flex;
+  flex: 0 0 1.25rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: #ffaa00;
+  font-size: 1.25rem;
+}
+.school-location-names {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.add-data-button {
+  width: auto;
+}
+.empty-table {
+  display: none !important;
+}
 .card-batch-detail {
   width: 100%;
   max-width: 70rem;
@@ -161,7 +182,7 @@ ngx-datatable {
 }
 
 @media (max-width: 575.98px) {
-  .w-sm-auto {
+  .add-data-button {
     width: 100% !important;
   }
   .card-mobile-footer {

@@ -11,3 +11,9 @@ ngx-datatable {
   width: 70rem;
   height: 50rem;
 }
+
+.form-saving {
+  cursor: wait;
+  opacity: 0.75;
+  pointer-events: none;
+}

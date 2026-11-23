@@ -5,6 +5,7 @@ import { NbButtonModule, NbSpinnerModule, NbInputModule, NbSelectModule, NbToggl
 import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
 import { TranslateModule } from '@ngx-translate/core';
 import { AdmissionCandidateAgreementUpsertComponent } from './admission-candidate-agreement-upsert.component';
+import { SelectMultipleSchoolLocationModule } from '../select-multiple-school-location/select-multiple-school-location.module';
 
 @NgModule({
   declarations: [AdmissionCandidateAgreementUpsertComponent],
@@ -18,6 +19,7 @@ import { AdmissionCandidateAgreementUpsertComponent } from './admission-candidat
     NbToggleModule,
     CKEditorModule,
     TranslateModule,
+    SelectMultipleSchoolLocationModule,
   ],
   exports: [AdmissionCandidateAgreementUpsertComponent],
 })

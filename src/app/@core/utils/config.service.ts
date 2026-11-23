@@ -1,3 +1,4 @@
+import { notifyAnalyticsIdentityChanged } from '../../analytics/analytics-identity';
 import { Injectable, Injector } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { NbThemeService } from '@nebular/theme';
@@ -20,17 +21,7 @@ export class ConfigService {
 
   private userStatus = new BehaviorSubject<string>('offline');
 
-  themes = [
-    'ff0000',
-    'ffa500',
-    'ffff00',
-    '0064ff',
-    '3a61d0',
-    '4b0082',
-    '0000ff',
-    '230610',
-    '120308',
-  ];
+  themes = ['ff0000', 'ffa500', 'ffff00', '0064ff', '3a61d0', '4b0082', '0000ff', '230610', '120308'];
 
   private static injector: Injector;
 
@@ -44,7 +35,10 @@ export class ConfigService {
 
     this.setApiUrl(this.config.api.url, this.config.api.secure);
     this.setNotificationConfig('notification.onesignal.appId', this.config.notification.onesignal.appId);
-    this.setNotificationConfig('notification.onesignal.safari_web_id', this.config.notification.onesignal.safari_web_id);
+    this.setNotificationConfig(
+      'notification.onesignal.safari_web_id',
+      this.config.notification.onesignal.safari_web_id,
+    );
     this.setPayportalConfig('payportal.url', this.config.payportal.url);
     this.setExportConfig('export.url', this.config.export.url);
     this.setExportConfig('export.secure', this.config.export.secure);
@@ -53,13 +47,16 @@ export class ConfigService {
     this.setWebSocketUrl(this.config.webSocket.url, this.config.webSocket.secure);
     this.setSystemUrl(this.config.system.url, this.config.system.secure);
     this.setSurveyUrl(this.config.survey.url, this.config.survey.secure);
+    this.setSupportConfig(this.config.support);
   }
 
   setConfig(key: string, value: string | null) {
+    notifyAnalyticsIdentityChanged();
     localStorage.setItem(key, value);
   }
 
   unsetConfig(key: string) {
+    notifyAnalyticsIdentityChanged();
     localStorage.removeItem(key);
   }
 
@@ -68,14 +65,17 @@ export class ConfigService {
   }
 
   setExportConfig(key: string, value: string | null) {
+    notifyAnalyticsIdentityChanged();
     localStorage.setItem(key, value);
   }
 
   setNotificationConfig(key: string, value: string | null) {
+    notifyAnalyticsIdentityChanged();
     localStorage.setItem(key, value);
   }
 
   setPayportalConfig(key: string, value: string | null) {
+    notifyAnalyticsIdentityChanged();
     localStorage.setItem(key, value);
   }
 
@@ -111,9 +111,7 @@ export class ConfigService {
   }
 
   setWebSocketUrl(url: string, secure: boolean = false) {
-    this.setConfig('web_socket.url', (
-      (secure ? 'wss://' : 'ws://') + url
-    ));
+    this.setConfig('web_socket.url', (secure ? 'wss://' : 'ws://') + url);
   }
 
   setSystemUrl(url: string, secure: boolean = false) {
@@ -204,5 +202,18 @@ export class ConfigService {
 
   setUserStatus(status: string) {
     this.userStatus.next(status);
+  }
+
+  setSupportConfig(support: any) {
+    if (!support) {
+      return;
+    }
+
+    this.setConfig('support.src', this.setUrl(support.src, support.secure));
+    this.setConfig('support.jwtKey', support.jwtKey);
+    this.setConfig('support.product', support.product);
+    this.setConfig('support.apiUrl', this.setUrl(support.apiUrl, support.secure));
+    this.setConfig('support.wsUrl', (support.secure ? 'wss://' : 'ws://') + support.wsUrl);
+    this.setConfig('support.requiredTask', support.requiredTask);
   }
 }

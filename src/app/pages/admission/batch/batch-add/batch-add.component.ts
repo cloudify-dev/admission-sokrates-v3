@@ -91,7 +91,6 @@ export class BatchAddComponent implements OnInit {
     this.initBatchForm();
     this.initBatchQuotaForm();
     this.getDataPaymentCategorySetting();
-    this.getAgreements();
     this.initEditForm();
   }
 
@@ -407,6 +406,8 @@ export class BatchAddComponent implements OnInit {
 
     this.batchForm.controls['school_level_id'].markAsTouched();
     this.batchForm.controls['school_level_id'].setValue(item ? item.school_level_id : null);
+    this.agreementSteps = [];
+    this.getAgreements();
 
     if (!item) {
       this.batchForm.get('include_all_year_levels').disable();
@@ -870,28 +871,33 @@ export class BatchAddComponent implements OnInit {
 
   getAgreements() {
     try {
-      this.subscription.agreement = this.admissionService.agreementListByStatus({ status: 'PUBLISHED' }).subscribe(
-        async (res) => {
-          if (res.status) {
-            this.agreementData = res.data;
-          } else if (res.data && res.data.pop_up) {
-            swal.fire({
-              title: 'Error!',
-              text: res.message,
-              icon: 'warning',
-              confirmButtonColor: '#3085d6',
-              confirmButtonText: 'OK',
-              allowOutsideClick: false,
-            });
-          }
+      this.subscription.agreement = this.admissionService
+        .agreementListByStatus({
+          status: 'PUBLISHED',
+          school_location_id: this.batchForm.controls['school_location_id'].value,
+        })
+        .subscribe(
+          async (res) => {
+            if (res.status) {
+              this.agreementData = res.data;
+            } else if (res.data && res.data.pop_up) {
+              swal.fire({
+                title: 'Error!',
+                text: res.message,
+                icon: 'warning',
+                confirmButtonColor: '#3085d6',
+                confirmButtonText: 'OK',
+                allowOutsideClick: false,
+              });
+            }
 
-          this.ref.detectChanges();
-        },
-        (err) => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.ref.detectChanges();
-        },
-      );
+            this.ref.detectChanges();
+          },
+          (err) => {
+            this.toastr.danger(code.error.internal_server_error, code.error.error);
+            this.ref.detectChanges();
+          },
+        );
     } catch (err) {
       this.toastr.danger(code.error.internal_server_error, code.error.error);
     }

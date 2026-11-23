@@ -33,6 +33,7 @@ export class AdmissionCandidateAgreementUpsertComponent implements OnInit {
   modalRef;
   agreementCurrentContent = null;
   signatureCount = 0;
+  lockedSchoolLocations: any[] = [];
 
   agreementForm: FormGroup;
   tempValueForm: FormGroup;
@@ -72,6 +73,7 @@ export class AdmissionCandidateAgreementUpsertComponent implements OnInit {
 
   initForms() {
     this.agreementForm = new FormGroup({
+      school_location_ids: new FormControl([]),
       title: new FormControl(null),
       agreement_content: new FormControl(null),
       tagging: new FormControl(null),
@@ -79,6 +81,7 @@ export class AdmissionCandidateAgreementUpsertComponent implements OnInit {
     });
 
     this.tempValueForm = new FormGroup({
+      school_location_ids: new FormControl([]),
       title: new FormControl(null),
       agreement_content: new FormControl(null),
       agreement_active_status: new FormControl(null),
@@ -95,7 +98,10 @@ export class AdmissionCandidateAgreementUpsertComponent implements OnInit {
 
   openModalForAdd(): void {
     this.loading.submit = false;
+    this.signatureCount = 0;
+    this.lockedSchoolLocations = [];
     this.agreementForm.reset();
+    this.agreementForm.controls['school_location_ids'].setValue([]);
     this.agreementForm.controls['agreement_active_status'].setValue('PUBLISHED');
     this.ref.detectChanges();
     this.modalRef = this.modal.open(this.modalAgreementUpsert, this.ngbModalOptions);
@@ -114,13 +120,25 @@ export class AdmissionCandidateAgreementUpsertComponent implements OnInit {
     this.admissionService.loadAgreementMasterDetail(this.agreementMasterId).subscribe(
       (response) => {
         if (response.status) {
+          this.lockedSchoolLocations = response.data.locked_school_locations || [];
           this.agreementForm.controls['title'].setValue(response.data.agreement_title);
+          this.agreementForm.controls['school_location_ids'].setValue(
+            Array.from(
+              new Set([
+                ...this.normalizeSchoolLocationIds(response.data.school_location_ids),
+                ...this.lockedSchoolLocations.map((location) => +location.school_location_id),
+              ]),
+            ),
+          );
           this.agreementForm.controls['agreement_content'].setValue(response.data.agreement_content);
           this.agreementForm.controls['agreement_active_status'].setValue(
             response.data.agreement_active_status || 'PUBLISHED',
           );
 
           this.tempValueForm.controls['title'].setValue(response.data.agreement_title);
+          this.tempValueForm.controls['school_location_ids'].setValue(
+            this.normalizeSchoolLocationIds(response.data.school_location_ids),
+          );
           this.tempValueForm.controls['agreement_content'].setValue(response.data.agreement_content);
           this.tempValueForm.controls['agreement_active_status'].setValue(
             response.data.agreement_active_status || 'PUBLISHED',
@@ -160,6 +178,14 @@ export class AdmissionCandidateAgreementUpsertComponent implements OnInit {
   }
 
   submitAgreement(): void {
+    if (this.normalizeSchoolLocationIds(this.agreementForm.controls['school_location_ids'].value).length === 0) {
+      this.toastr.warning(
+        this.translate.instant('other.menu_admission.agreement.add.required_school_location'),
+        code.error.error,
+      );
+      return;
+    }
+
     if (this.mode === 'add') {
       this.submitAddNewAgreement();
     } else if (this.mode === 'edit') {
@@ -168,6 +194,9 @@ export class AdmissionCandidateAgreementUpsertComponent implements OnInit {
   }
 
   submitAddNewAgreement(): void {
+    if (this.loading.submit) {
+      return;
+    }
     this.loading.submit = true;
     this.onLoadingChange.emit(true);
     this.ref.detectChanges();
@@ -225,6 +254,10 @@ export class AdmissionCandidateAgreementUpsertComponent implements OnInit {
     // Check if no changes detected
     if (
       this.tempValueForm.controls['title'].value === this.agreementForm.controls['title'].value &&
+      this.sameSchoolLocations(
+        this.tempValueForm.controls['school_location_ids'].value,
+        this.agreementForm.controls['school_location_ids'].value,
+      ) &&
       this.tempValueForm.controls['agreement_content'].value ===
         this.agreementForm.controls['agreement_content'].value &&
       this.tempValueForm.controls['agreement_active_status'].value ===
@@ -245,7 +278,13 @@ export class AdmissionCandidateAgreementUpsertComponent implements OnInit {
     }
 
     // Check if there are signatures
-    if (this.signatureCount > 0) {
+    const documentChanged =
+      this.tempValueForm.controls['title'].value !== this.agreementForm.controls['title'].value ||
+      this.tempValueForm.controls['agreement_content'].value !==
+        this.agreementForm.controls['agreement_content'].value ||
+      this.tempValueForm.controls['agreement_active_status'].value !==
+        this.agreementForm.controls['agreement_active_status'].value;
+    if (this.signatureCount > 0 && documentChanged) {
       this.loading.submit = false;
       this.onLoadingChange.emit(false);
       this.ref.detectChanges();
@@ -270,7 +309,7 @@ export class AdmissionCandidateAgreementUpsertComponent implements OnInit {
       }).then((result) => {
         if (result.isConfirmed) {
           // User wants to create new agreement
-          this.convertEditToAdd();
+          this.submitAddNewAgreement();
         }
       });
       return;
@@ -322,32 +361,6 @@ export class AdmissionCandidateAgreementUpsertComponent implements OnInit {
     );
   }
 
-  convertEditToAdd(): void {
-    // Close current modal
-    this.modal.dismissAll();
-
-    // Store current form values
-    const currentTitle = this.agreementForm.controls['title'].value;
-    const currentContent = this.agreementForm.controls['agreement_content'].value;
-    const currentStatus = this.agreementForm.controls['agreement_active_status'].value;
-
-    // Switch to add mode
-    this.mode = 'add';
-    this.agreementMasterId = null;
-    this.signatureCount = 0;
-
-    // Reset and populate form with edited values
-    this.agreementForm.reset();
-    this.agreementForm.controls['title'].setValue(currentTitle);
-    this.agreementForm.controls['agreement_content'].setValue(currentContent);
-    this.agreementForm.controls['agreement_active_status'].setValue(currentStatus);
-
-    this.ref.detectChanges();
-
-    // Open add modal
-    this.modalRef = this.modal.open(this.modalAgreementUpsert, this.ngbModalOptions);
-  }
-
   closeModal(): void {
     this.modal.dismissAll();
     this.onClose.emit();
@@ -393,5 +406,31 @@ export class AdmissionCandidateAgreementUpsertComponent implements OnInit {
 
     this.tagging = [];
     this.ref.detectChanges();
+  }
+
+  onSchoolLocationIdsChange(schoolLocationIds: number[]): void {
+    this.agreementForm.controls['school_location_ids'].setValue(this.normalizeSchoolLocationIds(schoolLocationIds));
+    this.agreementForm.controls['school_location_ids'].markAsDirty();
+  }
+
+  private sameSchoolLocations(first: any, second: any): boolean {
+    const firstIds = this.normalizeSchoolLocationIds(first).sort((a, b) => a - b);
+    const secondIds = this.normalizeSchoolLocationIds(second).sort((a, b) => a - b);
+    return firstIds.length === secondIds.length && firstIds.every((id, index) => id === secondIds[index]);
+  }
+
+  private normalizeSchoolLocationIds(value: any): number[] {
+    let values = value;
+    if (typeof values === 'string') {
+      try {
+        values = JSON.parse(values);
+      } catch {
+        values = [];
+      }
+    }
+    if (!Array.isArray(values)) {
+      return [];
+    }
+    return Array.from(new Set(values.map(Number).filter((id) => Number.isInteger(id) && id > 0)));
   }
 }

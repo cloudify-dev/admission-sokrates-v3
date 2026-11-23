@@ -120,7 +120,6 @@ export class BatchEditComponent implements OnInit, OnDestroy {
       this.batchForm.controls['batch_id'].setValue(+params.batch_id);
       this.checkParticipant(this.batchForm.controls['batch_id'].value);
     });
-    this.getAgreements();
     this.initBatchQuotaForm();
     this.initEditForm();
   }
@@ -205,7 +204,7 @@ export class BatchEditComponent implements OnInit, OnDestroy {
       registration_max: new FormControl(null, Validators.required),
       accepted_max: new FormControl(null),
 
-      custom_form_name: new FormControl({ value: null, disabled: true }, Validators.required),
+      custom_form_id: new FormControl(null, Validators.required),
 
       registration_steps: new FormArray([]),
 
@@ -681,6 +680,7 @@ export class BatchEditComponent implements OnInit, OnDestroy {
           this.batch = response.data;
 
           this.patchValue(this.batch);
+          this.getAgreements();
           this.isAllowedEditBatch = this.batch.allow_step_edit;
 
           if (this.batch.year_levels.length > 0) {
@@ -895,7 +895,7 @@ export class BatchEditComponent implements OnInit, OnDestroy {
           ? null
           : null,
 
-      custom_form_name: data?.custom_registration_form_name ? data.custom_registration_form_name : 'Default Form',
+      custom_form_id: data?.custom_registration_form_id ? data.custom_registration_form_id : -1,
       accepted_quota:
         data && data.max_accepted !== null && data.max_accepted > 0
           ? true
@@ -924,6 +924,11 @@ export class BatchEditComponent implements OnInit, OnDestroy {
     }
 
     this.validateDatetime();
+  }
+
+  onChangeCustomForm(item): void {
+    this.batchForm.controls['custom_form_id'].markAsTouched();
+    this.batchForm.controls['custom_form_id'].setValue(item ? item.custom_registration_form_id : -1);
   }
 
   isFinalPayment(): boolean {
@@ -1266,11 +1271,15 @@ export class BatchEditComponent implements OnInit, OnDestroy {
     }
 
     if (allowSubmit) {
-      const dataSelectedAgreement = {
-        agreements: this.agreementSteps,
-      };
-
       const batchFormValue = this.hasCompletedParticipants ? this.batchForm.getRawValue() : this.batchForm.value;
+      const selectedStepNames = batchFormValue.registration_steps
+        .filter((step) => step.checked === true || (step.step_order && step.step_order > 0))
+        .map((step) => step.step_name);
+      const dataSelectedAgreement = {
+        agreements: batchFormValue.agreement_document
+          ? this.agreementSteps.filter((agreement) => selectedStepNames.includes(agreement.step_name))
+          : [],
+      };
       const batchQuotaFormValue = this.hasCompletedParticipants
         ? this.batchQuotaForm.getRawValue()
         : this.batchQuotaForm.value;
@@ -1319,6 +1328,10 @@ export class BatchEditComponent implements OnInit, OnDestroy {
 
   onChangeIncludeAgreementDocument(item): void {
     this.isAgreementDocument = item;
+    this.batchForm.controls['agreement_document'].setValue(item, { emitEvent: false });
+    if (!item) {
+      this.agreementSteps = [];
+    }
 
     this.ref.detectChanges();
   }
@@ -1333,28 +1346,33 @@ export class BatchEditComponent implements OnInit, OnDestroy {
 
   getAgreements() {
     try {
-      this.subscription.agreement = this.admissionService.agreementListByStatus({ status: 'PUBLISHED' }).subscribe(
-        async (res) => {
-          if (res.status) {
-            this.agreementData = res.data;
-          } else if (res.data && res.data.pop_up) {
-            swal.fire({
-              title: 'Error!',
-              text: res.message,
-              icon: 'warning',
-              confirmButtonColor: '#3085d6',
-              confirmButtonText: 'OK',
-              allowOutsideClick: false,
-            });
-          }
+      this.subscription.agreement = this.admissionService
+        .agreementListByStatus({
+          status: 'PUBLISHED',
+          school_location_id: this.batchForm.controls['school_location_id'].value,
+        })
+        .subscribe(
+          async (res) => {
+            if (res.status) {
+              this.agreementData = res.data;
+            } else if (res.data && res.data.pop_up) {
+              swal.fire({
+                title: 'Error!',
+                text: res.message,
+                icon: 'warning',
+                confirmButtonColor: '#3085d6',
+                confirmButtonText: 'OK',
+                allowOutsideClick: false,
+              });
+            }
 
-          this.ref.detectChanges();
-        },
-        (err) => {
-          this.toastr.danger(code.error.internal_server_error, code.error.error);
-          this.ref.detectChanges();
-        },
-      );
+            this.ref.detectChanges();
+          },
+          (err) => {
+            this.toastr.danger(code.error.internal_server_error, code.error.error);
+            this.ref.detectChanges();
+          },
+        );
     } catch (err) {
       this.toastr.danger(code.error.internal_server_error, code.error.error);
     }

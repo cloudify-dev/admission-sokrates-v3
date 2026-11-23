@@ -1266,6 +1266,33 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
     );
   }
 
+  getAgreementsForSlot(slot: FormGroup): any[] {
+    const selectedLocationIds = [...new Set(this.getSelectedSchools(slot).map((school) => +school.school_location_id))];
+    if (selectedLocationIds.length === 0) {
+      return [];
+    }
+
+    return (this.agreementData || []).filter((agreement) => {
+      const agreementLocationIds = this.normalizeSchoolLocationIds(agreement.school_location_ids);
+      return selectedLocationIds.every((locationId) => agreementLocationIds.includes(locationId));
+    });
+  }
+
+  private normalizeSchoolLocationIds(value: any): number[] {
+    let values = value;
+    if (typeof values === 'string') {
+      try {
+        values = JSON.parse(values);
+      } catch {
+        values = [];
+      }
+    }
+    if (!Array.isArray(values)) {
+      return [];
+    }
+    return Array.from(new Set(values.map(Number).filter((id) => Number.isInteger(id) && id > 0)));
+  }
+
   getDataPaymentCategorySetting(): void {
     if (this.subscription.category) {
       this.subscription.category.unsubscribe();
@@ -2042,7 +2069,9 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
   isYearLevelQuotaClosed(quota: FormGroup, slot: FormGroup = this.activeSlot): boolean {
     const includeYearLevels =
       !!slot && !!slot.get('include_all_year_levels') && !!slot.get('include_all_year_levels').value;
-    return includeYearLevels && !!quota && !!quota.get('year_level_is_closed') && !!quota.get('year_level_is_closed').value;
+    return (
+      includeYearLevels && !!quota && !!quota.get('year_level_is_closed') && !!quota.get('year_level_is_closed').value
+    );
   }
 
   isYearLevelQuotaClosedValue(slot: FormGroup, quota: any): boolean {
@@ -2368,6 +2397,12 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
       .filter((school) => !!school);
   }
 
+  getSelectedSchoolLocationIds(slot: FormGroup = this.activeSlot): string {
+    return [...new Set(this.getSelectedSchools(slot).map((school) => +school.school_location_id))]
+      .sort((a, b) => a - b)
+      .join(',');
+  }
+
   getSchoolYearLevelText(school: SchoolLocationRow): string {
     const levels = this.yearLevelsBySchoolKey[school.key] || [];
     if (!levels.length) {
@@ -2620,6 +2655,9 @@ export class BatchAddBulkComponent implements OnInit, OnDestroy {
   getSchoolValidationField(slot: FormGroup): string {
     if (!this.getSelectedSchoolCount(slot)) {
       return 'selected_school_keys';
+    }
+    if (slot.get('custom_form_id').invalid) {
+      return 'custom_form_id';
     }
     if (slot.get('include_all_year_levels').value) {
       const quotaControls =

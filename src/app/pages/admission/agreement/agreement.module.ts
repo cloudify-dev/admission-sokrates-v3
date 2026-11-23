@@ -5,6 +5,7 @@ import { ThemeModule } from '../../../@theme/theme.module';
 import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
 import { AdmissionCandidateAgreementDetailModule } from '../../../@core/components/admission-candidate-agreement-detail/admission-candidate-agreement-detail.module';
 import { AdmissionCandidateAgreementUpsertModule } from '../../../@core/components/admission-candidate-agreement-upsert/admission-candidate-agreement-upsert.module';
+import { NbTooltipModule } from '@nebular/theme';
 
 // Components
 import { AgreementComponent } from './agreement.component';
@@ -19,6 +20,7 @@ import { AgreementListComponent } from './agreement-list/agreement-list.componen
     CKEditorModule,
     AdmissionCandidateAgreementDetailModule,
     AdmissionCandidateAgreementUpsertModule,
+    NbTooltipModule,
   ],
 })
 export class AgreementModule {}
