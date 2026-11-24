@@ -141,6 +141,44 @@ export class ConfigService {
     this.setConfig('client.hostname', hostname);
   }
 
+  /**
+   * Monolith (PHP) host for this tenant, derived from the admission origin:
+   * strada.admission.sokrates.co.id -> strada.api.sokrates.co.id (+ :4430 on sokrates.xyz).
+   */
+  deriveClientHost(origin: string): string {
+    let host = origin.replace(/^https?:\/\//, '');
+
+    if (host.includes('admission')) {
+      host = host.replace('admission', 'api');
+    }
+
+    // sebelum set config client url, pastikan untuk tambahin port 4430
+    if (host.includes('sokrates.xyz')) {
+      host += ':4430';
+    }
+
+    return host;
+  }
+
+  /**
+   * Returns client.url, rebuilding it from location.origin if it has been wiped from localStorage
+   * (e.g. by LocalStorageService.clear() when a route guard fails right after login).
+   */
+  getClientUrl(): string {
+    const clientUrl = this.getConfig('client.url');
+    if (clientUrl) {
+      return clientUrl;
+    }
+
+    const origin = location.origin;
+    if (!this.getConfig('client.hostname')) {
+      this.setClientHostname(origin.replace(/^https?:\/\//, ''));
+    }
+    this.setClientUrl(this.deriveClientHost(origin), true);
+
+    return this.getConfig('client.url');
+  }
+
   getUploadUrl(product: string = null, url: string) {
     return `${this.getConfig('upload.url')}/${product}${url}`;
   }

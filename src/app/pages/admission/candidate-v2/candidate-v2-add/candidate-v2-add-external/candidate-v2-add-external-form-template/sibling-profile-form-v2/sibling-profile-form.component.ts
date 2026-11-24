@@ -392,7 +392,25 @@ export class SiblingProfileFormV2Component implements OnInit, OnDestroy {
       permission_admission_admin_registration: this.authService.userPermission[PERMISSION_ADMISSION_ADMIN_REGISTRATION],
     };
 
-    this.subscription.submit = (await this.admissionService.candidateExternalCreateMonolith(data)).subscribe(
+    let request$;
+    try {
+      request$ = await this.admissionService.candidateExternalCreateMonolith(data);
+    } catch (err) {
+      console.error('[Sibling Submit] Failed to build registration request:', err);
+      swal.fire({
+        title: code.error.error,
+        html: `<div>${code.error.internal_server_error}</div>`,
+        icon: 'error',
+        confirmButtonColor: '#3085d6',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+      });
+      this.loading.submit = false;
+      this.ref.detectChanges();
+      return;
+    }
+
+    this.subscription.submit = request$.subscribe(
       // this.subscription.submit = (await this.admissionService.candidateExternalCreate(data)).subscribe(
       (res) => {
         if (res.error === 0) {

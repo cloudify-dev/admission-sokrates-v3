@@ -79,7 +79,7 @@ export class SurveyService {
   }
 
   checkSurvey(): Observable<any> {
-    const requestUrl = this.configService.getConfig('client.url') + '/customer/survey/check';
+    const requestUrl = this.configService.getClientUrl() + '/customer/survey/check';
 
     return from(this.authService.httpOptionWithToken())
       .pipe(
