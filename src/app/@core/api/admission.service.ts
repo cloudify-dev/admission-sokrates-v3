@@ -224,6 +224,12 @@ export class AdmissionService {
     return this.postMonolith(url, data);
   }
 
+  /** Upload external candidates: same endpoint the Luckysheet upload (candidate-new.html) posts to. */
+  async candidateExternalUploadMonolith(data: any): Promise<Observable<any>> {
+    const url = this.configService.getClientUrl().concat(`/customer/admission/registration/external/upload`);
+    return this.postMonolith(url, data);
+  }
+
   candidateExternalRegisterPpdbCreate(data: any): Observable<ApiModel<any>> {
     return this.apiService.put(this.service, '/v1/candidates/registration/external/register-ppdb', data);
   }

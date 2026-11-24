@@ -17,6 +17,7 @@ import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../api/auth.service';
 import { FormControl, FormGroup } from '@angular/forms';
 import { PERMISSION_ADMISSION_ADMIN_REGISTRATION } from '../../data/permissions';
+import { AdmissionCandidateUploadGridComponent } from '../admission-candidate-upload-grid/admission-candidate-upload-grid.component';
 
 @Component({
   selector: 'skr-admission-candidate-upload-external',
@@ -31,6 +32,8 @@ export class AdmissionCandidateUploadExternalComponent implements OnInit, OnChan
   @Input() open = false;
 
   @Output() close = new EventEmitter();
+  /** Emitted after the grid saved candidates, so the list can be refreshed. */
+  @Output() saved = new EventEmitter<boolean>();
 
   subscription = null;
   loading = false;
@@ -107,30 +110,63 @@ export class AdmissionCandidateUploadExternalComponent implements OnInit, OnChan
     });
   }
 
+  /** Opens the RevoGrid upload (replaces the Luckysheet upload, kept below for reference). */
   onUploadExternal(): void {
-    if (this.subscription) {
-      this.subscription.unsubscribe();
-    }
+    const uploadParams = {
+      tenant_uuid: this.tenantUuid,
+      school_location_id: this.paramForm.controls['school_location_id'].value,
+      school_level_id: this.paramForm.controls['school_level_id'].value,
+      batch_id: this.paramForm.controls['batch_id'].value,
+      batch_name: this.paramForm.controls['batch_name'].value,
+      permission_admission_admin_registration: this.auth.userPermission[PERMISSION_ADMISSION_ADMIN_REGISTRATION],
+    };
 
-    this.subscription.upload = this.auth.getToken().subscribe(async (res) => {
-      const data = {
-        token: res,
-        token_monolith: await this.auth.getTokenMonolith(),
-        tenant_uuid: this.tenantUuid,
-        school_location_id: this.paramForm.controls['school_location_id'].value,
-        school_level_id: this.paramForm.controls['school_level_id'].value,
-        batch_id: this.paramForm.controls['batch_id'].value,
-        batch_name: this.paramForm.controls['batch_name'].value,
-        back_url: window.location.href,
-        permission_admission_admin_registration: this.auth.userPermission[PERMISSION_ADMISSION_ADMIN_REGISTRATION],
-      };
+    // Close the batch picker first; the grid opens as its own modal.
+    this.closeModal();
 
-      const searchParams = new URLSearchParams(data);
-
-      // window.open(`http://localhost:3001/candidate-new.html?${searchParams.toString()}`, '_blank');
-      window.open(`${environment.spreadsheets.url}/candidate-new.html?${searchParams.toString()}`, '_blank');
+    const gridModal = this.modal.open(AdmissionCandidateUploadGridComponent, {
+      size: 'xl',
+      centered: true,
+      backdrop: 'static',
+      keyboard: false,
+      windowClass: 'candidate-upload-grid-modal',
     });
+    gridModal.componentInstance.uploadParams = uploadParams;
+    gridModal.result.then(
+      (saved) => {
+        if (saved) {
+          this.saved.emit(true);
+        }
+      },
+      () => {},
+    );
   }
+
+  // Luckysheet upload (candidate-new.html), replaced by the RevoGrid upload above.
+  // onUploadExternal(): void {
+  //   if (this.subscription) {
+  //     this.subscription.unsubscribe();
+  //   }
+  //
+  //   this.subscription.upload = this.auth.getToken().subscribe(async (res) => {
+  //     const data = {
+  //       token: res,
+  //       token_monolith: await this.auth.getTokenMonolith(),
+  //       tenant_uuid: this.tenantUuid,
+  //       school_location_id: this.paramForm.controls['school_location_id'].value,
+  //       school_level_id: this.paramForm.controls['school_level_id'].value,
+  //       batch_id: this.paramForm.controls['batch_id'].value,
+  //       batch_name: this.paramForm.controls['batch_name'].value,
+  //       back_url: window.location.href,
+  //       permission_admission_admin_registration: this.auth.userPermission[PERMISSION_ADMISSION_ADMIN_REGISTRATION],
+  //     };
+  //
+  //     const searchParams = new URLSearchParams(data);
+  //
+  //     // window.open(`http://localhost:3001/candidate-new.html?${searchParams.toString()}`, '_blank');
+  //     window.open(`${environment.spreadsheets.url}/candidate-new.html?${searchParams.toString()}`, '_blank');
+  //   });
+  // }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.open && changes.open.currentValue) {

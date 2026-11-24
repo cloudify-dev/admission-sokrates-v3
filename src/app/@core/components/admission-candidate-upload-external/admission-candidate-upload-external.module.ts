@@ -7,6 +7,7 @@ import { AdmissionService } from '../../api/admission.service';
 import { AcademicYearModule } from '../../../@theme/components/select-options/academic-year/academic-year.module';
 import { SchoolLevelAndLocationFilteredModule } from '../../../@theme/components/select-options/school-level-and-location-filtered/school-level-and-location-filtered.module';
 import { SelectBatchModule } from '../select-batch/select-batch.module';
+import { AdmissionCandidateUploadGridModule } from '../admission-candidate-upload-grid/admission-candidate-upload-grid.module';
 
 @NgModule({
   declarations: [AdmissionCandidateUploadExternalComponent],
@@ -21,6 +22,7 @@ import { SelectBatchModule } from '../select-batch/select-batch.module';
     SchoolLevelAndLocationFilteredModule,
     SelectBatchModule,
     NbAlertModule,
+    AdmissionCandidateUploadGridModule,
   ],
   providers: [AdmissionService],
 })

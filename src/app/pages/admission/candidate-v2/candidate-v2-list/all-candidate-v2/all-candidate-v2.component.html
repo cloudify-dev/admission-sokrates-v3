@@ -459,6 +459,7 @@
 
 <skr-admission-candidate-upload-external
   (close)="closeModal('uploadExternal')"
+  (saved)="setPage(null, true)"
   [tenantUuid]="tenantUuid"
   [open]="open.uploadExternal"
 >

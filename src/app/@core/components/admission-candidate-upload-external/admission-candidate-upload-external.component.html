@@ -71,7 +71,7 @@
         <div class="col-md-12">
           <button (click)="closeModal()" class="mr-3" nbButton status="warning">{{ 'main.cancel' | translate }}</button>
           <button
-            (click)="onUploadExternal(); closeModal()"
+            (click)="onUploadExternal()"
             nbButton
             status="success"
             [disabled]="!paramForm.get('batch_id').value"
