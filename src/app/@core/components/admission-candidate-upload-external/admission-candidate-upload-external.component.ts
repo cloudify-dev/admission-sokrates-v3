@@ -17,7 +17,6 @@ import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../api/auth.service';
 import { FormControl, FormGroup } from '@angular/forms';
 import { PERMISSION_ADMISSION_ADMIN_REGISTRATION } from '../../data/permissions';
-import { AdmissionCandidateUploadGridComponent } from '../admission-candidate-upload-grid/admission-candidate-upload-grid.component';
 
 @Component({
   selector: 'skr-admission-candidate-upload-external',
@@ -40,6 +39,10 @@ export class AdmissionCandidateUploadExternalComponent implements OnInit, OnChan
 
   modalRef;
   paramForm: FormGroup;
+  /** Parameters for the upload grid below the selects; null until a batch is chosen. */
+  uploadParams: any = null;
+  /** The grid is created on the first batch and then kept, so typed rows survive parameter changes. */
+  gridStarted = false;
 
   constructor(
     private admissionService: AdmissionService,
@@ -74,6 +77,7 @@ export class AdmissionCandidateUploadExternalComponent implements OnInit, OnChan
     this.paramForm.controls['school_level_name'].setValue(null);
     this.paramForm.controls['batch_id'].setValue(null);
     this.paramForm.controls['batch_name'].setValue(null);
+    this.syncUploadParams();
   }
 
   onChangeSchoolLevelAndLocation(item) {
@@ -89,19 +93,19 @@ export class AdmissionCandidateUploadExternalComponent implements OnInit, OnChan
 
     this.paramForm.controls['batch_id'].setValue(null);
     this.paramForm.controls['batch_name'].setValue(null);
+    this.syncUploadParams();
   }
 
   onChangeBatch(item): void {
     this.paramForm.controls['batch_id'].setValue(item ? item.batch_id : null);
     this.paramForm.controls['batch_name'].setValue(item ? item.batch_name : null);
-
-    // Batch is the last parameter, so the grid opens as soon as one is picked (no Add Candidates click).
-    if (item) {
-      this.openUploadGrid();
-    }
+    this.syncUploadParams();
   }
 
   closeModal(): void {
+    this.uploadParams = null;
+    this.gridStarted = false;
+    this.initParamForm();
     this.modal.dismissAll();
     this.close.emit(true);
   }
@@ -115,9 +119,16 @@ export class AdmissionCandidateUploadExternalComponent implements OnInit, OnChan
     });
   }
 
-  /** Opens the RevoGrid upload. Called when a batch is selected. */
-  openUploadGrid(): void {
-    const uploadParams = {
+  /**
+   * Batch is the last parameter, so the grid shows as soon as one is picked (no Add Candidates click).
+   * Any later parameter change hands the grid a new object, which makes it reload its year levels.
+   */
+  private syncUploadParams(): void {
+    if (!this.paramForm.controls['batch_id'].value) {
+      this.uploadParams = null;
+      return;
+    }
+    this.uploadParams = {
       tenant_uuid: this.tenantUuid,
       school_location_id: this.paramForm.controls['school_location_id'].value,
       school_level_id: this.paramForm.controls['school_level_id'].value,
@@ -125,26 +136,12 @@ export class AdmissionCandidateUploadExternalComponent implements OnInit, OnChan
       batch_name: this.paramForm.controls['batch_name'].value,
       permission_admission_admin_registration: this.auth.userPermission[PERMISSION_ADMISSION_ADMIN_REGISTRATION],
     };
+    this.gridStarted = true;
+  }
 
-    // Close the batch picker first; the grid opens as its own modal.
+  onGridSaved(): void {
     this.closeModal();
-
-    const gridModal = this.modal.open(AdmissionCandidateUploadGridComponent, {
-      size: 'xl',
-      centered: true,
-      backdrop: 'static',
-      keyboard: false,
-      windowClass: 'candidate-upload-grid-modal',
-    });
-    gridModal.componentInstance.uploadParams = uploadParams;
-    gridModal.result.then(
-      (saved) => {
-        if (saved) {
-          this.saved.emit(true);
-        }
-      },
-      () => {},
-    );
+    this.saved.emit(true);
   }
 
   /**

@@ -1,4 +1,4 @@
-<div class="modal-header">
+<div *ngIf="!embedded" class="modal-header">
   <h5 class="modal-title">
     {{ heading }}
     <small class="modal-subtitle">{{ uploadParams?.batch_name }}</small>
@@ -10,13 +10,22 @@
 
 <div
   class="modal-body"
+  [class.embedded-body]="embedded"
   [nbSpinner]="loading.save"
   nbSpinnerStatus="primary"
   nbSpinnerSize="large"
   nbSpinnerMessage="Saving candidates…"
   [attr.aria-busy]="loading.save"
 >
-  <div *ngIf="!ready" class="grid-loading">Loading…</div>
+  <div
+    *ngIf="!ready"
+    class="grid-loading"
+    [nbSpinner]="true"
+    nbSpinnerStatus="primary"
+    nbSpinnerSize="large"
+    nbSpinnerMessage="Loading…"
+    aria-busy="true"
+  ></div>
 
   <ng-container *ngIf="ready">
     <div class="sheet-tabs" role="tablist" aria-label="Upload sheets">

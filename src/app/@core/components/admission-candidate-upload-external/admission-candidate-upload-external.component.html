@@ -66,7 +66,18 @@
       </div>
     </div>
 
-    <div class="modal-footer">
+    <!-- Created on the first batch and kept (hidden) while a parameter is incomplete, so typed rows stay. -->
+    <skr-admission-candidate-upload-grid
+      *ngIf="gridStarted"
+      [class.d-none]="!uploadParams"
+      [embedded]="true"
+      [uploadParams]="uploadParams"
+      (closed)="closeModal()"
+      (saved)="onGridSaved()"
+    ></skr-admission-candidate-upload-grid>
+
+    <!-- The grid has its own Cancel/Save footer. -->
+    <div *ngIf="!uploadParams" class="modal-footer">
       <div class="row">
         <div class="col-md-12">
           <button (click)="closeModal()" class="mr-3" nbButton status="warning">{{ 'main.cancel' | translate }}</button>
