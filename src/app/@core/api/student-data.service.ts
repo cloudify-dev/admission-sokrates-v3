@@ -708,7 +708,7 @@ export class StudentDataService {
 
   getMaximumDataMonolith(param: { all: boolean, data: 'nis' | 'username', school_location_ids: number[] }): Observable<any> {
     // return this.apiService.postMonolith('customer/users/maximum', param);
-    const url = this.configService.getConfig('client.url').concat(`/customer/users/maximum`);
+    const url = this.configService.getClientUrl().concat(`/customer/users/maximum`);
     // return this.http.post<any>(url, param, this.authService.httpOptionWithTokenMonolith());
     return from(this.authService.httpOptionWithTokenMonolith())
       .pipe(

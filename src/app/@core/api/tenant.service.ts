@@ -20,19 +20,8 @@ export class TenantService {
   lookup(origin: string): Observable<any> {
     // setup monolith
     if (origin !== '') {
-      let cleanOrigin = origin.replace(/^https?:\/\//, '');
-      this.configService.setClientHostname(cleanOrigin);
-
-      if (cleanOrigin.includes('admission')) {
-        cleanOrigin = cleanOrigin.replace('admission', 'api');
-      }
-
-      // sebelum set config client url, pastikan untuk tambahin port 4430
-      if (cleanOrigin.includes('sokrates.xyz')) {
-        cleanOrigin += ':4430';
-      }
-
-      this.configService.setClientUrl(cleanOrigin, true);
+      this.configService.setClientHostname(origin.replace(/^https?:\/\//, ''));
+      this.configService.setClientUrl(this.configService.deriveClientHost(origin), true);
     }
 
     origin = encodeURIComponent(origin);

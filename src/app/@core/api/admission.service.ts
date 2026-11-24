@@ -202,7 +202,7 @@ export class AdmissionService {
   }
 
   async candidateInternalCreateMonolith(data: any): Promise<Observable<any>> {
-    const url = this.configService.getConfig('client.url').concat(`/customer/admission/registration/internal`);
+    const url = this.configService.getClientUrl().concat(`/customer/admission/registration/internal`);
     return this.postMonolith(url, data);
   }
 
@@ -211,7 +211,7 @@ export class AdmissionService {
   }
 
   async candidateExternalCreateMonolith(data: any): Promise<Observable<any>> {
-    const url = this.configService.getConfig('client.url').concat(`/customer/admission/registration/external`);
+    const url = this.configService.getClientUrl().concat(`/customer/admission/registration/external`);
     return this.postMonolith(url, data);
   }
 
@@ -220,7 +220,7 @@ export class AdmissionService {
   }
 
   async candidateExternalParentCreateMonolith(data: any): Promise<Observable<any>> {
-    const url = this.configService.getConfig('client.url').concat(`/customer/admission/registration/external/parent`);
+    const url = this.configService.getClientUrl().concat(`/customer/admission/registration/external/parent`);
     return this.postMonolith(url, data);
   }
 
@@ -595,7 +595,7 @@ export class AdmissionService {
   }
 
   async candidateGenerateNisMonolith(data: any): Promise<Observable<any>> {
-    const url = this.configService.getConfig('client.url').concat(`/customer/admission/candidate/job/generate-nis`);
+    const url = this.configService.getClientUrl().concat(`/customer/admission/candidate/job/generate-nis`);
     // const url = `http://notredame.sokrates.local/customer/admission/candidate/job/generate-nis`;
     return this.postMonolith(url, data);
   }
