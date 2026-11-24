@@ -95,7 +95,22 @@ export class LocalStorageService {
   clear() {
     this.ngf.clear().then(() => { notifyAnalyticsIdentityChanged(); });
     notifyAnalyticsIdentityChanged();
+
+    // client.* is tenant config (monolith url, hostname, logo, themes), not session data.
+    // initConfig() does not restore it, and the tenant lookup only runs when the login page is created,
+    // so keep it across clear() instead of losing it until the next full reload.
+    const clientConfig: { [key: string]: string } = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith('client.')) {
+        clientConfig[key] = localStorage.getItem(key);
+      }
+    }
+
     localStorage.clear();
+
+    Object.keys(clientConfig).forEach((key) => localStorage.setItem(key, clientConfig[key]));
+
     this.configService.initConfig();
   }
 }

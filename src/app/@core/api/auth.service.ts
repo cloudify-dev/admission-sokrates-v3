@@ -486,7 +486,7 @@ export class AuthService {
   }
 
   registerPpdbMonolith(data: any): Observable<any> {
-    const url = this.configService.getConfig('client.url').concat(`/customer/authless/registration/ppdb`);
+    const url = this.configService.getClientUrl().concat(`/customer/authless/registration/ppdb`);
     return this.http.post<any>(url, data);
   }
 
