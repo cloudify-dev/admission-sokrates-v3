@@ -66,6 +66,8 @@
     "@ng-select/ng-select": "^7.2.0",
     "@ngx-translate/core": "^13.0.0",
     "@ngx-translate/http-loader": "^6.0.0",
+    "@revolist/revogrid": "4.27.0",
+    "@revolist/revogrid-column-select": "3.2.2",
     "@schematics/angular": "^12.1.4",
     "@sweetalert2/ngx-sweetalert2": "^10.0.0",
     "@swimlane/ngx-datatable": "^19.0.0",

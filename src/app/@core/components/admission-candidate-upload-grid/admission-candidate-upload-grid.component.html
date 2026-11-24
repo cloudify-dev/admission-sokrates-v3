@@ -1,0 +1,106 @@
+<div class="modal-header">
+  <h5 class="modal-title">
+    {{ heading }}
+    <small class="modal-subtitle">{{ uploadParams?.batch_name }}</small>
+  </h5>
+  <button type="button" class="btn-close" aria-label="Close" (click)="onClose()" [disabled]="loading.save">
+    &times;
+  </button>
+</div>
+
+<div
+  class="modal-body"
+  [nbSpinner]="loading.save"
+  nbSpinnerStatus="primary"
+  nbSpinnerSize="large"
+  nbSpinnerMessage="Saving candidates…"
+  [attr.aria-busy]="loading.save"
+>
+  <div *ngIf="!ready" class="grid-loading">Loading…</div>
+
+  <ng-container *ngIf="ready">
+    <div class="sheet-tabs" role="tablist" aria-label="Upload sheets">
+      <button
+        *ngFor="let tab of tabs"
+        type="button"
+        role="tab"
+        class="sheet-tab"
+        [class.active]="activeTab === tab.key"
+        [attr.aria-selected]="activeTab === tab.key"
+        (click)="selectTab(tab.key)"
+      >
+        {{ tab.name }}
+        <span *ngIf="issueCountByTab[tab.key]" class="sheet-tab-badge">{{ issueCountByTab[tab.key] }}</span>
+      </button>
+    </div>
+
+    <div class="grid-actions">
+      <button nbButton status="primary" size="small" (click)="onAddRow()" [disabled]="loading.save">
+        <nb-icon icon="plus" aria-hidden="true"></nb-icon> Add row
+      </button>
+
+      <span class="grid-hint" *ngIf="activeTab === 'candidates'">
+        One row per candidate. Paste from Excel works across multiple columns.
+      </span>
+      <span class="grid-hint" *ngIf="activeTab === 'parents'">
+        Same rows as the Candidates tab: father and mother side by side. An empty parent address uses the
+        candidate's address.
+      </span>
+    </div>
+
+    <div *ngIf="issues.length" class="grid-issues" role="alert">
+      <div class="grid-issues-header">
+        <span>
+          <b>{{ issues.length }} issue(s)</b> must be fixed before saving. Invalid cells are highlighted in red.
+        </span>
+        <button type="button" class="grid-issues-toggle" (click)="showIssueList = !showIssueList">
+          {{ showIssueList ? 'Hide' : 'Show' }} details
+        </button>
+      </div>
+      <ul *ngIf="showIssueList" class="grid-issues-list">
+        <li *ngFor="let issue of issues | slice: 0:maxListedIssues">
+          <button type="button" class="grid-issue-link" (click)="goToIssue(issue)">{{ issueLabel(issue) }}</button>
+          — {{ issue.message }}
+        </li>
+        <li *ngIf="issues.length > maxListedIssues" class="grid-issues-more">
+          …and {{ issues.length - maxListedIssues }} more.
+        </li>
+      </ul>
+    </div>
+
+    <revo-grid
+      #candidateGrid
+      class="candidate-grid"
+      theme="material"
+      [columns]="activeColumns"
+      [columnTypes]="columnTypes"
+      [source]="rows"
+      [rowSize]="32"
+      [applyOnClose]="true"
+      [resize]="true"
+      [range]="true"
+      [canFocus]="true"
+      [useClipboard]="clipboardConfig"
+      [rowHeaders]="true"
+      [hideAttribution]="true"
+      (beforekeydown)="onGridKeydown($event)"
+      (afteredit)="onAfterEdit()"
+    >
+    </revo-grid>
+  </ng-container>
+</div>
+
+<div class="modal-footer">
+  <button nbButton status="warning" (click)="onClose()" [disabled]="loading.save">Cancel</button>
+  <button
+    nbButton
+    status="success"
+    (click)="onSave()"
+    [disabled]="loading.save || !ready"
+    [nbSpinner]="loading.save"
+    nbSpinnerStatus="control"
+    nbSpinnerSize="small"
+  >
+    {{ loading.save ? 'Saving…' : 'Save' }}
+  </button>
+</div>
