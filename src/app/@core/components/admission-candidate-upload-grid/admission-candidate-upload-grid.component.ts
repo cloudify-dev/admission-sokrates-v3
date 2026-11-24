@@ -1,4 +1,16 @@
-import { Component, ElementRef, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnDestroy,
+  OnInit,
+  Optional,
+  Output,
+  SimpleChanges,
+  ViewChild,
+} from '@angular/core';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { NbToastrService } from '@nebular/theme';
 import * as moment from 'moment';
@@ -188,10 +200,17 @@ const MAX_LISTED_ISSUES = 50;
   templateUrl: './admission-candidate-upload-grid.component.html',
   styleUrls: ['./admission-candidate-upload-grid.component.scss'],
 })
-export class AdmissionCandidateUploadGridComponent implements OnInit, OnDestroy {
+export class AdmissionCandidateUploadGridComponent implements OnInit, OnChanges, OnDestroy {
   heading = 'Upload External Candidates';
   /** Same values the Luckysheet upload received in its URL (admission-candidate-upload-external). */
   @Input() uploadParams: UploadParams;
+  /**
+   * Shown inside the parameter picker's modal (admission-candidate-upload-external) instead of its own
+   * modal: no header, and closing/saving is reported through the outputs.
+   */
+  @Input() embedded = false;
+  @Output() saved = new EventEmitter<boolean>();
+  @Output() closed = new EventEmitter<void>();
 
   readonly tabs = TABS;
   readonly maxListedIssues = MAX_LISTED_ISSUES;
@@ -247,7 +266,7 @@ export class AdmissionCandidateUploadGridComponent implements OnInit, OnDestroy 
   }
 
   constructor(
-    public activeModal: NgbActiveModal,
+    @Optional() public activeModal: NgbActiveModal,
     private toastr: NbToastrService,
     private admissionService: AdmissionService,
     private generalService: GeneralService,
@@ -265,6 +284,20 @@ export class AdmissionCandidateUploadGridComponent implements OnInit, OnDestroy 
     this.getYearLevels();
     this.getReligions();
     this.getNationalities();
+    this.buildColumns();
+  }
+
+  /** New parameters (another batch or school): reload the year levels; typed rows are kept. */
+  ngOnChanges(changes: SimpleChanges): void {
+    const change = changes.uploadParams;
+    if (!change || change.firstChange || !this.uploadParams) {
+      return;
+    }
+    if (this.subscription.yearLevels) {
+      this.subscription.yearLevels.unsubscribe();
+    }
+    this.yearLevels = [];
+    this.getYearLevels();
     this.buildColumns();
   }
 
@@ -308,6 +341,10 @@ export class AdmissionCandidateUploadGridComponent implements OnInit, OnDestroy 
 
   onClose(): void {
     if (this.loading.save) {
+      return;
+    }
+    if (this.embedded || !this.activeModal) {
+      this.closed.emit();
       return;
     }
     this.activeModal.dismiss();
@@ -856,7 +893,8 @@ export class AdmissionCandidateUploadGridComponent implements OnInit, OnDestroy 
     if (!option || !option.is_full) {
       return null;
     }
-    return `Batch "${this.uploadParams.batch_name}" is full for ${option.plain_name}. Choose another year level.`;
+    const batchName = this.uploadParams ? this.uploadParams.batch_name : '';
+    return `Batch "${batchName}" is full for ${option.plain_name}. Choose another year level.`;
   }
 
   private normalizeText(value: any): string {
@@ -1039,7 +1077,10 @@ export class AdmissionCandidateUploadGridComponent implements OnInit, OnDestroy 
             return;
           }
           this.toastr.success(`[${this.heading}] ${this.filledRows().length} candidate(s) saved.`, 'Success');
-          this.activeModal.close(true);
+          this.saved.emit(true);
+          if (!this.embedded && this.activeModal) {
+            this.activeModal.close(true);
+          }
         },
         error: (error) => {
           this.loading.save = false;

@@ -3,10 +3,17 @@
   color: #6c757d;
 }
 
+:host {
+  display: block;
+}
+
 .grid-loading {
-  padding: 40px 0;
-  text-align: center;
-  color: #888;
+  height: 300px;
+}
+
+// Inside the parameter picker: the parameters above already have their own padding.
+.embedded-body {
+  padding-top: 0;
 }
 
 .grid-actions {
@@ -60,6 +67,11 @@
   // Shrink on short screens so the footer (Save) stays visible even with the issues panel open.
   max-height: calc(100vh - 480px);
   min-height: 240px;
+}
+
+// The parameter row above the grid takes about 90px more.
+.embedded-body .candidate-grid {
+  max-height: calc(100vh - 570px);
 }
 
 .modal-subtitle {
