@@ -70,14 +70,15 @@
       <div class="row">
         <div class="col-md-12">
           <button (click)="closeModal()" class="mr-3" nbButton status="warning">{{ 'main.cancel' | translate }}</button>
-          <button
+          <!-- The upload grid opens on batch select. Uncomment to go back to the Luckysheet upload. -->
+          <!-- <button
             (click)="onUploadExternal()"
             nbButton
             status="success"
             [disabled]="!paramForm.get('batch_id').value"
           >
             {{ 'Add Candidates' | translate }}
-          </button>
+          </button> -->
         </div>
       </div>
     </div>

@@ -94,6 +94,11 @@ export class AdmissionCandidateUploadExternalComponent implements OnInit, OnChan
   onChangeBatch(item): void {
     this.paramForm.controls['batch_id'].setValue(item ? item.batch_id : null);
     this.paramForm.controls['batch_name'].setValue(item ? item.batch_name : null);
+
+    // Batch is the last parameter, so the grid opens as soon as one is picked (no Add Candidates click).
+    if (item) {
+      this.openUploadGrid();
+    }
   }
 
   closeModal(): void {
@@ -110,8 +115,8 @@ export class AdmissionCandidateUploadExternalComponent implements OnInit, OnChan
     });
   }
 
-  /** Opens the RevoGrid upload (replaces the Luckysheet upload, kept below for reference). */
-  onUploadExternal(): void {
+  /** Opens the RevoGrid upload. Called when a batch is selected. */
+  openUploadGrid(): void {
     const uploadParams = {
       tenant_uuid: this.tenantUuid,
       school_location_id: this.paramForm.controls['school_location_id'].value,
@@ -142,31 +147,34 @@ export class AdmissionCandidateUploadExternalComponent implements OnInit, OnChan
     );
   }
 
-  // Luckysheet upload (candidate-new.html), replaced by the RevoGrid upload above.
-  // onUploadExternal(): void {
-  //   if (this.subscription) {
-  //     this.subscription.unsubscribe();
-  //   }
-  //
-  //   this.subscription.upload = this.auth.getToken().subscribe(async (res) => {
-  //     const data = {
-  //       token: res,
-  //       token_monolith: await this.auth.getTokenMonolith(),
-  //       tenant_uuid: this.tenantUuid,
-  //       school_location_id: this.paramForm.controls['school_location_id'].value,
-  //       school_level_id: this.paramForm.controls['school_level_id'].value,
-  //       batch_id: this.paramForm.controls['batch_id'].value,
-  //       batch_name: this.paramForm.controls['batch_name'].value,
-  //       back_url: window.location.href,
-  //       permission_admission_admin_registration: this.auth.userPermission[PERMISSION_ADMISSION_ADMIN_REGISTRATION],
-  //     };
-  //
-  //     const searchParams = new URLSearchParams(data);
-  //
-  //     // window.open(`http://localhost:3001/candidate-new.html?${searchParams.toString()}`, '_blank');
-  //     window.open(`${environment.spreadsheets.url}/candidate-new.html?${searchParams.toString()}`, '_blank');
-  //   });
-  // }
+  /**
+   * Luckysheet upload (candidate-new.html). Its "Add Candidates" button is commented out in the template
+   * because the RevoGrid now opens on batch select; uncomment the button to use this again.
+   */
+  onUploadExternal(): void {
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+    }
+
+    this.subscription = this.auth.getToken().subscribe(async (res) => {
+      const data = {
+        token: res,
+        token_monolith: await this.auth.getTokenMonolith(),
+        tenant_uuid: this.tenantUuid,
+        school_location_id: this.paramForm.controls['school_location_id'].value,
+        school_level_id: this.paramForm.controls['school_level_id'].value,
+        batch_id: this.paramForm.controls['batch_id'].value,
+        batch_name: this.paramForm.controls['batch_name'].value,
+        back_url: window.location.href,
+        permission_admission_admin_registration: this.auth.userPermission[PERMISSION_ADMISSION_ADMIN_REGISTRATION],
+      };
+
+      const searchParams = new URLSearchParams(data);
+
+      // window.open(`http://localhost:3001/candidate-new.html?${searchParams.toString()}`, '_blank');
+      window.open(`${environment.spreadsheets.url}/candidate-new.html?${searchParams.toString()}`, '_blank');
+    });
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.open && changes.open.currentValue) {
