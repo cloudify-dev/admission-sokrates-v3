@@ -136,7 +136,7 @@ a {
 .button-sokrates-lms {
   font-weight: var(--font-weight-semibold);
   border-radius: 10px;
-  box-shadow: 0 0 3px 0 rgba(0, 0, 0, 0.20);
+  box-shadow: 0 0 3px 0 rgba(0, 0, 0, 0.2);
 }
 
 /* .btn {
@@ -436,11 +436,11 @@ strong {
 }
 
 .rotate-15 {
-  transform: rotate(15deg)
+  transform: rotate(15deg);
 }
 
 .rotate-n-15 {
-  transform: rotate(-15deg)
+  transform: rotate(-15deg);
 }
 
 
@@ -617,7 +617,7 @@ table thead {
   width: 4px;
 }
 .mat-drawer .mat-nav-list::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.25);
+  background: rgba(255, 255, 255, 0.25);
   border-radius: 4px;
 }
 .mat-drawer .mat-nav-list::-webkit-scrollbar-track {

@@ -44,7 +44,7 @@
     width: 100% !important;
     max-width: 100% !important;
     justify-content: stretch !important;
-    border-top: none !important; 
+    border-top: none !important;
   }
 }
 
@@ -58,23 +58,23 @@
    ═══════════════════════════════════════════════════════════════ */
 ::ng-deep .menu-sidebar .scrollable {
   padding-top: nb-theme(layout-padding-top);
-  padding-bottom: calc(nb-theme(footer-height) + 1rem) !important;
+  padding-bottom: calc(#{nb-theme(footer-height)} + 1rem) !important;
 }
 
 ::ng-deep .menu-sidebar nb-menu {
   display: block;
-  padding-bottom: calc(nb-theme(footer-height) + 1rem) !important;
+  padding-bottom: calc(#{nb-theme(footer-height)} + 1rem) !important;
 }
 
 ::ng-deep nb-sidebar.compacted {
   .scrollable {
-    padding-left: 0px !important;
-    padding-right: 0px !important;
-    padding-bottom: calc(nb-theme(footer-height) + 1.5rem) !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    padding-bottom: calc(#{nb-theme(footer-height)} + 1.5rem) !important;
   }
 
   nb-menu {
-    padding-bottom: calc(nb-theme(footer-height) + 1.5rem) !important;
+    padding-bottom: calc(#{nb-theme(footer-height)} + 1.5rem) !important;
   }
 
   ul.menu-items {
@@ -699,7 +699,7 @@ nb-select ::ng-deep {
   ::ng-deep .scrollable {
     padding-left: 0 !important;
     padding-right: 0 !important;
-    padding-bottom: calc(nb-theme(footer-height) + 1rem) !important;
+    padding-bottom: calc(#{nb-theme(footer-height)} + 1rem) !important;
   }
 }
 
@@ -745,7 +745,7 @@ nb-select ::ng-deep {
   bottom: 40px;
   right: 30px;
   border-radius: 4px;
-  box-shadow: 0px 0px 3px #999;
+  box-shadow: 0 0 3px #999;
   flex-direction: column;
   background-color: white;
   z-index: 1032;

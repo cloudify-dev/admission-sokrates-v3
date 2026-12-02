@@ -474,7 +474,7 @@
   background: linear-gradient(135deg, var(--gray-600), var(--gray-700));
   color: var(--white);
   box-shadow: var(--shadow-sm);
-  border: none
+  border: none;
 }
 
 .btn-success {
@@ -615,7 +615,7 @@
   font-family: var(--font-family-primary);
 }
 
-:root .ng-select.ng-select-opened>.ng-select-container {
+:root .ng-select.ng-select-opened > .ng-select-container {
   border-color: var(--primary-color);
   /* box-shadow: 0 0 0 4px rgba(12, 69, 97, 0.08); */
 }
@@ -675,7 +675,7 @@
   align-items: center;
 }
 
-:root .ng-select .ng-input>input {
+:root .ng-select .ng-input > input {
   padding: 10px 0;
   font-size: var(--font-size-base);
   color: var(--gray-900);
@@ -985,7 +985,7 @@ app-tiptap-editor.is-invalid .tiptap-editor-wrapper {
 .form-actions {
   display: flex;
   justify-content: space-between;
-  gap: .5rem !important;
+  gap: 0.5rem !important;
   padding-top: var(--spacing-xl);
   margin-top: var(--spacing-xl);
   border-top: 2px solid var(--border-light);
@@ -1036,7 +1036,7 @@ app-tiptap-editor.is-invalid .tiptap-editor-wrapper {
   transition: var(--transition-fast);
 }
 
-.slider:before {
+.slider::before {
   position: absolute;
   content: "";
   height: 20px;
@@ -1056,7 +1056,7 @@ input:focus + .slider {
   box-shadow: 0 0 0 3px rgba(26, 152, 208, 0.12);
 }
 
-input:checked + .slider:before {
+input:checked + .slider::before {
   transform: translateX(22px);
 }
 
@@ -1064,7 +1064,7 @@ input:checked + .slider:before {
   border-radius: 26px;
 }
 
-.slider.round:before {
+.slider.round::before {
   border-radius: 50%;
 }
 

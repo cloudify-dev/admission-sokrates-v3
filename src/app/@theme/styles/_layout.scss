@@ -374,7 +374,10 @@ mat-sidenav-content {
   transition: var(--transition-fast);
 }
 
-.btn-modal-close:hover { color: var(--gray-700); background: var(--gray-100); }
+.btn-modal-close:hover {
+  color: var(--gray-700);
+  background: var(--gray-100);
+}
 
 .modal-body { padding: var(--spacing-lg); }
 .modal-content-area { width: 100%; }

@@ -133,7 +133,7 @@
           font-size: 1.6rem;
           line-height: 1;
           display: block;
-          border-radius: 0 !important; 
+          border-radius: 0 !important;
         }
       }
 
@@ -152,7 +152,7 @@
           border-radius: 10px;
           padding: 3px;
           background: #fff;
-          box-shadow: 0 1px 5px rgba(0, 0, 0, 0.10);
+          box-shadow: 0 1px 5px rgba(0, 0, 0, 0.1);
           transition: transform 0.3s var(--spring), box-shadow 0.2s ease;
 
           &:hover {
@@ -215,7 +215,7 @@
 
     &:hover {
       border-color: rgba(26, 152, 208, 0.45);
-      background: rgba(255, 255, 255, 0.90);
+      background: rgba(255, 255, 255, 0.9);
       box-shadow: 0 4px 18px rgba(14, 51, 71, 0.14),
                   0 1px 0 rgba(255, 255, 255, 0.95) inset;
       transform: translateY(-1px);
@@ -256,7 +256,7 @@
   ::ng-deep nb-user img {
     border-radius: 50% !important;
     border: 2px solid rgba(255, 255, 255, 0.85);
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.10);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
     object-fit: cover;
   }
 
@@ -295,7 +295,7 @@
     }
 
     &.header-right {
-      b{
+      b {
         @include nb-ltr(padding-right, 0);
         @include nb-rtl(padding-left, 0);
         gap: 0.25rem;
