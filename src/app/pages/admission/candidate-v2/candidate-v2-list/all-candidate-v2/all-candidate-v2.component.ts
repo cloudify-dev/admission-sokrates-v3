@@ -51,7 +51,7 @@ import {
   saveAdmissionLastChecked,
 } from '../../../../../@core/utils/admission-list-state';
 
-type SiblingDrawerPerson = {
+interface SiblingDrawerPerson {
   candidate_id?: number;
   candidate_name?: string;
   photo_url?: string;
@@ -60,7 +60,7 @@ type SiblingDrawerPerson = {
   school_location_name?: string;
   school_level_name?: string;
   gender?: string;
-};
+}
 
 @Component({
   selector: 'skr-all-candidate-v2',

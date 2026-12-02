@@ -209,10 +209,10 @@ export const DUMMY_BATCH_STEPS = [
  * Bank / e-wallet codes for CekRek inquiry
  * (https://cekrekening-api.belibayar.online — slug `account_bank`).
  */
-export type DummyBank = {
+export interface DummyBank {
   bank_code: string;
   bank_name: string;
-};
+}
 
 export const DUMMY_BANKS: DummyBank[] = [
   { bank_code: 'bca', bank_name: 'BCA' },
@@ -256,7 +256,7 @@ export const DUMMY_BANKS: DummyBank[] = [
 ];
 
 /** Mutable bank-account store for local Bank Account menu (manual transfer destination). */
-export type DummyBankAccount = {
+export interface DummyBankAccount {
   bank_account_id: number;
   bank_code: string;
   bank_name: string;
@@ -268,7 +268,7 @@ export type DummyBankAccount = {
   school_location_names: string[];
   is_active: boolean;
   notes: string;
-};
+}
 
 const BANK_ACCOUNTS_LS_KEY = 'bank_accounts';
 let bankAccountSeq = 3;
@@ -1066,7 +1066,7 @@ export const DUMMY_PROVINCES = times(10, (i) => ({
   country_id: 1,
 }));
 
-export type DummyYearLevel = {
+export interface DummyYearLevel {
   year_level_id: number;
   year_level_name: string;
   description: string;
@@ -1074,7 +1074,7 @@ export type DummyYearLevel = {
   school_level_id: number;
   school_location_id: number;
   order_number: number;
-};
+}
 
 const YEAR_LEVELS_LS_KEY = 'year_levels';
 

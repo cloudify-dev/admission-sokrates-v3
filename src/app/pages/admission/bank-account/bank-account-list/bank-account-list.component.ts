@@ -163,7 +163,7 @@ export class BankAccountListComponent implements OnInit, OnDestroy {
   private atLeastOneSchoolValidator = (control: AbstractControl) => {
     const value = control.value;
     return Array.isArray(value) && value.length > 0 ? null : { required: true };
-  };
+  }
 
   loadBanks(): void {
     this.loading.banks = true;
