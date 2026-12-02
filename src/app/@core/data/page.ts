@@ -42,7 +42,7 @@ export class PageParam {
     this.offset = this.size * this.page_number || 0;
   }
 
-  resetPage?(pageSize: number = 15): PageInfo {
+  resetPage?(pageSize: number = 50): PageInfo {
     this.total_elements = 0;
     this.page_number = 0;
 

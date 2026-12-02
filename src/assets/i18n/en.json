@@ -28,6 +28,7 @@
       "admission": "Admission",
       "admission_fee_transaction": "Admission Fee Transaction",
       "admission_fee_transaction_v2": "Admission Fee Transaction V2",
+      "bank_account": "Bank Account",
       "agreement": "Agreement",
       "batch": "Batch",
       "candidate": "Candidate",
@@ -231,6 +232,55 @@
         "no_candidates_found": "No Candidates Data Found!",
         "start_registration_process": "You can start the registration process here:"
       },
+      "bank_account": {
+        "list": {
+          "bank_name": "Bank",
+          "account_number": "Account Number",
+          "account_holder": "Account Holder",
+          "scope": "Scope",
+          "schools": "School(s)",
+          "status": "Status",
+          "action": "Action",
+          "add": "Add Bank Account",
+          "search": "Search bank account",
+          "confirmation_delete": "Delete this bank account?"
+        },
+        "form": {
+          "add_title": "Add Bank Account",
+          "edit_title": "Edit Bank Account",
+          "bank_name": "Bank Name",
+          "select_bank": "Search / select bank",
+          "account_number": "Account Number",
+          "account_holder": "Account Holder Name",
+          "holder_placeholder": "Filled automatically after inquiry",
+          "check_account": "Check account",
+          "inquiry_hint": "Select a bank and enter the account number — holder name is filled from inquiry.",
+          "inquiry_need_fields": "Select a bank and enter a valid account number first.",
+          "inquiry_failed": "Account inquiry failed. Check the bank and account number.",
+          "inquiry_required": "Run account inquiry so the holder name matches the bank record.",
+          "verified": "Verified",
+          "status": "Active Status",
+          "scope": "Applicability",
+          "scope_hint": "Foundation applies to all schools. Schools lets you pick one or more locations.",
+          "school_locations": "School Locations",
+          "select_schools": "Select school locations",
+          "required_schools": "Select at least one school location.",
+          "required_fields": "Please complete the required fields.",
+          "notes": "Notes",
+          "created": "Bank account saved.",
+          "updated": "Bank account updated.",
+          "deleted": "Bank account deleted."
+        },
+        "scope": {
+          "foundation": "Foundation (all schools)",
+          "schools": "Selected schools",
+          "all_schools": "All schools"
+        },
+        "status": {
+          "active": "Active",
+          "inactive": "Inactive"
+        }
+      },
       "agreement": {
         "list": {
           "title": "Document Title",
@@ -374,6 +424,9 @@
           "required_form_code": "Form Code is required",
           "registration_step": "Registration Steps",
           "step": "Step",
+          "accept_at_step": "Declared accepted",
+          "accept_quota_step_hint": "Pick one step: completing it marks the student accepted and cuts the acceptance quota.",
+          "required_accept_quota_step": "Select a Declared accepted step among the active steps.",
           "step_order": "Step Order",
           "input_step_order": "Input Step Order",
           "required_step_order": "Step Order is required",
@@ -387,6 +440,9 @@
           "registration_payment_amount": "Registration Payment Amount",
           "input_registration_payment_amount": "Input Registration Payment Amount",
           "required_registration_payment_amount": "Registration Payment Amount is required",
+          "transfer_bank_account": "Transfer Bank Account",
+          "select_transfer_bank_account": "Select destination bank account",
+          "transfer_to": "Transfer to",
           "do_payment_first": "Do Payment First",
           "create_test_criteria": "Create Test Criteria",
           "final_payment_due_date": "Final Payment Due Date",
@@ -587,6 +643,29 @@
       "candidate": {
         "list": {
           "candidate_list": "Candidate List",
+          "tab_short": {
+            "all": "All",
+            "registration": "Registration",
+            "registration_payment": "Registration Payment",
+            "test_schedule": "Test Schedule",
+            "test_result": "Test Results",
+            "store": "Store",
+            "final_payment": "Final Payment",
+            "completed": "Completed Status",
+            "canceled": "Cancellation"
+          },
+          "step_tip": {
+            "title": "Did you know",
+            "all": "This tab shows every candidate across all admission steps. Use it to monitor overall status without filtering by step.",
+            "registration": "This is the first step: candidates are registered but have not finished the registration form. Resend emails or complete their data here.",
+            "registration_payment": "This step covers candidates who submitted the form and are waiting for—or undergoing—registration payment verification.",
+            "test_schedule": "This step is for candidates whose registration payment is confirmed and who are waiting for or taking their test schedule.",
+            "test_result": "This step lists candidates who already took the test. Review results here and decide who proceeds.",
+            "store": "This step is for candidates checking out school supplies in the store before final payment.",
+            "final_payment": "This step is for candidates who passed the test and are waiting for or completing the final payment required for enrollment.",
+            "completed": "The successful last step: candidates have paid the final fee and the admission process is complete.",
+            "canceled": "This tab lists candidates who canceled registration. Review the reason here, or restore the process if needed."
+          },
           "all_candidate": {
             "all_candidate": "All Candidate",
             "cancel_admission_process": "Cancel Admission Process for ",
@@ -597,10 +676,16 @@
             "upload_external_candidates": "Upload External Candidates",
             "show_all_candidate_list": "Show all candidate list",
             "batch_name": "Batch Name",
+            "student_name": "Student Name",
+            "siblings": "Siblings",
+            "sibling_primary": "Primary",
+            "sibling_of": "of",
+            "sibling_with": "with",
+            "sibling_others": "others",
             "re_registered_from": "Re-Registered from",
             "contact": "Contact",
             "phone": "Phone",
-            "current_status": "Current Status",
+            "current_status": "Status",
             "participant_category": "Participant Category",
             "staff_files": "Staff Files",
             "click_here_to_upload_files": "Click Here to Upload Files",
@@ -680,11 +765,22 @@
           "test_schedule": {
             "test_schedule": "Test Schedule",
             "show_all_candidate_list": "Show all candidates whose registration form payments have been confirmed by the admin and are waiting or undergoing exams",
-            "final_payment_status": "Final Payment Status"
+            "final_payment_status": "Final Payment Status",
+            "test_status": "Test Status",
+            "test_room": "Test Location / Room",
+            "present": "Present",
+            "absent": "Absent",
+            "scheduled": "Scheduled",
+            "waiting": "Waiting",
+            "completed": "Completed",
+            "passed": "Passed",
+            "failed": "Failed"
           },
           "test_result": {
             "test_result": "Test Result",
-            "show_all_candidate_list": "Show all candidates who have taken the exam"
+            "show_all_candidate_list": "Show all candidates who have taken the exam",
+            "result": "Test Result",
+            "score": "Score"
           },
           "store": {
             "store": "Store",
@@ -1360,7 +1456,24 @@
       },
       "admission_report": {
         "no_data": "No Data",
-        "academic_year_validation": "Please Select Academic Year"
+        "academic_year_validation": "Please Select Academic Year",
+        "school_map_title": "School Locations",
+        "school_map_hint": "Use Auto by Color: click a building roof so the polygon snaps from tile color. Or draw manually, then Fit to Objects.",
+        "school_map_draw_hint": "Drag over the building to create a box. Drag vertices to hug the rooftop.",
+        "school_map_color_pick": "Auto by Color",
+        "school_map_color_hint": "Click a building roof — polygon + area (m²). Then drag corners to fine-tune.",
+        "school_map_area": "Area",
+        "school_map_edit": "Adjust",
+        "school_map_edit_hint": "Drag corner/edge handles to fit the roof. Click Adjust again when done. Area updates live.",
+        "school_map_edit_need_select": "Select a box first (click polygon/pin), then Adjust.",
+        "school_map_color_loading": "Detecting building outline from roof color…",
+        "school_map_color_fail": "Detect failed — click the middle of a brown roof (not road/label), or draw manually.",
+        "school_map_color_zoom": "Zoom in closer (17+), then click the roof again.",
+        "school_map_draw_rect": "Draw Box",
+        "school_map_draw_poly": "Draw Polygon",
+        "school_map_fit": "Fit to Objects",
+        "school_map_clear_pins": "Clear New Pins",
+        "school_map_custom_pin": "New Pin"
       },
       "master_discount": {
         "school_location": "School Location",
@@ -1414,7 +1527,11 @@
         "select_all": "Select All",
         "clear": "Clear",
         "required_school_location": "Please select at least one school location.",
-        "select_school_location": "Select School Location"
+        "select_school_location": "Select School Location",
+        "select_academic_year_title": "Please select academic year",
+        "select_academic_year_desc": "Select an academic year first to display the registration form list.",
+        "empty_title": "No registration forms yet",
+        "empty_desc": "Add a new form or change the academic year / school location filter."
       }
     },
     "introduce_sokrates_next": {

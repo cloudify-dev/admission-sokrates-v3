@@ -38,6 +38,8 @@ $nb-themes: nb-register-theme((
 
   layout-padding: 1rem,
   layout-padding-top: 0,
+  // Disable Nebular "floating window" top inset — keeps header flush to viewport
+  layout-window-mode-padding-top: 0,
 
   // ---------------------------------------------------
   // WARNA PRIMARY — DESIGN SYSTEM SOKRATES
@@ -118,9 +120,9 @@ $nb-themes: nb-register-theme((
   // ---------------------------------------------------
   // SIDEBAR
   // ---------------------------------------------------
-  sidebar-width: 18rem,
+  sidebar-width: 19.5rem,
   sidebar-padding: 0px 0px 3.5rem 0px,
-  sidebar-background-color: linear-gradient(170deg, #0e3347 0%, #0f6d97 50%, #0a283a 100%),
+  sidebar-background-color: #25448f,
   menu-background-color: transparent,
   context-menu-border-color: rgba(255, 255, 255, 0.88),
 
@@ -140,6 +142,8 @@ $nb-themes: nb-register-theme((
   // HEADER
   // ---------------------------------------------------
   header-height: 4.5rem,
+  // Horizontal only — vertical padding made header look "not flush" to the top
+  header-padding: 0 1.25rem,
   header-background-color: rgba(230, 245, 251, 0.75),
   header-text-color: color-basic-1100,
   header-shadow: 0 2px 12px rgba(14, 51, 71, 0.06),
@@ -248,7 +252,8 @@ $nb-themes: nb-register-theme((
   // ---------------------------------------------------
   input-tiny-padding: 0.1875rem 1rem,
   input-small-padding: 0.1875rem 0.75rem,
-  input-medium-padding: 0.313rem 0.75rem,
+  // DS form: h-11 (44px) — vertical padding so medium inputs match buttons
+  input-medium-padding: 0.625rem 1rem,
   input-large-padding: 0.6875rem 1rem,
   input-giant-padding: 0.9375rem 1rem,
 
@@ -336,27 +341,23 @@ $nb-themes: nb-register-theme((
 }
 
 // =========================================================
-// SIDEBAR MENU — item spacing & hover
+// SIDEBAR MENU — keep overflow visible so icon+text aren't clipped.
+// Sizing / alignment owned by one-column.layout.scss.
 // =========================================================
 .nb-theme-default nb-sidebar .menu-item {
-  margin: 2px 0.75rem;
+  margin: 0;
   border-radius: 0.75rem;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .nb-theme-default nb-sidebar .menu-item a {
   border-radius: 0.75rem;
-  padding: 0.75rem 1rem;
-  transition: background-color 0.18s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: background-color 0.18s ease;
 }
 
-.nb-theme-default nb-sidebar .menu-item a:hover {
-  background-color: rgba(255, 255, 255, 0.15);
-  transform: translateX(3px);
-}
-
+.nb-theme-default nb-sidebar .menu-item a:hover,
 .nb-theme-default nb-sidebar .menu-item.active a {
-  transform: translateX(3px);
+  transform: none;
 }
 
 // =========================================================
@@ -367,13 +368,24 @@ body, nb-layout, .menu-sidebar, .nb-theme-default {
 }
 
 // =========================================================
-// HEADER — backdrop-filter + border putih di bawah
+// HEADER — flush to viewport top (no Nebular window-mode inset)
 // =========================================================
-.nb-theme-default nb-layout-header {
+.nb-theme-default nb-layout {
+  padding-top: 0 !important;
+}
+
+.nb-theme-default nb-layout-header,
+.nb-theme-default nb-layout-header.fixed {
+  top: 0 !important;
   backdrop-filter: nb-theme(glass-surface-blur) !important;
   -webkit-backdrop-filter: nb-theme(glass-surface-blur) !important;
   border-bottom: 1px solid nb-theme(glass-surface-border-color) !important;
   overflow: visible !important;
+}
+
+.nb-theme-default nb-layout-header nav {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
 }
 
 // =========================================================

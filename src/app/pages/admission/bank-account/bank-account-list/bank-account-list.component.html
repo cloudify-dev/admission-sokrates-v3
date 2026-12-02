@@ -1,0 +1,351 @@
+<nb-card *ngIf="auth.userPermission[permissions.view]" class="modern-list-page">
+  <nb-card-body>
+    <div class="d-none d-md-block" #dataTable>
+      <div class="skr-list-card">
+        <div class="skr-list-card__header">
+          <div class="skr-list-card__toolbar">
+            <div class="skr-list-card__actions">
+              <button
+                *ngIf="auth.userPermission[permissions.add]"
+                type="button"
+                class="skr-list-btn skr-list-btn--primary"
+                (click)="openAdd()"
+              >
+                <i class="fas fa-plus skr-list-btn__icon" aria-hidden="true"></i>
+                {{ 'other.menu_admission.bank_account.list.add' | translate }}
+              </button>
+            </div>
+            <div class="skr-list-search">
+              <i class="fas fa-search skr-list-search__icon" aria-hidden="true"></i>
+              <input
+                type="text"
+                class="skr-list-search__input"
+                [formControl]="search"
+                placeholder="{{ 'other.menu_admission.bank_account.list.search' | translate }}"
+                [attr.aria-label]="'other.menu_admission.bank_account.list.search' | translate"
+              />
+            </div>
+          </div>
+        </div>
+
+        <skr-status-loading [show]="loading.page > 0"></skr-status-loading>
+
+        <div class="skr-list-table-scroll" *ngIf="displayRows.length; else emptyBankAccountList">
+          <table class="skr-list-table">
+            <thead>
+              <tr>
+                <th
+                  *ngFor="let col of columns"
+                  [skrSortableColumn]="col"
+                  [pageParam]="pageParam"
+                  (sort)="onSort($event)"
+                  [class.is-sortable]="col.sortable"
+                  [class.skr-list-table__action-col]="col.prop === 'actions'"
+                >
+                  {{ col.header | translate }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of displayRows">
+                <td>
+                  <span class="skr-list-cell-title">{{ row.bank_name || '-' }}</span>
+                </td>
+                <td>{{ row.account_number || '-' }}</td>
+                <td>{{ row.account_holder_name || '-' }}</td>
+                <td>{{ scopeLabel(row) }}</td>
+                <td>
+                  <span class="school-location-names">{{ schoolsLabel(row) }}</span>
+                </td>
+                <td>
+                  <span class="skr-list-status-pill" [ngClass]="getStatusClass(row.is_active)">
+                    {{
+                      (row.is_active
+                        ? 'other.menu_admission.bank_account.status.active'
+                        : 'other.menu_admission.bank_account.status.inactive'
+                      ) | translate
+                    }}
+                  </span>
+                </td>
+                <td class="skr-list-table__action-col">
+                  <div class="skr-list-action-group">
+                    <button
+                      *ngIf="auth.userPermission[permissions.edit]"
+                      type="button"
+                      class="skr-list-icon-btn skr-list-icon-btn--warning"
+                      [title]="'main.edit' | translate"
+                      (click)="openEdit(row)"
+                    >
+                      <i class="fas fa-pen" aria-hidden="true"></i>
+                    </button>
+                    <button
+                      *ngIf="auth.userPermission[permissions.delete]"
+                      type="button"
+                      class="skr-list-icon-btn skr-list-icon-btn--danger"
+                      [title]="'main.delete' | translate"
+                      [swal]="{
+                        title: 'main.confirmation' | translate,
+                        text: ('other.menu_admission.bank_account.list.confirmation_delete' | translate),
+                        showCloseButton: true,
+                        showCancelButton: true,
+                        confirmButtonColor: '#3085d6',
+                        cancelButtonColor: '#cc8800',
+                        icon: 'warning',
+                        cancelButtonText: 'main.cancel' | translate,
+                        confirmButtonText: 'main.yes' | translate,
+                        reverseButtons: true
+                      }"
+                      (confirm)="delete(row.bank_account_id)"
+                    >
+                      <i class="fas fa-trash" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <ng-template #emptyBankAccountList>
+          <div class="skr-list-empty text-center text-muted py-4">
+            {{ 'main.data_not_found' | translate }}
+          </div>
+        </ng-template>
+
+        <skr-pagination
+          *ngIf="displayRows.length"
+          [currentPage]="currentPage"
+          [totalElements]="pageParam.total_elements"
+          [pageSize]="50"
+          (pageChange)="setPage($event)"
+        ></skr-pagination>
+      </div>
+    </div>
+
+    <!-- Mobile -->
+    <div class="d-md-none">
+      <div class="mb-3" *ngIf="auth.userPermission[permissions.add]">
+        <button type="button" class="skr-list-btn skr-list-btn--primary w-100" (click)="openAdd()">
+          <i class="fas fa-plus skr-list-btn__icon" aria-hidden="true"></i>
+          {{ 'other.menu_admission.bank_account.list.add' | translate }}
+        </button>
+      </div>
+      <div class="skr-list-search mb-3">
+        <i class="fas fa-search skr-list-search__icon" aria-hidden="true"></i>
+        <input
+          type="text"
+          class="skr-list-search__input"
+          [formControl]="search"
+          placeholder="{{ 'other.menu_admission.bank_account.list.search' | translate }}"
+        />
+      </div>
+      <div *ngIf="!displayRows.length" class="text-center text-muted py-4">
+        {{ 'main.data_not_found' | translate }}
+      </div>
+      <div class="skr-list-mobile-card mb-3" *ngFor="let row of displayRows">
+        <div class="skr-list-cell-title">{{ row.bank_name }}</div>
+        <div class="text-muted small">{{ row.account_number }} · {{ row.account_holder_name }}</div>
+        <div class="mt-1">{{ scopeLabel(row) }} · {{ schoolsLabel(row) }}</div>
+        <div class="mt-2 d-flex justify-content-between align-items-center">
+          <span class="skr-list-status-pill" [ngClass]="getStatusClass(row.is_active)">
+            {{
+              (row.is_active
+                ? 'other.menu_admission.bank_account.status.active'
+                : 'other.menu_admission.bank_account.status.inactive'
+              ) | translate
+            }}
+          </span>
+          <div class="skr-list-action-group">
+            <button
+              *ngIf="auth.userPermission[permissions.edit]"
+              type="button"
+              class="skr-list-icon-btn skr-list-icon-btn--warning"
+              (click)="openEdit(row)"
+            >
+              <i class="fas fa-pen" aria-hidden="true"></i>
+            </button>
+            <button
+              *ngIf="auth.userPermission[permissions.delete]"
+              type="button"
+              class="skr-list-icon-btn skr-list-icon-btn--danger"
+              [swal]="{
+                title: 'main.confirmation' | translate,
+                text: ('other.menu_admission.bank_account.list.confirmation_delete' | translate),
+                showCloseButton: true,
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#cc8800',
+                icon: 'warning',
+                cancelButtonText: 'main.cancel' | translate,
+                confirmButtonText: 'main.yes' | translate,
+                reverseButtons: true
+              }"
+              (confirm)="delete(row.bank_account_id)"
+            >
+              <i class="fas fa-trash" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nb-card-body>
+</nb-card>
+
+<!-- Upsert Drawer -->
+<div
+  class="skr-bank-account-drawer"
+  *ngIf="drawerOpen"
+  [class.skr-bank-account-drawer--visible]="drawerVisible"
+>
+  <div class="skr-bank-account-drawer__backdrop" (click)="closeDrawer()"></div>
+
+  <aside class="skr-bank-account-drawer__panel" role="dialog" aria-modal="true">
+    <header class="skr-bank-account-drawer__header">
+      <div>
+        <div class="skr-bank-account-drawer__eyebrow">
+          {{ 'menu.admission.bank_account' | translate }}
+        </div>
+        <h2 class="skr-bank-account-drawer__title">
+          {{
+            (editing
+              ? 'other.menu_admission.bank_account.form.edit_title'
+              : 'other.menu_admission.bank_account.form.add_title'
+            ) | translate
+          }}
+        </h2>
+      </div>
+      <button
+        type="button"
+        class="skr-bank-account-drawer__close"
+        (click)="closeDrawer()"
+        [disabled]="loading.save"
+        aria-label="Close"
+      >
+        &times;
+      </button>
+    </header>
+
+    <div class="skr-bank-account-drawer__body" [class.is-saving]="loading.save">
+      <form [formGroup]="form" class="skr-bank-account-form" autocomplete="off">
+        <div class="skr-bank-account-form__card">
+          <div class="skr-bank-account-form__field">
+            <label class="skr-bank-account-form__label">
+              {{ 'other.menu_admission.bank_account.form.bank_name' | translate }}
+              <span class="req">*</span>
+            </label>
+            <ng-select
+              formControlName="bank_code"
+              [items]="banks"
+              bindLabel="bank_name"
+              bindValue="bank_code"
+              [searchable]="true"
+              [clearable]="true"
+              [loading]="loading.banks"
+              [placeholder]="'other.menu_admission.bank_account.form.select_bank' | translate"
+              appendTo="body"
+            >
+            </ng-select>
+          </div>
+
+          <div class="skr-bank-account-form__field">
+            <label class="skr-bank-account-form__label">
+              {{ 'other.menu_admission.bank_account.form.account_number' | translate }}
+              <span class="req">*</span>
+            </label>
+            <input nbInput fullWidth type="text" formControlName="account_number" inputmode="numeric" />
+          </div>
+
+          <div class="skr-bank-account-form__field">
+            <label class="skr-bank-account-form__label">
+              {{ 'other.menu_admission.bank_account.form.account_holder' | translate }}
+              <span class="req">*</span>
+            </label>
+            <input nbInput fullWidth type="text" formControlName="account_holder_name" />
+          </div>
+
+          <div class="skr-bank-account-form__field skr-bank-account-form__field--row">
+            <label class="skr-bank-account-form__label">
+              {{ 'other.menu_admission.bank_account.form.status' | translate }}
+            </label>
+            <nb-toggle formControlName="is_active" status="success">
+              {{
+                (form.get('is_active').value
+                  ? 'other.menu_admission.bank_account.status.active'
+                  : 'other.menu_admission.bank_account.status.inactive'
+                ) | translate
+              }}
+            </nb-toggle>
+          </div>
+        </div>
+
+        <div class="skr-bank-account-form__card">
+          <div class="skr-bank-account-form__field">
+            <label class="skr-bank-account-form__label">
+              {{ 'other.menu_admission.bank_account.form.scope' | translate }}
+              <span class="req">*</span>
+            </label>
+            <nb-radio-group formControlName="scope_type" class="skr-bank-account-form__radios">
+              <nb-radio value="foundation">
+                {{ 'other.menu_admission.bank_account.scope.foundation' | translate }}
+              </nb-radio>
+              <nb-radio value="schools">
+                {{ 'other.menu_admission.bank_account.scope.schools' | translate }}
+              </nb-radio>
+            </nb-radio-group>
+            <p class="skr-bank-account-form__hint">
+              {{ 'other.menu_admission.bank_account.form.scope_hint' | translate }}
+            </p>
+          </div>
+
+          <div class="skr-bank-account-form__field" *ngIf="form.get('scope_type').value === 'schools'">
+            <label class="skr-bank-account-form__label">
+              {{ 'other.menu_admission.bank_account.form.school_locations' | translate }}
+              <span class="req">*</span>
+            </label>
+            <skr-select-multiple-school-location
+              [isDisabled]="loading.save"
+              [placeholder]="'other.menu_admission.bank_account.form.select_schools' | translate"
+              [selectedSchoolLocationIds]="form.get('school_location_ids').value"
+              (selectedSchoolLocationIdsChange)="onSchoolLocationIdsChange($event)"
+            ></skr-select-multiple-school-location>
+            <p
+              class="skr-bank-account-form__error"
+              *ngIf="form.get('school_location_ids').touched && form.get('school_location_ids').invalid"
+            >
+              {{ 'other.menu_admission.bank_account.form.required_schools' | translate }}
+            </p>
+          </div>
+        </div>
+
+        <div class="skr-bank-account-form__card">
+          <div class="skr-bank-account-form__field">
+            <label class="skr-bank-account-form__label">
+              {{ 'other.menu_admission.bank_account.form.notes' | translate }}
+            </label>
+            <textarea nbInput fullWidth rows="3" formControlName="notes"></textarea>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <footer class="skr-bank-account-drawer__footer">
+      <button
+        type="button"
+        class="skr-bank-account-drawer__btn skr-bank-account-drawer__btn--ghost"
+        (click)="closeDrawer()"
+        [disabled]="loading.save"
+      >
+        {{ 'main.cancel' | translate }}
+      </button>
+      <button
+        type="button"
+        class="skr-bank-account-drawer__btn skr-bank-account-drawer__btn--primary"
+        (click)="save()"
+        [disabled]="loading.save"
+        [nbSpinner]="loading.save"
+      >
+        {{ 'main.save' | translate }}
+      </button>
+    </footer>
+  </aside>
+</div>

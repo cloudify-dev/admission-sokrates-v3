@@ -12,24 +12,10 @@
 
     <ng-container *ngIf="!datatableHide">
       <div class="skr-list-card mt-3" #dataTable>
-        <!-- Header Card: title + toolbar (search left, actions right) -->
+        <!-- Header Card: title + toolbar (actions left, search right) -->
         <div class="skr-list-card__header">
-          <h2 class="skr-list-card__title">
-            {{ 'other.menu_admission.candidate.list.final_payment.final_payment' | translate }}
-          </h2>
 
           <div class="skr-list-card__toolbar">
-            <div class="skr-list-search">
-              <i class="fas fa-search skr-list-search__icon" aria-hidden="true"></i>
-              <input
-                type="text"
-                class="skr-list-search__input"
-                [formControl]="search"
-                placeholder="{{ 'other.menu_admission.batch.list.search' | translate }}"
-                [attr.aria-label]="'other.menu_admission.batch.list.search' | translate"
-              />
-            </div>
-
             <div class="skr-list-card__actions">
               <button
                 *ngIf="auth.userPermission[permissions.export]"
@@ -47,6 +33,7 @@
                 class="skr-list-btn skr-list-btn--warning"
                 (click)="openModal('allow_generate_nis')"
               >
+                <i class="fas fa-id-card skr-list-btn__icon" aria-hidden="true"></i>
                 {{ 'main.allow_generate_nis' | translate }}
               </button>
 
@@ -60,161 +47,149 @@
                 Status Sync
               </button>
             </div>
-          </div>
+          <div class="skr-list-search">
+              <i class="fas fa-search skr-list-search__icon" aria-hidden="true"></i>
+              <input
+                type="text"
+                class="skr-list-search__input"
+                [formControl]="search"
+                placeholder="{{ 'other.menu_admission.batch.list.search' | translate }}"
+                [attr.aria-label]="'other.menu_admission.batch.list.search' | translate"
+              />
+            </div>
+
+            </div>
         </div>
 
         <skr-status-loading [show]="paginationHelper.isLoading()"></skr-status-loading>
-        <div class="skr-list-table-scroll">
+        <div class="skr-list-table-scroll" *ngIf="paginationHelper.rows?.length; else emptyFinalPayment">
           <table class="skr-list-table">
             <thead>
               <tr>
                 <th
-                  scope="col"
                   *ngFor="let col of columns"
                   [skrSortableColumn]="col"
                   [pageParam]="pageParam"
                   (sort)="onSort($event)"
-                  #colHeader="skrSortableColumn"
-                  [class.sortable]="col.sortable"
+                  [class.is-sortable]="col.sortable"
+                  [class.skr-list-table__action-col]="col.prop === 'actions'"
                 >
                   {{ col.header | translate }}
-                  <span
-                    *ngIf="col.sortable"
-                    class="skr-sort-icon"
-                    [class.asc]="colHeader.dir === 'asc'"
-                    [class.desc]="colHeader.dir === 'desc'"
-                  ></span>
                 </th>
-                <th scope="col" class="skr-list-table__action-col">{{ 'main.action' | translate }}</th>
               </tr>
             </thead>
             <tbody>
-              <tr *ngFor="let row of paginationHelper.rows">
+              <tr
+                class="skr-list-table__row-clickable"
+                [class.is-last-checked]="isLastChecked(row)"
+                *ngFor="let row of paginationHelper.rows"
+                (click)="onDetailCandidate(row)"
+              >
                 <td>
-                  <span
-                    *ngIf="row"
-                    (click)="onDetailCandidate(row)"
-                    class="font-weight-bold cursor-pointer text-wrap"
-                    style="white-space: normal; word-wrap: break-word"
-                  >
-                    {{ row.candidate_name }}
-                  </span>
-                </td>
-                <td>{{ row.origin_school ? row.origin_school : '-' }}</td>
-                <td>{{ row.school_location_name }}</td>
-                <td>
-                  <ng-container *ngIf="row">
-                    <span class="text-wrap" style="white-space: normal; word-wrap: break-word"
-                      >[{{ row.participant_category }}] - {{ row.batch_name }}
-                      <button
-                        *ngIf="row.is_re_register"
-                        nbTooltip="{{ 'other.menu_admission.candidate.list.all_candidate.re_registered_from' | translate }} {{
-                          row.re_register_data?.batch_current[0].batch_name
-                        }}"
-                        nbTooltipStatus="info"
-                        nbButton
-                        status="info"
-                        size="tiny"
-                      >
-                        <nb-icon [icon]="'grid-outline'" pack="eva"></nb-icon></button
-                    ></span>
-                  </ng-container>
-                </td>
-                <td>
-                  <span class="skr-list-status-pill skr-list-status-pill--verified">{{ row.current_status_label }}</span>
-                </td>
-                <td>
-                  <span class="text-wrap" style="white-space: normal; word-wrap: break-word">{{ row.gender }}</span>
-                </td>
-                <td>
-                  <span class="text-wrap" style="white-space: normal; word-wrap: break-word">{{
-                    row.date_of_birth | date : 'dd LLLL yyyy'
-                  }}</span>
-                </td>
-                <td>
-                  <span *ngIf="row.final_payment_status === 'paid'" class="final-payment-paid"
-                    >{{ 'PAID' }}</span
-                  >
-                  <span *ngIf="row.final_payment_status === 'unpaid'" class="final-payment-unpaid"
-                    >{{ 'UNPAID' }}</span
-                  >
-                  <span
-                    class="final-payment-not-paid-unpaid"
-                    *ngIf="row.final_payment_status !== 'paid' && row.final_payment_status !== 'unpaid'"
-                    >{{ row.final_payment_status }}</span
-                  >
-                </td>
-                <td>
-                  <div class="d-flex flex-column align-items-center justify-content-center">
-                    <div>
-                      {{ 'Allow Manual Payment' | translate }}
-                    </div>
-
-                    <div>
-                      <skr-status-loading [show]="row.loading" [text]="'Loading'"></skr-status-loading>
-
-                      <nb-toggle
-                        *ngIf="!row.loading"
-                        status="basic"
-                        [disabled]="row.loading"
-                        [checked]="row.allow_manual_payment"
-                        (checkedChange)="onToggleManualPayment(row, $event)"
-                      >
-                        <span *ngIf="row.allow_manual_payment">
-                          {{ 'main.yes' | translate }}
-                        </span>
-
-                        <span *ngIf="!row.allow_manual_payment">
-                          {{ 'main.no' | translate }}
-                        </span>
-                      </nb-toggle>
-                    </div>
-
-                    <div
-                      class="mt-1"
-                      *ngIf="
-                        (row?.waiting_for_verification_final_payments.length > 0 ||
-                          row?.confirmed_final_payments.length > 0) &&
-                        auth.userPermission[permissions.view_fee_transaction]
-                      "
-                    >
-                      <button
-                        type="button"
-                        (click)="openModal('payment_detail', row.candidate_id)"
-                        class="skr-list-icon-btn"
-                        [ngClass]="
-                          row.waiting_for_verification_final_payments.length > 0 &&
-                          auth.userPermission[permissions.view_fee_transaction]
-                            ? 'skr-list-icon-btn--warning'
-                            : 'skr-list-icon-btn--info'
-                        "
-                        [title]="'other.menu_admission.candidate.list.registration_payment.payment_detail' | translate"
-                        [attr.aria-label]="'other.menu_admission.candidate.list.registration_payment.payment_detail' | translate"
-                      >
-                        <i class="fas fa-eye" aria-hidden="true"></i>
-                      </button>
-                    </div>
+                  <div class="skr-list-name-cell">
+                    <span class="skr-list-cell-link">{{ row.candidate_name || '-' }}</span>
+                    <span class="skr-list-last-checked-tag" *ngIf="isLastChecked(row)">
+                      Terakhir di Check
+                    </span>
                   </div>
                 </td>
-              </tr>
-              <tr *ngIf="paginationHelper.rows?.length === 0">
-                <td [attr.colspan]="columns.length + 1" class="skr-list-empty-row">
-                  {{ 'main.data_not_found' | translate }}
+                <td>{{ row.origin_school || '-' }}</td>
+                <td>{{ row.school_location_name || '-' }}</td>
+                <td>
+                  <div>[{{ row.participant_category || '-' }}] - {{ row.batch_name || '-' }}</div>
+                  <div class="skr-list-cell-muted" *ngIf="row.is_re_register">
+                    {{
+                      row.re_register_data?.batch_current?.[0]?.batch_name
+                        || ('other.menu_admission.candidate.list.all_candidate.re_registered_from' | translate)
+                    }}
+                  </div>
+                </td>
+                <td>
+                  <span class="skr-list-status-pill skr-list-status-pill--verified">
+                    {{ row.current_status_label || '-' }}
+                  </span>
+                </td>
+                <td>
+                  <div class="skr-list-gender" *ngIf="row.gender; else genderEmpty">
+                    <i
+                      class="fas skr-list-gender__icon"
+                      [class.fa-mars]="isMale(row.gender)"
+                      [class.skr-list-gender__icon--male]="isMale(row.gender)"
+                      [class.fa-venus]="isFemale(row.gender)"
+                      [class.skr-list-gender__icon--female]="isFemale(row.gender)"
+                      [class.fa-genderless]="!isMale(row.gender) && !isFemale(row.gender)"
+                      aria-hidden="true"
+                    ></i>
+                    <span>{{ row.gender }}</span>
+                  </div>
+                  <ng-template #genderEmpty>-</ng-template>
+                </td>
+                <td>{{ row.date_of_birth ? (row.date_of_birth | date: 'dd MMM yyyy') : '-' }}</td>
+                <td>
+                  <span *ngIf="row.final_payment_status === 'paid'" class="skr-list-payment-pill skr-list-payment-pill--paid">
+                    <i class="fas fa-check-circle" aria-hidden="true"></i>
+                    Paid
+                  </span>
+                  <span *ngIf="row.final_payment_status === 'unpaid'" class="skr-list-payment-pill skr-list-payment-pill--unpaid">
+                    <i class="fas fa-times-circle" aria-hidden="true"></i>
+                    Unpaid
+                  </span>
+                  <span
+                    *ngIf="row.final_payment_status !== 'paid' && row.final_payment_status !== 'unpaid'"
+                    class="skr-list-payment-pill skr-list-payment-pill--other"
+                  >
+                    {{ row.final_payment_status || '-' }}
+                  </span>
+                </td>
+                <td (click)="$event.stopPropagation()">
+                  <nb-toggle
+                    class="skr-list-manual-toggle"
+                    status="primary"
+                    [checked]="!!row.allow_manual_payment"
+                    [disabled]="!!row.loading"
+                    (checkedChange)="onToggleManualPayment(row, $event)"
+                  >
+                    <span>{{ (row.allow_manual_payment ? 'main.yes' : 'main.no') | translate }}</span>
+                  </nb-toggle>
+                </td>
+                <td class="skr-list-table__action-col" (click)="$event.stopPropagation()">
+                  <div class="skr-list-action-group">
+                    <button
+                      *ngIf="
+                        (row?.waiting_for_verification_final_payments?.length > 0 ||
+                          row?.confirmed_final_payments?.length > 0) &&
+                        auth.userPermission[permissions.view_fee_transaction]
+                      "
+                      type="button"
+                      class="skr-list-icon-btn"
+                      [ngClass]="
+                        row.waiting_for_verification_final_payments?.length > 0 &&
+                        auth.userPermission[permissions.view_fee_transaction]
+                          ? 'skr-list-icon-btn--warning'
+                          : 'skr-list-icon-btn--info'
+                      "
+                      [title]="'other.menu_admission.candidate.list.registration_payment.payment_detail' | translate"
+                      (click)="openModal('payment_detail', row.candidate_id)"
+                    >
+                      <i class="fas fa-eye" aria-hidden="true"></i>
+                    </button>
+                  </div>
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
+        <ng-template #emptyFinalPayment>
+          <div class="skr-list-empty-row">{{ 'main.data_not_found' | translate }}</div>
+        </ng-template>
       </div>
-
-      <div class="d-flex justify-content-center mt-3">
-        <skr-pagination
-          [currentPage]="paginationHelper.currentPage"
-          [totalElements]="paginationHelper.totalElements"
-          [pageSize]="paginationHelper.pageSize"
-          (pageChange)="setPage($event)"
-        ></skr-pagination>
-      </div>
+      <skr-pagination
+        [dockToFooter]="activeTab === 'final_payment'"
+        [currentPage]="paginationHelper.currentPage"
+        [totalElements]="paginationHelper.totalElements"
+        [pageSize]="paginationHelper.pageSize"
+        (pageChange)="setPage($event)"
+      ></skr-pagination>
     </ng-container>
   </div>
 </div>

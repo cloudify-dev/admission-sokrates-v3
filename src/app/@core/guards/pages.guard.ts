@@ -11,6 +11,8 @@ import {Observable} from 'rxjs';
 import {AuthService} from '../api/auth.service';
 import {LocalStorageService} from '../utils/local-storage.service';
 import {ROLE} from '../data/roles';
+import {environment} from '../../../environments/environment';
+import * as AllPermissions from '../data/permissions';
 
 @Injectable({
   providedIn: 'root',
@@ -32,6 +34,22 @@ export class PagesGuard implements CanActivate {
 
     return new Promise(async (resolve, reject) => {
       try {
+        const token = await this.authService.getToken().toPromise();
+        if (environment.local && this.authService.isDummyLocalSession(token)) {
+          // Grant every known permission so *ngIf="userPermission[...]" pages/actions render locally
+          const dummyPermissionList = (Object.values(AllPermissions) as unknown[])
+            .filter((value): value is string => typeof value === 'string')
+            .map((permission_name) => ({ permission_name }));
+          this.authService._setUserPermission(true, dummyPermissionList);
+          this.authService.userIsSuperAdmin = Promise.resolve(true);
+          await this.authService.setRolesAndPermissions([
+            { role_name: ROLE.superadmin, permissions: ['*'] },
+            { role_name: ROLE.admin, permissions: ['*'] },
+          ]);
+          resolve(true);
+          return;
+        }
+
         const isSuperAdmin = await this.authService.userIsSuperAdmin;
 
         if (isSuperAdmin) {

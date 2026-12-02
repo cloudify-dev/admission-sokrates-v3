@@ -8,6 +8,115 @@
   height: 50px;
 }
 
+/* Action row — heights/padding come from global .skr-list-btn tokens */
+.dashboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.school-map-card {
+  border: 1px solid #e4e9f2;
+  border-radius: 8px;
+  padding: 1rem;
+  background: #fff;
+}
+
+.school-map-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.school-map-card__title {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.school-map-card__hint {
+  color: #8f9bb3;
+  font-size: 0.85rem;
+}
+
+.school-map-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.school-map {
+  width: 100%;
+  height: 420px;
+  border-radius: 6px;
+  overflow: hidden;
+  z-index: 0;
+}
+
+::ng-deep .school-map .leaflet-container {
+  width: 100%;
+  height: 100%;
+  font: inherit;
+}
+
+::ng-deep .school-map .leaflet-pm-toolbar {
+  margin-top: 10px;
+}
+
+/* Vertex handles while adjusting — clear but not huge */
+::ng-deep .school-map .marker-icon,
+::ng-deep .school-map .marker-icon-middle {
+  width: 12px !important;
+  height: 12px !important;
+  margin-left: -6px !important;
+  margin-top: -6px !important;
+  border: 2px solid #15803d !important;
+  background: #fff !important;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+/* Star pin — default building location (attendance-location style). */
+::ng-deep .school-map-star-icon {
+  background: transparent;
+  border: none;
+}
+
+::ng-deep .school-map-star {
+  width: 28px;
+  height: 36px;
+  position: relative;
+}
+
+::ng-deep .school-map-star::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  background: #1e3a8a;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+::ng-deep .school-map-star::after {
+  content: '★';
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  color: #fff;
+  font-size: 11px;
+  line-height: 1;
+  z-index: 1;
+}
+
 // buat ng-select, spesifik ke optionsnya supaya bisa wrap text
 ::ng-deep .ng-dropdown-panel .ng-option {
   white-space: normal !important;

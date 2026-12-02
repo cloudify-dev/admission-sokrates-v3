@@ -1,8 +1,11 @@
 // admission pakai one-column layout
 import {ChangeDetectorRef, Component, Input, OnDestroy, OnInit} from '@angular/core';
+import {Router} from '@angular/router';
 import {TranslateService} from '@ngx-translate/core';
 import {AuthService} from '../../../@core/api/auth.service';
+import {StepTipDockService} from '../../../@core/utils/step-tip-dock.service';
 import {NbMediaBreakpointsService, NbMenuService, NbSidebarService, NbThemeService} from '@nebular/theme';
+import {BreadcrumbService} from 'xng-breadcrumb';
 import {Subject} from 'rxjs';
 import {map, takeUntil} from 'rxjs/operators';
 
@@ -10,7 +13,7 @@ import {map, takeUntil} from 'rxjs/operators';
   selector: 'skr-one-column-layout',
   styleUrls: ['./one-column.layout.scss'],
   template: `
-    <nb-layout windowMode>
+    <nb-layout>
       <nb-layout-header fixed>
         <skr-header></skr-header>
       </nb-layout-header>
@@ -33,20 +36,38 @@ import {map, takeUntil} from 'rxjs/operators';
           (click)="closeSidebarOnMobile()">
         </div>
 
-        <div class="d-flex flex-row justify-content-between py-3">
+        <div class="skr-page-bar">
           <xng-breadcrumb [separator]="separator">
             <ng-container *xngBreadcrumbItem="let breadcrumb; let info = info; let first = first">
-              <nb-icon *ngIf="info" [icon]="info"></nb-icon>&nbsp;
-              <ng-container *ngIf="!first"> {{ breadcrumb | translate }}</ng-container>
+              <nb-icon *ngIf="info" class="skr-page-bar__icon" [icon]="info"></nb-icon>
+              <ng-container *ngIf="!first"><span class="skr-page-bar__label">{{ breadcrumb | translate }}</span></ng-container>
             </ng-container>
 
             <ng-template #separator>
-              <nb-icon icon="chevron-right" status="basic"></nb-icon>
+              <nb-icon class="skr-page-bar__sep" icon="chevron-right-outline"></nb-icon>
             </ng-template>
           </xng-breadcrumb>
 
-          <div class="d-none d-md-block">
-            {{ now | date:'fullDate':'':lang }}
+          <div class="skr-page-bar__trailing">
+            <button
+              *ngIf="tipDocked"
+              type="button"
+              class="skr-page-bar__tip-dock"
+              [attr.aria-label]="'other.menu_admission.candidate.list.step_tip.title' | translate"
+              (click)="onTipDockClick()"
+            >
+              <img
+                class="skr-page-bar__tip-dock-img"
+                src="assets/images/tips/tahukah-kamu.png"
+                alt=""
+                width="36"
+                height="36"
+              />
+            </button>
+            <div class="skr-page-bar__date d-none d-md-flex">
+              <nb-icon class="skr-page-bar__date-icon" icon="calendar-outline"></nb-icon>
+              <span>{{ now | date:'fullDate':'':lang }}</span>
+            </div>
           </div>
         </div>
 
@@ -68,6 +89,7 @@ export class OneColumnLayoutComponent implements OnInit, OnDestroy {
 
   isSidebarOpen = false;
   isMobile = false;
+  tipDocked = false;
   private destroy$ = new Subject<void>();
 
   constructor(
@@ -78,11 +100,22 @@ export class OneColumnLayoutComponent implements OnInit, OnDestroy {
     private menuService: NbMenuService,
     private breakpointService: NbMediaBreakpointsService,
     private themeService: NbThemeService,
+    private router: Router,
+    private breadcrumbService: BreadcrumbService,
+    private stepTipDock: StepTipDockService,
   ) {
   }
 
   ngOnInit() {
     this.lang = this.translate.currentLang;
+    this.refreshBreadcrumbs();
+
+    this.stepTipDock.docked$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((docked) => {
+        this.tipDocked = docked;
+        this.ref.detectChanges();
+      });
 
     this.translate.onLangChange
       .pipe(takeUntil(this.destroy$))
@@ -129,6 +162,21 @@ export class OneColumnLayoutComponent implements OnInit, OnDestroy {
     this.sidebarService.collapse('menu-sidebar');
     this.isSidebarOpen = false;
     this.ref.detectChanges();
+  }
+
+  onTipDockClick(): void {
+    this.stepTipDock.requestOpen();
+  }
+
+  /** xng-breadcrumb can miss the first emit when layout mounts after navigation (HMR / late init). */
+  private refreshBreadcrumbs(): void {
+    if (!this.router.navigated) {
+      return;
+    }
+    const svc = this.breadcrumbService as any;
+    if (typeof svc.setupBreadcrumbs === 'function') {
+      svc.setupBreadcrumbs(this.router.routerState.snapshot.root);
+    }
   }
 
   ngOnDestroy() {

@@ -22,6 +22,7 @@ import { environment } from '../../../../../environments/environment';
 import { TranslateService } from '@ngx-translate/core';
 import { AuthService } from '../../../../@core/api/auth.service';
 import { ConfigService } from '../../../../@core/utils/config.service';
+import { getDummyBankAccount } from '../../../../@core/dummy/dummy-data';
 
 @Component({
   selector: 'skr-information-v2-registration-payment',
@@ -144,6 +145,42 @@ export class InformationV2RegistrationPaymentComponent implements OnInit, OnChan
       }
     }
     this.ref.detectChanges();
+  }
+
+  get transferBankAccount() {
+    const id = this.batchDetail?.registration_payment_bank_account_id;
+    return id ? getDummyBankAccount(+id) : null;
+  }
+
+  copyBankAccountNumber(accountNumber: string, event?: Event): void {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    const value = String(accountNumber || '').trim();
+    if (!value) {
+      return;
+    }
+    const onDone = () => this.toastr.success('Nomor rekening disalin', 'Copied');
+    const onFail = () => this.toastr.danger('Gagal menyalin nomor rekening', 'Error');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(value).then(onDone).catch(onFail);
+      return;
+    }
+    try {
+      const input = document.createElement('textarea');
+      input.value = value;
+      input.setAttribute('readonly', '');
+      input.style.position = 'absolute';
+      input.style.left = '-9999px';
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand('copy');
+      document.body.removeChild(input);
+      onDone();
+    } catch {
+      onFail();
+    }
   }
 
   getCurrentStep() {

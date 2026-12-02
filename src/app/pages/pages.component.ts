@@ -18,13 +18,17 @@ import { NotificationService } from '../@core/api/notification.service';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
+import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'skr-pages',
   styleUrls: ['pages.component.scss'],
   template: `
     <skr-one-column-layout [hideSidebar]="hideSidebar">
-      <nb-menu [items]="menu" tag="menu-sidebar" [nbSpinner]="loading"></nb-menu>
+      <!-- Keep nb-menu as a direct projected child (layout uses select="nb-menu").
+           Do NOT put [nbSpinner] on nb-menu — it mutates the host and can leave the
+           sidebar stuck on empty placeholders after deep-link navigations. -->
+      <nb-menu *ngIf="menu?.length" [items]="menu" tag="menu-sidebar"></nb-menu>
       <router-outlet></router-outlet>
     </skr-one-column-layout>
 
@@ -63,7 +67,7 @@ export class PagesComponent implements OnInit, AfterViewInit, OnDestroy {
   hideSidebar = false;
 
   loading = true;
-  menu = [{ title: '' }, { title: '' }];
+  menu: MenuItem[] = [];
 
   me = null;
 
@@ -134,13 +138,14 @@ export class PagesComponent implements OnInit, AfterViewInit, OnDestroy {
       (res) => {
         if (res.status) {
           this.me = res.data;
-          if (this.me.roles.includes('CANDIDATE')) {
+          if (this.me.roles?.includes('CANDIDATE')) {
             this.hideSidebar = true;
+            this.loading = false;
             this.router.navigate(['/pages/admission/information-v2'], { relativeTo: this.route });
           } else {
-            setTimeout(() => {
-              this.getMenuList();
-            }, 1000);
+            // Load immediately — the old 1s delay left an empty/spinner sidebar on deep links
+            // (e.g. candidate information-v2 profile) and raced with route NavigationEnd.
+            this.getMenuList();
             // this.getUserId();
           }
 
@@ -264,37 +269,58 @@ export class PagesComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  getMenuList() {
-    this.admissionService.menuList().subscribe(
-      async (res) => {
-        if (res.status) {
-          this.ref.detach();
+  async getMenuList() {
+    this.loading = true;
+    this.ref.detectChanges();
 
-          const isSuperAdmin = await this.authService.userIsSuperAdmin;
-          this.isSuperAdmin = isSuperAdmin;
+    try {
+      const token = await this.authService.getToken().toPromise();
+      if (environment.local && this.authService.isDummyLocalSession(token)) {
+        this.isSuperAdmin = true;
+        this.authService.userIsSuperAdmin = Promise.resolve(true);
+        this.applyMenuItems(MENU_ITEMS.map(this.remapActiveMenu));
+        return;
+      }
 
-          this.activeMenus = res.data;
+      this.admissionService.menuList().subscribe(
+        async (res) => {
+          if (res.status) {
+            const isSuperAdmin = await this.authService.userIsSuperAdmin;
+            this.isSuperAdmin = isSuperAdmin;
 
-          if (isSuperAdmin) {
-            this.menu = MENU_ITEMS.map(this.remapActiveMenu);
+            this.activeMenus = res.data;
+
+            if (isSuperAdmin) {
+              this.applyMenuItems(MENU_ITEMS.map(this.remapActiveMenu));
+            } else {
+              this.filterMenuByPermissions(this.authService.userPermission);
+              this.applyMenuItems(this.menu);
+            }
           } else {
-            this.filterMenuByPermissions(this.authService.userPermission);
+            this.loading = false;
+            this.toastr.danger(res.message, code.error.error);
+            this.ref.detectChanges();
           }
-
-          this.translateMenu();
-          this.selectActiveMenu();
+        },
+        (err) => {
           this.loading = false;
-
-          this.ref.reattach();
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
           this.ref.detectChanges();
-        } else {
-          this.toastr.danger(res.message, code.error.error);
-        }
-      },
-      (err) => {
-        this.toastr.danger(code.error.internal_server_error, code.error.error);
-      },
-    );
+        },
+      );
+    } catch (err) {
+      this.loading = false;
+      this.ref.detectChanges();
+    }
+  }
+
+  /** Assign menu then flip loading off so *ngIf remounts nb-menu with the final items. */
+  private applyMenuItems(items: MenuItem[]): void {
+    this.menu = items || [];
+    this.translateMenu();
+    this.selectActiveMenu();
+    this.loading = false;
+    this.ref.detectChanges();
   }
 
   sessionTimeout() {

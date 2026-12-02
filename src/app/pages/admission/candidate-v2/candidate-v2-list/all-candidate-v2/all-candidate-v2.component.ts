@@ -4,6 +4,7 @@ import {
   Component,
   Input,
   OnChanges,
+  OnDestroy,
   OnInit,
   AfterViewInit,
   SimpleChanges,
@@ -36,6 +37,30 @@ import swal from 'sweetalert2';
 import { SplitAction } from '../../../../../@core/components/split-button/split-button.model';
 import { TranslateService } from '@ngx-translate/core';
 import { PaginationHelper } from '../../../../../@core/utils/pagination';
+import { scrollLayoutToElement, scrollLayoutToTop } from '../../../../../@core/utils/scroll-layout';
+import {
+  AdmissionProgress,
+  getAdmissionProgress,
+} from '../../../../../@core/utils/admission-progress';
+import { isFemaleGender, isMaleGender } from '../../../../../@core/utils/gender';
+import {
+  AdmissionLastChecked,
+  isAdmissionLastChecked,
+  readAdmissionLastChecked,
+  saveAdmissionActiveTab,
+  saveAdmissionLastChecked,
+} from '../../../../../@core/utils/admission-list-state';
+
+type SiblingDrawerPerson = {
+  candidate_id?: number;
+  candidate_name?: string;
+  photo_url?: string;
+  year_level_name?: string;
+  school_name?: string;
+  school_location_name?: string;
+  school_level_name?: string;
+  gender?: string;
+};
 
 @Component({
   selector: 'skr-all-candidate-v2',
@@ -43,7 +68,7 @@ import { PaginationHelper } from '../../../../../@core/utils/pagination';
   styleUrls: ['./all-candidate-v2.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit {
+export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit, OnDestroy {
   @ViewChild('dataTable') dataTable: ElementRef;
   @ViewChild('modalExportExcel') modalExportExcel: any;
   @ViewChild('modalViewFiles') modalViewFiles: any;
@@ -75,7 +100,10 @@ export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit
     ],
   });
 
-  dropdownAddCandidate = [{ title: 'Internal' }, { title: 'External' }];
+  dropdownAddCandidate = [
+    { title: 'Internal', icon: 'person-outline' },
+    { title: 'External', icon: 'globe-2-outline' },
+  ];
 
   permissions = {
     export: PERMISSION_ADMISSION_CANDIDATE_EXPORT,
@@ -106,6 +134,7 @@ export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit
     delete_file: null,
     generate_pdf: null,
     language: null,
+    siblings: null,
   };
 
   loading = {
@@ -148,24 +177,227 @@ export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit
   error = null;
   candidateId = null;
   columns: Array<SortableColumn> = [
-    { prop: 'candidate_name', header: 'other.menu_admission.test_attendance.candidate_name', sortable: true },
-    { prop: 'origin_school', header: 'other.menu_admission.candidate.add.internal.school_origin', sortable: true },
     { prop: 'school_location_name', header: 'other.menu_admission.test_score.school_location', sortable: true },
     { prop: 'batch_name', header: 'other.menu_admission.candidate.list.all_candidate.batch_name', sortable: true },
-    { prop: 'current_status_label', header: 'other.menu_admission.candidate.list.all_candidate.current_status', sortable: true },
+    { prop: 'candidate_name', header: 'other.menu_admission.candidate.list.all_candidate.student_name', sortable: true },
+    { prop: 'siblings_of_label', header: 'other.menu_admission.candidate.list.all_candidate.siblings', sortable: false },
+    { prop: 'origin_school', header: 'other.menu_admission.candidate.add.internal.school_origin', sortable: true },
     { prop: 'gender', header: 'other.menu_admission.test_attendance.gender', sortable: true },
     { prop: 'date_of_birth', header: 'other.menu_admission.test_attendance.dob', sortable: true },
-    { prop: 'username', header: 'Username', sortable: true },
     { prop: 'contact', header: 'other.menu_admission.candidate.list.all_candidate.contact', sortable: false },
+    { prop: 'current_status_label', header: 'other.menu_admission.candidate.list.all_candidate.current_status', sortable: true },
+    { prop: 'actions', header: 'main.action', sortable: false },
   ];
   staffId = null;
   tenantUuid = null;
   modalRef;
 
   datatableHide = false;
+  lastCheckedCandidateId: number | null = null;
+  siblingDrawerOpen = false;
+  siblingDrawerVisible = false;
+  siblingDrawerCandidate: SiblingDrawerPerson | null = null;
+  siblingDrawerItems: SiblingDrawerPerson[] = [];
+  siblingDrawerLoading = false;
+  private siblingDrawerCloseTimer: ReturnType<typeof setTimeout> | null = null;
+  private siblingDrawerOpenFrame: number | null = null;
+
+  progressOf(row: { current_status?: string }): AdmissionProgress | null {
+    return getAdmissionProgress(row?.current_status);
+  }
+
+  isMale = isMaleGender;
+  isFemale = isFemaleGender;
+
+  isLastChecked(row: { candidate_id?: number }): boolean {
+    return isAdmissionLastChecked(row?.candidate_id, this.lastCheckedCandidateId);
+  }
+
+  siblingNames(row: { sibling_names?: string[]; siblings?: Array<{ candidate_name?: string }> }): string[] {
+    if (Array.isArray(row?.siblings) && row.siblings.length) {
+      return row.siblings.map((s) => s?.candidate_name).filter(Boolean);
+    }
+    return Array.isArray(row?.sibling_names) ? row.sibling_names.filter(Boolean) : [];
+  }
+
+  siblingInitials(name: string): string {
+    const parts = String(name || '')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+    if (!parts.length) {
+      return '?';
+    }
+    if (parts.length === 1) {
+      return parts[0].slice(0, 2).toUpperCase();
+    }
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  openSiblingPopup(
+    row: {
+      candidate_id?: number;
+      candidate_name?: string;
+      photo_url?: string;
+      year_level_name?: string;
+      school_name?: string;
+      school_location_name?: string;
+      school_level_name?: string;
+      gender?: string;
+      sibling_names?: string[];
+      siblings?: SiblingDrawerPerson[];
+    },
+    event: MouseEvent,
+  ): void {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!this.siblingNames(row).length && !(Array.isArray(row?.siblings) && row.siblings.length)) {
+      return;
+    }
+
+    this.siblingDrawerCandidate = this.toSiblingDrawerPerson(row);
+    this.siblingDrawerItems = Array.isArray(row?.siblings)
+      ? row.siblings.map((item) => this.toSiblingDrawerPerson(item))
+      : [];
+    this.openSiblingDrawer();
+
+    if (this.siblingDrawerItems.length || !row?.candidate_id) {
+      return;
+    }
+
+    this.loadSiblingDrawerItems(row.candidate_id);
+  }
+
+  schoolLabel(person: SiblingDrawerPerson | null | undefined): string {
+    if (!person) {
+      return '-';
+    }
+    const school = person.school_name || person.school_location_name || '';
+    if (school && person.school_level_name) {
+      return `${school} · ${person.school_level_name}`;
+    }
+    return school || person.school_level_name || '-';
+  }
+
+  closeSiblingDrawer(): void {
+    this.hideSiblingDrawer();
+  }
+
+  private openSiblingDrawer(): void {
+    this.clearSiblingDrawerTimers();
+    document.body.classList.add('skr-sibling-drawer-open');
+    this.siblingDrawerOpen = true;
+    this.siblingDrawerVisible = false;
+    this.ref.detectChanges();
+
+    this.siblingDrawerOpenFrame = requestAnimationFrame(() => {
+      this.siblingDrawerOpenFrame = requestAnimationFrame(() => {
+        this.siblingDrawerVisible = true;
+        this.ref.detectChanges();
+      });
+    });
+  }
+
+  private hideSiblingDrawer(): void {
+    this.clearSiblingDrawerTimers();
+    this.siblingDrawerVisible = false;
+    this.ref.detectChanges();
+
+    this.siblingDrawerCloseTimer = setTimeout(() => {
+      this.siblingDrawerOpen = false;
+      this.siblingDrawerItems = [];
+      this.siblingDrawerCandidate = null;
+      this.siblingDrawerLoading = false;
+      document.body.classList.remove('skr-sibling-drawer-open');
+      this.ref.detectChanges();
+    }, 260);
+  }
+
+  private clearSiblingDrawerTimers(): void {
+    if (this.siblingDrawerCloseTimer) {
+      clearTimeout(this.siblingDrawerCloseTimer);
+      this.siblingDrawerCloseTimer = null;
+    }
+    if (this.siblingDrawerOpenFrame != null) {
+      cancelAnimationFrame(this.siblingDrawerOpenFrame);
+      this.siblingDrawerOpenFrame = null;
+    }
+  }
+
+  private loadSiblingDrawerItems(candidateId: number): void {
+    if (this.subscription.siblings) {
+      this.subscription.siblings.unsubscribe();
+    }
+
+    this.siblingDrawerLoading = true;
+    this.ref.detectChanges();
+
+    this.subscription.siblings = this.admissionService.candidateCheckSiblings(candidateId).subscribe(
+      (res) => {
+        const rows = res?.status && Array.isArray(res.data) ? res.data : [];
+        this.siblingDrawerItems = rows
+          .filter((item) => Number(item?.candidate_id) !== Number(candidateId))
+          .map((item) => this.toSiblingDrawerPerson(item));
+        this.siblingDrawerLoading = false;
+        this.ref.detectChanges();
+      },
+      () => {
+        this.siblingDrawerLoading = false;
+        this.ref.detectChanges();
+      },
+    );
+  }
+
+  private toSiblingDrawerPerson(item: any): SiblingDrawerPerson {
+    return {
+      candidate_id: item?.candidate_id,
+      candidate_name: item?.candidate_name,
+      photo_url: item?.photo_url || item?.candidate_photo_url || null,
+      year_level_name: item?.year_level_name,
+      school_name: item?.school_name,
+      school_location_name: item?.school_location_name,
+      school_level_name: item?.school_level_name,
+      gender: item?.gender,
+    };
+  }
+
+  private readLastChecked(): AdmissionLastChecked | null {
+    return readAdmissionLastChecked();
+  }
+
+  private saveLastChecked(row: { candidate_id?: number }): void {
+    if (!row?.candidate_id) {
+      return;
+    }
+    saveAdmissionActiveTab(this.activeTab);
+    saveAdmissionLastChecked({
+      candidateId: Number(row.candidate_id),
+      page: this.paginationHelper?.currentPage || 1,
+      tabId: this.activeTab,
+      academicYear: this.academic_year || null,
+      batchId: this.batch_id ?? null,
+      schoolLocationId: this.school_location_id ?? null,
+      schoolLevelId: this.school_level_id ?? null,
+    });
+    this.lastCheckedCandidateId = Number(row.candidate_id);
+    this.ref.markForCheck();
+  }
+
+  private matchesLastCheckedContext(last: AdmissionLastChecked | null): boolean {
+    if (!last) {
+      return false;
+    }
+    return (
+      String(last.academicYear || '') === String(this.academic_year || '') &&
+      String(last.batchId ?? '') === String(this.batch_id ?? '') &&
+      String(last.schoolLocationId ?? '') === String(this.school_location_id ?? '') &&
+      String(last.schoolLevelId ?? '') === String(this.school_level_id ?? '')
+    );
+  }
 
   /** Guards against the initial load firing twice across ngOnInit/ngAfterViewInit. */
   private initialLoadDone = false;
+  private lastFilterKey: string | null = null;
 
   constructor(
     private router: Router,
@@ -194,7 +426,8 @@ export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit
       toastr: this.toastr,
       onPageLoad: () => {
         this.datatableHide = false;
-        this.scrollTableToTop();
+        this.ref.markForCheck();
+        this.scrollToLastCheckedOrTop();
       },
       onPageError: () => {
         this.datatableHide = false;
@@ -212,6 +445,33 @@ export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit
     this.loadInitialData();
   }
 
+  ngOnDestroy(): void {
+    this.clearSiblingDrawerTimers();
+    if (this.subscription.siblings) {
+      this.subscription.siblings.unsubscribe();
+    }
+    document.body.classList.remove('skr-sibling-drawer-open');
+  }
+
+  private currentFilterKey(): string {
+    return [
+      this.activeTab || '',
+      this.academic_year || '',
+      this.batch_id ?? '',
+      this.school_location_id ?? '',
+      this.school_level_id ?? '',
+    ].join('|');
+  }
+
+  private applyLastCheckedState(): number | null {
+    const last = this.readLastChecked();
+    this.lastCheckedCandidateId = last?.candidateId ?? null;
+    if (this.matchesLastCheckedContext(last) && last.page > 1) {
+      return last.page;
+    }
+    return null;
+  }
+
   /** Fires the first data load once inputs are available. Safe to call from multiple hooks. */
   private loadInitialData(): void {
     if (this.initialLoadDone) {
@@ -219,7 +479,9 @@ export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit
     }
     if (this.activeTab === 'all' && this.academic_year && this.paginationHelper) {
       this.initialLoadDone = true;
-      this.setPage(null, true);
+      this.lastFilterKey = this.currentFilterKey();
+      const restorePage = this.applyLastCheckedState();
+      this.setPage(restorePage, true);
     }
   }
 
@@ -230,6 +492,56 @@ export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit
     ];
   }
 
+  confirmCancel(row: AdmissionCandidateModel): void {
+    swal
+      .fire({
+        title: this.translate.instant('main.confirmation'),
+        text:
+          this.translate.instant('other.menu_admission.candidate.list.all_candidate.cancel_admission_process') +
+          row.candidate_name +
+          ' ?',
+        showCloseButton: true,
+        showCancelButton: true,
+        cancelButtonColor: '#cc8800',
+        confirmButtonColor: '#3085d6',
+        icon: 'warning',
+        cancelButtonText: this.translate.instant('main.cancel'),
+        confirmButtonText: this.translate.instant('main.yes'),
+        input: 'text',
+        inputPlaceholder: 'Enter your cancellation reason',
+        reverseButtons: true,
+      })
+      .then((result) => {
+        if (result.isConfirmed) {
+          this.onClickCancel(row.candidate_id, result.value);
+        }
+      });
+  }
+
+  confirmDelete(row: AdmissionCandidateModel): void {
+    swal
+      .fire({
+        title: this.translate.instant('main.confirmation'),
+        text:
+          this.translate.instant('other.menu_admission.candidate.list.all_candidate.delete_admission_process') +
+          row.candidate_name +
+          ' ?',
+        showCloseButton: true,
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#cc8800',
+        icon: 'warning',
+        cancelButtonText: this.translate.instant('main.cancel'),
+        confirmButtonText: this.translate.instant('main.yes'),
+        reverseButtons: true,
+      })
+      .then((result) => {
+        if (result.isConfirmed) {
+          this.onClickDelete(row.candidate_id);
+        }
+      });
+  }
+
   ngAfterViewInit(): void {
     // Fallback: ensure the initial load runs if it hasn't already (handles the
     // lazy tab-render timing where inputs arrive before the helper is ready).
@@ -237,25 +549,44 @@ export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (
-      changes.academic_year ||
-      changes.school_level_id ||
-      changes.school_location_id ||
-      changes.batch_id ||
-      changes.activeTab
-    ) {
-      if (this.activeTab === 'all') {
-        // ngOnChanges can run before ngOnInit on the very first change, at which point
-        // paginationHelper doesn't exist yet. Defer to loadInitialData() in that case.
-        if (!this.paginationHelper) {
-          return;
-        }
-        // Reset so subsequent filter changes always reload, and the initial-load
-        // guard doesn't block them.
-        this.initialLoadDone = true;
-        this.setPage(null, true);
-      }
+    const filterKeys = [
+      'academic_year',
+      'school_level_id',
+      'school_location_id',
+      'batch_id',
+      'activeTab',
+    ] as const;
+    const changed = filterKeys.filter((key) => !!changes[key]);
+    if (!changed.length || this.activeTab !== 'all') {
+      return;
     }
+
+    // ngOnChanges can run before ngOnInit — defer first fetch to loadInitialData().
+    if (!this.paginationHelper) {
+      return;
+    }
+
+    // Ignore the initial input bind storm; loadInitialData owns the first request
+    // (including restore-to-last-checked-page).
+    if (changed.every((key) => changes[key].isFirstChange())) {
+      return;
+    }
+
+    const filterKey = this.currentFilterKey();
+    // Select components often re-emit the same value after navigate-back; don't
+    // wipe a restored page 2 back to page 1.
+    if (filterKey === this.lastFilterKey) {
+      const last = this.readLastChecked();
+      this.lastCheckedCandidateId = last?.candidateId ?? null;
+      this.ref.markForCheck();
+      return;
+    }
+
+    this.lastFilterKey = filterKey;
+    this.initialLoadDone = true;
+    // Batch/location often arrive after navigate-back; restore page once context matches.
+    const restorePage = this.applyLastCheckedState();
+    this.setPage(restorePage, true);
   }
 
   getCurrentUser(): void {
@@ -339,9 +670,28 @@ export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit
   }
 
   scrollTableToTop(): void {
-    if (this.dataTable) {
-      this.dataTable.nativeElement.scrollIntoView();
+    scrollLayoutToTop();
+  }
+
+  private scrollToLastCheckedOrTop(): void {
+    if (!this.lastCheckedCandidateId) {
+      this.scrollTableToTop();
+      return;
     }
+
+    // Wait for the highlighted row to paint after OnPush detectChanges.
+    setTimeout(() => {
+      const host = this.dataTable?.nativeElement as HTMLElement | undefined;
+      const row = (host || document).querySelector(
+        'tr.is-last-checked',
+      ) as HTMLElement | null;
+
+      if (row) {
+        scrollLayoutToElement(row, 'smooth');
+      } else {
+        this.scrollTableToTop();
+      }
+    }, 0);
   }
 
   initContextMenuAddCandidate(): void {
@@ -446,6 +796,7 @@ export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit
   }
 
   onClickFiles(candidateId: number) {
+    this.saveLastChecked({ candidate_id: candidateId });
     this.modalRef = this.modal.open(this.modalViewFiles, {
       size: 'lg',
       centered: true,
@@ -492,6 +843,7 @@ export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit
   }
 
   onDetailCandidate(row): void {
+    this.saveLastChecked(row);
     this.router.navigate([`./information-v2/${row.candidate_id}/profile`], { relativeTo: this.route });
   }
 

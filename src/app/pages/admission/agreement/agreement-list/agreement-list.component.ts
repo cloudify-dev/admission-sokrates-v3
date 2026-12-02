@@ -1,24 +1,25 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ViewChild, ChangeDetectorRef, ElementRef } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
-import { AuthService } from '../../../../@core/api/auth.service';
 import { NbToastrService } from '@nebular/theme';
-import { TranslateService } from '@ngx-translate/core';
-import { code } from '../../../../@core/data/code';
+import { Observable, Subscription } from 'rxjs';
+import { debounceTime, map } from 'rxjs/operators';
+import { AuthService } from '../../../../@core/api/auth.service';
 import { AdmissionService } from '../../../../@core/api/admission.service';
-import { AdmissionAgreementModel } from '../../../../@core/data/admission-agreement';
+import { code } from '../../../../@core/data/code';
 import { PagedData, PageParam } from '../../../../@core/data/page';
 import { SortDirection } from '@swimlane/ngx-datatable';
 import { SortableColumn, SortEvent } from '../../../../@theme/directives/sortable-column.directive';
-import { Observable } from 'rxjs';
-import { debounceTime, map } from 'rxjs/operators';
-import Swal from 'sweetalert2/dist/sweetalert2.js';
+import { AdmissionAgreementModel } from '../../../../@core/data/admission-agreement';
+import { AdmissionCandidateAgreementUpsertComponent } from '../../../../@core/components/admission-candidate-agreement-upsert/admission-candidate-agreement-upsert.component';
 import {
   PERMISSION_ADMISSION_AGREEMENT_ADD,
   PERMISSION_ADMISSION_AGREEMENT_EDIT,
   PERMISSION_ADMISSION_AGREEMENT_REMOVE,
   PERMISSION_ADMISSION_AGREEMENT_VIEW,
 } from '../../../../@core/data/permissions';
-import { AdmissionCandidateAgreementUpsertComponent } from '../../../../@core/components/admission-candidate-agreement-upsert/admission-candidate-agreement-upsert.component';
+import { TranslateService } from '@ngx-translate/core';
+import Swal from 'sweetalert2';
+import { scrollLayoutToTop } from '../../../../@core/utils/scroll-layout';
 
 @Component({
   selector: 'skr-agreement-list',
@@ -73,6 +74,7 @@ export class AgreementListComponent implements OnInit {
     { prop: 'signature_count', header: 'other.menu_admission.agreement.list.signature_count', sortable: true },
     { prop: 'created_at', header: 'other.menu_admission.agreement.list.created_at', sortable: true },
     { prop: 'created_by_name', header: 'other.menu_admission.agreement.list.created_by', sortable: true },
+    { prop: 'actions', header: 'other.menu_admission.agreement.list.action', sortable: false },
   ];
   search: FormControl = new FormControl(null);
   paramForm: FormGroup;
@@ -81,7 +83,7 @@ export class AgreementListComponent implements OnInit {
   agreementMasterId = null;
   openAgreementSignatureModal = false;
 
-  hasLoaded = false;
+  datatableHide = false;
   expandedRowId: any = null;
   lastSearchTerm: any;
 
@@ -105,14 +107,14 @@ export class AgreementListComponent implements OnInit {
   getStatusClass(status: string): string {
     return this.statusClassMap[status] || 'skr-list-status-pill--neutral';
   }
-
   constructor(
     public auth: AuthService,
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private translate: TranslateService,
-  ) {}
+  ) {
+  }
 
   ngOnInit(): void {
     this.initParamForm();
@@ -236,52 +238,52 @@ export class AgreementListComponent implements OnInit {
   setPage(pageNumber: number = 1, reset: boolean = false) {
     pageNumber = reset ? 1 : pageNumber || this.currentPage || 1;
     if (reset) {
-      this.loading.page = 0;
-      this.pageParam.resetPage(15);
+      this.datatableHide = true;
+      this.pageParam.resetPage(50);
       this.rows = [];
       this.currentPage = 1;
     }
 
     this.currentPage = pageNumber;
     this.pageParam.page_number = pageNumber - 1;
-    this.pageParam.size = 15;
+    this.pageParam.size = 50;
     this.pageParam.offset = (pageNumber - 1) * 15;
 
-    this.loading.page++;
+    if (this.subscription.list) {
+      this.subscription.list.unsubscribe();
+      this.subscription.list = null;
+    }
+
+    this.loading.page = 1;
     this.ref.detectChanges();
 
-    this.getAgreements().subscribe(
+    this.subscription.list = this.getAgreements().subscribe(
       (pagedData) => {
+        this.loading.page = 0;
+        this.datatableHide = false;
+
         if (!pagedData) {
-          this.loading.page--;
-          this.hasLoaded = true;
           this.ref.detectChanges();
           return;
         }
 
-        // update total count
         this.pageParam.total_elements = pagedData.page.total_elements;
-
         this.rows = pagedData.data || [];
-
-        this.loading.page--;
-        this.hasLoaded = true;
-
-        // detect changes
         this.ref.detectChanges();
-
         this.scrollTableToTop();
       },
-      (error) => {
-        this.loading.page--;
-        this.hasLoaded = true;
-        // detect changes
+      () => {
+        this.loading.page = 0;
+        this.datatableHide = false;
         this.ref.detectChanges();
       },
     );
   }
 
   onSort(event: SortEvent) {
+    if (!event) {
+      return;
+    }
     this.pageParam.sorts = [
       { prop: event.prop, dir: event.dir === SortDirection.desc ? SortDirection.desc : SortDirection.asc },
     ];
@@ -290,9 +292,7 @@ export class AgreementListComponent implements OnInit {
   }
 
   scrollTableToTop(): void {
-    if (this.dataTable) {
-      this.dataTable.nativeElement.scrollIntoView();
-    }
+    scrollLayoutToTop();
   }
 
   onClickDetail(agreementMasterId: number): void {

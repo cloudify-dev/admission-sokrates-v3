@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { CustomRegistrationFormRoutingModule } from './custom-registration-form-routing.module';
 import { AdmissionSharedModule } from '../admission-shared.module';
 
@@ -64,6 +64,7 @@ import { SelectMultipleSchoolLocationModule } from '../../../@core/components/se
     AdditionalCategoryModule,
     SelectMultipleSchoolLocationModule,
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CustomRegistrationFormModule {}
 

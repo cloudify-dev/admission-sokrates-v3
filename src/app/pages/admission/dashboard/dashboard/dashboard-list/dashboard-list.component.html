@@ -18,6 +18,50 @@
       </div>
     </div>
 
+    <div class="school-map-card mt-3">
+      <div class="school-map-card__header">
+        <div>
+          <h5 class="school-map-card__title mb-1">
+            {{ 'other.menu_admission.admission_report.school_map_title' | translate }}
+          </h5>
+          <p class="school-map-card__hint mb-0">
+            {{ mapHintKey | translate }}
+          </p>
+        </div>
+        <div class="school-map-card__actions">
+          <button
+            type="button"
+            class="skr-list-btn"
+            [class.skr-list-btn--info]="colorPickMode"
+            (click)="onToggleColorPick()"
+          >
+            {{ 'other.menu_admission.admission_report.school_map_color_pick' | translate }}
+          </button>
+          <button type="button" class="skr-list-btn" (click)="onStartDrawRectangle()">
+            {{ 'other.menu_admission.admission_report.school_map_draw_rect' | translate }}
+          </button>
+          <button type="button" class="skr-list-btn" (click)="onStartDrawPolygon()">
+            {{ 'other.menu_admission.admission_report.school_map_draw_poly' | translate }}
+          </button>
+          <button
+            type="button"
+            class="skr-list-btn"
+            [class.skr-list-btn--info]="editModeActive"
+            (click)="onToggleEditSelected()"
+          >
+            {{ 'other.menu_admission.admission_report.school_map_edit' | translate }}
+          </button>
+          <button type="button" class="skr-list-btn skr-list-btn--info" (click)="onFitMapToObjects()">
+            {{ 'other.menu_admission.admission_report.school_map_fit' | translate }}
+          </button>
+          <button type="button" class="skr-list-btn" (click)="onClearCustomPins()">
+            {{ 'other.menu_admission.admission_report.school_map_clear_pins' | translate }}
+          </button>
+        </div>
+      </div>
+      <div #schoolMap class="school-map"></div>
+    </div>
+
     <nb-alert *ngIf="!paramForm.controls['academic_year'].value"
               [textContent]="'other.menu_admission.admission_report.academic_year_validation' | translate"
               class="mt-3"
@@ -29,14 +73,24 @@
       <skr-status-loading [show]="loading.report" class="mt-3"></skr-status-loading>
 
       <ng-container *ngIf="!loading.report">
-        <div class="row mt-3 mb-3 mb-md-0">
-          <div class="col-md-9">
-            <button (click)="onClickViewCandidates(modalViewCandidates)" nbButton size="medium" status="info" class="mr-2 mr-md-0">
-              {{'other.menu_admission.report.list.view_candidates' | translate}}
-            </button>
-            <button (click)="openModal()" nbButton
-                    size="medium"
-                    status="success">{{'other.menu_admission.report.list.export_to_excel' | translate}}</button>
+        <div class="row mt-3 mb-3">
+          <div class="col-12">
+            <div class="dashboard-actions">
+              <button
+                type="button"
+                class="skr-list-btn skr-list-btn--info"
+                (click)="onClickViewCandidates(modalViewCandidates)"
+              >
+                {{ 'other.menu_admission.report.list.view_candidates' | translate }}
+              </button>
+              <button
+                type="button"
+                class="skr-list-btn skr-list-btn--success"
+                (click)="openModal()"
+              >
+                {{ 'other.menu_admission.report.list.export_to_excel' | translate }}
+              </button>
+            </div>
           </div>
         </div>
         <div class="row">
@@ -264,7 +318,7 @@
           <skr-pagination
             [currentPage]="currentPage"
             [totalElements]="pageParam.total_elements"
-            [pageSize]="15"
+            [pageSize]="50"
             (pageChange)="setPage($event)"
           ></skr-pagination>
         </div>

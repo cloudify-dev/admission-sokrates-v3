@@ -127,7 +127,7 @@ ngx-datatable {
 }
 
 /**
- * BREADCRUMB
+ * BREADCRUMB — base resets; visual polish lives in .skr-page-bar
  */
 
 .xng-breadcrumb-trail {
@@ -139,7 +139,7 @@ ngx-datatable {
 }
 
 .xng-breadcrumb-link-disabled {
-  color: var(--gray-500) !important;
+  color: inherit !important;
 }
 
 .invalid-feedbacks {
@@ -356,5 +356,114 @@ ngb-modal-backdrop {
   .registration-tier-body > .registration-additional-subsection {
     margin-right: 0.75rem;
     margin-left: 0.75rem;
+  }
+}
+
+/* =========================================================
+   SOKRATES DS — button spacing & action rows (global)
+   Fixes cramped / stuck nbButtons across list pages, modals,
+   and form footers without editing every template.
+   ========================================================= */
+
+.skr-actions,
+.dashboard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--btn-gap, 8px);
+}
+
+.modal-footer,
+nb-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--btn-gap, 8px);
+
+  > [nbButton],
+  > button[nbButton],
+  > a[nbButton],
+  > button.btn,
+  > .btn {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+}
+
+.modal-footer.d-flex.justify-content-between,
+.modal-footer.justify-content-between,
+nb-card-footer.justify-content-between {
+  justify-content: space-between;
+}
+
+.modal-footer.d-flex.justify-content-end,
+.modal-footer.justify-content-end,
+nb-card-footer .d-flex.justify-content-end {
+  justify-content: flex-end;
+}
+
+/* Sibling gap when templates put buttons next to each other without a flex/gap parent */
+button[nbButton].appearance-filled + button[nbButton].appearance-filled:not([nbSuffix]),
+button[nbButton].appearance-filled + a[nbButton].appearance-filled,
+a[nbButton].appearance-filled + button[nbButton].appearance-filled,
+button[nbButton].appearance-filled + button[nbButton].appearance-outline:not([nbSuffix]),
+button[nbButton].appearance-outline + button[nbButton].appearance-filled:not([nbSuffix]) {
+  margin-left: var(--btn-gap, 8px) !important;
+}
+
+.skr-actions > button[nbButton].appearance-filled + button[nbButton].appearance-filled,
+.dashboard-actions > button[nbButton].appearance-filled + button[nbButton].appearance-filled,
+.modal-footer > button[nbButton].appearance-filled + button[nbButton].appearance-filled,
+nb-card-footer > button[nbButton].appearance-filled + button[nbButton].appearance-filled,
+.d-flex:has(> button[nbButton]) > button[nbButton].appearance-filled + button[nbButton].appearance-filled {
+  margin-left: 0 !important;
+}
+
+/* Flex rows that already hold action buttons — prefer gap over stacked margins */
+.d-flex:has(> button[nbButton]),
+.d-flex:has(> a[nbButton]),
+.d-inline-flex:has(> button[nbButton]) {
+  gap: var(--btn-gap, 8px);
+
+  > [nbButton].mr-1,
+  > [nbButton].mr-2,
+  > [nbButton].mr-3,
+  > [nbButton].ml-1,
+  > [nbButton].ml-2,
+  > [nbButton].ml-3,
+  > [nbButton].mx-1,
+  > [nbButton].mx-2 {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+}
+
+/* Centered accept/reject pairs (e.g. discount approval cells) */
+.text-center:has(> button[nbButton] + button[nbButton]),
+.text-right:has(> button[nbButton] + button[nbButton]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--btn-gap, 8px);
+}
+
+.text-center:has(> button[nbButton] + button[nbButton]) {
+  justify-content: center;
+}
+
+.text-right:has(> button[nbButton] + button[nbButton]) {
+  justify-content: flex-end;
+}
+
+/* Neutralize the old “mr-2 mr-md-0” trap that collapses gap on desktop */
+[nbButton].mr-md-0,
+button.mr-md-0[nbButton] {
+  margin-right: var(--btn-gap, 8px) !important;
+}
+
+@media (min-width: 768px) {
+  [nbButton].mr-2.mr-md-0,
+  button.mr-2.mr-md-0[nbButton] {
+    margin-right: var(--btn-gap, 8px) !important;
   }
 }

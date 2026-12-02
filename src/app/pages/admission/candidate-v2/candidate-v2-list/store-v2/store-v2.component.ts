@@ -21,6 +21,14 @@ import { AdmissionCandidateModel } from '../../../../../@core/data/admission-can
 import { code } from '../../../../../@core/data/code';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { PERMISSION_ADMISSION_CANDIDATE_EXPORT } from '../../../../../@core/data/permissions';
+import { scrollLayoutToTop } from '../../../../../@core/utils/scroll-layout';
+import { isFemaleGender, isMaleGender } from '../../../../../@core/utils/gender';
+import {
+  isAdmissionLastChecked,
+  readAdmissionLastChecked,
+  saveAdmissionActiveTab,
+  saveAdmissionLastChecked,
+} from '../../../../../@core/utils/admission-list-state';
 
 @Component({
   selector: 'skr-store-v2',
@@ -29,6 +37,11 @@ import { PERMISSION_ADMISSION_CANDIDATE_EXPORT } from '../../../../../@core/data
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StoreV2Component implements OnInit, OnChanges, AfterViewInit {
+
+  isMale = isMaleGender;
+  isFemale = isFemaleGender;
+
+  lastCheckedCandidateId: number | null = readAdmissionLastChecked()?.candidateId ?? null;
 
   @ViewChild('dataTable') dataTable: ElementRef;
   @ViewChild('modalResendEmail') modalResendEmail: any;
@@ -71,12 +84,8 @@ export class StoreV2Component implements OnInit, OnChanges, AfterViewInit {
     },
     { prop: 'gender', header: 'other.menu_admission.test_attendance.gender', sortable: true },
     { prop: 'date_of_birth', header: 'other.menu_admission.test_attendance.dob', sortable: true },
-    { prop: 'username', header: 'Username', sortable: true },
-    {
-      prop: 'candidate_id',
-      header: 'other.menu_admission.candidate.list.all_candidate.contact',
-      sortable: false,
-    },
+    { prop: 'contact', header: 'other.menu_admission.candidate.list.all_candidate.contact', sortable: false },
+    { prop: 'actions', header: 'main.action', sortable: false },
   ];
 
   search: FormControl = new FormControl(null);
@@ -108,7 +117,7 @@ export class StoreV2Component implements OnInit, OnChanges, AfterViewInit {
     private toastr: NbToastrService,
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.paginationHelper = new PaginationHelper<AdmissionCandidateModel>({
@@ -209,9 +218,7 @@ export class StoreV2Component implements OnInit, OnChanges, AfterViewInit {
   }
 
   scrollTableToTop(): void {
-    if (this.dataTable) {
-      this.dataTable.nativeElement.scrollIntoView();
-    }
+    scrollLayoutToTop();
   }
 
   onClickResendMail(item) {
@@ -251,7 +258,22 @@ export class StoreV2Component implements OnInit, OnChanges, AfterViewInit {
         });
   }
 
+  isLastChecked(row: { candidate_id?: number }): boolean {
+    return isAdmissionLastChecked(row?.candidate_id, this.lastCheckedCandidateId);
+  }
+
   onDetailCandidate(row): void {
+    saveAdmissionActiveTab(this.activeTab);
+    saveAdmissionLastChecked({
+      candidateId: Number(row.candidate_id),
+      page: this.paginationHelper?.currentPage || 1,
+      tabId: this.activeTab,
+      academicYear: this.academic_year || null,
+      batchId: this.batch_id ?? null,
+      schoolLocationId: this.school_location_id ?? null,
+      schoolLevelId: this.school_level_id ?? null,
+    });
+    this.lastCheckedCandidateId = Number(row.candidate_id);
     this.router.navigate([`./information-v2/${row.candidate_id}/profile`], { relativeTo: this.route });
   }
 

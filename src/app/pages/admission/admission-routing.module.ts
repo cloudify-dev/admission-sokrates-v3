@@ -183,6 +183,18 @@ const routes: Routes = [
     },
   },
 
+  // Bank Account (manual transfer destination)
+  {
+    path: 'bank-account',
+    loadChildren: () => import('./bank-account/bank-account.module').then((m) => m.BankAccountModule),
+    data: {
+      breadcrumb: {
+        label: 'menu.admission.bank_account',
+        info: 'briefcase-outline',
+      },
+    },
+  },
+
   // Discount
   {
     path: 'discount',

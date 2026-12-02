@@ -1,6 +1,11 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { LocalStorageService } from '../../../../@core/utils/local-storage.service';
+import { StepTipDockService } from '../../../../@core/utils/step-tip-dock.service';
+import {
+  readAdmissionActiveTab,
+  saveAdmissionActiveTab,
+} from '../../../../@core/utils/admission-list-state';
 import { AdmissionService } from '../../../../@core/api/admission.service';
 import { code } from '../../../../@core/data/code';
 import { NbToastrService } from '@nebular/theme';
@@ -8,6 +13,8 @@ import { AdmissionBatchStepModel } from '../../../../@core/data/admission-batch-
 import { PERMISSION_ADMISSION_CANDIDATE_VIEW } from '../../../../@core/data/permissions';
 import { AuthService } from '../../../../@core/api/auth.service';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'skr-candidate-v2-list',
@@ -15,7 +22,7 @@ import { ActivatedRoute, Router } from '@angular/router';
   styleUrls: ['./candidate-v2-list.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CandidateV2ListComponent implements OnInit {
+export class CandidateV2ListComponent implements OnInit, OnDestroy {
 
   loading = {
     batch_step: false,
@@ -51,10 +58,16 @@ export class CandidateV2ListComponent implements OnInit {
 
   init = false;
   paramForm: FormGroup;
-  activeTabId = 'all';
+  activeTabId = readAdmissionActiveTab() || 'all';
   profile = null;
   isParent = false;
   isSuperadmin = false;
+  showStepTip = true;
+
+  private stepTipFlyCleanup: ReturnType<typeof setTimeout> | null = null;
+  private tabPersistReady = false;
+  private readonly destroy$ = new Subject<void>();
+  private readonly stepTipDismissedKey = 'skr_candidate_step_tip_dismissed';
 
   assetType: FormControl = new FormControl(null);
 
@@ -66,11 +79,46 @@ export class CandidateV2ListComponent implements OnInit {
     public authService: AuthService,
     private router: Router,
     private route: ActivatedRoute,
+    private stepTipDock: StepTipDockService,
   ) { }
 
   ngOnInit(): void {
     this.initParamForm();
     this.check();
+
+    if (this.isStepTipDismissed()) {
+      this.showStepTip = false;
+      this.stepTipDock.dock();
+    } else {
+      this.openStepTip();
+    }
+
+    this.stepTipDock.openRequest$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => this.openStepTip());
+  }
+
+  private isStepTipDismissed(): boolean {
+    try {
+      return localStorage.getItem(this.stepTipDismissedKey) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  private persistStepTipDismissed(): void {
+    try {
+      localStorage.setItem(this.stepTipDismissedKey, '1');
+    } catch {
+      // ignore quota / private mode
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.clearStepTipFly();
+    this.stepTipDock.undock();
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   check(): void {
@@ -200,11 +248,20 @@ export class CandidateV2ListComponent implements OnInit {
           }
           this.loading.batch_step = false;
           this.ref.detectChanges();
+          this.enableTabPersistSoon();
         }, error => {
           this.toastr.danger(code.error.internal_server_error, code.error.error);
           this.loading.batch_step = false;
           this.ref.detectChanges();
+          this.enableTabPersistSoon();
         });
+  }
+
+  private enableTabPersistSoon(): void {
+    // Ignore Nebular's initial changeTab (often fires "all") so restored tab survives.
+    setTimeout(() => {
+      this.tabPersistReady = true;
+    }, 0);
   }
 
   onClearTabActive(): void {
@@ -217,6 +274,96 @@ export class CandidateV2ListComponent implements OnInit {
 
   onChangeTab(item: any): void {
     this.activeTabId = item.tabId;
+    if (this.tabPersistReady) {
+      saveAdmissionActiveTab(item.tabId);
+    }
+    this.ref.markForCheck();
+  }
+
+  onCloseStepTip(): void {
+    this.dismissStepTipWithFly();
+  }
+
+  private openStepTip(): void {
+    this.clearStepTipFly();
+    this.stepTipDock.undock();
+    this.showStepTip = true;
+    this.ref.markForCheck();
+  }
+
+  private dismissStepTipWithFly(): void {
+    this.persistStepTipDismissed();
+
+    const art = document.querySelector('.skr-step-tip__art') as HTMLImageElement | null;
+    const dateEl = document.querySelector('.skr-page-bar__date') as HTMLElement | null;
+    const trailing = document.querySelector('.skr-page-bar__trailing') as HTMLElement | null;
+    const dateRect = dateEl?.getBoundingClientRect();
+    const target =
+      dateEl && dateRect && dateRect.width > 0 && dateRect.height > 0 ? dateEl : trailing;
+
+    if (!art || !target) {
+      this.showStepTip = false;
+      this.stepTipDock.dock();
+      this.ref.markForCheck();
+      return;
+    }
+
+    const from = art.getBoundingClientRect();
+    const to = target.getBoundingClientRect();
+    const dockSize = 36;
+    const clone = art.cloneNode(true) as HTMLImageElement;
+    clone.className = 'skr-step-tip-fly';
+    clone.removeAttribute('width');
+    clone.removeAttribute('height');
+    Object.assign(clone.style, {
+      position: 'fixed',
+      left: `${from.left}px`,
+      top: `${from.top}px`,
+      width: `${from.width}px`,
+      height: `${from.height}px`,
+      margin: '0',
+      zIndex: '10000',
+      pointerEvents: 'none',
+      objectFit: 'contain',
+      filter: 'drop-shadow(0 8px 16px rgba(14, 51, 71, 0.22))',
+      transition:
+        'transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), width 0.75s cubic-bezier(0.22, 1, 0.36, 1), height 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease 0.6s',
+      willChange: 'transform, width, height, opacity',
+    } as Partial<CSSStyleDeclaration>);
+
+    document.body.appendChild(clone);
+    this.showStepTip = false;
+    this.ref.markForCheck();
+
+    // Land just left of the calendar pill (or trailing cluster on narrow viewports)
+    const landLeft =
+      target === dateEl ? to.left - dockSize - 10 : to.left + Math.max(0, (to.width - dockSize) / 2);
+    const landTop = to.top + (to.height - dockSize) / 2;
+    const landX = landLeft - from.left;
+    const landY = landTop - from.top;
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        clone.style.width = `${dockSize}px`;
+        clone.style.height = `${dockSize}px`;
+        clone.style.transform = `translate(${landX}px, ${landY}px) scale(0.92)`;
+        clone.style.opacity = '0.2';
+      });
+    });
+
+    this.stepTipFlyCleanup = setTimeout(() => {
+      clone.remove();
+      this.stepTipFlyCleanup = null;
+      this.stepTipDock.dock();
+    }, 760);
+  }
+
+  private clearStepTipFly(): void {
+    if (this.stepTipFlyCleanup) {
+      clearTimeout(this.stepTipFlyCleanup);
+      this.stepTipFlyCleanup = null;
+    }
+    document.querySelectorAll('.skr-step-tip-fly').forEach((node) => node.remove());
   }
 
 }

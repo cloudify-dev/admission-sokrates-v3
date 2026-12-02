@@ -1,27 +1,28 @@
-import {Component, OnInit, ChangeDetectionStrategy, ViewChild, ChangeDetectorRef, TemplateRef, ElementRef} from '@angular/core';
-import {FormControl, FormGroup} from '@angular/forms';
-import {PagedData, PageParam} from '../../../../@core/data/page';
-import {SortDirection} from '@swimlane/ngx-datatable';
-import {Observable, Subscription} from 'rxjs';
-import {NbToastrService} from '@nebular/theme';
-import {AdmissionService} from '../../../../@core/api/admission.service';
-import {code} from '../../../../@core/data/code';
-import {map} from 'rxjs/operators';
-import {SortableColumn, SortEvent} from '../../../../@theme/directives/sortable-column.directive';
+import { Component, OnInit, ChangeDetectionStrategy, ViewChild, ChangeDetectorRef, ElementRef } from '@angular/core';
+import { FormControl, FormGroup } from '@angular/forms';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { NbToastrService } from '@nebular/theme';
+import { Observable, Subscription } from 'rxjs';
+import { debounceTime, map } from 'rxjs/operators';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { AuthService } from '../../../../@core/api/auth.service';
+import { PagedData, PageParam } from '../../../../@core/data/page';
+import { SortDirection } from '@swimlane/ngx-datatable';
+import { SortableColumn, SortEvent } from '../../../../@theme/directives/sortable-column.directive';
+import { code } from '../../../../@core/data/code';
+import {
+  PERMISSION_ADMISSION_UPLOAD_TEST_SCORE_VIEW,
+  PERMISSION_ADMISSION_UPLOAD_TEST_SCORE_ADD,
+} from '../../../../@core/data/permissions';
+import { TranslateService } from '@ngx-translate/core';
 import {
   ApexAxisChartSeries,
   ApexChart,
-  ChartComponent,
   ApexDataLabels,
-  ApexPlotOptions,
   ApexLegend,
+  ApexPlotOptions,
 } from 'ng-apexcharts';
-import {
-  PERMISSION_ADMISSION_UPLOAD_TEST_SCORE_ADD,
-  PERMISSION_ADMISSION_UPLOAD_TEST_SCORE_VIEW,
-} from '../../../../@core/data/permissions';
-import {AuthService} from '../../../../@core/api/auth.service';
-import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import { scrollLayoutToTop } from '../../../../@core/utils/scroll-layout';
 
 interface ChartOptions {
   series: ApexAxisChartSeries;
@@ -82,6 +83,7 @@ export class TestScoreListComponent implements OnInit {
     {prop: 'school_name', header: 'other.menu_admission.test_score.school_name', sortable: true},
     {prop: 'school_level_name', header: 'other.menu_admission.test_score.school_level', sortable: true},
     {prop: 'candidate_name', header: 'other.menu_admission.test_score.student_name', sortable: true},
+    { prop: 'actions', header: 'main.action', sortable: false },
   ];
   batchData: Array<any> = [];
 
@@ -94,14 +96,15 @@ export class TestScoreListComponent implements OnInit {
   row = null;
 
   datatableHide = false;
-
   constructor(
     private ref: ChangeDetectorRef,
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private modal: NgbModal,
     public authService: AuthService,
-  ) { }
+    private translate: TranslateService,
+  ) {
+  }
 
   ngOnInit(): void {
     this.initParamForm();
@@ -202,6 +205,9 @@ export class TestScoreListComponent implements OnInit {
   }
 
   onSort(event: SortEvent) {
+    if (!event) {
+      return;
+    }
     this.pageParam.sorts = [
       {prop: event.prop, dir: event.dir === SortDirection.desc ? SortDirection.desc : SortDirection.asc},
     ];
@@ -215,14 +221,14 @@ export class TestScoreListComponent implements OnInit {
     if (reset) {
       this.datatableHide = true;
       this.loading.table = 0;
-      this.pageParam.resetPage(15);
+      this.pageParam.resetPage(50);
       this.rows = [];
       this.currentPage = 1;
     }
 
     this.currentPage = pageNumber;
     this.pageParam.page_number = pageNumber - 1;
-    this.pageParam.size = 15;
+    this.pageParam.size = 50;
     this.pageParam.offset = (pageNumber - 1) * 15;
 
     this.loading.table++;
@@ -265,9 +271,7 @@ export class TestScoreListComponent implements OnInit {
   }
 
   scrollTableToTop(): void {
-    if (this.dataTable) {
-      this.dataTable.nativeElement.scrollIntoView();
-    }
+    scrollLayoutToTop();
   }
 
   onChangeAcademicYear(item): void {

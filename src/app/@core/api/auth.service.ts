@@ -11,6 +11,8 @@ import { ROLE, RoleModel } from '../data/roles';
 import { ApiModel } from '../data/api';
 import { ApiService } from './api.service';
 import { UserModel } from '../data/users';
+import { environment } from '../../../environments/environment';
+import * as AllPermissions from '../data/permissions';
 
 @Injectable({
   providedIn: 'root',
@@ -652,6 +654,31 @@ export class AuthService {
           return new BehaviorSubject<boolean>(false);
         }
 
+        // Local dummy session — skip /me API
+        if (environment.local && token === environment.dummyAuth?.token) {
+          this.ensureDummyPermissions();
+          const dummyCheck = {
+            status: true,
+            data: {
+              exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24,
+              // Some pages read profile.tenant_uuid from check() data root
+              tenant_uuid: environment.dummyAuth.tenantUuid,
+              user: {
+                user_id: 1,
+                username: environment.dummyAuth.username,
+                email: 'admin@local.dev',
+                name: 'Local Admin',
+                tenant_uuid: environment.dummyAuth.tenantUuid,
+                blocked: false,
+                canceled: false,
+              },
+              roles: [ROLE.admin, ROLE.superadmin],
+            },
+          };
+          this.cacheCheckResult(dummyCheck, dummyCheck.data.exp);
+          return of(dummyCheck);
+        }
+
         return this.http.get<any>(url, {
           headers: new HttpHeaders({
             Authorization: 'Bearer ' + token,
@@ -666,6 +693,32 @@ export class AuthService {
         }
       }),
     );
+  }
+
+  isDummyLocalSession(token?: string): boolean {
+    if (!environment.local || !environment.dummyAuth?.token) {
+      return false;
+    }
+    let stored: string = null;
+    try {
+      stored = this.configService.getConfig('auth.token') || localStorage.getItem('auth.token');
+    } catch {
+      stored = null;
+    }
+    return (token || stored) === environment.dummyAuth.token;
+  }
+
+  /** Grant every known permission for local dummy sessions (*ngIf gates). */
+  ensureDummyPermissions(): void {
+    if (!environment.local || !environment.dummyAuth) {
+      return;
+    }
+    const dummyPermissionList = (Object.values(AllPermissions) as unknown[])
+      .filter((value): value is string => typeof value === 'string')
+      .map((permission_name) => ({ permission_name }));
+    this.userPermission = {};
+    this._setUserPermission(true, dummyPermissionList);
+    this.userIsSuperAdmin = Promise.resolve(true);
   }
 
   refresh(): Observable<ApiModel<any>> {
@@ -936,6 +989,11 @@ export class AuthService {
     const Swal = (await import('sweetalert2')).default;
 
     try {
+      const token = await this.getToken().toPromise();
+      if (environment.local && this.isDummyLocalSession(token)) {
+        return;
+      }
+
       const user = await this.getUser().toPromise();
       if (!user) {
         return;

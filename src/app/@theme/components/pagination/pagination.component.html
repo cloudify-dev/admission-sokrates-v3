@@ -1,4 +1,4 @@
-<div class="pagination-container" *ngIf="showTotal || totalPages > 1">
+<div class="pagination-container" *ngIf="!dockToFooter && (showTotal || totalPages > 1)">
   <div class="pagination-info" *ngIf="showTotal">
     <span>
       {{ 'main.showing' | translate }}

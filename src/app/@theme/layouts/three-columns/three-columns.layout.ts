@@ -4,7 +4,7 @@ import { Component } from '@angular/core';
   selector: 'skr-three-columns-layout',
   styleUrls: ['./three-columns.layout.scss'],
   template: `
-    <nb-layout windowMode>
+    <nb-layout>
       <nb-layout-header fixed>
         <skr-header></skr-header>
       </nb-layout-header>

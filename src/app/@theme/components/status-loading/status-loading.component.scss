@@ -1,23 +1,31 @@
+/* Sokrates DS — loading caption (text-sm / brand) */
+
 @keyframes loading-blink {
   0% {
-    opacity: 0.2;
+    opacity: 0.25;
   }
   20% {
     opacity: 1;
   }
   100% {
-    opacity: 0.2;
+    opacity: 0.25;
   }
 }
 
 .status-loading {
-  font-weight: var(--font-weight-bold);
-  font-style: italic;
-  font-stretch: normal;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--font-family-primary);
+  font-size: var(--text-sm);
+  line-height: var(--line-height-sm);
+  font-weight: var(--font-weight-medium);
+  font-style: normal;
+  color: var(--brand-500);
 }
 
 .status-loading span {
-  font-size: 2em;
+  font-size: 1.25em;
   line-height: 0;
   animation-name: loading-blink;
   animation-duration: 1.4s;
@@ -33,7 +41,6 @@
   animation-delay: 0.4s;
 }
 
-// buat ng-select, spesifik ke optionsnya supaya bisa wrap text
 ::ng-deep .ng-dropdown-panel .ng-option {
   white-space: normal !important;
   word-wrap: break-word;
@@ -46,4 +53,3 @@
 ::ng-deep .ng-dropdown-panel .ng-option.ng-option-highlighted {
   white-space: normal !important;
 }
-

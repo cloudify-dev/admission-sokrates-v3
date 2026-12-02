@@ -26,6 +26,7 @@ import { debounceTime, switchMap } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
 import { NULL_EXPR } from '@angular/compiler/src/output/output_ast';
 import { ApiModel } from '../../@core/data/api';
+import { ROLE } from '../../@core/data/roles';
 
 @Component({
   selector: 'skr-login',
@@ -46,6 +47,11 @@ export class LoginComponent implements OnInit, OnDestroy {
     'Invalid Credential!',
     'Password doesn\'t match!',
   ]);
+
+  /** Exposed for template — local dummy login mode */
+  readonly isLocalDummy = !!environment.local;
+  readonly dummyUsername = environment.dummyAuth?.username || 'admin';
+  readonly dummyPassword = environment.dummyAuth?.password || 'admin';
 
   @ViewChild('accountBlocked') modalPreview: TemplateRef<any>;
   @ViewChild('accountNotVerified') modalAccountNotVerified: TemplateRef<any>;
@@ -328,7 +334,51 @@ export class LoginComponent implements OnInit, OnDestroy {
     }
   }
 
+  private fillDummyLoginForm(): void {
+    if (!this.formLogin) {
+      return;
+    }
+    this.formLogin.setValue({
+      username: this.dummyUsername,
+      password: this.dummyPassword,
+      captcha: 'DUMY',
+    });
+    this.formLogin.markAsPristine();
+    this.formLogin.markAsUntouched();
+    this.captcha.key = 'local-dummy-captcha';
+    this.captcha.svg = this.sanitizer.bypassSecurityTrustHtml(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="40"><text x="10" y="28" font-size="20">DUMY</text></svg>',
+    );
+  }
+
+  private applyDummyTenant(): void {
+    const dummy = environment.dummyAuth;
+    this.hostname = {
+      tenant_uuid: dummy.tenantUuid,
+      name: dummy.tenantName,
+      fqdn: 'localhost',
+      custom_url_name: 'local-dummy',
+      setting: { logo: null },
+      is_deleted: false,
+    };
+    this.enableRegisterPpdb = true;
+    this.configService.initTenant(this.hostname);
+    this.configService.initTheme();
+    this.configService.setClientHostname('localhost');
+    this.selectPage('login');
+    this.fillDummyLoginForm();
+    this.title.setTitle(`${this.hostname.name} | Admission`);
+    this.pageLogin.message = `Dummy login: ${dummy.username} / ${dummy.password}`;
+  }
+
   hostnameLookup() {
+    if (environment.local) {
+      this.applyDummyTenant();
+      this.loading.init = false;
+      this.ref.detectChanges();
+      return;
+    }
+
     const origin = location.origin;
     this.tenantService.lookup(origin).subscribe(
       (res) => {
@@ -412,6 +462,16 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.pageHostname.message = null;
     this.loading.hostname_check = true;
 
+    if (environment.local) {
+      const fqdn = (this.pageHostname.fqdn || '').toLowerCase().trim();
+      if (!fqdn || fqdn === 'local' || fqdn === 'dummy' || fqdn === 'localhost') {
+        this.applyDummyTenant();
+        this.loading.hostname_check = false;
+        this.ref.detectChanges();
+        return;
+      }
+    }
+
     this.tenantService.check(this.pageHostname.fqdn).subscribe(
       (res) => {
         if (res.status) {
@@ -444,6 +504,13 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   captchaRefresh() {
+    if (environment.local) {
+      this.fillDummyLoginForm();
+      this.loading.captcha = false;
+      this.ref.detectChanges();
+      return;
+    }
+
     this.loading.captcha = true;
 
     this.captcha.key = null;
@@ -519,6 +586,68 @@ export class LoginComponent implements OnInit, OnDestroy {
     );
   }
 
+  private buildDummyLoginData() {
+    const dummy = environment.dummyAuth;
+    const expiresIn = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+    return {
+      access: [],
+      permissions: ['*'],
+      permissions_roles: [],
+      roles: [ROLE.admin, ROLE.superadmin],
+      token: {
+        token: dummy.token,
+        access_token: dummy.token,
+        expires_in: expiresIn,
+      },
+      token_next: dummy.token,
+      user: {
+        user_id: 1,
+        username: dummy.username,
+        email: 'admin@local.dev',
+        name: 'Local Admin',
+        tenant_uuid: dummy.tenantUuid,
+        blocked: false,
+        canceled: false,
+        student_ids: [],
+      },
+      setting: { lang: 'id' },
+      products: [],
+      sokrates_multitenant: {
+        url: 'localhost',
+        tenant_uuid: dummy.tenantUuid,
+        name: dummy.tenantName,
+      },
+    };
+  }
+
+  private loginWithDummy(): void {
+    this.loading.login = true;
+    const data = this.buildDummyLoginData();
+    // Mirror token to browser localStorage so DummyApiInterceptor can detect session
+    // without injecting AuthService (avoids circular HTTP_INTERCEPTORS DI).
+    try {
+      localStorage.setItem('auth.token', environment.dummyAuth.token);
+    } catch (e) {}
+    this.saveLoginInfoToLocalStorage(data);
+    this.authService.loginSelect(data, true).subscribe({
+      next: () => {
+        this.loading.login = false;
+        this.ref.detectChanges();
+        this.router.navigateByUrl('/pages').catch((err) => {
+          console.error('dummy login navigate failed', err);
+          this.pageLogin.message = 'Dummy login failed to open /pages';
+          this.ref.detectChanges();
+        });
+      },
+      error: (err) => {
+        console.error('dummy loginSelect failed', err);
+        this.loading.login = false;
+        this.pageLogin.message = 'Dummy login failed';
+        this.ref.detectChanges();
+      },
+    });
+  }
+
   login() {
     if (this.formLogin.invalid || this.loading.login) {
       return;
@@ -529,12 +658,24 @@ export class LoginComponent implements OnInit, OnDestroy {
       return;
     }
 
+    const username = (this.formLogin.get('username').value || '').trim();
+    const password = this.formLogin.get('password').value;
+
+    if (
+      environment.local &&
+      username === environment.dummyAuth.username &&
+      password === environment.dummyAuth.password
+    ) {
+      this.loginWithDummy();
+      return;
+    }
+
     this.loading.login = true;
 
     const data = {
-      username: this.formLogin.get('username').value,
-      password: this.formLogin.get('password').value,
-      captcha: this.formLogin.get('captcha').value.toUpperCase(),
+      username,
+      password,
+      captcha: (this.formLogin.get('captcha').value || '').toUpperCase(),
       tenantUuid: this.hostname.tenant_uuid,
       key: this.captcha.key,
     };
@@ -1006,10 +1147,11 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   initFormLogin(): void {
+    const captchaValidators = environment.local ? [] : [Validators.required];
     this.formLogin = new FormGroup({
-      username: new FormControl(null, [Validators.required]),
-      password: new FormControl(null, [Validators.required]),
-      captcha: new FormControl(null, [Validators.required]),
+      username: new FormControl(environment.local ? this.dummyUsername : null, [Validators.required]),
+      password: new FormControl(environment.local ? this.dummyPassword : null, [Validators.required]),
+      captcha: new FormControl(environment.local ? 'DUMY' : null, captchaValidators),
     });
   }
 

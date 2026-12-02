@@ -4,6 +4,12 @@
   nbSpinnerSize="giant"
 >
   <nb-card-body>
+    <div class="skr-info-back">
+      <button type="button" class="skr-info-back__btn" (click)="goBack()">
+        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+        <span>{{ 'main.prev' | translate }}</span>
+      </button>
+    </div>
     <div *ngIf="siblings.length > 0; then thenBlock; else elseBlock"></div>
   </nb-card-body>
 </nb-card>
@@ -35,13 +41,23 @@
           -->
 
           <ng-container *ngIf="candidate !== null && candidate.status.current_status !== 'canceled'">
-            <ng-container *ngIf="!loading.step && !loading.batch_detail">
+            <ng-container *ngIf="!loading.step && !loading.batch_detail && batchDetail && authService.isDummyLocalSession()">
+              <skr-information-v2-profile
+                *ngIf="authService.userPermission[permissions.profile]"
+                [candidate]="candidate"
+                [batchDetail]="batchDetail"
+              >
+              </skr-information-v2-profile>
+            </ng-container>
+
+            <ng-container *ngIf="!loading.step && !loading.batch_detail && batchDetail && tabsReady && !authService.isDummyLocalSession()">
               <nb-tabset #childrenTab (changeTab)="onChangeChildrenTab($event)" fullWidth>
                 <!-- Tab Profile di hardcode, sisanya dinamis sesuai urutan step_order -->
                 <nb-tab
                   [disabled]="tabs[0].disabled || isWaitingList"
                   [tabIcon]="tabs[0].icon"
                   [tabTitle]="tabs[0].title"
+                  [active]="true"
                   responsive
                 >
                   <skr-information-v2-profile
@@ -54,7 +70,7 @@
 
                 <!-- Tabs Dinamis Berdasarkan step_order -->
                 <nb-tab
-                  *ngFor="let step of batchDetail.registration_steps"
+                  *ngFor="let step of batchDetail?.registration_steps || []"
                   [tabTitle]="step.step_name"
                   [disabled]="getTabByTitle(step.step_name)?.disabled || isWaitingList"
                   [tabIcon]="getTabByTitle(step.step_name)?.icon"
@@ -184,13 +200,24 @@
       -->
 
       <ng-container *ngIf="candidate !== null && candidate.status.current_status !== 'canceled'">
-        <ng-container *ngIf="!loading.step && !loading.batch_detail">
+        <!-- Local dummy: Nebular tabset headers often fail to register after async load -->
+        <ng-container *ngIf="!loading.step && !loading.batch_detail && batchDetail && authService.isDummyLocalSession()">
+          <skr-information-v2-profile
+            *ngIf="authService.userPermission[permissions.profile]"
+            [candidate]="candidate"
+            [batchDetail]="batchDetail"
+          >
+          </skr-information-v2-profile>
+        </ng-container>
+
+        <ng-container *ngIf="!loading.step && !loading.batch_detail && batchDetail && tabsReady && !authService.isDummyLocalSession()">
           <nb-tabset #childrenTab (changeTab)="onChangeChildrenTab($event)" fullWidth>
             <!-- Tab Profile di hardcode, sisanya dinamis sesuai urutan step_order -->
             <nb-tab
               [disabled]="tabs[0].disabled || isWaitingList"
               [tabIcon]="tabs[0].icon"
               [tabTitle]="tabs[0].title"
+              [active]="true"
               responsive
             >
               <skr-information-v2-profile
@@ -203,7 +230,7 @@
 
             <!-- Tabs Dinamis Berdasarkan step_order -->
             <nb-tab
-              *ngFor="let step of batchDetail.registration_steps"
+              *ngFor="let step of batchDetail?.registration_steps || []"
               [tabTitle]="step.step_name"
               [disabled]="getTabByTitle(step.step_name)?.disabled || isWaitingList"
               [tabIcon]="getTabByTitle(step.step_name)?.icon"

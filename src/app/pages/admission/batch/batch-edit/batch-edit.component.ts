@@ -21,6 +21,14 @@ import { NgbModal, NgbModalRef, NgbModalOptions } from '@ng-bootstrap/ng-bootstr
 import { TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { SplitAction } from '../../../../@core/components/split-button/split-button.model';
+import {
+  addDummyYearLevel,
+  DummyBankAccount,
+  getBankLogoPath,
+  getDummyBankAccount,
+  listBankAccountsForSchool,
+  upsertDummyYearLevel,
+} from '../../../../@core/dummy/dummy-data';
 
 @Component({
   selector: 'skr-batch-edit',
@@ -103,6 +111,7 @@ export class BatchEditComponent implements OnInit, OnDestroy {
   agreementMasterId = null;
   isFinalPaymentYearLevel = false;
   yearLevels = [];
+  bankAccountOptions: DummyBankAccount[] = [];
 
   constructor(
     private router: Router,
@@ -247,6 +256,8 @@ export class BatchEditComponent implements OnInit, OnDestroy {
       registration_payment_date_label: new FormControl(null),
       registration_payment_date: new FormControl(null),
       registration_payment_amount: new FormControl(null),
+      registration_payment_bank_account_id: new FormControl(null),
+      final_payment_bank_account_id: new FormControl(null),
 
       test_result_detail: new FormControl(false),
 
@@ -311,8 +322,47 @@ export class BatchEditComponent implements OnInit, OnDestroy {
           step_name: new FormControl(this.steps[i]),
           step_order: new FormControl({ value: null, disabled: this.steps[i] !== 'Registration' }, Validators.required),
           step_notes: new FormControl({ value: null, disabled: this.steps[i] !== 'Registration' }),
+          is_accept_step: new FormControl(false),
+          is_quota_cut_step: new FormControl(false),
         }),
       );
+    }
+  }
+
+  /** One step only: declared accepted + cuts acceptance quota. */
+  onSelectAcceptStep(stepIndex: number): void {
+    this.onGetRegistrationStep().controls.forEach((ctrl, i) => {
+      const selected = i === stepIndex;
+      ctrl.get('is_accept_step')?.setValue(selected);
+      ctrl.get('is_quota_cut_step')?.setValue(selected);
+    });
+  }
+
+  private clearAcceptTriggers(): void {
+    this.onGetRegistrationStep().controls.forEach((ctrl) => {
+      ctrl.get('is_accept_step')?.setValue(false);
+      ctrl.get('is_quota_cut_step')?.setValue(false);
+    });
+  }
+
+  private ensureDefaultTriggers(): void {
+    if (!this.batchForm.get('accepted_quota')?.value) {
+      return;
+    }
+    const steps = this.onGetRegistrationStep().controls;
+    const checked = steps.filter((s) => s.get('checked').value);
+    if (!checked.length) {
+      return;
+    }
+    if (!checked.some((s) => s.get('is_accept_step')?.value)) {
+      const prefer =
+        checked.find((s) => s.get('step_name').value === 'Test Result') || checked[checked.length - 1];
+      this.onSelectAcceptStep(steps.indexOf(prefer));
+    } else {
+      const acceptIdx = steps.findIndex((s) => s.get('is_accept_step')?.value);
+      if (acceptIdx >= 0) {
+        this.onSelectAcceptStep(acceptIdx);
+      }
     }
   }
 
@@ -357,6 +407,7 @@ export class BatchEditComponent implements OnInit, OnDestroy {
           indexAccepted++;
         });
       }
+      this.ensureDefaultTriggers();
     } else {
       this.batchForm.get('accepted_max').disable();
 
@@ -365,6 +416,7 @@ export class BatchEditComponent implements OnInit, OnDestroy {
         this.onGetYearLevels().at(indexAccepted).get('accepted_max').disable();
         indexAccepted++;
       });
+      this.clearAcceptTriggers();
     }
   }
 
@@ -455,15 +507,20 @@ export class BatchEditComponent implements OnInit, OnDestroy {
             step_name: steps[index].step_name,
             step_order: steps[index].step_order,
             step_notes: this.decodeHtmlEntities(steps[index].step_notes),
+            is_accept_step: !!steps[index].is_accept_step,
+            is_quota_cut_step: !!steps[index].is_quota_cut_step,
           });
         } else {
           control.get('checked').setValue(false);
           control.get('step_order').setValue(null);
           control.get('step_notes').setValue(null);
+          control.get('is_accept_step')?.setValue(false);
+          control.get('is_quota_cut_step')?.setValue(false);
           control.get('step_order').disable();
           control.get('step_notes').disable();
         }
       });
+      this.ensureDefaultTriggers();
     } else {
       this.onGetRegistrationStep().push(this.newRegistrationStep(null));
     }
@@ -476,6 +533,8 @@ export class BatchEditComponent implements OnInit, OnDestroy {
       step_name: new FormControl(data ? data.step_name : null),
       step_order: new FormControl({ value: data.step_order }, Validators.required),
       step_notes: new FormControl(data.step_notes),
+      is_accept_step: new FormControl(!!data?.is_accept_step),
+      is_quota_cut_step: new FormControl(!!data?.is_quota_cut_step),
     });
   }
 
@@ -702,6 +761,51 @@ export class BatchEditComponent implements OnInit, OnDestroy {
     return yearLevelName;
   }
 
+  refreshBankAccountOptions(): void {
+    const schoolLocationId = this.batchForm?.controls?.['school_location_id']?.value;
+    this.bankAccountOptions = listBankAccountsForSchool(schoolLocationId);
+    this.ref.markForCheck();
+  }
+
+  getBankAccount(id: number): DummyBankAccount | null {
+    return id ? getDummyBankAccount(+id) : null;
+  }
+
+  getBankLogo(bankCode: string): string {
+    return getBankLogoPath(bankCode);
+  }
+
+  copyBankAccountNumber(accountNumber: string, event?: Event): void {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    const value = String(accountNumber || '').trim();
+    if (!value) {
+      return;
+    }
+    const onDone = () => this.toastr.success('Nomor rekening disalin', 'Copied');
+    const onFail = () => this.toastr.danger('Gagal menyalin nomor rekening', 'Error');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(value).then(onDone).catch(onFail);
+      return;
+    }
+    try {
+      const input = document.createElement('textarea');
+      input.value = value;
+      input.setAttribute('readonly', '');
+      input.style.position = 'absolute';
+      input.style.left = '-9999px';
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand('copy');
+      document.body.removeChild(input);
+      onDone();
+    } catch {
+      onFail();
+    }
+  }
+
   getBatchDetail(): void {
     if (this.subscription.init) {
       this.subscription.init.unsubscribe();
@@ -716,6 +820,7 @@ export class BatchEditComponent implements OnInit, OnDestroy {
           this.batch = response.data;
 
           this.patchValue(this.batch);
+          this.refreshBankAccountOptions();
           this.getAgreements();
           this.isAllowedEditBatch = this.batch.allow_step_edit;
 
@@ -887,6 +992,44 @@ export class BatchEditComponent implements OnInit, OnDestroy {
     this.onChangeIncludeAllYearLevel(this.batchForm.get('include_all_year_levels').value);
   }
 
+  onYearLevelNameChange(yearLevelIndex: number): void {
+    const row = this.onGetYearLevels().at(yearLevelIndex);
+    if (!row) {
+      return;
+    }
+    const yearLevelId = row.get('year_level_id').value;
+    const name = String(row.get('year_level_name').value || '').trim();
+    if (!yearLevelId || !name) {
+      return;
+    }
+    upsertDummyYearLevel({
+      year_level_id: +yearLevelId,
+      year_level_name: name,
+      description: name,
+      label: name,
+    });
+  }
+
+  onAddCustomYearLevel(): void {
+    const schoolLevelId = +(this.batch?.school_level_id || this.batchForm.controls['school_level_id']?.value || 1);
+    const schoolLocationId = +(
+      this.batchForm.controls['school_location_id']?.value ||
+      this.batch?.school_location_id ||
+      1
+    );
+    const created = addDummyYearLevel({
+      year_level_name: `Kelas baru`,
+      school_level_id: schoolLevelId,
+      school_location_id: schoolLocationId,
+    });
+    this.onAddNewYearLevel();
+    const index = this.onGetYearLevels().length - 1;
+    this.onGetYearLevels().at(index).get('year_level_id').setValue(created.year_level_id);
+    this.onGetYearLevels().at(index).get('year_level_name').setValue(created.description);
+    this.onChangeIncludeAllYearLevel(this.batchForm.get('include_all_year_levels').value);
+    this.ref.detectChanges();
+  }
+
   patchValue(data: any): void {
     this.batchForm.patchValue({
       academic_year: data ? data.academic_year : null,
@@ -921,7 +1064,11 @@ export class BatchEditComponent implements OnInit, OnDestroy {
       registration_payment_date: data ? new Date(data.registration_payment_date) : null,
 
       test_result_detail: data ? data.test_result_detail : false,
-      registration_payment_amount: data ? data.registration_payment_amount : 0,
+      registration_payment_amount: data?.registration_payment_amount
+        ? this.formatRp(data.registration_payment_amount)
+        : null,
+      registration_payment_bank_account_id: data?.registration_payment_bank_account_id || null,
+      final_payment_bank_account_id: data?.final_payment_bank_account_id || null,
 
       registration_max: data ? (data.max_register !== null || data.max_register > 0 ? data.max_register : 0) : 0,
       accepted_max:
@@ -1014,6 +1161,34 @@ export class BatchEditComponent implements OnInit, OnDestroy {
 
     this.batchForm.controls['end_time'].setValue(moment(new Date(time)).toISOString());
     this.batchForm.controls['end_time_label'].setValue(moment(new Date(time)).format('HH:mm'));
+    this.queueDatetimeValidation();
+  }
+
+  formatTimeLabel(value: any): string {
+    if (!value) {
+      return '';
+    }
+    const date = moment(value);
+    if (!date.isValid()) {
+      return '';
+    }
+    return date.format('HH:mm');
+  }
+
+  onClockTimeSet(tag: string, time: string): void {
+    if (tag === 'start_time' && this.hasCompletedParticipants) {
+      return;
+    }
+    const parts = String(time || '').split(':');
+    const hours = Number(parts[0]);
+    const minutes = Number(parts[1]);
+    if (Number.isNaN(hours) || Number.isNaN(minutes)) {
+      return;
+    }
+    const date = moment().hours(hours).minutes(minutes).seconds(0).milliseconds(0);
+    this.batchForm.controls[tag].setValue(date.toISOString());
+    this.batchForm.controls[`${tag}_label`].setValue(date.format('HH:mm'));
+    this.batchForm.controls[tag].markAsTouched();
     this.queueDatetimeValidation();
   }
 
@@ -1208,6 +1383,36 @@ export class BatchEditComponent implements OnInit, OnDestroy {
     // karena nilai this.batchForm.get('include_all_year_levels') itu didisable, maka nanti gk akan muncul variabelnya di batchForm.
     // bisa diakalin dengan cara assign valuenya ke variabel yang lain
     this.includeAllYearLevels = this.batchForm.get('include_all_year_levels').value;
+
+    if (this.batchForm.controls['registration_payment_amount'].value != null) {
+      this.batchForm.controls['registration_payment_amount'].setValue(
+        this.parseRp(this.batchForm.controls['registration_payment_amount'].value),
+        { emitEvent: false },
+      );
+    }
+  }
+
+  formatRp(value: string | number): string {
+    const digits = String(value ?? '').replace(/[^0-9]/g, '');
+    if (!digits) {
+      return '';
+    }
+    return `Rp. ${digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`;
+  }
+
+  parseRp(value: string | number): number | null {
+    if (value == null || value === '') {
+      return null;
+    }
+    const digits = String(value).replace(/[^0-9]/g, '');
+    return digits ? parseInt(digits, 10) : null;
+  }
+
+  onRegistrationPaymentAmountInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const formatted = this.formatRp(input.value);
+    this.batchForm.controls['registration_payment_amount'].setValue(formatted, { emitEvent: false });
+    input.value = formatted;
   }
 
   onSubmit(): void {
@@ -1223,6 +1428,23 @@ export class BatchEditComponent implements OnInit, OnDestroy {
       this.batchForm.controls['start_time'].markAsTouched();
       this.batchForm.controls['end_time'].markAsTouched();
       return;
+    }
+
+    if (this.batchForm.controls['accepted_quota'].value) {
+      this.ensureDefaultTriggers();
+      const checkedSteps = this.onGetRegistrationStep().value.filter((s) => s.checked);
+      const hasAccept = checkedSteps.some((s) => s.is_accept_step);
+      if (!hasAccept) {
+        swal.fire({
+          text: this.translate.instant('other.menu_admission.batch.add.required_accept_quota_step'),
+          icon: 'warning',
+          confirmButtonColor: '#3085d6',
+          confirmButtonText: 'OK',
+        });
+        return;
+      }
+    } else {
+      this.clearAcceptTriggers();
     }
 
     this.processData();

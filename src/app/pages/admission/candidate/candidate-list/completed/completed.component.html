@@ -9,13 +9,12 @@
     <ng-container *ngIf="!isMobile">
       <div class="row">
         <div class="col-md-9 col-12 mb-3 mb-md-0">
-          <div class="d-flex align-items-center">
+          <div class="skr-actions">
             <button
               nbButton
               status="success"
               *ngIf="auth.userPermission[permissions.export]"
               (click)="openModal('export_excel')"
-              class="mr-2"
             >
               {{ 'main.export_excel' | translate }}
             </button>
@@ -32,9 +31,9 @@
               {{ 'Generate NIS' | translate }}
             </button>
 
-            <div style="margin-left: 0.5rem">
+            <span class="text-secondary">
               {{ 'other.menu_admission.candidate.list.registration_payment.show_all_candidate_list' | translate }}
-            </div>
+            </span>
           </div>
         </div>
 
@@ -71,13 +70,12 @@
     <ng-container *ngIf="isMobile">
       <div>
         <div class="">
-          <div class="d-flex align-items-center">
+          <div class="skr-actions">
             <button
               nbButton
               status="success"
               *ngIf="auth.userPermission[permissions.export]"
               (click)="openModal('export_excel')"
-              class="mr-2"
             >
               {{ 'main.export_excel' | translate }}
             </button>

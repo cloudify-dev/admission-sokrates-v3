@@ -4,7 +4,7 @@ import { ChangeDetectorRef } from '@angular/core';
 import { NbToastrService } from '@nebular/theme';
 import { code } from '../data/code';
 
-export const DEFAULT_PAGE_SIZE = 15;
+export const DEFAULT_PAGE_SIZE = 50;
 
 export interface PaginationConfig<T> {
   getData: (pageParam: PageParam) => Observable<PagedData<T> | undefined>;
@@ -51,7 +51,12 @@ export class PaginationHelper<T> {
     }
 
     const nextPage = pageNumber || this.currentPage;
-    this.currentPage = Math.min(Math.max(1, nextPage), this.totalPages);
+    // Before the first response, totalElements is 0 (totalPages=1). Don't clamp
+    // away an intentional restore page (e.g. jump back to page 2).
+    this.currentPage =
+      this.totalElements > 0
+        ? Math.min(Math.max(1, nextPage), this.totalPages)
+        : Math.max(1, nextPage);
 
     if (this.currentSubscription) {
       this.currentSubscription.unsubscribe();

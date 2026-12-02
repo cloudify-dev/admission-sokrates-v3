@@ -1,13 +1,38 @@
+/* Sokrates Brand System — login surface */
+
+:host {
+  font-family: var(--font-family-primary);
+  color: var(--gray-900);
+}
+
+::ng-deep nb-layout .layout {
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(26, 152, 208, 0.18), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, rgba(14, 51, 71, 0.12), transparent 50%),
+    var(--brand-50) !important;
+}
+
 nb-layout-column > nb-card {
   margin: 0;
-  width: 390px;
+  width: min(420px, 100%);
   height: auto !important;
+  border: 1px solid rgba(255, 255, 255, 0.8) !important;
+  border-radius: var(--border-radius-lg) !important;
+  box-shadow: var(--shadow-lg) !important;
+  background: var(--white) !important;
+  overflow: hidden;
+}
+
+nb-card-header {
+  border-bottom: none !important;
+  padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-sm) !important;
+  background: transparent !important;
 }
 
 nb-card-body {
   display: flex;
   width: 100%;
-  padding: 0;
+  padding: 0 var(--spacing-lg) var(--spacing-md) !important;
 }
 
 nb-card-body > div {
@@ -17,29 +42,96 @@ nb-card-body > div {
   margin: auto;
 }
 
-//@media (max-width: 767.98px) {
-//  .title {
-//    font-size: 1.2rem;
-//  }
-//}
+nb-card-footer {
+  border-top: 1px solid var(--gray-200) !important;
+  background: var(--gray-50) !important;
+  padding: var(--spacing-base) var(--spacing-lg) !important;
+  color: var(--gray-700) !important;
 
+  a {
+    color: var(--brand-500);
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+.alert-info {
+  background: var(--brand-50) !important;
+  border: 1px solid rgba(26, 152, 208, 0.25) !important;
+  color: var(--brand-800) !important;
+  border-radius: var(--border-radius-sm);
+  font-size: var(--text-sm);
+  line-height: var(--line-height-sm);
+}
+
+.form-group,
+.form-control-group {
+  margin-bottom: var(--spacing-base);
+}
+
+label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--gray-900);
+}
+
+::ng-deep {
+  input.form-control,
+  input[nbInput],
+  .ng-select .ng-select-container {
+    min-height: var(--btn-height-md) !important;
+    height: var(--btn-height-md) !important;
+    border-radius: var(--border-radius-sm) !important;
+    border: 1px solid var(--gray-300) !important;
+    font-family: var(--font-family-primary) !important;
+    font-size: var(--text-sm) !important;
+    color: var(--gray-900) !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    box-shadow: none !important;
+  }
+
+  input.form-control:focus,
+  input[nbInput]:focus,
+  .ng-select.ng-select-focused .ng-select-container {
+    border-color: #84d0ee !important; // brand-300
+    box-shadow: 0 0 0 3px rgba(26, 152, 208, 0.1) !important;
+  }
+
+  [nbButton].appearance-filled.size-medium.status-primary {
+    background-color: var(--brand-500) !important;
+    border-color: var(--brand-500) !important;
+    color: var(--white) !important;
+    font-weight: var(--font-weight-medium) !important;
+    letter-spacing: 0.02em;
+  }
+
+  [nbButton].appearance-filled.size-medium.status-primary:hover:not([disabled]) {
+    background-color: var(--brand-600) !important;
+    border-color: var(--brand-600) !important;
+  }
+
+  [nbButton].appearance-filled.size-medium.status-success {
+    background-color: var(--success-500) !important;
+    border-color: var(--success-500) !important;
+  }
+}
 
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
-  /* display: none; <- Crashes Chrome on hover */
   -webkit-appearance: none;
-  margin: 0; /* <-- Apparently some margin are still there even though it's hidden */
+  margin: 0;
 }
 
-input[type=number] {
-  -moz-appearance:textfield; /* Firefox */
+input[type='number'] {
+  -moz-appearance: textfield;
 }
 
 .nb-flip-card {
   width: 50%;
 }
 
-// buat ng-select, spesifik ke optionsnya supaya bisa wrap text
 ::ng-deep .ng-dropdown-panel .ng-option {
   white-space: normal !important;
   word-wrap: break-word;
@@ -47,18 +139,41 @@ input[type=number] {
   padding: 8px 12px;
   height: auto;
   min-height: auto;
+  font-family: var(--font-family-primary);
+  font-size: var(--text-sm);
+  color: var(--gray-900);
 }
 
 ::ng-deep .ng-dropdown-panel .ng-option.ng-option-highlighted {
   white-space: normal !important;
+  background: var(--brand-50) !important;
+  color: var(--brand-800) !important;
 }
 
 .reset-password {
   text-decoration: none;
-  color: #007bff;
+  color: var(--brand-500);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
 }
 
 .reset-password:hover {
-  color: black;
-  cursor: pointer;
+  color: var(--brand-700);
+}
+
+.text-xs {
+  font-size: var(--text-xs);
+  line-height: var(--line-height-xs);
+  color: var(--gray-700);
+}
+
+@media (max-width: 767.98px) {
+  .nb-flip-card {
+    width: 100%;
+  }
+
+  nb-layout-column > nb-card {
+    width: calc(100% - 24px);
+    margin: 12px;
+  }
 }

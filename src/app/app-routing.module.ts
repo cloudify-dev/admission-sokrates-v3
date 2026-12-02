@@ -24,6 +24,10 @@ export const routes: Routes = [
 
 const config: ExtraOptions = {
     useHash: false,
+    // Prevent Angular from scrolling the window on every menu/route change —
+    // that yank makes the fixed Nebular header look like it "auto-scrolls".
+    scrollPositionRestoration: 'disabled',
+    anchorScrolling: 'disabled',
 };
 
 @NgModule({

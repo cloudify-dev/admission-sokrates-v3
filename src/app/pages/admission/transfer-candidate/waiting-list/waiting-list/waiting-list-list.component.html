@@ -61,6 +61,7 @@
             <div *ngIf="!init" class="col-md-12">
               <nb-tabset (changeTab)="onChangeTab($event)">
                 <nb-tab *ngIf="activeTab['1']"
+                        [tabIcon]="'people-outline'"
                         [tabTitle]="('other.menu_admission.candidate.list.all_candidate.all_candidate' | translate)"
                         [responsive]="true"
                         tabId="all">

@@ -31,6 +31,15 @@ import {
   PERMISSION_ADMISSION_FINAL_PAYMENT_STATUS_SYNC,
 } from '../../../../../@core/data/permissions';
 import { PaginationHelper } from '../../../../../@core/utils/pagination';
+import { TranslateService } from '@ngx-translate/core';
+import { scrollLayoutToTop } from '../../../../../@core/utils/scroll-layout';
+import { isFemaleGender, isMaleGender } from '../../../../../@core/utils/gender';
+import {
+  isAdmissionLastChecked,
+  readAdmissionLastChecked,
+  saveAdmissionActiveTab,
+  saveAdmissionLastChecked,
+} from '../../../../../@core/utils/admission-list-state';
 
 @Component({
   selector: 'skr-final-payment-v2',
@@ -39,6 +48,11 @@ import { PaginationHelper } from '../../../../../@core/utils/pagination';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FinalPaymentV2Component implements OnInit, OnChanges, AfterViewInit {
+
+  isMale = isMaleGender;
+  isFemale = isFemaleGender;
+
+  lastCheckedCandidateId: number | null = readAdmissionLastChecked()?.candidateId ?? null;
   @ViewChild('dataTable') dataTable: ElementRef;
 
   @Input() activeTab = null;
@@ -106,6 +120,8 @@ export class FinalPaymentV2Component implements OnInit, OnChanges, AfterViewInit
       header: 'other.menu_admission.candidate.list.test_schedule.final_payment_status',
       sortable: true,
     },
+    { prop: 'allow_manual_payment', header: 'Allow Manual Payment', sortable: false },
+    { prop: 'actions', header: 'main.action', sortable: false },
   ];
 
   search: FormControl = new FormControl(null);
@@ -120,7 +136,6 @@ export class FinalPaymentV2Component implements OnInit, OnChanges, AfterViewInit
   discountDetails;
 
   datatableHide = false;
-
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -128,7 +143,9 @@ export class FinalPaymentV2Component implements OnInit, OnChanges, AfterViewInit
     private toastr: NbToastrService,
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
-  ) {}
+    private translate: TranslateService,
+  ) {
+  }
 
   ngOnInit(): void {
     this.paginationHelper = new PaginationHelper<AdmissionCandidateModel>({
@@ -240,12 +257,34 @@ export class FinalPaymentV2Component implements OnInit, OnChanges, AfterViewInit
   }
 
   scrollTableToTop(): void {
-    if (this.dataTable) {
-      this.dataTable.nativeElement.scrollIntoView();
+    scrollLayoutToTop();
+  }
+
+  isLastChecked(row: { candidate_id?: number }): boolean {
+    return isAdmissionLastChecked(row?.candidate_id, this.lastCheckedCandidateId);
+  }
+
+  private markLastChecked(candidateId: number | string | null | undefined): void {
+    const id = Number(candidateId);
+    if (!id) {
+      return;
     }
+    saveAdmissionActiveTab(this.activeTab);
+    saveAdmissionLastChecked({
+      candidateId: id,
+      page: this.paginationHelper?.currentPage || 1,
+      tabId: this.activeTab,
+      academicYear: this.academic_year || null,
+      batchId: this.batch_id ?? null,
+      schoolLocationId: this.school_location_id ?? null,
+      schoolLevelId: this.school_level_id ?? null,
+    });
+    this.lastCheckedCandidateId = id;
+    this.ref.markForCheck();
   }
 
   onDetailCandidate(row): void {
+    this.markLastChecked(row?.candidate_id);
     this.router.navigate([`./information-v2/${row.candidate_id}/profile`], { relativeTo: this.route });
   }
 
@@ -253,6 +292,7 @@ export class FinalPaymentV2Component implements OnInit, OnChanges, AfterViewInit
     if (tag === 'export_excel') {
       this.open.export_excel = !this.open.export_excel;
     } else if (tag === 'payment_detail') {
+      this.markLastChecked(candidateId);
       this.candidateId = candidateId;
       this.open.payment_detail = !this.open.payment_detail;
     } else if (tag === 'allow_generate_nis') {
@@ -286,71 +326,53 @@ export class FinalPaymentV2Component implements OnInit, OnChanges, AfterViewInit
   }
 
   onToggleManualPayment(row: any, checked: any) {
-    const rowIndexClicked = this.paginationHelper.rows.findIndex((rowData: any) => +rowData.candidate_id === +row.candidate_id);
-
-    if (rowIndexClicked !== -1) {
-      (this.paginationHelper.rows[rowIndexClicked] as any).loading = true;
-    }
-
-    // Simpan nilai awal sebelum mencoba perubahan
-    const originalValue = row.allow_manual_payment;
-
-    // Optimistic UI: Tampilkan nilai baru sementara
-    row.allow_manual_payment = checked;
-
-    try {
-      if (this.subscription.toggle_allow_payment[+row.candidate_id]) {
-        this.subscription.toggle_allow_payment[+row.candidate_id].unsubscribe();
+    const rowIndexClicked = this.paginationHelper.rows.findIndex(
+      (rowData: any) => +rowData.candidate_id === +row.candidate_id,
+    );
+    const setLoading = (value: boolean) => {
+      if (rowIndexClicked !== -1) {
+        (this.paginationHelper.rows[rowIndexClicked] as any).loading = value;
       }
+      row.loading = value;
+      this.ref.markForCheck();
+    };
 
-      const data = {
-        allow_manual_payment: checked,
-      };
+    const originalValue = row.allow_manual_payment;
+    row.allow_manual_payment = checked;
+    setLoading(true);
 
-      this.subscription.toggle_allow_payment[+row.candidate_id] = this.admissionService
-        .candidateToggleAllowManualPayment(row.candidate_id, data)
-        .subscribe(
-          async (res) => {
-            if (res.status) {
-              if (rowIndexClicked !== -1) {
-                (this.paginationHelper.rows[rowIndexClicked] as any).loading = false;
-              }
-
-              if (res.data.length === 0) {
-                this.error = 'Failed to update allow_manual_payment!';
-                this.toastr.danger(this.error, code.error.error);
-                row.allow_manual_payment = originalValue;
-              } else {
-                row.allow_manual_payment = res.data[0].allow_manual_payment;
-              }
-            } else {
-              if (rowIndexClicked !== -1) {
-                (this.paginationHelper.rows[rowIndexClicked] as any).loading = false;
-              }
-
-              row.allow_manual_payment = originalValue;
-
-              this.toastr.danger(res.message, code.error.error);
-            }
-          },
-          (err) => {
-            this.error = code.error.internal_server_error;
-            this.toastr.danger(this.error, code.error.error);
-
-            if (rowIndexClicked !== -1) {
-              (this.paginationHelper.rows[rowIndexClicked] as any).loading = false;
-            }
-
-            row.allow_manual_payment = originalValue;
-
-            this.ref.detectChanges();
-          },
-        );
-    } catch (error) {
-      // Jika API gagal, kembalikan nilai ke semula
-      row.allow_manual_payment = originalValue;
-      console.error('Gagal memperbarui pembayaran manual:', error);
+    if (this.subscription.toggle_allow_payment[+row.candidate_id]) {
+      this.subscription.toggle_allow_payment[+row.candidate_id].unsubscribe();
     }
+
+    this.subscription.toggle_allow_payment[+row.candidate_id] = this.admissionService
+      .candidateToggleAllowManualPayment(row.candidate_id, { allow_manual_payment: checked })
+      .subscribe(
+        (res) => {
+          if (res?.status) {
+            const payload = Array.isArray(res.data) ? res.data[0] : res.data;
+            if (payload && typeof payload === 'object' && 'allow_manual_payment' in payload) {
+              row.allow_manual_payment = !!(payload as any).allow_manual_payment;
+            } else if (payload == null || payload === true) {
+              row.allow_manual_payment = checked;
+            } else {
+              this.error = 'Failed to update allow_manual_payment!';
+              this.toastr.danger(this.error, code.error.error);
+              row.allow_manual_payment = originalValue;
+            }
+          } else {
+            row.allow_manual_payment = originalValue;
+            this.toastr.danger(res?.message || code.error.error, code.error.error);
+          }
+          setLoading(false);
+        },
+        () => {
+          this.error = code.error.internal_server_error;
+          this.toastr.danger(this.error, code.error.error);
+          row.allow_manual_payment = originalValue;
+          setLoading(false);
+        },
+      );
   }
 
   onClickStatusSync() {

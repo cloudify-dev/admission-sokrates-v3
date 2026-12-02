@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { HttpEvent, HttpHandler, HttpInterceptor, HttpRequest, HttpErrorResponse } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { Observable, from } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
 import { AuthService } from '../api/auth.service';
+import { environment } from '../../../environments/environment';
 
 /**
  * Detects a 401 response from either the admission (microservice) token
@@ -34,7 +35,15 @@ export class SessionExpiredInterceptor implements HttpInterceptor {
     return next.handle(request).pipe(
       catchError((error: HttpErrorResponse) => {
         if (!isPublicEndpoint && error.status === 401) {
-          this.authService.forceLogoutSessionExpired();
+          return from(this.authService.getToken().toPromise()).pipe(
+            switchMap((token) => {
+              // Don't kick out local dummy sessions when real APIs return 401
+              if (!(environment.local && this.authService.isDummyLocalSession(token))) {
+                this.authService.forceLogoutSessionExpired();
+              }
+              throw error;
+            }),
+          );
         }
         throw error;
       }),

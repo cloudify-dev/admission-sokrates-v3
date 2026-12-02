@@ -1,23 +1,23 @@
 import { Component, OnInit, ChangeDetectionStrategy, ViewChild, ChangeDetectorRef, ElementRef } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
+import { NbDialogRef, NbToastrService } from '@nebular/theme';
+import { Observable, Subscription } from 'rxjs';
+import { debounceTime, map } from 'rxjs/operators';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { AttendanceService } from '../../../../@core/api/attendance.service';
+import { AuthService } from '../../../../@core/api/auth.service';
 import { PagedData, PageParam } from '../../../../@core/data/page';
 import { SortDirection } from '@swimlane/ngx-datatable';
-import { Observable } from 'rxjs';
-import { NbDialogRef, NbToastrService } from '@nebular/theme';
-import { AdmissionService } from '../../../../@core/api/admission.service';
-import { code } from '../../../../@core/data/code';
-import { map } from 'rxjs/operators';
 import { SortableColumn, SortEvent } from '../../../../@theme/directives/sortable-column.directive';
+import { code } from '../../../../@core/data/code';
 import {
-  PERMISSION_ADMISSION_TEST_ATTENDANCE_SAVE,
-  PERMISSION_ADMISSION_TEST_ATTENDANCE_SCAN,
   PERMISSION_ADMISSION_TEST_ATTENDANCE_VIEW,
+  PERMISSION_ADMISSION_TEST_ATTENDANCE_SCAN,
+  PERMISSION_ADMISSION_TEST_ATTENDANCE_SAVE,
 } from '../../../../@core/data/permissions';
-import { AuthService } from '../../../../@core/api/auth.service';
-import { AttendanceService } from '../../../../@core/api/attendance.service';
-import { debounceTime } from 'rxjs/operators';
 import { TranslateService } from '@ngx-translate/core';
 import swal from 'sweetalert2';
+import { scrollLayoutToTop } from '../../../../@core/utils/scroll-layout';
 
 @Component({
   selector: 'skr-test-attendance-list',
@@ -77,7 +77,6 @@ export class TestAttendanceListComponent implements OnInit {
   totalItems = 0;
   attendancesToBeUpdated = [];
   datatableHide = false;
-
   constructor(
     private ref: ChangeDetectorRef,
     private admissionService: AdmissionService,
@@ -85,7 +84,8 @@ export class TestAttendanceListComponent implements OnInit {
     private toastr: NbToastrService,
     public authService: AuthService,
     private translate: TranslateService,
-  ) {}
+  ) {
+  }
 
   ngOnInit(): void {
     this.initParamForm();
@@ -114,18 +114,30 @@ export class TestAttendanceListComponent implements OnInit {
     });
   }
 
-  onChangeStatus(item, value, index): void {
-    this.rows[index].attendance = item ? item.value : null;
+  onChangeStatus(item, row): void {
+    if (!row) {
+      return;
+    }
+    row.attendance = item ? item.value : null;
 
-    // cari dulu di attendancesToBeUpdated apakah sudah ada atau belum
     const attendancesToBeUpdatedIndex = this.attendancesToBeUpdated.findIndex(
-      (attendance) => +attendance.candidate_id === +this.rows[index].candidate_id,
+      (attendance) => +attendance.candidate_id === +row.candidate_id,
     );
     if (attendancesToBeUpdatedIndex !== -1) {
-      this.attendancesToBeUpdated[attendancesToBeUpdatedIndex] = this.rows[index];
+      this.attendancesToBeUpdated[attendancesToBeUpdatedIndex] = row;
     } else {
-      this.attendancesToBeUpdated.push(this.rows[index]);
+      this.attendancesToBeUpdated.push(row);
     }
+    this.ref.markForCheck();
+  }
+
+  onAttendanceSelectChange(event: Event, row: any): void {
+    const value = (event.target as HTMLSelectElement).value;
+    if (value === '') {
+      this.onChangeStatus(null, row);
+      return;
+    }
+    this.onChangeStatus({ value: value === 'true' }, row);
   }
 
   onChangeAcademicYear(item): void {
@@ -158,6 +170,9 @@ export class TestAttendanceListComponent implements OnInit {
   }
 
   onSort(event: SortEvent) {
+    if (!event) {
+      return;
+    }
     this.pageParam.sorts = [
       { prop: event.prop, dir: event.dir === SortDirection.desc ? SortDirection.desc : SortDirection.asc },
     ];
@@ -200,14 +215,14 @@ export class TestAttendanceListComponent implements OnInit {
     if (reset) {
       this.datatableHide = true;
       this.loading.table = 0;
-      this.pageParam.resetPage(15);
+      this.pageParam.resetPage(50);
       this.rows = [];
       this.currentPage = 1;
     }
 
     this.currentPage = pageNumber;
     this.pageParam.page_number = pageNumber - 1;
-    this.pageParam.size = 15;
+    this.pageParam.size = 50;
     this.pageParam.offset = (pageNumber - 1) * 15;
 
     // counter of pages loading
@@ -249,9 +264,7 @@ export class TestAttendanceListComponent implements OnInit {
   }
 
   scrollTableToTop(): void {
-    if (this.dataTable) {
-      this.dataTable.nativeElement.scrollIntoView();
-    }
+    scrollLayoutToTop();
   }
 
   onSave(): void {

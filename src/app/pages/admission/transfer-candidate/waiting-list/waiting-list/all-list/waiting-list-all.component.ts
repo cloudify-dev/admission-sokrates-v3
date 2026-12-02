@@ -29,6 +29,7 @@ import {
   PERMISSION_ADMISSION_CANDIDATE_EXPORT,
   PERMISSION_WAITING_LIST_DELETE_TYPO,
 } from '../../../../../../@core/data/permissions';
+import { scrollLayoutToTop } from '../../../../../../@core/utils/scroll-layout';
 
 @Component({
   selector: 'skr-all-waiting-list',
@@ -76,7 +77,10 @@ export class AllCandidateWaitingListComponent implements OnInit, OnChanges {
     ],
   });
 
-  dropdownAddCandidate = [{ title: 'Internal' }, { title: 'External' }];
+  dropdownAddCandidate = [
+    { title: 'Internal', icon: 'person-outline' },
+    { title: 'External', icon: 'globe-2-outline' },
+  ];
 
   permissions = {
     add: PERMISSION_WAITING_LIST_ADD,
@@ -256,14 +260,14 @@ export class AllCandidateWaitingListComponent implements OnInit, OnChanges {
 
     if (reset) {
       this.datatableHide = true;
-      this.pageParam.resetPage(15);
+      this.pageParam.resetPage(50);
       this.rows = [];
       this.currentPage = 1;
     }
 
     this.currentPage = pageNumber;
     this.pageParam.page_number = pageNumber - 1;
-    this.pageParam.size = 15;
+    this.pageParam.size = 50;
     this.pageParam.offset = (pageNumber - 1) * 15;
 
     this.loading.allCandidateList++;
@@ -301,9 +305,7 @@ export class AllCandidateWaitingListComponent implements OnInit, OnChanges {
   }
 
   scrollTableToTop(): void {
-    if (this.dataTable) {
-      this.dataTable.nativeElement.scrollIntoView();
-    }
+    scrollLayoutToTop();
   }
 
   initContextMenuAddCandidate(): void {

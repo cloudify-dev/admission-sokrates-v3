@@ -13,14 +13,17 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.6rem;
-  flex-wrap: wrap;
+  gap: 0.75rem;
+  flex-wrap: nowrap;
   font-family: 'Inter', sans-serif;
   padding: nb-theme(footer-padding);
 
   .created-by {
+    flex: 0 1 auto;
+    min-width: 0;
     color: nb-theme(text-hint-color);
     font-size: 0.875rem;
+    white-space: nowrap;
 
     a {
       color: nb-theme(text-primary-color);
@@ -33,12 +36,41 @@
     }
   }
 
+  .footer-pagination {
+    flex: 1 1 auto;
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+    overflow-x: auto;
+
+    ::ng-deep .pagination-container {
+      padding: 0;
+      width: 100%;
+      justify-content: center;
+      gap: 1rem;
+    }
+  }
+
+  .version {
+    flex: 0 0 auto;
+  }
+
   .version a {
     @include glass-pill-btn($padding: 5px 14px, $min-height: 30px);
   }
 
-  @include media-breakpoint-down(xs) {
-    flex-direction: column;
-    align-items: flex-start;
+  @include media-breakpoint-down(sm) {
+    flex-wrap: wrap;
+    justify-content: center;
+
+    .created-by,
+    .version {
+      order: 2;
+    }
+
+    .footer-pagination {
+      order: 1;
+      flex: 1 1 100%;
+    }
   }
 }

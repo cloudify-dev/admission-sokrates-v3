@@ -9,13 +9,14 @@ import {
   Input,
   OnChanges,
   SimpleChanges,
+  ElementRef,
 } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { NbToastrService } from '@nebular/theme';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../../../@core/api/auth.service';
 import { PagedData, PageParam } from '../../../../../@core/data/page';
-import { DatatableComponent, SortDirection, SortType } from '@swimlane/ngx-datatable';
+import { SortDirection } from '@swimlane/ngx-datatable';
 import { SortableColumn, SortEvent } from '../../../../../@theme/directives/sortable-column.directive';
 import { Observable, Subscription } from 'rxjs';
 import { AdmissionService } from '../../../../../@core/api/admission.service';
@@ -29,6 +30,15 @@ import {
 } from '../../../../../@core/data/permissions';
 import { saveAs } from 'file-saver';
 import { PaginationHelper } from '../../../../../@core/utils/pagination';
+import { TranslateService } from '@ngx-translate/core';
+import { scrollLayoutToTop } from '../../../../../@core/utils/scroll-layout';
+import { isFemaleGender, isMaleGender } from '../../../../../@core/utils/gender';
+import {
+  isAdmissionLastChecked,
+  readAdmissionLastChecked,
+  saveAdmissionActiveTab,
+  saveAdmissionLastChecked,
+} from '../../../../../@core/utils/admission-list-state';
 
 @Component({
   selector: 'skr-completed-v2',
@@ -38,8 +48,12 @@ import { PaginationHelper } from '../../../../../@core/utils/pagination';
 })
 export class CompletedV2Component implements OnInit, OnChanges, AfterViewInit, OnDestroy {
 
-  // Template reference is #tabletable (the old 'dataTable' never matched anything)
-  @ViewChild('tabletable') table: DatatableComponent;
+  isMale = isMaleGender;
+  isFemale = isFemaleGender;
+
+  lastCheckedCandidateId: number | null = readAdmissionLastChecked()?.candidateId ?? null;
+
+  @ViewChild('dataTable') dataTable: ElementRef;
 
   @Input() activeTab = null;
   @Input() academic_year: any = null;
@@ -49,9 +63,6 @@ export class CompletedV2Component implements OnInit, OnChanges, AfterViewInit, O
   @Input() schoolLevelName = null;
   @Input() batch_id: any = null;
   @Input() batchName = null;
-
-  // Used by the template: [sortType]="sortType.multi"
-  sortType = SortType;
 
   pageParam = new PageParam({
     sorts: [
@@ -114,6 +125,8 @@ export class CompletedV2Component implements OnInit, OnChanges, AfterViewInit, O
     },
     { prop: 'gender', header: 'other.menu_admission.test_attendance.gender', sortable: true },
     { prop: 'date_of_birth', header: 'other.menu_admission.test_attendance.dob', sortable: true },
+    { prop: 'allow_manual_payment', header: 'Allow Manual Payment', sortable: false },
+    { prop: 'actions', header: 'main.action', sortable: false },
   ];
   search: FormControl = new FormControl(null);
 
@@ -125,7 +138,6 @@ export class CompletedV2Component implements OnInit, OnChanges, AfterViewInit, O
   datatableHide = false;
 
   currentStatus = null;
-
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -133,14 +145,8 @@ export class CompletedV2Component implements OnInit, OnChanges, AfterViewInit, O
     private toastr: NbToastrService,
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
-  ) { }
-
-  /**
-   * Rows used by the template ([rows]="rows") and onToggleManualPayment.
-   * NOTE: assumes PaginationHelper exposes `rows`. Rename if your helper uses a different property.
-   */
-  get rows(): any[] {
-    return (this.paginationHelper as any)?.rows ?? [];
+    private translate: TranslateService,
+  ) {
   }
 
   ngOnInit(): void {
@@ -237,19 +243,6 @@ export class CompletedV2Component implements OnInit, OnChanges, AfterViewInit, O
       );
   }
 
-  /** Used by the template: (sort)="setPageSort($event)" (ngx-datatable sort event). */
-  setPageSort(event: { sorts: Array<{ prop: string; dir: string }> }): void {
-    if (!event || !event.sorts) {
-      return;
-    }
-    this.pageParam.sorts = event.sorts.map(s => ({
-      prop: s.prop,
-      dir: s.dir === 'desc' ? SortDirection.desc : SortDirection.asc,
-    }));
-    this.setPage(1, true);
-  }
-
-  /** Kept for SortableColumn directive usage. */
   onSort(event: SortEvent): void {
     if (!event) {
       return;
@@ -260,31 +253,43 @@ export class CompletedV2Component implements OnInit, OnChanges, AfterViewInit, O
     this.setPage(1, true);
   }
 
-  /**
-   * Used by the template: (page)="setPage($event)".
-   * ngx-datatable emits an object ({ offset, ... }); internal calls pass a number.
-   * NOTE: the offset is passed through as-is, matching [offset]="pageParam.page_number" in the template.
-   */
-  setPage(pageInfo: number | { offset: number } = 1, reset: boolean = false): void {
+  setPage(pageNumber: number = 1, reset: boolean = false): void {
     if (!this.academic_year || !this.activeTab || this.activeTab !== 'completed') return;
-
-    const pageNumber = typeof pageInfo === 'number' ? pageInfo : (pageInfo?.offset ?? 1);
 
     if (reset) this.datatableHide = true;
     if (!this.paginationHelper) return;
     this.paginationHelper.setPage(pageNumber, reset);
   }
 
-  /** Used by the template: (click)="toggleExpandRow(row)". */
-  toggleExpandRow(row: any): void {
-    this.table?.rowDetail?.toggleExpandRow(row);
+  scrollTableToTop(): void {
+    scrollLayoutToTop();
   }
 
-  scrollTableToTop(): void {
-    this.table?.element?.scrollIntoView();
+  isLastChecked(row: { candidate_id?: number }): boolean {
+    return isAdmissionLastChecked(row?.candidate_id, this.lastCheckedCandidateId);
+  }
+
+  private markLastChecked(candidateId: number | string | null | undefined): void {
+    const id = Number(candidateId);
+    if (!id) {
+      return;
+    }
+    saveAdmissionActiveTab(this.activeTab);
+    saveAdmissionLastChecked({
+      candidateId: id,
+      page: this.paginationHelper?.currentPage || 1,
+      tabId: this.activeTab,
+      academicYear: this.academic_year || null,
+      batchId: this.batch_id ?? null,
+      schoolLocationId: this.school_location_id ?? null,
+      schoolLevelId: this.school_level_id ?? null,
+    });
+    this.lastCheckedCandidateId = id;
+    this.ref.markForCheck();
   }
 
   onDetailCandidate(row): void {
+    this.markLastChecked(row?.candidate_id);
     this.router.navigate([`./information-v2/${row.candidate_id}/profile`], { relativeTo: this.route });
   }
 
@@ -295,6 +300,7 @@ export class CompletedV2Component implements OnInit, OnChanges, AfterViewInit, O
     } else if (tag === 'generate_nis') {
       this.open.generate_nis = !this.open.generate_nis;
     } else if (tag === 'payment_detail') {
+      this.markLastChecked(candidateId);
       this.currentStatus = currentStatus;
       this.candidateId = candidateId;
       this.open.payment_detail = !this.open.payment_detail;

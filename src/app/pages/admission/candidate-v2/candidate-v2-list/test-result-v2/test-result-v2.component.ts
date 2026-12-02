@@ -4,7 +4,11 @@ import {
   AfterViewInit,
   ChangeDetectionStrategy,
   ViewChild,
-  ChangeDetectorRef, Input, OnChanges, SimpleChanges, ElementRef,
+  ChangeDetectorRef,
+  Input,
+  OnChanges,
+  SimpleChanges,
+  ElementRef,
 } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { NbToastrService } from '@nebular/theme';
@@ -18,8 +22,19 @@ import { AdmissionService } from '../../../../../@core/api/admission.service';
 import { debounceTime, map } from 'rxjs/operators';
 import { AdmissionCandidateModel } from '../../../../../@core/data/admission-candidate';
 import { code } from '../../../../../@core/data/code';
-import { PERMISSION_ADMISSION_CANDIDATE_EXPORT, PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW } from '../../../../../@core/data/permissions';
+import {
+  PERMISSION_ADMISSION_CANDIDATE_EXPORT,
+  PERMISSION_ADMISSION_FEE_TRANSACTION_NUMBER_VIEW,
+} from '../../../../../@core/data/permissions';
 import { PaginationHelper } from '../../../../../@core/utils/pagination';
+import { scrollLayoutToTop } from '../../../../../@core/utils/scroll-layout';
+import { isFemaleGender, isMaleGender } from '../../../../../@core/utils/gender';
+import {
+  isAdmissionLastChecked,
+  readAdmissionLastChecked,
+  saveAdmissionActiveTab,
+  saveAdmissionLastChecked,
+} from '../../../../../@core/utils/admission-list-state';
 
 @Component({
   selector: 'skr-test-result-v2',
@@ -28,6 +43,11 @@ import { PaginationHelper } from '../../../../../@core/utils/pagination';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TestResultV2Component implements OnInit, OnChanges, AfterViewInit {
+
+  isMale = isMaleGender;
+  isFemale = isFemaleGender;
+
+  lastCheckedCandidateId: number | null = readAdmissionLastChecked()?.candidateId ?? null;
 
   @ViewChild('dataTable') dataTable: ElementRef;
 
@@ -70,6 +90,27 @@ export class TestResultV2Component implements OnInit, OnChanges, AfterViewInit {
       header: 'other.menu_admission.candidate.list.all_candidate.current_status',
       sortable: true,
     },
+    { prop: 'test_date', header: 'other.menu_admission.test_attendance.test_date', sortable: true },
+    {
+      prop: 'attendance_status',
+      header: 'other.menu_admission.test_attendance.attendance',
+      sortable: true,
+    },
+    {
+      prop: 'test_room',
+      header: 'other.menu_admission.candidate.list.test_schedule.test_room',
+      sortable: true,
+    },
+    {
+      prop: 'test_result',
+      header: 'other.menu_admission.candidate.list.test_result.result',
+      sortable: true,
+    },
+    {
+      prop: 'score',
+      header: 'other.menu_admission.candidate.list.test_result.score',
+      sortable: true,
+    },
     { prop: 'gender', header: 'other.menu_admission.test_attendance.gender', sortable: true },
     { prop: 'date_of_birth', header: 'other.menu_admission.test_attendance.dob', sortable: true },
     {
@@ -77,6 +118,7 @@ export class TestResultV2Component implements OnInit, OnChanges, AfterViewInit {
       header: 'other.menu_admission.candidate.list.test_schedule.final_payment_status',
       sortable: true,
     },
+    { prop: 'actions', header: 'main.action', sortable: false },
   ];
 
   search: FormControl = new FormControl(null);
@@ -102,7 +144,6 @@ export class TestResultV2Component implements OnInit, OnChanges, AfterViewInit {
   candidateId = null;
 
   datatableHide = false;
-
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -110,7 +151,7 @@ export class TestResultV2Component implements OnInit, OnChanges, AfterViewInit {
     private toastr: NbToastrService,
     private admissionService: AdmissionService,
     private ref: ChangeDetectorRef,
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.paginationHelper = new PaginationHelper<AdmissionCandidateModel>({
@@ -241,12 +282,34 @@ export class TestResultV2Component implements OnInit, OnChanges, AfterViewInit {
   }
 
   scrollTableToTop(): void {
-    if (this.dataTable) {
-      this.dataTable.nativeElement.scrollIntoView();
+    scrollLayoutToTop();
+  }
+
+  isLastChecked(row: { candidate_id?: number }): boolean {
+    return isAdmissionLastChecked(row?.candidate_id, this.lastCheckedCandidateId);
+  }
+
+  private markLastChecked(candidateId: number | string | null | undefined): void {
+    const id = Number(candidateId);
+    if (!id) {
+      return;
     }
+    saveAdmissionActiveTab(this.activeTab);
+    saveAdmissionLastChecked({
+      candidateId: id,
+      page: this.paginationHelper?.currentPage || 1,
+      tabId: this.activeTab,
+      academicYear: this.academic_year || null,
+      batchId: this.batch_id ?? null,
+      schoolLocationId: this.school_location_id ?? null,
+      schoolLevelId: this.school_level_id ?? null,
+    });
+    this.lastCheckedCandidateId = id;
+    this.ref.markForCheck();
   }
 
   onDetailCandidate(row): void {
+    this.markLastChecked(row?.candidate_id);
     this.router.navigate([`./information-v2/${row.candidate_id}/profile`], { relativeTo: this.route });
   }
 
@@ -254,6 +317,7 @@ export class TestResultV2Component implements OnInit, OnChanges, AfterViewInit {
     if (tag === 'export_excel') {
       this.open.export_excel = !this.open.export_excel;
     } else if (tag === 'payment_detail') {
+      this.markLastChecked(candidateId);
       this.candidateId = candidateId;
       this.open.payment_detail = !this.open.payment_detail;
     }
@@ -265,5 +329,9 @@ export class TestResultV2Component implements OnInit, OnChanges, AfterViewInit {
     } else if (tag === 'payment_detail') {
       this.open.payment_detail = !item;
     }
+  }
+
+  confirmed(_item): void {
+    this.setPage(null, true);
   }
 }

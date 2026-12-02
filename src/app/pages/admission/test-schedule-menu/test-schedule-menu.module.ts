@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { TestScheduleMenuRoutingModule } from './test-schedule-menu-routing.module';
 import { AdmissionSharedModule } from '../admission-shared.module';
 
@@ -48,5 +48,6 @@ import { TenantService } from '../../../@core/api/tenant.service';
     YearLevelFilteredModule,
   ],
   providers: [TenantService],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class TestScheduleMenuModule {}

@@ -1,23 +1,326 @@
-::ng-deep .nb-theme-default nb-tabset .tabset {
-    overflow-x: scroll !important;
-    overflow-y: hidden !important;
-
-    scrollbar-width: none !important;
-
-  &::-webkit-scrollbar {
-
-    display: none !important;
-
-  }
-
+/* Tip sits between pill header and tab body via display:contents */
+.skr-candidate-flow {
+  display: flex;
+  flex-direction: column;
 }
 
-@media screen and (max-width: 36rem) {
+::ng-deep nb-tabset.skr-status-pills {
+  display: contents;
+}
 
-  ::ng-deep .nb-theme-default nb-tabset .tab.responsive .tab-text {
-    display: block !important;
+.skr-step-tip {
+  order: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0 0 1rem;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid rgba(26, 152, 208, 0.28);
+  border-radius: 14px;
+  background: linear-gradient(
+    135deg,
+    rgba(240, 249, 255, 0.95) 0%,
+    rgba(255, 255, 255, 0.88) 100%
+  );
+  box-shadow: 0 4px 14px rgba(14, 51, 71, 0.06);
+  animation: skr-step-tip-in 0.35s ease-out;
+}
+
+.skr-step-tip__main {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.75rem 0.65rem 0.75rem 0.75rem;
+}
+
+@keyframes skr-step-tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.skr-step-tip__art {
+  flex: 0 0 auto;
+  width: 3.5rem;
+  height: 3.5rem;
+  object-fit: contain;
+  display: block;
+}
+
+.skr-step-tip__content {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.skr-step-tip__title {
+  color: #0e3347;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.skr-step-tip__body {
+  margin: 0;
+  color: #334155;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.skr-step-tip__close {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  width: 1.85rem;
+  height: 1.85rem;
+  margin-top: 0.1rem;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+
+  nb-icon {
+    font-size: 1.05rem;
+    width: 1.05rem;
+    height: 1.05rem;
   }
 
+  &:hover {
+    background: rgba(15, 23, 42, 0.06);
+    color: #0e3347;
+  }
+
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Status pills — white liquid-glass track, blue active selector
+   ═══════════════════════════════════════════════════════════════ */
+::ng-deep nb-tabset.skr-status-pills {
+  /* display:contents above — keep block fallbacks off */
+
+  /*
+   * Align list card with the tab bar above (Semua / …).
+   * Nebular puts 32px padding on nb-tab; nested Bootstrap cols
+   * add more — both shoved the white card inward.
+   */
+  > nb-tab {
+    order: 3;
+    padding: 0 !important;
+  }
+
+  > nb-tab .row {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  > nb-tab .row > [class*='col-'] {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  /* Only the header strip — never the tab body content */
+  > .tabset {
+    order: 1;
+    position: relative;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    gap: 0.3rem !important;
+    width: 100%;
+    padding: 0.5rem !important;
+    margin: 0 0 0.85rem !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    isolation: isolate;
+
+    /* Match filter ng-select rim (--gray-300) */
+    border: 1.5px solid var(--gray-300, #dddfeb) !important;
+    border-radius: var(--border-radius-sm, 8px) !important;
+    background: linear-gradient(
+      160deg,
+      rgba(255, 255, 255, 0.88) 0%,
+      rgba(255, 255, 255, 0.72) 55%,
+      rgba(240, 249, 255, 0.62) 100%
+    ) !important;
+    backdrop-filter: blur(18px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+    box-shadow: none !important;
+
+    &::before,
+    &::after {
+      content: none !important;
+      display: none !important;
+    }
+
+    > .tab {
+      position: relative;
+      z-index: 1;
+    }
+
+    scrollbar-width: thin;
+    scrollbar-color: rgba(26, 152, 208, 0.35) transparent;
+
+    &::-webkit-scrollbar {
+      height: 4px !important;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba(26, 152, 208, 0.35) !important;
+      border-radius: 999px !important;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent !important;
+    }
+  }
+
+  .tab {
+    flex: 1 1 auto !important;
+    min-width: max-content !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+
+    // Kill Nebular underline indicator
+    &::before,
+    &::after,
+    .tab-link::before,
+    .tab-link::after {
+      display: none !important;
+      content: none !important;
+      border: none !important;
+      height: 0 !important;
+      width: 0 !important;
+    }
+
+    .tab-link {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 0.3rem !important;
+      width: 100% !important;
+      min-height: 2.35rem !important;
+      padding: 0.45rem 0.75rem !important;
+      margin: 0 !important;
+      border: 1px solid transparent !important;
+      border-radius: 6px !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      color: #111827 !important;
+      font-family: 'Inter', sans-serif !important;
+      font-size: 0.78125rem !important;
+      font-weight: 500 !important;
+      letter-spacing: -0.01em !important;
+      line-height: 1.2 !important;
+      text-transform: none !important;
+      text-align: center !important;
+      white-space: nowrap !important;
+      text-shadow: none;
+      transition:
+        background 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+        color 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+
+      nb-icon {
+        display: inline-flex !important;
+        flex: 0 0 auto !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-size: 1rem !important;
+        width: 1rem !important;
+        height: 1rem !important;
+        margin: 0 !important;
+        color: inherit !important;
+        transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+
+      .tab-text,
+      span {
+        display: inline !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        white-space: nowrap !important;
+        text-transform: none !important;
+      }
+
+      &:hover {
+        background: rgba(26, 152, 208, 0.1) !important;
+        border-color: rgba(26, 152, 208, 0.18) !important;
+        color: #111827 !important;
+        box-shadow: none !important;
+        transform: translateY(-1px);
+
+        nb-icon {
+          transform: scale(1.08);
+        }
+      }
+
+      &:active {
+        transform: scale(0.97);
+      }
+    }
+
+    /* Active — solid brand blue selector on glass track */
+    &.active .tab-link,
+    &.selected .tab-link {
+      background: #1a98d0 !important;
+      border-color: #1a98d0 !important;
+      color: #ffffff !important;
+      font-weight: 600 !important;
+      text-shadow: none;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: none !important;
+    }
+  }
+
+  .tab[tabid='completed'].active .tab-link,
+  .tab#completed.active .tab-link {
+    background: #12b76a !important;
+    border-color: #12b76a !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+  }
+
+  .tab[tabid='canceled'].active .tab-link,
+  .tab#canceled.active .tab-link {
+    background: #f04438 !important;
+    border-color: #f04438 !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+  }
+}
+
+@media screen and (max-width: 48rem) {
+  ::ng-deep nb-tabset.skr-status-pills > .tabset .tab .tab-link {
+    padding: 0.35rem 0.45rem !important;
+    font-size: 0.6875rem !important;
+    min-height: 2.1rem !important;
+  }
 }
 
 // buat ng-select, spesifik ke optionsnya supaya bisa wrap text

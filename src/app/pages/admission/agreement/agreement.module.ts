@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { AgreementRoutingModule } from './agreement-routing.module';
 import { AdmissionSharedModule } from '../admission-shared.module';
 import { ThemeModule } from '../../../@theme/theme.module';
@@ -22,5 +22,6 @@ import { AgreementListComponent } from './agreement-list/agreement-list.componen
     AdmissionCandidateAgreementUpsertModule,
     NbTooltipModule,
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class AgreementModule {}

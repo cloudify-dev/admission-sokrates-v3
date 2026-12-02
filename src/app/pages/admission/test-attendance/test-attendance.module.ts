@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { TestAttendanceRoutingModule } from './test-attendance-routing.module';
 import { AdmissionSharedModule } from '../admission-shared.module';
 import { ThemeModule } from '../../../@theme/theme.module';
@@ -33,6 +33,7 @@ import { TestAttendanceQrcodeComponent } from './test-attendance-qrcode/test-att
     NgxScannerQrcodeModule,
     SweetAlert2Module,
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class TestAttendanceModule {}
 

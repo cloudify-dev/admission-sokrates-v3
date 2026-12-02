@@ -1,479 +1,415 @@
-<ng-template #modalPayment let-c="close" let-d="dismiss">
-  <div [nbSpinner]="loading.payment" class="modal-content">
-    <div class="modal-header">
-      <h5 class="modal-title">
-        {{ 'other.menu_admission.candidate.list.registration_payment.payment_detail' | translate }}
-      </h5>
+<div class="skr-payment-drawer" *ngIf="open" [class.skr-payment-drawer--visible]="drawerVisible">
+  <div class="skr-payment-drawer__backdrop" (click)="closeModal()"></div>
+
+  <aside class="skr-payment-drawer__panel" [nbSpinner]="loading.payment" role="dialog" aria-modal="true">
+    <header class="skr-payment-drawer__header">
+      <div>
+        <div class="skr-payment-drawer__eyebrow">Pembayaran</div>
+        <h2 class="skr-payment-drawer__title">
+          {{ 'other.menu_admission.candidate.list.registration_payment.payment_detail' | translate }}
+        </h2>
+      </div>
       <button
-        (click)="closeModal()"
-        aria-label="Close"
-        class="close"
         type="button"
+        class="skr-payment-drawer__close"
+        (click)="closeModal()"
+        [disabled]="loading.confirmation || loading.generate_nis"
+        aria-label="Close"
+      >
+        &times;
+      </button>
+    </header>
+
+    <div class="skr-payment-drawer__body">
+      <!-- REGISTRATION PAYMENT -->
+      <section
+        *ngIf="items.registration_payment && items.registration_payment.length > 0"
+        class="skr-payment-block"
+      >
+        <h3 class="skr-payment-block__title">
+          {{ 'other.menu_admission.candidate.list.final_payment.registration_payment' | translate }}
+        </h3>
+
+        <article class="skr-payment-card" *ngFor="let item of items.registration_payment">
+          <div class="skr-payment-card__top">
+            <div>
+              <div class="skr-payment-card__name">{{ item.registration_payment_holder_name }}</div>
+              <div class="skr-payment-card__meta">
+                {{ item.registration_payment_method }}
+                <span *ngIf="item.registration_payment_method === 'Bank Transfer'">
+                  · {{ item.registration_payment_account_number }}
+                </span>
+              </div>
+            </div>
+            <span
+              *ngIf="item.registration_payment_confirmation === false"
+              class="skr-payment-status skr-payment-status--bad"
+            >
+              {{ 'Rejected' | translate }}
+            </span>
+            <span
+              *ngIf="item.registration_payment_confirmation === true"
+              class="skr-payment-status skr-payment-status--ok"
+            >
+              {{ 'Accepted' | translate }}
+            </span>
+            <span
+              *ngIf="item.registration_payment_confirmation === null"
+              class="skr-payment-status skr-payment-status--wait"
+            >
+              {{
+                'other.menu_admission.candidate.list.registration_payment.waiting_for_verification' | translate
+              }}
+            </span>
+          </div>
+
+          <div class="skr-payment-card__amount">Rp{{ item.registration_payment_amount | number }}</div>
+
+          <div class="skr-payment-card__grid">
+            <div>
+              <span class="skr-payment-card__label">
+                {{ 'other.menu_admission.candidate.list.registration_payment.payment_date' | translate }}
+              </span>
+              <span class="skr-payment-card__value">{{ item.registration_payment_date | date : 'dd LLLL yyyy' }}</span>
+            </div>
+            <div>
+              <span class="skr-payment-card__label">
+                {{ 'other.menu_admission.candidate.list.registration_payment.payment_notes' | translate }}
+              </span>
+              <span class="skr-payment-card__value">{{ item.registration_payment_notes || '-' }}</span>
+            </div>
+          </div>
+
+          <div class="skr-payment-card__actions" *ngIf="item.registration_payment_method === 'Bank Transfer' || item.is_payment_gateway">
+            <a
+              *ngIf="item.registration_payment_method === 'Bank Transfer' && item.registration_payment_slip_pathfile"
+              [href]="slipUrl(item.registration_payment_slip_pathfile)"
+              class="skr-payment-link"
+              target="_blank"
+            >
+              {{ 'Preview' | translate }}
+            </a>
+            <button
+              *ngIf="item.is_payment_gateway"
+              type="button"
+              class="btn btn-primary button-sokrates payment-connect"
+              (click)="openPaymentGatewayPay(item.registration_payment_slip_pathfile)"
+            >
+              <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <ng-container *ngIf="!registrationOnly">
+        <!-- FEE RELATION -->
+        <section *ngIf="items.fee_relation.length > 0" class="skr-payment-block">
+          <div class="skr-payment-block__head">
+            <h3 class="skr-payment-block__title">
+              {{ 'other.menu_admission.candidate.list.final_payment.final_admission_fee' | translate }}
+            </h3>
+            <div class="skr-payment-total">
+              <span class="skr-payment-total__label">
+                {{ 'other.menu_admission.candidate.list.final_payment.total_remaining' | translate }}
+              </span>
+              <span class="skr-payment-total__value">Rp {{ items.total_remaining | number }}</span>
+            </div>
+          </div>
+
+          <article class="skr-payment-card" *ngFor="let item of items.fee_relation">
+            <div class="skr-payment-card__top">
+              <div>
+                <div class="skr-payment-card__name">{{ item.fee_name }}</div>
+                <div class="skr-payment-card__meta">
+                  <span *ngIf="item.va_number">VA {{ item.va_number }}</span>
+                  <span *ngIf="item.va_number && item.bank_code"> · </span>
+                  <span *ngIf="item.bank_code">{{ item.bank_code }}</span>
+                  <span *ngIf="!item.va_number && !item.bank_code">-</span>
+                </div>
+              </div>
+
+              <span
+                *ngIf="
+                  (+item.total_amount > 0 && +item.remaining === +item.fee_amount && item.fee_amount !== 0) ||
+                  (+item.total_amount === 0 && !item.is_confirmed)
+                "
+                class="skr-payment-status skr-payment-status--bad"
+              >
+                {{ 'other.menu_admission.candidate.list.registration_payment.unpaid' | translate }}
+              </span>
+              <span
+                *ngIf="
+                  (+item.total_amount > 0 && +item.remaining === 0) || (+item.total_amount === 0 && item.is_confirmed)
+                "
+                class="skr-payment-status skr-payment-status--ok"
+              >
+                {{ 'other.menu_admission.candidate.list.registration_payment.paid' | translate }}
+              </span>
+              <span
+                *ngIf="+item.remaining < +item.fee_amount && +item.remaining > 0 && +item.total_amount > 0"
+                class="skr-payment-status skr-payment-status--wait"
+              >
+                {{ 'Partially Paid' | translate }}
+              </span>
+            </div>
+
+            <div class="skr-payment-card__stats">
+              <div>
+                <span class="skr-payment-card__label">
+                  {{ 'other.menu_admission.candidate.list.completed.amount' | translate }}
+                </span>
+                <span class="skr-payment-card__value" *ngIf="item.discounts.length === 0">
+                  Rp{{ item.total_amount | number }}
+                </span>
+                <span class="skr-payment-card__value" *ngIf="item.discounts.length > 0">
+                  Rp{{ item.before_discount - item.total_discount | number }}
+                </span>
+              </div>
+              <div>
+                <span class="skr-payment-card__label">
+                  {{ 'other.menu_admission.candidate.list.completed.payment' | translate }}
+                </span>
+                <span class="skr-payment-card__value">Rp{{ item.payment | number }}</span>
+              </div>
+              <div>
+                <span class="skr-payment-card__label">
+                  {{ 'other.menu_admission.candidate.list.completed.remaining' | translate }}
+                </span>
+                <span class="skr-payment-card__value skr-payment-card__value--emphasis">
+                  Rp{{ item.remaining | number }}
+                </span>
+              </div>
+            </div>
+
+            <div class="skr-payment-card__grid skr-payment-card__grid--single">
+              <div>
+                <span class="skr-payment-card__label">
+                  {{ 'other.menu_admission.candidate.list.completed.due_date' | translate }}
+                </span>
+                <span class="skr-payment-card__value">{{ item.due_date | date : 'dd LLLL yyyy' }}</span>
+              </div>
+            </div>
+
+            <div class="skr-payment-discount" *ngIf="item.discounts.length > 0">
+              <div class="skr-payment-discount__row">
+                <span>Before Discount</span>
+                <span>Rp{{ item.before_discount | number }}</span>
+              </div>
+              <div class="skr-payment-discount__group">
+                <div class="skr-payment-discount__label">Discounts</div>
+                <div
+                  class="skr-payment-discount__row skr-payment-discount__row--muted"
+                  *ngFor="let discount of item.discounts"
+                >
+                  <span>{{ discount.discount_name }}</span>
+                  <span *ngIf="discount.discount_type">-{{ discount.discount_value }}%</span>
+                  <span *ngIf="!discount.discount_type">-Rp{{ discount.discount_value | number }}</span>
+                </div>
+              </div>
+              <div class="skr-payment-discount__row skr-payment-discount__row--total">
+                <span>After Discount</span>
+                <span>Rp{{ item.before_discount - item.total_discount | number }}</span>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- FINAL PAYMENT -->
+        <section *ngIf="items.final_payment && items.final_payment.length > 0" class="skr-payment-block">
+          <h3 class="skr-payment-block__title">
+            {{ 'other.menu_admission.candidate.list.final_payment.final_payment' | translate }}
+          </h3>
+
+          <article class="skr-payment-card" *ngFor="let item of items.final_payment; let index = index">
+            <div class="skr-payment-card__top">
+              <div>
+                <div class="skr-payment-card__name">
+                  <ng-container *ngIf="item.final_payment_items && item.final_payment_items.length > 0">
+                    {{ item.fee_names }}
+                  </ng-container>
+                  <ng-container *ngIf="!item.final_payment_items || item.final_payment_items.length === 0">
+                    General Payment
+                  </ng-container>
+                </div>
+                <div class="skr-payment-card__meta">
+                  {{ item.final_payment_method }}
+                  <span *ngIf="item.final_holder_deposito_name"> · {{ item.final_holder_deposito_name }}</span>
+                  <span *ngIf="item.final_payment_method === 'Bank Transfer' && item.final_bank_account_number">
+                    ({{ item.final_bank_account_number }})
+                  </span>
+                </div>
+              </div>
+
+              <span
+                *ngIf="item.confirmed === null && item.rejected === true"
+                class="skr-payment-status skr-payment-status--bad"
+              >
+                {{ 'Rejected' | translate }}
+              </span>
+              <span *ngIf="item.confirmed && item.rejected === null" class="skr-payment-status skr-payment-status--ok">
+                {{ 'other.menu_admission.candidate.list.registration_payment.paid' | translate }}
+              </span>
+              <span
+                *ngIf="item.confirmed === null && item.rejected === null"
+                class="skr-payment-status skr-payment-status--wait"
+              >
+                {{
+                  'other.menu_admission.candidate.list.registration_payment.waiting_for_verification' | translate
+                }}
+              </span>
+            </div>
+
+            <div class="skr-payment-card__amount">Rp{{ item.final_payment_amount | number }}</div>
+
+            <div class="skr-payment-card__grid">
+              <div>
+                <span class="skr-payment-card__label">
+                  {{ 'other.menu_admission.candidate.list.registration_payment.payment_date' | translate }}
+                </span>
+                <span class="skr-payment-card__value">{{ item.final_payment_date | date : 'dd LLLL yyyy' }}</span>
+              </div>
+              <div>
+                <span class="skr-payment-card__label">
+                  {{ 'other.menu_admission.candidate.list.registration_payment.payment_notes' | translate }}
+                </span>
+                <span class="skr-payment-card__value">
+                  <ng-container *ngIf="item.is_payment_gateway">
+                    <ng-container *ngIf="item.confirmed">
+                      {{ item.payment_method }} - {{ item.payment_channel }} · {{ item.paid_at }}
+                    </ng-container>
+                    <ng-container *ngIf="!item.confirmed && !item.rejected">
+                      {{ item.final_payment_method }}
+                    </ng-container>
+                  </ng-container>
+                  <ng-container *ngIf="!item.is_payment_gateway">
+                    {{ item.final_payment_notes || '-' }}
+                  </ng-container>
+                </span>
+              </div>
+            </div>
+
+            <div
+              class="skr-payment-card__actions"
+              *ngIf="
+                (item.final_payment_method === 'Bank Transfer' && item.final_payment_slip) ||
+                (item.confirmed === null && item.rejected === null && item.is_payment_gateway) ||
+                ((isFinalPayment ||
+                  ((currentStatus === 'nis_waiting' || currentStatus === 'completed') && items.total_remaining > 0)) &&
+                  item.confirmed === null &&
+                  item.rejected === null)
+              "
+            >
+              <a
+                *ngIf="item.final_payment_method === 'Bank Transfer' && item.final_payment_slip"
+                [href]="item.final_payment_slip"
+                class="skr-payment-link"
+                target="_blank"
+              >
+                {{ 'Preview' | translate }}
+              </a>
+
+              <button
+                *ngIf="item.confirmed === null && item.rejected === null && item.is_payment_gateway"
+                type="button"
+                class="btn btn-primary button-sokrates payment-connect"
+                (click)="openPaymentGatewayPay(item.final_payment_slip_pathfile)"
+              >
+                <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
+              </button>
+
+              <ng-container
+                *ngIf="
+                  isFinalPayment ||
+                  ((currentStatus === 'nis_waiting' || currentStatus === 'completed') && items.total_remaining > 0)
+                "
+              >
+                <button
+                  *ngIf="item.confirmed === null && item.rejected === null"
+                  type="button"
+                  (click)="confirmPayment(true, item, index)"
+                  [nbSpinner]="item.loading_confirm"
+                  [disabled]="
+                    item.loading_confirm || item.loading_reject || loading.generate_nis || loading.confirmation
+                  "
+                  nbButton
+                  size="small"
+                  status="success"
+                >
+                  {{ 'other.menu_admission.candidate.list.registration_payment.accept' | translate }}
+                </button>
+
+                <button
+                  *ngIf="item.confirmed === null && item.rejected === null"
+                  type="button"
+                  (click)="confirmPayment(false, item, index)"
+                  [nbSpinner]="item.loading_reject"
+                  [disabled]="
+                    item.loading_confirm || item.loading_reject || loading.generate_nis || loading.confirmation
+                  "
+                  nbButton
+                  size="small"
+                  status="danger"
+                >
+                  {{ 'other.menu_admission.candidate.list.registration_payment.reject' | translate }}
+                </button>
+              </ng-container>
+            </div>
+          </article>
+        </section>
+      </ng-container>
+    </div>
+
+    <footer class="skr-payment-drawer__footer">
+      <div
+        *ngIf="confirmation && !isPaymentGateway && lastPaymentNeedApproval && !isFinalPayment"
+        class="skr-payment-drawer__footer-actions"
+      >
+        <button
+          type="button"
+          (click)="confirmPayment(false)"
+          [nbSpinner]="loading.reject"
+          [disabled]="loading.confirmation || loading.reject"
+          nbButton
+          size="small"
+          status="danger"
+        >
+          {{ 'other.menu_admission.candidate.list.registration_payment.reject' | translate }}
+        </button>
+        <button
+          type="button"
+          (click)="confirmPayment(true)"
+          [nbSpinner]="loading.confirm"
+          [disabled]="loading.confirmation || loading.confirm"
+          nbButton
+          size="small"
+          status="success"
+        >
+          {{ 'other.menu_admission.candidate.list.registration_payment.accept' | translate }}
+        </button>
+      </div>
+
+      <button
+        *ngIf="items.total_final_payment > 0"
+        type="button"
+        class="skr-payment-drawer__nis"
+        (click)="allowGenerateNIS(true)"
+        [nbSpinner]="loading.generate_nis"
+        [disabled]="loading.confirmation || loading.generate_nis"
+        nbButton
+        size="small"
+        status="warning"
+      >
+        {{ 'other.menu_admission.candidate.list.final_payment.allow_generate_nis' | translate }}
+      </button>
+
+      <button
+        type="button"
+        class="skr-payment-drawer__footer-close"
+        (click)="closeModal()"
         [disabled]="loading.confirmation || loading.generate_nis"
       >
-        <span aria-hidden="true">&times;</span>
+        {{ 'main.close' | translate }}
       </button>
-    </div>
-
-    <div class="modal-body">
-      <!--      REGISTRATION PAYMENT-->
-      <div *ngIf="items.registration_payment && items.registration_payment.length > 0" class="row">
-        <div class="col-md-12">
-          <label class="label font-weight-bold">{{
-            'other.menu_admission.candidate.list.final_payment.registration_payment' | translate
-          }}</label>
-          <div class="table-responsive">
-            <table class="table table-bordered">
-              <thead class="thead-dark text-center">
-                <tr>
-                  <th>{{ 'other.menu_admission.candidate.list.registration_payment.payment_method' | translate }}</th>
-                  <th>{{ 'other.menu_admission.candidate.list.final_payment.payment_name' | translate }}</th>
-                  <th>{{ 'other.menu_admission.candidate.list.registration_payment.payment_amount' | translate }}</th>
-                  <th>{{ 'other.menu_admission.candidate.list.registration_payment.payment_date' | translate }}</th>
-                  <th>{{ 'other.menu_admission.candidate.list.registration_payment.payment_notes' | translate }}</th>
-                  <th>{{ 'other.menu_admission.candidate.list.registration_payment.payment_status' | translate }}</th>
-                </tr>
-              </thead>
-              <tbody class="text-center">
-                <tr *ngFor="let item of items.registration_payment">
-                  <td>{{ item.registration_payment_method }}</td>
-                  <td>
-                    <div class="row">
-                      <div class="col-md-12">
-                        {{ item.registration_payment_holder_name }}
-                        <span *ngIf="item.registration_payment_method === 'Bank Transfer'"
-                          >({{ item.registration_payment_account_number }})</span
-                        >
-                      </div>
-                    </div>
-                    <div *ngIf="item.registration_payment_method === 'Bank Transfer'" class="row">
-                      <div class="col-md-12">
-                        <!-- <a
-                          [href]="item.registration_payment_slip"
-                          class="text-decoration-none font-weight-bold text-success"
-                          target="_blank"
-                        > -->
-                        <a
-                          [href]="
-                            isProduction
-                              ? 'https://files.sokrates.co.id/' + item.registration_payment_slip_pathfile
-                              : 'https://sokrates-multitenant-development-bucket.s3.ap-southeast-1.amazonaws.com/' +
-                                item.registration_payment_slip_pathfile
-                          "
-                          class="text-decoration-none font-weight-bold text-success"
-                          target="_blank"
-                        >
-                          {{ 'Preview' | translate }}
-                        </a>
-                      </div>
-                    </div>
-                  </td>
-                  <td>Rp{{ item.registration_payment_amount | number }}</td>
-                  <td>{{ item.registration_payment_date | date : 'dd LLLL yyyy' }}</td>
-                  <td>{{ item.registration_payment_notes }}</td>
-                  <td>
-                    <button
-                      *ngIf="item.is_payment_gateway"
-                      (click)="openPaymentGatewayPay(item.registration_payment_slip_pathfile)"
-                      class="btn btn-primary button-sokrates payment-connect"
-                    >
-                      <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
-                    </button>
-                    <span *ngIf="item.registration_payment_confirmation === false" class="text-danger font-weight-bold">
-                      {{ 'Rejected' | translate }}
-                    </span>
-                    <span *ngIf="item.registration_payment_confirmation === true" class="text-success font-weight-bold">
-                      {{ 'Accepted' | translate }}
-                    </span>
-                    <span *ngIf="item.registration_payment_confirmation === null" class="text-warning font-weight-bold">
-                      <i *ngIf="!isPaymentGateway">
-                        {{
-                          'other.menu_admission.candidate.list.registration_payment.waiting_for_verification'
-                            | translate
-                        }}
-                      </i>
-                    </span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-      <ng-container *ngIf="!registrationOnly">
-        <!--      FEE RELATION-->
-        <ng-container *ngIf="items.fee_relation.length > 0">
-          <div class="row">
-            <div class="col-md-12">
-              <label class="label font-weight-bold">{{
-                'other.menu_admission.candidate.list.final_payment.final_admission_fee' | translate
-              }}</label>
-              <div class="table-responsive">
-                <table class="table table-bordered">
-                  <thead class="thead-dark text-center">
-                    <tr>
-                      <th>{{ 'other.menu_admission.candidate.list.completed.name_of_payment' | translate }}</th>
-                      <th>{{ 'other.menu_admission.admission_fee_transaction.va_number' | translate }}</th>
-                      <th>{{ 'other.menu_admission.admission_fee_transaction.bank_code' | translate }}</th>
-                      <th>{{ 'other.menu_admission.candidate.list.completed.amount' | translate }}</th>
-                      <th>{{ 'other.menu_admission.candidate.list.completed.payment' | translate }}</th>
-                      <th>{{ 'other.menu_admission.candidate.list.completed.remaining' | translate }}</th>
-                      <th>{{ 'other.menu_admission.candidate.list.completed.due_date' | translate }}</th>
-                      <th>{{ 'Status' | translate }}</th>
-                    </tr>
-                  </thead>
-                  <tbody class="text-center">
-                    <tr *ngFor="let item of items.fee_relation">
-                      <td>{{ item.fee_name }}</td>
-                      <td>{{ item.va_number ? item.va_number : '-' }}</td>
-                      <td>{{ item.bank_code ? item.bank_code : '-' }}</td>
-                      <td>
-                        <span *ngIf="item.discounts.length === 0">Rp{{ item.total_amount | number }}</span>
-                        <ng-container *ngIf="item.discounts.length > 0">
-                          <div class="text-left">
-                            <strong>Before Discount:</strong> Rp{{ item.before_discount | number }}
-                          </div>
-
-                          <div class="mt-2 text-left">
-                            <strong>Discounts:</strong>
-                            <ul class="list-unstyled">
-                              <li class="default-fs" *ngFor="let discount of item.discounts; let i = index">
-                                <span
-                                  >{{ i + 1 }}. {{ discount.discount_name }}:
-                                  <span *ngIf="discount.discount_type">-{{ discount.discount_value }}%</span>
-                                  <span *ngIf="!discount.discount_type">-Rp{{ discount.discount_value | number }}</span>
-                                </span>
-                              </li>
-                            </ul>
-
-                            <div class="mt-2 text-left">
-                              <strong>Total Discount: </strong> -Rp{{ item.total_discount | number }}
-                            </div>
-
-                            <div class="mt-2 text-left">
-                              <strong>After Discount: </strong>
-                              <span class="text-success"
-                                ><strong>Rp{{ item.before_discount - item.total_discount | number }}</strong></span
-                              >
-                            </div>
-                          </div>
-                        </ng-container>
-                      </td>
-                      <td>Rp{{ item.payment | number }}</td>
-                      <td>Rp{{ item.remaining | number }}</td>
-                      <td>{{ item.due_date | date : 'dd LLLL yyyy' }}</td>
-                      <td>
-                        <!-- validasi by fee_amount karena bisa ada diskon. kalau fee_amount = 0 berarti kemungkinan ada total_amount > 0 yang dikasih diskon sampai 0 atau memang no bill. harus validasi juga pakai total_amount buat bedain mana yang no bill dan mana yang diskon -->
-                        <span
-                          *ngIf="
-                            (+item.total_amount > 0 && +item.remaining === +item.fee_amount && item.fee_amount !== 0) ||
-                            (+item.total_amount === 0 && !item.is_confirmed)
-                          "
-                          class="text-danger font-weight-bold"
-                        >
-                          {{ 'other.menu_admission.candidate.list.registration_payment.unpaid' | translate }}
-                        </span>
-
-                        <span
-                          *ngIf="
-                            (+item.total_amount > 0 && +item.remaining === 0) ||
-                            (+item.total_amount === 0 && item.is_confirmed)
-                          "
-                          class="text-success font-weight-bold"
-                        >
-                          {{ 'other.menu_admission.candidate.list.registration_payment.paid' | translate }}
-                        </span>
-
-                        <span
-                          *ngIf="+item.remaining < +item.fee_amount && +item.remaining > 0 && +item.total_amount > 0"
-                          class="text-danger font-weight-bold"
-                        >
-                          <i>
-                            {{ 'Partially Paid' | translate }}
-                          </i>
-                        </span>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <div class="row">
-            <div class="col-md-4">
-              <div class="form-row">
-                <div class="col-md-6">
-                  <label class="label font-weight-bold"
-                    >{{ 'other.menu_admission.candidate.list.final_payment.total_remaining' | translate }}:</label
-                  >
-                </div>
-                <div class="col-md-6">Rp {{ items.total_remaining | number }}</div>
-              </div>
-            </div>
-          </div>
-        </ng-container>
-        <!--      FINAL PAYMENT-->
-        <div *ngIf="items.final_payment" class="row">
-          <div class="col-md-12">
-            <label class="label font-weight-bold">{{
-              'other.menu_admission.candidate.list.final_payment.final_payment' | translate
-            }}</label>
-            <div class="table-responsive">
-              <table class="table table-bordered">
-                <thead class="thead-dark text-center">
-                  <tr>
-                    <th style="vertical-align: middle">
-                      {{ 'other.menu_admission.candidate.list.registration_payment.payment_method' | translate }}
-                    </th>
-                    <th style="vertical-align: middle">
-                      {{ 'other.menu_admission.candidate.list.registration_payment.account_name' | translate }}
-                    </th>
-                    <!--              account_name -> payment_name?-->
-                    <th style="vertical-align: middle">
-                      {{ 'other.menu_admission.candidate.list.registration_payment.payment_amount' | translate }}
-                    </th>
-                    <th style="vertical-align: middle">
-                      {{ 'other.menu_admission.candidate.list.registration_payment.payment_date' | translate }}
-                    </th>
-                    <th style="vertical-align: middle">
-                      {{ 'other.menu_admission.candidate.list.registration_payment.payment_notes' | translate }}
-                    </th>
-                    <th style="vertical-align: middle">
-                      {{ 'other.menu_admission.candidate.list.registration_payment.payment_status' | translate }}
-                    </th>
-                    <th style="vertical-align: middle">
-                      {{ 'other.menu_admission.candidate.list.registration_payment.payment_item' | translate }}
-                    </th>
-
-                    <!-- khusus untuk final payment aja -->
-                    <th
-                      style="vertical-align: middle"
-                      *ngIf="
-                        isFinalPayment ||
-                        ((currentStatus === 'nis_waiting' || currentStatus === 'completed') &&
-                          items.total_remaining > 0)
-                      "
-                    >
-                      {{ 'Action' | translate }}
-                    </th>
-                  </tr>
-                </thead>
-
-                <tbody class="text-center">
-                  <tr *ngFor="let item of items.final_payment; let index = index">
-                    <td style="vertical-align: middle">
-                      <div class="row">
-                        <div class="col-md-12">
-                          {{ item.final_payment_method }}
-                        </div>
-                      </div>
-                    </td>
-                    <td style="vertical-align: middle">
-                      <div class="row">
-                        <div class="col-md-12">
-                          {{ item.final_holder_deposito_name }}
-                          <span *ngIf="item.final_payment_method === 'Bank Transfer'"
-                            >({{ item.final_bank_account_number }})</span
-                          >
-                        </div>
-                      </div>
-                      <div *ngIf="item.final_payment_method === 'Bank Transfer' && item.final_payment_slip" class="row">
-                        <div class="col-md-12">
-                          <a
-                            [href]="item.final_payment_slip"
-                            class="text-decoration-none font-weight-bold text-success"
-                            target="_blank"
-                          >
-                            {{ 'Preview' | translate }}
-                          </a>
-                        </div>
-                      </div>
-                    </td>
-                    <td style="vertical-align: middle">Rp{{ item.final_payment_amount | number }}</td>
-                    <td style="vertical-align: middle">{{ item.final_payment_date | date : 'dd LLLL yyyy' }}</td>
-                    <!-- <td>{{ item.final_payment_notes }}</td> -->
-                    <td style="vertical-align: middle">
-                      <ng-container *ngIf="item.is_payment_gateway">
-                        <span *ngIf="item.confirmed">
-                          {{ item.payment_method }} - {{ item.payment_channel }} <br />at {{ item.paid_at }}
-                        </span>
-                        <span *ngIf="!item.confirmed && !item.rejected">
-                          {{ item.final_payment_method }}
-                        </span>
-                      </ng-container>
-                    </td>
-                    <td style="vertical-align: middle">
-                      <!-- <span *ngIf="item.final_payment_amount === 0" class="text-danger font-weight-bold">
-                        {{ 'other.menu_admission.candidate.list.registration_payment.unpaid' | translate }}
-                      </span> -->
-                      <span
-                        *ngIf="item.confirmed === null && item.rejected === true"
-                        class="text-danger font-weight-bold"
-                      >
-                        {{ 'Rejected' | translate }}
-                      </span>
-
-                      <span *ngIf="item.confirmed && item.rejected === null" class="text-success font-weight-bold">
-                        {{ 'other.menu_admission.candidate.list.registration_payment.paid' | translate }}
-                      </span>
-
-                      <span
-                        *ngIf="item.confirmed === null && item.rejected === null"
-                        class="text-warning font-weight-bold"
-                      >
-                        <i>
-                          {{
-                            'other.menu_admission.candidate.list.registration_payment.waiting_for_verification'
-                              | translate
-                          }}
-
-                          <br /><br />
-
-                          <button
-                            *ngIf="item.confirmed === null && item.rejected === null && item.is_payment_gateway"
-                            (click)="openPaymentGatewayPay(item.final_payment_slip_pathfile)"
-                            class="btn btn-primary button-sokrates payment-connect"
-                          >
-                            <i class="fa fa-check-circle"></i>&nbsp;{{ 'PAY' | translate }}
-                          </button>
-                        </i>
-                      </span>
-                    </td>
-                    <td style="vertical-align: middle">
-                      <div *ngIf="item.final_payment_items && item.final_payment_items.length > 0">
-                        <!-- <div *ngFor="let item of item.final_payment_items">
-                          {{ item.fee_name }}
-                        </div> -->
-                        <div>{{ item.fee_names }}</div>
-                      </div>
-
-                      <div *ngIf="!item.final_payment_items || item.final_payment_items.length === 0">
-                        General Payment
-                      </div>
-                    </td>
-
-                    <!-- khusus untuk final payment aja -->
-                    <td
-                      style="vertical-align: middle; text-align: center"
-                      *ngIf="
-                        isFinalPayment ||
-                        ((currentStatus === 'nis_waiting' || currentStatus === 'completed') &&
-                          items.total_remaining > 0)
-                      "
-                    >
-                      <div
-                        *ngIf="item.confirmed === null && item.rejected === null"
-                        class="d-flex flex-column align-items-center justify-content-center"
-                      >
-                        <button
-                          (click)="confirmPayment(true, item, index)"
-                          [nbSpinner]="item.loading_confirm"
-                          [disabled]="
-                            item.loading_confirm || item.loading_reject || loading.generate_nis || loading.confirmation
-                          "
-                          class="mb-1"
-                          nbButton
-                          size="small"
-                          status="success"
-                        >
-                          {{ 'other.menu_admission.candidate.list.registration_payment.accept' | translate }}
-                        </button>
-
-                        <button
-                          (click)="confirmPayment(false, item, index)"
-                          [nbSpinner]="item.loading_reject"
-                          [disabled]="
-                            item.loading_confirm || item.loading_reject || loading.generate_nis || loading.confirmation
-                          "
-                          nbButton
-                          size="small"
-                          status="danger"
-                        >
-                          {{ 'other.menu_admission.candidate.list.registration_payment.reject' | translate }}
-                        </button>
-                      </div>
-
-                      <div
-                        *ngIf="item.confirmed || item.rejected"
-                        class="d-flex flex-column align-items-center justify-content-center"
-                      >
-                        -
-                      </div>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </ng-container>
-
-      <!-- PAYMENT CONFIRMATION -->
-      <!-- khusus untuk registration payment aja -->
-      <!-- final payment itu per jenis paymentnya -->
-      <div *ngIf="confirmation && !isPaymentGateway && lastPaymentNeedApproval && !isFinalPayment" class="row">
-        <div class="col-md-12 align-items-center">
-          <div class="text-center">
-            <button
-              (click)="confirmPayment(false)"
-              [nbSpinner]="loading.reject"
-              [disabled]="loading.confirmation || loading.reject"
-              nbButton
-              size="small"
-              status="danger"
-            >
-              {{ 'other.menu_admission.candidate.list.registration_payment.reject' | translate }}
-            </button>
-
-            <button
-              (click)="confirmPayment(true)"
-              [nbSpinner]="loading.confirm"
-              [disabled]="loading.confirmation || loading.confirm"
-              class="ml-2"
-              nbButton
-              size="small"
-              status="success"
-            >
-              {{ 'other.menu_admission.candidate.list.registration_payment.accept' | translate }}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!--      GENERATE NIS CONFIRMATION-->
-      <div style="padding-top: 30px" *ngIf="items.total_final_payment > 0" class="row">
-        <div class="col-md-12 align-items-center">
-          <div class="text-center">
-            <button
-              (click)="allowGenerateNIS(true)"
-              [nbSpinner]="loading.generate_nis"
-              [disabled]="loading.confirmation || loading.generate_nis"
-              class="mr-2"
-              nbButton
-              size="small"
-              status="warning"
-            >
-              {{ 'other.menu_admission.candidate.list.final_payment.allow_generate_nis' | translate }}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="modal-footer">
-      <div class="row">
-        <div class="col-md-12">
-          <button
-            (click)="closeModal()"
-            nbButton
-            status="danger"
-            [disabled]="loading.confirmation || loading.generate_nis"
-          >
-            {{ 'main.close' | translate }}
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-</ng-template>
+    </footer>
+  </aside>
+</div>

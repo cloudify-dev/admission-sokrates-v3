@@ -1,23 +1,33 @@
-import {Component, OnInit, OnDestroy, ChangeDetectionStrategy, ViewChild, ChangeDetectorRef, ElementRef} from '@angular/core';
-import {FormControl, FormGroup} from '@angular/forms';
-import {ActivatedRoute, Router} from '@angular/router';
-import {AuthService} from '../../../../@core/api/auth.service';
-import {NbDialogService, NbToastrService} from '@nebular/theme';
-import {AdmissionService} from '../../../../@core/api/admission.service';
-import {code} from '../../../../@core/data/code';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  ChangeDetectionStrategy,
+  ViewChild,
+  ChangeDetectorRef,
+  ElementRef,
+} from '@angular/core';
+import { FormControl, FormGroup } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { NbDialogService, NbToastrService } from '@nebular/theme';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { AuthService } from '../../../../@core/api/auth.service';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { code } from '../../../../@core/data/code';
+import { PagedData, PageParam } from '../../../../@core/data/page';
+import { SortDirection } from '@swimlane/ngx-datatable';
+import { SortableColumn, SortEvent } from '../../../../@theme/directives/sortable-column.directive';
 import {
   PERMISSION_ADMISSION_TEST_CRITERIA_ADD,
   PERMISSION_ADMISSION_TEST_CRITERIA_ADD_EXISTING,
-  PERMISSION_ADMISSION_TEST_CRITERIA_EDIT,
   PERMISSION_ADMISSION_TEST_CRITERIA_REMOVE,
   PERMISSION_ADMISSION_TEST_CRITERIA_VIEW,
+  PERMISSION_ADMISSION_TEST_CRITERIA_EDIT,
 } from '../../../../@core/data/permissions';
-import {PagedData, PageParam} from '../../../../@core/data/page';
-import {Observable} from 'rxjs';
-import {map} from 'rxjs/operators';
-import {SortableColumn} from '../../../../@theme/directives/sortable-column.directive';
-import {TranslateService} from '@ngx-translate/core';
-import {SplitAction} from '../../../../@core/components/split-button/split-button.model';
+import { SplitAction } from '../../../../@core/components/split-button/split-button.model';
+import { TranslateService } from '@ngx-translate/core';
+import { scrollLayoutToTop } from '../../../../@core/utils/scroll-layout';
 
 @Component({
   selector: 'skr-test-criteria-list',
@@ -42,10 +52,12 @@ export class TestCriteriaListComponent implements OnInit, OnDestroy {
   rows: Array<any> = [];
   currentPage = 1;
   columns: Array<SortableColumn> = [
-    {prop: 'academic_year', header: 'other.menu_admission.test_criteria.list.academic_year'},
-    {prop: 'school_location_name', header: 'other.menu_admission.test_criteria.list.school_location'},
-    {prop: 'criterias', header: 'other.menu_admission.test_criteria.list.total_criteria'},
-    {prop: 'total_assessment', header: 'other.menu_admission.test_criteria.list.total_assessment'},
+    { prop: '_expand', header: '', sortable: false },
+    { prop: 'academic_year', header: 'other.menu_admission.test_criteria.list.academic_year', sortable: false },
+    { prop: 'school_location_name', header: 'other.menu_admission.test_criteria.list.school_location', sortable: false },
+    { prop: 'criterias', header: 'other.menu_admission.test_criteria.list.total_criteria', sortable: false },
+    { prop: 'total_assessment', header: 'other.menu_admission.test_criteria.list.total_assessment', sortable: false },
+    { prop: 'actions', header: 'other.menu_admission.test_criteria.list.action', sortable: false },
   ];
   error = null;
   criteria: any = null;
@@ -70,7 +82,7 @@ export class TestCriteriaListComponent implements OnInit, OnDestroy {
 
   /** Dropdown actions for the "Tambah Kriteria" split button. */
   addActions: SplitAction[] = [];
-
+  expandedDetailRow: any = null;
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -80,7 +92,8 @@ export class TestCriteriaListComponent implements OnInit, OnDestroy {
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private translate: TranslateService,
-  ) { }
+  ) {
+  }
 
   ngOnInit(): void {
     this.buildAddActions();
@@ -150,10 +163,17 @@ export class TestCriteriaListComponent implements OnInit, OnDestroy {
 
   toggleExpandRow(row): void {
     row.expanded = !row.expanded;
+    this.expandedDetailRow = row.expanded ? row : null;
+    this.ref.markForCheck();
   }
 
-  onSort(event: any): void {
-    this.pageParam.sorts = [{ prop: event.prop, dir: event.dir }];
+  onSort(event: SortEvent): void {
+    if (!event) {
+      return;
+    }
+    this.pageParam.sorts = [
+      { prop: event.prop, dir: event.dir === SortDirection.desc ? SortDirection.desc : SortDirection.asc },
+    ];
     // get data & reset page
     this.setPage(1, true);
   }
@@ -164,14 +184,15 @@ export class TestCriteriaListComponent implements OnInit, OnDestroy {
     if (reset) {
       this.datatableHide = true;
       this.loading.list = 0;
-      this.pageParam.resetPage(15);
+      this.pageParam.resetPage(50);
       this.rows = [];
       this.currentPage = 1;
+      this.expandedDetailRow = null;
     }
 
     this.currentPage = pageNumber;
     this.pageParam.page_number = pageNumber - 1;
-    this.pageParam.size = 15;
+    this.pageParam.size = 50;
     this.pageParam.offset = (pageNumber - 1) * 15;
 
     // counter of pages loading
@@ -212,9 +233,7 @@ export class TestCriteriaListComponent implements OnInit, OnDestroy {
   }
 
   scrollTableToTop(): void {
-    if (this.dataTable) {
-      this.dataTable.nativeElement.scrollIntoView();
-    }
+    scrollLayoutToTop();
   }
 
   getCriteriaList(): Observable<PagedData<any>> {

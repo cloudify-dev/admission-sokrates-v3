@@ -1,115 +1,100 @@
 <nb-card *ngIf="auth.userPermission[permissions.view]">
   <nb-card-body>
-    <!-- Filters -->
-    <div class="row mb-3">
-      <div class="col-md-3 col-12">
-        <skr-select-academic-year [tag]="'batch_list'" (academicYearChanged)="onChangeAcademicYear($event)"> </skr-select-academic-year>
-      </div>
+    <div class="skr-list-card" #dataTable>
+      <!-- Course pattern: actions left + search right, filters below -->
+      <div class="skr-list-card__header">
+        <div class="skr-list-card__toolbar">
+          <div class="skr-list-card__actions">
+            <skr-split-button
+              *ngIf="auth.userPermission[permissions.add]"
+              [label]="'main.add' | translate"
+              variant="primary"
+              startIcon="plus-outline"
+              [actions]="addActions"
+              (actionSelect)="onAddActionSelect($event)"
+            ></skr-split-button>
+          </div>
 
-      <div class="col-md-3 col-12 mt-3 mt-md-0">
-        <skr-select-school-level-and-location-filtered
-          [academicYear]="paramForm.value.academic_year_val"
-          [isDisabled]="!paramForm.value.academic_year_val"
-          (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
-        >
-        </skr-select-school-level-and-location-filtered>
-      </div>
-
-      <div class="col-md-3 col-12 mt-3 mt-md-0">
-        <ng-select
-          [items]="participantCategories"
-          bindLabel="label"
-          bindValue="value"
-          [disabled]="!paramForm.value.academic_year_val"
-          [clearable]="true"
-          placeholder="{{ 'other.menu_admission.batch.list.select_participant_category' | translate }}"
-          (change)="onChangeParticipantCategory($event)"
-          [ngModel]="paramForm.value.participant_category"
-        >
-        </ng-select>
-      </div>
-    </div>
-
-    <ng-container *ngIf="!datatableHide">
-      <div class="skr-list-card" #dataTable>
-        <!-- Header Card: title + toolbar (search left, actions right) -->
-        <div class="skr-list-card__header">
-          <h2 class="skr-list-card__title">
-            <!-- {{ 'other.menu_admission.batch.list.registration_batch' | translate }} -->
-          </h2>
-
-          <div class="skr-list-card__toolbar">
-            <div class="skr-list-search">
-              <i class="fas fa-search skr-list-search__icon" aria-hidden="true"></i>
-              <input
-                type="text"
-                class="skr-list-search__input"
-                (keyup.enter)="onChangeAcademicYear()"
-                [formControl]="search"
-                placeholder="{{ 'other.menu_admission.batch.list.search' | translate }}"
-                [attr.aria-label]="'other.menu_admission.batch.list.search' | translate"
-              />
-            </div>
-
-            <div class="skr-list-card__actions">
-              <skr-split-button
-                *ngIf="auth.userPermission[permissions.add]"
-                [label]="'main.add' | translate"
-                variant="primary"
-                startIcon="plus-outline"
-                [actions]="addActions"
-                (actionSelect)="onAddActionSelect($event)"
-              ></skr-split-button>
-            </div>
+          <div class="skr-list-search">
+            <i class="fas fa-search skr-list-search__icon" aria-hidden="true"></i>
+            <input
+              type="text"
+              class="skr-list-search__input"
+              (keyup.enter)="onChangeAcademicYear()"
+              [formControl]="search"
+              placeholder="{{ 'other.menu_admission.batch.list.search' | translate }}"
+              [attr.aria-label]="'other.menu_admission.batch.list.search' | translate"
+            />
           </div>
         </div>
+      </div>
 
-        <skr-status-loading [show]="loading.page > 0"></skr-status-loading>
+      <div class="skr-list-filters">
+        <div class="row">
+          <div class="col-md-3 col-12">
+            <skr-select-academic-year [tag]="'batch_list'" (academicYearChanged)="onChangeAcademicYear($event)"> </skr-select-academic-year>
+          </div>
 
-        <!-- Table (horizontal scroll on small screens) -->
-        <div class="skr-list-table-scroll">
+          <div class="col-md-3 col-12">
+            <skr-select-school-level-and-location-filtered
+              [academicYear]="paramForm.value.academic_year_val"
+              [isDisabled]="!paramForm.value.academic_year_val"
+              (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+            >
+            </skr-select-school-level-and-location-filtered>
+          </div>
+
+          <div class="col-md-3 col-12">
+            <ng-select
+              [items]="participantCategories"
+              bindLabel="label"
+              bindValue="value"
+              [disabled]="!paramForm.value.academic_year_val"
+              [clearable]="true"
+              placeholder="{{ 'other.menu_admission.batch.list.select_participant_category' | translate }}"
+              (change)="onChangeParticipantCategory($event)"
+              [ngModel]="paramForm.value.participant_category"
+            >
+            </ng-select>
+          </div>
+        </div>
+      </div>
+
+      <skr-status-loading [show]="loading.page > 0 || datatableHide"></skr-status-loading>
+
+      <ng-container *ngIf="!datatableHide">
+        <div class="skr-list-table-scroll" *ngIf="rows?.length; else emptyBatchList">
           <table class="skr-list-table">
             <thead>
               <tr>
                 <th
-                  scope="col"
                   *ngFor="let col of columns"
                   [skrSortableColumn]="col"
                   [pageParam]="pageParam"
                   (sort)="onSort($event)"
-                  #colHeader="skrSortableColumn"
-                  [class.sortable]="col.sortable"
+                  [class.is-sortable]="col.sortable"
+                  [class.skr-list-table__action-col]="col.prop === 'actions'"
                 >
                   {{ col.header | translate }}
-                  <span
-                    *ngIf="col.sortable"
-                    class="skr-sort-icon"
-                    [class.asc]="colHeader.dir === 'asc'"
-                    [class.desc]="colHeader.dir === 'desc'"
-                  ></span>
-                </th>
-                <th scope="col" class="skr-list-table__action-col">
-                  {{ 'other.menu_admission.batch.list.action' | translate }}
                 </th>
               </tr>
             </thead>
             <tbody>
               <tr *ngFor="let row of rows">
-                <td><span class="skr-list-cell-title">{{ row.school_location_name }}</span></td>
-                <td>[{{ row.participant_category }}] - {{ row.batch_name }}</td>
-                <td>{{ row.start_datetime }}</td>
-                <td>{{ row.end_datetime }}</td>
-                <td>{{ row.candidate_registered }}</td>
-                <td>{{ row.max_register }}</td>
-                <td>{{ row.candidate_accepted }}</td>
-                <td>{{ row.max_accepted }}</td>
+                <td><span class="skr-list-cell-title">{{ row.school_location_name || '-' }}</span></td>
+                <td>[{{ row.participant_category || '-' }}] - {{ row.batch_name || '-' }}</td>
+                <td>{{ row.start_datetime ? (row.start_datetime | date: 'dd MMM yyyy') : '-' }}</td>
+                <td>{{ row.end_datetime ? (row.end_datetime | date: 'dd MMM yyyy') : '-' }}</td>
+                <td>{{ row.candidate_registered ?? '-' }}</td>
+                <td>{{ row.max_register ?? '-' }}</td>
+                <td>{{ row.candidate_accepted ?? '-' }}</td>
+                <td>{{ row.max_accepted ?? '-' }}</td>
                 <td class="skr-list-table__action-col">
                   <div class="skr-list-action-group">
                     <button
                       type="button"
                       class="skr-list-icon-btn skr-list-icon-btn--info"
                       [title]="'other.menu_admission.batch.list.detail' | translate"
-                      [attr.aria-label]="'other.menu_admission.batch.list.detail' | translate"
                       (click)="onClickBatchDetail(row.batch_id)"
                     >
                       <i class="fas fa-eye" aria-hidden="true"></i>
@@ -119,8 +104,6 @@
                       type="button"
                       class="skr-list-icon-btn skr-list-icon-btn--edit"
                       [title]="'other.menu_admission.batch.list.edit' | translate"
-                      [attr.aria-label]="'other.menu_admission.batch.list.edit' | translate"
-                      [nbSpinner]="!!loading.checkParticipant[row.batch_id]"
                       (click)="onClickEdit(row.batch_id)"
                     >
                       <i class="fas fa-pen" aria-hidden="true"></i>
@@ -130,46 +113,30 @@
                       type="button"
                       class="skr-list-icon-btn skr-list-icon-btn--danger"
                       [title]="'other.menu_admission.batch.list.delete' | translate"
-                      [attr.aria-label]="'other.menu_admission.batch.list.delete' | translate"
-                      (confirm)="onClickDelete(row.batch_id)"
-                      [swal]="{
-                        title: 'main.confirmation' | translate,
-                        text: 'other.menu_admission.batch.list.delete_confirmation' | translate,
-                        showCloseButton: true,
-                        confirmButtonColor: '#3085d6',
-                        cancelButtonColor: '#cc8800',
-                        showCancelButton: true,
-                        icon: 'warning',
-                        cancelButtonText: 'main.cancel' | translate,
-                        confirmButtonText: 'main.yes' | translate,
-                        reverseButtons: true
-                      }"
-                      [nbSpinner]="!!loading.delete[row.batch_id]"
+                      (click)="confirmDelete(row.batch_id)"
                     >
                       <i class="fas fa-trash" aria-hidden="true"></i>
                     </button>
                   </div>
                 </td>
               </tr>
-              <tr *ngIf="rows?.length === 0">
-                <td [attr.colspan]="columns.length + 1" class="skr-list-empty-row">
-                  {{ 'main.data_not_found' | translate }}
-                </td>
-              </tr>
             </tbody>
           </table>
         </div>
-      </div>
+        <ng-template #emptyBatchList>
+          <div class="skr-list-empty-row">{{ 'main.data_not_found' | translate }}</div>
+        </ng-template>
+      </ng-container>
+    </div>
 
-      <div class="d-flex justify-content-center mt-3">
-        <skr-pagination
-          [currentPage]="currentPage"
-          [totalElements]="pageParam.total_elements"
-          [pageSize]="15"
-          (pageChange)="setPage($event)"
-        ></skr-pagination>
-      </div>
-    </ng-container>
+    <div class="d-flex justify-content-center mt-3" *ngIf="!datatableHide">
+      <skr-pagination
+        [currentPage]="currentPage"
+        [totalElements]="pageParam.total_elements"
+        [pageSize]="50"
+        (pageChange)="setPage($event)"
+      ></skr-pagination>
+    </div>
   </nb-card-body>
 </nb-card>
 

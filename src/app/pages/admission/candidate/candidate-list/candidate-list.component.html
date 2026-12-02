@@ -51,6 +51,7 @@
           <nb-tabset (changeTab)="onChangeTab($event)">
             <nb-tab
               *ngIf="activeTab['1']"
+              [tabIcon]="'people-outline'"
               [tabTitle]="'other.menu_admission.candidate.list.all_candidate.all_candidate' | translate"
               [responsive]="true"
               tabId="all"
@@ -73,6 +74,7 @@
 
             <nb-tab
               *ngIf="activeTab['2']"
+              [tabIcon]="'edit-2-outline'"
               [tabTitle]="'other.menu_admission.candidate.list.registration.registration' | translate"
               [responsive]="true"
               tabId="registration"
@@ -95,6 +97,7 @@
 
             <nb-tab
               *ngIf="activeTab['3']"
+              [tabIcon]="'credit-card-outline'"
               [tabTitle]="'other.menu_admission.candidate.list.registration_payment.registration_payment' | translate"
               [responsive]="true"
               tabId="registration_payment"
@@ -117,6 +120,7 @@
 
             <nb-tab
               *ngIf="activeTab['4']"
+              [tabIcon]="'calendar-outline'"
               [tabTitle]="'other.menu_admission.candidate.list.test_schedule.test_schedule' | translate"
               [responsive]="true"
               tabId="test_schedule"
@@ -139,6 +143,7 @@
 
             <nb-tab
               *ngIf="activeTab['5']"
+              [tabIcon]="'bar-chart-outline'"
               [tabTitle]="'other.menu_admission.candidate.list.test_result.test_result' | translate"
               [responsive]="true"
               tabId="test_result"
@@ -161,6 +166,7 @@
 
             <nb-tab
               *ngIf="activeTab['6']"
+              [tabIcon]="'shopping-cart-outline'"
               [tabTitle]="'other.menu_admission.candidate.list.store.store' | translate"
               [responsive]="true"
               tabId="store"
@@ -183,6 +189,7 @@
 
             <nb-tab
               *ngIf="activeTab['7']"
+              [tabIcon]="'briefcase-outline'"
               [tabTitle]="'other.menu_admission.candidate.list.final_payment.final_payment' | translate"
               [responsive]="true"
               tabId="final_payment"

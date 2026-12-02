@@ -18,6 +18,10 @@ export interface AdmissionBatchModel {
   final_payments?: Array<any>;
   registration_payment_date?: string;
   registration_payment_amount?: string;
+  /** Destination bank account for manual registration transfer */
+  registration_payment_bank_account_id?: number;
+  /** Destination bank account for manual final transfer */
+  final_payment_bank_account_id?: number;
   is_online?: boolean;
   is_offline?: boolean;
   has_required_files?: boolean;

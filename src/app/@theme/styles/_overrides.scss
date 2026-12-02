@@ -5,6 +5,160 @@
   // padding vertikal 0 -> tinggi minimal 44px.
   [nbButton].appearance-filled.size-medium {
     min-height: var(--btn-height-md);
+    border-radius: var(--btn-radius) !important;
+    font-family: var(--font-family-primary);
+    font-size: var(--btn-font-size);
+    font-weight: var(--btn-font-weight);
+    line-height: var(--btn-line-height);
+  }
+
+  [nbButton].appearance-filled.size-medium.status-primary {
+    background-color: var(--btn-primary-bg) !important;
+    border-color: var(--btn-primary-bg) !important;
+    color: var(--btn-primary-text) !important;
+  }
+
+  [nbButton].appearance-filled.size-medium.status-primary:hover:not([disabled]) {
+    background-color: var(--brand-600) !important;
+    border-color: var(--brand-600) !important;
+  }
+
+  // Soft secondary (DS “soft”) — brand-50 bg, brand-500 text
+  [nbButton].appearance-filled.size-medium.status-info {
+    background-color: var(--btn-info-bg) !important;
+    border-color: var(--btn-info-bg) !important;
+    color: var(--btn-info-text) !important;
+  }
+
+  [nbButton].appearance-filled.size-medium.status-info:hover:not([disabled]) {
+    background-color: #d4eef8 !important;
+    border-color: #d4eef8 !important;
+  }
+
+  // Excel / positive CTA — success-500
+  [nbButton].appearance-filled.size-medium.status-success {
+    background-color: var(--btn-success-bg) !important;
+    border-color: var(--btn-success-bg) !important;
+    color: var(--btn-success-text) !important;
+  }
+
+  [nbButton].appearance-filled.size-medium.status-success:hover:not([disabled]) {
+    background-color: var(--success-600) !important;
+    border-color: var(--success-600) !important;
+  }
+
+  [nbButton].appearance-filled.size-medium.status-warning {
+    background-color: var(--btn-warning-bg) !important;
+    border-color: var(--btn-warning-bg) !important;
+    color: var(--btn-warning-text) !important;
+  }
+
+  [nbButton].appearance-filled.size-medium.status-warning:hover:not([disabled]) {
+    background-color: var(--warning-600) !important;
+    border-color: var(--warning-600) !important;
+  }
+
+  [nbButton].appearance-filled.size-medium.status-danger {
+    background-color: var(--btn-danger-bg) !important;
+    border-color: var(--btn-danger-bg) !important;
+    color: var(--btn-danger-text) !important;
+  }
+
+  [nbButton].appearance-filled.size-medium.status-danger:hover:not([disabled]) {
+    background-color: var(--error-600) !important;
+    border-color: var(--error-600) !important;
+  }
+
+  // Small filled buttons (table/row actions) — same palette, compact height
+  [nbButton].appearance-filled.size-small {
+    border-radius: var(--btn-radius) !important;
+    font-family: var(--font-family-primary);
+    font-weight: var(--btn-font-weight);
+  }
+
+  [nbButton].appearance-filled.size-small.status-primary {
+    background-color: var(--btn-primary-bg) !important;
+    border-color: var(--btn-primary-bg) !important;
+    color: var(--btn-primary-text) !important;
+  }
+
+  [nbButton].appearance-filled.size-small.status-info {
+    background-color: var(--btn-info-bg) !important;
+    border-color: var(--btn-info-bg) !important;
+    color: var(--btn-info-text) !important;
+  }
+
+  [nbButton].appearance-filled.size-small.status-success {
+    background-color: var(--btn-success-bg) !important;
+    border-color: var(--btn-success-bg) !important;
+    color: var(--btn-success-text) !important;
+  }
+
+  [nbButton].appearance-filled.size-small.status-warning {
+    background-color: var(--btn-warning-bg) !important;
+    border-color: var(--btn-warning-bg) !important;
+    color: var(--btn-warning-text) !important;
+  }
+
+  [nbButton].appearance-filled.size-small.status-danger {
+    background-color: var(--btn-danger-bg) !important;
+    border-color: var(--btn-danger-bg) !important;
+    color: var(--btn-danger-text) !important;
+  }
+
+  // Form inputs — DS h-11 + focus ring brand
+  input.form-control,
+  input[nbInput].size-medium,
+  textarea[nbInput] {
+    min-height: var(--btn-height-md);
+    border-radius: var(--border-radius-sm) !important;
+    font-family: var(--font-family-primary);
+    font-size: var(--text-sm);
+    color: var(--gray-900);
+  }
+
+  input.form-control:focus,
+  input[nbInput].size-medium:focus {
+    border-color: #84d0ee !important;
+    box-shadow: 0 0 0 3px rgba(26, 152, 208, 0.1) !important;
+  }
+
+  .ng-select .ng-select-container {
+    min-height: var(--btn-height-md) !important;
+    border-radius: var(--border-radius-sm) !important;
+    border-color: var(--gray-300) !important;
+    font-family: var(--font-family-primary);
+    font-size: var(--text-sm);
+  }
+
+  .ng-select.ng-select-focused .ng-select-container {
+    border-color: #84d0ee !important;
+    box-shadow: 0 0 0 3px rgba(26, 152, 208, 0.1) !important;
+  }
+
+  // Alerts — map Bootstrap to DS semantic colors
+  .alert-success {
+    background: #d1fadf;
+    border-color: rgba(18, 183, 106, 0.35);
+    color: var(--success-600);
+  }
+
+  .alert-warning {
+    background: #fef0c7;
+    border-color: rgba(247, 144, 9, 0.35);
+    color: #b54708;
+  }
+
+  .alert-danger {
+    background: #fee4e2;
+    border-color: rgba(240, 68, 56, 0.35);
+    color: var(--error-600);
+  }
+
+  .alert-info {
+    background: var(--brand-50);
+    border-color: rgba(26, 152, 208, 0.3);
+    color: var(--brand-800);
   }
 
   // Nebular core memakai `vertical-align: top` untuk nb-icon, jadi ikon di

@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { BatchRoutingModule } from './batch-routing.module';
 import { AdmissionSharedModule } from '../admission-shared.module';
 import { ThemeModule } from '../../../@theme/theme.module';
@@ -22,6 +22,7 @@ import { BatchAddComponent } from './batch-add/batch-add.component';
 import { BatchAddBulkComponent } from './batch-add-bulk/batch-add-bulk.component';
 import { BatchEditComponent } from './batch-edit/batch-edit.component';
 import { SelectCustomFormModule } from '../../../@core/components/select-custom-form/select-custom-form.module';
+import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
 
 @NgModule({
   declarations: [
@@ -48,7 +49,9 @@ import { SelectCustomFormModule } from '../../../@core/components/select-custom-
     SelectCustomFormModule,
     PaymentCategoryModalModule,
     CopyBatchSourceModule,
+    NgxMaterialTimepickerModule,
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class BatchModule {}
 

@@ -28,6 +28,7 @@
       "admission": "Admisi",
       "admission_fee_transaction": "Transaksi Biaya Admisi",
       "admission_fee_transaction_v2": "Transaksi Biaya Admisi V2",
+      "bank_account": "Rekening Bank",
       "agreement": "Persetujuan",
       "batch": "Gelombang",
       "candidate": "Kandidat",
@@ -230,6 +231,55 @@
         "no_candidates_found": "Data Kandidat Tidak Ditemukan!",
         "start_registration_process": "Anda dapat memulai proses registrasi di sini:"
       },
+      "bank_account": {
+        "list": {
+          "bank_name": "Bank",
+          "account_number": "No. Rekening",
+          "account_holder": "Atas Nama",
+          "scope": "Cakupan",
+          "schools": "Sekolah",
+          "status": "Status",
+          "action": "Aksi",
+          "add": "Tambah Rekening Bank",
+          "search": "Cari rekening bank",
+          "confirmation_delete": "Hapus rekening bank ini?"
+        },
+        "form": {
+          "add_title": "Tambah Rekening Bank",
+          "edit_title": "Ubah Rekening Bank",
+          "bank_name": "Nama Bank",
+          "select_bank": "Cari / pilih bank",
+          "account_number": "Nomor Rekening",
+          "account_holder": "Nama Pemilik Rekening",
+          "holder_placeholder": "Terisi otomatis setelah cek rekening",
+          "check_account": "Cek rekening",
+          "inquiry_hint": "Pilih bank lalu isi nomor rekening — nama pemilik diisi dari hasil inquiry.",
+          "inquiry_need_fields": "Pilih bank dan isi nomor rekening yang valid dulu.",
+          "inquiry_failed": "Inquiry gagal. Cek bank dan nomor rekening.",
+          "inquiry_required": "Jalankan cek rekening agar nama pemilik cocok dengan data bank.",
+          "verified": "Terverifikasi",
+          "status": "Status Aktif",
+          "scope": "Berlaku Untuk",
+          "scope_hint": "Yayasan berlaku untuk semua sekolah. Sekolah memungkinkan pilih satu atau beberapa lokasi.",
+          "school_locations": "Lokasi Sekolah",
+          "select_schools": "Pilih lokasi sekolah",
+          "required_schools": "Pilih minimal satu lokasi sekolah.",
+          "required_fields": "Lengkapi field yang wajib diisi.",
+          "notes": "Catatan",
+          "created": "Rekening bank disimpan.",
+          "updated": "Rekening bank diperbarui.",
+          "deleted": "Rekening bank dihapus."
+        },
+        "scope": {
+          "foundation": "Yayasan (semua sekolah)",
+          "schools": "Sekolah terpilih",
+          "all_schools": "Semua sekolah"
+        },
+        "status": {
+          "active": "Aktif",
+          "inactive": "Nonaktif"
+        }
+      },
       "agreement": {
         "list": {
           "title": "Judul Dokumen",
@@ -372,6 +422,9 @@
           "required_form_code": "Kode Formulir tidak boleh kosong",
           "registration_step": "Langkah Pendaftaran",
           "step": "Langkah",
+          "accept_at_step": "Dinyatakan diterima",
+          "accept_quota_step_hint": "Pilih satu langkah: saat lulus step ini siswa dinyatakan diterima dan kuota penerimaan dipotong.",
+          "required_accept_quota_step": "Pilih langkah Dinyatakan diterima pada langkah yang aktif.",
           "step_order": "Urutan Langkah",
           "input_step_order": "Masukkan Urutan Langkah",
           "required_step_order": "Urutan Langkah tidak boleh kosong",
@@ -385,6 +438,9 @@
           "registration_payment_amount": "Jumlah Pembayaran Pendaftaran",
           "input_registration_payment_amount": "Masukkan Jumlah Pembayaran Pendaftaran",
           "required_registration_payment_amount": "Jumlah Pembayaran Pendaftaran tidak boleh kosong",
+          "transfer_bank_account": "Rekening Tujuan Transfer",
+          "select_transfer_bank_account": "Pilih rekening tujuan transfer",
+          "transfer_to": "Transfer ke",
           "do_payment_first": "Lakukan Pembayaran terlebih dahulu",
           "create_test_criteria": "Buat Kriteria Test",
           "final_payment_due_date": "Tanggal Jatuh Tempo Pembayaran Terakhir",
@@ -585,6 +641,29 @@
       "candidate": {
         "list": {
           "candidate_list": "Daftar Kandidat",
+          "tab_short": {
+            "all": "Semua",
+            "registration": "Pendaftaran",
+            "registration_payment": "Pembayaran Pendaftaran",
+            "test_schedule": "Jadwal Tes",
+            "test_result": "Hasil Tes",
+            "store": "Toko",
+            "final_payment": "Pembayaran Final",
+            "completed": "Status Lengkap",
+            "canceled": "Pembatalan"
+          },
+          "step_tip": {
+            "title": "Tahukah kamu",
+            "all": "Tab ini menampilkan seluruh kandidat di semua tahap admisi. Pakai buat pantau status secara keseluruhan tanpa filter step.",
+            "registration": "Ini step awal: kandidat sudah terdaftar tapi belum menyelesaikan formulir pendaftaran. Di sini biasanya dikirim ulang email atau dilengkapi data.",
+            "registration_payment": "Step ini untuk kandidat yang sudah isi formulir dan menunggu atau sedang diverifikasi pembayaran formulir pendaftaran.",
+            "test_schedule": "Step ini untuk kandidat yang pembayaran formulirnya sudah dikonfirmasi dan sedang menunggu atau menjalani jadwal tes.",
+            "test_result": "Step ini menampilkan kandidat yang sudah mengikuti tes. Di sini hasil ujian dicek dan ditentukan lanjut atau tidak.",
+            "store": "Step ini untuk kandidat yang sedang checkout perlengkapan sekolah di toko sebelum lanjut ke pembayaran final.",
+            "final_payment": "Step ini untuk kandidat yang lulus tes dan menunggu atau menyelesaikan pembayaran final sebagai syarat masuk.",
+            "completed": "Step terakhir yang sukses: kandidat sudah lunas pembayaran final dan proses admisi dianggap lengkap.",
+            "canceled": "Tab ini menampilkan kandidat yang membatalkan proses pendaftaran. Dari sini proses bisa dilihat alasannya atau dipulihkan bila perlu."
+          },
           "all_candidate": {
             "all_candidate": "Semua Kandidat",
             "cancel_admission_process": "Batalkan Proses Admisi untuk ",
@@ -594,10 +673,16 @@
             "upload_external_candidates": "Unggah Kandidat Eksternal",
             "show_all_candidate_list": "Menampilkan semua list kandidat",
             "batch_name": "Nama Gelombang",
+            "student_name": "Nama Siswa",
+            "siblings": "Saudara",
+            "sibling_primary": "Utama",
+            "sibling_of": "dari",
+            "sibling_with": "dengan",
+            "sibling_others": "lainnya",
             "re_registered_from": "Daftar Ulang dari",
             "contact": "Kontak",
             "phone": "Telepon",
-            "current_status": "Status Sekarang",
+            "current_status": "Status",
             "participant_category": "Kategori Peserta",
             "staff_files": "File Staff",
             "click_here_to_upload_files": "Klik Disini Untuk Mengunggah File",
@@ -677,11 +762,22 @@
           "test_schedule": {
             "test_schedule": "Jadwal Tes",
             "show_all_candidate_list": "Menampilkan semua kandidat yang pembayaran formulir registrasinya sudah dikonfirmasi oleh admin dan sedang menunggu atau melakukan ujian",
-            "final_payment_status": "Status Pembayaran Terakhir"
+            "final_payment_status": "Status Pembayaran Terakhir",
+            "test_status": "Status Tes",
+            "test_room": "Lokasi / Ruangan Tes",
+            "present": "Hadir",
+            "absent": "Tidak Hadir",
+            "scheduled": "Terjadwal",
+            "waiting": "Menunggu",
+            "completed": "Selesai",
+            "passed": "Lulus",
+            "failed": "Tidak Lulus"
           },
           "test_result": {
             "test_result": "Hasil Tes",
-            "show_all_candidate_list": "Menampilkan semua kandidat yang sudah melakukan ujian"
+            "show_all_candidate_list": "Menampilkan semua kandidat yang sudah melakukan ujian",
+            "result": "Hasil Tes",
+            "score": "Skor"
           },
           "store": {
             "store": "Toko",
@@ -1357,7 +1453,24 @@
       },
       "admission_report": {
         "no_data": "Tidak Ada Data",
-        "academic_year_validation": "Silakan Pilih Tahun Ajaran"
+        "academic_year_validation": "Silakan Pilih Tahun Ajaran",
+        "school_map_title": "Lokasi Sekolah",
+        "school_map_hint": "Pakai Auto by Color: klik atap gedung (coklat) biar polygon nempel otomatis. Atau gambar manual, lalu Fit ke Objek.",
+        "school_map_draw_hint": "Drag di atas gedung untuk membuat kotakan. Sudut bisa digeser supaya nempel atap.",
+        "school_map_color_pick": "Auto by Color",
+        "school_map_color_hint": "Klik atap gedung — polygon + luas (m²). Setelah itu tarik sudut untuk menyesuaikan.",
+        "school_map_area": "Luas",
+        "school_map_edit": "Sesuaikan",
+        "school_map_edit_hint": "Tarik titik sudut / sisi kotakan biar pas ke atap. Klik Sesuaikan lagi untuk selesai. Luas ikut update.",
+        "school_map_edit_need_select": "Pilih dulu kotakan (klik polygon/pin), baru Sesuaikan.",
+        "school_map_color_loading": "Mendeteksi kotakan dari warna atap…",
+        "school_map_color_fail": "Gagal deteksi — klik tengah atap coklat (bukan jalan/label), atau gambar manual.",
+        "school_map_color_zoom": "Zoom lebih dekat (17+) dulu, lalu klik atap lagi.",
+        "school_map_draw_rect": "Gambar Kotak",
+        "school_map_draw_poly": "Gambar Polygon",
+        "school_map_fit": "Fit ke Objek",
+        "school_map_clear_pins": "Hapus Pin Baru",
+        "school_map_custom_pin": "Pin Baru"
       },
       "master_discount": {
         "school_location": "Lokasi Sekolah",
@@ -1411,7 +1524,11 @@
         "select_all": "Pilih Semua",
         "clear": "Hapus Pilihan",
         "required_school_location": "Silakan pilih setidaknya satu lokasi sekolah.",
-        "select_school_location": "Pilih Lokasi Sekolah"
+        "select_school_location": "Pilih Lokasi Sekolah",
+        "select_academic_year_title": "Silakan pilih tahun ajaran",
+        "select_academic_year_desc": "Pilih tahun ajaran terlebih dahulu untuk menampilkan daftar formulir registrasi.",
+        "empty_title": "Belum ada formulir registrasi",
+        "empty_desc": "Tambah formulir baru atau ubah filter tahun ajaran / lokasi sekolah."
       }
     },
     "introduce_sokrates_next": {

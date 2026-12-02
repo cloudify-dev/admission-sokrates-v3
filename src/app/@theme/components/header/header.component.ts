@@ -28,6 +28,7 @@ import { Router } from '@angular/router';
 import { ROLE, RoleModel } from '../../../@core/data/roles';
 import { code } from '../../../@core/data/code';
 import { ConfigService } from '../../../@core/utils/config.service';
+import { environment } from '../../../../environments/environment';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { WebSocketService } from '../../../@core/api/web-socket.service';
 
@@ -133,54 +134,61 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   async ngOnInit() {
-    let retryCount = 0;
-    const maxRetries = 5;
-    const baseDelay = 1000; // 1 second
+    // Local dummy session has no websocket backend — don't flash OFFLINE / retry spam
+    const token = this.configService.getConfig('auth.token');
+    if (environment.local && this.authService.isDummyLocalSession(token)) {
+      this.status = 'online';
+      this.ref.detectChanges();
+    } else {
+      let retryCount = 0;
+      const maxRetries = 5;
+      const baseDelay = 1000; // 1 second
 
-    const connectWithRetry = async () => {
-      try {
-        await this.websocketService.connect();
-        retryCount = 0; // Reset retry counter on success
-      } catch (error) {
-        retryCount++;
-        if (retryCount <= maxRetries) {
-          const delay = baseDelay * Math.pow(2, retryCount);
-          console.warn(`WebSocket connection failed, retrying in ${delay}ms...`);
-          await new Promise((resolve) => setTimeout(resolve, delay));
-          await connectWithRetry();
-        } else {
-          console.error('Maximum WebSocket connection retries reached');
+      const connectWithRetry = async () => {
+        try {
+          await this.websocketService.connect();
+          retryCount = 0; // Reset retry counter on success
+        } catch (error) {
+          retryCount++;
+          if (retryCount <= maxRetries) {
+            const delay = baseDelay * Math.pow(2, retryCount);
+            console.warn(`WebSocket connection failed, retrying in ${delay}ms...`);
+            await new Promise((resolve) => setTimeout(resolve, delay));
+            await connectWithRetry();
+          } else {
+            console.error('Maximum WebSocket connection retries reached');
+            this.status = 'offline';
+            this.ref.detectChanges();
+          }
+        }
+      };
+
+      await connectWithRetry();
+
+      // Mulai interval check setiap 1 detik
+      this.statusCheckInterval = setInterval(() => {
+        const wsState = this.websocketService.readyState();
+
+        if (wsState === 1 && this.status !== 'online') {
+          this.status = 'online';
+          this.ref.detectChanges();
+        } else if (wsState !== 1 && this.status !== 'offline') {
           this.status = 'offline';
           this.ref.detectChanges();
         }
-      }
-    };
+      }, 1000);
 
-    await connectWithRetry();
-
-    // Mulai interval check setiap 1 detik
-    this.statusCheckInterval = setInterval(() => {
-      const wsState = this.websocketService.readyState();
-
-      if (wsState === 1 && this.status !== 'online') {
+      // Tetap pertahankan subscription untuk events
+      this.websocketService.openSubject.subscribe((e) => {
         this.status = 'online';
         this.ref.detectChanges();
-      } else if (wsState !== 1 && this.status !== 'offline') {
+      });
+
+      this.websocketService.closeSubject.subscribe(() => {
         this.status = 'offline';
         this.ref.detectChanges();
-      }
-    }, 1000);
-
-    // Tetap pertahankan subscription untuk events
-    this.websocketService.openSubject.subscribe((e) => {
-      this.status = 'online';
-      this.ref.detectChanges();
-    });
-
-    this.websocketService.closeSubject.subscribe(() => {
-      this.status = 'offline';
-      this.ref.detectChanges();
-    });
+      });
+    }
 
     this.authService.getLanguage().subscribe((res) => {
       this.lang = res;

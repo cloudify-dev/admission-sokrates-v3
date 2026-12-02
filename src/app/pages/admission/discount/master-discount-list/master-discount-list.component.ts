@@ -17,6 +17,7 @@ import {
   PERMISSION_ADMISSION_DISCOUNT_MASTER_EDIT,
   PERMISSION_ADMISSION_DISCOUNT_MASTER_VIEW,
 } from '../../../../@core/data/permissions';
+import { scrollLayoutToTop } from '../../../../@core/utils/scroll-layout';
 
 @Component({
   selector: 'skr-master-discount-list',
@@ -202,14 +203,14 @@ export class MasterDiscountListComponent implements OnInit {
     if (reset) {
       this.datatableHide = true;
       this.loading.page = 0;
-      this.pageParam.resetPage(15);
+      this.pageParam.resetPage(50);
       this.rows = [];
       this.currentPage = 1;
     }
 
     this.currentPage = pageNumber;
     this.pageParam.page_number = pageNumber - 1;
-    this.pageParam.size = 15;
+    this.pageParam.size = 50;
     this.pageParam.offset = (pageNumber - 1) * 15;
 
     this.loading.page++;
@@ -249,9 +250,7 @@ export class MasterDiscountListComponent implements OnInit {
   }
 
   scrollTableToTop(): void {
-    if (this.dataTable) {
-      this.dataTable.nativeElement.scrollIntoView();
-    }
+    scrollLayoutToTop();
   }
 
   onClickAddMasterDiscount() {

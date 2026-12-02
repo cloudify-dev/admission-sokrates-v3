@@ -1,157 +1,136 @@
 <nb-card *ngIf="auth.userPermission[permissions.view]">
   <nb-card-body>
-
-    <div class="row mb-3">
-      <div class="col-md-3 col-12">
-        <skr-select-academic-year
-          [tag]="'test_criteria_list'"
-          (academicYearChanged)="onChangeAcademicYear($event)">
-        </skr-select-academic-year>
+    <div class="skr-list-card" #dataTable>
+      <!-- Course pattern: actions left, filters below -->
+      <div class="skr-list-card__header">
+        <div class="skr-list-card__toolbar">
+          <div class="skr-list-card__actions">
+            <skr-split-button
+              *ngIf="auth.userPermission[permissions.add]"
+              [label]="'main.add' | translate"
+              variant="primary"
+              startIcon="plus-outline"
+              [actions]="addActions"
+              (actionSelect)="onAddActionSelect($event)"
+            ></skr-split-button>
+          </div>
+        </div>
       </div>
 
-      <div class="col-12 col-md-3 mt-3 mt-md-0">
-        <skr-select-school-level-and-location-filtered
-          [academicYear]="paramForm.value.academic_year"
-          [isDisabled]="!paramForm.value.academic_year"
-          [usingLocalStorage]="false"
-          (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)">
-        </skr-select-school-level-and-location-filtered>
+      <div class="skr-list-filters">
+        <div class="row">
+          <div class="col-md-3 col-12">
+            <skr-select-academic-year
+              [tag]="'test_criteria_list'"
+              (academicYearChanged)="onChangeAcademicYear($event)">
+            </skr-select-academic-year>
+          </div>
+
+          <div class="col-md-3 col-12">
+            <skr-select-school-level-and-location-filtered
+              [academicYear]="paramForm.value.academic_year"
+              [isDisabled]="!paramForm.value.academic_year"
+              [usingLocalStorage]="false"
+              (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)">
+            </skr-select-school-level-and-location-filtered>
+          </div>
+        </div>
       </div>
-    </div>
 
-    <div class="row">
-      <div class="col-md-12">
-        <ng-container *ngIf="!datatableHide">
-          <div class="skr-list-card" #dataTable>
-            <!-- Header Card: title + toolbar -->
-            <div class="skr-list-card__header">
-              <h2 class="skr-list-card__title">
-                <!-- {{ 'menu.admission.test_criteria' | translate }} -->
-              </h2>
+      <skr-status-loading [show]="loading.list > 0 || datatableHide"></skr-status-loading>
 
-              <div class="skr-list-card__toolbar">
-                <div class="skr-list-card__actions">
-                  <skr-split-button
-                    *ngIf="auth.userPermission[permissions.add]"
-                    [label]="'main.add' | translate"
-                    variant="primary"
-                    startIcon="plus-outline"
-                    [actions]="addActions"
-                    (actionSelect)="onAddActionSelect($event)"
-                  ></skr-split-button>
-                </div>
-              </div>
-            </div>
-
-            <skr-status-loading [show]="loading.list > 0"></skr-status-loading>
-            <div class="skr-list-table-scroll">
-              <table class="skr-list-table">
-                <thead>
-                  <tr>
-                    <th scope="col" style="width: 50px"></th>
-                    <th
-                      scope="col"
-                      *ngFor="let col of columns"
-                      [skrSortableColumn]="col"
-                      [pageParam]="pageParam"
-                      (sort)="onSort($event)"
-                      #colHeader="skrSortableColumn"
-                      [class.sortable]="col.sortable"
+      <ng-container *ngIf="!datatableHide">
+        <div class="skr-list-table-scroll" *ngIf="rows?.length; else emptyTestCriteriaList">
+          <table class="skr-list-table">
+            <thead>
+              <tr>
+                <th
+                  *ngFor="let col of columns"
+                  [skrSortableColumn]="col"
+                  [pageParam]="pageParam"
+                  (sort)="onSort($event)"
+                  [class.is-sortable]="col.sortable"
+                  [class.skr-list-table__action-col]="col.prop === 'actions'"
+                >
+                  {{ col.header | translate }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of rows">
+                <td>
+                  <button
+                    type="button"
+                    class="skr-list-icon-btn"
+                    [ngClass]="row.expanded ? 'skr-list-icon-btn--warning' : 'skr-list-icon-btn--info'"
+                    [title]="row.expanded ? 'Collapse' : 'Expand'"
+                    (click)="toggleExpandRow(row)"
+                  >
+                    <i class="fas" [ngClass]="row.expanded ? 'fa-chevron-down' : 'fa-chevron-right'" aria-hidden="true"></i>
+                  </button>
+                </td>
+                <td>{{ row.academic_year || '-' }}</td>
+                <td>{{ row.school_location_name || '-' }}</td>
+                <td>
+                  <span class="font-weight-bold">{{ row.criterias?.length ? row.criterias.length + ' Kriteria' : '-' }}</span>
+                </td>
+                <td>
+                  <span class="font-weight-bold">{{ row.total_assessment ? row.total_assessment + ' Penilaian' : '-' }}</span>
+                </td>
+                <td class="skr-list-table__action-col">
+                  <div class="skr-list-action-group">
+                    <button
+                      type="button"
+                      class="skr-list-icon-btn skr-list-icon-btn--edit"
+                      [title]="'main.edit' | translate"
+                      (click)="onClickEdit(row.academic_year, row.school_level_id, row.school_location_id)"
                     >
-                      {{ col.header | translate }}
-                      <span
-                        *ngIf="col.sortable"
-                        class="skr-sort-icon"
-                        [class.asc]="colHeader.dir === 'asc'"
-                        [class.desc]="colHeader.dir === 'desc'"
-                      ></span>
-                    </th>
-                    <th scope="col" class="skr-list-table__action-col">{{ 'other.menu_admission.test_criteria.list.action' | translate }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <ng-container *ngFor="let row of rows">
-                    <tr>
-                      <td class="text-center">
-                        <button nbButton ghost [status]="row.expanded ? 'warning' : 'primary'" (click)="toggleExpandRow(row)">
-                          <nb-icon [icon]="row.expanded ? 'chevron-down-outline' : 'chevron-right-outline'"></nb-icon>
-                        </button>
-                      </td>
-                      <td *ngFor="let col of columns">
-                        <ng-container [ngSwitch]="col.prop">
-                          <span *ngSwitchCase="'criterias'">
-                            <span class="font-weight-bold" *ngIf="row.criterias">{{ row.criterias.length }} Kriteria</span>
-                          </span>
-                          <span *ngSwitchCase="'total_assessment'">
-                            <span class="font-weight-bold" *ngIf="row.total_assessment">{{ row.total_assessment }} Penilaian</span>
-                          </span>
-                          <span *ngSwitchDefault>{{ row[col.prop] }}</span>
-                        </ng-container>
-                      </td>
-                      <td class="skr-list-table__action-col">
-                        <div class="skr-list-action-group">
-                          <button
-                            type="button"
-                            class="skr-list-icon-btn skr-list-icon-btn--edit"
-                            [title]="'main.edit' | translate"
-                            [attr.aria-label]="'main.edit' | translate"
-                            (click)="onClickEdit(row.academic_year, row.school_level_id, row.school_location_id)"
-                          >
-                            <i class="fas fa-pen" aria-hidden="true"></i>
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                    <tr *ngIf="row.expanded">
-                      <td [attr.colspan]="columns.length + 2">
-                        <div class="row py-md-3">
-                          <div class="col-md-12">
-                            <table class="table table-bordered" style="width: 100%;">
-                              <thead>
-                              <tr>
-                                <th>{{ 'other.menu_admission.test_criteria.list.criteria_name' | translate }}</th>
-                                <th>{{ 'other.menu_admission.test_criteria.list.minimum_score' | translate }}</th>
-                                <th>{{ 'other.menu_admission.test_criteria.list.assessment_name' | translate }}</th>
-                              </tr>
-                              </thead>
-                              <tbody>
-                              <tr *ngFor="let criteria of row.criterias">
-                                <td>{{ criteria.criteria_name }}</td>
-                                <td>{{ criteria.criteria_min_score }}</td>
-                                <td>
-                                  <ul>
-                                    <li *ngFor="let assessment of criteria.assessments">{{ assessment.assessment_name }}</li>
-                                  </ul>
-                                </td>
-                              </tr>
-                              </tbody>
-                            </table>
-                          </div>
-                        </div>
-                      </td>
-                    </tr>
-                  </ng-container>
-                  <tr *ngIf="rows?.length === 0">
-                    <td [attr.colspan]="columns.length + 2" class="skr-list-empty-row">
-                      {{ 'main.data_not_found' | translate }}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
+                      <i class="fas fa-pen" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ng-template #emptyTestCriteriaList>
+          <div class="skr-list-empty-row">{{ 'main.data_not_found' | translate }}</div>
+        </ng-template>
 
-          <div class="d-flex justify-content-center mt-3">
-            <skr-pagination
-              [currentPage]="currentPage"
-              [totalElements]="pageParam.total_elements"
-              [pageSize]="15"
-              (pageChange)="setPage($event)"
-            ></skr-pagination>
+        <div *ngIf="expandedDetailRow" class="row py-md-3 px-3">
+          <div class="col-md-12">
+            <table class="table table-bordered" style="width: 100%;">
+              <thead>
+                <tr>
+                  <th>{{ 'other.menu_admission.test_criteria.list.criteria_name' | translate }}</th>
+                  <th>{{ 'other.menu_admission.test_criteria.list.minimum_score' | translate }}</th>
+                  <th>{{ 'other.menu_admission.test_criteria.list.assessment_name' | translate }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let criteria of expandedDetailRow.criterias">
+                  <td>{{ criteria.criteria_name }}</td>
+                  <td>{{ criteria.criteria_min_score }}</td>
+                  <td>
+                    <ul>
+                      <li *ngFor="let assessment of criteria.assessments">{{ assessment.assessment_name }}</li>
+                    </ul>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-        </ng-container>
-      </div>
+        </div>
+      </ng-container>
     </div>
 
+    <div class="d-flex justify-content-center mt-3" *ngIf="!datatableHide">
+      <skr-pagination
+        [currentPage]="currentPage"
+        [totalElements]="pageParam.total_elements"
+        [pageSize]="50"
+        (pageChange)="setPage($event)"
+      ></skr-pagination>
+    </div>
   </nb-card-body>
 </nb-card>

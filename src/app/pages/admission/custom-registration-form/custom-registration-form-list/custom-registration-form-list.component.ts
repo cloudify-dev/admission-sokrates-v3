@@ -1,24 +1,27 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ViewChild, ChangeDetectorRef, ElementRef } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AuthService } from '../../../../@core/api/auth.service';
+import { NgbModal, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
 import { NbToastrService } from '@nebular/theme';
-import { code } from '../../../../@core/data/code';
+import { Observable, Subscription } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { AuthService } from '../../../../@core/api/auth.service';
 import { AdmissionService } from '../../../../@core/api/admission.service';
-import { AdmissionAgreementModel } from '../../../../@core/data/admission-agreement';
 import { PagedData, PageParam } from '../../../../@core/data/page';
 import { SortDirection } from '@swimlane/ngx-datatable';
 import { SortableColumn, SortEvent } from '../../../../@theme/directives/sortable-column.directive';
-import { Observable, Subscription } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { code } from '../../../../@core/data/code';
+import { AdmissionAgreementModel } from '../../../../@core/data/admission-agreement';
 import {
   PERMISSION_ADMISSION_CUSTOM_REGISTRATION_FORM_ADD,
   PERMISSION_ADMISSION_CUSTOM_REGISTRATION_FORM_EDIT,
   PERMISSION_ADMISSION_CUSTOM_REGISTRATION_FORM_REMOVE,
   PERMISSION_ADMISSION_CUSTOM_REGISTRATION_FORM_VIEW,
 } from '../../../../@core/data/permissions';
-import { NgbModal, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
 import { CkeditorService } from '../../../../@core/utils/ckeditor.service';
+import { TranslateService } from '@ngx-translate/core';
+import swal from 'sweetalert2';
+import { scrollLayoutToTop } from '../../../../@core/utils/scroll-layout';
 
 @Component({
   selector: 'skr-custom-registration-form-list',
@@ -78,6 +81,7 @@ export class CustomRegistrationFormListComponent implements OnInit {
       sortable: false,
     },
     { prop: 'created_at', header: 'other.menu_admission.custom_registration_form.created_at', sortable: true },
+    { prop: 'actions', header: 'main.action', sortable: false },
   ];
   search: FormControl = new FormControl(null);
   searchSubscription: Subscription;
@@ -103,7 +107,6 @@ export class CustomRegistrationFormListComponent implements OnInit {
   agreementMasterId = null;
 
   agreementCurrentContent = null;
-
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -113,13 +116,13 @@ export class CustomRegistrationFormListComponent implements OnInit {
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     public ckeditorService: CkeditorService,
-  ) {}
+    private translate: TranslateService,
+  ) {
+  }
 
   ngOnInit(): void {
     this.initParamForm();
-    // Trigger the initial load so the list shows data immediately on first render.
-    // Previously only filter/search changes called setPage(), leaving the table empty.
-    this.setPage(null, true);
+    // List loads only after academic year is selected (SOP).
   }
 
   initParamForm() {
@@ -174,7 +177,15 @@ export class CustomRegistrationFormListComponent implements OnInit {
     this.paramForm.controls['school_level_name'].setValue(null);
     this.paramForm.controls['batch_id'].setValue(null);
     this.paramForm.controls['batch_name'].setValue(null);
-    this.ref.detectChanges();
+
+    if (item?.academic_year_val) {
+      this.setPage(null, true);
+    } else {
+      this.rows = [];
+      this.datatableHide = false;
+      this.pageParam.total_elements = 0;
+      this.ref.detectChanges();
+    }
   }
 
   onChangeSchoolLevelAndLocation(item) {
@@ -205,6 +216,7 @@ export class CustomRegistrationFormListComponent implements OnInit {
         .customFormList({
           ...PageParam.encode(this.pageParam),
           search: this.search.value,
+          academic_year: this.paramForm.value.academic_year || null,
           school_location_id: this.paramForm.value.school_location_id,
         })
         .pipe(
@@ -231,18 +243,25 @@ export class CustomRegistrationFormListComponent implements OnInit {
   }
 
   setPage(pageNumber: number = 1, reset: boolean = false) {
+    if (!this.paramForm?.value?.academic_year) {
+      this.rows = [];
+      this.datatableHide = false;
+      this.ref.detectChanges();
+      return;
+    }
+
     pageNumber = reset ? 1 : (pageNumber || this.currentPage || 1);
     if (reset) {
       this.datatableHide = true;
       this.loading.page = 0;
-      this.pageParam.resetPage(15);
+      this.pageParam.resetPage(50);
       this.rows = [];
       this.currentPage = 1;
     }
 
     this.currentPage = pageNumber;
     this.pageParam.page_number = pageNumber - 1;
-    this.pageParam.size = 15;
+    this.pageParam.size = 50;
     this.pageParam.offset = (pageNumber - 1) * 15;
 
     // counter of pages loading
@@ -293,10 +312,29 @@ export class CustomRegistrationFormListComponent implements OnInit {
     this.setPage(1, true);
   }
 
+  confirmDelete(formId: number): void {
+    swal
+      .fire({
+        title: this.translate.instant('main.confirmation'),
+        text: this.translate.instant('other.menu_admission.master_discount.list.confirmation_delete'),
+        showCloseButton: true,
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#cc8800',
+        icon: 'warning',
+        cancelButtonText: this.translate.instant('main.cancel'),
+        confirmButtonText: this.translate.instant('main.yes'),
+        reverseButtons: true,
+      })
+      .then((result) => {
+        if (result.isConfirmed) {
+          this.onClickDelete(formId);
+        }
+      });
+  }
+
   scrollTableToTop(): void {
-    if (this.dataTable) {
-      this.dataTable.nativeElement.scrollIntoView();
-    }
+    scrollLayoutToTop();
   }
 
   onClickEdit(value) {

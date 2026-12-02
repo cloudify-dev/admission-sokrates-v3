@@ -33,6 +33,7 @@ import {
 import { saveAs } from 'file-saver';
 import { TranslateService } from '@ngx-translate/core';
 import Swal from 'sweetalert2';
+import { scrollLayoutToTop } from '../../../../../../@core/utils/scroll-layout';
 @Component({
   selector: 'skr-all-re-register-candidate-list',
   templateUrl: './re-register-candidate-list-all.component.html',
@@ -217,14 +218,14 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
       this.datatableHide = true;
       this.loading.allCandidateList = 0;
 
-      this.pageParam.resetPage(15);
+      this.pageParam.resetPage(50);
       this.rows = [];
       this.currentPage = 1;
     }
 
     this.currentPage = pageNumber;
     this.pageParam.page_number = pageNumber - 1;
-    this.pageParam.size = 15;
+    this.pageParam.size = 50;
     this.pageParam.offset = (pageNumber - 1) * 15;
 
     this.loading.allCandidateList++;
@@ -262,9 +263,7 @@ export class AllReRegisterCandidateListComponent implements OnInit, OnChanges, A
   }
 
   scrollTableToTop(): void {
-    if (this.dataTable) {
-      this.dataTable.nativeElement.scrollIntoView();
-    }
+    scrollLayoutToTop();
   }
 
   initParamForm(): void {

@@ -30,6 +30,11 @@
                 "input": "node_modules/ngx-scanner-qrcode/wasm/",
                 "output": "./assets/wasm/"
               },
+              {
+                "glob": "**/*",
+                "input": "node_modules/leaflet/dist/images/",
+                "output": "./assets/leaflet/"
+              },
               "src/manifest.webmanifest"
             ],
             "styles": [
@@ -44,7 +49,9 @@
               "node_modules/shepherd.js/dist/css/shepherd.css",
               "node_modules/@ng-select/ng-select/themes/default.theme.css",
               "src/app/@theme/styles/styles.scss",
-              "node_modules/angular-calendar/css/angular-calendar.css"
+              "node_modules/angular-calendar/css/angular-calendar.css",
+              "node_modules/leaflet/dist/leaflet.css",
+              "node_modules/@geoman-io/leaflet-geoman-free/dist/leaflet-geoman.css"
             ],
             "scripts": [
               "node_modules/pace-js/pace.min.js"
@@ -184,7 +191,8 @@
               "node_modules/nebular-icons/scss/nebular-icons.scss",
               "node_modules/pace-js/templates/pace-theme-flash.tmpl.css",
               "src/app/@theme/styles/styles.scss",
-              "node_modules/angular-calendar/css/angular-calendar.css"
+              "node_modules/angular-calendar/css/angular-calendar.css",
+              "node_modules/leaflet/dist/leaflet.css"
             ],
             "assets": [
               "src/OneSignalSDKWorker.js",
@@ -192,6 +200,11 @@
               "src/assets",
               "src/favicon.ico",
               "src/favicon.png",
+              {
+                "glob": "**/*",
+                "input": "node_modules/leaflet/dist/images/",
+                "output": "./assets/leaflet/"
+              },
               "src/manifest.webmanifest"
             ]
           }

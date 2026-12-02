@@ -27,6 +27,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import swal from 'sweetalert2';
 import { TranslateService } from '@ngx-translate/core';
+import { scrollLayoutToTop } from '../../../../@core/utils/scroll-layout';
 
 @Component({
   selector: 'skr-discount-approval-v2',
@@ -247,7 +248,7 @@ export class DiscountApprovalV2Component implements OnInit, OnDestroy {
     }
 
     if (reset) {
-      this.pageParam.resetPage(20);
+      this.pageParam.resetPage(50);
       this.rows = [];
       this.currentPage = 1;
       this.selectedCandidates = [];
@@ -255,7 +256,7 @@ export class DiscountApprovalV2Component implements OnInit, OnDestroy {
 
     this.currentPage = pageNumber;
     this.pageParam.page_number = pageNumber - 1;
-    this.pageParam.size = 20;
+    this.pageParam.size = 50;
     this.pageParam.offset = (pageNumber - 1) * 20;
 
     this.loading.candidateList = true;
@@ -350,9 +351,7 @@ export class DiscountApprovalV2Component implements OnInit, OnDestroy {
   }
 
   scrollTableToTop(): void {
-    if (this.dataTable) {
-      this.dataTable.nativeElement.scrollIntoView();
-    }
+    scrollLayoutToTop();
   }
 
   onSelectCandidate(row: any, checked: boolean): void {

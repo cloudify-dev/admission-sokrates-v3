@@ -8,13 +8,12 @@
   <div class="col-md-12">
     <div *ngIf="!isMobile" class="row">
       <div class="col-md-9 col-6">
-        <div class="d-flex align-items-center">
+        <div class="skr-actions">
           <button
             (click)="openModal('export_excel')"
             *ngIf="auth.userPermission[permissions.export]"
             nbButton
             status="success"
-            class="mr-2"
           >
             {{ 'main.export_excel' | translate }}
           </button>
@@ -22,16 +21,15 @@
           <button
             (click)="openModal('allow_generate_nis')"
             *ngIf="auth.userPermission[permissions.allow_generate_nis]"
-            class="mr-2"
             nbButton
             status="warning"
           >
             {{ 'main.allow_generate_nis' | translate }}
           </button>
 
-          <div style="margin-left: 0.5rem">
+          <span class="text-secondary">
             {{ 'other.menu_admission.candidate.list.final_payment.show_all_candidate_list' | translate }}
-          </div>
+          </span>
         </div>
       </div>
 
@@ -53,13 +51,12 @@
 
     <div *ngIf="isMobile">
       <div class="">
-        <div class="d-flex align-items-center">
+        <div class="skr-actions">
           <button
             (click)="openModal('export_excel')"
             *ngIf="auth.userPermission[permissions.export]"
             nbButton
             status="success"
-            class="mr-2"
           >
             {{ 'main.export_excel' | translate }}
           </button>
@@ -67,7 +64,6 @@
           <button
             (click)="openModal('allow_generate_nis')"
             *ngIf="auth.userPermission[permissions.allow_generate_nis]"
-            class="mr-2"
             nbButton
             status="warning"
           >

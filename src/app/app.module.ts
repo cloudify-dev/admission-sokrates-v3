@@ -10,6 +10,7 @@ import { NgModule } from '@angular/core';
 import { HttpClient, HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { SequentialApiInterceptor } from './@core/interceptors/sequential-api.interceptor';
 import { SessionExpiredInterceptor } from './@core/interceptors/session-expired.interceptor';
+import { DummyApiInterceptor } from './@core/interceptors/dummy-api.interceptor';
 import { CoreModule } from './@core/core.module';
 import { ThemeModule } from './@theme/theme.module';
 import { AppComponent } from './app.component';
@@ -40,6 +41,7 @@ import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { InactiveTenantComponent } from './inactive-tenant/inactive-tenant.component';
 import { ServiceWorkerModule } from '@angular/service-worker';
 import { NewVersionCheckerComponent } from './@core/components/updater/updater.component';
+import { environment } from '../environments/environment';
 
 export function createTranslateLoader(http: HttpClient) {
   return new TranslateHttpLoader(http, './assets/i18n/', '.json');
@@ -86,9 +88,7 @@ export function createTranslateLoader(http: HttpClient) {
     NbCardModule,
     // ServiceWorkerModule.register('/ngsw-worker.js', { enabled: true, registrationStrategy: 'registerImmediately' }),
     ServiceWorkerModule.register('/ngsw-worker.js', {
-      enabled: true,
-      // Register the ServiceWorker as soon as the app is stable
-      // or after 30 seconds (whichever comes first).
+      enabled: environment.production,
       registrationStrategy: 'registerWhenStable:3000',
     }),
   ],
@@ -107,6 +107,12 @@ export function createTranslateLoader(http: HttpClient) {
       } as NgForageOptions,
     },
     { provide: localeId, useValue: 'id' },
+    // Local dummy API responses (admin/admin) — must run before Sequential
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: DummyApiInterceptor,
+      multi: true,
+    },
     // Sequential API Interceptor - ensures ALL HTTP requests run sequentially
     {
       provide: HTTP_INTERCEPTORS,

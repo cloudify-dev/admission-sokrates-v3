@@ -10,6 +10,7 @@ import {
   NgZone,
 } from '@angular/core';
 import { NbMenuService, NbTabComponent, NbTabsetComponent, NbToastrService } from '@nebular/theme';
+import { Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import Swal from 'sweetalert2';
 import { TranslateService } from '@ngx-translate/core';
@@ -117,6 +118,9 @@ export class InformationV2Component implements OnInit, AfterViewInit, OnDestroy 
     check: null,
   };
 
+  /** Nebular nested/late tabsets need a tick after data is ready or headers stay empty. */
+  tabsReady = false;
+
   loading = {
     step: false,
     siblings: false,
@@ -161,6 +165,7 @@ export class InformationV2Component implements OnInit, AfterViewInit, OnDestroy 
   constructor(
     private router: Router,
     private route: ActivatedRoute,
+    private location: Location,
     private nbMenuService: NbMenuService,
     private toastr: NbToastrService,
     public authService: AuthService,
@@ -171,6 +176,15 @@ export class InformationV2Component implements OnInit, AfterViewInit, OnDestroy 
     private ngZone: NgZone,
     private translate: TranslateService,
   ) {}
+
+  goBack(): void {
+    // Prefer history back so list restore (page + Terakhir di Check) stays intact.
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      this.location.back();
+      return;
+    }
+    this.router.navigate(['/pages/admission/candidate-v2']);
+  }
 
   ngOnInit(): void {
     this.check();
@@ -259,6 +273,9 @@ export class InformationV2Component implements OnInit, AfterViewInit, OnDestroy 
           this.isParent = res.data.roles.includes('ORANGTUA');
           this.isSuperadmin = res.data.roles.includes('SUPERADMIN');
           this.isCandidate = res.data.roles.includes('CANDIDATE');
+          if (this.authService.isDummyLocalSession()) {
+            this.authService.ensureDummyPermissions();
+          }
         } else {
           this.toastr.danger(res.message, code.error.error);
         }
@@ -290,10 +307,13 @@ export class InformationV2Component implements OnInit, AfterViewInit, OnDestroy 
 
   // ini bakal selalu jadi data candidate pertama yang diload kalau dilihat berdasarkan ngOnInit
   getParams(): void {
-    this.route.params.subscribe((params) => {
-      this.candidateId = +params.candidate_id;
+    // candidate_id lives on parent route when loaded via candidate-v2/information-v2/:candidate_id
+    const paramSource = this.route.parent || this.route;
+    paramSource.params.subscribe((params) => {
+      const rawId = params.candidate_id || this.route.snapshot.params.candidate_id;
+      this.candidateId = +rawId;
       // di console.log itu hasilnya NaN, jadi tambahin validasi NaN
-      if (!isNaN(this.candidateId || this.candidateId)) {
+      if (!isNaN(this.candidateId) && this.candidateId > 0) {
         this.checkSiblings();
         this.getCandidateProfileByCandidateId();
       } else {
@@ -763,7 +783,7 @@ export class InformationV2Component implements OnInit, AfterViewInit, OnDestroy 
         }
 
         this.loading.batch_detail = false;
-        this.ref.detectChanges();
+        this.revealTabs();
       },
       (error) => {
         this.loading.batch_detail = false;
@@ -771,6 +791,15 @@ export class InformationV2Component implements OnInit, AfterViewInit, OnDestroy 
         this.ref.detectChanges();
       },
     );
+  }
+
+  private revealTabs(): void {
+    this.tabsReady = false;
+    this.ref.detectChanges();
+    setTimeout(() => {
+      this.tabsReady = true;
+      this.ref.detectChanges();
+    });
   }
 
   sortTabsByRegistrationSteps(): void {
@@ -899,9 +928,10 @@ export class InformationV2Component implements OnInit, AfterViewInit, OnDestroy 
   }
 
   batchNotesNotification(): void {
-    // if (!this.notes) {
-    //   return;
-    // }
+    // Skip noisy note popup during local dummy sessions
+    if (this.authService.isDummyLocalSession()) {
+      return;
+    }
 
     Swal.fire({
       icon: 'info',

@@ -1,27 +1,29 @@
-import { Component, OnInit, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, ViewChild, ChangeDetectorRef, ElementRef } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { AdmissionService } from '../../../../@core/api/admission.service';
+import { ActivatedRoute, Router } from '@angular/router';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { NbToastrService } from '@nebular/theme';
-import { code } from '../../../../@core/data/code';
+import { Observable, Subscription } from 'rxjs';
+import { debounceTime, map } from 'rxjs/operators';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { AuthService } from '../../../../@core/api/auth.service';
+import { TenantService } from '../../../../@core/api/tenant.service';
 import { PagedData, PageParam } from '../../../../@core/data/page';
 import { SortDirection } from '@swimlane/ngx-datatable';
-import {SortableColumn, SortEvent} from '../../../../@theme/directives/sortable-column.directive';
-import { Observable, Subscription } from 'rxjs';
-import { ActivatedRoute, Router } from '@angular/router';
-import { debounceTime, map } from 'rxjs/operators';
+import { SortableColumn, SortEvent } from '../../../../@theme/directives/sortable-column.directive';
+import { code } from '../../../../@core/data/code';
 import {
   PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_ADD,
   PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_EDIT,
-  PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_EXPORT_EXCEL,
   PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_REMOVE,
-  PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_SEND_EMAIL,
   PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_VIEW,
+  PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_EXPORT_EXCEL,
+  PERMISSION_ADMISSION_TEST_SCHEDULE_PERIOD_SEND_EMAIL,
   PERMISSION_QUIZ_LMS_TEACHER,
 } from '../../../../@core/data/permissions';
-import { AuthService } from '../../../../@core/api/auth.service';
+import { TranslateService } from '@ngx-translate/core';
 import swal from 'sweetalert2';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { TenantService } from '../../../../@core/api/tenant.service';
+import { scrollLayoutToTop } from '../../../../@core/utils/scroll-layout';
 
 @Component({
   selector: 'skr-test-schedule-menu-list',
@@ -85,6 +87,7 @@ export class TestScheduleMenuListComponent implements OnInit {
     { prop: 'test_batch', header: 'other.menu_admission.test_schedule.list.test_batch', sortable: true },
     { prop: 'total_participant', header: 'other.menu_admission.test_schedule.list.total_participant', sortable: true },
     { prop: 'announcement', header: 'other.menu_admission.test_schedule.list.announcement_date', sortable: true },
+    { prop: 'actions', header: 'main.action', sortable: false },
   ];
 
   paramForm: FormGroup;
@@ -106,7 +109,6 @@ export class TestScheduleMenuListComponent implements OnInit {
   profile = null;
 
   datatableHide = false;
-
   constructor(
     private ref: ChangeDetectorRef,
     private admissionService: AdmissionService,
@@ -116,7 +118,9 @@ export class TestScheduleMenuListComponent implements OnInit {
     private route: ActivatedRoute,
     public authService: AuthService,
     private tenantService: TenantService,
-  ) {}
+    private translate: TranslateService,
+  ) {
+  }
 
   ngOnInit(): void {
     this.initParamForm();
@@ -257,19 +261,40 @@ export class TestScheduleMenuListComponent implements OnInit {
     this.setPage(1, true);
   }
 
+  confirmDelete(scheduleId: number): void {
+    swal
+      .fire({
+        title: this.translate.instant('main.confirmation'),
+        text: this.translate.instant('other.menu_admission.batch.list.delete_confirmation'),
+        showCloseButton: true,
+        showCancelButton: true,
+        cancelButtonColor: '#cc8800',
+        confirmButtonColor: '#3085d6',
+        icon: 'warning',
+        cancelButtonText: this.translate.instant('main.cancel'),
+        confirmButtonText: this.translate.instant('main.yes'),
+        reverseButtons: true,
+      })
+      .then((result) => {
+        if (result.isConfirmed) {
+          this.onClickDelete(scheduleId);
+        }
+      });
+  }
+
   setPage(pageNumber: number = 1, reset: boolean = false) {
     pageNumber = reset ? 1 : (pageNumber || this.currentPage || 1);
     if (reset) {
       this.datatableHide = true;
       this.loading.table = 0;
-      this.pageParam.resetPage(15);
+      this.pageParam.resetPage(50);
       this.rows = [];
       this.currentPage = 1;
     }
 
     this.currentPage = pageNumber;
     this.pageParam.page_number = pageNumber - 1;
-    this.pageParam.size = 15;
+    this.pageParam.size = 50;
     this.pageParam.offset = (pageNumber - 1) * 15;
 
     this.loading.table++;
@@ -305,9 +330,7 @@ export class TestScheduleMenuListComponent implements OnInit {
   }
 
   scrollTableToTop(): void {
-    if (this.dataTable) {
-      this.dataTable.nativeElement.scrollIntoView();
-    }
+    scrollLayoutToTop();
   }
 
   onChangeAcademicYear(item): void {

@@ -1,27 +1,36 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  ChangeDetectionStrategy,
+  ViewChild,
+  ChangeDetectorRef,
+  ElementRef,
+} from '@angular/core';
 import { FormArray, FormControl, FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AuthService } from '../../../../@core/api/auth.service';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { NbToastrService } from '@nebular/theme';
-import { code } from '../../../../@core/data/code';
-import { AdmissionService } from '../../../../@core/api/admission.service';
-import { AdmissionBatchModel } from '../../../../@core/data/admission-batch';
-import { PagedData, PageParam } from '../../../../@core/data/page';
-import { SortDirection } from '@swimlane/ngx-datatable';
 import { Observable, Subscription } from 'rxjs';
 import { map } from 'rxjs/operators';
-import Swal from 'sweetalert2/dist/sweetalert2.js';
 import * as moment from 'moment';
+import { AuthService } from '../../../../@core/api/auth.service';
+import { AdmissionService } from '../../../../@core/api/admission.service';
+import { PagedData, PageParam } from '../../../../@core/data/page';
+import { SortDirection } from '@swimlane/ngx-datatable';
+import { SortableColumn, SortEvent } from '../../../../@theme/directives/sortable-column.directive';
+import { AdmissionBatchModel } from '../../../../@core/data/admission-batch';
+import { code } from '../../../../@core/data/code';
 import {
   PERMISSION_ADMISSION_BATCH_ADD,
   PERMISSION_ADMISSION_BATCH_EDIT,
   PERMISSION_ADMISSION_BATCH_REMOVE,
   PERMISSION_ADMISSION_BATCH_VIEW,
 } from '../../../../@core/data/permissions';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { TranslateService } from '@ngx-translate/core';
 import { SplitAction } from '../../../../@core/components/split-button/split-button.model';
-import { SortableColumn, SortEvent } from '../../../../@theme/directives/sortable-column.directive';
+import { TranslateService } from '@ngx-translate/core';
+import Swal from 'sweetalert2';
+import { scrollLayoutToTop } from '../../../../@core/utils/scroll-layout';
 
 @Component({
   selector: 'skr-batch-list',
@@ -77,6 +86,7 @@ export class BatchListComponent implements OnInit, OnDestroy {
     { prop: 'max_register', header: 'other.menu_admission.batch.list.max_register', sortable: true },
     { prop: 'candidate_accepted', header: 'other.menu_admission.batch.list.candidate_accepted', sortable: true },
     { prop: 'max_accepted', header: 'other.menu_admission.batch.list.max_accepted', sortable: true },
+    { prop: 'actions', header: 'other.menu_admission.batch.list.action', sortable: false },
   ];
   search: FormControl = new FormControl(null);
   searchSubscription: Subscription;
@@ -90,7 +100,6 @@ export class BatchListComponent implements OnInit, OnDestroy {
 
   /** Dropdown actions for the "Add Data" split button. Rebuilt on language change. */
   addActions: SplitAction[] = [];
-
   constructor(
     private router: Router,
     private route: ActivatedRoute,
@@ -100,7 +109,8 @@ export class BatchListComponent implements OnInit, OnDestroy {
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
     private translate: TranslateService,
-  ) {}
+  ) {
+  }
 
   ngOnInit(): void {
     this.buildAddActions();
@@ -408,6 +418,9 @@ export class BatchListComponent implements OnInit, OnDestroy {
   }
 
   onSort(event: SortEvent) {
+    if (!event) {
+      return;
+    }
     this.pageParam.sorts = [
       { prop: event.prop, dir: event.dir === SortDirection.desc ? SortDirection.desc : SortDirection.asc },
     ];
@@ -415,19 +428,38 @@ export class BatchListComponent implements OnInit, OnDestroy {
     this.setPage(1, true);
   }
 
+  confirmDelete(batchId: number): void {
+    Swal.fire({
+      title: this.translate.instant('main.confirmation'),
+      text: this.translate.instant('other.menu_admission.batch.list.delete_confirmation'),
+      showCloseButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#cc8800',
+      showCancelButton: true,
+      icon: 'warning',
+      cancelButtonText: this.translate.instant('main.cancel'),
+      confirmButtonText: this.translate.instant('main.yes'),
+      reverseButtons: true,
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.onClickDelete(batchId);
+      }
+    });
+  }
+
   setPage(pageNumber: number = 1, reset: boolean = false) {
     pageNumber = reset ? 1 : (pageNumber || this.currentPage || 1);
     if (reset) {
       this.datatableHide = true;
       this.loading.page = 0;
-      this.pageParam.resetPage(15);
+      this.pageParam.resetPage(50);
       this.rows = [];
       this.currentPage = 1;
     }
 
     this.currentPage = pageNumber;
     this.pageParam.page_number = pageNumber - 1;
-    this.pageParam.size = 15;
+    this.pageParam.size = 50;
     this.pageParam.offset = (pageNumber - 1) * 15;
 
     // counter of pages loading
@@ -466,9 +498,7 @@ export class BatchListComponent implements OnInit, OnDestroy {
   }
 
   scrollTableToTop(): void {
-    if (this.dataTable) {
-      this.dataTable.nativeElement.scrollIntoView();
-    }
+    scrollLayoutToTop();
   }
 
   onShowSweetAlertParticipant(): void {

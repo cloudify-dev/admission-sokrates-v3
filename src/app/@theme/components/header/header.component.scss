@@ -22,13 +22,15 @@
 // =========================================================
 ::ng-deep nb-layout-header,
 ::ng-deep nb-layout-header.fixed {
-  position: relative;
-  z-index: 10 !important;
+  /* Do NOT set position:relative — that unsticks Nebular's fixed header
+     and leaves a white gap above it after menu navigation. */
+  z-index: 1050 !important;
   width: 100% !important;
   margin: 0 !important;
   top: 0 !important;
   left: 0 !important;
-  background: rgba(240, 249, 255, 0.75) !important;
+  right: 0 !important;
+  background: rgba(240, 249, 255, 0.92) !important;
   backdrop-filter: blur(10px) saturate(140%) !important;
   -webkit-backdrop-filter: blur(10px) saturate(140%) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.75) !important;

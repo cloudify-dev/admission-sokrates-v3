@@ -50,11 +50,14 @@
       <ng-container *ngIf="!loading.batch_step">
         <div class="row">
           <div *ngIf="!init" class="col-md-12">
-            <nb-tabset (changeTab)="onChangeTab($event)">
+            <div class="skr-candidate-flow">
+            <nb-tabset class="skr-status-pills" (changeTab)="onChangeTab($event)">
               <nb-tab
                 *ngIf="activeTab['1']"
-                [tabTitle]="'other.menu_admission.candidate.list.all_candidate.all_candidate' | translate"
-                [responsive]="true"
+                [active]="activeTabId === 'all'"
+                [tabIcon]="'people-outline'"
+                [tabTitle]="'other.menu_admission.candidate.list.tab_short.all' | translate"
+                [responsive]="false"
                 tabId="all"
               >
                 <skr-all-candidate-v2
@@ -72,8 +75,10 @@
 
               <nb-tab
                 *ngIf="activeTab['2']"
-                [tabTitle]="'other.menu_admission.candidate.list.registration.registration' | translate"
-                [responsive]="true"
+                [active]="activeTabId === 'registration'"
+                [tabIcon]="'edit-2-outline'"
+                [tabTitle]="'other.menu_admission.candidate.list.tab_short.registration' | translate"
+                [responsive]="false"
                 tabId="registration"
               >
                 <skr-registration-v2
@@ -91,8 +96,10 @@
 
               <nb-tab
                 *ngIf="activeTab['3']"
-                [tabTitle]="'other.menu_admission.candidate.list.registration_payment.registration_payment' | translate"
-                [responsive]="true"
+                [active]="activeTabId === 'registration_payment'"
+                [tabIcon]="'credit-card-outline'"
+                [tabTitle]="'other.menu_admission.candidate.list.tab_short.registration_payment' | translate"
+                [responsive]="false"
                 tabId="registration_payment"
               >
                 <skr-registration-payment-v2
@@ -110,8 +117,10 @@
 
               <nb-tab
                 *ngIf="activeTab['4']"
-                [tabTitle]="'other.menu_admission.candidate.list.test_schedule.test_schedule' | translate"
-                [responsive]="true"
+                [active]="activeTabId === 'test_schedule'"
+                [tabIcon]="'calendar-outline'"
+                [tabTitle]="'other.menu_admission.candidate.list.tab_short.test_schedule' | translate"
+                [responsive]="false"
                 tabId="test_schedule"
               >
                 <skr-test-schedule-v2
@@ -129,8 +138,10 @@
 
               <nb-tab
                 *ngIf="activeTab['5']"
-                [tabTitle]="'other.menu_admission.candidate.list.test_result.test_result' | translate"
-                [responsive]="true"
+                [active]="activeTabId === 'test_result'"
+                [tabIcon]="'bar-chart-outline'"
+                [tabTitle]="'other.menu_admission.candidate.list.tab_short.test_result' | translate"
+                [responsive]="false"
                 tabId="test_result"
               >
                 <skr-test-result-v2
@@ -148,8 +159,10 @@
 
               <nb-tab
                 *ngIf="activeTab['6']"
-                [tabTitle]="'other.menu_admission.candidate.list.store.store' | translate"
-                [responsive]="true"
+                [active]="activeTabId === 'store'"
+                [tabIcon]="'shopping-cart-outline'"
+                [tabTitle]="'other.menu_admission.candidate.list.tab_short.store' | translate"
+                [responsive]="false"
                 tabId="store"
               >
                 <skr-store-v2
@@ -167,8 +180,10 @@
 
               <nb-tab
                 *ngIf="activeTab['7']"
-                [tabTitle]="'other.menu_admission.candidate.list.final_payment.final_payment' | translate"
-                [responsive]="true"
+                [active]="activeTabId === 'final_payment'"
+                [tabIcon]="'briefcase-outline'"
+                [tabTitle]="'other.menu_admission.candidate.list.tab_short.final_payment' | translate"
+                [responsive]="false"
                 tabId="final_payment"
               >
                 <skr-final-payment-v2
@@ -186,9 +201,10 @@
 
               <nb-tab
                 *ngIf="activeTab['8']"
+                [active]="activeTabId === 'completed'"
                 [tabIcon]="'checkmark-square-2-outline'"
-                [tabTitle]="'other.menu_admission.candidate.list.completed.completed' | translate"
-                [responsive]="true"
+                [tabTitle]="'other.menu_admission.candidate.list.tab_short.completed' | translate"
+                [responsive]="false"
                 tabId="completed"
               >
                 <skr-completed-v2
@@ -206,9 +222,10 @@
 
               <nb-tab
                 *ngIf="activeTab['9']"
+                [active]="activeTabId === 'canceled'"
                 [tabIcon]="'close-square-outline'"
-                [tabTitle]="'other.menu_admission.candidate.list.canceled.canceled' | translate"
-                [responsive]="true"
+                [tabTitle]="'other.menu_admission.candidate.list.tab_short.canceled' | translate"
+                [responsive]="false"
                 tabId="canceled"
               >
                 <skr-canceled-v2
@@ -224,6 +241,35 @@
                 </skr-canceled-v2>
               </nb-tab>
             </nb-tabset>
+
+            <aside class="skr-step-tip" *ngIf="activeTabId && showStepTip" aria-live="polite">
+              <div class="skr-step-tip__main">
+                <img
+                  class="skr-step-tip__art"
+                  src="assets/images/tips/tahukah-kamu.png"
+                  alt=""
+                  width="56"
+                  height="56"
+                />
+                <div class="skr-step-tip__content">
+                  <span class="skr-step-tip__title">
+                    {{ 'other.menu_admission.candidate.list.step_tip.title' | translate }}
+                  </span>
+                  <p class="skr-step-tip__body">
+                    {{ ('other.menu_admission.candidate.list.step_tip.' + activeTabId) | translate }}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  class="skr-step-tip__close"
+                  [attr.aria-label]="'main.close' | translate"
+                  (click)="onCloseStepTip()"
+                >
+                  <nb-icon icon="close-outline" pack="eva"></nb-icon>
+                </button>
+              </div>
+            </aside>
+            </div>
           </div>
         </div>
       </ng-container>

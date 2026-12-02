@@ -5,24 +5,10 @@
     <!-- ========================================== -->
     <div class="d-none d-md-block" #dataTable>
       <div class="skr-list-card">
-        <!-- Header Card: title + toolbar (search left, actions right) -->
+        <!-- Header Card: title + toolbar (actions left, search right) -->
         <div class="skr-list-card__header">
-          <h2 class="skr-list-card__title">
-            <!-- {{ 'other.menu_admission.agreement.list.title' | translate }} -->
-          </h2>
 
           <div class="skr-list-card__toolbar">
-            <div class="skr-list-search">
-              <i class="fas fa-search skr-list-search__icon" aria-hidden="true"></i>
-              <input
-                type="text"
-                class="skr-list-search__input"
-                [formControl]="search"
-                placeholder="{{ 'other.menu_admission.batch.list.search' | translate }}"
-                [attr.aria-label]="'other.menu_admission.batch.list.search' | translate"
-              />
-            </div>
-
             <div class="skr-list-card__actions">
               <button
                 *ngIf="auth.userPermission[permissions.add]"
@@ -34,135 +20,122 @@
                 {{ 'other.menu_admission.batch.list.add_data' | translate }}
               </button>
             </div>
+          <div class="skr-list-search">
+              <i class="fas fa-search skr-list-search__icon" aria-hidden="true"></i>
+              <input
+                type="text"
+                class="skr-list-search__input"
+                [formControl]="search"
+                placeholder="{{ 'other.menu_admission.batch.list.search' | translate }}"
+                [attr.aria-label]="'other.menu_admission.batch.list.search' | translate"
+              />
+            </div>
+
+            </div>
+        </div>
+
+        <div class="skr-list-filters">
+          <div class="row">
+            <div class="col-12 col-sm-6 col-md-4">
+              <skr-select-school-level-and-location-filtered
+                [usingLocalStorage]="false"
+                (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
+              ></skr-select-school-level-and-location-filtered>
+            </div>
           </div>
         </div>
+        <skr-status-loading [show]="loading.page > 0 || datatableHide"></skr-status-loading>
 
-        <div class="row mt-3 px-3">
-          <div class="col-12 col-sm-6 col-md-4 mb-3">
-            <skr-select-school-level-and-location-filtered
-              [usingLocalStorage]="false"
-              (schoolLevelAndLocationChanged)="onChangeSchoolLevelAndLocation($event)"
-            ></skr-select-school-level-and-location-filtered>
+        <ng-container *ngIf="!datatableHide">
+          <div class="skr-list-table-scroll" *ngIf="displayRows.length; else emptyAgreementList">
+            <table class="skr-list-table">
+              <thead>
+                <tr>
+                  <th
+                    *ngFor="let col of columns"
+                    [skrSortableColumn]="col"
+                    [pageParam]="pageParam"
+                    (sort)="onSort($event)"
+                    [class.is-sortable]="col.sortable"
+                    [class.skr-list-table__action-col]="col.prop === 'actions'"
+                  >
+                    {{ col.header | translate }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let row of displayRows">
+                  <td>
+                    <div class="d-flex align-items-center">
+                      <i
+                        *ngIf="!hasSchoolLocations(row)"
+                        class="fas fa-exclamation-triangle school-location-warning-icon mr-2"
+                        style="color: #ffaa00"
+                        [title]="'other.menu_admission.agreement.list.school_location_not_set_up' | translate"
+                      ></i>
+                      <span class="skr-list-cell-title">{{ row.agreement_title || '-' }}</span>
+                    </div>
+                  </td>
+                  <td><span class="school-location-names">{{ getSchoolLocationNames(row) }}</span></td>
+                  <td>
+                    <span
+                      class="skr-list-status-pill"
+                      [ngClass]="getStatusClass(row.agreement_active_status)"
+                    >
+                      {{ row.agreement_active_status || '-' }}
+                    </span>
+                  </td>
+                  <td>{{ +row.revision === 0 ? 'ORIGINAL' : row.revision }}</td>
+                  <td>{{ row.signature_count ?? '-' }}</td>
+                  <td>{{ row.created_at ? (row.created_at | date: 'dd MMM yyyy') : '-' }}</td>
+                  <td>{{ row.created_by_name || '-' }}</td>
+                  <td class="skr-list-table__action-col">
+                    <div class="skr-list-action-group">
+                      <button
+                        type="button"
+                        class="skr-list-icon-btn skr-list-icon-btn--info"
+                        [title]="'other.menu_admission.agreement.list.detail' | translate"
+                        (click)="onClickDetail(row.agreement_master_id)"
+                      >
+                        <i class="fas fa-eye" aria-hidden="true"></i>
+                      </button>
+                      <button
+                        *ngIf="auth.userPermission[permissions.edit]"
+                        type="button"
+                        class="skr-list-icon-btn skr-list-icon-btn--edit"
+                        [title]="'other.menu_admission.agreement.list.edit' | translate"
+                        (click)="openModalEditAgreement(row.agreement_master_id)"
+                      >
+                        <i class="fas fa-pen" aria-hidden="true"></i>
+                      </button>
+                      <button
+                        *ngIf="auth.userPermission[permissions.delete]"
+                        type="button"
+                        class="skr-list-icon-btn skr-list-icon-btn--danger"
+                        [title]="'other.menu_admission.batch.list.delete' | translate"
+                        (click)="onClickDelete(row.agreement_master_id)"
+                      >
+                        <i class="fas fa-trash" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-        </div>
-        <skr-status-loading [show]="loading.page > 0"></skr-status-loading>
+          <ng-template #emptyAgreementList>
+            <div class="skr-list-empty-row">{{ 'main.data_not_found' | translate }}</div>
+          </ng-template>
 
-        <!-- Table (horizontal scroll on small screens) -->
-        <div class="skr-list-table-scroll">
-          <table class="skr-list-table">
-            <thead>
-              <tr>
-                <th
-                  scope="col"
-                  *ngFor="let col of columns"
-                  [skrSortableColumn]="col"
-                  [pageParam]="pageParam"
-                  (sort)="onSort($event)"
-                  #colHeader="skrSortableColumn"
-                  [class.sortable]="col.sortable"
-                >
-                  {{ col.header | translate }}
-                  <span
-                    *ngIf="col.sortable"
-                    class="skr-sort-icon"
-                    [class.asc]="colHeader.dir === 'asc'"
-                    [class.desc]="colHeader.dir === 'desc'"
-                  ></span>
-                </th>
-                <th scope="col" class="skr-list-table__action-col">
-                  {{ 'other.menu_admission.agreement.list.action' | translate }}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr *ngFor="let row of displayRows">
-                <td>
-                  <div class="d-flex align-items-center">
-                    <nb-icon
-                      *ngIf="!hasSchoolLocations(row)"
-                      class="school-location-warning-icon mr-2"
-                      icon="alert-triangle-outline"
-                      pack="eva"
-                      [nbTooltip]="'other.menu_admission.agreement.list.school_location_not_set_up' | translate"
-                      nbTooltipStatus="warning"
-                    ></nb-icon>
-                    <span class="skr-list-cell-title">{{ row.agreement_title }}</span>
-                  </div>
-                </td>
-                <td>
-                  <span class="school-location-names">{{ getSchoolLocationNames(row) }}</span>
-                </td>
-                <td>
-                  <span class="skr-list-status-pill" [ngClass]="getStatusClass(row.agreement_active_status)">
-                    {{ row.agreement_active_status }}
-                  </span>
-                </td>
-                <td>
-                  <span class="text-wrap-dynamic">{{ +row.revision === 0 ? 'ORIGINAL' : row.revision }}</span>
-                </td>
-                <td>
-                  <span class="text-wrap-dynamic">{{ row.signature_count }}</span>
-                </td>
-                <td>
-                  <span class="text-wrap-dynamic">{{ row.created_at | date : 'dd LLLL yyyy H:m:s' }}</span>
-                </td>
-                <td>
-                  <span class="text-wrap-dynamic">{{ row.created_by_name }}</span>
-                </td>
-                <td class="skr-list-table__action-col">
-                  <div class="skr-list-action-group">
-                    <button
-                      type="button"
-                      class="skr-list-icon-btn skr-list-icon-btn--info"
-                      [title]="'other.menu_admission.agreement.list.detail' | translate"
-                      [attr.aria-label]="'other.menu_admission.agreement.list.detail' | translate"
-                      [nbSpinner]="!!loading.detail[row.agreement_master_id]"
-                      (click)="onClickDetail(row.agreement_master_id)"
-                    >
-                      <i class="fas fa-eye" aria-hidden="true"></i>
-                    </button>
-                    <button
-                      *ngIf="auth.userPermission[permissions.edit]"
-                      type="button"
-                      class="skr-list-icon-btn skr-list-icon-btn--edit"
-                      [title]="'other.menu_admission.agreement.list.edit' | translate"
-                      [attr.aria-label]="'other.menu_admission.agreement.list.edit' | translate"
-                      [nbSpinner]="!!loading.edit[row.agreement_master_id]"
-                      (click)="openModalEditAgreement(row.agreement_master_id)"
-                    >
-                      <i class="fas fa-pen" aria-hidden="true"></i>
-                    </button>
-                    <button
-                      *ngIf="auth.userPermission[permissions.delete]"
-                      type="button"
-                      class="skr-list-icon-btn skr-list-icon-btn--danger"
-                      [title]="'other.menu_admission.batch.list.delete' | translate"
-                      [attr.aria-label]="'other.menu_admission.batch.list.delete' | translate"
-                      [nbSpinner]="!!loading.delete[row.agreement_master_id]"
-                      (click)="onClickDelete(row.agreement_master_id)"
-                    >
-                      <i class="fas fa-trash" aria-hidden="true"></i>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-              <tr *ngIf="hasLoaded && loading.page === 0 && displayRows.length === 0">
-                <td [attr.colspan]="columns.length + 1" class="skr-list-empty-row">
-                  {{ 'main.data_not_found' | translate }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="d-flex justify-content-center mt-3">
-        <skr-pagination
-          [currentPage]="currentPage"
-          [totalElements]="pageParam.total_elements"
-          [pageSize]="15"
-          (pageChange)="setPage($event)"
-        ></skr-pagination>
+          <div class="d-flex justify-content-center mt-3">
+            <skr-pagination
+              [currentPage]="currentPage"
+              [totalElements]="pageParam.total_elements"
+              [pageSize]="50"
+              (pageChange)="setPage($event)"
+            ></skr-pagination>
+          </div>
+        </ng-container>
       </div>
     </div>
 
@@ -170,7 +143,11 @@
     <!-- MOBILE VIEW: Auto-Closing Accordion Cards  -->
     <!-- ========================================== -->
     <div class="d-block d-md-none mobile-cards-container">
-      <div *ngIf="displayRows.length > 0">
+      <skr-status-loading [show]="loading.page > 0 || datatableHide"></skr-status-loading>
+      <div *ngIf="!datatableHide && displayRows.length === 0" class="skr-list-empty-row">
+        {{ 'main.data_not_found' | translate }}
+      </div>
+      <div *ngIf="!datatableHide && displayRows.length > 0">
         <div
           *ngFor="let row of displayRows"
           class="collapsible-mobile-card mb-2"

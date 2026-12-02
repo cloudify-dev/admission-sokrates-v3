@@ -11,6 +11,14 @@
 export const environment = {
   local: true,
   production: false,
+  /** Local-only dummy login (ignored when local=false). */
+  dummyAuth: {
+    username: 'admin',
+    password: 'admin',
+    token: 'dummy-local-token',
+    tenantUuid: '00000000-0000-0000-0000-000000000001',
+    tenantName: 'Local Dummy School',
+  },
   api: {
     // url: 'api.sokrates.xyz',
     // secure: true,

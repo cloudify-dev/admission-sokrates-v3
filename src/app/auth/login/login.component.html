@@ -93,6 +93,12 @@
                 <ng-template #templateLogin>
                   <!--  <h1 id="title" select-class="title text-center">Login</h1>-->
                   <form (ngSubmit)="login()" [formGroup]="formLogin" class="flex-grow-1 m-0 mb-3" ngForm>
+                    <div class="col-12" *ngIf="isLocalDummy">
+                      <div class="alert alert-info text-center mt-3 mb-0" role="alert">
+                        Local dummy:<br />
+                        <strong>{{ dummyUsername }}</strong> / <strong>{{ dummyPassword }}</strong>
+                      </div>
+                    </div>
                     <div class="col-12">
                       <div class="row mt-3">
                         <div class="col-12 form-group">
@@ -101,9 +107,9 @@
                               'is-invalid': formLogin.get('username').invalid && this.formLogin.get('username').touched
                             }" aria-describedby="usernameHelp" class="form-control" formControlName="username"
                             fullWidth id="username" nbInput placeholder="Enter Username / Email" shape="rectangle"
-                            tabindex="1" type="text" autofocus />
+                            tabindex="1" type="text" autofocus autocomplete="username" />
 
-                          <ng-container *ngIf="this.formLogin.get('username').untouched">
+                          <ng-container *ngIf="this.formLogin.get('username').untouched && !isLocalDummy">
                             <span class="form-text text-muted text-xs" id="usernameHelp">We'll never share your email with
                               anyone else.</span>
                           </ng-container>
@@ -119,7 +125,7 @@
 
                         <div class="col-12 form-group">
                           <nb-form-field class="w-100">
-                            <input [autocomplete]="pageLogin.password_shown ? 'off' : 'password'"
+                            <input [autocomplete]="pageLogin.password_shown ? 'off' : 'current-password'"
                               [type]="pageLogin.password_shown ? 'text' : 'password'" aria-describedby="passwordHelp"
                               formControlName="password" fullWidth id="password" nbInput placeholder="Enter Password"
                               shape="rectangle" tabindex="2" />
@@ -141,51 +147,53 @@
                           </ng-container>
                         </div>
 
-                        <div class="col-12 mt-3">
-                          <nb-card [nbSpinner]="loading.captcha" class="form-control-group text-center mb-0"
-                            nbSpinnerMessage="" nbSpinnerSize="large" nbSpinnerStatus="primary">
-                            <nb-card-body>
-                              <ng-container *ngIf="!loading.captcha">
-                                <ng-container *ngIf="!captcha.svg">
-                                  <span class="form-text text-danger text-xs">Captcha error</span>
+                        <ng-container *ngIf="!isLocalDummy">
+                          <div class="col-12 mt-3">
+                            <nb-card [nbSpinner]="loading.captcha" class="form-control-group text-center mb-0"
+                              nbSpinnerMessage="" nbSpinnerSize="large" nbSpinnerStatus="primary">
+                              <nb-card-body>
+                                <ng-container *ngIf="!loading.captcha">
+                                  <ng-container *ngIf="!captcha.svg">
+                                    <span class="form-text text-danger text-xs">Captcha error</span>
+                                  </ng-container>
+
+                                  <ng-container *ngIf="captcha.svg">
+                                    <div [innerHTML]="captcha.svg" class="captcha"></div>
+                                  </ng-container>
+
+                                  <span (click)="captchaRefresh()" class="form-text text-info cursor-pointer text-xs">
+                                    Refresh captcha
+                                  </span>
                                 </ng-container>
+                              </nb-card-body>
+                            </nb-card>
+                          </div>
 
-                                <ng-container *ngIf="captcha.svg">
-                                  <div [innerHTML]="captcha.svg" class="captcha"></div>
-                                </ng-container>
+                          <div class="col-12 form-control-group mt-3">
+                            <label class="d-none" for="captcha-login">Captcha</label>
+                            <input [autocomplete]="'off'" [ngClass]="{
+                                'is-invalid': formLogin.get('captcha').invalid && this.formLogin.get('captcha').touched
+                              }" aria-describedby="captchaHelp" class="form-control" formControlName="captcha" fullWidth
+                              id="captcha-login" nbInput placeholder="Enter Captcha" shape="rectangle" tabindex="3"
+                              pattern="^[a-zA-Z0-9]{4}$" />
 
-                                <span (click)="captchaRefresh()" class="form-text text-info cursor-pointer text-xs">
-                                  Refresh captcha
-                                </span>
-                              </ng-container>
-                            </nb-card-body>
-                          </nb-card>
-                        </div>
+                            <ng-container *ngIf="this.formLogin.get('captcha').untouched">
+                              <span class="form-text text-muted text-xs" id="captchaHelp">Please type the CAPTCHA what you see
+                                above.</span>
+                            </ng-container>
 
-                        <div class="col-12 form-control-group mt-3">
-                          <label class="d-none" for="captcha-login">Captcha</label>
-                          <input [autocomplete]="'off'" [ngClass]="{
-                              'is-invalid': formLogin.get('captcha').invalid && this.formLogin.get('captcha').touched
-                            }" aria-describedby="captchaHelp" class="form-control" formControlName="captcha" fullWidth
-                            id="captcha-login" nbInput placeholder="Enter Captcha" shape="rectangle" tabindex="3"
-                            pattern="^[a-zA-Z0-9]{4}$" />
-
-                          <ng-container *ngIf="this.formLogin.get('captcha').untouched">
-                            <span class="form-text text-muted text-xs" id="captchaHelp">Please type the CAPTCHA what you see
-                              above.</span>
-                          </ng-container>
-
-                          <ng-container
-                            *ngIf="formLogin.get('captcha').invalid && this.formLogin.get('captcha').touched">
-                            <span *ngIf="formLogin.get('captcha').errors.required" class="form-text invalid-feedback text-xs">
-                              Captcha is required
-                            </span>
-                          </ng-container>
-                        </div>
+                            <ng-container
+                              *ngIf="formLogin.get('captcha').invalid && this.formLogin.get('captcha').touched">
+                              <span *ngIf="formLogin.get('captcha').errors.required" class="form-text invalid-feedback text-xs">
+                                Captcha is required
+                              </span>
+                            </ng-container>
+                          </div>
+                        </ng-container>
                       </div>
                     </div>
 
-                    <ng-container *ngIf="!!pageLogin.message && formLogin.untouched">
+                    <ng-container *ngIf="!!pageLogin.message && formLogin.untouched && !isLocalDummy">
                       <div class="col-12 mt-3 align-self-end">
                         <div class="alert alert-danger text-center" role="alert">{{ pageLogin.message }}</div>
                       </div>

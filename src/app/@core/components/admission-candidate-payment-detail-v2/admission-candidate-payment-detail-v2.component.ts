@@ -3,17 +3,16 @@ import {
   OnInit,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
-  ViewChild,
   Input,
   Output,
   OnChanges,
+  OnDestroy,
   SimpleChanges,
   EventEmitter,
 } from '@angular/core';
 import { code } from '../../data/code';
 import { AdmissionService } from '../../api/admission.service';
 import { NbToastrService } from '@nebular/theme';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import swal from 'sweetalert2';
 import { TranslateService } from '@ngx-translate/core';
 import { environment } from './../../../../environments/environment';
@@ -24,9 +23,7 @@ import { environment } from './../../../../environments/environment';
   styleUrls: ['./admission-candidate-payment-detail-v2.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AdmissionCandidatePaymentDetailV2Component implements OnInit, OnChanges {
-  @ViewChild('modalPayment') modalPayment;
-
+export class AdmissionCandidatePaymentDetailV2Component implements OnInit, OnChanges, OnDestroy {
   @Input() candidateId = null;
   @Input() open = false;
   @Input() isFinalPayment = false;
@@ -61,16 +58,16 @@ export class AdmissionCandidatePaymentDetailV2Component implements OnInit, OnCha
 
   isPaymentGateway = false;
   lastPaymentNeedApproval = false;
-
-  modalRef;
-
+  drawerVisible = false;
   isProduction;
+
+  private openAnimFrame: number | null = null;
+  private closeTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
     private admissionService: AdmissionService,
     private toastr: NbToastrService,
     private ref: ChangeDetectorRef,
-    private modal: NgbModal,
     private translate: TranslateService,
   ) {}
 
@@ -92,24 +89,60 @@ export class AdmissionCandidatePaymentDetailV2Component implements OnInit, OnCha
         this.items.fee_relation = [];
 
         this.getPaymentDetail(this.candidateId);
-
-        this.initModal();
+        this.openDrawer();
+      } else if (changes.open && this.open === false) {
+        this.hideDrawer();
       }
     }
   }
 
-  closeModal(): void {
-    this.modal.dismissAll();
-    this.close.emit(true);
+  ngOnDestroy(): void {
+    this.clearTimers();
+    document.body.classList.remove('skr-payment-drawer-open');
   }
 
-  initModal(): void {
-    this.modalRef = this.modal.open(this.modalPayment, {
-      size: 'xl',
-      centered: true,
-      backdrop: 'static',
-      keyboard: false,
+  slipUrl(path: string): string {
+    if (!path) {
+      return '#';
+    }
+
+    return this.isProduction
+      ? 'https://files.sokrates.co.id/' + path
+      : 'https://sokrates-multitenant-development-bucket.s3.ap-southeast-1.amazonaws.com/' + path;
+  }
+
+  closeModal(): void {
+    this.hideDrawer(() => {
+      this.close.emit(true);
+      this.ref.markForCheck();
     });
+  }
+
+  openDrawer(): void {
+    this.clearTimers();
+    document.body.classList.add('skr-payment-drawer-open');
+    this.drawerVisible = false;
+    this.ref.markForCheck();
+
+    this.openAnimFrame = requestAnimationFrame(() => {
+      this.openAnimFrame = requestAnimationFrame(() => {
+        this.drawerVisible = true;
+        this.ref.markForCheck();
+      });
+    });
+  }
+
+  hideDrawer(after?: () => void): void {
+    this.clearTimers();
+    this.drawerVisible = false;
+    this.ref.markForCheck();
+
+    this.closeTimer = setTimeout(() => {
+      document.body.classList.remove('skr-payment-drawer-open');
+      if (after) {
+        after();
+      }
+    }, 260);
   }
 
   getPaymentDetail(candidateId: number): void {
@@ -131,7 +164,6 @@ export class AdmissionCandidatePaymentDetailV2Component implements OnInit, OnCha
             this.isPaymentGateway =
               res.data?.registration_payment[res.data?.registration_payment.length - 1].is_payment_gateway;
 
-            // registration payment
             if (
               this.items.registration_payment &&
               this.items.registration_payment.length > 0 &&
@@ -149,21 +181,8 @@ export class AdmissionCandidatePaymentDetailV2Component implements OnInit, OnCha
             }
           }
 
-          // comment dulu untuk last final payment ini karena tidak diperlukan
-          // if (res.data.last_final_payment) {
-          //   this.items.hide = res.data.last_final_payment.confirmed !== null && res.data.last_final_payment.rejected !== null;
-          //   this.isPaymentGateway = res.data?.last_final_payment.is_payment_gateway;
-
-          //   if (res.data.last_final_payment.confirmed === null && res.data.last_final_payment.rejected === null) {
-          //     this.lastPaymentNeedApproval = true;
-          //   } else {
-          //     this.lastPaymentNeedApproval = false;
-          //   }
-          // }
-
           if (this.items.fee_relation.length > 0) {
             this.items.fee_relation.forEach((item) => {
-              // item.payment = item.fee_amount - item.remaining;
               item.payment = item.total_payment;
             });
           }
@@ -195,6 +214,9 @@ export class AdmissionCandidatePaymentDetailV2Component implements OnInit, OnCha
       approvalWord = 'reject';
     }
 
+    // Geser drawer dulu biar popup konfirmasi tidak nutup panel Detail Pembayaran.
+    this.parkDrawerForDialog();
+
     swal
       .fire({
         title: this.translate.instant('main.confirmation'),
@@ -208,6 +230,7 @@ export class AdmissionCandidatePaymentDetailV2Component implements OnInit, OnCha
         reverseButtons: true,
       })
       .then((result) => {
+        this.restoreDrawerAfterDialog();
         if (result.isConfirmed) {
           this.loading.confirmation = true;
 
@@ -247,7 +270,6 @@ export class AdmissionCandidatePaymentDetailV2Component implements OnInit, OnCha
 
                   this.toastr.success(code.success.data_saved, code.success.success);
                   this.getPaymentDetail(this.candidateId);
-                  // this.modal.dismissAll();
                 } else {
                   this.toastr.danger(res.message, code.error.error);
                 }
@@ -298,6 +320,7 @@ export class AdmissionCandidatePaymentDetailV2Component implements OnInit, OnCha
   }
 
   allowGenerateNIS(decision: boolean) {
+    this.parkDrawerForDialog();
     swal
       .fire({
         icon: 'warning',
@@ -311,6 +334,7 @@ export class AdmissionCandidatePaymentDetailV2Component implements OnInit, OnCha
         reverseButtons: true,
       })
       .then(async (result) => {
+        this.restoreDrawerAfterDialog();
         if (result.isConfirmed) {
           this.loading.generate_nis = true;
 
@@ -318,7 +342,7 @@ export class AdmissionCandidatePaymentDetailV2Component implements OnInit, OnCha
             (res) => {
               if (res.status) {
                 this.toastr.success(code.success.data_saved, code.success.success);
-                this.modal.dismissAll();
+                this.closeModal();
               } else {
                 this.toastr.danger(res.message, code.error.error);
               }
@@ -337,5 +361,35 @@ export class AdmissionCandidatePaymentDetailV2Component implements OnInit, OnCha
           this.ref.detectChanges();
         }
       });
+  }
+
+  /** Slide drawer off-screen while SweetAlert is open (popup stays centered on table). */
+  private parkDrawerForDialog(): void {
+    if (!this.open) {
+      return;
+    }
+    this.clearTimers();
+    this.drawerVisible = false;
+    this.ref.markForCheck();
+  }
+
+  /** Slide Detail Pembayaran back in after dialog closes. */
+  private restoreDrawerAfterDialog(): void {
+    if (!this.open) {
+      return;
+    }
+    this.openDrawer();
+  }
+
+  private clearTimers(): void {
+    if (this.openAnimFrame !== null) {
+      cancelAnimationFrame(this.openAnimFrame);
+      this.openAnimFrame = null;
+    }
+
+    if (this.closeTimer !== null) {
+      clearTimeout(this.closeTimer);
+      this.closeTimer = null;
+    }
   }
 }

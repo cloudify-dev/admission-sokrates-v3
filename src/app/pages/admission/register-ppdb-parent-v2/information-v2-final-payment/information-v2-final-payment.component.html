@@ -10,6 +10,23 @@
   </div>
 </ng-container>
 
+<div class="skr-bank-embed mx-auto mb-3" *ngIf="transferBankAccount as bank" style="max-width: 420px">
+  <div class="skr-bank-embed__title">{{ 'other.menu_admission.batch.add.transfer_to' | translate }}</div>
+  <div class="skr-bank-embed__row">
+    <span>{{ bank.bank_name }}</span>
+    <button
+      type="button"
+      class="skr-bank-embed__copy"
+      (click)="copyBankAccountNumber(bank.account_number, $event)"
+      title="Salin nomor rekening"
+    >
+      <strong>{{ bank.account_number }}</strong>
+      <nb-icon icon="copy-outline" pack="eva"></nb-icon>
+    </button>
+  </div>
+  <div class="skr-bank-embed__holder">a.n. {{ bank.account_holder_name }}</div>
+</div>
+
 <nb-card *ngIf="!error || (error && !errorGetData)">
   <nb-card-body>
     <form [formGroup]="form">

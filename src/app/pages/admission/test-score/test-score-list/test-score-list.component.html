@@ -93,24 +93,10 @@
       <div class="col-md-12">
         <ng-container *ngIf="!datatableHide">
           <div class="skr-list-card" #dataTable>
-            <!-- Header Card: title + toolbar (search left, actions right) -->
+            <!-- Header Card: title + toolbar (actions left, search right) -->
             <div class="skr-list-card__header">
-              <h2 class="skr-list-card__title">
-                <!-- {{ 'menu.admission.test_score' | translate }} -->
-              </h2>
 
               <div class="skr-list-card__toolbar">
-                <div class="skr-list-search">
-                  <i class="fas fa-search skr-list-search__icon" aria-hidden="true"></i>
-                  <input
-                    type="text"
-                    class="skr-list-search__input"
-                    [formControl]="search"
-                    placeholder="{{ 'other.menu_admission.batch.list.search' | translate }}"
-                    [attr.aria-label]="'other.menu_admission.batch.list.search' | translate"
-                  />
-                </div>
-
                 <div class="skr-list-card__actions">
                   <button
                     *ngIf="authService.userPermission[permissions.input]"
@@ -122,46 +108,48 @@
                     {{ 'other.menu_admission.test_score.input_score' | translate }}
                   </button>
                 </div>
-              </div>
+              <div class="skr-list-search">
+                  <i class="fas fa-search skr-list-search__icon" aria-hidden="true"></i>
+                  <input
+                    type="text"
+                    class="skr-list-search__input"
+                    [formControl]="search"
+                    placeholder="{{ 'other.menu_admission.batch.list.search' | translate }}"
+                    [attr.aria-label]="'other.menu_admission.batch.list.search' | translate"
+                  />
+                </div>
+
+                </div>
             </div>
 
             <skr-status-loading [show]="loading.table > 0"></skr-status-loading>
-            <div class="skr-list-table-scroll">
+            <div class="skr-list-table-scroll" *ngIf="rows?.length; else emptyTestScoreList">
               <table class="skr-list-table">
                 <thead>
                   <tr>
                     <th
-                      scope="col"
                       *ngFor="let col of columns"
                       [skrSortableColumn]="col"
                       [pageParam]="pageParam"
                       (sort)="onSort($event)"
-                      #colHeader="skrSortableColumn"
-                      [class.sortable]="col.sortable"
+                      [class.is-sortable]="col.sortable"
+                      [class.skr-list-table__action-col]="col.prop === 'actions'"
                     >
                       {{ col.header | translate }}
-                      <span
-                        *ngIf="col.sortable"
-                        class="skr-sort-icon"
-                        [class.asc]="colHeader.dir === 'asc'"
-                        [class.desc]="colHeader.dir === 'desc'"
-                      ></span>
                     </th>
-                    <th scope="col" class="skr-list-table__action-col">{{ 'main.action' | translate }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr *ngFor="let row of rows">
-                    <td><span class="skr-list-cell-title">{{ row.school_name }}</span></td>
-                    <td>{{ row.school_level_name }}</td>
-                    <td>{{ row.candidate_name }}</td>
+                    <td><span class="skr-list-cell-title">{{ row.school_name || '-' }}</span></td>
+                    <td>{{ row.school_level_name || '-' }}</td>
+                    <td>{{ row.candidate_name || '-' }}</td>
                     <td class="skr-list-table__action-col">
                       <div class="skr-list-action-group">
                         <button
                           type="button"
                           class="skr-list-icon-btn skr-list-icon-btn--info"
                           [title]="'other.menu_admission.batch.list.detail' | translate"
-                          [attr.aria-label]="'other.menu_admission.batch.list.detail' | translate"
                           (click)="onClickDetail(row)"
                         >
                           <i class="fas fa-eye" aria-hidden="true"></i>
@@ -169,21 +157,19 @@
                       </div>
                     </td>
                   </tr>
-                  <tr *ngIf="rows?.length === 0">
-                    <td [attr.colspan]="columns.length + 1" class="skr-list-empty-row">
-                      {{ 'main.data_not_found' | translate }}
-                    </td>
-                  </tr>
                 </tbody>
               </table>
             </div>
+            <ng-template #emptyTestScoreList>
+              <div class="skr-list-empty-row">{{ 'main.data_not_found' | translate }}</div>
+            </ng-template>
           </div>
 
           <div class="d-flex justify-content-center mt-3">
             <skr-pagination
               [currentPage]="currentPage"
               [totalElements]="pageParam.total_elements"
-              [pageSize]="15"
+              [pageSize]="50"
               (pageChange)="setPage($event)"
             ></skr-pagination>
           </div>

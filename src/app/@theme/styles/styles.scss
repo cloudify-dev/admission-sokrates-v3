@@ -1,3 +1,6 @@
+// Sokrates DS tokens first — needed by body + component styles below
+@import 'variables';
+
 // framework component themes (styles tied to theme variables)
 @import '~@nebular/theme/styles/globals';
 
@@ -43,7 +46,6 @@
 // themes - our custom or/and out of the box themes
 @import 'themes';
 @import 'components';
-@import 'variables';
 
 body {
   margin: 0;
@@ -629,170 +631,366 @@ table thead {
 /* without colliding with the existing global .icon-btn (24px).  */
 /* ============================================================= */
 
-/* 1. Card wrapper */
+/* 1. List wrapper — no card chrome; toolbar + table sit on the page */
 .skr-list-card {
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 0.75rem;
-  overflow: hidden;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  box-shadow: none;
+
+  > .skr-list-empty-row {
+    padding-left: 0;
+    padding-right: 0;
+  }
 }
 
-/* 2. Header card: title + toolbar */
+/* 2. Toolbar — title (optional), then actions LEFT + search RIGHT
+ * Flush left with tip/tabs/table edge (no extra indent). */
 .skr-list-card__header {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: stretch;
   gap: 0.75rem;
-  padding: 1rem 1.5rem;
+  padding: 0 0 1rem;
 }
 
+h2.skr-list-card__title,
 .skr-list-card__title {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: #111827;
-  margin: 0;
+  font-size: 1rem !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  color: var(--text-primary, #101828) !important;
+  margin: 0 !important;
+}
+
+/* Empty / commented-out titles shouldn't leave a blank gap */
+.skr-list-card__title:empty {
+  display: none !important;
 }
 
 .skr-list-card__toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 0.75rem;
+  width: 100%;
 }
 
+/* Filters row under toolbar (Course pattern) */
+.skr-list-filters {
+  padding: 0.25rem 0 1rem;
+
+  > .row {
+    margin-left: -0.5rem;
+    margin-right: -0.5rem;
+
+    > [class*='col-'] {
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+  }
+}
+
+/* Actions LEFT (Tambah / Ekspor / dll) */
 .skr-list-card__actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.625rem;
+  order: 1;
+  flex: 0 0 auto;
+  margin-left: 0;
+  margin-right: auto;
 }
 
-/* Search input: magnifier left, gray border, rounded-lg, gray placeholder */
+/* Search RIGHT — brand-aligned field */
 .skr-list-search {
   position: relative;
-  width: 16rem;
-  max-width: 100%;
+  order: 2;
+  flex: 0 1 17.5rem;
+  width: 17.5rem;
+  min-width: 12rem;
+  max-width: 22rem;
+  margin-left: auto;
 }
 
 .skr-list-search__icon {
   position: absolute;
   top: 50%;
-  left: 0.75rem;
+  left: 0.9rem;
+  z-index: 1;
   transform: translateY(-50%);
-  color: #9ca3af;
-  font-size: 0.8125rem;
+  color: #7aa8bf;
+  font-size: 0.9375rem;
+  line-height: 1;
   pointer-events: none;
+  transition: color 0.18s ease;
 }
 
 .skr-list-search__input {
   width: 100%;
-  height: 2.25rem;
-  padding: 0 0.75rem 0 2.25rem;
+  height: var(--btn-height-md, 44px);
+  min-height: var(--btn-height-md, 44px);
+  padding: 0 1rem 0 2.55rem;
+  font-family: 'Inter', var(--font-family-primary), sans-serif;
   font-size: 0.875rem;
-  color: #374151;
-  background: #ffffff;
-  border: 1px solid #d1d5db;
-  border-radius: 0.5rem;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  font-weight: 500;
+  line-height: 1.25;
+  color: #0e3347;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(246, 251, 253, 0.92) 100%
+  );
+  border: 1.5px solid rgba(26, 152, 208, 0.22);
+  border-radius: 12px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 1px 2px rgba(14, 51, 71, 0.04);
+  box-sizing: border-box;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    background 0.18s ease;
 
   &::placeholder {
-    color: #9ca3af;
+    color: #8aa4b4;
+    font-weight: 500;
+  }
+
+  &:hover:not(:focus) {
+    border-color: rgba(26, 152, 208, 0.38);
+    background: #ffffff;
   }
 
   &:focus {
     outline: none;
-    border-color: #38bdf8;
-    box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.25);
+    border-color: #1a98d0;
+    background: #ffffff;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 1) inset,
+      0 0 0 3px rgba(26, 152, 208, 0.16),
+      0 4px 14px rgba(26, 152, 208, 0.12);
   }
 }
 
-/* Toolbar buttons (sm) */
+.skr-list-search:focus-within .skr-list-search__icon {
+  color: #1a98d0;
+}
+
+/* Toolbar buttons — DS solid md (h-11 / 44×, pad-x 20, radius 8) */
 .skr-list-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
-  height: 2.25rem;
-  padding: 0 0.875rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
+  justify-content: center;
+  gap: var(--btn-gap, 0.5rem);
+  height: var(--btn-height-md, 44px);
+  min-height: var(--btn-height-md, 44px);
+  padding: 0 var(--btn-padding-x, 20px);
+  font-family: var(--font-family-primary);
+  font-size: var(--btn-font-size, 0.875rem);
+  font-weight: var(--btn-font-weight, 500);
+  line-height: var(--btn-line-height, 1.25);
+  text-transform: none;
+  letter-spacing: normal;
   color: #ffffff;
   border: none;
-  border-radius: 0.5rem;
+  border-radius: var(--btn-radius, 8px);
+  box-shadow: var(--btn-shadow, 0 1px 2px rgba(16, 24, 40, 0.05));
+  box-sizing: border-box;
   cursor: pointer;
-  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
+  transition: background-color var(--btn-transition, 0.15s ease), filter var(--btn-transition, 0.15s ease);
+
+  &:hover:not(:disabled) {
+    filter: brightness(0.94);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
 
   &:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px rgba(14, 165, 233, 0.6);
+    outline: 3px solid var(--btn-focus-ring-primary, rgba(26, 152, 208, 0.4));
+    outline-offset: 2px;
   }
 }
 
 .skr-list-btn__icon {
-  font-size: 0.75rem;
+  font-size: var(--btn-icon-size, 1.125rem);
+  line-height: 1;
 }
 
 .skr-list-btn--primary {
-  background: #0ea5e9;
-  &:hover { background: #0284c7; }
+  background: var(--btn-primary-bg, var(--brand-500, #1a98d0));
+  color: var(--btn-primary-text, #ffffff);
 }
 
 .skr-list-btn--success {
-  background: #10b981;
-  &:hover { background: #059669; }
+  background: var(--btn-success-bg, var(--success-500, #12b76a));
+  color: var(--btn-success-text, #ffffff);
+
+  &:focus-visible {
+    outline-color: var(--btn-focus-ring-success, rgba(18, 183, 106, 0.4));
+  }
 }
 
-/* 3. Table */
+.skr-list-btn--warning {
+  background: var(--btn-warning-bg, var(--warning-500, #f79009));
+  color: var(--btn-warning-text, #ffffff);
+
+  &:focus-visible {
+    outline-color: var(--btn-focus-ring-warning, rgba(247, 144, 9, 0.4));
+  }
+}
+
+/* Soft / info — pale blue bg, brand text (e.g. Lihat Kandidat) */
+.skr-list-btn--info {
+  background: var(--btn-info-bg, var(--brand-50, #e6f5fb));
+  color: var(--btn-info-text, var(--brand-500, #1a98d0));
+  box-shadow: none;
+
+  &:focus-visible {
+    outline-color: var(--btn-focus-ring-info, rgba(26, 152, 208, 0.4));
+  }
+}
+
+.skr-list-btn--danger {
+  background: var(--btn-danger-bg, var(--error-500, #f04438));
+  color: var(--btn-danger-text, #ffffff);
+
+  &:focus-visible {
+    outline-color: var(--btn-focus-ring-danger, rgba(240, 68, 56, 0.4));
+  }
+}
+
+/* 3. Table — plain HTML, flush with toolbar (no wrapping card) */
 .skr-list-table-scroll {
   overflow-x: auto;
+  border-top: 1px solid #e5e7eb;
+  -webkit-overflow-scrolling: touch;
 }
 
 .skr-list-table {
   min-width: 100%;
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
 
   thead {
     th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
       background: #f9fafb;
-      border-top: 1px solid #e5e7eb;
       border-bottom: 1px solid #e5e7eb;
-      padding: 0.75rem 1.5rem;
+      padding: 0.875rem 1.25rem;
       text-align: left;
-      font-size: 0.75rem;
+      font-size: 0.6875rem;
       font-weight: 600;
+      line-height: 1.2;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #4b5563;
+      letter-spacing: 0.03em;
+      color: #111827;
       white-space: nowrap;
+      vertical-align: middle;
+
+      &.is-sortable {
+        cursor: pointer;
+        user-select: none;
+
+        &:hover {
+          color: #0ea5e9;
+        }
+      }
     }
   }
 
   tbody {
     tr {
-      border-top: 1px solid #f3f4f6;
       transition: background-color 0.15s ease;
 
-      &:first-child {
-        border-top: none;
+      &:hover {
+        background: #f0f9ff;
+
+        td.skr-list-table__action-col {
+          background: #e0f2fe;
+        }
       }
 
-      &:hover {
-        background: rgba(240, 249, 255, 0.5);
+      &.skr-list-table__row-clickable {
+        cursor: pointer;
+
+        &:hover {
+          background: #e0f2fe;
+
+          td.skr-list-table__action-col {
+            background: #bae6fd;
+          }
+        }
+
+        &:active {
+          background: #dbeafe;
+        }
+      }
+
+      &.is-last-checked {
+        background: #fef3c7 !important;
+
+        td.skr-list-table__action-col {
+          background: #fde68a !important;
+        }
+
+        &:hover {
+          background: #fde68a !important;
+
+          td.skr-list-table__action-col {
+            background: #fcd34d !important;
+          }
+        }
       }
     }
 
     td {
-      padding: 1rem 1.5rem;
+      padding: 0.875rem 1.25rem;
+      border-bottom: 1px solid #f3f4f6;
       font-size: 0.875rem;
-      color: #374151;
+      line-height: 1.35;
+      color: #111827;
       vertical-align: middle;
+      background: transparent;
     }
   }
 
+  /* Action rail — highlighted + pinned to the right while scrolling */
   .skr-list-table__action-col {
-    text-align: right;
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    text-align: center;
+    white-space: nowrap;
+    background: #f0f9ff !important;
+    border-left: 1px solid #bae6fd;
+    box-shadow: -6px 0 8px -6px rgba(15, 23, 42, 0.12);
+    width: 1%;
+    min-width: 4.5rem;
+  }
+
+  thead th.skr-list-table__action-col {
+    z-index: 3;
+    background: #e0f2fe !important;
+    color: #0369a1;
+  }
+
+  .skr-list-table__action-col .skr-list-action-group {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
   }
 
   .skr-list-cell-title {
@@ -802,31 +1000,452 @@ table thead {
     word-break: break-word;
   }
 
+  .skr-list-cell-link {
+    font-weight: 600;
+    color: #0ea5e9;
+    cursor: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    text-align: left;
+
+    &:hover {
+      color: #0284c7;
+      text-decoration: underline;
+    }
+  }
+
+  .skr-list-name-cell {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  .skr-list-last-checked-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    background: #f59e0b;
+    color: #ffffff;
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .skr-list-sibling-link {
+    display: inline;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #0f172a;
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover .skr-list-sibling-link__name,
+    &:hover .skr-list-sibling-link__more {
+      color: #1a98d0;
+    }
+  }
+
+  .skr-list-sibling-link__name {
+    color: #0f172a;
+  }
+
+  .skr-list-sibling-link__more {
+    color: #1a98d0;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .skr-list-gender {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: #111827;
+    white-space: nowrap;
+  }
+
+  .skr-list-gender__icon {
+    flex: 0 0 auto;
+    width: 0.9rem;
+    font-size: 0.875rem;
+    text-align: center;
+    line-height: 1;
+    color: #6b7280;
+
+    &--male {
+      color: #1a98d0;
+    }
+
+    &--female {
+      color: #ec4899;
+    }
+  }
+
+  .skr-list-contact {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+  }
+
+  .skr-list-contact__line {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-width: 0;
+    color: #111827;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .skr-list-contact__line > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .skr-list-contact__icon {
+    flex: 0 0 auto;
+    width: 0.875rem;
+    font-size: 0.8125rem;
+    text-align: center;
+    line-height: 1;
+
+    &--email {
+      color: #1a98d0;
+    }
+
+    &--wa {
+      color: #25d366;
+    }
+  }
+
+  .skr-list-cell-muted {
+    color: #111827;
+    font-size: 0.8125rem;
+  }
+
   .skr-list-empty-row {
     text-align: center;
     padding: 2.5rem 1.5rem;
-    color: #9ca3af;
+    color: #374151;
     font-size: 0.875rem;
   }
 }
 
-/* 4. Status pill */
+/* Sokrates DS State block — https://ui-sokrates.netlify.app/sokrates-standards/state */
+.skr-state-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2rem 1.25rem 2.25rem;
+}
+
+.skr-state-block__media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 8.75rem;
+  height: 8.75rem;
+  margin: 0 0 1.25rem;
+}
+
+.skr-state-block__media svg {
+  width: 7.5rem;
+  height: 7.5rem;
+}
+
+.skr-state-block__copy {
+  max-width: 22rem;
+}
+
+.skr-state-block__title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #101828;
+}
+
+.skr-state-block__desc {
+  margin: 0.45rem 0 0;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.55;
+  color: #344054;
+}
+
+.skr-state-block__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+/* Saudara list modal (NgbModal windowClass) */
+.skr-sibling-modal {
+  .modal-content {
+    border: 0;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 18px 48px rgba(15, 23, 42, 0.18);
+  }
+
+  .skr-sibling-modal__header {
+    align-items: flex-start;
+    padding: 1rem 1.1rem 0.85rem;
+    border-bottom: 1px solid #e8edf3;
+    background: #f8fafc;
+  }
+
+  .skr-sibling-modal__eyebrow {
+    margin-bottom: 0.15rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+
+  .skr-sibling-modal__title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.3;
+  }
+
+  .skr-sibling-modal__body {
+    padding: 0.85rem 1.1rem 1rem;
+    background: #fff;
+  }
+
+  .skr-sibling-modal__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .skr-sibling-modal__list li {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.65rem 0.15rem;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  .skr-sibling-modal__list li:first-child {
+    border-top: 0;
+    padding-top: 0.15rem;
+  }
+
+  .skr-sibling-modal__index {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    background: #eef2f7;
+    color: #475569;
+    font-size: 0.7rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .skr-sibling-modal__name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #0f172a;
+    line-height: 1.3;
+  }
+
+  .skr-sibling-modal__footer {
+    justify-content: flex-end;
+    padding: 0.75rem 1.1rem;
+    border-top: 1px solid #e8edf3;
+    background: #fff;
+  }
+
+  .skr-sibling-modal__close {
+    min-width: 5.5rem;
+    height: 2.15rem;
+    padding: 0 0.9rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #fff;
+    color: #334155;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:hover {
+      background: #f8fafc;
+    }
+  }
+}
+
+.skr-list-table__sort {
+  display: inline-block;
+  margin-left: 0.25rem;
+  opacity: 0.45;
+  font-size: 0.65rem;
+}
+
+th.is-sortable.is-sorted .skr-list-table__sort {
+  opacity: 1;
+  color: #0ea5e9;
+}
+
+/* 4. Status pill — Sokrates DS badge solid */
 .skr-list-status-pill {
   display: inline-flex;
   align-items: center;
   border-radius: 9999px;
   padding: 0.125rem 0.625rem;
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-family: var(--font-family-primary);
+  font-size: var(--text-xs);
+  line-height: var(--line-height-xs);
+  font-weight: var(--font-weight-medium);
   color: #ffffff;
   text-transform: capitalize;
   white-space: nowrap;
 
-  &--active   { background: #10b981; }
-  &--pending  { background: #f97316; }
-  &--verified { background: #0ea5e9; }
+  &--active   { background: var(--success-500); }
+  &--pending  { background: var(--warning-500); }
+  &--verified { background: var(--brand-500); }
   &--inactive,
-  &--neutral  { background: #9ca3af; }
+  &--neutral  { background: var(--gray-500); }
+}
+
+/* Payment status pill — soft badge with icon */
+.skr-list-payment-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 9999px;
+  padding: 0.2rem 0.65rem;
+  font-family: var(--font-family-primary);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border: 1px solid transparent;
+
+  i {
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+
+  &--paid {
+    background: #d1fadf;
+    border-color: rgba(18, 183, 106, 0.35);
+    color: #027a48;
+  }
+
+  &--unpaid {
+    background: #fee4e2;
+    border-color: rgba(240, 68, 56, 0.35);
+    color: #b42318;
+  }
+
+  &--other {
+    background: #fef0c7;
+    border-color: rgba(247, 144, 9, 0.35);
+    color: #b54708;
+  }
+}
+
+/* Sibling list drawer: lock page scroll while open */
+body.skr-sibling-drawer-open {
+  overflow: hidden;
+}
+
+/* Detail Pembayaran drawer: lock page scroll while open */
+body.skr-payment-drawer-open {
+  overflow: hidden;
+}
+
+/* Bank Account drawer: lock page scroll while open */
+body.skr-bank-account-drawer-open {
+  overflow: hidden;
+}
+
+/* Saat Swal konfirmasi muncul, geser drawer ke kanan biar popup di tengah gak ketumpuk */
+body.swal2-shown.skr-payment-drawer-open {
+  .skr-payment-drawer--visible .skr-payment-drawer__panel {
+    transform: translateX(78%) !important;
+    box-shadow: -4px 0 18px rgba(15, 23, 42, 0.12) !important;
+  }
+
+  .skr-payment-drawer__backdrop {
+    opacity: 0.22 !important;
+    pointer-events: none !important;
+  }
+}
+
+/* Status + percent bar stacked (pill top, bar bottom) */
+.skr-list-status-stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.3rem;
+  min-width: 6.5rem;
+  line-height: 1.1;
+}
+
+.skr-list-status-bar {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 0.875rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e5e7eb;
+
+  &__fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--brand-500, #1a98d0);
+    transition: width 0.25s ease;
+  }
+
+  &__label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #111827;
+    font-family: var(--font-family-primary);
+    font-size: 0.625rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  &--done &__fill {
+    background: var(--success-500, #12b76a);
+  }
 }
 
 /* 5. Action column — icon-only buttons */
@@ -835,6 +1454,7 @@ table thead {
   align-items: center;
   justify-content: flex-end;
   gap: 0.5rem;
+  line-height: 1;
 }
 
 .skr-list-icon-btn {
@@ -843,10 +1463,14 @@ table thead {
   justify-content: center;
   height: 2.25rem;
   width: 2.25rem;
+  margin: 0;
+  padding: 0;
   border: none;
   border-radius: 0.5rem;
   cursor: pointer;
   font-size: 0.8125rem;
+  line-height: 1;
+  vertical-align: middle;
   transition: background-color 0.15s ease, box-shadow 0.15s ease;
 
   &:focus-visible {
@@ -883,4 +1507,249 @@ table thead {
     color: #ffffff;
     &:hover { background: #dc2626; }
   }
+}
+
+/* RevoGrid list tables — Sokrates DS (clean list, not spreadsheet) */
+.skr-revo-list {
+  display: block;
+  width: 100%;
+  background: #ffffff;
+  border: 0;
+
+  /* Kill material theme grid chrome */
+  --revo-grid-border: transparent;
+  --rg-theme-header-text-align: left;
+  /* Match skr-list-card toolbar inset (1.25rem) — default theme is only 0 4px */
+  --revo-grid-cell-padding: 0 1.25rem;
+  --revo-grid-header-padding: 0 1.25rem;
+  --rg-theme-cell-padding: 0 1.25rem;
+  --rg-theme-header-padding: 0 1.25rem;
+
+  revogr-header,
+  revogr-data,
+  revogr-viewport-scroll,
+  revogr-overlay-selection {
+    border: none !important;
+  }
+
+  /* Hide unused filter affordance — it skews header layout on short labels like AKSI */
+  .rv-filter {
+    display: none !important;
+  }
+
+  /*
+   * RevoGrid cells are position:absolute + border-box.
+   * .header-content is also position:absolute; inset:0 — cell padding does NOT
+   * inset the label. Pad .header-content itself (same 1.25rem as body cells).
+   */
+  .rgHeaderCell,
+  revogr-header .rgHeaderCell {
+    background: #f9fafb !important;
+    border: none !important;
+    border-right: none !important;
+    border-bottom: 1px solid #e5e7eb !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    font-size: 0.6875rem !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: #6b7280 !important;
+    text-align: left !important;
+    align-items: center !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+  }
+
+  .rgHeaderCell .header-content {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    padding: 0 1.25rem !important;
+    box-sizing: border-box !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .rgHeaderCell .sort-indicator {
+    align-items: center !important;
+  }
+
+  .rgCell {
+    border: none !important;
+    border-right: none !important;
+    border-bottom: 1px solid #f3f4f6 !important;
+    box-shadow: none !important;
+    padding: 0 1.25rem !important;
+    font-size: 0.875rem !important;
+    line-height: 56px !important;
+    color: #374151;
+    background: #ffffff !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .rgRow:hover .rgCell {
+    background: #f0f9ff !important;
+  }
+
+  .rgCell.focused,
+  .rgCell.editing,
+  .focused-cell,
+  .rgRow.focused .rgCell {
+    box-shadow: none !important;
+    outline: none !important;
+  }
+
+  /*
+   * Pinned AKSI — highlighted action rail so it reads as controls, not data.
+   * Soft sky tint + stronger left rule; buttons centered under the header.
+   */
+  revogr-viewport-scroll.colPinEnd {
+    background: #f0f9ff;
+    border-left: 2px solid #bae6fd !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+  }
+
+  revogr-viewport-scroll.colPinEnd revogr-header,
+  revogr-viewport-scroll.colPinEnd revogr-header .header-rgRow {
+    background: #e0f2fe !important;
+  }
+
+  revogr-viewport-scroll.colPinEnd .rgHeaderCell {
+    background: #e0f2fe !important;
+    border-bottom: 1px solid #bae6fd !important;
+    color: #0369a1 !important;
+    text-align: center !important;
+    justify-content: center !important;
+  }
+
+  revogr-viewport-scroll.colPinEnd .rgHeaderCell .header-content {
+    justify-content: center !important;
+    text-align: center !important;
+  }
+
+  revogr-viewport-scroll.colPinEnd .rgCell {
+    background: #f0f9ff !important;
+    border-bottom-color: #e0f2fe !important;
+  }
+
+  revogr-viewport-scroll.colPinEnd .rgRow:hover .rgCell {
+    background: #e0f2fe !important;
+  }
+
+  revogr-viewport-scroll.rgCol,
+  revogr-viewport-scroll.colPinEnd {
+    box-sizing: border-box;
+  }
+
+  .skr-revo-align-end {
+    text-align: right !important;
+  }
+
+  .skr-revo-align-center {
+    text-align: center !important;
+  }
+
+  /*
+   * Action buttons: center inside the absolute cell WITHOUT changing
+   * .rgCell { display }. Changing display breaks pinEnd row sync.
+   */
+  .rgCell:has(.skr-list-action-group),
+  .rgCell:has(.skr-revo-contact) {
+    line-height: normal !important;
+    overflow: hidden !important;
+  }
+
+  .skr-list-action-group {
+    position: absolute !important;
+    top: 0 !important;
+    right: 1.25rem !important;
+    bottom: 0 !important;
+    left: 1.25rem !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.4rem;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 1 !important;
+  }
+
+  .skr-list-action-group .skr-list-icon-btn {
+    flex-shrink: 0;
+    line-height: 1 !important;
+  }
+
+  .skr-revo-contact {
+    position: absolute !important;
+    top: 0 !important;
+    right: 1.25rem !important;
+    bottom: 0 !important;
+    left: 1.25rem !important;
+    display: flex !important;
+    flex-direction: column;
+    justify-content: center;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .skr-revo-contact__line {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.skr-revo-cell-text {
+  display: inline-block;
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.35;
+}
+
+.skr-revo-cell-nowrap {
+  white-space: nowrap !important;
+}
+
+.skr-revo-cell-number {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: #111827;
+  white-space: nowrap;
+}
+
+.skr-revo-cell-link {
+  display: inline-block;
+  font-weight: 600;
+  color: #0ea5e9;
+  cursor: pointer;
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.35;
+
+  &:hover {
+    text-decoration: underline;
+    color: #0284c7;
+  }
+}
+
+.skr-revo-cell-clickable {
+  cursor: pointer;
+}
+
+.skr-revo-empty {
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  color: #9ca3af;
+  font-size: 0.875rem;
 }

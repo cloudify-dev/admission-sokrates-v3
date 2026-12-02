@@ -6,21 +6,23 @@
 
 <div class="row mt-3">
   <div class="col-md-9 col-12 mb-3 mb-md-0">
-    <button nbButton
-            *ngIf="auth.userPermission[permissions.add]"
-            status="primary"
-            type="button"
-            (click)="addWaitingListCandidate()"
-            class="mr-2">
-            <ng-icon name="feather-user-plus" class="mr-2"></ng-icon>
-            <span>{{'other.menu_admission.candidate.list.all_candidate.add_candidate' | translate}}</span>
-          </button>
-    <button nbButton
-            *ngIf="auth.userPermission[permissions.export]"
-            (click)="openModal()"
-            status="success">
-            <ng-icon name="feather-download" class="mr-2"></ng-icon>
-            <span>{{ 'main.export_excel' | translate }}</span></button>
+    <div class="skr-actions">
+      <button nbButton
+              *ngIf="auth.userPermission[permissions.add]"
+              status="primary"
+              type="button"
+              (click)="addWaitingListCandidate()">
+        <ng-icon name="feather-user-plus" class="mr-2"></ng-icon>
+        <span>{{'other.menu_admission.candidate.list.all_candidate.add_candidate' | translate}}</span>
+      </button>
+      <button nbButton
+              *ngIf="auth.userPermission[permissions.export]"
+              (click)="openModal()"
+              status="success">
+        <ng-icon name="feather-download" class="mr-2"></ng-icon>
+        <span>{{ 'main.export_excel' | translate }}</span>
+      </button>
+    </div>
   </div>
   <div class="col-md-3 col-12">
     <nb-form-field class="align-self-lg-end w-100">
@@ -152,7 +154,7 @@
     <skr-pagination
       [currentPage]="currentPage"
       [totalElements]="pageParam.total_elements"
-      [pageSize]="15"
+      [pageSize]="50"
       (pageChange)="setPage($event)"
     ></skr-pagination>
   </div>

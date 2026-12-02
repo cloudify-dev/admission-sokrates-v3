@@ -28,9 +28,7 @@
               </ng-container>
             </div>
           </div>
-        </div>
 
-        <div class="row form-group">
           <div class="col-md-6">
             <label class="label">
               {{ 'other.menu_admission.batch.add.school_location' | translate }} <span class="text-danger">*</span>
@@ -57,7 +55,7 @@
 
         <ng-container *ngIf="batchForm.get('school_location_id').value">
           <div class="row form-group">
-            <div class="col-md-6">
+            <div class="col-md-12">
               <label class="label">
                 {{ 'other.menu_admission.batch.add.registration_batch_name' | translate }}
                 <span class="text-danger">*</span>
@@ -80,7 +78,7 @@
           </div>
 
           <div class="row d-flex">
-            <div class="form-group col-md-3">
+            <div class="form-group col-md-6">
               <label class="label">
                 {{ 'other.menu_admission.batch.add.start_date' | translate }} <span class="text-danger">*</span>
               </label>
@@ -123,7 +121,7 @@
               </ng-container>
             </div>
 
-            <div class="form-group col-md-3">
+            <div class="form-group col-md-6">
               <label class="label">
                 {{ 'other.menu_admission.batch.add.end_date' | translate }} <span class="text-danger">*</span>
               </label>
@@ -167,7 +165,7 @@
           </div>
 
           <div class="row d-flex">
-            <div class="form-group col-md-3">
+            <div class="form-group col-md-6">
               <label class="label">
                 {{ 'other.menu_admission.batch.add.start_time' | translate }} <span class="text-danger">*</span>
               </label>
@@ -175,12 +173,19 @@
                 fullWidth
                 nbInput
                 type="text"
-                (keydown)="(false)"
+                readonly
                 autocomplete="off"
-                formControlName="start_time"
-                [nbTimepicker]="startTimepicker"
+                placeholder="HH:mm"
+                [ngxTimepicker]="startTimepicker"
+                [format]="24"
+                [value]="formatTimeLabel(batchForm.controls['start_time'].value)"
               />
-              <nb-timepicker (onSelectTime)="onChangeTime('start_time', $event)" #startTimepicker> </nb-timepicker>
+              <ngx-material-timepicker
+                #startTimepicker
+                [format]="24"
+                [defaultTime]="formatTimeLabel(batchForm.controls['start_time'].value) || '00:00'"
+                (timeSet)="onClockTimeSet('start_time', $event)"
+              ></ngx-material-timepicker>
               <ng-container
                 *ngIf="batchForm.controls['start_time'].touched && batchForm.controls['start_time'].invalid"
               >
@@ -198,21 +203,28 @@
               </ng-container>
             </div>
 
-            <div class="form-group col-md-3">
+            <div class="form-group col-md-6">
               <label class="label">
                 {{ 'other.menu_admission.batch.add.end_time' | translate }} <span class="text-danger">*</span>
               </label>
               <input
                 fullWidth
                 nbInput
-                (keydown)="(false)"
+                readonly
                 autocomplete="off"
                 size="small"
                 type="text"
-                formControlName="end_time"
-                [nbTimepicker]="endTimepicker"
+                placeholder="HH:mm"
+                [ngxTimepicker]="endTimepicker"
+                [format]="24"
+                [value]="formatTimeLabel(batchForm.controls['end_time'].value)"
               />
-              <nb-timepicker (onSelectTime)="onChangeTime('end_time', $event)" #endTimepicker> </nb-timepicker>
+              <ngx-material-timepicker
+                #endTimepicker
+                [format]="24"
+                [defaultTime]="formatTimeLabel(batchForm.controls['end_time'].value) || '00:00'"
+                (timeSet)="onClockTimeSet('end_time', $event)"
+              ></ngx-material-timepicker>
               <ng-container *ngIf="batchForm.controls['end_time'].touched && batchForm.controls['end_time'].invalid">
                 <span class="form-text text-danger text-xs" *ngIf="batchForm.controls['end_time'].errors['required']">
                   {{ 'other.menu_admission.batch.add.required_end_time' | translate }}
@@ -282,9 +294,14 @@
 
           <ng-container *ngIf="batchForm.controls['include_all_year_levels'].value">
             <div class="row form-group" [formGroup]="batchQuotaForm">
-              <div class="col-md-8">
+              <div class="col-md-12">
+                <div class="d-flex justify-content-end mb-2">
+                  <button nbButton status="primary" size="small" type="button" (click)="onAddCustomYearLevel()">
+                    + Tambah Tingkat
+                  </button>
+                </div>
                 <div class="mt-1">
-                  <table class="table table-bordered table-sm" id="table_year_level">
+                  <table class="table table-bordered table-sm w-100" id="table_year_level">
                     <thead class="text-center thead-dark text-nowrap">
                       <tr>
                         <th style="width: 30%">
@@ -311,7 +328,15 @@
                         <ng-container *ngFor="let yearLevel of onGetYearLevels().controls; let yearLevelIndex = index">
                           <tr [formGroupName]="yearLevelIndex">
                             <td class="text-center align-middle" style="width: 30%">
-                              {{ onGetYearLevels().at(yearLevelIndex).get('year_level_name').value }}
+                              <input
+                                nbInput
+                                fullWidth
+                                type="text"
+                                formControlName="year_level_name"
+                                placeholder="Nama tingkat"
+                                (change)="onYearLevelNameChange(yearLevelIndex)"
+                                (blur)="onYearLevelNameChange(yearLevelIndex)"
+                              />
                             </td>
                             <td class="text-center align-middle">
                               <nb-toggle
@@ -559,17 +584,20 @@
                 <table class="table table-bordered table-sm" id="table_supervisor">
                   <thead class="text-center thead-dark text-nowrap">
                     <tr>
-                      <th style="width: 5%">
+                      <th style="width: 4%">
                         <nb-checkbox [checked]="allRegistrationStep" (checkedChange)="onCheckAllStep($event)">
                         </nb-checkbox>
                       </th>
-                      <th style="width: 30%">
+                      <th style="width: 28%">
                         {{ 'other.menu_admission.batch.add.step' | translate }}
                       </th>
-                      <th style="width: 20%">
+                      <th *ngIf="batchForm.controls['accepted_quota'].value" style="width: 14%">
+                        {{ 'other.menu_admission.batch.add.accept_at_step' | translate }}
+                      </th>
+                      <th style="width: 14%">
                         {{ 'other.menu_admission.batch.add.step_order' | translate }}
                       </th>
-                      <th style="width: 50%">
+                      <th style="width: 40%">
                         {{ 'other.menu_admission.batch.add.step_note' | translate }}
                       </th>
                       <th *ngIf="isAgreementDocument">
@@ -661,14 +689,66 @@
                                       >
                                       <input
                                         fullWidth
-                                        min="0"
                                         nbInput
                                         formControlName="registration_payment_amount"
-                                        placeholder="{{
-                                          'other.menu_admission.batch.add.input_registration_payment_amount' | translate
-                                        }}"
-                                        type="number"
+                                        placeholder="Rp. 0"
+                                        type="text"
+                                        inputmode="numeric"
+                                        (input)="onRegistrationPaymentAmountInput($event)"
                                       />
+                                    </div>
+                                  </div>
+                                  <div [formGroup]="batchForm" class="row mt-2">
+                                    <div class="col-md-12">
+                                      <div class="skr-fp-bank">
+                                        <div class="skr-fp-bank__field">
+                                          <label class="label mb-1">{{
+                                            'other.menu_admission.batch.add.transfer_bank_account' | translate
+                                          }}</label>
+                                          <ng-select
+                                            class="skr-fp-bank__select"
+                                            formControlName="registration_payment_bank_account_id"
+                                            [items]="bankAccountOptions"
+                                            bindLabel="label"
+                                            bindValue="bank_account_id"
+                                            [clearable]="true"
+                                            [searchable]="true"
+                                            [placeholder]="
+                                              'other.menu_admission.batch.add.select_transfer_bank_account' | translate
+                                            "
+                                          >
+                                          </ng-select>
+                                        </div>
+                                        <div
+                                          class="skr-fp-bank__chip"
+                                          *ngIf="
+                                            getBankAccount(
+                                              batchForm.controls['registration_payment_bank_account_id'].value
+                                            ) as bank
+                                          "
+                                        >
+                                          <img
+                                            class="skr-fp-bank__logo"
+                                            [src]="getBankLogo(bank.bank_code)"
+                                            [alt]="bank.bank_name"
+                                          />
+                                          <div class="skr-fp-bank__meta">
+                                            <span class="skr-fp-bank__name">{{ bank.bank_name }}</span>
+                                            <button
+                                              type="button"
+                                              class="skr-fp-bank__number-btn"
+                                              (click)="copyBankAccountNumber(bank.account_number, $event)"
+                                              title="Salin nomor rekening"
+                                            >
+                                              <code class="skr-fp-bank__number">{{ bank.account_number }}</code>
+                                              <nb-icon icon="copy-outline" pack="eva"></nb-icon>
+                                            </button>
+                                            <span class="skr-fp-bank__holder"
+                                              >a.n. {{ bank.account_holder_name }}</span
+                                            >
+                                          </div>
+                                        </div>
+                                      </div>
                                     </div>
                                   </div>
                                 </ng-container>
@@ -698,6 +778,17 @@
                                 </ng-container>
                               </div>
                             </div>
+                          </td>
+                          <td *ngIf="batchForm.controls['accepted_quota'].value" class="text-center align-middle">
+                            <input
+                              type="radio"
+                              name="accept_at_step"
+                              class="step-trigger-radio"
+                              [disabled]="!step.get('checked').value"
+                              [checked]="step.get('is_accept_step').value === true"
+                              (change)="onSelectAcceptStep(stepIndex)"
+                              [attr.aria-label]="'other.menu_admission.batch.add.accept_at_step' | translate"
+                            />
                           </td>
                           <td class="text-center align-middle">
                             <div>
@@ -807,6 +898,9 @@
                     </ng-container>
                   </tbody>
                 </table>
+                <p class="form-text text-muted text-xs mb-0 mt-1">
+                  {{ 'other.menu_admission.batch.add.accept_quota_step_hint' | translate }}
+                </p>
               </div>
             </div>
           </div>
@@ -872,33 +966,82 @@
           </div>
 
           <ng-container *ngIf="onGetRegistrationStep().at(5).get('checked').value">
-            <div class="row">
-              <div class="col-md-10">
-                <label class="label">{{ 'Final Payment' | translate }} <span class="text-danger">*</span></label>
-                <div class="form-group">
-                  <skr-split-button
-                    [label]="'main.add' | translate"
-                    variant="primary"
-                    startIcon="plus-outline"
-                    [actions]="finalPaymentActions"
-                    (actionSelect)="onFinalPaymentActionSelect($event)"
-                  ></skr-split-button>
+            <div class="skr-fp-block">
+              <div class="skr-fp-block__top">
+                <div class="skr-fp-block__main">
+                  <div class="skr-fp-block__toolbar">
+                    <div class="skr-fp-block__actions">
+                      <label class="label mb-1"
+                        >{{ 'Final Payment' | translate }} <span class="text-danger">*</span></label
+                      >
+                      <skr-split-button
+                        [label]="'main.add' | translate"
+                        variant="primary"
+                        startIcon="plus-outline"
+                        [actions]="finalPaymentActions"
+                        (actionSelect)="onFinalPaymentActionSelect($event)"
+                      ></skr-split-button>
+                    </div>
+                    <div class="skr-fp-block__toggle">
+                      <label class="label mb-1">{{
+                        'other.menu_admission.batch.add.toggle_fp_year_levels' | translate
+                      }}</label>
+                      <nb-toggle
+                        formControlName="final_payment_year_level"
+                        (checkedChange)="onChangeFinalPaymentAllYearLevel($event)"
+                      >
+                        {{ batchForm.controls['final_payment_year_level'].value ? 'Yes' : 'No' }}
+                      </nb-toggle>
+                    </div>
+                  </div>
+
+                  <div class="skr-fp-block__bank">
+                    <label class="label mb-1">{{
+                      'other.menu_admission.batch.add.transfer_bank_account' | translate
+                    }}</label>
+                    <ng-select
+                      class="skr-fp-bank__select"
+                      formControlName="final_payment_bank_account_id"
+                      [items]="bankAccountOptions"
+                      bindLabel="label"
+                      bindValue="bank_account_id"
+                      [clearable]="true"
+                      [searchable]="true"
+                      [placeholder]="'other.menu_admission.batch.add.select_transfer_bank_account' | translate"
+                    >
+                    </ng-select>
+                  </div>
+                </div>
+
+                <div
+                  class="skr-fp-block__preview"
+                  *ngIf="getBankAccount(batchForm.controls['final_payment_bank_account_id'].value) as bank"
+                >
+                  <div class="skr-fp-block__preview-logo">
+                    <img [src]="getBankLogo(bank.bank_code)" [alt]="bank.bank_name" />
+                  </div>
+                  <div class="skr-fp-block__preview-body">
+                    <div class="skr-fp-block__preview-label">{{
+                      'other.menu_admission.batch.add.transfer_to' | translate
+                    }}</div>
+                    <div class="skr-fp-block__preview-row">
+                      <span class="skr-fp-bank__name">{{ bank.bank_name }}</span>
+                      <button
+                        type="button"
+                        class="skr-fp-bank__number-btn"
+                        (click)="copyBankAccountNumber(bank.account_number, $event)"
+                        title="Salin nomor rekening"
+                      >
+                        <code class="skr-fp-bank__number">{{ bank.account_number }}</code>
+                        <nb-icon icon="copy-outline" pack="eva"></nb-icon>
+                      </button>
+                    </div>
+                    <span class="skr-fp-bank__holder">a.n. {{ bank.account_holder_name }}</span>
+                  </div>
                 </div>
               </div>
 
-              <div class="col-md-3">
-                <label class="label">{{ 'other.menu_admission.batch.add.toggle_fp_year_levels' | translate }}</label>
-                <br />
-                <nb-toggle
-                  formControlName="final_payment_year_level"
-                  (checkedChange)="onChangeFinalPaymentAllYearLevel($event)"
-                >
-                  {{ batchForm.controls['final_payment_year_level'].value ? 'Yes' : 'No' }}
-                </nb-toggle>
-              </div>
-
-              <div class="col-md-12">
-                <div class="table-responsive">
+              <div class="table-responsive">
                   <table class="table table-bordered">
                     <thead class="thead-dark text-center">
                       <tr>
@@ -994,7 +1137,6 @@
                     </tfoot>
                   </table>
                 </div>
-              </div>
             </div>
 
             <div class="row">

@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { TestCriteriaRoutingModule } from './test-criteria-routing.module';
 import { AdmissionSharedModule } from '../admission-shared.module';
 
@@ -25,6 +25,7 @@ import { TestCriteriaAddFromExistingComponent } from './test-criteria-add-from-e
     AdmissionSharedModule,
     SelectAssessmentModule,
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class TestCriteriaModule {}
 

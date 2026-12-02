@@ -1,17 +1,20 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges } from '@angular/core';
+import { ListPaginationDockService } from '../../../@core/utils/list-pagination-dock.service';
 
-export const DEFAULT_PAGE_SIZE = 15;
+export const DEFAULT_PAGE_SIZE = 50;
 
 @Component({
   selector: 'skr-pagination',
   templateUrl: './pagination.component.html',
   styleUrls: ['./pagination.component.scss'],
 })
-export class PaginationComponent implements OnChanges {
+export class PaginationComponent implements OnChanges, OnDestroy {
   @Input() currentPage = 1;
   @Input() totalElements = 0;
   @Input() pageSize = DEFAULT_PAGE_SIZE;
   @Input() showTotal = true;
+  /** When true, render controls in the fixed app footer instead of inline. */
+  @Input() dockToFooter = false;
   @Output() pageChange = new EventEmitter<number>();
 
   pages: number[] = [];
@@ -19,8 +22,20 @@ export class PaginationComponent implements OnChanges {
   startIndex = 0;
   endIndex = 0;
 
+  constructor(private listPaginationDock: ListPaginationDockService) {}
+
   ngOnChanges(changes: SimpleChanges): void {
     this.update();
+    if (changes.dockToFooter && !this.dockToFooter && !changes.dockToFooter.firstChange) {
+      this.listPaginationDock.clear();
+    }
+    this.syncDock();
+  }
+
+  ngOnDestroy(): void {
+    if (this.dockToFooter) {
+      this.listPaginationDock.clear();
+    }
   }
 
   update(): void {
@@ -49,5 +64,23 @@ export class PaginationComponent implements OnChanges {
     }
     this.currentPage = page;
     this.pageChange.emit(page);
+  }
+
+  private syncDock(): void {
+    if (!this.dockToFooter) {
+      // Another instance may own the footer dock; do not clear here.
+      return;
+    }
+    if (!(this.showTotal || this.totalPages > 1) || this.totalElements <= 0) {
+      this.listPaginationDock.clear();
+      return;
+    }
+    this.listPaginationDock.publish({
+      currentPage: this.currentPage,
+      totalElements: this.totalElements,
+      pageSize: this.pageSize,
+      showTotal: this.showTotal,
+      onPageChange: (page) => this.pageChange.emit(page),
+    });
   }
 }

@@ -19,6 +19,7 @@ import {
 } from '../../../../@core/data/permissions';
 import Swal from 'sweetalert2';
 import { TranslateService } from '@ngx-translate/core';
+import { scrollLayoutToTop } from '../../../../@core/utils/scroll-layout';
 
 @Component({
   selector: 'skr-admission-fee-transaction-v2-list',
@@ -423,14 +424,14 @@ export class AdmissionFeeTransactionV2ListComponent implements OnInit {
     if (reset) {
       this.datatableHide = true;
       this.loading.table = 0;
-      this.pageParam.resetPage(15);
+      this.pageParam.resetPage(50);
       this.rows = [];
       this.currentPage = 1;
     }
 
     this.currentPage = pageNumber;
     this.pageParam.page_number = pageNumber - 1;
-    this.pageParam.size = 15;
+    this.pageParam.size = 50;
     this.pageParam.offset = (pageNumber - 1) * 15;
 
     this.loading.table++;
@@ -465,9 +466,7 @@ export class AdmissionFeeTransactionV2ListComponent implements OnInit {
   }
 
   scrollTableToTop(): void {
-    if (this.dataTable) {
-      this.dataTable.nativeElement.scrollIntoView();
-    }
+    scrollLayoutToTop();
   }
 
   getTransactions(): Observable<PagedData<any>> {

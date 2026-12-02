@@ -726,6 +726,16 @@ export class AdmissionService {
     return this.apiService.get(this.service, '/v1/payments/integrations');
   }
 
+  /** Master bank list for Bank Account select (searchable). */
+  bankList(params: any = {}): Observable<ApiModel<any[]>> {
+    return this.apiService.get(this.service, '/v1/banks', params);
+  }
+
+  /** Inquiry rekening → account_holder_name (dummy interceptor / future backend). */
+  bankAccountInquiry(data: { bank_code: string; account_number: string }): Observable<ApiModel<any>> {
+    return this.apiService.post(this.service, '/v1/banks/account-inquiry', data);
+  }
+
   getAdmissionFeeDetailPayment(id: number): Observable<ApiModel<any>> {
     return this.apiService.get(this.service, `/v1/payments/${id}`);
   }

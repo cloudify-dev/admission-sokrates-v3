@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { TestScoreRoutingModule } from './test-score-routing.module';
 import { AdmissionSharedModule } from '../admission-shared.module';
 import { ThemeModule } from '../../../@theme/theme.module';
@@ -27,6 +27,7 @@ import { TestScoreInputComponent } from './test-score-input/test-score-input.com
     SchoolLevelAndLocationFilteredModule,
     NgApexchartsModule,
   ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class TestScoreModule {}
 
