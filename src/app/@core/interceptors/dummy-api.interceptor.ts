@@ -16,6 +16,7 @@ import {
   DUMMY_BATCH_STEPS,
   DUMMY_CANDIDATES,
   buildDummyCandidateDetail,
+  buildDummyCandidateProfilePdf,
   buildDummyCandidateSiblings,
   buildDummyPaymentDetailV2,
   DUMMY_COUNTRIES,
@@ -298,6 +299,13 @@ export class DummyApiInterceptor implements HttpInterceptor {
     if (url.includes('/v1/candidates/') && url.includes('/payments')) {
       const id = this.idFrom(url, /\/v1\/candidates\/(\d+)/);
       return ok(buildDummyPaymentDetailV2(id || 1));
+    }
+    if (url.includes('/v1/candidates/') && url.includes('/pdf')) {
+      const id = this.idFrom(url, /\/v1\/candidates\/(\d+)/);
+      if (request.responseType === 'blob') {
+        return buildDummyCandidateProfilePdf(id || 1);
+      }
+      return ok({ title: 'candidate-profile.pdf' });
     }
     if (url.includes('/v1/candidates/') && url.includes('/files')) {
       return ok([], pagedMeta(0));

@@ -180,6 +180,19 @@
                   <div class="skr-list-action-group">
                     <button
                       type="button"
+                      class="skr-list-icon-btn skr-list-icon-btn--success"
+                      [title]="'other.menu_admission.information.profile.download_profile' | translate"
+                      [disabled]="loading.download[row.candidate_id]"
+                      (click)="onDownloadProfile(row)"
+                    >
+                      <i
+                        class="fas"
+                        [ngClass]="loading.download[row.candidate_id] ? 'fa-spinner fa-spin' : 'fa-download'"
+                        aria-hidden="true"
+                      ></i>
+                    </button>
+                    <button
+                      type="button"
                       class="skr-list-icon-btn skr-list-icon-btn--info"
                       [title]="'other.menu_admission.candidate.list.all_candidate.files' | translate"
                       (click)="onClickFiles(row.candidate_id)"

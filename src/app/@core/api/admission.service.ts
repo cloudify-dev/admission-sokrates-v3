@@ -409,6 +409,13 @@ export class AdmissionService {
     return this.apiService.get(this.service, `/v1/candidates/${candidateId}/pdf`, null, true, false);
   }
 
+  /** Raw profile PDF (dummy sessions return a generated file; real API returns the file blob). */
+  downloadCandidateProfileFile(candidateId: number): Observable<Blob> {
+    return this.apiService.get(this.service, `/v1/candidates/${candidateId}/pdf`, null, true, false, {
+      responseType: 'blob',
+    });
+  }
+
   exportPDFCandidateProfile(candidateId: number, data: any) {
     return this.apiService.postExport(`/admission/candidates/${candidateId}/profile/pdf`, data, {
       responseType: 'blob' as 'json',

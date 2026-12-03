@@ -803,6 +803,102 @@ export function buildDummyCandidateDetail(candidateId = 1) {
   };
 }
 
+function pdfEscape(value: string): string {
+  return String(value == null ? '' : value)
+    .replace(/\\/g, '\\\\')
+    .replace(/\(/g, '\\(')
+    .replace(/\)/g, '\\)')
+    .replace(/[^\x20-\x7E]/g, ' ');
+}
+
+function pdfPad(n: number): string {
+  const raw = String(n);
+  return ('0000000000' + raw).slice(-10);
+}
+
+function pdfDocument(stream: string): Blob {
+  const objects = [
+    '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+    '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+    '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] ' +
+      '/Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>\nendobj\n',
+    '4 0 obj\n<< /Length ' + stream.length + ' >>\nstream\n' + stream + '\nendstream\nendobj\n',
+    '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>\nendobj\n',
+    '6 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>\nendobj\n',
+  ];
+  let body = '%PDF-1.4\n';
+  const offsets: number[] = [];
+  objects.forEach((obj) => {
+    offsets.push(body.length);
+    body += obj;
+  });
+  const xrefStart = body.length;
+  let xref = 'xref\n0 ' + (objects.length + 1) + '\n0000000000 65535 f \n';
+  offsets.forEach((offset) => {
+    xref += pdfPad(offset) + ' 00000 n \n';
+  });
+  body += xref;
+  body += 'trailer\n<< /Size ' + (objects.length + 1) + ' /Root 1 0 R >>\n';
+  body += 'startxref\n' + xrefStart + '\n%%EOF';
+  return new Blob([body], { type: 'application/pdf' });
+}
+
+/** One-page profile PDF so the list action can download without the export service. */
+export function buildDummyCandidateProfilePdf(candidateId: number): Blob {
+  const detail = buildDummyCandidateDetail(candidateId);
+  const c = detail.candidate;
+  const father = detail.parents.father;
+  const mother = detail.parents.mother;
+  const siblingNames = c.sibling_names || [];
+  const lines = [
+    'Nama             : ' + (c.candidate_name || '-'),
+    'No. Form         : ' + (c.form_number || '-'),
+    'NISN             : ' + (c.nisn || '-'),
+    'Jenis Kelamin    : ' + (c.gender || '-'),
+    'Tanggal Lahir    : ' + (c.date_of_birth || '-'),
+    'Tempat Lahir     : ' + (c.place_of_birth || '-'),
+    'Agama            : ' + (c.religion || '-'),
+    'Kewarganegaraan  : ' + (c.nationality || '-'),
+    'Alamat           : ' + (c.address || '-'),
+    'Asal Sekolah     : ' + (c.origin_school || '-'),
+    'Tingkat          : ' + (c.year_level_name || '-'),
+    'Lokasi Sekolah   : ' + (c.school_location_name || '-'),
+    'Batch            : ' + (c.batch_name || '-'),
+    'Tahun Ajaran     : ' + (c.batch_academic_year || '-'),
+    'Status           : ' + (c.current_status_label || '-'),
+    'Email            : ' + (c.email || '-'),
+    'Telepon          : ' + (c.phone_number || c.contact || '-'),
+    'Nama Ayah        : ' + (father.name || '-'),
+    'Nama Ibu         : ' + (mother.name || '-'),
+    'Saudara          : ' + (siblingNames.length ? siblingNames.join(', ') : '-'),
+  ];
+  const commands = [
+    '0.145 0.267 0.561 rg',
+    '0 790 595 52 re f',
+    '1 1 1 rg',
+    'BT',
+    '/F2 18 Tf',
+    '48 814 Td',
+    '(' + pdfEscape('PROFIL KANDIDAT') + ') Tj',
+    '/F1 10 Tf',
+    '0 -16 Td',
+    '(' + pdfEscape('Local Dummy School') + ') Tj',
+    'ET',
+    '0.067 0.094 0.153 rg',
+    'BT',
+    '/F1 11 Tf',
+    '48 752 Td',
+  ];
+  lines.forEach((line, index) => {
+    if (index > 0) {
+      commands.push('0 -22 Td');
+    }
+    commands.push('(' + pdfEscape(line) + ') Tj');
+  });
+  commands.push('ET');
+  return pdfDocument(commands.join('\n'));
+}
+
 export function buildDummyCandidateSiblings(candidateId = 1) {
   // Return empty list so information-v2 uses elseBlock (no nested nb-tabset).
   // Nested Nebular tabsets collapse locally and render a blank body.

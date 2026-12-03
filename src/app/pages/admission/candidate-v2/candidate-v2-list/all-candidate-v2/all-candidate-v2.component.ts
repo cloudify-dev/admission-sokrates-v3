@@ -20,6 +20,7 @@ import { PagedData, PageParam } from '../../../../../@core/data/page';
 import { SortDirection } from '@swimlane/ngx-datatable';
 import { SortableColumn, SortEvent } from '../../../../../@theme/directives/sortable-column.directive';
 import { Observable } from 'rxjs';
+import { saveAs } from 'file-saver';
 import { AdmissionService } from '../../../../../@core/api/admission.service';
 import { code } from '../../../../../@core/data/code';
 import { AdmissionCandidateModel } from '../../../../../@core/data/admission-candidate';
@@ -135,6 +136,7 @@ export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit
     generate_pdf: null,
     language: null,
     siblings: null,
+    download: {},
   };
 
   loading = {
@@ -144,6 +146,7 @@ export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit
     cancel: {},
     file: false,
     delete_file: null,
+    download: {},
   };
 
   progress = {
@@ -793,6 +796,34 @@ export class AllCandidateV2Component implements OnInit, OnChanges, AfterViewInit
         this.ref.detectChanges();
       },
     );
+  }
+
+  onDownloadProfile(row): void {
+    const candidateId = row?.candidate_id;
+    if (!candidateId || this.loading.download[candidateId]) {
+      return;
+    }
+
+    this.subscription.download[candidateId]?.unsubscribe();
+    this.loading.download[candidateId] = true;
+    this.ref.markForCheck();
+
+    const filename = `${row.candidate_name || 'candidate'}_profile.pdf`.replace(/[\\/]/g, '-');
+    this.subscription.download[candidateId] = this.admissionService
+      .downloadCandidateProfileFile(candidateId)
+      .subscribe(
+        (res) => {
+          saveAs(res, filename);
+          this.loading.download[candidateId] = false;
+          this.toastr.success('Download Profile Success', 'Success');
+          this.ref.markForCheck();
+        },
+        () => {
+          this.toastr.danger(code.error.internal_server_error, code.error.error);
+          this.loading.download[candidateId] = false;
+          this.ref.markForCheck();
+        },
+      );
   }
 
   onClickFiles(candidateId: number) {
