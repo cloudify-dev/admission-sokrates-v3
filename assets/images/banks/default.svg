@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Bank">
+  <rect width="96" height="96" rx="20" fill="#334155"/>
+  <path fill="#FFFFFF" d="M48 18L18 34v6h60v-6L48 18zm-24 28v28h10V46H24zm18 0v28h12V46H42zm20 0v28h10V46H62zM18 78v6h60v-6H18z"/>
+</svg>
